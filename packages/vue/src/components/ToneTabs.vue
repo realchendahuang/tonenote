@@ -8,16 +8,10 @@ export interface ToneTabItem {
   disabled?: boolean;
 }
 
-const props = withDefaults(
-  defineProps<{
-    modelValue: string;
-    items: readonly ToneTabItem[];
-    variant?: "pill" | "line" | "underline";
-  }>(),
-  {
-    variant: "pill",
-  }
-);
+const props = defineProps<{
+  modelValue: string;
+  items: readonly ToneTabItem[];
+}>();
 
 const emit = defineEmits<{
   "update:modelValue": [value: string];
@@ -61,7 +55,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
 
 <template>
   <div class="tone-tabs" data-orientation="horizontal">
-    <div class="tone-tabs-list" role="tablist" :data-variant="variant">
+    <div class="tone-tabs-list" role="tablist">
       <button
         v-for="(item, idx) in items"
         :key="item.value"

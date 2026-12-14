@@ -397,7 +397,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
           <div className="flex items-center gap-2">
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => {
                 setCmdSource("pointer");
@@ -446,7 +446,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   <ToneIconArrowRight size={14} />
                 </ToneButton>
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="md"
                   onClick={() => {
                     setCmdSource("pointer");
@@ -469,7 +469,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     <span className="truncate font-mono text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
                       tone-design / main
                     </span>
-                    <ToneBadge variant="plain" dot tone={canaryLive ? "success" : "neutral"}>
+                    <ToneBadge tone={canaryLive ? "success" : "neutral"}>
                       {canaryLive ? (isZh ? "实时同步" : "Live") : isZh ? "批量模式" : "Batch"}
                     </ToneBadge>
                   </div>
@@ -477,8 +477,6 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   <div className="flex flex-wrap items-center gap-2.5">
                     <ToneSegmentedControl<HeroPreviewTab>
                       size="sm"
-                      surface="default"
-                      rounded="default"
                       value={heroTab}
                       onChange={setHeroTab}
                       ariaLabel={isZh ? "切换预览视图" : "Switch preview tab"}
@@ -502,7 +500,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     />
 
                     <ToneButton
-                      variant={canaryLive ? "secondary" : "outline"}
+                      variant="secondary"
                       size="sm"
                       onClick={() => {
                         setCanaryLive((prev) => !prev);
@@ -637,9 +635,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                                 {r.rps}
                               </div>
                             </div>
-                            <ToneBadge variant="plain" dot tone="success">
-                              {r.ms}
-                            </ToneBadge>
+                            <ToneBadge tone="success">{r.ms}</ToneBadge>
                           </div>
                         ))}
                       </div>
@@ -678,11 +674,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                                 {d.ver}
                               </span>
                             </div>
-                            <ToneBadge
-                              variant="plain"
-                              dot
-                              tone={d.status === "ready" ? "success" : "info"}
-                            >
+                            <ToneBadge tone={d.status === "ready" ? "success" : "info"}>
                               {d.status === "ready"
                                 ? isZh
                                   ? "已完成"
@@ -734,8 +726,6 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 </div>
                 <ToneSegmentedControl<PeriodKey>
                   size="sm"
-                  surface="default"
-                  rounded="default"
                   value={period}
                   onChange={setPeriod}
                   ariaLabel={isZh ? "周期切换" : "Select period"}
@@ -795,7 +785,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                       }}
                       label={isZh ? "实时同步与多人预览" : "Live sync & multiplayer preview"}
                     />
-                    <ToneBadge variant="plain" tone={autoDeploy ? "success" : "neutral"} dot>
+                    <ToneBadge tone={autoDeploy ? "success" : "neutral"}>
                       {autoDeploy ? "ON" : "OFF"}
                     </ToneBadge>
                   </div>
@@ -822,7 +812,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     value={CLI_INSTALL_CMD}
                     label={isZh ? "复制 CLI 命令" : "Copy CLI"}
                     copiedLabel={isZh ? "已复制" : "Copied"}
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     className="w-full justify-between"
                     onCopied={() =>
@@ -838,7 +828,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
               <ToneCardHeader className="items-center">
                 <ToneCardTitle>{isZh ? "浮层与通知" : "Overlays & Alerts"}</ToneCardTitle>
                 {toastCount > 0 ? (
-                  <ToneBadge tone="secondary" className="tone-tabular">
+                  <ToneBadge tone="neutral" className="tone-tabular">
                     {toastCount}
                   </ToneBadge>
                 ) : (
@@ -860,7 +850,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 </ToneButton>
 
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="md"
                   className="w-full justify-between"
                   onClick={() => setDialogOpen(true)}
@@ -873,7 +863,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                 </ToneButton>
 
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="md"
                   className="w-full justify-between"
                   onClick={() => setSheetOpen(true)}
@@ -896,9 +886,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     {isZh ? "AI 自动诊断与审批" : "AI Triage & Approval"}
                   </span>
                 </div>
-                <ToneBadge tone="ai" dot>
-                  Agent
-                </ToneBadge>
+                <ToneBadge tone="ai">Agent</ToneBadge>
               </div>
 
               <ToneToolTrace
@@ -941,8 +929,6 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
 
               <ToneSegmentedControl<BillingCycle>
                 size="sm"
-                surface="default"
-                rounded="default"
                 value={billing}
                 onChange={setBilling}
                 ariaLabel={isZh ? "计费周期" : "Billing cycle"}
@@ -974,9 +960,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold">{tier.name}</span>
                       {tier.featured && (
-                        <ToneBadge tone="accent" dot>
-                          {isZh ? "推荐" : "Popular"}
-                        </ToneBadge>
+                        <ToneBadge tone="accent">{isZh ? "推荐" : "Popular"}</ToneBadge>
                       )}
                     </div>
 
@@ -1008,7 +992,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
                   </div>
 
                   <ToneButton
-                    variant={tier.featured ? "primary" : "outline"}
+                    variant={tier.featured ? "primary" : "secondary"}
                     size="md"
                     className="w-full"
                     onClick={() =>
@@ -1113,7 +1097,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         title={isZh ? "发布检查清单" : "Release Checklist"}
         footer={
           <>
-            <ToneButton variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
+            <ToneButton variant="secondary" size="sm" onClick={() => setDialogOpen(false)}>
               {isZh ? "取消" : "Cancel"}
             </ToneButton>
             <ToneButton
@@ -1132,15 +1116,11 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
         <div className="space-y-2.5 text-sm text-[var(--tone-ink-secondary)]">
           <div className="flex items-center justify-between">
             <span>{isZh ? "单元测试" : "Unit tests"}</span>
-            <ToneBadge tone="success" dot>
-              26 / 26
-            </ToneBadge>
+            <ToneBadge tone="success">26 / 26</ToneBadge>
           </div>
           <div className="flex items-center justify-between">
             <span>{isZh ? "对比度校验" : "Contrast check"}</span>
-            <ToneBadge tone="success" dot>
-              AA / AAA
-            </ToneBadge>
+            <ToneBadge tone="success">AA / AAA</ToneBadge>
           </div>
         </div>
       </ToneDialog>
@@ -1162,7 +1142,7 @@ function LandingContent({ locale }: { locale: "zh" | "en" }) {
             value="git checkout -b rel/v2.8.1"
             label="git checkout -b rel/v2.8.1"
             copiedLabel={isZh ? "已复制" : "Copied"}
-            variant="outline"
+            variant="secondary"
             size="sm"
           />
         </div>

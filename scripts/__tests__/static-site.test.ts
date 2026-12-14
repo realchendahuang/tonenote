@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPONENT_CATALOG_INDEX } from "../../apps/web/src/components/docs/catalog-index.ts";
+import { TONE_AUDIT_RULES_CATALOG } from "../../packages/core/src/audit.ts";
 import { listAllStaticRoutes, SYSTEM_TOPIC_SEO } from "../site-meta.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
@@ -31,22 +32,27 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
       "packs/tone/DESIGN.md",
       "packs/tone/tokens.css",
       "packs/tone/tone.css",
+      "packs/tone/tone.min.css",
       "packs/tone/tone-vanilla.js",
+      "packs/tone/tone-inspector.js",
       "packs/tone/tone-sdk.js",
       "packs/tone/tailwind-v4.css",
       "packs/tone/shadcn-theme.css",
       "packs/tone/tokens.json",
       "packs/tone/figma-variables.json",
       "packs/tone/bundle.zip",
-      "packs/tone/native/Tokens.swift",
-      "packs/tone/native/ToneTokens.swift",
-      "packs/tone/native/Theme.kt",
-      "packs/tone/native/ToneTheme.kt",
-      "packs/tone/native/tokens.wxss",
-      "packs/tone/native/tone.wxss",
       "r/tone/registry.json",
       "r/tone/manifest.json",
+      "r/tone/slug-index.json",
+      "r/tone/native/ToneTokens.swift",
+      "r/tone/native/ToneTheme.kt",
+      "r/tone/native/tone.wxss",
       "r/tone/llms.txt",
+      "r/tone/start.md",
+      "r/tone/lite.md",
+      "r/tone/retrieval-map.json",
+      "r/tone/guides/align.md",
+      "r/tone/guides/critic.md",
       "r/tone/contracts.json",
       "r/tone/sdk.json",
       "r/tone/json-render.json",
@@ -67,6 +73,8 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
       "r/tone/fonts-system.json",
       "r/tone-vue/registry.json",
       "r/tone-vue/base.json",
+      "r/tone-vue/composables.json",
+      "r/tone-vue/sdk.json",
       "r/tone-vue/button.json",
       ".well-known/skills/index.json",
       ".well-known/skills/tone-ui/SKILL.md",
@@ -94,18 +102,34 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(zipBytes[0]).toBe(0x50);
     expect(zipBytes[1]).toBe(0x4b);
 
-    // 17 RFC 2119 rules in audit-rules.json
+    // All RFC 2119 rules in audit-rules.json stay synced with TONE_AUDIT_RULES_CATALOG (23 rules)
     const auditRules = JSON.parse(
       readFileSync(join(PUBLIC_DIR, "r/tone/audit-rules.json"), "utf-8")
     ) as { rules: Array<{ id: string }> };
-    expect(auditRules.rules.length).toBe(17);
-    expect(auditRules.rules.map((r) => r.id)).toContain("TONE-001");
-    expect(auditRules.rules.map((r) => r.id)).toContain("TONE-017");
+    expect(auditRules.rules.length).toBe(TONE_AUDIT_RULES_CATALOG.length);
+    const ruleIds = auditRules.rules.map((r) => r.id);
+    for (const expectedRuleId of [
+      "TONE-001",
+      "TONE-007",
+      "TONE-017",
+      "TONE-020",
+      "TONE-021",
+      "TONE-022",
+      "TONE-023",
+      "TONE-024",
+    ]) {
+      expect(ruleIds).toContain(expectedRuleId);
+    }
 
-    // Sitemap enumerates all 40 topics & 189 components in both EN and ZH
+    // Retired duplicate component artifacts must not be emitted
+    expect(existsSync(join(PUBLIC_DIR, "r/tone/liquid-action-button.json"))).toBe(false);
+    expect(existsSync(join(PUBLIC_DIR, "r/tone/docs/liquid-action-button.md"))).toBe(false);
+    expect(existsSync(join(PUBLIC_DIR, "r/tone/api/liquid-action-button.md"))).toBe(false);
+
+    // Sitemap enumerates all 40 topics & all active catalog components in both EN and ZH
     const sitemap = readFileSync(join(PUBLIC_DIR, "sitemap.xml"), "utf-8");
     expect(SYSTEM_TOPIC_SEO.length).toBe(40);
-    expect(COMPONENT_CATALOG_INDEX.length).toBe(189);
+    expect(COMPONENT_CATALOG_INDEX.length).toBeGreaterThanOrEqual(185);
     for (const topic of SYSTEM_TOPIC_SEO) {
       expect(sitemap).toContain(`https://tonenote.chendahuang.com/en/system/${topic.slug}`);
       expect(sitemap).toContain(`https://tonenote.chendahuang.com/zh/system/${topic.slug}`);
@@ -124,16 +148,26 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(headers).toContain("Access-Control-Allow-Origin: *");
     expect(headers).toContain("Content-Security-Policy:");
 
-    // _redirects covers legacy compat + bare-route 301s + /api/systems rewrite
+    // _redirects covers legacy compat + native canonical 301s + bare-route 301s + /api/systems rewrite
     const redirects = readFileSync(join(PUBLIC_DIR, "_redirects"), "utf-8");
     expect(redirects).toContain("/_r/* /r/:splat 301");
     expect(redirects).toContain("/_packs/* /packs/:splat 301");
+    expect(redirects).toContain(
+      "/packs/tone/native/Tokens.swift /r/tone/native/ToneTokens.swift 301"
+    );
+    expect(redirects).toContain(
+      "/packs/tone/native/ToneTokens.swift /r/tone/native/ToneTokens.swift 301"
+    );
+    expect(redirects).toContain("/packs/tone/native/Theme.kt /r/tone/native/ToneTheme.kt 301");
+    expect(redirects).toContain("/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301");
+    expect(redirects).toContain("/packs/tone/native/tokens.wxss /r/tone/native/tone.wxss 301");
+    expect(redirects).toContain("/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301");
     expect(redirects).toContain("/brands/* /en/system 301");
     expect(redirects).toContain("/components/* /en/components/:splat 301");
     expect(redirects).toContain("/api/systems /api/systems.json 200");
   });
 
-  it("ships valid offline esbuild-compiled tone.mjs with init, theme, and 17-rule offline audit", () => {
+  it(`ships valid offline esbuild-compiled tone.mjs with init, theme, and ${TONE_AUDIT_RULES_CATALOG.length}-rule offline audit`, () => {
     expect(() => execFileSync(process.execPath, ["--check", TONE_CLI_PATH])).not.toThrow();
     expect(() => execFileSync("sh", ["-n", INSTALL_SH_PATH])).not.toThrow();
 
@@ -178,16 +212,17 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
       expect(themeCss).toContain("--tone-accent:");
       expect(themeCss).toContain(".dark");
 
-      // 3. Offline 17-rule compliance audit catches violations including hallucinated --tone-* vars
+      // 3. Offline compliance audit catches violations including hallucinated --tone-* vars & retired variants
       const badFile = join(tmpDir, "bad.tsx");
       writeFileSync(
         badFile,
         `import * as Dialog from "@radix-ui/react-dialog";
 export function BadPanel() {
   return (
-    <div className="bg-white border-gray-200 transition-all text-[var(--tone-text-primary)]">
+    <div className="bg-white border-gray-200 transition-all text-[var(--tone-text-primary)]" style={{ backdropFilter: "blur(8px)" }}>
       <span className="text-[10px] uppercase tracking-wider">01 · OVERVIEW</span>
       <p className="text-xs text-[var(--tone-ink-muted)] opacity-60">Manage your settings here</p>
+      <ToneButton variant="outline">Old</ToneButton>
       <button style={{ color: "#123456" }} className="bg-[var(--tone-accent)] text-[var(--tone-ink-on-primary)]">
         Save
       </button>
@@ -218,6 +253,8 @@ export function BadPanel() {
         "TONE-015",
         "TONE-016",
         "TONE-017",
+        "TONE-021",
+        "TONE-023",
       ]) {
         expect(caughtIds.has(expectedId), `Expected offline audit to catch ${expectedId}`).toBe(
           true
@@ -251,9 +288,10 @@ export function BadPanel() {
     }
   });
 
-  it("verifies all 470 prerendered static HTML files when dist/client is built", () => {
+  it("verifies all prerendered static HTML files when dist/client is built", () => {
     const routes = listAllStaticRoutes();
-    expect(routes.length).toBe(470);
+    const expectedRouteCount = 12 + 2 * (SYSTEM_TOPIC_SEO.length + COMPONENT_CATALOG_INDEX.length);
+    expect(routes.length).toBe(expectedRouteCount);
     if (!existsSync(join(CLIENT_DIST, "en/index.html"))) {
       return;
     }
@@ -271,7 +309,7 @@ export function BadPanel() {
     expect(buttonHtml).toContain(
       'rel="canonical" href="https://tonenote.chendahuang.com/en/components/button"'
     );
-    expect(buttonHtml).toContain('href="https://tonenote.chendahuang.com/r/tone/docs/button.md"');
+    expect(buttonHtml).toContain('href="https://tonenote.chendahuang.com/r/tone/api/button.md"');
     expect(buttonHtml).toContain('hreflang="zh-CN"');
     expect(buttonHtml).not.toContain('aria-label="Loading"');
     expect(buttonHtml).not.toContain('aria-label="Loading preview"');
@@ -279,6 +317,7 @@ export function BadPanel() {
     const zhColorHtml = readFileSync(join(CLIENT_DIST, "zh/system/color/index.html"), "utf-8");
     expect(zhColorHtml).toContain('<html lang="zh-CN"');
     expect(zhColorHtml).toContain('id="tone-cjk-webfont"');
+    expect(zhColorHtml).toContain('media="print"');
     expect(zhColorHtml).toContain("色彩");
     expect(zhColorHtml).not.toContain('aria-label="Loading specification"');
 

@@ -5,9 +5,16 @@
   "description": "Zero-framework progressive enhancement runtime for Tone UI (plain HTML, Astro, HTMX, Rails, Django, Laravel).",
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "./src/index.ts",
+    "./dist/tone-vanilla.js",
+    "./dist/tone-inspector.js"
+  ],
   "exports": {
     ".": "./src/index.ts",
-    "./bundle": "./dist/tone-vanilla.js"
+    "./bundle": "./dist/tone-vanilla.js",
+    "./inspector": "./src/inspector.ts",
+    "./inspector-bundle": "./dist/tone-inspector.js"
   },
   "scripts": {
     "typecheck": "tsrs -p tsconfig.json --noEmit --fast",

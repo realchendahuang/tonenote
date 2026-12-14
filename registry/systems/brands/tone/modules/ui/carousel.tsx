@@ -232,7 +232,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
           className={toneCn(
             "inline-flex items-center gap-0.5",
             indicatorsPlacement === "overlay" &&
-              "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-md)] border px-1.5 py-0.5"
+              "tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-pill)] [corner-shape:round] border px-2 py-0.5"
           )}
         >
           {Array.from({ length: maxIndex + 1 }, (_, idx) => {
@@ -325,7 +325,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
         className={toneCn("tone-focus relative min-w-0 outline-none", className)}
         {...rest}
       >
-        <div className="relative overflow-hidden rounded-[var(--tone-radius-xl)]">
+        <div className="relative overflow-hidden rounded-[var(--tone-radius-lg)]">
           <div ref={emblaRef} className={toneCn("overflow-hidden select-none", viewportClassName)}>
             <div style={{ gap: `${gap}px` }} className="flex touch-pan-y">
               {slides.map((child, idx) => (
@@ -363,7 +363,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "上一张" : "Previous slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-lens tone-pressable tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-pill)] border text-[var(--tone-ink)] [corner-shape:round]"
                 >
                   <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
@@ -384,7 +384,7 @@ export const ToneCarousel = React.forwardRef<HTMLDivElement, ToneCarouselProps>(
                   aria-label={isZh ? "下一张" : "Next slide"}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  className="tone-glass-lens tone-pressable tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                  className="tone-glass-floating tone-pressable tone-press-icon tone-focus relative inline-flex h-9 w-9 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-pill)] border text-[var(--tone-ink)] [corner-shape:round]"
                 >
                   <ChevronRight size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>

@@ -3,8 +3,8 @@
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { triggerToneHaptic, useToneLocale } from "../runtime";
-import { ToneButton } from "./button";
+import { ToneGlassSurfaceProvider, triggerToneHaptic, useToneLocale } from "../runtime";
+import { ToneButton, type ToneButtonVariant } from "./button";
 
 export interface ToneStickyActionIcon {
   id: string;
@@ -21,7 +21,7 @@ export interface ToneStickyActionButton {
   onClick?: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: "primary" | "secondary" | "accent" | "outline" | "destructive";
+  variant?: Extract<ToneButtonVariant, "primary" | "secondary" | "accent" | "destructive">;
 }
 
 export interface ToneStickyActionBarProps {
@@ -33,8 +33,6 @@ export interface ToneStickyActionBarProps {
   primaryAction: ToneStickyActionButton;
   /** Optional secondary right-aligned CTA button paired beside primaryAction. */
   secondaryAction?: ToneStickyActionButton;
-  /** `"bar"` anchors flush across the bottom edge; `"floating"` renders a detached glass capsule. */
-  variant?: "bar" | "floating";
   /** Positioning mode (default `"fixed"`). Use `"static"` or `"sticky"` inside embedded previews. */
   position?: "fixed" | "sticky" | "static";
   haptic?: boolean;
@@ -53,7 +51,6 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
       summary,
       primaryAction,
       secondaryAction,
-      variant = "bar",
       position = "fixed",
       haptic = true,
       locale: localeProp,
@@ -133,7 +130,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
                 if (haptic) triggerToneHaptic("selection");
                 secondaryAction.onClick?.();
               }}
-              className="min-w-0 flex-1 rounded-[var(--tone-radius-pill)]"
+              className="min-w-0 flex-1"
             >
               <span className="truncate">{secondaryAction.label}</span>
             </ToneButton>
@@ -147,7 +144,7 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
               if (haptic) triggerToneHaptic("impact-light");
               primaryAction.onClick?.();
             }}
-            className="min-w-0 flex-1 rounded-[var(--tone-radius-pill)]"
+            className="min-w-0 flex-1"
           >
             <span className="truncate">{primaryAction.label}</span>
           </ToneButton>
@@ -155,45 +152,24 @@ export const ToneStickyActionBar = React.forwardRef<HTMLDivElement, ToneStickyAc
       </div>
     );
 
-    if (variant === "floating") {
-      return (
-        <div
-          ref={ref}
-          role="region"
-          aria-label={isZh ? "底部操作栏" : "Sticky action bar"}
-          data-tone-sticky-action-bar="floating"
-          style={{ fontFamily: "var(--tone-font-sans)" }}
-          className={toneCn(
-            positionCls,
-            "pointer-events-none w-full pt-2 pl-[max(12px,var(--tone-safe-left))] pr-[max(12px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
-            className
-          )}
-        >
-          <div
-            data-tone-glass-surface="true"
-            className="tone-glass-floating pointer-events-auto mx-auto w-full max-w-xl rounded-[var(--tone-radius-xl)] border px-3 py-2"
-          >
-            <div className="relative z-10">{barContent}</div>
-          </div>
-        </div>
-      );
-    }
-
     return (
       <div
         ref={ref}
         role="region"
         aria-label={isZh ? "底部操作栏" : "Sticky action bar"}
         data-tone-sticky-action-bar="bar"
+        data-tone-glass-edge="bar"
         data-tone-glass-surface="true"
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
           positionCls,
-          "w-full border-t border-[var(--tone-rail)] bg-[var(--tone-glass-bar-bg)] pt-2 pl-[max(14px,var(--tone-safe-left))] pr-[max(14px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))] backdrop-blur-[var(--tone-glass-bar-blur)]",
+          "tone-glass-bar w-full border-t border-[var(--tone-rail)] pt-2 pl-[max(14px,var(--tone-safe-left))] pr-[max(14px,var(--tone-safe-right))] pb-[max(10px,var(--tone-safe-bottom))]",
           className
         )}
       >
-        <div className="mx-auto w-full max-w-2xl">{barContent}</div>
+        <ToneGlassSurfaceProvider tier="bar">
+          <div className="mx-auto w-full max-w-2xl">{barContent}</div>
+        </ToneGlassSurfaceProvider>
       </div>
     );
   }

@@ -330,48 +330,40 @@ ${darkColorLines.join("\n")}
         public static let controlAccent: Color = Colors.controlAccent
     }
 
-    /// Refined Overlay Glass & Progressive Edge Blur optical tokens.
-    /// Glass on controls, overlays & focal media cards; plain architectural neutral panels for layouts.
+    /// Refined 3-Primitive Overlay Glass & Progressive Edge Blur optical tokens.
+    /// Glass strictly reserved for floating overlays, sticky chrome bars & active pills — never ordinary cards.
     /// Respects \`accessibilityReduceTransparency\` with automatic opaque fallback.
     public enum Glass {
         public static let blurClear: CGFloat = ${blurClear}
         public static let blurRegular: CGFloat = ${blurRegular}
-        public static let blurFrosted: CGFloat = 24
-        public static let blurTinted: CGFloat = 34
-        public static let blurCard: CGFloat = 3
-        public static let blurDialog: CGFloat = 10.25
-        public static let blurPill: CGFloat = 6
-        public static let dialogCornerRadius: CGFloat = 38
-        public static let blurSubstrate: CGFloat = ${model.glassTiers.substrate.blur}
-        public static let blurVessel: CGFloat = ${model.glassTiers.vessel.blur}
-        public static let blurLens: CGFloat = ${model.glassTiers.lens.blur}
+        public static let blurFrosted: CGFloat = 20
+        public static let blurTinted: CGFloat = 26
+        public static let blurBar: CGFloat = ${model.glassTiers.bar.blur}
         public static let blurFloating: CGFloat = ${model.glassTiers.floating.blur}
-        public static let saturateSubstrate: Double = ${model.glassTiers.substrate.saturate}
-        public static let saturateVessel: Double = ${model.glassTiers.vessel.saturate}
-        public static let saturateLens: Double = ${model.glassTiers.lens.saturate}
+        public static let blurDialog: CGFloat = ${model.glassTiers.floating.blur}
+        public static let blurPill: CGFloat = ${model.glassTiers.pill.blur}
+        public static let dialogCornerRadius: CGFloat = ${model.radii.xl}
+        public static let saturateBar: Double = ${model.glassTiers.bar.saturate}
         public static let saturateFloating: Double = ${model.glassTiers.floating.saturate}
+        public static let saturatePill: Double = ${model.glassTiers.pill.saturate}
         public static let blurEdgeSm: CGFloat = ${model.blurEdge.sm}
         public static let blurEdgeMd: CGFloat = ${model.blurEdge.md}
         public static let blurEdgeLg: CGFloat = ${model.blurEdge.lg}
-        public static let substrateFill: Color = Colors.glassSubstrateBg
-        public static let vesselFill: Color = Colors.glassVesselBg
-        public static let lensFill: Color = Colors.glassLensBg
+        public static let barFill: Color = Colors.glassBarBg
         public static let floatingFill: Color = Colors.glassFloatingBg
+        public static let pillFill: Color = Colors.glassPillBg
         public static let nestedFill: Color = Colors.glassNestedBg
-        public static let nestedRecessedFill: Color = Colors.glassNestedRecessedBg
         public static let regularFill: Color = Colors.glassBg
         public static let clearFill: Color = Colors.glassBgClear
         public static let elevatedFill: Color = Colors.glassBgElevated
         public static let frostedFill: Color = Colors.glassBgElevated.opacity(0.92)
         public static let tintedFill: Color = Colors.popover.opacity(0.88)
-        public static let substrateBorder: Color = Colors.glassSubstrateBorder
-        public static let vesselBorder: Color = Colors.glassVesselBorder
-        public static let lensBorder: Color = Colors.glassLensBorder
+        public static let barBorder: Color = Colors.glassBarBorder
         public static let floatingBorder: Color = Colors.glassFloatingBorder
+        public static let pillBorder: Color = Colors.glassPillBorder
         public static let nestedBorder: Color = Colors.glassNestedBorder
         public static let rimBorder: Color = Colors.glassBorder
         public static let specularHighlight: Color = Colors.glassSpecular
-        public static let caustic: Color = Colors.glassCaustic
     }
 
     /// Swiss precision hairline grid & micro-tactile bevel tokens.
@@ -460,78 +452,66 @@ public enum ToneGlassStyle: Sendable {
     case elevated
 }
 
-/// Unified 4-tier full-system overlay glass hierarchy aligned 1:1 with Web \`.tone-glass-{substrate,vessel,lens,floating}\`.
+/// Active 2-tier overlay glass hierarchy aligned 1:1 with Web \`.tone-glass-{bar,floating}\`.
 public enum ToneGlassTier: String, CaseIterable, Sendable {
-    case substrate
-    case vessel
-    case lens
+    case bar
     case floating
 
     public var blurRadius: CGFloat {
         switch self {
-        case .substrate: return ToneTokens.Glass.blurSubstrate
-        case .vessel: return ToneTokens.Glass.blurVessel
-        case .lens: return ToneTokens.Glass.blurLens
+        case .bar: return ToneTokens.Glass.blurBar
         case .floating: return ToneTokens.Glass.blurFloating
         }
     }
 
     public var saturation: Double {
         switch self {
-        case .substrate: return ToneTokens.Glass.saturateSubstrate
-        case .vessel: return ToneTokens.Glass.saturateVessel
-        case .lens: return ToneTokens.Glass.saturateLens
+        case .bar: return ToneTokens.Glass.saturateBar
         case .floating: return ToneTokens.Glass.saturateFloating
         }
     }
 
     public var fillColor: Color {
         switch self {
-        case .substrate: return ToneTokens.Glass.substrateFill
-        case .vessel: return ToneTokens.Glass.vesselFill
-        case .lens: return ToneTokens.Glass.lensFill
+        case .bar: return ToneTokens.Glass.barFill
         case .floating: return ToneTokens.Glass.floatingFill
         }
     }
 
     public var borderColor: Color {
         switch self {
-        case .substrate: return ToneTokens.Glass.substrateBorder
-        case .vessel: return ToneTokens.Glass.vesselBorder
-        case .lens: return ToneTokens.Glass.lensBorder
+        case .bar: return ToneTokens.Glass.barBorder
         case .floating: return ToneTokens.Glass.floatingBorder
         }
     }
 
     public var glassStyle: ToneGlassStyle {
         switch self {
-        case .substrate: return .elevated
-        case .vessel: return .regular
-        case .lens: return .clear
+        case .bar: return .elevated
         case .floating: return .regular
         }
     }
 
     public var isInteractiveDefault: Bool {
         switch self {
-        case .substrate, .vessel: return false
-        case .lens, .floating: return true
+        case .bar: return false
+        case .floating: return true
         }
     }
 }
 
-/// Calibrated glass presets (clear / tinted / card / dialog / pill) mapped to native \`.glassEffect()\`.
+/// Calibrated overlay glass presets (clear / tinted / dialog / pill) mapped to native \`.glassEffect()\`.
+/// Ordinary layout cards stay opaque (\`ToneTokens.Colors.card\`) per Tone UI overlay-only glass rules.
 public enum ToneLiquidPreset: String, CaseIterable, Sendable {
     case clear
     case tinted
-    case card
     case dialog
     case pill
 
     public var blurRadius: CGFloat {
         switch self {
-        case .clear, .tinted: return 0
-        case .card: return ToneTokens.Glass.blurCard
+        case .clear: return ToneTokens.Glass.blurClear
+        case .tinted: return ToneTokens.Glass.blurTinted
         case .dialog: return ToneTokens.Glass.blurDialog
         case .pill: return ToneTokens.Glass.blurPill
         }
@@ -541,21 +521,20 @@ public enum ToneLiquidPreset: String, CaseIterable, Sendable {
         switch self {
         case .clear: return .clear
         case .tinted, .pill: return .regular
-        case .card, .dialog: return .elevated
+        case .dialog: return .elevated
         }
     }
 
     public var isInteractiveDefault: Bool {
         switch self {
         case .clear, .tinted, .pill: return true
-        case .card, .dialog: return false
+        case .dialog: return false
         }
     }
 
     public var defaultCornerRadius: CGFloat {
         switch self {
         case .clear, .tinted, .pill: return ToneTokens.Radius.pill
-        case .card: return ToneTokens.Radius.xl
         case .dialog: return ToneTokens.Glass.dialogCornerRadius
         }
     }
@@ -571,7 +550,7 @@ public struct ToneLiquidCanvasBackground: View {
     }
 }
 
-/// Quiet Neutral Showcase Stage container matching Web \`.tone-stage\` (#ECECEE Light / #121315 Dark).
+/// Quiet Neutral Showcase Stage container matching Web \`.tone-stage\` (#EEEEEA Light / #222220 Dark).
 public struct ToneStageBackground: View {
     public let cornerRadius: CGFloat
 
@@ -585,7 +564,7 @@ public struct ToneStageBackground: View {
     }
 }
 
-/// 4-tier glass clarity scale aligned 1:1 with Web \`TONE_GLASS_CLARITY_STOPS\`
+/// 4-tier glass clarity scale aligned 1:1 with Web \`TONE_GLASS_SCHEMA.*.clarity\`
 /// (Clear 0% -> Regular 33% -> Frosted 67% -> Tinted 100%).
 public enum ToneGlassClarity: String, CaseIterable, Sendable {
     case clear
@@ -613,20 +592,34 @@ public enum ToneGlassClarity: String, CaseIterable, Sendable {
 
     public var barBlurRadius: CGFloat {
         switch self {
-        case .clear: return 14
-        case .regular: return 22
-        case .frosted: return 28
-        case .tinted: return 38
+        case .clear: return 10
+        case .regular: return 18
+        case .frosted: return 24
+        case .tinted: return 30
         }
     }
 
     public var saturation: Double {
         switch self {
-        case .clear: return 2.0
-        case .regular: return 1.88
-        case .frosted: return 1.65
+        case .clear: return 1.79
+        case .regular: return 1.7
+        case .frosted: return 2.03
+        case .tinted: return 1.76
+        }
+    }
+
+    /// Dark-mode saturation strictly capped <= 1.50 to prevent neon color bleed.
+    public var darkSaturation: Double {
+        switch self {
+        case .clear: return 1.3
+        case .regular: return 1.45
+        case .frosted: return 1.45
         case .tinted: return 1.35
         }
+    }
+
+    public func saturation(dark: Bool) -> Double {
+        dark ? darkSaturation : saturation
     }
 
     public var tintOpacity: Double {
@@ -692,13 +685,6 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
                                 : .regular.tint(ToneTokens.Colors.controlAccent.opacity(0.28)),
                             in: shape
                         )
-                    case .card:
-                        content.glassEffect(
-                            interactive
-                                ? .regular.tint(ToneTokens.Glass.vesselFill).interactive()
-                                : .regular.tint(ToneTokens.Glass.vesselFill),
-                            in: shape
-                        )
                     case .dialog:
                         content.glassEffect(
                             interactive
@@ -709,32 +695,18 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
                     case .pill:
                         content.glassEffect(
                             interactive
-                                ? .regular.tint(ToneTokens.Glass.regularFill).interactive()
-                                : .regular.tint(ToneTokens.Glass.regularFill),
+                                ? .regular.tint(ToneTokens.Glass.pillFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.pillFill),
                             in: shape
                         )
                     }
                 } else if let tier {
                     switch tier {
-                    case .substrate:
+                    case .bar:
                         content.glassEffect(
                             interactive
-                                ? .regular.tint(ToneTokens.Glass.substrateFill).interactive()
-                                : .regular.tint(ToneTokens.Glass.substrateFill),
-                            in: shape
-                        )
-                    case .vessel:
-                        content.glassEffect(
-                            interactive
-                                ? .regular.tint(ToneTokens.Glass.vesselFill).interactive()
-                                : .regular.tint(ToneTokens.Glass.vesselFill),
-                            in: shape
-                        )
-                    case .lens:
-                        content.glassEffect(
-                            interactive
-                                ? .clear.tint(ToneTokens.Glass.lensFill).interactive()
-                                : .clear.tint(ToneTokens.Glass.lensFill),
+                                ? .regular.tint(ToneTokens.Glass.barFill).interactive()
+                                : .regular.tint(ToneTokens.Glass.barFill),
                             in: shape
                         )
                     case .floating:
@@ -778,7 +750,7 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
             case .regular: return ToneTokens.Glass.regularFill
             }
         }()
-        let material: Material = tier == .substrate
+        let material: Material = tier == .bar
             ? .thickMaterial
             : (style == .elevated ? .regularMaterial : .ultraThinMaterial)
         let rimColor: Color = tier?.borderColor ?? ToneTokens.Glass.rimBorder
@@ -803,7 +775,7 @@ public struct ToneGlassSurfaceModifier<S: InsettableShape>: ViewModifier {
 }
 
 public extension View {
-    /// Applies Tone UI overlay glass on controls, overlays, and focal media cards.
+    /// Applies Tone UI overlay glass strictly on floating chrome, navigation bars & active controls.
     /// Respects \`accessibilityReduceTransparency\` (falling back to opaque popover + strong border)
     /// and uses native hardware \`.glassEffect()\` on iOS 26 / macOS 26+ with clean achromatic fallback.
     func toneGlassSurface<S: InsettableShape>(
@@ -816,7 +788,7 @@ public extension View {
         )
     }
 
-    /// Applies one of the 5 calibrated glass presets (clear / tinted / card / dialog / pill)
+    /// Applies one of the 4 calibrated overlay glass presets (clear / tinted / dialog / pill)
     /// using native iOS 26 / macOS 26 \`.glassEffect()\` aligned with Tone UI overlay glass.
     func toneGlassSurface<S: InsettableShape>(
         preset: ToneLiquidPreset,
@@ -833,7 +805,7 @@ public extension View {
         )
     }
 
-    /// Applies a semantic Tone UI overlay glass tier (substrate / vessel / lens / floating)
+    /// Applies a semantic Tone UI overlay glass tier (bar / floating)
     /// using native iOS 26 / macOS 26 \`.glassEffect()\` with achromatic specular hairline fallback.
     func toneGlassSurface<S: InsettableShape>(
         tier: ToneGlassTier,

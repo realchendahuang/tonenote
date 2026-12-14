@@ -1,5 +1,8 @@
 # Tone UI 官网重构与「系统」全景展示页架构设计文档（对标 Apple HIG 完整版）
 
+> [!NOTE]
+> **历史架构草图（Archival）**：本文记录 `/system` 页面首批重构设计（当时规划 38 个单点模块；现行版本已扩展为 5 大分组 40 项规范，并与 `scripts/site-meta.ts` 全站 468 页纯静态 SSG 联动）。现行规范清单请以 [apps/web/src/components/system/system-topics.ts](../apps/web/src/components/system/system-topics.ts) 与 [scripts/site-meta.ts](../scripts/site-meta.ts) 为准。
+
 > **文档编号**：`06-system-page-architecture.md`  
 > **文档状态**：v2（基于 Apple 中文《人机界面指南》实地全量盘点升级，Markdown 第一真源）  
 > **实地对标基准**：`https://developer.apple.com/cn/design/human-interface-guidelines/`（2026-12 实测抓取全站 6 大板块、102 个主题）  

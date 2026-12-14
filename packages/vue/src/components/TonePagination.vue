@@ -20,9 +20,20 @@ const emit = defineEmits<{
   "update:page": [page: number];
 }>();
 
-const pages = computed(() => {
+const tokens = computed<Array<number | "ellipsis-start" | "ellipsis-end">>(() => {
   const total = Math.max(1, Math.floor(props.totalPages));
-  return Array.from({ length: total }, (_, i) => i + 1);
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const current = Math.min(Math.max(1, props.page), total);
+  const out: Array<number | "ellipsis-start" | "ellipsis-end"> = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) out.push("ellipsis-start");
+  for (let p = start; p <= end; p++) out.push(p);
+  if (end < total - 1) out.push("ellipsis-end");
+  out.push(total);
+  return out;
 });
 
 function goTo(target: number) {
@@ -37,32 +48,64 @@ function goTo(target: number) {
   <nav class="tone-pagination" :aria-label="ariaLabel">
     <button
       type="button"
-      class="tone-pagination-item tone-focus"
+      class="tone-pagination-item tone-pagination-nav tone-focus"
       :disabled="page <= 1"
       :aria-label="prevLabel"
       @click="goTo(page - 1)"
     >
-      ←
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
     </button>
+    <template v-for="tok in tokens" :key="String(tok)">
+      <span
+        v-if="tok === 'ellipsis-start' || tok === 'ellipsis-end'"
+        class="tone-pagination-ellipsis"
+        aria-hidden="true"
+      >
+        …
+      </span>
+      <button
+        v-else
+        type="button"
+        class="tone-pagination-item tone-focus"
+        :aria-current="tok === page ? 'page' : undefined"
+        :data-state="tok === page ? 'active' : 'inactive'"
+        @click="goTo(tok)"
+      >
+        {{ tok }}
+      </button>
+    </template>
     <button
-      v-for="n in pages"
-      :key="n"
       type="button"
-      class="tone-pagination-item tone-focus"
-      :aria-current="n === page ? 'page' : undefined"
-      :data-state="n === page ? 'active' : 'inactive'"
-      @click="goTo(n)"
-    >
-      {{ n }}
-    </button>
-    <button
-      type="button"
-      class="tone-pagination-item tone-focus"
+      class="tone-pagination-item tone-pagination-nav tone-focus"
       :disabled="page >= totalPages"
       :aria-label="nextLabel"
       @click="goTo(page + 1)"
     >
-      →
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m9 18 6-6-6-6" />
+      </svg>
     </button>
   </nav>
 </template>

@@ -1,7 +1,6 @@
-import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
-import { useToneMotionTransition } from "@registry/systems/brands/tone/modules/portal";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
   toneRegistry,
   ToneSpecRenderer,
@@ -17,7 +16,6 @@ import {
 import { createReactParts, useToneAgent } from "@tone-ui/sdk/react";
 import type { Locale } from "@tonenote/core";
 import { ArrowUpRight, Bot, Check, ChevronDown } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
 
@@ -149,9 +147,7 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
         <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           @tone-ui/sdk
         </h3>
-        <ToneBadge tone="neutral" variant="soft">
-          {isZh ? "键盘 + Agent 桥" : "Keyboard + Agent Bridge"}
-        </ToneBadge>
+        <ToneBadge tone="neutral">{isZh ? "键盘 + Agent 桥" : "Keyboard + Agent Bridge"}</ToneBadge>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -167,7 +163,7 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
         </div>
 
         <ToneButton
-          variant="outline"
+          variant="secondary"
           size="sm"
           data-testid="sdk-agent-select-btn"
           onClick={handleAgentAct}
@@ -247,7 +243,7 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
         "release-badge": {
           type: "Badge",
           props: {
-            dot: true,
+            icon: "link",
             tone: {
               $cond: { $state: "/canaryEnabled" },
               $then: "success",
@@ -339,7 +335,6 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
         <ToneBadge
           data-testid="json-render-watch-badge"
           tone={watchEvent.count > 0 ? "ai" : "neutral"}
-          variant="soft"
         >
           <span className="tone-tabular font-sans">
             {watchEvent.count === 0
@@ -361,8 +356,6 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
 export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string }) {
   const isZh = locale === "zh";
   const [pkgTab, setPkgTab] = React.useState<PackageTab>("sdk");
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
 
   const packageTabs: Record<
     PackageTab,
@@ -395,42 +388,16 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
           {isZh ? "Runtime SDK 与生成式界面" : "Runtime SDK & Generative UI"}
         </h2>
 
-        <LayoutGroup id={`ai-sdk-pkg-${groupId}`}>
-          <div
-            role="tablist"
-            aria-label={isZh ? "SDK 安装包" : "SDK package"}
-            className="inline-flex items-center gap-1"
-          >
-            {(["sdk", "json-render"] as const).map((tabId) => {
-              const active = pkgTab === tabId;
-              return (
-                <button
-                  key={tabId}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setPkgTab(tabId)}
-                  className={`tone-touch-target tone-focus tone-pressable relative inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 font-mono text-[13.5px] whitespace-nowrap ${
-                    active
-                      ? "font-medium text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="ai-sdk-pkg-pill"
-                      transition={pillTransition}
-                      style={{ borderRadius: 6 }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{packageTabs[tabId].label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+        <ToneSegmentedControl<PackageTab>
+          ariaLabel={isZh ? "SDK 安装包" : "SDK package"}
+          size="sm"
+          value={pkgTab}
+          onChange={setPkgTab}
+          options={(["sdk", "json-render"] as const).map((tabId) => ({
+            value: tabId,
+            label: <span className="font-mono">{packageTabs[tabId].label}</span>,
+          }))}
+        />
       </div>
 
       {/* Install Command + Artifact Links */}

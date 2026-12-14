@@ -64,6 +64,7 @@
 }
 
 [data-tone-font-size] {
+  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
   --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
   --tone-text-sm: max(calc(var(--tone-ui-font-size) - 2px), 13px);
   --tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);
@@ -277,12 +278,18 @@ textarea,
 }
 
 .tone-card {
+  --tone-card-radius: var(--tone-radius-lg);
+  --tone-card-pad: var(--tone-card-p, 20px);
+  --tone-parent-radius: var(--tone-card-radius);
+  --tone-parent-pad: 4px;
+  --tone-radius-concentric: max(2px, calc(var(--tone-card-radius) - var(--tone-parent-pad, 4px)));
   position: relative;
   isolation: isolate;
   background-color: var(--tone-bg-card);
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
-  border-radius: var(--tone-radius-xl);
+  border-radius: var(--tone-card-radius);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   box-shadow: var(--tone-shadow-card);
   font-feature-settings:
     "cv02" 1,
@@ -292,6 +299,23 @@ textarea,
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-card {
   box-shadow: var(--tone-specular-top), var(--tone-shadow-card);
+}
+
+.tone-card-subtle,
+.tone-card[data-variant="subtle"],
+.tone-card[data-tone-card-subtle="true"] {
+  background-color: var(--tone-bg-subtle);
+  border-color: var(--tone-border-subtle);
+  box-shadow: none;
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  :is(
+    .tone-card-subtle,
+    .tone-card[data-variant="subtle"],
+    .tone-card[data-tone-card-subtle="true"]
+  ) {
+  box-shadow: none;
 }
 
 .tone-hairline {
@@ -469,4 +493,14 @@ textarea,
 
 .tone-input-focus:focus-visible {
   outline: none;
+}
+
+/* Apple Continuous Superellipse Corners Base Fallback (Lives in @layer tone.base so @layer tone.components
+ * and @layer tone.utilities rules like corner-shape: round on circular controls cleanly override it) */
+@supports (corner-shape: squircle) {
+  :where([class*="tone-"], [class*="rounded-"], button, input, select, textarea, dialog),
+  :where([class*="tone-"], [class*="rounded-"])::before,
+  :where([class*="tone-"], [class*="rounded-"])::after {
+    corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  }
 }

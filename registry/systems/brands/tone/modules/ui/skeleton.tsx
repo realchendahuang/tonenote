@@ -5,7 +5,7 @@ import { toneCn } from "../cn";
 
 export interface ToneSkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   rounded?: "sm" | "md" | "lg" | "full";
-  variant?: "default" | "text" | "circle" | "card";
+  variant?: "default" | "text" | "circle";
   lines?: number;
 }
 
@@ -16,7 +16,7 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
   ) {
     const rClass = {
       sm: "rounded-[var(--tone-radius-sm)]",
-      md: "rounded-[var(--tone-radius-sm)]",
+      md: "rounded-[var(--tone-radius-md)]",
       lg: "rounded-[var(--tone-radius-lg)]",
       full: "rounded-full",
     }[rounded];
@@ -53,35 +53,10 @@ export const ToneSkeleton = React.forwardRef<HTMLDivElement, ToneSkeletonProps>(
         <div
           ref={ref}
           aria-hidden="true"
+          data-variant="circle"
           className={toneCn("tone-skeleton h-10 w-10 shrink-0 rounded-full", className)}
           {...rest}
         />
-      );
-    }
-
-    if (variant === "card") {
-      return (
-        <div
-          ref={ref}
-          aria-hidden="true"
-          className={toneCn(
-            "space-y-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4",
-            className
-          )}
-          {...rest}
-        >
-          <div className="flex items-center gap-3">
-            <div className="tone-skeleton h-9 w-9 shrink-0 rounded-full after:opacity-80" />
-            <div className="flex-1 space-y-2">
-              <div className="tone-skeleton h-3.5 w-2/5 rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:60ms]" />
-              <div className="tone-skeleton h-3 w-1/4 rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:120ms]" />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="tone-skeleton h-3 w-full rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:160ms]" />
-            <div className="tone-skeleton h-3 w-4/5 rounded-[var(--tone-radius-sm)] after:opacity-80 after:[animation-delay:220ms]" />
-          </div>
-        </div>
       );
     }
 

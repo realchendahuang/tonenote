@@ -17,8 +17,6 @@ export interface ToneCheckboxProps {
   description?: string;
   /** Physical checkbox size (`"sm"` 14px, `"md"` 16px default, `"lg"` 20px). */
   size?: "sm" | "md" | "lg";
-  /** Optional custom checked fill color (defaults to `--tone-accent`). */
-  accentColor?: string;
   disabled?: boolean;
   haptic?: boolean;
   sound?: boolean;
@@ -36,6 +34,68 @@ export interface ToneCheckboxProps {
   labelClassName?: string;
 }
 
+export interface ToneCheckboxIndicatorProps {
+  checked?: boolean | "indeterminate";
+  size?: "sm" | "md" | "lg";
+  invalid?: boolean;
+  className?: string;
+}
+
+/**
+ * Non-interactive visual checkbox indicator sharing 100% identical geometry and WCAG 3:1
+ * border tokens with `ToneCheckbox`, safe to nest inside `role="option"` or `role="treeitem"` rows.
+ */
+export function ToneCheckboxIndicator({
+  checked = false,
+  size = "md",
+  invalid = false,
+  className = "",
+}: ToneCheckboxIndicatorProps) {
+  const isChecked = checked === true;
+  const isIndeterminate = checked === "indeterminate";
+  const isActive = isChecked || isIndeterminate;
+  const boxSize = size === "sm" ? 14 : size === "lg" ? 20 : 16;
+
+  return (
+    <span
+      aria-hidden="true"
+      data-checked={isChecked ? "true" : undefined}
+      data-indeterminate={isIndeterminate ? "true" : undefined}
+      style={{
+        width: boxSize,
+        height: boxSize,
+      }}
+      className={toneCn(
+        "inline-flex shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+        isActive
+          ? invalid
+            ? "border-[var(--tone-danger-solid)] bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)]"
+            : "border-[var(--tone-accent-solid)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
+          : invalid
+            ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
+            : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]",
+        className
+      )}
+    >
+      {isActive && (
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          {isChecked ? (
+            <path
+              d="M2.4 6.2L4.9 8.7L9.6 3.5"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : (
+            <path d="M2.5 6H9.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          )}
+        </svg>
+      )}
+    </span>
+  );
+}
+
 export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProps>(
   function ToneCheckbox(
     {
@@ -45,7 +105,6 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
       label,
       description,
       size = "md",
-      accentColor,
       disabled: disabledProp,
       haptic = true,
       sound = true,
@@ -103,9 +162,8 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     const isActive = isChecked || isIndeterminate;
 
     const boxSize = size === "sm" ? 14 : size === "lg" ? 20 : 16;
-    const activeBg = hasError
-      ? "var(--tone-danger-solid)"
-      : (accentColor ?? "var(--tone-accent-solid)");
+    const activeBg = hasError ? "var(--tone-danger-solid)" : "var(--tone-accent-solid)";
+    const activeInk = hasError ? "var(--tone-ink-on-danger)" : "var(--tone-ink-on-accent)";
 
     const box = (
       <BaseCheckbox.Root
@@ -135,7 +193,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
             ? {
                 backgroundColor: activeBg,
                 borderColor: activeBg,
-                color: "var(--tone-ink-on-accent)",
+                color: activeInk,
               }
             : undefined),
         }}

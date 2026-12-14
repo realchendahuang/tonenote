@@ -292,13 +292,13 @@ export function isImeComposing(e: React.KeyboardEvent<unknown> | KeyboardEvent):
   return native.isComposing || e.keyCode === 229;
 }
 
-export type ToneGlassTier = "substrate" | "vessel" | "lens" | "floating";
+export type ToneGlassTier = "bar" | "floating";
 export type ToneGlassSurfaceLevel = ToneGlassTier | "none";
 
 const TONE_GLASS_SURFACE_CTX_KEY = Symbol.for("tone-ui.glass-surface-context");
 /**
  * Tracks whether the current subtree sits inside an elevated translucent overlay
- * (`ToneDialog`, `ToneSheet`, `TonePopover`, `ToneGlass` floating) so child controls
+ * (`ToneDialog`, `ToneSheet`, `TonePopover`, `ToneGlass` floating/bar) so child controls
  * adapt their surface contrast cleanly.
  */
 export const ToneGlassSurfaceContext: React.Context<boolean> =
@@ -319,9 +319,9 @@ export const ToneGlassTierContext: React.Context<ToneGlassSurfaceLevel> =
 export interface ToneGlassContextState {
   tier: ToneGlassSurfaceLevel;
   insideGlass: boolean;
+  isInsideBar: boolean;
   isInsideContainer: boolean;
   isInsideFloating: boolean;
-  isInsideLens: boolean;
 }
 
 export function useToneGlassContext(): ToneGlassContextState {
@@ -332,9 +332,358 @@ export function useToneGlassContext(): ToneGlassContextState {
   return {
     tier: resolvedTier,
     insideGlass: resolvedTier !== "none",
-    isInsideContainer: resolvedTier === "substrate" || resolvedTier === "vessel",
+    isInsideBar: resolvedTier === "bar",
+    isInsideContainer: resolvedTier === "bar",
     isInsideFloating: resolvedTier === "floating",
-    isInsideLens: resolvedTier === "lens",
+  };
+}
+
+export interface ToneGlassSurfaceProviderProps {
+  tier?: ToneGlassSurfaceLevel;
+  children: React.ReactNode;
+}
+
+/**
+ * Unified glass surface provider synchronizing `ToneGlassTierContext` and backward-compatible
+ * `ToneGlassSurfaceContext` so overlays nested inside `"bar"` surfaces resolve `"floating"` cleanly.
+ */
+export function ToneGlassSurfaceProvider({
+  tier = "floating",
+  children,
+}: ToneGlassSurfaceProviderProps) {
+  return (
+    <ToneGlassTierContext.Provider value={tier}>
+      <ToneGlassSurfaceContext.Provider value={tier !== "none"}>
+        {children}
+      </ToneGlassSurfaceContext.Provider>
+    </ToneGlassTierContext.Provider>
+  );
+}
+
+export interface TonePillScrubItem<T extends string> {
+  value: T;
+  disabled?: boolean;
+}
+
+export interface TonePillScrubOptions<T extends string> {
+  items: ReadonlyArray<TonePillScrubItem<T>>;
+  activeValue: T | undefined;
+  enabled: boolean;
+  hostRef: React.RefObject<HTMLElement | null>;
+  itemRefs: React.RefObject<Array<HTMLElement | null>>;
+  onSelect: (value: T) => void;
+  glintSelector?: string;
+  thresholdPx?: number;
+  glideBloomMs?: number;
+  glideReleaseMs?: number;
+  scaleMode?: "flat" | "velocity";
+}
+
+export interface TonePillScrubResult {
+  gliding: boolean;
+  isScrubbing: boolean;
+  scrubPillRef: React.RefObject<HTMLSpanElement | null>;
+  initialScrubStyle: React.CSSProperties | undefined;
+  triggerGlideBloom: () => void;
+  shouldSuppressClick: () => boolean;
+  startScrub: (e: React.PointerEvent<HTMLElement>, fallbackEl?: HTMLElement | null) => void;
+  updateGlint: (clientX: number, clientY: number, opacity: string) => void;
+  clearGlint: () => void;
+}
+
+/**
+ * Shared horizontal glass-pill drag-to-scrub & specular-glint controller for
+ * `ToneTabs`, `ToneSegmentedControl`, and `ToneFloatingDock`:
+ * - Zero idle `window` listeners (bound only during active pointer drag)
+ * - Horizontal direction lock paired with `touch-pan-y` so mobile vertical scrolling is never trapped
+ * - Caches item centers on `pointerdown` and updates DOM `transform` directly without 60-120Hz React re-renders
+ * - Strictly deduplicates `onSelect` emissions so `onChange` only fires when the active option actually changes
+ */
+export function useTonePillScrub<T extends string>({
+  items,
+  activeValue,
+  enabled,
+  hostRef,
+  itemRefs,
+  onSelect,
+  glintSelector = "[data-tone-glass-highlight]",
+  thresholdPx = 6,
+  glideBloomMs = 240,
+  glideReleaseMs = 160,
+  scaleMode = "flat",
+}: TonePillScrubOptions<T>): TonePillScrubResult {
+  const [gliding, setGliding] = React.useState(false);
+  const [isScrubbing, setIsScrubbing] = React.useState(false);
+  const scrubPillRef = React.useRef<HTMLSpanElement | null>(null);
+  const initialScrubStyleRef = React.useRef<React.CSSProperties | undefined>(undefined);
+  const glideTimerRef = React.useRef<number | null>(null);
+  const suppressClickUntilRef = React.useRef<number>(0);
+  const prevValueRef = React.useRef<T | undefined>(activeValue);
+
+  const itemsRef = React.useRef(items);
+  itemsRef.current = items;
+  const activeValueRef = React.useRef(activeValue);
+  activeValueRef.current = activeValue;
+  const onSelectRef = React.useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const enabledRef = React.useRef(enabled);
+  enabledRef.current = enabled;
+
+  const dragRef = React.useRef<{
+    active: boolean;
+    moved: boolean;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    pillWidth: number;
+    hostLeft: number;
+    hostWidth: number;
+    centers: Array<{ value: T; center: number }>;
+    lastEmitted: T | undefined;
+    cleanup: (() => void) | null;
+  }>({
+    active: false,
+    moved: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    pillWidth: 0,
+    hostLeft: 0,
+    hostWidth: 0,
+    centers: [],
+    lastEmitted: undefined,
+    cleanup: null,
+  });
+
+  const detachDragListeners = React.useCallback(() => {
+    const cleanup = dragRef.current.cleanup;
+    dragRef.current.cleanup = null;
+    if (cleanup) cleanup();
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      detachDragListeners();
+      if (glideTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(glideTimerRef.current);
+      }
+    };
+  }, [detachDragListeners]);
+
+  const triggerGlideBloom = React.useCallback(() => {
+    if (!enabledRef.current || typeof window === "undefined") return;
+    setGliding(true);
+    if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
+    glideTimerRef.current = window.setTimeout(() => {
+      glideTimerRef.current = null;
+      if (!dragRef.current.active) setGliding(false);
+    }, glideBloomMs);
+  }, [glideBloomMs]);
+
+  React.useEffect(() => {
+    if (prevValueRef.current !== activeValue) {
+      prevValueRef.current = activeValue;
+      if (!dragRef.current.active) {
+        triggerGlideBloom();
+      }
+    }
+  }, [activeValue, triggerGlideBloom]);
+
+  const updateGlint = React.useCallback(
+    (clientX: number, clientY: number, opacity: string) => {
+      if (!enabledRef.current) return;
+      const host = hostRef.current;
+      if (!host) return;
+      const pill = host.querySelector<HTMLElement>(glintSelector);
+      if (!pill) return;
+      const rect = pill.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = Math.max(-20, Math.min(120, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(-20, Math.min(120, ((clientY - rect.top) / rect.height) * 100));
+      pill.style.setProperty("--tone-glint-x", `${x.toFixed(1)}%`);
+      pill.style.setProperty("--tone-glint-y", `${y.toFixed(1)}%`);
+      pill.style.setProperty("--tone-glint-o", opacity);
+    },
+    [glintSelector, hostRef]
+  );
+
+  const clearGlint = React.useCallback(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const pill = host.querySelector<HTMLElement>(glintSelector);
+    if (pill) pill.style.setProperty("--tone-glint-o", "0");
+  }, [glintSelector, hostRef]);
+
+  const shouldSuppressClick = React.useCallback(() => {
+    return Date.now() < suppressClickUntilRef.current;
+  }, []);
+
+  const startScrub = React.useCallback(
+    (e: React.PointerEvent<HTMLElement>, fallbackEl?: HTMLElement | null) => {
+      if (!enabledRef.current || typeof window === "undefined") return;
+      if (e.button !== 0) return;
+      const host = hostRef.current;
+      if (!host) return;
+
+      detachDragListeners();
+
+      const currentItems = itemsRef.current;
+      const currentRefs = itemRefs.current;
+      const activeIdx = currentItems.findIndex((item) => item.value === activeValueRef.current);
+      const activeEl =
+        (activeIdx >= 0 ? currentRefs[activeIdx] : null) ?? fallbackEl ?? e.currentTarget;
+      const hostRect = host.getBoundingClientRect();
+      if (hostRect.width <= 0) return;
+
+      const centers: Array<{ value: T; center: number }> = [];
+      currentItems.forEach((item, idx) => {
+        if (item.disabled) return;
+        const el = currentRefs[idx];
+        if (!el) return;
+        centers.push({
+          value: item.value,
+          center: el.offsetLeft + el.offsetWidth / 2,
+        });
+      });
+
+      const d = dragRef.current;
+      d.active = true;
+      d.moved = false;
+      d.pointerId = e.pointerId;
+      d.startX = e.clientX;
+      d.startY = e.clientY;
+      d.lastX = e.clientX;
+      d.pillWidth = activeEl?.offsetWidth || e.currentTarget.offsetWidth;
+      d.hostLeft = hostRect.left;
+      d.hostWidth = hostRect.width;
+      d.centers = centers;
+      d.lastEmitted = activeValueRef.current;
+
+      const computeTransform = (left: number, stretchX: number): string => {
+        if (scaleMode === "velocity") {
+          const scaleY = 1.24 - (stretchX - 1.1) * 0.4;
+          return `translate3d(${left}px, 0, 0) scale(${stretchX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+        }
+        return `translate3d(${left}px, 0, 0) scale(1.07, 1.14)`;
+      };
+
+      const finish = (cancelled: boolean) => {
+        const wasMoved = d.moved;
+        d.active = false;
+        d.moved = false;
+        detachDragListeners();
+        initialScrubStyleRef.current = undefined;
+        setIsScrubbing(false);
+        if (wasMoved && !cancelled) {
+          suppressClickUntilRef.current = Date.now() + 180;
+          if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
+          glideTimerRef.current = window.setTimeout(() => {
+            glideTimerRef.current = null;
+            setGliding(false);
+          }, glideReleaseMs);
+        } else {
+          setGliding(false);
+        }
+      };
+
+      const onWindowPointerMove = (ev: PointerEvent) => {
+        if (!d.active || ev.pointerId !== d.pointerId) return;
+        const absDx = Math.abs(ev.clientX - d.startX);
+        const absDy = Math.abs(ev.clientY - d.startY);
+        if (!d.moved) {
+          if (absDx < thresholdPx && absDy < thresholdPx) return;
+          // Yield to native vertical page scroll when vertical motion dominates
+          if (absDy > absDx) {
+            finish(true);
+            return;
+          }
+          d.moved = true;
+        }
+
+        const vel = Math.abs(ev.clientX - d.lastX);
+        d.lastX = ev.clientX;
+        const stretchX = scaleMode === "velocity" ? Math.min(1.22, 1.1 + vel * 0.005) : 1.07;
+
+        const maxLeft = Math.max(0, d.hostWidth - d.pillWidth);
+        const clampedLeft = Math.max(
+          0,
+          Math.min(maxLeft, ev.clientX - d.hostLeft - d.pillWidth / 2)
+        );
+        const transform = computeTransform(clampedLeft, stretchX);
+
+        if (scrubPillRef.current) {
+          scrubPillRef.current.style.width = `${d.pillWidth}px`;
+          scrubPillRef.current.style.transform = transform;
+        } else {
+          initialScrubStyleRef.current = {
+            width: `${d.pillWidth}px`,
+            transform,
+            ["--tone-glint-x" as string]: "50%",
+            ["--tone-glint-y" as string]: scaleMode === "velocity" ? "22%" : "25%",
+            ["--tone-glint-o" as string]: "1",
+          };
+          setGliding(true);
+          setIsScrubbing(true);
+        }
+
+        const center = clampedLeft + d.pillWidth / 2;
+        let nearestValue: T | undefined;
+        let minDist = Number.POSITIVE_INFINITY;
+        for (let i = 0; i < d.centers.length; i += 1) {
+          const entry = d.centers[i]!;
+          const dist = Math.abs(center - entry.center);
+          if (dist < minDist) {
+            minDist = dist;
+            nearestValue = entry.value;
+          }
+        }
+        if (nearestValue !== undefined && nearestValue !== d.lastEmitted) {
+          d.lastEmitted = nearestValue;
+          onSelectRef.current(nearestValue);
+        }
+      };
+
+      const onWindowPointerUp = (ev: PointerEvent) => {
+        if (!d.active || ev.pointerId !== d.pointerId) return;
+        finish(false);
+      };
+
+      const onWindowPointerCancel = (ev: PointerEvent) => {
+        if (!d.active || ev.pointerId !== d.pointerId) return;
+        finish(true);
+      };
+
+      const onWindowBlur = () => {
+        if (!d.active) return;
+        finish(true);
+      };
+
+      window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+      window.addEventListener("pointerup", onWindowPointerUp, { passive: true });
+      window.addEventListener("pointercancel", onWindowPointerCancel, { passive: true });
+      window.addEventListener("blur", onWindowBlur);
+      d.cleanup = () => {
+        window.removeEventListener("pointermove", onWindowPointerMove);
+        window.removeEventListener("pointerup", onWindowPointerUp);
+        window.removeEventListener("pointercancel", onWindowPointerCancel);
+        window.removeEventListener("blur", onWindowBlur);
+      };
+    },
+    [detachDragListeners, glideReleaseMs, hostRef, itemRefs, scaleMode, thresholdPx]
+  );
+
+  return {
+    gliding,
+    isScrubbing,
+    scrubPillRef,
+    initialScrubStyle: isScrubbing ? initialScrubStyleRef.current : undefined,
+    triggerGlideBloom,
+    shouldSuppressClick,
+    startScrub,
+    updateGlint,
+    clearGlint,
   };
 }
 

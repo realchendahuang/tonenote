@@ -13,7 +13,12 @@ import {
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { tinykeys, type KeybindingsMap } from "tinykeys";
-import { isToneMotionReduced, ToneLocaleContext, useIsomorphicLayoutEffect } from "./runtime";
+import {
+  isImeComposing,
+  isToneMotionReduced,
+  ToneLocaleContext,
+  useIsomorphicLayoutEffect,
+} from "./runtime";
 
 export {
   isImeComposing,
@@ -21,6 +26,7 @@ export {
   isToneMotionReduced,
   mergeRefs,
   TONE_BREAKPOINTS,
+  ToneGlassSurfaceProvider,
   ToneLocaleContext,
   triggerToneHaptic,
   useIsomorphicLayoutEffect,
@@ -32,7 +38,12 @@ export {
   useToneMediaQuery,
   useToneMotionMode,
   useToneMotionTransition,
+  useTonePillScrub,
   type ToneBreakpointKey,
+  type ToneGlassSurfaceProviderProps,
+  type TonePillScrubItem,
+  type TonePillScrubOptions,
+  type TonePillScrubResult,
   type ToneHapticKind,
 } from "./runtime";
 
@@ -356,17 +367,26 @@ export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null
   };
 }
 
+const TONE_NATIVE_BUTTON_NAMES = new Set(["ToneButton", "ToneCopyButton", "ToneStatefulButton"]);
+
 export function resolveBaseUiButtonTrigger(node: React.ReactNode): {
   render: React.ReactElement;
   nativeButton: boolean;
   children?: React.ReactNode;
 } {
   if (React.isValidElement(node)) {
+    const nodeType = node.type as
+      | string
+      | ((...args: unknown[]) => unknown)
+      | { displayName?: string; name?: string }
+      | null;
+    const typeName =
+      typeof nodeType === "function" || (typeof nodeType === "object" && nodeType !== null)
+        ? ((nodeType as { displayName?: string; name?: string }).displayName ??
+          (nodeType as { name?: string }).name)
+        : undefined;
     const isNativeBtn =
-      node.type === "button" ||
-      (typeof node.type === "object" &&
-        node.type !== null &&
-        (node.type as { displayName?: string }).displayName === "ToneButton");
+      nodeType === "button" || (typeName !== undefined && TONE_NATIVE_BUTTON_NAMES.has(typeName));
     return { render: node, nativeButton: isNativeBtn };
   }
   return { render: <span className="inline-flex" />, nativeButton: false, children: node };
@@ -501,11 +521,24 @@ function emitStackChange() {
   toneStackListeners.forEach((fn) => fn());
 }
 
+function hasOpenFloatingPopup(): boolean {
+  if (typeof document === "undefined") return false;
+  return Boolean(
+    document.querySelector(
+      '[data-tone-floating-popup="true"][data-open], [data-tone-floating-popup="true"][data-starting-style]'
+    )
+  );
+}
+
 function handleGlobalStackKeyDown(e: KeyboardEvent) {
+  if (isImeComposing(e) || e.defaultPrevented) return;
   if (e.key !== "Escape") return;
   if (toneOverlayStack.length === 0) return;
   const top = toneOverlayStack[toneOverlayStack.length - 1];
   if (!top) return;
+  // Let an open floating popup (Select, Popover, Menu, Tooltip, HoverCard) handle Escape first
+  // before a parent modal dialog/sheet intercepts it in capture phase.
+  if (top.kind === "modal" && hasOpenFloatingPopup()) return;
   if (top.onEscape) {
     e.preventDefault();
     e.stopPropagation();
@@ -632,23 +665,25 @@ export function useModalStack(
     };
   }, []);
 
+  const hasEscapeHandler = typeof onEscape === "function";
+
   useIsomorphicLayoutEffect(() => {
     if (!open) return;
     pushOverlayStack({
       id,
       kind,
-      onEscape: () => onEscapeRef.current?.(),
+      onEscape: hasEscapeHandler ? () => onEscapeRef.current?.() : undefined,
     });
     return () => {
       removeOverlayStack(id);
     };
-  }, [open, id, kind]);
+  }, [open, id, kind, hasEscapeHandler]);
 
   React.useEffect(() => {
     if (open) {
-      updateOverlayStackHandler(id, () => onEscapeRef.current?.());
+      updateOverlayStackHandler(id, hasEscapeHandler ? () => onEscapeRef.current?.() : undefined);
     }
-  }, [open, id]);
+  }, [open, id, hasEscapeHandler]);
 
   const pos = getStackPosition(id);
   const fallbackBaseZ = kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE;
@@ -673,17 +708,96 @@ const FOCUSABLE_SELECTOR = [
   "textarea:not([disabled])",
   'input:not([disabled]):not([type="hidden"])',
   "select:not([disabled])",
+  "summary",
+  "audio[controls]",
+  "video[controls]",
+  '[contenteditable]:not([contenteditable="false"])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(",");
 
+function isVisibleAndFocusable(el: HTMLElement, boundary: HTMLElement): boolean {
+  if (el.getAttribute("aria-hidden") === "true") return false;
+  if (el.hasAttribute("inert") || Boolean(el.closest("[inert]"))) return false;
+  let current: HTMLElement | null = el;
+  while (current) {
+    if (current.hidden || current.hasAttribute("inert")) return false;
+    const style = window.getComputedStyle(current);
+    if (style.display === "none" || style.visibility === "hidden") return false;
+    if (current === boundary) break;
+    current = current.parentElement;
+  }
+  return true;
+}
+
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
   const nodes = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-  return nodes.filter((el) => {
-    if (el.getAttribute("aria-hidden") === "true") return false;
-    const style = window.getComputedStyle(el);
-    if (style.display === "none" || style.visibility === "hidden") return false;
-    return true;
-  });
+  return nodes.filter((el) => isVisibleAndFocusable(el, container));
+}
+
+interface BackgroundInertRecord {
+  count: number;
+  prevInert: boolean;
+  prevAriaHidden: string | null;
+}
+
+const toneBackgroundInertMap = new WeakMap<Element, BackgroundInertRecord>();
+const INERT_SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEMPLATE", "LINK", "META"]);
+
+function acquireBackgroundInert(panel: HTMLElement): () => void {
+  if (typeof document === "undefined" || !document.body.contains(panel)) {
+    return () => {};
+  }
+  let topAncestor: HTMLElement | null = panel;
+  while (topAncestor && topAncestor.parentElement !== document.body) {
+    topAncestor = topAncestor.parentElement;
+  }
+  if (!topAncestor) return () => {};
+
+  const locked: HTMLElement[] = [];
+  for (const child of Array.from(document.body.children)) {
+    if (!(child instanceof HTMLElement)) continue;
+    if (child === topAncestor || child.contains(panel)) continue;
+    if (INERT_SKIP_TAGS.has(child.tagName)) continue;
+    if (
+      child.getAttribute("data-tone-portal-layer") === "true" ||
+      child.hasAttribute("data-base-ui-portal")
+    ) {
+      continue;
+    }
+    const existing = toneBackgroundInertMap.get(child);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      toneBackgroundInertMap.set(child, {
+        count: 1,
+        prevInert: child.inert,
+        prevAriaHidden: child.getAttribute("aria-hidden"),
+      });
+      child.inert = true;
+      child.setAttribute("aria-hidden", "true");
+    }
+    locked.push(child);
+  }
+
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    for (const el of locked) {
+      const rec = toneBackgroundInertMap.get(el);
+      if (!rec) continue;
+      rec.count -= 1;
+      if (rec.count <= 0) {
+        toneBackgroundInertMap.delete(el);
+        el.inert = rec.prevInert;
+        if (rec.prevAriaHidden === null) {
+          el.removeAttribute("aria-hidden");
+        } else {
+          el.setAttribute("aria-hidden", rec.prevAriaHidden);
+        }
+      }
+    }
+  };
 }
 
 /**
@@ -691,6 +805,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
  * - Saves & restores trigger focus on close
  * - Auto-focuses inside panel without overriding explicit `autoFocus`
  * - Enforces `Tab` / `Shift+Tab` focus trap on top-of-stack dialog
+ * - Ref-counted background sibling `inert` + `aria-hidden` shielding
  * - Ref-counted body scroll lock with scrollbar-width compensation
  * - Top-of-stack Escape interception via `useModalStack`
  */
@@ -700,6 +815,7 @@ export function useDialogA11y(
   onClose: () => void,
   options?: {
     lockScroll?: boolean;
+    inertBackground?: boolean;
     restoreFocus?: boolean;
     closeOnEscape?: boolean;
     /** Delay (ms) before restoring body scroll so exit transitions never cause scrollbar layout jump (default `160`; `0` under reduced/instant motion). */
@@ -707,13 +823,11 @@ export function useDialogA11y(
   }
 ): { id: string; isTop: boolean; zIndex: number } {
   const lockScroll = options?.lockScroll ?? true;
+  const inertBackground = options?.inertBackground ?? lockScroll;
   const restoreFocus = options?.restoreFocus ?? true;
   const closeOnEscape = options?.closeOnEscape ?? true;
   const unlockDelayMs = options?.unlockDelayMs ?? 160;
-  const handleEscape = React.useCallback(() => {
-    if (closeOnEscape) onClose();
-  }, [closeOnEscape, onClose]);
-  const stack = useModalStack(open, handleEscape, "modal");
+  const stack = useModalStack(open, closeOnEscape ? onClose : undefined, "modal");
   const prevFocusRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
@@ -722,9 +836,17 @@ export function useDialogA11y(
 
     if (lockScroll) acquireBodyScrollLock();
 
+    let releaseInert: (() => void) | null = null;
+    if (inertBackground && panelRef.current) {
+      releaseInert = acquireBackgroundInert(panelRef.current);
+    }
+
     const rafId = window.requestAnimationFrame(() => {
       const panel = panelRef.current;
       if (!panel) return;
+      if (inertBackground && !releaseInert) {
+        releaseInert = acquireBackgroundInert(panel);
+      }
       const active = document.activeElement;
       if (active && panel.contains(active)) return;
       const focusables = getFocusableElements(panel);
@@ -738,6 +860,8 @@ export function useDialogA11y(
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      releaseInert?.();
+      releaseInert = null;
       if (lockScroll) releaseBodyScrollLock(unlockDelayMs);
       if (restoreFocus) {
         const prev = prevFocusRef.current;
@@ -748,7 +872,7 @@ export function useDialogA11y(
         }
       }
     };
-  }, [open, panelRef, lockScroll, restoreFocus, unlockDelayMs]);
+  }, [open, panelRef, lockScroll, inertBackground, restoreFocus, unlockDelayMs]);
 
   React.useEffect(() => {
     if (!open || !stack.isTop) return;

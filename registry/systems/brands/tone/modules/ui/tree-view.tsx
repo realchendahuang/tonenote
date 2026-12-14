@@ -2,20 +2,16 @@
 
 import { FileIcon } from "@react-symbols/icons/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Check, ChevronRight, Minus } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { ChevronRight } from "lucide-react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconFolder } from "../icons";
-import {
-  resolveToneTransition,
-  TONE_DURATIONS,
-  TONE_EASE_DRAWER,
-  TONE_EXIT_TRANSITION,
-  TONE_SPRING_SNAPPY,
-} from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../runtime";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
+import { ToneCheckbox } from "./checkbox";
+import { ToneCollapse } from "./presence";
 
 /**
  * 6. ToneTreeView — General-purpose & IDE file tree with custom icons, controlled expansion,
@@ -100,13 +96,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
   ) {
     const isZh = useToneLocale(localeProp) === "zh";
     const motionMode = useToneMotionMode();
-    const reduced = motionMode !== "normal";
     const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
-    const branchEnterTx = resolveToneTransition(
-      { duration: TONE_DURATIONS.panel, ease: TONE_EASE_DRAWER },
-      motionMode
-    );
-    const branchExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
 
     // Preserve monospace IDE file-tree styling by default when nodes specify `kind: "folder"|"file"`.
     const resolvedVariant: "default" | "files" =
@@ -210,7 +200,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
       node: ToneTreeNode,
       parentId: string | null
     ) => {
-      if (e.target !== e.currentTarget) return;
+      if (e.target !== e.currentTarget || isImeComposing(e)) return;
       const idx = visibleEntries.findIndex((entry) => entry.node.id === node.id);
       if (idx < 0) return;
 
@@ -341,7 +331,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                 <motion.span
                   layoutId={`${treeId}-sel`}
                   transition={springTx}
-                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                  className="tone-nav-item-active pointer-events-none absolute inset-0"
                 />
               )}
               {isHovered && !isSelected && (
@@ -366,24 +356,23 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
 
                 {checkable && (
                   <span
-                    aria-hidden="true"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleCheckNode(node);
-                    }}
-                    className={toneCn(
-                      "inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
-                      checkState !== "unchecked"
-                        ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                        : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
-                    )}
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="inline-flex shrink-0"
                   >
-                    {checkState === "checked" && (
-                      <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />
-                    )}
-                    {checkState === "indeterminate" && (
-                      <Minus size={10} strokeWidth={1.75} absoluteStrokeWidth />
-                    )}
+                    <ToneCheckbox
+                      checked={
+                        checkState === "checked"
+                          ? true
+                          : checkState === "indeterminate"
+                            ? "indeterminate"
+                            : false
+                      }
+                      disabled={node.disabled}
+                      onCheckedChange={() => toggleCheckNode(node)}
+                      aria-label={node.label}
+                      locale={localeProp}
+                    />
                   </span>
                 )}
 
@@ -430,34 +419,18 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
               )}
             </div>
 
-            <AnimatePresence initial={false}>
-              {isBranch && isOpen && node.children && node.children.length > 0 && (
-                <motion.div
-                  key={`${node.id}-branch`}
-                  role="group"
-                  initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={
-                    reduced
-                      ? { opacity: 0, transition: branchExitTx }
-                      : {
-                          height: 0,
-                          opacity: 0,
-                          transition: branchExitTx,
-                        }
-                  }
-                  transition={branchEnterTx}
-                  className="relative overflow-hidden"
-                >
+            {isBranch && node.children && node.children.length > 0 && (
+              <ToneCollapse open={isOpen} unmountOnExit>
+                <div role="group" className="relative">
                   <span
                     aria-hidden="true"
                     style={{ left: `${depth * 14 + 13}px` }}
                     className="pointer-events-none absolute top-0.5 bottom-1.5 w-px bg-[var(--tone-border-subtle)]"
                   />
                   {renderNodes(node.children, depth + 1, node.id)}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </ToneCollapse>
+            )}
           </div>
         );
       });
@@ -537,7 +510,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   className={toneCn(
                     "tone-pressable tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] py-1.5 pr-2.5 text-left text-[length:var(--tone-text-caption)]",
                     isSelected
-                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                      ? "tone-nav-item-active"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     node.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
@@ -561,24 +534,23 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                     )}
                     {checkable && (
                       <span
-                        aria-hidden="true"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleCheckNode(node);
-                        }}
-                        className={toneCn(
-                          "inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
-                          checkState !== "unchecked"
-                            ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                            : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]"
-                        )}
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        className="inline-flex shrink-0"
                       >
-                        {checkState === "checked" && (
-                          <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />
-                        )}
-                        {checkState === "indeterminate" && (
-                          <Minus size={10} strokeWidth={1.75} absoluteStrokeWidth />
-                        )}
+                        <ToneCheckbox
+                          checked={
+                            checkState === "checked"
+                              ? true
+                              : checkState === "indeterminate"
+                                ? "indeterminate"
+                                : false
+                          }
+                          disabled={node.disabled}
+                          onCheckedChange={() => toggleCheckNode(node)}
+                          aria-label={node.label}
+                          locale={localeProp}
+                        />
                       </span>
                     )}
                     {node.icon !== undefined ? (
@@ -646,10 +618,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
           }
           aria-multiselectable={checkable || undefined}
           onMouseLeave={() => setHoveredId(null)}
-          className={toneCn(
-            "space-y-0.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5",
-            className
-          )}
+          className={toneCn("space-y-0.5", className)}
           {...rest}
         >
           {shouldVirtualize ? renderVirtualRows() : renderNodes(nodes, 0, null)}

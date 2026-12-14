@@ -1,8 +1,6 @@
-import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
-import { useToneMotionTransition } from "@registry/systems/brands/tone/modules/portal";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import type { Locale, ToneComponentContract } from "@tonenote/core";
 import { Check, Copy } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
@@ -272,8 +270,6 @@ export function SiteInstallCommand({
 }) {
   const [pm, setPm] = usePackageManagerPreference("pnpm");
   const [fw, setFw] = useFrameworkPreference("react");
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
 
   const origin = React.useMemo(() => {
     try {
@@ -283,7 +279,8 @@ export function SiteInstallCommand({
     }
   }, [registryUrl]);
 
-  const showFrameworkTabs = Boolean(componentSlug);
+  const hasCrossFrameworkContract = Boolean(componentSlug && contract);
+  const showFrameworkTabs = hasCrossFrameworkContract;
   const effectiveFw: FrameworkTab = showFrameworkTabs ? fw : "react";
   const hasVueAdapter = contract?.frameworks.vue === "adapter";
 
@@ -320,90 +317,57 @@ export function SiteInstallCommand({
     <div
       className={`min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ${className}`}
     >
-      <div className="flex min-h-10 flex-wrap items-stretch gap-2 border-b border-[var(--tone-border)] px-3">
+      <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
         {showFrameworkTabs ? (
-          <LayoutGroup id={`site-install-fw-${groupId}`}>
-            <div
-              role="tablist"
-              aria-label={locale === "zh" ? "目标框架" : "Framework"}
-              className="inline-flex items-stretch gap-1"
-            >
-              {FRAMEWORKS.map((item) => {
-                const active = item.id === effectiveFw;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFw(item.id)}
-                    className={`tone-focus relative inline-flex h-10 cursor-pointer items-center gap-1.5 px-2 font-mono text-[12.5px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                      active
-                        ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                    }`}
-                  >
-                    <span className="relative z-10">{item.label}</span>
-                    {item.id === "vue" && !hasVueAdapter ? (
-                      <span className="relative z-10 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 font-sans text-[12px] font-normal text-[var(--tone-ink-muted)]">
-                        CSS Recipe
-                      </span>
-                    ) : null}
-                    {active ? (
-                      <motion.span
-                        layoutId="site-install-fw-underline"
-                        transition={pillTransition}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[var(--tone-ink)]"
-                      />
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
+          <ToneSegmentedControl<FrameworkTab>
+            ariaLabel={locale === "zh" ? "目标框架" : "Framework"}
+            size="sm"
+            value={effectiveFw}
+            onChange={setFw}
+            options={FRAMEWORKS.map((item) => ({
+              value: item.id,
+              label: (
+                <span className="inline-flex items-center gap-1.5 font-mono text-[12.5px]">
+                  <span>{item.label}</span>
+                  {item.id === "vue" && !hasVueAdapter ? (
+                    <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 font-sans text-[12px] font-normal text-[var(--tone-ink-muted)]">
+                      {locale === "zh" ? "CSS 配方" : "CSS Recipe"}
+                    </span>
+                  ) : null}
+                </span>
+              ),
+            }))}
+          />
         ) : null}
 
         {showFrameworkTabs && isTerminalCmd ? (
           <span aria-hidden="true" className="mx-1 my-auto h-3.5 w-px bg-[var(--tone-border)]" />
         ) : null}
 
+        {!showFrameworkTabs && componentSlug ? (
+          <span
+            title={
+              locale === "zh"
+                ? "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk"
+                : "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
+            }
+            className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[12px] text-[var(--tone-ink-secondary)]"
+          >
+            {locale === "zh" ? "React 19 · 无头 SDK" : "React 19 · Headless SDK"}
+          </span>
+        ) : null}
+
         {isTerminalCmd ? (
-          <LayoutGroup id={`site-install-${groupId}`}>
-            <div
-              role="tablist"
-              aria-label={locale === "zh" ? "包管理器" : "Package manager"}
-              className="inline-flex items-stretch gap-1"
-            >
-              {PACKAGE_MANAGERS.map((item) => {
-                const active = item === pm;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setPm(item)}
-                    className={`tone-focus relative inline-flex h-10 cursor-pointer items-center px-1.5 font-mono text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                      active
-                        ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                    }`}
-                  >
-                    <span className="relative z-10">{item}</span>
-                    {active ? (
-                      <motion.span
-                        layoutId="site-install-pm-underline"
-                        transition={pillTransition}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute right-1.5 bottom-0 left-1.5 h-[2px] rounded-full bg-[var(--tone-ink)]"
-                      />
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
+          <ToneSegmentedControl<PackageManager>
+            ariaLabel={locale === "zh" ? "包管理器" : "Package manager"}
+            size="sm"
+            value={pm}
+            onChange={setPm}
+            options={PACKAGE_MANAGERS.map((item) => ({
+              value: item,
+              label: <span className="font-mono">{item}</span>,
+            }))}
+          />
         ) : null}
 
         <SiteCopyButton text={cmd} locale={locale} className="my-auto ml-auto" />

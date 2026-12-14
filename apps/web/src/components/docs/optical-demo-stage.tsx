@@ -3,14 +3,12 @@ import {
   resolveToneGlassOptics,
   type ToneGlassClarity,
 } from "@registry/systems/brands/tone/modules/glass";
-import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
-import {
-  useToneMotionMode,
-  useToneMotionTransition,
-} from "@registry/systems/brands/tone/modules/portal";
+import { useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 
 export type OpticalPlaneMode = "architectural" | "obsidian";
@@ -151,110 +149,75 @@ export function AppleGlassSlider({
   locale: Locale;
 }) {
   const isZh = locale === "zh";
-  const [dragging, setDragging] = React.useState(false);
-  const optics = React.useMemo(() => resolveToneGlassOptics(value), [value]);
-  const activeLabel = isZh
-    ? GLASS_CLARITY_LABELS[optics.clarity].zh
-    : GLASS_CLARITY_LABELS[optics.clarity].en;
+  const marks = React.useMemo(
+    () =>
+      TONE_GLASS_CLARITY_STOPS.map((stop) => ({
+        value: stop.frost,
+        label: isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en,
+      })),
+    [isZh]
+  );
 
   return (
     <div
       className={[
-        "flex items-center gap-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2",
+        "flex items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2",
         disabled ? "opacity-45" : "",
-      ].join(" ")}
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
-      <button
-        type="button"
+      <ToneButton
+        variant="ghost"
+        size="icon-sm"
         disabled={disabled}
         onClick={() => onChange(0)}
         aria-label={isZh ? "设为清透 (Clear)" : "Set Clear (0%)"}
         title={isZh ? "清透 Clear" : "Clear"}
-        className="tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed"
+        className="shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
       >
         <GlassClarityIcon filled={false} />
-      </button>
+      </ToneButton>
 
-      <div className="relative flex-1 pt-2 pb-4">
-        <div className="relative h-1.5 w-full rounded-full bg-[var(--tone-bg-muted)]">
-          <div
-            style={{ width: `${value}%` }}
-            className="h-full rounded-full bg-[var(--tone-accent)]"
-          />
-          <div
-            style={{ left: `calc(${value}% - ${(value / 100) * 26}px)` }}
-            data-dragging={dragging && !disabled ? "true" : undefined}
-            aria-hidden="true"
-            className={[
-              "tone-slider-thumb pointer-events-none absolute top-1/2 h-[18px] w-[26px] -translate-y-1/2 rounded-full transition-transform duration-[var(--tone-dur-micro)]",
-              dragging && !disabled ? "scale-110 border-[var(--tone-accent)]" : "",
-            ].join(" ")}
-          />
-        </div>
-
-        <input
-          type="range"
+      <div className="min-w-0 flex-1 px-1">
+        <ToneSlider
+          value={value}
+          onValueChange={onChange}
           min={0}
           max={100}
           step={1}
-          value={value}
+          tone="accent"
+          showValue={false}
           disabled={disabled}
-          onPointerDown={() => {
-            if (!disabled) setDragging(true);
-          }}
-          onPointerUp={() => setDragging(false)}
-          onPointerCancel={() => setDragging(false)}
-          onBlur={() => setDragging(false)}
-          onChange={(e) => onChange(Number(e.target.value))}
+          locale={locale}
+          marks={marks}
           aria-label={isZh ? "通透度调节" : "Surface clarity"}
-          aria-valuetext={`${activeLabel} ${value}%`}
-          className="absolute inset-x-0 top-0 h-8 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+          formatValue={(v) => {
+            const c = resolveToneGlassOptics(v).clarity;
+            const lbl = isZh ? GLASS_CLARITY_LABELS[c].zh : GLASS_CLARITY_LABELS[c].en;
+            return `${lbl} · ${v}%`;
+          }}
         />
-
-        <div className="pointer-events-none absolute inset-x-[13px] bottom-0 flex items-center justify-between">
-          {TONE_GLASS_CLARITY_STOPS.map((stop) => {
-            const isActive = !disabled && Math.abs(value - stop.frost) <= 6;
-            return (
-              <button
-                key={stop.id}
-                type="button"
-                disabled={disabled}
-                onClick={() => onChange(stop.frost)}
-                aria-label={
-                  isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en
-                }
-                className="tone-focus pointer-events-auto flex h-3.5 w-3.5 cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed"
-              >
-                <span
-                  className={[
-                    "block rounded-full transition-colors duration-[var(--tone-dur-micro)]",
-                    isActive
-                      ? "h-1.5 w-1.5 bg-[var(--tone-accent)]"
-                      : "h-1 w-1 bg-[var(--tone-border-hover)]",
-                  ].join(" ")}
-                />
-              </button>
-            );
-          })}
-        </div>
       </div>
 
-      <button
-        type="button"
+      <ToneButton
+        variant="ghost"
+        size="icon-sm"
         disabled={disabled}
         onClick={() => onChange(100)}
         aria-label={isZh ? "设为柔雾 (Tinted)" : "Set Tinted (100%)"}
         title={isZh ? "柔雾 Tinted" : "Tinted"}
-        className="tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed"
+        className="shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
       >
         <GlassClarityIcon filled />
-      </button>
+      </ToneButton>
     </div>
   );
 }
 
 export interface OpticalDemoStageRenderState {
   frost: number;
+  clarity: ToneGlassClarity;
   planeMode: OpticalPlaneMode;
   tone: "auto" | "dark" | "light";
   scrollTop: number;
@@ -334,8 +297,6 @@ export function OpticalDemoStage({
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const isHostDark = useHostDarkMode(stageRef);
   const motionMode = useToneMotionMode();
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
 
   const optics = React.useMemo(() => resolveToneGlassOptics(frost), [frost]);
   const effectivePlaneMode: OpticalPlaneMode =
@@ -353,6 +314,7 @@ export function OpticalDemoStage({
 
   const renderState: OpticalDemoStageRenderState = {
     frost,
+    clarity: optics.clarity,
     planeMode: effectivePlaneMode,
     tone,
     scrollTop,
@@ -364,87 +326,38 @@ export function OpticalDemoStage({
     <div ref={stageRef} className={["w-full max-w-xl min-w-0 space-y-3", className].join(" ")}>
       {showControls ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <LayoutGroup id={`optical-plane-${groupId}`}>
-            <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-              {(
-                [
-                  { id: "architectural", zh: "浅色舞台", en: "Light" },
-                  { id: "obsidian", zh: "深色舞台", en: "Dark" },
-                ] as const
-              ).map((opt) => {
-                const active = effectivePlaneMode === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setPlaneModeOverride(opt.id)}
-                    className={[
-                      "tone-focus tone-pressable relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium",
-                      active
-                        ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="optical-plane-pill"
-                        transition={pillTransition}
-                        style={{ borderRadius: 6 }}
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                      />
-                    ) : null}
-                    <span className="relative z-10">{isZh ? opt.zh : opt.en}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
+          <ToneSegmentedControl<OpticalPlaneMode>
+            size="sm"
+            locale={locale}
+            ariaLabel={isZh ? "舞台明暗" : "Stage polarity"}
+            value={effectivePlaneMode}
+            onChange={setPlaneModeOverride}
+            options={[
+              { value: "architectural", label: isZh ? "浅色舞台" : "Light" },
+              { value: "obsidian", label: isZh ? "深色舞台" : "Dark" },
+            ]}
+          />
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <LayoutGroup id={`optical-clarity-${groupId}`}>
-              <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-                {TONE_GLASS_CLARITY_STOPS.map((stop) => {
-                  const active = optics.clarity === stop.id;
-                  return (
-                    <button
-                      key={stop.id}
-                      type="button"
-                      onClick={() => setFrost(stop.frost)}
-                      className={[
-                        "tone-focus tone-pressable relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] font-medium",
-                        active
-                          ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                      ].join(" ")}
-                    >
-                      {active ? (
-                        <motion.span
-                          layoutId="optical-clarity-pill"
-                          transition={pillTransition}
-                          style={{ borderRadius: 6 }}
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                        />
-                      ) : null}
-                      <span className="relative z-10">
-                        {isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </LayoutGroup>
+            <ToneSegmentedControl<ToneGlassClarity>
+              size="sm"
+              locale={locale}
+              ariaLabel={isZh ? "玻璃通透度" : "Glass clarity"}
+              value={optics.clarity}
+              onChange={(nextClarity) => {
+                const match = TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === nextClarity);
+                if (match) setFrost(match.frost);
+              }}
+              options={TONE_GLASS_CLARITY_STOPS.map((stop) => ({
+                value: stop.id,
+                label: isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en,
+              }))}
+            />
             {scrollable ? (
-              <button
-                type="button"
-                onClick={triggerScrollDemo}
-                className="tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] font-medium text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-              >
+              <ToneButton variant="secondary" size="sm" onClick={triggerScrollDemo}>
                 <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{isZh ? "滚动预览" : "Scroll"}</span>
-              </button>
+              </ToneButton>
             ) : null}
           </div>
         </div>
@@ -452,6 +365,7 @@ export function OpticalDemoStage({
 
       <div
         data-tone-mode={isObsidian ? "dark" : "light"}
+        data-tone-glass-clarity={optics.clarity === "regular" ? undefined : optics.clarity}
         style={forceLightInsideDarkHost ? LIGHT_STAGE_OVERRIDE_STYLE : undefined}
         className={[
           isObsidian ? "dark" : "",
@@ -501,7 +415,7 @@ export function OpticalDemoStage({
                     />
                   ))}
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
+                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2">
                   <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">SLA</div>
                   <div className="tone-tabular text-[14px] font-semibold text-[var(--tone-ink)]">
                     99.99%
@@ -511,15 +425,15 @@ export function OpticalDemoStage({
 
               {/* Restrained monochrome + single accent metric trio (high contrast for glass blur legibility) */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
+                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
                   <div className="font-mono text-[13px] opacity-80">HKG-01</div>
                   <div className="tone-tabular mt-0.5 text-[14px] font-semibold">18 ms</div>
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
+                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-accent)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
                   <div className="font-mono text-[13px] opacity-90">NRT-04</div>
                   <div className="tone-tabular mt-0.5 text-[14px] font-semibold">99.98%</div>
                 </div>
-                <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+                <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
                   <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">SIN-02</div>
                   <div className="tone-tabular mt-0.5 text-[14px] font-semibold text-[var(--tone-ink)]">
                     24 ms
@@ -532,7 +446,7 @@ export function OpticalDemoStage({
                 {STAGE_NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]"
+                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]"
                   >
                     <span className="flex items-center gap-2 font-mono text-[13px] text-[var(--tone-ink)]">
                       <span

@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   isDynamicExpression,
   isPlainObject,
+  MAX_RENDER_NODES,
+  MAX_SPEC_DEPTH,
   normalizeActionTrigger,
   type ToneSpec,
 } from "./spec.ts";
@@ -201,17 +203,50 @@ const FORBIDDEN_PROP_KEYS = new Set([
 
 const EVENT_HANDLER_PROP_RE = /^on[A-Z]/;
 const URL_PROP_KEYS = new Set(["href", "src", "action", "formAction", "to", "url"]);
-const DANGEROUS_URL_RE = /^\s*(?:(?:javascript|vbscript)\s*:|data\s*:\s*text\/html\b)/i;
+const ALLOWED_URL_SCHEME_RE = /^(?:https?|mailto|tel):/i;
+const SAFE_RELATIVE_URL_RE = /^(?:\/(?!\/)|#|\.\.?\/)/;
+
+function stripAsciiControlChars(raw: string): string {
+  let out = "";
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code > 0x1f && code !== 0x7f) {
+      out += raw[i];
+    }
+  }
+  return out;
+}
+
+/**
+ * Strict allowlist URL validator: strips ASCII control characters (`\u0000-\u001f`, `\u007f`)
+ * before checking so browser-stripped control characters (e.g. `java\tscript:`) cannot bypass,
+ * and allows only `https:`, `http:`, `mailto:`, `tel:`, and relative paths (`/`, `#`, `./`, `../`).
+ */
+export function isSafeCatalogUrl(raw: string): boolean {
+  const normalized = stripAsciiControlChars(raw).trim();
+  if (normalized.length === 0) return true;
+  if (SAFE_RELATIVE_URL_RE.test(normalized)) return true;
+  return ALLOWED_URL_SCHEME_RE.test(normalized);
+}
 
 /**
  * Recursively scans a raw JSON prop object for forbidden/unsafe keys
  * (`dangerouslySetInnerHTML`, `on*` inline handlers, `__proto__`, `constructor`,
- * `prototype`, `render`, `asChild`, or dangerous `javascript:` URLs).
+ * `prototype`, `render`, `asChild`, non-allowlisted URL schemes, or excessive nesting depth).
  */
-export function findForbiddenPropViolation(value: unknown, path = ""): string | null {
+export function findForbiddenPropViolation(
+  value: unknown,
+  path = "",
+  depth = 0,
+  maxDepth: number = MAX_SPEC_DEPTH
+): string | null {
+  if (depth > maxDepth) {
+    return `Maximum prop nesting depth exceeded (limit: ${maxDepth}) at "${path || "(root)"}".`;
+  }
+
   if (Array.isArray(value)) {
     for (let i = 0; i < value.length; i++) {
-      const hit = findForbiddenPropViolation(value[i], `${path}[${i}]`);
+      const hit = findForbiddenPropViolation(value[i], `${path}[${i}]`, depth + 1, maxDepth);
       if (hit) return hit;
     }
     return null;
@@ -230,25 +265,108 @@ export function findForbiddenPropViolation(value: unknown, path = ""): string | 
       return `Inline event prop "${keyPath}" is blocked; declare events under element.on instead.`;
     }
     const entry = value[key];
-    if (URL_PROP_KEYS.has(key) && typeof entry === "string" && DANGEROUS_URL_RE.test(entry)) {
+    if (URL_PROP_KEYS.has(key) && typeof entry === "string" && !isSafeCatalogUrl(entry)) {
       return `Unsafe URL scheme in prop "${keyPath}" is blocked by catalog security policy.`;
     }
-    const nested = findForbiddenPropViolation(entry, keyPath);
+    const nested = findForbiddenPropViolation(entry, keyPath, depth + 1, maxDepth);
     if (nested) return nested;
   }
 
   return null;
 }
 
-function containsDynamicExpression(value: unknown): boolean {
+function containsDynamicExpression(value: unknown, depth = 0): boolean {
+  if (depth > MAX_SPEC_DEPTH) return false;
   if (isDynamicExpression(value)) return true;
   if (Array.isArray(value)) {
-    return value.some(containsDynamicExpression);
+    return value.some((item) => containsDynamicExpression(item, depth + 1));
   }
   if (isPlainObject(value)) {
-    return Object.values(value).some(containsDynamicExpression);
+    return Object.values(value).some((item) => containsDynamicExpression(item, depth + 1));
   }
   return false;
+}
+
+interface ZodLikeDef {
+  readonly type?: string;
+  readonly innerType?: z.core.$ZodType;
+  readonly element?: z.core.$ZodType;
+  readonly shape?: Record<string, z.core.$ZodType>;
+}
+
+function getZodDef(schema: z.core.$ZodType): ZodLikeDef | undefined {
+  return (schema as { _zod?: { def?: ZodLikeDef } })._zod?.def;
+}
+
+function unwrapSchema(schema: z.core.$ZodType): z.core.$ZodType {
+  let current = schema;
+  for (let i = 0; i < 8; i += 1) {
+    const def = getZodDef(current);
+    if (
+      def &&
+      (def.type === "optional" || def.type === "nullable" || def.type === "default") &&
+      def.innerType
+    ) {
+      current = def.innerType;
+      continue;
+    }
+    break;
+  }
+  return current;
+}
+
+function validateDynamicAwareField(
+  fieldSchema: z.core.$ZodType,
+  value: unknown,
+  fieldPath: string,
+  issues: string[],
+  depth = 0
+): void {
+  if (depth > MAX_SPEC_DEPTH) {
+    issues.push(`${fieldPath}: Maximum prop nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}).`);
+    return;
+  }
+  if (isDynamicExpression(value)) return;
+  if (!containsDynamicExpression(value)) {
+    const parsedField = z.safeParse(fieldSchema, value);
+    if (!parsedField.success) {
+      for (const issue of parsedField.error.issues) {
+        const subPath = issue.path.length > 0 ? `${fieldPath}.${issue.path.join(".")}` : fieldPath;
+        issues.push(`${subPath}: ${issue.message}`);
+      }
+    }
+    return;
+  }
+
+  const innerDef = getZodDef(unwrapSchema(fieldSchema));
+  if (innerDef?.type === "array" && innerDef.element && Array.isArray(value)) {
+    for (let i = 0; i < value.length; i += 1) {
+      validateDynamicAwareField(
+        innerDef.element,
+        value[i],
+        `${fieldPath}[${i}]`,
+        issues,
+        depth + 1
+      );
+    }
+    return;
+  }
+
+  if (innerDef?.type === "object" && innerDef.shape && isPlainObject(value)) {
+    for (const [subKey, subSchema] of Object.entries(innerDef.shape)) {
+      const subPath = `${fieldPath}.${subKey}`;
+      if (!Object.prototype.hasOwnProperty.call(value, subKey) || value[subKey] === undefined) {
+        const missingCheck = z.safeParse(subSchema, undefined);
+        if (!missingCheck.success) {
+          for (const issue of missingCheck.error.issues) {
+            issues.push(`${subPath}: ${issue.message}`);
+          }
+        }
+        continue;
+      }
+      validateDynamicAwareField(subSchema, value[subKey], subPath, issues, depth + 1);
+    }
+  }
 }
 
 function stripSchemaMeta(schema: Record<string, unknown>): Record<string, unknown> {
@@ -412,7 +530,8 @@ export function defineToneCatalog<
     const strictSchema = strictComponentSchemas.get(componentType)!;
 
     if (options?.allowDynamicExpressions) {
-      const allowedKeys = new Set(Object.keys(strictSchema.shape));
+      const shape = strictSchema.shape as Record<string, z.core.$ZodType>;
+      const allowedKeys = new Set(Object.keys(shape));
       const unknownKeys = Object.keys(rawProps).filter((k) => !allowedKeys.has(k));
       if (unknownKeys.length > 0) {
         return {
@@ -424,17 +543,18 @@ export function defineToneCatalog<
       }
 
       const issues: string[] = [];
-      for (const [key, val] of Object.entries(rawProps)) {
-        if (containsDynamicExpression(val)) continue;
-        const fieldSchema = strictSchema.shape[key];
-        if (!fieldSchema) continue;
-        const parsedField = z.safeParse(fieldSchema, val);
-        if (!parsedField.success) {
-          for (const issue of parsedField.error.issues) {
-            const subPath = issue.path.length > 0 ? `${key}.${issue.path.join(".")}` : key;
-            issues.push(`${subPath}: ${issue.message}`);
+      for (const [key, fieldSchema] of Object.entries(shape)) {
+        if (!Object.prototype.hasOwnProperty.call(rawProps, key) || rawProps[key] === undefined) {
+          const missingCheck = z.safeParse(fieldSchema, undefined);
+          if (!missingCheck.success) {
+            for (const issue of missingCheck.error.issues) {
+              const subPath = issue.path.length > 0 ? `${key}.${issue.path.join(".")}` : key;
+              issues.push(`${subPath}: ${issue.message}`);
+            }
           }
+          continue;
         }
+        validateDynamicAwareField(fieldSchema, rawProps[key], key, issues);
       }
       if (issues.length > 0) {
         return {
@@ -598,26 +718,69 @@ export function defineToneCatalog<
     }
 
     const visiting = new Set<string>();
-    const visited = new Set<string>();
-    const detectCycle = (nodeId: string) => {
+    const memoStats = new Map<string, { expandedNodes: number; maxHeight: number }>();
+    let depthViolationRecorded = false;
+    let budgetViolationRecorded = false;
+
+    const inspectGraph = (
+      nodeId: string,
+      depth: number
+    ): { expandedNodes: number; maxHeight: number } => {
       if (visiting.has(nodeId)) {
         recordIssue("CYCLE_DETECTED", `Cycle detected in spec.elements involving "${nodeId}".`);
-        return;
+        return { expandedNodes: 1, maxHeight: 0 };
       }
-      if (visited.has(nodeId)) return;
+      const cached = memoStats.get(nodeId);
+      if (cached) {
+        if (!depthViolationRecorded && depth + cached.maxHeight > MAX_SPEC_DEPTH) {
+          depthViolationRecorded = true;
+          recordIssue(
+            "INVALID_SPEC",
+            `Maximum spec nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${nodeId}".`
+          );
+        }
+        return cached;
+      }
+      if (!depthViolationRecorded && depth > MAX_SPEC_DEPTH) {
+        depthViolationRecorded = true;
+        recordIssue(
+          "INVALID_SPEC",
+          `Maximum spec nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${nodeId}".`
+        );
+        return { expandedNodes: 1, maxHeight: 0 };
+      }
+
       visiting.add(nodeId);
       const el = spec.elements[nodeId];
+      let expandedNodes = 1;
+      let maxHeight = 0;
+
       if (el?.children) {
         for (const childId of el.children) {
           if (Object.prototype.hasOwnProperty.call(spec.elements, childId)) {
-            detectCycle(childId);
+            const childStats = inspectGraph(childId, depth + 1);
+            expandedNodes = Math.min(
+              MAX_RENDER_NODES + 1,
+              expandedNodes + childStats.expandedNodes
+            );
+            maxHeight = Math.max(maxHeight, childStats.maxHeight + 1);
           }
         }
       }
       visiting.delete(nodeId);
-      visited.add(nodeId);
+      const stats = { expandedNodes, maxHeight };
+      memoStats.set(nodeId, stats);
+      return stats;
     };
-    detectCycle(spec.root);
+
+    const rootStats = inspectGraph(spec.root, 0);
+    if (!budgetViolationRecorded && rootStats.expandedNodes > MAX_RENDER_NODES) {
+      budgetViolationRecorded = true;
+      recordIssue(
+        "INVALID_SPEC",
+        `Spec expands to more than ${MAX_RENDER_NODES} rendered elements (possible DAG explosion).`
+      );
+    }
 
     if (issues.length > 0) {
       return {
@@ -953,7 +1116,7 @@ export const toneCatalog = defineToneCatalog({
   description:
     "Tone UI (TN-BRAND-111) production constrained catalog backed by real Tone React components and semantic --tone-* tokens.",
   rules: [
-    "Never put glass blur surfaces on ordinary layout cards; prefer `default`, `subtle`, or `outline` Card variants.",
+    "Never put glass blur surfaces on ordinary layout cards; use `default` or `subtle` Card variants.",
     "Reserve `destructive` tone/variant and `risk: destructive` actions strictly for irreversible operations or active errors.",
     'Bind editable controls (Input, Textarea, Switch, Checkbox, Slider, Select, SegmentedControl, Tabs, Accordion, Collapsible) with `{ $bindState: "/path" }` so dependent views stay live.',
     "Never emit unknown component names, raw HTML tags, `dangerouslySetInnerHTML`, `javascript:` URLs, or inline `on*` prop keys.",
@@ -969,14 +1132,10 @@ export const toneCatalog = defineToneCatalog({
           .optional()
           .describe("Concise supporting description rendered via ToneCardDescription"),
         variant: z
-          .enum(["default", "subtle", "outline", "soft"])
+          .enum(["default", "subtle"])
           .optional()
-          .describe("ToneCard surface hierarchy"),
-        radius: z.enum(["xl", "2xl", "3xl"]).optional().describe("Concentric outer radius step"),
-        elevated: z
-          .boolean()
-          .optional()
-          .describe("Applies elevated shadow depth on default surface"),
+          .describe("ToneCard opaque surface hierarchy"),
+        radius: z.enum(["md", "lg"]).optional().describe("Concentric outer radius step"),
         interactive: z.boolean().optional().describe("Enables interactive hover elevation"),
       }),
       slots: ["default"],
@@ -1082,7 +1241,7 @@ export const toneCatalog = defineToneCatalog({
       category: "feedback",
       props: z.object({
         tone: z
-          .enum(["neutral", "info", "success", "warning", "danger", "destructive", "ai"])
+          .enum(["neutral", "info", "success", "warning", "destructive", "ai"])
           .optional()
           .describe("Semantic feedback polarity"),
         title: z.string().optional().describe("Bold alert heading"),
@@ -1100,13 +1259,13 @@ export const toneCatalog = defineToneCatalog({
     Callout: {
       category: "feedback",
       props: z.object({
-        variant: z
-          .enum(["note", "tip", "important", "warning", "caution", "quote"])
+        tone: z
+          .enum(["neutral", "info", "success", "warning", "destructive", "ai"])
           .optional()
-          .describe("Knowledge-base editorial callout variant"),
+          .describe("Unified semantic notice tone aligned 1:1 with ToneAlert"),
         title: z.string().optional().describe("Optional callout title"),
         message: z.string().optional().describe("Callout body copy"),
-        cite: z.string().optional().describe("Citation attribution rendered under quote content"),
+        cite: z.string().optional().describe("Citation attribution rendered under callout content"),
         collapsible: z.boolean().optional().describe("Allows collapsing the callout body"),
         open: z
           .boolean()
@@ -1117,7 +1276,7 @@ export const toneCatalog = defineToneCatalog({
       slots: ["default"],
       bindableProps: ["open"],
       events: ["change"],
-      description: "Editorial six-variant callout block backed by real ToneCallout.",
+      description: "Semantic notice callout block backed by real ToneCallout.",
       whenToUse:
         "Highlight tips, caveats, AI rationale notes, or cited quotes inside structured content.",
       avoidWhen:
@@ -1127,7 +1286,7 @@ export const toneCatalog = defineToneCatalog({
       category: "feedback",
       props: z.object({
         tone: z
-          .enum(["neutral", "info", "success", "warning", "danger", "destructive", "ai"])
+          .enum(["neutral", "info", "success", "warning", "destructive", "ai"])
           .optional()
           .describe("Semantic banner tone"),
         title: z.string().optional().describe("Concise announcement title"),
@@ -1148,31 +1307,38 @@ export const toneCatalog = defineToneCatalog({
       props: z.object({
         label: z.string().describe("Compact status or metadata label"),
         tone: z
+          .enum(["neutral", "accent", "info", "success", "warning", "destructive", "ai"])
+          .optional()
+          .describe(
+            "Pure semantic tone (chromeless 1.5px linear icon; monochrome default, exception-only hue on warning/destructive)"
+          ),
+        icon: z
           .enum([
-            "neutral",
-            "default",
-            "secondary",
-            "outline",
-            "accent",
+            "check",
+            "link",
+            "pause",
+            "clock",
             "info",
-            "success",
+            "cpu",
+            "shield",
+            "sliders",
             "warning",
-            "danger",
-            "destructive",
-            "ai",
+            "error",
+            "up",
+            "down",
+            "none",
           ])
           .optional()
-          .describe("Semantic badge color tone"),
-        variant: z
-          .enum(["soft", "outline", "solid", "plain"])
-          .optional()
-          .describe("Badge surface style"),
-        dot: z.boolean().optional().describe("Prepends a status indicator dot"),
+          .describe(
+            "Optional optical 1.5px linear micro-icon override (replaces retired status dots)"
+          ),
       }),
-      description: "Compact status pill backed by real ToneBadge.",
-      whenToUse: "Display live state tags, environment markers, or compact status indicators.",
+      description:
+        "Chromeless 1.5px iconic inline status indicator or pure neutral metadata chip backed by real ToneBadge (zero pastel boxes, zero dots).",
+      whenToUse:
+        "Display live state indicators with meaningful 1.5px icons or neutral metadata chips.",
       avoidWhen:
-        "Avoid placing long sentences or primary actions inside Badge; use Alert or Button instead.",
+        "Avoid placing long sentences, pastel colored boxes, or primary actions inside Badge; use Alert or Button instead.",
     },
     Progress: {
       category: "feedback",
@@ -1181,7 +1347,7 @@ export const toneCatalog = defineToneCatalog({
         max: z.number().positive().optional().describe("Maximum completion value (default 100)"),
         indeterminate: z.boolean().optional().describe("Renders indeterminate loading motion"),
         tone: z
-          .enum(["primary", "accent", "success", "warning", "danger"])
+          .enum(["neutral", "accent", "info", "success", "warning", "destructive", "ai"])
           .optional()
           .describe("Progress fill polarity"),
         size: z.enum(["sm", "md"]).optional().describe("Track thickness step"),
@@ -1203,9 +1369,19 @@ export const toneCatalog = defineToneCatalog({
         label: z.string().optional().describe("Visible gauge label"),
         showValue: z.boolean().optional().describe("Displays formatted percentage"),
         tone: z
-          .enum(["neutral", "accent", "success", "warning", "danger", "auto"])
+          .enum([
+            "neutral",
+            "accent",
+            "info",
+            "success",
+            "warning",
+            "destructive",
+            "ai",
+            "usage",
+            "completion",
+          ])
           .optional()
-          .describe("Semantic or auto threshold fill polarity"),
+          .describe("Semantic or directional (usage/completion) threshold fill polarity"),
         size: z.enum(["sm", "md"]).optional().describe("Track height step"),
         segments: z
           .number()
@@ -1218,7 +1394,9 @@ export const toneCatalog = defineToneCatalog({
           .array(
             z.object({
               value: z.number(),
-              tone: z.enum(["neutral", "accent", "success", "warning", "danger"]).optional(),
+              tone: z
+                .enum(["neutral", "accent", "info", "success", "warning", "destructive", "ai"])
+                .optional(),
               label: z.string().optional(),
             })
           )
@@ -1236,7 +1414,7 @@ export const toneCatalog = defineToneCatalog({
       category: "feedback",
       props: z.object({
         variant: z
-          .enum(["default", "text", "circle", "card"])
+          .enum(["default", "text", "circle"])
           .optional()
           .describe("Placeholder geometry preset"),
         rounded: z.enum(["sm", "md", "lg", "full"]).optional().describe("Corner radius token step"),
@@ -1294,20 +1472,9 @@ export const toneCatalog = defineToneCatalog({
       props: z.object({
         label: z.string().min(1).describe("Action button label"),
         variant: z
-          .enum([
-            "primary",
-            "accent",
-            "secondary",
-            "outline",
-            "ghost",
-            "soft",
-            "soft-accent",
-            "soft-danger",
-            "destructive",
-            "link",
-          ])
+          .enum(["primary", "secondary", "ghost", "destructive", "link", "accent"])
           .optional()
-          .describe("ToneButton visual hierarchy"),
+          .describe("ToneButton 6-variant visual hierarchy"),
         size: z.enum(["xs", "sm", "md", "lg"]).optional().describe("Control height token"),
         disabled: z.boolean().optional().describe("Disables user interaction"),
         loading: z.boolean().optional().describe("Shows Tone spinner and blocks clicks"),
@@ -1333,7 +1500,10 @@ export const toneCatalog = defineToneCatalog({
           .optional()
           .describe("Input control type"),
         size: z.enum(["sm", "md", "lg"]).optional().describe("ToneInput height step"),
-        surface: z.enum(["default", "subtle", "ghost"]).optional().describe("Input trough surface"),
+        surface: z
+          .enum(["default", "ghost"])
+          .optional()
+          .describe("Input trough or inline ghost surface"),
         disabled: z.boolean().optional().describe("Disables editing"),
         clearable: z.boolean().optional().describe("Shows clear button when non-empty"),
         error: z
@@ -1361,7 +1531,10 @@ export const toneCatalog = defineToneCatalog({
         maxLength: z.number().int().min(1).optional().describe("Optional character limit"),
         showCount: z.boolean().optional().describe("Displays live tabular character counter"),
         size: z.enum(["sm", "md", "lg"]).optional().describe("Padding and height preset"),
-        surface: z.enum(["default", "subtle", "ghost"]).optional().describe("Textarea surface"),
+        surface: z
+          .enum(["default", "ghost"])
+          .optional()
+          .describe("Textarea trough or inline ghost surface"),
         disabled: z.boolean().optional().describe("Disables editing"),
         error: z
           .union([z.string(), z.boolean()])
@@ -1432,10 +1605,6 @@ export const toneCatalog = defineToneCatalog({
         step: z.number().positive().optional().describe("Step increment (default 1)"),
         label: z.string().optional().describe("Visible slider label"),
         tone: z.enum(["primary", "accent"]).optional().describe("Track fill polarity"),
-        variant: z
-          .enum(["default", "capsule"])
-          .optional()
-          .describe("Bare track or capsule tactile housing"),
         showValue: z.boolean().optional().describe("Shows current numeric readout"),
         marks: z
           .array(
@@ -1482,7 +1651,6 @@ export const toneCatalog = defineToneCatalog({
           .describe("Selectable options list"),
         placeholder: z.string().optional().describe("Placeholder text when nothing is selected"),
         size: z.enum(["sm", "md", "lg"]).optional().describe("Trigger height token"),
-        surface: z.enum(["default", "subtle", "ghost"]).optional().describe("Trigger surface"),
         disabled: z.boolean().optional().describe("Disables selection"),
         error: z
           .union([z.string(), z.boolean()])
@@ -1516,11 +1684,6 @@ export const toneCatalog = defineToneCatalog({
         value: z.string().optional().describe("Selected segment value (bind with $bindState)"),
         defaultValue: z.string().optional().describe("Initial segment value when uncontrolled"),
         size: z.enum(["sm", "md"]).optional().describe("Control height step"),
-        appearance: z
-          .enum(["surface", "solid"])
-          .optional()
-          .describe("Active segment thumb appearance"),
-        rounded: z.enum(["default", "pill"]).optional().describe("Corner radius preset"),
         fullWidth: z.boolean().optional().describe("Stretch evenly across parent width"),
         ariaLabel: z.string().optional().describe("Accessible radiogroup label"),
       }),
@@ -1549,14 +1712,6 @@ export const toneCatalog = defineToneCatalog({
           .describe("Ordered tab items (optional inline `content` renders inside ToneTabPanel)"),
         value: z.string().optional().describe("Active tab value (bind with $bindState)"),
         defaultValue: z.string().optional().describe("Initial active tab when uncontrolled"),
-        variant: z
-          .enum(["segmented", "underline", "pill"])
-          .optional()
-          .describe("Tab list visual style"),
-        appearance: z
-          .enum(["surface", "solid"])
-          .optional()
-          .describe("Active thumb surface when variant is segmented or pill"),
         orientation: z.enum(["horizontal", "vertical"]).optional().describe("Tab list axis"),
         size: z.enum(["sm", "md"]).optional().describe("Tab item height step"),
         ariaLabel: z.string().optional().describe("Accessible tablist label"),
@@ -1594,10 +1749,6 @@ export const toneCatalog = defineToneCatalog({
           .array(z.string())
           .optional()
           .describe("Initial open section IDs when uncontrolled"),
-        variant: z
-          .enum(["flush", "bordered", "cards"])
-          .optional()
-          .describe("Accordion container surface variant"),
       }),
       bindableProps: ["value"],
       events: ["change"],

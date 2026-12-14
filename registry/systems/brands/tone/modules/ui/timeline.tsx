@@ -1,8 +1,10 @@
 "use client";
 
+import { AlertTriangle, Check, Circle, Info, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
   TONE_EXIT_TRANSITION,
@@ -32,120 +34,106 @@ export interface ToneTimelineProps {
 }
 
 /**
- * Chronological vertical event stream with surface-agnostic semantic nodes, optional icons/badges,
- * spring list updates on insert/remove, and optional bounded mount stagger (`animateOnMount`).
+ * Chronological vertical event stream with calm warm-sand paper nodes & 1.5px optical linear icons
+ * (zero pastel wash circles, zero meaningless dots), optional badges, spring list updates, and
+ * optional bounded mount stagger (`animateOnMount`).
  */
-function resolveToneTimelinePalette(tone: ToneTimelineItem["tone"]) {
+function resolveToneTimelineNode(tone: ToneTimelineItem["tone"]) {
   switch (tone) {
     case "success":
       return {
-        dot: "var(--tone-success)",
-        soft: "var(--tone-success-soft)",
-        border: "var(--tone-success-border)",
-        ink: "var(--tone-success-ink)",
+        border: "var(--tone-border)",
+        ink: "var(--tone-ink-secondary)",
+        Icon: Check,
       };
     case "info":
       return {
-        dot: "var(--tone-info)",
-        soft: "var(--tone-info-soft)",
-        border: "var(--tone-info-border)",
-        ink: "var(--tone-info-ink)",
+        border: "var(--tone-border)",
+        ink: "var(--tone-ink-secondary)",
+        Icon: Info,
       };
     case "warning":
       return {
-        dot: "var(--tone-warning)",
-        soft: "var(--tone-warning-soft)",
-        border: "var(--tone-warning-border)",
-        ink: "var(--tone-warning-ink)",
+        border: "var(--tone-border)",
+        ink: "var(--tone-warning)",
+        Icon: AlertTriangle,
       };
     case "danger":
       return {
-        dot: "var(--tone-danger)",
-        soft: "var(--tone-danger-soft)",
         border: "var(--tone-danger-border)",
-        ink: "var(--tone-danger-ink)",
+        ink: "var(--tone-danger)",
+        Icon: XCircle,
       };
     default:
       return {
-        dot: "var(--tone-primary)",
-        soft: "var(--tone-bg-subtle)",
-        border: "var(--tone-border-strong)",
-        ink: "var(--tone-ink-secondary)",
+        border: "var(--tone-border)",
+        ink: "var(--tone-ink-muted)",
+        Icon: Circle,
       };
   }
 }
 
+function renderTimelineItemContent(item: ToneTimelineItem) {
+  const node = resolveToneTimelineNode(item.tone);
+  const DefaultIcon = node.Icon;
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        style={{
+          backgroundColor: "var(--tone-bg-surface)",
+          borderColor: node.border,
+          color: node.ink,
+        }}
+        className="absolute top-0 -left-8 flex h-6 w-6 items-center justify-center rounded-full border"
+      >
+        {item.icon ? (
+          item.icon
+        ) : (
+          <DefaultIcon
+            size={item.tone ? 12 : 8}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+          />
+        )}
+      </span>
+
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+            {item.title}
+          </span>
+          {item.badge && <span className="inline-flex shrink-0">{item.badge}</span>}
+        </span>
+        <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+          {item.time}
+        </span>
+      </div>
+      {item.detail && (
+        <p className="mt-0.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
+          {item.detail}
+        </p>
+      )}
+      {item.meta && (
+        <div className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+          {item.meta}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function ToneTimeline({ items, animateOnMount = false, className = "" }: ToneTimelineProps) {
-  const hasIcons = items.some((item) => Boolean(item.icon));
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const exitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
-
-  const renderItemContent = (item: ToneTimelineItem) => {
-    const palette = resolveToneTimelinePalette(item.tone);
-    return (
-      <>
-        {item.icon ? (
-          <span
-            aria-hidden="true"
-            style={{
-              backgroundColor: palette.soft,
-              borderColor: palette.border,
-              color: palette.ink,
-            }}
-            className="absolute top-0 -left-8 flex h-6 w-6 items-center justify-center rounded-full border"
-          >
-            {item.icon}
-          </span>
-        ) : (
-          <span
-            aria-hidden="true"
-            style={{
-              backgroundColor: palette.soft,
-              borderColor: palette.border,
-            }}
-            className={toneCn(
-              "absolute top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border",
-              hasIcons ? "-left-[27px]" : "-left-[23.5px]"
-            )}
-          >
-            <span style={{ backgroundColor: palette.dot }} className="h-1.5 w-1.5 rounded-full" />
-          </span>
-        )}
-
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-              {item.title}
-            </span>
-            {item.badge && <span className="inline-flex shrink-0">{item.badge}</span>}
-          </span>
-          <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-            {item.time}
-          </span>
-        </div>
-        {item.detail && (
-          <p className="mt-0.5 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
-            {item.detail}
-          </p>
-        )}
-        {item.meta && (
-          <div className="mt-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-            {item.meta}
-          </div>
-        )}
-      </>
-    );
-  };
+  const renderItemContent = renderTimelineItemContent;
 
   return (
-    <div className={toneCn("relative", hasIcons ? "pl-8" : "pl-6", className)}>
+    <div className={toneCn("relative pl-8", className)}>
       <span
         aria-hidden="true"
-        className={toneCn(
-          "pointer-events-none absolute top-2.5 bottom-2.5 w-px bg-[var(--tone-border)]",
-          hasIcons ? "left-[11px]" : "left-[7px]"
-        )}
+        className="pointer-events-none absolute top-2.5 bottom-2.5 left-[11px] w-px bg-[var(--tone-border)]"
       />
       {animateOnMount ? (
         <div className="space-y-3.5">

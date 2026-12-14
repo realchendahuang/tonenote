@@ -22,6 +22,7 @@ export interface ToneDatePickerProps {
   defaultValue?: string;
   onChange?: (isoDate: string) => void;
   placeholder?: string;
+  size?: "sm" | "md" | "lg";
   clearable?: boolean;
   minDate?: string;
   maxDate?: string;
@@ -51,6 +52,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
       defaultValue = "",
       onChange,
       placeholder,
+      size = "md",
       clearable = false,
       minDate,
       maxDate,
@@ -173,7 +175,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
             : undefined
         }
         className={toneCn(
-          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal outline-none select-none",
           effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
@@ -186,7 +188,12 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           />
           <span
             className={toneCn(
-              "tone-tabular truncate text-[length:var(--tone-text-caption)]",
+              "tone-tabular truncate",
+              size === "sm"
+                ? "text-[length:var(--tone-text-sm)]"
+                : size === "lg"
+                  ? "text-[length:var(--tone-text-base)]"
+                  : "text-[length:var(--tone-text-caption)]",
               activeValue ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
             )}
           >
@@ -259,13 +266,16 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
           />
         )}
         <div
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={effectiveDisabled ? "true" : undefined}
+          data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : !effectiveDisabled &&
-                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-            effectiveDisabled && "cursor-not-allowed opacity-45",
+            "tone-field-trigger tone-field-surface rounded-[var(--tone-radius-md)]",
+            size === "sm"
+              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
+              : size === "lg"
+                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)]"
+                : "h-[var(--tone-control-h-md)]",
             className
           )}
         >
@@ -288,6 +298,7 @@ export const ToneDatePicker = React.forwardRef<HTMLButtonElement, ToneDatePicker
               onOpenChange={(next) => {
                 if (!effectiveDisabled) setOpen(next);
               }}
+              ariaLabel={sheetTitle}
               side="bottom"
               align="start"
               className={toneCn("w-[min(288px,calc(100vw-16px))] p-3", popoverClassName)}

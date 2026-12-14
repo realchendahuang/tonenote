@@ -1,20 +1,13 @@
 /* ==========================================================================
- * Tone UI · Component Recipe: Feedback (Skeleton, Spinner, Progress, Meter, EmptyState)
+ * Tone UI · Component Recipe: Feedback (Spinner, Progress, Meter, EmptyState)
  * Tone DOM Contract v1 — Reduced-Motion & Instant-Mode Safe
+ * Note: Canonical .tone-skeleton recipe lives in styles/05-motion-transitions.css.
  * ========================================================================== */
 
-@keyframes tone-recipe-spin {
+/* Reuse canonical `tone-spin` keyframe (mirrors styles/05-motion-transitions.css for standalone imports) */
+@keyframes tone-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes tone-recipe-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
   }
 }
 
@@ -25,9 +18,9 @@
   height: 1rem;
   border: 2px solid var(--tone-border-strong);
   border-top-color: currentColor;
-  border-radius: 9999px;
+  border-radius: var(--tone-radius-pill, 9999px);
   corner-shape: round;
-  animation: tone-recipe-spin 700ms linear infinite;
+  animation: tone-spin 0.65s linear infinite;
 }
 
 .tone-spinner-ring[data-size="sm"],
@@ -40,28 +33,6 @@
 .tone-spinner:not(svg)[data-size="lg"] {
   width: 1.5rem;
   height: 1.5rem;
-}
-
-.tone-skeleton {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: var(--tone-radius-sm);
-  corner-shape: var(--tone-corner-shape, superellipse(1.75));
-  background-color: var(--tone-bg-stage);
-}
-
-.tone-skeleton[data-variant="circle"] {
-  border-radius: 9999px;
-  corner-shape: round;
-}
-
-.tone-skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, var(--tone-bg-hover) 50%, transparent 100%);
-  animation: tone-recipe-shimmer 1.6s ease-in-out infinite;
 }
 
 .tone-progress,
@@ -88,22 +59,37 @@
   transition: width var(--tone-dur-surface) var(--tone-ease-out);
 }
 
-:is(.tone-progress, .tone-meter)[data-variant="accent"] :is(.tone-progress-bar, .tone-meter-bar) {
+:is(.tone-progress, .tone-meter):is([data-tone="accent"], [data-variant="accent"])
+  :is(.tone-progress-bar, .tone-meter-bar) {
   background-color: var(--tone-accent-solid);
 }
 
-:is(.tone-progress, .tone-meter)[data-variant="success"] :is(.tone-progress-bar, .tone-meter-bar) {
+:is(.tone-progress, .tone-meter):is([data-tone="info"], [data-variant="info"])
+  :is(.tone-progress-bar, .tone-meter-bar) {
+  background-color: var(--tone-info-solid);
+}
+
+:is(.tone-progress, .tone-meter):is([data-tone="success"], [data-variant="success"])
+  :is(.tone-progress-bar, .tone-meter-bar) {
   background-color: var(--tone-success-solid);
 }
 
-:is(.tone-progress, .tone-meter)[data-variant="warning"] :is(.tone-progress-bar, .tone-meter-bar) {
+:is(.tone-progress, .tone-meter):is([data-tone="warning"], [data-variant="warning"])
+  :is(.tone-progress-bar, .tone-meter-bar) {
   background-color: var(--tone-warning-solid);
 }
 
-:is(.tone-progress, .tone-meter)[data-variant="danger"] :is(.tone-progress-bar, .tone-meter-bar) {
+:is(.tone-progress, .tone-meter):is([data-tone="destructive"], [data-variant="destructive"])
+  :is(.tone-progress-bar, .tone-meter-bar) {
   background-color: var(--tone-danger-solid);
 }
 
+:is(.tone-progress, .tone-meter):is([data-tone="ai"], [data-variant="ai"])
+  :is(.tone-progress-bar, .tone-meter-bar) {
+  background-color: var(--tone-primary);
+}
+
+/* Sole Borderless Empty & Status Breathing Well (matches .tone-empty-well) */
 .tone-empty-state,
 .tone-status-view {
   display: flex;
@@ -113,10 +99,12 @@
   gap: 0.75rem;
   padding: 2.5rem 1.5rem;
   text-align: center;
+  border: 0;
   border-radius: var(--tone-radius-lg);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-subtle);
   color: var(--tone-ink-secondary);
+  font-size: var(--tone-text-caption, 0.875rem);
 }
 
 .tone-empty-state-title,

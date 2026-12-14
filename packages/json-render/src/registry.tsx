@@ -1,3 +1,17 @@
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  Check,
+  Clock,
+  Cpu,
+  Info,
+  Link2,
+  Pause,
+  ShieldCheck,
+  SlidersHorizontal,
+  XCircle,
+} from "lucide-react";
 import * as React from "react";
 import { ToneAvatar } from "../../../registry/systems/brands/tone/modules/avatar.tsx";
 import { toneCn } from "../../../registry/systems/brands/tone/modules/cn.ts";
@@ -118,7 +132,6 @@ function ToneCardAdapter({ props, children, elementKey }: ToneComponentRenderCon
       data-spec-key={elementKey}
       variant={props.variant ?? "default"}
       radius={props.radius}
-      elevated={props.elevated}
       interactive={props.interactive}
     >
       {hasHeader && (
@@ -301,7 +314,7 @@ function ToneCalloutAdapter({
   return (
     <ToneCallout
       data-spec-key={elementKey}
-      variant={props.variant ?? "note"}
+      tone={props.tone ?? "neutral"}
       title={props.title}
       cite={props.cite}
       collapsible={props.collapsible}
@@ -339,14 +352,29 @@ function ToneBannerAdapter({
   );
 }
 
+const BADGE_ICON_MAP = {
+  check: Check,
+  link: Link2,
+  pause: Pause,
+  clock: Clock,
+  info: Info,
+  cpu: Cpu,
+  shield: ShieldCheck,
+  sliders: SlidersHorizontal,
+  warning: AlertTriangle,
+  error: XCircle,
+  up: ArrowUpRight,
+  down: ArrowDownRight,
+} as const;
+
 function ToneBadgeAdapter({ props, elementKey }: ToneComponentRenderContext<BadgeProps>) {
+  const IconComp = props.icon && props.icon !== "none" ? BADGE_ICON_MAP[props.icon] : undefined;
+  const resolvedIcon =
+    props.icon === "none" ? null : IconComp ? (
+      <IconComp size={13} strokeWidth={1.5} absoluteStrokeWidth />
+    ) : undefined;
   return (
-    <ToneBadge
-      data-spec-key={elementKey}
-      tone={props.tone ?? "neutral"}
-      variant={props.variant ?? "soft"}
-      dot={props.dot}
-    >
+    <ToneBadge data-spec-key={elementKey} tone={props.tone ?? "neutral"} icon={resolvedIcon}>
       {props.label}
     </ToneBadge>
   );
@@ -359,7 +387,7 @@ function ToneProgressAdapter({ props, elementKey }: ToneComponentRenderContext<P
       value={props.value}
       max={props.max}
       indeterminate={props.indeterminate}
-      tone={props.tone ?? "primary"}
+      tone={props.tone ?? "neutral"}
       size={props.size ?? "sm"}
       label={props.label}
       showValue={props.showValue}
@@ -646,7 +674,6 @@ function ToneSliderAdapter({
         step={props.step}
         label={props.label}
         tone={props.tone ?? "accent"}
-        variant={props.variant ?? "default"}
         showValue={props.showValue}
         marks={props.marks}
         disabled={props.disabled}
@@ -679,7 +706,6 @@ function ToneSelectAdapter({
       options={props.options}
       placeholder={props.placeholder}
       size={props.size ?? "md"}
-      surface={props.surface ?? "default"}
       disabled={props.disabled}
       error={props.error}
       ariaLabel={props.ariaLabel ?? props.label}
@@ -733,8 +759,6 @@ function ToneSegmentedControlAdapter({
         value={controlledValue}
         defaultValue={props.defaultValue}
         size={props.size ?? "sm"}
-        appearance={props.appearance ?? "surface"}
-        rounded={props.rounded}
         fullWidth={props.fullWidth}
         ariaLabel={props.ariaLabel}
         sound={false}
@@ -777,8 +801,6 @@ function ToneTabsAdapter({
         items={tabItems}
         value={controlledValue}
         defaultValue={props.defaultValue}
-        variant={props.variant ?? "segmented"}
-        appearance={props.appearance ?? "surface"}
         orientation={props.orientation ?? "horizontal"}
         size={props.size ?? "sm"}
         ariaLabel={props.ariaLabel}
@@ -811,7 +833,6 @@ function ToneAccordionAdapter({
         type={props.type ?? "single"}
         value={controlledValue}
         defaultValue={props.defaultValue}
-        variant={props.variant ?? "flush"}
         onValueChange={(nextValue) => {
           bindings.value?.(nextValue);
           emit("change", { value: nextValue });

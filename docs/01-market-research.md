@@ -1,5 +1,8 @@
 # ToneNote 市场调研与竞品全景分析
 
+> [!NOTE]
+> **历史归档文档（Archival）**：本文记录早期立项阶段的市场与竞品调研背景。Tone UI v12.0 现行架构与规范请以 [docs/08-zero-drift-architecture.md](./08-zero-drift-architecture.md)、[docs/07-framework-agnostic-architecture.md](./07-framework-agnostic-architecture.md) 及 [registry/systems/brands/tone/DESIGN.md](../registry/systems/brands/tone/DESIGN.md) 为准。
+
 > 调研日期：2026-11-18  
 > 调研范围：围绕 Vibe Coding / AI Coding 时代的 UI 设计灵感、组件市场、设计系统上下文（`DESIGN.md` / `SKILL.md` / MCP）及设计工程微交互库，对主要标杆与活跃竞品进行了公开站点与社区资料核验。
 

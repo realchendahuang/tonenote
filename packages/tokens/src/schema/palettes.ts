@@ -287,3 +287,129 @@ export const TONE_CANVAS_PRESETS_SCHEMA: readonly ToneSchemaCanvasPreset[] = [
 ] as const;
 
 export const TONE_SAND_CANVAS_SCHEMA = TONE_CANVAS_PRESETS_SCHEMA[0]!;
+
+export interface ToneStatusGroupTokens {
+  /** Base semantic accent for icons, borders, and non-text indicators (WCAG 1.4.11 >= 3.0:1 on bg/surface/subtle). */
+  base: string;
+  /** Solid surface fill for filled buttons/badges/progress bars (WCAG 2.1 AA >= 4.5:1 with `onSolid`). */
+  solid: string;
+  solidHover: string;
+  /** Readable semantic text ink (WCAG 2.1 AA >= 4.5:1 on bg/surface/soft). */
+  ink: string;
+  soft: string;
+  border: string;
+  /** Foreground ink rendered directly over `solid` (never paired with inverting `--tone-ink-on-primary`). */
+  onSolid: string;
+}
+
+export interface ToneStatusPolaritySchema {
+  success: ToneStatusGroupTokens;
+  warning: ToneStatusGroupTokens;
+  danger: ToneStatusGroupTokens;
+  info: ToneStatusGroupTokens;
+  ai: ToneStatusGroupTokens;
+}
+
+/**
+ * Single-Source Five Semantic Status Groups (WCAG 2.1 AA >= 4.5:1 text & solid, >= 3.0:1 non-text icon).
+ * Consumed by `scripts/build-tokens.ts` and validated at compile time by `validate.ts`.
+ */
+export const TONE_STATUS_SCHEMA: {
+  light: ToneStatusPolaritySchema;
+  dark: ToneStatusPolaritySchema;
+} = {
+  light: {
+    success: {
+      base: "#1a7e64",
+      solid: "#1a7e64",
+      solidHover: "#146b54",
+      ink: "#156f57",
+      soft: "#eef8f3",
+      border: "#cde8db",
+      onSolid: "#ffffff",
+    },
+    warning: {
+      base: "#b87700",
+      solid: "#ffc53d",
+      solidHover: "#ffba18",
+      ink: "#8a4f00",
+      soft: "#fcf8e3",
+      border: "#eedfa4",
+      onSolid: "#1a1a17",
+    },
+    danger: {
+      base: "#ce2d32",
+      solid: "#ce2d32",
+      solidHover: "#b82328",
+      ink: "#bf2328",
+      soft: "#fdf1f2",
+      border: "#f4d1d2",
+      onSolid: "#ffffff",
+    },
+    info: {
+      base: "#2563a8",
+      solid: "#006fca",
+      solidHover: "#005eb0",
+      ink: "#1d5796",
+      soft: "#f2f6fb",
+      border: "#d7e4f2",
+      onSolid: "#ffffff",
+    },
+    ai: {
+      base: "#5b5bd6",
+      solid: "#5b5bd6",
+      solidHover: "#5151cd",
+      ink: "#524ec2",
+      soft: "#f4f4fd",
+      border: "#dcdef9",
+      onSolid: "#ffffff",
+    },
+  },
+  dark: {
+    success: {
+      base: "#17785e",
+      solid: "#17785e",
+      solidHover: "#1e856a",
+      ink: "#1fd8a4",
+      soft: "rgba(27, 127, 101, 0.16)",
+      border: "rgba(41, 163, 131, 0.34)",
+      onSolid: "#ffffff",
+    },
+    warning: {
+      base: "#ffc53d",
+      solid: "#ffc53d",
+      solidHover: "#ffd60a",
+      ink: "#ffca16",
+      soft: "rgba(255, 197, 61, 0.15)",
+      border: "rgba(255, 197, 61, 0.32)",
+      onSolid: "#111110",
+    },
+    danger: {
+      base: "#c6292e",
+      solid: "#c6292e",
+      solidHover: "#d6353a",
+      ink: "#ff9592",
+      soft: "rgba(207, 46, 51, 0.16)",
+      border: "rgba(229, 72, 77, 0.34)",
+      onSolid: "#ffffff",
+    },
+    info: {
+      base: "#0068c0",
+      solid: "#0068c0",
+      solidHover: "#0b75d1",
+      ink: "#70b8ff",
+      soft: "rgba(0, 112, 204, 0.16)",
+      border: "rgba(0, 144, 255, 0.34)",
+      onSolid: "#ffffff",
+    },
+    ai: {
+      base: "#5858d2",
+      solid: "#5858d2",
+      solidHover: "#6561db",
+      ink: "#b1a9ff",
+      soft: "rgba(91, 91, 214, 0.16)",
+      border: "rgba(91, 91, 214, 0.34)",
+      onSolid: "#ffffff",
+    },
+  },
+} as const;

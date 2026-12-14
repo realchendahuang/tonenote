@@ -1,218 +1,144 @@
 "use client";
 
+import { AlertTriangle, Check, Cpu, Info, SlidersHorizontal, XCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { TONE_ICON_STROKE } from "../icons";
 
 export type ToneBadgeTone =
   | "neutral"
-  | "default"
-  | "secondary"
-  | "outline"
   | "accent"
-  | "seal"
   | "info"
   | "success"
   | "warning"
-  | "danger"
   | "destructive"
   | "ai";
 
-export type ToneBadgeVariant = "pill" | "plain" | "soft" | "outline" | "solid" | "glass";
+export type ToneBadgeSize = "sm" | "md";
 
 export interface ToneBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** Semantic tone: monochrome by default (`neutral`, `info`, `success`, `ai`, `accent`), exception-only hue on `warning` & `destructive`. */
   tone?: ToneBadgeTone;
-  variant?: ToneBadgeVariant;
-  dot?: boolean;
+  size?: ToneBadgeSize;
+  /**
+   * Optical `1.5px` linear micro-icon replacing legacy status dots:
+   * - Omit (`undefined`): semantic tones auto-render their canonical `1.5px` linear icon chromelessly; bare `neutral` renders a quiet monochrome warm-sand metadata chip.
+   * - Pass a React element (e.g. `<Link2 />`, `<Clock />`, `<ToneSpinner />`): renders chromeless iconic inline with your icon.
+   * - Pass `null`: forces plain text without an icon.
+   */
+  icon?: React.ReactNode | null;
 }
 
-const BADGE_CLASS_MAP: Record<
+type BadgeIconComponent = React.ComponentType<{
+  size?: number;
+  strokeWidth?: number;
+  absoluteStrokeWidth?: boolean;
+  className?: string;
+  "aria-hidden"?: boolean;
+}>;
+
+const BADGE_SEMANTIC_META: Record<
   ToneBadgeTone,
   {
-    soft: string;
-    solid: string;
-    outline: string;
-    dot: string;
-    solidDot: string;
-    outlineDot: string;
+    textClass: string;
+    iconClass: string;
+    defaultIcon?: BadgeIconComponent;
   }
 > = {
-  default: {
-    soft: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
-    dot: "bg-[var(--tone-ink-on-primary)]",
-    solidDot: "bg-[var(--tone-ink-on-primary)]",
-    outlineDot: "bg-[var(--tone-ink-muted)]",
-  },
   neutral: {
-    soft: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
-    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink-secondary)]",
-    dot: "bg-[var(--tone-ink-muted)]",
-    solidDot: "bg-[var(--tone-ink-on-primary)]",
-    outlineDot: "bg-[var(--tone-ink-muted)]",
-  },
-  secondary: {
-    soft: "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
-    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink-secondary)]",
-    dot: "bg-[var(--tone-ink-muted)]",
-    solidDot: "bg-[var(--tone-ink-on-primary)]",
-    outlineDot: "bg-[var(--tone-ink-muted)]",
-  },
-  outline: {
-    soft: "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]",
-    solid: "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]",
-    outline: "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)]",
-    dot: "bg-[var(--tone-ink-muted)]",
-    solidDot: "bg-[var(--tone-ink-on-primary)]",
-    outlineDot: "bg-[var(--tone-ink-muted)]",
+    textClass: "text-[var(--tone-ink-secondary)]",
+    iconClass: "text-[var(--tone-ink-muted)]",
   },
   accent: {
-    soft: "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
-    solid: "border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]",
-    outline: "border-[var(--tone-accent-border)] bg-transparent text-[var(--tone-accent-ink)]",
-    dot: "bg-[var(--tone-accent)]",
-    solidDot: "bg-[var(--tone-ink-on-accent)]",
-    outlineDot: "bg-[var(--tone-accent)]",
-  },
-  seal: {
-    soft: "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]",
-    solid: "border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]",
-    outline: "border-[var(--tone-accent-border)] bg-transparent text-[var(--tone-accent-ink)]",
-    dot: "bg-[var(--tone-accent)]",
-    solidDot: "bg-[var(--tone-ink-on-accent)]",
-    outlineDot: "bg-[var(--tone-accent)]",
+    textClass: "text-[var(--tone-ink)]",
+    iconClass: "text-[var(--tone-accent-ink)]",
+    defaultIcon: SlidersHorizontal,
   },
   info: {
-    soft: "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] text-[var(--tone-info-ink)]",
-    solid: "border-transparent bg-[var(--tone-info-solid)] text-[var(--tone-ink-on-info)]",
-    outline: "border-[var(--tone-info-border)] bg-transparent text-[var(--tone-info-ink)]",
-    dot: "bg-[var(--tone-info)]",
-    solidDot: "bg-[var(--tone-ink-on-info)]",
-    outlineDot: "bg-[var(--tone-info)]",
+    textClass: "text-[var(--tone-ink)]",
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    defaultIcon: Info,
   },
   success: {
-    soft: "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]",
-    solid: "border-transparent bg-[var(--tone-success-solid)] text-[var(--tone-ink-on-success)]",
-    outline: "border-[var(--tone-success-border)] bg-transparent text-[var(--tone-success-ink)]",
-    dot: "bg-[var(--tone-success)]",
-    solidDot: "bg-[var(--tone-ink-on-success)]",
-    outlineDot: "bg-[var(--tone-success)]",
+    textClass: "text-[var(--tone-ink)]",
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    defaultIcon: Check,
   },
   warning: {
-    soft: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-warning-ink)]",
-    solid: "border-transparent bg-[var(--tone-warning-solid)] text-[var(--tone-ink-on-warning)]",
-    outline: "border-[var(--tone-warning-border)] bg-transparent text-[var(--tone-warning-ink)]",
-    dot: "bg-[var(--tone-warning)]",
-    solidDot: "bg-[var(--tone-ink-on-warning)]",
-    outlineDot: "bg-[var(--tone-warning)]",
-  },
-  danger: {
-    soft: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]",
-    solid: "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]",
-    outline: "border-[var(--tone-danger-border)] bg-transparent text-[var(--tone-danger-ink)]",
-    dot: "bg-[var(--tone-danger)]",
-    solidDot: "bg-[var(--tone-ink-on-danger)]",
-    outlineDot: "bg-[var(--tone-danger)]",
+    textClass: "text-[var(--tone-ink)]",
+    iconClass: "text-[var(--tone-warning)]",
+    defaultIcon: AlertTriangle,
   },
   destructive: {
-    soft: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]",
-    solid: "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)]",
-    outline: "border-[var(--tone-danger-border)] bg-transparent text-[var(--tone-danger-ink)]",
-    dot: "bg-[var(--tone-danger)]",
-    solidDot: "bg-[var(--tone-ink-on-danger)]",
-    outlineDot: "bg-[var(--tone-danger)]",
+    textClass: "text-[var(--tone-danger-ink)]",
+    iconClass: "text-[var(--tone-danger)]",
+    defaultIcon: XCircle,
   },
   ai: {
-    soft: "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)] text-[var(--tone-ai-ink)]",
-    solid: "border-transparent bg-[var(--tone-ai-solid)] text-[var(--tone-ink-on-ai)]",
-    outline: "border-[var(--tone-ai-border)] bg-transparent text-[var(--tone-ai-ink)]",
-    dot: "bg-[var(--tone-ai)]",
-    solidDot: "bg-[var(--tone-ink-on-ai)]",
-    outlineDot: "bg-[var(--tone-ai)]",
+    textClass: "text-[var(--tone-ink)]",
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    defaultIcon: Cpu,
   },
 };
 
 export const ToneBadge = React.forwardRef<HTMLSpanElement, ToneBadgeProps>(function ToneBadge(
-  { tone = "neutral", variant = "soft", dot = false, className = "", style, children, ...rest },
+  { tone = "neutral", size = "sm", icon, className = "", style, children, ...rest },
   ref
 ) {
-  const pal = BADGE_CLASS_MAP[tone] ?? BADGE_CLASS_MAP.neutral;
-  const isDangerText = !dot && (tone === "danger" || tone === "destructive");
+  const meta = BADGE_SEMANTIC_META[tone] ?? BADGE_SEMANTIC_META.neutral;
+  const iconPx = size === "md" ? 14 : 13;
+  const DefaultIcon = meta.defaultIcon;
+  const hasExplicitIcon = icon !== undefined && icon !== null;
+  const rendersDefaultIcon = icon === undefined && Boolean(DefaultIcon);
+  const isIconic = tone !== "neutral" || hasExplicitIcon;
 
-  if (variant === "plain") {
-    return (
-      <span
-        ref={ref}
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "tone-tabular inline-flex items-center gap-2 text-[length:var(--tone-text-caption)] leading-4 font-medium whitespace-nowrap",
-          isDangerText ? "text-[var(--tone-danger-ink)]" : "text-[var(--tone-ink)]",
-          className
-        )}
-        {...rest}
-      >
-        {dot && (
-          <span
-            aria-hidden="true"
-            className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)}
-          />
-        )}
-        {children}
-      </span>
-    );
-  }
+  const sizeClass =
+    size === "md"
+      ? "text-[length:var(--tone-text-sm)] leading-5"
+      : "text-[length:var(--tone-text-xs)] leading-4";
 
-  if (variant === "glass") {
-    return (
-      <span
-        ref={ref}
-        data-tone-glass-host=""
-        data-tone-glass-tier="lens"
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "tone-glass-lens tone-tabular relative inline-flex items-center gap-1.5 overflow-visible rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap text-[var(--tone-ink)]",
-          className
-        )}
-        {...rest}
-      >
-        {dot && (
-          <span
-            aria-hidden="true"
-            className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", pal.dot)}
-          />
-        )}
-        {children}
-      </span>
-    );
-  }
-
-  const surfaceClass =
-    variant === "solid" ? pal.solid : variant === "outline" ? pal.outline : pal.soft;
-  const dotClass =
-    variant === "solid" ? pal.solidDot : variant === "outline" ? pal.outlineDot : pal.dot;
-  const radiusClass = "rounded-[var(--tone-radius-sm)] px-2";
+  const surfaceClass = isIconic
+    ? toneCn("gap-[5px] border-0 bg-transparent px-0 py-0", meta.textClass)
+    : "gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink-secondary)]";
 
   return (
     <span
       ref={ref}
-      data-variant={tone}
+      data-slot="badge"
+      data-tone={tone}
+      data-size={size}
+      data-iconic={isIconic ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "tone-tabular inline-flex items-center gap-1.5 border py-0.5 text-[length:var(--tone-text-xs)] leading-4 font-medium whitespace-nowrap",
-        radiusClass,
+        "tone-badge tone-tabular inline-flex items-center font-medium whitespace-nowrap",
+        sizeClass,
         surfaceClass,
         className
       )}
       {...rest}
     >
-      {dot && (
+      {hasExplicitIcon ? (
         <span
           aria-hidden="true"
-          className={toneCn("h-1.5 w-1.5 shrink-0 rounded-full", dotClass)}
-        />
-      )}
+          className={toneCn(
+            "tone-badge-icon inline-flex shrink-0 items-center justify-center [&_svg]:h-[13px] [&_svg]:w-[13px]",
+            size === "md" && "[&_svg]:h-[14px] [&_svg]:w-[14px]",
+            meta.iconClass
+          )}
+        >
+          {icon}
+        </span>
+      ) : rendersDefaultIcon && DefaultIcon ? (
+        <span
+          aria-hidden="true"
+          className={toneCn(
+            "tone-badge-icon inline-flex shrink-0 items-center justify-center",
+            meta.iconClass
+          )}
+        >
+          <DefaultIcon size={iconPx} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        </span>
+      ) : null}
       {children}
     </span>
   );
@@ -222,5 +148,5 @@ ToneBadge.displayName = "ToneBadge";
 
 export const Badge = ToneBadge;
 export type BadgeTone = ToneBadgeTone;
-export type BadgeVariant = ToneBadgeVariant;
+export type BadgeSize = ToneBadgeSize;
 export type BadgeProps = ToneBadgeProps;

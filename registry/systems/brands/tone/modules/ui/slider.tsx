@@ -22,14 +22,8 @@ export interface ToneSliderProps<T extends ToneSliderValue = number> {
   marks?: ReadonlyArray<number | { value: number; label?: string }>;
   /** Slider axis orientation (default `"horizontal"`). */
   orientation?: "horizontal" | "vertical";
-  /** Visual housing: `"default"` bare track or `"capsule"` tactile pill instrument. */
-  variant?: "default" | "capsule";
   /** Continuous spectrum gradient on track (`"kelvin"`, `"daylight"`, or CSS gradient). */
   trackGradient?: "none" | "kelvin" | "daylight" | (string & {});
-  /** Icon rendered at the low (`min`) end of the capsule. */
-  startIcon?: React.ReactNode;
-  /** Icon rendered at the high (`max`) end of the capsule. */
-  endIcon?: React.ReactNode;
   /** Track length in vertical orientation (px or CSS length, default `168`). */
   length?: number | string;
   tone?: "primary" | "accent";
@@ -77,10 +71,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   step = 1,
   marks,
   orientation = "horizontal",
-  variant = "default",
   trackGradient = "none",
-  startIcon,
-  endIcon,
   length = 168,
   tone = "accent",
   label,
@@ -145,7 +136,6 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   const currentValue = (isControlled ? controlledValue : uncontrolledValue) as T;
   const numericValues = Array.isArray(currentValue) ? currentValue : [currentValue as number];
   const isVertical = orientation === "vertical";
-  const isCapsule = variant === "capsule";
   const gradientBg = resolveSliderGradient(trackGradient, isVertical);
 
   const fmt = (v: number) => (formatValue ? formatValue(v) : String(v));
@@ -249,7 +239,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               onPointerCancel={() => setDraggingIdx(null)}
               onBlur={() => setDraggingIdx(null)}
               className={toneCn(
-                "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)] bg-[var(--tone-neutral-0)]",
+                "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)]",
                 "shadow-[var(--tone-control-thumb-shadow)]",
                 "h-[18px] w-[18px]",
                 isDragging && "shadow-[var(--tone-shadow-md)]"
@@ -295,7 +285,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
   const span = max > min ? max - min : 1;
   const renderedMarks =
     marks && marks.length > 0 && !isVertical ? (
-      <div className="relative mt-1 h-5 w-full text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+      <div className="relative mt-1 h-5 w-full text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
         {marks.map((m) => {
           const val = typeof m === "number" ? m : m.value;
           const lbl = typeof m === "number" ? String(m) : (m.label ?? String(m.value));
@@ -314,30 +304,6 @@ export function ToneSlider<T extends ToneSliderValue = number>({
         })}
       </div>
     ) : null;
-
-  if (isCapsule) {
-    return (
-      <div
-        data-tone={tone}
-        className={toneCn(
-          "inline-flex items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]",
-          isVertical ? "flex-col px-2.5 py-3" : "w-full px-3.5 py-2",
-          className
-        )}
-      >
-        {isVertical ? endIcon : startIcon}
-        <div className={isVertical ? "flex items-center justify-center" : "min-w-0 flex-1"}>
-          {sliderBody}
-        </div>
-        {showValue && (
-          <span className="tone-tabular text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-            {formattedDisplay}
-          </span>
-        )}
-        {isVertical ? startIcon : endIcon}
-      </div>
-    );
-  }
 
   return (
     <div

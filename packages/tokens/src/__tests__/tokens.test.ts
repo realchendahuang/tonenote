@@ -7,6 +7,8 @@ import {
   TONE_ELEVATION_SCHEMA,
   TONE_GEOMETRY_SCHEMA,
   TONE_GLASS_SCHEMA,
+  TONE_SAND_CANVAS_SCHEMA,
+  TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../index.ts";
 
@@ -53,9 +55,26 @@ describe("@tone-ui/tokens single-source schema", () => {
     expect(TONE_ELEVATION_SCHEMA.light.shadowCard).not.toBe("none");
     expect(TONE_ELEVATION_SCHEMA.dark.shadowCard).not.toBe("none");
     expect(TONE_GLASS_SCHEMA.dark.brightness).toBe("1");
+    expect(Number.parseFloat(TONE_GLASS_SCHEMA.dark.barSaturate)).toBeLessThanOrEqual(150);
+    expect(Number.parseFloat(TONE_GLASS_SCHEMA.dark.pillSaturate)).toBeLessThanOrEqual(150);
+    expect(TONE_GLASS_SCHEMA.dark.pillFill).not.toMatch(/rgba\(255,\s*255,\s*255,\s*0\.0[7-9]/);
     expect(TONE_GEOMETRY_SCHEMA.controlRow.checkboxSize).toBe(16);
     const sw = TONE_GEOMETRY_SCHEMA.switchTrack;
     expect(sw).toEqual({ width: 40, height: 22, pad: 2, thumb: 18, travel: 18 });
     expect(sw.width - 2 * sw.pad - sw.thumb).toBe(sw.travel);
+  });
+
+  it("enforces WCAG AA >= 4.5:1 solid/ink & 1.4.11 >= 3.0:1 non-text icon contrast for all 5 status groups", () => {
+    for (const polarity of ["light", "dark"] as const) {
+      const sand = TONE_SAND_CANVAS_SCHEMA[polarity];
+      for (const group of Object.values(TONE_STATUS_SCHEMA[polarity])) {
+        expect(contrastRatio(group.onSolid, group.solid)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(group.ink, sand.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(group.ink, sand.surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(group.base, sand.bg)).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(group.base, sand.surface)).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(group.base, sand.subtle)).toBeGreaterThanOrEqual(3.0);
+      }
+    }
   });
 });

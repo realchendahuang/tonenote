@@ -1,52 +1,19 @@
 /* ==========================================================================
- * Tone UI · Component Recipe: Card (.tone-card)
- * Tone DOM Contract v1 — Plain Opaque Neutral by Default, Concentric Radii
+ * Tone UI · Component Recipe: Card Layout Slots (.tone-card)
+ * Tone DOM Contract v1 — Architectural Sand Paper Card (16px radius-lg)
+ * Note: Canonical surface tokens (background, border, radius-lg, shadow-card,
+ *       dark --tone-specular-top, and [data-variant="subtle"]) live in
+ *       styles/02-base-typography.css to guarantee React/CSS/Vue zero drift.
+ *       Allowed variants: default | subtle only.
  * ========================================================================== */
 
 .tone-card {
-  --tone-card-radius: var(--tone-radius-lg);
-  --tone-card-pad: var(--tone-card-p, 20px);
-  --tone-radius-concentric: max(2px, calc(var(--tone-card-radius) - var(--tone-card-pad)));
-  position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: var(--tone-card-radius);
-  corner-shape: var(--tone-corner-shape, superellipse(1.75));
-  background-color: var(--tone-bg-surface);
-  color: var(--tone-ink);
-  border: 1px solid var(--tone-border);
-  box-shadow: var(--tone-shadow-card, none);
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out),
     transform var(--tone-dur-press-out, 200ms) var(--tone-ease-press-release, var(--tone-ease-out));
-}
-
-.tone-card[data-variant="subtle"],
-.tone-card[data-variant="soft"] {
-  background-color: var(--tone-bg-subtle);
-  border-color: var(--tone-border-subtle);
-  box-shadow: none;
-}
-
-.tone-card[data-variant="outline"] {
-  background-color: transparent;
-  border-color: var(--tone-border-strong);
-  box-shadow: none;
-}
-
-.tone-card[data-variant="glass"] {
-  --tone-card-radius: var(--tone-radius-xl);
-  background-color: var(--tone-glass-bg);
-  border-color: var(--tone-border);
-  -webkit-backdrop-filter: blur(var(--tone-glass-blur, 20px))
-    saturate(var(--tone-glass-saturate, 180%));
-  backdrop-filter: blur(var(--tone-glass-blur, 20px)) saturate(var(--tone-glass-saturate, 180%));
-  box-shadow: var(--tone-shadow-card);
-}
-
-.tone-card[data-elevated="true"] {
-  box-shadow: var(--tone-shadow-md);
 }
 
 .tone-card[data-radius="md"] {
@@ -57,14 +24,6 @@
   --tone-card-radius: var(--tone-radius-lg);
 }
 
-.tone-card[data-radius="xl"] {
-  --tone-card-radius: var(--tone-radius-xl);
-}
-
-.tone-card[data-radius="2xl"] {
-  --tone-card-radius: calc(var(--tone-radius-xl) + 4px);
-}
-
 .tone-card[data-interactive="true"] {
   cursor: pointer;
 }
@@ -72,7 +31,12 @@
 @media (hover: hover) {
   .tone-card[data-interactive="true"]:hover {
     border-color: var(--tone-border-hover);
-    box-shadow: var(--tone-shadow-xs);
+    box-shadow: var(--tone-shadow-sm);
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-card[data-interactive="true"]:not([data-variant="subtle"]):hover {
+    box-shadow: var(--tone-specular-top), var(--tone-shadow-sm);
   }
 }
 

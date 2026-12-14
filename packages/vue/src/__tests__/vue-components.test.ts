@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 import {
   ToneAccordion,
   ToneAlert,
@@ -47,39 +48,52 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     expect(btn.find(".tone-btn-spinner").exists()).toBe(true);
 
     const card = mount(ToneCard, {
-      props: { variant: "subtle", radius: "xl", interactive: true },
+      props: { variant: "subtle", radius: "lg", interactive: true },
       slots: { header: "Settings", default: "Body copy" },
     });
     expect(card.classes()).toContain("tone-card");
+    expect(card.classes()).toContain("tone-card-subtle");
+    expect(card.attributes("data-slot")).toBe("card");
     expect(card.attributes("data-variant")).toBe("subtle");
-    expect(card.attributes("data-radius")).toBe("xl");
+    expect(card.attributes("data-radius")).toBe("lg");
     expect(card.attributes("data-interactive")).toBe("true");
 
     const badge = mount(ToneBadge, {
-      props: { variant: "success", dot: true },
+      props: { tone: "success" },
       slots: { default: "Live" },
     });
-    expect(badge.attributes("data-variant")).toBe("success");
-    expect(badge.find(".tone-badge-dot").exists()).toBe(true);
+    expect(badge.attributes("data-tone")).toBe("success");
+    expect(badge.attributes("data-iconic")).toBe("true");
+    expect(badge.attributes("data-variant")).toBeUndefined();
+    expect(badge.find(".tone-badge-icon svg").exists()).toBe(true);
+    expect(badge.find(".tone-badge-dot").exists()).toBe(false);
 
     const alert = mount(ToneAlert, {
-      props: { variant: "destructive", title: "Failed", dismissible: true },
+      props: { tone: "destructive", title: "Failed", dismissible: true },
       slots: { default: "Retry later" },
     });
+    expect(alert.classes()).toContain("tone-alert-surface");
     expect(alert.attributes("role")).toBe("alert");
-    expect(alert.attributes("data-variant")).toBe("destructive");
+    expect(alert.attributes("data-tone")).toBe("destructive");
+    expect(alert.find(".tone-overlay-close svg").exists()).toBe(true);
 
     const callout = mount(ToneCallout, {
-      props: { variant: "info", title: "Note" },
+      props: { tone: "info", title: "Note", dismissible: true },
       slots: { default: "Detail" },
     });
+    expect(callout.classes()).toContain("tone-alert-surface");
     expect(callout.attributes("role")).toBe("note");
+    expect(callout.attributes("data-tone")).toBe("info");
+    expect(callout.find(".tone-overlay-close svg").exists()).toBe(true);
 
     const banner = mount(ToneBanner, {
-      props: { variant: "warning" },
+      props: { tone: "warning", dismissible: true },
       slots: { default: "Maintenance" },
     });
     expect(banner.attributes("role")).toBe("region");
+    expect(banner.attributes("data-tone")).toBe("warning");
+    expect(banner.find(".tone-overlay-close svg").exists()).toBe(true);
+    expect(banner.text()).not.toContain("×");
 
     const field = mount(ToneField, {
       props: { label: "Email", error: "Invalid address" },
@@ -87,15 +101,23 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     });
     expect(field.find(".tone-field-error").text()).toBe("Invalid address");
 
-    const progress = mount(ToneProgress, { props: { value: 65, max: 100, variant: "accent" } });
+    const progress = mount(ToneProgress, { props: { value: 65, max: 100, tone: "accent" } });
     expect(progress.attributes("role")).toBe("progressbar");
     expect(progress.attributes("aria-valuenow")).toBe("65");
+    expect(progress.attributes("data-tone")).toBe("accent");
 
-    const meter = mount(ToneMeter, { props: { value: 40, min: 0, max: 100 } });
+    const meter = mount(ToneMeter, { props: { value: 40, min: 0, max: 100, tone: "info" } });
     expect(meter.attributes("role")).toBe("meter");
+    expect(meter.attributes("data-tone")).toBe("info");
 
     const glass = mount(ToneGlass, { props: { tier: "floating" }, slots: { default: "Overlay" } });
+    expect(glass.classes()).toContain("tone-glass-floating");
+    expect(glass.classes()).not.toContain("tone-glass");
     expect(glass.attributes("data-tone-glass")).toBe("floating");
+
+    const glassBar = mount(ToneGlass, { props: { tier: "bar" }, slots: { default: "Top Bar" } });
+    expect(glassBar.classes()).toContain("tone-glass-bar");
+    expect(glassBar.classes()).not.toContain("tone-glass");
 
     const collapse = mount(ToneCollapse, { props: { open: true }, slots: { default: "Expanded" } });
     expect(collapse.attributes("data-state")).toBe("open");
@@ -166,22 +188,31 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     const dialogEl = document.body.querySelector('[role="dialog"]');
     expect(dialogEl?.getAttribute("data-state")).toBe("open");
     expect(dialogEl?.getAttribute("aria-modal")).toBe("true");
+    expect(dialogEl?.getAttribute("data-tone-glass")).toBe("floating");
+    expect(dialogEl?.querySelector(".tone-overlay-close svg")).not.toBeNull();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(dlg.emitted("update:open")?.[0]).toEqual([false]);
     dlg.unmount();
 
     const pop = mount(TonePopover, {
+      props: { side: "top" },
       slots: { trigger: "<button>Trigger</button>", default: "Popover content" },
     });
     await pop.find("button").trigger("click");
-    expect(pop.find(".tone-popover-content").attributes("data-state")).toBe("open");
+    const popContent = pop.find(".tone-popover-content");
+    expect(popContent.attributes("data-state")).toBe("open");
+    expect(popContent.attributes("data-side")).toBe("top");
+    expect(popContent.attributes("data-tone-glass")).toBe("floating");
 
     const tip = mount(ToneTooltip, {
-      props: { content: "Help text" },
+      props: { content: "Help text", side: "bottom" },
       slots: { default: "<button type='button'>Hover</button>" },
     });
     await tip.trigger("mouseenter");
-    expect(tip.find('[role="tooltip"]').text()).toBe("Help text");
+    const tipEl = tip.find('[role="tooltip"]');
+    expect(tipEl.text()).toBe("Help text");
+    expect(tipEl.attributes("data-side")).toBe("bottom");
+    expect(tipEl.attributes("style")).not.toContain("transform");
   });
 
   it("supports high-frequency navigation, form, and overlay Vue 3 adapters (Breadcrumb, Pagination, SegmentedControl, Slider, Sheet, Drawer, DropdownMenu, Toaster)", async () => {
@@ -192,8 +223,14 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
 
     const pag = mount(TonePagination, { props: { page: 2, totalPages: 4 } });
     expect(pag.find('[aria-current="page"]').text()).toBe("2");
+    expect(pag.findAll(".tone-pagination-nav svg")).toHaveLength(2);
+    expect(pag.text()).not.toContain("←");
+    expect(pag.text()).not.toContain("→");
     await pag.findAll(".tone-pagination-item")[3]!.trigger("click");
     expect(pag.emitted("update:page")?.[0]).toEqual([3]);
+
+    const pagLong = mount(TonePagination, { props: { page: 6, totalPages: 12 } });
+    expect(pagLong.findAll(".tone-pagination-ellipsis")).toHaveLength(2);
 
     const seg = mount(ToneSegmentedControl, {
       props: {
@@ -209,26 +246,39 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
 
     const slider = mount(ToneSlider, { props: { modelValue: 40, min: 0, max: 100 } });
     expect(slider.find('input[type="range"]').attributes("aria-valuenow")).toBe("40");
+    expect(slider.find(".tone-slider-track").exists()).toBe(true);
+    expect(slider.find(".tone-slider-thumb").exists()).toBe(true);
 
     const menu = mount(ToneDropdownMenu, {
       props: {
         triggerLabel: "Actions",
         items: [
           { id: "copy", label: "Copy" },
-          { id: "delete", label: "Delete", tone: "danger" },
+          { id: "delete", label: "Delete", tone: "destructive" },
         ],
       },
     });
+    expect(menu.find("button").attributes("data-variant")).toBe("secondary");
     await menu.find("button").trigger("click");
-    expect(menu.find('[role="menu"]').exists()).toBe(true);
-    await menu.findAll('[role="menuitem"]')[1]!.trigger("click");
+    const menuEl = menu.find('[role="menu"]');
+    expect(menuEl.exists()).toBe(true);
+    expect(menuEl.classes()).toContain("tone-popup-motion");
+    expect(menuEl.attributes("data-tone-glass")).toBe("floating");
+    expect(menuEl.attributes("style")).toContain("--tone-z-popover, 60");
+    const deleteItem = menu.findAll('[role="menuitem"]')[1]!;
+    expect(deleteItem.attributes("data-tone")).toBe("destructive");
+    await deleteItem.trigger("click");
     expect(menu.emitted("select")?.[0]).toEqual(["delete"]);
 
     const sheet = mount(ToneSheet, {
       props: { open: true, title: "Inspector", side: "right" },
       attachTo: document.body,
     });
-    expect(document.body.querySelector('.tone-sheet-content[data-side="right"]')).not.toBeNull();
+    const sheetEl = document.body.querySelector('.tone-sheet-content[data-side="right"]');
+    expect(sheetEl).not.toBeNull();
+    expect(sheetEl?.getAttribute("data-tone-glass")).toBe("floating");
+    expect(sheetEl?.querySelector(".tone-overlay-close svg")).not.toBeNull();
+    expect(sheetEl?.textContent).not.toContain("✕");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(sheet.emitted("update:open")?.[0]).toEqual([false]);
     sheet.unmount();
@@ -237,7 +287,11 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
       props: { open: true, title: "Mobile Drawer" },
       attachTo: document.body,
     });
-    expect(document.body.querySelector(".tone-drawer-content")).not.toBeNull();
+    const drawerEl = document.body.querySelector(".tone-drawer-content");
+    expect(drawerEl).not.toBeNull();
+    expect(drawerEl?.getAttribute("data-tone-glass")).toBe("floating");
+    expect(drawerEl?.querySelector(".tone-overlay-close svg")).not.toBeNull();
+    expect(drawerEl?.textContent).not.toContain("✕");
     drawer.unmount();
 
     const toaster = mount(ToneToaster, {
@@ -245,8 +299,143 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
         toasts: [{ id: "t1", title: "Deployed", description: "Version live", variant: "success" }],
       },
     });
-    expect(toaster.find('[role="status"]').attributes("data-variant")).toBe("success");
+    const toastEl = toaster.find('[role="status"]');
+    expect(toastEl.attributes("data-variant")).toBe("success");
+    expect(toastEl.attributes("data-tone-glass")).toBe("floating");
+    expect(toaster.find(".tone-overlay-close svg").exists()).toBe(true);
+    expect(toaster.text()).not.toContain("✕");
     await toaster.find("button").trigger("click");
     expect(toaster.emitted("dismiss")?.[0]).toEqual(["t1"]);
+  });
+
+  it("enforces LIFO Escape, focus trap, scroll lock, and focus recovery on stacked Vue overlays", async () => {
+    const launcher = document.createElement("button");
+    launcher.textContent = "Launch";
+    document.body.appendChild(launcher);
+    launcher.focus();
+
+    const dlg = mount(ToneDialog, {
+      props: { open: true, title: "Outer Dialog" },
+      slots: { default: '<button id="dlg-ok" type="button">OK</button>' },
+      attachTo: document.body,
+    });
+    await nextTick();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    const sheet = mount(ToneSheet, {
+      props: { open: true, title: "Inner Sheet" },
+      slots: { default: '<button id="sheet-act" type="button">Action</button>' },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    // First Escape closes ONLY the topmost Sheet, not the underlying Dialog
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+    );
+    expect(sheet.emitted("update:open")?.[0]).toEqual([false]);
+    expect(dlg.emitted("update:open")).toBeUndefined();
+
+    // Tab cycles inside active top overlay
+    const sheetAction = document.getElementById("sheet-act")!;
+    sheetAction.focus();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true })
+    );
+    expect(
+      document.body.querySelector(".tone-sheet-content")?.contains(document.activeElement)
+    ).toBe(true);
+
+    sheet.unmount();
+    // Scroll lock remains held by still-open outer Dialog
+    expect(document.body.style.overflow).toBe("hidden");
+
+    // Second Escape now closes outer Dialog
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+    );
+    expect(dlg.emitted("update:open")?.[0]).toEqual([false]);
+    dlg.unmount();
+
+    // Scroll lock released & focus restored to original launcher
+    expect(document.body.style.overflow).toBe("");
+    expect(document.activeElement).toBe(launcher);
+    launcher.remove();
+  });
+
+  it("guards ToneSelect empty options/disabled skipping/aria-activedescendant, ToneDropdownMenu arrows, TonePopover keyboard trigger, and WCAG 1.4.13 ToneTooltip", async () => {
+    // 1. ToneSelect empty array & disabled skipping + aria-activedescendant
+    const emptySel = mount(ToneSelect, { props: { options: [] } });
+    await emptySel.find('[role="combobox"]').trigger("keydown", { key: "ArrowDown" });
+    await emptySel.find('[role="combobox"]').trigger("keydown", { key: "ArrowDown" });
+    expect(emptySel.find('[role="combobox"]').attributes("aria-activedescendant")).toBeUndefined();
+    emptySel.unmount();
+
+    const sel = mount(ToneSelect, {
+      props: {
+        options: [
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta", disabled: true },
+          { value: "c", label: "Charlie" },
+        ],
+      },
+    });
+    const combo = sel.find('[role="combobox"]');
+    await combo.trigger("keydown", { key: "ArrowDown" });
+    const firstActive = combo.attributes("aria-activedescendant");
+    expect(firstActive).toBeTruthy();
+    // ArrowDown must skip disabled "b" and land on "c"
+    await combo.trigger("keydown", { key: "ArrowDown" });
+    const nextActive = combo.attributes("aria-activedescendant");
+    expect(nextActive).not.toBe(firstActive);
+    await combo.trigger("keydown", { key: "Enter" });
+    expect(sel.emitted("update:modelValue")?.[0]).toEqual(["c"]);
+    sel.unmount();
+
+    // 2. ToneDropdownMenu ArrowDown/ArrowUp/Home/End navigation skipping disabled items
+    const menu = mount(ToneDropdownMenu, {
+      props: {
+        items: [
+          { id: "edit", label: "Edit" },
+          { id: "locked", label: "Locked", disabled: true },
+          { id: "delete", label: "Delete", tone: "destructive" },
+        ],
+      },
+      attachTo: document.body,
+    });
+    await menu.find("button").trigger("keydown", { key: "ArrowDown" });
+    await nextTick();
+    const menuItems = menu.findAll('[role="menuitem"]');
+    expect(document.activeElement).toBe(menuItems[0]!.element);
+    await menu.find('[role="menu"]').trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(menuItems[2]!.element);
+    await menu.find('[role="menu"]').trigger("keydown", { key: "Home" });
+    expect(document.activeElement).toBe(menuItems[0]!.element);
+    menu.unmount();
+
+    // 3. TonePopover makes non-button trigger keyboard-focusable and activatable
+    const pop = mount(TonePopover, {
+      slots: { trigger: "<span>Info label</span>", default: "Details" },
+    });
+    await nextTick();
+    const triggerWrap = pop.find('[role="button"]');
+    expect(triggerWrap.exists()).toBe(true);
+    expect(triggerWrap.attributes("tabindex")).toBe("0");
+    await triggerWrap.trigger("keydown", { key: "Enter" });
+    expect(pop.find(".tone-popover-content").exists()).toBe(true);
+    pop.unmount();
+
+    // 4. ToneTooltip keeps tooltip hoverable (WCAG 1.4.13 — no pointer-events: none)
+    const tip = mount(ToneTooltip, {
+      props: { content: "Hoverable hint", side: "top" },
+      slots: { default: "<button type='button'>Info</button>" },
+    });
+    await tip.trigger("mouseenter");
+    const tipEl = tip.find('[role="tooltip"]');
+    expect(tipEl.exists()).toBe(true);
+    expect(tipEl.element.parentElement?.getAttribute("style")).not.toContain(
+      "pointer-events: none"
+    );
+    tip.unmount();
   });
 });

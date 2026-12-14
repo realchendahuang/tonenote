@@ -1,7 +1,8 @@
 "use client";
 
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import type * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconCheck } from "../icons";
@@ -15,15 +16,22 @@ import {
   TONE_PRESS,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode, useToneGlassContext } from "../runtime";
+import { useToneGlassContext, useToneLocale, useToneMotionMode } from "../runtime";
+import { getToneButtonVariantClass, type ToneButtonVariant } from "./button";
 import { ToneTextMorph } from "./presence";
+import { ToneSpinner } from "./spinner";
 
 export type ToneStatefulButtonStatus = "idle" | "loading" | "success" | "error";
+export type ToneStatefulButtonVariant = Extract<
+  ToneButtonVariant,
+  "primary" | "secondary" | "accent" | "destructive"
+>;
 
 /**
  * Width-morphing stateful button (idle -> loading -> success stroke draw -> idle).
  */
 export function ToneStatefulButton({
+  ref,
   status = "idle",
   idleLabel,
   loadingLabel,
@@ -34,14 +42,21 @@ export function ToneStatefulButton({
   size = "md",
   locale: localeProp,
   className = "",
-}: {
+  disabled,
+  style,
+  ...rest
+}: Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "children" | "onClick" | "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd"
+> & {
+  ref?: React.Ref<HTMLButtonElement>;
   status?: ToneStatefulButtonStatus;
   idleLabel: string;
   loadingLabel?: string;
   successLabel?: string;
   errorLabel?: string;
-  onClick?: () => void;
-  variant?: "primary" | "outline" | "secondary";
+  onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
+  variant?: ToneStatefulButtonVariant;
   size?: "sm" | "md";
   locale?: ToneLocale;
   className?: string;
@@ -64,21 +79,11 @@ export function ToneStatefulButton({
           : idleLabel;
 
   const glassCtx = useToneGlassContext();
-  const isFloatingSecondary =
-    glassCtx.isInsideFloating && (variant === "outline" || variant === "secondary");
-
-  const variantCls = {
-    primary:
-      status === "error"
-        ? "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-danger-solid-hover)] active:shadow-[var(--tone-bevel-pressed)]"
-        : "tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
-    outline: isFloatingSecondary
-      ? "border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-    secondary: isFloatingSecondary
-      ? "border-transparent bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-      : "border-transparent bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:bg-[var(--tone-secondary-hover)] active:bg-[var(--tone-bg-active)]",
-  }[variant];
+  const effectiveVariant: ToneStatefulButtonVariant =
+    status === "error" && (variant === "primary" || variant === "accent") ? "destructive" : variant;
+  const variantCls = getToneButtonVariantClass(effectiveVariant, {
+    insideFloating: glassCtx.isInsideFloating,
+  });
 
   const sizeCls =
     size === "sm"
@@ -101,11 +106,12 @@ export function ToneStatefulButton({
 
   return (
     <motion.button
+      ref={ref}
       type="button"
       layout={!reduced}
       animate={!reduced && status === "error" ? { x: TONE_ERROR_SHAKE.x } : { x: 0 }}
       whileTap={
-        !reduced && status !== "loading"
+        !reduced && status !== "loading" && !disabled
           ? {
               scale: TONE_PRESS.control,
               transition: { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
@@ -117,15 +123,16 @@ export function ToneStatefulButton({
         x: shakeTx,
         scale: springTx,
       }}
-      disabled={status === "loading"}
-      onClick={onClick}
-      style={{ fontFamily: "var(--tone-font-sans)" }}
+      disabled={Boolean(disabled) || status === "loading"}
+      onClick={(e) => onClick?.(e)}
+      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
         "tone-focus relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-visible rounded-[var(--tone-radius-md)] border font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] disabled:cursor-wait",
         variantCls,
         sizeCls,
         className
       )}
+      {...rest}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {status === "loading" && (
@@ -134,11 +141,11 @@ export function ToneStatefulButton({
             {...iconMotion}
             className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center"
           >
-            <Loader2
-              size={14}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="tone-spinner"
+            <ToneSpinner
+              size="sm"
+              role="presentation"
+              aria-hidden="true"
+              className="text-current"
             />
           </motion.span>
         )}
@@ -171,3 +178,5 @@ export function ToneStatefulButton({
     </motion.button>
   );
 }
+
+ToneStatefulButton.displayName = "ToneStatefulButton";

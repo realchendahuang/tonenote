@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ChevronRight, FileCode2, Terminal } from "lucide-react";
+import { AlertCircle, ChevronDown, FileCode2, Terminal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -16,6 +16,7 @@ import {
   toneStaggerDelay,
 } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
+import { ToneCodeBlock } from "./code-block";
 import { ToneCollapse } from "./presence";
 import { ToneThinkingShimmer } from "./thinking-shimmer";
 
@@ -56,6 +57,7 @@ export function ToneToolTrace({
     <div className={toneCn("text-[length:var(--tone-text-caption)]", className)}>
       <button
         type="button"
+        data-slot="tool-trace-trigger"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="group tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
@@ -94,11 +96,11 @@ export function ToneToolTrace({
           </AnimatePresence>
         </span>
         <motion.span
-          animate={{ rotate: open ? 90 : 0 }}
+          animate={{ rotate: open ? 180 : 0 }}
           transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
           className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]"
         >
-          <ChevronRight size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </motion.span>
       </button>
 
@@ -168,7 +170,7 @@ export function ToneToolTrace({
                         >
                           <ToneIconCheck
                             size={13}
-                            strokeWidth={2.2}
+                            strokeWidth={TONE_ICON_STROKE}
                             active
                             className="text-[var(--tone-success-ink)]"
                           />
@@ -212,34 +214,36 @@ export function ToneToolTrace({
                   </AnimatePresence>
                 </span>
                 {step.durationMs !== undefined && (
-                  <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                  <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                     {step.durationMs}ms
                   </span>
                 )}
               </div>
 
-              {step.diff && step.diff.length > 0 && (
-                <pre
-                  style={{ fontFamily: "var(--tone-font-mono)" }}
-                  className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2 text-[length:var(--tone-text-sm)] leading-5"
-                >
-                  {step.diff.map((d, idx) => (
-                    <div
-                      key={idx}
-                      className={
-                        d.kind === "add"
-                          ? "bg-[var(--tone-success-soft)] px-1.5 text-[var(--tone-success-ink)]"
-                          : d.kind === "del"
-                            ? "bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)]"
-                            : "px-1.5 text-[var(--tone-ink-muted)]"
-                      }
-                    >
-                      {d.kind === "add" ? "+ " : d.kind === "del" ? "- " : "  "}
-                      {d.line}
-                    </div>
-                  ))}
-                </pre>
-              )}
+              {step.diff &&
+                step.diff.length > 0 &&
+                (() => {
+                  const diffCode = step.diff.map((d) => d.line).join("\n");
+                  const addedLines: number[] = [];
+                  const removedLines: number[] = [];
+                  step.diff.forEach((d, idx) => {
+                    if (d.kind === "add") addedLines.push(idx + 1);
+                    else if (d.kind === "del") removedLines.push(idx + 1);
+                  });
+                  return (
+                    <ToneCodeBlock
+                      title={step.tool}
+                      code={diffCode}
+                      language="text"
+                      addedLines={addedLines}
+                      removedLines={removedLines}
+                      showLineNumbers={false}
+                      showWrapToggle={false}
+                      highlight={false}
+                      locale={localeProp}
+                    />
+                  );
+                })()}
             </motion.div>
           ))}
         </div>

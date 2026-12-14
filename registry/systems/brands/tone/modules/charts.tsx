@@ -12,6 +12,8 @@ import {
 } from "d3-shape";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { toneCn } from "./cn";
+import { ToneEmptyState } from "./empty-state";
 import { formatToneNumber, type ToneLocale } from "./format";
 import {
   resolveToneTransition,
@@ -23,8 +25,11 @@ import {
   TONE_STAGGER,
   toneStaggerDelay,
 } from "./motion-tokens";
-import { useToneLocale, useToneMotionMode } from "./runtime";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "./runtime";
+import { ToneBadge } from "./ui/badge";
+import { ToneButton } from "./ui/button";
 import { ToneRollingNumber } from "./ui/rolling-number";
+import { ToneSegmentedControl } from "./ui/segmented-control";
 
 /* ==========================================================================
  * 3. Pure-Neutral Data Visualization Suite (SVG + motion/react)
@@ -307,6 +312,7 @@ function useToneChart<T extends ChartSeriesBase>(
     });
 
   const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (isImeComposing(e)) return;
     const n = labels.length;
     if (!n) return;
     const k = e.key;
@@ -516,6 +522,7 @@ function ChartFrame({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (isImeComposing(e)) return;
     if (onPointClick && c.hoverIdx !== null && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       handleActivatePoint();
@@ -525,7 +532,7 @@ function ChartFrame({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={toneCn("space-y-3", className)}>
       {showLegend && c.colored.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           {c.colored.map((s) => (
@@ -930,7 +937,10 @@ export function ToneLineAreaChart({
         role="img"
         aria-label={ariaLabel}
         style={{ height }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -1333,7 +1343,7 @@ export function ToneSparkline({
         width={width}
         height={height}
         viewBox={`0 0 ${width} ${height}`}
-        className={`shrink-0 overflow-visible ${className}`}
+        className={toneCn("shrink-0 overflow-visible", className)}
         role="img"
         aria-label={ariaLabel}
       >
@@ -1376,7 +1386,7 @@ export function ToneSparkline({
   const activeValueText = activeIdx !== null ? valueFormatter(safeData[activeIdx]!) : "";
 
   return (
-    <span className={`relative inline-flex shrink-0 items-center select-none ${className}`}>
+    <span className={toneCn("relative inline-flex shrink-0 items-center select-none", className)}>
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {activeIdx !== null
           ? activeLabel
@@ -1513,7 +1523,10 @@ export function ToneDonutChart({
         role="img"
         aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
         style={{ minHeight: Math.min(size, 140) }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -1555,7 +1568,7 @@ export function ToneDonutChart({
   const active = arcs.find((a) => a.id === hoveredId) ?? null;
 
   return (
-    <div className={`flex flex-col items-center gap-5 sm:flex-row ${className}`}>
+    <div className={toneCn("flex flex-col items-center gap-5 sm:flex-row", className)}>
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
           width={size}
@@ -1700,7 +1713,10 @@ export function ToneHeatmapGrid({
       <div
         role="img"
         aria-label={isZh ? "活动热力图" : "Activity heatmap"}
-        className={`flex min-h-[120px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex min-h-[120px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -1719,7 +1735,7 @@ export function ToneHeatmapGrid({
   const unit = unitLabel ?? (isZh ? "次活动" : "events");
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={toneCn("space-y-3", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]">
           {hovered ? (
@@ -1895,7 +1911,10 @@ export function ToneBarChart({
         role="img"
         aria-label={ariaLabel}
         style={{ height: chartHeight }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -2335,7 +2354,10 @@ export function ToneBreakdownBar({
       <div
         role="img"
         aria-label={ariaLabel ?? (isZh ? "占比条形图" : "Breakdown bar")}
-        className={`flex min-h-[68px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex min-h-[68px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -2399,7 +2421,7 @@ export function ToneBreakdownBar({
   const showHeader = Boolean(title || showTotal || activeSegment);
 
   return (
-    <div className={`w-full space-y-3 ${className}`} onMouseLeave={() => setHoveredId(null)}>
+    <div className={toneCn("w-full space-y-3", className)} onMouseLeave={() => setHoveredId(null)}>
       {showHeader && (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div
@@ -2685,7 +2707,10 @@ export function ToneComboChart({
         role="img"
         aria-label={ariaLabel}
         style={{ height }}
-        className={`flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -2757,6 +2782,7 @@ export function ToneComboChart({
   };
 
   const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (isImeComposing(e)) return;
     const n = labels.length;
     if (!n) return;
     if (onPointClick && hoverIdx !== null && (e.key === "Enter" || e.key === " ")) {
@@ -2801,7 +2827,7 @@ export function ToneComboChart({
       : "";
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={toneCn("space-y-3", className)}>
       {showLegend && totalSeriesCount > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           {coloredBars.map((s) => (
@@ -3331,7 +3357,10 @@ export function ToneMatrixHeatmap({
       <div
         role="img"
         aria-label={ariaLabel ?? (isZh ? "矩阵热力图" : "Matrix heatmap")}
-        className={`flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -3349,7 +3378,7 @@ export function ToneMatrixHeatmap({
   const rowGridTemplate = `minmax(56px, 84px) repeat(${xLabels.length}, minmax(36px, 1fr))`;
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={toneCn("space-y-3", className)}>
       {/* Live Readout + Intensity Scale Legend */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
@@ -3589,7 +3618,10 @@ export function ToneFunnelChart({
       <div
         role="img"
         aria-label={ariaLabel ?? (isZh ? "转化漏斗图" : "Conversion funnel chart")}
-        className={`flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)] ${className}`}
+        className={toneCn(
+          "flex min-h-[140px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
       >
         {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
       </div>
@@ -3607,7 +3639,7 @@ export function ToneFunnelChart({
     <div
       role="region"
       aria-label={ariaLabel ?? (isZh ? "转化漏斗图" : "Conversion funnel chart")}
-      className={`space-y-2.5 ${className}`}
+      className={toneCn("space-y-2.5", className)}
       onMouseLeave={() => setHoveredId(null)}
     >
       {hasCompare && (
@@ -3874,7 +3906,7 @@ export function ToneRadialGauge({
         aria-valuemin={min}
         aria-valuemax={max}
         aria-label={ariaLabel ?? label ?? "Radial gauge"}
-        className={`relative inline-flex flex-col items-center justify-center ${className}`}
+        className={toneCn("relative inline-flex flex-col items-center justify-center", className)}
         style={{ width: size, height: size }}
       >
         <svg
@@ -3941,7 +3973,7 @@ export function ToneRadialGauge({
       aria-valuemin={min}
       aria-valuemax={max}
       aria-label={ariaLabel ?? label ?? "Semi-circular radial gauge"}
-      className={`relative inline-flex flex-col items-center ${className}`}
+      className={toneCn("relative inline-flex flex-col items-center", className)}
       style={{ width: size }}
     >
       <svg
@@ -4007,7 +4039,7 @@ export function ToneRadialGauge({
           </span>
         )}
         {sublabel && (
-          <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+          <span className="mt-0.5 max-w-full truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {sublabel}
           </span>
         )}
@@ -4028,7 +4060,7 @@ export interface ToneChartCardProps {
   subtitle?: React.ReactNode;
   metric?: React.ReactNode;
   delta?: string;
-  deltaTone?: "success" | "danger" | "neutral";
+  deltaTone?: "success" | "danger" | "destructive" | "neutral";
   controls?: React.ReactNode;
   loading?: boolean;
   empty?: boolean;
@@ -4069,17 +4101,21 @@ export function ToneChartCard({
   const canToggleTable = Boolean(tableData && tableData.headers.length > 0);
   const activeView = canToggleTable ? view : "chart";
 
-  const deltaBadgeClass =
-    deltaTone === "success"
-      ? "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]"
-      : deltaTone === "danger"
-        ? "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
-        : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]";
+  const resolvedDeltaTone =
+    deltaTone === "danger" || deltaTone === "destructive"
+      ? ("destructive" as const)
+      : deltaTone === "success"
+        ? ("success" as const)
+        : ("neutral" as const);
 
   return (
     <section
+      data-slot="card"
       style={{ fontFamily: "var(--tone-font-sans)" }}
-      className={`tone-card min-w-0 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-[var(--tone-card-p)] text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] ${className}`}
+      className={toneCn(
+        "tone-card min-w-0 p-[var(--tone-card-p)] text-[var(--tone-ink)]",
+        className
+      )}
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -4105,11 +4141,9 @@ export function ToneChartCard({
                 </span>
               )}
               {delta && (
-                <span
-                  className={`tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium ${deltaBadgeClass}`}
-                >
+                <ToneBadge tone={resolvedDeltaTone} className="tone-tabular">
                   {/\d/.test(delta) ? <ToneRollingNumber value={delta} /> : delta}
-                </span>
+                </ToneBadge>
               )}
             </div>
           )}
@@ -4119,66 +4153,72 @@ export function ToneChartCard({
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {controls}
             {canToggleTable && (
-              <div
-                role="group"
-                aria-label={isZh ? "切换图表或数据表视图" : "Switch chart or table view"}
-                className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5"
-              >
-                <button
-                  type="button"
-                  aria-pressed={activeView === "chart"}
-                  aria-label={isZh ? "图表视图" : "Chart view"}
-                  title={isZh ? "图表视图" : "Chart view"}
-                  onClick={() => setView("chart")}
-                  className={`tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors ${
-                    activeView === "chart"
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M3 13V8.5M8 13V4M13 13V6.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={activeView === "table"}
-                  aria-label={isZh ? "数据表视图" : "Table view"}
-                  title={isZh ? "数据表视图" : "Table view"}
-                  onClick={() => setView("table")}
-                  className={`tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors ${
-                    activeView === "table"
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <rect
-                      x="2.25"
-                      y="3"
-                      width="11.5"
-                      height="10"
-                      rx="1.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <path d="M2.25 6.5H13.75M6.5 6.5V13" stroke="currentColor" strokeWidth="1.5" />
-                  </svg>
-                </button>
-              </div>
+              <ToneSegmentedControl<"chart" | "table">
+                ariaLabel={isZh ? "切换图表或数据表视图" : "Switch chart or table view"}
+                size="sm"
+                value={activeView}
+                onChange={setView}
+                locale={localeProp}
+                options={[
+                  {
+                    value: "chart",
+                    label: isZh ? "图表" : "Chart",
+                    icon: (
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 13V8.5M8 13V4M13 13V6.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    ),
+                  },
+                  {
+                    value: "table",
+                    label: isZh ? "数据表" : "Table",
+                    icon: (
+                      <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="2.25"
+                          y="3"
+                          width="11.5"
+                          height="10"
+                          rx="1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M2.25 6.5H13.75M6.5 6.5V13"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                      </svg>
+                    ),
+                  },
+                ]}
+              />
             )}
             {onExportCsv && (
-              <button
+              <ToneButton
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={onExportCsv}
                 aria-label={isZh ? "导出 CSV" : "Export CSV"}
                 title={isZh ? "导出 CSV" : "Export CSV"}
-                className="tone-focus inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
@@ -4190,7 +4230,7 @@ export function ToneChartCard({
                   />
                 </svg>
                 <span>CSV</span>
-              </button>
+              </ToneButton>
             )}
           </div>
         )}
@@ -4201,7 +4241,7 @@ export function ToneChartCard({
         {loading ? (
           <div
             data-tone-loading="true"
-            className="flex h-[200px] flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] p-4"
+            className="flex h-[200px] flex-col justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4"
           >
             <div className="flex items-center gap-3">
               <div className="tone-skeleton h-3 w-16 rounded-[var(--tone-radius-sm)]" />
@@ -4218,31 +4258,22 @@ export function ToneChartCard({
             </div>
           </div>
         ) : empty ? (
-          <div className="flex min-h-[180px] flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-8 text-center">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="text-[var(--tone-ink-faint)]"
-            >
-              <path
-                d="M4 19.5H20M6.5 16V11M12 16V7M17.5 16V12.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            <p className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-              {emptyTitle ?? (isZh ? "暂无可视化数据" : "No chart data")}
-            </p>
-            {emptyDescription && (
-              <p className="max-w-xs text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                {emptyDescription}
-              </p>
-            )}
-          </div>
+          <ToneEmptyState
+            compact
+            icon={
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 19.5H20M6.5 16V11M12 16V7M17.5 16V12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            }
+            title={emptyTitle ?? (isZh ? "暂无可视化数据" : "No chart data")}
+            description={emptyDescription}
+            className="min-h-[180px]"
+          />
         ) : activeView === "table" && tableData ? (
           <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
             <table className="w-full border-collapse text-left text-[length:var(--tone-text-sm)]">

@@ -1,18 +1,27 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+export type ToneProgressTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "ai";
+
 const props = withDefaults(
   defineProps<{
     value?: number;
     max?: number;
-    variant?: "default" | "accent" | "success" | "warning" | "danger";
+    tone?: ToneProgressTone;
     size?: "md" | "lg";
     label?: string;
   }>(),
   {
     value: 0,
     max: 100,
-    variant: "default",
+    tone: "neutral",
     size: "md",
   }
 );
@@ -31,7 +40,7 @@ const pct = computed(() => {
     :aria-valuemin="0"
     :aria-valuemax="max"
     :aria-label="label"
-    :data-variant="variant"
+    :data-tone="tone"
     :data-size="size"
   >
     <div class="tone-progress-bar" :style="{ width: `${pct}%` }" />

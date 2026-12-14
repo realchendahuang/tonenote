@@ -150,6 +150,9 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
 
 const DYNAMIC_THEME_STYLE_ID = "tone-dynamic-theme";
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 function buildDynamicThemeCss(derived: DerivedToneTheme): string {
   // Single source of truth: reuse `deriveToneOklchTheme().css` verbatim inside `@layer components`
   // so live site rendering matches Theme Studio "Copy CSS" and `/r/tone/theme.json` 1:1
@@ -196,6 +199,9 @@ function applyThemeToDocument(
     styleEl = document.createElement("style");
     styleEl.id = DYNAMIC_THEME_STYLE_ID;
     styleEl.setAttribute("data-tone-dynamic-theme", "true");
+    document.head.appendChild(styleEl);
+  } else if (document.head.lastElementChild !== styleEl) {
+    // Keep dynamic theme overrides positioned after globals.css so same-layer @layer tone.tokens/tone.base rules win in source order.
     document.head.appendChild(styleEl);
   }
   if (styleEl.textContent !== cssText) {
@@ -374,7 +380,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     }
   }, [locale, themeConfig.font]);
 
-  React.useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     applyModeToDocument(
       mode,
       hasExplicitMode,

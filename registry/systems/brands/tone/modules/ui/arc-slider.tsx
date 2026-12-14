@@ -105,7 +105,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
       max = 100,
       step = 1,
       arc = "bottom",
-      tone = "warm",
+      tone = "primary",
       ticks = 21,
       startIcon,
       endIcon,
@@ -324,7 +324,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
         {startIcon && (
           <span
             aria-hidden="true"
-            className={toneCn("flex shrink-0 text-[var(--tone-ink-faint)]", iconAlignY)}
+            className={toneCn("flex shrink-0 text-[var(--tone-ink-muted)]", iconAlignY)}
           >
             {startIcon}
           </span>
@@ -399,14 +399,6 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
                 stroke={activeStroke}
                 strokeWidth={strokeWidth}
                 strokeLinecap="round"
-                style={{
-                  filter:
-                    tone === "warm"
-                      ? "drop-shadow(0 0 6px color-mix(in srgb, var(--tone-spectrum-warm) 55%, transparent))"
-                      : tone === "accent"
-                        ? "drop-shadow(0 0 6px color-mix(in srgb, var(--tone-accent) 50%, transparent))"
-                        : undefined,
-                }}
               />
             )}
           </svg>
@@ -444,13 +436,13 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
             style={{
               left: `${(thumbPt.x / VB_W) * 100}%`,
               top: `${(thumbPt.y / VB_H) * 100}%`,
-              transform: `translate(-50%, -50%) rotate(${thumbPt.tangentDeg.toFixed(1)}deg)`,
+              transform: "translate(-50%, -50%)",
             }}
-            className="pointer-events-none absolute h-[16px] w-[26px]"
+            className="pointer-events-none absolute h-[18px] w-[18px]"
           >
             <span
               data-dragging={dragging ? "true" : undefined}
-              className="tone-slider-thumb block h-full w-full rounded-full bg-[var(--tone-neutral-0)] shadow-[var(--tone-control-thumb-shadow)]"
+              className="tone-slider-thumb block h-full w-full rounded-full border border-[var(--tone-control-thumb-border)] shadow-[var(--tone-control-thumb-shadow)]"
             />
           </span>
         </div>
@@ -458,7 +450,7 @@ export const ToneArcSlider = React.forwardRef<HTMLDivElement, ToneArcSliderProps
         {endIcon && (
           <span
             aria-hidden="true"
-            className={toneCn("flex shrink-0 text-[var(--tone-ink-faint)]", iconAlignY)}
+            className={toneCn("flex shrink-0 text-[var(--tone-ink-muted)]", iconAlignY)}
           >
             {endIcon}
           </span>

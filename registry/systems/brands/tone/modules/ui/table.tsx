@@ -5,19 +5,17 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
 
-export type ToneTableDensity = "compact" | "default" | "relaxed";
+export type ToneTableDensity = "compact" | "default" | "spacious";
 export type ToneTableSortDirection = "asc" | "desc" | null;
 
 interface ToneTableContextValue {
   density: ToneTableDensity;
   stickyHeader: boolean;
-  striped: boolean;
 }
 
 const ToneTableContext = React.createContext<ToneTableContextValue>({
   density: "default",
   stickyHeader: false,
-  striped: false,
 });
 
 export interface ToneTableProps extends React.TableHTMLAttributes<HTMLTableElement> {
@@ -25,12 +23,11 @@ export interface ToneTableProps extends React.TableHTMLAttributes<HTMLTableEleme
   bordered?: boolean;
   density?: ToneTableDensity;
   stickyHeader?: boolean;
-  striped?: boolean;
 }
 
 /**
- * Semantic HTML table primitives with configurable density, sticky header, zebra striping,
- * sortable header helpers, hairline dividers, and tabular numerals.
+ * Semantic HTML table primitives with configurable density (`compact | default | spacious`),
+ * sticky header, sortable header helpers, horizontal hairline dividers, and tabular numerals.
  */
 export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(function ToneTable(
   {
@@ -38,7 +35,6 @@ export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(func
     bordered = true,
     density = "default",
     stickyHeader = false,
-    striped = false,
     className = "",
     style,
     ...rest
@@ -46,17 +42,18 @@ export const ToneTable = React.forwardRef<HTMLTableElement, ToneTableProps>(func
   ref
 ) {
   const ctxValue = React.useMemo<ToneTableContextValue>(
-    () => ({ density, stickyHeader, striped }),
-    [density, stickyHeader, striped]
+    () => ({ density, stickyHeader }),
+    [density, stickyHeader]
   );
 
   return (
     <ToneTableContext.Provider value={ctxValue}>
       <div
+        data-slot={bordered ? "card" : undefined}
         className={toneCn(
-          "tone-scrollbar relative w-full min-w-0 overflow-x-auto bg-[var(--tone-bg-surface)]",
+          "tone-scrollbar relative w-full min-w-0 overflow-x-auto",
           stickyHeader && "overflow-y-auto",
-          bordered && "rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)]",
+          bordered ? "tone-card overflow-hidden" : "bg-[var(--tone-bg-surface)]",
           wrapperClassName
         )}
       >
@@ -100,15 +97,10 @@ export const ToneTableBody = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(function ToneTableBody({ className = "", ...rest }, ref) {
-  const { striped } = React.useContext(ToneTableContext);
   return (
     <tbody
       ref={ref}
-      className={toneCn(
-        "divide-y divide-[var(--tone-border-subtle)]",
-        striped && "[&>tr:nth-child(even)]:bg-[var(--tone-bg-subtle)]/55",
-        className
-      )}
+      className={toneCn("divide-y divide-[var(--tone-border-subtle)]", className)}
       {...rest}
     />
   );
@@ -165,7 +157,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
   ) {
     const { density } = React.useContext(ToneTableContext);
     const padClass =
-      density === "compact" ? "px-3 py-2" : density === "relaxed" ? "px-4 py-3" : "px-3.5 py-2.5";
+      density === "compact" ? "px-3 py-2" : density === "spacious" ? "px-4 py-3" : "px-3.5 py-2.5";
 
     const ariaSort = sortable
       ? sortDirection === "asc"
@@ -230,7 +222,7 @@ export const ToneTableCell = React.forwardRef<
   const padClass =
     density === "compact"
       ? "px-3 py-1.5"
-      : density === "relaxed"
+      : density === "spacious"
         ? "px-4 py-3.5"
         : "px-3.5 py-[var(--tone-row-py)]";
 

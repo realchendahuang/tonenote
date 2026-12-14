@@ -2,7 +2,7 @@
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { AlertCircle, Check, ChevronDown, Loader2, Plus, Search, X } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Plus, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -13,17 +13,18 @@ import { useModalStack, useToneBasePortal } from "../portal";
 import {
   isImeComposing,
   mergeRefs,
+  ToneGlassSurfaceProvider,
   useIsomorphicLayoutEffect,
   useToneIsMobile,
   useToneLocale,
   useToneMotionMode,
-  ToneGlassSurfaceContext,
 } from "../runtime";
-import { ToneBadge } from "./badge";
+import { ToneCheckboxIndicator } from "./checkbox";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneKbd } from "./kbd";
 import { ToneCollapse } from "./presence";
 import { ToneSheet } from "./sheet";
+import { ToneSpinner } from "./spinner";
 
 export interface ToneComboboxOption {
   value: string;
@@ -56,9 +57,9 @@ export interface ToneComboboxProps {
   onCreate?: (label: string) => void;
   /** Maximum selected chips shown inline before collapsing into a `+N` counter badge (default `3`). */
   maxVisibleTags?: number;
-  /** Match floating menu width to the trigger width (default `true` for `input` trigger). */
+  /** Match floating menu width to the trigger width (default `true`). */
   matchWidth?: boolean;
-  triggerVariant?: "input" | "dashed";
+  size?: "sm" | "md" | "lg";
   mobileSheet?: boolean;
   mobileTitle?: string;
   forceMobileSheet?: boolean;
@@ -79,9 +80,11 @@ export interface ToneComboboxProps {
 function VirtualizedComboboxItems({
   items,
   selectedValues,
+  multiple,
 }: {
   items: ReadonlyArray<ToneComboboxOption>;
   selectedValues: ReadonlyArray<string>;
+  multiple: boolean;
 }) {
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   // oxlint-disable-next-line react/incompatible-library
@@ -120,35 +123,37 @@ function VirtualizedComboboxItems({
                 disabled={opt.disabled}
                 className={toneCn(
                   "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                  active && !multiple && "font-medium",
                   opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <span
-                    className={[
-                      "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
-                      active
-                        ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                        : "border-[var(--tone-border-strong)] bg-transparent",
-                    ].join(" ")}
-                  >
-                    {active && <Check size={10} strokeWidth={1.75} absoluteStrokeWidth />}
-                  </span>
+                  {multiple && <ToneCheckboxIndicator checked={active} />}
                   {opt.icon}
                   <span className="min-w-0">
                     <span className="block truncate">{opt.label}</span>
                     {opt.description && (
-                      <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                      <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                         {opt.description}
                       </span>
                     )}
                   </span>
                 </span>
-                {opt.count !== undefined && (
-                  <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                    {opt.count}
-                  </span>
-                )}
+                <span className="flex shrink-0 items-center gap-1.5">
+                  {opt.count !== undefined && (
+                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                      {opt.count}
+                    </span>
+                  )}
+                  {!multiple && active && (
+                    <Check
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      className="shrink-0 text-[var(--tone-ink)]"
+                    />
+                  )}
+                </span>
               </BaseCombobox.Item>
             </div>
           );
@@ -176,7 +181,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       onCreate,
       maxVisibleTags = 3,
       matchWidth,
-      triggerVariant = "input",
+      size = "md",
       mobileSheet = true,
       mobileTitle,
       forceMobileSheet = false,
@@ -255,7 +260,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const resolvedMatchWidth = matchWidth ?? triggerVariant === "input";
+    const resolvedMatchWidth = matchWidth ?? true;
     const closeMenu = React.useCallback(() => setOpen(false), []);
     const closeAndRestoreFocus = React.useCallback(() => {
       setOpen(false);
@@ -297,6 +302,19 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       }
       return Array.from(map.entries());
     }, [filtered]);
+
+    const flatSheetOptions = React.useMemo(
+      () => groupedFiltered.flatMap(([, entries]) => entries),
+      [groupedFiltered]
+    );
+    const [sheetActiveIdx, setSheetActiveIdx] = React.useState(0);
+    const sheetOptRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+    React.useEffect(() => {
+      if (!open || !useSheet) return;
+      const firstEnabled = flatSheetOptions.findIndex((o) => !o.disabled);
+      setSheetActiveIdx(Math.max(0, firstEnabled));
+    }, [open, useSheet, flatSheetOptions]);
 
     const hasGroups = groupedFiltered.some(([g]) => g.length > 0);
     const shouldVirtualize = !hasGroups && filtered.length > 60;
@@ -415,6 +433,19 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
       [effectiveDisabled, multiple, commitValue, closeAndRestoreFocus]
     );
 
+    const minHeightVar =
+      size === "sm"
+        ? "var(--tone-control-h-sm)"
+        : size === "lg"
+          ? "var(--tone-control-h-lg)"
+          : "var(--tone-control-h-md)";
+    const textSizeClass =
+      size === "sm"
+        ? "text-[length:var(--tone-text-sm)]"
+        : size === "lg"
+          ? "text-[length:var(--tone-text-base)]"
+          : "text-[length:var(--tone-text-caption)]";
+
     const renderTriggerInner = (isBaseTrigger: boolean) => {
       const commonTriggerProps = {
         ref: mergeRefs(triggerBtnRef, forwardedRef),
@@ -430,68 +461,10 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
         "aria-required": effectiveRequired || ariaRequiredProp || undefined,
       };
 
-      if (triggerVariant === "dashed") {
-        const dashedClass = toneCn(
-          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-sm)] items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-          hasError && "border-[var(--tone-danger)]",
-          effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-        );
-        const dashedContent = (
-          <>
-            <Plus
-              size={13}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="text-[var(--tone-ink-muted)]"
-            />
-            <span>{label ?? resolvedPlaceholder}</span>
-            {selectedOptions.length > 0 && (
-              <>
-                <span className="mx-0.5 h-3.5 w-px bg-[var(--tone-border-strong)]" />
-                {selectedOptions.length > 2 ? (
-                  <ToneBadge
-                    tone="secondary"
-                    title={selectedOptions.map((o) => o.label).join(", ")}
-                  >
-                    {selectedOptions.length}
-                  </ToneBadge>
-                ) : (
-                  <span className="inline-flex items-center gap-1">
-                    {selectedOptions.map((opt) => (
-                      <ToneBadge key={opt.value} tone="secondary">
-                        {opt.label}
-                      </ToneBadge>
-                    ))}
-                  </span>
-                )}
-              </>
-            )}
-          </>
-        );
-        if (isBaseTrigger) {
-          return (
-            <BaseCombobox.Trigger {...commonTriggerProps} className={dashedClass}>
-              {dashedContent}
-            </BaseCombobox.Trigger>
-          );
-        }
-        return (
-          <button
-            {...commonTriggerProps}
-            onClick={() => {
-              if (!effectiveDisabled) setOpen((v) => !v);
-            }}
-            className={dashedClass}
-          >
-            {dashedContent}
-          </button>
-        );
-      }
-
       const inputTriggerAriaLabel =
         label ?? (resolvedLabelledBy || fieldCtx?.hasLabel ? undefined : resolvedPlaceholder);
       const inputBtnClass = toneCn(
-        "tone-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left",
+        "tone-input-focus flex min-w-[64px] flex-1 items-center justify-between gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-left outline-none",
         effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
       );
       const inputBtnContent = (
@@ -520,13 +493,13 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
 
       return (
         <div
-          style={{ minHeight: "var(--tone-control-h-md)" }}
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={effectiveDisabled ? "true" : undefined}
+          data-state={open ? "open" : undefined}
+          style={{ minHeight: minHeightVar }}
           className={toneCn(
-            "flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-            effectiveDisabled && "opacity-50"
+            "tone-field-surface flex w-full flex-wrap items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1 text-left",
+            textSizeClass
           )}
         >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
@@ -563,7 +536,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       disabled={effectiveDisabled}
                       aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
                       onClick={() => toggleVal(opt.value)}
-                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
                     >
                       <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -659,7 +632,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
             locale={locale}
           >
             <div className="space-y-2">
-              <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 py-2">
+              <div className="tone-field-surface flex items-center gap-2 rounded-[var(--tone-radius-md)] px-3 py-2">
                 <Search
                   size={14}
                   strokeWidth={TONE_ICON_STROKE}
@@ -672,13 +645,65 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   aria-expanded={open}
                   aria-autocomplete="list"
                   aria-label={resolvedSearchPlaceholder}
+                  aria-activedescendant={
+                    flatSheetOptions[sheetActiveIdx] && !flatSheetOptions[sheetActiveIdx]?.disabled
+                      ? `${listboxId}-sheet-opt-${sheetActiveIdx}`
+                      : undefined
+                  }
                   value={query}
                   onChange={(e) => handleQueryInput(e.target.value)}
                   onKeyDown={(e) => {
                     if (isImeComposing(e)) return;
-                    if (e.key === "Enter" && canCreate) {
+                    const enabledIndices = flatSheetOptions
+                      .map((o, idx) => (o.disabled ? -1 : idx))
+                      .filter((idx) => idx >= 0);
+                    if (e.key === "ArrowDown" && enabledIndices.length > 0) {
                       e.preventDefault();
-                      handleCreate();
+                      const pos = enabledIndices.indexOf(sheetActiveIdx);
+                      const nextIdx = enabledIndices[(pos + 1) % enabledIndices.length]!;
+                      setSheetActiveIdx(nextIdx);
+                      sheetOptRefs.current[nextIdx]?.scrollIntoView?.({ block: "nearest" });
+                      return;
+                    }
+                    if (e.key === "ArrowUp" && enabledIndices.length > 0) {
+                      e.preventDefault();
+                      const pos = enabledIndices.indexOf(sheetActiveIdx);
+                      const nextIdx =
+                        enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length]!;
+                      setSheetActiveIdx(nextIdx);
+                      sheetOptRefs.current[nextIdx]?.scrollIntoView?.({ block: "nearest" });
+                      return;
+                    }
+                    if (e.key === "Home" && enabledIndices.length > 0) {
+                      e.preventDefault();
+                      const nextIdx = enabledIndices[0]!;
+                      setSheetActiveIdx(nextIdx);
+                      sheetOptRefs.current[nextIdx]?.scrollIntoView?.({ block: "nearest" });
+                      return;
+                    }
+                    if (e.key === "End" && enabledIndices.length > 0) {
+                      e.preventDefault();
+                      const nextIdx = enabledIndices[enabledIndices.length - 1]!;
+                      setSheetActiveIdx(nextIdx);
+                      sheetOptRefs.current[nextIdx]?.scrollIntoView?.({ block: "nearest" });
+                      return;
+                    }
+                    if (e.key === "Enter") {
+                      if (canCreate && enabledIndices.length === 0) {
+                        e.preventDefault();
+                        handleCreate();
+                        return;
+                      }
+                      const activeOpt = flatSheetOptions[sheetActiveIdx];
+                      if (activeOpt && !activeOpt.disabled) {
+                        e.preventDefault();
+                        toggleVal(activeOpt.value);
+                        return;
+                      }
+                      if (canCreate) {
+                        e.preventDefault();
+                        handleCreate();
+                      }
                     }
                   }}
                   placeholder={resolvedSearchPlaceholder}
@@ -686,11 +711,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                 />
                 {loading && (
-                  <Loader2
-                    size={14}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="tone-spinner shrink-0 text-[var(--tone-ink-faint)]"
+                  <ToneSpinner
+                    size="xs"
+                    role="presentation"
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--tone-ink-faint)]"
                   />
                 )}
               </div>
@@ -701,72 +726,87 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                 className="tone-scrollbar max-h-[45vh] space-y-1 overflow-y-auto py-0.5"
               >
                 {loading && filtered.length === 0 ? (
-                  <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                  <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                     {isZh ? "搜索中..." : "Searching..."}
                   </div>
                 ) : filtered.length === 0 && !canCreate ? (
-                  <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                  <div className="py-6 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                     {resolvedEmptyLabel}
                   </div>
                 ) : (
-                  groupedFiltered.map(([groupName, entries]) => (
-                    <div key={groupName || "__default"} className="space-y-0.5">
-                      {groupName && (
-                        <div className="px-2.5 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
-                          {groupName}
-                        </div>
-                      )}
-                      {entries.map((opt) => {
-                        const active = selectedValues.includes(opt.value);
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            role="option"
-                            disabled={opt.disabled}
-                            aria-selected={active}
-                            onClick={() => toggleVal(opt.value)}
-                            className={toneCn(
-                              "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
-                              active
-                                ? "bg-[var(--tone-bg-selected)] font-semibold"
-                                : "active:bg-[var(--tone-bg-hover)]",
-                              opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                            )}
-                          >
-                            <span className="flex min-w-0 items-center gap-2.5">
-                              <span
-                                className={[
-                                  "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
-                                  active
-                                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                                    : "border-[var(--tone-border-strong)] bg-transparent",
-                                ].join(" ")}
-                              >
-                                {active && (
-                                  <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />
-                                )}
+                  (() => {
+                    let runningIdx = 0;
+                    return groupedFiltered.map(([groupName, entries]) => (
+                      <div key={groupName || "__default"} className="space-y-0.5">
+                        {groupName && (
+                          <div className="px-2.5 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+                            {groupName}
+                          </div>
+                        )}
+                        {entries.map((opt) => {
+                          const flatIdx = runningIdx;
+                          runningIdx += 1;
+                          const active = selectedValues.includes(opt.value);
+                          const highlighted = flatIdx === sheetActiveIdx && !opt.disabled;
+                          return (
+                            <button
+                              key={opt.value}
+                              id={`${listboxId}-sheet-opt-${flatIdx}`}
+                              ref={(el) => {
+                                sheetOptRefs.current[flatIdx] = el;
+                              }}
+                              type="button"
+                              role="option"
+                              tabIndex={-1}
+                              disabled={opt.disabled}
+                              aria-selected={active}
+                              onMouseEnter={() => {
+                                if (!opt.disabled) setSheetActiveIdx(flatIdx);
+                              }}
+                              onClick={() => toggleVal(opt.value)}
+                              className={toneCn(
+                                "tone-focus flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                                active
+                                  ? "bg-[var(--tone-bg-selected)] font-semibold"
+                                  : highlighted
+                                    ? "bg-[var(--tone-bg-hover)]"
+                                    : "active:bg-[var(--tone-bg-hover)]",
+                                opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
+                              )}
+                            >
+                              <span className="flex min-w-0 items-center gap-2.5">
+                                {multiple && <ToneCheckboxIndicator checked={active} />}
+                                {opt.icon}
+                                <span className="min-w-0">
+                                  <span className="block truncate">{opt.label}</span>
+                                  {opt.description && (
+                                    <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
+                                      {opt.description}
+                                    </span>
+                                  )}
+                                </span>
                               </span>
-                              {opt.icon}
-                              <span className="min-w-0">
-                                <span className="block truncate">{opt.label}</span>
-                                {opt.description && (
-                                  <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
-                                    {opt.description}
+                              <span className="flex shrink-0 items-center gap-2">
+                                {opt.count !== undefined && (
+                                  <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                                    {opt.count}
                                   </span>
                                 )}
+                                {!multiple && active && (
+                                  <Check
+                                    size={16}
+                                    strokeWidth={TONE_ICON_STROKE}
+                                    absoluteStrokeWidth
+                                    className="shrink-0 text-[var(--tone-ink)]"
+                                  />
+                                )}
                               </span>
-                            </span>
-                            {opt.count !== undefined && (
-                              <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                                {opt.count}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ));
+                  })()
                 )}
               </div>
               {canCreate && (
@@ -835,7 +875,6 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
           <BaseCombobox.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
-              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -854,10 +893,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
               >
                 <BaseCombobox.Popup
                   finalFocus={triggerBtnRef}
-                  data-tone-glass-skip=""
                   data-tone-glass-host=""
-                  data-tone-glass-shadow="css"
-                  data-tone-glass-preset="dialog"
                   data-tone-glass-surface="true"
                   style={{
                     fontFamily: "var(--tone-font-sans)",
@@ -868,7 +904,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none"
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
-                    <ToneGlassSurfaceContext.Provider value={true}>
+                    <ToneGlassSurfaceProvider tier="floating">
                       <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">
                         <Search
                           size={13}
@@ -895,11 +931,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                         />
                         {loading && (
-                          <Loader2
-                            size={13}
-                            strokeWidth={TONE_ICON_STROKE}
-                            absoluteStrokeWidth
-                            className="tone-spinner shrink-0 text-[var(--tone-ink-faint)]"
+                          <ToneSpinner
+                            size="xs"
+                            role="presentation"
+                            aria-hidden="true"
+                            className="shrink-0 text-[var(--tone-ink-faint)]"
                           />
                         )}
                       </div>
@@ -911,23 +947,24 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                         }
                       >
                         {loading && filtered.length === 0 ? (
-                          <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                          <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                             {isZh ? "搜索中..." : "Searching..."}
                           </div>
                         ) : filtered.length === 0 && !canCreate ? (
-                          <BaseCombobox.Empty className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                          <BaseCombobox.Empty className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                             {resolvedEmptyLabel}
                           </BaseCombobox.Empty>
                         ) : shouldVirtualize ? (
                           <VirtualizedComboboxItems
                             items={filtered}
                             selectedValues={selectedValues}
+                            multiple={multiple}
                           />
                         ) : (
                           groupedFiltered.map(([groupName, entries]) =>
                             groupName ? (
                               <BaseCombobox.Group key={groupName} className="mb-1 last:mb-0">
-                                <BaseCombobox.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+                                <BaseCombobox.GroupLabel className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                                   {groupName}
                                 </BaseCombobox.GroupLabel>
                                 {entries.map((opt) => {
@@ -939,43 +976,39 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       disabled={opt.disabled}
                                       className={toneCn(
                                         "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        active && !multiple && "font-medium",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
                                       )}
                                     >
                                       <span className="flex min-w-0 items-center gap-2">
-                                        <span
-                                          className={[
-                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
-                                            active
-                                              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                                              : "border-[var(--tone-border-strong)] bg-transparent",
-                                          ].join(" ")}
-                                        >
-                                          {active && (
-                                            <Check
-                                              size={10}
-                                              strokeWidth={1.75}
-                                              absoluteStrokeWidth
-                                            />
-                                          )}
-                                        </span>
+                                        {multiple && <ToneCheckboxIndicator checked={active} />}
                                         {opt.icon}
                                         <span className="min-w-0">
                                           <span className="block truncate">{opt.label}</span>
                                           {opt.description && (
-                                            <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                            <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                                               {opt.description}
                                             </span>
                                           )}
                                         </span>
                                       </span>
-                                      {opt.count !== undefined && (
-                                        <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                                          {opt.count}
-                                        </span>
-                                      )}
+                                      <span className="flex shrink-0 items-center gap-1.5">
+                                        {opt.count !== undefined && (
+                                          <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                                            {opt.count}
+                                          </span>
+                                        )}
+                                        {!multiple && active && (
+                                          <Check
+                                            size={14}
+                                            strokeWidth={TONE_ICON_STROKE}
+                                            absoluteStrokeWidth
+                                            className="shrink-0 text-[var(--tone-ink)]"
+                                          />
+                                        )}
+                                      </span>
                                     </BaseCombobox.Item>
                                   );
                                 })}
@@ -991,43 +1024,39 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                                       disabled={opt.disabled}
                                       className={toneCn(
                                         "tone-focus flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)]",
+                                        active && !multiple && "font-medium",
                                         opt.disabled
                                           ? "cursor-not-allowed opacity-45"
                                           : "cursor-pointer"
                                       )}
                                     >
                                       <span className="flex min-w-0 items-center gap-2">
-                                        <span
-                                          className={[
-                                            "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
-                                            active
-                                              ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                                              : "border-[var(--tone-border-strong)] bg-transparent",
-                                          ].join(" ")}
-                                        >
-                                          {active && (
-                                            <Check
-                                              size={10}
-                                              strokeWidth={1.75}
-                                              absoluteStrokeWidth
-                                            />
-                                          )}
-                                        </span>
+                                        {multiple && <ToneCheckboxIndicator checked={active} />}
                                         {opt.icon}
                                         <span className="min-w-0">
                                           <span className="block truncate">{opt.label}</span>
                                           {opt.description && (
-                                            <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                            <span className="block truncate text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                                               {opt.description}
                                             </span>
                                           )}
                                         </span>
                                       </span>
-                                      {opt.count !== undefined && (
-                                        <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                                          {opt.count}
-                                        </span>
-                                      )}
+                                      <span className="flex shrink-0 items-center gap-1.5">
+                                        {opt.count !== undefined && (
+                                          <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                                            {opt.count}
+                                          </span>
+                                        )}
+                                        {!multiple && active && (
+                                          <Check
+                                            size={14}
+                                            strokeWidth={TONE_ICON_STROKE}
+                                            absoluteStrokeWidth
+                                            className="shrink-0 text-[var(--tone-ink)]"
+                                          />
+                                        )}
+                                      </span>
                                     </BaseCombobox.Item>
                                   );
                                 })}
@@ -1064,7 +1093,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           </button>
                         </div>
                       )}
-                    </ToneGlassSurfaceContext.Provider>
+                    </ToneGlassSurfaceProvider>
                   </div>
                 </BaseCombobox.Popup>
               </BaseCombobox.Positioner>

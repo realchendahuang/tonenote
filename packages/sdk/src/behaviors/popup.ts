@@ -220,6 +220,9 @@ export function createPopup(options: PopupOptions = {}): PopupBehavior {
   let controlledOpen: boolean | undefined = options.open;
   let triggerElement: HTMLElement | null = null;
   let contentElement: HTMLElement | null = null;
+  let destroyed = false;
+  let positionRafId: number | null = null;
+  let stopViewportTracking: (() => void) | null = null;
 
   const store = createToneStore<PopupStoreState>({
     open: controlledOpen ?? options.defaultOpen ?? false,
@@ -395,6 +398,63 @@ export function createPopup(options: PopupOptions = {}): PopupBehavior {
     return getPosition();
   }
 
+  function cancelPendingPositionFrame(): void {
+    if (positionRafId !== null) {
+      const win = doc?.defaultView ?? (typeof window !== "undefined" ? window : undefined);
+      if (win && typeof win.cancelAnimationFrame === "function") {
+        win.cancelAnimationFrame(positionRafId);
+      } else if (typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(positionRafId);
+      }
+      positionRafId = null;
+    }
+  }
+
+  function schedulePositionUpdate(): void {
+    if (destroyed || !isOpen()) return;
+    const win = doc?.defaultView ?? (typeof window !== "undefined" ? window : undefined);
+    const raf =
+      win && typeof win.requestAnimationFrame === "function"
+        ? win.requestAnimationFrame.bind(win)
+        : typeof requestAnimationFrame === "function"
+          ? requestAnimationFrame
+          : null;
+    if (!raf) {
+      updatePosition();
+      return;
+    }
+    if (positionRafId !== null) return;
+    positionRafId = raf(() => {
+      positionRafId = null;
+      if (!destroyed && isOpen()) {
+        updatePosition();
+      }
+    });
+  }
+
+  function onViewportChange(): void {
+    if (!destroyed && isOpen()) {
+      updatePosition();
+    }
+  }
+
+  function startViewportTracking(): void {
+    if (stopViewportTracking || !doc) return;
+    const win = doc.defaultView ?? (typeof window !== "undefined" ? window : undefined);
+    doc.addEventListener("scroll", onViewportChange, { capture: true, passive: true });
+    win?.addEventListener("resize", onViewportChange, { passive: true });
+    stopViewportTracking = () => {
+      doc.removeEventListener("scroll", onViewportChange, true);
+      win?.removeEventListener("resize", onViewportChange);
+    };
+  }
+
+  function cleanupViewportTracking(): void {
+    cancelPendingPositionFrame();
+    stopViewportTracking?.();
+    stopViewportTracking = null;
+  }
+
   function applyOpenEffects(nextOpen: boolean, reason: PopupChangeReason): void {
     if (nextOpen) {
       const active = doc?.activeElement;
@@ -403,7 +463,10 @@ export function createPopup(options: PopupOptions = {}): PopupBehavior {
       focusRecovery.capture(targetToCapture);
       dismissable.activate();
       updatePosition();
+      schedulePositionUpdate();
+      startViewportTracking();
     } else {
+      cleanupViewportTracking();
       dismissable.deactivate();
       if (restoreFocusOnClose) {
         const active = doc?.activeElement;
@@ -453,9 +516,10 @@ export function createPopup(options: PopupOptions = {}): PopupBehavior {
     }
   }
 
-  // Activate dismissable immediately if initialized open.
+  // Activate dismissable and viewport tracking immediately if initialized open.
   if (isOpen()) {
     dismissable.activate();
+    startViewportTracking();
   }
 
   return {
@@ -539,6 +603,8 @@ export function createPopup(options: PopupOptions = {}): PopupBehavior {
       });
     },
     destroy() {
+      destroyed = true;
+      cleanupViewportTracking();
       dismissable.destroy();
       focusRecovery.destroy();
       triggerElement = null;

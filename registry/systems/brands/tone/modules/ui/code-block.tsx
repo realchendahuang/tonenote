@@ -21,6 +21,7 @@ import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
+import { ToneButton } from "./button";
 import { ToneCopyButton } from "./copy-button";
 import { ToneCollapse } from "./presence";
 import { ToneTransitionPanel } from "./transition-panel";
@@ -477,88 +478,91 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
     return (
       <div
         ref={ref}
-        className={toneCn(
-          "tone-code-surface overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-          className
-        )}
+        data-slot="card"
+        className={toneCn("tone-code-surface tone-card overflow-hidden", className)}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
-          <LayoutGroup id={tabId}>
-            <div
-              role={hasMultipleTabs ? "tablist" : undefined}
-              aria-label={hasMultipleTabs ? (isZh ? "代码标签页" : "Code tabs") : undefined}
-              className="tone-no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5"
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
+          {hasMultipleTabs ? (
+            <LayoutGroup id={tabId}>
+              <div
+                role="tablist"
+                aria-label={isZh ? "代码标签页" : "Code tabs"}
+                data-tone-glass-host=""
+                className="tone-no-scrollbar relative isolate flex items-center gap-1 overflow-x-auto bg-transparent py-0.5"
+              >
+                {resolvedTabs.map((tab, idx) => {
+                  const active = tab.id === current?.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        tabButtonRefs.current[idx] = el;
+                      }}
+                      id={`${tabId}-tab-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls={panelId}
+                      tabIndex={active ? 0 : -1}
+                      onKeyDown={(e) => {
+                        const total = resolvedTabs.length;
+                        let nextIdx: number | null = null;
+                        if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
+                        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
+                        else if (e.key === "Home") nextIdx = 0;
+                        else if (e.key === "End") nextIdx = total - 1;
+                        if (nextIdx !== null) {
+                          e.preventDefault();
+                          selectTabByIndex(nextIdx);
+                          tabButtonRefs.current[nextIdx]?.focus();
+                        }
+                      }}
+                      onClick={() => selectTabByIndex(idx)}
+                      className={toneCn(
+                        "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-pill)] px-3 py-1 text-[length:var(--tone-text-sm)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                        active
+                          ? "font-semibold text-[var(--tone-ink)]"
+                          : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={`${tabId}-pill`}
+                          transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                          className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                        />
+                      )}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
+          ) : (
+            <span
+              style={{ fontFamily: "var(--tone-font-mono)" }}
+              className="truncate px-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]"
             >
-              {resolvedTabs.map((tab, idx) => {
-                const active = tab.id === current?.id;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabButtonRefs.current[idx] = el;
-                    }}
-                    id={`${tabId}-tab-${tab.id}`}
-                    type="button"
-                    role={hasMultipleTabs ? "tab" : undefined}
-                    aria-selected={hasMultipleTabs ? active : undefined}
-                    aria-controls={hasMultipleTabs ? panelId : undefined}
-                    tabIndex={hasMultipleTabs ? (active ? 0 : -1) : 0}
-                    onKeyDown={
-                      hasMultipleTabs
-                        ? (e) => {
-                            const total = resolvedTabs.length;
-                            let nextIdx: number | null = null;
-                            if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
-                            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
-                            else if (e.key === "Home") nextIdx = 0;
-                            else if (e.key === "End") nextIdx = total - 1;
-                            if (nextIdx !== null) {
-                              e.preventDefault();
-                              selectTabByIndex(nextIdx);
-                              tabButtonRefs.current[nextIdx]?.focus();
-                            }
-                          }
-                        : undefined
-                    }
-                    onClick={() => selectTabByIndex(idx)}
-                    className={toneCn(
-                      "tone-pressable tone-focus relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2 py-1 text-[length:var(--tone-text-sm)] font-medium whitespace-nowrap",
-                      active
-                        ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId={`${tabId}-pill`}
-                        transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                        style={{ borderRadius: 6 }}
-                        className="pointer-events-none absolute inset-0 border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
+              {current?.label}
+            </span>
+          )}
           <div className="flex shrink-0 items-center gap-1">
             {showWrapToggle && (
-              <button
-                type="button"
+              <ToneButton
+                variant="ghost"
+                size="icon-sm"
                 aria-pressed={wrapped}
                 aria-label={isZh ? "切换自动换行" : "Toggle line wrap"}
                 title={isZh ? "切换自动换行" : "Toggle line wrap"}
                 onClick={() => setWrapped((v) => !v)}
-                className={toneCn(
-                  "tone-focus inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors",
+                className={
                   wrapped
                     ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                )}
+                    : "text-[var(--tone-ink-secondary)]"
+                }
               >
                 <WrapText size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
+              </ToneButton>
             )}
             {current && (
               <ToneCopyButton
@@ -599,7 +603,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
               <div
                 aria-hidden="true"
                 className={toneCn(
-                  "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-surface)] to-transparent transition-opacity duration-[var(--tone-dur-control)]",
+                  "pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[var(--tone-bg-card)] to-transparent transition-opacity duration-[var(--tone-dur-control)]",
                   expanded ? "opacity-0" : "opacity-100"
                 )}
               />
@@ -608,6 +612,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
           {canCollapse && (
             <button
               type="button"
+              data-slot="code-collapse-trigger"
               aria-expanded={expanded}
               onClick={() => setExpanded((v) => !v)}
               className="tone-focus flex w-full cursor-pointer items-center justify-center gap-1.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"

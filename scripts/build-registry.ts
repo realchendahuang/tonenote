@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import ts from "typescript";
+import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
+import { TONE_AUDIT_RULES_CATALOG } from "../packages/core/src/audit.ts";
 import { getThemeCluster, type ThemeClusterId } from "../packages/core/src/clusters.ts";
 import {
   buildDtcgTokens,
@@ -30,7 +32,16 @@ import {
   buildFrameworkAgnosticCore,
   frameworkCoreOutputsComplete,
 } from "./build-framework-core.ts";
-import { buildStaticSiteAssets, staticSiteAssetsComplete } from "./build-static-site-assets.ts";
+import {
+  buildProgressiveDocs,
+  classifyProgressiveIndexCategory,
+  progressiveDocsOutputsComplete,
+} from "./build-progressive-docs.ts";
+import {
+  buildFontPresetItem,
+  buildStaticSiteAssets,
+  staticSiteAssetsComplete,
+} from "./build-static-site-assets.ts";
 import { buildSingleSourceTokens } from "./build-tokens.ts";
 import {
   assembleToneExtensions,
@@ -86,6 +97,7 @@ const TONE_REGISTRY_FILES = [
   "data-grid.json",
   "blocks.json",
   "manifest.json",
+  "slug-index.json",
   "llms.txt",
 ] as const;
 const TONE_NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
@@ -107,6 +119,7 @@ interface ParsedPropSpec {
   type: string;
   required?: boolean;
   defaultValue?: string;
+  description?: string;
 }
 
 type ToneRegistryItemName = "primitives" | "extensions" | ToneModularSliceName | (string & {});
@@ -282,10 +295,13 @@ function computeGeneratorHash(): string {
     join(ROOT, "scripts/build-registry.ts"),
     join(ROOT, "scripts/build-tokens.ts"),
     join(ROOT, "scripts/build-framework-core.ts"),
+    join(ROOT, "scripts/build-progressive-docs.ts"),
     join(ROOT, "scripts/build-static-site-assets.ts"),
     join(ROOT, "scripts/site-meta.ts"),
     join(ROOT, "scripts/skill-cli/entry.ts"),
     join(ROOT, "scripts/tone-bundler.ts"),
+    join(ROOT, "apps/web/src/components/docs/catalog-index.ts"),
+    ...collectSourceFilesRecursive(join(ROOT, "apps/web/src/components/docs/catalog"), new Set()),
     ...collectSourceFilesRecursive(
       join(ROOT, "packages/core/src"),
       new Set(["generated", "__tests__"])
@@ -415,6 +431,21 @@ function toneRegistryOutputsComplete(): boolean {
   for (const nativeFile of TONE_NATIVE_FILES) {
     if (!existsSync(join(toneNativeDir, nativeFile))) return false;
   }
+  let manifestSlugs: string[] = listToneUiComponentNames(TONE_MODULES_DIR);
+  const manifestPath = join(toneRegDir, "manifest.json");
+  if (existsSync(manifestPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(manifestPath, "utf-8")) as {
+        items?: Record<string, unknown>;
+      };
+      if (parsed.items && typeof parsed.items === "object") {
+        manifestSlugs = Object.keys(parsed.items);
+      }
+    } catch {
+      return false;
+    }
+  }
+  if (!progressiveDocsOutputsComplete(toneRegDir, manifestSlugs)) return false;
   return true;
 }
 
@@ -483,19 +514,276 @@ function hasDefaultModifier(node: ts.Node): boolean {
   return Boolean(mods?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword));
 }
 
+const COMMON_PROP_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  className: "Optional extra CSS classes merged last via toneCn.",
+  rootClassName: "Optional CSS classes applied to the outermost wrapper element.",
+  style: "Optional inline CSS styles forwarded to the root element.",
+  children: "Child elements or render content.",
+  ref: "Forwarded React ref to the underlying DOM node.",
+  id: "Unique HTML id attribute for accessibility and label binding.",
+  name: "Form field name attribute submitted with form data.",
+  variant: "Visual surface or emphasis variant constrained by Tone UI charter.",
+  size: "Control or display size step aligned with Tone UI density.",
+  tone: "Semantic color tone (neutral, accent, info, success, warning, destructive, ai).",
+  disabled: "Disables interaction and applies non-interactive styling.",
+  loading: "Displays width-locked loading indicator and prevents duplicate triggers.",
+  open: "Controlled open state.",
+  defaultOpen: "Initial uncontrolled open state.",
+  onOpenChange: "Callback invoked when open state changes.",
+  onClose: "Callback invoked when the overlay is dismissed.",
+  value: "Controlled active value.",
+  defaultValue: "Initial uncontrolled value.",
+  onChange: "Callback invoked when the value changes.",
+  onValueChange: "Callback invoked with the next selected value.",
+  checked: "Controlled checked state.",
+  defaultChecked: "Initial uncontrolled checked state.",
+  onCheckedChange: "Callback invoked when checked state toggles.",
+  indeterminate: "Renders the mixed/indeterminate checkbox state.",
+  placeholder: "Placeholder text shown when the input is empty.",
+  label: "Accessible visible label text or element.",
+  description: "Concise supporting description text.",
+  hint: "Optional short formatting or field hint.",
+  error: "Validation error message or invalid boolean state.",
+  invalid: "Marks the control as aria-invalid with error styling.",
+  required: "Marks the field as required for form validation.",
+  optionalLabel: "Custom label shown next to non-required fields.",
+  readOnly: "Prevents editing while keeping the value selectable and focusable.",
+  locale: 'Display language locale ("zh" | "en").',
+  sound: "Enables opt-in Web Audio tactile micro-acoustic feedback when audio is active.",
+  haptic: "Enables subtle vibration feedback on supported touch devices.",
+  render: "Base UI polymorphic render element (replaces legacy Radix asChild).",
+  ariaLabel: "Accessible aria-label string for assistive technologies.",
+  "aria-label": "Accessible aria-label string for assistive technologies.",
+  "aria-invalid": "ARIA invalid state propagated to assistive technologies.",
+  "aria-describedby": "ID reference(s) describing this control for screen readers.",
+  title: "Primary heading or dialog/card title.",
+  subtitle: "Optional concise secondary heading.",
+  header: "Custom header slot content.",
+  footer: "Custom footer slot content (e.g. dialog actions).",
+  actions: "Action controls rendered in the header or toolbar slot.",
+  action: "Primary call-to-action element.",
+  icon: "Optional 1.5px optical linear icon element.",
+  leadingIcon: "Icon rendered before the primary label or input value.",
+  trailing: "Trailing element or adornment inside the control.",
+  startAdornment: "Leading prefix slot inside the input container.",
+  endAdornment: "Trailing suffix slot inside the input container.",
+  clearable: "Shows an inline clear button when the field has a value.",
+  onClear: "Callback invoked when the clear button is triggered.",
+  togglePassword: "Adds a show/hide visibility toggle for password inputs.",
+  showCount: "Displays a live tabular character counter.",
+  items: "Collection of structured items rendered by the component.",
+  options: "Selectable option descriptors.",
+  groups: "Grouped navigation or option sections.",
+  data: "Row records rendered by the table or chart.",
+  columns: "Column definitions for header, sorting, and cell rendering.",
+  getRowId: "Returns a stable unique string ID for each row.",
+  orientation: 'Layout axis ("horizontal" | "vertical").',
+  align: "Cross-axis alignment relative to the anchor or container.",
+  side: "Preferred popup placement side relative to its trigger.",
+  placement: "Preferred overlay placement relative to its anchor.",
+  sideOffset: "Pixel gap between the anchor element and floating popup.",
+  alignOffset: "Pixel offset along the alignment axis.",
+  maxWidth: "Maximum container width preset.",
+  mobileSheet: "Automatically adapts the popup into a bottom sheet on mobile viewports.",
+  forceMobileSheet: "Forces bottom sheet presentation regardless of viewport width.",
+  mobileTitle: "Header title displayed when rendered as a mobile bottom sheet.",
+  closeOnEscape: "Closes the overlay when pressing Escape.",
+  closeOnBackdropClick: "Closes the modal when clicking the backdrop.",
+  onConfirm: "Callback invoked when the user confirms the action.",
+  onCancel: "Callback invoked when the user cancels.",
+  onSelect: "Callback invoked when an item is selected.",
+  onClick: "Click event handler.",
+  onDismiss: "Callback invoked when the notice or banner is dismissed.",
+  dismissible: "Displays a close button to dismiss the notice.",
+  href: "Destination URL when rendered as a link.",
+  target: "Browsing context target for links (e.g. _blank).",
+  rel: "Link relationship attribute (e.g. noopener noreferrer).",
+  bordered: "Toggles the hairline border separator.",
+  collapsed: "Controlled collapsed state.",
+  defaultCollapsed: "Initial uncontrolled collapsed state.",
+  collapsible: "Allows the section or panel to expand and collapse.",
+  keepMounted: "Keeps hidden tab or disclosure content mounted in the DOM.",
+  min: "Minimum numeric or date boundary.",
+  max: "Maximum numeric or date boundary.",
+  step: "Numeric increment step.",
+  count: "Numeric count displayed by the indicator.",
+  status: "Current lifecycle or semantic state.",
+  badge: "Optional compact metadata badge or counter.",
+  emptyTitle: "Primary heading shown when no items match.",
+  emptyDescription: "Concise factual line shown in the empty state.",
+  selectable: "Enables row or item selection.",
+  pageSize: "Number of rows displayed per page.",
+  page: "Controlled 1-based current page index.",
+  totalCount: "Total record count for server-side pagination.",
+  onPageChange: "Callback invoked when navigating to another page.",
+  searchKeys: "Row fields searched by the built-in filter input.",
+  searchPlaceholder: "Placeholder text for the built-in search field.",
+  destructive: "Applies destructive semantic styling for irreversible actions.",
+  confirmLabel: "Label for the confirmation action button.",
+  cancelLabel: "Label for the cancel button.",
+  message: "Primary body message explaining the prompt or impact.",
+  prefix: "Text or symbol prepended before the formatted value.",
+  suffix: "Text or unit appended after the formatted value.",
+  decimals: "Number of decimal places formatted with tabular numerals.",
+  delta: "Formatted trend delta string (e.g. +12.4%).",
+  deltaTone: "Semantic tone for the trend delta indicator.",
+  sparkline: "Numeric series rendered as an inline sparkline.",
+  tier: 'Overlay glass tier ("bar" | "floating").',
+  surface: "Surface rendering mode.",
+  radius: "Apple G² continuous corner radius step.",
+  interactive: "Enables hover/press tactile elevation response.",
+  role: "WAI-ARIA role attribute.",
+  htmlFor: "Associates the label with a specific control id.",
+  controlId: "Explicit id passed to the nested form control.",
+  src: "Image or media source URL.",
+  alt: "Alternative text describing the image.",
+  fallback: "Fallback initials or element shown when media is unavailable.",
+  activeId: "ID of the currently active navigation item.",
+  breadcrumb: "Optional breadcrumb trail rendered above the page title.",
+  meta: "Inline metadata slot rendered beside the title.",
+  sidebar: "Sidebar navigation slot content.",
+  inspector: "Optional right-hand inspector drawer/panel content.",
+  sticky: "Pins the bar or header to the viewport edge while scrolling.",
+  delay: "Delay in milliseconds before opening.",
+  colSpan: "Number of table columns spanned by the cell.",
+  rowSpan: "Number of table rows spanned by the cell.",
+  htmlSize: "Native HTML size attribute forwarded to the underlying input.",
+  swapKey: "Key that triggers a crisp cross-fade swap transition when changed.",
+  multiple: "Allows selecting multiple values or files.",
+  accept: "Accepted MIME types or file extensions.",
+  maxSize: "Maximum allowed file size in bytes.",
+  maxFiles: "Maximum number of files allowed.",
+  ratio: "Aspect ratio (width / height, e.g. 16 / 9).",
+};
+
+function extractTrailingLineComment(node: ts.Node, sf: ts.SourceFile): string {
+  const fullText = sf.getFullText();
+  const ranges = ts.getTrailingCommentRanges(fullText, node.getEnd());
+  if (!ranges || ranges.length === 0) return "";
+  const raw = fullText.slice(ranges[0]!.pos, ranges[0]!.end);
+  if (raw.startsWith("//")) {
+    return raw
+      .replace(/^\/\/\s*/, "")
+      .trim()
+      .slice(0, 140);
+  }
+  if (raw.startsWith("/*")) {
+    return raw
+      .replace(/^\/\*\*?/, "")
+      .replace(/\*\/$/, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 140);
+  }
+  return "";
+}
+
+function isSimpleLiteralUnionNode(
+  node: ts.TypeNode,
+  aliasNodes: ReadonlyMap<string, ts.TypeNode>,
+  visiting = new Set<string>()
+): boolean {
+  if (ts.isParenthesizedTypeNode(node)) {
+    return isSimpleLiteralUnionNode(node.type, aliasNodes, visiting);
+  }
+  if (ts.isLiteralTypeNode(node)) {
+    return (
+      ts.isStringLiteral(node.literal) ||
+      ts.isNumericLiteral(node.literal) ||
+      node.literal.kind === ts.SyntaxKind.TrueKeyword ||
+      node.literal.kind === ts.SyntaxKind.FalseKeyword
+    );
+  }
+  if (ts.isUnionTypeNode(node)) {
+    return node.types.every((t) => isSimpleLiteralUnionNode(t, aliasNodes, visiting));
+  }
+  if (ts.isTypeReferenceNode(node) && !node.typeArguments) {
+    const name = node.typeName.getText();
+    if (visiting.has(name)) return false;
+    const target = aliasNodes.get(name);
+    if (!target) return false;
+    const next = new Set(visiting);
+    next.add(name);
+    return isSimpleLiteralUnionNode(target, aliasNodes, next);
+  }
+  return false;
+}
+
+function expandLiteralUnionText(
+  node: ts.TypeNode,
+  sf: ts.SourceFile,
+  aliasNodes: ReadonlyMap<string, ts.TypeNode>,
+  visiting = new Set<string>()
+): string {
+  if (ts.isParenthesizedTypeNode(node)) {
+    return expandLiteralUnionText(node.type, sf, aliasNodes, visiting);
+  }
+  if (ts.isUnionTypeNode(node)) {
+    return node.types.map((t) => expandLiteralUnionText(t, sf, aliasNodes, visiting)).join(" | ");
+  }
+  if (ts.isTypeReferenceNode(node) && !node.typeArguments) {
+    const name = node.typeName.getText(sf);
+    if (!visiting.has(name)) {
+      const target = aliasNodes.get(name);
+      if (target && isSimpleLiteralUnionNode(target, aliasNodes, visiting)) {
+        const next = new Set(visiting);
+        next.add(name);
+        return expandLiteralUnionText(target, sf, aliasNodes, next);
+      }
+    }
+  }
+  return node.getText(sf);
+}
+
+function resolvePropTypeText(
+  typeNode: ts.TypeNode | undefined,
+  sf: ts.SourceFile,
+  literalUnionMap?: ReadonlyMap<string, string>
+): string {
+  if (!typeNode) return "unknown";
+  const raw = compactTypeText(typeNode.getText(sf), 120);
+  if (!literalUnionMap || literalUnionMap.size === 0) return raw;
+  if (ts.isTypeReferenceNode(typeNode) && !typeNode.typeArguments) {
+    const expanded = literalUnionMap.get(typeNode.typeName.getText(sf));
+    if (expanded) return compactTypeText(expanded, 120);
+  }
+  if (ts.isUnionTypeNode(typeNode)) {
+    let changed = false;
+    const parts = typeNode.types.map((part) => {
+      if (ts.isTypeReferenceNode(part) && !part.typeArguments) {
+        const expanded = literalUnionMap.get(part.typeName.getText(sf));
+        if (expanded) {
+          changed = true;
+          return expanded;
+        }
+      }
+      return part.getText(sf);
+    });
+    if (changed) return compactTypeText(parts.join(" | "), 120);
+  }
+  return raw;
+}
+
 function extractPropsFromTypeMembers(
   members: ts.NodeArray<ts.TypeElement>,
-  sf: ts.SourceFile
+  sf: ts.SourceFile,
+  literalUnionMap?: ReadonlyMap<string, string>
 ): ParsedPropSpec[] {
   const props: ParsedPropSpec[] = [];
   for (const member of members) {
     if (!ts.isPropertySignature(member) || !member.name) continue;
     const propName = member.name.getText(sf).replace(/^["']|["']$/g, "");
     if (!propName || propName.startsWith("_")) continue;
+    const jsDoc =
+      extractLeadingJsDoc(member, sf) ||
+      extractTrailingLineComment(member, sf) ||
+      COMMON_PROP_DESCRIPTIONS[propName] ||
+      "";
     props.push({
       name: propName,
-      type: member.type ? compactTypeText(member.type.getText(sf)) : "unknown",
+      type: resolvePropTypeText(member.type, sf, literalUnionMap),
       ...(member.questionToken ? {} : { required: true }),
+      ...(jsDoc ? { description: jsDoc } : {}),
     });
     if (props.length >= MAX_PROPS_PER_COMPONENT) break;
   }
@@ -777,12 +1065,30 @@ function extractComponentsFromSource(
   const sf = ts.createSourceFile(source, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const ownPropsMap = new Map<string, ParsedPropSpec[]>();
   const parentRefsMap = new Map<string, ParentTypeRef[]>();
+  const rawTypeAliasNodes = new Map<string, ts.TypeNode>();
+  for (const stmt of sf.statements) {
+    if (ts.isTypeAliasDeclaration(stmt) && !stmt.typeParameters) {
+      rawTypeAliasNodes.set(stmt.name.text, stmt.type);
+    }
+  }
+  const literalUnionMap = new Map<string, string>();
+  for (const [aliasName, typeNode] of rawTypeAliasNodes) {
+    if (isSimpleLiteralUnionNode(typeNode, rawTypeAliasNodes)) {
+      const expanded = compactTypeText(
+        expandLiteralUnionText(typeNode, sf, rawTypeAliasNodes),
+        120
+      );
+      if (expanded && expanded !== aliasName) {
+        literalUnionMap.set(aliasName, expanded);
+      }
+    }
+  }
 
   // Pass 1a: collect interface and type alias own prop definitions & named parent references
   for (const stmt of sf.statements) {
     if (ts.isInterfaceDeclaration(stmt)) {
       const name = stmt.name.text;
-      ownPropsMap.set(name, extractPropsFromTypeMembers(stmt.members, sf));
+      ownPropsMap.set(name, extractPropsFromTypeMembers(stmt.members, sf, literalUnionMap));
       const parents: ParentTypeRef[] = [];
       for (const clause of stmt.heritageClauses ?? []) {
         if (clause.token !== ts.SyntaxKind.ExtendsKeyword) continue;
@@ -797,7 +1103,7 @@ function extractComponentsFromSource(
     } else if (ts.isTypeAliasDeclaration(stmt)) {
       const name = stmt.name.text;
       if (ts.isTypeLiteralNode(stmt.type)) {
-        ownPropsMap.set(name, extractPropsFromTypeMembers(stmt.type.members, sf));
+        ownPropsMap.set(name, extractPropsFromTypeMembers(stmt.type.members, sf, literalUnionMap));
       } else if (ts.isTypeReferenceNode(stmt.type)) {
         const ref = extractParentRefFromTypeNode(stmt.type, sf);
         if (ref) {
@@ -809,7 +1115,7 @@ function extractComponentsFromSource(
         const parents: ParentTypeRef[] = [];
         for (const t of stmt.type.types) {
           if (ts.isTypeLiteralNode(t)) {
-            own.push(...extractPropsFromTypeMembers(t.members, sf));
+            own.push(...extractPropsFromTypeMembers(t.members, sf, literalUnionMap));
           } else if (ts.isTypeReferenceNode(t)) {
             const ref = extractParentRefFromTypeNode(t, sf);
             if (ref) parents.push(ref);
@@ -864,15 +1170,15 @@ function extractComponentsFromSource(
     nextVisiting.add(typeName);
 
     const baseHtmlProps: ParsedPropSpec[] = [
-      { name: "className", type: "string" },
-      { name: "style", type: "React.CSSProperties" },
-      { name: "children", type: "React.ReactNode" },
+      { name: "className", type: "string", description: COMMON_PROP_DESCRIPTIONS.className },
+      { name: "style", type: "React.CSSProperties", description: COMMON_PROP_DESCRIPTIONS.style },
+      { name: "children", type: "React.ReactNode", description: COMMON_PROP_DESCRIPTIONS.children },
     ];
     if (typeName === "React.AnchorHTMLAttributes" || typeName === "AnchorHTMLAttributes") {
       return [
-        { name: "href", type: "string" },
-        { name: "target", type: "string" },
-        { name: "rel", type: "string" },
+        { name: "href", type: "string", description: COMMON_PROP_DESCRIPTIONS.href },
+        { name: "target", type: "string", description: COMMON_PROP_DESCRIPTIONS.target },
+        { name: "rel", type: "string", description: COMMON_PROP_DESCRIPTIONS.rel },
         ...baseHtmlProps,
       ];
     }
@@ -883,8 +1189,8 @@ function extractComponentsFromSource(
       typeName === "ThHTMLAttributes"
     ) {
       return [
-        { name: "colSpan", type: "number" },
-        { name: "rowSpan", type: "number" },
+        { name: "colSpan", type: "number", description: COMMON_PROP_DESCRIPTIONS.colSpan },
+        { name: "rowSpan", type: "number", description: COMMON_PROP_DESCRIPTIONS.rowSpan },
         ...baseHtmlProps,
       ];
     }
@@ -936,14 +1242,14 @@ function extractComponentsFromSource(
       return { propsType: ref.name, props: filteredHtml };
     }
     if (ts.isTypeLiteralNode(typeNode)) {
-      return { props: extractPropsFromTypeMembers(typeNode.members, sf) };
+      return { props: extractPropsFromTypeMembers(typeNode.members, sf, literalUnionMap) };
     }
     if (ts.isIntersectionTypeNode(typeNode)) {
       let propsType: string | undefined;
       const lists: ParsedPropSpec[][] = [];
       for (const t of typeNode.types) {
         if (ts.isTypeLiteralNode(t)) {
-          lists.push(extractPropsFromTypeMembers(t.members, sf));
+          lists.push(extractPropsFromTypeMembers(t.members, sf, literalUnionMap));
         } else if (ts.isTypeReferenceNode(t)) {
           const resolved = resolveTypeNodeProps(t);
           if (resolved.propsType) propsType ??= resolved.propsType;
@@ -1259,6 +1565,8 @@ function buildComponentDocMarkdown(
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
+const RETIRED_CATALOG_SLUGS = new Set<string>(["liquid-action-button"]);
+
 function discoverCatalogSubcomponentSpecs(
   existingNames: ReadonlySet<string>,
   sliceLayerMap: ReadonlyMap<
@@ -1266,36 +1574,27 @@ function discoverCatalogSubcomponentSpecs(
     { layer: ToneArchitectureLayer; type: "registry:ui" | "registry:component" | "registry:block" }
   >
 ): ToneSubcomponentExtractSpec[] {
-  const catalogDir = join(ROOT, "apps/web/src/components/docs/catalog");
-  if (!existsSync(catalogDir)) return [];
   const specs: ToneSubcomponentExtractSpec[] = [];
   const seenSlugs = new Set<string>();
 
-  for (const file of readdirSync(catalogDir).sort((a, b) => a.localeCompare(b))) {
-    if (!file.endsWith("-entries.tsx")) continue;
-    const src = readFileSync(join(catalogDir, file), "utf-8");
-    const blocks = src.split(/\n  \{\n    slug:/).slice(1);
-    for (const block of blocks) {
-      const slug = block.match(/^\s*"([^"]+)"/)?.[1];
-      const name = block.match(/\bname:\s*"([^"]+)"/)?.[1];
-      const exportName = block.match(/\bexportName:\s*"([^"]+)"/)?.[1];
-      const registryItem = block.match(/\bregistryItem:\s*"([^"]+)"/)?.[1];
-      if (!slug || !name || !exportName || !registryItem) continue;
-      if (existingNames.has(slug) || seenSlugs.has(slug)) continue;
-      seenSlugs.add(slug);
-      const sourceMeta = sliceLayerMap.get(registryItem) ?? {
-        layer: "L2" as ToneArchitectureLayer,
-        type: "registry:component" as const,
-      };
-      specs.push({
-        slug,
-        title: name,
-        exportName,
-        sourceItem: registryItem,
-        layer: sourceMeta.layer,
-        type: sourceMeta.type,
-      });
-    }
+  for (const entry of COMPONENT_CATALOG_INDEX) {
+    const { slug, name, exportName, registryItem } = entry;
+    if (!slug || !name || !exportName || !registryItem) continue;
+    if (RETIRED_CATALOG_SLUGS.has(slug)) continue;
+    if (existingNames.has(slug) || seenSlugs.has(slug)) continue;
+    seenSlugs.add(slug);
+    const sourceMeta = sliceLayerMap.get(registryItem) ?? {
+      layer: "L2" as ToneArchitectureLayer,
+      type: "registry:component" as const,
+    };
+    specs.push({
+      slug,
+      title: name,
+      exportName,
+      sourceItem: registryItem,
+      layer: sourceMeta.layer,
+      type: sourceMeta.type,
+    });
   }
   return specs;
 }
@@ -1316,18 +1615,18 @@ function buildToneLlmsTxt(
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(
       (item) =>
-        `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md) (${item.meta.layer}): ${item.description}`
+        `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/api/${item.name}.md) (${item.meta.layer}): ${item.description}`
     );
   const uiDocLines = docItems.ui
     .filter((item) => item.type !== "registry:lib")
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(
       (item) =>
-        `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md): ${item.description}`
+        `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/api/${item.name}.md): ${item.description}`
     );
   const modularDocLines = [docItems.base, ...docItems.modular].map(
     (item) =>
-      `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md) (${item.meta.layer}): ${item.description}`
+      `- [${item.name}](${CANONICAL_ORIGIN}/r/tone/api/${item.name}.md) (${item.meta.layer}): ${item.description}`
   );
   const subByKit = new Map<string, Array<ToneDocItemInput & { sourceItem: string }>>();
   for (const sub of docItems.subcomponents) {
@@ -1340,20 +1639,25 @@ function buildToneLlmsTxt(
     .map(([kit, list]) => {
       const links = list
         .sort((a, b) => a.name.localeCompare(b.name))
-        .map((item) => `[${item.name}](${CANONICAL_ORIGIN}/r/tone/docs/${item.name}.md)`)
+        .map((item) => `[${item.name}](${CANONICAL_ORIGIN}/r/tone/api/${item.name}.md)`)
         .join(" · ");
       return `- **${kit}** (${list.length}): ${links}`;
     });
 
+  const auditRuleCount = TONE_AUDIT_RULES_CATALOG.length;
+  const lastAuditRuleId =
+    TONE_AUDIT_RULES_CATALOG[auditRuleCount - 1]?.id ??
+    `TONE-${String(auditRuleCount).padStart(3, "0")}`;
+
   return `# Tone UI (${displayVer})
 
-> Pure-Static, Framework-Agnostic AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tone-ui/core\` + \`Tone DOM Contract v1\`, with thin adapters for **React 19** \`@base-ui/react\`, **Vue 3** \`reka-ui\`, **Svelte 5** \`bits-ui\`, **Vanilla HTML/JS**, headless runtime \`@tone-ui/sdk\`, constrained Generative UI \`@tone-ui/json-render\`, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#f7f7f5\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with static presets under \`/r/tone/themes/*.json\`) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
+> Pure-Static, Progressive-Disclosure-First AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tonenote/core\` + \`Tone DOM Contract v1\`, with **React 19 Full** \`@base-ui/react\`, **Vue 3 Core** 37 SFCs, **Vanilla Core Runtime**, **Svelte 5 CSS & Contract Blueprint**, headless runtime \`@tone-ui/sdk\`, constrained Generative UI \`@tone-ui/json-render\`, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#f7f7f5\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with static presets under \`/r/tone/themes/*.json\`) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
 
-## AI Agent Workflow (Read First)
-1. **Design Rules & Redlines**: Fetch [SKILL.md](${CANONICAL_ORIGIN}/packs/tone/SKILL.md) (built-in CJK typography guardrails included by default) or install the offline 17-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
-2. **Base Tokens, Pure CSS Recipes & Self-Hosted Fonts**: Load [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) or [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (framework-agnostic \`@layer\` recipes). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install local SIL OFL fonts via [fonts.md](${CANONICAL_ORIGIN}/r/tone/docs/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
-3. **Fetch Exact Single-Component Docs & Source (Zero Full-Slice Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/docs/<name>.md\` (or install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`) to get AST-verified Props, minimal dependencies, GitHub links, and standalone TSX source. For machine-readable export search, query [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json).
-4. **Offline Compliance Gate & GitHub Source**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/\` until 0 MUST violations (\`TONE-001\`–\`TONE-017\`). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
+## AI Agent Workflow (Progressive Disclosure · L0 -> L1 -> L2 -> L3)
+1. **Start Small at L0 (Read First)**: Fetch [start.md](${CANONICAL_ORIGIN}/r/tone/start.md) (<= 2.5 KB router) or [lite.md](${CANONICAL_ORIGIN}/r/tone/lite.md) (<= 4.5 KB Golden-15 floor), or install the offline ${auditRuleCount}-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
+2. **Base Tokens, Pure CSS Floor & Self-Hosted Fonts**: Load [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (or minified [tone.min.css](${CANONICAL_ORIGIN}/packs/tone/tone.min.css)) or [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) + [tailwind-v4.css](${CANONICAL_ORIGIN}/packs/tone/tailwind-v4.css). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install self-hosted fonts via [fonts](${CANONICAL_ORIGIN}/r/tone/api/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
+3. **Pull Slim L2 Component APIs & Golden Recipes (Zero Full-Source Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/api/<name>.md\` (~1.8 KB with canonical import path, expanded union enums & Props) or copy complete screens from [recipes/index.md](${CANONICAL_ORIGIN}/r/tone/recipes/index.md). Install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`. Load L3 full TSX source at \`/r/tone/docs/<name>.md\` **only** when editing component internals. For fast machine search, query [slug-index.json](${CANONICAL_ORIGIN}/r/tone/slug-index.json) (~25 KB; full AST at [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json)).
+4. **Offline Compliance Gate & GitHub Source**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt\` until 0 MUST violations (\`TONE-001\`–\`${lastAuditRuleId}\`). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
 ## 5 Core Architectural Principles ("简约不简单，克制不放肆")
 1. **90/9/1 Color Restraint (Radix Sand × Pure Ink / Archival Accents)**: Keep 90% of every layout calm warm-neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome hierarchy (\`--tone-primary\`, 4-tier WCAG/APCA ink ladder, \`--tone-border-control\` ≥ 3:1), and max 1% functional accent (\`/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json\` or local \`tone.mjs theme --accent "#RRGGBB"\`).
@@ -1512,17 +1816,17 @@ function buildToneShadcnRegistry(
       {
         path: "styles/tone-tokens.css",
         type: "registry:file",
-        target: "styles/tone-tokens.css",
+        target: "src/styles/tone-tokens.css",
         content: tokensCss,
       },
       {
         path: "styles/tone-tailwind.css",
         type: "registry:file",
-        target: "styles/tone-tailwind.css",
+        target: "src/styles/tone-tailwind.css",
         content: tailwindBridgeCss,
       },
     ],
-    docs: 'Import "./styles/tone-tokens.css" and "./styles/tone-tailwind.css" after `@import "tailwindcss";` in your global stylesheet, and wrap your app root in `<ToneMotionRoot>`.',
+    docs: 'Import `@import "./styles/tone-tokens.css" layer(components);` followed by `@import "./styles/tone-tailwind.css";` (written to src/styles/) after `@import "tailwindcss";` in your global stylesheet, and wrap your app root in `<ToneMotionRoot>`.',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
@@ -1532,66 +1836,8 @@ function buildToneShadcnRegistry(
     },
   };
 
-  const GITHUB_FONTS_RELEASE_BASE =
-    "https://github.com/realchendahuang/tonenote/releases/download/fonts-v1";
-
-  const toneFontsCss = [
-    "/* ==========================================================================",
-    " * Tone UI Self-Hosted Cross-OS Bilingual Fonts (MiSans VF Default)",
-    " * - Bundled locally inside your own app via npm (zero external CDN / zero hotlinking)",
-    " * - Identical typography across macOS, Windows, Linux, iOS & Android WebViews",
-    " * - Default CJK: MiSans VF (Xiaomi HyperOS, Free Commercial Use — credit Xiaomi MiSans)",
-    " * - Switch preset via /r/tone/fonts.json?preset=misans|harmony|oppo|system",
-    " * - Packages: @fontsource-variable/instrument-sans, inter-ui, @luzixu/mi-sans, @ibm/plex-mono",
-    ` * - Offline / Non-npm fallback archives: ${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-{latin-mono,cjk-misans}.tar.gz`,
-    " * - CJK slices use unicode-range: English-only screens download 0 bytes of CJK WOFF2",
-    " * ========================================================================== */",
-    '@import "@fontsource-variable/instrument-sans/wght.css";',
-    '@import "@fontsource-variable/instrument-sans/wght-italic.css";',
-    '@import "inter-ui/inter-variable.css";',
-    '@import "@luzixu/mi-sans/wght.css";',
-    '@import "@ibm/plex-mono/css/ibm-plex-mono-default.min.css";',
-    "",
-  ].join("\n");
-
-  const fontsItem = {
-    $schema: "https://ui.shadcn.com/schema/registry-item.json",
-    name: "fonts",
-    type: "registry:style",
-    title: "Tone UI Self-Hosted Cross-OS Bilingual Fonts (MiSans VF Default)",
-    description:
-      "Installs Tone UI's curated cross-OS bilingual font stack (@fontsource-variable/instrument-sans, inter-ui v4.1 opsz, @luzixu/mi-sans MiSans VF variable CJK slices, @ibm/plex-mono) directly into the host project via npm and writes styles/tone-fonts.css for 100% local self-hosting across macOS, Windows, and Linux. Also supports ?preset=harmony (HarmonyOS Sans), ?preset=oppo (OPPO Sans 4.0), and ?preset=system (OS Native), plus offline GitHub Release tarballs (fonts-v1) for static HTML / non-npm apps.",
-    dependencies: [
-      "@fontsource-variable/instrument-sans",
-      "inter-ui",
-      "@luzixu/mi-sans",
-      "@ibm/plex-mono",
-    ],
-    registryDependencies: [`${baseUrl}/base.json`],
-    files: [
-      {
-        path: "styles/tone-fonts.css",
-        type: "registry:file",
-        target: "styles/tone-fonts.css",
-        content: toneFontsCss,
-      },
-    ],
-    docs: `Import "./styles/tone-fonts.css" alongside "./styles/tone-tokens.css" in your root stylesheet so all four typefaces (Instrument Sans + Inter v4.1 + MiSans VF + IBM Plex Mono) are bundled locally inside your own app (never hotlink tonenote.chendahuang.com/fonts/*). Pass ?preset=harmony|oppo|system to switch CJK font packs. For static HTML / non-npm / offline fallback, extract ${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-latin-mono.tar.gz and tone-fonts-cjk-misans.tar.gz into public/fonts/. Attribution: MiSans by Xiaomi Inc.`,
-    meta: {
-      version: TONE_UI_VERSION,
-      slug: "tone",
-      layer: "L0" as ToneArchitectureLayer,
-      contentHash,
-      offlineArchives: {
-        releaseTag: "fonts-v1",
-        latinMono: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-latin-mono.tar.gz`,
-        cjkMisans: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-misans.tar.gz`,
-        cjkHarmony: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-harmony.tar.gz`,
-        cjkOppo: `${GITHUB_FONTS_RELEASE_BASE}/tone-fonts-cjk-oppo.tar.gz`,
-        checksums: `${GITHUB_FONTS_RELEASE_BASE}/SHA256SUMS.txt`,
-      },
-    },
-  };
+  // Single source of truth for fonts.json (shared with build-static-site-assets.ts)
+  const fontsItem = buildFontPresetItem(CANONICAL_ORIGIN, "misans", contentHash);
 
   const primitivesItem = {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
@@ -1967,6 +2213,10 @@ function buildToneShadcnRegistry(
     contentHash,
     registryUrl: `${baseUrl}/registry.json`,
     llmsUrl: `${baseUrl}/llms.txt`,
+    startUrl: `${baseUrl}/start.md`,
+    liteUrl: `${baseUrl}/lite.md`,
+    apiBaseUrl: `${baseUrl}/api`,
+    retrievalMapUrl: `${baseUrl}/retrieval-map.json`,
     docsBaseUrl: `${baseUrl}/docs`,
     githubBaseUrl: GITHUB_REPO_BASE,
     native: nativeUrls,
@@ -2036,6 +2286,18 @@ function buildToneShadcnRegistry(
   mkdirSync(nativeDir, { recursive: true });
   mkdirSync(docsDir, { recursive: true });
 
+  for (const retiredSlug of RETIRED_CATALOG_SLUGS) {
+    for (const stalePath of [
+      join(regDir, `${retiredSlug}.json`),
+      join(docsDir, `${retiredSlug}.md`),
+      join(regDir, "api", `${retiredSlug}.md`),
+    ]) {
+      if (existsSync(stalePath)) {
+        rmSync(stalePath, { force: true });
+      }
+    }
+  }
+
   const specsByRegistryItem = new Map<string, ParsedComponentSpec[]>();
   for (const spec of allComponents) {
     const list = specsByRegistryItem.get(spec.registryItem) ?? [];
@@ -2087,6 +2349,73 @@ function buildToneShadcnRegistry(
   );
   writeTextIfChanged(join(nativeDir, "ToneTheme.kt"), exportCompose(pack.tokensCss, nativeMeta));
   writeTextIfChanged(join(nativeDir, "tone.wxss"), exportMiniProgram(pack.tokensCss, nativeMeta));
+
+  const progressiveItems = docItemsList.map((docItem) => {
+    const meta = manifestItems[docItem.name]!;
+    const primaryTsFile = docItem.files.find((f) => /\.(?:tsx?|mts|cts)$/.test(f.path));
+    const importPath = primaryTsFile
+      ? `@/${primaryTsFile.path.replace(/\.(?:tsx?|mts|cts)$/, "")}`
+      : undefined;
+    return {
+      name: docItem.name,
+      type: docItem.type,
+      title: docItem.title,
+      description: docItem.description,
+      dependencies: docItem.dependencies,
+      registryDependencies: docItem.registryDependencies,
+      layer: meta.layer,
+      repoPath: meta.repoPath,
+      ...(importPath ? { importPath } : {}),
+      extractedFrom: meta.extractedFrom,
+    };
+  });
+
+  // Emit slim machine-readable slug-index.json (~25 KB compact) so tone.mjs sync/api/search/add
+  // avoid downloading the full 750 KB manifest.json on every lookup.
+  const slugIndexItems: Record<
+    string,
+    { title: string; description: string; layer: string; category: string; importPath?: string }
+  > = {};
+  for (const item of progressiveItems) {
+    const cat = classifyProgressiveIndexCategory(item, specsByRegistryItem.get(item.name) ?? []);
+    const shortDesc = item.description.replace(/\s+/g, " ").trim().slice(0, 120);
+    slugIndexItems[item.name] = {
+      title: item.title,
+      description: shortDesc,
+      layer: item.layer,
+      category: cat,
+      ...(item.importPath ? { importPath: item.importPath } : {}),
+    };
+  }
+  const slugIndexExports: Record<string, string> = {};
+  for (const comp of allComponents) {
+    if (comp.name && comp.registryItem) {
+      slugIndexExports[comp.name] = comp.registryItem;
+    }
+  }
+  const slugIndexDoc = {
+    schemaVersion: "1.0.0",
+    version: TONE_UI_VERSION,
+    contentHash,
+    componentCount: allComponents.length,
+    items: slugIndexItems,
+    exports: slugIndexExports,
+  };
+  writeTextIfChanged(join(regDir, "slug-index.json"), `${JSON.stringify(slugIndexDoc)}\n`);
+
+  const retrievalMap = buildProgressiveDocs({
+    toneRegistryDir: regDir,
+    tokensCss,
+    items: progressiveItems,
+    components: allComponents,
+    contentHash,
+    version: TONE_UI_VERSION,
+    origin: CANONICAL_ORIGIN,
+    githubRepoBase: GITHUB_REPO_BASE,
+  });
+  console.log(
+    `[build-registry:tone] Progressive disclosure tree: start=${retrievalMap.levels.L0.start.bytes}B, lite=${retrievalMap.levels.L0.lite.bytes}B, api=${retrievalMap.levels.L2.apiCount} cards (max=${retrievalMap.levels.L2.apiMaxObservedBytes}B, avg=${Math.round(retrievalMap.levels.L2.apiTotalBytes / Math.max(1, retrievalMap.levels.L2.apiCount))}B)`
+  );
 }
 
 function writePublicPackFiles(loaded: LoadedSystemPack): void {
@@ -2102,26 +2431,33 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
     }
   }
 
+  // Tone UI v12 natively embeds CJK typography in SKILL.md, DESIGN.md, and tokens.css;
+  // omit legacy `?cjk=1` query params and `.tn-prose-cjk` appends on the pure-static site.
+  const appendLegacyCjk = slug !== "tone";
+
   writeTextIfChanged(join(slugDir, "pack.json"), `${JSON.stringify(system.manifest, null, 2)}\n`);
   writeTextIfChanged(
     join(slugDir, "SKILL.md"),
     renderSkillMd(
       { skillMd: system.skillMd, manifest: system.manifest },
-      { origin: CANONICAL_ORIGIN, includeCjk: true }
+      { origin: CANONICAL_ORIGIN, includeCjk: appendLegacyCjk }
     )
   );
   writeTextIfChanged(
     join(slugDir, "DESIGN.md"),
-    renderDesignMd({ designMd: system.designMd }, { includeCjk: true })
+    renderDesignMd({ designMd: system.designMd }, { includeCjk: appendLegacyCjk })
   );
-  writeTextIfChanged(join(slugDir, "tokens.css"), renderTokensCss(system, { includeCjk: true }));
+  writeTextIfChanged(
+    join(slugDir, "tokens.css"),
+    renderTokensCss(system, { includeCjk: appendLegacyCjk })
+  );
   writeTextIfChanged(
     join(slugDir, "tailwind-v4.css"),
-    buildTailwindV4ThemeCss(system, { includeCjk: true })
+    buildTailwindV4ThemeCss(system, { includeCjk: appendLegacyCjk })
   );
   writeTextIfChanged(
     join(slugDir, "shadcn-theme.css"),
-    buildShadcnCssVariables(system, { includeCjk: true })
+    buildShadcnCssVariables(system, { includeCjk: appendLegacyCjk })
   );
   writeTextIfChanged(
     join(slugDir, "tokens.json"),

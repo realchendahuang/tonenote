@@ -31,7 +31,6 @@ import type { Locale } from "@tonenote/core";
 import {
   AlertTriangle,
   Archive,
-  Check,
   CheckCircle2,
   Download,
   FileText,
@@ -152,7 +151,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <ToneButton size="xs" variant="outline" onClick={handleSimulateEdit}>
+        <ToneButton size="xs" variant="secondary" onClick={handleSimulateEdit}>
           {isZh ? "模拟编辑" : "Simulate edit"}
         </ToneButton>
       </SystemControlBar>
@@ -167,14 +166,11 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             title={isZh ? "偏好开关" : "Preferences"}
             status={
               instantSavedAt ? (
-                <ToneBadge variant="soft" tone="success" className="tone-tabular">
-                  <Check size={11} strokeWidth={2} absoluteStrokeWidth />
-                  <span>{isZh ? `已保存 · ${instantSavedAt}` : `Saved · ${instantSavedAt}`}</span>
+                <ToneBadge tone="success" className="tone-tabular">
+                  {isZh ? `已保存 · ${instantSavedAt}` : `Saved · ${instantSavedAt}`}
                 </ToneBadge>
               ) : (
-                <ToneBadge variant="soft" tone="neutral">
-                  {isZh ? "即时生效" : "Instant"}
-                </ToneBadge>
+                <ToneBadge tone="neutral">{isZh ? "即时生效" : "Instant"}</ToneBadge>
               )
             }
           >
@@ -221,11 +217,11 @@ function SettingsTopic({ locale }: { locale: Locale }) {
             title={isZh ? "工作区资料" : "Workspace profile"}
             status={
               isDirty ? (
-                <ToneBadge variant="soft" tone="warning" className="tone-tabular">
+                <ToneBadge tone="warning" className="tone-tabular">
                   {isZh ? `${dirtyCount} 项未保存` : `${dirtyCount} unsaved`}
                 </ToneBadge>
               ) : explicitReceipt ? (
-                <ToneBadge variant="soft" tone="success" className="tone-tabular">
+                <ToneBadge tone="success" className="tone-tabular">
                   {isZh ? `已更新 ${explicitReceipt}` : `Saved ${explicitReceipt}`}
                 </ToneBadge>
               ) : null
@@ -325,7 +321,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                 </div>
                 <ToneButton
                   size="xs"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() =>
                     setDangerNotice(
                       isZh
@@ -349,7 +345,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
                 </div>
                 <ToneButton
                   size="xs"
-                  variant="soft-danger"
+                  variant="destructive"
                   onClick={() =>
                     setDangerNotice(
                       isZh
@@ -502,7 +498,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                     {isZh ? "林溪 · 2 小时前更新" : "Lin Xi · Updated 2h ago"}
                   </div>
                 </div>
-                <ToneButton size="xs" variant="outline" onClick={handleArchiveNow}>
+                <ToneButton size="xs" variant="secondary" onClick={handleArchiveNow}>
                   <Archive size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "归档" : "Archive"}</span>
                 </ToneButton>
@@ -555,7 +551,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                     {isZh ? "含 14 条评论 · 3 天前" : "14 comments · 3d ago"}
                   </div>
                 </div>
-                <ToneButton size="xs" variant="soft-danger" onClick={() => setConfirmOpen(true)}>
+                <ToneButton size="xs" variant="destructive" onClick={() => setConfirmOpen(true)}>
                   <Trash2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "删除草稿" : "Delete draft"}</span>
                 </ToneButton>
@@ -578,7 +574,6 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
               </span>
               <ToneSegmentedControl
                 size="sm"
-                surface="default"
                 value={unlockMode}
                 onChange={(v) => {
                   setUnlockMode(v);
@@ -661,7 +656,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
                 </span>
                 <ToneButton
                   size="xs"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     setDestroyed(false);
                     setTypedName("");
@@ -760,7 +755,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "Stage 2 · Disclosure",
-      value: "ToneCallout (tip)",
+      value: "ToneCallout (info)",
       note: isZh ? "有了第一条内容再展示进阶提示" : "Reveal next steps after 1st item",
     },
     {
@@ -781,7 +776,6 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
       <SystemControlBar>
         <ToneSegmentedControl
           size="sm"
-          surface="default"
           value={stage}
           onChange={(v) => {
             setStage(v);
@@ -827,7 +821,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
             {stage !== "empty" && (
               <ToneButton
                 size="xs"
-                variant="outline"
+                variant="secondary"
                 onClick={() => setStage(stage === "first-item" ? "populated" : "empty")}
               >
                 {stage === "first-item" ? (
@@ -902,10 +896,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                         <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                           {isZh ? doc.updatedZh : doc.updatedEn}
                         </span>
-                        <ToneBadge
-                          variant="soft"
-                          tone={doc.statusEn === "Published" ? "success" : "neutral"}
-                        >
+                        <ToneBadge tone={doc.statusEn === "Published" ? "success" : "neutral"}>
                           {isZh ? doc.statusZh : doc.statusEn}
                         </ToneBadge>
                       </div>
@@ -916,13 +907,17 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                 {/* Stage 2 Progressive Disclosure Contextual Callout */}
                 {stage === "first-item" && (
                   <ToneCallout
-                    variant="tip"
+                    tone="info"
                     collapsible
                     defaultOpen
                     locale={locale}
                     title={isZh ? "下一步：同步 Figma 变量" : "Next: sync Figma variables"}
                     action={
-                      <ToneButton size="xs" variant="outline" onClick={() => setStage("populated")}>
+                      <ToneButton
+                        size="xs"
+                        variant="secondary"
+                        onClick={() => setStage("populated")}
+                      >
                         {isZh ? "好，继续" : "Got it"}
                       </ToneButton>
                     }
@@ -1098,7 +1093,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
             ? `${onlineCount} 人在线 · ${awayCount} 人离开`
             : `${onlineCount} online · ${awayCount} away`}
         </span>
-        <ToneButton size="xs" variant="outline" onClick={resetCollaboration}>
+        <ToneButton size="xs" variant="secondary" onClick={resetCollaboration}>
           <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           <span>{isZh ? "恢复初始状态" : "Reset"}</span>
         </ToneButton>
@@ -1107,13 +1102,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
       <SystemStageFrame
         id="collaboration-workspace"
         tocLabel={isZh ? "多人在线与权限协作" : "Presence & role collaboration"}
-        actions={
-          roleReceipt ? (
-            <ToneBadge variant="soft" tone="neutral">
-              {roleReceipt}
-            </ToneBadge>
-          ) : null
-        }
+        actions={roleReceipt ? <ToneBadge tone="neutral">{roleReceipt}</ToneBadge> : null}
       >
         <div className="space-y-4">
           {/* Top Collaboration Bar: Document + Stacked Presence Avatars + Share Popover */}
@@ -1123,9 +1112,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 <span className="truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
                   tone-v12-tokens.fig
                 </span>
-                <ToneBadge variant="soft" tone="success" dot>
-                  {isZh ? "实时同步" : "Live"}
-                </ToneBadge>
+                <ToneBadge tone="success">{isZh ? "实时同步" : "Live"}</ToneBadge>
               </div>
               <div className="tone-tabular mt-0.5 text-[13.5px] text-[var(--tone-ink-muted)]">
                 {isZh
@@ -1227,7 +1214,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 <ToneCopyButton
                   value={shareUrl}
                   size="xs"
-                  variant="outline"
+                  variant="secondary"
                   locale={locale}
                   label={isZh ? "复制链接" : "Copy link"}
                   copiedLabel={isZh ? "已复制" : "Copied"}
@@ -1273,7 +1260,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                   {isZh ? "文件导出" : "File export"}
                 </span>
-                <ToneBadge variant="soft" tone={fileState === "ready" ? "success" : "info"} dot>
+                <ToneBadge tone={fileState === "ready" ? "success" : "info"}>
                   {fileState === "ready"
                     ? isZh
                       ? "可下载"
@@ -1338,7 +1325,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 {fileState === "exporting" ? (
-                  <ToneButton size="xs" variant="outline" onClick={cancelExportJob}>
+                  <ToneButton size="xs" variant="secondary" onClick={cancelExportJob}>
                     {isZh ? "取消导出" : "Cancel"}
                   </ToneButton>
                 ) : (
@@ -1351,7 +1338,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                       <Download size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{isZh ? "下载归档" : "Download"}</span>
                     </ToneButton>
-                    <ToneButton size="xs" variant="outline" onClick={startExportJob}>
+                    <ToneButton size="xs" variant="secondary" onClick={startExportJob}>
                       <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{isZh ? "重新打包" : "Rebuild"}</span>
                     </ToneButton>
@@ -1495,9 +1482,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <ToneBadge variant="soft" tone="ai" dot>
-          {phaseText}
-        </ToneBadge>
+        <ToneBadge tone="ai">{phaseText}</ToneBadge>
         <ToneButton size="xs" variant="primary" onClick={handleReplay}>
           <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           <span>{isZh ? "重播" : "Replay"}</span>
@@ -1512,9 +1497,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
           {/* AI Trigger Header + Shimmer while Thinking */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ToneBadge variant="soft" tone="ai" dot>
-                {isZh ? "AI 对比度审计" : "AI Contrast Audit"}
-              </ToneBadge>
+              <ToneBadge tone="ai">{isZh ? "AI 对比度审计" : "AI Contrast Audit"}</ToneBadge>
               {phase === "thinking" && (
                 <ToneThinkingShimmer
                   text={

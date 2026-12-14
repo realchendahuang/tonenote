@@ -26,10 +26,10 @@ import {
 } from "../motion-tokens";
 import { TonePortal, useDialogA11y } from "../portal";
 import {
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneLocale,
   useToneMotionMode,
-  ToneGlassSurfaceContext,
 } from "../runtime";
 
 /* ==========================================================================
@@ -72,9 +72,9 @@ const LIGHTBOX_MAX_ZOOM = 4;
 const LIGHTBOX_ZOOM_STEP = 0.25;
 
 /**
- * Fullscreen image viewer rendered through `TonePortal` with a deep soft-blur dark backdrop,
- * keyboard navigation (`←`/`→`/`Esc`/`+`/`-`/`0`/`R`), drag-to-pan zoom, and a floating
- * Overlay glass control capsule + thumbnail rail.
+ * Fullscreen image viewer rendered through `TonePortal` with a non-blurred deep dark semantic scrim,
+ * keyboard navigation (`←`/`→`/`Esc`/`+`/`-`/`0`/`R`), drag-to-pan zoom, and a single-pass
+ * `.tone-glass-floating` control capsule + thumbnail rail.
  */
 export function ToneLightbox({
   open,
@@ -347,11 +347,9 @@ export function ToneLightbox({
               aria-hidden="true"
               style={{
                 opacity: reduced ? 1 : backdropDragOpacity,
-                backgroundColor: "color-mix(in srgb, var(--tone-neutral-950) 88%, transparent)",
-                backdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
-                WebkitBackdropFilter: "blur(var(--tone-blur-edge-md, 16px))",
+                backgroundColor: "color-mix(in srgb, var(--tone-bg) 92%, transparent)",
               }}
-              className="pointer-events-none fixed inset-0 -z-10"
+              className="tone-modal-scrim pointer-events-none fixed inset-0 -z-10"
             />
             {/* Top header bar */}
             <div
@@ -382,10 +380,12 @@ export function ToneLightbox({
 
               <button
                 type="button"
+                data-slot="lightbox-close"
                 onClick={onClose}
                 aria-label={isZh ? "关闭预览" : "Close lightbox"}
                 data-tone-glass-host=""
-                className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                data-tone-glass-surface="true"
+                className="tone-glass-floating tone-pressable tone-press-icon tone-focus tone-touch-target relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
               >
                 <X size={16} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
@@ -406,13 +406,15 @@ export function ToneLightbox({
                 <div className="absolute left-3 z-20 sm:left-5">
                   <button
                     type="button"
+                    data-slot="lightbox-prev"
                     onClick={(e) => {
                       e.stopPropagation();
                       goTo(safeIdx - 1);
                     }}
                     aria-label={isZh ? "上一张" : "Previous image"}
                     data-tone-glass-host=""
-                    className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                    data-tone-glass-surface="true"
+                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                   >
                     <ChevronLeft size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -495,13 +497,15 @@ export function ToneLightbox({
                 <div className="absolute right-3 z-20 sm:right-5">
                   <button
                     type="button"
+                    data-slot="lightbox-next"
                     onClick={(e) => {
                       e.stopPropagation();
                       goTo(safeIdx + 1);
                     }}
                     aria-label={isZh ? "下一张" : "Next image"}
                     data-tone-glass-host=""
-                    className="tone-glass-lens tone-glass-btn tone-pressable tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
+                    data-tone-glass-surface="true"
+                    className="tone-glass-floating tone-pressable tone-press-icon tone-focus relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-visible rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)]"
                   >
                     <ChevronRight size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -514,7 +518,7 @@ export function ToneLightbox({
               onClick={(e) => e.stopPropagation()}
               className="flex shrink-0 flex-col items-center gap-2.5 px-4 pt-2 pb-[max(16px,var(--tone-safe-bottom))]"
             >
-              <ToneGlassSurfaceContext.Provider value={true}>
+              <ToneGlassSurfaceProvider tier="floating">
                 <div
                   role="toolbar"
                   aria-label={isZh ? "图片控制栏" : "Image controls"}
@@ -526,6 +530,7 @@ export function ToneLightbox({
                     <>
                       <button
                         type="button"
+                        data-slot="lightbox-action"
                         disabled={!canPrev}
                         onClick={() => goTo(safeIdx - 1)}
                         aria-label={isZh ? "上一张" : "Previous"}
@@ -535,6 +540,7 @@ export function ToneLightbox({
                       </button>
                       <button
                         type="button"
+                        data-slot="lightbox-action"
                         disabled={!canNext}
                         onClick={() => goTo(safeIdx + 1)}
                         aria-label={isZh ? "下一张" : "Next"}
@@ -552,6 +558,7 @@ export function ToneLightbox({
 
                   <button
                     type="button"
+                    data-slot="lightbox-action"
                     disabled={zoom <= LIGHTBOX_MIN_ZOOM}
                     onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "缩小" : "Zoom out"}
@@ -562,6 +569,7 @@ export function ToneLightbox({
 
                   <button
                     type="button"
+                    data-slot="lightbox-action"
                     onClick={resetTransform}
                     aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
                     className="tone-focus tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors hover:bg-[var(--tone-bg-hover)]"
@@ -571,6 +579,7 @@ export function ToneLightbox({
 
                   <button
                     type="button"
+                    data-slot="lightbox-action"
                     disabled={zoom >= LIGHTBOX_MAX_ZOOM}
                     onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "放大" : "Zoom in"}
@@ -583,6 +592,7 @@ export function ToneLightbox({
 
                   <button
                     type="button"
+                    data-slot="lightbox-action"
                     onClick={rotateRight}
                     aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
                     className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)]"
@@ -593,6 +603,7 @@ export function ToneLightbox({
                   {allowDownload && (
                     <button
                       type="button"
+                      data-slot="lightbox-action"
                       onClick={handleDownload}
                       aria-label={isZh ? "下载原图" : "Download image"}
                       className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)]"
@@ -601,7 +612,7 @@ export function ToneLightbox({
                     </button>
                   )}
                 </div>
-              </ToneGlassSurfaceContext.Provider>
+              </ToneGlassSurfaceProvider>
 
               {showThumbnails && hasMultiple && (
                 <div
@@ -615,6 +626,7 @@ export function ToneLightbox({
                       <button
                         key={`${idx}-${item.src}`}
                         type="button"
+                        data-slot="lightbox-thumb"
                         tabIndex={active ? 0 : -1}
                         aria-current={active ? "true" : undefined}
                         aria-label={
@@ -624,7 +636,7 @@ export function ToneLightbox({
                         className={toneCn(
                           "tone-focus h-11 w-11 shrink-0 cursor-pointer overflow-hidden rounded-[var(--tone-radius-sm)] border transition-[opacity,border-color,transform] duration-[var(--tone-dur-micro)]",
                           active
-                            ? "scale-105 border-[var(--tone-neutral-0)] opacity-100"
+                            ? "scale-105 border-[var(--tone-ink)] opacity-100"
                             : "border-[var(--tone-border)] opacity-55 hover:opacity-90"
                         )}
                       >
@@ -679,7 +691,7 @@ function clampImageComparePct(val: number): number {
 }
 
 /**
- * Precision Before/After image comparison slider with a 1px optical divider, overlay glass handle,
+ * Precision Before/After image comparison slider with a 1px optical divider, tactile opaque handle,
  * pointer capture dragging, and full keyboard slider accessibility (`ArrowLeft`/`ArrowRight`/`Home`/`End`).
  */
 export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompareProps>(
@@ -847,11 +859,11 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
 
-        {/* Floating corner labels */}
+        {/* Corner comparison labels (opaque paper chips — never layout glass) */}
         {beforeLabel && (
           <span
             aria-hidden="true"
-            className="tone-glass-floating pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+            className="pointer-events-none absolute top-3 left-3 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
           >
             {beforeLabel}
           </span>
@@ -859,7 +871,7 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
         {afterLabel && (
           <span
             aria-hidden="true"
-            className="tone-glass-floating pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+            className="pointer-events-none absolute top-3 right-3 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
           >
             {afterLabel}
           </span>
@@ -889,14 +901,14 @@ export const ToneImageCompare = React.forwardRef<HTMLDivElement, ToneImageCompar
           <span
             aria-hidden="true"
             className={toneCn(
-              "pointer-events-none bg-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)]",
+              "pointer-events-none bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)]",
               isVertical ? "h-px w-full" : "h-full w-px"
             )}
           />
           <span
             aria-hidden="true"
             className={toneCn(
-              "tone-glass-floating absolute inline-flex h-8 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border text-[var(--tone-ink)] transition-transform duration-[var(--tone-dur-micro)]",
+              "absolute inline-flex h-8 w-8 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-md)] transition-transform duration-[var(--tone-dur-micro)]",
               dragging && "scale-110"
             )}
           >

@@ -278,48 +278,89 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
     const charCount = plainText.length;
     const wordCount = plainText.trim() ? plainText.trim().split(/\s+/).length : 0;
     const resolvedMinHeight = typeof minHeight === "number" ? `${minHeight}px` : minHeight;
+    const toolbarBtnRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+    const [toolbarFocusIdx, setToolbarFocusIdx] = React.useState(0);
+
+    const enabledToolbarIndices = actions
+      .map((action, idx) => (!editable || Boolean(action.disabled) ? -1 : idx))
+      .filter((idx) => idx >= 0);
+    const activeToolbarTabIdx = enabledToolbarIndices.includes(toolbarFocusIdx)
+      ? toolbarFocusIdx
+      : (enabledToolbarIndices[0] ?? 0);
+
+    const handleToolbarKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (enabledToolbarIndices.length === 0) return;
+      const pos = enabledToolbarIndices.indexOf(activeToolbarTabIdx);
+      let nextIdx: number | null = null;
+      if (e.key === "ArrowRight") {
+        nextIdx = enabledToolbarIndices[(pos + 1) % enabledToolbarIndices.length]!;
+      } else if (e.key === "ArrowLeft") {
+        nextIdx =
+          enabledToolbarIndices[
+            (pos - 1 + enabledToolbarIndices.length) % enabledToolbarIndices.length
+          ]!;
+      } else if (e.key === "Home") {
+        nextIdx = enabledToolbarIndices[0]!;
+      } else if (e.key === "End") {
+        nextIdx = enabledToolbarIndices[enabledToolbarIndices.length - 1]!;
+      }
+      if (nextIdx !== null) {
+        e.preventDefault();
+        setToolbarFocusIdx(nextIdx);
+        toolbarBtnRefs.current[nextIdx]?.focus();
+      }
+    };
 
     return (
       <div ref={ref} className={toneCn("min-w-0", className)}>
         <div
           data-disabled={effectiveDisabled ? "true" : undefined}
           data-invalid={hasError ? "true" : undefined}
-          className={toneCn(
-            "overflow-hidden rounded-[var(--tone-radius-lg)] border bg-[var(--tone-bg-surface)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-            hasError
-              ? "border-[var(--tone-danger)] focus-within:border-[var(--tone-danger)] focus-within:shadow-[var(--tone-shadow-danger-focus)]"
-              : "border-[var(--tone-border)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
-            effectiveDisabled && "cursor-not-allowed opacity-60"
-          )}
+          className="tone-field-surface overflow-hidden rounded-[var(--tone-radius-md)]"
         >
           {showToolbar && (
             <div
               role="toolbar"
               aria-label={isZh ? "文本格式工具栏" : "Text formatting"}
+              onKeyDown={handleToolbarKeyDown}
               className="flex flex-wrap items-center gap-0.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1.5"
             >
-              {actions.map((action) => {
+              {actions.map((action, idx) => {
                 const label = isZh ? action.labelZh : action.labelEn;
                 const isDisabled = !editable || Boolean(action.disabled);
+                const isTabStop = !isDisabled && idx === activeToolbarTabIdx;
                 return (
                   <button
                     key={action.id}
+                    ref={(el) => {
+                      toolbarBtnRefs.current[idx] = el;
+                    }}
                     type="button"
+                    tabIndex={isTabStop ? 0 : -1}
                     disabled={isDisabled}
                     aria-label={label}
                     aria-pressed={action.active}
                     title={label}
+                    onFocus={() => setToolbarFocusIdx(idx)}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={action.onRun}
                     className={toneCn(
-                      "tone-focus tone-pressable tone-press-icon inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)]",
+                      "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--tone-radius-sm)]",
                       action.active
-                        ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                        ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                       isDisabled && "cursor-not-allowed opacity-40 hover:bg-transparent"
                     )}
                   >
-                    {action.icon}
+                    {action.active && (
+                      <span
+                        aria-hidden="true"
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center justify-center">
+                      {action.icon}
+                    </span>
                   </button>
                 );
               })}
@@ -331,7 +372,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
           </div>
 
           {showWordCount && (
-            <div className="tone-tabular flex items-center justify-end gap-3 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+            <div className="tone-tabular flex items-center justify-end gap-3 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               <span>{isZh ? `${wordCount} 词` : `${wordCount} words`}</span>
               <span>{isZh ? `${charCount} 字符` : `${charCount} chars`}</span>
             </div>

@@ -4,26 +4,23 @@
  * Emits every static artifact previously generated dynamically by Cloudflare
  * Worker routes directly into `apps/web/public/` so the site deploys with
  * zero Worker runtime code:
- *   - Offline 17-rule `tone.mjs` compiled via esbuild (audit + init + theme)
+ *   - Offline 24-rule `tone.mjs` compiled via esbuild (audit + scan + fix + init + theme + verify)
  *   - `/.well-known/skills/*` & `/skill/*`
  *   - `/r/tone/fonts-{misans,harmony,oppo,system}.json`
  *   - `/r/tone/theme.json` & `/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json`
  *   - `/r/tone/audit-rules.json`
- *   - `/packs/tone/bundle.zip` & `/packs/tone/native/*`
+ *   - `/packs/tone/bundle.zip`
  *   - `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`, `/og/tone.svg`, `/api/systems.json`
- *   - `/_redirects`
+ *   - `/_redirects` (including legacy `/packs/tone/native/*` -> `/r/tone/native/*` 301 aliases)
  * ========================================================================== */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import * as esbuild from "esbuild";
 import {
   createZipArchive,
   deriveToneOklchTheme,
-  exportCompose,
-  exportMiniProgram,
-  exportSwiftUI,
   resolveToneFontPreset,
   TONE_AUDIT_RULES_CATALOG,
   TONE_FONT_PRESETS,
@@ -56,8 +53,12 @@ const STATIC_THEME_PRESET_IDS = [
   "crimson",
 ] as const;
 
-const SKILL_DESCRIPTION =
-  'Tone UI (TN-BRAND-111 v12.0) pure-static live-synced AI-Native Brand House Design System for React 19 + Tailwind CSS v4 + @base-ui/react + motion/react (zero Radix UI, zero WebGL2), Vue 3, Svelte 5, and Vanilla HTML/JS: Radix Sand warm-neutral surfaces, Pure Ink Monochrome & OKLCH 90/9/1 accents, Apple G² continuous squircle geometry, pure CSS overlay-only glass, @tone-ui/sdk headless runtime, @tone-ui/json-render constrained Generative UI, atomic shadcn v3 registry, native SwiftUI/Compose/MiniProgram token bridges, and built-in offline 17-rule compliance audit. Always syncs with https://tonenote.chendahuang.com via ETag. Use whenever the user asks to build, style, refactor, or audit UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI").';
+const AUDIT_RULE_COUNT = TONE_AUDIT_RULES_CATALOG.length;
+const LAST_AUDIT_RULE_ID =
+  TONE_AUDIT_RULES_CATALOG[AUDIT_RULE_COUNT - 1]?.id ??
+  `TONE-${String(AUDIT_RULE_COUNT).padStart(3, "0")}`;
+
+const SKILL_DESCRIPTION = `Tone UI (TN-BRAND-111 v12.0) pure-static, progressive-disclosure-first AI-Native Brand House Design System — React 19 Full (@base-ui/react + Tailwind CSS v4 + motion/react, zero Radix UI, zero WebGL2), Vue 3 Core (37 SFCs), Vanilla Core Runtime, and Svelte 5 CSS & Contract Blueprint: Radix Sand warm-neutral surfaces, Pure Ink Monochrome & OKLCH 90/9/1 accents, Apple G² continuous squircle geometry, 3-primitive pure CSS overlay-only glass, @tone-ui/sdk headless runtime, @tone-ui/json-render constrained Generative UI, atomic shadcn v3 registry, native SwiftUI/Compose/MiniProgram token bridges, and built-in offline ${AUDIT_RULE_COUNT}-rule compliance audit (TONE-001–${LAST_AUDIT_RULE_ID}). Always syncs with https://tonenote.chendahuang.com via ETag. Use whenever the user asks to build, style, refactor, or audit UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI").`;
 
 function writeTextIfChanged(filePath: string, content: string): void {
   if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {
@@ -91,81 +92,88 @@ metadata:
   syncScript: "scripts/tone.mjs"
 ---
 
-# Tone UI — Pure-Static Live-Sync Design System Skill (SSOT: \`${origin}\`)
+# Tone UI — Pure-Static Progressive-Disclosure Design System Skill (SSOT: \`${origin}\`)
 
-> **Single Source of Truth Rule**: \`${origin}\` is the ONLY authoritative source for Tone UI rules, tokens, component inventories, Props APIs, and source code. **Never** rely on memorized component names, legacy WebGL2 patterns, or hardcoded hex palettes.
+> **Single Source of Truth & Anti-Bloat Rule (\`MUST\`)**: \`${origin}\` is the ONLY authoritative source for Tone UI rules, tokens, component inventories, and Props APIs. **NEVER** dump 155 KB \`tokens.css\`, 59 KB \`DESIGN.md\`, or 20–194 KB L3 \`docs/<slug>.md\` into context — start small at L0 (\`start.md\` / \`lite.md\`) and pull only the exact L1/L2 cards (\`api/<slug>.md\`, \`recipes/*.md\`) required for the active file batch.
 
-## Mandatory 4-Step Workflow (Zero Half-Migrations · Zero AI-Slop Copy)
+## Mandatory 4-Step Progressive Workflow (Zero Half-Migrations · Zero AI-Slop Copy)
 
 Resolve \`<skill-dir>\` as the directory containing this \`SKILL.md\`.
 
-### 1. Live Sync First (~30ms on HTTP 304)
-
-Before writing or editing UI code, run:
+### 1. Start Small at L0 & Sync (~30ms on HTTP 304)
 
 \`\`\`bash
-node <skill-dir>/scripts/tone.mjs sync
+# Fetch L0 Start Router (~2.3 KB, ETag-cached) or Golden-15 Lite Floor (~4.2 KB):
+node <skill-dir>/scripts/tone.mjs start
+node <skill-dir>/scripts/tone.mjs lite
 
-# Optional: lock permanent guardrails into a downstream repo (AGENTS.md / Cursor / Claude + lint:tone):
-node <skill-dir>/scripts/tone.mjs init --target all --script
+# Refresh cache & self-update local skill script (~30ms on HTTP 304, uses slim slug-index.json):
+node <skill-dir>/scripts/tone.mjs sync --quiet
+
+# Optional: lock permanent guardrails + prebuild gate into a downstream repo:
+node <skill-dir>/scripts/tone.mjs init --target all --gate
 \`\`\`
 
-What \`sync\` guarantees automatically:
-- Sends \`If-None-Match\` (\`ETag\`) to \`${origin}\` — returns in ~30ms when unchanged, or pulls the latest \`SKILL.md\`, \`llms.txt\`, and \`manifest.json\` immediately after a static deploy.
-- Self-updates \`<skill-dir>/SKILL.md\` and \`<skill-dir>/scripts/tone.mjs\` atomically whenever the official bundle changes.
-- Falls back gracefully to the last verified local cache (\`~/.cache/tone-ui/\`) when offline.
+### 2. Inventory All Files, Auto-Fix Defaults & Pull Slim L2 APIs / Recipes
 
-### 2. Inventory All Target Files & Migrate Completely (Never Stop Halfway)
-
-Before editing, list **every** UI/style file in scope. Replace every legacy Tailwind default color (\`bg-white\`, \`text-gray-*\`, \`border-slate-*\`, \`bg-zinc-*\`, \`text-blue-*\`), hardcoded \`#hex\`/\`rgb()\`, and \`@radix-ui/*\` / \`asChild\` usage across **all** listed files — never restyle only 1–2 top-level files and leave inner components half-migrated.
+Before editing any page, enumerate **every** UI/style file in scope and run the deterministic Tailwind-to-Tone codemod:
 
 \`\`\`bash
-# Search components across L0–L4 by keyword or layer
+# Inventory & score all UI/CSS files + write batched alignment plan (.tone/alignment.json)
+node <skill-dir>/scripts/tone.mjs scan src/ --write-plan
+
+# Deterministic cleanup of Tailwind default colors/radii/shadows, font-bold, transition-all
+node <skill-dir>/scripts/tone.mjs fix src/ --write
+
+# Pull slim L2 component API cards (~1.8 KB with canonical import path & expanded enums — zero full TSX bloat)
+node <skill-dir>/scripts/tone.mjs api button dialog tabs
+
+# Pull copy-paste official screen recipes (settings | dashboard | list-detail | auth | modal-form | landing)
+node <skill-dir>/scripts/tone.mjs recipe settings
+
+# Pull 4-phase alignment protocol or independent critic rubric
+node <skill-dir>/scripts/tone.mjs guide align
+
+# Search slugs across L0–L4 or print exact atomic shadcn v3 install command
 node <skill-dir>/scripts/tone.mjs search dialog --layer L1
-
-# Fetch AST-verified Props, dependencies & full TSX source (ETag-cached)
-node <skill-dir>/scripts/tone.mjs doc button dialog shells
-
-# Print exact atomic shadcn v3 install command (+ optional theme preset)
 node <skill-dir>/scripts/tone.mjs add button dialog --accent terracotta
 
-# Generate any custom HEX OKLCH theme CSS locally offline
-node <skill-dir>/scripts/tone.mjs theme --accent "#d95d39" --canvas sand --out src/styles/tone-theme.css
-
-# Fetch latest Web or Native tokens (css | tone-css | tailwind-v4 | shadcn | dtcg | figma | swiftui | compose | miniprogram)
-node <skill-dir>/scripts/tone.mjs tokens css --out src/styles/tone-tokens.css
+# Generate custom HEX OKLCH theme CSS locally offline or fetch Web/Native tokens
+node <skill-dir>/scripts/tone.mjs theme --accent "#d95d39" --canvas sand --out src/styles/tone-theme-override.css
+node <skill-dir>/scripts/tone.mjs tokens tone-css --out src/styles/tone.css
 node <skill-dir>/scripts/tone.mjs tokens swiftui --out ToneTokens.swift
 \`\`\`
 
 ### 3. Dedicated Copy Diet Pass (Mandatory Subtraction Pass)
 
-Before running the final audit, make a dedicated subtraction pass over every edited file and **delete** all redundant microcopy:
+Before running the final audit, make a dedicated subtraction pass over every edited file and **delete** redundant microcopy:
 - Delete ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`) and decorative numbered prefixes (\`01 · OVERVIEW\`).
 - Delete \`<p className="text-xs">\` captions and explanatory filler subtitles under headings, cards, and settings rows (*"Manage your settings here"*, *"在这里管理您的…"* , *"点击下方…"*).
-- Delete decorative status badges or helper sentences unless removing them makes a control ambiguous.
+- Replace solid/pulsing status dots and pastel status boxes with chromeless \`1.5px\` optical linear icons (\`<ToneBadge tone="..." />\`, \`<ToneStatusIcon />\`, \`<ToneSpinner />\`).
 
-### 4. Hard Offline Compliance Gate Before Finishing (Mandatory · ~20ms Local)
+### 4. Hard Offline ${AUDIT_RULE_COUNT}-Rule Compliance Gate & Visual Verify (Mandatory · ~20ms Local)
 
-After creating or modifying UI files, run the embedded 17-rule RFC 2119 offline compliance checker across the **entire** UI directory (zero network calls, zero source upload):
+Run the embedded ${AUDIT_RULE_COUNT}-rule RFC 2119 offline compliance checker across the **entire** UI directory (zero network calls, zero source upload):
 
 \`\`\`bash
-node <skill-dir>/scripts/tone.mjs audit src/
+node <skill-dir>/scripts/tone.mjs audit src/ --align --receipt
+node <skill-dir>/scripts/tone.mjs verify http://localhost:3000
 \`\`\`
 
-Fix **every** \`MUST\` violation (\`TONE-001\`–\`TONE-017\`) — including the 12px floor & zero micro eyebrows (\`TONE-009\`), leftover Tailwind default palettes (\`TONE-011\`), double-dimming (\`TONE-012\`), AI-slop copy (\`TONE-013\`), legacy Radix/\`asChild\` (\`TONE-014\`), hardcoded colors (\`TONE-015\`), polarity mismatches (\`TONE-016\`), and hallucinated \`--tone-*\` variables (\`TONE-017\`) — until \`audit\` prints \`PASS\` with \`MUST: 0\`.
+Fix **every** \`MUST\` violation (\`TONE-001\`–\`${LAST_AUDIT_RULE_ID}\`) — including \`12px\` floor & zero micro eyebrows (\`TONE-009\`), leftover Tailwind palettes (\`TONE-011\`), double-dimming (\`TONE-012\`), AI-slop copy (\`TONE-013\`), legacy Radix/\`asChild\` (\`TONE-014\`), hardcoded colors (\`TONE-015\`), polarity isolation (\`TONE-016\`), undefined \`--tone-*\` vars (\`TONE-017\`), alignment geometry/controls/nested borders (\`TONE-018\`–\`TONE-020\`), retired variants (\`TONE-021\`), primitive skin hacks (\`TONE-022\`), neon glows/inline blur (\`TONE-023\`), and pastel status boxes / status dots / \`Sparkles\`/\`Wand2\` (\`TONE-024\`) — until the receipt verdict prints \`PASS\` with \`MUST: 0\`.
 
 ## Invariant Charter (Never Violate)
 
-- **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆): 90% warm-neutral ground (\`--tone-bg*\`), 9% monochrome hierarchy (\`--tone-primary\`), max 1% accent (\`--tone-accent\`).
-- **Plain neutral panels for layouts; pure CSS glass strictly for overlays**: never put glass blur on standard cards/sidebars/tables, never stack border-in-border, never use \`transition-all\` or removed WebGL2 APIs.
-- **Hard 12px typography floor & zero AI-slop eyebrows/subtitles**: never use sub-12px micro-text (\`< 12px\` / deprecated \`--tone-text-2xs\`), never stack \`uppercase\` + \`tracking-*\` onto \`text-xs\` / \`12px\` eyebrows, and never pad explanatory subtitles, "how-it-looks" captions, or helper microcopy beneath headings, cards, menu items, or settings rows.
+- **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆): 90% warm-neutral Radix Sand ground (\`--tone-bg*\`), 9% monochrome hierarchy (\`--tone-primary\`), max 1% accent (\`--tone-accent\`).
+- **Plain neutral panels for layouts; 3-primitive pure CSS glass strictly for overlays**: only \`.tone-glass-bar\`, \`.tone-glass-floating\`, and \`.tone-glass-pill-active\` (tier \`Vessel\` permanently retired); never stack border-in-border or use \`transition-all\`.
+- **Hard \`12px\` floor & \`400/500/600\` weights**: never use \`< 12px\` micro-text, \`font-bold/extrabold/black\`, serif/Songti UI, \`Cal Sans\`, or hotlinked \`tonenote.chendahuang.com/fonts/*\`.
 
-## Zero-Shell / Cloud Fallback
+## Zero-Shell / Cloud Fallback (Progressive L0 -> L1 -> L2)
 
 If shell execution is unavailable in your environment:
-1. Fetch \`${origin}/packs/tone/SKILL.md\` and \`${origin}/packs/tone/DESIGN.md\`.
-2. Fetch \`${origin}/r/tone/llms.txt\`, \`${origin}/r/tone/docs/<name>.md\`, and \`${origin}/r/tone/catalog.json\`.
-3. Inspect compliance rules at \`${origin}/r/tone/audit-rules.json\`.
+1. Read L0 first: \`${origin}/r/tone/start.md\` (<= 2.5 KB) or \`${origin}/r/tone/lite.md\` (<= 4.5 KB).
+2. Pull only needed L1/L2 cards: \`${origin}/r/tone/guides/align.md\`, \`${origin}/r/tone/index/intents.md\`, \`${origin}/r/tone/recipes/index.md\`, and slim \`${origin}/r/tone/api/<slug>.md\` (~1.8 KB).
+3. Inspect compliance rules at \`${origin}/r/tone/audit-rules.json\` and run live browser inspection via \`${origin}/packs/tone/tone-inspector.js\`. Load L3 \`${origin}/r/tone/docs/<slug>.md\` or \`${origin}/packs/tone/DESIGN.md\` **only** when editing component internals.
 `;
 }
 
@@ -239,13 +247,50 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 echo ""
-echo "[tone-ui] Ready! Offline 17-rule audit + OKLCH theme generator + ETag sync installed."
-echo "          Lock a repo:  node \${CANONICAL_DIR}/scripts/tone.mjs init --target all --script"
-echo "          Audit a repo: node \${CANONICAL_DIR}/scripts/tone.mjs audit src/"
+echo "[tone-ui] Ready! Offline ${AUDIT_RULE_COUNT}-rule audit (TONE-001–${LAST_AUDIT_RULE_ID}) + Progressive Disclosure L0–L2 + OKLCH theme CLI installed."
+echo "          Start (L0):   node \${CANONICAL_DIR}/scripts/tone.mjs start"
+echo "          Lock a repo:  node \${CANONICAL_DIR}/scripts/tone.mjs init --target all --gate"
+echo "          Audit a repo: node \${CANONICAL_DIR}/scripts/tone.mjs audit src/ --align --receipt"
 `;
 }
 
-function buildFontPresetItem(origin: string, presetId: string): Record<string, unknown> {
+export interface FontPresetRegistryItem {
+  $schema: string;
+  name: string;
+  type: "registry:style";
+  title: string;
+  description: string;
+  dependencies: string[];
+  registryDependencies: string[];
+  files: Array<{
+    path: string;
+    type: "registry:file";
+    target: string;
+    content: string;
+  }>;
+  docs: string;
+  meta: {
+    version: string;
+    slug: string;
+    layer: "L0";
+    preset: string;
+    cjkSource: string;
+    cjkPackage: string | null;
+    contentHash?: string;
+    offlineArchives: {
+      releaseTag: string;
+      latinMono: string;
+      cjk: string | null;
+      checksums: string;
+    };
+  };
+}
+
+export function buildFontPresetItem(
+  origin: string,
+  presetId: string,
+  contentHash?: string
+): FontPresetRegistryItem {
   const preset = resolveToneFontPreset(presetId);
   const deps = [
     "@fontsource-variable/instrument-sans",
@@ -298,9 +343,11 @@ function buildFontPresetItem(origin: string, presetId: string): Record<string, u
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
+      layer: "L0",
       preset: preset.id,
       cjkSource: preset.sourceName,
       cjkPackage: preset.npmPackage,
+      ...(contentHash ? { contentHash } : {}),
       offlineArchives: {
         releaseTag: "fonts-v1",
         latinMono: latinArchiveUrl,
@@ -424,8 +471,6 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicRegistryDir, "tone/fonts-harmony.json"),
     join(opts.publicRegistryDir, "tone/audit-rules.json"),
     join(opts.publicPacksDir, "tone/bundle.zip"),
-    join(opts.publicPacksDir, "tone/native/Tokens.swift"),
-    join(opts.publicPacksDir, "tone/native/ToneTokens.swift"),
   ];
   return required.every((p) => existsSync(p));
 }
@@ -446,7 +491,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
 
   // 1. Static font preset registry items (`fonts.json` + `fonts-{misans,harmony,oppo,system}.json`)
   for (const preset of TONE_FONT_PRESETS) {
-    const item = buildFontPresetItem(origin, preset.id);
+    const item = buildFontPresetItem(origin, preset.id, contentHash);
     const json = `${JSON.stringify(item, null, 2)}\n`;
     writeTextIfChanged(join(toneRegDir, `fonts-${preset.id}.json`), json);
     if (preset.id === "misans") {
@@ -479,17 +524,13 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     )}\n`
   );
 
-  // 4. Static native exports under `/packs/tone/native/*` (both canonical & alias filenames)
-  const nativeMeta = { name: tonePack.manifest.name.en };
-  const swiftCode = exportSwiftUI(tonePack.tokensCss, nativeMeta);
-  const composeCode = exportCompose(tonePack.tokensCss, nativeMeta);
-  const wxssCode = exportMiniProgram(tonePack.tokensCss, nativeMeta);
-  writeTextIfChanged(join(tonePackDir, "native/Tokens.swift"), swiftCode);
-  writeTextIfChanged(join(tonePackDir, "native/ToneTokens.swift"), swiftCode);
-  writeTextIfChanged(join(tonePackDir, "native/Theme.kt"), composeCode);
-  writeTextIfChanged(join(tonePackDir, "native/ToneTheme.kt"), composeCode);
-  writeTextIfChanged(join(tonePackDir, "native/tokens.wxss"), wxssCode);
-  writeTextIfChanged(join(tonePackDir, "native/tone.wxss"), wxssCode);
+  // 4. Remove duplicate physical native files under `/packs/tone/native/*`
+  //    (canonical native tokens live once under `/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}`
+  //    and legacy `/packs/tone/native/*` URLs 301-redirect via `_redirects`).
+  const duplicateNativeDir = join(tonePackDir, "native");
+  if (existsSync(duplicateNativeDir)) {
+    rmSync(duplicateNativeDir, { recursive: true, force: true });
+  }
 
   // 5. Static DEFLATE `bundle.zip` under `/packs/tone/bundle.zip`
   const zipEntries: Array<{ name: string; content: string }> = [];
@@ -528,7 +569,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   });
   writeBinaryIfChanged(join(tonePackDir, "bundle.zip"), zipBytes);
 
-  // 6. Compile single-file zero-dependency offline `tone.mjs` via esbuild (17 rules + tokens + OKLCH)
+  // 6. Compile single-file zero-dependency offline `tone.mjs` via esbuild (minified · 24 rules + tokens + OKLCH)
   const builtTokensCss = existsSync(join(tonePackDir, "tokens.css"))
     ? readFileSync(join(tonePackDir, "tokens.css"), "utf-8")
     : tonePack.tokensCss;
@@ -540,7 +581,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   const builtCli = esbuild.buildSync({
     entryPoints: [skillCliEntry],
     bundle: true,
-    minify: false,
+    minify: true,
     format: "esm",
     platform: "node",
     target: ["node18"],
@@ -548,7 +589,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     banner: {
       js: [
         "#!/usr/bin/env node",
-        `/* Tone UI v${TONE_UI_VERSION} · Pure-Static Offline 17-Rule Skill CLI (hash: ${contentHash}) */`,
+        `/* Tone UI v${TONE_UI_VERSION} · Pure-Static Offline ${AUDIT_RULE_COUNT}-Rule Skill CLI (hash: ${contentHash}) */`,
       ].join("\n"),
     },
     define: {

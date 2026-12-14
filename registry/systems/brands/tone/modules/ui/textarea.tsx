@@ -7,7 +7,7 @@ import { ToneCollapse } from "./presence";
 
 export interface ToneTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   size?: "sm" | "md" | "lg";
-  surface?: "default" | "subtle" | "ghost";
+  surface?: "default" | "ghost";
   showCount?: boolean;
   error?: string | boolean | null;
 }
@@ -77,6 +77,8 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
           value={value}
           defaultValue={defaultValue}
           maxLength={maxLength}
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={effectiveDisabled ? "true" : undefined}
           aria-invalid={hasError ? true : ariaInvalidProp}
           aria-describedby={describedBy}
           onChange={(e) => {
@@ -85,8 +87,8 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
           }}
           style={{ fontFamily: "var(--tone-font-sans)", ...style }}
           className={toneCn(
-            "tone-input-focus tone-field-autosize w-full min-w-0 resize-none rounded-[var(--tone-radius-md)] border text-[16px] leading-relaxed text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] outline-none",
-            "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
+            "tone-input-focus tone-field-autosize w-full min-w-0 resize-none rounded-[var(--tone-radius-md)] text-[16px] leading-relaxed text-[var(--tone-ink)] outline-none",
+            "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed",
             size === "sm"
               ? "min-h-[68px] px-2.5 py-1.5 sm:text-[length:var(--tone-text-sm)]"
               : size === "lg"
@@ -94,15 +96,9 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
                 : "min-h-[84px] px-3 py-2 sm:text-[length:var(--tone-text-caption)]",
             surface === "ghost"
               ? hasError
-                ? "border-[var(--tone-danger)] bg-transparent shadow-none focus:shadow-[var(--tone-shadow-danger-focus)]"
-                : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
-              : surface === "subtle"
-                ? hasError
-                  ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
-                  : "border-transparent bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
-                : hasError
-                  ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
-                  : "border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-control)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
+                ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-50"
+                : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-50"
+              : "tone-field-surface",
             className
           )}
         />
@@ -117,7 +113,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
                 {errorMessage ?? lastErrorRef.current}
               </span>
             </ToneCollapse>
-            <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+            <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {length}
               {maxLength ? ` / ${maxLength}` : ""}
             </span>

@@ -34,7 +34,6 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import * as React from "react";
@@ -463,26 +462,17 @@ function TokensTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
         <div className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)]/70 pb-2.5">
-          <div className="flex flex-wrap items-center gap-1">
-            {TONE_PALETTE_FAMILIES.map((family) => {
-              const selected = family.id === activeFamily.id;
-              return (
-                <button
-                  key={family.id}
-                  type="button"
-                  onClick={() => handleSelectFamily(family.id)}
-                  title={`${family.repo} · ${isZh ? family.taglineZh : family.taglineEn}`}
-                  className={[
-                    "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[13.5px] font-medium",
-                    selected
-                      ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-strong)]"
-                      : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                  ].join(" ")}
-                >
-                  {isZh ? family.nameZh : family.nameEn}
-                </button>
-              );
-            })}
+          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+            <ToneSegmentedControl
+              ariaLabel={isZh ? "配色来源" : "Palette family"}
+              size="sm"
+              value={activeFamily.id}
+              onChange={handleSelectFamily}
+              options={TONE_PALETTE_FAMILIES.map((family) => ({
+                value: family.id,
+                label: isZh ? family.nameZh : family.nameEn,
+              }))}
+            />
           </div>
           <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
             {activeFamily.repo}
@@ -490,37 +480,35 @@ function TokensTopic({ locale }: { locale: Locale }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {activeFamily.presets.map((preset) => {
-            const active = derived.presetId === preset.id;
-            const swatchHex = isDark
-              ? preset.calibrated.dark.accent
-              : preset.calibrated.light.accent;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => updateThemeConfig({ accent: preset.id })}
-                title={preset.source}
-                className={[
-                  "tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] font-medium",
-                  active
-                    ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                <span
-                  style={{ backgroundColor: swatchHex }}
-                  className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--tone-border)]"
-                />
-                <span>{isZh ? preset.labelZh : preset.labelEn}</span>
-              </button>
-            );
-          })}
+          <ToneSegmentedControl
+            ariaLabel={isZh ? "选择预设主题色" : "Select accent preset"}
+            size="sm"
+            value={derived.presetId ?? ""}
+            onChange={(presetId) => {
+              if (presetId) updateThemeConfig({ accent: presetId });
+            }}
+            className="flex-wrap"
+            options={activeFamily.presets.map((preset) => {
+              const swatchHex = isDark
+                ? preset.calibrated.dark.accent
+                : preset.calibrated.light.accent;
+              return {
+                value: preset.id,
+                icon: (
+                  <span
+                    style={{ backgroundColor: swatchHex }}
+                    className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--tone-border)]"
+                  />
+                ),
+                label: isZh ? preset.labelZh : preset.labelEn,
+              };
+            })}
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Custom HEX OKLCH Live Deriver */}
-          <div className="flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] px-2 transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]">
+          <div className="tone-field-surface flex h-8 items-center gap-1.5 px-2">
             <label className="relative flex size-4 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-[var(--tone-border)]">
               <input
                 type="color"
@@ -540,15 +528,11 @@ function TokensTopic({ locale }: { locale: Locale }) {
             />
           </div>
 
-          <ToneBadge tone={activeInkWcag.passesAA ? "success" : "warning"} variant="soft">
+          <ToneBadge tone={activeInkWcag.passesAA ? "success" : "warning"}>
             WCAG {activeInkWcag.grade} {activeInkWcag.formatted}
           </ToneBadge>
 
-          <button
-            type="button"
-            onClick={handleCopyCss}
-            className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-          >
+          <ToneButton variant="secondary" size="xs" onClick={handleCopyCss}>
             {cssCopied ? (
               <>
                 <Check className="size-3.5 text-[var(--tone-success)]" />
@@ -560,18 +544,18 @@ function TokensTopic({ locale }: { locale: Locale }) {
                 <span>{isZh ? "复制 CSS" : "Copy CSS"}</span>
               </>
             )}
-          </button>
+          </ToneButton>
 
           {isThemeCustomized ? (
-            <button
-              type="button"
+            <ToneButton
+              variant="ghost"
+              size="xs"
               onClick={resetThemeConfig}
-              className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13.5px] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               title={isZh ? "恢复纯墨默认" : "Reset to graphite"}
             >
               <RotateCcw className="size-3" />
               <span>{isZh ? "重置" : "Reset"}</span>
-            </button>
+            </ToneButton>
           ) : null}
         </div>
       </SystemControlBar>
@@ -657,14 +641,14 @@ function TokensTopic({ locale }: { locale: Locale }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex size-5 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]">
-                      <Sparkles className="size-3" />
+                      <Layers className="size-3" />
                     </span>
                     <ToneCardTitle className="text-[15px]">
                       {projectName || "Tone Workspace"}
                     </ToneCardTitle>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <ToneBadge tone="accent" dot>
+                    <ToneBadge tone="accent">
                       {derived.presetId ?? derived.accentHex.toUpperCase()}
                     </ToneBadge>
                   </div>
@@ -726,7 +710,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
                       {isZh ? "应用主题" : "Apply theme"}
                     </ToneButton>
                     <ToneButton
-                      variant="soft-accent"
+                      variant="ghost"
                       size="sm"
                       onClick={() => {
                         copy("theme-url", themeUrl);
@@ -1024,33 +1008,28 @@ function ColorTopic({ locale }: { locale: Locale }) {
         <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)]">
           {isZh ? "强调色" : "Accent color"}
         </span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {TONE_ACCENT_PRESETS.map((preset) => {
-            const active = derivedTheme.presetId === preset.id;
+        <ToneSegmentedControl
+          ariaLabel={isZh ? "切换品牌强调色" : "Switch brand accent"}
+          size="sm"
+          value={derivedTheme.presetId ?? "obsidian"}
+          onChange={(id) => updateThemeConfig({ accent: id })}
+          className="flex-wrap"
+          options={TONE_ACCENT_PRESETS.map((preset) => {
             const swatchHex = isDark
               ? preset.calibrated.dark.accent
               : preset.calibrated.light.accent;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => updateThemeConfig({ accent: preset.id })}
-                className={[
-                  "tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] font-medium transition-colors",
-                  active
-                    ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
+            return {
+              value: preset.id,
+              icon: (
                 <span
                   style={{ backgroundColor: swatchHex }}
                   className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--tone-border)]"
                 />
-                <span>{isZh ? preset.labelZh : preset.labelEn}</span>
-              </button>
-            );
+              ),
+              label: isZh ? preset.labelZh : preset.labelEn,
+            };
           })}
-        </div>
+        />
       </SystemControlBar>
 
       <SystemStageFrame
@@ -1082,17 +1061,12 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       className={[
                         "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-[13.5px] font-medium transition-colors",
                         active
-                          ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
+                          ? "tone-nav-item-active"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                       ].join(" ")}
                     >
                       <span className="truncate">{isZh ? item.zh : item.en}</span>
-                      <span
-                        className={[
-                          "tone-tabular text-[13px]",
-                          active ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]",
-                        ].join(" ")}
-                      >
+                      <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                         {item.count}
                       </span>
                     </button>
@@ -1133,44 +1107,54 @@ function ColorTopic({ locale }: { locale: Locale }) {
                   <ToneButton variant="primary" size="xs" onClick={() => setSelectedNav("audit")}>
                     {isZh ? "主要" : "Primary"}
                   </ToneButton>
-                  <ToneButton variant="accent" size="xs" onClick={() => setSelectedNav("exports")}>
-                    {isZh ? "强调" : "Accent"}
-                  </ToneButton>
+                  {derivedTheme.presetId !== "obsidian" ? (
+                    <ToneButton
+                      variant="accent"
+                      size="xs"
+                      onClick={() => setSelectedNav("exports")}
+                    >
+                      {isZh ? "强调" : "Accent"}
+                    </ToneButton>
+                  ) : (
+                    <ToneButton variant="ghost" size="xs" onClick={() => setSelectedNav("exports")}>
+                      {isZh ? "幽灵" : "Ghost"}
+                    </ToneButton>
+                  )}
                 </div>
               </div>
 
-              {/* 5 Semantic Status Strips */}
+              {/* 5 Semantic Status Strips — Surface Chromatic Silence + 1.5px Iconic Stroke */}
               <div className="space-y-1.5">
                 {SEMANTIC_STATUS_GROUPS.map((st) => {
                   const hex = resolvedColors[st.solid] || "";
                   const copied = copiedKey === `strip-${st.id}`;
+                  const isDestructive = st.id === "danger";
                   return (
                     <button
                       key={st.id}
                       type="button"
                       onClick={() => copy(`strip-${st.id}`, hex || `var(${st.solid})`)}
-                      style={{
-                        backgroundColor: `var(${st.soft})`,
-                        borderColor: `var(${st.border})`,
-                      }}
-                      className="tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3 py-1.5 text-left transition-opacity hover:opacity-90"
+                      className={`tone-focus flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)] ${
+                        isDestructive
+                          ? "border-[var(--tone-danger-border)]"
+                          : "border-[var(--tone-border)]"
+                      }`}
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <ToneBadge tone={st.id} variant="solid">
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <ToneBadge tone={isDestructive ? "destructive" : st.id}>
                           {isZh ? st.zh : st.en}
                         </ToneBadge>
-                        <span
-                          style={{ color: `var(${st.ink})` }}
-                          className="truncate text-[13.5px] font-medium"
-                        >
+                        <span className="truncate text-[13.5px] text-[var(--tone-ink-secondary)]">
                           {isZh ? st.msgZh : st.msgEn}
                         </span>
                       </span>
-                      <span
-                        style={{ color: `var(${st.ink})` }}
-                        className="tone-tabular shrink-0 font-mono text-[13px]"
-                      >
-                        {copied ? "✓" : hex || st.id}
+                      <span className="tone-tabular inline-flex shrink-0 items-center gap-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                        <span
+                          aria-hidden="true"
+                          style={{ backgroundColor: `var(${st.solid})` }}
+                          className="h-2.5 w-2.5 shrink-0 rounded-[3px] ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                        />
+                        <span>{copied ? "✓" : hex || st.id}</span>
                       </span>
                     </button>
                   );
@@ -1525,9 +1509,7 @@ function DualPolarityPane({
             {isZh ? "版本发布" : "Release"}
           </span>
           <div className="flex items-center gap-1.5">
-            <ToneBadge tone="success" dot>
-              {isZh ? "正常" : "Healthy"}
-            </ToneBadge>
+            <ToneBadge tone="success">{isZh ? "正常" : "Healthy"}</ToneBadge>
             <ToneBadge tone="ai">AI</ToneBadge>
           </div>
         </div>
@@ -1548,7 +1530,7 @@ function DualPolarityPane({
             onCheckedChange={onAutoDeployChange}
             label={isZh ? "检查通过后自动发布" : "Auto-publish when checks pass"}
           />
-          <ToneBadge tone={autoDeploy ? "accent" : "neutral"} variant="soft">
+          <ToneBadge tone={autoDeploy ? "accent" : "neutral"}>
             {autoDeploy ? (isZh ? "开启" : "ON") : isZh ? "关闭" : "OFF"}
           </ToneBadge>
         </div>
@@ -1679,36 +1661,29 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {TONE_ACCENT_PRESETS.map((preset) => {
-            const active = accentId === preset.id;
+        <ToneSegmentedControl
+          ariaLabel={isZh ? "对比模式主题色" : "Comparison accent preset"}
+          size="sm"
+          value={accentId}
+          onChange={setAccentId}
+          className="flex-wrap"
+          options={TONE_ACCENT_PRESETS.map((preset) => {
             const swatchHex = isDark
               ? preset.calibrated.dark.accent
               : preset.calibrated.light.accent;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => setAccentId(preset.id)}
-                className={[
-                  "tone-focus inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] font-medium transition-colors",
-                  active
-                    ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
+            return {
+              value: preset.id,
+              icon: (
                 <span
                   style={{ backgroundColor: swatchHex }}
                   className="size-2.5 shrink-0 rounded-full ring-1 ring-[var(--tone-border)]"
                 />
-                <span>{isZh ? preset.labelZh : preset.labelEn}</span>
-              </button>
-            );
+              ),
+              label: isZh ? preset.labelZh : preset.labelEn,
+            };
           })}
-        </div>
-        <ToneBadge tone="success" dot>
-          {isZh ? "两侧实时同步" : "Mirrored live"}
-        </ToneBadge>
+        />
+        <ToneBadge tone="success">{isZh ? "两侧实时同步" : "Mirrored live"}</ToneBadge>
       </SystemControlBar>
 
       <SystemStageFrame
@@ -1915,7 +1890,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "基准字号缩放" : "Base UI font scale"}
             size="sm"
-            surface="default"
             value={fontScale}
             onChange={setFontScale}
             options={[
@@ -1930,7 +1904,6 @@ function TypographyTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "金额币种" : "Currency format"}
             size="sm"
-            surface="default"
             value={currency}
             onChange={setCurrency}
             options={[
@@ -1939,7 +1912,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
             ]}
           />
           <ToneButton
-            variant="outline"
+            variant="secondary"
             size="xs"
             onClick={() => setScenarioIdx((n) => (n + 1) % FINANCIAL_SCENARIOS.length)}
           >
@@ -2063,7 +2036,7 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                       {isZh ? step.sampleZh : step.sampleEn}
                     </span>
                     {step.badge ? (
-                      <ToneBadge tone={step.badgeTone} variant="soft" className="shrink-0">
+                      <ToneBadge tone={step.badgeTone} className="shrink-0">
                         {step.badge}
                       </ToneBadge>
                     ) : null}
@@ -2395,7 +2368,6 @@ function LayoutTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "切换响应式断点" : "Switch responsive breakpoint"}
             size="sm"
-            surface="default"
             value={bp}
             onChange={setBp}
             options={[
@@ -2767,7 +2739,6 @@ function DensityTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "切换信息密度档位" : "Switch density tier"}
             size="sm"
-            surface="default"
             value={density}
             onChange={setDensity}
             options={[
@@ -2851,7 +2822,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
                       <span className="text-[14px] text-[var(--tone-ink-muted)]">
                         {isZh ? "无匹配记录" : "No matching entries"}
                       </span>
-                      <ToneButton size="xs" variant="outline" onClick={() => setFilterText("")}>
+                      <ToneButton size="xs" variant="secondary" onClick={() => setFilterText("")}>
                         {isZh ? "清除筛选" : "Clear filter"}
                       </ToneButton>
                     </div>
@@ -2883,9 +2854,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
                             </span>
                           </span>
                           <span className="flex shrink-0 items-center gap-2">
-                            <ToneBadge tone={row.tone} variant="soft">
-                              {isZh ? row.tagZh : row.tagEn}
-                            </ToneBadge>
+                            <ToneBadge tone={row.tone}>{isZh ? row.tagZh : row.tagEn}</ToneBadge>
                             <span className="tone-tabular hidden text-[13px] text-[var(--tone-ink-muted)] sm:inline">
                               {row.ms}
                             </span>
@@ -2924,7 +2893,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
 
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
                   <ToneButton
-                    variant="outline"
+                    variant="secondary"
                     onClick={() => {
                       setWebhookUrl("https://api.tonenote.dev/hooks");
                       setEmailNotify(true);

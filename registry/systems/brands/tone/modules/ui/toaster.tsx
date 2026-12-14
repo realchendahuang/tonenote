@@ -1,13 +1,15 @@
 "use client";
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { Loader2, X } from "lucide-react";
+import { AlertTriangle, Check, Cpu, Info, X, XCircle } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal } from "../portal";
-import { useIsomorphicLayoutEffect, useToneLocale } from "../runtime";
+import { ToneGlassSurfaceProvider, useIsomorphicLayoutEffect, useToneLocale } from "../runtime";
+import { ToneButton } from "./button";
+import { ToneSpinner } from "./spinner";
 
 export type ToneToastPosition =
   | "bottom-right"
@@ -23,7 +25,7 @@ export interface ToneToastItem {
   title: string;
   description?: string;
   icon?: React.ReactNode;
-  tone?: "neutral" | "info" | "success" | "warning" | "destructive";
+  tone?: "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
   action?: { label: string; onClick: () => void };
   duration?: number;
   loading?: boolean;
@@ -265,13 +267,15 @@ function ToneToastRow({
     if (el) onMeasure(item.id, el.offsetHeight);
   }, [item.id, item.title, item.description, onMeasure]);
 
-  const toneDot = {
-    neutral: "var(--tone-ink)",
-    info: "var(--tone-info)",
-    success: "var(--tone-success)",
-    warning: "var(--tone-warning)",
-    destructive: "var(--tone-danger)",
+  const toastToneMeta = {
+    neutral: { Icon: Info, colorClass: "text-[var(--tone-ink-muted)]" },
+    info: { Icon: Info, colorClass: "text-[var(--tone-ink-secondary)]" },
+    success: { Icon: Check, colorClass: "text-[var(--tone-ink-secondary)]" },
+    warning: { Icon: AlertTriangle, colorClass: "text-[var(--tone-warning)]" },
+    destructive: { Icon: XCircle, colorClass: "text-[var(--tone-danger)]" },
+    ai: { Icon: Cpu, colorClass: "text-[var(--tone-ink-secondary)]" },
   }[item.tone ?? "neutral"];
+  const ToneToastIcon = toastToneMeta.Icon;
 
   const visible = index < 3;
   const hasDescription = Boolean(item.description);
@@ -321,7 +325,6 @@ function ToneToastRow({
       role={isAlert ? "alert" : "status"}
       aria-live={isAlert ? "assertive" : "polite"}
       aria-atomic="true"
-      data-tone-glass-skip=""
       data-position={position}
       data-mounted={toast.transitionStatus !== "starting" ? "true" : "false"}
       data-expanded={expanded ? "true" : "false"}
@@ -331,73 +334,83 @@ function ToneToastRow({
       className="tone-toast touch-pan-y overflow-visible select-none"
     >
       <BaseToast.Content
-        data-tone-glass-skip=""
         data-tone-glass-host=""
-        data-tone-glass-shadow="css"
-        data-tone-glass-preset="dialog"
         data-tone-glass-surface="true"
         className="tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-lg)] border px-3.5 py-2.5 text-[var(--tone-ink)]"
       >
-        <div
-          className={`relative z-10 flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
-            hasDescription ? "items-start" : "items-center"
-          } ${!expanded && index > 0 ? "opacity-0" : "opacity-100"}`}
-        >
-          <div className={`flex min-w-0 gap-2 ${hasDescription ? "items-start" : "items-center"}`}>
-            {item.loading ? (
-              <Loader2
-                size={13}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                aria-hidden="true"
-                className={`tone-spinner shrink-0 text-[var(--tone-ink-muted)] ${hasDescription ? "mt-0.5" : ""}`}
-              />
-            ) : item.icon ? (
-              <span
-                aria-hidden="true"
-                className={`flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)] ${hasDescription ? "mt-0.5" : ""}`}
-              >
-                {item.icon}
-              </span>
-            ) : (
-              <span
-                aria-hidden="true"
-                style={{ backgroundColor: toneDot }}
-                className={`h-2 w-2 shrink-0 rounded-full ${hasDescription ? "mt-1.5" : ""}`}
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <BaseToast.Title className="truncate text-[length:var(--tone-text-caption)] font-medium">
-                {item.title}
-              </BaseToast.Title>
-              {item.description && (
-                <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
-                  {item.description}
-                </BaseToast.Description>
+        <ToneGlassSurfaceProvider tier="floating">
+          <div
+            className={`relative z-10 flex justify-between gap-2.5 transition-opacity duration-[var(--tone-dur-micro)] ${
+              hasDescription ? "items-start" : "items-center"
+            } ${!expanded && index > 0 ? "opacity-0" : "opacity-100"}`}
+          >
+            <div
+              className={`flex min-w-0 gap-2 ${hasDescription ? "items-start" : "items-center"}`}
+            >
+              {item.loading ? (
+                <ToneSpinner
+                  size="sm"
+                  role="presentation"
+                  aria-hidden="true"
+                  className={hasDescription ? "mt-0.5 shrink-0" : "shrink-0"}
+                />
+              ) : item.icon ? (
+                <span
+                  aria-hidden="true"
+                  className={`flex shrink-0 items-center justify-center text-[var(--tone-ink-secondary)] ${hasDescription ? "mt-0.5" : ""}`}
+                >
+                  {item.icon}
+                </span>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={toneCn(
+                    "flex shrink-0 items-center justify-center",
+                    toastToneMeta.colorClass,
+                    hasDescription ? "mt-0.5" : ""
+                  )}
+                >
+                  <ToneToastIcon size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </span>
               )}
+              <div className="min-w-0 flex-1">
+                <BaseToast.Title className="truncate text-[length:var(--tone-text-caption)] font-medium">
+                  {item.title}
+                </BaseToast.Title>
+                {item.description && (
+                  <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+                    {item.description}
+                  </BaseToast.Description>
+                )}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {item.action && (
+                <BaseToast.Action
+                  onClick={() => {
+                    item.action?.onClick();
+                    onDismiss(item.id);
+                  }}
+                  render={<ToneButton variant="secondary" size="xs" />}
+                >
+                  {item.action.label}
+                </BaseToast.Action>
+              )}
+              <BaseToast.Close
+                aria-label={isZh ? "关闭通知" : "Dismiss toast"}
+                render={
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    className="tone-overlay-close tone-touch-target"
+                  />
+                }
+              >
+                <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              </BaseToast.Close>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {item.action && (
-              <BaseToast.Action
-                data-tone-glass-item=""
-                onClick={() => {
-                  item.action?.onClick();
-                  onDismiss(item.id);
-                }}
-                className="tone-pressable tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-              >
-                {item.action.label}
-              </BaseToast.Action>
-            )}
-            <BaseToast.Close
-              aria-label={isZh ? "关闭通知" : "Dismiss toast"}
-              className="tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] p-0.5 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </BaseToast.Close>
-          </div>
-        </div>
+        </ToneGlassSurfaceProvider>
       </BaseToast.Content>
     </BaseToast.Root>
   );
@@ -485,7 +498,6 @@ function ToneToasterInner({
 
   const stackEl = (
     <div
-      data-tone-glass-skip=""
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onFocus={() => setExpanded(true)}
@@ -503,7 +515,6 @@ function ToneToasterInner({
       {orderedToasts.length > 1 && position !== "inline" && (
         <div
           aria-hidden="true"
-          data-tone-glass-skip=""
           className={toneCn(
             isTop
               ? "tone-edge-blur-top pointer-events-none fixed inset-x-0 top-0 -z-10 h-28"

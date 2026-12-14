@@ -1,20 +1,14 @@
 "use client";
 
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, Sparkles, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Cpu, Info, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../runtime";
+import { ToneButton } from "./button";
 import { ToneCollapse } from "./presence";
 
-export type ToneBannerTone =
-  | "neutral"
-  | "info"
-  | "success"
-  | "warning"
-  | "danger"
-  | "destructive"
-  | "ai";
+export type ToneBannerTone = "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
 
 export interface ToneBannerProps extends React.HTMLAttributes<HTMLDivElement> {
   tone?: ToneBannerTone;
@@ -29,7 +23,8 @@ export interface ToneBannerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Full-width page-level announcement banner with restrained semantic fills, action slot, and dismissible state.
+ * Full-width page-level announcement banner on calm warm-sand neutral paper with 1.5px optical
+ * semantic icons (exception-only hue on warning/destructive), action slot, and dismissible state.
  */
 export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(function ToneBanner(
   {
@@ -51,7 +46,6 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
   const isZh = useToneLocale(localeProp) === "zh";
   const [dismissed, setDismissed] = React.useState(false);
 
-  const resolvedTone = tone === "danger" ? "destructive" : tone;
   const palette = {
     neutral: {
       surface:
@@ -68,34 +62,34 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
     },
     info: {
       surface:
-        "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] text-[var(--tone-ink-secondary)]",
-      titleColor: "var(--tone-info-ink)",
+        "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
+      titleColor: "var(--tone-ink)",
       defaultIcon: (
         <Info
           size={15}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className="shrink-0 text-[var(--tone-info)]"
+          className="shrink-0 text-[var(--tone-ink-secondary)]"
         />
       ),
     },
     success: {
       surface:
-        "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-ink-secondary)]",
-      titleColor: "var(--tone-success-ink)",
+        "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
+      titleColor: "var(--tone-ink)",
       defaultIcon: (
         <CheckCircle2
           size={15}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className="shrink-0 text-[var(--tone-success)]"
+          className="shrink-0 text-[var(--tone-ink-secondary)]"
         />
       ),
     },
     warning: {
       surface:
-        "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] text-[var(--tone-ink-secondary)]",
-      titleColor: "var(--tone-warning-ink)",
+        "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
+      titleColor: "var(--tone-ink)",
       defaultIcon: (
         <AlertTriangle
           size={15}
@@ -107,7 +101,7 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
     },
     destructive: {
       surface:
-        "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-ink-secondary)]",
+        "border-[var(--tone-danger-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
       titleColor: "var(--tone-danger-ink)",
       defaultIcon: (
         <AlertCircle
@@ -120,23 +114,25 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
     },
     ai: {
       surface:
-        "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)] text-[var(--tone-ink-secondary)]",
-      titleColor: "var(--tone-ai-ink)",
+        "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]",
+      titleColor: "var(--tone-ink)",
       defaultIcon: (
-        <Sparkles
+        <Cpu
           size={15}
           strokeWidth={TONE_ICON_STROKE}
           absoluteStrokeWidth
-          className="shrink-0 text-[var(--tone-ai)]"
+          className="shrink-0 text-[var(--tone-ink-secondary)]"
         />
       ),
     },
-  }[resolvedTone];
+  }[tone];
 
   const bannerNode = (
     <div
       ref={ref}
-      role={resolvedTone === "destructive" ? "alert" : "region"}
+      role={tone === "destructive" ? "alert" : "region"}
+      data-slot="banner"
+      data-tone={tone}
       aria-label={title ?? (isZh ? "系统通知横幅" : "Announcement banner")}
       style={{
         fontFamily: "var(--tone-font-sans)",
@@ -167,17 +163,18 @@ export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(func
         <div className="flex shrink-0 items-center gap-2">
           {action}
           {dismissible && (
-            <button
-              type="button"
+            <ToneButton
+              variant="ghost"
+              size="icon-sm"
               onClick={() => {
                 setDismissed(true);
                 onDismiss?.();
               }}
               aria-label={isZh ? "关闭横幅" : "Dismiss banner"}
-              className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-overlay-close tone-touch-target"
             >
               <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </button>
+            </ToneButton>
           )}
         </div>
       )}

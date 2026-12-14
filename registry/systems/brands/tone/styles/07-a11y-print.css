@@ -64,6 +64,7 @@
     transform: translate3d(0, 0, 0) !important;
   }
 
+  .tone-switch[data-state="checked"]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
   .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
@@ -126,9 +127,9 @@
   .tone-skeleton::after,
   .tone-stream-caret,
   .tone-spinner,
+  .tone-spinner-ring,
   .tone-marquee-track,
-  .tone-glass-swap,
-  .tone-scroll-linked-chrome {
+  .tone-glass-swap {
     animation: none !important;
   }
 
@@ -239,6 +240,9 @@
 }
 
 [data-tone-motion="instant"]
+  .tone-switch[data-state="checked"]:active:not(:disabled)
+  .tone-switch-thumb,
+[data-tone-motion="instant"]
   .tone-switch[data-checked="true"]:active:not(:disabled)
   .tone-switch-thumb,
 [data-tone-motion="instant"] .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
@@ -252,9 +256,9 @@
 [data-tone-motion="instant"] .tone-skeleton::after,
 [data-tone-motion="instant"] .tone-stream-caret,
 [data-tone-motion="instant"] .tone-spinner,
+[data-tone-motion="instant"] .tone-spinner-ring,
 [data-tone-motion="instant"] .tone-marquee-track,
-[data-tone-motion="instant"] .tone-glass-swap,
-[data-tone-motion="instant"] .tone-scroll-linked-chrome {
+[data-tone-motion="instant"] .tone-glass-swap {
   animation: none !important;
 }
 
@@ -280,12 +284,13 @@
   background: none !important;
 }
 
-[data-tone-motion="instant"] .tone-glass-interactive:not(.tone-touch-target)::after {
+[data-tone-motion="instant"] .tone-glass-interactive:not(.tone-touch-target)::after,
+[data-tone-motion="instant"] .tone-glass-pill-active::after {
   display: none !important;
 }
 
-/* Reduced Transparency & High-Contrast Shared Opaque Glass / Progressive Blur Fallback
- * Single selector list prevents drift across reduced-transparency and prefers-contrast modes. */
+/* Reduced Transparency & High-Contrast Shared Opaque Glass Fallback
+ * Strictly targets overlay glass primitives only — never opaque .tone-card / .tone-code-surface / .tone-dropzone. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tone-liquid-canvas,
   .tone-liquid-canvas-local {
@@ -294,31 +299,59 @@
   }
 
   :is(
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
     .tone-glass-floating,
-    .tone-card,
-    .tone-code-surface,
-    .tone-dropzone,
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-glass-btn,
-    .tone-chrome-glass,
-    .tone-floating-bar,
-    [data-tone-glass-optics="true"]
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-tooltip-content,
+    .tone-toast-item,
+    .tone-sheet-content,
+    .tone-drawer-content,
+    .tone-menu-content,
+    .tone-select-content
   ) {
     background-color: var(--tone-bg-popover) !important;
     background-image: none !important;
     border-color: var(--tone-border-strong) !important;
-    box-shadow: var(--tone-shadow-sm) !important;
+    box-shadow: var(--tone-shadow-popover) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  :is(
+    .tone-glass-pill-active,
+    .tone-tabs-trigger:is(
+      [data-state="active"],
+      [aria-selected="true"],
+      [data-selected=""],
+      [data-selected="true"],
+      [data-active=""],
+      [data-active="true"]
+    ),
+    .tone-pagination-item:is(
+      [aria-current="page"],
+      [data-state="active"],
+      [data-active=""],
+      [data-active="true"]
+    ),
+    .tone-segmented-item:is(
+      [aria-checked="true"],
+      [data-state="active"],
+      [data-pressed=""],
+      [data-pressed="true"],
+      [data-active=""],
+      [data-active="true"]
+    )
+  ) {
+    background-color: var(--tone-bg-surface) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: var(--tone-shadow-xs) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 
   /* Full-width architectural glass bars stay flat without synthetic drop-shadows */
-  :is(.tone-glass-bar, .tone-chrome-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
+  :is(.tone-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
     background-color: var(--tone-bg-popover) !important;
     background-image: none !important;
     border-color: var(--tone-border-strong) !important;
@@ -327,78 +360,15 @@
     backdrop-filter: none !important;
   }
 
-  :is(
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
-    .tone-glass-floating,
-    .tone-card,
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-glass-btn,
-    .tone-chrome-glass,
-    .tone-floating-bar,
-    [data-tone-glass-optics="true"]
-  )::before,
+  :is(.tone-glass-floating, .tone-glass-pill-active)::before,
+  .tone-glass-pill-active::after,
   .tone-glass-interactive:not(.tone-touch-target)::after,
-  [data-tone-progressive-blur-layer="true"],
   .tone-edge-blur-slice,
   .tone-edge-blur-top::before,
   .tone-edge-blur-top::after,
   .tone-edge-blur-bottom::before,
   .tone-edge-blur-bottom::after {
     display: none !important;
-  }
-
-  .tone-progressive-blur-top,
-  [data-tone-progressive-blur="top"] {
-    background-image: linear-gradient(
-      to bottom,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-
-  .tone-progressive-blur-bottom,
-  [data-tone-progressive-blur="bottom"] {
-    background-image: linear-gradient(
-      to top,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-
-  [data-tone-progressive-blur="left"] {
-    background-image: linear-gradient(
-      to right,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-
-  [data-tone-progressive-blur="right"] {
-    background-image: linear-gradient(
-      to left,
-      var(--tone-bg) 0%,
-      color-mix(in srgb, var(--tone-bg) 0%, transparent) 100%
-    ) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
   }
 }
 
@@ -412,14 +382,8 @@
   }
 }
 
-/* Apple Continuous Superellipse Corners (G² Curvature — Scoped to Tone & Rounded Components; True Circular Micro-Elements Stay Round) */
+/* Apple Continuous Superellipse Corners Overrides & Circular Whitelist (Default fallback lives in 02-base-typography.css @layer tone.base) */
 @supports (corner-shape: squircle) {
-  :where([class*="tone-"], [class*="rounded-"], button, input, select, textarea, dialog),
-  :where([class*="tone-"], [class*="rounded-"])::before,
-  :where([class*="tone-"], [class*="rounded-"])::after {
-    corner-shape: var(--tone-corner-shape, superellipse(1.75));
-  }
-
   .tone-corner-apple {
     corner-shape: superellipse(1.75) !important;
   }
@@ -432,12 +396,30 @@
     corner-shape: round !important;
   }
 
-  /* Strictly circular micro-elements (avatars, switches, slider thumbs, tracks, drawer handles, status dots) keep true round arcs */
+  /* Strictly circular & capsule elements (avatars, switches, slider thumbs, progress/meter tracks, spinners, drawer handles, glass pills, switchers) keep true round arcs */
   .tone-avatar,
   .tone-avatar::before,
   .tone-avatar::after,
   [data-tone-avatar="true"],
+  .tone-skeleton[data-variant="circle"],
+  .tone-spinner-ring,
+  .tone-spinner:not(svg),
+  .tone-progress,
+  .tone-progress-bar,
+  .tone-meter,
+  .tone-meter-bar,
+  .tone-slider-input,
+  .tone-slider-input::-webkit-slider-thumb,
+  .tone-slider-input::-moz-range-thumb,
   [data-tone-glass-radius="pill"],
+  .tone-glass-pill-active,
+  .tone-glass-pill-active::before,
+  .tone-glass-pill-active::after,
+  .tone-tabs-list,
+  .tone-tabs-trigger,
+  .tone-segmented,
+  .tone-segmented-item,
+  .tone-pagination-item,
   .tone-switch,
   .tone-switch-thumb,
   .tone-slider-thumb,
@@ -503,7 +485,7 @@
   }
 }
 
-/* Windows Forced-Colors / High-Contrast System Mode */
+/* Windows Forced-Colors / High-Contrast System Mode (Overlay Glass Only; Opaque Cards Inherit Native Forced-Colors) */
 @media (forced-colors: active) {
   .tone-liquid-canvas,
   .tone-liquid-canvas-local {
@@ -513,21 +495,38 @@
   }
 
   :is(
-    .tone-surface,
-    .tone-card,
-    .tone-code-surface,
-    .tone-dropzone,
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
     .tone-glass-floating,
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-glass-btn,
-    .tone-chrome-glass,
-    .tone-floating-bar,
-    [data-tone-glass-optics="true"]
+    .tone-glass-pill-active,
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-tooltip-content,
+    .tone-toast-item,
+    .tone-sheet-content,
+    .tone-drawer-content,
+    .tone-menu-content,
+    .tone-select-content,
+    .tone-tabs-trigger:is(
+      [data-state="active"],
+      [aria-selected="true"],
+      [data-selected=""],
+      [data-selected="true"],
+      [data-active=""],
+      [data-active="true"]
+    ),
+    .tone-pagination-item:is(
+      [aria-current="page"],
+      [data-state="active"],
+      [data-active=""],
+      [data-active="true"]
+    ),
+    .tone-segmented-item:is(
+      [aria-checked="true"],
+      [data-state="active"],
+      [data-pressed=""],
+      [data-pressed="true"],
+      [data-active=""],
+      [data-active="true"]
+    )
   ) {
     background-color: Canvas !important;
     background-image: none !important;
@@ -539,7 +538,7 @@
   }
 
   /* Glass bars keep their host border edges (e.g., border-b / border-0) instead of forcing 4-sided borders */
-  :is(.tone-glass-bar, .tone-chrome-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
+  :is(.tone-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
     background-color: Canvas !important;
     background-image: none !important;
     color: CanvasText !important;
@@ -549,22 +548,15 @@
     backdrop-filter: none !important;
   }
 
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
   .tone-glass-floating::before,
-  .tone-card::before,
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
-  .tone-glass-btn::before,
-  .tone-chrome-glass::before,
-  .tone-floating-bar::before,
-  [data-tone-glass-optics="true"]::before,
+  .tone-glass-pill-active::before,
+  .tone-glass-pill-active::after,
   .tone-glass-interactive:not(.tone-touch-target)::after,
-  .tone-progressive-blur-top,
-  .tone-progressive-blur-bottom,
-  [data-tone-progressive-blur] {
+  .tone-edge-blur-slice,
+  .tone-edge-blur-top::before,
+  .tone-edge-blur-top::after,
+  .tone-edge-blur-bottom::before,
+  .tone-edge-blur-bottom::after {
     display: none !important;
   }
 
@@ -586,7 +578,9 @@
     background-color: ButtonText;
   }
 
+  .tone-switch[data-state="checked"] .tone-switch-thumb,
   .tone-switch[data-checked="true"] .tone-switch-thumb,
+  .tone-switch[data-checked=""] .tone-switch-thumb,
   .tone-switch[aria-checked="true"] .tone-switch-thumb {
     background-color: Highlight;
   }
@@ -629,37 +623,63 @@
     color: var(--tone-ink) !important;
   }
 
-  .tone-floating-bar,
   .tone-glass-bar,
-  .tone-chrome-glass-bar,
   .tone-scroll-header,
-  .tone-progressive-blur-top,
-  .tone-progressive-blur-bottom,
-  [data-tone-progressive-blur],
+  .tone-edge-blur-top,
+  .tone-edge-blur-bottom,
   .tone-toast-stack,
   .tone-toast,
+  .tone-toast-item,
   .tone-modal-scrim,
   .tone-drawer-handle,
   .tone-stream-caret,
   .tone-spinner,
+  .tone-spinner-ring,
   .tone-no-print {
     display: none !important;
   }
 
+  :is(.tone-surface, .tone-card, .tone-code-surface, .tone-dropzone) {
+    background-color: var(--tone-bg) !important;
+    background-image: none !important;
+    color: var(--tone-ink) !important;
+    border-color: var(--tone-border) !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
   :is(
-    .tone-surface,
-    .tone-card,
-    .tone-code-surface,
-    .tone-dropzone,
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
     .tone-glass-floating,
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-chrome-glass,
-    [data-tone-glass-optics="true"]
+    .tone-glass-pill-active,
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-tooltip-content,
+    .tone-sheet-content,
+    .tone-drawer-content,
+    .tone-menu-content,
+    .tone-select-content,
+    .tone-tabs-trigger:is(
+      [data-state="active"],
+      [aria-selected="true"],
+      [data-selected=""],
+      [data-selected="true"],
+      [data-active=""],
+      [data-active="true"]
+    ),
+    .tone-pagination-item:is(
+      [aria-current="page"],
+      [data-state="active"],
+      [data-active=""],
+      [data-active="true"]
+    ),
+    .tone-segmented-item:is(
+      [aria-checked="true"],
+      [data-state="active"],
+      [data-pressed=""],
+      [data-pressed="true"],
+      [data-active=""],
+      [data-active="true"]
+    )
   ) {
     background-color: var(--tone-bg) !important;
     background-image: none !important;
@@ -671,18 +691,8 @@
     break-inside: avoid;
   }
 
-  :is(
-    .tone-glass-substrate,
-    .tone-glass-vessel,
-    .tone-glass-lens,
-    .tone-glass-floating,
-    .tone-card,
-    .tone-glass,
-    .tone-glass-clear,
-    .tone-glass-elevated,
-    .tone-chrome-glass,
-    [data-tone-glass-optics="true"]
-  )::before {
+  :is(.tone-glass-floating, .tone-glass-pill-active)::before,
+  .tone-glass-pill-active::after {
     display: none !important;
   }
 

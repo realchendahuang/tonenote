@@ -327,34 +327,34 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
     id: "cobalt",
     labelZh: "蔚蓝",
     labelEn: "Blue",
-    noteZh: "Radix Blue",
-    noteEn: "Radix Blue",
-    source: "Radix Blue 9 / 11",
-    hex: "#0090ff",
+    noteZh: "Radix Blue AA",
+    noteEn: "Radix Blue AA",
+    source: "Radix Blue AA-Calibrated (WCAG >= 4.5:1)",
+    hex: "#006fca",
     calibrated: {
       light: {
-        accent: "#0090ff",
-        solid: "#0090ff",
-        solidHover: "#0588f0",
-        active: "#0d74ce",
+        accent: "#006fca",
+        solid: "#006fca",
+        solidHover: "#005eb0",
+        active: "#004e94",
         onAccent: "#ffffff",
-        ink: "#0a6dc4",
-        soft: "#e6f4fe",
-        border: "#acd8fc",
-        ring: "rgba(0, 144, 255, 0.28)",
-        selectionBg: "rgba(0, 144, 255, 0.16)",
-        bgSelected: "rgba(0, 144, 255, 0.09)",
+        ink: "#1d5796",
+        soft: "#f2f6fb",
+        border: "#d7e4f2",
+        ring: "rgba(0, 111, 202, 0.28)",
+        selectionBg: "rgba(0, 111, 202, 0.16)",
+        bgSelected: "rgba(0, 111, 202, 0.09)",
       },
       dark: {
-        accent: "#0090ff",
-        solid: "#0090ff",
-        solidHover: "#3b9eff",
-        active: "#0588f0",
+        accent: "#0068c0",
+        solid: "#0068c0",
+        solidHover: "#0b75d1",
+        active: "#0058a6",
         onAccent: "#ffffff",
         ink: "#70b8ff",
-        soft: "rgba(0, 144, 255, 0.16)",
+        soft: "rgba(0, 112, 204, 0.16)",
         border: "rgba(0, 144, 255, 0.36)",
-        ring: "rgba(0, 144, 255, 0.38)",
+        ring: "rgba(112, 184, 255, 0.38)",
         selectionBg: "rgba(0, 144, 255, 0.24)",
         bgSelected: "rgba(0, 144, 255, 0.16)",
       },
@@ -364,34 +364,34 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
     id: "forest",
     labelZh: "青松",
     labelEn: "Jade",
-    noteZh: "Radix Jade",
-    noteEn: "Radix Jade",
-    source: "Radix Jade 9 / 11",
-    hex: "#29a383",
+    noteZh: "Radix Jade AA",
+    noteEn: "Radix Jade AA",
+    source: "Radix Jade AA-Calibrated (WCAG >= 4.5:1)",
+    hex: "#1a7e64",
     calibrated: {
       light: {
-        accent: "#29a383",
-        solid: "#29a383",
-        solidHover: "#26997b",
-        active: "#208368",
+        accent: "#1a7e64",
+        solid: "#1a7e64",
+        solidHover: "#146b54",
+        active: "#0f5945",
         onAccent: "#ffffff",
-        ink: "#1a795f",
-        soft: "#e6f7ed",
-        border: "#b1dec8",
-        ring: "rgba(41, 163, 131, 0.28)",
-        selectionBg: "rgba(41, 163, 131, 0.16)",
-        bgSelected: "rgba(41, 163, 131, 0.09)",
+        ink: "#156f57",
+        soft: "#eef8f3",
+        border: "#cde8db",
+        ring: "rgba(26, 126, 100, 0.28)",
+        selectionBg: "rgba(26, 126, 100, 0.16)",
+        bgSelected: "rgba(26, 126, 100, 0.09)",
       },
       dark: {
-        accent: "#29a383",
-        solid: "#29a383",
-        solidHover: "#27b08b",
-        active: "#208368",
+        accent: "#17785e",
+        solid: "#17785e",
+        solidHover: "#1e856a",
+        active: "#12644e",
         onAccent: "#ffffff",
         ink: "#1fd8a4",
-        soft: "rgba(41, 163, 131, 0.16)",
+        soft: "rgba(27, 127, 101, 0.16)",
         border: "rgba(41, 163, 131, 0.36)",
-        ring: "rgba(41, 163, 131, 0.38)",
+        ring: "rgba(31, 216, 164, 0.38)",
         selectionBg: "rgba(41, 163, 131, 0.24)",
         bgSelected: "rgba(41, 163, 131, 0.16)",
       },
@@ -438,34 +438,34 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
     id: "crimson",
     labelZh: "朱砂",
     labelEn: "Red",
-    noteZh: "Radix Red",
-    noteEn: "Radix Red",
-    source: "Radix Red 9 / 11",
-    hex: "#e5484d",
+    noteZh: "Radix Red AA",
+    noteEn: "Radix Red AA",
+    source: "Radix Red AA-Calibrated (WCAG >= 4.5:1)",
+    hex: "#ce2d32",
     calibrated: {
       light: {
-        accent: "#e5484d",
-        solid: "#e5484d",
-        solidHover: "#dc3e42",
-        active: "#ce2c31",
+        accent: "#ce2d32",
+        solid: "#ce2d32",
+        solidHover: "#b82328",
+        active: "#a11c21",
         onAccent: "#ffffff",
-        ink: "#ce2c31",
-        soft: "#feebec",
-        border: "#f9c6c6",
-        ring: "rgba(229, 72, 77, 0.28)",
-        selectionBg: "rgba(229, 72, 77, 0.16)",
-        bgSelected: "rgba(229, 72, 77, 0.09)",
+        ink: "#bf2328",
+        soft: "#fdf1f2",
+        border: "#f4d1d2",
+        ring: "rgba(206, 45, 50, 0.28)",
+        selectionBg: "rgba(206, 45, 50, 0.16)",
+        bgSelected: "rgba(206, 45, 50, 0.09)",
       },
       dark: {
-        accent: "#e5484d",
-        solid: "#e5484d",
-        solidHover: "#ec5d5e",
-        active: "#ce2c31",
+        accent: "#c6292e",
+        solid: "#c6292e",
+        solidHover: "#d6353a",
+        active: "#a82024",
         onAccent: "#ffffff",
         ink: "#ff9592",
-        soft: "rgba(229, 72, 77, 0.16)",
+        soft: "rgba(207, 46, 51, 0.16)",
         border: "rgba(229, 72, 77, 0.36)",
-        ring: "rgba(229, 72, 77, 0.38)",
+        ring: "rgba(255, 149, 146, 0.38)",
         selectionBg: "rgba(229, 72, 77, 0.24)",
         bgSelected: "rgba(229, 72, 77, 0.16)",
       },
@@ -1638,7 +1638,7 @@ export interface DerivedToneTheme {
   };
 }
 
-/** Family-harmonized semantic status colors so Success / Warning / Danger / Info / AI match the chosen color system. */
+/** Family-harmonized semantic status seed colors (calibrated at derivation time to guarantee WCAG AA >= 4.5:1 solid/ink & 1.4.11 >= 3.0:1 icon). */
 const FAMILY_SEMANTIC_STATUS: Record<
   TonePaletteFamilyId,
   {
@@ -1648,18 +1648,18 @@ const FAMILY_SEMANTIC_STATUS: Record<
 > = {
   radix: {
     light: {
-      success: "#29a383",
-      warning: "#ffc53d",
-      danger: "#e5484d",
-      info: "#0090ff",
+      success: "#1a7e64",
+      warning: "#b87700",
+      danger: "#ce2d32",
+      info: "#2563a8",
       ai: "#5b5bd6",
     },
     dark: {
-      success: "#29a383",
+      success: "#17785e",
       warning: "#ffc53d",
-      danger: "#e5484d",
-      info: "#0090ff",
-      ai: "#5b5bd6",
+      danger: "#c6292e",
+      info: "#0068c0",
+      ai: "#5858d2",
     },
   },
   apple: {
@@ -1743,6 +1743,109 @@ const FAMILY_SEMANTIC_STATUS: Record<
     },
   },
 };
+
+type StatusGroupKey = "success" | "warning" | "danger" | "info" | "ai";
+
+interface DerivedStatusTokenGroup {
+  base: string;
+  solid: string;
+  solidHover: string;
+  ink: string;
+  soft: string;
+  border: string;
+  onSolid: string;
+}
+
+/**
+ * Derives a complete 7-token semantic status group from a family seed color with hard WCAG guarantees:
+ * - `base`: icon/border indicator >= 3.0:1 on bg, surface, and subtle grounds
+ * - `solid` + `onSolid`: button/badge fill >= 4.5:1 AA contrast
+ * - `ink`: readable semantic copy >= 4.5:1 on bg, surface, and composited soft ground
+ */
+function deriveCalibratedStatusGroup(
+  seedHex: string,
+  statusKey: StatusGroupKey,
+  polarity: "light" | "dark",
+  bgHex: string,
+  surfaceHex: string,
+  subtleHex: string
+): DerivedStatusTokenGroup {
+  const seedOk = hexToOklch(seedHex);
+  const darkInkCandidate = polarity === "dark" ? "#111110" : "#1a1a17";
+
+  // 1. Base non-text indicator (icons/borders): preserve seed whenever >= 3.0:1 across bg/surface/subtle
+  let base = seedHex;
+  const worstBaseGround =
+    polarity === "light"
+      ? [bgHex, surfaceHex, subtleHex].reduce((worst, g) =>
+          computeWcagContrast(base, g).ratio < computeWcagContrast(base, worst).ratio ? g : worst
+        )
+      : [bgHex, surfaceHex, subtleHex].reduce((worst, g) =>
+          computeWcagContrast(base, g).ratio < computeWcagContrast(base, worst).ratio ? g : worst
+        );
+  if (computeWcagContrast(base, worstBaseGround).ratio < 3.0) {
+    base = ensureContrastL(
+      seedOk,
+      worstBaseGround,
+      polarity === "light" ? "darker" : "lighter",
+      3.15
+    );
+  }
+
+  // 2. Solid CTA fill + paired non-inverting onSolid foreground (strict WCAG 2.1 AA >= 4.5:1)
+  // Warning solids keep warm amber/gold readability with dark ink on high-luminance yellows,
+  // or white ink on deep browns (e.g. Geist #a35200 / Primer #9a6700).
+  const preferredSolidSeed =
+    statusKey === "warning" && polarity === "light" && seedHex === "#b87700" ? "#ffc53d" : seedHex;
+  const preferredSolidOk = hexToOklch(preferredSolidSeed);
+  const onSolid = pickReadableForeground(preferredSolidSeed, "#ffffff", darkInkCandidate);
+  let solid = preferredSolidSeed;
+  if (computeWcagContrast(onSolid, solid).ratio < 4.5) {
+    solid = ensureContrastL(
+      preferredSolidOk,
+      onSolid,
+      onSolid === "#ffffff" ? "darker" : "lighter",
+      4.65
+    );
+  }
+  const solidOk = hexToOklch(solid);
+  const solidHover =
+    polarity === "light"
+      ? oklchToHex(Math.max(0.24, solidOk.l - 0.05), solidOk.c, solidOk.h)
+      : oklchToHex(Math.min(0.86, solidOk.l + 0.05), solidOk.c * 0.96, solidOk.h);
+
+  // 3. Soft tint, border, and WCAG AA readable text ink
+  const soft =
+    polarity === "light"
+      ? oklchToHex(0.966, Math.min(0.026, seedOk.c * 0.18), seedOk.h)
+      : hexWithAlpha(seedHex, 0.16);
+  const border =
+    polarity === "light"
+      ? oklchToHex(0.875, Math.min(0.064, seedOk.c * 0.42), seedOk.h)
+      : hexWithAlpha(seedHex, 0.34);
+
+  const inkGrounds = polarity === "light" ? [bgHex, surfaceHex, soft] : [bgHex, surfaceHex];
+  let ink = ensureContrastL(
+    {
+      l: polarity === "light" ? Math.min(0.48, seedOk.l) : Math.max(0.76, seedOk.l),
+      c: polarity === "light" ? Math.min(0.16, seedOk.c) : Math.min(0.14, seedOk.c * 0.92),
+      h: seedOk.h,
+    },
+    polarity === "light" ? bgHex : surfaceHex,
+    polarity === "light" ? "darker" : "lighter",
+    polarity === "light" ? 4.8 : 6.0
+  );
+  for (const g of inkGrounds) {
+    if (computeWcagContrast(ink, g, bgHex).ratio < 4.5) {
+      ink = ensureContrastL(hexToOklch(ink), g, polarity === "light" ? "darker" : "lighter", 4.65);
+    }
+  }
+  if (polarity === "dark" && computeWcagContrast(ink, soft, bgHex).ratio < 4.5) {
+    ink = ensureContrastL(hexToOklch(ink), surfaceHex, "lighter", 7.2);
+  }
+
+  return { base, solid, solidHover, ink, soft, border, onSolid };
+}
 
 function detectSemanticCollision(oklch: OklchColor, isMono: boolean): ToneSemanticCollision {
   if (isMono || oklch.c < 0.085) return null;
@@ -1929,10 +2032,19 @@ const CONTRAST_YIELD_VAR_KEYS = new Set<string>([
   "--tone-ink-muted",
   "--tone-ink-faint",
   "--tone-accent-ink",
+  "--tone-success-ink",
+  "--tone-warning-ink",
+  "--tone-danger-ink",
+  "--tone-info-ink",
+  "--tone-ai-ink",
   "--tone-border",
+  "--tone-border-control",
   "--tone-border-strong",
+  "--tone-border-hover",
   "--tone-ring",
 ]);
+
+const CLARITY_YIELD_VAR_KEYS = new Set<string>(["--tone-glass-bar-bg"]);
 
 const DARK_MODE_SELECTOR =
   '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
@@ -1976,15 +2088,41 @@ function formatScopedThemeCss(
   const lightEntries = Object.entries(lightVars);
   const darkEntries = Object.entries(darkVars);
 
-  const lightScreen = lightEntries.filter(([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k));
-  const darkScreen = darkEntries.filter(([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k));
+  const lightScreen = lightEntries.filter(
+    ([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k) && !CLARITY_YIELD_VAR_KEYS.has(k)
+  );
+  const darkScreen = darkEntries.filter(
+    ([k]) => !CONTRAST_YIELD_VAR_KEYS.has(k) && !CLARITY_YIELD_VAR_KEYS.has(k)
+  );
+  const lightClarity = lightEntries.filter(([k]) => CLARITY_YIELD_VAR_KEYS.has(k));
+  const darkClarity = darkEntries.filter(([k]) => CLARITY_YIELD_VAR_KEYS.has(k));
   const lightContrast = lightEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
   const darkContrast = darkEntries.filter(([k]) => CONTRAST_YIELD_VAR_KEYS.has(k));
 
-  const fontOverrideBlock =
+  const lightClarityBlock =
+    lightClarity.length > 0
+      ? `
+
+  :root:not([data-tone-glass-clarity]) {
+${formatCssVarEntries(lightClarity)}
+  }`
+      : "";
+
+  const darkClarityBlock =
+    darkClarity.length > 0
+      ? `
+
+  :is(${DARK_MODE_SELECTOR}):not([data-tone-glass-clarity]) {
+${formatCssVarEntries(darkClarity)}
+  }`
+      : "";
+
+  const fontOverrideLayer =
     fontPreset.id !== "misans"
       ? `
 
+@layer tone.base {
+@media screen {
   :root,
   :root:lang(zh),
   [lang^="zh"] {
@@ -1995,18 +2133,21 @@ function formatScopedThemeCss(
   [lang^="en"] {
     --tone-font-sans: ${fontPreset.enSansStack};
     --tone-font-display: ${fontPreset.enDisplayStack};
-  }`
+  }
+}
+}`
       : "";
 
   return `${headerComment}
+@layer tone.tokens {
 @media screen {
   :root {
 ${formatCssVarEntries(lightScreen)}
-  }
+  }${lightClarityBlock}
 
   ${DARK_MODE_SELECTOR} {
 ${formatCssVarEntries(darkScreen)}
-  }${fontOverrideBlock}
+  }${darkClarityBlock}
 }
 
 @media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {
@@ -2017,7 +2158,8 @@ ${formatCssVarEntries(lightContrast)}
   ${DARK_MODE_SELECTOR} {
 ${formatCssVarEntries(darkContrast)}
   }
-}`;
+}
+}${fontOverrideLayer}`;
 }
 
 export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneTheme {
@@ -2168,6 +2310,43 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   const lightSwitchThumb = resolveSwitchThumbChecked(lightAccent, isMono);
   const darkSwitchThumb = resolveSwitchThumbChecked(darkAccent, isMono);
 
+  const statusKeys: readonly StatusGroupKey[] = ["success", "warning", "danger", "info", "ai"];
+  const lightStatusVars: Record<string, string> = {};
+  const darkStatusVars: Record<string, string> = {};
+  for (const st of statusKeys) {
+    const lg = deriveCalibratedStatusGroup(
+      semantic.light[st],
+      st,
+      "light",
+      lightBg,
+      lightSurface,
+      lightSubtle
+    );
+    lightStatusVars[`--tone-${st}`] = lg.base;
+    lightStatusVars[`--tone-${st}-solid`] = lg.solid;
+    lightStatusVars[`--tone-${st}-solid-hover`] = lg.solidHover;
+    lightStatusVars[`--tone-${st}-ink`] = lg.ink;
+    lightStatusVars[`--tone-${st}-soft`] = lg.soft;
+    lightStatusVars[`--tone-${st}-border`] = lg.border;
+    lightStatusVars[`--tone-ink-on-${st}`] = lg.onSolid;
+
+    const dg = deriveCalibratedStatusGroup(
+      semantic.dark[st],
+      st,
+      "dark",
+      darkBg,
+      darkSurface,
+      darkSubtle
+    );
+    darkStatusVars[`--tone-${st}`] = dg.base;
+    darkStatusVars[`--tone-${st}-solid`] = dg.solid;
+    darkStatusVars[`--tone-${st}-solid-hover`] = dg.solidHover;
+    darkStatusVars[`--tone-${st}-ink`] = dg.ink;
+    darkStatusVars[`--tone-${st}-soft`] = dg.soft;
+    darkStatusVars[`--tone-${st}-border`] = dg.border;
+    darkStatusVars[`--tone-ink-on-${st}`] = dg.onSolid;
+  }
+
   const lightVars: Record<string, string> = {
     "--tone-bg": lightBg,
     "--tone-canvas-base": lightBg,
@@ -2209,16 +2388,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-selected": lightBgSelected,
     "--tone-ring": lightRing,
     "--tone-selection-bg": lightSelectionBg,
-    "--tone-success": semantic.light.success,
-    "--tone-success-solid": semantic.light.success,
-    "--tone-warning": semantic.light.warning,
-    "--tone-warning-solid": semantic.light.warning,
-    "--tone-danger": semantic.light.danger,
-    "--tone-danger-solid": semantic.light.danger,
-    "--tone-info": semantic.light.info,
-    "--tone-info-solid": semantic.light.info,
-    "--tone-ai": semantic.light.ai,
-    "--tone-ai-solid": semantic.light.ai,
+    ...lightStatusVars,
     "--tone-chart-4": lightAccent,
     ...TONE_RADIUS_TOKENS,
   };
@@ -2264,16 +2434,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-selected": darkBgSelected,
     "--tone-ring": darkRing,
     "--tone-selection-bg": darkSelectionBg,
-    "--tone-success": semantic.dark.success,
-    "--tone-success-solid": semantic.dark.success,
-    "--tone-warning": semantic.dark.warning,
-    "--tone-warning-solid": semantic.dark.warning,
-    "--tone-danger": semantic.dark.danger,
-    "--tone-danger-solid": semantic.dark.danger,
-    "--tone-info": semantic.dark.info,
-    "--tone-info-solid": semantic.dark.info,
-    "--tone-ai": semantic.dark.ai,
-    "--tone-ai-solid": semantic.dark.ai,
+    ...darkStatusVars,
     "--tone-chart-4": darkAccent,
   };
 

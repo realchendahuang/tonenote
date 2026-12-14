@@ -8,7 +8,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneBasePortal } from "../portal";
-import { useToneLocale, useToneMotionTransition, ToneGlassSurfaceContext } from "../runtime";
+import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionTransition } from "../runtime";
 import { renderToneBaseMenuItems, type ToneDropdownMenuItem } from "./dropdown-menu";
 
 export interface ToneMenubarMenu {
@@ -61,7 +61,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
           aria-label={resolvedAriaLabel}
           onMouseLeave={() => setHoveredId(null)}
           style={{ fontFamily: "var(--tone-font-sans)" }}
-          className="tone-no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1"
+          className="tone-no-scrollbar inline-flex max-w-full items-center gap-0.5 overflow-x-auto bg-transparent py-0.5"
         >
           {menus.map((menu) => {
             const isItemDisabled = Boolean(disabled || menu.disabled);
@@ -74,7 +74,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                     if (!isItemDisabled) setHoveredId(menu.id);
                   }}
                   className={toneCn(
-                    "tone-pressable tone-focus relative inline-flex h-[calc(var(--tone-control-h-md)-8px)] shrink-0 items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
+                    "tone-pressable tone-focus relative inline-flex h-[var(--tone-control-h-sm)] shrink-0 items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)] select-none",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >
@@ -84,7 +84,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                       layoutDependency={hoveredId}
                       transition={springTx}
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
                     />
                   )}
                   <span className="relative z-10">{menu.label}</span>
@@ -92,7 +92,6 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                 <BaseMenu.Portal container={portal.container}>
                   <div
                     data-tone-portal-layer="true"
-                    data-tone-glass-skip=""
                     {...portal.attrs}
                     className={portal.className || undefined}
                     style={{
@@ -105,22 +104,19 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                       align="start"
                       sideOffset={6}
                       collisionPadding={8}
-                      data-tone-glass-skip=""
                       style={{ zIndex: "var(--tone-z-popover, 60)" }}
                     >
                       <BaseMenu.Popup
-                        data-tone-glass-skip=""
+                        data-tone-floating-popup="true"
                         data-tone-glass-host=""
-                        data-tone-glass-shadow="css"
-                        data-tone-glass-preset="dialog"
                         data-tone-glass-surface="true"
                         style={{ fontFamily: "var(--tone-font-sans)" }}
                         className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                       >
                         <div className="relative z-10">
-                          <ToneGlassSurfaceContext.Provider value={true}>
+                          <ToneGlassSurfaceProvider tier="floating">
                             {renderToneBaseMenuItems(menu.items, portal)}
-                          </ToneGlassSurfaceContext.Provider>
+                          </ToneGlassSurfaceProvider>
                         </div>
                       </BaseMenu.Popup>
                     </BaseMenu.Positioner>

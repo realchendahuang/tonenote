@@ -32,7 +32,7 @@ import {
   Share2,
   Shield,
   Shuffle,
-  Sparkles,
+  Cpu,
   Trash2,
   User,
   Volume2,
@@ -463,7 +463,7 @@ export function FloatingBar() {
   return (
     <ToneGlass rounded="pill" interactive className="flex items-center gap-2 px-3 py-1.5">
       <ToneButton variant="primary" size="sm">发布</ToneButton>
-      <ToneButton variant="glass" size="sm">预览</ToneButton>
+      <ToneButton variant="secondary" size="sm">预览</ToneButton>
     </ToneGlass>
   );
 }`;
@@ -474,7 +474,7 @@ export function FloatingBar() {
   return (
     <ToneGlass rounded="pill" interactive className="flex items-center gap-2 px-3 py-1.5">
       <ToneButton variant="primary" size="sm">Publish</ToneButton>
-      <ToneButton variant="glass" size="sm">Preview</ToneButton>
+      <ToneButton variant="secondary" size="sm">Preview</ToneButton>
     </ToneGlass>
   );
 }`;
@@ -959,9 +959,9 @@ function OverlayGlassClarityStudio({
   const isZh = locale === "zh";
   const [backdrop, setBackdrop] = React.useState<GlassBackdropId>("park");
   const [previewQuery, setPreviewQuery] = React.useState("");
-  const [previewScrollTop, setPreviewScrollTop] = React.useState(0);
+  const [_previewScrollTop, setPreviewScrollTop] = React.useState(0);
   const [sliderDragging, setSliderDragging] = React.useState(false);
-  const [isHostDark, setIsHostDark] = React.useState(false);
+  const [_isHostDark, setIsHostDark] = React.useState(false);
   const viewportRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
@@ -997,26 +997,6 @@ function OverlayGlassClarityStudio({
     tinted: { zh: "柔雾", en: "Tinted" },
   };
 
-  // Apple-style bidirectional adaptive foreground legibility:
-  // - Light theme over dark scene / dark courtyard -> flip to dark glass + white ink
-  // - Dark theme over bright daytime sky at low frost -> flip to light glass + dark ink
-  const adaptiveDark =
-    !reduceTransparency &&
-    ((backdrop === "prism" && previewScrollTop < 148 && frost < 72) ||
-      (backdrop === "park" && previewScrollTop >= 68 && previewScrollTop < 156 && frost < 46));
-  const adaptiveLight =
-    !reduceTransparency &&
-    !adaptiveDark &&
-    isHostDark &&
-    (backdrop === "park" || backdrop === "horizon") &&
-    previewScrollTop < 68 &&
-    frost < 44;
-  const toolbarTone: "auto" | "dark" | "light" = adaptiveDark
-    ? "dark"
-    : adaptiveLight
-      ? "light"
-      : "auto";
-
   const activeLabel = reduceTransparency
     ? isZh
       ? "实色"
@@ -1027,7 +1007,7 @@ function OverlayGlassClarityStudio({
 
   const snippet = reduceTransparency
     ? `<html data-tone-surface="solid">\n/* Reduced Transparency — Opaque Chrome */`
-    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Continuous: <ToneGlass frost={${optics.frost}}${toolbarTone !== "auto" ? ` tone="${toolbarTone}"` : ""} /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · saturate ${optics.saturate}x · rim ${Math.round(optics.rimOpacity * 100)}% */`;
+    : `<html data-tone-glass-clarity="${optics.clarity}">\n/* Continuous: <ToneGlass /> · blur ${optics.blurPx}px · tint ${optics.tintPercent}% · saturate ${optics.saturate}x · rim ${Math.round(optics.rimOpacity * 100)}% */`;
 
   const scrollPreview = () => {
     const el = viewportRef.current;
@@ -1165,7 +1145,7 @@ function OverlayGlassClarityStudio({
           />
           <div className="flex items-center gap-1.5">
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={onOpenOverlay}
               aria-label={isZh ? "打开指令面板预览浮层联动" : "Test command overlay"}
@@ -1177,7 +1157,7 @@ function OverlayGlassClarityStudio({
               value={snippet}
               label={isZh ? "复制" : "Copy"}
               copiedLabel={isZh ? "已复制" : "Copied"}
-              variant="outline"
+              variant="secondary"
               size="sm"
             />
           </div>
@@ -1193,11 +1173,8 @@ function OverlayGlassClarityStudio({
           {/* Floating Overlay Glass Toolbar Cluster — Symmetrically Inset */}
           <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-20 flex items-center gap-2">
             <ToneGlass
-              frost={frost}
-              tone={toolbarTone}
               rounded="pill"
               interactive
-              bezelWidth={13}
               className="pointer-events-auto inline-flex h-10 shrink-0 items-center gap-0.5 px-1.5 text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-panel)]"
             >
               <button
@@ -1219,11 +1196,8 @@ function OverlayGlassClarityStudio({
             </ToneGlass>
 
             <ToneGlass
-              frost={frost}
-              tone={toolbarTone}
               rounded="pill"
               interactive
-              bezelWidth={12}
               className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-panel)]"
             >
               <button
@@ -1241,11 +1215,8 @@ function OverlayGlassClarityStudio({
             </ToneGlass>
 
             <ToneGlass
-              frost={frost}
-              tone={toolbarTone}
               rounded="pill"
               interactive
-              bezelWidth={14}
               className="pointer-events-auto flex h-10 min-w-0 flex-1 items-center gap-2 px-3.5 text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-panel)]"
             >
               <Search
@@ -1509,7 +1480,7 @@ function renderShowcaseNodeRegionCell(r: DeployRow, isZh: boolean) {
 
 function renderShowcaseNodeStatusCell(r: DeployRow, isZh: boolean) {
   return (
-    <ToneBadge variant="plain" tone={r.status === "healthy" ? "success" : "warning"} dot>
+    <ToneBadge tone={r.status === "healthy" ? "success" : "warning"}>
       {r.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "波动" : "Degraded"}
     </ToneBadge>
   );
@@ -1521,7 +1492,7 @@ function renderShowcaseNodeP95Cell(r: DeployRow) {
 
 function renderShowcaseV12StatusCell(row: V12GridRow, isZh: boolean) {
   return (
-    <ToneBadge variant="plain" tone={row.status === "healthy" ? "success" : "warning"} dot>
+    <ToneBadge tone={row.status === "healthy" ? "success" : "warning"}>
       {row.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "降级" : "Degraded"}
     </ToneBadge>
   );
@@ -1677,7 +1648,7 @@ function V12CraftSection({
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-2.5">
             <ToneDropdownMenu
-              trigger={<ToneButton variant="outline">{isZh ? "级联菜单" : "Submenu"}</ToneButton>}
+              trigger={<ToneButton variant="secondary">{isZh ? "级联菜单" : "Submenu"}</ToneButton>}
               items={[
                 {
                   id: "v12-copy",
@@ -1717,7 +1688,7 @@ function V12CraftSection({
             />
 
             <TonePopover
-              trigger={<ToneButton variant="outline">{isZh ? "浮窗" : "Popover"}</ToneButton>}
+              trigger={<ToneButton variant="secondary">{isZh ? "浮窗" : "Popover"}</ToneButton>}
             >
               <div className="space-y-1.5">
                 <div
@@ -2020,7 +1991,7 @@ function V12CraftSection({
                       {isZh ? "配置回滚策略" : "Configure Policy"}
                     </ToneButton>
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       onClick={() => setFloatingTrayOpen(true)}
                     >
@@ -2069,9 +2040,7 @@ function V12CraftSection({
                     <span className="text-[var(--tone-ink-muted)]">
                       {isZh ? "目标集群" : "Target cluster"}
                     </span>
-                    <ToneBadge variant="plain" tone="success" dot>
-                      6 regions ready
-                    </ToneBadge>
+                    <ToneBadge tone="success">6 regions ready</ToneBadge>
                   </div>
                   <ToneButton
                     variant="primary"
@@ -2103,7 +2072,7 @@ function V12CraftSection({
                   {(["idle", "loading", "success", "error"] as const).map((st) => (
                     <ToneButton
                       key={st}
-                      variant={pillStatus === st ? "primary" : "outline"}
+                      variant={pillStatus === st ? "primary" : "secondary"}
                       size="sm"
                       onClick={() => setPillStatus(st)}
                     >
@@ -2185,7 +2154,7 @@ function V12CraftSection({
                     id: "ask-ai",
                     label: isZh ? "问 AI" : "Ask AI",
                     dividerBefore: true,
-                    icon: <Sparkles size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                    icon: <Cpu size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                   },
                 ]}
                 onAction={(actionId: string, text: string) => {
@@ -2250,7 +2219,7 @@ function V12CraftSection({
             </div>
             <div className="flex flex-wrap gap-1.5">
               <ToneButton
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   const samples = [942, 12840, -3420, 148920, -68, 4096];
@@ -2260,14 +2229,14 @@ function V12CraftSection({
               >
                 {isZh ? "随机" : "Random"}
               </ToneButton>
-              <ToneButton variant="outline" size="sm" onClick={() => setV12Roll((v) => v + 1250)}>
+              <ToneButton variant="secondary" size="sm" onClick={() => setV12Roll((v) => v + 1250)}>
                 +1,250
               </ToneButton>
-              <ToneButton variant="outline" size="sm" onClick={() => setV12Roll((v) => v - 840)}>
+              <ToneButton variant="secondary" size="sm" onClick={() => setV12Roll((v) => v - 840)}>
                 −840
               </ToneButton>
               <ToneButton
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => setV12RollDecimals((d) => (d === 0 ? 2 : 0))}
               >
@@ -2317,7 +2286,7 @@ function V12CraftSection({
                   {isZh ? "流式文档" : "Stream Markdown"}
                 </span>
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setStreamLen(12);
@@ -2449,7 +2418,7 @@ function V12CraftSection({
         <div className="space-y-3">
           <div className="flex gap-2">
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => setTrayStep((s) => (s === "overview" ? "policy" : "overview"))}
             >
@@ -2665,7 +2634,7 @@ function EditorialShowcaseSection({
                 <ToneButton variant="primary" size="sm" onClick={() => onToast("success")}>
                   {isZh ? "安装" : "Install"}
                 </ToneButton>
-                <ToneButton variant="outline" size="sm" onClick={() => onToast("info")}>
+                <ToneButton variant="secondary" size="sm" onClick={() => onToast("info")}>
                   {isZh ? "令牌" : "Tokens"}
                 </ToneButton>
               </>
@@ -2872,7 +2841,7 @@ function EditorialShowcaseSection({
               locale={locale}
               tone="subtle"
               title={isZh ? "门户模板" : "Portal Block"}
-              icon={<ToneIcon icon={Sparkles} size="md" />}
+              icon={<ToneIcon icon={Cpu} size="md" />}
               meta="ToneEditorialPortalBlock"
               onClick={() => onToast("info")}
             />
@@ -2901,7 +2870,7 @@ function EditorialShowcaseSection({
             readingMinutes={6}
             tags={["Spatial Craft", "CJK", "Tokens"]}
             actions={
-              <ToneButton variant="outline" size="sm" onClick={() => onToast("success")}>
+              <ToneButton variant="secondary" size="sm" onClick={() => onToast("success")}>
                 {isZh ? "发布修订" : "Publish"}
               </ToneButton>
             }
@@ -3094,35 +3063,35 @@ function FoundationsExtendedExhibits({
         <div className="space-y-5">
           {/* Soft variants & sizes + disabled/loading */}
           <div className="flex flex-wrap items-center gap-2">
-            <ToneButton variant="soft" size="sm">
+            <ToneButton variant="secondary" size="sm">
               {isZh ? "柔和 Soft" : "Soft"}
             </ToneButton>
-            <ToneButton variant="soft-accent" size="sm">
+            <ToneButton variant="accent" size="sm">
               {isZh ? "强调柔底" : "Soft Accent"}
             </ToneButton>
-            <ToneButton variant="soft-danger" size="sm">
+            <ToneButton variant="destructive" size="sm">
               {isZh ? "危险柔底" : "Soft Danger"}
             </ToneButton>
             <ToneButton variant="link" size="sm">
               {isZh ? "文本链接" : "Link"}
             </ToneButton>
             <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--tone-border)]" />
-            <ToneButton variant="outline" size="xs">
+            <ToneButton variant="secondary" size="xs">
               XS
             </ToneButton>
-            <ToneButton variant="outline" size="sm">
+            <ToneButton variant="secondary" size="sm">
               SM
             </ToneButton>
-            <ToneButton variant="outline" size="md">
+            <ToneButton variant="secondary" size="md">
               MD
             </ToneButton>
-            <ToneButton variant="outline" size="lg">
+            <ToneButton variant="secondary" size="lg">
               LG
             </ToneButton>
             <ToneButton variant="primary" size="sm" loading>
               {isZh ? "同步中" : "Syncing"}
             </ToneButton>
-            <ToneButton variant="outline" size="sm" disabled>
+            <ToneButton variant="secondary" size="sm" disabled>
               {isZh ? "已禁用" : "Disabled"}
             </ToneButton>
           </div>
@@ -3144,13 +3113,13 @@ function FoundationsExtendedExhibits({
             </ToneButtonGroup>
 
             <ToneButtonGroup>
-              <ToneButton variant="outline" size="sm">
+              <ToneButton variant="secondary" size="sm">
                 {isZh ? "日" : "Day"}
               </ToneButton>
-              <ToneButton variant="outline" size="sm">
+              <ToneButton variant="secondary" size="sm">
                 {isZh ? "周" : "Week"}
               </ToneButton>
-              <ToneButton variant="outline" size="sm">
+              <ToneButton variant="secondary" size="sm">
                 {isZh ? "月" : "Month"}
               </ToneButton>
             </ToneButtonGroup>
@@ -3185,7 +3154,7 @@ function FoundationsExtendedExhibits({
             </ToneSplitButton>
 
             <ToneSplitButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               locale={locale}
               onPrimaryClick={() => onToast("info")}
@@ -3238,7 +3207,7 @@ function FoundationsExtendedExhibits({
               ]}
             />
 
-            <ToneToolbar surface="glass" ariaLabel={isZh ? "编辑器工具栏" : "Editor toolbar"}>
+            <ToneToolbar ariaLabel={isZh ? "编辑器工具栏" : "Editor toolbar"}>
               <ToneToolbarGroup>
                 <ToneToggleGroup
                   size="sm"
@@ -3372,17 +3341,17 @@ function FoundationsExtendedExhibits({
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="space-y-4 md:col-span-6">
             <div className="flex flex-wrap items-center gap-4">
-              <ToneProgressRing value={ringPct} size="xs" tone="default" />
+              <ToneProgressRing value={ringPct} size="xs" tone="neutral" />
               <ToneProgressRing value={ringPct} size="sm" tone="accent" />
-              <ToneProgressRing value={ringPct} size="md" tone="auto" showValue />
-              <ToneProgressRing value={ringPct} size="lg" tone="auto" showValue />
-              <ToneProgressRing indeterminate size="md" tone="default" />
+              <ToneProgressRing value={ringPct} size="md" tone="completion" showValue />
+              <ToneProgressRing value={ringPct} size="lg" tone="completion" showValue />
+              <ToneProgressRing indeterminate size="md" tone="neutral" />
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {[24, 58, 76, 94].map((v) => (
                 <ToneButton
                   key={v}
-                  variant={ringPct === v ? "primary" : "outline"}
+                  variant={ringPct === v ? "primary" : "secondary"}
                   size="xs"
                   onClick={() => setRingPct(v)}
                 >
@@ -3402,10 +3371,10 @@ function FoundationsExtendedExhibits({
               min={0}
               max={100}
               segments={12}
-              tone="auto"
+              tone="usage"
               thresholds={[
                 { value: 70, tone: "warning", label: "70%" },
-                { value: 90, tone: "danger", label: "90%" },
+                { value: 90, tone: "destructive", label: "90%" },
               ]}
               label={isZh ? "存储配额 (12 段刻槽 + 阈值线)" : "Storage Quota (12 Segments)"}
               showValue
@@ -3455,7 +3424,7 @@ function FoundationsExtendedExhibits({
                 <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
                   ToneScrollArea · fadeEdges
                 </span>
-                <ToneButton variant="outline" size="xs" onClick={() => onToast("info")}>
+                <ToneButton variant="secondary" size="xs" onClick={() => onToast("info")}>
                   {isZh ? "导出日志" : "Export"}
                 </ToneButton>
               </ToneCardFooter>
@@ -3489,7 +3458,7 @@ function FoundationsExtendedExhibits({
                 </span>
                 <div className="flex items-center gap-1.5">
                   <ToneButton
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     onClick={() =>
                       setQueueItems((prev) => [
@@ -3549,7 +3518,7 @@ function FoundationsExtendedExhibits({
                   {panelSlides.map((_, idx) => (
                     <ToneButton
                       key={idx}
-                      variant={panelStep === idx ? "primary" : "outline"}
+                      variant={panelStep === idx ? "primary" : "secondary"}
                       size="xs"
                       onClick={() => {
                         setPanelDir(idx >= panelStep ? 1 : -1);
@@ -3622,33 +3591,33 @@ function FoundationsExtendedExhibits({
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <ToneCallout variant="note" locale={locale}>
+              <ToneCallout tone="neutral" locale={locale}>
                 {isZh
                   ? "中性纸面承载正文与表单，浮层玻璃仅用于浮空操控。"
                   : "Paper carries content; glass floats on controls."}
               </ToneCallout>
-              <ToneCallout variant="tip" locale={locale}>
+              <ToneCallout tone="success" locale={locale}>
                 {isZh
                   ? "等宽数字自动启用 tabular-nums 与 IBM Plex Mono 斜杠零（zero / ss03）。"
                   : "Monospace digits enable tabular-nums & IBM Plex Mono slashed zero."}
               </ToneCallout>
-              <ToneCallout variant="important" collapsible defaultOpen locale={locale}>
+              <ToneCallout tone="info" collapsible defaultOpen locale={locale}>
                 {isZh
                   ? "所有交互组件均内置 useReducedMotion() 与中文 IME 守卫。"
                   : "Every interactive primitive enforces reduced-motion & IME guards."}
               </ToneCallout>
-              <ToneCallout variant="warning" locale={locale}>
+              <ToneCallout tone="warning" locale={locale}>
                 {isZh
                   ? "浅色背景上的强调文字请使用 --tone-accent-ink 以满足 AA 对比度。"
                   : "Use --tone-accent-ink for accent text on light paper."}
               </ToneCallout>
-              <ToneCallout variant="caution" locale={locale}>
+              <ToneCallout tone="destructive" locale={locale}>
                 {isZh
                   ? "删除主写者节点前请先将租约切换至备用区域。"
                   : "Fail over the primary writer lease before removing nodes."}
               </ToneCallout>
               <ToneCallout
-                variant="quote"
+                tone="neutral"
                 cite={isZh ? "Tone UI 空间工艺守则 §1" : "Tone UI Spatial Craft §1"}
                 locale={locale}
               >
@@ -3662,7 +3631,6 @@ function FoundationsExtendedExhibits({
           <div className="lg:col-span-4">
             <ToneToc
               items={tocItems}
-              variant={tocVariant}
               activeId={tocActiveId}
               onActiveChange={setTocActiveId}
               mobileTrigger={false}
@@ -3879,7 +3847,7 @@ function FormsExtendedExhibits({
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <ToneInput size="sm" surface="subtle" defaultValue="SM · Subtle" />
+              <ToneInput size="sm" surface="default" defaultValue="SM · Subtle" />
               <ToneInput
                 size="sm"
                 defaultValue="invalid_port"
@@ -3928,7 +3896,7 @@ function FormsExtendedExhibits({
                   </ToneField>
                   <div className="flex justify-end gap-2">
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       onClick={() => {
                         setFormEmail("invalid-email");
@@ -4346,7 +4314,7 @@ function OverlaysExtendedExhibits({
               dismissible
               onDismiss={() => setBannerVisible(false)}
               action={
-                <ToneButton variant="outline" size="xs" onClick={() => onToast("success")}>
+                <ToneButton variant="secondary" size="xs" onClick={() => onToast("success")}>
                   {isZh ? "查看更新" : "Changelog"}
                 </ToneButton>
               }
@@ -4357,7 +4325,7 @@ function OverlaysExtendedExhibits({
                 : "Pure CSS overlay glass + 110 atomic UIs + 10 production Blocks."}
             </ToneBanner>
           ) : (
-            <ToneButton variant="outline" size="xs" onClick={() => setBannerVisible(true)}>
+            <ToneButton variant="secondary" size="xs" onClick={() => setBannerVisible(true)}>
               {isZh ? "恢复页面横幅" : "Restore Banner"}
             </ToneButton>
           )}
@@ -4389,7 +4357,7 @@ function OverlaysExtendedExhibits({
               tone="info"
               title={isZh ? "可交互提示" : "Actionable"}
               action={
-                <ToneButton variant="outline" size="xs" onClick={() => onToast("info")}>
+                <ToneButton variant="secondary" size="xs" onClick={() => onToast("info")}>
                   {isZh ? "详情" : "Inspect"}
                 </ToneButton>
               }
@@ -4421,7 +4389,6 @@ function OverlaysExtendedExhibits({
             <div className="lg:col-span-6">
               <ToneTabs
                 orientation="vertical"
-                variant="pill"
                 value={verticalTab}
                 onChange={setVerticalTab}
                 items={[
@@ -4476,7 +4443,6 @@ function OverlaysExtendedExhibits({
 
               <ToneAccordion
                 type="multiple"
-                variant="cards"
                 defaultValue={["acc-1"]}
                 items={[
                   {
@@ -4558,7 +4524,7 @@ function OverlaysExtendedExhibits({
                   {isZh ? "全屏浮层玻璃灯箱 (ToneLightbox)" : "Overlay Glass Lightbox"}
                 </span>
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="xs"
                   onClick={() => {
                     setLightboxIndex(0);
@@ -4786,11 +4752,7 @@ function DataExtendedExhibits({
               value="118.4%"
               delta="+4.2%"
               deltaTone="success"
-              status={
-                <ToneBadge tone="success" variant="soft">
-                  {isZh ? "达标" : "On Track"}
-                </ToneBadge>
-              }
+              status={<ToneBadge tone="success">{isZh ? "达标" : "On Track"}</ToneBadge>}
               target={{
                 current: 118.4,
                 goal: 120,
@@ -4805,11 +4767,7 @@ function DataExtendedExhibits({
               value="¥42,180"
               delta="−14.6%"
               deltaTone="success"
-              status={
-                <ToneBadge tone="accent" variant="soft">
-                  WAL Cache
-                </ToneBadge>
-              }
+              status={<ToneBadge tone="accent">WAL Cache</ToneBadge>}
               target={{
                 current: 42180,
                 goal: 60000,
@@ -4978,7 +4936,7 @@ function DataExtendedExhibits({
             ]}
           />
 
-          <ToneTable bordered striped>
+          <ToneTable bordered>
             <ToneTableCaption>
               {isZh
                 ? "轻量语义 HTML 表格家族 (ToneTable) · 点击 P95 表头排序"
@@ -5211,7 +5169,7 @@ function AiExtendedExhibits({
               <ToneButton variant="primary" size="sm" onClick={() => onToast("success")}>
                 {isZh ? "发布" : "Publish"}
               </ToneButton>
-              <ToneButton variant="glass" size="sm" onClick={() => onToast("info")}>
+              <ToneButton variant="secondary" size="sm" onClick={() => onToast("info")}>
                 {isZh ? "预览" : "Preview"}
               </ToneButton>
             </ToneGlass>
@@ -5761,10 +5719,10 @@ function ToneShowcaseInner({
               <ToneButton variant="primary" onClick={() => fireToast("success")}>
                 {isZh ? "主按钮" : "Primary"}
               </ToneButton>
-              <ToneButton variant="glass" onClick={() => fireToast("info")}>
+              <ToneButton variant="secondary" onClick={() => fireToast("info")}>
                 {isZh ? "浮层玻璃" : "Glass"}
               </ToneButton>
-              <ToneButton variant="outline">{isZh ? "描边" : "Outline"}</ToneButton>
+              <ToneButton variant="secondary">{isZh ? "描边" : "Outline"}</ToneButton>
               <ToneButton variant="secondary">{isZh ? "次要" : "Secondary"}</ToneButton>
               <ToneButton variant="ghost">{isZh ? "幽灵" : "Ghost"}</ToneButton>
               <ToneButton variant="destructive" onClick={() => setConfirmOpen(true)}>
@@ -5785,7 +5743,7 @@ function ToneShowcaseInner({
                 value="npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/all.json"
                 label={isZh ? "复制" : "Copy"}
                 copiedLabel={isZh ? "已复制" : "Copied"}
-                variant="outline"
+                variant="secondary"
                 size="md"
               />
             </div>
@@ -5820,7 +5778,6 @@ function ToneShowcaseInner({
                   ]}
                 />
                 <ToneSegmentedControl
-                  surface="glass"
                   size="sm"
                   value={glassSegVal}
                   onChange={setGlassSegVal}
@@ -5924,21 +5881,11 @@ function ToneShowcaseInner({
           <Exhibit title={isZh ? "状态与数字" : "Status & Figures"}>
             <div className="flex flex-wrap items-center justify-between gap-6">
               <div className="flex flex-wrap items-center gap-3">
-                <ToneBadge variant="plain" tone="success" dot>
-                  {isZh ? "正常" : "Healthy"}
-                </ToneBadge>
-                <ToneBadge variant="plain" tone="warning" dot>
-                  {isZh ? "告警" : "Warning"}
-                </ToneBadge>
-                <ToneBadge variant="plain" tone="destructive" dot>
-                  {isZh ? "中断" : "Down"}
-                </ToneBadge>
-                <ToneBadge variant="plain" tone="info" dot>
-                  {isZh ? "同步中" : "Syncing"}
-                </ToneBadge>
-                <ToneBadge variant="plain" tone="ai" dot>
-                  Agent
-                </ToneBadge>
+                <ToneBadge tone="success">{isZh ? "正常" : "Healthy"}</ToneBadge>
+                <ToneBadge tone="warning">{isZh ? "告警" : "Warning"}</ToneBadge>
+                <ToneBadge tone="destructive">{isZh ? "中断" : "Down"}</ToneBadge>
+                <ToneBadge tone="info">{isZh ? "同步中" : "Syncing"}</ToneBadge>
+                <ToneBadge tone="ai">Agent</ToneBadge>
               </div>
               <div className="flex items-center gap-2">
                 <span
@@ -5947,7 +5894,11 @@ function ToneShowcaseInner({
                 >
                   <ToneRollingNumber value={rollVal} />
                 </span>
-                <ToneButton variant="outline" size="sm" onClick={() => setRollVal((n) => n + 1420)}>
+                <ToneButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setRollVal((n) => n + 1420)}
+                >
                   +1,420
                 </ToneButton>
               </div>
@@ -6224,17 +6175,17 @@ function ToneShowcaseInner({
               <ToneButton variant="primary" onClick={() => setDialogOpen(true)}>
                 {isZh ? "弹窗" : "Dialog"}
               </ToneButton>
-              <ToneButton variant="outline" onClick={() => setConfirmOpen(true)}>
+              <ToneButton variant="secondary" onClick={() => setConfirmOpen(true)}>
                 {isZh ? "二次确认" : "Confirm"}
               </ToneButton>
-              <ToneButton variant="outline" onClick={() => setSheetOpen(true)}>
+              <ToneButton variant="secondary" onClick={() => setSheetOpen(true)}>
                 {isZh ? "侧栏抽屉" : "Sheet"}
               </ToneButton>
-              <ToneButton variant="outline" onClick={() => setDrawerOpen(true)}>
+              <ToneButton variant="secondary" onClick={() => setDrawerOpen(true)}>
                 {isZh ? "底部抽屉" : "Drawer"}
               </ToneButton>
               <ToneButton
-                variant="glass"
+                variant="secondary"
                 onClick={() => {
                   setCmdSource("pointer");
                   setCmdOpen(true);
@@ -6250,7 +6201,7 @@ function ToneShowcaseInner({
             <div className="flex flex-wrap items-center gap-2.5">
               <ToneDropdownMenu
                 trigger={
-                  <ToneButton variant="outline">{isZh ? "下拉菜单" : "Dropdown"}</ToneButton>
+                  <ToneButton variant="secondary">{isZh ? "下拉菜单" : "Dropdown"}</ToneButton>
                 }
                 items={[
                   {
@@ -6287,7 +6238,7 @@ function ToneShowcaseInner({
               />
 
               <TonePopover
-                trigger={<ToneButton variant="outline">{isZh ? "浮窗" : "Popover"}</ToneButton>}
+                trigger={<ToneButton variant="secondary">{isZh ? "浮窗" : "Popover"}</ToneButton>}
               >
                 <div className="space-y-2.5">
                   <div
@@ -6364,17 +6315,17 @@ function ToneShowcaseInner({
           <Exhibit title={isZh ? "通知与悬浮条" : "Toasts & Floating Bar"}>
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-2">
-                <ToneButton variant="outline" size="sm" onClick={() => fireToast("success")}>
+                <ToneButton variant="secondary" size="sm" onClick={() => fireToast("success")}>
                   {isZh ? "成功" : "Success"}
                 </ToneButton>
-                <ToneButton variant="outline" size="sm" onClick={() => fireToast("info")}>
+                <ToneButton variant="secondary" size="sm" onClick={() => fireToast("info")}>
                   {isZh ? "提示" : "Info"}
                 </ToneButton>
-                <ToneButton variant="outline" size="sm" onClick={() => fireToast("destructive")}>
+                <ToneButton variant="secondary" size="sm" onClick={() => fireToast("destructive")}>
                   {isZh ? "撤销" : "Undo"}
                 </ToneButton>
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     void toneToast.promise(
@@ -6411,7 +6362,7 @@ function ToneShowcaseInner({
                   </ToneButton>
                 </ToneFloatingBar>
                 {!floatBarOpen && (
-                  <ToneButton variant="outline" size="sm" onClick={() => setFloatBarOpen(true)}>
+                  <ToneButton variant="secondary" size="sm" onClick={() => setFloatBarOpen(true)}>
                     {isZh ? "显示悬浮条" : "Show bar"}
                   </ToneButton>
                 )}
@@ -6422,7 +6373,6 @@ function ToneShowcaseInner({
           <Exhibit title={isZh ? "导航与步骤" : "Navigation & Steps"}>
             <div className="space-y-6">
               <ToneTabs
-                variant="underline"
                 value={tabVal}
                 onChange={setTabVal}
                 items={[
@@ -6937,13 +6887,7 @@ function ToneShowcaseInner({
           >
             {/* Top floating 3-tier Overlay Glass comparison directly over live optical geometry */}
             <div className="pointer-events-none absolute inset-x-4 top-4 z-20 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <ToneGlass
-                variant="clear"
-                frost={0}
-                rounded="xl"
-                interactive
-                className="pointer-events-auto px-4 py-3"
-              >
+              <ToneGlass rounded="xl" interactive className="pointer-events-auto px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -6959,13 +6903,7 @@ function ToneShowcaseInner({
                   </span>
                 </div>
               </ToneGlass>
-              <ToneGlass
-                variant="regular"
-                frost={33}
-                rounded="xl"
-                interactive
-                className="pointer-events-auto px-4 py-3"
-              >
+              <ToneGlass rounded="xl" interactive className="pointer-events-auto px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -6981,13 +6919,7 @@ function ToneShowcaseInner({
                   </span>
                 </div>
               </ToneGlass>
-              <ToneGlass
-                variant="elevated"
-                frost={100}
-                rounded="xl"
-                interactive
-                className="pointer-events-auto px-4 py-3"
-              >
+              <ToneGlass rounded="xl" interactive className="pointer-events-auto px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -7014,11 +6946,8 @@ function ToneShowcaseInner({
               className="absolute top-[154px] left-[38%] z-30 -translate-x-1/2 cursor-grab active:cursor-grabbing"
             >
               <ToneGlass
-                variant="clear"
-                frost={glassFrost}
                 rounded="pill"
                 interactive
-                bezelWidth={26}
                 className="inline-flex items-center gap-2.5 px-5 py-2.5 select-none"
               >
                 <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
@@ -7234,7 +7163,7 @@ function ToneShowcaseInner({
                   align="left"
                   right={
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="icon"
                       aria-label={isZh ? "通知" : "Alerts"}
                       onClick={() => fireToast("info")}
@@ -7277,7 +7206,6 @@ function ToneShowcaseInner({
                   </div>
                 </TonePullRefresh>
                 <ToneBottomTabBar
-                  variant="floating"
                   position="sticky"
                   locale={locale}
                   activeId={phoneTab}
@@ -7382,7 +7310,7 @@ function ToneShowcaseInner({
               </div>
 
               <div className="flex items-center gap-2">
-                <ToneButton variant="outline" size="sm" onClick={() => setActionSheetOpen(true)}>
+                <ToneButton variant="secondary" size="sm" onClick={() => setActionSheetOpen(true)}>
                   <MoreHorizontal size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "操作表" : "Action Sheet"}</span>
                 </ToneButton>
@@ -7590,9 +7518,7 @@ function ToneShowcaseInner({
                   >
                     prod / hkg-01
                   </span>
-                  <ToneBadge variant="plain" tone="success" dot>
-                    99.98%
-                  </ToneBadge>
+                  <ToneBadge tone="success">99.98%</ToneBadge>
                 </div>
               }
               mobileTabs={[
@@ -7632,7 +7558,6 @@ function ToneShowcaseInner({
               ]}
               activeMobileTabId={shellNav}
               onMobileTabChange={setShellNav}
-              mobileTabVariant="floating"
             >
               <div className="space-y-6">
                 <TonePageHeader
@@ -7646,11 +7571,7 @@ function ToneShowcaseInner({
                     />
                   }
                   title={isZh ? "边缘节点配置" : "Edge Node Settings"}
-                  status={
-                    <ToneBadge variant="plain" tone="success" dot>
-                      {isZh ? "运行中" : "Active"}
-                    </ToneBadge>
-                  }
+                  status={<ToneBadge tone="success">{isZh ? "运行中" : "Active"}</ToneBadge>}
                   meta={
                     <>
                       <span>v2.8.1</span>
@@ -7676,7 +7597,11 @@ function ToneShowcaseInner({
                       >
                         {isZh ? "上次同步 09:42" : "Synced 09:42"}
                       </span>
-                      <ToneButton variant="outline" size="sm" onClick={() => fireToast("success")}>
+                      <ToneButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => fireToast("success")}
+                      >
                         {isZh ? "保存" : "Save"}
                       </ToneButton>
                     </>
@@ -7729,7 +7654,7 @@ function ToneShowcaseInner({
             </div>
 
             <ToneButton
-              variant="glass"
+              variant="secondary"
               size="sm"
               onClick={() => {
                 setCmdSource("pointer");
@@ -7869,7 +7794,7 @@ function ToneShowcaseInner({
         title={isZh ? "新建节点" : "New Node"}
         footer={
           <>
-            <ToneButton variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
+            <ToneButton variant="secondary" size="sm" onClick={() => setDialogOpen(false)}>
               {isZh ? "取消" : "Cancel"}
             </ToneButton>
             <ToneButton

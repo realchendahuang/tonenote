@@ -28,7 +28,7 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
-    "check:full": "pnpm check && pnpm run build && pnpm run validate:registry && pnpm run verify:visual && pnpm run verify:snapshots",
+    "check:full": "pnpm check && pnpm run build && pnpm run validate:registry && pnpm run test:e2e && pnpm run verify:visual && pnpm run verify:snapshots",
     "deploy": "pnpm run build && pnpm run validate:registry && pnpm run verify:visual && pnpm --filter @tonenote/web deploy",
     "deploy:raw": "pnpm run build && pnpm --filter @tonenote/web deploy"
   },

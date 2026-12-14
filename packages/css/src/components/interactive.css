@@ -1,10 +1,13 @@
 /* ==========================================================================
  * Tone UI · Component Recipe: Interactive Primitives
- * (Tabs, Accordion, Switch, Checkbox, RadioGroup, Select, Slider, Segmented, ScrollArea)
- * Tone DOM Contract v1 — Compatible with Base UI, Reka UI, Bits UI, Zag.js & Vanilla JS
+ * (Tabs, Accordion, Checkbox, Select, ScrollArea)
+ * Tone DOM Contract v1 — Compatible with Base UI, Reka UI, Bits UI & Vanilla JS
+ * Note: Canonical .tone-switch / .tone-switch-thumb, .tone-control-row,
+ *       .tone-field-surface & .tone-field-trigger-trailing live in
+ *       styles/04-controls-tactile.css for React/CSS/Vue zero drift.
  * ========================================================================== */
 
-/* Tabs */
+/* Tabs — Sole Zero-Track Airy Liquid Droplet Glass */
 .tone-tabs {
   display: flex;
   flex-direction: column;
@@ -13,26 +16,17 @@
 
 .tone-tabs-list {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   max-width: 100%;
   overflow-x: auto;
   gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--tone-radius-md);
-  corner-shape: var(--tone-corner-shape, superellipse(1.75));
-  background-color: var(--tone-bg-subtle);
-  border: 1px solid var(--tone-border-subtle);
-}
-
-.tone-tabs-list[data-variant="line"],
-.tone-tabs-list[data-variant="underline"] {
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--tone-border);
-  border-radius: 0;
+  padding: 0.125rem 0;
+  border-radius: var(--tone-radius-pill);
+  corner-shape: round;
   background-color: transparent;
-  gap: 0.75rem;
+  border: 0;
 }
 
 .tone-tabs-trigger {
@@ -43,10 +37,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  min-height: 2rem;
-  padding: 0.3125rem 0.75rem;
-  border: 0;
-  border-radius: calc(var(--tone-radius-md) - 3px);
+  min-height: var(--tone-control-h-sm, 2rem);
+  padding: 0 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--tone-radius-pill);
+  corner-shape: round;
   background-color: transparent;
   color: var(--tone-ink-secondary);
   font-family: var(--tone-font-sans);
@@ -57,7 +52,19 @@
   transition:
     color var(--tone-dur-micro) var(--tone-ease-out),
     background-color var(--tone-dur-micro) var(--tone-ease-out),
-    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
+}
+
+@media (hover: hover) {
+  .tone-tabs-trigger:hover:not(:disabled):not([data-state="active"]):not(
+      [aria-selected="true"]
+    ):not([data-selected=""]):not([data-selected="true"]):not([data-active=""]):not(
+      [data-active="true"]
+    ) {
+    background-color: var(--tone-bg-hover);
+    color: var(--tone-ink);
+  }
 }
 
 .tone-tabs-trigger:focus-visible {
@@ -65,27 +72,70 @@
   box-shadow: var(--tone-shadow-focus);
 }
 
-.tone-tabs-trigger[data-state="active"],
-.tone-tabs-trigger[aria-selected="true"] {
+.tone-tabs-trigger:disabled,
+.tone-tabs-trigger[data-disabled="true"] {
+  opacity: var(--tone-opacity-disabled, 0.45);
+  cursor: not-allowed;
+}
+
+.tone-tabs-trigger:is(
+  [data-state="active"],
+  [aria-selected="true"],
+  [data-selected=""],
+  [data-selected="true"],
+  [data-active=""],
+  [data-active="true"]
+) {
   background-color: var(--tone-bg-surface);
+  border-color: var(--tone-border-strong);
   color: var(--tone-ink);
+  font-weight: 600;
   box-shadow: var(--tone-shadow-xs);
 }
 
-.tone-tabs-list[data-variant="line"] .tone-tabs-trigger,
-.tone-tabs-list[data-variant="underline"] .tone-tabs-trigger {
-  padding: 0.5rem 0.125rem;
-  border-radius: 0;
-  box-shadow: none;
-  background-color: transparent;
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ) {
+    background-color: var(--tone-glass-pill-bg);
+    background-image: var(--tone-glass-pill-fill);
+    border-color: var(--tone-glass-pill-border);
+    box-shadow: var(--tone-glass-pill-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-pill-blur, 6px))
+      saturate(var(--tone-glass-pill-saturate, 178%)) brightness(var(--tone-glass-brightness, 1));
+    backdrop-filter: blur(var(--tone-glass-pill-blur, 6px))
+      saturate(var(--tone-glass-pill-saturate, 178%)) brightness(var(--tone-glass-brightness, 1));
+  }
 }
 
-.tone-tabs-list[data-variant="line"] .tone-tabs-trigger[data-state="active"],
-.tone-tabs-list[data-variant="line"] .tone-tabs-trigger[aria-selected="true"],
-.tone-tabs-list[data-variant="underline"] .tone-tabs-trigger[data-state="active"],
-.tone-tabs-list[data-variant="underline"] .tone-tabs-trigger[aria-selected="true"] {
-  color: var(--tone-ink);
-  box-shadow: inset 0 -2px 0 0 var(--tone-primary);
+[data-tone-surface="solid"].tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ),
+[data-tone-surface="solid"]
+  .tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ) {
+  background-color: var(--tone-bg-surface) !important;
+  background-image: none !important;
+  border-color: var(--tone-border-strong) !important;
+  box-shadow: var(--tone-shadow-xs) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 .tone-tabs-panel {
@@ -98,7 +148,7 @@
   display: none;
 }
 
-/* Accordion */
+/* Accordion — Sole Quiet Hairline Flush */
 .tone-accordion {
   display: flex;
   flex-direction: column;
@@ -152,109 +202,7 @@
   color: var(--tone-ink-secondary);
 }
 
-/* Switch (40x22 balanced 2px inset, 18px orb, 18px travel — single-source geometry.ts tokens) */
-.tone-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: var(--tone-switch-w, 40px);
-  height: var(--tone-switch-h, 22px);
-  padding: var(--tone-switch-pad, 2px);
-  border: 0;
-  border-radius: var(--tone-radius-pill, 9999px);
-  corner-shape: round;
-  background-color: var(--tone-switch-track, var(--tone-border-strong));
-  cursor: pointer;
-  transition: background-color var(--tone-dur-control) var(--tone-ease-out);
-}
-
-.tone-switch:focus-visible {
-  outline: none;
-  box-shadow: var(--tone-shadow-focus);
-}
-
-.tone-switch[data-state="checked"],
-.tone-switch[data-checked="true"],
-.tone-switch[aria-checked="true"] {
-  background-color: var(--tone-control-accent, var(--tone-accent-solid));
-}
-
-.tone-switch-thumb {
-  display: block;
-  width: var(--tone-switch-thumb, 18px);
-  height: var(--tone-switch-thumb, 18px);
-  border-radius: 9999px;
-  corner-shape: round;
-  background-color: var(--tone-neutral-0);
-  box-shadow:
-    0 1px 3px rgba(26, 26, 23, 0.2),
-    0 0.5px 1px rgba(26, 26, 23, 0.1),
-    0 0 0 0.5px rgba(26, 26, 23, 0.06),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
-  transform: translate3d(0, 0, 0);
-  transition: transform var(--tone-dur-control) var(--tone-ease-out);
-}
-
-:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
-  .tone-switch-thumb {
-  background-color: var(--tone-neutral-50);
-  box-shadow:
-    0 1.5px 4px rgba(0, 0, 0, 0.5),
-    0 0.5px 1px rgba(0, 0, 0, 0.35),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
-}
-
-.tone-switch[data-state="checked"] .tone-switch-thumb,
-.tone-switch[data-checked="true"] .tone-switch-thumb,
-.tone-switch[aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
-  box-shadow: var(
-    --tone-switch-thumb-checked-shadow,
-    0 1px 3px rgba(26, 26, 23, 0.24),
-    0 0.5px 1px rgba(26, 26, 23, 0.14),
-    0 0 0 0.5px rgba(26, 26, 23, 0.08),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.92)
-  );
-  transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
-}
-
-.tone-switch[data-tone="primary"][data-state="checked"] .tone-switch-thumb,
-.tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
-.tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-ink-on-primary);
-}
-
-:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
-  .tone-switch[data-tone="primary"]:is(
-    [data-state="checked"],
-    [data-checked="true"],
-    [aria-checked="true"]
-  )
-  .tone-switch-thumb {
-  box-shadow:
-    0 1px 2.5px rgba(0, 0, 0, 0.28),
-    0 0.5px 1px rgba(0, 0, 0, 0.16),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
-}
-
-.tone-switch[aria-invalid="true"][data-state="checked"] .tone-switch-thumb,
-.tone-switch[aria-invalid="true"][data-checked="true"] .tone-switch-thumb,
-.tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
-  background-color: var(--tone-neutral-0);
-  box-shadow:
-    0 1px 3px rgba(26, 26, 23, 0.24),
-    0 0.5px 1px rgba(26, 26, 23, 0.14),
-    0 0 0 0.5px rgba(26, 26, 23, 0.08),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
-}
-
-.tone-switch:disabled,
-.tone-switch[data-disabled="true"] {
-  opacity: var(--tone-opacity-disabled, 0.45);
-  cursor: not-allowed;
-}
-
-/* Checkbox */
+/* Checkbox (16px + WCAG 1.4.11 >= 3:1 --tone-border-control) */
 .tone-checkbox {
   --tone-control-size: var(--tone-checkbox-size, 16px);
   display: inline-flex;
@@ -299,13 +247,15 @@
 
 .tone-checkbox-box[data-state="checked"],
 .tone-checkbox-box[data-state="indeterminate"],
+.tone-checkbox-box[data-checked=""],
+.tone-checkbox-box[data-checked="true"],
 .tone-checkbox-box[aria-checked="true"] {
   background-color: var(--tone-control-accent, var(--tone-accent-solid));
   border-color: var(--tone-control-accent, var(--tone-accent-solid));
   box-shadow: var(--tone-bevel-solid, var(--tone-shadow-xs));
 }
 
-/* Select */
+/* Select — Opaque Recessed Trigger (.tone-field-surface parity) + Floating Glass Popup */
 .tone-select-trigger {
   display: inline-flex;
   align-items: center;
@@ -313,24 +263,59 @@
   gap: 0.5rem;
   width: 100%;
   min-height: var(--tone-control-h, 36px);
-  padding: 0 1rem;
-  border: 1px solid var(--tone-border-control, var(--tone-border-strong));
+  padding: 0 var(--tone-input-px-md, 14px);
+  border: 1px solid var(--tone-border-control-soft, var(--tone-border-strong));
   border-radius: var(--tone-radius-md);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-input, var(--tone-bg-surface));
   color: var(--tone-ink);
   font-family: var(--tone-font-sans);
   font-size: var(--tone-text-caption, 0.875rem);
+  box-shadow: var(--tone-input-trough);
   cursor: pointer;
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
-    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out),
+    background-color var(--tone-dur-micro) var(--tone-ease-out);
 }
 
-.tone-select-trigger:focus-visible {
+@media (hover: hover) {
+  .tone-select-trigger:hover:not(:disabled):not([data-disabled="true"]):not(
+      [aria-invalid="true"]
+    ):not([data-invalid="true"]) {
+    border-color: var(--tone-border-control);
+  }
+}
+
+.tone-select-trigger:focus,
+.tone-select-trigger:focus-visible,
+.tone-select-trigger:is([data-popup-open], [data-state="open"], [aria-expanded="true"]) {
   outline: none;
   border-color: var(--tone-control-accent, var(--tone-accent));
   box-shadow: var(--tone-shadow-input-focus);
+}
+
+.tone-select-trigger:is([aria-invalid="true"], [data-invalid="true"]) {
+  border-color: var(--tone-danger);
+}
+
+.tone-select-trigger:is([aria-invalid="true"], [data-invalid="true"]):is(
+    :focus,
+    :focus-visible,
+    [data-popup-open],
+    [data-state="open"],
+    [aria-expanded="true"]
+  ) {
+  border-color: var(--tone-danger);
+  box-shadow: var(--tone-shadow-danger-focus);
+}
+
+.tone-select-trigger:disabled,
+.tone-select-trigger[data-disabled="true"] {
+  background-color: var(--tone-bg-disabled, var(--tone-bg-subtle));
+  color: var(--tone-ink-disabled);
+  opacity: var(--tone-opacity-disabled, 0.45);
+  cursor: not-allowed;
 }
 
 .tone-select-chevron {
@@ -338,7 +323,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--tone-ink-muted);
+  color: var(--tone-ink-faint);
   transition: transform var(--tone-dur-control) var(--tone-ease-out);
 }
 
@@ -356,6 +341,103 @@
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-popover, var(--tone-bg-surface));
   box-shadow: var(--tone-shadow-popover);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tone-select-content {
+    background-color: var(--tone-glass-floating-bg);
+    background-image: var(--tone-glass-floating-fill);
+    border-color: var(--tone-glass-floating-border);
+    box-shadow: var(--tone-glass-floating-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 18px))
+      saturate(var(--tone-glass-floating-saturate, 170%)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+    backdrop-filter: blur(var(--tone-glass-floating-blur, 18px))
+      saturate(var(--tone-glass-floating-saturate, 170%)) brightness(var(--tone-glass-brightness))
+      contrast(var(--tone-glass-contrast));
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-select-content {
+    border-color: var(--tone-glass-edge-outer);
+  }
+}
+
+[data-tone-surface="solid"].tone-select-content,
+[data-tone-surface="solid"] .tone-select-content {
+  background-color: var(--tone-bg-popover, var(--tone-bg-surface)) !important;
+  background-image: none !important;
+  border-color: var(--tone-border-strong) !important;
+  box-shadow: var(--tone-shadow-popover) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tone-select-content {
+    background-color: var(--tone-bg-popover, var(--tone-bg-surface)) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: var(--tone-shadow-popover) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ) {
+    background-color: var(--tone-bg-surface) !important;
+    background-image: none !important;
+    border-color: var(--tone-border-strong) !important;
+    box-shadow: var(--tone-shadow-xs) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .tone-select-content,
+  .tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ) {
+    background-color: Canvas !important;
+    background-image: none !important;
+    color: CanvasText !important;
+    border: 1px solid CanvasText !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media print {
+  .tone-select-content,
+  .tone-tabs-trigger:is(
+    [data-state="active"],
+    [aria-selected="true"],
+    [data-selected=""],
+    [data-selected="true"],
+    [data-active=""],
+    [data-active="true"]
+  ) {
+    background-color: var(--tone-bg) !important;
+    background-image: none !important;
+    color: var(--tone-ink) !important;
+    border: 1px solid var(--tone-border) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }
 
 .tone-select-item {
@@ -387,31 +469,4 @@
 .tone-scroll-area {
   position: relative;
   overflow: auto;
-}
-
-/* Shared Control-Row & Field-Trigger Primitives (1:1 parity with React styles/04-controls-tactile.css) */
-.tone-control-row {
-  --tone-control-size: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tone-control-gap, 10px);
-}
-
-.tone-control-row[data-multiline="true"] {
-  align-items: flex-start;
-}
-
-.tone-control-row[data-multiline="true"] > .tone-control-row-leading {
-  margin-block-start: max(0px, calc((1.375em - var(--tone-control-size, 16px)) / 2));
-}
-
-.tone-control-row[data-multiline="true"] > .tone-control-row-body {
-  margin-block-start: max(0px, calc((var(--tone-control-size, 16px) - 1.375em) / 2));
-}
-
-.tone-field-trigger-trailing {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.25rem;
 }

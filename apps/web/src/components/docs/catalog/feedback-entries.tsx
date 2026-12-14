@@ -5,15 +5,17 @@ import { ToneBanner } from "@registry/systems/brands/tone/modules/ui/banner";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import {
   ToneCallout,
-  type ToneCalloutVariant,
+  type ToneCalloutTone,
 } from "@registry/systems/brands/tone/modules/ui/callout";
 import { ToneMeter } from "@registry/systems/brands/tone/modules/ui/meter";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
 import { ToneProgressRing } from "@registry/systems/brands/tone/modules/ui/progress-ring";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSkeleton } from "@registry/systems/brands/tone/modules/ui/skeleton";
 import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
 import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-view";
 import { toneToast, ToneToaster } from "@registry/systems/brands/tone/modules/ui/toaster";
+import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
 import { Inbox } from "lucide-react";
 import * as React from "react";
@@ -35,7 +37,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
             edge-prod · 87 items
           </div>
         </div>
-        <ToneBadge tone={done ? "success" : "info"} dot>
+        <ToneBadge tone={done ? "success" : "info"}>
           {done ? (isZh ? "已完成" : "Complete") : isZh ? "进行中" : "Running"}
         </ToneBadge>
       </div>
@@ -48,7 +50,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
         />
         <ToneProgress
           value={Math.min(100, Math.round(value * 1.15))}
-          tone="primary"
+          tone="neutral"
           label={isZh ? "静态类型校验" : "Typecheck"}
           size="sm"
           showValue
@@ -58,28 +60,24 @@ function ProgressDemo({ locale }: { locale: Locale }) {
         <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
           {value === 100 ? "87 / 87" : `${Math.round((value / 100) * 87)} / 87`}
         </span>
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          <button
-            type="button"
+        <div className="inline-flex items-center gap-1.5">
+          <ToneButton
+            size="xs"
+            variant="secondary"
             onClick={() => setValue((v) => Math.max(0, v - 15))}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             -15%
-          </button>
-          <button
-            type="button"
+          </ToneButton>
+          <ToneButton
+            size="xs"
+            variant="secondary"
             onClick={() => setValue((v) => Math.min(100, v + 15))}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             +15%
-          </button>
-          <button
-            type="button"
-            onClick={() => setValue(done ? 42 : 100)}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[14px] font-medium text-[var(--tone-ink)]"
-          >
+          </ToneButton>
+          <ToneButton size="xs" variant="secondary" onClick={() => setValue(done ? 42 : 100)}>
             {done ? (isZh ? "重置" : "Reset") : "100%"}
-          </button>
+          </ToneButton>
         </div>
       </div>
     </div>
@@ -107,39 +105,30 @@ function MeterDemo({ locale }: { locale: Locale }) {
         <ToneMeter
           value={usage}
           max={100}
-          tone="auto"
+          tone="usage"
           label={isZh ? "持久化存储" : "Persistent volume"}
           showValue
         />
         <ToneMeter
           value={42}
           max={100}
-          tone="auto"
+          tone="usage"
           size="sm"
           label={isZh ? "构建缓存卷" : "Build cache"}
           showValue
         />
       </div>
       <div className="mt-4 flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {presets.map((preset) => {
-            const active = usage === preset.value;
-            return (
-              <button
-                key={preset.value}
-                type="button"
-                onClick={() => setUsage(preset.value)}
-                className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-                  active
-                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={String(usage) as "34" | "72" | "92"}
+          onChange={(next) => setUsage(Number(next))}
+          ariaLabel={isZh ? "资源用量预设" : "Usage presets"}
+          options={presets.map((preset) => ({
+            value: String(preset.value) as "34" | "72" | "92",
+            label: preset.label,
+          }))}
+        />
       </div>
     </div>
   );
@@ -169,7 +158,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
             </div>
           </div>
         </div>
-        <ToneButton size="sm" variant="outline" onClick={() => setBusy((v) => !v)}>
+        <ToneButton size="sm" variant="secondary" onClick={() => setBusy((v) => !v)}>
           {busy ? (
             <span className="inline-flex items-center gap-1.5">
               <ToneSpinner size="xs" locale={locale} />
@@ -204,32 +193,18 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          <button
-            type="button"
-            onClick={() => setLoading(true)}
-            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
-              loading
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "骨架加载态" : "Loading"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setLoading(false)}
-            className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
-              !loading
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "已就绪内容" : "Loaded"}
-          </button>
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={loading ? "loading" : "loaded"}
+          onChange={(next) => setLoading(next === "loading")}
+          ariaLabel={isZh ? "骨架屏状态" : "Skeleton state"}
+          options={[
+            { value: "loading", label: isZh ? "骨架加载态" : "Loading" },
+            { value: "loaded", label: isZh ? "已就绪内容" : "Loaded" },
+          ]}
+        />
       </div>
-      <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+      <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         {loading ? (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
@@ -247,7 +222,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[13px] font-semibold text-[var(--tone-ink)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[13px] font-semibold text-[var(--tone-ink)] [corner-shape:round]">
                   LW
                 </span>
                 <div>
@@ -257,9 +232,7 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
                   </div>
                 </div>
               </div>
-              <ToneBadge tone="success" dot>
-                {isZh ? "已通过" : "Ready"}
-              </ToneBadge>
+              <ToneBadge tone="success">{isZh ? "已通过" : "Ready"}</ToneBadge>
             </div>
             <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
               {isZh
@@ -277,7 +250,7 @@ function BannerDemo({ locale }: { locale: Locale }) {
   const [visible, setVisible] = React.useState(true);
   if (!visible) {
     return (
-      <ToneButton variant="outline" size="sm" onClick={() => setVisible(true)}>
+      <ToneButton variant="secondary" size="sm" onClick={() => setVisible(true)}>
         {locale === "zh" ? "重新显示横幅" : "Restore banner"}
       </ToneButton>
     );
@@ -312,7 +285,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
     <ToneToaster position="bottom-right">
       <div className="flex flex-wrap items-center justify-center gap-2.5 py-6">
         <ToneButton
-          variant="glass"
+          variant="secondary"
           className="h-10 px-5"
           onClick={() =>
             toneToast.success(isZh ? "配置已保存" : "Settings saved", {
@@ -358,7 +331,7 @@ function EmptyStateDemo({ locale }: { locale: Locale }) {
             : "No logs match the selected workspace and time window."
       }
       action={
-        <ToneButton size="sm" variant="outline" onClick={() => setResetCount((c) => c + 1)}>
+        <ToneButton size="sm" variant="secondary" onClick={() => setResetCount((c) => c + 1)}>
           {isZh ? "清空筛选" : "Clear filters"}
         </ToneButton>
       }
@@ -373,28 +346,21 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-4">
       <div className="flex justify-center">
-        <div className="inline-flex flex-wrap rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["404", "500", "offline", "rate-limited"] as const).map((kind) => {
-            const active = status === kind;
-            return (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => {
-                  setStatus(kind);
-                  setRetries(0);
-                }}
-                className={`tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] transition-colors ${
-                  active
-                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {kind}
-              </button>
-            );
-          })}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={status}
+          onChange={(next) => {
+            setStatus(next);
+            setRetries(0);
+          }}
+          ariaLabel={isZh ? "状态类型" : "Status kind"}
+          options={[
+            { value: "404", label: "404" },
+            { value: "500", label: "500" },
+            { value: "offline", label: "offline" },
+            { value: "rate-limited", label: "rate-limited" },
+          ]}
+        />
       </div>
       <ToneStatusView
         status={status}
@@ -422,7 +388,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
             value={value}
             indeterminate={indeterminate}
             size="lg"
-            tone="auto"
+            tone="completion"
             showValue
             locale={locale}
           />
@@ -452,35 +418,30 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
 
         <div className="flex items-center gap-2">
           <ToneProgressRing locale={locale} value={value} size="sm" tone="accent" />
-          <ToneProgressRing locale={locale} value={value} size="xs" tone="default" />
+          <ToneProgressRing locale={locale} value={value} size="xs" tone="neutral" />
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {([28, 62, 78, 100] as const).map((pct) => (
-            <button
-              key={pct}
-              type="button"
-              onClick={() => {
-                setIndeterminate(false);
-                setValue(pct);
-              }}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] transition-colors",
-                !indeterminate && value === pct
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {pct}%
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={String(value) as "28" | "62" | "78" | "100"}
+          onChange={(next) => {
+            setIndeterminate(false);
+            setValue(Number(next));
+          }}
+          ariaLabel={isZh ? "环形进度预设" : "Ring progress presets"}
+          options={[
+            { value: "28", label: "28%" },
+            { value: "62", label: "62%" },
+            { value: "78", label: "78%" },
+            { value: "100", label: "100%" },
+          ]}
+        />
 
         <ToneButton
           size="sm"
-          variant={indeterminate ? "primary" : "outline"}
+          variant={indeterminate ? "primary" : "secondary"}
           onClick={() => setIndeterminate((v) => !v)}
         >
           {indeterminate
@@ -498,111 +459,78 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
 
 function CalloutDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [variant, setVariant] = React.useState<ToneCalloutVariant>("note");
+  const [tone, setTone] = React.useState<ToneCalloutTone>("info");
   const [collapsible, setCollapsible] = React.useState(false);
 
-  const variants: ReadonlyArray<{ id: ToneCalloutVariant; en: string; zh: string }> = [
-    { id: "note", en: "Note", zh: "备注" },
-    { id: "tip", en: "Tip", zh: "提示" },
-    { id: "important", en: "Important", zh: "重要" },
+  const tones: ReadonlyArray<{ id: ToneCalloutTone; en: string; zh: string }> = [
+    { id: "neutral", en: "Neutral", zh: "中性" },
+    { id: "info", en: "Info", zh: "信息" },
+    { id: "success", en: "Success", zh: "成功" },
     { id: "warning", en: "Warning", zh: "警告" },
-    { id: "caution", en: "Caution", zh: "注意" },
-    { id: "quote", en: "Quote", zh: "引用" },
+    { id: "destructive", en: "Destructive", zh: "危险" },
+    { id: "ai", en: "AI", zh: "AI" },
   ];
 
-  const copyMap: Record<ToneCalloutVariant, { body: string; cite?: string }> = {
-    note: {
+  const copyMap: Record<ToneCalloutTone, { body: string; cite?: string }> = {
+    neutral: {
+      body: isZh
+        ? "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。"
+        : "Only measurable latency belongs in an SLO; everything else is an unverified assumption.",
+      cite: "Release Runbook · v2.4",
+    },
+    info: {
       body: isZh
         ? "节点下线期间将保留现有连接最多 30 秒，确保正在进行的请求平稳完成。"
         : "Edge nodes retain active connections for up to 30 seconds during regional drain.",
     },
-    tip: {
+    success: {
       body: isZh
         ? "对高频轮询接口传入 ETag 请求头，数据未变更时直接返回 304 以节省带宽。"
         : "Send ETag headers on polling endpoints to receive lightweight 304 responses when unchanged.",
-    },
-    important: {
-      body: isZh
-        ? "生产环境 Webhook 仅支持 TLS 1.2 及以上协议，系统将拒绝自签名证书。"
-        : "Production webhooks require TLS 1.2 or newer and reject self-signed certificates.",
     },
     warning: {
       body: isZh
         ? "单工作区请求速率超过每分钟 1,200 次时将触发限流，并返回 Retry-After 响应头。"
         : "Workspaces exceeding 1,200 requests per minute receive HTTP 429 with a Retry-After header.",
     },
-    caution: {
+    destructive: {
       body: isZh
         ? "吊销生产环境的访问令牌会立即断开在线客户端连接，请提前轮换备用令牌。"
         : "Revoking a production key disconnects active clients immediately; rotate backup keys first.",
     },
-    quote: {
+    ai: {
       body: isZh
-        ? "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。"
-        : "Only measurable latency belongs in an SLO; everything else is an unverified assumption.",
-      cite: "Release Runbook · v2.4",
+        ? "语义检索与推理摘要已自动接入当前知识库索引，可按段落引用原始文档。"
+        : "Semantic retrieval and generated summaries are linked to the live workspace index.",
     },
   };
 
   return (
-    <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+    <div className="w-full max-w-lg rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2.5">
-        <div
-          role="tablist"
-          aria-label={isZh ? "提示块类型" : "Callout variant"}
-          className="inline-flex flex-wrap items-center gap-1"
-        >
-          {variants.map((item) => {
-            const active = variant === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setVariant(item.id)}
-                className={[
-                  "tone-focus relative cursor-pointer px-2 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                  active
-                    ? "text-[var(--tone-ink)] after:absolute after:right-2 after:-bottom-2.5 after:left-2 after:h-[2px] after:rounded-full after:bg-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                {isZh ? item.zh : item.en}
-              </button>
-            );
-          })}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={tone}
+          onChange={setTone}
+          ariaLabel={isZh ? "提示框语义" : "Callout tone"}
+          options={tones.map((item) => ({
+            value: item.id,
+            label: isZh ? item.zh : item.en,
+          }))}
+        />
 
-        <button
-          type="button"
-          aria-pressed={collapsible}
-          onClick={() => setCollapsible((c) => !c)}
-          className={[
-            "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-            collapsible
-              ? "bg-[var(--tone-bg-selected)] text-[var(--tone-accent-ink)]"
-              : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-          ].join(" ")}
+        <ToneToggle
+          pressed={collapsible}
+          onPressedChange={setCollapsible}
+          variant="outline"
+          size="sm"
         >
-          <span
-            aria-hidden="true"
-            className="size-1.5 rounded-full"
-            style={{
-              backgroundColor: collapsible ? "var(--tone-accent)" : "var(--tone-border-strong)",
-            }}
-          />
-          <span>{isZh ? "可折叠" : "Collapsible"}</span>
-        </button>
+          {isZh ? "可折叠" : "Collapsible"}
+        </ToneToggle>
       </div>
 
-      <ToneCallout
-        variant={variant}
-        collapsible={collapsible}
-        cite={copyMap[variant].cite}
-        locale={locale}
-      >
-        {copyMap[variant].body}
+      <ToneCallout tone={tone} collapsible={collapsible} cite={copyMap[tone].cite} locale={locale}>
+        {copyMap[tone].body}
       </ToneCallout>
     </div>
   );
@@ -629,10 +557,11 @@ export function Example() {
     props: [
       {
         name: "tone",
-        type: '"neutral" | "info" | "success" | "warning" | "danger" | "ai"',
+        type: '"neutral" | "info" | "success" | "warning" | "destructive" | "ai"',
         defaultValue: '"neutral"',
-        descriptionZh: "提示语义色调。",
-        descriptionEn: "Semantic tone.",
+        descriptionZh: "6 种统一提示语义色调（与 ToneCallout / ToneBanner 对齐）。",
+        descriptionEn:
+          "Six unified feedback semantic tones shared with ToneCallout and ToneBanner.",
       },
       { name: "title", type: "string", descriptionZh: "提示标题。", descriptionEn: "Alert title." },
     ],
@@ -674,10 +603,10 @@ export function Example() {
     props: [
       {
         name: "tone",
-        type: '"neutral" | "info" | "success" | "warning" | "danger" | "ai"',
+        type: '"neutral" | "info" | "success" | "warning" | "destructive" | "ai"',
         defaultValue: '"neutral"',
-        descriptionZh: "语义色带。",
-        descriptionEn: "Semantic tone.",
+        descriptionZh: "6 种统一语义色调。",
+        descriptionEn: "Six unified semantic tones.",
       },
       {
         name: "dismissible",
@@ -689,9 +618,9 @@ export function Example() {
     ],
     renderDemo: (locale) => <BannerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-warning)]/35 bg-[var(--tone-warning-soft)] px-3 py-2 text-[14px] text-[var(--tone-warning-ink)]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[14px] text-[var(--tone-ink)]">
         <span className="font-medium">Quota at 85%</span>
-        <span>×</span>
+        <span className="text-[var(--tone-ink-muted)]">×</span>
       </div>
     ),
   },
@@ -735,7 +664,7 @@ export function Example() {
           <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
           <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
         </span>
-        <span className="text-[var(--tone-ink-faint)]">×</span>
+        <span className="text-[var(--tone-ink-muted)]">×</span>
       </div>
     ),
   },
@@ -750,7 +679,7 @@ export function Example() {
     code: `import { ToneProgress } from "@/components/ui/progress";
 
 export function Example() {
-  return <ToneProgress value={68} tone="primary" label="Sync" showValue />;
+  return <ToneProgress value={68} tone="neutral" label="Sync" showValue />;
 }`,
     props: [
       {
@@ -761,10 +690,10 @@ export function Example() {
       },
       {
         name: "tone",
-        type: '"primary" | "accent" | "success" | "warning" | "danger"',
-        defaultValue: '"primary"',
-        descriptionZh: "进度条色调。",
-        descriptionEn: "Bar tone.",
+        type: '"neutral" | "accent" | "info" | "success" | "warning" | "destructive" | "ai"',
+        defaultValue: '"neutral"',
+        descriptionZh: "7 种统一进度条语义色调。",
+        descriptionEn: "Seven unified semantic progress tones.",
       },
     ],
     renderDemo: (locale) => <ProgressDemo locale={locale} />,
@@ -787,8 +716,8 @@ export function Example() {
 export function Example() {
   return (
     <div className="w-full max-w-sm space-y-3">
-      <ToneMeter value={42} max={100} tone="auto" label="Memory" showValue />
-      <ToneMeter value={88} max={100} tone="auto" label="Disk quota" showValue />
+      <ToneMeter value={42} max={100} tone="usage" label="Memory" showValue />
+      <ToneMeter value={88} max={100} tone="usage" label="Disk quota" showValue />
     </div>
   );
 }`,
@@ -801,17 +730,18 @@ export function Example() {
       },
       {
         name: "tone",
-        type: '"neutral" | "accent" | "success" | "warning" | "danger" | "auto"',
-        defaultValue: '"auto"',
-        descriptionZh: "auto 模式按阈值自动变色。",
-        descriptionEn: "Auto shifts color by threshold.",
+        type: '"neutral" | "accent" | "info" | "success" | "warning" | "destructive" | "ai" | "usage" | "completion"',
+        defaultValue: '"neutral"',
+        descriptionZh: "usage 为高红低绿资源占用阈值；completion 为高绿低红完成度阈值。",
+        descriptionEn:
+          "usage maps high utilization to warning/destructive; completion maps high progress to success.",
       },
     ],
     renderDemo: (locale) => <MeterDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
-        <ToneMeter value={42} max={100} tone="auto" size="sm" />
-        <ToneMeter value={88} max={100} tone="auto" size="sm" />
+        <ToneMeter value={42} max={100} tone="usage" size="sm" />
+        <ToneMeter value={88} max={100} tone="usage" size="sm" />
       </div>
     ),
   },
@@ -857,7 +787,7 @@ export function Example() {
           <ToneSpinner locale={locale} size="sm" />
           <span className="text-[14px] font-medium text-[var(--tone-ink)]">Syncing…</span>
         </div>
-        <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">87</span>
+        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">87</span>
       </div>
     ),
   },
@@ -925,7 +855,7 @@ export function Example() {
       illustration="search"
       title="No matching records"
       description="No events match the selected date range."
-      action={<ToneButton size="sm" variant="outline">Clear filters</ToneButton>}
+      action={<ToneButton size="sm" variant="secondary">Clear filters</ToneButton>}
     />
   );
 }`,
@@ -945,12 +875,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <EmptyStateDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-48 flex-col items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-3 text-center">
-        <span className="flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
+      <div className="tone-empty-well flex w-48 flex-col items-center gap-2 rounded-[var(--tone-radius-lg)] px-3 py-3 text-center">
+        <span className="flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
           <Inbox className="h-4 w-4" />
         </span>
         <span className="text-[14px] font-medium text-[var(--tone-ink)]">No records</span>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2.5 py-0.5 text-[14px] text-[var(--tone-ink-secondary)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[13px] text-[var(--tone-ink-secondary)]">
           Reset
         </span>
       </div>
@@ -991,12 +921,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <StatusViewDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-52 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5">
+      <div className="tone-empty-well flex w-52 items-center justify-between rounded-[var(--tone-radius-lg)] px-3.5 py-2.5">
         <div className="text-left">
           <div className="font-mono text-[15px] font-semibold text-[var(--tone-ink)]">404</div>
-          <div className="font-mono text-[13px] text-[var(--tone-ink-faint)]">req_94f2a8c</div>
+          <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">req_94f2a8c</div>
         </div>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[14px] font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink)]">
           Retry
         </span>
       </div>
@@ -1015,7 +945,7 @@ export function Example() {
 export function Example() {
   return (
     <div className="flex items-center gap-4">
-      <ToneProgressRing value={78} size="lg" tone="auto" showValue />
+      <ToneProgressRing value={78} size="lg" tone="completion" showValue />
       <ToneProgressRing indeterminate size="md" tone="accent" />
     </div>
   );
@@ -1051,10 +981,11 @@ export function Example() {
       },
       {
         name: "tone",
-        type: '"default" | "accent" | "success" | "warning" | "danger" | "auto"',
-        defaultValue: '"default"',
-        descriptionZh: "圆弧语义色；auto 根据阈值自动映射 danger / warning / success。",
-        descriptionEn: "Semantic stroke tone; auto maps thresholds to danger/warning/success.",
+        type: '"neutral" | "accent" | "info" | "success" | "warning" | "destructive" | "ai" | "completion" | "usage"',
+        defaultValue: '"neutral"',
+        descriptionZh: "圆弧语义色；completion 为高绿低红，usage 为高红低绿。",
+        descriptionEn:
+          "Semantic stroke tone; completion maps high values to success, usage maps high values to destructive.",
       },
       {
         name: "showValue",
@@ -1067,7 +998,7 @@ export function Example() {
     renderDemo: (locale) => <ProgressRingDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
-        <ToneProgressRing locale={locale} value={78} size="md" tone="auto" showValue />
+        <ToneProgressRing locale={locale} value={78} size="md" tone="completion" showValue />
         <div className="text-left text-[14px] font-semibold text-[var(--tone-ink)]">Health</div>
       </div>
     ),
@@ -1079,42 +1010,44 @@ export function Example() {
     exportName: "ToneCallout",
     category: "data",
     registryItem: "callout",
-    keywords: ["admonition", "note", "tip", "quote", "docs", "markdown", "标注框", "提示块"],
+    keywords: ["admonition", "info", "docs", "markdown", "标注框", "提示块"],
     code: `import { ToneCallout } from "@/components/ui/callout";
 
 export function Example() {
   return (
-    <ToneCallout variant="tip" title="Caching tip" collapsible>
+    <ToneCallout tone="info" title="Caching tip" collapsible>
       Pass ETag headers on polling endpoints to avoid transferring unchanged payloads.
     </ToneCallout>
   );
 }`,
     props: [
       {
-        name: "variant",
-        type: '"note" | "tip" | "important" | "warning" | "caution" | "quote"',
-        defaultValue: '"note"',
-        descriptionZh: "6 种知识库文档语义变体。",
-        descriptionEn: "Six semantic editorial and knowledge-base variants.",
+        name: "tone",
+        type: '"neutral" | "info" | "success" | "warning" | "destructive" | "ai"',
+        defaultValue: '"neutral"',
+        descriptionZh:
+          "6 种统一提示语义（与 ToneAlert 共享 .tone-alert-surface 纯净软底与 1px 柔边）。",
+        descriptionEn:
+          "Six unified semantic tones sharing .tone-alert-surface Archival Soft Tint with ToneAlert.",
       },
       {
         name: "title",
         type: "React.ReactNode | null",
-        descriptionZh: "标题文案，默认使用本地化变体名；传 null 隐藏标题行。",
-        descriptionEn: "Heading text (defaults to localized variant label; null hides header).",
+        descriptionZh: "标题文案，默认使用本地化语义名；传 null 隐藏标题行。",
+        descriptionEn: "Heading text (defaults to localized tone label; null hides header).",
       },
       {
         name: "cite",
         type: "React.ReactNode",
-        descriptionZh: "quote 变体底部的出处标注。",
-        descriptionEn: "Optional citation attribution beneath quote content.",
+        descriptionZh: "底部可选出处标注。",
+        descriptionEn: "Optional citation attribution beneath callout content.",
       },
       {
         name: "collapsible",
         type: "boolean",
         defaultValue: "false",
-        descriptionZh: "开启平滑折叠展开能力。",
-        descriptionEn: "Enable collapsible disclosure behavior.",
+        descriptionZh: "开启零回流平滑折叠展开能力。",
+        descriptionEn: "Enable zero-reflow collapsible disclosure behavior.",
       },
       {
         name: "open",
@@ -1130,12 +1063,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => <CalloutDemo locale={locale} />,
-    renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-l-2 border-[var(--tone-info-border)] border-l-[var(--tone-info)] bg-[var(--tone-info-soft)] px-3 py-2.5 text-left">
-        <div className="text-[14px] font-semibold text-[var(--tone-info-ink)]">Note</div>
-        <div className="mt-0.5 text-[14px] text-[var(--tone-ink-secondary)]">
-          Rate limits apply.
-        </div>
+    renderThumbnail: (locale) => (
+      <div className="w-52 text-left">
+        <ToneCallout locale={locale} tone="info" title={locale === "zh" ? "信息" : "Info"}>
+          {locale === "zh" ? "受速率限制保护。" : "Rate limits apply."}
+        </ToneCallout>
       </div>
     ),
   },

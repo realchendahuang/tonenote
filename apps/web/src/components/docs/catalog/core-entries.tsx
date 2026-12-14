@@ -21,6 +21,7 @@ import {
   type ToneRatingTone,
 } from "@registry/systems/brands/tone/modules/ui/rating";
 import { ToneScrollArea } from "@registry/systems/brands/tone/modules/ui/scroll-area";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSeparator } from "@registry/systems/brands/tone/modules/ui/separator";
 import {
   ToneSplitButton,
@@ -63,7 +64,6 @@ import {
   Redo2,
   Send,
   Shield,
-  Sparkles,
   Trash2,
   Underline,
   Undo2,
@@ -92,11 +92,12 @@ function ButtonDemo({ locale }: { locale: Locale }) {
       <div className="flex flex-wrap items-center justify-center gap-2">
         <ToneButton variant="primary">{isZh ? "主按钮" : "Primary"}</ToneButton>
         <ToneButton variant="secondary">{isZh ? "次级" : "Secondary"}</ToneButton>
-        <ToneButton variant="outline">{isZh ? "线框" : "Outline"}</ToneButton>
         <ToneButton variant="ghost">{isZh ? "幽灵" : "Ghost"}</ToneButton>
         <ToneButton variant="destructive">{isZh ? "危险" : "Destructive"}</ToneButton>
+        <ToneButton variant="link">{isZh ? "链接" : "Link"}</ToneButton>
+        <ToneButton variant="accent">{isZh ? "品牌强调" : "Accent"}</ToneButton>
         <ToneButton
-          variant="outline"
+          variant="secondary"
           loading={loading}
           onClick={() => {
             setLoading(true);
@@ -117,7 +118,7 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
     <div className="flex flex-col items-center gap-4 py-4">
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <ToneButton
-          variant="glass"
+          variant="secondary"
           size="icon"
           aria-label={isZh ? "返回" : "Back"}
           onClick={() => setLastAction("back")}
@@ -127,13 +128,15 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
 
         <ToneButtonGroup attached>
           <ToneButton
-            variant={lastAction === "archive" ? "primary" : "glass"}
+            variant="ghost"
+            aria-pressed={lastAction === "archive"}
             onClick={() => setLastAction("archive")}
           >
             {isZh ? "归档" : "Archive"}
           </ToneButton>
           <ToneButton
-            variant={lastAction === "report" ? "primary" : "glass"}
+            variant="ghost"
+            aria-pressed={lastAction === "report"}
             onClick={() => setLastAction("report")}
           >
             {isZh ? "举报" : "Report"}
@@ -141,7 +144,7 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
         </ToneButtonGroup>
 
         <ToneButton
-          variant="glass"
+          variant="secondary"
           size="icon"
           aria-label={isZh ? "更多操作" : "More actions"}
           onClick={() => setLastAction("more")}
@@ -154,46 +157,35 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
 }
 
 function BadgeDemo({ locale }: { locale: Locale }) {
-  const [variant, setVariant] = React.useState<"glass" | "soft" | "outline" | "solid">("glass");
+  const isZh = locale === "zh";
+  const [showIcon, setShowIcon] = React.useState(true);
+  const iconProp = showIcon ? undefined : null;
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-        {(["glass", "soft", "outline", "solid"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            onClick={() => setVariant(v)}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
-              variant === v
-                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <ToneBadge tone="neutral" variant={variant}>
-          {locale === "zh" ? "中性" : "Neutral"}
-        </ToneBadge>
-        <ToneBadge tone="accent" variant={variant}>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ToneBadge tone="neutral">{isZh ? "中性" : "Neutral"}</ToneBadge>
+        <ToneBadge tone="accent" icon={iconProp}>
           Accent
         </ToneBadge>
-        <ToneBadge tone="success" variant={variant} dot>
-          {locale === "zh" ? "正常" : "Active"}
+        <ToneBadge tone="info" icon={iconProp}>
+          {isZh ? "信息" : "Info"}
         </ToneBadge>
-        <ToneBadge tone="warning" variant={variant}>
-          {locale === "zh" ? "待处理" : "Pending"}
+        <ToneBadge tone="success" icon={iconProp}>
+          {isZh ? "正常" : "Active"}
         </ToneBadge>
-        <ToneBadge tone="danger" variant={variant}>
-          {locale === "zh" ? "异常" : "Failed"}
+        <ToneBadge tone="warning" icon={iconProp}>
+          {isZh ? "待处理" : "Pending"}
         </ToneBadge>
-        <ToneBadge tone="ai" variant={variant}>
+        <ToneBadge tone="destructive" icon={iconProp}>
+          {isZh ? "异常" : "Failed"}
+        </ToneBadge>
+        <ToneBadge tone="ai" icon={iconProp}>
           AI
         </ToneBadge>
       </div>
+      <ToneToggle pressed={showIcon} onPressedChange={setShowIcon} variant="outline" size="sm">
+        {isZh ? "1.5px 线性语义图标 (icon)" : "1.5px semantic micro-icons"}
+      </ToneToggle>
     </div>
   );
 }
@@ -201,18 +193,20 @@ function BadgeDemo({ locale }: { locale: Locale }) {
 function CardDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   return (
-    <div className="flex w-full max-w-[460px] items-stretch justify-center gap-4 py-4">
+    <div className="flex w-full max-w-[480px] items-stretch justify-center gap-4 py-4">
       <ToneCard
-        variant="glass"
-        live
-        className="flex w-[164px] shrink-0 flex-col justify-between rounded-[var(--tone-radius-xl)] p-4 text-left"
+        variant="default"
+        className="flex w-[176px] shrink-0 flex-col justify-between p-4 text-left"
       >
         <div>
-          <div className="flex items-center gap-1 text-[14px] font-semibold text-[var(--tone-ink)]">
-            <span>{isZh ? "东京" : "Tokyo"}</span>
-            <Navigation className="h-3 w-3 fill-current opacity-80" />
+          <div className="flex items-center justify-between gap-1 text-[14px] font-semibold text-[var(--tone-ink)]">
+            <span className="inline-flex items-center gap-1">
+              <span>{isZh ? "东京" : "Tokyo"}</span>
+              <Navigation className="h-3 w-3 fill-current opacity-80" />
+            </span>
+            <ToneBadge tone="neutral">default</ToneBadge>
           </div>
-          <div className="tone-tabular mt-0.5 text-[42px] leading-none font-light tracking-[-0.04em] text-[var(--tone-ink)]">
+          <div className="tone-tabular mt-1 text-[42px] leading-none font-light tracking-[-0.04em] text-[var(--tone-ink)]">
             22°
           </div>
         </div>
@@ -228,30 +222,40 @@ function CardDemo({ locale }: { locale: Locale }) {
       </ToneCard>
 
       <ToneCard
-        variant="glass"
-        live
-        className="flex min-w-0 flex-1 flex-col justify-between rounded-[var(--tone-radius-xl)] p-4 text-left"
+        variant="subtle"
+        className="flex min-w-0 flex-1 flex-col justify-between p-4 text-left"
       >
         <div className="flex items-start justify-between gap-2">
-          <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-            {isZh ? "星期一" : "Monday"}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)]">
+              {isZh ? "星期一" : "Monday"}
+            </span>
+            <ToneBadge tone="neutral">subtle</ToneBadge>
+          </div>
           <span className="tone-tabular text-2xl leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
             7
           </span>
         </div>
         <div className="mt-4 space-y-2.5">
-          <div className="border-l-2 border-[var(--tone-accent)] pl-2.5">
-            <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-              {isZh ? "架构同步会" : "Architecture sync"}
+          <div className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--tone-accent-solid)]" />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
+                {isZh ? "架构同步会" : "Architecture sync"}
+              </div>
+              <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
+                10:00 · Room 4B
+              </div>
             </div>
-            <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">10:00 · Room 4B</div>
           </div>
-          <div className="border-l-2 border-[var(--tone-warning)] pl-2.5">
-            <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-              {isZh ? "发布前演练" : "Release rehearsal"}
+          <div className="flex items-start gap-2.5">
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--tone-warning)]" />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
+                {isZh ? "发布前演练" : "Release rehearsal"}
+              </div>
+              <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">14:30 · #ops</div>
             </div>
-            <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">14:30 · #ops</div>
           </div>
         </div>
       </ToneCard>
@@ -303,12 +307,7 @@ function ToggleDemo({ locale }: { locale: Locale }) {
           </AnimatePresence>
         </span>
       </ToneToggle>
-      <ToneToggle
-        pressed={bookmarked}
-        onPressedChange={setBookmarked}
-        variant="outline"
-        appearance="solid"
-      >
+      <ToneToggle pressed={bookmarked} onPressedChange={setBookmarked} variant="outline">
         <Bookmark className={bookmarked ? "h-3.5 w-3.5 fill-current" : "h-3.5 w-3.5"} />
         <span className="relative inline-grid items-center justify-items-center overflow-hidden">
           <span
@@ -436,23 +435,17 @@ function AspectRatioDemo() {
   return (
     <div className="w-full max-w-md space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["16/9", "4/3", "21/9"] as const).map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRatio(r)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 font-mono text-[13px] font-medium transition-colors",
-                ratio === r
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={ratio}
+          onChange={setRatio}
+          ariaLabel="Aspect ratio"
+          options={[
+            { value: "16/9", label: "16/9" },
+            { value: "4/3", label: "4/3" },
+            { value: "21/9", label: "21/9" },
+          ]}
+        />
       </div>
       <ToneAspectRatio
         ratio={numeric}
@@ -512,7 +505,7 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
         successLabel={locale === "zh" ? "已发布" : "Published"}
         errorLabel={locale === "zh" ? "失败" : "Failed"}
       />
-      <ToneButton variant="outline" size="sm" onClick={() => setStatus("error")}>
+      <ToneButton variant="secondary" size="sm" onClick={() => setStatus("error")}>
         {locale === "zh" ? "模拟失败" : "Simulate error"}
       </ToneButton>
     </div>
@@ -536,7 +529,7 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
     { id: "bookmark", label: isZh ? "收藏" : "Bookmark", icon: Bookmark },
     { id: "heart", label: isZh ? "喜欢" : "Heart", icon: Heart },
     { id: "shield", label: isZh ? "安全" : "Shield", icon: Shield },
-    { id: "sparkles", label: "AI", icon: Sparkles },
+    { id: "pin", label: isZh ? "置顶" : "Pin", icon: Pin },
   ];
 
   return (
@@ -554,23 +547,17 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
             </span>
           ))}
         </div>
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["outline", "duotone", "filled"] as const).map((w) => (
-            <button
-              key={w}
-              type="button"
-              onClick={() => setIconWeight(w)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] font-medium transition-colors",
-                iconWeight === w
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {w}
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={iconWeight}
+          onChange={setIconWeight}
+          ariaLabel={isZh ? "图标权重" : "Icon weight"}
+          options={[
+            { value: "outline", label: "outline" },
+            { value: "duotone", label: "duotone" },
+            { value: "filled", label: "filled" },
+          ]}
+        />
       </div>
 
       {/* Full 24 Spring Animated Icons Wall */}
@@ -578,26 +565,26 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
         {TONE_ANIMATED_ICONS.map(({ name, component: IconComp }) => {
           const isOn = activeAnimIcons[name] ?? false;
           return (
-            <button
+            <ToneButton
               key={name}
-              type="button"
+              variant="secondary"
               aria-pressed={isOn}
               onClick={() => setActiveAnimIcons((prev) => ({ ...prev, [name]: !prev[name] }))}
               className={[
-                "tone-focus tone-hover-card flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-lg)] border py-3 transition-colors",
+                "h-auto flex-col gap-1.5 rounded-[var(--tone-radius-lg)] py-3",
                 isOn
-                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] shadow-none"
+                  : "text-[var(--tone-ink-secondary)] shadow-none hover:text-[var(--tone-ink)]",
               ].join(" ")}
             >
               <IconComp size={18} active={isOn} />
               <span
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="max-w-full truncate px-1.5 text-[13px] text-[var(--tone-ink-muted)]"
+                className="max-w-full truncate px-1.5 text-[13px] font-normal text-[var(--tone-ink-muted)]"
               >
                 {name}
               </span>
-            </button>
+            </ToneButton>
           );
         })}
       </div>
@@ -621,23 +608,18 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-4">
       <div className="flex justify-center">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["primary", "outline", "glass"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setVariant(v)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
-                variant === v
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={variant}
+          onChange={setVariant}
+          ariaLabel={isZh ? "按钮变体" : "Split button variant"}
+          options={[
+            { value: "primary", label: "primary" },
+            { value: "secondary", label: "secondary" },
+            { value: "accent", label: "accent" },
+            { value: "destructive", label: "destructive" },
+          ]}
+        />
       </div>
 
       <div className="flex flex-col items-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
@@ -744,41 +726,28 @@ function RatingDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-md space-y-4">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["star", "circle"] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setShape(s)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
-                shape === s
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["default", "accent", "warning"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTone(t)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] font-medium transition-colors",
-                tone === t
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <ToneSegmentedControl
+          size="sm"
+          value={shape}
+          onChange={setShape}
+          ariaLabel={isZh ? "评分图形" : "Rating shape"}
+          options={[
+            { value: "star", label: "star" },
+            { value: "circle", label: "circle" },
+          ]}
+        />
+        <ToneSegmentedControl
+          size="sm"
+          value={tone}
+          onChange={setTone}
+          ariaLabel={isZh ? "评分色调" : "Rating tone"}
+          options={[
+            { value: "default", label: "default" },
+            { value: "accent", label: "accent" },
+            { value: "warning", label: "warning" },
+          ]}
+        />
       </div>
 
       <div className="flex flex-col items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
@@ -847,34 +816,30 @@ function CarouselDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {([1, 2] as const).map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => {
-                setSlidesPerView(n);
-                setIndex(0);
-              }}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-3 py-1 font-mono text-[13px] transition-colors",
-                slidesPerView === n
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {n} / view
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          value={String(slidesPerView) as "1" | "2"}
+          onChange={(next) => {
+            setSlidesPerView(next === "2" ? 2 : 1);
+            setIndex(0);
+          }}
+          ariaLabel={isZh ? "每屏帧数" : "Slides per view"}
+          options={[
+            { value: "1", label: "1 / view" },
+            { value: "2", label: "2 / view" },
+          ]}
+        />
         <div className="inline-flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setPlacement((p) => (p === "below" ? "overlay" : "below"))}
-            className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-          >
-            indicators: {placement}
-          </button>
+          <ToneSegmentedControl
+            size="sm"
+            value={placement}
+            onChange={setPlacement}
+            ariaLabel={isZh ? "指示器位置" : "Indicators placement"}
+            options={[
+              { value: "below", label: "below" },
+              { value: "overlay", label: "overlay" },
+            ]}
+          />
           <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
             {index + 1} / {plates.length - slidesPerView + 1}
           </span>
@@ -891,11 +856,9 @@ function CarouselDemo({ locale }: { locale: Locale }) {
       >
         {plates.map((plate) => (
           <ToneCarouselSlide key={plate.code}>
-            <div className="flex min-h-[148px] flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+            <div className="flex min-h-[148px] flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
               <div className="flex items-center justify-between gap-2">
-                <ToneBadge tone="neutral" variant="soft">
-                  {plate.tag}
-                </ToneBadge>
+                <ToneBadge tone="neutral">{plate.tag}</ToneBadge>
                 <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
                   {plate.code}
                 </span>
@@ -920,32 +883,32 @@ export const CORE_ENTRIES: readonly ComponentDocEntry[] = [
     exportName: "ToneButton",
     category: "core",
     registryItem: "button",
-    keywords: ["btn", "action", "submit", "loading", "glass", "cta", "按钮", "操作"],
+    keywords: ["btn", "action", "submit", "loading", "cta", "按钮", "操作"],
     code: `import { ToneButton } from "@/components/ui/button";
 
 export function Example() {
   return (
     <div className="flex flex-wrap gap-2">
       <ToneButton variant="primary">Primary</ToneButton>
-      <ToneButton variant="glass">Glass</ToneButton>
-      <ToneButton variant="outline">Outline</ToneButton>
       <ToneButton variant="secondary">Secondary</ToneButton>
       <ToneButton variant="ghost">Ghost</ToneButton>
       <ToneButton variant="destructive">Delete</ToneButton>
+      <ToneButton variant="link">Link</ToneButton>
+      <ToneButton variant="accent">Accent</ToneButton>
     </div>
   );
 }`,
     props: [
       {
         name: "variant",
-        type: '"primary" | "glass" | "secondary" | "outline" | "ghost" | "destructive"',
+        type: '"primary" | "secondary" | "ghost" | "destructive" | "link" | "accent"',
         defaultValue: '"primary"',
-        descriptionZh: "按钮样式风格。",
-        descriptionEn: "Button visual style.",
+        descriptionZh: "6 种核心语义按钮风格。",
+        descriptionEn: "Six canonical semantic button variants.",
       },
       {
         name: "size",
-        type: '"sm" | "md" | "lg" | "icon"',
+        type: '"xs" | "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg"',
         defaultValue: '"md"',
         descriptionZh: "按钮尺寸。",
         descriptionEn: "Button size scale.",
@@ -966,9 +929,6 @@ export function Example() {
         </ToneButton>
         <ToneButton variant="secondary" size="sm">
           {locale === "zh" ? "次级" : "Secondary"}
-        </ToneButton>
-        <ToneButton variant="outline" size="sm">
-          {locale === "zh" ? "线框" : "Outline"}
         </ToneButton>
         <ToneButton variant="ghost" size="sm">
           {locale === "zh" ? "幽灵" : "Ghost"}
@@ -993,8 +953,8 @@ import { ToneButtonGroup } from "@/components/ui/button-group";
 export function Example() {
   return (
     <ToneButtonGroup attached>
-      <ToneButton variant="glass">Archive</ToneButton>
-      <ToneButton variant="glass">Report</ToneButton>
+      <ToneButton variant="ghost" aria-pressed>Archive</ToneButton>
+      <ToneButton variant="ghost">Report</ToneButton>
     </ToneButtonGroup>
   );
 }`,
@@ -1010,31 +970,18 @@ export function Example() {
         name: "attached",
         type: "boolean",
         defaultValue: "true",
-        descriptionZh: "是否共用整块浮层玻璃并用细线分隔。",
-        descriptionEn: "Share one continuous overlay glass body with hairline dividers.",
-      },
-      {
-        name: "variant",
-        type: '"clear" | "tinted"',
-        defaultValue: '"clear"',
-        descriptionZh: "整块玻璃的材质（透明浮层或实色胶囊）。",
-        descriptionEn: "Unified glass body material when attached.",
-      },
-      {
-        name: "cohesion",
-        type: "boolean",
-        defaultValue: "false",
-        descriptionZh: "开启相邻按钮的液态融合效果（SDF）。",
-        descriptionEn: "Enable SDF liquid bridge fusion between adjacent buttons.",
+        descriptionZh: "共用不透明纸面宿主容器并用细线分隔，激活项呈现液态玻璃胶囊。",
+        descriptionEn:
+          "Share one clean opaque paper host with hairline dividers and a liquid active pill.",
       },
     ],
     renderDemo: (locale) => <ButtonGroupDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <ToneButtonGroup attached>
-        <ToneButton variant="primary" size="sm">
+        <ToneButton variant="ghost" aria-pressed size="sm">
           {locale === "zh" ? "归档" : "Archive"}
         </ToneButton>
-        <ToneButton variant="glass" size="sm">
+        <ToneButton variant="ghost" size="sm">
           {locale === "zh" ? "举报" : "Report"}
         </ToneButton>
       </ToneButtonGroup>
@@ -1052,11 +999,13 @@ export function Example() {
 
 export function Example() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-3">
       <ToneBadge tone="neutral">Neutral</ToneBadge>
-      <ToneBadge tone="success" dot>Active</ToneBadge>
-      <ToneBadge tone="warning" variant="outline">Pending</ToneBadge>
-      <ToneBadge tone="danger" variant="solid">Failed</ToneBadge>
+      <ToneBadge tone="accent">Accent</ToneBadge>
+      <ToneBadge tone="info">Info</ToneBadge>
+      <ToneBadge tone="success">Active</ToneBadge>
+      <ToneBadge tone="warning">Pending</ToneBadge>
+      <ToneBadge tone="destructive">Failed</ToneBadge>
       <ToneBadge tone="ai">AI</ToneBadge>
     </div>
   );
@@ -1064,36 +1013,34 @@ export function Example() {
     props: [
       {
         name: "tone",
-        type: '"neutral" | "accent" | "success" | "warning" | "danger" | "info" | "ai"',
+        type: '"neutral" | "accent" | "info" | "success" | "warning" | "destructive" | "ai"',
         defaultValue: '"neutral"',
-        descriptionZh: "语义色调。",
-        descriptionEn: "Semantic color tone.",
+        descriptionZh:
+          "7 种纯语义色调：中性元数据采用静谧浅砂纸面，状态语义默认自动挂载 1.5px 线性微图标。",
+        descriptionEn:
+          "Seven pure semantic tones: quiet warm-sand chip for neutral metadata, and chromeless 1.5px linear micro-icons for semantic states.",
       },
       {
-        name: "variant",
-        type: '"soft" | "outline" | "solid"',
-        defaultValue: '"soft"',
-        descriptionZh: "柔和填充、描边或实色形态。",
-        descriptionEn: "Surface style.",
+        name: "size",
+        type: '"sm" | "md"',
+        defaultValue: '"sm"',
+        descriptionZh: "徽章字号与图标尺寸规格。",
+        descriptionEn: "Badge typography and micro-icon size scale.",
       },
       {
-        name: "dot",
-        type: "boolean",
-        defaultValue: "false",
-        descriptionZh: "显示前置状态圆点。",
-        descriptionEn: "Render leading status dot.",
+        name: "icon",
+        type: "React.ReactNode | null",
+        descriptionZh: "自定义 1.5px 前置线性微图标；省略时自动匹配语义图标，传 null 隐藏图标。",
+        descriptionEn:
+          "Custom 1.5px leading icon; omit for the canonical semantic icon or pass null for text-only.",
       },
     ],
     renderDemo: (locale) => <BadgeDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <ToneBadge tone="success" dot>
-          {locale === "zh" ? "正常" : "Active"}
-        </ToneBadge>
-        <ToneBadge tone="warning" variant="outline">
-          {locale === "zh" ? "待处理" : "Pending"}
-        </ToneBadge>
-        <ToneBadge tone="accent">v12</ToneBadge>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneBadge tone="success">{locale === "zh" ? "正常" : "Active"}</ToneBadge>
+        <ToneBadge tone="warning">{locale === "zh" ? "待处理" : "Pending"}</ToneBadge>
+        <ToneBadge tone="neutral">v12</ToneBadge>
       </div>
     ),
   },
@@ -1110,27 +1057,33 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneCard variant="glass" className="w-40 rounded-[var(--tone-radius-xl)] p-4">
-      <div className="text-sm font-semibold">Tokyo</div>
-      <div className="mt-1 text-4xl font-light">22°</div>
-      <div className="mt-4 text-[14px] text-[var(--tone-ink-muted)]">Clear · H:24° L:16°</div>
-    </ToneCard>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <ToneCard className="p-4">
+        <div className="text-sm font-semibold">Tokyo</div>
+        <div className="mt-1 text-4xl font-light">22°</div>
+        <div className="mt-4 text-[14px] text-[var(--tone-ink-muted)]">Clear · H:24° L:16°</div>
+      </ToneCard>
+      <ToneCard variant="subtle" className="p-4">
+        <div className="text-sm font-semibold">Schedule</div>
+        <div className="mt-2 text-[14px] text-[var(--tone-ink-muted)]">10:00 · Architecture sync</div>
+      </ToneCard>
+    </div>
   );
 }`,
     props: [
       {
         name: "variant",
-        type: '"default" | "glass" | "subtle" | "outline"',
+        type: '"default" | "subtle"',
         defaultValue: '"default"',
-        descriptionZh: "默认是干净的平面卡片；glass 启用纯 CSS 径向磨砂玻璃。",
-        descriptionEn: "Clean flat panel by default; glass enables pure CSS radial frosted glass.",
+        descriptionZh: "主力不透明纸面（default，.tone-card）或静谧次级底槽（subtle）。",
+        descriptionEn: "Primary opaque paper card (default, .tone-card) or recessed subtle panel.",
       },
       {
-        name: "elevated",
-        type: "boolean",
-        defaultValue: "false",
-        descriptionZh: "启用悬浮阴影。",
-        descriptionEn: "Apply elevated shadow.",
+        name: "radius",
+        type: '"md" | "lg"',
+        defaultValue: '"lg"',
+        descriptionZh: "圆角规格（默认 lg 对应 16px）。",
+        descriptionEn: "Corner radius scale (defaults to lg, 16px).",
       },
       {
         name: "interactive",
@@ -1147,9 +1100,7 @@ export function Example() {
           <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
             {locale === "zh" ? "存储配额" : "Quota"}
           </span>
-          <ToneBadge tone="success" dot>
-            {locale === "zh" ? "正常" : "OK"}
-          </ToneBadge>
+          <ToneBadge tone="success">{locale === "zh" ? "正常" : "OK"}</ToneBadge>
         </div>
         <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
           14.2 / 50 GB
@@ -1210,16 +1161,16 @@ export function Example() {
         </div>
       </div>
     ),
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="font-semibold text-[var(--tone-ink)]">Tone UI</div>
         <ToneSeparator className="my-2" />
         <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
-          <span>Tokens</span>
+          <span>{locale === "zh" ? "令牌" : "Tokens"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>API</span>
+          <span>{locale === "zh" ? "接口" : "API"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>CLI</span>
+          <span>{locale === "zh" ? "命令" : "CLI"}</span>
         </div>
       </div>
     ),
@@ -1401,10 +1352,10 @@ export function Example() {
       },
       {
         name: "variant",
-        type: '"ghost" | "outline" | "secondary"',
-        defaultValue: '"outline"',
-        descriptionZh: "按钮样式。",
-        descriptionEn: "Button style variant.",
+        type: '"primary" | "secondary" | "ghost" | "destructive" | "link" | "accent"',
+        defaultValue: '"secondary"',
+        descriptionZh: "按钮语义样式。",
+        descriptionEn: "Button semantic variant.",
       },
     ],
     renderDemo: (locale) => (
@@ -1476,6 +1427,13 @@ export function Example() {
         descriptionEn: "Current async button state.",
       },
       {
+        name: "variant",
+        type: '"primary" | "secondary" | "accent" | "destructive"',
+        defaultValue: '"primary"',
+        descriptionZh: "按钮语义变体，与 ToneButton / ToneSplitButton 像素齐整。",
+        descriptionEn: "Semantic button variant aligned with ToneButton and ToneSplitButton.",
+      },
+      {
         name: "idleLabel",
         type: "string",
         descriptionZh: "默认状态文案。",
@@ -1521,10 +1479,10 @@ export function Example() {
       },
       {
         name: "variant",
-        type: '"default" | "outline" | "ghost"',
+        type: '"default" | "outline"',
         defaultValue: '"default"',
-        descriptionZh: "外观变体。",
-        descriptionEn: "Visual variant.",
+        descriptionZh: "透明宿主（default）或独立描边（outline），按下态统一液态玻璃胶囊。",
+        descriptionEn: "Transparent host (default) or bordered (outline) with liquid active pill.",
       },
     ],
     renderDemo: (locale) => <ToggleDemo locale={locale} />,
@@ -1627,15 +1585,8 @@ export function Example() {
         name: "orientation",
         type: '"horizontal" | "vertical"',
         defaultValue: '"horizontal"',
-        descriptionZh: "工具栏布局方向。",
-        descriptionEn: "Toolbar orientation.",
-      },
-      {
-        name: "surface",
-        type: '"glass" | "solid"',
-        defaultValue: '"glass"',
-        descriptionZh: "浮层玻璃（默认）或无障碍实色表面。",
-        descriptionEn: "Overlay Glass (default) or accessible solid surface.",
+        descriptionZh: "工具栏布局方向（不透明纸面宿主 + 液态玻璃激活胶囊）。",
+        descriptionEn: "Toolbar orientation with opaque paper host and liquid active pills.",
       },
     ],
     renderDemo: (locale) => <ToolbarDemo locale={locale} />,
@@ -1671,7 +1622,10 @@ export function Example() {
 export function Example() {
   return (
     <div className="w-full max-w-sm">
-      <ToneAspectRatio ratio={16 / 9} className="overflow-hidden rounded-xl border">
+      <ToneAspectRatio
+        ratio={16 / 9}
+        className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]"
+      >
         <div className="flex h-full items-center justify-center font-mono text-sm">
           16 : 9
         </div>
@@ -1723,7 +1677,7 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneScrollArea className="h-44 w-full max-w-xs rounded-lg border p-3">
+    <ToneScrollArea className="h-44 w-full max-w-xs rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3">
       {Array.from({ length: 10 }, (_, i) => (
         <div key={i} className="py-1.5 text-sm">Release v12.{10 - i}.0</div>
       ))}
@@ -1819,21 +1773,23 @@ export function Example() {
         </div>
       );
     },
-    renderThumbnail: () => (
+    renderThumbnail: (locale) => (
       <div className="relative h-[88px] w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 font-mono text-[13px] leading-snug">
         <div className="flex justify-between py-0.5 text-[var(--tone-ink)]">
           <span>v12.0.4</span>
-          <span className="text-[var(--tone-accent-ink)]">latest</span>
+          <span className="text-[var(--tone-accent-ink)]">
+            {locale === "zh" ? "最新" : "latest"}
+          </span>
         </div>
         <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
           <span>v12.0.3</span>
-          <span>2d</span>
+          <span>{locale === "zh" ? "2天前" : "2d"}</span>
         </div>
-        <div className="flex justify-between py-0.5 text-[var(--tone-ink-faint)]">
+        <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
           <span>v12.0.2</span>
-          <span>4d</span>
+          <span>{locale === "zh" ? "4天前" : "4d"}</span>
         </div>
-        <span className="absolute top-2 right-1 h-8 w-1 rounded-full bg-[var(--tone-ink-faint)]/65" />
+        <span className="absolute top-2 right-1 h-8 w-1 rounded-full bg-[var(--tone-border-strong)]" />
       </div>
     ),
   },
@@ -1922,10 +1878,10 @@ export function Example() {
       },
       {
         name: "variant",
-        type: '"primary" | "secondary" | "outline" | "destructive" | "glass"',
+        type: '"primary" | "secondary" | "destructive" | "accent"',
         defaultValue: '"primary"',
-        descriptionZh: "外观变体。",
-        descriptionEn: "Visual style variant.",
+        descriptionZh: "语义外观变体。",
+        descriptionEn: "Semantic visual variant.",
       },
       {
         name: "size",
@@ -2128,10 +2084,10 @@ export function Example() {
   return (
     <ToneCarousel loop slidesPerView={1}>
       <ToneCarouselSlide>
-        <div className="rounded-xl border p-6">Slide 01</div>
+        <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-6">Slide 01</div>
       </ToneCarouselSlide>
       <ToneCarouselSlide>
-        <div className="rounded-xl border p-6">Slide 02</div>
+        <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-6">Slide 02</div>
       </ToneCarouselSlide>
     </ToneCarousel>
   );

@@ -69,6 +69,22 @@ interface BundleOptions {
   trailer?: string;
 }
 
+const TONE_PRIMITIVE_HEADER = "/* @tone-ui-primitive */";
+
+function injectTonePrimitiveMarker(source: string): string {
+  if (/\/\*\s*@tone-ui-primitive\s*\*\//.test(source)) return source;
+  if (source.startsWith('"use client";\r\n')) {
+    return `"use client";\r\n${TONE_PRIMITIVE_HEADER}\r\n${source.slice('"use client";\r\n'.length)}`;
+  }
+  if (source.startsWith('"use client";\n')) {
+    return `"use client";\n${TONE_PRIMITIVE_HEADER}\n${source.slice('"use client";\n'.length)}`;
+  }
+  if (source.startsWith("'use client';\n")) {
+    return `'use client';\n${TONE_PRIMITIVE_HEADER}\n${source.slice("'use client';\n".length)}`;
+  }
+  return `${TONE_PRIMITIVE_HEADER}\n${source}`;
+}
+
 const LIQUID_GLASS_VENDOR_DIR = "__removed_liquid_glass__";
 
 const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
@@ -1521,7 +1537,7 @@ function transformSliceToAtomic(
     }
   }
 
-  const parts: string[] = ['"use client";'];
+  const parts: string[] = ['"use client";', TONE_PRIMITIVE_HEADER];
   const importBlock = formatMergedImports(importBuckets);
   if (importBlock) {
     parts.push(importBlock);
@@ -1566,6 +1582,7 @@ export function buildTonePrimitivesCompatBarrel(
 
   const lines = [
     '"use client";',
+    TONE_PRIMITIVE_HEADER,
     "",
     "// Tone UI compatibility barrel — re-exports canonical atomic modules (zero Context duplication).",
     ...allEntries.map((entry) => `export * from "${entry.importPath}";`),
@@ -1591,6 +1608,7 @@ export function buildToneExtensionsCompatBarrel(canonicalOrigin: string): {
   const slices = ["patterns", "charts", "ai", "mobile", "shells", "fluid", "editorial"] as const;
   const lines = [
     '"use client";',
+    TONE_PRIMITIVE_HEADER,
     "",
     "// Tone UI extensions compatibility barrel — re-exports canonical atomic slices (zero Context duplication).",
     ...slices.map((slice) => `export * from "@/components/tone/${slice}";`),
@@ -1630,9 +1648,9 @@ export function buildToneModularSlicesFromModules(
 
   return {
     glass: {
-      title: "Tone UI Pure CSS Refined Glass & Tactile Surfaces",
+      title: "Tone UI Pure CSS Overlay-Only Glass & Tactile Surfaces",
       description:
-        "Pure CSS refined translucent glass primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, ToneGlassSwap, ToneGlassReveal, ToneSpatialStage, ToneSpatialPin, ToneSlideToConfirm, ToneActionButton) using native browser backdrop-filter, calibrated 1px specular rims, and solid accessibility fallback.",
+        "Strict overlay-only pure CSS glass primitives (ToneGlass, ToneGlassPill, ToneProgressiveBlur, ToneScrollHeader, ToneGlassSwap, ToneGlassReveal, ToneSpatialStage, ToneSpatialPin, ToneSlideToConfirm) using .tone-glass-bar and .tone-glass-floating tiers, calibrated 1px specular rims, and global data-tone-surface='solid' fallback.",
       layer: "L2",
       type: "registry:ui",
       path: "components/tone/glass.tsx",
@@ -1668,7 +1686,7 @@ export function buildToneModularSlicesFromModules(
     icons: {
       title: "Tone UI Unified 1.5px Icons & 24 Animated SVG Icons",
       description:
-        "Optical 1.5px icon primitives (ToneIcon, TONE_ICON_STROKE, TONE_ICON_SIZES, TONE_NATIVE_ICON_MAP) plus 24 reduced-motion-aware spring SVG icons (ToneAnimatedIcon, TONE_ANIMATED_ICONS, ToneIcon*).",
+        "Optical 1.5px icon primitives (ToneIcon, ToneStatusIcon, TONE_ICON_STROKE, TONE_ICON_SIZES, TONE_NATIVE_ICON_MAP, TONE_STATUS_ICON_MAP) plus 24 reduced-motion-aware spring SVG icons (ToneAnimatedIcon, TONE_ANIMATED_ICONS, ToneIcon*).",
       layer: "L0",
       type: "registry:ui",
       path: "components/tone/icons.tsx",
@@ -1788,7 +1806,7 @@ export function buildToneModularSlicesFromModules(
     blocks: {
       title: "Tone UI Production Business Blocks",
       description:
-        "Ten end-to-end data-driven production business templates: Auth Glass, Settings Workspace, AI Workspace, Analytics Dashboard, Editorial Portal, Agent Studio, Issue Workspace, Billing & Team, Onboarding Wizard, and Knowledge Docs.",
+        "Ten end-to-end data-driven production business templates: Auth Card, Settings Workspace, AI Workspace, Analytics Dashboard, Editorial Portal, Agent Studio, Issue Workspace, Billing & Team, Onboarding Wizard, and Knowledge Docs.",
       layer: "L4",
       type: "registry:block",
       fileType: "registry:component",
@@ -1805,12 +1823,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   accordion: {
     title: "Tone UI Accordion",
     description:
-      "Accessible Base UI accordion primitive (ToneAccordion / Accordion) with spring chevron rotation and smooth panel height animation.",
+      "Accessible Base UI accordion primitive (ToneAccordion / Accordion) locked to a single quiet hairline flush layout with spring chevron rotation and zero-reflow collapse.",
   },
   alert: {
     title: "Tone UI Alert",
     description:
-      "Inline semantic alert banner (ToneAlert / Alert) with restrained neutral, info, success, warning, destructive, and ai tints.",
+      "Inline semantic alert (ToneAlert / Alert) on calm warm-sand neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons across neutral, info, success, warning, destructive, and ai tones.",
   },
   "animated-list": {
     title: "Tone UI Animated List",
@@ -1830,7 +1848,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   badge: {
     title: "Tone UI Badge",
     description:
-      "Zero-candy status and metadata badge (ToneBadge / Badge) with borderless plain dot mode and calibrated semantic tones.",
+      "Chromeless 1.5px iconic stroke status indicator and warm-sand neutral metadata chip (ToneBadge / Badge) across 7 pure semantic tones (neutral, accent, info, success, warning, destructive, ai) — zero pastel boxes, zero legacy status dots.",
   },
   banner: {
     title: "Tone UI Banner",
@@ -1845,12 +1863,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   button: {
     title: "Tone UI Button",
     description:
-      "Tactile Base UI button primitive (ToneButton / Button) with monochrome architectural default, destructive/outline/secondary/ghost/link variants, opt-in pure CSS refined glass surface, width-locked loading state, and press feedback.",
+      "Tactile Base UI button primitive (ToneButton / Button) locked to 6 semantic variants (primary, secondary, ghost, destructive, link, accent) with optical bevel, width-locked loading state, and asymmetric press feedback.",
   },
   "button-group": {
     title: "Tone UI Button Group",
     description:
-      "Unified single-body button group (ToneButtonGroup / ButtonGroup) with attached capsule geometry, crisp 1px internal hairline dividers, opt-in refined glass chrome, and active selection state.",
+      "Unified opaque button group (ToneButtonGroup / ButtonGroup) with crisp 1px internal hairline dividers, rectangular concentric corners, and liquid-droplet active selection state.",
   },
   calendar: {
     title: "Tone UI Calendar",
@@ -1860,12 +1878,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   callout: {
     title: "Tone UI Callout",
     description:
-      "Semantic knowledge-base callout block (ToneCallout / Callout) supporting note, tip, important, warning, caution, and quote tones with optional collapsible disclosure.",
+      "Semantic notice callout block (ToneCallout / Callout) on calm warm-sand neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons and optional zero-reflow collapse across neutral, info, success, warning, destructive, and ai tones.",
   },
   card: {
     title: "Tone UI Card",
     description:
-      'Razor-clean architectural neutral panel card by default plus opt-in pure CSS refined glass variant="glass" with calibrated 1px specular rim and concentric radius host support (ToneCard / Card).',
+      "Architectural Sand paper card (ToneCard / Card) locked to default and subtle opaque surfaces with canonical .tone-card styling (16px radius-lg, dark top specular highlight, and automatic nested-card self-healing).",
   },
   carousel: {
     title: "Tone UI Carousel",
@@ -2000,7 +2018,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   input: {
     title: "Tone UI Input",
     description:
-      'Architectural text input primitive (ToneInput / Input) with crisp neutral default plus opt-in surface="glass" refined translucent finish, auto-measured trailing adornments, clear button, password toggle, and validation shake.',
+      "Architectural text input primitive (ToneInput / Input) on the unified opaque recessed trough surface (.tone-field-surface) with optional ghost inline mode, auto-measured trailing adornments, clear button, password toggle, and validation shake.",
   },
   "input-group": {
     title: "Tone UI Input Group",
@@ -2144,12 +2162,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   "segmented-control": {
     title: "Tone UI Segmented Control",
     description:
-      "Tactile segmented radio control (ToneSegmentedControl / SegmentedControl) with spring-driven sliding active thumb and calibrated monochrome track.",
+      "Zero-track airy liquid droplet glass segmented control (ToneSegmentedControl / SegmentedControl) with spring-driven crystal pill, drag-to-scrub physics, pointer specular glint, and global solid degradation.",
   },
   select: {
     title: "Tone UI Select",
     description:
-      "Accessible Base UI select control (ToneSelect / Select) with crisp architectural trigger, pure CSS refined glass popup menu, and mobile sheet fallback.",
+      "Accessible Base UI select control (ToneSelect / Select) pairing the unified opaque recessed trigger (.tone-field-surface) with a floating glass popup menu (.tone-glass-floating) and mobile sheet fallback.",
   },
   separator: {
     title: "Tone UI Separator",
@@ -2227,7 +2245,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   tabs: {
     title: "Tone UI Tabs",
     description:
-      "Accessible Base UI tabs (ToneTabs / Tabs) with zero-jitter underline layout and spring-driven sliding active indicator.",
+      "Accessible Base UI tabs (ToneTabs / Tabs) locked to the sole zero-track airy liquid droplet glass active capsule with spring-driven sliding indicator and global solid fallback.",
   },
   "tag-input": {
     title: "Tone UI Tag Input",
@@ -2257,7 +2275,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   toc: {
     title: "Tone UI Table of Contents",
     description:
-      "ScrollSpy in-page table of contents (ToneToc / Toc) with rail and floating variants, active spring indicator, auto heading scan, and sticky mobile glass drawer trigger.",
+      "ScrollSpy in-page table of contents (ToneToc / Toc) with quiet hairline rail navigation (.tone-nav-item-active), active spring indicator, auto heading scan, and sticky mobile glass drawer trigger.",
   },
   toaster: {
     title: "Tone UI Toaster",
@@ -2423,7 +2441,7 @@ export function buildToneUiComponentItems(
       path: "lib/tone-cn.ts",
       dependencies: collectExternalPackageDeps(cnSource, "cn.ts"),
       registryDependencies: [],
-      content: cnSource,
+      content: injectTonePrimitiveMarker(cnSource),
     };
   }
 
@@ -2603,6 +2621,8 @@ export function buildToneUiComponentItems(
     for (const rep of replacements) {
       content = content.slice(0, rep.start) + rep.text + content.slice(rep.end);
     }
+
+    content = injectTonePrimitiveMarker(content);
 
     const meta = TONE_UI_COMPONENT_META[name] ?? {
       title: formatComponentTitle(name),
@@ -3034,7 +3054,7 @@ export function buildToneSubcomponentItems(
       for (const ns of keptNamed) addNamedSpec(bucket, ns);
     }
 
-    const parts: string[] = ['"use client";'];
+    const parts: string[] = ['"use client";', TONE_PRIMITIVE_HEADER];
     const importBlock = formatMergedImports(importBuckets);
     if (importBlock) parts.push(importBlock);
     parts.push(bodyChunks.join("\n\n"));

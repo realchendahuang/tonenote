@@ -166,12 +166,10 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
 
   return (
     <div
+      data-slot="card"
       data-tone-index-bar="true"
       style={{ height, fontFamily: "var(--tone-font-sans)" }}
-      className={toneCn(
-        "relative w-full min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-        className
-      )}
+      className={toneCn("tone-card relative w-full min-w-0 overflow-hidden", className)}
     >
       {/* Scrollable grouped list */}
       <div
@@ -212,7 +210,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                     >
                       <span className="min-w-0 truncate font-medium">{item.label}</span>
                       {item.meta && (
-                        <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                        <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                           {item.meta}
                         </span>
                       )}
@@ -242,10 +240,11 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
             <button
               key={sec.index}
               type="button"
+              data-slot="index-bar-key"
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => jumpToIndex(sec.index, true)}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-[length:var(--tone-text-xs)] font-semibold transition-colors",
+                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] [corner-shape:round] text-[length:var(--tone-text-xs)] font-semibold transition-colors",
                 isCurrent
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"

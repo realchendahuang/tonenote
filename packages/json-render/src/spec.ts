@@ -71,7 +71,40 @@ export type ToneSpecPatch =
   | { readonly op: "replace"; readonly path: string; readonly value: unknown }
   | { readonly op: "remove"; readonly path: string };
 
+export const MAX_SPEC_DEPTH = 32;
+export const MAX_RENDER_NODES = 500;
+
 const FORBIDDEN_POINTER_SEGMENTS = new Set(["__proto__", "constructor", "prototype"]);
+
+export function isForbiddenObjectKey(key: string): boolean {
+  return FORBIDDEN_POINTER_SEGMENTS.has(key);
+}
+
+/**
+ * Recursively strips prototype-pollution keys (`__proto__`, `constructor`, `prototype`)
+ * and caps nesting depth when cloning untrusted JSON values (e.g. `spec.state`, JSON patches).
+ */
+export function sanitizePlainValue(
+  value: unknown,
+  depth = 0,
+  maxDepth: number = MAX_SPEC_DEPTH
+): unknown {
+  if (depth > maxDepth) {
+    throw new Error(`Maximum JSON nesting depth exceeded (limit: ${maxDepth}).`);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizePlainValue(item, depth + 1, maxDepth));
+  }
+  if (isPlainObject(value)) {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value)) {
+      if (FORBIDDEN_POINTER_SEGMENTS.has(key)) continue;
+      out[key] = sanitizePlainValue(value[key], depth + 1, maxDepth);
+    }
+    return out;
+  }
+  return value;
+}
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -318,27 +351,29 @@ function isNumericComparable(left: unknown, right: unknown): left is number {
  */
 export function evaluateVisibility(
   condition: VisibilityCondition | undefined,
-  state: Record<string, unknown>
+  state: Record<string, unknown>,
+  depth = 0
 ): boolean {
+  if (depth > MAX_SPEC_DEPTH) return false;
   if (condition === undefined) return true;
   if (typeof condition === "boolean") return condition;
   if (Array.isArray(condition)) {
-    return condition.every((item) => evaluateVisibility(item, state));
+    return condition.every((item) => evaluateVisibility(item, state, depth + 1));
   }
   if (!isPlainObject(condition)) return false;
 
   if ("$and" in condition && Array.isArray(condition.$and)) {
     return (condition.$and as readonly VisibilityCondition[]).every((item) =>
-      evaluateVisibility(item, state)
+      evaluateVisibility(item, state, depth + 1)
     );
   }
   if ("$or" in condition && Array.isArray(condition.$or)) {
     return (condition.$or as readonly VisibilityCondition[]).some((item) =>
-      evaluateVisibility(item, state)
+      evaluateVisibility(item, state, depth + 1)
     );
   }
   if ("$not" in condition) {
-    return !evaluateVisibility(condition.$not as VisibilityCondition, state);
+    return !evaluateVisibility(condition.$not as VisibilityCondition, state, depth + 1);
   }
 
   if ("$state" in condition && typeof condition.$state === "string") {
@@ -413,8 +448,14 @@ function interpolateTemplate(template: string, state: Record<string, unknown>): 
 export function resolveDynamicValue(
   value: unknown,
   state: Record<string, unknown>,
-  eventPayload?: Record<string, unknown>
+  eventPayload?: Record<string, unknown>,
+  depth = 0
 ): unknown {
+  if (depth > MAX_SPEC_DEPTH) {
+    throw new Error(
+      `Maximum dynamic expression nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}).`
+    );
+  }
   if (isStateRef(value)) {
     return getByPointer(state, value.$state);
   }
@@ -428,16 +469,19 @@ export function resolveDynamicValue(
     return interpolateTemplate(value.$template, state);
   }
   if (isCondExpr(value)) {
-    const branch = evaluateVisibility(value.$cond, state) ? value.$then : value.$else;
-    return resolveDynamicValue(branch, state, eventPayload);
+    const branch = evaluateVisibility(value.$cond, state, depth + 1) ? value.$then : value.$else;
+    return resolveDynamicValue(branch, state, eventPayload, depth + 1);
   }
   if (Array.isArray(value)) {
-    return value.map((item) => resolveDynamicValue(item, state, eventPayload));
+    return value.map((item) => resolveDynamicValue(item, state, eventPayload, depth + 1));
   }
   if (isPlainObject(value)) {
     const resolved: Record<string, unknown> = {};
-    for (const [key, entry] of Object.entries(value)) {
-      resolved[key] = resolveDynamicValue(entry, state, eventPayload);
+    for (const key of Object.keys(value)) {
+      if (FORBIDDEN_POINTER_SEGMENTS.has(key)) {
+        throw new Error(`Forbidden object key "${key}" is blocked during dynamic resolution.`);
+      }
+      resolved[key] = resolveDynamicValue(value[key], state, eventPayload, depth + 1);
     }
     return resolved;
   }
@@ -529,14 +573,16 @@ export function applySpecPatch(spec: ToneSpec, patch: ToneSpecPatch): ToneSpec {
     if (!isPlainObject(patch.value)) {
       throw new Error("Root spec patch value must be an object.");
     }
-    return { ...(patch.value as unknown as ToneSpec) };
+    return sanitizePlainValue(patch.value) as ToneSpec;
   }
 
   if (patch.op === "add") {
-    return addAtSegments(spec, segments, 0, patch.value) as ToneSpec;
+    const safeValue = sanitizePlainValue(patch.value);
+    return addAtSegments(spec, segments, 0, safeValue) as ToneSpec;
   }
   if (patch.op === "replace") {
-    return replaceAtSegments(spec, segments, 0, patch.value) as ToneSpec;
+    const safeValue = sanitizePlainValue(patch.value);
+    return replaceAtSegments(spec, segments, 0, safeValue) as ToneSpec;
   }
   if (patch.op === "remove") {
     return removeAtSegments(spec, segments, 0) as ToneSpec;

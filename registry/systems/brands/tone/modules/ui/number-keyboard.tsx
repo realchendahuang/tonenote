@@ -1,12 +1,17 @@
 "use client";
 
 import { ChevronDown, Delete } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { resolveToneTransition, TONE_DURATIONS, TONE_EASE_DRAWER } from "../motion-tokens";
+import {
+  resolveToneTransition,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_SPRING_FLUID,
+} from "../motion-tokens";
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCollapse } from "./presence";
 
@@ -92,6 +97,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       { duration: TONE_DURATIONS.control, ease: TONE_EASE_DRAWER },
       motionMode
     );
+    const keyShuffleTx = resolveToneTransition(TONE_SPRING_FLUID, motionMode);
+    const keypadGroupId = React.useId();
 
     const [digits, setDigits] = React.useState<string[]>(() => [...NUM_KBD_BASE_DIGITS]);
     const holdTimeoutRef = React.useRef<number | null>(null);
@@ -143,7 +150,7 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
     };
 
     const keyCls =
-      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[20px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none active:bg-[var(--tone-bg-active)]";
+      "tone-focus tone-tap-highlight-none tone-pressable tone-tabular flex h-12 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[length:var(--tone-text-xl)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] select-none active:bg-[var(--tone-bg-active)]";
 
     const resolvedConfirm = confirmLabel ?? (isZh ? "完成" : "Done");
     const firstNine = digits.slice(0, 9);
@@ -186,38 +193,142 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
         )}
 
         {mode === "sidebar" ? (
-          <div className="grid grid-cols-4 gap-1.5">
-            <div className="col-span-3 grid grid-cols-3 gap-1.5">
-              {firstNine.map((d) => (
-                <button key={d} type="button" onClick={() => handleKeyPress(d)} className={keyCls}>
-                  {d}
-                </button>
-              ))}
-              {extraKey ? (
-                <>
-                  <button
+          <LayoutGroup id={keypadGroupId}>
+            <div className="grid grid-cols-4 gap-1.5">
+              <div className="col-span-3 grid grid-cols-3 gap-1.5">
+                {firstNine.map((d) => (
+                  <motion.button
+                    key={d}
+                    layout={!reduced ? "position" : false}
+                    transition={keyShuffleTx}
+                    type="button"
+                    onClick={() => handleKeyPress(d)}
+                    className={keyCls}
+                  >
+                    {d}
+                  </motion.button>
+                ))}
+                {extraKey ? (
+                  <>
+                    <motion.button
+                      key={lastDigit}
+                      layout={!reduced ? "position" : false}
+                      transition={keyShuffleTx}
+                      type="button"
+                      onClick={() => handleKeyPress(lastDigit)}
+                      className={toneCn(keyCls, "col-span-2")}
+                    >
+                      {lastDigit}
+                    </motion.button>
+                    <button
+                      type="button"
+                      onClick={() => handleKeyPress(extraKey)}
+                      className={keyCls}
+                    >
+                      {extraKey}
+                    </button>
+                  </>
+                ) : (
+                  <motion.button
+                    key={lastDigit}
+                    layout={!reduced ? "position" : false}
+                    transition={keyShuffleTx}
                     type="button"
                     onClick={() => handleKeyPress(lastDigit)}
-                    className={toneCn(keyCls, "col-span-2")}
+                    className={toneCn(keyCls, "col-span-3")}
                   >
                     {lastDigit}
-                  </button>
-                  <button type="button" onClick={() => handleKeyPress(extraKey)} className={keyCls}>
-                    {extraKey}
-                  </button>
-                </>
-              ) : (
+                  </motion.button>
+                )}
+              </div>
+
+              <div className="col-span-1 flex flex-col gap-1.5">
                 <button
                   type="button"
-                  onClick={() => handleKeyPress(lastDigit)}
-                  className={toneCn(keyCls, "col-span-3")}
+                  aria-label={isZh ? "删除" : "Delete"}
+                  onPointerDown={handleDeleteStart}
+                  onPointerUp={clearHoldTimers}
+                  onPointerLeave={clearHoldTimers}
+                  onPointerCancel={clearHoldTimers}
+                  className={toneCn(
+                    keyCls,
+                    "h-12 bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]"
+                  )}
                 >
-                  {lastDigit}
+                  <Delete size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
-              )}
+                <button
+                  type="button"
+                  disabled={confirmDisabled}
+                  onClick={() => {
+                    if (confirmDisabled) return;
+                    fireFeedback("impact-light");
+                    onConfirm?.();
+                  }}
+                  className={toneCn(
+                    "tone-focus tone-tap-highlight-none tone-pressable tone-bevel-cta flex flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-transparent bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)]",
+                    confirmDisabled && "cursor-not-allowed opacity-45"
+                  )}
+                >
+                  {resolvedConfirm}
+                </button>
+              </div>
             </div>
-
-            <div className="col-span-1 flex flex-col gap-1.5">
+          </LayoutGroup>
+        ) : (
+          <LayoutGroup id={keypadGroupId}>
+            <div className="grid grid-cols-3 gap-1.5">
+              {firstNine.map((d) => (
+                <motion.button
+                  key={d}
+                  layout={!reduced ? "position" : false}
+                  transition={keyShuffleTx}
+                  type="button"
+                  onClick={() => handleKeyPress(d)}
+                  className={keyCls}
+                >
+                  {d}
+                </motion.button>
+              ))}
+              {extraKey ? (
+                <button
+                  type="button"
+                  onClick={() => handleKeyPress(extraKey)}
+                  className={toneCn(
+                    keyCls,
+                    "bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)]"
+                  )}
+                >
+                  {extraKey}
+                </button>
+              ) : onClose ? (
+                <button
+                  type="button"
+                  aria-label={isZh ? "收起键盘" : "Hide keyboard"}
+                  onClick={() => {
+                    fireFeedback("selection");
+                    onClose();
+                  }}
+                  className={toneCn(
+                    keyCls,
+                    "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  )}
+                >
+                  <ChevronDown size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              ) : (
+                <span aria-hidden="true" className="h-12" />
+              )}
+              <motion.button
+                key={lastDigit}
+                layout={!reduced ? "position" : false}
+                transition={keyShuffleTx}
+                type="button"
+                onClick={() => handleKeyPress(lastDigit)}
+                className={keyCls}
+              >
+                {lastDigit}
+              </motion.button>
               <button
                 type="button"
                 aria-label={isZh ? "删除" : "Delete"}
@@ -227,82 +338,13 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                 onPointerCancel={clearHoldTimers}
                 className={toneCn(
                   keyCls,
-                  "h-12 bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]"
+                  "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)]"
                 )}
               >
                 <Delete size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>
-              <button
-                type="button"
-                disabled={confirmDisabled}
-                onClick={() => {
-                  if (confirmDisabled) return;
-                  fireFeedback("impact-light");
-                  onConfirm?.();
-                }}
-                className={toneCn(
-                  "tone-focus tone-tap-highlight-none tone-pressable flex flex-1 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]",
-                  confirmDisabled && "cursor-not-allowed opacity-45"
-                )}
-              >
-                {resolvedConfirm}
-              </button>
             </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-3 gap-1.5">
-            {firstNine.map((d) => (
-              <button key={d} type="button" onClick={() => handleKeyPress(d)} className={keyCls}>
-                {d}
-              </button>
-            ))}
-            {extraKey ? (
-              <button
-                type="button"
-                onClick={() => handleKeyPress(extraKey)}
-                className={toneCn(
-                  keyCls,
-                  "bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)]"
-                )}
-              >
-                {extraKey}
-              </button>
-            ) : onClose ? (
-              <button
-                type="button"
-                aria-label={isZh ? "收起键盘" : "Hide keyboard"}
-                onClick={() => {
-                  fireFeedback("selection");
-                  onClose();
-                }}
-                className={toneCn(
-                  keyCls,
-                  "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                )}
-              >
-                <ChevronDown size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-            ) : (
-              <span aria-hidden="true" className="h-12" />
-            )}
-            <button type="button" onClick={() => handleKeyPress(lastDigit)} className={keyCls}>
-              {lastDigit}
-            </button>
-            <button
-              type="button"
-              aria-label={isZh ? "删除" : "Delete"}
-              onPointerDown={handleDeleteStart}
-              onPointerUp={clearHoldTimers}
-              onPointerLeave={clearHoldTimers}
-              onPointerCancel={clearHoldTimers}
-              className={toneCn(
-                keyCls,
-                "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)]"
-              )}
-            >
-              <Delete size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </button>
-          </div>
+          </LayoutGroup>
         )}
       </div>
     );

@@ -1,3 +1,4 @@
+import { resolveColorMixExpressions } from "../dtcg.ts";
 import { TONE_NATIVE_FALLBACKS } from "../generated/native-fallbacks.generated.ts";
 import { resolveCssVarValue } from "../token-extractor.ts";
 import {
@@ -7,6 +8,28 @@ import {
   pickNativeVar,
   type NativeTokenExportMeta,
 } from "./shared.ts";
+
+const RETIRED_OR_WEB_ONLY_WXSS_VAR_RE =
+  /^--tone-(?:corner-shape|glass-(?:substrate|vessel|lens)-|glass-(?:caustic|tint-base|card-shadow|shadow|shadow-sm|nested-recessed-bg)$|.*-local$)/;
+
+function sanitizeWxssVarValue(raw: string, map: Map<string, string>): string {
+  let val = resolveColorMixExpressions(resolveCssVarValue(raw, map)).trim();
+  // Evaluate simple calc(14px ± Npx) or max(calc(14px ± Npx), Mpx) font sizes into static px for broad Mini Program compatibility
+  const maxCalcMatch = val.match(/^max\(\s*(calc\([^)]+\))\s*,\s*([\d.]+)px\s*\)$/i);
+  if (maxCalcMatch) {
+    const calcPx = parsePxOrCalc(maxCalcMatch[1], map, Number.NaN);
+    const floorPx = parseFloat(maxCalcMatch[2]);
+    if (!Number.isNaN(calcPx) && !Number.isNaN(floorPx)) {
+      val = `${Math.max(calcPx, floorPx)}px`;
+    }
+  } else if (/^calc\(/i.test(val)) {
+    const px = parsePxOrCalc(val, map, Number.NaN);
+    if (!Number.isNaN(px)) {
+      val = `${px}px`;
+    }
+  }
+  return val;
+}
 
 /**
  * Exports a WeChat Mini Program `tone.wxss` stylesheet defining `page` CSS custom properties,
@@ -19,21 +42,9 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   const emittedLight = new Set<string>();
 
   for (const [k, raw] of model.lightVars.entries()) {
-    let val = resolveCssVarValue(raw, model.lightVars);
-    // Evaluate simple calc(14px ± Npx) or max(calc(14px ± Npx), Mpx) font sizes into static px for broad Mini Program compatibility
-    const maxCalcMatch = val.match(/^max\(\s*(calc\([^)]+\))\s*,\s*([\d.]+)px\s*\)$/i);
-    if (maxCalcMatch) {
-      const calcPx = parsePxOrCalc(maxCalcMatch[1], model.lightVars, Number.NaN);
-      const floorPx = parseFloat(maxCalcMatch[2]);
-      if (!Number.isNaN(calcPx) && !Number.isNaN(floorPx)) {
-        val = `${Math.max(calcPx, floorPx)}px`;
-      }
-    } else if (/^calc\(/i.test(val)) {
-      const px = parsePxOrCalc(val, model.lightVars, Number.NaN);
-      if (!Number.isNaN(px)) {
-        val = `${px}px`;
-      }
-    }
+    if (RETIRED_OR_WEB_ONLY_WXSS_VAR_RE.test(k)) continue;
+    const val = sanitizeWxssVarValue(raw, model.lightVars);
+    if (/superellipse\(/i.test(val)) continue;
     lightVarLines.push(`  ${k}: ${val};`);
     emittedLight.add(k);
   }
@@ -51,71 +62,58 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   ]);
   const requiredLightFallbacks: ReadonlyArray<readonly [string, string]> = [
     ...specLightFallbacks,
-    ["--tone-shadow-sm", "0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04)"],
+    ["--tone-shadow-sm", "0 1px 3px rgba(26, 26, 23, 0.06), 0 1px 2px -1px rgba(26, 26, 23, 0.04)"],
     ["--tone-ease-out", "cubic-bezier(0.23, 1, 0.32, 1)"],
     ["--tone-glass-bg", model.colors.glassBg.lightRaw],
     ["--tone-glass-bg-clear", model.colors.glassBgClear.lightRaw],
     ["--tone-glass-bg-elevated", model.colors.glassBgElevated.lightRaw],
-    ["--tone-glass-bar-bg", "rgba(255, 255, 255, 0.72)"],
-    ["--tone-glass-bar-border", "rgba(9, 9, 11, 0.07)"],
-    ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.75)"],
+    ["--tone-glass-bar-bg", model.colors.glassBarBg.lightRaw],
+    ["--tone-glass-bar-blur", `${model.glassTiers.bar.blur}px`],
+    ["--tone-glass-bar-saturate", `${Math.round(model.glassTiers.bar.saturate * 100)}%`],
+    ["--tone-glass-bar-border", model.colors.glassBarBorder.lightRaw],
+    ["--tone-glass-bar-shadow", "0 1px 0 rgba(26, 26, 23, 0.045)"],
     [
       "--tone-glass-fill",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.18) 42%, rgba(255, 255, 255, 0) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 76%, rgba(255, 255, 255, 0.18) 100%)",
     ],
     [
       "--tone-glass-fill-clear",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 76%, rgba(255, 255, 255, 0.14) 100%)",
     ],
     [
       "--tone-glass-fill-elevated",
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(255, 255, 255, 0.28) 100%)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.12) 44%, rgba(255, 255, 255, 0.02) 76%, rgba(255, 255, 255, 0.22) 100%)",
     ],
     ["--tone-glass-border", model.colors.glassBorder.lightRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.lightRaw],
     ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.22)"],
     ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.62)"],
-    ["--tone-glass-caustic", model.colors.glassCaustic.lightRaw],
-    [
-      "--tone-glass-card-shadow",
-      "0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)",
-    ],
     [
       "--tone-glass-dialog-shadow",
-      "0 20px 48px rgba(0, 0, 0, 0.105), 0 3px 10px rgba(0, 0, 0, 0.045)",
-    ],
-    ["--tone-glass-substrate-bg", model.colors.glassSubstrateBg.lightRaw],
-    ["--tone-glass-substrate-fill", "none"],
-    ["--tone-glass-substrate-blur", `${model.glassTiers.substrate.blur}px`],
-    [
-      "--tone-glass-substrate-saturate",
-      `${Math.round(model.glassTiers.substrate.saturate * 100)}%`,
-    ],
-    ["--tone-glass-substrate-border", model.colors.glassSubstrateBorder.lightRaw],
-    ["--tone-glass-substrate-shadow", "0 2px 10px -4px rgba(0, 0, 0, 0.05)"],
-    ["--tone-glass-vessel-bg", model.colors.glassVesselBg.lightRaw],
-    ["--tone-glass-vessel-fill", "none"],
-    ["--tone-glass-vessel-blur", `${model.glassTiers.vessel.blur}px`],
-    ["--tone-glass-vessel-saturate", `${Math.round(model.glassTiers.vessel.saturate * 100)}%`],
-    ["--tone-glass-vessel-border", model.colors.glassVesselBorder.lightRaw],
-    ["--tone-glass-vessel-shadow", "var(--tone-glass-card-shadow)"],
-    ["--tone-glass-lens-bg", model.colors.glassLensBg.lightRaw],
-    ["--tone-glass-lens-fill", "var(--tone-glass-fill-clear)"],
-    ["--tone-glass-lens-blur", `${model.glassTiers.lens.blur}px`],
-    ["--tone-glass-lens-saturate", `${Math.round(model.glassTiers.lens.saturate * 100)}%`],
-    ["--tone-glass-lens-border", model.colors.glassLensBorder.lightRaw],
-    [
-      "--tone-glass-lens-shadow",
-      "0 6px 18px -5px rgba(0, 0, 0, 0.095), 0 1.5px 3.5px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.94), inset 0 -1px 1.5px rgba(0, 0, 0, 0.045)",
+      "0 20px 48px rgba(26, 26, 23, 0.105), 0 3px 10px rgba(26, 26, 23, 0.045)",
     ],
     ["--tone-glass-floating-bg", model.colors.glassFloatingBg.lightRaw],
     ["--tone-glass-floating-fill", "var(--tone-glass-fill)"],
     ["--tone-glass-floating-blur", `${model.glassTiers.floating.blur}px`],
     ["--tone-glass-floating-saturate", `${Math.round(model.glassTiers.floating.saturate * 100)}%`],
     ["--tone-glass-floating-border", model.colors.glassFloatingBorder.lightRaw],
-    ["--tone-glass-floating-shadow", "var(--tone-glass-dialog-shadow)"],
+    [
+      "--tone-glass-floating-shadow",
+      "inset 0 1px 0 0 rgba(255, 255, 255, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.28), var(--tone-glass-dialog-shadow)",
+    ],
+    ["--tone-glass-pill-bg", model.colors.glassPillBg.lightRaw],
+    [
+      "--tone-glass-pill-fill",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.1) 44%, rgba(255, 255, 255, 0.02) 72%, rgba(26, 26, 23, 0.038) 100%)",
+    ],
+    ["--tone-glass-pill-blur", `${model.glassTiers.pill.blur}px`],
+    ["--tone-glass-pill-saturate", `${Math.round(model.glassTiers.pill.saturate * 100)}%`],
+    ["--tone-glass-pill-border", model.colors.glassPillBorder.lightRaw],
+    [
+      "--tone-glass-pill-shadow",
+      "0 5px 16px -4px rgba(26, 26, 23, 0.11), 0 1px 2.5px rgba(26, 26, 23, 0.06), inset 0 1.5px 2px rgba(255, 255, 255, 0.96), inset 0 -1.5px 2px rgba(26, 26, 23, 0.06)",
+    ],
     ["--tone-glass-nested-bg", model.colors.glassNestedBg.lightRaw],
-    ["--tone-glass-nested-recessed-bg", model.colors.glassNestedRecessedBg.lightRaw],
     ["--tone-glass-nested-border", model.colors.glassNestedBorder.lightRaw],
     [
       "--tone-glass-blur",
@@ -131,16 +129,6 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
       pickNativeVar(model.lightVars, "--tone-glass-brightness") ?? "1.02",
     ],
     ["--tone-glass-contrast", pickNativeVar(model.lightVars, "--tone-glass-contrast") ?? "1.01"],
-    [
-      "--tone-glass-shadow",
-      pickNativeVar(model.lightVars, "--tone-glass-shadow") ??
-        "0 10px 30px -10px rgba(9, 9, 11, 0.09), 0 2px 8px -2px rgba(9, 9, 11, 0.04), inset 0 0.5px 0 rgba(255, 255, 255, 0.55), inset 0 -0.5px 0 rgba(255, 255, 255, 0.28)",
-    ],
-    [
-      "--tone-glass-shadow-sm",
-      pickNativeVar(model.lightVars, "--tone-glass-shadow-sm") ??
-        "0 2px 10px -3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.03), inset 0 0.5px 0 rgba(255, 255, 255, 0.52), inset 0 -0.5px 0 rgba(255, 255, 255, 0.24)",
-    ],
     ["--tone-radius-sm", `${model.radii.sm}px`],
     ["--tone-radius-md", `${model.radii.md}px`],
     ["--tone-radius-lg", `${model.radii.lg}px`],
@@ -245,7 +233,9 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     darkLookup.set(k, v);
   }
   for (const [k, raw] of model.darkOnlyVars.entries()) {
-    const val = resolveCssVarValue(raw, darkLookup);
+    if (RETIRED_OR_WEB_ONLY_WXSS_VAR_RE.test(k)) continue;
+    const val = sanitizeWxssVarValue(raw, darkLookup);
+    if (/superellipse\(/i.test(val)) continue;
     darkVarLines.push(`    ${k}: ${val};`);
     emittedDark.add(k);
   }
@@ -256,42 +246,45 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   ]);
   const requiredDarkFallbacks: ReadonlyArray<readonly [string, string]> = [
     ...specDarkFallbacks,
-    ["--tone-glass-bar-bg", "rgba(17, 17, 19, 0.72)"],
-    ["--tone-glass-bar-border", "rgba(255, 255, 255, 0.09)"],
-    ["--tone-glass-bar-shadow", "inset 0 -0.5px 0 rgba(255, 255, 255, 0.06)"],
+    ["--tone-glass-bar-bg", model.colors.glassBarBg.darkRaw],
+    ["--tone-glass-bar-saturate", "140%"],
+    ["--tone-glass-bar-border", model.colors.glassBarBorder.darkRaw],
+    ["--tone-glass-bar-shadow", "0 1px 0 rgba(240, 240, 236, 0.05)"],
     ["--tone-glass-fill", TONE_NATIVE_FALLBACKS.darkGlass.fill],
     ["--tone-glass-fill-clear", TONE_NATIVE_FALLBACKS.darkGlass.fillClear],
     ["--tone-glass-fill-elevated", TONE_NATIVE_FALLBACKS.darkGlass.fillElevated],
     ["--tone-glass-border", model.colors.glassBorder.darkRaw],
     ["--tone-glass-specular", model.colors.glassSpecular.darkRaw],
-    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.08)"],
-    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.2)"],
-    ["--tone-glass-caustic", model.colors.glassCaustic.darkRaw],
-    [
-      "--tone-glass-card-shadow",
-      "0 16.5px 36px rgba(0, 0, 0, 0.24), 0 26.4px 55.9px rgba(0, 0, 0, 0.16)",
-    ],
+    ["--tone-glass-specular-mid", "rgba(255, 255, 255, 0.06)"],
+    ["--tone-glass-specular-bottom", "rgba(255, 255, 255, 0.1)"],
     [
       "--tone-glass-dialog-shadow",
-      "0 20px 48px rgba(0, 0, 0, 0.34), 0 4px 12px rgba(0, 0, 0, 0.18)",
+      "0 20px 48px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.22)",
     ],
-    ["--tone-glass-substrate-bg", model.colors.glassSubstrateBg.darkRaw],
-    ["--tone-glass-substrate-fill", "none"],
-    ["--tone-glass-substrate-border", model.colors.glassSubstrateBorder.darkRaw],
-    ["--tone-glass-vessel-bg", model.colors.glassVesselBg.darkRaw],
-    ["--tone-glass-vessel-fill", "none"],
-    ["--tone-glass-vessel-border", model.colors.glassVesselBorder.darkRaw],
-    ["--tone-glass-lens-bg", model.colors.glassLensBg.darkRaw],
-    ["--tone-glass-lens-fill", "var(--tone-glass-fill-clear)"],
-    ["--tone-glass-lens-border", model.colors.glassLensBorder.darkRaw],
     ["--tone-glass-floating-bg", model.colors.glassFloatingBg.darkRaw],
     ["--tone-glass-floating-fill", "var(--tone-glass-fill)"],
+    ["--tone-glass-floating-saturate", "145%"],
     ["--tone-glass-floating-border", model.colors.glassFloatingBorder.darkRaw],
+    [
+      "--tone-glass-floating-shadow",
+      "inset 0 1px 0 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.05), var(--tone-glass-dialog-shadow)",
+    ],
+    ["--tone-glass-pill-bg", model.colors.glassPillBg.darkRaw],
+    [
+      "--tone-glass-pill-fill",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.014) 46%, rgba(0, 0, 0, 0.12) 100%)",
+    ],
+    ["--tone-glass-pill-saturate", "145%"],
+    ["--tone-glass-pill-border", model.colors.glassPillBorder.darkRaw],
+    [
+      "--tone-glass-pill-shadow",
+      "0 8px 20px -6px rgba(0, 0, 0, 0.56), 0 2px 4px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22)",
+    ],
     ["--tone-glass-nested-bg", model.colors.glassNestedBg.darkRaw],
-    ["--tone-glass-nested-recessed-bg", model.colors.glassNestedRecessedBg.darkRaw],
     ["--tone-glass-nested-border", model.colors.glassNestedBorder.darkRaw],
+    ["--tone-glass-saturate", "140%"],
     ["--tone-glass-brightness", TONE_NATIVE_FALLBACKS.darkGlass.brightness],
-    ["--tone-glass-contrast", "1.02"],
+    ["--tone-glass-contrast", "1.01"],
     ["--tone-ink-disabled", model.colors.inkDisabled.darkRaw],
     ["--tone-bg-disabled", model.colors.bgDisabled.darkRaw],
     ["--tone-chart-1", model.colors.chart1.darkRaw],
@@ -391,7 +384,7 @@ ${darkClassLines.join("\n")}
   background-color: var(--tone-bg-card);
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
-  border-radius: var(--tone-radius-xl);
+  border-radius: var(--tone-radius-lg);
 }
 
 .tone-btn-primary {
@@ -599,14 +592,13 @@ ${darkClassLines.join("\n")}
   box-shadow: none;
 }
 
-/* Full-System 4-Tier Overlay Glass Utilities (Substrate / Vessel / Lens / Floating + Graceful Opaque Fallback) */
+/* 3-Primitive Overlay Glass Utilities (Bar / Floating / Active Pill + Graceful Opaque Fallback) */
 .tone-glass,
 .tone-glass-clear,
 .tone-glass-elevated,
-.tone-glass-substrate,
-.tone-glass-vessel,
-.tone-glass-lens,
-.tone-glass-floating {
+.tone-glass-bar,
+.tone-glass-floating,
+.tone-glass-pill-active {
   position: relative;
   isolation: isolate;
   background-color: var(--tone-bg-popover);
@@ -616,43 +608,16 @@ ${darkClassLines.join("\n")}
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .tone-glass-substrate {
-    background-color: var(--tone-glass-substrate-bg);
-    background-image: var(--tone-glass-substrate-fill);
-    border-color: var(--tone-glass-substrate-border);
-    box-shadow: var(--tone-glass-substrate-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-substrate-blur))
-      saturate(var(--tone-glass-substrate-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-substrate-blur))
-      saturate(var(--tone-glass-substrate-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-  }
-
-  .tone-glass-vessel {
-    background-color: var(--tone-glass-vessel-bg);
-    background-image: var(--tone-glass-vessel-fill);
-    border-color: var(--tone-glass-vessel-border);
-    box-shadow: var(--tone-glass-vessel-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-vessel-blur))
-      saturate(var(--tone-glass-vessel-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-vessel-blur))
-      saturate(var(--tone-glass-vessel-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-  }
-
-  .tone-glass-lens {
-    background-color: var(--tone-glass-lens-bg);
-    background-image: var(--tone-glass-lens-fill);
-    border-color: var(--tone-glass-lens-border);
-    box-shadow: var(--tone-glass-lens-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-lens-blur))
-      saturate(var(--tone-glass-lens-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-lens-blur))
-      saturate(var(--tone-glass-lens-saturate)) brightness(var(--tone-glass-brightness))
-      contrast(var(--tone-glass-contrast));
+  .tone-glass-bar,
+  .tone-scroll-header[data-scrolled="true"] {
+    background-color: var(--tone-glass-bar-bg);
+    background-image: none;
+    border-color: var(--tone-glass-bar-border);
+    box-shadow: var(--tone-glass-bar-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
+      saturate(var(--tone-glass-bar-saturate, 140%));
+    backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
+      saturate(var(--tone-glass-bar-saturate, 140%));
   }
 
   .tone-glass-floating {
@@ -668,11 +633,22 @@ ${darkClassLines.join("\n")}
       contrast(var(--tone-glass-contrast));
   }
 
+  .tone-glass-pill-active {
+    background-color: var(--tone-glass-pill-bg);
+    background-image: var(--tone-glass-pill-fill);
+    border-color: var(--tone-glass-pill-border);
+    box-shadow: var(--tone-glass-pill-shadow);
+    -webkit-backdrop-filter: blur(var(--tone-glass-pill-blur, 6px))
+      saturate(var(--tone-glass-pill-saturate, 178%)) brightness(var(--tone-glass-brightness, 1));
+    backdrop-filter: blur(var(--tone-glass-pill-blur, 6px))
+      saturate(var(--tone-glass-pill-saturate, 178%)) brightness(var(--tone-glass-brightness, 1));
+  }
+
   .tone-glass {
     background-color: var(--tone-glass-bg);
     background-image: var(--tone-glass-fill);
     border-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-shadow);
+    box-shadow: var(--tone-glass-dialog-shadow);
     -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
       brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
     backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
@@ -683,7 +659,7 @@ ${darkClassLines.join("\n")}
     background-color: var(--tone-glass-bg-clear);
     background-image: var(--tone-glass-fill-clear);
     border-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-shadow);
+    box-shadow: var(--tone-glass-dialog-shadow);
     -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
       brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
     backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
@@ -694,28 +670,16 @@ ${darkClassLines.join("\n")}
     background-color: var(--tone-glass-bg-elevated);
     background-image: var(--tone-glass-fill-elevated);
     border-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-shadow);
+    box-shadow: var(--tone-glass-dialog-shadow);
     -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
       brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
     backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
       brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
   }
 
-  .tone-scroll-header[data-scrolled="true"] {
-    background-color: var(--tone-glass-bar-bg);
-    background-image: none;
-    border-bottom-color: var(--tone-glass-bar-border);
-    box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(24px) saturate(210%);
-    backdrop-filter: blur(24px) saturate(210%);
-  }
-
   .tone-glass::before,
   .tone-glass-clear::before,
   .tone-glass-elevated::before,
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
   .tone-glass-floating::before {
     content: "";
     position: absolute;
@@ -762,22 +726,20 @@ ${darkClassLines.join("\n")}
   }
 }
 
-/* Explicit Solid Surface Opt-Out (Matches Web data-tone-surface="solid") */
+/* Explicit Solid Surface Opt-Out (Matches Web data-tone-surface="solid" — Overlay Glass Only) */
 .tone-surface-solid.tone-glass,
 .tone-surface-solid.tone-glass-clear,
 .tone-surface-solid.tone-glass-elevated,
-.tone-surface-solid.tone-glass-substrate,
-.tone-surface-solid.tone-glass-vessel,
-.tone-surface-solid.tone-glass-lens,
+.tone-surface-solid.tone-glass-bar,
 .tone-surface-solid.tone-glass-floating,
+.tone-surface-solid.tone-glass-pill-active,
 .tone-surface-solid .tone-glass,
 .tone-surface-solid .tone-glass-clear,
 .tone-surface-solid .tone-glass-elevated,
-.tone-surface-solid .tone-glass-substrate,
-.tone-surface-solid .tone-glass-vessel,
-.tone-surface-solid .tone-glass-lens,
+.tone-surface-solid .tone-glass-bar,
 .tone-surface-solid .tone-glass-floating,
-.tone-surface-solid .tone-card {
+.tone-surface-solid .tone-glass-pill-active,
+.tone-surface-solid .tone-scroll-header[data-scrolled="true"] {
   background-color: var(--tone-bg-popover);
   background-image: none;
   border-color: var(--tone-border-strong);
@@ -788,34 +750,26 @@ ${darkClassLines.join("\n")}
 .tone-surface-solid.tone-glass::before,
 .tone-surface-solid.tone-glass-clear::before,
 .tone-surface-solid.tone-glass-elevated::before,
-.tone-surface-solid.tone-glass-substrate::before,
-.tone-surface-solid.tone-glass-vessel::before,
-.tone-surface-solid.tone-glass-lens::before,
 .tone-surface-solid.tone-glass-floating::before,
 .tone-surface-solid .tone-glass::before,
 .tone-surface-solid .tone-glass-clear::before,
 .tone-surface-solid .tone-glass-elevated::before,
-.tone-surface-solid .tone-glass-substrate::before,
-.tone-surface-solid .tone-glass-vessel::before,
-.tone-surface-solid .tone-glass-lens::before,
 .tone-surface-solid .tone-glass-floating::before {
   display: none;
 }
 
-/* High-Contrast Accessibility Mode */
-@media (prefers-contrast: more) {
-  .tone-card,
+/* Reduced Transparency & High-Contrast Accessibility Mode */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tone-glass,
   .tone-glass-clear,
   .tone-glass-elevated,
-  .tone-glass-substrate,
-  .tone-glass-vessel,
-  .tone-glass-lens,
+  .tone-glass-bar,
   .tone-glass-floating,
+  .tone-glass-pill-active,
   .tone-scroll-header[data-scrolled="true"] {
     background-color: var(--tone-bg-popover);
     background-image: none;
-    border-color: var(--tone-ink);
+    border-color: var(--tone-border-strong);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -831,9 +785,6 @@ ${darkClassLines.join("\n")}
   .tone-glass::before,
   .tone-glass-clear::before,
   .tone-glass-elevated::before,
-  .tone-glass-substrate::before,
-  .tone-glass-vessel::before,
-  .tone-glass-lens::before,
   .tone-glass-floating::before {
     display: none;
   }
@@ -855,10 +806,8 @@ ${darkClassLines.join("\n")}
   .tone-glass,
   .tone-glass-clear,
   .tone-glass-elevated,
-  .tone-glass-substrate,
-  .tone-glass-vessel,
-  .tone-glass-lens,
   .tone-glass-floating,
+  .tone-glass-pill-active,
   .tone-card {
     background-color: #ffffff;
     background-image: none;
@@ -867,6 +816,7 @@ ${darkClassLines.join("\n")}
     backdrop-filter: none;
   }
 
+  .tone-glass-bar,
   .tone-scroll-header,
   .tone-progressive-blur-top,
   .tone-progressive-blur-bottom,

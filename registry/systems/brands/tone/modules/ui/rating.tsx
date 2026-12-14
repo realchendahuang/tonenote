@@ -554,7 +554,7 @@ export const ToneRating = React.forwardRef<HTMLDivElement, ToneRatingProps>(func
                   direction={direction}
                   reduced={reduced}
                 />
-                <span className="font-normal text-[var(--tone-ink-faint)]">&nbsp;/ {safeMax}</span>
+                <span className="font-normal text-[var(--tone-ink-muted)]">&nbsp;/ {safeMax}</span>
               </span>
             )}
             {labels && (

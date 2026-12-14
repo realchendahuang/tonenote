@@ -9,7 +9,7 @@ import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneBasePortal } from "../portal";
-import { useToneLocale, useToneMotionTransition, ToneGlassSurfaceContext } from "../runtime";
+import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionTransition } from "../runtime";
 
 export interface ToneNavigationLinkItem {
   title: string;
@@ -102,7 +102,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                   <BaseNavigationMenu.Item key={item.id} value={item.id}>
                     <BaseNavigationMenu.Trigger
                       onMouseEnter={() => setHoveredId(item.id)}
-                      className="tone-pressable tone-focus group relative inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-hover)] data-[popup-open]:text-[var(--tone-ink)]"
+                      className="tone-pressable tone-focus group relative inline-flex h-[var(--tone-control-h-sm)] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[popup-open]:bg-[var(--tone-bg-selected)] data-[popup-open]:text-[var(--tone-ink)]"
                     >
                       {isHovered && (
                         <motion.span
@@ -174,7 +174,6 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
             <BaseNavigationMenu.Portal container={portal.container}>
               <div
                 data-tone-portal-layer="true"
-                data-tone-glass-skip=""
                 {...portal.attrs}
                 className={portal.className || undefined}
                 style={{
@@ -185,29 +184,20 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                 <BaseNavigationMenu.Positioner
                   side="bottom"
                   align="start"
-                  sideOffset={10}
+                  sideOffset={8}
                   collisionPadding={12}
-                  data-tone-glass-skip=""
                   style={{ zIndex: "var(--tone-z-popover, 60)" }}
                 >
                   <BaseNavigationMenu.Popup
-                    data-tone-glass-skip=""
+                    data-tone-floating-popup="true"
                     data-tone-glass-host=""
-                    data-tone-glass-shadow="css"
-                    data-tone-glass-preset="dialog"
                     data-tone-glass-surface="true"
                     style={{ fontFamily: "var(--tone-font-sans)" }}
                     className="tone-glass-floating tone-popup-motion tone-nav-popup relative overflow-visible rounded-[var(--tone-radius-lg)] border text-[var(--tone-ink)] outline-none"
                   >
-                    <BaseNavigationMenu.Arrow className="relative z-10 flex transition-[left,transform] duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] data-[side=bottom]:top-[-5px] data-[side=top]:bottom-[-5px] data-[side=top]:rotate-180">
-                      <span
-                        aria-hidden="true"
-                        className="block h-2.5 w-2.5 rotate-45 rounded-[1.5px] border-t border-l border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
-                      />
-                    </BaseNavigationMenu.Arrow>
-                    <ToneGlassSurfaceContext.Provider value={true}>
+                    <ToneGlassSurfaceProvider tier="floating">
                       <BaseNavigationMenu.Viewport className="relative z-10 overflow-hidden rounded-[inherit]" />
-                    </ToneGlassSurfaceContext.Provider>
+                    </ToneGlassSurfaceProvider>
                   </BaseNavigationMenu.Popup>
                 </BaseNavigationMenu.Positioner>
               </div>

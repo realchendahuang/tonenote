@@ -11,6 +11,9 @@ import {
   createToneRegistry,
   defineToneCatalog,
   evaluateVisibility,
+  isSafeCatalogUrl,
+  MAX_RENDER_NODES,
+  MAX_SPEC_DEPTH,
   parseSpecPatchLines,
   toneCatalog,
   toneRegistry,
@@ -440,7 +443,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           },
           "status-badge": {
             type: "Badge",
-            props: { label: "Production Ready", tone: "success", variant: "soft", dot: true },
+            props: { label: "Production Ready", tone: "success", icon: "check" },
           },
           "shortcut-kbd": {
             type: "Kbd",
@@ -529,7 +532,6 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           "policy-accordion": {
             type: "Accordion",
             props: {
-              variant: "bordered",
               value: { $bindState: "/openFaq" },
               items: [
                 { id: "sec-1", title: "Zero-Drift Tokens", content: "All styles use --tone-*." },
@@ -556,7 +558,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           "tip-callout": {
             type: "Callout",
             props: {
-              variant: "tip",
+              tone: "info",
               title: "Semantic Polarity",
               message: "Prefer --tone-ink-on-accent on colored surfaces.",
             },
@@ -586,9 +588,9 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
               value: 74,
               min: 0,
               max: 100,
-              tone: "auto",
+              tone: "usage",
               segments: 10,
-              thresholds: [{ value: 85, tone: "danger", label: "Hard cap" }],
+              thresholds: [{ value: 85, tone: "destructive", label: "Hard cap" }],
             },
           },
           "loading-skeleton": {
@@ -634,7 +636,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         container.querySelector('[data-spec-key="owner-avatar"] [role="img"]')?.textContent
       ).toBe("AL");
       expect(
-        container.querySelector('[data-spec-key="status-badge"]')?.getAttribute("data-variant")
+        container.querySelector('[data-spec-key="status-badge"]')?.getAttribute("data-tone")
       ).toBe("success");
       expect(container.querySelector('[data-spec-key="shortcut-kbd"]')?.tagName).toBe("KBD");
       expect(container.querySelector('[data-spec-key="shortcut-kbd"]')?.textContent).toBe("⌘K");
@@ -684,10 +686,8 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         container.querySelector('[data-spec-key="mid-separator"]')?.getAttribute("aria-orientation")
       ).toBe("horizontal");
       expect(
-        container
-          .querySelector('[data-spec-key="tip-callout"]')
-          ?.getAttribute("data-tone-callout-variant")
-      ).toBe("tip");
+        container.querySelector('[data-spec-key="tip-callout"]')?.getAttribute("data-tone")
+      ).toBe("info");
       expect(container.querySelector('[data-spec-key="status-alert"]')?.getAttribute("role")).toBe(
         "status"
       );
@@ -786,7 +786,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           },
           "name-badge": {
             type: "Badge",
-            props: { label: { $state: "/release/name" }, tone: "info", dot: true },
+            props: { label: { $state: "/release/name" }, tone: "info", icon: "info" },
           },
           "rollout-badge": {
             type: "Badge",
@@ -904,7 +904,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           },
           "promote-btn": {
             type: "Button",
-            props: { label: "Promote to Prod", variant: "outline", size: "sm" },
+            props: { label: "Promote to Prod", variant: "secondary", size: "sm" },
             on: {
               press: {
                 action: "setState",
@@ -1138,7 +1138,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
               value: { $state: "/weight" },
               min: 0,
               max: 100,
-              tone: "auto",
+              tone: "usage",
             },
           },
           "faq-accordion": {
@@ -1797,7 +1797,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       });
 
       const chunk1 = parseSpecPatchLines(`
-        {"op":"add","path":"/elements/status-badge","value":{"type":"Badge","props":{"label":{"$template":"Status: \${/status} | \${/draft/title}"},"tone":"success","dot":true}}}
+        {"op":"add","path":"/elements/status-badge","value":{"type":"Badge","props":{"label":{"$template":"Status: \${/status} | \${/draft/title}"},"tone":"success","icon":"check"}}}
         {"op":"add","path":"/elements/stream-card/children/-","value":"status-badge"}
       `);
       const specAfterChunk1 = applySpecPatches(initialSpec, chunk1);
@@ -2037,7 +2037,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
           },
           "rogue-action-btn": {
             type: "Button",
-            props: { label: "Trigger Rogue Action", variant: "outline" },
+            props: { label: "Trigger Rogue Action", variant: "secondary" },
             on: { press: { action: "execShell", params: { cmd: "id" } } },
           },
           "cycle-a": {
@@ -2165,6 +2165,190 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(({} as Record<string, unknown>).pollutedState).toBeUndefined();
       expect(violations.some((v) => v.code === "INVALID_ACTION_PARAMS")).toBe(true);
       expect(violations.some((v) => v.code === "FORBIDDEN_PROP")).toBe(true);
+    });
+
+    it("enforces strict URL allowlist (blocking control-char javascript:, data:image/svg+xml, xhtml, text/javascript)", () => {
+      // Allowed schemes and relative paths
+      expect(isSafeCatalogUrl("https://tonenote.chendahuang.com/docs")).toBe(true);
+      expect(isSafeCatalogUrl("http://localhost:3000/preview")).toBe(true);
+      expect(isSafeCatalogUrl("mailto:team@example.com")).toBe(true);
+      expect(isSafeCatalogUrl("tel:+14155550100")).toBe(true);
+      expect(isSafeCatalogUrl("/workspaces/tone")).toBe(true);
+      expect(isSafeCatalogUrl("#section-top")).toBe(true);
+      expect(isSafeCatalogUrl("./sibling")).toBe(true);
+      expect(isSafeCatalogUrl("../parent")).toBe(true);
+
+      // Blocked XSS bypass payloads
+      const blockedUrls = [
+        "java\tscript:alert(1)",
+        "java\nscript:alert(1)",
+        "\u0001javascript:alert(1)",
+        "data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+PC9zdmc+",
+        "data:application/xhtml+xml,<html xmlns='http://www.w3.org/1999/xhtml'/>",
+        "data:text/javascript,alert(1)",
+        "vbscript:msgbox(1)",
+        "file:///etc/passwd",
+        "//evil.example/payload.js",
+      ];
+
+      for (const badUrl of blockedUrls) {
+        expect(isSafeCatalogUrl(badUrl), `should block ${JSON.stringify(badUrl)}`).toBe(false);
+        const propRes = toneCatalog.validateProps("Breadcrumb", {
+          items: [{ label: "Home", href: badUrl }, { label: "Now" }],
+        });
+        expect(propRes.ok).toBe(false);
+        if (!propRes.ok) {
+          expect(propRes.code).toBe("FORBIDDEN_PROP");
+        }
+      }
+    });
+
+    it("blocks 26-node diamond DAG exponential DoS and deep nesting in both validateSpec and ToneSpecRenderer", () => {
+      // Build a 26-level diamond DAG (only 27 elements in JSON, but 2^26 leaf expansions!)
+      const dagElements: Record<string, ToneSpec["elements"][string]> = {};
+      for (let i = 0; i < 26; i += 1) {
+        dagElements[`n${i}`] = {
+          type: "Stack",
+          props: { direction: "vertical", gap: "xs" },
+          children: [`n${i + 1}`, `n${i + 1}`],
+        };
+      }
+      dagElements.n26 = {
+        type: "Badge",
+        props: { label: "Leaf", tone: "neutral" },
+      };
+      const dagSpec: ToneSpec = { root: "n0", elements: dagElements };
+
+      const staticRes = toneCatalog.validateSpec(dagSpec);
+      expect(staticRes.ok).toBe(false);
+      if (!staticRes.ok) {
+        expect(staticRes.code).toBe("INVALID_SPEC");
+        expect(staticRes.message).toContain(String(MAX_RENDER_NODES));
+      }
+
+      const dagViolations: ToneValidationViolation[] = [];
+      act(() => {
+        root.render(
+          <ToneSpecRenderer
+            spec={dagSpec}
+            registry={toneRegistry}
+            onValidationError={(v) => dagViolations.push(v)}
+          />
+        );
+      });
+      expect(dagViolations.some((v) => v.code === "INVALID_SPEC")).toBe(true);
+      expect(container.querySelectorAll('[data-slot="tone-stack"]').length).toBeLessThanOrEqual(
+        MAX_RENDER_NODES
+      );
+
+      // Build a chain deeper than MAX_SPEC_DEPTH (32)
+      const deepElements: Record<string, ToneSpec["elements"][string]> = {};
+      for (let i = 0; i <= MAX_SPEC_DEPTH + 2; i += 1) {
+        deepElements[`d${i}`] =
+          i === MAX_SPEC_DEPTH + 2
+            ? { type: "Text", props: { content: "Too deep" } }
+            : { type: "Stack", props: {}, children: [`d${i + 1}`] };
+      }
+      const deepSpec: ToneSpec = { root: "d0", elements: deepElements };
+      const deepCheck = toneCatalog.validateSpec(deepSpec);
+      expect(deepCheck.ok).toBe(false);
+      if (!deepCheck.ok) {
+        expect(deepCheck.code).toBe("INVALID_SPEC");
+        expect(deepCheck.message).toContain(String(MAX_SPEC_DEPTH));
+      }
+    });
+
+    it("sanitizes __proto__/constructor/prototype in spec.state and applySpecPatch without crashing or polluting", () => {
+      const hostileState = JSON.parse(
+        '{"safe":"ok","__proto__":{"pollutedFromState":true},"nested":{"constructor":{"prototype":{"pollutedNested":true}},"ok":1}}'
+      ) as Record<string, unknown>;
+
+      const spec: ToneSpec = {
+        root: "text",
+        state: hostileState,
+        elements: {
+          text: { type: "Text", props: { content: { $state: "/safe" } } },
+        },
+      };
+
+      const violations: ToneValidationViolation[] = [];
+      act(() => {
+        root.render(
+          <ToneSpecRenderer
+            spec={spec}
+            registry={toneRegistry}
+            onValidationError={(v) => violations.push(v)}
+          />
+        );
+      });
+
+      expect(container.textContent).toContain("ok");
+      expect(({} as Record<string, unknown>).pollutedFromState).toBeUndefined();
+      expect(({} as Record<string, unknown>).pollutedNested).toBeUndefined();
+
+      // Updating spec.state via rerender with hostile keys must not throw inside useEffect
+      const updatedState = JSON.parse(
+        '{"safe":"updated","__proto__":{"pollutedUpdate":true}}'
+      ) as Record<string, unknown>;
+      act(() => {
+        root.render(
+          <ToneSpecRenderer
+            spec={{ ...spec, state: updatedState }}
+            registry={toneRegistry}
+            onValidationError={(v) => violations.push(v)}
+          />
+        );
+      });
+      expect(container.textContent).toContain("updated");
+      expect(({} as Record<string, unknown>).pollutedUpdate).toBeUndefined();
+
+      // applySpecPatch strips prototype-pollution keys inside patch.value
+      const hostilePatchValue = JSON.parse(
+        '{"label":"Clean","__proto__":{"pollutedPatch":true}}'
+      ) as Record<string, unknown>;
+      const patched = applySpecPatch(spec, {
+        op: "add",
+        path: "/state/extra",
+        value: hostilePatchValue,
+      });
+      expect(Object.prototype.hasOwnProperty.call(patched.state?.extra ?? {}, "__proto__")).toBe(
+        false
+      );
+      expect(({} as Record<string, unknown>).pollutedPatch).toBeUndefined();
+    });
+
+    it("catches missing required props and invalid static subfields during validateSpec with dynamic expressions", () => {
+      const missingLabelSpec: ToneSpec = {
+        root: "btn",
+        elements: {
+          btn: { type: "Button", props: { variant: "primary" } },
+        },
+      };
+      const missingRes = toneCatalog.validateSpec(missingLabelSpec);
+      expect(missingRes.ok).toBe(false);
+      if (!missingRes.ok) {
+        expect(missingRes.code).toBe("INVALID_PROPS");
+        expect(missingRes.issues.some((i) => i.includes("label"))).toBe(true);
+      }
+
+      // Nested array containing a dynamic expression must still validate static sibling fields
+      const partialDynamicSpec: ToneSpec = {
+        root: "crumbs",
+        elements: {
+          crumbs: {
+            type: "Breadcrumb",
+            props: {
+              items: [{ label: 12345 as unknown as string, href: { $state: "/home" } }],
+            },
+          },
+        },
+      };
+      const partialRes = toneCatalog.validateSpec(partialDynamicSpec);
+      expect(partialRes.ok).toBe(false);
+      if (!partialRes.ok) {
+        expect(partialRes.code).toBe("INVALID_PROPS");
+        expect(partialRes.issues.some((i) => i.includes("items[0].label"))).toBe(true);
+      }
     });
   });
 });

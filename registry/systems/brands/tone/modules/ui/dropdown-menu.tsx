@@ -4,16 +4,51 @@ import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { resolveBaseUiButtonTrigger, useToneBasePortal } from "../portal";
+import { TONE_ICON_STROKE } from "../icons";
+import { resolveBaseUiButtonTrigger, useModalStack, useToneBasePortal } from "../portal";
 import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneIsMobile,
   useToneLocale,
-  ToneGlassSurfaceContext,
 } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneKbd } from "./kbd";
 import { ToneSheet } from "./sheet";
+
+function ToneMenuCheckboxBox({
+  checked,
+  indicator,
+}: {
+  checked: boolean;
+  indicator?: React.ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={toneCn(
+        "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors duration-[var(--tone-dur-micro)]",
+        checked
+          ? "border-[var(--tone-accent-solid)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)]"
+          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
+      )}
+    >
+      {indicator ??
+        (checked && (
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path
+              d="M2.4 6.2L4.9 8.7L9.6 3.5"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ))}
+    </span>
+  );
+}
 
 export interface ToneDropdownMenuRadioOption {
   value: string;
@@ -73,6 +108,7 @@ export function renderToneMobileMenuSheetItems(
           <button
             key={item.id ?? `mchk-${depth}-${idx}`}
             type="button"
+            data-slot="menu-sheet-item"
             disabled={item.disabled}
             onClick={() => {
               if (item.disabled) return;
@@ -86,16 +122,7 @@ export function renderToneMobileMenuSheetItems(
               {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
               <span className="truncate">{item.label}</span>
             </span>
-            <span
-              className={toneCn(
-                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border",
-                item.checked
-                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                  : "border-[var(--tone-border-strong)]"
-              )}
-            >
-              {item.checked && <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />}
-            </span>
+            <ToneMenuCheckboxBox checked={Boolean(item.checked)} />
           </button>
         );
       }
@@ -116,6 +143,7 @@ export function renderToneMobileMenuSheetItems(
                 <button
                   key={opt.value}
                   type="button"
+                  data-slot="menu-sheet-item"
                   disabled={Boolean(item.disabled || opt.disabled)}
                   onClick={() => {
                     if (item.disabled || opt.disabled) return;
@@ -162,6 +190,7 @@ export function renderToneMobileMenuSheetItems(
         <button
           key={item.id ?? `mitem-${depth}-${idx}`}
           type="button"
+          data-slot="menu-sheet-item"
           disabled={item.disabled}
           onClick={() => {
             if (item.disabled) return;
@@ -191,11 +220,11 @@ export function renderToneMobileMenuSheetItems(
 
   return (
     <div className="space-y-2.5">
-      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+      <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
         {renderRows(items)}
       </div>
       <ToneButton
-        variant="outline"
+        variant="secondary"
         size="lg"
         onClick={onClose}
         className="tone-tap-highlight-none min-h-[46px] w-full justify-center font-semibold"
@@ -231,12 +260,12 @@ export function renderToneBaseMenuItems(
       );
     }
     if (item.type === "checkbox") {
+      const isChecked = Boolean(item.checked);
       return (
         <Menu.CheckboxItem
           key={item.id ?? `chk-${idx}`}
-          checked={Boolean(item.checked)}
+          checked={isChecked}
           disabled={item.disabled}
-          data-tone-glass-item=""
           onCheckedChange={(next) => {
             if (item.disabled) return;
             item.onCheckedChange?.(next);
@@ -248,11 +277,22 @@ export function renderToneBaseMenuItems(
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
-              <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
-                <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />
-              </Menu.CheckboxItemIndicator>
-            </span>
+            <ToneMenuCheckboxBox
+              checked={isChecked}
+              indicator={
+                <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path
+                      d="M2.4 6.2L4.9 8.7L9.6 3.5"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Menu.CheckboxItemIndicator>
+              }
+            />
             {item.icon && <span className="shrink-0 opacity-75">{item.icon}</span>}
             <span className="truncate">{item.label}</span>
           </span>
@@ -279,20 +319,21 @@ export function renderToneBaseMenuItems(
                 key={opt.value}
                 value={opt.value}
                 disabled={Boolean(item.disabled || opt.disabled)}
-                data-tone-glass-item=""
                 className={toneCn(
                   "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)]",
                   item.disabled || opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border-strong)]">
-                    <Menu.RadioItemIndicator className="h-1.5 w-1.5 rounded-full bg-[var(--tone-ink)]" />
-                  </span>
                   {opt.icon && <span className="shrink-0 opacity-75">{opt.icon}</span>}
                   <span className="truncate">{opt.label}</span>
                 </span>
-                {opt.shortcut && <ToneKbd>{opt.shortcut}</ToneKbd>}
+                <span className="flex shrink-0 items-center gap-2">
+                  {opt.shortcut && <ToneKbd>{opt.shortcut}</ToneKbd>}
+                  <Menu.RadioItemIndicator className="inline-flex items-center justify-center text-[var(--tone-ink)]">
+                    <Check size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </Menu.RadioItemIndicator>
+                </span>
               </Menu.RadioItem>
             ))}
           </Menu.RadioGroup>
@@ -304,7 +345,6 @@ export function renderToneBaseMenuItems(
         <Menu.SubmenuRoot key={item.id ?? `sub-${idx}`}>
           <Menu.SubmenuTrigger
             disabled={item.disabled}
-            data-tone-glass-item=""
             className={toneCn(
               "tone-focus flex w-full items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] px-2.5 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] outline-none transition-colors data-[highlighted]:bg-[var(--tone-bg-hover)] data-[popup-open]:bg-[var(--tone-bg-hover)]",
               item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
@@ -316,7 +356,7 @@ export function renderToneBaseMenuItems(
             </span>
             <ChevronRight
               size={13}
-              strokeWidth={1.5}
+              strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
               className="shrink-0 text-[var(--tone-ink-faint)]"
             />
@@ -324,7 +364,6 @@ export function renderToneBaseMenuItems(
           <Menu.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
-              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -336,22 +375,19 @@ export function renderToneBaseMenuItems(
                 sideOffset={4}
                 alignOffset={-4}
                 collisionPadding={8}
-                data-tone-glass-skip=""
                 style={{ zIndex: "var(--tone-z-popover, 60)" }}
               >
                 <Menu.Popup
-                  data-tone-glass-skip=""
+                  data-tone-floating-popup="true"
                   data-tone-glass-host=""
-                  data-tone-glass-shadow="css"
-                  data-tone-glass-preset="dialog"
                   data-tone-glass-surface="true"
                   style={{ fontFamily: "var(--tone-font-sans)" }}
-                  className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                  className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                 >
                   <div className="relative z-10">
-                    <ToneGlassSurfaceContext.Provider value={true}>
+                    <ToneGlassSurfaceProvider tier="floating">
                       {renderToneBaseMenuItems(item.children, portal)}
-                    </ToneGlassSurfaceContext.Provider>
+                    </ToneGlassSurfaceProvider>
                   </div>
                 </Menu.Popup>
               </Menu.Positioner>
@@ -364,7 +400,6 @@ export function renderToneBaseMenuItems(
       <Menu.Item
         key={item.id ?? `item-${idx}`}
         disabled={item.disabled}
-        data-tone-glass-item=""
         onClick={() => {
           if (item.disabled) return;
           item.onSelect?.();
@@ -437,22 +472,35 @@ export function ToneDropdownMenu({
     [isControlled, onOpenChange]
   );
   const triggerSpec = resolveBaseUiButtonTrigger(trigger);
+  const { zIndex: popupZIndex } = useModalStack(resolvedOpen && !useSheet, undefined, "floating");
 
   if (useSheet) {
     const wrappedTrigger = React.isValidElement(trigger) ? (
-      React.cloneElement(trigger as React.ReactElement<{ onClick?: React.MouseEventHandler }>, {
-        onClick: (e: React.MouseEvent) => {
-          const orig = (trigger.props as { onClick?: React.MouseEventHandler }).onClick;
-          orig?.(e);
-          if (!e.defaultPrevented) setOpen(true);
-        },
-      })
+      React.cloneElement(
+        trigger as React.ReactElement<{
+          onClick?: React.MouseEventHandler;
+          "aria-haspopup"?: React.AriaAttributes["aria-haspopup"];
+          "aria-expanded"?: boolean;
+        }>,
+        {
+          "aria-haspopup": "menu",
+          "aria-expanded": resolvedOpen,
+          onClick: (e: React.MouseEvent) => {
+            const orig = (trigger.props as { onClick?: React.MouseEventHandler }).onClick;
+            orig?.(e);
+            if (!e.defaultPrevented) setOpen(true);
+          },
+        }
+      )
     ) : (
       <span
         role="button"
         tabIndex={0}
+        aria-haspopup="menu"
+        aria-expanded={resolvedOpen}
         onClick={() => setOpen(true)}
         onKeyDown={(e) => {
+          if (isImeComposing(e)) return;
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             setOpen(true);
@@ -498,7 +546,6 @@ export function ToneDropdownMenu({
         <Menu.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
-            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -511,22 +558,19 @@ export function ToneDropdownMenu({
               align={align}
               sideOffset={6}
               collisionPadding={8}
-              data-tone-glass-skip=""
-              style={{ zIndex: "var(--tone-z-popover, 60)" }}
+              style={{ zIndex: popupZIndex }}
             >
               <Menu.Popup
-                data-tone-glass-skip=""
+                data-tone-floating-popup="true"
                 data-tone-glass-host=""
-                data-tone-glass-shadow="css"
-                data-tone-glass-preset="dialog"
                 data-tone-glass-surface="true"
                 style={{ fontFamily: "var(--tone-font-sans)" }}
-                className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
               >
                 <div className="relative z-10">
-                  <ToneGlassSurfaceContext.Provider value={true}>
+                  <ToneGlassSurfaceProvider tier="floating">
                     {renderToneBaseMenuItems(items, portal)}
-                  </ToneGlassSurfaceContext.Provider>
+                  </ToneGlassSurfaceProvider>
                 </div>
               </Menu.Popup>
             </Menu.Positioner>

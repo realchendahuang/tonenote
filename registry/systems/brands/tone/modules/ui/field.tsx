@@ -90,7 +90,7 @@ export const ToneFieldLabel = React.forwardRef<HTMLLabelElement, ToneFieldLabelP
           </span>
         )}
         {!isRequired && optionalLabel && (
-          <span className="text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-faint)]">
+          <span className="text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
             {optionalLabel}
           </span>
         )}
@@ -350,7 +350,7 @@ export const ToneField = React.forwardRef<HTMLDivElement, ToneFieldProps>(functi
               <span />
             )}
             {hint !== undefined && hint !== null && (
-              <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+              <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {hint}
               </span>
             )}

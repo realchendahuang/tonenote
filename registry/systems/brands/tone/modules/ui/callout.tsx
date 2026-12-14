@@ -1,41 +1,30 @@
 "use client";
 
-import {
-  AlertOctagon,
-  AlertTriangle,
-  ChevronDown,
-  Info,
-  Lightbulb,
-  Quote,
-  Sparkles,
-} from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AlertCircle, AlertTriangle, CheckCircle2, ChevronDown, Cpu, Info } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIcon } from "../icons";
-import {
-  resolveToneTransition,
-  TONE_DURATIONS,
-  TONE_EASE_DRAWER,
-  TONE_EXIT_TRANSITION,
-} from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import { triggerToneHaptic, useToneLocale } from "../runtime";
+import { ToneCollapse } from "./presence";
 
-export type ToneCalloutVariant = "note" | "tip" | "important" | "warning" | "caution" | "quote";
+export type ToneCalloutTone = "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
+export type ToneCalloutVariant = ToneCalloutTone;
 
 export interface ToneCalloutProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
-  /** Semantic knowledge-base variant (default `"note"`). */
-  variant?: ToneCalloutVariant;
-  /** Optional heading; defaults to localized variant label. Pass `null` to hide heading row. */
+  /** Semantic tone aligned 1:1 with `ToneAlert` (default `"neutral"`). */
+  tone?: ToneCalloutTone;
+  /** Alias for `tone` accepting the same 6 canonical semantics. */
+  variant?: ToneCalloutTone;
+  /** Optional heading; defaults to localized tone label. Pass `null` to hide heading row. */
   title?: React.ReactNode | null;
-  /** Custom leading icon (defaults to optical 1.5px `ToneIcon` per semantic variant). */
+  /** Custom leading icon (defaults to optical 1.5px `ToneIcon` per semantic tone). */
   icon?: React.ReactNode;
   /** Optional trailing action slot on the header row. */
   action?: React.ReactNode;
-  /** Optional citation attribution rendered beneath `"quote"` content. */
+  /** Optional citation attribution rendered beneath callout body. */
   cite?: React.ReactNode;
-  /** Enable collapsible disclosure behavior (default `false`). */
+  /** Enable zero-reflow collapsible disclosure via `ToneCollapse` (default `false`). */
   collapsible?: boolean;
   /** Controlled open state when `collapsible` is `true`. */
   open?: boolean;
@@ -46,81 +35,68 @@ export interface ToneCalloutProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   children?: React.ReactNode;
 }
 
-interface CalloutVariantMeta {
+interface CalloutToneMeta {
   icon: React.ComponentType<any>;
-  surfaceClass: string;
-  accentBarClass: string;
   iconClass: string;
   titleClass: string;
   zhLabel: string;
   enLabel: string;
 }
 
-const CALLOUT_VARIANT_MAP: Record<ToneCalloutVariant, CalloutVariantMeta> = {
-  note: {
+const CALLOUT_TONE_MAP: Record<ToneCalloutTone, CalloutToneMeta> = {
+  neutral: {
     icon: Info,
-    surfaceClass: "border-[var(--tone-info-border)] bg-[var(--tone-info-soft)]",
-    accentBarClass: "bg-[var(--tone-info)]",
-    iconClass: "text-[var(--tone-info)]",
-    titleClass: "text-[var(--tone-info-ink)]",
+    iconClass: "text-[var(--tone-ink-muted)]",
+    titleClass: "text-[var(--tone-ink)]",
     zhLabel: "备注",
     enLabel: "Note",
   },
-  tip: {
-    icon: Lightbulb,
-    surfaceClass: "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)]",
-    accentBarClass: "bg-[var(--tone-success)]",
-    iconClass: "text-[var(--tone-success)]",
-    titleClass: "text-[var(--tone-success-ink)]",
+  info: {
+    icon: Info,
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    titleClass: "text-[var(--tone-ink)]",
+    zhLabel: "信息",
+    enLabel: "Info",
+  },
+  success: {
+    icon: CheckCircle2,
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    titleClass: "text-[var(--tone-ink)]",
     zhLabel: "提示",
     enLabel: "Tip",
   },
-  important: {
-    icon: Sparkles,
-    surfaceClass: "border-[var(--tone-ai-border)] bg-[var(--tone-ai-soft)]",
-    accentBarClass: "bg-[var(--tone-ai)]",
-    iconClass: "text-[var(--tone-ai)]",
-    titleClass: "text-[var(--tone-ai-ink)]",
-    zhLabel: "重要",
-    enLabel: "Important",
-  },
   warning: {
     icon: AlertTriangle,
-    surfaceClass: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]",
-    accentBarClass: "bg-[var(--tone-warning)]",
     iconClass: "text-[var(--tone-warning)]",
-    titleClass: "text-[var(--tone-warning-ink)]",
+    titleClass: "text-[var(--tone-ink)]",
     zhLabel: "警告",
     enLabel: "Warning",
   },
-  caution: {
-    icon: AlertOctagon,
-    surfaceClass: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)]",
-    accentBarClass: "bg-[var(--tone-danger)]",
+  destructive: {
+    icon: AlertCircle,
     iconClass: "text-[var(--tone-danger)]",
     titleClass: "text-[var(--tone-danger-ink)]",
     zhLabel: "注意",
     enLabel: "Caution",
   },
-  quote: {
-    icon: Quote,
-    surfaceClass: "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]",
-    accentBarClass: "bg-[var(--tone-border-strong)]",
-    iconClass: "text-[var(--tone-ink-muted)]",
+  ai: {
+    icon: Cpu,
+    iconClass: "text-[var(--tone-ink-secondary)]",
     titleClass: "text-[var(--tone-ink)]",
-    zhLabel: "引用",
-    enLabel: "Quote",
+    zhLabel: "智能建议",
+    enLabel: "AI Note",
   },
 };
 
 /**
- * Six-variant editorial & knowledge-base callout block (`note`, `tip`, `important`, `warning`,
- * `caution`, `quote`) crafted with restrained paper surfaces, 1.5px `ToneIcon`, and optional
- * smooth collapsible disclosure.
+ * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface` (calm warm-sand
+ * neutral paper + 1px border + 1.5px semantic icon, zero pastel wash, zero left stripe) and
+ * zero-reflow `ToneCollapse` disclosure.
  */
 export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(function ToneCallout(
   {
-    variant = "note",
+    tone,
+    variant,
     title,
     icon,
     action,
@@ -138,20 +114,14 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
   ref
 ) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const motionMode = useToneMotionMode();
-  const reduced = motionMode !== "normal";
-  const enterTx = resolveToneTransition(
-    { duration: TONE_DURATIONS.panel, ease: TONE_EASE_DRAWER },
-    motionMode
-  );
-  const exitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const contentId = React.useId();
 
   const isControlled = controlledOpen !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isOpen = collapsible ? (isControlled ? controlledOpen : uncontrolledOpen) : true;
 
-  const meta = CALLOUT_VARIANT_MAP[variant] ?? CALLOUT_VARIANT_MAP.note;
+  const resolvedTone: ToneCalloutTone = tone ?? variant ?? "neutral";
+  const meta = CALLOUT_TONE_MAP[resolvedTone] ?? CALLOUT_TONE_MAP.neutral;
   const resolvedTitle =
     title === null ? null : title !== undefined ? title : isZh ? meta.zhLabel : meta.enLabel;
 
@@ -181,15 +151,10 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
     );
 
   const bodyNode = (
-    <div
-      className={toneCn(
-        "text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-relaxed)] text-[var(--tone-ink-secondary)]",
-        variant === "quote" && "tone-callout-quote italic"
-      )}
-    >
+    <div className="text-[length:var(--tone-text-caption)] leading-[var(--tone-leading-relaxed)] text-[var(--tone-ink-secondary)]">
       {children}
       {cite && (
-        <footer className="mt-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)] not-italic">
+        <footer className="mt-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)] not-italic">
           — {cite}
         </footer>
       )}
@@ -199,28 +164,22 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
   return (
     <div
       ref={ref}
-      role={variant === "caution" || variant === "warning" ? "note" : undefined}
-      data-tone-callout-variant={variant}
+      role={resolvedTone === "destructive" ? "alert" : "note"}
+      data-slot="callout"
+      data-tone={resolvedTone}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "relative rounded-[var(--tone-radius-lg)] border py-3 pr-4 pl-5.5 text-[var(--tone-ink)]",
-        meta.surfaceClass,
+        "tone-alert-surface relative px-3.5 py-2.5 text-[length:var(--tone-text-caption)]",
         className
       )}
       {...rest}
     >
-      <span
-        aria-hidden="true"
-        className={toneCn(
-          "pointer-events-none absolute inset-y-3 left-3 w-[2px] rounded-full",
-          meta.accentBarClass
-        )}
-      />
       {resolvedTitle !== null ? (
         <div className="flex items-center justify-between gap-2">
           {collapsible ? (
             <button
               type="button"
+              data-slot="callout-trigger"
               aria-expanded={isOpen}
               aria-controls={contentId}
               onClick={toggleOpen}
@@ -273,29 +232,9 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
       )}
 
       {resolvedTitle !== null && children !== undefined && children !== null && (
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              key="callout-body"
-              id={contentId}
-              initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={
-                reduced
-                  ? { opacity: 0, transition: exitTx }
-                  : {
-                      height: 0,
-                      opacity: 0,
-                      transition: exitTx,
-                    }
-              }
-              transition={enterTx}
-              className="overflow-hidden"
-            >
-              <div className="pt-1.5 pl-[23px]">{bodyNode}</div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <ToneCollapse id={contentId} open={isOpen}>
+          <div className="pt-1.5 pl-[23px]">{bodyNode}</div>
+        </ToneCollapse>
       )}
     </div>
   );
@@ -304,5 +243,6 @@ export const ToneCallout = React.forwardRef<HTMLDivElement, ToneCalloutProps>(fu
 ToneCallout.displayName = "ToneCallout";
 
 export const Callout = ToneCallout;
+export type CalloutTone = ToneCalloutTone;
 export type CalloutVariant = ToneCalloutVariant;
 export type CalloutProps = ToneCalloutProps;

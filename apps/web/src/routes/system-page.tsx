@@ -1,3 +1,4 @@
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
@@ -88,9 +89,15 @@ function preloadSystemTopic(topic: SystemTopic): void {
   void loadSystemChunk(topic.chunk).catch(() => {});
 }
 
+function resolveSystemTopicSlug(topicSlug?: string): string | undefined {
+  if (!topicSlug) return undefined;
+  return topicSlug === "inputs" ? "states" : topicSlug;
+}
+
 export async function preloadSystemPrerenderData(topicSlug?: string): Promise<void> {
-  if (!topicSlug) return;
-  const topic = getSystemTopic(topicSlug);
+  const resolvedSlug = resolveSystemTopicSlug(topicSlug);
+  if (!resolvedSlug) return;
+  const topic = getSystemTopic(resolvedSlug);
   if (!topic) return;
   await loadSystemChunk(topic.chunk);
 }
@@ -139,18 +146,19 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
         <p className="text-[14px] text-[var(--tone-ink-muted)]">
           {isZh ? "当前专题模块加载失败，请重试。" : "Failed to load specification module."}
         </p>
-        <button
-          type="button"
+        <ToneButton
+          size="sm"
+          variant="secondary"
           onClick={() => {
             setLoadError(false);
             void loadSystemChunk(topic.chunk)
               .then(() => setChunkTick((t) => t + 1))
               .catch(() => setLoadError(true));
           }}
-          className="tone-focus tone-pressable mt-4 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 text-[13.5px] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+          className="mt-4"
         >
           {isZh ? "重新加载" : "Retry"}
-        </button>
+        </ToneButton>
       </div>
     );
   }
@@ -189,9 +197,10 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   const { locale } = useGallery();
   const isZh = locale === "zh";
 
+  const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
   const topic = React.useMemo(
-    () => (topicSlug ? getSystemTopic(topicSlug) : undefined),
-    [topicSlug]
+    () => (resolvedTopicSlug ? getSystemTopic(resolvedTopicSlug) : undefined),
+    [resolvedTopicSlug]
   );
   const group = topic ? getSystemGroup(topic.group) : undefined;
 

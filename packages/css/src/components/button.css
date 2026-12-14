@@ -1,6 +1,7 @@
 /* ==========================================================================
  * Tone UI · Component Recipe: Button & ButtonGroup (.tone-btn / .tone-btn-group)
- * Tone DOM Contract v1 — Zero JS Runtime, Pure Semantic Tokens
+ * Tone DOM Contract v1 — 6-Variant Ceiling:
+ *   primary | secondary | ghost | destructive | link | accent
  * ========================================================================== */
 
 .tone-btn {
@@ -53,12 +54,13 @@
   transition-timing-function: var(--tone-ease-out);
 }
 
-/* Variants */
+/* 1. Primary (Monochrome High-Contrast Bevel) */
 .tone-btn[data-variant="primary"],
 .tone-btn:not([data-variant]) {
   background-color: var(--tone-primary);
   color: var(--tone-ink-on-primary);
   border-color: transparent;
+  box-shadow: var(--tone-bevel-primary, var(--tone-shadow-xs));
 }
 
 @media (hover: hover) {
@@ -68,35 +70,8 @@
   }
 }
 
-.tone-btn[data-variant="accent"],
-.tone-btn[data-variant="seal"] {
-  background-color: var(--tone-accent-solid);
-  color: var(--tone-ink-on-accent);
-  border-color: transparent;
-  box-shadow: var(--tone-bevel-solid, var(--tone-shadow-xs));
-}
-
-@media (hover: hover) {
-  .tone-btn[data-variant="accent"]:hover:not(:disabled):not([data-disabled="true"]),
-  .tone-btn[data-variant="seal"]:hover:not(:disabled):not([data-disabled="true"]) {
-    background-color: var(--tone-accent-solid-hover);
-  }
-}
-
+/* 2. Secondary (Sole Neutral Secondary — Elevated Paper; Demotes Inside Floating Overlays) */
 .tone-btn[data-variant="secondary"] {
-  background-color: var(--tone-secondary);
-  color: var(--tone-ink-on-secondary);
-  border-color: var(--tone-border-strong);
-  box-shadow: none;
-}
-
-@media (hover: hover) {
-  .tone-btn[data-variant="secondary"]:hover:not(:disabled):not([data-disabled="true"]) {
-    background-color: var(--tone-secondary-hover);
-  }
-}
-
-.tone-btn[data-variant="outline"] {
   background-color: var(--tone-bg-surface);
   color: var(--tone-ink);
   border-color: var(--tone-border-strong);
@@ -104,12 +79,40 @@
 }
 
 @media (hover: hover) {
-  .tone-btn[data-variant="outline"]:hover:not(:disabled):not([data-disabled="true"]) {
+  .tone-btn[data-variant="secondary"]:hover:not(:disabled):not([data-disabled="true"]) {
     background-color: var(--tone-bg-hover);
     border-color: var(--tone-border-control, var(--tone-border-hover));
   }
 }
 
+:is(
+    .tone-glass-floating,
+    .tone-dialog-content,
+    .tone-popover-content,
+    .tone-drawer-content,
+    .tone-sheet-content
+  )
+  .tone-btn[data-variant="secondary"] {
+  background-color: var(--tone-bg-subtle);
+  border-color: var(--tone-border);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  :is(
+      .tone-glass-floating,
+      .tone-dialog-content,
+      .tone-popover-content,
+      .tone-drawer-content,
+      .tone-sheet-content
+    )
+    .tone-btn[data-variant="secondary"]:hover:not(:disabled):not([data-disabled="true"]) {
+    background-color: var(--tone-bg-hover);
+    border-color: var(--tone-border-strong);
+  }
+}
+
+/* 3. Ghost */
 .tone-btn[data-variant="ghost"] {
   background-color: transparent;
   color: var(--tone-ink-secondary);
@@ -124,35 +127,8 @@
   }
 }
 
-.tone-btn[data-variant="soft"] {
-  background-color: var(--tone-bg-subtle);
-  color: var(--tone-ink);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-@media (hover: hover) {
-  .tone-btn[data-variant="soft"]:hover:not(:disabled):not([data-disabled="true"]) {
-    background-color: var(--tone-bg-stage);
-  }
-}
-
-.tone-btn[data-variant="soft-accent"] {
-  background-color: var(--tone-accent-soft);
-  color: var(--tone-accent-ink);
-  border-color: var(--tone-accent-border);
-  box-shadow: none;
-}
-
-.tone-btn[data-variant="soft-danger"] {
-  background-color: var(--tone-danger-soft);
-  color: var(--tone-danger-ink);
-  border-color: var(--tone-danger-border);
-  box-shadow: none;
-}
-
-.tone-btn[data-variant="destructive"],
-.tone-btn[data-variant="danger"] {
+/* 4. Destructive (Solid Danger Bevel) */
+.tone-btn[data-variant="destructive"] {
   background-color: var(--tone-danger-solid);
   color: var(--tone-ink-on-danger);
   border-color: transparent;
@@ -160,12 +136,12 @@
 }
 
 @media (hover: hover) {
-  .tone-btn[data-variant="destructive"]:hover:not(:disabled):not([data-disabled="true"]),
-  .tone-btn[data-variant="danger"]:hover:not(:disabled):not([data-disabled="true"]) {
+  .tone-btn[data-variant="destructive"]:hover:not(:disabled):not([data-disabled="true"]) {
     background-color: var(--tone-danger-solid-hover);
   }
 }
 
+/* 5. Link */
 .tone-btn[data-variant="link"] {
   min-height: auto;
   padding: 0 0.125rem;
@@ -182,14 +158,18 @@
   }
 }
 
-.tone-btn[data-variant="glass"] {
-  background-color: var(--tone-glass-bg);
-  color: var(--tone-ink);
-  border-color: var(--tone-border);
-  -webkit-backdrop-filter: blur(var(--tone-glass-blur, 18px))
-    saturate(var(--tone-glass-saturate, 180%));
-  backdrop-filter: blur(var(--tone-glass-blur, 18px)) saturate(var(--tone-glass-saturate, 180%));
-  box-shadow: var(--tone-shadow-xs);
+/* 6. Accent (Explicit 1% Brand CTA) */
+.tone-btn[data-variant="accent"] {
+  background-color: var(--tone-accent-solid);
+  color: var(--tone-ink-on-accent);
+  border-color: transparent;
+  box-shadow: var(--tone-bevel-solid, var(--tone-shadow-xs));
+}
+
+@media (hover: hover) {
+  .tone-btn[data-variant="accent"]:hover:not(:disabled):not([data-disabled="true"]) {
+    background-color: var(--tone-accent-solid-hover);
+  }
 }
 
 /* Sizes (hard 12px floor maintained; synced 1:1 with React ToneButton via geometry.ts tokens) */
@@ -282,7 +262,7 @@
   pointer-events: none;
 }
 
-/* Attached button group */
+/* Attached opaque button group */
 .tone-btn-group {
   display: inline-flex;
   align-items: stretch;

@@ -17,6 +17,7 @@
     "./components/feedback.css": "./src/components/feedback.css",
     "./components/typography.css": "./src/components/typography.css",
     "./components/overlays.css": "./src/components/overlays.css",
-    "./components/interactive.css": "./src/components/interactive.css"
+    "./components/interactive.css": "./src/components/interactive.css",
+    "./components/auto-floor.css": "./src/components/auto-floor.css"
   }
 }

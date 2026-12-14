@@ -6,6 +6,7 @@ import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../runtime";
+import { ToneButton } from "./button";
 import { ToneSpinner } from "./spinner";
 
 export interface ToneInfiniteScrollProps {
@@ -114,7 +115,7 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
         aria-live="polite"
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "flex min-h-[48px] w-full items-center justify-center px-4 py-4 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]",
+          "flex min-h-[48px] w-full items-center justify-center px-4 py-4 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
           className
         )}
       >
@@ -124,18 +125,14 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
             <span>{loadingLabel ?? (isZh ? "加载中…" : "Loading…")}</span>
           </span>
         ) : hasError ? (
-          <button
-            type="button"
-            onClick={() => void triggerLoad()}
-            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
+          <ToneButton variant="secondary" size="sm" onClick={() => void triggerLoad()}>
             <RotateCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             <span>
               {errorMessage ??
                 retryLabel ??
                 (isZh ? "加载失败，点击重试" : "Failed · Tap to retry")}
             </span>
-          </button>
+          </ToneButton>
         ) : !hasMore ? (
           <div className="flex w-full max-w-[260px] items-center gap-3">
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
@@ -143,13 +140,9 @@ export const ToneInfiniteScroll = React.forwardRef<HTMLDivElement, ToneInfiniteS
             <span aria-hidden="true" className="h-px flex-1 bg-[var(--tone-border-subtle)]" />
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => void triggerLoad()}
-            className="tone-focus tone-touch-target tone-tap-highlight-none inline-flex min-h-[36px] cursor-pointer items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
-          >
+          <ToneButton variant="ghost" size="sm" onClick={() => void triggerLoad()}>
             {loadMoreLabel ?? (isZh ? "加载更多" : "Load more")}
-          </button>
+          </ToneButton>
         )}
       </div>
     );

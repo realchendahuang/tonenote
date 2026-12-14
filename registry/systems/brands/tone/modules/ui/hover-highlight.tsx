@@ -73,7 +73,7 @@ export function ToneHoverHighlight({
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0, transition: fadeExitTransition }}
                     transition={glideTransition}
-                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                    className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-hover)]"
                   />
                 )}
               </AnimatePresence>
@@ -95,7 +95,7 @@ export function ToneHoverHighlight({
                 <span className="truncate">{item.label}</span>
               </span>
               {item.meta && (
-                <span className="relative z-10 shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                <span className="relative z-10 shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                   {item.meta}
                 </span>
               )}

@@ -39,7 +39,7 @@ export function AboutPage() {
         },
         {
           k: isZh ? "字体" : "Typography",
-          v: "Instrument · Inter · Plex SC",
+          v: "Instrument · Inter · MiSans VF",
         },
       ],
     },

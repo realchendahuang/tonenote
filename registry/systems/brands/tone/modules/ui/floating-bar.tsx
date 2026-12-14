@@ -8,7 +8,7 @@ import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { TonePortal } from "../portal";
-import { useToneLocale, useToneMotionMode, ToneGlassSurfaceContext } from "../runtime";
+import { ToneGlassSurfaceProvider, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
 /**
@@ -43,7 +43,7 @@ export function ToneFloatingBar({
     <AnimatePresence>
       {open && (
         <motion.div
-          key="tone-floating-bar"
+          key="floating-bar"
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={
@@ -67,9 +67,9 @@ export function ToneFloatingBar({
           <div
             data-tone-glass-host=""
             data-tone-glass-surface="true"
-            className="tone-floating-bar tone-glass-floating relative inline-flex flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-lg)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
+            className="tone-glass-floating relative inline-flex flex-wrap items-center gap-2 overflow-visible rounded-[var(--tone-radius-lg)] border px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink)]"
           >
-            <ToneGlassSurfaceContext.Provider value={true}>
+            <ToneGlassSurfaceProvider tier="floating">
               {count !== undefined && (
                 <span className="inline-flex items-center gap-1.5 pr-1 font-medium text-[var(--tone-ink)]">
                   <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-1.5 text-[length:var(--tone-text-xs)] font-semibold text-[var(--tone-ink-on-primary)]">
@@ -89,7 +89,7 @@ export function ToneFloatingBar({
                   <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
               )}
-            </ToneGlassSurfaceContext.Provider>
+            </ToneGlassSurfaceProvider>
           </div>
         </motion.div>
       )}

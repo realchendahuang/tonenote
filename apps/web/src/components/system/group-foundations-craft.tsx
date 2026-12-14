@@ -13,11 +13,17 @@ import {
 import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCard } from "@registry/systems/brands/tone/modules/ui/card";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { computeConcentricRadius, getAppleSquirclePath, type Locale } from "@tonenote/core";
+import {
+  computeConcentricRadius,
+  deriveToneOklchTheme,
+  getAppleSquirclePath,
+  type Locale,
+} from "@tonenote/core";
 import {
   Bell,
   Bookmark,
@@ -39,7 +45,6 @@ import {
   Send,
   Settings,
   ShieldCheck,
-  Sparkles,
   Terminal,
   Trash2,
   X,
@@ -236,7 +241,6 @@ function ShapeTopic({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap items-center gap-2">
           <ToneSegmentedControl
             size="sm"
-            surface="default"
             value={curveMode}
             onChange={setCurveMode}
             ariaLabel={isZh ? "角曲率模式" : "Corner curvature mode"}
@@ -390,12 +394,8 @@ function ShapeTopic({ locale }: { locale: Locale }) {
                   ].join(" ")}
                 >
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <ToneBadge variant="soft" tone="success" dot>
-                      {isZh ? "只读权限" : "Read-only"}
-                    </ToneBadge>
-                    <ToneBadge variant="outline" tone="neutral">
-                      sm · 6px
-                    </ToneBadge>
+                    <ToneBadge tone="success">{isZh ? "只读权限" : "Read-only"}</ToneBadge>
+                    <ToneBadge tone="neutral">sm · 6px</ToneBadge>
                   </div>
                   <div className="flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-muted)]">
                     <span>{isZh ? "快捷提交" : "Submit"}</span>
@@ -553,7 +553,7 @@ function ShapeTopic({ locale }: { locale: Locale }) {
 function MaterialsTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [solidFallback, setSolidFallback] = React.useState(false);
-  const [lensPinned, setLensPinned] = React.useState(true);
+  const [pillTab, setPillTab] = React.useState<"design" | "tokens" | "code">("design");
   const [selectedMenu, setSelectedMenu] = React.useState<"export" | "duplicate" | "share">(
     "export"
   );
@@ -562,29 +562,37 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
 
   const tokens: SystemTokenItem[] = [
     {
-      token: ".tone-glass-substrate",
+      token: ".tone-glass-bar",
       value: "blur 14px · sat 140%",
-      note: isZh ? "第一档 · 吸顶栏与导航栏" : "Tier 1 sticky headers & bars",
-    },
-    {
-      token: ".tone-glass-vessel",
-      value: "blur 8px · sat 150%",
-      note: isZh ? "第二档 · 封面与主视觉卡片" : "Tier 2 focal media vessel cards",
-    },
-    {
-      token: ".tone-glass-lens",
-      value: "blur 6px · sat 155%",
-      note: isZh ? "第三档 · 悬浮胶囊按钮与滑块" : "Tier 3 floating lens pills & controls",
+      note: isZh ? "原语 1 · 吸顶栏与滚动导航栏" : "Primitive 1 · sticky bars & scrolled headers",
     },
     {
       token: ".tone-glass-floating",
       value: "blur 16px · sat 150%",
-      note: isZh ? "第四档 · 下拉菜单与 ⌘K 弹层" : "Tier 4 popovers, ⌘K & menus",
+      note: isZh
+        ? "原语 2 · 弹窗、菜单、气泡、命令面板与轻提示"
+        : "Primitive 2 · dialogs, popovers, menus, ⌘K & toasts",
+    },
+    {
+      token: ".tone-glass-pill-active",
+      value: "135° Fresnel pill",
+      note: isZh
+        ? "原语 3 · 水平切换器与分页器的液态水滴胶囊"
+        : "Primitive 3 · liquid droplet active pill in horizontal switchers",
+    },
+    {
+      token: ".tone-card",
+      value: "opaque · 16px G²",
+      note: isZh
+        ? "布局卡、侧栏、表格与 AI 画布永久保持实底零模糊"
+        : "Layout cards, tables & AI canvases stay opaque (zero blur)",
     },
     {
       token: "--tone-input-trough",
       value: "inset 0 1px 2px",
-      note: isZh ? "输入框略微内凹，与凸起按钮区分开" : "Recessed inset trough for inputs",
+      note: isZh
+        ? "13 个输入与选择器触发器共享内凹实底槽"
+        : "Recessed opaque trough for all 13 fields",
     },
     {
       token: "--tone-bevel-primary",
@@ -592,6 +600,63 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
       note: isZh ? "主按钮顶部 1px 高光，按下时轻微内收" : "Primary CTA top sheen & pressed bevel",
     },
   ];
+
+  const familyLocks = [
+    {
+      name: isZh ? "浮层玻璃（3 原语）" : "Overlay-Only Glass",
+      rule: isZh
+        ? "仅 .tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active；布局卡零玻璃"
+        : "Strictly bar / floating / pill-active; zero layout-card glass",
+    },
+    {
+      name: isZh ? "按钮族（6 语义上限）" : "Buttons (6-Variant Ceiling)",
+      rule: isZh
+        ? "仅 primary / secondary / ghost / destructive / link / accent，无 outline 与 glass"
+        : "primary / secondary / ghost / destructive / link / accent only",
+    },
+    {
+      name: isZh ? "表单与选择器触发器" : "Form & Picker Fields",
+      rule: isZh
+        ? "13 个输入与选择器统一 .tone-field-surface 实底内凹槽与 10px 圆角"
+        : "All 13 inputs & pickers share opaque .tone-field-surface + 10px radius",
+    },
+    {
+      name: isZh ? "水平切换 vs 垂直导航" : "Switchers vs Vertical Nav",
+      rule: isZh
+        ? "水平切换用液态水滴胶囊，垂直导航统一 .tone-nav-item-active"
+        : "Liquid droplet pills horizontally; .tone-nav-item-active vertically",
+    },
+    {
+      name: isZh ? "卡片与手风琴" : "Cards & Accordion",
+      rule: isZh
+        ? "16px 实底 .tone-card（default / subtle），手风琴唯一 Quiet Hairline Flush"
+        : "16px opaque .tone-card (default | subtle); Quiet Hairline Flush accordion",
+    },
+    {
+      name: isZh ? "徽章、提示与空态" : "Badges, Alerts & Empty",
+      rule: isZh
+        ? "Badge 零 variant 分叉（7 纯语义）；Alert/Callout 去左彩条；空态无虚线边框"
+        : "Single-skin 7-tone Badge; clean Alert/Callout; borderless empty well",
+    },
+    {
+      name: isZh ? "表格与 AI 表面" : "Tables & AI Surfaces",
+      rule: isZh
+        ? "表格无斑马纹与常态竖线，数值用 font-sans tone-tabular；AI 画布保持实底"
+        : "Hairline tables (no zebra/vertical rules), tabular sans figures, opaque AI panels",
+    },
+    {
+      name: isZh ? "浮层、复选框与折叠" : "Overlays & Primitives",
+      rule: isZh
+        ? '全局 data-tone-surface="solid" 降级；复用 ToneCheckbox / ToneSpinner / ToneCollapse'
+        : "Global solid fallback only; unified ToneCheckbox, ToneSpinner & ToneCollapse",
+    },
+    {
+      name: isZh ? "官网零特权（Dogfood-Only）" : "Dogfood-Only Mandate",
+      rule: isZh
+        ? "官网、文档与产品代码共享 TONE-001..023 零违例门禁，禁止深层表皮魔改"
+        : "Docs, showcases & products enforce identical TONE-001..023 with zero overrides",
+    },
+  ] as const;
 
   return (
     <div className="min-w-0 space-y-5">
@@ -601,52 +666,53 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
           onCheckedChange={setSolidFallback}
           label={isZh ? "不使用玻璃效果" : "Turn off glass"}
         />
-        <ToneBadge variant="outline" tone={solidFallback ? "warning" : "accent"}>
+        <ToneBadge tone={solidFallback ? "warning" : "accent"}>
           {solidFallback
             ? isZh
               ? "当前为纯实色"
               : "Opaque solid"
             : isZh
-              ? "玻璃层已启用"
-              : "Glass layers on"}
+              ? "3 类浮层玻璃已启用"
+              : "3 overlay primitives on"}
         </ToneBadge>
       </SystemControlBar>
 
-      {/* Main Comparison Stage: Solid Neutral Layout Panel vs 4 Glass Tiers */}
-      <SystemStageFrame id="glass-tiers" label={isZh ? "四层玻璃" : "Glass tiers"}>
+      {/* Main Comparison Stage: Opaque Layout Ground vs 3 Strict Overlay-Only Glass Primitives */}
+      <SystemStageFrame
+        id="glass-tiers"
+        label={isZh ? "三类浮层玻璃" : "3 overlay glass primitives"}
+      >
         <div
           data-tone-surface={solidFallback ? "solid" : undefined}
           className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12"
         >
-          {/* Left: Plain Razor-Clean Neutral Panel */}
-          <div className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-4">
+          {/* Left: Plain Razor-Clean Opaque Layout Panel */}
+          <ToneCard className="flex min-w-0 flex-col justify-between gap-4 p-4 lg:col-span-4">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "实色面板" : "Solid Panel"}
+                  {isZh ? "实色布局面" : "Opaque Layout Surface"}
                 </span>
-                <ToneBadge variant="outline" tone="neutral">
-                  Opaque
-                </ToneBadge>
+                <ToneBadge tone="neutral">Opaque</ToneBadge>
               </div>
               <code className="block font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                --tone-bg-surface
+                .tone-card · --tone-bg-card
               </code>
             </div>
 
             <div className="divide-y divide-[var(--tone-border-subtle)] border-y border-[var(--tone-border-subtle)] text-[14px]">
               {[
                 {
-                  k: isZh ? "文档正文" : "Prose & Docs",
-                  v: isZh ? "零模糊阅读面" : "Zero-blur ground",
+                  k: isZh ? "卡片与面板" : "Cards & Panels",
+                  v: isZh ? "16px 实底零模糊" : "16px zero-blur paper",
                 },
                 {
                   k: isZh ? "数据表格" : "Data Tables",
                   v: isZh ? "高对比度实底" : "Crisp opaque grid",
                 },
                 {
-                  k: isZh ? "表单与设置" : "Forms & Settings",
-                  v: isZh ? "内凹输入槽" : "Inset trough",
+                  k: isZh ? "表单与 AI 画布" : "Forms & AI Canvas",
+                  v: isZh ? "内凹槽与纸面" : "Inset trough & paper",
                 },
               ].map((row) => (
                 <div key={row.k} className="flex items-center justify-between gap-2 py-2.5">
@@ -655,107 +721,81 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                 </div>
               ))}
             </div>
-          </div>
+          </ToneCard>
 
-          {/* Right: Clean Ambient-Glow Canvas with all 4 Pure CSS Glass Tiers */}
+          {/* Right: Clean Architectural Grid Stage with strictly the 3 Overlay-Only Glass Primitives */}
           <div className="relative min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-stage)] p-4 lg:col-span-8">
             <div aria-hidden="true" className="tone-optical-grid absolute inset-0" />
-            {/* Restrained warm + cool architectural ambient glow (never neon haze) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-10 -left-10 h-44 w-44 rounded-full opacity-45 blur-3xl"
-              style={{ backgroundColor: "var(--tone-accent)" }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-10 -bottom-10 h-44 w-44 rounded-full opacity-35 blur-3xl"
-              style={{ backgroundColor: "var(--tone-info)" }}
-            />
 
             <div className="relative z-10 space-y-3.5">
-              {/* Tier 1: Substrate sticky bar */}
+              {/* Primitive 1: .tone-glass-bar */}
               <ToneGlass
-                tier="substrate"
+                tier="bar"
                 rounded="lg"
                 className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2"
               >
                 <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-                  {isZh ? "吸顶导航栏" : "Sticky Header"}
+                  {isZh ? "吸顶导航栏" : "Sticky Header Bar"}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <ToneKbd>⌘K</ToneKbd>
-                  <ToneBadge variant="soft" tone="neutral">
-                    blur 14px
-                  </ToneBadge>
+                  <ToneBadge tone="neutral">.tone-glass-bar</ToneBadge>
                 </div>
               </ToneGlass>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {/* Left column inside canvas: Tier 2 Vessel + Tier 3 Lens */}
+                {/* Left column: Opaque .tone-card beside Primitive 3 (.tone-glass-pill-active) */}
                 <div className="flex flex-col justify-between gap-3">
-                  {/* Tier 2: Vessel focal card */}
-                  <ToneGlass tier="vessel" rounded="xl" className="space-y-3 p-3.5">
+                  {/* Opaque layout card — never glass */}
+                  <ToneCard className="space-y-3 p-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-                        {isZh ? "项目封面" : "Project cover"}
+                        {isZh ? "普通业务卡片（不透明）" : "Layout card (opaque)"}
                       </span>
-                      <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                        blur 8px
+                      <span className="tone-tabular font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+                        blur 0px
                       </span>
                     </div>
                     <div className="flex items-center gap-2.5">
                       <ToneAvatar name="Tone UI" size="sm" status="online" />
                       <div className="min-w-0">
                         <div className="truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                          {isZh ? "设计系统 v2.4" : "Design System v2.4"}
+                          {isZh ? "设计系统 v12.0" : "Design System v12.0"}
                         </div>
                         <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
                           {isZh ? "林晨 · 2 小时前更新" : "Lin Chen · updated 2h ago"}
                         </div>
                       </div>
                     </div>
-                  </ToneGlass>
+                  </ToneCard>
 
-                  {/* Tier 3: Lens floating pill controls */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <ToneGlass
-                      as="button"
-                      type="button"
-                      tier="lens"
-                      rounded="pill"
-                      interactive
-                      onClick={() => setLensPinned((v) => !v)}
-                      className="tone-focus inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-[13.5px] font-medium text-[var(--tone-ink)]"
-                    >
-                      <Sparkles
-                        size={14}
-                        strokeWidth={TONE_ICON_STROKE}
-                        absoluteStrokeWidth
-                        className={
-                          lensPinned ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]"
-                        }
-                      />
-                      <span>
-                        {lensPinned
-                          ? isZh
-                            ? "已固定"
-                            : "Pinned"
-                          : isZh
-                            ? "固定到顶部"
-                            : "Pin to top"}
-                      </span>
-                    </ToneGlass>
+                  {/* Primitive 3: .tone-glass-pill-active inside real ToneSegmentedControl */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+                      .tone-glass-pill-active
+                    </span>
+                    <ToneSegmentedControl<"design" | "tokens" | "code">
+                      ariaLabel={isZh ? "水滴玻璃切换演示" : "Liquid droplet pill demo"}
+                      size="sm"
+                      value={pillTab}
+                      onChange={setPillTab}
+                      options={[
+                        { value: "design", label: isZh ? "设计" : "Design" },
+                        { value: "tokens", label: "Tokens" },
+                        { value: "code", label: isZh ? "代码" : "Code" },
+                      ]}
+                    />
                   </div>
                 </div>
 
-                {/* Right column inside canvas: Tier 4 Floating Popover Menu */}
+                {/* Right column: Primitive 2 (.tone-glass-floating) */}
                 <ToneGlass tier="floating" rounded="xl" className="p-2">
                   <div className="flex items-center justify-between px-2 py-1">
                     <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-                      {isZh ? "更多操作" : "More actions"}
+                      {isZh ? "浮层菜单" : "Floating Menu"}
                     </span>
-                    <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                      blur 16px
+                    <span className="font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+                      .tone-glass-floating
                     </span>
                   </div>
                   <div className="mt-1 space-y-0.5">
@@ -790,7 +830,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                           className={[
                             "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[13.5px] transition-colors",
                             active
-                              ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                              ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                           ].join(" ")}
                         >
@@ -807,10 +847,27 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
+      {/* 9 Component Family Visual Charters */}
+      <SystemStageFrame
+        id="family-charters"
+        label={isZh ? "九大组件家族单一审美宪法" : "9 Component Family Charters"}
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {familyLocks.map((item) => (
+            <ToneCard key={item.name} variant="subtle" className="space-y-1.5 p-3.5">
+              <div className="text-[14px] font-semibold text-[var(--tone-ink)]">{item.name}</div>
+              <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
+                {item.rule}
+              </p>
+            </ToneCard>
+          ))}
+        </div>
+      </SystemStageFrame>
+
       {/* Input trough & primary button bevel */}
       <SystemStageFrame id="material-controls" label={isZh ? "控件" : "Controls"}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+          <ToneCard className="flex flex-col justify-between gap-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "输入框" : "Input field"}
@@ -830,9 +887,9 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
               clearable
               onClear={() => setTroughValue("")}
             />
-          </div>
+          </ToneCard>
 
-          <div className="flex flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
+          <ToneCard className="flex flex-col justify-between gap-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "主按钮" : "Primary button"}
@@ -851,7 +908,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                 </span>
               ) : null}
             </div>
-          </div>
+          </ToneCard>
         </div>
       </SystemStageFrame>
 
@@ -864,18 +921,11 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
 /* 13. Elevation & Shadows ("elevation")                                      */
 /* -------------------------------------------------------------------------- */
 
+const ELEVATION_BASE_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "sand" });
+
 const FORCED_LIGHT_ELEVATION_VARS: React.CSSProperties = {
   colorScheme: "light",
-  ["--tone-bg" as string]: "#fdfdfc",
-  ["--tone-bg-stage" as string]: "#f3f3f2",
-  ["--tone-bg-surface" as string]: "#ffffff",
-  ["--tone-bg-subtle" as string]: "#f9f9f8",
-  ["--tone-bg-elevated" as string]: "#ffffff",
-  ["--tone-ink" as string]: "#1a1a17",
-  ["--tone-ink-secondary" as string]: "#494844",
-  ["--tone-ink-muted" as string]: "#706f6c",
-  ["--tone-ink-faint" as string]: "#a1a09a",
-  ["--tone-border" as string]: "#e3e3e0",
+  ...ELEVATION_BASE_THEME.lightVars,
   ["--tone-border-subtle" as string]: "rgba(26, 26, 23, 0.06)",
   ["--tone-specular-top" as string]: "inset 0 1px 0 0 rgba(255, 255, 255, 0.9)",
   ["--tone-shadow-border" as string]: "0 0 0 1px rgba(26, 26, 23, 0.075)",
@@ -893,16 +943,7 @@ const FORCED_LIGHT_ELEVATION_VARS: React.CSSProperties = {
 
 const FORCED_DARK_ELEVATION_VARS: React.CSSProperties = {
   colorScheme: "dark",
-  ["--tone-bg" as string]: "#111110",
-  ["--tone-bg-stage" as string]: "#222220",
-  ["--tone-bg-surface" as string]: "#191918",
-  ["--tone-bg-subtle" as string]: "#151514",
-  ["--tone-bg-elevated" as string]: "#222220",
-  ["--tone-ink" as string]: "#f0f0ec",
-  ["--tone-ink-secondary" as string]: "#c4c3bd",
-  ["--tone-ink-muted" as string]: "#8e8d87",
-  ["--tone-ink-faint" as string]: "#666560",
-  ["--tone-border" as string]: "#2e2d2a",
+  ...ELEVATION_BASE_THEME.darkVars,
   ["--tone-border-subtle" as string]: "rgba(240, 240, 236, 0.07)",
   ["--tone-specular-top" as string]: "inset 0 1px 0 0 rgba(255, 255, 255, 0.085)",
   ["--tone-shadow-border" as string]: "0 0 0 1px rgba(240, 240, 236, 0.09)",
@@ -1011,7 +1052,6 @@ function ElevationTopic({ locale }: { locale: Locale }) {
       <SystemControlBar>
         <ToneSegmentedControl
           size="sm"
-          surface="default"
           value={previewPolarity}
           onChange={setPreviewPolarity}
           ariaLabel={isZh ? "阴影光线极性预览" : "Elevation lighting polarity"}
@@ -1384,7 +1424,7 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                 onClick={() => setActiveLayer("header")}
                 style={{ zIndex: 30 }}
                 className={[
-                  "tone-focus tone-glass-substrate absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-left transition-[opacity,box-shadow,border-color]",
+                  "tone-focus tone-glass-bar absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-left transition-[opacity,box-shadow,border-color]",
                   layerHighlight("header"),
                 ].join(" ")}
               >
@@ -1494,7 +1534,7 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                     <div className="flex justify-end gap-1.5">
                       <ToneButton
                         size="xs"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() => {
                           setPopoverOpen(false);
                           setActiveLayer("modal");
@@ -1617,7 +1657,7 @@ const ICON_SIZE_OPTIONS: readonly ToneIconSize[] = ["xs", "sm", "md", "lg", "xl"
 const SPECIMEN_ICONS = [
   { id: "search", icon: Search },
   { id: "bell", icon: Bell },
-  { id: "sparkles", icon: Sparkles },
+  { id: "command", icon: Command },
   { id: "settings", icon: Settings },
   { id: "send", icon: Send },
   { id: "bookmark", icon: Bookmark },
@@ -1684,7 +1724,6 @@ function IconsTopic({ locale }: { locale: Locale }) {
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl
             size="sm"
-            surface="default"
             value={iconSize}
             onChange={setIconSize}
             ariaLabel={isZh ? "图标尺寸" : "Icon size"}
@@ -1697,7 +1736,6 @@ function IconsTopic({ locale }: { locale: Locale }) {
 
         <ToneSegmentedControl
           size="sm"
-          surface="default"
           value={iconWeight}
           onChange={setIconWeight}
           ariaLabel={isZh ? "图标权重" : "Icon weight"}
@@ -1740,7 +1778,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                     className={[
                       "tone-focus flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left text-[13.5px] transition-colors",
                       active
-                        ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                        ? "tone-nav-item-active"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
@@ -1804,7 +1842,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <ToneButton
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     onClick={() =>
                       copy(
                         "icon-cmd",
@@ -1963,7 +2001,7 @@ function IconsTopic({ locale }: { locale: Locale }) {
                           ? `未找到匹配 “${mapQuery}” 的图标映射`
                           : `No icon mapping matches "${mapQuery}"`}
                       </span>
-                      <ToneButton size="xs" variant="outline" onClick={() => setMapQuery("")}>
+                      <ToneButton size="xs" variant="secondary" onClick={() => setMapQuery("")}>
                         {isZh ? "清除筛选" : "Clear filter"}
                       </ToneButton>
                     </div>
@@ -2108,7 +2146,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
             {/* Error alert with a fix */}
             <ToneAlert
               locale={locale}
-              tone={calibrated ? "success" : "danger"}
+              tone={calibrated ? "success" : "destructive"}
               title={
                 calibrated
                   ? isZh
@@ -2121,7 +2159,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
               action={
                 <ToneButton
                   size="xs"
-                  variant={calibrated ? "outline" : "destructive"}
+                  variant={calibrated ? "secondary" : "destructive"}
                   onClick={() => setCalibrated((v) => !v)}
                 >
                   {calibrated
@@ -2197,7 +2235,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
                       </ToneButton>
                       <ToneButton
                         size="xs"
-                        variant="outline"
+                        variant="secondary"
                         onClick={() =>
                           setVerbFeedback(
                             isZh ? "已从列表移除，项目还在" : "Removed from list, project kept"
@@ -2251,7 +2289,6 @@ function WritingTopic({ locale }: { locale: Locale }) {
           <div className="flex flex-wrap items-center gap-2">
             <ToneSegmentedControl
               size="sm"
-              surface="default"
               value={fmtLocale}
               onChange={setFmtLocale}
               ariaLabel={isZh ? "数字格式化语言" : "Number format locale"}
@@ -2284,7 +2321,6 @@ function WritingTopic({ locale }: { locale: Locale }) {
             />
             <ToneSegmentedControl
               size="sm"
-              surface="default"
               value={currencyMode}
               onChange={setCurrencyMode}
               ariaLabel={isZh ? "货币格式" : "Currency format"}
@@ -2317,7 +2353,7 @@ function WritingTopic({ locale }: { locale: Locale }) {
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
               <div className="flex items-center justify-between gap-2 text-[14px] text-[var(--tone-ink-muted)]">
                 <span>{isZh ? "标准输出" : "Formatted output"}</span>
-                <ToneBadge variant="soft" tone={hasTrueMinus ? "accent" : "neutral"}>
+                <ToneBadge tone={hasTrueMinus ? "accent" : "neutral"}>
                   {hasTrueMinus
                     ? "U+2212 True Minus"
                     : isFallbackDash

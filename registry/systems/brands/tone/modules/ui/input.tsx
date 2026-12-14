@@ -10,7 +10,7 @@ import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
 
 export type ToneInputSize = "sm" | "md" | "lg";
-export type ToneInputSurface = "default" | "subtle" | "ghost" | "glass";
+export type ToneInputSurface = "default" | "ghost";
 
 export interface ToneInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   size?: ToneInputSize;
@@ -168,29 +168,9 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
     };
   }, [hasError, reduced, shakeScope, animateShake]);
 
-  const isGlassSurface = surface === "glass";
-  const useGlassClearDrop = isGlassSurface && clearable && !togglePassword && !resolvedTrailing;
-  const effectiveTrailingSlotCount = useGlassClearDrop ? 0 : trailingSlotCount;
-  const dropSizeClass =
-    size === "sm"
-      ? "h-[var(--tone-control-h-sm)] w-[var(--tone-control-h-sm)]"
-      : size === "lg"
-        ? "h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-lg)]"
-        : "h-[var(--tone-control-h-md)] w-[var(--tone-control-h-md)]";
-
   return (
     <div data-tone-input-root="" className={toneCn("w-full min-w-0", wrapperClassName)}>
-      <div
-        ref={shakeScope}
-        data-tone-glass-host={isGlassSurface ? "" : undefined}
-        className={toneCn(
-          "relative flex h-full items-center",
-          isGlassSurface &&
-            "tone-glass-lens overflow-visible rounded-[var(--tone-radius-md)] border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-          isGlassSurface && hasError && "border-[var(--tone-danger)]",
-          useGlassClearDrop && canClear && "pr-11"
-        )}
-      >
+      <div ref={shakeScope} className="relative flex h-full items-center">
         {resolvedLeading && (
           <span
             aria-hidden="true"
@@ -211,69 +191,42 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
           value={value}
           defaultValue={defaultValue}
           onChange={handleChange}
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={effectiveDisabled ? "true" : undefined}
           aria-invalid={hasError ? true : ariaInvalidProp}
           aria-describedby={describedBy}
           style={{
             fontFamily: "var(--tone-font-sans)",
-            ...(measuredTrailingPx !== null && effectiveTrailingSlotCount > 0
+            ...(measuredTrailingPx !== null && trailingSlotCount > 0
               ? { paddingRight: `${measuredTrailingPx}px` }
               : {}),
             ...style,
           }}
           className={toneCn(
-            "tone-input-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] border text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] outline-none",
-            "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed disabled:opacity-50",
+            "tone-input-focus relative z-10 w-full min-w-0 rounded-[var(--tone-radius-md)] text-[16px] text-[var(--tone-ink)] outline-none",
+            "placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed",
             size === "sm"
               ? "h-[var(--tone-control-h-sm)] sm:text-[length:var(--tone-text-sm)]"
               : size === "lg"
                 ? "h-[var(--tone-control-h-lg)] sm:text-[length:var(--tone-text-base)]"
                 : "h-[var(--tone-control-h-md)] sm:text-[length:var(--tone-text-caption)]",
-            isGlassSurface
-              ? "border-transparent bg-transparent shadow-none"
-              : surface === "ghost"
-                ? hasError
-                  ? "border-[var(--tone-danger)] bg-transparent shadow-none focus:shadow-[var(--tone-shadow-danger-focus)]"
-                  : "border-transparent bg-transparent shadow-none hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
-                : surface === "subtle"
-                  ? hasError
-                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-transparent bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
-                  : hasError
-                    ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-control)] focus:border-[var(--tone-control-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
+            surface === "ghost"
+              ? hasError
+                ? "border border-[var(--tone-danger)] bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:shadow-[var(--tone-shadow-danger-focus)] disabled:opacity-50"
+                : "border border-transparent bg-transparent shadow-none transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)] disabled:opacity-50"
+              : "tone-field-surface",
             resolvedLeading ? "pl-9" : "px-3.5",
-            effectiveTrailingSlotCount > 0 ? fallbackPaddingRightClass : "",
+            trailingSlotCount > 0 ? fallbackPaddingRightClass : "",
             className
           )}
         />
-        {useGlassClearDrop && (
-          <button
-            type="button"
-            data-tone-glass-drop=""
-            tabIndex={canClear ? 0 : -1}
-            aria-hidden={!canClear}
-            onClick={handleClear}
-            aria-label={isZh ? "清除" : "Clear"}
-            className={toneCn(
-              "tone-focus absolute top-0 right-0 z-10 inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-[opacity,transform,color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]",
-              dropSizeClass,
-              canClear
-                ? "scale-100 opacity-100"
-                : reduced
-                  ? "pointer-events-none opacity-0"
-                  : "pointer-events-none scale-[0.85] opacity-0"
-            )}
-          >
-            <X size={14} strokeWidth={1.5} absoluteStrokeWidth />
-          </button>
-        )}
-        {(effectiveTrailingSlotCount > 0 || (clearable && !useGlassClearDrop)) && (
+        {(trailingSlotCount > 0 || clearable) && (
           <span
             ref={trailingRef}
             className="absolute right-2.5 z-10 inline-flex shrink-0 items-center gap-1.5"
           >
             <AnimatePresence initial={false}>
-              {canClear && !useGlassClearDrop && (
+              {canClear && (
                 <motion.button
                   key="tone-input-clear"
                   type="button"

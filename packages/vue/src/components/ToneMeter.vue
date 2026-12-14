@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+export type ToneMeterTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "ai";
+
 const props = withDefaults(
   defineProps<{
     value?: number;
     min?: number;
     max?: number;
-    variant?: "default" | "accent" | "success" | "warning" | "danger";
+    tone?: ToneMeterTone;
     size?: "md" | "lg";
     label?: string;
   }>(),
@@ -14,7 +23,7 @@ const props = withDefaults(
     value: 0,
     min: 0,
     max: 100,
-    variant: "default",
+    tone: "neutral",
     size: "md",
   }
 );
@@ -34,7 +43,7 @@ const pct = computed(() => {
     :aria-valuemin="min"
     :aria-valuemax="max"
     :aria-label="label"
-    :data-variant="variant"
+    :data-tone="tone"
     :data-size="size"
   >
     <div class="tone-meter-bar" :style="{ width: `${pct}%` }" />

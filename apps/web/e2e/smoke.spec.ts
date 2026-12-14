@@ -4,8 +4,9 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
   test("loads home page, toggles command menu via keyboard, and navigates to Rich Text Editor docs", async ({
     page,
   }) => {
-    await page.goto("/en");
+    await page.goto("/en", { waitUntil: "networkidle" });
     await expect(page).toHaveTitle(/Tone/i);
+    await expect(page.getByRole("button", { name: /Search/i }).first()).toBeVisible();
 
     const modKey = process.platform === "darwin" ? "Meta+k" : "Control+k";
     await page.keyboard.press(modKey);

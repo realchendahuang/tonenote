@@ -6,20 +6,18 @@ import { useToneFieldContext, useToneFormError } from "./field";
 
 export interface ToneInputGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   size?: "sm" | "md" | "lg";
-  surface?: "default" | "subtle";
   invalid?: boolean;
   disabled?: boolean;
   name?: string;
 }
 
 /**
- * Composite input wrapper aligning leading/trailing addons, inline labels, and inputs inside a single hairline frame.
+ * Composite input wrapper aligning leading/trailing addons, inline labels, and inputs inside a single recessed field frame.
  */
 export const ToneInputGroup = React.forwardRef<HTMLDivElement, ToneInputGroupProps>(
   function ToneInputGroup(
     {
       size = "md",
-      surface = "default",
       invalid: invalidProp,
       disabled: disabledProp,
       name,
@@ -44,21 +42,15 @@ export const ToneInputGroup = React.forwardRef<HTMLDivElement, ToneInputGroupPro
         data-disabled={disabled ? "true" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
-          "flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] border transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)]",
+          "tone-field-surface flex w-full min-w-0 items-stretch overflow-hidden rounded-[var(--tone-radius-md)]",
           "[&>[data-tone-input-root]]:h-full [&>[data-tone-input-root]]:min-w-0 [&>[data-tone-input-root]]:flex-1 [&>[data-tone-input-root]]:space-y-0",
-          "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:bg-none [&_input]:shadow-none [&_input]:backdrop-blur-none [&_input]:focus-visible:shadow-none",
+          "[&_input]:h-full [&_input]:min-w-0 [&_input]:flex-1 [&_input]:rounded-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:bg-none [&_input]:shadow-none [&_input]:focus:shadow-none [&_input]:focus-visible:shadow-none",
           size === "sm"
-            ? "h-[var(--tone-control-h-sm)] rounded-[var(--tone-radius-sm)]"
+            ? "h-[var(--tone-control-h-sm)]"
             : size === "lg"
               ? "h-[var(--tone-control-h-lg)]"
               : "h-[var(--tone-control-h-md)]",
-          surface === "subtle" ? "bg-[var(--tone-bg-subtle)]" : "bg-[var(--tone-bg-surface)]",
-          invalid
-            ? "border-[var(--tone-danger)]"
-            : surface === "subtle"
-              ? "border-transparent hover:border-[var(--tone-border)]"
-              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-          disabled && "pointer-events-none opacity-50",
+          disabled && "pointer-events-none",
           className
         )}
         {...rest}

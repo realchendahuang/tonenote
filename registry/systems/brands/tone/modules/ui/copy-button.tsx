@@ -13,16 +13,22 @@ import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime"
 import { ToneButton, type ToneButtonSize, type ToneButtonVariant } from "./button";
 
 export function ToneCopyButton({
+  ref,
   value,
   label,
   copiedLabel,
-  variant = "outline",
+  variant = "secondary",
   size = "sm",
   sound = true,
   onCopied,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
   locale: localeProp,
   className = "",
-}: {
+  ...rest
+}: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value" | "children"> & {
+  ref?: React.Ref<HTMLButtonElement>;
   value: string;
   label?: string;
   copiedLabel?: string;
@@ -49,7 +55,7 @@ export function ToneCopyButton({
     };
   }, []);
 
-  const handleCopy = () => {
+  const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       void navigator.clipboard.writeText(value).catch(() => {});
     }
@@ -57,6 +63,7 @@ export function ToneCopyButton({
     if (sound) triggerToneSound("confirm");
     setCopied(true);
     onCopied?.();
+    onClick?.(e);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setCopied(false), 1600);
   };
@@ -65,15 +72,23 @@ export function ToneCopyButton({
 
   return (
     <ToneButton
+      ref={ref}
       variant={variant}
       size={size}
       onClick={handleCopy}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onMouseEnter={(e) => {
+        setHovered(true);
+        onMouseEnter?.(e);
+      }}
+      onMouseLeave={(e) => {
+        setHovered(false);
+        onMouseLeave?.(e);
+      }}
       aria-label={
         copied ? (copiedLabel ?? (isZh ? "已复制" : "Copied")) : (label ?? (isZh ? "复制" : "Copy"))
       }
       className={className}
+      {...rest}
     >
       <ToneIconCopy size={14} active={copied} hovered={hovered} />
       {(label || copiedLabel) && (
@@ -115,5 +130,7 @@ export function ToneCopyButton({
     </ToneButton>
   );
 }
+
+ToneCopyButton.displayName = "ToneCopyButton";
 
 export const CopyButton = ToneCopyButton;

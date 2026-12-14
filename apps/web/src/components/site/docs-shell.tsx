@@ -1,17 +1,14 @@
-import {
-  TONE_DURATIONS,
-  TONE_EASE_OUT,
-  TONE_SPRING_SNAPPY,
-} from "@registry/systems/brands/tone/modules/motion-tokens";
+import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
 import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import { ArrowUp, ChevronRight } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
+import { motion } from "motion/react";
 import * as React from "react";
 import { COMPONENT_CATALOG_INDEX, COMPONENT_CATEGORIES } from "@/components/docs/catalog-index";
 import { SiteCodeBlock } from "@/components/site/code";
@@ -72,15 +69,22 @@ export function DocsSidebar({
   const [openCategories, setOpenCategories] = React.useState<Record<string, boolean>>(() =>
     activeCategoryId ? { [activeCategoryId]: true } : {}
   );
+  const [mountedCategories, setMountedCategories] = React.useState<Record<string, boolean>>(() =>
+    activeCategoryId ? { [activeCategoryId]: true } : {}
+  );
 
   React.useEffect(() => {
     if (!activeCategoryId) return;
     setOpenCategories((prev) =>
       prev[activeCategoryId] ? prev : { ...prev, [activeCategoryId]: true }
     );
+    setMountedCategories((prev) =>
+      prev[activeCategoryId] ? prev : { ...prev, [activeCategoryId]: true }
+    );
   }, [activeCategoryId]);
 
   const toggleCategory = React.useCallback((id: string) => {
+    setMountedCategories((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
     setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
@@ -160,20 +164,22 @@ export function DocsSidebar({
                   />
                 </button>
                 <ToneCollapse id={panelId} open={isOpen} innerClassName="pt-0.5">
-                  <div className="ml-3 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
-                    {items.map((entry) => (
-                      <Link
-                        key={entry.slug}
-                        to={getLocalizedComponentDetailRoute(locale)}
-                        params={{ name: entry.slug }}
-                        onPointerEnter={() => onPreloadSlug?.(entry.slug)}
-                        onFocus={() => onPreloadSlug?.(entry.slug)}
-                        className={SIDEBAR_ROW(activeSlug === entry.slug)}
-                      >
-                        <span className="truncate">{isZh ? entry.nameZh : entry.name}</span>
-                      </Link>
-                    ))}
-                  </div>
+                  {isOpen || mountedCategories[cat.id] ? (
+                    <div className="ml-3 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
+                      {items.map((entry) => (
+                        <Link
+                          key={entry.slug}
+                          to={getLocalizedComponentDetailRoute(locale)}
+                          params={{ name: entry.slug }}
+                          onPointerEnter={() => onPreloadSlug?.(entry.slug)}
+                          onFocus={() => onPreloadSlug?.(entry.slug)}
+                          className={SIDEBAR_ROW(activeSlug === entry.slug)}
+                        >
+                          <span className="truncate">{isZh ? entry.nameZh : entry.name}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
                 </ToneCollapse>
               </div>
             );
@@ -329,52 +335,24 @@ export function DocPreviewFrame({
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
   const isZh = locale === "zh";
   const motionMode = useToneMotionMode();
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const fadeTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.micro,
     ease: TONE_EASE_OUT,
   });
-  const groupId = React.useId();
 
   return (
     <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex h-11 items-stretch border-b border-[var(--tone-border)] px-3">
-        <LayoutGroup id={`doc-preview-${groupId}`}>
-          <div role="tablist" aria-label={filename} className="inline-flex items-stretch gap-1">
-            {(
-              [
-                { id: "preview", label: isZh ? "预览" : "Preview" },
-                { id: "code", label: isZh ? "代码" : "Code" },
-              ] as const
-            ).map((item) => {
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setTab(item.id)}
-                  className={`tone-focus relative inline-flex h-11 cursor-pointer items-center px-2.5 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                    active
-                      ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  <span className="relative z-10">{item.label}</span>
-                  {active ? (
-                    <motion.span
-                      layoutId="doc-preview-tab-underline"
-                      transition={pillTransition}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-2.5 bottom-0 left-2.5 h-[2px] rounded-full bg-[var(--tone-ink)]"
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+      <div className="flex h-12 items-center border-b border-[var(--tone-border)] px-3">
+        <ToneSegmentedControl<"preview" | "code">
+          ariaLabel={filename}
+          size="sm"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "preview", label: isZh ? "预览" : "Preview" },
+            { value: "code", label: isZh ? "代码" : "Code" },
+          ]}
+        />
       </div>
 
       <motion.div

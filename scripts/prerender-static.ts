@@ -1,12 +1,12 @@
 /* ==========================================================================
- * Tone UI · 470-Page Build-Time Pure-Static SSG Prerender Pipeline
+ * Tone UI · Pure-Static SSG Prerender Pipeline (468 Routes)
  *
  * 1. Compiles `apps/web/src/entry-prerender.tsx` into temporary `dist/prerender/`
  * 2. Seeds `/r/tone/manifest.json` so every component detail page prerenders full API tables
- * 3. Renders all 470 static routes (`/`, `/en/*`, `/zh/*`, `404.html`) into `dist/client/`
+ * 3. Renders all static routes (`/`, `/en/*`, `/zh/*`, `404.html`) into `dist/client/`
  *    with per-page `<html lang>`, `<title>`, `<meta>`, `canonical`, `hreflang`, `JSON-LD`,
  *    `<link rel="alternate" type="text/markdown">`, and complete prerendered HTML markup
- * 4. Hard-asserts zero unresolved loading skeletons across all 469 normal routes
+ * 4. Hard-asserts zero unresolved loading skeletons across all non-404 routes
  * 5. Removes temporary `dist/prerender/` so zero server artifacts remain in `dist/`
  * ========================================================================== */
 
@@ -68,7 +68,7 @@ function injectPageMetaAndHtml(templateHtml: string, meta: PageMeta, appHtml: st
 
   const cjkStylesheetTag =
     meta.htmlLang === "zh-CN"
-      ? `    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" />`
+      ? `    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" media="print" onload="this.media='all'" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk.css" /></noscript>`
       : "";
 
   let html = templateHtml;
@@ -189,7 +189,7 @@ async function main() {
       mod.seedPrerenderManifest(manifestJson);
     }
 
-    // 3. Prerender all 470 routes
+    // 3. Prerender all static routes
     const routes = listAllStaticRoutes();
     const skeletonFailures: string[] = [];
     const renderFailures: string[] = [];

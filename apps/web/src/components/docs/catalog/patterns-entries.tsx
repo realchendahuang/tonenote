@@ -22,6 +22,7 @@ import {
 } from "@registry/systems/brands/tone/modules/patterns";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneListCell } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
@@ -184,11 +185,7 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-sm">
       <TonePropertyInspector
         title="edge-gateway"
-        headerAction={
-          <ToneBadge tone="success" dot>
-            v2.4
-          </ToneBadge>
-        }
+        headerAction={<ToneBadge tone="success">v2.4</ToneBadge>}
         sections={sections}
         dirty={dirty}
         locale={locale}
@@ -275,26 +272,15 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
             {MASTER_DETAIL_TICKETS.map((ticket) => {
               const isSelected = ticket.id === selectedId;
               return (
-                <button
+                <ToneListCell
                   key={ticket.id}
-                  type="button"
+                  title={isZh ? ticket.titleZh : ticket.titleEn}
+                  description={<span className="font-mono">{ticket.code}</span>}
+                  value={<span className="font-mono text-[13px]">{ticket.updated}</span>}
+                  showChevron={false}
                   onClick={() => setSelectedId(ticket.id)}
-                  className={`flex w-full cursor-pointer flex-col gap-1 px-3.5 py-3 text-left transition-colors ${
-                    isSelected ? "bg-[var(--tone-bg-selected)]" : "hover:bg-[var(--tone-bg-hover)]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                      {ticket.code}
-                    </span>
-                    <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                      {ticket.updated}
-                    </span>
-                  </div>
-                  <div className="line-clamp-1 text-[14px] font-medium text-[var(--tone-ink)]">
-                    {isZh ? ticket.titleZh : ticket.titleEn}
-                  </div>
-                </button>
+                  className={isSelected ? "bg-[var(--tone-bg-selected)]" : undefined}
+                />
               );
             })}
           </div>
@@ -315,7 +301,6 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                           ? "warning"
                           : "info"
                     }
-                    dot
                   >
                     {active.status}
                   </ToneBadge>
@@ -328,7 +313,7 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
               <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                 {isZh ? active.summaryZh : active.summaryEn}
               </p>
-              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 scope: {active.scope}
               </div>
             </div>
@@ -545,7 +530,7 @@ function KanbanBoardDemo({ locale }: { locale: Locale }) {
   }, [isZh]);
 
   const columns: ToneKanbanColumn[] = [
-    { id: "todo", title: isZh ? "待规划" : "Backlog", dotColor: "var(--tone-ink-faint)" },
+    { id: "todo", title: isZh ? "待规划" : "Backlog", dotColor: "var(--tone-ink-muted)" },
     {
       id: "doing",
       title: isZh ? "进行中" : "In Progress",
@@ -923,10 +908,10 @@ export function Example() {
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <span className="text-[14px] text-[var(--tone-ink-muted)]">Palette</span>
         <span className="inline-flex items-center gap-1 font-mono text-[13px]">
-          <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
+          <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
             ⌘
           </kbd>
-          <kbd className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
+          <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
             K
           </kbd>
         </span>
@@ -1006,11 +991,11 @@ export function Example() {
           edge-gateway
         </div>
         <div className="flex justify-between">
-          <span className="text-[var(--tone-ink-faint)]">Status</span>
+          <span className="text-[var(--tone-ink-muted)]">Status</span>
           <span className="text-[var(--tone-success-ink)]">● Healthy</span>
         </div>
         <div className="flex justify-between font-mono">
-          <span className="text-[var(--tone-ink-faint)]">Timeout</span>
+          <span className="text-[var(--tone-ink-muted)]">Timeout</span>
           <span className="text-[var(--tone-ink)]">1200 ms</span>
         </div>
       </div>
@@ -1078,10 +1063,10 @@ export function Example() {
     renderThumbnail: () => (
       <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
         <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[13px]">
-          <div className="rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
+          <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
             TN-412
           </div>
-          <div className="px-1.5 font-mono text-[var(--tone-ink-faint)]">TN-418</div>
+          <div className="px-1.5 font-mono text-[var(--tone-ink-muted)]">TN-418</div>
         </div>
         <div className="col-span-3 space-y-1.5 p-2 text-left">
           <div className="truncate font-medium text-[var(--tone-ink)]">Crosshair sync</div>
@@ -1206,14 +1191,14 @@ export function Example() {
       <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="flex justify-between text-[var(--tone-ink)]">
           <span className="text-[14px] font-medium">Lin Wei</span>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">14:26</span>
+          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">14:26</span>
         </div>
         <div className="flex items-center gap-1.5 font-mono text-[13px]">
-          <span className="rounded bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
             1200
           </span>
           <span>→</span>
-          <span className="rounded bg-[var(--tone-success-soft)] px-1.5 text-[var(--tone-success-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 text-[var(--tone-success-ink)]">
             2400
           </span>
         </div>
@@ -1289,7 +1274,10 @@ export function Example() {
     renderThumbnail: () => (
       <div className="grid w-44 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
         {[2, 2, 1].map((count, colIdx) => (
-          <div key={colIdx} className="space-y-1 rounded bg-[var(--tone-bg-subtle)] p-1">
+          <div
+            key={colIdx}
+            className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-1"
+          >
             <div className="h-1 w-6 rounded-full bg-[var(--tone-border-strong)]" />
             {Array.from({ length: count }, (_, cardIdx) => (
               <div
@@ -1365,7 +1353,7 @@ export function Example() {
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
-        <div className="grid grid-cols-3 pb-1 text-[var(--tone-ink-faint)]">
+        <div className="grid grid-cols-3 pb-1 text-[var(--tone-ink-muted)]">
           <span>Scope</span>
           <span className="text-center">Admin</span>
           <span className="text-center">User</span>
@@ -1373,7 +1361,7 @@ export function Example() {
         <div className="grid grid-cols-3 border-t border-[var(--tone-border-subtle)] py-1">
           <span className="text-[var(--tone-ink)]">Deploy</span>
           <span className="text-center text-[var(--tone-success-ink)]">✓</span>
-          <span className="text-center text-[var(--tone-ink-faint)]">–</span>
+          <span className="text-center text-[var(--tone-ink-muted)]">–</span>
         </div>
       </div>
     ),
@@ -1508,13 +1496,13 @@ export function Example() {
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="grid w-52 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-center font-mono text-[13px]">
-        <div className="rounded border border-[var(--tone-border-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
           $0
         </div>
-        <div className="rounded border border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] py-1.5 font-semibold text-[var(--tone-ink)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] py-1.5 font-semibold text-[var(--tone-ink)] ring-1 ring-[var(--tone-primary)]">
           $29
         </div>
-        <div className="rounded border border-[var(--tone-border-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
           $99
         </div>
       </div>

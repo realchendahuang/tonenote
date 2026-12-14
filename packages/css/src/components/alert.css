@@ -1,6 +1,9 @@
 /* ==========================================================================
  * Tone UI · Component Recipe: Alert, Callout & Banner
- * Tone DOM Contract v1 — Pattern Escalation Surfaces
+ * Tone DOM Contract v1 — Calm Warm-Sand Neutral Paper + 1.5px Optical Icons
+ * Zero pastel background washes, zero left colored stripes.
+ * 6 Canonical Semantics: neutral (default) | info | success | warning | destructive | ai
+ * Exception-only hue: only `warning` (icon) and `destructive` (icon + title + crisp border).
  * ========================================================================== */
 
 .tone-alert,
@@ -8,7 +11,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.625rem;
-  padding: 0.625rem 0.875rem;
+  padding: 0.75rem 0.875rem;
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-lg);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
@@ -18,8 +21,21 @@
   line-height: 1.55;
 }
 
-.tone-callout {
-  border-inline-start: 3px solid var(--tone-border-strong);
+.tone-alert-icon,
+.tone-callout-icon,
+.tone-banner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-top: 0.125rem;
+  flex-shrink: 0;
+  color: var(--tone-ink-secondary);
+}
+
+.tone-banner-icon {
+  margin-top: 0;
 }
 
 .tone-alert-title,
@@ -50,54 +66,35 @@
   line-height: 1.45;
 }
 
-:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="info"] {
-  background-color: var(--tone-info-soft);
-  border-color: var(--tone-info-border);
-  color: var(--tone-info-ink);
+:is(.tone-alert, .tone-callout, .tone-banner):is([data-tone="neutral"], [data-variant="neutral"])
+  :is(.tone-alert-icon, .tone-callout-icon, .tone-banner-icon) {
+  color: var(--tone-ink-muted);
 }
 
-:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="success"] {
-  background-color: var(--tone-success-soft);
-  border-color: var(--tone-success-border);
-  color: var(--tone-success-ink);
+:is(.tone-alert, .tone-callout, .tone-banner):is([data-tone="warning"], [data-variant="warning"])
+  :is(.tone-alert-icon, .tone-callout-icon, .tone-banner-icon) {
+  color: var(--tone-warning);
 }
 
-:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="warning"] {
-  background-color: var(--tone-warning-soft);
-  border-color: var(--tone-warning-border);
-  color: var(--tone-warning-ink);
-}
-
-:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="danger"],
-:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="destructive"] {
-  background-color: var(--tone-danger-soft);
+:is(.tone-alert, .tone-callout, .tone-banner):is(
+  [data-tone="destructive"],
+  [data-variant="destructive"]
+) {
   border-color: var(--tone-danger-border);
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner):is(
+    [data-tone="destructive"],
+    [data-variant="destructive"]
+  )
+  :is(.tone-alert-icon, .tone-callout-icon, .tone-banner-icon) {
+  color: var(--tone-danger);
+}
+
+:is(.tone-alert, .tone-callout, .tone-banner):is(
+    [data-tone="destructive"],
+    [data-variant="destructive"]
+  )
+  :is(.tone-alert-title, .tone-callout-title) {
   color: var(--tone-danger-ink);
-}
-
-:is(.tone-alert, .tone-callout, .tone-banner)[data-variant="ai"] {
-  background-color: var(--tone-ai-soft);
-  border-color: var(--tone-ai-border);
-  color: var(--tone-ai-ink);
-}
-
-.tone-callout[data-variant="info"] {
-  border-inline-start-color: var(--tone-info);
-}
-
-.tone-callout[data-variant="success"] {
-  border-inline-start-color: var(--tone-success);
-}
-
-.tone-callout[data-variant="warning"] {
-  border-inline-start-color: var(--tone-warning);
-}
-
-.tone-callout[data-variant="danger"],
-.tone-callout[data-variant="destructive"] {
-  border-inline-start-color: var(--tone-danger);
-}
-
-.tone-callout[data-variant="ai"] {
-  border-inline-start-color: var(--tone-ai);
 }

@@ -61,19 +61,19 @@ export default defineConfig(({ isSsrBuild }) => ({
                   priority: 25,
                 },
                 {
+                  name: "d3-vendor",
+                  test: /node_modules\/(?:d3-scale|d3-shape|d3-array|d3-delaunay|delaunator|d3-interpolate|d3-color|d3-format|d3-time|d3-path|d3-selection|d3-drag|d3-zoom|d3-transition|d3-dispatch|d3-timer|d3-ease|internmap|robust-predicates)/,
+                  priority: 27,
+                },
+                {
                   name: "xyflow-vendor",
-                  test: /node_modules\/(?:@xyflow|d3-zoom|d3-drag|d3-selection)/,
+                  test: /node_modules\/@xyflow\//,
                   priority: 25,
                 },
                 {
                   name: "tiptap-vendor",
                   test: /node_modules\/(?:@tiptap|prosemirror)/,
                   priority: 24,
-                },
-                {
-                  name: "d3-vendor",
-                  test: /node_modules\/(?:d3-scale|d3-shape|d3-array|d3-delaunay|delaunator|d3-interpolate|d3-color|d3-format|d3-time|d3-path)/,
-                  priority: 22,
                 },
                 {
                   name: "gallery-index",

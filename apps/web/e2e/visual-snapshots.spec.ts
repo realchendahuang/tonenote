@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const GOLDEN_ROUTES: ReadonlyArray<{ slug: string; path: string }> = [
+const GOLDEN_ROUTES: ReadonlyArray<{ slug: string; path: string; locale?: "en" | "zh" }> = [
   { slug: "home", path: "/en" },
   { slug: "components-index", path: "/en/components" },
   { slug: "button", path: "/en/components/button" },
+  { slug: "zh-button", path: "/zh/components/button", locale: "zh" },
   { slug: "radio-group", path: "/en/components/radio-group" },
   { slug: "checkbox", path: "/en/components/checkbox" },
   { slug: "switch", path: "/en/components/switch" },
@@ -13,21 +14,36 @@ const GOLDEN_ROUTES: ReadonlyArray<{ slug: string; path: string }> = [
   { slug: "callout", path: "/en/components/callout" },
   { slug: "tabs", path: "/en/components/tabs" },
   { slug: "glass", path: "/en/components/glass" },
+  { slug: "system-tokens", path: "/en/system/tokens" },
+  { slug: "ai", path: "/en/ai" },
+];
+
+const MOBILE_GOLDEN_ROUTES: ReadonlyArray<{ slug: string; path: string; locale?: "en" | "zh" }> = [
+  { slug: "mobile-home", path: "/en" },
+  { slug: "mobile-button", path: "/en/components/button" },
+  { slug: "mobile-zh-system-tokens", path: "/zh/system/tokens", locale: "zh" },
 ];
 
 const FIXED_TIME = new Date("2026-12-14T09:30:00Z");
 
-async function prepareDeterministicPage(page: Page, mode: "dark" | "light"): Promise<void> {
+async function prepareDeterministicPage(
+  page: Page,
+  mode: "dark" | "light",
+  locale: "en" | "zh" = "en"
+): Promise<void> {
   await page.clock.install({ time: FIXED_TIME });
   await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
-  await page.addInitScript((m) => {
-    window.localStorage.setItem("tonenote-theme-mode", m);
-    window.localStorage.setItem("tonenote-locale", "en");
-    document.documentElement.setAttribute("data-tone-motion", "instant");
-    document.documentElement.classList.toggle("dark", m === "dark");
-    document.documentElement.setAttribute("data-theme", m);
-    document.documentElement.setAttribute("data-tone-mode", m);
-  }, mode);
+  await page.addInitScript(
+    ({ m, loc }) => {
+      window.localStorage.setItem("tone-ui-color-mode", m);
+      window.localStorage.setItem("tonenote-locale", loc);
+      document.documentElement.setAttribute("data-tone-motion", "instant");
+      document.documentElement.classList.toggle("dark", m === "dark");
+      document.documentElement.setAttribute("data-theme", m);
+      document.documentElement.setAttribute("data-tone-mode", m);
+    },
+    { m: mode, loc: locale }
+  );
 }
 
 async function settleAndStabilize(page: Page, mode: "dark" | "light"): Promise<void> {
@@ -63,10 +79,31 @@ for (const mode of ["dark", "light"] as const) {
     test(`matches golden baselines across ${GOLDEN_ROUTES.length} core routes (${mode})`, async ({
       page,
     }) => {
-      test.setTimeout(180_000);
-      await prepareDeterministicPage(page, mode);
+      test.setTimeout(240_000);
+      await prepareDeterministicPage(page, mode, "en");
 
       for (const route of GOLDEN_ROUTES) {
+        await page.goto(route.path, { waitUntil: "networkidle" });
+        await settleAndStabilize(page, mode);
+
+        await expect(page).toHaveScreenshot(`${route.slug}-${mode}.png`, {
+          fullPage: false,
+          animations: "disabled",
+          maxDiffPixelRatio: 0.01,
+        });
+      }
+    });
+  });
+
+  test.describe(`Mobile Golden Visual Snapshots (${mode.toUpperCase()} · 390×844)`, () => {
+    test(`matches mobile baselines across ${MOBILE_GOLDEN_ROUTES.length} core routes (${mode})`, async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await prepareDeterministicPage(page, mode, "en");
+
+      for (const route of MOBILE_GOLDEN_ROUTES) {
         await page.goto(route.path, { waitUntil: "networkidle" });
         await settleAndStabilize(page, mode);
 

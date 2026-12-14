@@ -14,11 +14,20 @@ import {
 import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneRollingNumber } from "./rolling-number";
 
+export type ToneProgressTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "ai";
+
 export interface ToneProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value?: number;
   max?: number;
   indeterminate?: boolean;
-  tone?: "primary" | "accent" | "success" | "warning" | "danger";
+  tone?: ToneProgressTone;
   size?: "sm" | "md";
   label?: string;
   showValue?: boolean;
@@ -27,13 +36,23 @@ export interface ToneProgressProps extends React.HTMLAttributes<HTMLDivElement> 
   className?: string;
 }
 
+const PROGRESS_FILL_MAP: Record<ToneProgressTone, string> = {
+  neutral: "var(--tone-primary)",
+  accent: "var(--tone-accent)",
+  info: "var(--tone-info)",
+  success: "var(--tone-success)",
+  warning: "var(--tone-warning)",
+  destructive: "var(--tone-danger)",
+  ai: "var(--tone-primary)",
+};
+
 export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
   function ToneProgress(
     {
       value = 0,
       max = 100,
       indeterminate = false,
-      tone = "primary",
+      tone = "neutral",
       size = "sm",
       label,
       showValue = false,
@@ -55,13 +74,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
       TONE_INSTANT_TRANSITION
     );
     const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
-    const fill = {
-      primary: "var(--tone-primary)",
-      accent: "var(--tone-accent)",
-      success: "var(--tone-success)",
-      warning: "var(--tone-warning)",
-      danger: "var(--tone-danger)",
-    }[tone];
+    const fill = PROGRESS_FILL_MAP[tone] ?? PROGRESS_FILL_MAP.neutral;
     const resolvedAriaLabel = label ?? ariaLabelAttr ?? ariaLabel ?? (isZh ? "进度" : "Progress");
 
     return (
@@ -70,6 +83,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
         value={indeterminate ? null : Math.round(pct)}
         max={100}
         aria-label={resolvedAriaLabel}
+        data-tone={tone}
         data-indeterminate={indeterminate ? "true" : undefined}
         className={toneCn("w-full min-w-0 space-y-1.5", className)}
         {...rest}
@@ -88,7 +102,7 @@ export const ToneProgress = React.forwardRef<HTMLDivElement, ToneProgressProps>(
                 value={Math.round(pct)}
                 suffix="%"
                 decimals={0}
-                className="font-semibold text-[var(--tone-ink)]"
+                className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]"
               />
             )}
           </div>
@@ -148,3 +162,4 @@ ToneProgress.displayName = "ToneProgress";
 
 export const Progress = ToneProgress;
 export type ProgressProps = ToneProgressProps;
+export type ProgressTone = ToneProgressTone;

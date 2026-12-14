@@ -1,5 +1,8 @@
 # Tone UI 品牌设计体系总纲（Brand House Design System Specification）
 
+> [!NOTE]
+> **历史演进蓝图（Archival Blueprint）**：本文记录 v12 初期（82 原子组件、早期 `mcp.ts` / 字体方案）的体系规划。现行权威设计宪法、Token 规则与渐进式 AI 交付规范请以 [registry/systems/brands/tone/DESIGN.md](../registry/systems/brands/tone/DESIGN.md)、[registry/systems/brands/tone/SKILL.md](../registry/systems/brands/tone/SKILL.md) 及 [docs/08-zero-drift-architecture.md](./08-zero-drift-architecture.md) 为准。
+
 > **文档状态**：v12 → v13 演进蓝图（Markdown 第一真源）  
 > **适用对象**：品牌与产品设计师、前端 / 设计工程师、跨端原生开发者、AI Coding Agent  
 > **核心母体**：`Tone UI`（`TN-BRAND-111`，MIT 开源 · `React 19 + Tailwind CSS v4 + @base-ui/react + motion/react`）  

@@ -400,8 +400,6 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
           <ToneSegmentedControl<"auth" | "settings">
             size="sm"
-            surface="default"
-            rounded="default"
             value={pageView}
             onChange={setPageView}
             ariaLabel={isZh ? "切换登录或设置视图" : "Switch auth or settings view"}
@@ -498,8 +496,6 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
                 <ToneSegmentedControl<AuthMethod>
                   size="sm"
-                  surface="default"
-                  rounded="default"
                   fullWidth
                   ariaLabel={isZh ? "登录方式" : "Sign-in method"}
                   value={authMethod}
@@ -606,7 +602,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
 
                   <div className="grid grid-cols-2 gap-2">
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="md"
                       onClick={() =>
                         enterSettingsWithToast(isZh ? "GitHub 授权已通过" : "Signed in with GitHub")
@@ -616,7 +612,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       <span>GitHub</span>
                     </ToneButton>
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="md"
                       onClick={() =>
                         enterSettingsWithToast(isZh ? "Google SSO 已通过" : "Signed in with Google")
@@ -643,7 +639,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                       {isZh ? "工作区设置" : "Settings"}
                     </span>
                   </div>
-                  <ToneBadge tone="secondary">Pro</ToneBadge>
+                  <ToneBadge tone="neutral">Pro</ToneBadge>
                 </div>
 
                 <ToneHoverHighlight
@@ -906,7 +902,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                   <span className="truncate text-sm font-medium text-[var(--tone-ink)]">
                                     {k.name}
                                   </span>
-                                  <ToneBadge tone="secondary">{k.scope}</ToneBadge>
+                                  <ToneBadge tone="neutral">{k.scope}</ToneBadge>
                                 </div>
                                 <div className="flex items-center gap-2 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                   <span className="truncate">
@@ -937,7 +933,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                   value={k.secret}
                                   label={isZh ? "复制" : "Copy"}
                                   copiedLabel={isZh ? "已复制" : "Copied"}
-                                  variant="outline"
+                                  variant="secondary"
                                   size="sm"
                                 />
                                 <ToneButton
@@ -968,7 +964,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                         <h2 className="text-lg font-semibold tracking-[-0.02em]">
                           {isZh ? "团队成员" : "Team Members"}
                         </h2>
-                        <ToneBadge tone="secondary" className="tone-tabular">
+                        <ToneBadge tone="neutral" className="tone-tabular">
                           {members.length} / 10
                         </ToneBadge>
                       </div>
@@ -1064,9 +1060,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                 : "7.4M / 10M edge requests used"}
                             </div>
                           </div>
-                          <ToneBadge tone="success" dot>
-                            {isZh ? "正常" : "Active"}
-                          </ToneBadge>
+                          <ToneBadge tone="success">{isZh ? "正常" : "Active"}</ToneBadge>
                         </div>
                         <ToneProgress
                           value={74}
@@ -1088,9 +1082,7 @@ function AuthAndSettingsInner({ locale }: { locale: Locale }) {
                                 {inv.date}
                               </span>
                               <span className="tone-tabular font-medium">{inv.amount}</span>
-                              <ToneBadge variant="plain" dot tone="success">
-                                {isZh ? "已付" : "Paid"}
-                              </ToneBadge>
+                              <ToneBadge tone="success">{isZh ? "已付" : "Paid"}</ToneBadge>
                             </div>
                           ))}
                         </div>

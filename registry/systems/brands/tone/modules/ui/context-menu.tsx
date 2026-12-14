@@ -3,12 +3,12 @@
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { useToneBasePortal } from "../portal";
+import { useModalStack, useToneBasePortal } from "../portal";
 import {
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneIsMobile,
   useToneLocale,
-  ToneGlassSurfaceContext,
 } from "../runtime";
 import {
   renderToneBaseMenuItems,
@@ -45,6 +45,8 @@ export function ToneContextMenu({
   const isZh = locale === "zh";
   const useSheet = forceMobileSheet || (mobileSheet && isMobile);
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const { zIndex } = useModalStack(menuOpen && !useSheet, undefined, "floating");
   const longPressTimerRef = React.useRef<number | null>(null);
 
   const clearLongPress = React.useCallback(() => {
@@ -95,7 +97,7 @@ export function ToneContextMenu({
   }
 
   return (
-    <BaseContextMenu.Root>
+    <BaseContextMenu.Root onOpenChange={(next) => setMenuOpen(next)}>
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
       <BaseContextMenu.Trigger className={toneCn("relative", className)}>
         {children}
@@ -103,7 +105,6 @@ export function ToneContextMenu({
       <BaseContextMenu.Portal container={portal.container}>
         <div
           data-tone-portal-layer="true"
-          data-tone-glass-skip=""
           {...portal.attrs}
           className={portal.className || undefined}
           style={{
@@ -111,24 +112,18 @@ export function ToneContextMenu({
             ...(portal.inlineVars as React.CSSProperties),
           }}
         >
-          <BaseContextMenu.Positioner
-            collisionPadding={8}
-            data-tone-glass-skip=""
-            style={{ zIndex: "var(--tone-z-popover, 60)" }}
-          >
+          <BaseContextMenu.Positioner collisionPadding={8} style={{ zIndex }}>
             <BaseContextMenu.Popup
-              data-tone-glass-skip=""
+              data-tone-floating-popup="true"
               data-tone-glass-host=""
-              data-tone-glass-shadow="css"
-              data-tone-glass-preset="dialog"
               data-tone-glass-surface="true"
               style={{ fontFamily: "var(--tone-font-sans)" }}
-              className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+              className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
             >
               <div className="relative z-10">
-                <ToneGlassSurfaceContext.Provider value={true}>
+                <ToneGlassSurfaceProvider tier="floating">
                   {renderToneBaseMenuItems(items, portal)}
-                </ToneGlassSurfaceContext.Provider>
+                </ToneGlassSurfaceProvider>
               </div>
             </BaseContextMenu.Popup>
           </BaseContextMenu.Positioner>

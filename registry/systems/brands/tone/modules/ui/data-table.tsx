@@ -25,7 +25,7 @@ import { toneCn } from "../cn";
 import { ToneEmptyState } from "../empty-state";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneContainerBelow, useToneIsMobile, useToneLocale } from "../runtime";
+import { isImeComposing, useToneContainerBelow, useToneIsMobile, useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
 import { ToneCheckbox } from "./checkbox";
 import { ToneCombobox } from "./combobox";
@@ -405,6 +405,7 @@ export function ToneDataTable<T extends RowData>({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {showSearch && (
             <ToneInput
+              size="sm"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
               clearable
@@ -412,7 +413,6 @@ export function ToneDataTable<T extends RowData>({
               locale={locale}
               leadingIcon={<Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
               placeholder={searchPlaceholder ?? (isZh ? "筛选..." : "Filter...")}
-              className="h-[calc(var(--tone-control-h)-4px)]"
               wrapperClassName={renderCards ? "w-full sm:w-56" : "w-44 sm:w-56"}
             />
           )}
@@ -420,7 +420,6 @@ export function ToneDataTable<T extends RowData>({
             <ToneCombobox
               key={facet.id}
               multiple
-              triggerVariant="dashed"
               label={facet.label}
               locale={locale}
               value={facetValues[facet.id] ?? []}
@@ -462,7 +461,7 @@ export function ToneDataTable<T extends RowData>({
               className="w-52 p-2"
               trigger={
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   aria-label={isZh ? "列显示设置" : "Toggle columns"}
                 >
@@ -558,8 +557,9 @@ export function ToneDataTable<T extends RowData>({
             Array.from({ length: skeletonRowCount }).map((_, idx) => (
               <div
                 key={`card-skel-${idx}`}
+                data-slot="card"
                 data-tone-loading="true"
-                className="tone-card min-w-0 space-y-3 rounded-[var(--tone-radius-lg)] p-3.5"
+                className="tone-card min-w-0 space-y-3 p-3.5"
               >
                 <div className="flex items-center justify-between gap-3">
                   <ToneSkeleton className="h-4 w-2/5" />
@@ -586,6 +586,7 @@ export function ToneDataTable<T extends RowData>({
               return (
                 <div
                   key={rowId}
+                  data-slot="card"
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={
                     onRowClick
@@ -604,6 +605,7 @@ export function ToneDataTable<T extends RowData>({
                   onKeyDown={
                     onRowClick
                       ? (e) => {
+                          if (isImeComposing(e)) return;
                           const target = e.target as HTMLElement;
                           if (
                             target !== e.currentTarget &&
@@ -619,7 +621,7 @@ export function ToneDataTable<T extends RowData>({
                       : undefined
                   }
                   className={toneCn(
-                    "tone-card min-w-0 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 text-[var(--tone-ink)] transition-colors",
+                    "tone-card min-w-0 p-3.5 text-[var(--tone-ink)] transition-colors",
                     isSelected && "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]",
                     onRowClick && "tone-hover-card tone-focus cursor-pointer"
                   )}
@@ -682,8 +684,8 @@ export function ToneDataTable<T extends RowData>({
           )}
         </div>
       ) : (
-        <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-          <table className="w-full border-collapse text-left text-[length:var(--tone-text-caption)]">
+        <div data-slot="card" className="tone-card tone-scrollbar overflow-x-auto">
+          <table className="tone-tabular w-full border-collapse text-left text-[length:var(--tone-text-caption)]">
             <thead>
               <tr className="h-9 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)]">
                 {selectable && (
@@ -749,7 +751,7 @@ export function ToneDataTable<T extends RowData>({
                               size={12}
                               strokeWidth={TONE_ICON_STROKE}
                               absoluteStrokeWidth
-                              className="opacity-45"
+                              className="text-[var(--tone-ink-muted)]"
                             />
                           )}
                         </button>
@@ -776,7 +778,7 @@ export function ToneDataTable<T extends RowData>({
                           paddingBottom: "var(--tone-row-py)",
                         }}
                       >
-                        <ToneSkeleton className="h-4 w-4 rounded-[5px]" />
+                        <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
                       </td>
                     )}
                     {visibleColumns.map((col, colIdx) => (
@@ -820,6 +822,7 @@ export function ToneDataTable<T extends RowData>({
                       onKeyDown={
                         onRowClick
                           ? (e) => {
+                              if (isImeComposing(e)) return;
                               const target = e.target as HTMLElement;
                               if (
                                 target !== e.currentTarget &&

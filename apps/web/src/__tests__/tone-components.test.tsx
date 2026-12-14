@@ -158,6 +158,7 @@ import {
   TonePopoverFooter,
   TonePopoverHeader,
   TonePortal,
+  TonePresence,
   TonePresetTile,
   TonePresetTileGroup,
   ToneProgress,
@@ -342,7 +343,7 @@ describe("toneCn conflict resolution", () => {
 });
 
 describe("Tone UI form inputs, ToneField, and ToneSelect SSR contracts", () => {
-  it("renders 16px mobile font floor and turns border --tone-danger when ToneInput/ToneTextarea sit inside ToneField error", () => {
+  it("renders 16px mobile font floor and wires .tone-field-surface invalid state when ToneInput/ToneTextarea sit inside ToneField error", () => {
     const inputHtml = renderToStaticMarkup(
       <ToneField label="名称" error="必填">
         <ToneInput placeholder="输入名称" />
@@ -350,7 +351,8 @@ describe("Tone UI form inputs, ToneField, and ToneSelect SSR contracts", () => {
     );
     const inputTag = inputHtml.match(/<input[^>]*>/)?.[0] ?? "";
     expect(inputTag).toContain("text-[16px]");
-    expect(inputTag).toContain("border-[var(--tone-danger)]");
+    expect(inputTag).toContain("tone-field-surface");
+    expect(inputTag).toContain('data-invalid="true"');
     expect(inputTag).toContain('aria-invalid="true"');
     expect(inputTag).toMatch(/aria-describedby="[^"]+"/);
 
@@ -367,7 +369,8 @@ describe("Tone UI form inputs, ToneField, and ToneSelect SSR contracts", () => {
     );
     const textareaTag = textareaHtml.match(/<textarea[^>]*>/)?.[0] ?? "";
     expect(textareaTag).toContain("text-[16px]");
-    expect(textareaTag).toContain("border-[var(--tone-danger)]");
+    expect(textareaTag).toContain("tone-field-surface");
+    expect(textareaTag).toContain('data-invalid="true"');
     expect(textareaTag).toContain('aria-invalid="true"');
     expect(textareaTag).toMatch(/aria-describedby="[^"]+"/);
     const textareaLabelFor = textareaHtml.match(/<label[^>]*\sfor="([^"]+)"/)?.[1];
@@ -382,11 +385,12 @@ describe("Tone UI form inputs, ToneField, and ToneSelect SSR contracts", () => {
     );
     const cleanInputTag = cleanInputHtml.match(/<input[^>]*>/)?.[0] ?? "";
     expect(cleanInputTag).toContain("text-[16px]");
-    expect(cleanInputTag).not.toContain("border-[var(--tone-danger)]");
+    expect(cleanInputTag).toContain("tone-field-surface");
+    expect(cleanInputTag).not.toContain('data-invalid="true"');
     expect(cleanInputTag).not.toContain('aria-invalid="true"');
   });
 
-  it("renders hidden native form input on ToneSelect when name is provided and wires ToneField id/aria attributes", () => {
+  it("renders hidden native form input on ToneSelect when name is provided and wires ToneField id/aria attributes with .tone-field-surface", () => {
     const options = [
       { value: "cn", label: "中国大陆" },
       { value: "us", label: "United States" },
@@ -408,8 +412,10 @@ describe("Tone UI form inputs, ToneField, and ToneSelect SSR contracts", () => {
     expect(labelFor).toBeTruthy();
     expect(triggerTag).toContain(` id="${labelFor}"`);
     expect(triggerTag).toContain('aria-invalid="true"');
+    expect(triggerTag).toContain('data-invalid="true"');
     expect(triggerTag).toMatch(/aria-describedby="[^"]+"/);
-    expect(triggerTag).toContain("border-[var(--tone-danger)]");
+    expect(triggerTag).toContain("tone-field-surface");
+    expect(triggerTag).not.toContain("tone-glass-lens");
 
     const withoutNameHtml = renderToStaticMarkup(
       <ToneSelect value="cn" onValueChange={() => {}} options={options} />
@@ -687,30 +693,33 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(resolveToneGlassOptics(140).frost).toBe(100);
 
     const glassHtml = renderToStaticMarkup(
-      <ToneGlass frost={67} rounded="pill">
-        <span>Frosted Pill</span>
+      <ToneGlass rounded="pill">
+        <span>Floating Pill</span>
       </ToneGlass>
     );
-    expect(glassHtml).toContain(`--tone-glass-blur-local:${frosted.blurPx}px`);
-    expect(glassHtml).toContain(`--tone-glass-tint-local:${frosted.tintPercent}%`);
-    expect(glassHtml).toContain(`--tone-glass-rim-local:${frosted.rimOpacity}`);
-    expect(glassHtml).toContain("tone-glass-vessel");
+    expect(glassHtml).toContain('data-tone-glass-surface="true"');
+    expect(glassHtml).toContain("tone-glass-floating");
+    expect(glassHtml).toContain("rounded-[var(--tone-radius-pill)]");
+    expect(glassHtml).not.toContain("tone-glass-vessel");
+    expect(glassHtml).not.toContain("--tone-glass-blur-local");
 
-    const adaptiveDarkHtml = renderToStaticMarkup(
-      <ToneGlass frost={0} tone="dark" rounded="pill">
-        <span>Adaptive Dark Glass</span>
+    const barHtml = renderToStaticMarkup(
+      <ToneGlass tier="bar" rounded="none">
+        <span>Chrome Bar</span>
       </ToneGlass>
     );
-    expect(adaptiveDarkHtml).toContain('data-tone-glass-tone="dark"');
-    expect(adaptiveDarkHtml).toContain("text-white");
-    expect(adaptiveDarkHtml).toContain("rounded-full");
+    expect(barHtml).toContain('data-tone-glass-surface="true"');
+    expect(barHtml).toContain('data-tone-glass-edge="bar"');
+    expect(barHtml).toContain("tone-glass-bar");
+    expect(barHtml).toContain("rounded-none");
 
     const solidHtml = renderToStaticMarkup(
-      <ToneGlass frost={67} data-tone-surface="solid">
+      <ToneGlass data-tone-surface="solid">
         <span>Solid Fallback</span>
       </ToneGlass>
     );
     expect(solidHtml).toContain('data-tone-surface="solid"');
+    expect(solidHtml).toContain("tone-glass-floating");
 
     const sliderHtml = renderToStaticMarkup(
       <ToneSlider value={40} onValueChange={() => {}} label="Clarity" />
@@ -780,7 +789,7 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
     expect(html).not.toContain("来源 (1)");
   });
 
-  it("enforces 16px mobile input font floor, glass-on-glass guard, and readable mobile shell chrome", () => {
+  it("enforces 16px mobile input font floor, opaque composer, floating-context button softening, and readable mobile shell chrome", () => {
     const composerHtml = renderToStaticMarkup(
       <TonePromptComposer
         value=""
@@ -790,28 +799,35 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
         onRemoveMention={() => {}}
       />
     );
-    expect(composerHtml).toContain('data-tone-glass-surface="true"');
+    expect(composerHtml).toContain('data-slot="card"');
+    expect(composerHtml).toContain("tone-card");
+    expect(composerHtml).not.toContain("tone-glass-vessel");
     expect(composerHtml).toContain("text-[16px]");
 
     const tagHtml = renderToStaticMarkup(<ToneTagInput value={["design"]} onChange={() => {}} />);
     expect(tagHtml).toContain("text-[16px]");
+    expect(tagHtml).toContain("tone-field-surface");
     expect(tagHtml).toContain("移除 design");
 
-    const standaloneGlassBtnHtml = renderToStaticMarkup(
-      <ToneButton variant="glass">Outer</ToneButton>
+    const standaloneSecondaryBtnHtml = renderToStaticMarkup(
+      <ToneButton variant="secondary">Outer</ToneButton>
     );
-    expect(standaloneGlassBtnHtml).toContain("tone-glass-lens");
-    expect(standaloneGlassBtnHtml).toContain("tone-pressable");
-    expect(standaloneGlassBtnHtml).not.toContain("<canvas");
+    expect(standaloneSecondaryBtnHtml).toContain("bg-[var(--tone-bg-surface)]");
+    expect(standaloneSecondaryBtnHtml).toContain("shadow-[var(--tone-shadow-xs)]");
+    expect(standaloneSecondaryBtnHtml).toContain("tone-pressable");
+    expect(standaloneSecondaryBtnHtml).not.toContain("tone-glass-lens");
+    expect(standaloneSecondaryBtnHtml).not.toContain("<canvas");
 
-    const nestedGlassBtnHtml = renderToStaticMarkup(
-      <ToneGlass>
-        <ToneButton variant="glass">Inner</ToneButton>
+    const nestedSecondaryBtnHtml = renderToStaticMarkup(
+      <ToneGlass tier="floating">
+        <ToneButton variant="secondary">Inner</ToneButton>
       </ToneGlass>
     );
-    expect(nestedGlassBtnHtml).toContain('data-tone-glass-surface="true"');
-    expect(nestedGlassBtnHtml).toContain("tone-glass-lens");
-    expect(nestedGlassBtnHtml).not.toContain("<canvas");
+    expect(nestedSecondaryBtnHtml).toContain('data-tone-glass-surface="true"');
+    expect(nestedSecondaryBtnHtml).toContain("bg-[var(--tone-bg-subtle)]");
+    expect(nestedSecondaryBtnHtml).toContain("shadow-none");
+    expect(nestedSecondaryBtnHtml).not.toContain("tone-glass-lens");
+    expect(nestedSecondaryBtnHtml).not.toContain("<canvas");
 
     const mobileShellHtml = renderToStaticMarkup(
       <div>
@@ -824,12 +840,15 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
       </div>
     );
     expect(mobileShellHtml).toContain('data-tone-glass-surface="true"');
+    expect(mobileShellHtml).toContain("tone-glass-bar");
+    expect(mobileShellHtml).toContain("tone-glass-floating");
     expect(mobileShellHtml).not.toContain("var(--tone-text-2xs)");
 
     const comboboxHtml = renderToStaticMarkup(
       <ToneCombobox options={[{ value: "a", label: "Alpha" }]} value="a" onChange={() => {}} />
     );
     expect(comboboxHtml).toContain('role="combobox"');
+    expect(comboboxHtml).toContain("tone-field-surface");
   });
 });
 
@@ -1250,35 +1269,43 @@ describe("Tone UI Wave 1 craft, a11y, and uncontrolled form upgrades", () => {
         </ToneAlert>
       </>
     );
-    expect(alertHtml).toContain("bg-[var(--tone-info-soft)]");
-    expect(alertHtml).toContain("border-[var(--tone-info-border)]");
-    expect(alertHtml).toContain("bg-[var(--tone-success-soft)]");
-    expect(alertHtml).toContain("bg-[var(--tone-warning-soft)]");
-    expect(alertHtml).toContain("bg-[var(--tone-danger-soft)]");
-    expect(alertHtml).toContain("bg-[var(--tone-ai-soft)]");
+    expect(alertHtml).toContain("tone-alert-surface");
+    expect(alertHtml).toContain('data-slot="alert"');
+    expect(alertHtml).toContain('data-tone="info"');
+    expect(alertHtml).toContain('data-tone="success"');
+    expect(alertHtml).toContain('data-tone="warning"');
+    expect(alertHtml).toContain('data-tone="destructive"');
+    expect(alertHtml).toContain('data-tone="ai"');
     // Uncontrolled dismissible button renders even without onDismiss
     expect(alertHtml).toContain('aria-label="关闭提示"');
 
     const badgeHtml = renderToStaticMarkup(
       <>
+        <ToneBadge tone="neutral">Neutral</ToneBadge>
         <ToneBadge tone="info" data-testid="badge-info">
           Info
         </ToneBadge>
         <ToneBadge tone="success">Success</ToneBadge>
         <ToneBadge tone="warning">Warning</ToneBadge>
-        <ToneBadge tone="danger">Danger</ToneBadge>
+        <ToneBadge tone="destructive">Destructive</ToneBadge>
         <ToneBadge tone="ai">AI</ToneBadge>
       </>
     );
     expect(badgeHtml).toContain('data-testid="badge-info"');
-    expect(badgeHtml).toContain("var(--tone-info-soft)");
-    expect(badgeHtml).toContain("var(--tone-success-soft)");
-    expect(badgeHtml).toContain("var(--tone-warning-soft)");
-    expect(badgeHtml).toContain("var(--tone-danger-soft)");
-    expect(badgeHtml).toContain("var(--tone-ai-soft)");
+    expect(badgeHtml).toContain('data-slot="badge"');
+    expect(badgeHtml).toContain('data-tone="neutral"');
+    expect(badgeHtml).toContain('data-tone="info"');
+    expect(badgeHtml).toContain('data-tone="success"');
+    expect(badgeHtml).toContain('data-tone="warning"');
+    expect(badgeHtml).toContain('data-tone="destructive"');
+    expect(badgeHtml).toContain('data-tone="ai"');
+    expect(badgeHtml).toContain('data-iconic="true"');
+    expect(badgeHtml).toContain("bg-[var(--tone-bg-subtle)]");
+    expect(badgeHtml).toContain("text-[var(--tone-warning)]");
+    expect(badgeHtml).toContain("text-[var(--tone-danger)]");
   });
 
-  it("fixes Dialog empty body gap, Tabs underline jitter guard, Slider single-scale, Input clearable+Kbd padding, RadioGroup form attrs, and ToneRevealItem blur removal", () => {
+  it("fixes Dialog empty body gap, Tabs zero-track pill jitter guard, Slider single-scale, Input clearable+Kbd padding, RadioGroup form attrs, and ToneRevealItem blur removal", () => {
     const emptyDialogHtml = renderWithInlinePortals(
       <ToneDialog
         open
@@ -1295,7 +1322,6 @@ describe("Tone UI Wave 1 craft, a11y, and uncontrolled form upgrades", () => {
 
     const tabsHtml = renderToStaticMarkup(
       <ToneTabs
-        variant="underline"
         defaultValue="overview"
         items={[
           { value: "overview", label: "概览" },
@@ -1303,6 +1329,7 @@ describe("Tone UI Wave 1 craft, a11y, and uncontrolled form upgrades", () => {
         ]}
       />
     );
+    expect(tabsHtml).toContain("tone-glass-pill-active");
     expect(tabsHtml).toContain("invisible col-start-1 row-start-1 font-semibold");
 
     const sliderHtml = renderToStaticMarkup(<ToneSlider defaultValue={60} label="缩放" />);
@@ -1391,10 +1418,10 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         </ToneForm>
 
         <ToneButtonGroup>
-          <ToneButton variant="outline" size="sm">
+          <ToneButton variant="secondary" size="sm">
             日视图
           </ToneButton>
-          <ToneButton variant="outline" size="sm">
+          <ToneButton variant="secondary" size="sm">
             周视图
           </ToneButton>
         </ToneButtonGroup>
@@ -1442,7 +1469,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           <div>可滚动内容区域</div>
         </ToneScrollArea>
 
-        <ToneMeter label="存储用量" value={76} max={100} tone="auto" />
+        <ToneMeter label="存储用量" value={76} max={100} tone="usage" />
         <ToneSpinner size="md" label="同步中" />
         <ToneBanner tone="info" title="版本发布" dismissible>
           Tone UI 现已提供 66 个独立单文件组件。
@@ -1621,7 +1648,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(formHtml).toContain("最多 200 字");
   });
 
-  it("supports Phase 2 Liquid Glass contracts (frost, glassTone, contained ActionSheet) and droplet-safe Switch/Slider", () => {
+  it("enforces Overlay-Only 3-Primitive Glass contracts (bar/floating/pill-active, opaque inline tray & toolbar, contained ActionSheet) and droplet-safe Switch/Slider", () => {
     const switchHtml = renderToStaticMarkup(<ToneSwitch checked label="液态玻璃" />);
     const thumbMatch = switchHtml.match(/<span[^>]*tone-switch-thumb[^>]*>/)?.[0] ?? "";
     expect(thumbMatch).toBeTruthy();
@@ -1635,35 +1662,20 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
 
     const contractsHtml = renderToStaticMarkup(
       <ToneLocaleProvider locale="zh">
-        <ToneMobileHeader title="表参道" glass frost={16} glassTone="dark" />
+        <ToneMobileHeader title="表参道" />
         <ToneBottomTabBar
-          variant="floating"
-          frost={18}
-          glassTone="dark"
           activeId="home"
           onChange={() => {}}
           items={[{ id: "home", label: "首页", icon: <span>H</span> }]}
         />
-        <ToneGlass frost={20} tone="light" rounded="pill">
-          <span>亮色玻璃</span>
+        <ToneGlass tier="floating" rounded="pill">
+          <span>浮层胶囊</span>
         </ToneGlass>
-        <ToneFluidTray
-          open
-          placement="inline"
-          viewKey="v1"
-          surface="glass"
-          frost={20}
-          glassTone="light"
-          title="托盘"
-        >
+        <ToneFluidTray open placement="inline" viewKey="v1" title="托盘">
           <div>内容</div>
         </ToneFluidTray>
-        <ToneDynamicPill status="idle" label="播放中" frost={16} glassTone="dark" />
-        <ToneSelectionToolbar
-          frost={16}
-          glassTone="light"
-          actions={[{ id: "copy", label: "复制" }]}
-        >
+        <ToneDynamicPill status="idle" label="播放中" />
+        <ToneSelectionToolbar actions={[{ id: "copy", label: "复制" }]}>
           <p>可选文本</p>
         </ToneSelectionToolbar>
         <ToneActionSheet
@@ -1673,12 +1685,10 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           title="分享选项"
           actions={[{ id: "a1", label: "复制链接", onSelect: () => {} }]}
         />
-        <ToneToolbar surface="glass" frost={16}>
+        <ToneToolbar>
           <ToneToolbarButton>加粗</ToneToolbarButton>
         </ToneToolbar>
         <ToneSegmentedControl
-          surface="glass"
-          frost={16}
           value="a"
           onChange={() => {}}
           options={[
@@ -1690,13 +1700,15 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     );
 
     expect(contractsHtml).toContain('data-tone-glass-edge="bar"');
-    expect(contractsHtml).toContain('data-tone-glass-tone="dark"');
-    expect(contractsHtml).toContain('data-tone-glass-tone="light"');
+    expect(contractsHtml).toContain("tone-glass-bar");
+    expect(contractsHtml).toContain("tone-glass-floating");
+    expect(contractsHtml).toContain("tone-glass-pill-active");
     expect(contractsHtml).toContain('data-tone-glass-host=""');
-    expect(contractsHtml).toContain("rounded-[var(--tone-radius-xl)]");
+    expect(contractsHtml).toContain("tone-card");
     expect(contractsHtml).toContain("分享选项");
     expect(contractsHtml).toContain("absolute inset-0");
-    expect(contractsHtml).toContain("tone-glass");
+    expect(contractsHtml).not.toContain("tone-glass-vessel");
+    expect(contractsHtml).not.toContain("tone-glass-lens");
   });
 
   it("renders upgraded P0/P1 primitives (Calendar roving tabindex, CodeBlock highlight, Pagination numbers, Stepper vertical, Table sort, KpiCard sparkline)", () => {
@@ -1719,13 +1731,12 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
       <ToneLocaleProvider locale="zh">
         <ToneNumberField label="透明度" defaultValue={36} scrub />
         <ToneCodeBlock
-          code={'const x = "hello";\n<ToneButton variant="glass">Go</ToneButton>'}
+          code={'const x = "hello";\n<ToneButton variant="secondary">Go</ToneButton>'}
           language="tsx"
           highlightLines={[2]}
         />
         <TonePagination page={5} pageCount={12} onPageChange={() => {}} />
         <ToneAccordion
-          variant="cards"
           value={["a1"]}
           onValueChange={() => {}}
           items={[
@@ -1771,7 +1782,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           comparison="较上周"
           sparkline={[22, 19, 17, 16, 14.2]}
         />
-        <ToneTable density="compact" stickyHeader striped>
+        <ToneTable density="compact" stickyHeader>
           <ToneTableHeader>
             <ToneTableRow>
               <ToneTableHead sortable sortDirection="asc" onSort={() => {}}>
@@ -1820,7 +1831,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(p1Html).toContain("tone-scroll-viewport-fade");
   });
 
-  it("enforces Phase 2 design system kernel contracts (recessed tabs/segments, accent Switch/Slider, Badge pill/AA solid, non-locked Card, unified control scale)", () => {
+  it("enforces single-aesthetic design system kernel contracts (zero-track tabs/segments, accent Switch/Slider, single-skin Archival Badge, canonical .tone-card, unified control scale)", () => {
     const html = renderToStaticMarkup(
       <ToneLocaleProvider locale="zh">
         <ToneTabs
@@ -1828,14 +1839,6 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           items={[
             { value: "a", label: "概览" },
             { value: "b", label: "代码" },
-          ]}
-        />
-        <ToneTabs
-          value="a"
-          appearance="solid"
-          items={[
-            { value: "a", label: "实心" },
-            { value: "b", label: "次级" },
           ]}
         />
         <ToneSegmentedControl
@@ -1856,55 +1859,54 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneToggle size="icon-sm" ariaLabel="对齐">
           A
         </ToneToggle>
-        <ToneButton size="icon-sm" variant="outline" aria-label="小图标">
+        <ToneButton size="icon-sm" variant="secondary" aria-label="小图标">
           +
         </ToneButton>
         <ToneSwitch checked tone="accent" label="信号蓝开关" />
         <ToneSwitch checked={false} label="未选开关" />
         <ToneSlider value={64} tone="accent" label="雾度" />
-        <ToneBadge tone="warning" variant="solid">
-          警告
-        </ToneBadge>
-        <ToneBadge tone="accent" variant="pill">
-          胶囊
-        </ToneBadge>
-        <ToneBadge tone="accent" variant="soft">
-          方角
-        </ToneBadge>
-        <ToneCard className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]">
+        <ToneBadge tone="warning">警告</ToneBadge>
+        <ToneBadge tone="accent">强调</ToneBadge>
+        <ToneBadge tone="neutral">中性</ToneBadge>
+        <ToneCard variant="subtle" className="rounded-[var(--tone-radius-md)]">
           可覆写卡片
         </ToneCard>
         <ToneSeparator label="或者" />
         <ToneSkeleton variant="text" lines={2} />
-        <ToneSkeleton variant="card" />
+        <ToneSkeleton variant="circle" />
         <ToneKbd>⌘K</ToneKbd>
         <ToneTagInput value={["React"]} onChange={() => {}} error="至少 2 个标签" disabled />
-        <ToneAccordion variant="flush" items={[{ id: "f1", title: "常见问题", content: "答案" }]} />
+        <ToneAccordion items={[{ id: "f1", title: "常见问题", content: "答案" }]} />
       </ToneLocaleProvider>
     );
 
-    // Quiet neutral capsule trays + pure CSS active indicator (zero WebGL canvas)
+    // Zero-track liquid glass switchers + zero WebGL canvas
     expect(html).not.toContain("<canvas");
-    expect(html).toContain("var(--tone-primary)");
+    expect(html).toContain("tone-glass-pill-active");
+    expect(html).toContain("rounded-[var(--tone-radius-pill)]");
     // Unified control height scale
     expect(html).toContain("h-[var(--tone-control-h-sm)]");
     // Accent Switch & Slider + crisp switch off track
     expect(html).toContain('data-tone="accent"');
     expect(html).toContain("tone-switch-thumb");
     expect(html).toContain("tone-slider-thumb");
-    // Badge unified to Apple G² sm radius & WCAG AA warning solid without inline background lock
-    expect(html).toContain("rounded-[var(--tone-radius-sm)] px-2");
-    expect(html).toContain("bg-[var(--tone-warning-solid)]");
-    expect(html).toContain("text-[var(--tone-ink-on-warning)]");
-    expect(html).not.toContain("background-color:var(--tone-warning)");
-    // Card has zero inline background-color/border-radius lock so className overrides win
+    // Badge unified to single-skin chromeless iconic semantic badges + monochrome warm-sand neutral chip
+    expect(html).toContain('data-slot="badge"');
+    expect(html).toContain('data-iconic="true"');
+    expect(html).toContain("rounded-[var(--tone-radius-sm)]");
+    expect(html).toContain("text-[var(--tone-warning)]");
     expect(html).toContain("bg-[var(--tone-bg-subtle)]");
+    expect(html).not.toContain("background-color:var(--tone-warning)");
+    // Card uses canonical .tone-card / .tone-card-subtle with data-slot="card"
+    expect(html).toContain('data-slot="card"');
+    expect(html).toContain("tone-card-subtle");
     expect(html).not.toContain("background-color:var(--tone-bg-card)");
-    // Separator label, Skeleton presets, TagInput error/disabled, Accordion flush hover
+    // Separator label, Skeleton presets, TagInput .tone-field-surface error/disabled, Accordion flush hover
     expect(html).toContain("或者");
     expect(html).toContain("w-3/4");
     expect(html).toContain("至少 2 个标签");
-    expect(html).toContain("border-[var(--tone-danger)]");
+    expect(html).toContain("tone-field-surface");
+    expect(html).toContain('data-invalid="true"');
     expect(html).toContain("hover:bg-[var(--tone-bg-hover)]");
   });
 
@@ -1935,7 +1937,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneImageCompare beforeSrc="/a.png" afterSrc="/b.png" />
         <ToneMentionInput defaultValue="指派给 @lin" />
         <ToneColorPicker defaultValue="#0b7fff" />
-        <ToneCallout variant="tip" title="提示">
+        <ToneCallout tone="success" title="提示">
           使用语义令牌
         </ToneCallout>
         <ToneToc items={[{ id: "intro", title: "概述", level: 2 }]} />
@@ -1978,11 +1980,10 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).not.toContain("0.98%");
   });
 
-  it("renders spatial instrument primitives (ToneArcSlider, TonePresetTileGroup, ToneSpatialStage/Pin, vertical capsule ToneSlider, inline ToneNumberField, pill ToneSegmentedControl, soft/3xl ToneCard, hero ToneKpiCard, pills ToneMobileHeader)", () => {
+  it("renders spatial instrument primitives (ToneArcSlider, TonePresetTileGroup, ToneSpatialStage/Pin, vertical ToneSlider, split ToneNumberField, pill ToneSegmentedControl, subtle/lg ToneCard, hero ToneKpiCard, ToneMobileHeader)", () => {
     const html = renderToStaticMarkup(
       <ToneLocaleProvider locale="zh">
         <ToneMobileHeader
-          variant="pills"
           sticky={false}
           title="Tone / 客厅"
           onTitleClick={() => {}}
@@ -1990,11 +1991,11 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         />
         <ToneSlider
           orientation="vertical"
-          variant="capsule"
           trackGradient="kelvin"
           value={3800}
           min={2700}
           max={6000}
+          label="色温"
           showValue
           formatValue={(v) => `${v}K`}
           aria-label="色温调节"
@@ -2009,7 +2010,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           aria-label="吊灯亮度"
         />
         <ToneNumberField
-          layout="inline"
+          layout="split"
           size="sm"
           value={22}
           min={18}
@@ -2021,7 +2022,6 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneSegmentedControl
           value="morning"
           onChange={() => {}}
-          rounded="pill"
           fullWidth
           options={[
             { value: "morning", label: "晨光" },
@@ -2039,7 +2039,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           ]}
         />
         <TonePresetTile icon={<span>L</span>} label="休憩" active />
-        <ToneCard variant="soft" radius="3xl">
+        <ToneCard variant="subtle" radius="lg">
           柔光同心卡组
         </ToneCard>
         <ToneKpiCard
@@ -2050,10 +2050,10 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           animateNumber={false}
         />
         <ToneSpatialStage frameMarks ambient="warm" ambientIntensity={0.75}>
-          <ToneSpatialPin x="50%" y="12%" dot dotTone="accent">
+          <ToneSpatialPin x="50%" y="12%">
             卷帘 65%
           </ToneSpatialPin>
-          <ToneSpatialPin x="80%" y="85%">
+          <ToneSpatialPin x="80%" y="85%" icon={null}>
             22.5°
           </ToneSpatialPin>
         </ToneSpatialStage>
@@ -2064,42 +2064,45 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("3800K");
     expect(html).toContain('role="slider"');
     expect(html).toContain('aria-valuetext="72%"');
+    expect(html).not.toContain("drop-shadow(0 0 ");
     expect(html).toContain('role="radiogroup"');
+    expect(html).toContain("rounded-[var(--tone-radius-pill)]");
     expect(html).toContain("晨光");
     expect(html).toContain("柔光同心卡组");
-    expect(html).toContain("rounded-[var(--tone-radius-xl)]");
-    expect(html).toContain("shadow-[var(--tone-shadow-soft)]");
+    expect(html).toContain("tone-card-subtle");
+    expect(html).toContain("rounded-[var(--tone-radius-lg)]");
     expect(html).toContain("tone-telemetry-num");
     expect(html).toContain("tone-stage-frame");
     expect(html).toContain("卷帘 65%");
     expect(html).toContain("22.5°");
   });
 
-  it("enforces Pure CSS Refined Glass & Architectural Neutral Studio contracts (plain default cards, variant=glass focal cards, tactile spring controls, zero WebGL canvas, solid a11y opt-out)", () => {
-    // 1. ToneGlass exposes all 4 semantic tiers with zero WebGL canvas overhead
+  it("enforces Overlay-Only Pure CSS Glass & Architectural Neutral Studio contracts (2 overlay tiers, opaque default/subtle cards, tactile spring controls, zero WebGL canvas, solid a11y opt-out)", () => {
+    // 1. ToneGlass exposes strictly 2 overlay-only tiers (floating + bar) with zero WebGL canvas overhead
     const defaultGlassHtml = renderToStaticMarkup(
       <ToneGlass>
         <span>Default Glass</span>
       </ToneGlass>
     );
     expect(defaultGlassHtml).toContain('data-tone-glass-surface="true"');
-    expect(defaultGlassHtml).toContain('data-tone-glass-tier="vessel"');
+    expect(defaultGlassHtml).toContain("tone-glass-floating");
+    expect(defaultGlassHtml).not.toContain("tone-glass-vessel");
     expect(defaultGlassHtml).not.toContain("<canvas");
 
     const tiersHtml = renderToStaticMarkup(
       <>
-        <ToneGlass tier="substrate">Substrate</ToneGlass>
-        <ToneGlass tier="vessel">Vessel</ToneGlass>
-        <ToneGlass tier="lens">Lens</ToneGlass>
+        <ToneGlass tier="bar">Bar</ToneGlass>
         <ToneGlass tier="floating">Floating</ToneGlass>
       </>
     );
-    expect(tiersHtml).toContain("tone-glass-substrate");
-    expect(tiersHtml).toContain("tone-glass-vessel");
-    expect(tiersHtml).toContain("tone-glass-lens");
+    expect(tiersHtml).toContain("tone-glass-bar");
+    expect(tiersHtml).toContain('data-tone-glass-edge="bar"');
     expect(tiersHtml).toContain("tone-glass-floating");
+    expect(tiersHtml).not.toContain("tone-glass-substrate");
+    expect(tiersHtml).not.toContain("tone-glass-vessel");
+    expect(tiersHtml).not.toContain("tone-glass-lens");
 
-    // 2. Default ToneCard is razor-clean architectural neutral (zero milky blur spam), and
+    // 2. Default ToneCard is razor-clean architectural neutral .tone-card (zero layout glass spam), and
     //    interactive controls inside it use pure CSS + tactile springs (zero WebGL canvas)
     const insideCardHtml = renderToStaticMarkup(
       <ToneCard>
@@ -2116,20 +2119,23 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneButton variant="secondary">次级按钮</ToneButton>
       </ToneCard>
     );
-    expect(insideCardHtml).toContain("bg-[var(--tone-bg-surface)]");
+    expect(insideCardHtml).toContain('data-slot="card"');
+    expect(insideCardHtml).toContain("tone-card");
     expect(insideCardHtml).not.toContain("tone-glass-vessel");
     expect(insideCardHtml).toContain("tone-switch-thumb");
     expect(insideCardHtml).toContain("tone-slider-thumb");
     expect(insideCardHtml).not.toContain("<canvas");
 
-    // 3. Explicit focal glass card uses pure CSS glass styling without WebGL
-    const glassCardHtml = renderToStaticMarkup(
-      <ToneCard variant="glass">
+    // 3. Subtle ToneCard uses borderless recessed .tone-card-subtle without layout glass
+    const subtleCardHtml = renderToStaticMarkup(
+      <ToneCard variant="subtle">
         <span>Weather 22°</span>
       </ToneCard>
     );
-    expect(glassCardHtml).toContain("tone-glass-");
-    expect(glassCardHtml).not.toContain("<canvas");
+    expect(subtleCardHtml).toContain('data-slot="card"');
+    expect(subtleCardHtml).toContain("tone-card-subtle");
+    expect(subtleCardHtml).not.toContain("tone-glass-");
+    expect(subtleCardHtml).not.toContain("<canvas");
 
     // 4. Clean Dialog & Hero Slide-to-Confirm with zero WebGL canvas
     const dialogHtml = renderWithInlinePortals(
@@ -2161,14 +2167,14 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(solidOptOutHtml).toContain('data-tone-surface="solid"');
   });
 
-  it("enforces zero-WebGL pure CSS refined glass and tactile spring contracts across core controls", () => {
+  it("enforces zero-WebGL pure CSS overlay glass and opaque non-overlay primitives across core controls", () => {
     // 1. Pure CSS ToneCheckbox (Base UI semantics, zero canvas overhead)
     const checkboxHtml = renderToStaticMarkup(<ToneCheckbox checked label="开启排印守卫" />);
     expect(checkboxHtml).toContain('role="checkbox"');
     expect(checkboxHtml).not.toContain("<canvas");
     expect(checkboxHtml).toContain("开启排印守卫");
 
-    // 2. ToneButtonGroup with tactile buttons (zero canvas overhead)
+    // 2. ToneButtonGroup with tactile buttons (zero canvas overhead, opaque host)
     const btnGroupHtml = renderToStaticMarkup(
       <ToneButtonGroup attached>
         <ToneButton variant="secondary">归档</ToneButton>
@@ -2177,6 +2183,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     );
     expect(btnGroupHtml).toContain("归档");
     expect(btnGroupHtml).toContain("发布");
+    expect(btnGroupHtml).not.toContain("tone-glass-lens");
     expect(btnGroupHtml).not.toContain("<canvas");
 
     // 3. Sculptural ToneDialog with pure CSS refined glass (.tone-glass-floating)
@@ -2194,10 +2201,11 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           </>
         }
       >
-        <ToneInput surface="glass" placeholder="输入看板名称" />
+        <ToneInput placeholder="输入看板名称" />
       </ToneDialog>
     );
     expect(dialogHtml).toContain("tone-glass-floating");
+    expect(dialogHtml).toContain("tone-field-surface");
     expect(dialogHtml).not.toContain("<canvas");
 
     // 4. Pure CSS ToneCommandDialog (⌘K)
@@ -2218,53 +2226,67 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(sliderHtml).toContain("亮度");
     expect(sliderHtml).not.toContain("<canvas");
 
-    // 6. Glass Input, Badge, and Accordion variants render cleanly with zero WebGL canvases
-    const glassVariantsHtml = renderToStaticMarkup(
+    // 6. Non-overlay Input, Select, Badge, and Accordion stay strictly opaque (zero layout glass, zero WebGL)
+    const opaquePrimitivesHtml = renderToStaticMarkup(
       <>
-        <ToneInput surface="glass" defaultValue="精工输入框" clearable />
-        <ToneBadge variant="glass">精工徽章</ToneBadge>
+        <ToneInput defaultValue="精工输入框" clearable />
+        <ToneSelect
+          defaultValue="zh"
+          options={[
+            { value: "zh", label: "中文" },
+            { value: "en", label: "English" },
+          ]}
+        />
+        <ToneBadge tone="neutral">精工徽章</ToneBadge>
         <ToneAccordion
-          variant="glass"
           defaultValue={["g1"]}
           items={[{ id: "g1", title: "精工手风琴", content: "内容" }]}
         />
       </>
     );
-    expect(glassVariantsHtml).toContain("精工输入框");
-    expect(glassVariantsHtml).toContain("精工徽章");
-    expect(glassVariantsHtml).toContain("精工手风琴");
-    expect(glassVariantsHtml).not.toContain("<canvas");
+    expect(opaquePrimitivesHtml).toContain("精工输入框");
+    expect(opaquePrimitivesHtml).toContain("精工徽章");
+    expect(opaquePrimitivesHtml).toContain("精工手风琴");
+    expect(opaquePrimitivesHtml).toContain("tone-field-surface");
+    expect(opaquePrimitivesHtml).not.toContain("tone-glass-");
+    expect(opaquePrimitivesHtml).not.toContain("<canvas");
   });
 
-  it("scopes glass glint strictly to glass surfaces and keeps solid/outline buttons crisp", () => {
+  it("enforces Button three-brother parity (ToneButton, ToneSplitButton, ToneStatefulButton) and scopes glass glint strictly to interactive ToneGlass", () => {
     const items = [{ id: "draft", label: "存为草稿", onSelect: () => {} }];
     const primarySplitHtml = renderToStaticMarkup(
       <ToneSplitButton variant="primary" items={items}>
         立即发布
       </ToneSplitButton>
     );
-    const outlineSplitHtml = renderToStaticMarkup(
-      <ToneSplitButton variant="outline" items={items}>
+    const secondaryBtnHtml = renderToStaticMarkup(
+      <ToneButton variant="secondary">立即发布</ToneButton>
+    );
+    const secondarySplitHtml = renderToStaticMarkup(
+      <ToneSplitButton variant="secondary" items={items}>
         立即发布
       </ToneSplitButton>
     );
-    const glassSplitHtml = renderToStaticMarkup(
-      <ToneSplitButton variant="glass" items={items}>
-        立即发布
-      </ToneSplitButton>
+    const secondaryStatefulHtml = renderToStaticMarkup(
+      <ToneStatefulButton variant="secondary" idleLabel="保存" />
     );
+    const interactiveGlassHtml = renderToStaticMarkup(
+      <ToneGlass tier="floating" interactive>
+        <span>浮层交互</span>
+      </ToneGlass>
+    );
+
     expect(primarySplitHtml).not.toContain("tone-glass-interactive");
     expect(primarySplitHtml).toContain("tone-bevel-cta");
-    expect(outlineSplitHtml).not.toContain("tone-glass-interactive");
-    expect(outlineSplitHtml).not.toContain("tone-glass-lens");
-    expect(glassSplitHtml).toContain("tone-glass-interactive");
-    expect(glassSplitHtml).toContain("tone-glass-lens");
-
-    const statefulOutlineHtml = renderToStaticMarkup(
-      <ToneStatefulButton variant="outline" idleLabel="保存" />
-    );
-    expect(statefulOutlineHtml).not.toContain("tone-glass-interactive");
-    expect(statefulOutlineHtml).not.toContain("tone-glass-lens");
+    for (const html of [secondaryBtnHtml, secondarySplitHtml, secondaryStatefulHtml]) {
+      expect(html).toContain("bg-[var(--tone-bg-surface)]");
+      expect(html).toContain("border-[var(--tone-border-strong)]");
+      expect(html).toContain("shadow-[var(--tone-shadow-xs)]");
+      expect(html).not.toContain("tone-glass-interactive");
+      expect(html).not.toContain("tone-glass-lens");
+    }
+    expect(interactiveGlassHtml).toContain("tone-glass-interactive");
+    expect(interactiveGlassHtml).toContain("tone-glass-floating");
   });
 
   it("auto-assigns distinct @react-symbols/icons file icons in ToneTreeView and supports renderIcon override", () => {
@@ -2301,18 +2323,18 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
         <ToneLocaleProvider locale={locale}>
           <ToneMotionRoot>
             <ToneMark variant="surface" />
-            <ToneMark variant="solid" />
             <ToneMark variant="mono" />
             <ToneSealDot tone="success" />
+            <ToneSealDot tone="destructive" />
+            <ToneSealDot tone="ai" />
             <TonePopover
               trigger={
-                <ToneButton variant="outline">
+                <ToneButton variant="secondary">
                   {locale === "zh" ? "打开浮窗" : "Open Popover"}
                 </ToneButton>
               }
               title={locale === "zh" ? "快速筛选" : "Quick Filter"}
               showClose
-              surface="solid"
             >
               <TonePopoverHeader>{locale === "zh" ? "标题" : "Heading"}</TonePopoverHeader>
               <TonePopoverBody>{locale === "zh" ? "浮窗正文" : "Popover body"}</TonePopoverBody>
@@ -2338,13 +2360,18 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     const zhHtml = renderCore("zh");
     const enHtml = renderCore("en");
 
-    // ToneMark semantic token variants (zero hardcoded hex)
+    // ToneMark semantic token variants (surface + mono; zero hardcoded hex, zero invisible solid dot)
     expect(zhHtml).toContain('viewBox="0 0 32 32"');
     expect(zhHtml).toContain("var(--tone-bg-surface)");
     expect(zhHtml).toContain("var(--tone-primary)");
     expect(zhHtml).toContain("var(--tone-accent)");
     expect(zhHtml).toContain("var(--tone-ink-on-primary)");
     expect(zhHtml).toContain("var(--tone-success)");
+    expect(zhHtml).toContain("var(--tone-danger)");
+    expect(zhHtml).toContain("var(--tone-ai)");
+    // EmptyState uses canonical borderless .tone-empty-well (zero dashed border)
+    expect(zhHtml).toContain("tone-empty-well");
+    expect(zhHtml).not.toContain("border-dashed");
 
     // TonePopover trigger ARIA contract
     expect(zhHtml).toContain("打开浮窗");
@@ -2878,7 +2905,6 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
           </ToneListGroup>
           <ToneStickyActionBar
             position="static"
-            variant="floating"
             icons={[
               { id: "bag", label: locale === "zh" ? "购物袋" : "Bag", icon: <span />, badge: 3 },
             ]}
@@ -2900,7 +2926,8 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(zhHtml).toContain('data-tone-number-keyboard="true"');
     expect(zhHtml).toContain('data-tone-list-group="inset"');
     expect(zhHtml).toContain('data-tone-list-cell="true"');
-    expect(zhHtml).toContain('data-tone-sticky-action-bar="floating"');
+    expect(zhHtml).toContain('data-tone-sticky-action-bar="bar"');
+    expect(zhHtml).toContain("tone-glass-bar");
 
     expect(zhHtml).toContain("已经到底了");
     expect(zhHtml).toContain("加载失败，点击重试");
@@ -2990,10 +3017,45 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(proseMeasured).not.toContain("max-width:var(--tone-measure-prose)");
     expect(proseUnmeasured).toContain("max-width:none");
 
-    // 6. Quote callout exposes .tone-callout-quote so :lang(zh) stays upright without skewing Hanzi
-    const quoteHtml = renderToStaticMarkup(<ToneCallout variant="quote">简约不简单</ToneCallout>);
-    expect(quoteHtml).toContain("tone-callout-quote");
+    // 6. ToneCallout shares unified .tone-alert-surface (Archival Soft Tint, zero left stripe) & upright cite semantics
+    const calloutHtml = renderToStaticMarkup(
+      <ToneCallout tone="neutral" cite="Tone UI">
+        简约不简单
+      </ToneCallout>
+    );
+    expect(calloutHtml).toContain("tone-alert-surface");
+    expect(calloutHtml).toContain('data-slot="callout"');
+    expect(calloutHtml).toContain('data-tone="neutral"');
+    expect(calloutHtml).not.toContain("border-l-2");
+    expect(calloutHtml).toContain("Tone UI");
     expect(tokensCss).toContain(".tone-callout-quote:lang(zh)");
+
+    // 7. Single-aesthetic parity checks: Alert/Callout .tone-alert-surface, EmptyState/StatusView .tone-empty-well, Presence fade-scale
+    const parityHtml = renderToStaticMarkup(
+      <ToneLocaleProvider locale="en">
+        <ToneAlert tone="ai" title="Model ready">
+          Streaming enabled.
+        </ToneAlert>
+        <ToneCallout tone="ai" title="Model note">
+          Streaming enabled.
+        </ToneCallout>
+        <ToneEmptyState title="Nothing here" />
+        <ToneStatusView status="empty" title="No results" />
+        <TonePresence show variant="fade-scale">
+          <span>Visible</span>
+        </TonePresence>
+        <ToneProgress value={82} tone="success" showValue />
+        <ToneMeter value={88} max={100} tone="usage" label="Quota" />
+        <ToneMeter value={74} max={100} tone="completion" label="Checklist" />
+      </ToneLocaleProvider>
+    );
+    expect((parityHtml.match(/tone-alert-surface/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect((parityHtml.match(/tone-empty-well/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(parityHtml).not.toContain("border-dashed");
+    expect(parityHtml).toContain("Visible");
+    expect(parityHtml).toContain("82%");
+    expect(parityHtml).toContain("Quota");
+    expect(parityHtml).toContain("Checklist");
   });
 
   it("verifies ToneCollapse open/close/unmountOnExit, ToneRollingNumber string parsing, resolveToneNavDirection topology, and resolveToneTransition three-state contract", () => {

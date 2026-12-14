@@ -12,7 +12,10 @@ import { ToneCard } from "@registry/systems/brands/tone/modules/ui/card";
 import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
 import { ToneCodeBlock } from "@registry/systems/brands/tone/modules/ui/code-block";
 import { ToneDataTable } from "@registry/systems/brands/tone/modules/ui/data-table";
+import { ToneDatePicker } from "@registry/systems/brands/tone/modules/ui/date-picker";
 import { ToneDescriptions } from "@registry/systems/brands/tone/modules/ui/descriptions";
+import { ToneDialog } from "@registry/systems/brands/tone/modules/ui/dialog";
+import { ToneDropdownMenu } from "@registry/systems/brands/tone/modules/ui/dropdown-menu";
 import { ToneFileDropzone } from "@registry/systems/brands/tone/modules/ui/file-dropzone";
 import { ToneIndexBar } from "@registry/systems/brands/tone/modules/ui/index-bar";
 import { ToneInfiniteScroll } from "@registry/systems/brands/tone/modules/ui/infinite-scroll";
@@ -25,11 +28,14 @@ import { ToneNumberField } from "@registry/systems/brands/tone/modules/ui/number
 import { ToneNumberKeyboard } from "@registry/systems/brands/tone/modules/ui/number-keyboard";
 import { ToneOtpInput } from "@registry/systems/brands/tone/modules/ui/otp-input";
 import { TonePagination } from "@registry/systems/brands/tone/modules/ui/pagination";
+import { TonePopover } from "@registry/systems/brands/tone/modules/ui/popover";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
 import { ToneRadioGroup } from "@registry/systems/brands/tone/modules/ui/radio-group";
 import { ToneRating } from "@registry/systems/brands/tone/modules/ui/rating";
 import { ToneRichTextEditor } from "@registry/systems/brands/tone/modules/ui/rich-text-editor";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
+import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-view";
 import { ToneStepper } from "@registry/systems/brands/tone/modules/ui/stepper";
@@ -50,7 +56,7 @@ import { ToneTimeline } from "@registry/systems/brands/tone/modules/ui/timeline"
 import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import { ToneToggleGroup } from "@registry/systems/brands/tone/modules/ui/toggle-group";
 import { ToneWheelPicker } from "@registry/systems/brands/tone/modules/ui/wheel-picker";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
@@ -242,7 +248,7 @@ describe("Tone UI automated WCAG accessibility gate (axe-core)", () => {
           <ToneBanner tone="info" title="Release ready">
             Edge workers synced cleanly.
           </ToneBanner>
-          <ToneCallout variant="tip" title="Contrast note">
+          <ToneCallout tone="info" title="Contrast note">
             Control borders meet WCAG 1.4.11 3:1 contrast.
           </ToneCallout>
           <label htmlFor="a11y-notes">Release notes</label>
@@ -319,5 +325,129 @@ describe("Tone UI automated WCAG accessibility gate (axe-core)", () => {
 
     const results = await axe(container, AXE_CONFIG);
     expect(results.violations).toEqual([]);
+  });
+
+  it("reports zero axe violations across open-state overlays and pickers (Dialog, Sheet, Select, DropdownMenu, Popover, DatePicker)", async () => {
+    // 1. Open ToneDialog
+    render(
+      <ToneLocaleProvider locale="en">
+        <ToneDialog
+          open
+          onClose={() => {}}
+          title="Delete release snapshot"
+          description="This permanently removes snapshot #42 from edge storage."
+          footer={<ToneButton variant="destructive">Delete</ToneButton>}
+        >
+          <p>Confirm removal before proceeding.</p>
+        </ToneDialog>
+      </ToneLocaleProvider>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Delete release snapshot" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect((await axe(dialog, AXE_CONFIG)).violations).toEqual([]);
+    cleanup();
+
+    // 2. Open ToneSheet
+    render(
+      <ToneLocaleProvider locale="en">
+        <ToneSheet
+          open
+          onClose={() => {}}
+          title="Workspace filters"
+          description="Narrow active edge regions."
+        >
+          <ToneButton variant="secondary">Apply filters</ToneButton>
+        </ToneSheet>
+      </ToneLocaleProvider>
+    );
+    const sheet = screen.getByRole("dialog", { name: "Workspace filters" });
+    expect(sheet.getAttribute("aria-modal")).toBe("true");
+    expect((await axe(sheet, AXE_CONFIG)).violations).toEqual([]);
+    cleanup();
+
+    // 3. Open ToneSelect
+    render(
+      <ToneLocaleProvider locale="en">
+        <main>
+          <h1>Select Overlay Accessibility</h1>
+          <ToneSelect
+            ariaLabel="Edge region"
+            defaultValue="hnd1"
+            options={[
+              { value: "hnd1", label: "Tokyo" },
+              { value: "sin1", label: "Singapore" },
+              { value: "fra1", label: "Frankfurt", disabled: true },
+            ]}
+          />
+        </main>
+      </ToneLocaleProvider>
+    );
+    const selectTrigger = screen.getByRole("combobox", { name: "Edge region" });
+    fireEvent.click(selectTrigger);
+    const selectListbox = await screen.findByRole("listbox");
+    expect(selectTrigger.getAttribute("aria-expanded")).toBe("true");
+    expect((await axe(selectListbox, AXE_CONFIG)).violations).toEqual([]);
+    cleanup();
+
+    // 4. Open ToneDropdownMenu
+    render(
+      <ToneLocaleProvider locale="en">
+        <main>
+          <h1>Menu Overlay Accessibility</h1>
+          <ToneDropdownMenu
+            open
+            trigger={<ToneButton variant="secondary">Project actions</ToneButton>}
+            items={[
+              { id: "rename", label: "Rename workspace" },
+              { id: "duplicate", label: "Duplicate" },
+              { type: "separator" },
+              { id: "delete", label: "Delete", destructive: true },
+            ]}
+          />
+        </main>
+      </ToneLocaleProvider>
+    );
+    const menu = await screen.findByRole("menu");
+    expect((await axe(menu, AXE_CONFIG)).violations).toEqual([]);
+    cleanup();
+
+    // 5. Open TonePopover
+    render(
+      <ToneLocaleProvider locale="en">
+        <main>
+          <h1>Popover Overlay Accessibility</h1>
+          <TonePopover
+            open
+            title="Filter options"
+            showClose
+            trigger={<ToneButton variant="secondary">Filters</ToneButton>}
+          >
+            <p>Toggle active deployment stages.</p>
+          </TonePopover>
+        </main>
+      </ToneLocaleProvider>
+    );
+    const popoverHeading = await screen.findByText("Filter options");
+    const popoverSurface = popoverHeading.closest(".tone-glass-floating") as HTMLElement | null;
+    expect(popoverSurface).not.toBeNull();
+    expect((await axe(popoverSurface!, AXE_CONFIG)).violations).toEqual([]);
+    cleanup();
+
+    // 6. Open ToneDatePicker
+    render(
+      <ToneLocaleProvider locale="en">
+        <main>
+          <h1>Date Picker Overlay Accessibility</h1>
+          <label id="a11y-date-label">Release date</label>
+          <ToneDatePicker defaultValue="2026-12-14" aria-labelledby="a11y-date-label" />
+        </main>
+      </ToneLocaleProvider>
+    );
+    const dateBtn = screen.getByRole("button", { name: /Release date/i });
+    fireEvent.click(dateBtn);
+    const calendarGrid = await screen.findByRole("grid");
+    const dateSurface =
+      (calendarGrid.closest(".tone-glass-floating") as HTMLElement | null) ?? calendarGrid;
+    expect((await axe(dateSurface, AXE_CONFIG)).violations).toEqual([]);
   });
 });

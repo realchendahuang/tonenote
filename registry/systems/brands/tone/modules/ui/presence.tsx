@@ -278,18 +278,19 @@ export function ToneCollapse({
   );
 }
 
-export type TonePresenceVariant = "blur-scale" | "slide-up" | "slide-down" | "collapse" | "pop";
+export type TonePresenceVariant = "fade-scale" | "slide-up" | "slide-down" | "collapse" | "pop";
 
 /**
  * Unified enter/exit presence wrapper supporting spring scale/slide/pop and zero-reflow `ToneCollapse`:
- * - `"blur-scale"` delivers restrained `opacity + scale + subtle y` motion without applying an outer
+ * - `"fade-scale"` delivers restrained `opacity + scale + subtle y` motion without applying an outer
  *   CSS `filter` on the wrapper (preserving descendant `position: fixed` containing blocks).
+ * - `"slide-up"` / `"slide-down"` respect the `14px` (`--tone-page-travel`) spatial travel budget.
  * - `"collapse"` delegates directly to `ToneCollapse` (`grid-template-rows: 0fr -> 1fr`).
  * - Honors three-state motion degradation: `normal` -> spring/ease, `reduced` -> `120ms` opacity, `instant` -> `0ms`.
  */
 export function TonePresence({
   show,
-  variant = "blur-scale",
+  variant = "fade-scale",
   triggerKey,
   className = "",
   children,
@@ -323,7 +324,7 @@ export function TonePresence({
         transition: gentleTransition,
       }
     : {
-        "blur-scale": {
+        "fade-scale": {
           initial: { opacity: 0, scale: 0.96, y: 10 },
           animate: { opacity: 1, scale: 1, y: 0 },
           exit: {
@@ -335,21 +336,21 @@ export function TonePresence({
           transition: gentleTransition,
         },
         "slide-up": {
-          initial: { opacity: 0, y: 18 },
+          initial: { opacity: 0, y: 14 },
           animate: { opacity: 1, y: 0 },
           exit: {
             opacity: 0,
-            y: -12,
+            y: -10,
             transition: exitTransition,
           },
           transition: gentleTransition,
         },
         "slide-down": {
-          initial: { opacity: 0, y: -18 },
+          initial: { opacity: 0, y: -14 },
           animate: { opacity: 1, y: 0 },
           exit: {
             opacity: 0,
-            y: 12,
+            y: 10,
             transition: exitTransition,
           },
           transition: gentleTransition,
@@ -427,7 +428,7 @@ export function ToneSceneReveal({
  */
 export function ToneRevealItem({
   delay = 0,
-  y = 16,
+  y = 14,
   x = 0,
   viewportTrigger = false,
   className = "",
@@ -509,7 +510,10 @@ export function ToneAnimatedBar({
       whileHover={reduced ? { opacity: 1 } : { opacity: 1, scaleY: 1.03 }}
       transition={resolveToneTransition({ ...TONE_SPRING_GENTLE, delay }, mode)}
       style={{ height: heightPx, originY: 1 }}
-      className={toneCn("w-full rounded-t-[4px] bg-[var(--tone-primary)]", className)}
+      className={toneCn(
+        "w-full rounded-t-[var(--tone-radius-sm)] bg-[var(--tone-primary)]",
+        className
+      )}
     />
   );
 }

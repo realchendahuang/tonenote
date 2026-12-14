@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ReactElement,
@@ -287,16 +288,21 @@ export function useTonePrimitive<
   type LiveInstance = TonePrimitiveInstance<TOptions, TState, TApi, TSlots>;
 
   const { options, agent, agentRef, agentLabel } = config;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
   const instanceRef = useRef<LiveInstance | null>(null);
   if (instanceRef.current === null || instanceRef.current.isDestroyed()) {
     instanceRef.current = primitive.create(options);
   }
+  const [, forceRecreateSync] = useState(0);
   const instance = instanceRef.current;
 
-  const isFirstRender = useRef(true);
+  const syncedInstanceRef = useRef<LiveInstance | null>(instance);
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    if (instance.isDestroyed()) return;
+    if (syncedInstanceRef.current !== instance) {
+      syncedInstanceRef.current = instance;
       return;
     }
     if (options) {
@@ -305,7 +311,7 @@ export function useTonePrimitive<
   }, [instance, options]);
 
   useEffect(() => {
-    if (!agent) return;
+    if (!agent || instance.isDestroyed()) return;
     return agent.attach(instance, {
       ref: agentRef,
       label: agentLabel,
@@ -314,10 +320,21 @@ export function useTonePrimitive<
   }, [agent, agentLabel, agentRef, instance]);
 
   useEffect(() => {
+    // Under React 19 <StrictMode>, effects run setup -> cleanup (destroying the instance) ->
+    // remount WITHOUT re-running render. Detect the destroyed instance on remount, recreate a
+    // fresh live instance, and trigger a re-render so store subscriptions, DOM refs, and agent
+    // bindings reattach cleanly.
+    if (instanceRef.current === null || instanceRef.current.isDestroyed()) {
+      instanceRef.current = primitive.create(optionsRef.current);
+      syncedInstanceRef.current = null;
+      forceRecreateSync((n) => n + 1);
+      return;
+    }
+    const liveInstance = instanceRef.current;
     return () => {
-      instance.destroy();
+      liveInstance.destroy();
     };
-  }, [instance]);
+  }, [instance, primitive]);
 
   const state = useSyncExternalStore(instance.subscribe, instance.getState, instance.getState);
 
@@ -428,7 +445,9 @@ export function createReactParts<
         });
 
         useEffect(() => {
-          onInstance?.(instance);
+          if (!instance.isDestroyed()) {
+            onInstance?.(instance);
+          }
         }, [instance, onInstance]);
 
         const slotProps = instance.getSlotProps("root" as keyof TSlots & string);
@@ -437,10 +456,12 @@ export function createReactParts<
 
         const composedRef = useCallback(
           (el: HTMLElement | null) => {
-            latestSlotRef.current?.(el);
+            if (!instance.isDestroyed()) {
+              latestSlotRef.current?.(el);
+            }
             assignRef(userRef, el);
           },
-          [userRef]
+          [instance, userRef]
         );
 
         const mergedProps = buildMergedReactProps(tag, slotProps, restUserProps, composedRef);
@@ -479,10 +500,12 @@ export function createReactParts<
 
       const composedRef = useCallback(
         (el: HTMLElement | null) => {
-          latestSlotRef.current?.(el);
+          if (!instance.isDestroyed()) {
+            latestSlotRef.current?.(el);
+          }
           assignRef(userRef, el);
         },
-        [userRef]
+        [instance, userRef]
       );
 
       const mergedProps = buildMergedReactProps(tag, slotProps, restUserProps, composedRef);

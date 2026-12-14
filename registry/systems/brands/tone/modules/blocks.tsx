@@ -21,7 +21,7 @@ import {
   RotateCcw,
   Shield,
   Sliders,
-  Sparkles,
+  Cpu,
   Table2,
   Terminal,
   Users,
@@ -137,8 +137,8 @@ export interface ToneAuthGlassBlockProps {
   brand?: React.ReactNode;
   /** Initial email address */
   defaultEmail?: string;
-  /** Pure CSS overlay glass or solid neutral card surface (default `"glass"`) */
-  surface?: "glass" | "solid";
+  /** Solid neutral paper card (default `"solid"`) or overlay glass surface when floated */
+  surface?: "solid" | "glass";
   /** Show hardware passkey sign-in option (default `true`) */
   allowPasskey?: boolean;
   /** Optional custom async/sync code dispatch callback */
@@ -152,7 +152,7 @@ export interface ToneAuthGlassBlockProps {
 export function ToneAuthGlassBlock({
   brand,
   defaultEmail = "lin@tonenote.io",
-  surface = "glass",
+  surface = "solid",
   allowPasskey = true,
   onSendCode,
   onComplete,
@@ -230,14 +230,13 @@ export function ToneAuthGlassBlock({
 
   return (
     <div
-      data-tone-liquid-stage=""
       className={toneCn(
         "tone-stage relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail)] p-5 sm:p-8",
         className
       )}
     >
       <div aria-hidden="true" className="tone-optical-grid pointer-events-none absolute inset-0" />
-      {/* Subtle architectural contrast backdrop behind overlay glass card */}
+      {/* Subtle architectural header strip */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-6 top-6 flex items-center justify-between opacity-50"
@@ -255,9 +254,7 @@ export function ToneAuthGlassBlock({
             </>
           )}
         </div>
-        <ToneBadge variant="plain" tone="success" dot>
-          TLS 1.3
-        </ToneBadge>
+        <ToneBadge tone="success">TLS 1.3</ToneBadge>
       </div>
 
       <div className="relative z-10 w-full max-w-[388px] pt-6">
@@ -303,7 +300,7 @@ export function ToneAuthGlassBlock({
 
                   <ToneButton
                     type="button"
-                    variant="outline"
+                    variant="secondary"
                     className="w-full"
                     onClick={triggerPasskey}
                   >
@@ -362,7 +359,7 @@ export function ToneAuthGlassBlock({
 
           {step === "success" && (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5">
+              <div className="flex items-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5">
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-success-soft)] text-[var(--tone-success)]">
                   <CheckCircle2 size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </span>
@@ -389,7 +386,7 @@ export function ToneAuthGlassBlock({
               </div>
 
               <div className="flex items-center gap-2">
-                <ToneButton type="button" variant="outline" size="sm" onClick={resetFlow}>
+                <ToneButton type="button" variant="secondary" size="sm" onClick={resetFlow}>
                   <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   <span>{isZh ? "重新演示" : "Reset"}</span>
                 </ToneButton>
@@ -545,7 +542,7 @@ function ToneSettingsWorkspaceInner({
             >
               settings / {nav}
             </span>
-            <ToneBadge variant="plain" tone={sound.enabled ? "info" : "neutral"} dot>
+            <ToneBadge tone={sound.enabled ? "info" : "neutral"}>
               {sound.enabled ? (isZh ? "微音效已开" : "Sound On") : isZh ? "静音模式" : "Muted"}
             </ToneBadge>
           </div>
@@ -652,12 +649,12 @@ function ToneSettingsWorkspaceInner({
                     <>
                       <span
                         style={{ fontSize: "var(--tone-text-sm)" }}
-                        className="text-[var(--tone-ink-faint)]"
+                        className="text-[var(--tone-ink-muted)]"
                       >
                         {savedLabel}
                       </span>
                       <ToneButton
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
                         onClick={() => {
                           sound.play("confirm", { force: true });
@@ -750,7 +747,7 @@ function ToneSettingsWorkspaceInner({
                     <>
                       <span
                         style={{ fontSize: "var(--tone-text-sm)" }}
-                        className="text-[var(--tone-ink-faint)]"
+                        className="text-[var(--tone-ink-muted)]"
                       >
                         {revokedOtherSessions
                           ? isZh
@@ -759,7 +756,7 @@ function ToneSettingsWorkspaceInner({
                           : savedLabel}
                       </span>
                       <ToneButton
-                        variant={revokedOtherSessions ? "outline" : "destructive"}
+                        variant={revokedOtherSessions ? "secondary" : "destructive"}
                         size="sm"
                         disabled={revokedOtherSessions}
                         onClick={() => {
@@ -807,12 +804,12 @@ function ToneSettingsWorkspaceInner({
                               fontFamily: "var(--tone-font-mono)",
                               fontSize: "var(--tone-text-sm)",
                             }}
-                            className="text-[var(--tone-ink-faint)]"
+                            className="text-[var(--tone-ink-muted)]"
                           >
                             {s.loc}
                           </div>
                         </div>
-                        <ToneBadge variant="plain" tone={s.active ? "success" : "neutral"} dot>
+                        <ToneBadge tone={s.active ? "success" : "neutral"}>
                           {s.active ? (isZh ? "在线" : "Active") : isZh ? "已注销" : "Revoked"}
                         </ToneBadge>
                       </div>
@@ -1098,7 +1095,7 @@ export function ToneAiWorkspaceBlock({
       <aside className="flex flex-col border-b border-[var(--tone-border)] bg-[var(--tone-bg-sidebar)] p-3 lg:border-r lg:border-b-0">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ToneIcon icon={Sparkles} size="sm" weight="duotone" />
+            <ToneIcon icon={Cpu} size="sm" weight="duotone" />
             <span
               style={{ fontSize: "var(--tone-text-caption)" }}
               className="font-semibold text-[var(--tone-ink)]"
@@ -1123,13 +1120,14 @@ export function ToneAiWorkspaceBlock({
               <button
                 key={t.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => setActiveThreadId(t.id)}
                 style={{ fontSize: "var(--tone-text-caption)" }}
                 className={toneCn(
                   "tone-focus flex shrink-0 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] lg:w-full",
                   active
-                    ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    ? "tone-nav-item-active text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 )}
               >
                 <ToneIcon icon={MessageSquare} size={13} weight={active ? "duotone" : "outline"} />
@@ -1183,7 +1181,7 @@ export function ToneAiWorkspaceBlock({
             locale={activeLocale}
           />
 
-          <ToneButton variant="outline" size="sm" onClick={replayStream}>
+          <ToneButton variant="secondary" size="sm" onClick={replayStream}>
             <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             <span>{isZh ? "重播流式输出" : "Replay Stream"}</span>
           </ToneButton>
@@ -1191,14 +1189,7 @@ export function ToneAiWorkspaceBlock({
 
         {/* Scrollable Thread Body */}
         <div className="tone-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          <div className="flex justify-end">
-            <div
-              style={{ fontSize: "var(--tone-text-base)" }}
-              className="max-w-[85%] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[var(--tone-ink)]"
-            >
-              {activeThreadData.prompt}
-            </div>
-          </div>
+          <ToneChatMessage role="user" content={activeThreadData.prompt} />
 
           <ToneReasoningPanel
             status={streaming ? "thinking" : "done"}
@@ -1304,7 +1295,7 @@ function stringifyBlockFieldValue(value: unknown): string {
 
 function renderTelemetryStatusCell(row: TelemetryRow, isZh: boolean) {
   return (
-    <ToneBadge variant="plain" tone={row.status === "healthy" ? "success" : "warning"} dot>
+    <ToneBadge tone={row.status === "healthy" ? "success" : "warning"}>
       {row.status === "healthy" ? (isZh ? "正常" : "Healthy") : isZh ? "降级" : "Degraded"}
     </ToneBadge>
   );
@@ -1820,9 +1811,7 @@ export function ToneEditorialPortalBlock({
                       {row.file}
                     </div>
                   </div>
-                  <ToneBadge variant="plain" tone="success" dot>
-                    {row.status}
-                  </ToneBadge>
+                  <ToneBadge tone="success">{row.status}</ToneBadge>
                 </div>
               ))}
             </div>
@@ -1932,7 +1921,7 @@ export function ToneEditorialPortalBlock({
               <ToneIcon icon={ArrowRight} size="sm" />
             </ToneButton>
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="md"
               onClick={() => {
                 setStageId("native");
@@ -2033,7 +2022,7 @@ export function ToneEditorialPortalBlock({
               id: entry.id,
               title: isZh ? entry.titleZh : entry.titleEn,
               active: selectedEntryId === entry.id,
-              tag: <ToneBadge tone="secondary">{entry.version}</ToneBadge>,
+              tag: <ToneBadge tone="neutral">{entry.version}</ToneBadge>,
               meta: `${formatToneNumber(entry.downloads, { locale: activeLocale, compact: true })}/${isZh ? "月" : "mo"}`,
               onClick: () => setSelectedEntryId(entry.id),
             }))}
@@ -2230,10 +2219,8 @@ export function ToneBillingTeamBlock({
 
   return (
     <div
-      className={toneCn(
-        "tone-card space-y-5 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 sm:p-6",
-        className
-      )}
+      data-slot="card"
+      className={toneCn("tone-card space-y-5 overflow-hidden p-5 sm:p-6", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border)] pb-4">
         <div className="flex items-center gap-2">
@@ -2247,7 +2234,6 @@ export function ToneBillingTeamBlock({
         </div>
 
         <ToneTabs<"billing" | "rbac" | "keys">
-          variant="segmented"
           size="sm"
           value={tab}
           onChange={setTab}
@@ -2264,7 +2250,7 @@ export function ToneBillingTeamBlock({
         {tab === "billing" && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
+              <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
                 <div className="flex items-center justify-between">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -2272,13 +2258,11 @@ export function ToneBillingTeamBlock({
                   >
                     {isZh ? "边缘请求配额" : "Edge Requests"}
                   </span>
-                  <ToneBadge variant="plain" tone="success" dot>
-                    74%
-                  </ToneBadge>
+                  <ToneBadge tone="success">74%</ToneBadge>
                 </div>
                 <ToneMeter value={74} max={100} label="7.4M / 10M" />
               </div>
-              <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
+              <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
                 <div className="flex items-center justify-between">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -2286,13 +2270,11 @@ export function ToneBillingTeamBlock({
                   >
                     {isZh ? "模型 Token 额度" : "AI Token Pool"}
                   </span>
-                  <ToneBadge variant="plain" tone="warning" dot>
-                    86%
-                  </ToneBadge>
+                  <ToneBadge tone="warning">86%</ToneBadge>
                 </div>
                 <ToneMeter value={86} max={100} tone="warning" label="43M / 50M" />
               </div>
-              <div className="space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4">
+              <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
                 <div className="flex items-center justify-between">
                   <span
                     style={{ fontSize: "var(--tone-text-sm)" }}
@@ -2300,7 +2282,7 @@ export function ToneBillingTeamBlock({
                   >
                     {isZh ? "团队席位" : "Team Seats"}
                   </span>
-                  <ToneBadge tone="secondary" className="tone-tabular">
+                  <ToneBadge tone="neutral" className="tone-tabular">
                     8 / 12
                   </ToneBadge>
                 </div>
@@ -2308,7 +2290,7 @@ export function ToneBillingTeamBlock({
               </div>
             </div>
 
-            <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+            <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
               <ToneBreakdownBar
                 locale={activeLocale}
                 title={
@@ -2509,7 +2491,8 @@ export interface ToneOnboardingWizardPayload {
 }
 
 export interface ToneOnboardingWizardBlockProps {
-  surface?: "glass" | "solid";
+  /** Solid neutral paper card (default `"solid"`) or overlay glass surface when floated */
+  surface?: "solid" | "glass";
   onComplete?: (payload: ToneOnboardingWizardPayload) => void;
   locale?: "zh" | "en";
   className?: string;
@@ -2519,7 +2502,7 @@ const WIZARD_STEPS = ["identity", "role", "team", "ready"] as const;
 type WizardStep = (typeof WIZARD_STEPS)[number];
 
 export function ToneOnboardingWizardBlock({
-  surface = "glass",
+  surface = "solid",
   onComplete,
   locale,
   className = "",
@@ -2576,7 +2559,6 @@ export function ToneOnboardingWizardBlock({
 
   return (
     <div
-      data-tone-liquid-stage=""
       className={toneCn(
         "tone-stage relative flex min-h-[440px] w-full flex-col items-center justify-center overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-rail)] p-5 sm:p-8",
         className
@@ -2708,7 +2690,7 @@ export function ToneOnboardingWizardBlock({
               </ToneField>
 
               <div className="flex items-center gap-2">
-                <ToneButton variant="outline" className="flex-1" onClick={() => setStepIdx(3)}>
+                <ToneButton variant="secondary" className="flex-1" onClick={() => setStepIdx(3)}>
                   {isZh ? "暂时跳过" : "Skip"}
                 </ToneButton>
                 <ToneButton variant="primary" className="flex-1" onClick={() => setStepIdx(3)}>
@@ -2721,7 +2703,7 @@ export function ToneOnboardingWizardBlock({
 
           {step === "ready" && (
             <div className="space-y-4">
-              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)]">
+              <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)]">
                 <div className="flex items-center justify-between px-3.5 py-2.5">
                   <span className="text-[var(--tone-ink-muted)]">
                     {isZh ? "工作区" : "Workspace"}
@@ -2740,7 +2722,7 @@ export function ToneOnboardingWizardBlock({
                   <span className="text-[var(--tone-ink-muted)]">
                     {isZh ? "预装套件" : "Preset"}
                   </span>
-                  <ToneBadge tone="secondary">{role}</ToneBadge>
+                  <ToneBadge tone="neutral">{role}</ToneBadge>
                 </div>
                 <div className="flex items-center justify-between px-3.5 py-2.5">
                   <span className="text-[var(--tone-ink-muted)]">
@@ -2754,7 +2736,7 @@ export function ToneOnboardingWizardBlock({
 
               <div className="flex items-center gap-2">
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setLaunched(false);
@@ -2954,9 +2936,7 @@ export function ToneAgentStudioBlock({
               >
                 {isZh ? "v1 热修预估收益" : "v1 Hotfix Projection"}
               </span>
-              <ToneBadge variant="plain" tone="warning" dot>
-                P95 61ms
-              </ToneBadge>
+              <ToneBadge tone="warning">P95 61ms</ToneBadge>
             </div>
             <p
               style={{ fontSize: "var(--tone-text-caption)" }}
@@ -3030,9 +3010,7 @@ export function ToneAgentStudioBlock({
               >
                 {isZh ? "v2 灰度性能预测" : "v2 Canary Projection"}
               </span>
-              <ToneBadge variant="plain" tone="success" dot>
-                P95 39ms (−53%)
-              </ToneBadge>
+              <ToneBadge tone="success">P95 39ms (−53%)</ToneBadge>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               {[
@@ -3042,11 +3020,11 @@ export function ToneAgentStudioBlock({
               ].map((m) => (
                 <div
                   key={m.k}
-                  className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-2.5"
+                  className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2.5"
                 >
                   <div
                     style={{ fontSize: "var(--tone-text-sm)" }}
-                    className="text-[var(--tone-ink-faint)]"
+                    className="text-[var(--tone-ink-muted)]"
                   >
                     {m.k}
                   </div>
@@ -3141,15 +3119,13 @@ export function ToneAgentStudioBlock({
 
   return (
     <div
-      className={toneCn(
-        "tone-card flex h-[640px] w-full flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
-        className
-      )}
+      data-slot="card"
+      className={toneCn("tone-card flex h-[640px] w-full flex-col overflow-hidden", className)}
     >
       {/* Top Studio Bar with DynamicPill + TokenMeter + Artifact/Graph Switch */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <ToneIcon icon={Sparkles} size="sm" weight="duotone" />
+          <ToneIcon icon={Cpu} size="sm" weight="duotone" />
           <span
             style={{ fontSize: "var(--tone-text-caption)" }}
             className="truncate font-semibold text-[var(--tone-ink)]"
@@ -3185,7 +3161,7 @@ export function ToneAgentStudioBlock({
             locale={activeLocale}
           />
           <ToneButton
-            variant={showContext ? "secondary" : "outline"}
+            variant={showContext ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setShowContext((v) => !v)}
           >
@@ -3531,10 +3507,8 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
 
   return (
     <div
-      className={toneCn(
-        "tone-card h-[620px] w-full overflow-hidden rounded-[var(--tone-radius-xl)]",
-        className
-      )}
+      data-slot="card"
+      className={toneCn("tone-card h-[620px] w-full overflow-hidden", className)}
     >
       <ToneSplitPane
         className="h-full rounded-none border-0"
@@ -3551,7 +3525,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
               >
                 {isZh ? "知识库目录" : "Knowledge Base"}
               </span>
-              <ToneBadge tone="secondary">RFC-042</ToneBadge>
+              <ToneBadge tone="neutral">RFC-042</ToneBadge>
             </div>
             <ToneTreeView
               nodes={docTree}
@@ -3582,7 +3556,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                 tags={["RFC-042", "SQLite WAL"]}
                 actions={
                   <ToneButton
-                    variant={slashOpen ? "secondary" : "outline"}
+                    variant={slashOpen ? "secondary" : "ghost"}
                     size="sm"
                     onClick={() => setSlashOpen((v) => !v)}
                   >
@@ -3628,9 +3602,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       id: "blk-ai",
                       group: "AI",
                       label: isZh ? "AI 句级审校建议" : "AI Inline Review",
-                      icon: (
-                        <Sparkles size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      ),
+                      icon: <Cpu size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                       badge: "AI",
                     },
                   ]}
@@ -3659,7 +3631,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                   {
                     id: "rewrite",
                     label: isZh ? "AI 精简" : "Tighten",
-                    icon: <Sparkles size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
+                    icon: <Cpu size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
                     inlineInput: {
                       placeholder: isZh ? "输入改写要求…" : "Describe rewrite…",
                       submitLabel: isZh ? "生成" : "Apply",
@@ -3713,7 +3685,7 @@ export function ToneKnowledgeDocsBlock({ locale, className = "" }: ToneKnowledge
                       <span>
                         {isZh ? `已通过 / 指令插入：${label}` : `Inserted via / menu: ${label}`}
                       </span>
-                      <ToneBadge tone="secondary">Block #{idx + 1}</ToneBadge>
+                      <ToneBadge tone="neutral">Block #{idx + 1}</ToneBadge>
                     </div>
                   ))}
                 </div>
@@ -3841,13 +3813,9 @@ export interface ToneIssueWorkspaceBlockProps {
 
 function renderIssueStatusCell(meta: {
   label: string;
-  tone: "neutral" | "secondary" | "accent" | "success" | "warning" | "danger" | "info" | "ai";
+  tone: "neutral" | "accent" | "success" | "warning" | "destructive" | "info" | "ai";
 }) {
-  return (
-    <ToneBadge variant="plain" tone={meta.tone} dot>
-      {meta.label}
-    </ToneBadge>
-  );
+  return <ToneBadge tone={meta.tone}>{meta.label}</ToneBadge>;
 }
 
 function renderIssueAssigneeCell(row: ToneIssueItem) {

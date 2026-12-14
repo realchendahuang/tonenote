@@ -10,8 +10,6 @@ import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { triggerToneHaptic, useToneIsMobile, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneSheet } from "./sheet";
 
-export type ToneTocVariant = "rail" | "floating";
-
 export interface ToneTocItem {
   id: string;
   title: string;
@@ -29,8 +27,6 @@ export interface ToneTocProps extends Omit<React.HTMLAttributes<HTMLElement>, "t
   activeId?: string;
   onActiveChange?: (id: string) => void;
   onItemClick?: (item: ToneTocItem) => void;
-  /** Visual chrome style: `"rail"` (side paper rail) or `"floating"` (overlay glass card). */
-  variant?: ToneTocVariant;
   /** Optional section header title (pass `null` to hide). */
   title?: string | null;
   /** Optional root element to scan headings from when `items` is omitted. */
@@ -109,9 +105,9 @@ function resolveTocItemDepth(item: ToneTocItem, minLevel: number): number {
 }
 
 /**
- * ScrollSpy table of contents supporting `"rail"` (1px continuous neutral rail + spring active
- * indicator) and `"floating"` (overlay glass card), explicit `items` or automatic DOM heading
- * discovery, and a sticky overlay glass mobile trigger + bottom `ToneSheet`.
+ * ScrollSpy table of contents with unified vertical `.tone-nav-item-active` active state,
+ * explicit `items` or automatic DOM heading discovery, and a sticky overlay glass mobile
+ * trigger + bottom `ToneSheet`.
  */
 export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function ToneToc(
   {
@@ -119,7 +115,6 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
     activeId: controlledActiveId,
     onActiveChange,
     onItemClick,
-    variant = "rail",
     title,
     containerRef,
     selector = "h2, h3, h4",
@@ -277,22 +272,14 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 
   const renderOutlineList = (touch: boolean) => (
     <LayoutGroup id={`${tocId}-${touch ? "m" : "d"}`}>
-      <ol className="relative border-l border-[var(--tone-border)]">
+      <ol className="m-0 list-none space-y-0.5 p-0">
         {items.map((item) => {
           const isActive = item.id === activeId;
           const depth = resolveTocItemDepth(item, minLevel);
-          const indentPx = 12 + depth * 12;
+          const indentPx = 10 + depth * 12;
 
           return (
             <li key={item.id} className="relative">
-              {isActive && (
-                <motion.span
-                  layoutId={`${tocId}-${touch ? "m" : "d"}-indicator`}
-                  transition={indicatorTx}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1 bottom-1 -left-[1.5px] w-[2px] rounded-full bg-[var(--tone-primary)]"
-                />
-              )}
               <a
                 href={`#${item.id}`}
                 aria-current={isActive ? "location" : undefined}
@@ -302,18 +289,26 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
                 }}
                 style={{ paddingLeft: `${indentPx}px` }}
                 className={toneCn(
-                  "tone-focus flex w-full items-center justify-between gap-2 pr-2 transition-colors duration-[var(--tone-dur-micro)]",
+                  "tone-focus relative flex w-full items-center justify-between gap-2 rounded-[var(--tone-radius-md)] pr-2.5 transition-colors duration-[var(--tone-dur-micro)]",
                   touch
                     ? "min-h-[42px] py-2 text-[length:var(--tone-text-base)]"
                     : "py-1.5 text-[length:var(--tone-text-sm)]",
                   isActive
-                    ? "font-semibold text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                    ? "font-medium text-[var(--tone-ink)]"
+                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 )}
               >
-                <span className="truncate">{item.title}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId={`${tocId}-${touch ? "m" : "d"}-indicator`}
+                    transition={indicatorTx}
+                    aria-hidden="true"
+                    className="tone-nav-item-active pointer-events-none absolute inset-0"
+                  />
+                )}
+                <span className="relative z-10 truncate">{item.title}</span>
                 {item.badge && (
-                  <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                  <span className="relative z-10 inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
                     {item.badge}
                   </span>
                 )}
@@ -338,6 +333,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       >
         <button
           type="button"
+          data-slot="toc-trigger"
           onClick={() => {
             triggerToneHaptic("selection");
             setMobileOpen(true);
@@ -395,18 +391,12 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
     <nav
       ref={ref}
       aria-label={resolvedTitle ?? (isZh ? "页内目录" : "Table of contents")}
-      data-tone-glass-surface={variant === "floating" ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-      className={toneCn(
-        "min-w-0 text-[var(--tone-ink)]",
-        variant === "floating" &&
-          "rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5",
-        className
-      )}
+      className={toneCn("min-w-0 text-[var(--tone-ink)]", className)}
       {...rest}
     >
       {resolvedTitle !== null && (
-        <div className="mb-2 flex items-center gap-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+        <div className="mb-2 flex items-center gap-1.5 px-2.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
           <List size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           <span>{resolvedTitle}</span>
         </div>
@@ -419,6 +409,5 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 ToneToc.displayName = "ToneToc";
 
 export const Toc = ToneToc;
-export type TocVariant = ToneTocVariant;
 export type TocItem = ToneTocItem;
 export type TocProps = ToneTocProps;

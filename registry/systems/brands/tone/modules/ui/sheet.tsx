@@ -22,10 +22,10 @@ import {
   useToneBasePortal,
 } from "../portal";
 import {
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneLocale,
   useToneMotionMode,
-  ToneGlassSurfaceContext,
 } from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
 import { ToneButton } from "./button";
@@ -86,7 +86,7 @@ function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean
     candidate.style.transformOrigin = scrollY > 0 ? `center ${scrollY}px` : "center top";
     candidate.style.transition =
       "transform var(--tone-dur-sheet, 300ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), border-radius var(--tone-dur-sheet, 300ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))";
-    candidate.style.borderRadius = "var(--tone-radius-xl, 12px)";
+    candidate.style.borderRadius = "var(--tone-radius-xl, 22px)";
     candidate.style.overflow = "clip";
     candidate.style.transform = "scale(0.97) translate3d(0, 8px, 0)";
   } else if (toneScaleBgTarget && protectedNode && toneScaleBgTarget.contains(protectedNode)) {
@@ -126,8 +126,10 @@ function releaseToneScaleBackground() {
 export function ToneSheet({
   open,
   onClose,
+  onOpenChange,
   title,
   subtitle,
+  description,
   children,
   footer,
   side = "right",
@@ -147,9 +149,11 @@ export function ToneSheet({
   className = "",
 }: {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   title?: string;
   subtitle?: string;
+  description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   side?: "right" | "left" | "bottom";
@@ -177,21 +181,27 @@ export function ToneSheet({
   const dragControls = useDragControls();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
+  const resolvedSubtitle = description ?? subtitle;
   const sheetId = React.useId();
   const titleId = title ? `${sheetId}-title` : undefined;
-  const subtitleId = subtitle ? `${sheetId}-desc` : undefined;
+  const subtitleId = resolvedSubtitle ? `${sheetId}-desc` : undefined;
   const resolvedDescribedBy =
     [ariaDescribedbyKebab, ariaDescribedby, subtitleId].filter(Boolean).join(" ") || undefined;
 
   const useBaseDrawer = !contained && !portal.isInline;
 
+  const handleClose = React.useCallback(() => {
+    onClose?.();
+    onOpenChange?.(false);
+  }, [onClose, onOpenChange]);
+
   // For contained mode, keep full local dialog a11y; for BaseDrawer mode, coordinate dynamic modal stack z-index & top-only Escape.
   const { zIndex: stackZIndex, isTop } = useModalStack(
     open && useBaseDrawer,
-    closeOnEscape && !closeDisabled ? onClose : undefined,
+    closeOnEscape && !closeDisabled ? handleClose : undefined,
     "modal"
   );
-  const { zIndex: inlineZIndex } = useDialogA11y(open && !useBaseDrawer, panelRef, onClose, {
+  const { zIndex: inlineZIndex } = useDialogA11y(open && !useBaseDrawer, panelRef, handleClose, {
     closeOnEscape: closeOnEscape && !closeDisabled,
     lockScroll: !contained && !useBaseDrawer,
   });
@@ -290,9 +300,9 @@ export function ToneSheet({
         details.cancel();
         return;
       }
-      onClose();
+      handleClose();
     },
-    [closeDisabled, isTop, closeOnBackdropClick, onClose]
+    [closeDisabled, isTop, closeOnBackdropClick, handleClose]
   );
 
   const layoutClass = isBottom
@@ -311,11 +321,11 @@ export function ToneSheet({
       ? "h-full w-full max-w-md border-r pl-[var(--tone-safe-left)]"
       : "h-full w-full max-w-md border-l pr-[var(--tone-safe-right)]";
 
-  const hasHeader = Boolean(title || subtitle);
+  const hasHeader = Boolean(title || resolvedSubtitle);
 
   const renderInnerContent = (forBaseDrawer: boolean) => (
     <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
-      <ToneGlassSurfaceContext.Provider value={true}>
+      <ToneGlassSurfaceProvider tier="floating">
         {isBottom && (
           <div
             onPointerDown={
@@ -348,13 +358,14 @@ export function ToneSheet({
                   <button
                     key={snap}
                     type="button"
+                    data-slot="sheet-snap"
                     onClick={(e) => {
                       e.stopPropagation();
                       commitSnapIdx(idx);
                     }}
                     aria-label={`${Math.round(snap * 100)}%`}
                     aria-pressed={idx === snapIdx}
-                    className="tone-focus group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
+                    className="tone-focus tone-touch-target group inline-flex h-8 min-w-[32px] cursor-pointer items-center justify-center rounded-full"
                   >
                     <span
                       aria-hidden="true"
@@ -408,20 +419,20 @@ export function ToneSheet({
                     {title}
                   </h2>
                 ))}
-              {subtitle &&
+              {resolvedSubtitle &&
                 (forBaseDrawer ? (
                   <BaseDrawer.Description
                     id={subtitleId}
                     className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
-                    {subtitle}
+                    {resolvedSubtitle}
                   </BaseDrawer.Description>
                 ) : (
                   <p
                     id={subtitleId}
                     className="text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]"
                   >
-                    {subtitle}
+                    {resolvedSubtitle}
                   </p>
                 ))}
             </div>
@@ -430,11 +441,12 @@ export function ToneSheet({
               size="icon-sm"
               disabled={closeDisabled}
               onClick={() => {
-                if (!closeDisabled) onClose();
+                if (!closeDisabled) handleClose();
               }}
               aria-label={isZh ? "关闭抽屉" : "Close drawer"}
+              className="tone-overlay-close tone-touch-target"
             >
-              <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </ToneButton>
           </div>
         )}
@@ -460,7 +472,7 @@ export function ToneSheet({
             {footer}
           </div>
         )}
-      </ToneGlassSurfaceContext.Provider>
+      </ToneGlassSurfaceProvider>
     </div>
   );
 
@@ -487,7 +499,6 @@ export function ToneSheet({
           <BaseDrawer.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
-              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -496,8 +507,7 @@ export function ToneSheet({
               }}
             >
               <BaseDrawer.Backdrop
-                data-tone-glass-skip=""
-                onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+                onClick={closeOnBackdropClick && !closeDisabled ? handleClose : undefined}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
                   zIndex,
@@ -505,7 +515,6 @@ export function ToneSheet({
                 className="tone-modal-scrim tone-drawer-scrim-motion fixed inset-0"
               />
               <BaseDrawer.Viewport
-                data-tone-glass-skip=""
                 style={{
                   fontFamily: "var(--tone-font-sans)",
                   zIndex,
@@ -519,22 +528,28 @@ export function ToneSheet({
                   aria-labelledby={titleId}
                   aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
                   aria-describedby={resolvedDescribedBy}
-                  data-tone-glass-skip=""
                   data-tone-glass-host=""
-                  data-tone-glass-shadow="css"
-                  data-tone-glass-preset="dialog"
                   data-tone-glass-surface="true"
                   data-snap-point={
                     activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined
                   }
-                  style={{
-                    zIndex,
-                    ...(isBottom && sortedSnaps.length > 0
-                      ? { height: `${Math.round(sortedSnaps[sortedSnaps.length - 1]! * 100)}dvh` }
-                      : {}),
-                  }}
+                  style={
+                    {
+                      zIndex,
+                      ...(isBottom
+                        ? {
+                            "--tone-parent-radius": "22px",
+                            "--tone-parent-pad": "12px",
+                            "--tone-radius-concentric": "10px",
+                          }
+                        : {}),
+                      ...(isBottom && sortedSnaps.length > 0
+                        ? { height: `${Math.round(sortedSnaps[sortedSnaps.length - 1]! * 100)}dvh` }
+                        : {}),
+                    } as React.CSSProperties
+                  }
                   className={toneCn(
-                    "tone-glass-floating tone-drawer-motion pointer-events-auto relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
+                    "tone-glass-floating tone-drawer-motion pointer-events-auto relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                     panelShapeClass,
                     className
                   )}
@@ -609,7 +624,6 @@ export function ToneSheet({
           aria-labelledby={titleId}
           aria-label={titleId ? undefined : isZh ? "抽屉" : "Sheet"}
           aria-describedby={resolvedDescribedBy}
-          data-tone-glass-skip=""
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{
@@ -617,7 +631,7 @@ export function ToneSheet({
             transition: backdropExitTx,
           }}
           transition={backdropEnterTx}
-          onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+          onClick={closeOnBackdropClick && !closeDisabled ? handleClose : undefined}
           style={{
             backgroundColor: "var(--tone-scrim)",
             fontFamily: "var(--tone-font-sans)",
@@ -628,13 +642,19 @@ export function ToneSheet({
           <motion.div
             ref={panelRef}
             tabIndex={-1}
-            data-tone-glass-skip=""
             data-tone-glass-host=""
-            data-tone-glass-shadow="css"
-            data-tone-glass-preset="dialog"
             data-tone-glass-surface="true"
             data-snap-point={
               activeSnapFraction !== undefined ? String(activeSnapFraction) : undefined
+            }
+            style={
+              isBottom
+                ? ({
+                    "--tone-parent-radius": "22px",
+                    "--tone-parent-pad": "12px",
+                    "--tone-radius-concentric": "10px",
+                  } as React.CSSProperties)
+                : undefined
             }
             initial={initialMotion}
             animate={animateMotion}
@@ -669,7 +689,7 @@ export function ToneSheet({
                     !closeDisabled &&
                     (projected > 100 || info.velocity.y > 500)
                   ) {
-                    onClose();
+                    handleClose();
                     return;
                   }
                 }
@@ -680,12 +700,12 @@ export function ToneSheet({
                 !closeDisabled &&
                 (projected > 90 || info.velocity.y > 460)
               ) {
-                onClose();
+                handleClose();
               }
             }}
             onClick={(e) => e.stopPropagation()}
             className={toneCn(
-              "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none",
+              "tone-glass-floating relative flex flex-col overflow-visible text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
               panelShapeClass,
               className
             )}

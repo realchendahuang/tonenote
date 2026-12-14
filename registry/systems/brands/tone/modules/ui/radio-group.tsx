@@ -240,7 +240,7 @@ function ToneRadioGroupInner<T extends string = string>(
                 "tone-control-row tone-pressable tone-focus rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)]",
                 opt.description ? "font-medium" : "font-normal",
                 itemDisabled
-                  ? "cursor-not-allowed text-[var(--tone-ink-faint)] opacity-50"
+                  ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"
                   : "cursor-pointer text-[var(--tone-ink)]"
               )}
             >

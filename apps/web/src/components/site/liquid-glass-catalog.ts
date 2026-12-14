@@ -28,6 +28,6 @@ export const LIQUID_GLASS_SHOWCASE: readonly LiquidShowcaseMeta[] = [
   { slug: "popover", title: { zh: "气泡浮层", en: "Popover" } },
   { slug: "accordion", title: { zh: "手风琴", en: "Accordion" } },
   { slug: "button-group", title: { zh: "按钮组", en: "Button Group" } },
-  { slug: "liquid-action-button", title: { zh: "状态按钮", en: "Action Button" } },
+  { slug: "stateful-button", title: { zh: "状态按钮", en: "Stateful Button" } },
   { slug: "slide-to-confirm", title: { zh: "滑动确认", en: "Slide to Confirm" } },
 ];

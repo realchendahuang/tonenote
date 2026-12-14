@@ -14,7 +14,10 @@ import {
   evaluateVisibility,
   getByPointer,
   isBindStateRef,
+  isForbiddenObjectKey,
   isPlainObject,
+  MAX_RENDER_NODES,
+  MAX_SPEC_DEPTH,
   normalizeActionTrigger,
   parseJsonPointer,
   removeByPointer,
@@ -103,15 +106,23 @@ const MAX_WATCH_CASCADE_DEPTH = 10;
 
 function deepMergePlainObjects(
   base: Record<string, unknown>,
-  override: Readonly<Record<string, unknown>>
+  override: Readonly<Record<string, unknown>>,
+  depth = 0
 ): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(override)) {
+  if (depth > MAX_SPEC_DEPTH) return { ...base };
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(base)) {
+    if (isForbiddenObjectKey(key)) continue;
+    out[key] = base[key];
+  }
+  for (const key of Object.keys(override)) {
+    if (isForbiddenObjectKey(key)) continue;
+    const value = override[key];
     const existing = out[key];
     if (isPlainObject(existing) && isPlainObject(value)) {
-      out[key] = deepMergePlainObjects(existing, value);
+      out[key] = deepMergePlainObjects(existing, value, depth + 1);
     } else {
-      out[key] = clonePlainValue(value);
+      out[key] = clonePlainValue(value, depth + 1);
     }
   }
   return out;
@@ -123,22 +134,24 @@ function mergeInitialState(
 ): Record<string, unknown> {
   let merged: Record<string, unknown> = {};
   if (isPlainObject(specState)) {
-    merged = deepMergePlainObjects(merged, specState);
+    merged = deepMergePlainObjects(merged, specState, 0);
   }
   if (isPlainObject(externalState)) {
-    merged = deepMergePlainObjects(merged, externalState);
+    merged = deepMergePlainObjects(merged, externalState, 0);
   }
   return merged;
 }
 
-function clonePlainValue(value: unknown): unknown {
+function clonePlainValue(value: unknown, depth = 0): unknown {
+  if (depth > MAX_SPEC_DEPTH) return undefined;
   if (Array.isArray(value)) {
-    return value.map(clonePlainValue);
+    return value.map((item) => clonePlainValue(item, depth + 1));
   }
   if (isPlainObject(value)) {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) {
-      out[k] = clonePlainValue(v);
+    for (const k of Object.keys(value)) {
+      if (isForbiddenObjectKey(k)) continue;
+      out[k] = clonePlainValue(value[k], depth + 1);
     }
     return out;
   }
@@ -154,25 +167,29 @@ interface StateDiffOp {
 function collectStateDiffs(
   prevObj: Readonly<Record<string, unknown>> | undefined,
   nextObj: Readonly<Record<string, unknown>> | undefined,
-  prefix = ""
+  prefix = "",
+  depth = 0
 ): StateDiffOp[] {
+  if (depth > MAX_SPEC_DEPTH) return [];
   const prev = isPlainObject(prevObj) ? prevObj : {};
   const next = isPlainObject(nextObj) ? nextObj : {};
   const ops: StateDiffOp[] = [];
 
   for (const key of Object.keys(next)) {
+    if (isForbiddenObjectKey(key)) continue;
     const path = `${prefix}/${escapePointerSegment(key)}`;
     const prevVal = prev[key];
     const nextVal = next[key];
     if (deepEqual(prevVal, nextVal)) continue;
     if (isPlainObject(prevVal) && isPlainObject(nextVal)) {
-      ops.push(...collectStateDiffs(prevVal, nextVal, path));
+      ops.push(...collectStateDiffs(prevVal, nextVal, path, depth + 1));
     } else {
-      ops.push({ kind: "set", path, value: clonePlainValue(nextVal) });
+      ops.push({ kind: "set", path, value: clonePlainValue(nextVal, depth + 1) });
     }
   }
 
   for (const key of Object.keys(prev)) {
+    if (isForbiddenObjectKey(key)) continue;
     if (!Object.prototype.hasOwnProperty.call(next, key)) {
       const path = `${prefix}/${escapePointerSegment(key)}`;
       ops.push({ kind: "remove", path });
@@ -268,12 +285,62 @@ function BlockedElementNotice({
   return renderBlocked ? <>{renderBlocked(violation)}</> : null;
 }
 
+/**
+ * Pure pre-flight walk enforcing `MAX_SPEC_DEPTH` and `MAX_RENDER_NODES` over
+ * the visible render graph before mounting React subtrees (prevents diamond-DAG
+ * exponential expansion without mutating props during render).
+ */
+function detectRenderGraphLimit(
+  spec: ToneSpec,
+  state: Readonly<Record<string, unknown>>
+): ToneValidationViolation | null {
+  let visited = 0;
+  const walk = (
+    elementKey: string,
+    ancestors: readonly string[],
+    depth: number
+  ): ToneValidationViolation | null => {
+    if (ancestors.includes(elementKey)) return null;
+    if (depth > MAX_SPEC_DEPTH) {
+      return {
+        code: "INVALID_SPEC",
+        elementKey,
+        message: `Maximum spec render depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${elementKey}".`,
+      };
+    }
+    visited += 1;
+    if (visited > MAX_RENDER_NODES) {
+      return {
+        code: "INVALID_SPEC",
+        elementKey,
+        message: `Maximum spec rendered element budget exceeded (limit: ${MAX_RENDER_NODES}) at "${elementKey}".`,
+      };
+    }
+    const element = Object.prototype.hasOwnProperty.call(spec.elements, elementKey)
+      ? spec.elements[elementKey]
+      : undefined;
+    if (!element || !evaluateVisibility(element.visible, state)) {
+      return null;
+    }
+    if (!Array.isArray(element.children)) return null;
+    const nextAncestors = [...ancestors, elementKey];
+    for (const childKey of element.children) {
+      if (typeof childKey !== "string") continue;
+      const violation = walk(childKey, nextAncestors, depth + 1);
+      if (violation) return violation;
+    }
+    return null;
+  };
+  return walk(spec.root, [], 0);
+}
+
 interface SpecElementNodeProps {
   readonly elementKey: string;
   readonly spec: ToneSpec;
   readonly registry: ToneRegistry;
   readonly state: Record<string, unknown>;
   readonly ancestors: readonly string[];
+  readonly depth: number;
   readonly updateStatePath: (statePath: string, nextValue: unknown) => void;
   readonly dispatchAction: (
     binding: ActionBinding,
@@ -290,6 +357,7 @@ function SpecElementNode({
   registry,
   state,
   ancestors,
+  depth,
   updateStatePath,
   dispatchAction,
   onValidationError,
@@ -302,6 +370,20 @@ function SpecElementNode({
           code: "CYCLE_DETECTED",
           elementKey,
           message: `Circular element reference detected at "${elementKey}".`,
+        }}
+        onValidationError={onValidationError}
+        renderBlocked={renderBlocked}
+      />
+    );
+  }
+
+  if (depth > MAX_SPEC_DEPTH) {
+    return (
+      <BlockedElementNotice
+        violation={{
+          code: "INVALID_SPEC",
+          elementKey,
+          message: `Maximum spec render depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${elementKey}".`,
         }}
         onValidationError={onValidationError}
         renderBlocked={renderBlocked}
@@ -448,14 +530,15 @@ function SpecElementNode({
   }
 
   const nextAncestors = [...ancestors, elementKey];
-  const renderedChildren = element.children?.map((childKey) => (
+  const renderedChildren = element.children?.map((childKey, childIndex) => (
     <SpecElementNode
-      key={childKey}
+      key={`${childKey}#${childIndex}`}
       elementKey={childKey}
       spec={spec}
       registry={registry}
       state={state}
       ancestors={nextAncestors}
+      depth={depth + 1}
       updateStatePath={updateStatePath}
       dispatchAction={dispatchAction}
       onValidationError={onValidationError}
@@ -797,19 +880,27 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
     let nextLive = stateRef.current;
     const changes: ToneStateChange[] = [];
     for (const diff of diffs) {
-      const previousValue = getByPointer(nextLive, diff.path);
-      if (diff.kind === "set") {
-        if (deepEqual(previousValue, diff.value)) continue;
-        nextLive = setByPointer(nextLive, diff.path, diff.value);
-        changes.push({ path: diff.path, previousValue, value: diff.value });
-      } else {
-        if (previousValue === undefined) continue;
-        try {
-          nextLive = removeByPointer(nextLive, diff.path);
-          changes.push({ path: diff.path, previousValue, value: undefined });
-        } catch {
-          // Ignore already-absent path
+      try {
+        const previousValue = getByPointer(nextLive, diff.path);
+        if (diff.kind === "set") {
+          if (deepEqual(previousValue, diff.value)) continue;
+          nextLive = setByPointer(nextLive, diff.path, diff.value);
+          changes.push({ path: diff.path, previousValue, value: diff.value });
+        } else {
+          if (previousValue === undefined) continue;
+          try {
+            nextLive = removeByPointer(nextLive, diff.path);
+            changes.push({ path: diff.path, previousValue, value: undefined });
+          } catch {
+            // Ignore already-absent path
+          }
         }
+      } catch (err) {
+        onValidationErrorRef.current?.({
+          code: "FORBIDDEN_PROP",
+          message:
+            err instanceof Error ? err.message : `Invalid spec.state pointer "${diff.path}".`,
+        });
       }
     }
 
@@ -845,6 +936,17 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
     );
   }
 
+  const graphLimitViolation = detectRenderGraphLimit(spec, liveState);
+  if (graphLimitViolation) {
+    return (
+      <BlockedElementNotice
+        violation={graphLimitViolation}
+        onValidationError={onValidationError}
+        renderBlocked={renderBlocked}
+      />
+    );
+  }
+
   return (
     <SpecElementNode
       elementKey={spec.root}
@@ -852,6 +954,7 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
       registry={registry}
       state={liveState}
       ancestors={[]}
+      depth={0}
       updateStatePath={stableUpdateStatePath}
       dispatchAction={stableDispatchAction}
       onValidationError={onValidationError}

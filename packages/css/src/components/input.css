@@ -1,6 +1,7 @@
 /* ==========================================================================
  * Tone UI · Component Recipe: Input, Textarea, Field, Label & InputGroup
- * Tone DOM Contract v1 — iOS 16px Mobile Floor, Double-Ring Focus, Invalid Ring
+ * Tone DOM Contract v1 — Sole Opaque Recessed Input Trough (1:1 .tone-field-surface)
+ * iOS 16px Mobile Floor, Focus Halo, Invalid Ring — Zero Glass Input Skin
  * ========================================================================== */
 
 .tone-label {
@@ -35,7 +36,7 @@
 .tone-input,
 .tone-textarea {
   width: 100%;
-  border: 1px solid var(--tone-border-control-soft, var(--tone-border-control));
+  border: 1px solid var(--tone-border-control-soft, var(--tone-border-strong));
   border-radius: var(--tone-radius-md);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-input, var(--tone-bg-surface));
@@ -43,7 +44,7 @@
   font-family: var(--tone-font-sans);
   font-size: 1rem;
   line-height: 1.5;
-  box-shadow: var(--tone-input-trough, var(--tone-shadow-inset, none));
+  box-shadow: var(--tone-input-trough);
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-micro) var(--tone-ease-out),
@@ -69,7 +70,7 @@
 .tone-input[data-size="sm"] {
   min-height: var(--tone-control-h-sm, 32px);
   padding: 0 var(--tone-input-px-sm, 12px);
-  border-radius: var(--tone-radius-sm);
+  border-radius: var(--tone-radius-md);
 }
 
 .tone-input[data-size="lg"] {
@@ -89,13 +90,19 @@
 }
 
 @media (hover: hover) {
-  .tone-input:hover:not(:disabled):not([data-invalid="true"]),
-  .tone-textarea:hover:not(:disabled):not([data-invalid="true"]) {
+  .tone-input:hover:not(:disabled):not([data-disabled="true"]):not([data-invalid="true"]):not(
+      [aria-invalid="true"]
+    ),
+  .tone-textarea:hover:not(:disabled):not([data-disabled="true"]):not([data-invalid="true"]):not(
+      [aria-invalid="true"]
+    ) {
     border-color: var(--tone-border-control);
   }
 }
 
+.tone-input:focus,
 .tone-input:focus-visible,
+.tone-textarea:focus,
 .tone-textarea:focus-visible {
   outline: none;
   border-color: var(--tone-control-accent, var(--tone-accent));
@@ -109,10 +116,11 @@
   border-color: var(--tone-danger);
 }
 
-.tone-input[data-invalid="true"]:focus-visible,
-.tone-input[aria-invalid="true"]:focus-visible,
-.tone-textarea[data-invalid="true"]:focus-visible,
-.tone-textarea[aria-invalid="true"]:focus-visible {
+.tone-input[data-invalid="true"]:is(:focus, :focus-visible),
+.tone-input[aria-invalid="true"]:is(:focus, :focus-visible),
+.tone-textarea[data-invalid="true"]:is(:focus, :focus-visible),
+.tone-textarea[aria-invalid="true"]:is(:focus, :focus-visible) {
+  border-color: var(--tone-danger);
   box-shadow: var(--tone-shadow-danger-focus);
 }
 
@@ -126,18 +134,29 @@
   cursor: not-allowed;
 }
 
+/* InputGroup — 1:1 Recessed Field Surface */
 .tone-input-group {
   display: flex;
   align-items: stretch;
   width: 100%;
-  border: 1px solid var(--tone-border-control, var(--tone-border-strong));
+  border: 1px solid var(--tone-border-control-soft, var(--tone-border-strong));
   border-radius: var(--tone-radius-md);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-input, var(--tone-bg-surface));
+  box-shadow: var(--tone-input-trough);
   overflow: hidden;
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
-    box-shadow var(--tone-dur-micro) var(--tone-ease-out);
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out),
+    background-color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+@media (hover: hover) {
+  .tone-input-group:hover:not([data-disabled="true"]):not([data-invalid="true"]):not(
+      [aria-invalid="true"]
+    ) {
+    border-color: var(--tone-border-control);
+  }
 }
 
 .tone-input-group:focus-within {
@@ -145,9 +164,25 @@
   box-shadow: var(--tone-shadow-input-focus);
 }
 
+.tone-input-group:is([data-invalid="true"], [aria-invalid="true"]) {
+  border-color: var(--tone-danger);
+}
+
+.tone-input-group:is([data-invalid="true"], [aria-invalid="true"]):focus-within {
+  border-color: var(--tone-danger);
+  box-shadow: var(--tone-shadow-danger-focus);
+}
+
+.tone-input-group[data-disabled="true"] {
+  background-color: var(--tone-bg-disabled, var(--tone-bg-subtle));
+  opacity: var(--tone-opacity-disabled, 0.45);
+  cursor: not-allowed;
+}
+
 .tone-input-group > .tone-input,
-.tone-input-group > .tone-input[data-invalid="true"]:focus-visible,
-.tone-input-group > .tone-input[aria-invalid="true"]:focus-visible {
+.tone-input-group > .tone-input:is(:focus, :focus-visible),
+.tone-input-group
+  > .tone-input:is([data-invalid="true"], [aria-invalid="true"]):is(:focus, :focus-visible) {
   border: 0;
   border-radius: 0;
   box-shadow: none;

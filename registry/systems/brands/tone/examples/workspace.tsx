@@ -659,7 +659,7 @@ function buildWorkspaceColumns(
     {
       id: "pillar",
       header: isZh ? "产品线" : "Pillar",
-      cell: (r) => <ToneBadge tone="secondary">{getPillarLabel(r.pillar, isZh)}</ToneBadge>,
+      cell: (r) => <ToneBadge tone="neutral">{getPillarLabel(r.pillar, isZh)}</ToneBadge>,
     },
     {
       id: "owner",
@@ -692,9 +692,7 @@ function buildWorkspaceColumns(
           }}
           className="tone-focus inline-flex cursor-pointer rounded-[var(--tone-radius-sm)] transition-opacity hover:opacity-80"
         >
-          <ToneBadge variant="plain" tone={statusBadgeTone(r.status)} dot>
-            {getStatusLabel(r.status, isZh)}
-          </ToneBadge>
+          <ToneBadge tone={statusBadgeTone(r.status)}>{getStatusLabel(r.status, isZh)}</ToneBadge>
         </button>
       ),
     },
@@ -724,7 +722,7 @@ function buildWorkspaceColumns(
           <ToneProgress
             value={r.progress}
             size="sm"
-            tone={r.status === "blocked" ? "danger" : "primary"}
+            tone={r.status === "blocked" ? "destructive" : "neutral"}
           />
           <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {r.progress}%
@@ -765,7 +763,7 @@ function buildVirtualTelemetryColumns(
       accessorKey: "region",
       header: isZh ? "节点" : "Region",
       size: 96,
-      cell: (r) => <ToneBadge tone="secondary">{r.region}</ToneBadge>,
+      cell: (r) => <ToneBadge tone="neutral">{r.region}</ToneBadge>,
     },
     {
       id: "status",
@@ -774,8 +772,6 @@ function buildVirtualTelemetryColumns(
       size: 112,
       cell: (r) => (
         <ToneBadge
-          variant="plain"
-          dot
           tone={
             r.status.startsWith("2")
               ? "success"
@@ -865,7 +861,7 @@ function buildEdgeNodeColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<
       sortable: true,
       sortValue: (n) => n.status,
       cell: (n) => (
-        <ToneBadge variant="plain" dot tone={n.status === "healthy" ? "success" : "warning"}>
+        <ToneBadge tone={n.status === "healthy" ? "success" : "warning"}>
           {n.status === "healthy" ? (isZh ? "健康" : "Healthy") : isZh ? "抖动" : "Degraded"}
         </ToneBadge>
       ),
@@ -917,7 +913,7 @@ function buildEdgeNodeColumns(isZh: boolean): ReadonlyArray<ToneDataTableColumn<
       sortValue: (n) => n.loadPct,
       cell: (n) => (
         <div className="flex w-24 items-center gap-2">
-          <ToneProgress value={n.loadPct} size="sm" tone={n.loadPct > 75 ? "warning" : "primary"} />
+          <ToneProgress value={n.loadPct} size="sm" tone={n.loadPct > 75 ? "warning" : "neutral"} />
           <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {n.loadPct}%
           </span>
@@ -1378,7 +1374,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           align="start"
           trigger={
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               className={`h-auto w-full px-2 py-1.5 text-left shadow-none ${
                 collapsed ? "justify-center" : "justify-between gap-2"
@@ -1443,7 +1439,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             </div>
           )}
         </div>
-        {!collapsed && <ToneBadge tone="secondary">Pro</ToneBadge>}
+        {!collapsed && <ToneBadge tone="neutral">Pro</ToneBadge>}
       </div>
     </div>
   );
@@ -1524,7 +1520,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             <div className="flex min-w-0 items-center gap-2">
               <ToneTooltip content={isZh ? "折叠侧边栏" : "Toggle sidebar"} shortcut="⌘B">
                 <ToneButton
-                  variant="outline"
+                  variant="secondary"
                   size="icon"
                   aria-label={isZh ? "折叠侧边栏" : "Toggle sidebar"}
                   onClick={handleToggleSidebar}
@@ -1544,7 +1540,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
             {/* Right: Restrained Linear-Caliber Toolbar (⌘K + Primary CTA + Avatar) */}
             <div className="flex shrink-0 items-center gap-2">
               <ToneButton
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 aria-label={isZh ? "打开全局指令面板" : "Open command palette"}
                 onClick={() => {
@@ -1652,7 +1648,6 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           {activeView === "overview" || activeView === "tasks" || activeView === "dataset" ? (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <ToneTabs<MainTab>
-                variant="underline"
                 size="sm"
                 value={mainTab}
                 onChange={(next) => {
@@ -1669,8 +1664,6 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
 
               <ToneSegmentedControl<PeriodKey>
                 size="sm"
-                surface="default"
-                rounded="default"
                 value={period}
                 onChange={setPeriod}
                 ariaLabel={isZh ? "统计周期" : "Analytics period"}
@@ -1690,7 +1683,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 >
                   {navLabel(activeNav)}
                 </h1>
-                <ToneBadge tone="secondary">
+                <ToneBadge tone="neutral">
                   {activeView === "nodes"
                     ? isZh
                       ? `${EDGE_NODES.length} 区域在线`
@@ -1702,7 +1695,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       : workspaceName}
                 </ToneBadge>
               </div>
-              <ToneButton variant="outline" size="sm" onClick={() => handleSelectNav("overview")}>
+              <ToneButton variant="secondary" size="sm" onClick={() => handleSelectNav("overview")}>
                 {isZh ? "返回总览" : "Overview"}
               </ToneButton>
             </div>
@@ -1821,8 +1814,6 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                         </div>
                         <ToneSegmentedControl<ChartMode>
                           size="sm"
-                          surface="default"
-                          rounded="default"
                           value={chartMode}
                           onChange={setChartMode}
                           ariaLabel={isZh ? "图表样式" : "Chart style"}
@@ -1898,7 +1889,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     <ToneCard className="h-full">
                       <ToneCardHeader className="items-center">
                         <ToneCardTitle>{isZh ? "近期动态" : "Recent Activity"}</ToneCardTitle>
-                        <ToneBadge tone="secondary" className="tone-tabular">
+                        <ToneBadge tone="neutral" className="tone-tabular">
                           {RECENT_ACTIVITY.length}
                         </ToneBadge>
                       </ToneCardHeader>
@@ -2021,9 +2012,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                       <ToneCardTitle>
                         {isZh ? "24h 边缘节点延迟" : "24h Edge Latency"}
                       </ToneCardTitle>
-                      <ToneBadge variant="plain" dot tone="success">
-                        SLO 99.98%
-                      </ToneBadge>
+                      <ToneBadge tone="success">SLO 99.98%</ToneBadge>
                     </ToneCardHeader>
                     <ToneCardContent>
                       <ToneLineAreaChart
@@ -2164,11 +2153,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2.5">
-                          <ToneBadge
-                            variant="plain"
-                            dot
-                            tone={entry.status === "ok" ? "success" : "warning"}
-                          >
+                          <ToneBadge tone={entry.status === "ok" ? "success" : "warning"}>
                             {entry.scope}
                           </ToneBadge>
                           <span
@@ -2190,8 +2175,6 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               <section className="max-w-3xl space-y-4">
                 <ToneSegmentedControl<"config" | "status">
                   size="sm"
-                  surface="default"
-                  rounded="default"
                   value={wsSubTab}
                   onChange={setWsSubTab}
                   ariaLabel={isZh ? "工作区配置子视图" : "Workspace settings tab"}
@@ -2303,8 +2286,6 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                     <div className="space-y-3">
                       <ToneSegmentedControl<ToneStatusKind>
                         size="sm"
-                        surface="default"
-                        rounded="default"
                         value={previewStatusKind}
                         onChange={setPreviewStatusKind}
                         ariaLabel={isZh ? "选择降级状态页" : "Select status view"}
@@ -2346,8 +2327,6 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
           activeId={activeMobileTabId}
           onChange={handleSelectNav}
           position="sticky"
-          variant="floating"
-          frost={18}
           ariaLabel={isZh ? "移动端主导航" : "Mobile navigation"}
           className="@3xl:hidden"
         />
@@ -2363,7 +2342,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         footer={
           activeTask && (
             <>
-              <ToneButton variant="outline" size="sm" onClick={() => setActiveSheetId(null)}>
+              <ToneButton variant="secondary" size="sm" onClick={() => setActiveSheetId(null)}>
                 {isZh ? "关闭" : "Close"}
               </ToneButton>
               <ToneButton
@@ -2413,7 +2392,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
               value={activeTask.progress}
               label={isZh ? "交付进度" : "Completion"}
               showValue
-              tone={activeTask.status === "blocked" ? "danger" : "primary"}
+              tone={activeTask.status === "blocked" ? "destructive" : "neutral"}
             />
 
             <div className="space-y-2">
@@ -2441,7 +2420,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
                 value={`git checkout ${activeTask.branch}`}
                 label={`git checkout ${activeTask.branch}`}
                 copiedLabel={isZh ? "已复制" : "Copied"}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="w-full justify-between"
                 onCopied={() =>
@@ -2463,7 +2442,7 @@ function WorkspaceContent({ locale }: { locale: "zh" | "en" }) {
         title={isZh ? "新建发布任务" : "New Release Task"}
         footer={
           <>
-            <ToneButton variant="outline" size="sm" onClick={() => setNewTaskOpen(false)}>
+            <ToneButton variant="secondary" size="sm" onClick={() => setNewTaskOpen(false)}>
               {isZh ? "取消" : "Cancel"}
             </ToneButton>
             <ToneButton variant="primary" size="sm" type="submit" form="tone-new-task-form">

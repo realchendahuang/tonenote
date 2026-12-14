@@ -417,7 +417,12 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(tokensFile?.content, "base.json must include tone-tokens.css").toBeTruthy();
     const tokensCss = tokensFile?.content ?? "";
     expect(tokensCss).toMatch(/@supports\s*\([^)]*backdrop-filter:/);
-    expect(tokensCss).toContain('[data-tone-surface="solid"].tone-glass');
+    expect(tokensCss).toMatch(/\[data-tone-surface="solid"\](?::is\([^)]*)?\.tone-glass-floating/);
+    expect(tokensCss).toMatch(
+      /\[data-tone-surface="solid"\](?::is\([^)]*)?\.tone-glass-pill-active/
+    );
+    expect(tokensCss).not.toContain(".tone-glass-vessel");
+    expect(tokensCss).not.toContain(".tone-chrome-glass-bar");
   });
 
   it("enforces quality gates: zero transition-all, zero WebGL2/SVG-displacement bloat, lightweight glass slice, zero v9 ToneThemeKnobs, and canonical homepage", () => {
@@ -464,7 +469,6 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     const expectedModularMap: ReadonlyArray<[string, string]> = [
       ["ToneGlass", "glass.json"],
       ["ToneProgressiveBlur", "progressive-blur.json"],
-      ["ToneActionButton", "liquid-action-button.json"],
       ["ToneSlideToConfirm", "slide-to-confirm.json"],
       ["ToneAvatar", "avatar.json"],
       ["ToneEmptyState", "empty-state.json"],
@@ -527,6 +531,9 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
 
     expect(manifest.version).toBe("12.0.0");
     expect(manifest.components.length).toBeGreaterThanOrEqual(400);
+    // Retired duplicate ToneActionButton / liquid-action-button must stay removed
+    expect(byName.get("ToneActionButton")).toBeUndefined();
+    expect(manifest.items["liquid-action-button"]).toBeUndefined();
 
     // Zero dangling "primitives" / "extensions" registryItems and 100% FK integrity with manifest.items + docs/*.md
     for (const comp of manifest.components) {
@@ -638,10 +645,10 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     expect(wxss).toContain(".tone-liquid-canvas");
     expect(wxss).toContain(".tone-stage");
     expect(wxss).toContain(".tone-optical-grid");
-    expect(wxss).toContain(".tone-glass-substrate");
-    expect(wxss).toContain(".tone-glass-vessel");
-    expect(wxss).toContain(".tone-glass-lens");
+    expect(wxss).toContain(".tone-glass-bar");
     expect(wxss).toContain(".tone-glass-floating");
+    expect(wxss).toContain(".tone-glass-pill-active");
+    expect(wxss).not.toContain(".tone-glass-vessel");
     expect(wxss).not.toContain("--tone-glass-prism-top");
     expect(wxss).not.toContain("--tone-canvas-orb-a");
     expect(wxss).toContain("::before");
@@ -801,8 +808,13 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       cornerSupportStart,
       cornerSupportEnd > cornerSupportStart ? cornerSupportEnd : undefined
     );
-    expect(cornerSupportBlock).not.toContain(".tone-glass-pill-active");
+    // Strictly circular & droplet capsule elements preserve true round arcs; retired .tone-floating-bar stays purged
+    expect(cornerSupportBlock).toContain(".tone-glass-pill-active");
+    expect(cornerSupportBlock).toContain(".tone-tabs-trigger");
+    expect(cornerSupportBlock).toContain(".tone-segmented-item");
+    expect(cornerSupportBlock).toContain(".tone-pagination-item");
     expect(cornerSupportBlock).not.toContain(".tone-floating-bar");
+    expect(cornerSupportBlock).not.toContain(".tone-glass-vessel");
 
     // 2. Zero hardcoded 10–39px Tailwind radius classes in any shipped TSX registry item
     const hardcodedPxRadius = /\brounded(?:-[trblxy]{1,2})?-\[(?:1[0-9]|2[0-9]|3[0-9])px\]/;
@@ -838,14 +850,35 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       );
     }
 
-    // segmented-control defaults to concentric rectangular radii with opt-in `rounded="pill"`
+    // segmented-control locks exclusively to zero-track liquid glass pill capsules (no rectangular or solid backdoors)
     const segCode = readRegistryJson<RegistryItemDoc>("segmented-control.json")
       .files.map((f) => f.content)
       .join("\n");
-    expect(segCode).toContain('rounded === "pill"');
-    expect(segCode).toContain("rounded-[var(--tone-radius-md)]");
-    expect(segCode).toContain("rounded-[var(--tone-radius-sm)]");
+    expect(segCode).toContain("rounded-[var(--tone-radius-pill)]");
+    expect(segCode).toContain("tone-glass-pill-active");
+    expect(segCode).not.toContain('appearance?: "glass" | "solid"');
+    expect(segCode).not.toContain('rounded?: "default" | "pill"');
     expect(segCode).not.toMatch(/\brounded(?:-[trblxy]{1,2})?-full\b/);
+
+    // Core component family single-aesthetic locks on generated standalone JSONs
+    const cardCode = readRegistryJson<RegistryItemDoc>("card.json")
+      .files.map((f) => f.content)
+      .join("\n");
+    expect(cardCode).toContain('data-slot="card"');
+    expect(cardCode).toContain("tone-card");
+    expect(cardCode).not.toContain("tone-glass-vessel");
+
+    const selectCode = readRegistryJson<RegistryItemDoc>("select.json")
+      .files.map((f) => f.content)
+      .join("\n");
+    expect(selectCode).toContain("tone-field-surface");
+    expect(selectCode).not.toContain("tone-glass-lens");
+
+    const badgeCode = readRegistryJson<RegistryItemDoc>("badge.json")
+      .files.map((f) => f.content)
+      .join("\n");
+    expect(badgeCode).toContain('data-slot="badge"');
+    expect(badgeCode).not.toContain("ToneBadgeVariant");
 
     // Also guard split-button against directional rounded-l-full / rounded-r-full
     const splitBtnCode = readRegistryJson<RegistryItemDoc>("split-button.json")

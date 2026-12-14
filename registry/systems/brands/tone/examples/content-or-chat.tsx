@@ -588,7 +588,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
         left={<ToneMark className="h-5 w-5 shrink-0" />}
         right={
           <ToneButton
-            variant="outline"
+            variant="secondary"
             size="sm"
             aria-label={isZh ? "切换模型" : "Switch model"}
             onClick={() => setModelSheetOpen(true)}
@@ -644,7 +644,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
 
             <ToneTooltip content={isZh ? "展开或收起右侧代码面板" : "Toggle side artifact panel"}>
               <ToneButton
-                variant={inspectorOpen ? "secondary" : "outline"}
+                variant="secondary"
                 size="sm"
                 onClick={() => setInspectorOpen((v) => !v)}
                 className="hidden @5xl:inline-flex"
@@ -672,7 +672,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
           <aside className="hidden w-[232px] shrink-0 flex-col justify-between border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5 @4xl:flex">
             <div className="space-y-3.5">
               <ToneButton
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="w-full justify-start"
                 onClick={handleCreateSession}
@@ -718,9 +718,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               <span className="truncate font-medium text-[var(--tone-ink)]">
                 {activeModelLabel}
               </span>
-              <ToneBadge variant="plain" tone="ai" dot>
-                Ready
-              </ToneBadge>
+              <ToneBadge tone="ai">Ready</ToneBadge>
             </div>
           </aside>
         )}
@@ -738,9 +736,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
               {/* Assistant Turn: Reasoning + Markdown + Citations + Inline Code/Diff Review + Approval */}
               <section className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <ToneBadge tone="ai" dot>
-                    {activeModelLabel}
-                  </ToneBadge>
+                  <ToneBadge tone="ai">{activeModelLabel}</ToneBadge>
                   <ToneButton variant="ghost" size="sm" onClick={triggerShimmerDemo}>
                     <ToneIconRefresh size={13} active={simulatingTrace} />
                     <span>
@@ -838,8 +834,6 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
                         {inlineArtifactOpen && (
                           <ToneSegmentedControl<ArtifactTab>
                             size="sm"
-                            surface="default"
-                            rounded="default"
                             value={artifactTab}
                             onChange={setArtifactTab}
                             ariaLabel={isZh ? "变更审查视图" : "Artifact view"}
@@ -961,7 +955,7 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
           {/* Clean Hairline Bottom Composer Dock */}
           <div className="sticky bottom-0 z-10 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] px-5 py-3.5 @3xl:px-8">
             <div className="mx-auto w-full max-w-[760px] space-y-2">
-              <TonePresence show={mentions.length === 0} variant="blur-scale">
+              <TonePresence show={mentions.length === 0} variant="fade-scale">
                 <ToneButton
                   variant="ghost"
                   size="sm"
@@ -997,15 +991,13 @@ function ContentOrChatInner({ locale }: { locale: Locale }) {
         {/* Optional Right Artifact / Diff / Agent Tree Drawer (@5xl+, Default Closed, Wide Enough for Full Diff Lines) */}
         <TonePresence
           show={inspectorOpen}
-          variant="blur-scale"
+          variant="fade-scale"
           className="hidden w-[480px] shrink-0 flex-col border-l border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] @5xl:flex @6xl:w-[520px]"
         >
           <aside className="flex h-full w-full flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3.5 py-2.5">
               <ToneSegmentedControl<ArtifactTab>
                 size="sm"
-                surface="default"
-                rounded="default"
                 value={artifactTab}
                 onChange={setArtifactTab}
                 ariaLabel={isZh ? "右侧检视面板" : "Artifact inspector tabs"}

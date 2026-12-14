@@ -257,7 +257,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
           >
             {/* Floating Glass Header inside card */}
             <ToneGlass
-              tier="substrate"
+              tier="bar"
               rounded="md"
               className={[
                 "flex flex-wrap items-center justify-between gap-3 rounded-none border-x-0 border-t-0 border-b px-4 py-3",
@@ -285,19 +285,13 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                     {isZh ? "生产环境发布" : "Production release"}
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <ToneBadge
-                      tone="success"
-                      variant={forcedColors || highContrast ? "outline" : "soft"}
-                      dot={!forcedColors}
-                    >
-                      {isZh ? "WCAG AA 达标" : "WCAG AA Pass"}
-                    </ToneBadge>
+                    <ToneBadge tone="success">{isZh ? "WCAG AA 达标" : "WCAG AA Pass"}</ToneBadge>
                   </div>
                 </div>
               </div>
 
               <ToneButton
-                variant={forcedColors ? "outline" : "primary"}
+                variant={forcedColors ? "secondary" : "primary"}
                 size="sm"
                 onClick={triggerSync}
                 disabled={syncing}
@@ -372,7 +366,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="xs"
                       onClick={() => {
                         setLiveCount((c) => c + 1);
@@ -382,7 +376,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                       {isZh ? "温和提示" : "Gentle notice"}
                     </ToneButton>
                     <ToneButton
-                      variant={forcedColors ? "outline" : "soft-danger"}
+                      variant={forcedColors ? "secondary" : "destructive"}
                       size="xs"
                       onClick={() => {
                         setLiveCount((c) => c + 1);
@@ -598,7 +592,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
                 {copy.leaf}
               </span>
             </div>
-            <ToneBadge tone="success" variant="soft" className="shrink-0">
+            <ToneBadge tone="success" className="shrink-0">
               {copy.badge}
             </ToneBadge>
           </div>
@@ -659,7 +653,7 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
                 className="tone-rtl-flip shrink-0"
               />
             </ToneButton>
-            <ToneButton variant="outline" size="sm">
+            <ToneButton variant="secondary" size="sm">
               <span className="max-w-[240px] truncate">{copy.secondaryBtn}</span>
             </ToneButton>
           </div>
@@ -814,11 +808,11 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <ToneBadge tone={isOffline ? "warning" : "success"} variant="soft" dot>
+                <ToneBadge tone={isOffline ? "warning" : "success"}>
                   {isOffline ? (isZh ? "离线只读" : "Offline") : isZh ? "已连接" : "Live"}
                 </ToneBadge>
                 {isOffline && (
-                  <ToneBadge tone="neutral" variant="soft">
+                  <ToneBadge tone="neutral">
                     <Clock size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span className="tone-tabular">
                       {isZh ? `${queuedEdits} 条待同步` : `${queuedEdits} queued`}
@@ -830,7 +824,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                 {isOffline ? (
                   <>
                     <ToneButton
-                      variant="outline"
+                      variant="secondary"
                       size="xs"
                       onClick={() => setQueuedEdits((n) => n + 1)}
                     >
@@ -842,7 +836,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
                   </>
                 ) : (
                   <>
-                    <ToneButton variant="outline" size="xs" onClick={() => setViewMode("print")}>
+                    <ToneButton variant="secondary" size="xs" onClick={() => setViewMode("print")}>
                       <Printer size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{isZh ? "打印预览" : "Print"}</span>
                     </ToneButton>
@@ -873,7 +867,12 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               }
               action={
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <ToneButton variant="outline" size="xs" loading={retrying} onClick={handleRetry}>
+                  <ToneButton
+                    variant="secondary"
+                    size="xs"
+                    loading={retrying}
+                    onClick={handleRetry}
+                  >
                     {isZh ? "重试连接" : "Retry"}
                   </ToneButton>
                   <ToneButton
@@ -1109,7 +1108,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-6">
       <SystemControlBar>
         <div className="flex flex-1 flex-wrap items-center gap-2">
-          <ToneButton variant="outline" size="xs" onClick={applyMinimalPreset}>
+          <ToneButton variant="secondary" size="xs" onClick={applyMinimalPreset}>
             <Lock size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             <span>{isZh ? "关掉所有数据授权" : "Turn off all sharing"}</span>
           </ToneButton>
@@ -1136,15 +1135,13 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 <span>{isZh ? "密钥与手机号默认隐藏" : "Keys stay hidden by default"}</span>
               </div>
               {keyRevealed ? (
-                <ToneBadge tone="warning" variant="soft">
+                <ToneBadge tone="warning">
                   <span className="tone-tabular">
                     {isZh ? `${remaskLeft}s 后自动打码` : `Auto-mask in ${remaskLeft}s`}
                   </span>
                 </ToneBadge>
               ) : (
-                <ToneBadge tone="neutral" variant="soft">
-                  {isZh ? "已脱敏" : "Masked"}
-                </ToneBadge>
+                <ToneBadge tone="neutral">{isZh ? "已脱敏" : "Masked"}</ToneBadge>
               )}
             </div>
 
@@ -1154,7 +1151,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 <span>{isZh ? "正式环境密钥 · 只读" : "Production key · Read-only"}</span>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <ToneButton
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     onClick={() => setKeyRevealed((v) => !v)}
                     aria-label={
@@ -1175,7 +1172,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                     <span>{keyRevealed ? (isZh ? "隐藏" : "Hide") : isZh ? "显示" : "Reveal"}</span>
                   </ToneButton>
                   <ToneButton
-                    variant="outline"
+                    variant="secondary"
                     size="xs"
                     onClick={() => copy("api-key", DEMO_API_KEY)}
                   >
@@ -1257,7 +1254,6 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                         ? "neutral"
                         : "info"
                   }
-                  variant="soft"
                 >
                   {permState === "granted"
                     ? isZh
@@ -1290,7 +1286,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
 
             {permState === "prompt" ? (
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <ToneButton variant="outline" size="sm" onClick={() => setPermState("declined")}>
+                <ToneButton variant="secondary" size="sm" onClick={() => setPermState("declined")}>
                   {isZh ? "暂不开启" : "Not now"}
                 </ToneButton>
                 <ToneButton variant="primary" size="sm" onClick={() => setPermState("granted")}>
@@ -1298,7 +1294,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
                 </ToneButton>
               </div>
             ) : (
-              <ToneButton variant="outline" size="sm" onClick={() => setPermState("prompt")}>
+              <ToneButton variant="secondary" size="sm" onClick={() => setPermState("prompt")}>
                 {permState === "granted"
                   ? isZh
                     ? "撤销此权限"
@@ -1531,13 +1527,13 @@ fun ToneActionCard(onSave: () -> Unit) {
       "遵循 W3C DTCG 2025.10 规范，可直接接入 Style Dictionary",
       "Figma 变量包内置浅/深双模式与 Web codeSyntax",
       "纯静态 AI 索引与 Skill（llms.txt + docs/*.md），零后端直读",
-      "内置离线 17 条合规校验 CLI（tone.mjs audit）与 OKLCH 本地换肤",
+      "内置离线 24 条合规校验 CLI（tone.mjs audit）与 OKLCH 本地换肤",
     ],
     rulesEn: [
       "Follows W3C DTCG 2025.10 for Style Dictionary pipelines",
       "Figma variables bundle ships Light/Dark modes & codeSyntax",
       "Pure-static AI index & Skill (llms.txt + docs/*.md) with zero server",
-      "Offline 17-rule compliance CLI (tone.mjs audit) & local OKLCH theming",
+      "Offline 24-rule compliance CLI (tone.mjs audit) & local OKLCH theming",
     ],
     endpoints: [
       { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
@@ -1547,13 +1543,13 @@ fun ToneActionCard(onSave: () -> Unit) {
         href: "/packs/tone/figma-variables.json",
       },
       { labelZh: "AI 索引文档", labelEn: "AI Index", href: "/r/tone/llms.txt" },
-      { labelZh: "17 条合规规则", labelEn: "Audit Rules", href: "/r/tone/audit-rules.json" },
+      { labelZh: "24 条合规规则", labelEn: "Audit Rules (24)", href: "/r/tone/audit-rules.json" },
     ],
     snippet: `{
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "color": {
-    "bg": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#fdfdfc" } },
-    "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#bc5215" } }
+    "bg": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#f7f7f5" } },
+    "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#1a1a17" } }
   },
   "ai": {
     "skill": "https://tonenote.chendahuang.com/packs/tone/SKILL.md",
@@ -1606,7 +1602,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
     {
       token: "/r/tone/llms.txt · audit-rules.json",
       value: "Pure-Static AI Delivery",
-      note: isZh ? "组件索引 + 离线 17 规则校验" : "Compact index + offline 17-rule audit",
+      note: isZh ? "组件索引 + 离线 24 规则校验" : "Compact index + offline 24-rule audit",
     },
   ];
 
@@ -1617,7 +1613,6 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "选择目标平台" : "Select target platform"}
             size="sm"
-            surface="default"
             value={activeId}
             onChange={(val) => setActiveId(val as PlatformId)}
             options={PLATFORM_SPECS.map((spec) => ({
@@ -1752,52 +1747,21 @@ function ArchDualStateDemo({
   locale: Locale;
 }) {
   const isZh = locale === "zh";
-  const [internal, setInternal] = React.useState<ArchDensityValue>(defaultValue);
-  const isControlled = value !== undefined;
-  const current = isControlled ? value : internal;
-
-  const select = (next: ArchDensityValue) => {
-    if (!isControlled) setInternal(next);
-    onValueChange?.(next);
-  };
-
-  const options: ReadonlyArray<{ id: ArchDensityValue; zh: string; en: string }> = [
-    { id: "compact", zh: "紧凑", en: "Compact" },
-    { id: "default", zh: "默认", en: "Default" },
-    { id: "spacious", zh: "宽松", en: "Spacious" },
-  ];
 
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      data-slot="density-group"
-      data-state={current}
-      className="inline-flex flex-wrap items-center gap-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1"
-    >
-      {options.map((opt) => {
-        const active = current === opt.id;
-        return (
-          <button
-            key={opt.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            data-slot="density-item"
-            data-state={active ? "active" : "inactive"}
-            onClick={() => select(opt.id)}
-            className={toneCn(
-              "tone-focus inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-              active
-                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-            )}
-          >
-            {isZh ? opt.zh : opt.en}
-          </button>
-        );
-      })}
-    </div>
+    <ToneSegmentedControl<ArchDensityValue>
+      ariaLabel={ariaLabel}
+      size="sm"
+      locale={locale}
+      value={value}
+      defaultValue={value === undefined ? defaultValue : undefined}
+      onChange={onValueChange}
+      options={[
+        { value: "compact", label: isZh ? "紧凑" : "Compact" },
+        { value: "default", label: isZh ? "默认" : "Default" },
+        { value: "spacious", label: isZh ? "宽松" : "Spacious" },
+      ]}
+    />
   );
 }
 
@@ -1876,7 +1840,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
     tag: string;
     href: string | null;
     variant: string | null;
-  }>({ tag: "A", href: "#polymorphism", variant: "outline" });
+  }>({ tag: "A", href: "#polymorphism", variant: "secondary" });
 
   React.useLayoutEffect(() => {
     const el = polymorphRef.current;
@@ -1894,7 +1858,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
   const [controlledChanges, setControlledChanges] = React.useState(0);
 
   // Pillar 5: Styling Precedence & toneCn
-  const [styleVariant, setStyleVariant] = React.useState<"outline" | "primary">("outline");
+  const [styleVariant, setStyleVariant] = React.useState<"secondary" | "primary">("secondary");
   const [styleStateActive, setStyleStateActive] = React.useState(false);
   const [overrideChoice, setOverrideChoice] = React.useState<ArchOverrideClass>("none");
 
@@ -1996,7 +1960,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
       showActionSlot
         ? `\n    <ToneCardAction data-slot="card-action">${
             showBadgeSlot ? `\n      <ToneBadge tone="success">Ready</ToneBadge>` : ""
-          }\n      <ToneButton size="xs" variant="outline">Edit</ToneButton>\n    </ToneCardAction>`
+          }\n      <ToneButton size="xs" variant="secondary">Edit</ToneButton>\n    </ToneCardAction>`
         : ""
     }
   </ToneCardHeader>
@@ -2016,7 +1980,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
 
   const polymorphButtonSnippet = `// Polymorphic anchor via Base UI render
 <ToneButton
-  variant="outline"
+  variant="secondary"
   render={<a href="/en/components" />}
 >
   Components
@@ -2124,11 +2088,9 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   {showActionSlot ? (
                     <ToneCardAction data-slot="card-action">
                       {showBadgeSlot ? (
-                        <ToneBadge tone="success" variant="soft">
-                          {isZh ? "就绪" : "Ready"}
-                        </ToneBadge>
+                        <ToneBadge tone="success">{isZh ? "就绪" : "Ready"}</ToneBadge>
                       ) : null}
-                      <ToneButton size="xs" variant="outline">
+                      <ToneButton size="xs" variant="secondary">
                         {isZh ? "编辑" : "Edit"}
                       </ToneButton>
                     </ToneCardAction>
@@ -2321,14 +2283,10 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                     {isZh ? "Webhook 签名校验" : "Webhook Signature"}
                   </span>
                   {attrLoading ? (
-                    <ToneBadge tone="neutral" variant="soft">
-                      {isZh ? "同步中" : "Syncing"}
-                    </ToneBadge>
+                    <ToneBadge tone="neutral">{isZh ? "同步中" : "Syncing"}</ToneBadge>
                   ) : null}
                   {attrInvalid ? (
-                    <ToneBadge tone="danger" variant="soft">
-                      {isZh ? "校验失败" : "Invalid"}
-                    </ToneBadge>
+                    <ToneBadge tone="destructive">{isZh ? "校验失败" : "Invalid"}</ToneBadge>
                   ) : null}
                 </span>
                 <ChevronDown
@@ -2447,7 +2405,6 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "选择多态宿主元素" : "Select polymorphic host element"}
             size="sm"
-            surface="default"
             value={polymorphMode}
             onChange={(val) => setPolymorphMode(val as ArchPolymorphMode)}
             options={[
@@ -2468,7 +2425,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   ref={(node) => {
                     polymorphRef.current = node;
                   }}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                 >
                   <span>{isZh ? "查看契约" : "Open contract"}</span>
@@ -2479,7 +2436,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   ref={(node) => {
                     polymorphRef.current = node;
                   }}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   render={<a href="#polymorphism" />}
                 >
@@ -2491,7 +2448,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   ref={(node) => {
                     polymorphRef.current = node;
                   }}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   render={<a href="/r/tone/contracts.json" target="_blank" rel="noreferrer" />}
                 >
@@ -2500,9 +2457,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                 </ToneButton>
               )}
 
-              <ToneBadge tone="neutral" variant="soft">
-                &lt;{domTagInfo.tag.toLowerCase()}&gt;
-              </ToneBadge>
+              <ToneBadge tone="neutral">&lt;{domTagInfo.tag.toLowerCase()}&gt;</ToneBadge>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 font-mono text-[12.5px] text-[var(--tone-ink-secondary)]">
@@ -2510,7 +2465,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                 tagName: {domTagInfo.tag}
               </span>
               <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
-                data-variant: {domTagInfo.variant ?? "outline"}
+                data-variant: {domTagInfo.variant ?? "secondary"}
               </span>
               {domTagInfo.href ? (
                 <span className="max-w-[220px] truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1">
@@ -2528,9 +2483,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   {isZh ? "按钮多态为链接" : "Polymorphic link host"}
                 </span>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <ToneBadge tone="neutral" variant="soft">
-                    @base-ui/react
-                  </ToneBadge>
+                  <ToneBadge tone="neutral">@base-ui/react</ToneBadge>
                   <ToneButton
                     variant="ghost"
                     size="xs"
@@ -2560,9 +2513,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   {isZh ? "原语触发器组合" : "Headless trigger composition"}
                 </span>
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <ToneBadge tone="neutral" variant="soft">
-                    nativeButton
-                  </ToneBadge>
+                  <ToneBadge tone="neutral">nativeButton</ToneBadge>
                   <ToneButton
                     variant="ghost"
                     size="xs"
@@ -2647,7 +2598,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
                   <ToneButton
                     size="xs"
-                    variant="outline"
+                    variant="secondary"
                     onClick={() => {
                       setControlledValue("compact");
                       setControlledChanges((c) => c + 1);
@@ -2657,7 +2608,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   </ToneButton>
                   <ToneButton
                     size="xs"
-                    variant="outline"
+                    variant="secondary"
                     onClick={() => {
                       setControlledValue("spacious");
                       setControlledChanges((c) => c + 1);
@@ -2696,11 +2647,10 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   <ToneSegmentedControl
                     ariaLabel={isZh ? "切换变体" : "Toggle variant"}
                     size="sm"
-                    surface="default"
                     value={styleVariant}
-                    onChange={(val) => setStyleVariant(val as "outline" | "primary")}
+                    onChange={(val) => setStyleVariant(val as "secondary" | "primary")}
                     options={[
-                      { value: "outline", label: "outline" },
+                      { value: "secondary", label: "secondary" },
                       { value: "primary", label: "primary" },
                     ]}
                   />
@@ -2718,7 +2668,6 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                   <ToneSegmentedControl
                     ariaLabel={isZh ? "切换 className 覆盖" : "Select className override"}
                     size="sm"
-                    surface="default"
                     value={overrideChoice}
                     onChange={(val) => setOverrideChoice(val as ArchOverrideClass)}
                     options={[
@@ -2891,10 +2840,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                           : "Press Enter to verify guard"}
                   </span>
                   {imeLog.status !== "idle" ? (
-                    <ToneBadge
-                      tone={imeLog.status === "guarded" ? "warning" : "success"}
-                      variant="soft"
-                    >
+                    <ToneBadge tone={imeLog.status === "guarded" ? "warning" : "success"}>
                       {imeLog.status === "guarded" ? "isComposing" : "Submitted"}
                     </ToneBadge>
                   ) : null}
@@ -2946,7 +2892,6 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "切换清单格式" : "Switch registry manifest"}
             size="sm"
-            surface="default"
             value={registryTab}
             onChange={(val) => setRegistryTab(val as ArchRegistryTab)}
             options={[
@@ -3007,42 +2952,24 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
               <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "组件文档六段式解剖" : "Component Docs Anatomy"}
               </div>
-              <div
-                role="tablist"
-                aria-label={isZh ? "组件文档结构" : "Component docs sections"}
-                className="grid grid-cols-2 gap-2"
-              >
-                {docsAnatomyItems.map((item, idx) => {
-                  const selected = item.id === docsSection;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setDocsSection(item.id)}
-                      className={toneCn(
-                        "tone-focus flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-3 py-2 text-left text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                        selected
-                          ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                          : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                      )}
-                    >
-                      <span
-                        className={toneCn(
-                          "tone-tabular",
-                          selected
-                            ? "text-[var(--tone-ink-on-primary)]"
-                            : "text-[var(--tone-ink-muted)]"
-                        )}
-                      >
+              <ToneSegmentedControl<ArchDocsSectionId>
+                ariaLabel={isZh ? "组件文档结构" : "Component docs sections"}
+                size="sm"
+                value={docsSection}
+                onChange={setDocsSection}
+                className="flex-wrap"
+                options={docsAnatomyItems.map((item, idx) => ({
+                  value: item.id,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
                         0{idx + 1}
                       </span>
-                      <span className="truncate">{isZh ? item.titleZh : item.titleEn}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <span>{isZh ? item.titleZh : item.titleEn}</span>
+                    </span>
+                  ),
+                }))}
+              />
 
               <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">

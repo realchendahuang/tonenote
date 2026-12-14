@@ -561,6 +561,7 @@ export function ToneEmptyIllustration({
 }
 
 export function ToneEmptyState({
+  ref,
   icon,
   illustration = "empty",
   title,
@@ -569,7 +570,10 @@ export function ToneEmptyState({
   secondaryAction,
   compact = false,
   className = "",
-}: {
+  style,
+  ...rest
+}: Omit<React.HTMLAttributes<HTMLDivElement>, "title"> & {
+  ref?: React.Ref<HTMLDivElement>;
   icon?: React.ReactNode;
   illustration?: ToneEmptyIllustrationVariant;
   title: React.ReactNode;
@@ -581,14 +585,18 @@ export function ToneEmptyState({
 }) {
   return (
     <div
+      ref={ref}
+      data-slot="empty-state"
+      style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
-        "flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] text-center",
-        compact ? "px-4 py-6" : "px-5 py-8",
+        "tone-empty-well flex flex-col items-center justify-center text-center",
+        compact ? "px-4 py-6" : "px-6 py-10",
         className
       )}
+      {...rest}
     >
       {icon ? (
-        <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
+        <div className="mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
           {icon}
         </div>
       ) : (
@@ -596,16 +604,16 @@ export function ToneEmptyState({
           <ToneEmptyIllustration variant={illustration} />
         </div>
       )}
-      <div className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+      <div className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
         {title}
       </div>
       {description && (
-        <div className="mt-1 max-w-xs text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+        <div className="tone-wrap-phrase mt-1.5 max-w-sm text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
           {description}
         </div>
       )}
       {(action || secondaryAction) && (
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {action}
           {secondaryAction}
         </div>

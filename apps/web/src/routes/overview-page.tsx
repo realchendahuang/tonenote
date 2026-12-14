@@ -1,6 +1,4 @@
 import {
-  TONE_ENTER_TRANSITION,
-  TONE_EXIT_TRANSITION,
   TONE_INSTANT_TRANSITION,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_SNAPPY,
@@ -9,807 +7,860 @@ import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
-import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
-import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
-import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
-import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
-import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
-import {
-  ToneStatefulButton,
-  type ToneStatefulButtonStatus,
-} from "@registry/systems/brands/tone/modules/ui/stateful-button";
-import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { Link } from "@tanstack/react-router";
-import {
-  TONE_ACCENT_PRESETS,
-  TONE_BRAND_HOUSE,
-  TONE_CANVAS_PRESETS,
-  type Locale,
-} from "@tonenote/core";
-import { ArrowUpRight } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
-import { SiteCopyButton, SiteInstallCommand } from "@/components/site/code";
-import { FrameSection, column } from "@/components/site/frame";
-import { getLocalizedAiRoute } from "@/lib/locale-url";
+import { GeometryScene } from "@/components/home/scene-geometry";
+import {
+  type HomeSceneProps,
+  SCENE_CATALOG,
+  type SceneId,
+  SILKY_EASE,
+} from "@/components/home/scene-kit";
+import { column } from "@/components/site/frame";
 import { useGallery } from "@/state/gallery-store";
 
-const SITE_ORIGIN = TONE_BRAND_HOUSE.siteUrl;
-const BASE_REGISTRY_URL = `${SITE_ORIGIN}/r/tone/base.json`;
-const SKILL_INSTALL_CMD = `curl -fsSL ${SITE_ORIGIN}/skill/install.sh | sh`;
+const loadFoundationsScenes = () => import("@/components/home/scenes-foundations");
+const loadControlsScenes = () => import("@/components/home/scenes-controls");
+const loadFluidScenes = () => import("@/components/home/scenes-fluid");
+const loadSystemsScenes = () => import("@/components/home/scenes-systems");
 
-type ShowcaseDensity = "compact" | "default" | "spacious";
-type AiSkillMethod = "curl" | "skills" | "cli";
-type ApprovalState = "pending" | "approved" | "declined";
+const LazyColorScene = React.lazy(() =>
+  loadFoundationsScenes().then((m) => ({ default: m.ColorScene }))
+);
+const LazyTypographyScene = React.lazy(() =>
+  loadFoundationsScenes().then((m) => ({ default: m.TypographyScene }))
+);
+const LazyMaterialScene = React.lazy(() =>
+  loadFoundationsScenes().then((m) => ({ default: m.MaterialScene }))
+);
+const LazyElevationScene = React.lazy(() =>
+  loadFoundationsScenes().then((m) => ({ default: m.ElevationScene }))
+);
 
-interface ChecklistItem {
-  readonly id: string;
-  readonly en: string;
-  readonly zh: string;
-  readonly initialChecked: boolean;
+const LazyIconsScene = React.lazy(() =>
+  loadControlsScenes().then((m) => ({ default: m.IconsScene }))
+);
+const LazyInstrumentsScene = React.lazy(() =>
+  loadControlsScenes().then((m) => ({ default: m.InstrumentsScene }))
+);
+const LazyTactileScene = React.lazy(() =>
+  loadControlsScenes().then((m) => ({ default: m.TactileScene }))
+);
+const LazyKeypadScene = React.lazy(() =>
+  loadControlsScenes().then((m) => ({ default: m.KeypadScene }))
+);
+const LazyInputsScene = React.lazy(() =>
+  loadControlsScenes().then((m) => ({ default: m.InputsScene }))
+);
+
+const LazyFluidDockScene = React.lazy(() =>
+  loadFluidScenes().then((m) => ({ default: m.FluidDockScene }))
+);
+const LazyFluidTrayScene = React.lazy(() =>
+  loadFluidScenes().then((m) => ({ default: m.FluidTrayScene }))
+);
+const LazySpatialScene = React.lazy(() =>
+  loadFluidScenes().then((m) => ({ default: m.SpatialScene }))
+);
+const LazyGesturesScene = React.lazy(() =>
+  loadFluidScenes().then((m) => ({ default: m.GesturesScene }))
+);
+
+const LazyChartsScene = React.lazy(() =>
+  loadSystemsScenes().then((m) => ({ default: m.ChartsScene }))
+);
+const LazyTelemetryScene = React.lazy(() =>
+  loadSystemsScenes().then((m) => ({ default: m.TelemetryScene }))
+);
+const LazyAiGovernanceScene = React.lazy(() =>
+  loadSystemsScenes().then((m) => ({ default: m.AiGovernanceScene }))
+);
+const LazyAiWorkbenchScene = React.lazy(() =>
+  loadSystemsScenes().then((m) => ({ default: m.AiWorkbenchScene }))
+);
+
+function preloadSceneByIndex(idx: number): void {
+  const entry = SCENE_CATALOG[idx];
+  if (!entry || entry.id === "geometry") return;
+  switch (entry.act) {
+    case 1:
+      void loadFoundationsScenes();
+      break;
+    case 2:
+      void loadControlsScenes();
+      break;
+    case 3:
+      void loadFluidScenes();
+      break;
+    case 4:
+      void loadSystemsScenes();
+      break;
+  }
 }
 
-const RELEASE_CHECKLIST: readonly ChecklistItem[] = [
-  {
-    id: "contrast",
-    en: "Verify dark ink AA contrast",
-    zh: "核验深色模式对比度",
-    initialChecked: true,
-  },
-  {
-    id: "pin-col",
-    en: "Pin virtualized table ID column",
-    zh: "固定数据表首列",
-    initialChecked: true,
-  },
-  {
-    id: "canary",
-    en: "Publish hkg-01 canary build",
-    zh: "发布 hkg-01 灰度版本",
-    initialChecked: false,
-  },
-  {
-    id: "skill",
-    en: "Sync Agent Skill manifest",
-    zh: "同步 Agent Skill 清单",
-    initialChecked: false,
-  },
-] as const;
+const SCENE_COMPONENTS: Record<SceneId, React.ComponentType<HomeSceneProps>> = {
+  geometry: GeometryScene,
+  color: LazyColorScene,
+  typography: LazyTypographyScene,
+  material: LazyMaterialScene,
+  elevation: LazyElevationScene,
+  icons: LazyIconsScene,
+  instruments: LazyInstrumentsScene,
+  tactile: LazyTactileScene,
+  keypad: LazyKeypadScene,
+  inputs: LazyInputsScene,
+  "fluid-dock": LazyFluidDockScene,
+  "fluid-tray": LazyFluidTrayScene,
+  spatial: LazySpatialScene,
+  gestures: LazyGesturesScene,
+  charts: LazyChartsScene,
+  telemetry: LazyTelemetryScene,
+  "ai-governance": LazyAiGovernanceScene,
+  "ai-workbench": LazyAiWorkbenchScene,
+};
 
-const AI_ENDPOINTS = [
-  { zh: "Skill 说明", en: "Agent Skill", path: "/packs/tone/SKILL.md" },
-  { zh: "组件索引", en: "Component Index", path: "/r/tone/llms.txt" },
-  { zh: "设计规范", en: "Design Guide", path: "/packs/tone/DESIGN.md" },
-] as const;
+const SCENE_HASH_ALIASES: Record<string, SceneId> = {
+  fluid: "fluid-dock",
+  approval: "ai-governance",
+  ai: "ai-workbench",
+  precision: "spatial",
+};
 
-const LATENCY_POINTS = [84, 79, 72, 66, 58, 52, 47, 43, 41, 39] as const;
+const SILKY_SCENE_SPRING = {
+  type: "spring" as const,
+  stiffness: 175,
+  damping: 27,
+  mass: 0.94,
+};
 
-function MinimalLatencySparkline() {
-  const width = 352;
-  const height = 56;
-  const padX = 4;
-  const padY = 6;
-  const min = 32;
-  const max = 90;
-  const stepX = (width - padX * 2) / (LATENCY_POINTS.length - 1);
+interface DeckState {
+  index: number;
+  beat: number;
+  direction: 1 | -1;
+}
 
-  const coords = LATENCY_POINTS.map((v, i) => {
-    const x = padX + i * stepX;
-    const y = padY + ((max - v) / (max - min)) * (height - padY * 2);
-    return { x, y };
-  });
+function resolveSceneFromHash(rawHash: string): number {
+  const hash = rawHash.replace(/^#/, "");
+  if (hash === "start") return SCENE_CATALOG.length - 1;
+  const canonicalId = SCENE_HASH_ALIASES[hash] ?? hash;
+  const idx = SCENE_CATALOG.findIndex((scene) => scene.id === canonicalId);
+  return idx >= 0 ? idx : 0;
+}
 
-  const linePath = coords
-    .map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
-    .join(" ");
-  const first = coords[0]!;
-  const last = coords[coords.length - 1]!;
-  const areaPath = `${linePath} L${last.x.toFixed(1)},${height} L${first.x.toFixed(1)},${height} Z`;
+function resolveInitialScene(): number {
+  if (typeof window === "undefined") return 0;
+  return resolveSceneFromHash(window.location.hash);
+}
 
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      fill="none"
-      aria-hidden="true"
-      className="h-14 w-full overflow-visible"
-    >
-      <defs>
-        <linearGradient id="tone-home-spark" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--tone-accent)" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="var(--tone-accent)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={areaPath} fill="url(#tone-home-spark)" />
-      <path
-        d={linePath}
-        stroke="var(--tone-accent)"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx={last.x} cy={last.y} r="3.5" fill="var(--tone-accent)" />
-    </svg>
+function isEditableOrInteractiveArrowTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return Boolean(
+    target.closest(
+      '[role="slider"], [role="tablist"], [role="listbox"], [role="grid"], [role="radiogroup"]'
+    )
   );
 }
 
-function AiSkillCommandCard({ locale }: { locale: Locale }) {
-  const [method, setMethod] = React.useState<AiSkillMethod>("curl");
-  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
+function findScrollableVerticalAncestor(
+  target: EventTarget | null,
+  boundary: HTMLElement
+): HTMLElement | null {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== boundary) {
+    if (node.scrollHeight > node.clientHeight + 2) {
+      const oy = window.getComputedStyle(node).overflowY;
+      if (oy === "auto" || oy === "scroll") {
+        return node;
+      }
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
 
-  const commands: Record<AiSkillMethod, string> = {
-    curl: SKILL_INSTALL_CMD,
-    skills: `npx skills add ${SITE_ORIGIN}`,
-    cli: "npx @tonenote/cli skill install --global",
-  };
-  const activeCmd = commands[method];
-
-  const tabs: readonly { id: AiSkillMethod; label: string }[] = [
-    { id: "curl", label: "curl" },
-    { id: "skills", label: "skills" },
-    { id: "cli", label: "cli" },
-  ];
-
+function SceneLoadingFallback() {
   return (
-    <div className="min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-      <div className="flex h-10 items-center gap-1 border-b border-[var(--tone-border)] pr-1.5 pl-2">
-        <LayoutGroup id={`overview-ai-skill-${groupId}`}>
-          <div
-            role="tablist"
-            aria-label={locale === "zh" ? "AI Skill 安装方式" : "AI skill install method"}
-            className="inline-flex items-center gap-0.5"
-          >
-            {tabs.map((tab) => {
-              const active = tab.id === method;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setMethod(tab.id)}
-                  className={`tone-focus tone-pressable relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] px-2 font-mono text-[length:var(--tone-text-sm)] ${
-                    active
-                      ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="overview-ai-skill-pill"
-                      transition={pillTransition}
-                      style={{ borderRadius: 6 }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-stage)]"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </LayoutGroup>
-        <SiteCopyButton text={activeCmd} locale={locale} className="ml-auto" />
-      </div>
-      <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
-        <span
-          aria-hidden="true"
-          className="font-mono text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] select-none"
-        >
-          $
-        </span>
-        <code className="min-w-0 flex-1 font-mono text-[length:var(--tone-text-caption)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
-          {activeCmd}
-        </code>
-      </div>
+    <div className="flex min-h-[320px] w-full items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="tone-spinner size-4 rounded-full border-[1.5px] border-[var(--tone-border-strong)] border-t-[var(--tone-accent)]"
+      />
     </div>
   );
 }
+function isTouchSwipeBlockedTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return Boolean(target.closest("[data-no-scene-swipe]"));
+}
 
 export function OverviewPage() {
-  const { locale, mode, themeConfig, derivedTheme, updateThemeConfig, previewThemeConfig } =
-    useGallery();
+  const { locale } = useGallery();
   const isZh = locale === "zh";
-  const isDark = mode === "dark";
-
   const motionMode = useToneMotionMode();
-  const [density, setDensity] = React.useState<ShowcaseDensity>("default");
-  const [projectName, setProjectName] = React.useState("Tone Studio");
-  const [rollout, setRollout] = React.useState(65);
-  const [strictContrast, setStrictContrast] = React.useState(true);
-  const [quietAlerts, setQuietAlerts] = React.useState(false);
-  const [saveStatus, setSaveStatus] = React.useState<ToneStatefulButtonStatus>("idle");
-  const [approval, setApproval] = React.useState<ApprovalState>("pending");
-  const [checkedMap, setCheckedMap] = React.useState<Record<string, boolean>>(() =>
-    Object.fromEntries(RELEASE_CHECKLIST.map((item) => [item.id, item.initialChecked]))
-  );
+  const indicatorTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
 
-  const previewTimerRef = React.useRef<number | null>(null);
-  const saveTimerRef = React.useRef<number | null>(null);
-  const saveDoneTimerRef = React.useRef<number | null>(null);
+  const [deckState, setDeckState] = React.useState<DeckState>(() => ({
+    index: resolveInitialScene(),
+    beat: 0,
+    direction: 1,
+  }));
+  const [touchRubberY, setTouchRubberY] = React.useState(0);
+  const activeIdx = deckState.index;
+  const activeBeat = deckState.beat;
+  const direction = deckState.direction;
+
+  const deckRef = React.useRef<HTMLElement | null>(null);
+  const railRef = React.useRef<HTMLElement | null>(null);
+  const deckStateRef = React.useRef(deckState);
+  deckStateRef.current = deckState;
+
+  // Inertia-proof damped wheel stepper refs
+  const lockedUntilRef = React.useRef(0);
+  const wheelAccRef = React.useRef(0);
+  const lastWheelTsRef = React.useRef(0);
+  const lastAbsDeltaRef = React.useRef(0);
+  const tailGuardActiveRef = React.useRef(false);
+
+  // Directional intent-locked touch gesture state (prevents accidental slider/button misclicks)
+  const touchGestureRef = React.useRef<{
+    startX: number;
+    startY: number;
+    startTs: number;
+    lock: "none" | "vertical" | "horizontal";
+    blocked: boolean;
+  } | null>(null);
+  const suppressNextClickUntilRef = React.useRef(0);
+  const railScrubPointerIdRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
-    document.title = isZh ? "Tone UI — 简约不简单" : "Tone UI — Simple, Not Simplistic";
-  }, [isZh]);
+    document.title = "Tone UI";
+  }, []);
 
-  React.useEffect(() => {
-    return () => {
-      if (previewTimerRef.current !== null) window.clearTimeout(previewTimerRef.current);
-      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
-      if (saveDoneTimerRef.current !== null) window.clearTimeout(saveDoneTimerRef.current);
-      previewThemeConfig(null);
-    };
-  }, [previewThemeConfig]);
+  const goToScene = React.useCallback((nextIndex: number, nextBeat = 0) => {
+    const clampedIdx = Math.max(0, Math.min(SCENE_CATALOG.length - 1, nextIndex));
+    const maxBeat = SCENE_CATALOG[clampedIdx]!.beats - 1;
+    const clampedBeat = Math.max(0, Math.min(maxBeat, nextBeat));
+    setDeckState((prev) => {
+      if (clampedIdx === prev.index && clampedBeat === prev.beat) return prev;
+      const forward =
+        clampedIdx > prev.index || (clampedIdx === prev.index && clampedBeat > prev.beat);
+      return {
+        index: clampedIdx,
+        beat: clampedBeat,
+        direction: forward ? 1 : -1,
+      };
+    });
+  }, []);
 
-  const scheduleAccentPreview = React.useCallback(
-    (accentId: string) => {
-      if (previewTimerRef.current !== null) window.clearTimeout(previewTimerRef.current);
-      previewTimerRef.current = window.setTimeout(() => {
-        previewThemeConfig({ accent: accentId });
-        previewTimerRef.current = null;
-      }, 40);
+  const stepDeck = React.useCallback((delta: 1 | -1): "beat" | "scene" | false => {
+    const cur = deckStateRef.current;
+    const curBeats = SCENE_CATALOG[cur.index]!.beats;
+
+    if (delta === 1) {
+      if (cur.beat < curBeats - 1) {
+        setDeckState({ index: cur.index, beat: cur.beat + 1, direction: 1 });
+        return "beat";
+      }
+      if (cur.index < SCENE_CATALOG.length - 1) {
+        setDeckState({ index: cur.index + 1, beat: 0, direction: 1 });
+        return "scene";
+      }
+      return false;
+    }
+
+    if (cur.beat > 0) {
+      setDeckState({ index: cur.index, beat: cur.beat - 1, direction: -1 });
+      return "beat";
+    }
+    if (cur.index > 0) {
+      const prevIdx = cur.index - 1;
+      const prevLastBeat = SCENE_CATALOG[prevIdx]!.beats - 1;
+      setDeckState({ index: prevIdx, beat: prevLastBeat, direction: -1 });
+      return "scene";
+    }
+    return false;
+  }, []);
+
+  const stepWholeScene = React.useCallback(
+    (delta: 1 | -1) => {
+      const next = deckStateRef.current.index + delta;
+      if (next < 0 || next >= SCENE_CATALOG.length) return false;
+      goToScene(next, 0);
+      return true;
     },
-    [previewThemeConfig]
+    [goToScene]
   );
 
-  const clearAccentPreview = React.useCallback(() => {
-    if (previewTimerRef.current !== null) {
-      window.clearTimeout(previewTimerRef.current);
-      previewTimerRef.current = null;
-    }
-    previewThemeConfig(null);
-  }, [previewThemeConfig]);
-
-  const handleSave = () => {
-    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
-    if (saveDoneTimerRef.current !== null) window.clearTimeout(saveDoneTimerRef.current);
-    setSaveStatus("loading");
-    saveTimerRef.current = window.setTimeout(() => {
-      setSaveStatus("success");
-      saveDoneTimerRef.current = window.setTimeout(() => setSaveStatus("idle"), 1800);
-    }, 380);
-  };
-
-  const toggleChecklist = (id: string, next: boolean) => {
-    setCheckedMap((prev) => ({ ...prev, [id]: next }));
-  };
-
-  const { themeRegistryUrl, customThemeCommand } = React.useMemo(() => {
-    const staticPresets = new Set([
-      "obsidian",
-      "terracotta",
-      "cobalt",
-      "forest",
-      "indigo",
-      "crimson",
-    ]);
-    if (themeConfig.canvas === "sand" && staticPresets.has(themeConfig.accent)) {
-      const url =
-        themeConfig.accent === TONE_BRAND_HOUSE.defaultAccent
-          ? `${SITE_ORIGIN}/r/tone/theme.json`
-          : `${SITE_ORIGIN}/r/tone/themes/${themeConfig.accent}.json`;
-      return { themeRegistryUrl: url, customThemeCommand: undefined };
-    }
-    const accentArg = themeConfig.accent.startsWith("#")
-      ? `"${themeConfig.accent}"`
-      : themeConfig.accent;
-    const canvasFlag = themeConfig.canvas !== "sand" ? ` --canvas ${themeConfig.canvas}` : "";
-    return {
-      themeRegistryUrl: `${SITE_ORIGIN}/r/tone/theme.json`,
-      customThemeCommand: `node ~/.agents/skills/tone-ui/scripts/tone.mjs theme --accent ${accentArg}${canvasFlag} --out src/styles/tone-theme.css`,
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onHashChange = () => {
+      const idx = resolveSceneFromHash(window.location.hash);
+      goToScene(idx, 0);
     };
-  }, [themeConfig.accent, themeConfig.canvas]);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [goToScene]);
 
-  const activeCanvasPreset =
-    TONE_CANVAS_PRESETS.find((c) => c.id === themeConfig.canvas) ?? TONE_CANVAS_PRESETS[0];
-  const activeAccentPreset = TONE_ACCENT_PRESETS.find((p) => p.id === derivedTheme.presetId);
-  const activeContrast = isDark ? derivedTheme.wcag.darkInk : derivedTheme.wcag.lightInk;
-  const activeContrastLevel = activeContrast.passesAAA ? "AAA" : "AA";
-  const completedCount = RELEASE_CHECKLIST.filter((item) => checkedMap[item.id]).length;
-  const edgeLatencyMs = Math.round(52 - rollout * 0.2);
-  const subtleEnterTransition =
-    motionMode === "instant"
-      ? TONE_INSTANT_TRANSITION
-      : motionMode === "reduced"
-        ? TONE_REDUCED_TRANSITION
-        : TONE_ENTER_TRANSITION;
-  const subtleExitTransition =
-    motionMode === "instant"
-      ? TONE_INSTANT_TRANSITION
-      : motionMode === "reduced"
-        ? TONE_REDUCED_TRANSITION
-        : TONE_EXIT_TRANSITION;
+  // Damped beat-by-beat & scene-by-scene wheel/trackpad choreography
+  React.useEffect(() => {
+    const el = deckRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      if (e.target instanceof HTMLElement && e.target.closest("[data-no-scene-wheel]")) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+
+      const deltaY = e.deltaY;
+      if (Math.abs(deltaY) < 1) return;
+
+      // Allow native scrolling when an inner stage container overflows (short viewports or 150-200% zoom)
+      const scrollable = findScrollableVerticalAncestor(e.target, el);
+      if (scrollable) {
+        const atTop = scrollable.scrollTop <= 2;
+        const atBottom =
+          scrollable.scrollTop + scrollable.clientHeight >= scrollable.scrollHeight - 2;
+        if ((deltaY > 0 && !atBottom) || (deltaY < 0 && !atTop)) {
+          return;
+        }
+      }
+
+      e.preventDefault();
+
+      const cur = deckStateRef.current;
+      const maxBeat = SCENE_CATALOG[cur.index]!.beats - 1;
+      if (deltaY > 0 && cur.index >= SCENE_CATALOG.length - 1 && cur.beat >= maxBeat) return;
+      if (deltaY < 0 && cur.index <= 0 && cur.beat <= 0) return;
+
+      const now = performance.now();
+      const dt = now - lastWheelTsRef.current;
+      const absDelta = Math.abs(deltaY);
+
+      if (dt > 125) {
+        wheelAccRef.current = 0;
+        tailGuardActiveRef.current = false;
+      }
+
+      if (now < lockedUntilRef.current) {
+        lastWheelTsRef.current = now;
+        lastAbsDeltaRef.current = absDelta;
+        tailGuardActiveRef.current = true;
+        return;
+      }
+
+      if (tailGuardActiveRef.current) {
+        if (dt < 80 && absDelta <= lastAbsDeltaRef.current * 1.15) {
+          lastWheelTsRef.current = now;
+          lastAbsDeltaRef.current = absDelta;
+          return;
+        }
+        tailGuardActiveRef.current = false;
+        wheelAccRef.current = 0;
+      }
+
+      lastWheelTsRef.current = now;
+      lastAbsDeltaRef.current = absDelta;
+      wheelAccRef.current += deltaY;
+
+      if (Math.abs(wheelAccRef.current) >= 24) {
+        const dir: 1 | -1 = wheelAccRef.current > 0 ? 1 : -1;
+        wheelAccRef.current = 0;
+        const kind = stepDeck(dir);
+        if (kind) {
+          lockedUntilRef.current = now + (kind === "beat" ? 340 : 480);
+          tailGuardActiveRef.current = true;
+        }
+      }
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [stepDeck]);
+
+  // Directional intent-locked touch swipe (non-passive touchmove suppresses Safari pull-to-refresh
+  // & accidental clicks on center widgets once vertical swipe intent is locked)
+  React.useEffect(() => {
+    const el = deckRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        touchGestureRef.current = null;
+        return;
+      }
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+        touchGestureRef.current = null;
+        return;
+      }
+      const touch = e.touches[0]!;
+      touchGestureRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        startTs: performance.now(),
+        lock: "none",
+        blocked: isTouchSwipeBlockedTarget(e.target),
+      };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const g = touchGestureRef.current;
+      if (!g || g.blocked || e.touches.length !== 1) return;
+      const touch = e.touches[0]!;
+      const dx = touch.clientX - g.startX;
+      const dy = touch.clientY - g.startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (g.lock === "none") {
+        if (absX < 10 && absY < 10) return;
+        if (absY >= absX * 1.2) {
+          g.lock = "vertical";
+        } else {
+          g.lock = "horizontal";
+          return;
+        }
+      }
+
+      if (g.lock === "vertical") {
+        if (e.cancelable) e.preventDefault();
+        // Damped physical follow (max ±26px) so thumb feels immediate silky response
+        const damped = Math.max(-26, Math.min(26, dy * 0.22));
+        setTouchRubberY(damped);
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const g = touchGestureRef.current;
+      touchGestureRef.current = null;
+      setTouchRubberY(0);
+      if (!g || g.blocked || g.lock !== "vertical") return;
+
+      const touch = e.changedTouches[0];
+      if (!touch) return;
+      const dy = touch.clientY - g.startY;
+      const dt = Math.max(16, performance.now() - g.startTs);
+      const velocity = Math.abs(dy) / dt;
+
+      if (Math.abs(dy) >= 34 || (Math.abs(dy) >= 20 && velocity > 0.35)) {
+        suppressNextClickUntilRef.current = Date.now() + 260;
+        const dir: 1 | -1 = dy < 0 ? 1 : -1;
+        stepDeck(dir);
+      }
+    };
+
+    const onTouchCancel = () => {
+      touchGestureRef.current = null;
+      setTouchRubberY(0);
+    };
+
+    const onCaptureClick = (e: MouseEvent) => {
+      if (Date.now() < suppressNextClickUntilRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchCancel, { passive: true });
+    el.addEventListener("click", onCaptureClick, true);
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchCancel);
+      el.removeEventListener("click", onCaptureClick, true);
+    };
+  }, [stepDeck]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      const isPageKey = e.key === "PageDown" || e.key === "PageUp";
+      if (!isPageKey && isEditableOrInteractiveArrowTarget(e.target)) return;
+      if (
+        isPageKey &&
+        e.target instanceof HTMLElement &&
+        (e.target.isContentEditable ||
+          e.target.tagName === "INPUT" ||
+          e.target.tagName === "TEXTAREA" ||
+          e.target.tagName === "SELECT")
+      ) {
+        return;
+      }
+
+      if (e.key === "ArrowDown" || e.key === "PageDown") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          stepWholeScene(1);
+        } else {
+          stepDeck(1);
+        }
+      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+        e.preventDefault();
+        if (e.shiftKey) {
+          stepWholeScene(-1);
+        } else {
+          stepDeck(-1);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [stepDeck, stepWholeScene]);
+
+  // Right-edge vertical thumb scrubber (exact button-rect hit-test handles act gaps & non-uniform active tick)
+  const scrubRailToClientY = React.useCallback(
+    (clientY: number) => {
+      const rail = railRef.current;
+      if (!rail) return;
+      const buttons = rail.querySelectorAll<HTMLButtonElement>("button[data-rail-index]");
+      if (buttons.length === 0) return;
+
+      let matchedIdx = -1;
+      let nearestIdx = 0;
+      let minDist = Number.POSITIVE_INFINITY;
+
+      for (let i = 0; i < buttons.length; i++) {
+        const button = buttons[i]!;
+        const rect = button.getBoundingClientRect();
+        const rawIdx = Number(button.dataset.railIndex);
+        const sceneIdx = Number.isInteger(rawIdx) ? rawIdx : i;
+        if (clientY >= rect.top && clientY <= rect.bottom) {
+          matchedIdx = sceneIdx;
+          break;
+        }
+        const centerY = (rect.top + rect.bottom) / 2;
+        const dist = Math.abs(clientY - centerY);
+        if (dist < minDist) {
+          minDist = dist;
+          nearestIdx = sceneIdx;
+        }
+      }
+
+      const idx = matchedIdx >= 0 ? matchedIdx : nearestIdx;
+      if (idx !== deckStateRef.current.index) {
+        goToScene(idx, 0);
+      }
+    },
+    [goToScene]
+  );
+
+  const onRailPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    railScrubPointerIdRef.current = e.pointerId;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer capture issues.
+    }
+    const targetButton =
+      e.target instanceof HTMLElement
+        ? e.target.closest<HTMLButtonElement>("button[data-rail-index]")
+        : null;
+    if (targetButton) {
+      const parsed = Number(targetButton.dataset.railIndex);
+      if (Number.isInteger(parsed) && parsed >= 0 && parsed < SCENE_CATALOG.length) {
+        if (parsed !== deckStateRef.current.index) {
+          goToScene(parsed, 0);
+        }
+        return;
+      }
+    }
+    scrubRailToClientY(e.clientY);
+  };
+
+  const onRailPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (railScrubPointerIdRef.current !== e.pointerId) return;
+    scrubRailToClientY(e.clientY);
+  };
+
+  const onRailPointerEnd = (e: React.PointerEvent<HTMLElement>) => {
+    if (railScrubPointerIdRef.current !== e.pointerId) return;
+    railScrubPointerIdRef.current = null;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore synthetic pointer capture issues.
+    }
+  };
+
+  const sceneVariants = React.useMemo(
+    () => ({
+      enter: (dir: 1 | -1) =>
+        motionMode === "normal"
+          ? { opacity: 0, y: dir > 0 ? 64 : -64, scale: 0.968 }
+          : { opacity: 0, y: 0, scale: 1 },
+      center: { opacity: 1, y: 0, scale: 1 },
+      exit: (dir: 1 | -1) =>
+        motionMode === "normal"
+          ? {
+              opacity: 0,
+              y: dir > 0 ? -48 : 48,
+              scale: 0.976,
+              transition: { duration: 0.36, ease: SILKY_EASE },
+            }
+          : {
+              opacity: 0,
+              y: 0,
+              scale: 1,
+              transition:
+                motionMode === "instant" ? TONE_INSTANT_TRANSITION : TONE_REDUCED_TRANSITION,
+            },
+    }),
+    [motionMode]
+  );
+
+  const sceneEnterTransition = React.useMemo(() => {
+    if (motionMode === "instant") return TONE_INSTANT_TRANSITION;
+    if (motionMode === "reduced") return TONE_REDUCED_TRANSITION;
+    return {
+      opacity: { duration: 0.34, ease: SILKY_EASE },
+      y: SILKY_SCENE_SPRING,
+      scale: SILKY_SCENE_SPRING,
+    };
+  }, [motionMode]);
+
+  const activeScene = SCENE_CATALOG[activeIdx]!;
+  const activeSceneId = activeScene.id;
+  const activeSceneBeats = activeScene.beats;
+  const ActiveScene = SCENE_COMPONENTS[activeSceneId];
+  const sceneNum = activeIdx + 1;
+  const atStart = activeIdx === 0 && activeBeat === 0;
+  const atEnd = activeIdx === SCENE_CATALOG.length - 1 && activeBeat === activeSceneBeats - 1;
+  const sceneProps = { locale, beat: activeBeat, direction } as const;
+
+  React.useEffect(() => {
+    preloadSceneByIndex(activeIdx + 1);
+  }, [activeIdx]);
 
   return (
-    <main className="tone-vt-main">
-      {/* ── Section 1: Calm Hero + Serene 3-Column Interactive Showcase ── */}
-      <section className="relative w-full">
+    <main className="tone-vt-main flex flex-1 flex-col">
+      {activeIdx !== 0 ? <h1 className="sr-only">Tone UI</h1> : null}
+      {/* ── Full-Viewport 18-Scene Kinetic Beat Exhibition Deck ── */}
+      <section
+        ref={deckRef}
+        id={activeSceneId}
+        data-scene-act={activeScene.act}
+        data-scene-index={activeIdx}
+        data-scene-beat={activeBeat}
+        aria-roledescription={isZh ? "展陈画廊" : "Exhibition deck"}
+        aria-label={isZh ? "Tone UI 展陈" : "Tone UI exhibition"}
+        className="relative flex w-full flex-1 flex-col"
+      >
         <div
-          className={`${column} bg-[var(--tone-bg)] px-6 pt-14 pb-16 sm:px-10 sm:pt-18 sm:pb-20`}
+          className={`${column} relative flex h-[calc(100dvh-64px)] flex-col overflow-hidden bg-[var(--tone-bg)]`}
         >
-          {/* Centered Restrained Headline + Single Copyable Install Pill */}
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h1 className="tone-display-heading text-[34px] text-[var(--tone-ink)] sm:text-[46px]">
-              {isZh ? "简约不简单" : "Simple, not simplistic."}
-            </h1>
+          {/* Centered Single-Scene Stage with Silky Critically-Damped Choreography */}
+          <div className="relative min-h-0 flex-1 overflow-hidden">
+            <motion.div
+              animate={{ y: motionMode === "normal" ? touchRubberY : 0 }}
+              transition={touchRubberY !== 0 ? TONE_INSTANT_TRANSITION : indicatorTransition}
+              className="relative h-full w-full"
+            >
+              <AnimatePresence initial={false} custom={direction}>
+                <motion.div
+                  key={activeSceneId}
+                  custom={direction}
+                  variants={sceneVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={sceneEnterTransition}
+                  className="tone-no-scrollbar absolute inset-0 flex items-center justify-center overflow-y-auto py-3 pr-7 pl-4 sm:px-14 sm:py-8"
+                >
+                  <div className="w-full max-w-[1120px]">
+                    <React.Suspense fallback={<SceneLoadingFallback />}>
+                      <ActiveScene {...sceneProps} />
+                    </React.Suspense>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
 
-            <div className="mt-6 flex max-w-full items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1.5 pr-1.5 pl-4">
-              <span
-                aria-hidden="true"
-                className="font-mono text-[13.5px] text-[var(--tone-ink-muted)] select-none"
-              >
-                $
-              </span>
-              <code className="tone-no-scrollbar min-w-0 overflow-x-auto font-mono text-[13.5px] whitespace-nowrap text-[var(--tone-ink)]">
-                {SKILL_INSTALL_CMD}
-              </code>
-              <SiteCopyButton text={SKILL_INSTALL_CMD} locale={locale} className="shrink-0" />
-            </div>
-          </div>
-
-          {/* 3-Column Serene Product Grid (1 Border Depth · Zero Nested Toolbars · Zero Scrollbars) */}
-          <div
-            data-tone-density={density}
-            className="mt-12 grid grid-cols-1 gap-5 sm:mt-14 lg:grid-cols-3 lg:items-stretch"
-          >
-            {/* Column 1: Workspace Controls (Live Density + Tactile Inputs) */}
-            <div className="flex flex-col justify-between gap-6 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {isZh ? "工作区" : "Workspace"}
-                  </span>
-                  <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                    {density === "compact" ? "30px" : density === "spacious" ? "44px" : "36px"}
-                  </span>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="home-project-name"
-                    className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]"
+            {/* Right-Edge Precision 18-Tick 4-Act Vernier Rail (Touch-Scrubbable on Mobile & Desktop) */}
+            <nav
+              ref={railRef}
+              data-no-scene-swipe=""
+              aria-label={isZh ? "展景切换" : "Scene navigation"}
+              onPointerDown={onRailPointerDown}
+              onPointerMove={onRailPointerMove}
+              onPointerUp={onRailPointerEnd}
+              onPointerCancel={onRailPointerEnd}
+              className="absolute top-1/2 right-1 z-10 flex -translate-y-1/2 touch-none flex-col items-center select-none sm:right-4"
+            >
+              {SCENE_CATALOG.map((scene, idx) => {
+                const active = idx === activeIdx;
+                const prevAct = idx > 0 ? SCENE_CATALOG[idx - 1]!.act : scene.act;
+                const hasActGap = scene.act !== prevAct;
+                const label = isZh ? scene.labelZh : scene.labelEn;
+                const fillRatio = active ? (activeBeat + 1) / scene.beats : 0;
+                return (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    data-rail-index={idx}
+                    aria-label={label}
+                    aria-current={active ? "step" : undefined}
+                    onPointerEnter={() => preloadSceneByIndex(idx)}
+                    onFocus={() => preloadSceneByIndex(idx)}
+                    onClick={() => goToScene(idx, 0)}
+                    className={`tone-focus group inline-flex w-5 cursor-pointer items-center justify-center rounded-full py-[3px] sm:w-6${
+                      hasActGap ? " mt-2" : ""
+                    }`}
                   >
-                    {isZh ? "项目名称" : "Project"}
-                  </label>
-                  <ToneInput
-                    id="home-project-name"
-                    value={projectName}
-                    onChange={(e) => setProjectName(e.target.value)}
-                  />
-                </div>
+                    <motion.span
+                      initial={false}
+                      animate={{ height: active ? 20 : 4 }}
+                      transition={indicatorTransition}
+                      className={`relative block w-[3px] overflow-hidden rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
+                        active
+                          ? "h-[20px] bg-[var(--tone-border-strong)]"
+                          : "h-[4px] bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          initial={false}
+                          animate={{ height: `${Math.round(fillRatio * 100)}%` }}
+                          transition={indicatorTransition}
+                          className="absolute inset-x-0 top-0 rounded-full bg-[var(--tone-ink)]"
+                        />
+                      )}
+                    </motion.span>
+                  </button>
+                );
+              })}
+            </nav>
 
-                <div className="space-y-1.5">
-                  <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                    {isZh ? "信息密度" : "Density"}
-                  </span>
-                  <ToneSegmentedControl<ShowcaseDensity>
-                    ariaLabel={isZh ? "信息密度" : "Information density"}
-                    size="sm"
-                    fullWidth
-                    value={density}
-                    onChange={setDensity}
-                    options={[
-                      { value: "compact", label: isZh ? "紧凑" : "Compact" },
-                      { value: "default", label: isZh ? "标准" : "Default" },
-                      { value: "spacious", label: isZh ? "舒展" : "Spacious" },
-                    ]}
-                  />
-                </div>
-
-                <ToneSlider
-                  label={isZh ? "灰度比例" : "Canary"}
-                  value={rollout}
-                  onValueChange={setRollout}
-                  formatValue={(v) => `${v}%`}
-                />
-
-                <div className="flex flex-col gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
-                  <ToneSwitch
-                    checked={strictContrast}
-                    onCheckedChange={setStrictContrast}
-                    label={isZh ? "强制 WCAG AA 校验" : "Enforce WCAG AA"}
-                  />
-                  <ToneSwitch
-                    checked={quietAlerts}
-                    onCheckedChange={setQuietAlerts}
-                    label={isZh ? "非关键通知不打扰" : "Quiet non-critical alerts"}
-                  />
-                </div>
+            {/* Desktop Whisper-Quiet Floating Vernier Counter + Intra-Scene Beat Detents */}
+            <div className="pointer-events-none absolute bottom-6 left-8 z-10 hidden items-center gap-3 sm:inline-flex">
+              <div className="tone-tabular inline-flex items-baseline gap-1 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                <span className="font-medium text-[var(--tone-ink)]">
+                  {sceneNum < 10 ? "0" : ""}
+                  <ToneRollingNumber value={sceneNum} locale={locale} />
+                </span>
+                <span>/</span>
+                <span>{String(SCENE_CATALOG.length).padStart(2, "0")}</span>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
-                <div className="min-h-[20px] text-[14px] text-[var(--tone-ink-muted)]">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {saveStatus === "success" ? (
-                      <motion.span
-                        key="saved-status"
-                        initial={motionMode === "normal" ? { opacity: 0, y: 3 } : { opacity: 0 }}
-                        animate={{ opacity: 1, y: 0, transition: subtleEnterTransition }}
-                        exit={
-                          motionMode === "normal"
-                            ? { opacity: 0, y: -3, transition: subtleExitTransition }
-                            : { opacity: 0, transition: subtleExitTransition }
-                        }
-                        className="inline-block"
-                      >
-                        {isZh ? "已保存" : "Saved"}
-                      </motion.span>
-                    ) : null}
-                  </AnimatePresence>
-                </div>
-                <ToneStatefulButton
-                  variant="primary"
-                  size="sm"
-                  locale={locale}
-                  status={saveStatus}
-                  idleLabel={isZh ? "保存变更" : "Save"}
-                  loadingLabel={isZh ? "保存中" : "Saving"}
-                  successLabel={isZh ? "已保存" : "Saved"}
-                  onClick={handleSave}
-                />
-              </div>
-            </div>
-
-            {/* Column 2: Live 90/9/1 Accent Palette + Restrained AI Approval */}
-            <div className="flex flex-col gap-5">
-              {/* Brand Accent Card */}
-              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {isZh ? "品牌强调色" : "Accent"}
-                  </span>
-                  <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--tone-accent-ink)]">
-                    {activeContrastLevel} {activeContrast.formatted}
-                  </span>
-                </div>
-
+              {activeSceneBeats > 1 && (
                 <div
                   role="group"
-                  aria-label={isZh ? "品牌强调色" : "Brand accent presets"}
-                  className="mt-5 flex items-center justify-between gap-2"
-                  onPointerLeave={clearAccentPreview}
+                  aria-label={isZh ? "景内节拍" : "Scene beats"}
+                  className="pointer-events-auto inline-flex items-center gap-1.5"
                 >
-                  {TONE_ACCENT_PRESETS.map((preset) => {
-                    const active = derivedTheme.presetId === preset.id;
-                    const swatchColor =
-                      isDark && preset.calibrated?.dark.accent
-                        ? preset.calibrated.dark.accent
-                        : preset.hex;
-                    const presetLabel = isZh ? preset.labelZh : preset.labelEn;
-
+                  {Array.from({ length: activeSceneBeats }, (_, b) => {
+                    const isCurrent = b === activeBeat;
                     return (
                       <button
-                        key={preset.id}
+                        key={b}
                         type="button"
-                        aria-label={presetLabel}
-                        aria-pressed={active}
-                        title={presetLabel}
-                        onPointerEnter={() => scheduleAccentPreview(preset.id)}
-                        onFocus={() => previewThemeConfig({ accent: preset.id })}
-                        onBlur={clearAccentPreview}
-                        onClick={() => {
-                          clearAccentPreview();
-                          updateThemeConfig({ accent: preset.id });
-                        }}
-                        className="tone-touch-target tone-focus inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-transform duration-[var(--tone-dur-micro)] hover:scale-105 active:scale-95"
+                        aria-label={isZh ? `节拍 ${b + 1}` : `Beat ${b + 1}`}
+                        aria-pressed={isCurrent}
+                        onClick={() => goToScene(activeIdx, b)}
+                        className="tone-focus inline-flex h-5 cursor-pointer items-center justify-center rounded-full px-0.5"
                       >
-                        <span
-                          className={`size-6 rounded-full transition-shadow duration-[var(--tone-dur-micro)] ${
-                            active
-                              ? "ring-2 ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
-                              : "ring-1 ring-[var(--tone-border-strong)]"
+                        <motion.span
+                          initial={false}
+                          animate={{ width: isCurrent ? 18 : 5 }}
+                          transition={indicatorTransition}
+                          className={`block h-[3px] rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
+                            isCurrent
+                              ? "bg-[var(--tone-ink)]"
+                              : "bg-[var(--tone-border-strong)] hover:bg-[var(--tone-ink-muted)]"
                           }`}
-                          style={{ backgroundColor: swatchColor }}
                         />
                       </button>
                     );
                   })}
                 </div>
+              )}
+            </div>
+          </div>
 
-                <div className="tone-tabular mt-5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3.5 text-[13px] text-[var(--tone-ink-muted)]">
-                  <span>
-                    {isZh ? activeCanvasPreset.labelZh : activeCanvasPreset.labelEn} ·{" "}
-                    {activeAccentPreset
-                      ? isZh
-                        ? activeAccentPreset.labelZh
-                        : activeAccentPreset.labelEn
-                      : "OKLCH"}
-                  </span>
-                  <span className="font-mono">
-                    {(
-                      (isDark
-                        ? derivedTheme.darkVars["--tone-accent"]
-                        : derivedTheme.lightVars["--tone-accent"]) ?? derivedTheme.accentHex
-                    ).toUpperCase()}
-                  </span>
-                </div>
+          {/* Mobile-Only Dedicated Zero-Misclick Thumb Navigation Bar (Non-Overlapping Flex Row) */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] px-4 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:hidden">
+            <div className="flex items-center gap-3">
+              <div className="tone-tabular inline-flex items-baseline gap-1 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                <span className="font-medium text-[var(--tone-ink)]">
+                  {sceneNum < 10 ? "0" : ""}
+                  <ToneRollingNumber value={sceneNum} locale={locale} />
+                </span>
+                <span>/</span>
+                <span>{String(SCENE_CATALOG.length).padStart(2, "0")}</span>
               </div>
 
-              {/* AI Action Approval Card */}
-              <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                      <span
-                        aria-hidden="true"
-                        className="size-2 rounded-full transition-colors duration-[var(--tone-dur-control)]"
-                        style={{
-                          backgroundColor:
-                            approval === "approved"
-                              ? "var(--tone-success)"
-                              : approval === "declined"
-                                ? "var(--tone-ink-faint)"
-                                : "var(--tone-accent)",
-                        }}
-                      />
-                      <span>{isZh ? "灰度发布审批" : "Canary Approval"}</span>
-                    </span>
-                    <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                      v2.4
-                    </span>
-                  </div>
-
-                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
-                    {isZh
-                      ? "把 sqlite-wal 读写分离补丁推到 hkg-01 节点。"
-                      : "Apply isolated WAL read-pool patch to hkg-01 edge node."}
-                  </p>
-
-                  <dl className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)] text-[14px]">
-                    <div className="flex items-center justify-between py-2.5">
-                      <dt className="text-[var(--tone-ink-muted)]">
-                        {isZh ? "目标流量" : "Traffic"}
-                      </dt>
-                      <dd className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
-                        {rollout}% · hkg-01
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between py-2.5">
-                      <dt className="text-[var(--tone-ink-muted)]">
-                        {isZh ? "回归测试" : "Checks"}
-                      </dt>
-                      <dd className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
-                        26 / 26
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-
-                <div className="min-h-[32px] border-t border-[var(--tone-border-subtle)] pt-4">
-                  <AnimatePresence mode="wait" initial={false}>
-                    {approval === "pending" ? (
-                      <motion.div
-                        key="approval-pending"
-                        initial={motionMode === "normal" ? { opacity: 0, y: 4 } : { opacity: 0 }}
-                        animate={{ opacity: 1, y: 0, transition: subtleEnterTransition }}
-                        exit={
-                          motionMode === "normal"
-                            ? { opacity: 0, y: -4, transition: subtleExitTransition }
-                            : { opacity: 0, transition: subtleExitTransition }
-                        }
-                        className="flex items-center gap-2.5"
+              {activeSceneBeats > 1 && (
+                <div
+                  role="group"
+                  aria-label={isZh ? "景内节拍" : "Scene beats"}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  {Array.from({ length: activeSceneBeats }, (_, b) => {
+                    const isCurrent = b === activeBeat;
+                    return (
+                      <button
+                        key={b}
+                        type="button"
+                        aria-label={isZh ? `节拍 ${b + 1}` : `Beat ${b + 1}`}
+                        aria-pressed={isCurrent}
+                        onClick={() => goToScene(activeIdx, b)}
+                        className="tone-focus inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-1"
                       >
-                        <ToneButton
-                          variant="primary"
-                          size="sm"
-                          onClick={() => setApproval("approved")}
-                        >
-                          {isZh ? "批准" : "Approve"}
-                        </ToneButton>
-                        <ToneButton
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setApproval("declined")}
-                        >
-                          {isZh ? "拒绝" : "Decline"}
-                        </ToneButton>
-                      </motion.div>
-                    ) : (
-                      <motion.div
-                        key={`approval-${approval}`}
-                        initial={motionMode === "normal" ? { opacity: 0, y: 4 } : { opacity: 0 }}
-                        animate={{ opacity: 1, y: 0, transition: subtleEnterTransition }}
-                        exit={
-                          motionMode === "normal"
-                            ? { opacity: 0, y: -4, transition: subtleExitTransition }
-                            : { opacity: 0, transition: subtleExitTransition }
-                        }
-                        className="flex items-center justify-between gap-3 pt-1 text-[14px]"
-                      >
-                        <span className="font-medium text-[var(--tone-ink)]">
-                          {approval === "approved"
-                            ? isZh
-                              ? "已批准"
-                              : "Approved"
-                            : isZh
-                              ? "已拒绝"
-                              : "Declined"}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setApproval("pending")}
-                          className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                        >
-                          {isZh ? "撤销" : "Undo"}
-                        </button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                        <motion.span
+                          initial={false}
+                          animate={{ width: isCurrent ? 18 : 5 }}
+                          transition={indicatorTransition}
+                          className={`block h-[3px] rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
+                            isCurrent ? "bg-[var(--tone-ink)]" : "bg-[var(--tone-border-strong)]"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* Column 3: Latency Metric Sparkline + Release Checklist */}
-            <div className="flex flex-col gap-5">
-              {/* Minimal KPI Card */}
-              <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {isZh ? "边缘 P95 延迟" : "Edge P95 Latency"}
-                  </span>
-                  <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success-ink)]">
-                    −53%
-                  </span>
-                </div>
-                <div className="tone-tabular mt-2.5 font-display text-[32px] leading-none font-semibold tracking-[var(--tone-tracking-display)] text-[var(--tone-ink)]">
-                  <ToneRollingNumber
-                    value={edgeLatencyMs}
-                    suffix=" ms"
-                    suffixClassName="font-sans text-[16px] font-medium tracking-normal text-[var(--tone-ink-muted)]"
-                    locale={locale}
-                  />
-                </div>
-                <div className="mt-4">
-                  <MinimalLatencySparkline />
-                </div>
-              </div>
-
-              {/* Release Checklist Card */}
-              <div className="flex flex-1 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                      {isZh ? "发布清单" : "Release"}
-                    </span>
-                    <span className="tone-tabular inline-flex items-baseline gap-0.5 text-[13px] text-[var(--tone-ink-muted)]">
-                      <ToneRollingNumber value={completedCount} locale={locale} />
-                      <span>/ {RELEASE_CHECKLIST.length}</span>
-                    </span>
-                  </div>
-
-                  <ul className="mt-4 divide-y divide-[var(--tone-border-subtle)]">
-                    {RELEASE_CHECKLIST.map((item) => {
-                      const checked = checkedMap[item.id] ?? false;
-                      return (
-                        <li key={item.id} className="py-[var(--tone-row-py)] first:pt-1 last:pb-0">
-                          <ToneCheckbox
-                            checked={checked}
-                            onCheckedChange={(v) => toggleChecklist(item.id, v)}
-                            label={isZh ? item.zh : item.en}
-                            labelClassName={
-                              checked
-                                ? "text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-control)]"
-                                : "transition-colors duration-[var(--tone-dur-control)]"
-                            }
-                          />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-
-                <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--tone-bg-stage)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--tone-accent)] transition-[width] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]"
-                      style={{
-                        width: `${Math.round((completedCount / RELEASE_CHECKLIST.length) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <span className="tone-tabular shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
-                    {completedCount === RELEASE_CHECKLIST.length
-                      ? isZh
-                        ? "全部就绪"
-                        : "Ready"
-                      : isZh
-                        ? `剩余 ${RELEASE_CHECKLIST.length - completedCount} 项`
-                        : `${RELEASE_CHECKLIST.length - completedCount} left`}
-                  </span>
-                </div>
-              </div>
+            <div className="inline-flex items-center overflow-hidden rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+              <button
+                type="button"
+                disabled={atStart}
+                aria-label={isZh ? "上一拍" : "Previous step"}
+                onClick={() => stepDeck(-1)}
+                className="tone-focus tone-pressable inline-flex h-10 w-11 cursor-pointer items-center justify-center text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronUp className="size-4" strokeWidth={1.75} absoluteStrokeWidth />
+              </button>
+              <span aria-hidden="true" className="h-4 w-px bg-[var(--tone-border)]" />
+              <button
+                type="button"
+                disabled={atEnd}
+                aria-label={isZh ? "下一拍" : "Next step"}
+                onClick={() => stepDeck(1)}
+                className="tone-focus tone-pressable inline-flex h-10 w-11 cursor-pointer items-center justify-center text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <ChevronDown className="size-4" strokeWidth={1.75} absoluteStrokeWidth />
+              </button>
             </div>
           </div>
         </div>
       </section>
-
-      {/* ── Section 2: Dual-Track Start (Code Registry + AI Agents) ── */}
-      <FrameSection id="start" className="scroll-mt-14" inner="px-6 py-14 sm:px-10 md:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="tone-display-heading text-[24px] text-[var(--tone-ink)] sm:text-[28px]">
-            {isZh ? "开始使用" : "Start"}
-          </h2>
-          <Link
-            to={getLocalizedAiRoute(locale)}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-          >
-            <span>{isZh ? "更多给 AI 用的方式" : "More AI options"}</span>
-            <ArrowUpRight
-              className="size-3.5 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
-          </Link>
-        </div>
-
-        <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:gap-10">
-          {/* Left Track: Code via shadcn v3 Registry */}
-          <div className="flex min-w-0 flex-col gap-5">
-            <div className="space-y-2">
-              <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "样式变量" : "Base tokens"}
-              </span>
-              <SiteInstallCommand registryUrl={BASE_REGISTRY_URL} locale={locale} />
-            </div>
-
-            <div className="space-y-2">
-              <span className="inline-flex items-center gap-2 text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                <span
-                  aria-hidden="true"
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: "var(--tone-accent)" }}
-                />
-                <span>{isZh ? "当前主题" : "Active theme"}</span>
-              </span>
-              <SiteInstallCommand
-                registryUrl={themeRegistryUrl}
-                customCommand={customThemeCommand}
-                locale={locale}
-              />
-            </div>
-          </div>
-
-          {/* Right Track: AI Agents via Live-Sync Skill + Machine Endpoints */}
-          <div className="flex min-w-0 flex-col gap-5">
-            <div className="space-y-2">
-              <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "AI Agent Skill" : "Agent Skill"}
-              </span>
-              <AiSkillCommandCard locale={locale} />
-            </div>
-
-            <div className="space-y-2">
-              <span className="block text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "常用文档" : "Docs & index"}
-              </span>
-              <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-                {AI_ENDPOINTS.map((ep) => (
-                  <a
-                    key={ep.path}
-                    href={ep.path}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tone-focus group flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
-                  >
-                    <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-                      {isZh ? ep.zh : ep.en}
-                    </span>
-                    <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                      <span className="truncate">{ep.path}</span>
-                      <ArrowUpRight
-                        className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--tone-ink)]"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                      />
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </FrameSection>
     </main>
   );
 }

@@ -70,7 +70,7 @@ export function ToneStepper({
         status === "done"
           ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
           : status === "active"
-            ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[0_0_0_3px_var(--tone-bg-selected)]"
+            ? "border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] ring-[3px] ring-[var(--tone-bg-selected)]"
             : status === "error"
               ? "border-[var(--tone-danger)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
@@ -157,19 +157,19 @@ export function ToneStepper({
                     disabled={!clickable}
                     onClick={() => clickable && onStepClick?.(idx)}
                     className={toneCn(
-                      "tone-focus text-left text-[length:var(--tone-text-caption)] font-medium",
+                      "tone-focus text-left text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       status === "error"
                         ? "text-[var(--tone-danger-ink)]"
                         : status === "active" || status === "done"
                           ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-muted)]",
-                      clickable ? "cursor-pointer hover:underline" : "cursor-default"
+                          : "text-[var(--tone-ink-secondary)]",
+                      clickable ? "cursor-pointer hover:text-[var(--tone-ink)]" : "cursor-default"
                     )}
                   >
                     {step.label}
                   </button>
                   {step.meta && (
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       {step.meta}
                     </span>
                   )}
@@ -215,18 +215,19 @@ export function ToneStepper({
                 <span className="flex items-baseline gap-1.5">
                   <span
                     className={toneCn(
-                      "block truncate text-[length:var(--tone-text-caption)] font-medium",
+                      "block truncate text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
                       status === "error"
                         ? "text-[var(--tone-danger-ink)]"
                         : status === "active" || status === "done"
                           ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-muted)]"
+                          : "text-[var(--tone-ink-secondary)]",
+                      clickable && "group-hover:text-[var(--tone-ink)]"
                     )}
                   >
                     {step.label}
                   </span>
                   {step.meta && (
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       {step.meta}
                     </span>
                   )}

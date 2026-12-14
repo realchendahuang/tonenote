@@ -13,27 +13,41 @@ import {
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_FLUID,
   TONE_SPRING_GENTLE,
-  TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
   type ToneMotionMode,
 } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneColorPicker } from "@registry/systems/brands/tone/modules/ui/color-picker";
+import { ToneCombobox } from "@registry/systems/brands/tone/modules/ui/combobox";
 import { ToneContextMenu } from "@registry/systems/brands/tone/modules/ui/context-menu";
+import { ToneDatePicker } from "@registry/systems/brands/tone/modules/ui/date-picker";
 import {
   ToneDropdownMenu,
   type ToneDropdownMenuItem,
 } from "@registry/systems/brands/tone/modules/ui/dropdown-menu";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
+import { ToneNumberField } from "@registry/systems/brands/tone/modules/ui/number-field";
 import {
   TonePageTransition,
   type TonePageTransitionKind,
 } from "@registry/systems/brands/tone/modules/ui/page-transition";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
+import { ToneSplitButton } from "@registry/systems/brands/tone/modules/ui/split-button";
+import {
+  ToneStatefulButton,
+  type ToneStatefulButtonStatus,
+} from "@registry/systems/brands/tone/modules/ui/stateful-button";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
+import { ToneTimePicker } from "@registry/systems/brands/tone/modules/ui/time-picker";
+import {
+  ToneTreeSelect,
+  type ToneTreeSelectNode,
+} from "@registry/systems/brands/tone/modules/ui/tree-select";
 import type { Locale } from "@tonenote/core";
 import {
   Archive,
@@ -55,12 +69,11 @@ import {
   Search,
   Settings,
   Share2,
-  Sparkles,
   Star,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import * as React from "react";
 import {
   SystemControlBar,
@@ -148,11 +161,41 @@ const STATE_PRECEDENCE: ReadonlyArray<{
   },
 ];
 
+const PARITY_TREE_NODES: ReadonlyArray<ToneTreeSelectNode> = [
+  {
+    value: "foundations",
+    label: "Foundations",
+    children: [
+      { value: "tokens-color", label: "Color Tokens" },
+      { value: "tokens-elevation", label: "Elevation" },
+    ],
+  },
+  {
+    value: "controls",
+    label: "Controls",
+    children: [
+      { value: "controls-fields", label: "Form Fields" },
+      { value: "controls-actions", label: "Action Buttons" },
+    ],
+  },
+];
+
 function StatesTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [lockedBusy, setLockedBusy] = React.useState(false);
   const lockedBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const timerRef = React.useRef<number | null>(null);
+
+  // Family Parity Matrix interactive state (8 size="md" fields + 3 secondary buttons)
+  const [parityText, setParityText] = React.useState("Tone UI");
+  const [paritySelect, setParitySelect] = React.useState("sand");
+  const [parityCombo, setParityCombo] = React.useState("obsidian");
+  const [parityDate, setParityDate] = React.useState("2026-04-16");
+  const [parityTime, setParityTime] = React.useState("09:30");
+  const [parityNumber, setParityNumber] = React.useState(24);
+  const [parityTree, setParityTree] = React.useState("tokens-color");
+  const [parityBtnStatus, setParityBtnStatus] = React.useState<ToneStatefulButtonStatus>("idle");
+  const parityBtnTimersRef = React.useRef<number[]>([]);
 
   // State-priority override simulator flags
   const [simFlags, setSimFlags] = React.useState<Record<Exclude<StateFlag, "rest">, boolean>>({
@@ -176,6 +219,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
   React.useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      for (const id of parityBtnTimersRef.current) window.clearTimeout(id);
     };
   }, []);
 
@@ -183,6 +227,19 @@ function StatesTopic({ locale }: { locale: Locale }) {
     setLockedBusy(true);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setLockedBusy(false), 1400);
+  };
+
+  const triggerParityStateful = () => {
+    if (parityBtnStatus === "loading") return;
+    for (const id of parityBtnTimersRef.current) window.clearTimeout(id);
+    parityBtnTimersRef.current = [];
+    setParityBtnStatus("loading");
+    const t1 = window.setTimeout(() => {
+      setParityBtnStatus("success");
+      const t2 = window.setTimeout(() => setParityBtnStatus("idle"), 1400);
+      parityBtnTimersRef.current.push(t2);
+    }, 850);
+    parityBtnTimersRef.current.push(t1);
   };
 
   const toggleFlag = (id: Exclude<StateFlag, "rest">) => {
@@ -220,6 +277,196 @@ function StatesTopic({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-w-0 space-y-5">
+      {/* Family Parity Matrix — Pixel-Locked Form Fields & Secondary Action Siblings */}
+      <SystemStageFrame
+        id="family-parity-matrix"
+        label={isZh ? "同家族像素齐整度验收台" : "Family Parity Matrix"}
+        actions={
+          <ToneBadge tone="neutral">
+            {isZh ? "8 表单原语 · 3 按钮兄弟 · size=md" : "8 Fields · 3 Buttons · size=md"}
+          </ToneBadge>
+        }
+      >
+        <div className="min-w-0 space-y-5">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)]">
+                {isZh
+                  ? "表单输入与选择器家族（统一 .tone-field-surface · 高度/圆角/底色/描边/阴影像素全等）"
+                  : "Form Inputs & Pickers (.tone-field-surface — identical height, radius, surface, border & shadow)"}
+              </span>
+              <span className="tone-tabular text-[12.5px] text-[var(--tone-ink-muted)]">
+                h: --tone-control-h-md · r: --tone-radius-md
+              </span>
+            </div>
+
+            <div
+              data-parity-matrix="fields"
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneInput
+                </span>
+                <ToneInput
+                  size="md"
+                  locale={locale}
+                  value={parityText}
+                  onChange={(e) => setParityText(e.target.value)}
+                  placeholder={isZh ? "输入项目名" : "Project name"}
+                  aria-label="ToneInput"
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneSelect
+                </span>
+                <ToneSelect
+                  size="md"
+                  locale={locale}
+                  value={paritySelect}
+                  onValueChange={setParitySelect}
+                  ariaLabel="ToneSelect"
+                  options={[
+                    { value: "sand", label: isZh ? "Radix Sand 纸面" : "Radix Sand" },
+                    { value: "canvas", label: isZh ? "暖中性画布" : "Warm Neutral" },
+                    { value: "obsidian", label: isZh ? "暖黑工作台" : "Warm Obsidian" },
+                  ]}
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneCombobox
+                </span>
+                <ToneCombobox
+                  size="md"
+                  locale={locale}
+                  value={parityCombo}
+                  onChange={(next) =>
+                    setParityCombo(typeof next === "string" ? next : (next[0] ?? "obsidian"))
+                  }
+                  placeholder={isZh ? "选择主题" : "Choose accent"}
+                  options={[
+                    { value: "obsidian", label: isZh ? "墨黑 Obsidian" : "Obsidian" },
+                    { value: "terracotta", label: isZh ? "赤陶 Terracotta" : "Terracotta" },
+                    { value: "cobalt", label: isZh ? "钴蓝 Cobalt" : "Cobalt" },
+                  ]}
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneDatePicker
+                </span>
+                <ToneDatePicker
+                  size="md"
+                  locale={locale}
+                  value={parityDate}
+                  onChange={setParityDate}
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneTimePicker
+                </span>
+                <ToneTimePicker
+                  size="md"
+                  locale={locale}
+                  value={parityTime}
+                  onChange={setParityTime}
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneNumberField
+                </span>
+                <ToneNumberField
+                  size="md"
+                  locale={locale}
+                  value={parityNumber}
+                  onValueChange={(next) => setParityNumber(next ?? 0)}
+                  min={0}
+                  max={120}
+                  aria-label="ToneNumberField"
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneTreeSelect
+                </span>
+                <ToneTreeSelect
+                  size="md"
+                  locale={locale}
+                  nodes={PARITY_TREE_NODES}
+                  value={parityTree}
+                  onChange={(next) =>
+                    setParityTree(typeof next === "string" ? next : (next[0] ?? "tokens-color"))
+                  }
+                />
+              </div>
+
+              <div className="min-w-0 space-y-1.5">
+                <span className="block text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                  ToneColorPicker
+                </span>
+                <ToneColorPicker size="md" locale={locale} aria-label="ToneColorPicker" />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)]">
+                {isZh
+                  ? "动作按钮三兄弟（variant=secondary · 同源实体底色、描边、圆角与阴影）"
+                  : "Action Button Siblings (variant=secondary — identical surface, border, radius & shadow)"}
+              </span>
+              <span className="tone-tabular text-[12.5px] text-[var(--tone-ink-muted)]">
+                ToneButton · ToneSplitButton · ToneStatefulButton
+              </span>
+            </div>
+
+            <div data-parity-matrix="buttons" className="flex flex-wrap items-center gap-3">
+              <div data-parity-btn="secondary">
+                <ToneButton variant="secondary" size="md">
+                  {isZh ? "次要操作" : "Secondary"}
+                </ToneButton>
+              </div>
+              <div data-parity-btn="secondary">
+                <ToneSplitButton
+                  variant="secondary"
+                  size="md"
+                  locale={locale}
+                  items={[
+                    { id: "copy", label: isZh ? "复制配置" : "Copy config" },
+                    { id: "export", label: isZh ? "导出 JSON" : "Export JSON" },
+                  ]}
+                >
+                  {isZh ? "发布变更" : "Publish"}
+                </ToneSplitButton>
+              </div>
+              <div data-parity-btn="secondary">
+                <ToneStatefulButton
+                  variant="secondary"
+                  size="md"
+                  locale={locale}
+                  status={parityBtnStatus}
+                  idleLabel={isZh ? "校验一致" : "Verify parity"}
+                  loadingLabel={isZh ? "校验中..." : "Verifying..."}
+                  successLabel={isZh ? "已对齐" : "Aligned"}
+                  onClick={triggerParityStateful}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </SystemStageFrame>
+
       {/* Live Width-Locked Loading + Real 8-State Control Matrix */}
       <SystemStageFrame
         id="state-matrix"
@@ -254,7 +501,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   {isZh ? "静息" : "Rest"}
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneButton size="xs" variant="outline">
+                  <ToneButton size="xs" variant="secondary">
                     {isZh ? "保存" : "Save"}
                   </ToneButton>
                 </td>
@@ -285,7 +532,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 <td className="px-3 py-2.5">
                   <ToneButton
                     size="xs"
-                    variant="outline"
+                    variant="secondary"
                     className="!border-[var(--tone-border-hover)] !bg-[var(--tone-bg-hover)]"
                   >
                     {isZh ? "保存" : "Save"}
@@ -317,7 +564,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   {isZh ? "选中" : "Selected"}
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneButton size="xs" variant="soft-accent">
+                  <ToneButton size="xs" variant="accent">
                     {isZh ? "已选中" : "Selected"}
                   </ToneButton>
                 </td>
@@ -355,7 +602,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                 <td className="px-3 py-2.5">
                   <ToneButton
                     size="xs"
-                    variant="outline"
+                    variant="secondary"
                     style={{ boxShadow: "var(--tone-shadow-focus)" }}
                   >
                     {isZh ? "焦点" : "Focused"}
@@ -450,9 +697,9 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   />
                 </td>
                 <td className="px-3 py-2.5">
-                  <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-danger-ink)]">
+                  <ToneBadge tone="destructive">
                     {isZh ? "校验失败：路径冲突" : "Invalid path conflict"}
-                  </div>
+                  </ToneBadge>
                 </td>
                 <td className="px-3 py-2.5">
                   <ToneSwitch aria-invalid="true" ariaLabel="Error switch" />
@@ -499,7 +746,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   {isZh ? "禁用" : "Disabled"}
                 </td>
                 <td className="px-3 py-2.5">
-                  <ToneButton size="xs" variant="outline" disabled>
+                  <ToneButton size="xs" variant="secondary" disabled>
                     {isZh ? "已禁用" : "Disabled"}
                   </ToneButton>
                 </td>
@@ -530,7 +777,7 @@ function StatesTopic({ locale }: { locale: Locale }) {
         id="state-priority"
         label={isZh ? "优先级" : "Priority"}
         actions={
-          <ToneBadge variant="soft" tone="accent">
+          <ToneBadge tone="accent">
             {isZh
               ? `生效：${STATE_PRECEDENCE.find((s) => s.id === winningState)?.zh ?? winningState}`
               : `Active: ${STATE_PRECEDENCE.find((s) => s.id === winningState)?.en ?? winningState}`}
@@ -603,10 +850,10 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   winningState === "error"
                     ? "destructive"
                     : winningState === "selected"
-                      ? "soft-accent"
+                      ? "accent"
                       : winningState === "active"
                         ? "primary"
-                        : "outline"
+                        : "secondary"
                 }
                 disabled={winningState === "disabled"}
                 loading={winningState === "loading"}
@@ -799,7 +1046,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
           onCheckedChange={setForceFocusRing}
           label={isZh ? "焦点环" : "Focus ring"}
         />
-        <ToneBadge variant="soft" tone={lastModality === "keyboard" ? "accent" : "neutral"}>
+        <ToneBadge tone={lastModality === "keyboard" ? "accent" : "neutral"}>
           {lastModality === "keyboard"
             ? isZh
               ? "键盘"
@@ -832,7 +1079,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
           </ToneButton>
           <ToneButton
             size="sm"
-            variant="outline"
+            variant="secondary"
             style={forceFocusRing ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
           >
             {isZh ? "次操作" : "Secondary"}
@@ -870,7 +1117,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
             label={isZh ? "多选列表" : "Multi-select"}
             actions={
               <div className="flex items-center gap-2">
-                <ToneBadge variant="soft" tone={selectedIds.length > 0 ? "accent" : "neutral"}>
+                <ToneBadge tone={selectedIds.length > 0 ? "accent" : "neutral"}>
                   {isZh ? `已选 ${selectedIds.length} 项` : `${selectedIds.length} selected`}
                 </ToneBadge>
                 {selectedIds.length > 0 ? (
@@ -966,7 +1213,7 @@ function FocusPointerTopic({ locale }: { locale: Locale }) {
                     trigger={
                       <ToneButton
                         size="icon-sm"
-                        variant="outline"
+                        variant="secondary"
                         aria-label={isZh ? "打开菜单" : "Open menu"}
                       >
                         <MoreHorizontal
@@ -1261,12 +1508,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
               />
             </div>
 
-            <ToneBadge
-              variant="soft"
-              tone={effectivelyComposing ? "warning" : "success"}
-              dot
-              className="shrink-0"
-            >
+            <ToneBadge tone={effectivelyComposing ? "warning" : "success"} className="shrink-0">
               {effectivelyComposing ? (isZh ? "选字中" : "Composing") : isZh ? "就绪" : "Ready"}
             </ToneBadge>
           </div>
@@ -1280,7 +1522,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                 <span className="text-[var(--tone-border-strong)]">|</span>
               ) : null}
               {submittedHistory.map((item, idx) => (
-                <ToneBadge key={`${item}-${idx}`} variant="outline" tone="neutral">
+                <ToneBadge key={`${item}-${idx}`} tone="neutral">
                   ↵ {item}
                 </ToneBadge>
               ))}
@@ -1341,9 +1583,7 @@ function KeyboardsTopic({ locale }: { locale: Locale }) {
                     : "Commands"}
               </span>
               {executedItem ? (
-                <ToneBadge variant="soft" tone="success">
-                  ✓ {executedItem}
-                </ToneBadge>
+                <ToneBadge tone="success">✓ {executedItem}</ToneBadge>
               ) : (
                 <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                   {cursorIndex + 1}/{COMMAND_ITEMS.length}
@@ -1678,7 +1918,6 @@ function MotionTopic({ locale }: { locale: Locale }) {
       <SystemControlBar>
         <ToneSegmentedControl<ToneMotionMode>
           size="sm"
-          surface="default"
           value={motionMode}
           onChange={setMotionMode}
           ariaLabel={isZh ? "动效模式" : "Motion mode"}
@@ -1719,7 +1958,6 @@ function MotionTopic({ locale }: { locale: Locale }) {
                 <div className="space-y-2.5">
                   <ToneSegmentedControl
                     size="sm"
-                    surface="default"
                     value={segMode}
                     onChange={setSegMode}
                     ariaLabel={isZh ? "分段切换" : "Segmented switch"}
@@ -1806,7 +2044,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       stiffness 420 · damping 34 · ToneCollapse
                     </div>
                   </div>
-                  <ToneButton size="xs" variant="outline" onClick={() => setFluidOpen((v) => !v)}>
+                  <ToneButton size="xs" variant="secondary" onClick={() => setFluidOpen((v) => !v)}>
                     <span>
                       {fluidOpen ? (isZh ? "收起" : "Collapse") : isZh ? "展开" : "Expand"}
                     </span>
@@ -1837,7 +2075,11 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       stiffness 320 · damping 34
                     </div>
                   </div>
-                  <ToneButton size="xs" variant="outline" onClick={() => setDrawerOpen((v) => !v)}>
+                  <ToneButton
+                    size="xs"
+                    variant="secondary"
+                    onClick={() => setDrawerOpen((v) => !v)}
+                  >
                     {drawerOpen ? (isZh ? "收起" : "Close") : isZh ? "拉起抽屉" : "Open drawer"}
                   </ToneButton>
                 </div>
@@ -1882,7 +2124,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
           <div className="flex items-center gap-1.5">
             <ToneButton
               size="xs"
-              variant="outline"
+              variant="secondary"
               onClick={() => setCursorIdx((i) => (i - 1 + CURSOR_ROWS.length) % CURSOR_ROWS.length)}
             >
               <ArrowUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1890,7 +2132,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
             </ToneButton>
             <ToneButton
               size="xs"
-              variant="outline"
+              variant="secondary"
               onClick={() => setCursorIdx((i) => (i + 1) % CURSOR_ROWS.length)}
             >
               <ArrowDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1937,7 +2179,11 @@ function MotionTopic({ locale }: { locale: Locale }) {
               <span className="font-semibold text-[var(--tone-ink)]">
                 {isZh ? "克制时长阶梯" : "Calibrated timing ladder"}
               </span>
-              <ToneButton size="xs" variant="outline" onClick={() => setDurationPlaying((v) => !v)}>
+              <ToneButton
+                size="xs"
+                variant="secondary"
+                onClick={() => setDurationPlaying((v) => !v)}
+              >
                 {isZh ? "演示节奏" : "Replay"}
               </ToneButton>
             </div>
@@ -2230,7 +2476,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
               </ToneButton>
               <ToneButton
                 size="sm"
-                variant={starred ? "soft-accent" : "outline"}
+                variant={starred ? "accent" : "secondary"}
                 sound={false}
                 onClick={() => {
                   setStarred((s) => !s);
@@ -2282,7 +2528,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
               </div>
               <ToneButton
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 sound={false}
                 onClick={() => {
                   setQuotaVal("150");
@@ -2329,7 +2575,7 @@ function SoundHapticsTopic({ locale }: { locale: Locale }) {
                     <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                       {isZh ? pad.useZh : pad.useEn}
                     </span>
-                    <Sparkles
+                    <Volume2
                       size={13}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
@@ -2499,7 +2745,6 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [filterOnlyPublished, setFilterOnlyPublished] = React.useState(false);
   const [lastKind, setLastKind] = React.useState<TonePageTransitionKind>("sibling");
-  const navGroupId = React.useId();
 
   const activeKey = selectedId ? `detail:${selectedId}` : tab;
   const selectedItem = MINI_PROJECTS.find((p) => p.id === selectedId) ?? MINI_PROJECTS[0];
@@ -2580,6 +2825,13 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
       value: "Router-agnostic primitive",
       note: isZh ? "适配 TanStack Router / Next.js / React Router" : "Works with any React router",
     },
+    {
+      token: "Layout Boundary",
+      value: "Homogeneous vs Heterogeneous",
+      note: isZh
+        ? "同构壳用 View Transitions；跨侧栏宽度的异构路由关闭 defaultViewTransition，改用容器 opacity settle / TonePageTransition"
+        : "Use native View Transitions for matching shells; disable defaultViewTransition across heterogeneous sidebars and use container opacity settle / TonePageTransition",
+    },
   ];
 
   return (
@@ -2587,7 +2839,6 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
       <SystemControlBar>
         <ToneSegmentedControl<ToneMotionMode>
           size="sm"
-          surface="default"
           value={motionMode}
           onChange={setMotionMode}
           ariaLabel={isZh ? "转场动效模式" : "Transition motion mode"}
@@ -2633,46 +2884,19 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
             <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)]">
               {/* Anchored Persistent Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
-                <LayoutGroup id={`transitions-sandbox-${navGroupId}`}>
-                  <div className="flex items-center gap-1">
-                    {(
-                      [
-                        { id: "projects", zh: "项目", en: "Projects" },
-                        { id: "docs", zh: "规范", en: "Specs" },
-                        { id: "settings", zh: "设置", en: "Settings" },
-                      ] as const
-                    ).map((item) => {
-                      const active = !selectedId && tab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => switchTab(item.id)}
-                          className={[
-                            "tone-focus tone-pressable relative cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13.5px]",
-                            active
-                              ? "font-medium text-[var(--tone-ink)]"
-                              : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-                          ].join(" ")}
-                        >
-                          {active ? (
-                            <motion.span
-                              layoutId="transitions-sandbox-tab-pill"
-                              transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                              style={{ borderRadius: 6 }}
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 bg-[var(--tone-bg-selected)]"
-                            />
-                          ) : null}
-                          <span className="relative z-10">{isZh ? item.zh : item.en}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </LayoutGroup>
-                <ToneBadge variant="outline" tone="neutral">
-                  {isZh ? "顶栏固定" : "Header anchored"}
-                </ToneBadge>
+                <ToneSegmentedControl<"projects" | "docs" | "settings">
+                  value={tab}
+                  onChange={switchTab}
+                  size="sm"
+                  locale={locale}
+                  ariaLabel={isZh ? "演示路由导航" : "Sandbox route navigation"}
+                  options={[
+                    { value: "projects", label: isZh ? "项目" : "Projects" },
+                    { value: "docs", label: isZh ? "规范" : "Specs" },
+                    { value: "settings", label: isZh ? "设置" : "Settings" },
+                  ]}
+                />
+                <ToneBadge tone="neutral">{isZh ? "顶栏固定" : "Header anchored"}</ToneBadge>
               </div>
 
               {/* Transitioning Main Well powered directly by TonePageTransition */}
@@ -2686,7 +2910,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                   {selectedId ? (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <ToneButton size="xs" variant="outline" onClick={goBack}>
+                        <ToneButton size="xs" variant="secondary" onClick={goBack}>
                           <ArrowLeft size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                           <span>{isZh ? "返回项目" : "Back to Projects"}</span>
                         </ToneButton>
@@ -2699,7 +2923,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                           <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
                             {selectedItem.name}
                           </span>
-                          <ToneBadge variant="plain" dot tone="success">
+                          <ToneBadge tone="success">
                             {isZh ? selectedItem.statusZh : selectedItem.statusEn}
                           </ToneBadge>
                         </div>
@@ -2719,7 +2943,7 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
                         <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                           {isZh ? "项目" : "Projects"}
                         </span>
-                        <ToneButton size="xs" variant="outline" onClick={toggleFilter}>
+                        <ToneButton size="xs" variant="secondary" onClick={toggleFilter}>
                           {filterOnlyPublished
                             ? isZh
                               ? "显示全部"
@@ -2890,6 +3114,42 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
               ))}
             </tbody>
           </table>
+        </div>
+      </SystemStageFrame>
+
+      {/* Engineering Boundary: Homogeneous View Transitions vs Heterogeneous Layout Settle */}
+      <SystemStageFrame
+        id="transition-architecture-boundary"
+        label={isZh ? "路由外壳选型边界" : "Shell Transition Boundary"}
+      >
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "同构布局路由" : "Homogeneous Shell Routes"}
+              </span>
+              <ToneBadge tone="success">View Transitions</ToneBadge>
+            </div>
+            <p className="mt-2 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
+              {isZh
+                ? "顶栏与侧栏宽度保持一致的同区切换（如列表 ↔ 详情、文档页内跳转）启用原生 View Transitions，配合 .tone-vt-persist-header 与 data-tone-nav-dir 锚定壳层。"
+                : "Routes sharing identical header and sidebar geometry (list ↔ detail or in-section drill-in) use native View Transitions with .tone-vt-persist-header and data-tone-nav-dir."}
+            </p>
+          </div>
+
+          <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "异构侧栏布局" : "Heterogeneous Sidebar Shells"}
+              </span>
+              <ToneBadge tone="neutral">Opacity Settle</ToneBadge>
+            </div>
+            <p className="mt-2 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
+              {isZh
+                ? "跨不同侧栏宽度的一级栏目切换（如全屏首页 ↔ 248px 组件文档 ↔ 260px 设计系统）应设置 defaultViewTransition: false，保持 AppShell 常驻，由容器 opacity settle 或 TonePageTransition 承载平滑落位，避免顶栏被冻结为位图或主井变形。"
+                : "Top-level switches across incompatible sidebars (full-bleed Home ↔ 248px Docs ↔ 260px System) set defaultViewTransition: false, keeping AppShell mounted while settling the content well via container opacity or TonePageTransition without freezing live header springs."}
+            </p>
+          </div>
         </div>
       </SystemStageFrame>
 

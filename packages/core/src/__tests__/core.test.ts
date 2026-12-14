@@ -442,8 +442,8 @@ describe("@tonenote/core system pack engine", () => {
     expect(ruleIds).toContain("TONE-005");
     expect(ruleIds).toContain("TONE-006");
     expect(ruleIds).toContain("TONE-007");
-    expect(violations.mustCount).toBe(6);
-    expect(violations.shouldCount).toBe(1);
+    expect(violations.mustCount).toBe(7);
+    expect(violations.shouldCount).toBe(0);
 
     const fontBoldRes = auditBrandComplianceRules({
       slug: "tone",
@@ -452,12 +452,13 @@ describe("@tonenote/core system pack engine", () => {
     expect(fontBoldRes.passed).toBe(false);
     expect(fontBoldRes.violations.map((v) => v.ruleId)).toContain("TONE-003");
 
-    // Advisory-only layout backdrop-blur should not fail MUST gate; legitimate ToneGlass overlay should not warn
+    // Layout backdrop-blur now fails MUST gate; legitimate ToneGlass overlay should not warn
     const overlayGlass = auditBrandComplianceRules({
       slug: "tone",
       code: `<ToneGlass className="backdrop-blur-md">Overlay</ToneGlass>`,
     });
     expect(overlayGlass.passed).toBe(true);
+    expect(overlayGlass.mustCount).toBe(0);
     expect(overlayGlass.shouldCount).toBe(0);
 
     // outline-none WITH focus-visible recovery is valid

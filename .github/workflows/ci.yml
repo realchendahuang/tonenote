@@ -59,6 +59,8 @@ jobs:
           pnpm --filter @tone-ui/tokens typecheck:strict
           pnpm --filter @tone-ui/vanilla typecheck:strict
           pnpm --filter @tone-ui/vue typecheck:strict
+          pnpm --filter @tone-ui/sdk typecheck:strict
+          pnpm --filter @tone-ui/json-render typecheck:strict
           pnpm --filter @tonenote/cli typecheck:strict
           pnpm --filter @tonenote/web typecheck:strict
 
@@ -68,6 +70,8 @@ jobs:
           pnpm --filter @tone-ui/tokens typecheck:tsc
           pnpm --filter @tone-ui/vanilla typecheck:tsc
           pnpm --filter @tone-ui/vue typecheck:tsc
+          pnpm --filter @tone-ui/sdk typecheck:tsc
+          pnpm --filter @tone-ui/json-render typecheck:tsc
           pnpm --filter @tonenote/cli typecheck:tsc
           pnpm --filter @tonenote/web typecheck:tsc
 
@@ -79,8 +83,10 @@ jobs:
       - name: Run Vitest suite
         run: pnpm exec vitest run
 
-      - name: Production web build
-        run: pnpm --filter @tonenote/web build
+      - name: Production pure-static build & SSG prerender
+        run: |
+          pnpm --filter @tonenote/web build
+          pnpm exec tsx scripts/prerender-static.ts
 
   e2e:
     name: Playwright E2E, Design System & A11y Checks
@@ -106,10 +112,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build registry & production bundle
-        run: |
-          pnpm run build:registry
-          pnpm --filter @tonenote/web build
+      - name: Build registry, web bundle & pure-static SSG pages
+        run: pnpm run build
+
+      - name: Validate registry (strict)
+        run: pnpm run validate:registry -- --strict
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
@@ -128,5 +135,5 @@ jobs:
       - name: Run real-browser physical visual rendering gate (Light + Dark × Desktop + Mobile)
         run: pnpm run verify:visual
 
-      - name: Run production preview route & a11y smoke checks
-        run: node scripts/smoke-preview.mjs --site-routes --a11y
+      - name: Run golden visual snapshot regression gate
+        run: pnpm run verify:snapshots

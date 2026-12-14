@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Loader2, Pencil, X } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -11,7 +11,14 @@ import {
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
 } from "../motion-tokens";
-import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
+import { ToneSpinner } from "./spinner";
 
 export type ToneInlineEditSize = "sm" | "md" | "lg" | "display";
 
@@ -516,47 +523,53 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
               )}
 
               {showControls && (
-                <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-md)]">
-                  {multiline && (
-                    <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-faint)]">
-                      {submitOnEnter
-                        ? isZh
-                          ? "↵ 保存 · ⇧↵ 换行"
-                          : "↵ save · ⇧↵ newline"
-                        : isZh
-                          ? "⌘/Ctrl+↵ 保存 · Esc 取消"
-                          : "⌘/Ctrl+↵ save · Esc cancel"}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={isZh ? "保存" : "Save"}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => void commitEditing()}
-                    className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {saving ? (
-                      <Loader2
-                        size={12}
-                        strokeWidth={TONE_ICON_STROKE}
-                        absoluteStrokeWidth
-                        className="tone-spinner"
-                      />
-                    ) : (
-                      <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <div
+                  data-tone-glass-host=""
+                  data-tone-glass-surface="true"
+                  className="tone-glass-floating pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-md)] border p-1"
+                >
+                  <ToneGlassSurfaceProvider tier="floating">
+                    {multiline && (
+                      <span className="px-1.5 text-[length:var(--tone-text-sm)] whitespace-nowrap text-[var(--tone-ink-muted)]">
+                        {submitOnEnter
+                          ? isZh
+                            ? "↵ 保存 · ⇧↵ 换行"
+                            : "↵ save · ⇧↵ newline"
+                          : isZh
+                            ? "⌘/Ctrl+↵ 保存 · Esc 取消"
+                            : "⌘/Ctrl+↵ save · Esc cancel"}
+                      </span>
                     )}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    aria-label={isZh ? "取消" : "Cancel"}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={cancelEditing}
-                    className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={isZh ? "保存" : "Save"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => void commitEditing()}
+                      className="tone-pressable tone-press-icon tone-bevel-cta tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)] hover:bg-[var(--tone-primary-hover)] active:bg-[var(--tone-primary-active)] active:shadow-[var(--tone-bevel-pressed)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {saving ? (
+                        <ToneSpinner
+                          size="xs"
+                          role="presentation"
+                          aria-hidden="true"
+                          className="text-current"
+                        />
+                      ) : (
+                        <Check size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      aria-label={isZh ? "取消" : "Cancel"}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={cancelEditing}
+                      className="tone-pressable tone-press-icon tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </button>
+                  </ToneGlassSurfaceProvider>
                 </div>
               )}
             </motion.div>

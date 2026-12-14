@@ -20,7 +20,21 @@ export const loadAiPage = () => import("@/routes/ai-page").then((m) => ({ defaul
 
 export type PreloadableSection = "home" | "components" | "system" | "ai" | "about";
 
+interface NetworkConnectionHint {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+function shouldSkipSpeculativePreload(): boolean {
+  if (typeof navigator === "undefined") return true;
+  const conn = (navigator as Navigator & { connection?: NetworkConnectionHint }).connection;
+  if (!conn) return false;
+  if (conn.saveData) return true;
+  return conn.effectiveType === "slow-2g" || conn.effectiveType === "2g";
+}
+
 export function preloadRouteSection(section: PreloadableSection): void {
+  if (shouldSkipSpeculativePreload()) return;
   switch (section) {
     case "home":
       void loadOverviewPage();
@@ -80,23 +94,11 @@ export async function preloadInitialRoute(pathname: string): Promise<void> {
   }
 }
 
-let idlePreloadScheduled = false;
-
-function preloadPrimaryRoutes(): void {
-  void loadOverviewPage();
-  void loadComponentsPage();
-  void loadSystemPage();
-}
-
+/**
+ * Intentionally avoids eager idle downloading of all 4 primary routes (which previously fetched
+ * ~4 MB of unrelated vendor bundles on every visit). Navigation links warm target routes on
+ * hover/focus via `preloadRouteSection()` while respecting `navigator.connection?.saveData`.
+ */
 export function schedulePrimaryRoutePreload(): void {
-  if (idlePreloadScheduled || typeof window === "undefined") return;
-  idlePreloadScheduled = true;
-  const win = window as Window & {
-    requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
-  };
-  if (typeof win.requestIdleCallback === "function") {
-    win.requestIdleCallback(preloadPrimaryRoutes, { timeout: 1500 });
-  } else {
-    window.setTimeout(preloadPrimaryRoutes, 800);
-  }
+  // No-op: speculative route warming is driven strictly by user hover/focus intent.
 }

@@ -6,7 +6,8 @@ import { ToneSheet } from "./sheet";
 
 export interface ToneDrawerProps {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   title?: string;
   description?: string;
   children: React.ReactNode;
@@ -31,6 +32,7 @@ export interface ToneDrawerProps {
 export function ToneDrawer({
   open,
   onClose,
+  onOpenChange,
   title,
   description,
   children,
@@ -52,6 +54,7 @@ export function ToneDrawer({
       side="bottom"
       open={open}
       onClose={onClose}
+      onOpenChange={onOpenChange}
       title={title}
       subtitle={description}
       footer={footer}

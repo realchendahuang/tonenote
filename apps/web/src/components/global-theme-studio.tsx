@@ -9,6 +9,8 @@ import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
@@ -31,7 +33,7 @@ import {
   Terminal,
   X,
 } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import {
   DEFAULT_TONE_THEME_CONFIG,
@@ -64,6 +66,16 @@ const FAMILY_SHORT_LABELS: Record<TonePaletteFamilyId, string> = {
   geist: "Geist",
   primer: "Primer",
 };
+
+/** Static `/r/tone/themes/<preset>.json` files shipped in pure-static builds (sand canvas + default font). */
+const STATIC_THEME_PRESET_IDS = new Set([
+  "obsidian",
+  "terracotta",
+  "cobalt",
+  "forest",
+  "indigo",
+  "crimson",
+]);
 
 interface EyeDropperCtor {
   new (): { open: () => Promise<{ sRGBHex: string }> };
@@ -112,7 +124,9 @@ export function GlobalThemeStudio({
   );
   const [hoveredPreset, setHoveredPreset] = React.useState<ToneAccentPreset | null>(null);
   const [customHex, setCustomHex] = React.useState(derivedTheme.accentHex);
-  const [copiedType, setCopiedType] = React.useState<"css" | "cli" | "link" | null>(null);
+  const [copiedType, setCopiedType] = React.useState<"css" | "cli" | "link" | "font-cli" | null>(
+    null
+  );
   const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const hoverTimerRef = React.useRef<number | null>(null);
@@ -357,17 +371,23 @@ export function GlobalThemeStudio({
     }
   };
 
-  const handleCopy = async (kind: "css" | "cli" | "link") => {
+  const handleCopy = async (kind: "css" | "cli" | "link" | "font-cli") => {
     let text = "";
     if (kind === "css") {
       text = derivedTheme.css;
     } else if (kind === "cli") {
-      const params = new URLSearchParams();
-      if (themeConfig.accent !== "obsidian") params.set("accent", themeConfig.accent);
-      if (themeConfig.canvas !== "sand") params.set("canvas", themeConfig.canvas);
-      if (themeConfig.font !== "misans") params.set("font", themeConfig.font);
-      const qs = params.toString();
-      text = `npx shadcn@latest add "${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json${qs ? `?${qs}` : ""}"`;
+      const normalizedAccent = themeConfig.accent.trim().toLowerCase();
+      if (
+        STATIC_THEME_PRESET_IDS.has(normalizedAccent) &&
+        themeConfig.canvas === "sand" &&
+        themeConfig.font === "misans"
+      ) {
+        text = `npx shadcn@latest add "${TONE_BRAND_HOUSE.siteUrl}/r/tone/themes/${normalizedAccent}.json"`;
+      } else {
+        text = `node ~/.agents/skills/tone-ui/scripts/tone.mjs theme --accent "${derivedTheme.accentHex}" --canvas ${themeConfig.canvas} --font ${themeConfig.font} --out src/styles/tone-theme-override.css`;
+      }
+    } else if (kind === "font-cli") {
+      text = `npx shadcn@latest add "${TONE_BRAND_HOUSE.siteUrl}/r/tone/fonts-${themeConfig.font}.json"`;
     } else if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.set("accent", themeConfig.accent);
@@ -397,7 +417,6 @@ export function GlobalThemeStudio({
   const panelTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const resetEnterTransition = useToneMotionTransition(TONE_ENTER_TRANSITION);
   const resetExitTransition = useToneMotionTransition(TONE_EXIT_TRANSITION);
-  const tabGroupId = React.useId();
 
   const iconBtnCls =
     "tone-focus tone-pressable tone-press-icon inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:size-11 pointer-coarse:rounded-[var(--tone-radius-md)]";
@@ -425,7 +444,6 @@ export function GlobalThemeStudio({
           <ToneGlass
             tier="floating"
             rounded="xl"
-            frost={95}
             className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
           >
             {/* Header · Clean Typography Title + Quiet Reset / Close */}
@@ -496,8 +514,8 @@ export function GlobalThemeStudio({
                     }}
                     className={`tone-focus tone-pressable flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-12 ${
                       selected
-                        ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
-                        : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                        ? "tone-nav-item-active"
+                        : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     }`}
                   >
                     <span className="min-w-0 truncate text-[15px] leading-snug font-medium text-[var(--tone-ink)]">
@@ -531,6 +549,45 @@ export function GlobalThemeStudio({
                 );
               })}
             </div>
+
+            {/* Footer · Direct Static Font Registry CLI Export */}
+            <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-2.5 py-2.5">
+              <ToneButton
+                variant="secondary"
+                size="sm"
+                onClick={() => void handleCopy("font-cli")}
+                title={
+                  isZh
+                    ? `复制 /r/tone/fonts-${themeConfig.font}.json 安装命令`
+                    : `Copy /r/tone/fonts-${themeConfig.font}.json CLI command`
+                }
+                className="w-full"
+              >
+                <span aria-hidden="true" className="icon-swap">
+                  <Terminal
+                    className="size-3.5 text-[var(--tone-ink-muted)]"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={copiedType !== "font-cli"}
+                  />
+                  <Check
+                    className="size-3.5 text-[var(--tone-success)]"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={copiedType === "font-cli"}
+                  />
+                </span>
+                <span>
+                  {copiedType === "font-cli"
+                    ? isZh
+                      ? "已复制"
+                      : "Copied"
+                    : isZh
+                      ? "复制字体 CLI"
+                      : "Copy Font CLI"}
+                </span>
+              </ToneButton>
+            </div>
           </ToneGlass>
         </motion.div>
       ) : activePanel === "color" ? (
@@ -549,7 +606,6 @@ export function GlobalThemeStudio({
           <ToneGlass
             tier="floating"
             rounded="xl"
-            frost={95}
             className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
           >
             {/* Header · Live Color Readout + Quiet Utility Icons */}
@@ -676,8 +732,8 @@ export function GlobalThemeStudio({
                       aria-pressed={selected}
                       className={`tone-focus tone-pressable inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-1.5 text-[13px] font-medium pointer-coarse:h-11 ${
                         selected
-                          ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-ink)]/30"
-                          : "bg-[var(--tone-bg-subtle)]/70 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
+                          : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       }`}
                     >
                       <span
@@ -693,43 +749,20 @@ export function GlobalThemeStudio({
               </div>
             </div>
 
-            {/* Section 2 · 1% Accent (Underline Family Tabs + Fixed 3-Row G² Squircle Swatch Matrix) */}
+            {/* Section 2 · 1% Accent (Liquid Droplet Family Switcher + Fixed 3-Row G² Squircle Swatch Matrix) */}
             <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
-              <LayoutGroup id={`tone-studio-tabs-${tabGroupId}`}>
-                <div
-                  role="tablist"
-                  aria-label={isZh ? "配色来源" : "Color systems"}
-                  className="mb-2.5 flex items-center justify-between gap-1 border-b border-[var(--tone-border-subtle)]"
-                >
-                  {TONE_PALETTE_FAMILIES.map((family) => {
-                    const selected = family.id === activeFamily.id;
-                    return (
-                      <button
-                        key={family.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        onClick={() => setActiveFamilyId(family.id)}
-                        title={`${family.nameEn} · ${family.repo} (${family.presets.length})`}
-                        className={`tone-focus relative cursor-pointer px-1 pb-2 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:px-1.5 pointer-coarse:pb-0 ${
-                          selected
-                            ? "text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
-                        }`}
-                      >
-                        {FAMILY_SHORT_LABELS[family.id]}
-                        {selected ? (
-                          <motion.span
-                            layoutId="tone-studio-family-line"
-                            transition={panelTransition}
-                            className="absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-[var(--tone-ink)]"
-                          />
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </LayoutGroup>
+              <ToneSegmentedControl<TonePaletteFamilyId>
+                ariaLabel={isZh ? "配色来源" : "Color systems"}
+                size="sm"
+                fullWidth
+                value={activeFamily.id}
+                onChange={setActiveFamilyId}
+                className="mb-2.5 [&_button]:px-1.5"
+                options={TONE_PALETTE_FAMILIES.map((family) => ({
+                  value: family.id,
+                  label: FAMILY_SHORT_LABELS[family.id],
+                }))}
+              />
 
               <div
                 onMouseLeave={clearHoverPreview}
@@ -821,11 +854,12 @@ export function GlobalThemeStudio({
 
               {/* Clean 2-Column Export Actions */}
               <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
+                <ToneButton
+                  variant="secondary"
+                  size="sm"
                   onClick={() => void handleCopy("css")}
                   title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
-                  className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[13px] font-medium text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] pointer-coarse:h-11"
+                  className="w-full"
                 >
                   <span aria-hidden="true" className="icon-swap">
                     <Copy
@@ -850,13 +884,14 @@ export function GlobalThemeStudio({
                         ? "复制 CSS"
                         : "Copy CSS"}
                   </span>
-                </button>
+                </ToneButton>
 
-                <button
-                  type="button"
+                <ToneButton
+                  variant="primary"
+                  size="sm"
                   onClick={() => void handleCopy("cli")}
                   title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
-                  className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[13px] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)] pointer-coarse:h-11"
+                  className="w-full"
                 >
                   <span aria-hidden="true" className="icon-swap">
                     <Terminal
@@ -881,7 +916,7 @@ export function GlobalThemeStudio({
                         ? "复制 CLI"
                         : "Copy CLI"}
                   </span>
-                </button>
+                </ToneButton>
               </div>
             </div>
           </ToneGlass>

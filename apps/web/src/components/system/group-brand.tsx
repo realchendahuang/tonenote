@@ -11,8 +11,8 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
-import { ArrowUpRight, Check, Download, Play, Plus, Sparkles } from "lucide-react";
+import { deriveToneOklchTheme, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
+import { ArrowUpRight, Check, Download, Play, Plus } from "lucide-react";
 import * as React from "react";
 import {
   SystemControlBar,
@@ -204,7 +204,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                 {isZh ? "3 分钟阅读" : "3 min read"}
               </span>
               <ToneButton
-                variant={published ? "outline" : "primary"}
+                variant={published ? "secondary" : "primary"}
                 size="xs"
                 onClick={() => setPublished((v) => !v)}
               >
@@ -234,7 +234,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
 
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-6 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-10">
           <div className="mx-auto grid max-w-[700px] grid-cols-1 gap-5 sm:grid-cols-[180px_1fr]">
-            <div className="space-y-1 py-1" role="tablist" aria-label={isZh ? "视图筛选" : "Views"}>
+            <nav className="space-y-1 py-1" aria-label={isZh ? "视图筛选" : "Views"}>
               {(
                 [
                   { id: "inbox", label: isZh ? "收件箱" : "Inbox" },
@@ -247,14 +247,13 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                   <button
                     key={item.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-current={active ? "page" : undefined}
                     onClick={() => setFolder(item.id)}
                     className={[
                       "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
                       active
-                        ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                        ? "tone-nav-item-active"
+                        : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <span>{item.label}</span>
@@ -264,7 +263,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                   </button>
                 );
               })}
-            </div>
+            </nav>
 
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-xs)]">
               <div className="space-y-4">
@@ -318,7 +317,6 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
               <ToneGlass
                 tier="floating"
                 rounded="lg"
-                frost={32}
                 className="relative z-10 flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
@@ -402,6 +400,9 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
 
 type IdentityBackdrop = "light" | "dark" | "stage" | "accent";
 
+const IDENTITY_SAND_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "sand" });
+const IDENTITY_TERRACOTTA_THEME = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
+
 const BRAND_KIT_ASSETS = [
   {
     id: "logo-light",
@@ -409,9 +410,9 @@ const BRAND_KIT_ASSETS = [
     labelZh: "浅色标志",
     labelEn: "Light mark",
     format: "SVG",
-    bg: "#fdfdfc",
-    fg: "#1a1a17",
-    muted: "#504f4a",
+    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg"]!,
+    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
     ring: "rgba(26, 26, 23, 0.08)",
     guide: "rgba(26, 26, 23, 0.36)",
   },
@@ -421,9 +422,9 @@ const BRAND_KIT_ASSETS = [
     labelZh: "深色标志",
     labelEn: "Dark mark",
     format: "SVG",
-    bg: "#111110",
-    fg: "#f0f0ec",
-    muted: "#b3b1a9",
+    bg: IDENTITY_SAND_THEME.darkVars["--tone-bg"]!,
+    fg: IDENTITY_SAND_THEME.darkVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.darkVars["--tone-ink-muted"]!,
     ring: "rgba(240, 240, 236, 0.1)",
     guide: "rgba(240, 240, 236, 0.45)",
   },
@@ -433,9 +434,9 @@ const BRAND_KIT_ASSETS = [
     labelZh: "单色标志",
     labelEn: "Monochrome",
     format: "SVG",
-    bg: "#f3f3f2",
-    fg: "#1a1a17",
-    muted: "#504f4a",
+    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg-stage"]!,
+    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
     ring: "rgba(26, 26, 23, 0.08)",
     guide: "rgba(26, 26, 23, 0.36)",
   },
@@ -445,9 +446,9 @@ const BRAND_KIT_ASSETS = [
     labelZh: "应用图标",
     labelEn: "App Icon",
     format: "PNG · 512px",
-    bg: "#191918",
-    fg: "#f0f0ec",
-    muted: "#b3b1a9",
+    bg: IDENTITY_SAND_THEME.darkVars["--tone-bg-surface"]!,
+    fg: IDENTITY_SAND_THEME.darkVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.darkVars["--tone-ink-muted"]!,
     ring: "rgba(240, 240, 236, 0.1)",
     guide: "rgba(240, 240, 236, 0.45)",
   },
@@ -468,47 +469,47 @@ const BACKDROP_STYLES: Record<
   }
 > = {
   light: {
-    bg: "#fdfdfc",
-    fg: "#1a1a17",
-    muted: "#504f4a",
+    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg"]!,
+    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
     ring: "rgba(26, 26, 23, 0.08)",
     guide: "rgba(26, 26, 23, 0.4)",
     guideFill: "rgba(26, 26, 23, 0.08)",
-    badgeBg: "#1a1a17",
-    badgeFg: "#fdfdfc",
+    badgeBg: IDENTITY_SAND_THEME.lightVars["--tone-primary"]!,
+    badgeFg: IDENTITY_SAND_THEME.lightVars["--tone-ink-on-primary"]!,
     markSrc: "/logo.svg",
   },
   stage: {
-    bg: "#f3f3f2",
-    fg: "#1a1a17",
-    muted: "#504f4a",
+    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg-stage"]!,
+    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
     ring: "rgba(26, 26, 23, 0.08)",
     guide: "rgba(26, 26, 23, 0.4)",
     guideFill: "rgba(26, 26, 23, 0.08)",
-    badgeBg: "#1a1a17",
-    badgeFg: "#fdfdfc",
+    badgeBg: IDENTITY_SAND_THEME.lightVars["--tone-primary"]!,
+    badgeFg: IDENTITY_SAND_THEME.lightVars["--tone-ink-on-primary"]!,
     markSrc: "/logo.svg",
   },
   dark: {
-    bg: "#111110",
-    fg: "#f0f0ec",
-    muted: "#b3b1a9",
+    bg: IDENTITY_SAND_THEME.darkVars["--tone-bg"]!,
+    fg: IDENTITY_SAND_THEME.darkVars["--tone-ink"]!,
+    muted: IDENTITY_SAND_THEME.darkVars["--tone-ink-muted"]!,
     ring: "rgba(240, 240, 236, 0.1)",
     guide: "rgba(240, 240, 236, 0.48)",
     guideFill: "rgba(240, 240, 236, 0.12)",
-    badgeBg: "#f0f0ec",
-    badgeFg: "#111110",
+    badgeBg: IDENTITY_SAND_THEME.darkVars["--tone-primary"]!,
+    badgeFg: IDENTITY_SAND_THEME.darkVars["--tone-ink-on-primary"]!,
     markSrc: "/logo-dark.svg",
   },
   accent: {
-    bg: "#a8440e",
-    fg: "#ffffff",
-    muted: "#fef4ec",
+    bg: IDENTITY_TERRACOTTA_THEME.lightVars["--tone-accent-solid"]!,
+    fg: IDENTITY_TERRACOTTA_THEME.lightVars["--tone-ink-on-accent"]!,
+    muted: "rgba(255, 255, 255, 0.85)",
     ring: "rgba(255, 255, 255, 0.16)",
     guide: "rgba(255, 255, 255, 0.72)",
     guideFill: "rgba(255, 255, 255, 0.2)",
     badgeBg: "#ffffff",
-    badgeFg: "#1a1a17",
+    badgeFg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
     markSrc: "/logo-mono.svg",
   },
 };
@@ -553,7 +554,6 @@ function IdentityTopic({ locale }: { locale: Locale }) {
             <ToneSegmentedControl
               ariaLabel={isZh ? "切换背景对比" : "Switch contrast ground"}
               size="sm"
-              surface="default"
               value={backdrop}
               onChange={setBackdrop}
               options={[
@@ -689,7 +689,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               {[
                 { px: 16, tagZh: "最小图标", tagEn: "Minimum", variant: "surface" as const },
                 { px: 24, tagZh: "导航栏", tagEn: "Navigation", variant: "surface" as const },
-                { px: 32, tagZh: "页头", tagEn: "Header", variant: "solid" as const },
+                { px: 32, tagZh: "页头", tagEn: "Header", variant: "surface" as const },
                 { px: 48, tagZh: "展示", tagEn: "Display", variant: "mono" as const },
               ].map((item) => (
                 <div key={item.px} className="flex flex-col items-center gap-2.5">
@@ -834,7 +834,6 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "选择背景网格" : "Select backdrop grid"}
             size="sm"
-            surface="default"
             value={gridMode}
             onChange={setGridMode}
             options={[
@@ -874,7 +873,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
             data-tone-mode={darkBackdrop ? "dark" : "light"}
             className={[
               "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-control)] lg:col-span-7",
-              darkBackdrop ? "bg-[#151514]" : "bg-[#fdfdfc]",
+              darkBackdrop ? "bg-[#111110]" : "bg-[#f7f7f5]",
               gridMode === "precision" ? "tone-precision-grid" : "",
               reticle ? "tone-crosshair-corners" : "",
             ].join(" ")}
@@ -980,8 +979,8 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                     className={[
                       "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[13px] font-medium transition-colors",
                       active
-                        ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                        : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                        ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                        : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <ToneEmptyIllustration variant={option.value} className="h-7 w-10" />
@@ -1148,7 +1147,6 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
           <ToneGlass
             tier="floating"
             rounded="md"
-            frost={28}
             className="shrink-0 px-2.5 py-1 text-[12.5px] font-medium text-[var(--tone-ink)]"
           >
             {isZh ? "浮层玻璃" : "Overlay glass"}
@@ -1175,7 +1173,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
               {isZh ? "正文轻盈克制，层级自然清晰" : "Crisp optical weight without bloat"}
             </div>
           </div>
-          <ToneBadge tone="neutral" variant="soft" className="shrink-0">
+          <ToneBadge tone="neutral" className="shrink-0">
             500
           </ToneBadge>
         </div>
@@ -1268,7 +1266,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
             </ToneButton>
             <ToneButton
               size="xs"
-              variant="soft-danger"
+              variant="destructive"
               onClick={() => setCopyFeedback(isZh ? "待确认删除密钥" : "Confirm key deletion")}
             >
               {isZh ? "删除密钥" : "Delete key"}
@@ -1325,28 +1323,19 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
         </button>
       ),
       specimen: (
-        <button
-          type="button"
-          onClick={() => setMotionMoved((v) => !v)}
-          aria-label={isZh ? "切换动效位置" : "Toggle motion position"}
-          className="tone-focus relative flex h-9 w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]"
-        >
-          <div
-            style={{
-              transform: motionMoved ? "translateX(100%)" : "translateX(0%)",
-              transition: "transform var(--tone-dur-control) var(--tone-ease-out)",
-            }}
-            className="flex h-7 w-1/2 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[12.5px] font-medium text-[var(--tone-ink-on-primary)]"
-          >
-            {motionMoved
-              ? isZh
-                ? "110ms 退出"
-                : "110ms exit"
-              : isZh
-                ? "160ms 进入"
-                : "160ms enter"}
-          </div>
-        </button>
+        <div className="flex items-center justify-between gap-3">
+          <ToneSegmentedControl<"enter" | "exit">
+            ariaLabel={isZh ? "切换动效相位" : "Toggle motion phase"}
+            size="sm"
+            fullWidth
+            value={motionMoved ? "exit" : "enter"}
+            onChange={(next) => setMotionMoved(next === "exit")}
+            options={[
+              { value: "enter", label: isZh ? "160ms 进入" : "160ms enter" },
+              { value: "exit", label: isZh ? "110ms 退出" : "110ms exit" },
+            ]}
+          />
+        </div>
       ),
     },
 
@@ -1413,7 +1402,6 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "筛选分类" : "Filter by category"}
             size="sm"
-            surface="default"
             value={category}
             onChange={setCategory}
             options={[
@@ -1426,14 +1414,14 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
         </div>
         {hasMotionCards ? (
           <ToneButton
-            variant="outline"
+            variant="secondary"
             size="xs"
             onClick={() => {
               triggerLoading();
               setMotionMoved((v) => !v);
             }}
           >
-            <Sparkles className="size-3" />
+            <Play className="size-3" />
             <span>{isZh ? "演示交互" : "Play motion"}</span>
           </ToneButton>
         ) : null}

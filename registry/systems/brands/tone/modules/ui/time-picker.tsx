@@ -37,6 +37,7 @@ export interface ToneTimePickerProps {
   presets?: ReadonlyArray<ToneTimePreset | string>;
   showNowButton?: boolean;
   clearable?: boolean;
+  size?: "sm" | "md" | "lg";
   placeholder?: string;
   mobileSheet?: boolean;
   mobileTitle?: string;
@@ -71,6 +72,7 @@ export interface ToneDateTimePickerProps {
   presets?: ReadonlyArray<ToneTimePreset | string>;
   showNowButton?: boolean;
   clearable?: boolean;
+  size?: "sm" | "md" | "lg";
   placeholder?: string;
   mobileSheet?: boolean;
   mobileTitle?: string;
@@ -275,7 +277,7 @@ function TimePickerWheelColumn({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="border-b border-[var(--tone-border-subtle)] px-1 py-1 text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+      <div className="border-b border-[var(--tone-border-subtle)] px-1 py-1 text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
         {label}
       </div>
       <div
@@ -310,13 +312,13 @@ function TimePickerWheelColumn({
                   onSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
+                  "tone-tabular tone-focus flex w-full snap-center items-center justify-center rounded-[var(--tone-radius-sm)] border font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                   touch
                     ? "h-10 text-[length:var(--tone-text-base)]"
                     : "h-7 text-[length:var(--tone-text-sm)]",
                   active
-                    ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    ? "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                    : "border-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                   opt.disabled ? "cursor-not-allowed opacity-35" : "cursor-pointer"
                 )}
               >
@@ -493,8 +495,8 @@ function TimePickerPanelBody({
                 className={toneCn(
                   "tone-tabular tone-focus rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)]",
                   active
-                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
+                    ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]",
                   disabledPreset ? "cursor-not-allowed opacity-40" : "cursor-pointer"
                 )}
               >
@@ -598,6 +600,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
       presets,
       showNowButton = true,
       clearable = false,
+      size = "md",
       placeholder,
       mobileSheet = true,
       mobileTitle,
@@ -696,7 +699,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
             : undefined
         }
         className={toneCn(
-          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal outline-none select-none",
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
@@ -709,7 +712,12 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           />
           <span
             className={toneCn(
-              "tone-tabular truncate text-[length:var(--tone-text-caption)]",
+              "tone-tabular truncate",
+              size === "sm"
+                ? "text-[length:var(--tone-text-sm)]"
+                : size === "lg"
+                  ? "text-[length:var(--tone-text-base)]"
+                  : "text-[length:var(--tone-text-caption)]",
               parsed ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
             )}
           >
@@ -788,13 +796,16 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
           />
         )}
         <div
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={disabled ? "true" : undefined}
+          data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : !disabled &&
-                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-            disabled && "cursor-not-allowed opacity-45",
+            "tone-field-trigger tone-field-surface rounded-[var(--tone-radius-md)]",
+            size === "sm"
+              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
+              : size === "lg"
+                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)]"
+                : "h-[var(--tone-control-h-md)]",
             className
           )}
         >
@@ -871,6 +882,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
       presets,
       showNowButton = true,
       clearable = false,
+      size = "md",
       placeholder,
       mobileSheet = true,
       mobileTitle,
@@ -981,7 +993,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
             : undefined
         }
         className={toneCn(
-          "tone-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal select-none",
+          "tone-input-focus flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[inherit] pl-3.5 pr-3 text-left font-normal outline-none select-none",
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >
@@ -994,7 +1006,12 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           />
           <span
             className={toneCn(
-              "tone-tabular truncate text-[length:var(--tone-text-caption)]",
+              "tone-tabular truncate",
+              size === "sm"
+                ? "text-[length:var(--tone-text-sm)]"
+                : size === "lg"
+                  ? "text-[length:var(--tone-text-base)]"
+                  : "text-[length:var(--tone-text-caption)]",
               currentDate ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-faint)]"
             )}
           >
@@ -1105,7 +1122,8 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           <div
             role="tablist"
             aria-label={isZh ? "切换日期或时间" : "Switch date or time"}
-            className="grid grid-cols-2 gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1"
+            data-tone-glass-host=""
+            className="relative isolate grid grid-cols-2 gap-1 bg-transparent py-0.5"
           >
             <button
               ref={(el) => {
@@ -1123,10 +1141,10 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                 setMobileTab("date");
               }}
               className={toneCn(
-                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 mobileTab === "date"
-                  ? "text-[var(--tone-ink-on-primary)]"
-                  : "text-[var(--tone-ink-secondary)]"
+                  ? "font-semibold text-[var(--tone-ink)]"
+                  : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               )}
             >
               {mobileTab === "date" && (
@@ -1134,7 +1152,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                   layoutId="tone-dt-mobile-tab-pill"
                   aria-hidden="true"
                   transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                  className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
                 />
               )}
               <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -1158,10 +1176,10 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                 setMobileTab("time");
               }}
               className={toneCn(
-                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                "tone-focus tone-tabular relative flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 mobileTab === "time"
-                  ? "text-[var(--tone-ink-on-primary)]"
-                  : "text-[var(--tone-ink-secondary)]"
+                  ? "font-semibold text-[var(--tone-ink)]"
+                  : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               )}
             >
               {mobileTab === "time" && (
@@ -1169,7 +1187,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
                   layoutId="tone-dt-mobile-tab-pill"
                   aria-hidden="true"
                   transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                  className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
+                  className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
                 />
               )}
               <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -1232,13 +1250,16 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
           />
         )}
         <div
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={disabled ? "true" : undefined}
+          data-state={open ? "open" : undefined}
           className={toneCn(
-            "tone-field-trigger h-[var(--tone-control-h-md)] border border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : !disabled &&
-                  "hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-            disabled && "cursor-not-allowed opacity-45",
+            "tone-field-trigger tone-field-surface rounded-[var(--tone-radius-md)]",
+            size === "sm"
+              ? "h-[var(--tone-control-h-sm)] min-h-[var(--tone-control-h-sm)]"
+              : size === "lg"
+                ? "h-[var(--tone-control-h-lg)] min-h-[var(--tone-control-h-lg)]"
+                : "h-[var(--tone-control-h-md)]",
             className
           )}
         >

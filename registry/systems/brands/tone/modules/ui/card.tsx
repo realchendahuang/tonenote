@@ -2,40 +2,22 @@
 
 import * as React from "react";
 import { toneCn } from "../cn";
-import { ToneGlassTierContext } from "../runtime";
 
-export type ToneCardVariant = "default" | "subtle" | "outline" | "glass" | "soft";
-export type ToneCardRadius = "xl" | "2xl" | "3xl";
+export type ToneCardVariant = "default" | "subtle";
+export type ToneCardRadius = "md" | "lg";
 
 export interface ToneCardProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: ToneCardVariant;
-  /** Concentric outer radius step (defaults to sculptural `24px`, or `28px` on `variant="glass"`). */
+  /** Concentric outer radius step (`"lg"` 16px default, `"md"` 10px for compact cards). */
   radius?: ToneCardRadius;
-  elevated?: boolean;
   interactive?: boolean;
-  /**
-   * @deprecated Legacy optical layer prop retained as a no-op for backward compatibility.
-   */
-  live?: boolean;
-  /**
-   * @deprecated Legacy optical layer prop retained as a no-op for backward compatibility.
-   */
-  backdrop?: string;
-  /**
-   * @deprecated Legacy optical layer prop retained as a no-op for backward compatibility.
-   */
-  backdropRef?: React.RefObject<HTMLElement | null>;
 }
 
 export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function ToneCard(
   {
     variant = "default",
-    radius,
-    elevated = false,
+    radius = "lg",
     interactive = false,
-    live = false,
-    backdrop,
-    backdropRef,
     className = "",
     children,
     style,
@@ -43,79 +25,35 @@ export const ToneCard = React.forwardRef<HTMLDivElement, ToneCardProps>(function
   },
   ref
 ) {
-  // Optical layer removed — legacy optical props stay on the public API but are inert.
-  void live;
-  void backdrop;
-  void backdropRef;
-
-  const isGlass = variant === "glass";
-  const variantClass = isGlass
-    ? "tone-glass-vessel relative overflow-visible border"
-    : variant === "soft" || variant === "subtle"
-      ? "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
-      : variant === "outline"
-        ? "border border-[var(--tone-border-strong)] bg-transparent"
-        : elevated
-          ? "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]"
-          : "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]";
-
-  const radiusVar =
-    radius === "3xl"
-      ? "calc(var(--tone-radius-xl) + 8px)"
-      : radius === "2xl"
-        ? "calc(var(--tone-radius-xl) + 4px)"
-        : radius === "xl"
-          ? "var(--tone-radius-xl)"
-          : isGlass
-            ? "var(--tone-radius-xl)"
-            : "var(--tone-radius-lg)";
-
-  const radiusClass =
-    radius === "3xl"
-      ? "rounded-[calc(var(--tone-radius-xl)+8px)]"
-      : radius === "2xl"
-        ? "rounded-[calc(var(--tone-radius-xl)+4px)]"
-        : radius === "xl"
-          ? "rounded-[var(--tone-radius-xl)]"
-          : isGlass
-            ? "rounded-[var(--tone-radius-xl)]"
-            : "rounded-[var(--tone-radius-lg)]";
-
-  const content = isGlass ? (
-    <ToneGlassTierContext.Provider value="vessel">{children}</ToneGlassTierContext.Provider>
-  ) : (
-    children
-  );
+  const isSubtle = variant === "subtle";
+  const radiusVar = radius === "md" ? "var(--tone-radius-md)" : "var(--tone-radius-lg)";
 
   return (
     <div
       ref={ref}
+      data-slot="card"
       data-variant={variant}
       data-radius={radius}
-      data-elevated={elevated ? "true" : undefined}
       data-interactive={interactive ? "true" : undefined}
-      data-tone-glass-host={isGlass ? "" : undefined}
-      data-tone-glass-shadow={isGlass ? "css" : undefined}
-      data-tone-glass-preset={isGlass ? "card" : undefined}
-      data-tone-glass-tier={isGlass ? "vessel" : undefined}
       style={
         {
+          "--tone-card-radius": radiusVar,
           "--tone-parent-radius": radiusVar,
-          "--tone-parent-pad": radius === "3xl" || isGlass ? "6px" : "4px",
-          "--tone-radius-concentric": `max(calc(${radiusVar} - ${radius === "3xl" || isGlass ? "6px" : "4px"}), 2px)`,
+          "--tone-parent-pad": "4px",
+          "--tone-radius-concentric": `max(calc(${radiusVar} - 4px), 2px)`,
           ...style,
         } as React.CSSProperties
       }
       className={toneCn(
-        "min-w-0 text-[var(--tone-ink)]",
-        radiusClass,
-        variantClass,
+        "tone-card min-w-0 text-[var(--tone-ink)]",
+        isSubtle && "tone-card-subtle",
+        radius === "md" ? "rounded-[var(--tone-radius-md)]" : "rounded-[var(--tone-radius-lg)]",
         interactive && "tone-hover-card cursor-pointer",
         className
       )}
       {...props}
     >
-      {content}
+      {children}
     </div>
   );
 });

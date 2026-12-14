@@ -3,18 +3,11 @@ import { triggerToneSound } from "@tonenote/core/sound";
 
 export type ToneButtonVariant =
   | "primary"
-  | "accent"
   | "secondary"
-  | "outline"
   | "ghost"
-  | "soft"
-  | "soft-accent"
-  | "soft-danger"
   | "destructive"
-  | "danger"
   | "link"
-  | "seal"
-  | "glass";
+  | "accent";
 
 export type ToneButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "icon-sm" | "icon-lg";
 

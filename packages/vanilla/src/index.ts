@@ -21,7 +21,7 @@ import {
 import { isToneSoundEnabled, setToneSoundEnabled, triggerToneSound } from "@tonenote/core/sound";
 
 export interface ToneToastOptions {
-  variant?: "default" | "success" | "danger" | "error";
+  variant?: "default" | "info" | "success" | "warning" | "destructive" | "ai";
   duration?: number;
   dismissLabel?: string;
 }
@@ -46,9 +46,10 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
 
   const item = document.createElement("div");
   item.className = "tone-toast-item";
-  item.setAttribute("role", variant === "danger" || variant === "error" ? "alert" : "status");
+  item.setAttribute("role", variant === "destructive" ? "alert" : "status");
   item.setAttribute("data-variant", variant);
   item.setAttribute("data-state", "open");
+  item.setAttribute("data-tone-glass", "floating");
 
   const textSpan = document.createElement("span");
   textSpan.textContent = message;
@@ -69,11 +70,26 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
 
   const dismissBtn = document.createElement("button");
   dismissBtn.type = "button";
-  dismissBtn.className = "tone-btn";
-  dismissBtn.setAttribute("data-variant", "ghost");
-  dismissBtn.setAttribute("data-size", "xs");
+  dismissBtn.className = "tone-overlay-close";
   dismissBtn.setAttribute("aria-label", options?.dismissLabel ?? "Close");
-  dismissBtn.textContent = "×";
+  const svgNs = "http://www.w3.org/2000/svg";
+  const closeSvg = document.createElementNS(svgNs, "svg");
+  closeSvg.setAttribute("width", "14");
+  closeSvg.setAttribute("height", "14");
+  closeSvg.setAttribute("viewBox", "0 0 24 24");
+  closeSvg.setAttribute("fill", "none");
+  closeSvg.setAttribute("stroke", "currentColor");
+  closeSvg.setAttribute("stroke-width", "1.5");
+  closeSvg.setAttribute("stroke-linecap", "round");
+  closeSvg.setAttribute("stroke-linejoin", "round");
+  closeSvg.setAttribute("aria-hidden", "true");
+  const pathA = document.createElementNS(svgNs, "path");
+  pathA.setAttribute("d", "M18 6 6 18");
+  const pathB = document.createElementNS(svgNs, "path");
+  pathB.setAttribute("d", "m6 6 12 12");
+  closeSvg.appendChild(pathA);
+  closeSvg.appendChild(pathB);
+  dismissBtn.appendChild(closeSvg);
   dismissBtn.addEventListener("click", close);
   item.appendChild(dismissBtn);
 
@@ -85,8 +101,65 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   return close;
 }
 
+const boundTabs = new WeakSet<HTMLElement>();
+const boundAccordions = new WeakSet<HTMLElement>();
+const boundToggles = new WeakSet<HTMLElement>();
+const boundCollapseTriggers = new WeakSet<HTMLElement>();
+const boundDialogTriggers = new WeakSet<HTMLElement>();
+const boundPopoverTriggers = new WeakSet<HTMLElement>();
+
+interface VanillaDismissEntry {
+  close: () => void;
+}
+
+const dismissStacksByDoc = new WeakMap<Document, VanillaDismissEntry[]>();
+const boundDismissDocs = new WeakSet<Document>();
+
+function getVanillaDismissStack(doc: Document): VanillaDismissEntry[] {
+  let stack = dismissStacksByDoc.get(doc);
+  if (!stack) {
+    stack = [];
+    dismissStacksByDoc.set(doc, stack);
+  }
+  return stack;
+}
+
+function handleVanillaEscapeKey(e: KeyboardEvent): void {
+  const doc = e.currentTarget as Document | null;
+  if (!doc || e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.keyCode === 229) {
+    return;
+  }
+  const stack = getVanillaDismissStack(doc);
+  const top = stack[stack.length - 1];
+  if (!top) return;
+  e.preventDefault();
+  top.close();
+}
+
+function pushVanillaDismiss(doc: Document, entry: VanillaDismissEntry): void {
+  const stack = getVanillaDismissStack(doc);
+  const existing = stack.indexOf(entry);
+  if (existing !== -1) stack.splice(existing, 1);
+  stack.push(entry);
+  if (!boundDismissDocs.has(doc)) {
+    boundDismissDocs.add(doc);
+    doc.addEventListener("keydown", handleVanillaEscapeKey, true);
+  }
+}
+
+function popVanillaDismiss(doc: Document, entry: VanillaDismissEntry): void {
+  const stack = getVanillaDismissStack(doc);
+  const idx = stack.indexOf(entry);
+  if (idx !== -1) stack.splice(idx, 1);
+  if (stack.length === 0 && boundDismissDocs.has(doc)) {
+    boundDismissDocs.delete(doc);
+    doc.removeEventListener("keydown", handleVanillaEscapeKey, true);
+  }
+}
+
 function bindTabs(root: ParentNode, cleanups: Array<() => void>): void {
   root.querySelectorAll<HTMLElement>("[data-tone-tabs]").forEach((tabsEl) => {
+    if (boundTabs.has(tabsEl)) return;
     const list = tabsEl.querySelector<HTMLElement>('[role="tablist"], .tone-tabs-list');
     const triggers = Array.from(
       tabsEl.querySelectorAll<HTMLElement>('[role="tab"], .tone-tabs-trigger')
@@ -95,6 +168,8 @@ function bindTabs(root: ParentNode, cleanups: Array<() => void>): void {
       tabsEl.querySelectorAll<HTMLElement>('[role="tabpanel"], .tone-tabs-panel')
     );
     if (triggers.length === 0) return;
+    boundTabs.add(tabsEl);
+    cleanups.push(() => boundTabs.delete(tabsEl));
 
     const activate = (targetValue: string, moveFocus = false) => {
       for (const trigger of triggers) {
@@ -166,6 +241,9 @@ function setAccordionItemOpen(item: HTMLElement, open: boolean): void {
 
 function bindAccordions(root: ParentNode, cleanups: Array<() => void>): void {
   root.querySelectorAll<HTMLElement>("[data-tone-accordion]").forEach((accEl) => {
+    if (boundAccordions.has(accEl)) return;
+    boundAccordions.add(accEl);
+    cleanups.push(() => boundAccordions.delete(accEl));
     const multiple = accEl.getAttribute("data-multiple") === "true";
     const items = Array.from(accEl.querySelectorAll<HTMLElement>(".tone-accordion-item"));
 
@@ -195,6 +273,9 @@ function bindAccordions(root: ParentNode, cleanups: Array<() => void>): void {
 
 function bindSwitchesAndCheckboxes(root: ParentNode, cleanups: Array<() => void>): void {
   root.querySelectorAll<HTMLElement>("[data-tone-switch], [data-tone-checkbox]").forEach((el) => {
+    if (boundToggles.has(el)) return;
+    boundToggles.add(el);
+    cleanups.push(() => boundToggles.delete(el));
     const isSwitch = el.hasAttribute("data-tone-switch");
     if (!el.getAttribute("role")) {
       el.setAttribute("role", isSwitch ? "switch" : "checkbox");
@@ -234,10 +315,13 @@ function bindSwitchesAndCheckboxes(root: ParentNode, cleanups: Array<() => void>
 
 function bindCollapses(root: ParentNode, cleanups: Array<() => void>): void {
   root.querySelectorAll<HTMLElement>("[data-tone-collapse-trigger]").forEach((trigger) => {
+    if (boundCollapseTriggers.has(trigger)) return;
     const targetId = trigger.getAttribute("data-tone-collapse-trigger");
     if (!targetId) return;
     const panel = root.querySelector<HTMLElement>(`#${CSS.escape(targetId)}`);
     if (!panel) return;
+    boundCollapseTriggers.add(trigger);
+    cleanups.push(() => boundCollapseTriggers.delete(trigger));
 
     const sync = (open: boolean) => {
       const state = open ? "open" : "closed";
@@ -259,46 +343,78 @@ function bindCollapses(root: ParentNode, cleanups: Array<() => void>): void {
 
 function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): void {
   root.querySelectorAll<HTMLElement>("[data-tone-dialog-open]").forEach((btn) => {
+    if (boundDialogTriggers.has(btn)) return;
     const dialogId = btn.getAttribute("data-tone-dialog-open");
     if (!dialogId) return;
     const dialog = root.querySelector<HTMLElement>(`#${CSS.escape(dialogId)}`);
     if (!dialog) return;
+    boundDialogTriggers.add(btn);
+
+    const doc = dialog.ownerDocument ?? document;
+    const isNativeDialog =
+      typeof HTMLDialogElement !== "undefined" && dialog instanceof HTMLDialogElement;
+
+    const dismissEntry: VanillaDismissEntry = {
+      close: () => closeDialog(),
+    };
+
+    const syncClosedState = () => {
+      dialog.setAttribute("data-state", "closed");
+      if (!isNativeDialog) {
+        dialog.hidden = true;
+      }
+      popVanillaDismiss(doc, dismissEntry);
+      if (btn.isConnected) {
+        btn.focus();
+      }
+    };
 
     const openDialog = () => {
       dialog.setAttribute("data-state", "open");
       dialog.hidden = false;
-      if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === "function") {
+      if (isNativeDialog && typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
+      } else {
+        pushVanillaDismiss(doc, dismissEntry);
       }
       triggerToneSound("pop");
     };
 
     const closeDialog = () => {
-      dialog.setAttribute("data-state", "closed");
-      if (dialog instanceof HTMLDialogElement && typeof dialog.close === "function") {
-        if (dialog.open) dialog.close();
-      } else {
-        dialog.hidden = true;
+      if (isNativeDialog && typeof dialog.close === "function" && dialog.open) {
+        dialog.close();
+        // Native `close` event listener syncs data-state & focus, and fallback syncs immediately
+        // for environments where native `close` is not synchronously dispatched.
+        if (dialog.getAttribute("data-state") !== "closed") {
+          syncClosedState();
+        }
+        return;
       }
-      btn.focus();
+      syncClosedState();
     };
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && dialog.getAttribute("data-state") === "open") {
-        closeDialog();
+    const onNativeClose = () => {
+      if (dialog.getAttribute("data-state") !== "closed") {
+        syncClosedState();
       }
     };
 
     btn.addEventListener("click", openDialog);
-    dialog.addEventListener("keydown", onKeyDown);
+    if (isNativeDialog) {
+      dialog.addEventListener("close", onNativeClose);
+    }
     const closeBtns = Array.from(dialog.querySelectorAll<HTMLElement>("[data-tone-dialog-close]"));
     for (const closeBtn of closeBtns) {
       closeBtn.addEventListener("click", closeDialog);
     }
 
     cleanups.push(() => {
+      boundDialogTriggers.delete(btn);
+      popVanillaDismiss(doc, dismissEntry);
       btn.removeEventListener("click", openDialog);
-      dialog.removeEventListener("keydown", onKeyDown);
+      if (isNativeDialog) {
+        dialog.removeEventListener("close", onNativeClose);
+      }
       for (const closeBtn of closeBtns) {
         closeBtn.removeEventListener("click", closeDialog);
       }
@@ -306,10 +422,20 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
   });
 
   root.querySelectorAll<HTMLElement>("[data-tone-popover-trigger]").forEach((trigger) => {
+    if (boundPopoverTriggers.has(trigger)) return;
     const popId = trigger.getAttribute("data-tone-popover-trigger");
     if (!popId) return;
     const content = root.querySelector<HTMLElement>(`#${CSS.escape(popId)}`);
     if (!content) return;
+    boundPopoverTriggers.add(trigger);
+
+    const doc = content.ownerDocument ?? document;
+    const dismissEntry: VanillaDismissEntry = {
+      close: () => {
+        setOpen(false);
+        if (trigger.isConnected) trigger.focus();
+      },
+    };
 
     const setOpen = (open: boolean) => {
       const state = open ? "open" : "closed";
@@ -317,6 +443,11 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
       trigger.setAttribute("data-state", state);
       content.setAttribute("data-state", state);
       content.hidden = !open;
+      if (open) {
+        pushVanillaDismiss(doc, dismissEntry);
+      } else {
+        popVanillaDismiss(doc, dismissEntry);
+      }
     };
     setOpen(content.getAttribute("data-state") === "open");
 
@@ -335,19 +466,13 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
         setOpen(false);
       }
     };
-    const onDocKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && content.getAttribute("data-state") === "open") {
-        setOpen(false);
-        trigger.focus();
-      }
-    };
     trigger.addEventListener("click", onClick);
-    document.addEventListener("click", onDocClick);
-    document.addEventListener("keydown", onDocKey);
+    doc.addEventListener("click", onDocClick);
     cleanups.push(() => {
+      boundPopoverTriggers.delete(trigger);
+      popVanillaDismiss(doc, dismissEntry);
       trigger.removeEventListener("click", onClick);
-      document.removeEventListener("click", onDocClick);
-      document.removeEventListener("keydown", onDocKey);
+      doc.removeEventListener("click", onDocClick);
     });
   });
 }

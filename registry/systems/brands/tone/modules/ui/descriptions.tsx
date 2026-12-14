@@ -54,13 +54,9 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
     return (
       <div
         ref={ref}
+        data-slot={bordered ? "card" : undefined}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "min-w-0",
-          bordered &&
-            "overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-          className
-        )}
+        className={toneCn("min-w-0", bordered && "tone-card overflow-hidden", className)}
         {...rest}
       >
         {(title || extra) && (
@@ -68,7 +64,7 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
             className={toneCn(
               "flex flex-wrap items-center justify-between gap-2",
               bordered
-                ? "border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3"
+                ? "border-b border-[var(--tone-border)] px-[var(--tone-card-p)] py-3.5"
                 : "mb-3"
             )}
           >
@@ -85,7 +81,7 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
             className={toneCn(
               "m-0 grid",
               gridColsClass[columns],
-              bordered ? "-mt-px -ml-px" : "gap-x-6 gap-y-4"
+              bordered ? "-mt-px" : "gap-x-6 gap-y-4"
             )}
           >
             {items.map((item, idx) => (
@@ -97,7 +93,8 @@ export const ToneDescriptions = React.forwardRef<HTMLDivElement, ToneDescription
                   layout === "horizontal"
                     ? "flex items-baseline justify-between gap-4"
                     : "flex flex-col gap-1",
-                  bordered && "border-t border-l border-[var(--tone-border-subtle)] px-4 py-3"
+                  bordered &&
+                    "border-t border-[var(--tone-border-subtle)] px-[var(--tone-card-p)] py-3"
                 )}
               >
                 <dt className="shrink-0 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">

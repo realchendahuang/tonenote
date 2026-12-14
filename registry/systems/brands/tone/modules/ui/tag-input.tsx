@@ -22,6 +22,7 @@ export interface ToneTagInputProps {
   value: ReadonlyArray<string>;
   onChange: (next: string[]) => void;
   placeholder?: string;
+  size?: "sm" | "md" | "lg";
   maxTags?: number;
   disabled?: boolean;
   error?: string | boolean | null;
@@ -40,6 +41,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
       value,
       onChange,
       placeholder,
+      size = "md",
       maxTags = 12,
       disabled: disabledProp,
       error,
@@ -139,16 +141,20 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
             />
           ))}
         <div
+          data-invalid={hasError ? "true" : undefined}
+          data-disabled={effectiveDisabled ? "true" : undefined}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           onClick={() => {
             if (!effectiveDisabled) inputRef.current?.focus();
           }}
           className={toneCn(
-            "flex min-h-[var(--tone-control-h-md)] flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-2.5 py-1.5 transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus-within:border-[var(--tone-accent)] focus-within:shadow-[var(--tone-shadow-focus)]",
-            hasError
-              ? "border-[var(--tone-danger)]"
-              : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-            effectiveDisabled ? "cursor-not-allowed opacity-50" : "cursor-text",
+            "tone-field-surface flex flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3 py-1",
+            size === "sm"
+              ? "min-h-[var(--tone-control-h-sm)]"
+              : size === "lg"
+                ? "min-h-[var(--tone-control-h-lg)]"
+                : "min-h-[var(--tone-control-h-md)]",
+            effectiveDisabled ? "cursor-not-allowed" : "cursor-text",
             className
           )}
         >
@@ -183,7 +189,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                       e.stopPropagation();
                       if (!effectiveDisabled) onChange(value.filter((t) => t !== tag));
                     }}
-                    className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-xs opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed"
+                    className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed"
                   >
                     <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>

@@ -2,102 +2,47 @@
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { triggerToneSound } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal, useModalStack, useToneBasePortal } from "../portal";
-import { useToneIsMobile, useToneLocale, ToneGlassSurfaceContext } from "../runtime";
+import { ToneGlassSurfaceProvider, useToneIsMobile, useToneLocale } from "../runtime";
 import { useToneVisualViewport } from "../visual-viewport";
-import { ToneButton } from "./button";
+import { ToneButton, type ToneButtonProps } from "./button";
 import { ToneSheet } from "./sheet";
 
 export type ToneDialogMaxWidth = "sm" | "md" | "lg" | "xl" | "2xl" | "full";
-export type ToneDialogSurface = "glass" | "solid";
-export type ToneDialogActionTone = "default" | "primary" | "destructive";
+export type ToneDialogActionTone =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "destructive"
+  | "link"
+  | "accent";
 
-export interface ToneDialogActionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Semantic dialog action fill (`"default"` secondary surface, `"primary"` brand accent, `"destructive"` soft danger ink). */
+export interface ToneDialogActionProps extends Omit<ToneButtonProps, "variant"> {
+  /** Semantic dialog action variant delegated directly to `ToneButton` (default `"secondary"`). */
   tone?: ToneDialogActionTone;
-  loading?: boolean;
+  /** Explicit `ToneButton` variant alias (takes precedence over `tone`). */
+  variant?: ToneDialogActionTone;
 }
 
 /**
- * Semantic dialog action button designed to sit cleanly inside `ToneDialog` / `ToneDialogFooter`
- * using the locked Apple G² radius and tactile bevel materiality.
+ * Thin semantic dialog action wrapper delegating directly to `ToneButton` so `ToneDialog`
+ * and `ToneConfirmDialog` share identical button proportions, density tokens, and polarity.
  */
 export const ToneDialogAction = React.forwardRef<HTMLButtonElement, ToneDialogActionProps>(
-  function ToneDialogAction(
-    {
-      tone = "default",
-      loading = false,
-      disabled = false,
-      type = "button",
-      className = "",
-      style,
-      onClick,
-      children,
-      ...rest
-    },
-    ref
-  ) {
-    const isDisabled = disabled || loading;
-    const toneClass: Record<ToneDialogActionTone, string> = {
-      default:
-        "border border-[var(--tone-border-control)] bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-secondary-hover)]",
-      primary:
-        "tone-bevel-cta border border-transparent bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-bevel-solid)] hover:bg-[var(--tone-accent-solid-hover)] active:bg-[var(--tone-accent-active)] active:shadow-[var(--tone-bevel-pressed)]",
-      destructive:
-        "border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)] hover:brightness-[0.97]",
-    };
-
+  function ToneDialogAction({ tone, variant, size = "md", className = "", ...rest }, ref) {
+    const resolvedVariant: ToneDialogActionTone = variant ?? tone ?? "secondary";
     return (
-      <button
+      <ToneButton
         ref={ref}
-        type={type}
-        disabled={isDisabled}
-        data-tone-glass-pick=""
-        aria-busy={loading || undefined}
-        onClick={(e) => {
-          if (isDisabled) {
-            e.preventDefault();
-            return;
-          }
-          if (tone === "primary") triggerToneSound("tick");
-          else if (tone === "destructive") triggerToneSound("pop");
-          onClick?.(e);
-        }}
-        style={{ fontFamily: "var(--tone-font-sans)", ...style }}
-        className={toneCn(
-          "tone-pressable tone-focus relative inline-flex h-10 min-w-[92px] flex-1 items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap select-none sm:flex-initial",
-          toneClass[tone],
-          isDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-          className
-        )}
+        variant={resolvedVariant}
+        size={size}
+        className={toneCn("min-w-[84px] flex-1 sm:flex-initial", className)}
         {...rest}
-      >
-        <span
-          className={toneCn(
-            "inline-flex items-center justify-center gap-2",
-            loading && "invisible"
-          )}
-        >
-          {children}
-        </span>
-        {loading && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          >
-            <Loader2
-              size={14}
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-              className="tone-spinner shrink-0"
-            />
-          </span>
-        )}
-      </button>
+      />
     );
   }
 );
@@ -106,14 +51,13 @@ ToneDialogAction.displayName = "ToneDialogAction";
 
 export interface ToneDialogProps {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   title?: string;
   description?: string;
   children?: React.ReactNode;
   footer?: React.ReactNode;
   maxWidth?: ToneDialogMaxWidth;
-  /** `"glass"` (default overlay glass elevated chrome) or `"solid"` (opaque paper surface for dense forms). */
-  surface?: ToneDialogSurface;
   /** Automatically morph into a bottom `ToneSheet` on mobile `< 768px` viewports. */
   mobileSheet?: boolean;
   forceMobileSheet?: boolean;
@@ -179,15 +123,21 @@ export function ToneDialogFooter({
   );
 }
 
+const DIALOG_CONCENTRIC_STYLE = {
+  "--tone-parent-radius": "22px",
+  "--tone-parent-pad": "12px",
+  "--tone-radius-concentric": "10px",
+} as React.CSSProperties;
+
 export function ToneDialog({
   open,
   onClose,
+  onOpenChange,
   title,
   description,
   children,
   footer,
   maxWidth = "md",
-  surface = "glass",
   mobileSheet = false,
   forceMobileSheet = false,
   role = "dialog",
@@ -218,10 +168,15 @@ export function ToneDialog({
   const descriptionId = description ? `${dialogId}-desc` : undefined;
   const resolvedDescribedBy =
     [ariaDescribedbyKebab, ariaDescribedby, descriptionId].filter(Boolean).join(" ") || undefined;
-  const handleStackEscape = React.useCallback(() => {
-    if (closeOnEscape && !closeDisabled) onClose();
-  }, [closeOnEscape, closeDisabled, onClose]);
-  const { isTop, zIndex } = useModalStack(open && !useSheet, handleStackEscape, "modal");
+  const handleClose = React.useCallback(() => {
+    onClose?.();
+    onOpenChange?.(false);
+  }, [onClose, onOpenChange]);
+  const { isTop, zIndex } = useModalStack(
+    open && !useSheet,
+    closeOnEscape && !closeDisabled ? handleClose : undefined,
+    "modal"
+  );
 
   const widthClass: Record<ToneDialogMaxWidth, string> = {
     sm: "max-w-sm",
@@ -231,11 +186,6 @@ export function ToneDialog({
     "2xl": "max-w-2xl",
     full: "max-w-[calc(100vw-2rem)]",
   };
-
-  const isSolid = surface === "solid";
-  const panelSurfaceClass = isSolid
-    ? "border-[var(--tone-border)] bg-[var(--tone-bg-elevated)] shadow-[var(--tone-shadow-lg)]"
-    : "tone-glass-floating border";
 
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean, details: { reason: string; cancel: () => void }) => {
@@ -256,9 +206,9 @@ export function ToneDialog({
         details.cancel();
         return;
       }
-      onClose();
+      handleClose();
     },
-    [closeDisabled, isTop, closeOnEscape, closeOnBackdropClick, onClose]
+    [closeDisabled, isTop, closeOnEscape, closeOnBackdropClick, handleClose]
   );
 
   React.useEffect(() => {
@@ -266,12 +216,12 @@ export function ToneDialog({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey && e.key === ".") {
         e.preventDefault();
-        onClose();
+        handleClose();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, useSheet, isTop, closeOnEscape, closeDisabled, onClose]);
+  }, [open, useSheet, isTop, closeOnEscape, closeDisabled, handleClose]);
 
   const resolveInitialFocus = React.useCallback((): HTMLElement | null => {
     const panel = panelRef.current;
@@ -287,9 +237,9 @@ export function ToneDialog({
       <ToneSheet
         side="bottom"
         open={open}
-        onClose={closeDisabled ? () => {} : onClose}
+        onClose={closeDisabled ? () => {} : handleClose}
         title={title}
-        subtitle={description}
+        description={description}
         footer={footer}
         role={role}
         closeOnBackdropClick={closeOnBackdropClick && !closeDisabled}
@@ -306,7 +256,7 @@ export function ToneDialog({
 
   const panelBody = (
     <div className="relative z-10 overflow-hidden rounded-[inherit]">
-      <ToneGlassSurfaceContext.Provider value={!isSolid}>
+      <ToneGlassSurfaceProvider tier="floating">
         {title && (
           <div className="flex items-start justify-between gap-3 px-6 pt-6 pb-2">
             <div className="min-w-0 space-y-1">
@@ -361,10 +311,11 @@ export function ToneDialog({
                 variant="ghost"
                 size="icon-sm"
                 disabled={closeDisabled}
-                onClick={onClose}
+                onClick={handleClose}
                 aria-label={isZh ? "关闭对话框" : "Close dialog"}
+                className="tone-overlay-close tone-touch-target"
               >
-                <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+                <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </ToneButton>
             ) : role === "alertdialog" ? (
               <AlertDialog.Close
@@ -375,10 +326,11 @@ export function ToneDialog({
                     size="icon-sm"
                     disabled={closeDisabled}
                     aria-label={isZh ? "关闭对话框" : "Close dialog"}
+                    className="tone-overlay-close tone-touch-target"
                   />
                 }
               >
-                <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+                <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </AlertDialog.Close>
             ) : (
               <BaseDialog.Close
@@ -389,10 +341,11 @@ export function ToneDialog({
                     size="icon-sm"
                     disabled={closeDisabled}
                     aria-label={isZh ? "关闭对话框" : "Close dialog"}
+                    className="tone-overlay-close tone-touch-target"
                   />
                 }
               >
-                <X size={15} strokeWidth={1.5} absoluteStrokeWidth />
+                <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </BaseDialog.Close>
             )}
           </div>
@@ -409,16 +362,11 @@ export function ToneDialog({
             <div data-tone-dialog-body="">{children}</div>
           ))}
         {footer && (
-          <div
-            className={toneCn(
-              "flex flex-wrap items-center justify-end gap-2.5 px-6 pt-3 pb-6",
-              isSolid && "border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]"
-            )}
-          >
+          <div className="flex flex-wrap items-center justify-end gap-2.5 px-6 pt-3 pb-6">
             {footer}
           </div>
         )}
-      </ToneGlassSurfaceContext.Provider>
+      </ToneGlassSurfaceProvider>
     </div>
   );
 
@@ -432,8 +380,7 @@ export function ToneDialog({
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={resolvedDescribedBy}
-            data-tone-glass-skip=""
-            onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+            onClick={closeOnBackdropClick && !closeDisabled ? handleClose : undefined}
             style={{
               backgroundColor: "var(--tone-scrim)",
               fontFamily: "var(--tone-font-sans)",
@@ -444,23 +391,12 @@ export function ToneDialog({
             <div
               ref={panelRef}
               tabIndex={-1}
-              data-tone-glass-skip=""
-              data-tone-surface={isSolid ? "solid" : undefined}
-              data-tone-glass-host={!isSolid ? "" : undefined}
-              data-tone-glass-shadow={!isSolid ? "css" : undefined}
-              data-tone-glass-preset={!isSolid ? "dialog" : undefined}
-              data-tone-glass-surface={!isSolid ? "true" : undefined}
+              data-tone-glass-host=""
+              data-tone-glass-surface="true"
               onClick={(e) => e.stopPropagation()}
-              style={
-                {
-                  "--tone-parent-radius": "38px",
-                  "--tone-parent-pad": "12px",
-                  "--tone-radius-concentric": "26px",
-                } as React.CSSProperties
-              }
+              style={DIALOG_CONCENTRIC_STYLE}
               className={toneCn(
-                "relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
-                panelSurfaceClass,
+                "tone-glass-floating relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                 widthClass[maxWidth],
                 className
               )}
@@ -481,7 +417,6 @@ export function ToneDialog({
           <AlertDialog.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
-              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -490,8 +425,7 @@ export function ToneDialog({
               }}
             >
               <AlertDialog.Backdrop
-                data-tone-glass-skip=""
-                onClick={closeOnBackdropClick && !closeDisabled ? onClose : undefined}
+                onClick={closeOnBackdropClick && !closeDisabled ? handleClose : undefined}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
                   zIndex,
@@ -499,7 +433,6 @@ export function ToneDialog({
                 className="tone-modal-scrim tone-scrim-motion fixed inset-0"
               />
               <AlertDialog.Viewport
-                data-tone-glass-skip=""
                 style={{
                   fontFamily: "var(--tone-font-sans)",
                   zIndex,
@@ -511,22 +444,11 @@ export function ToneDialog({
                   initialFocus={resolveInitialFocus}
                   aria-labelledby={titleId}
                   aria-describedby={resolvedDescribedBy}
-                  data-tone-glass-skip=""
-                  data-tone-surface={isSolid ? "solid" : undefined}
-                  data-tone-glass-host={!isSolid ? "" : undefined}
-                  data-tone-glass-shadow={!isSolid ? "css" : undefined}
-                  data-tone-glass-preset={!isSolid ? "dialog" : undefined}
-                  data-tone-glass-surface={!isSolid ? "true" : undefined}
-                  style={
-                    {
-                      "--tone-parent-radius": "38px",
-                      "--tone-parent-pad": "12px",
-                      "--tone-radius-concentric": "26px",
-                    } as React.CSSProperties
-                  }
+                  data-tone-glass-host=""
+                  data-tone-glass-surface="true"
+                  style={DIALOG_CONCENTRIC_STYLE}
                   className={toneCn(
-                    "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
-                    panelSurfaceClass,
+                    "tone-glass-floating tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                     widthClass[maxWidth],
                     className
                   )}
@@ -553,7 +475,6 @@ export function ToneDialog({
         <BaseDialog.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
-            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -562,7 +483,6 @@ export function ToneDialog({
             }}
           >
             <BaseDialog.Backdrop
-              data-tone-glass-skip=""
               style={{
                 backgroundColor: "var(--tone-scrim)",
                 zIndex,
@@ -570,34 +490,23 @@ export function ToneDialog({
               className="tone-modal-scrim tone-scrim-motion fixed inset-0"
             />
             <BaseDialog.Viewport
-              data-tone-glass-skip=""
               style={{
                 fontFamily: "var(--tone-font-sans)",
                 zIndex,
               }}
-              className="pointer-events-none fixed inset-0 flex items-center justify-center p-4"
+              className="pointer-events-none fixed inset-0 flex items-center justify-center p-4 pb-[max(1rem,calc(1rem+var(--tone-keyboard-inset)))]"
             >
               <BaseDialog.Popup
                 ref={panelRef}
                 initialFocus={resolveInitialFocus}
+                aria-modal="true"
                 aria-labelledby={titleId}
                 aria-describedby={resolvedDescribedBy}
-                data-tone-glass-skip=""
-                data-tone-surface={isSolid ? "solid" : undefined}
-                data-tone-glass-host={!isSolid ? "" : undefined}
-                data-tone-glass-shadow={!isSolid ? "css" : undefined}
-                data-tone-glass-preset={!isSolid ? "dialog" : undefined}
-                data-tone-glass-surface={!isSolid ? "true" : undefined}
-                style={
-                  {
-                    "--tone-parent-radius": "38px",
-                    "--tone-parent-pad": "12px",
-                    "--tone-radius-concentric": "26px",
-                  } as React.CSSProperties
-                }
+                data-tone-glass-host=""
+                data-tone-glass-surface="true"
+                style={DIALOG_CONCENTRIC_STYLE}
                 className={toneCn(
-                  "tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none",
-                  panelSurfaceClass,
+                  "tone-glass-floating tone-dialog-motion pointer-events-auto relative w-full overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                   widthClass[maxWidth],
                   className
                 )}
@@ -619,6 +528,5 @@ export const DialogFooter = ToneDialogFooter;
 export const DialogAction = ToneDialogAction;
 export type DialogProps = ToneDialogProps;
 export type DialogMaxWidth = ToneDialogMaxWidth;
-export type DialogSurface = ToneDialogSurface;
 export type DialogActionProps = ToneDialogActionProps;
 export type DialogActionTone = ToneDialogActionTone;

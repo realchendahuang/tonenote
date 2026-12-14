@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Cpu,
+  Info,
+  SlidersHorizontal,
+  XCircle,
+} from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion as useMotionReducedMotion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
@@ -83,9 +93,139 @@ export const TONE_NATIVE_ICON_MAP = {
   error: { web: "AlertCircle", sfSymbol: "xmark.circle", materialSymbol: "error" },
   success: { web: "CheckCircle2", sfSymbol: "checkmark.circle", materialSymbol: "check_circle" },
   calendar: { web: "Calendar", sfSymbol: "calendar", materialSymbol: "calendar_today" },
+  cpu: { web: "Cpu", sfSymbol: "cpu", materialSymbol: "memory" },
+  link: { web: "Link2", sfSymbol: "link", materialSymbol: "link" },
+  pause: { web: "Pause", sfSymbol: "pause", materialSymbol: "pause" },
+  clock: { web: "Clock", sfSymbol: "clock", materialSymbol: "schedule" },
+  sliders: { web: "SlidersHorizontal", sfSymbol: "slider.horizontal.3", materialSymbol: "tune" },
+  "arrow-up-right": {
+    web: "ArrowUpRight",
+    sfSymbol: "arrow.up.right",
+    materialSymbol: "north_east",
+  },
+  "arrow-down-right": {
+    web: "ArrowDownRight",
+    sfSymbol: "arrow.down.right",
+    materialSymbol: "south_east",
+  },
+  "file-text": { web: "FileText", sfSymbol: "doc.text", materialSymbol: "description" },
+  plug: { web: "Plug", sfSymbol: "powerplug", materialSymbol: "extension" },
+  "x-circle": { web: "XCircle", sfSymbol: "xmark.circle", materialSymbol: "cancel" },
 } as const satisfies Record<string, ToneNativeIconEntry>;
 
 export type ToneNativeIconKey = keyof typeof TONE_NATIVE_ICON_MAP;
+
+export type ToneStatusIconTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "ai";
+
+export interface ToneStatusIconSpec {
+  icon: React.ComponentType<{
+    size?: number;
+    strokeWidth?: number;
+    absoluteStrokeWidth?: boolean;
+    className?: string;
+    "aria-hidden"?: boolean;
+  }>;
+  blockIcon: React.ComponentType<{
+    size?: number;
+    strokeWidth?: number;
+    absoluteStrokeWidth?: boolean;
+    className?: string;
+    "aria-hidden"?: boolean;
+  }>;
+  iconClass: string;
+  textClass: string;
+  nativeKey: ToneNativeIconKey;
+}
+
+/**
+ * Single source of truth for Tone UI Iconic 1.5px Stroke semantic status icons.
+ * Monochrome by default (`neutral`, `info`, `success`, `ai`); exception-only hue on `warning` & `destructive`.
+ */
+export const TONE_STATUS_ICON_MAP: Record<ToneStatusIconTone, ToneStatusIconSpec> = {
+  neutral: {
+    icon: Info,
+    blockIcon: Info,
+    iconClass: "text-[var(--tone-ink-muted)]",
+    textClass: "text-[var(--tone-ink-secondary)]",
+    nativeKey: "info",
+  },
+  accent: {
+    icon: SlidersHorizontal,
+    blockIcon: SlidersHorizontal,
+    iconClass: "text-[var(--tone-accent-ink)]",
+    textClass: "text-[var(--tone-ink)]",
+    nativeKey: "sliders",
+  },
+  info: {
+    icon: Info,
+    blockIcon: Info,
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    textClass: "text-[var(--tone-ink)]",
+    nativeKey: "info",
+  },
+  success: {
+    icon: Check,
+    blockIcon: CheckCircle2,
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    textClass: "text-[var(--tone-ink)]",
+    nativeKey: "check",
+  },
+  warning: {
+    icon: AlertTriangle,
+    blockIcon: AlertTriangle,
+    iconClass: "text-[var(--tone-warning)]",
+    textClass: "text-[var(--tone-ink)]",
+    nativeKey: "warning",
+  },
+  destructive: {
+    icon: XCircle,
+    blockIcon: AlertCircle,
+    iconClass: "text-[var(--tone-danger)]",
+    textClass: "text-[var(--tone-danger-ink)]",
+    nativeKey: "x-circle",
+  },
+  ai: {
+    icon: Cpu,
+    blockIcon: Cpu,
+    iconClass: "text-[var(--tone-ink-secondary)]",
+    textClass: "text-[var(--tone-ink)]",
+    nativeKey: "cpu",
+  },
+};
+
+/**
+ * Optical 1.5px linear status micro-icon replacing legacy status dots across badges, toasts, timelines, and tables.
+ */
+export function ToneStatusIcon({
+  tone = "neutral",
+  size = 13,
+  block = false,
+  className = "",
+}: {
+  tone?: ToneStatusIconTone;
+  size?: number;
+  block?: boolean;
+  className?: string;
+}) {
+  const spec = TONE_STATUS_ICON_MAP[tone] ?? TONE_STATUS_ICON_MAP.neutral;
+  const IconComp = block ? spec.blockIcon : spec.icon;
+  return (
+    <IconComp
+      size={size}
+      strokeWidth={TONE_ICON_STROKE}
+      absoluteStrokeWidth
+      aria-hidden
+      className={toneCn("shrink-0", spec.iconClass, className)}
+    />
+  );
+}
 
 export interface ToneIconProps {
   icon: React.ComponentType<any>;
@@ -216,7 +356,7 @@ export function ToneIconBell({
       animate={!reduced && isOn ? { rotate: [0, -14, 12, -8, 4, 0] } : { rotate: 0 }}
       transition={reduced ? ICON_INSTANT_TRANSITION : { duration: 0.55, ease: TONE_EASE_OUT }}
       style={{ originX: "50%", originY: "15%" }}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path
@@ -253,7 +393,7 @@ export function ToneIconTrash({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.g
@@ -296,7 +436,7 @@ export function ToneIconSend({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 overflow-visible ${className}`}
+      className={toneCn("shrink-0 overflow-visible", className)}
       aria-hidden="true"
     >
       <motion.g
@@ -340,7 +480,7 @@ export function ToneIconSearch({
           : { x: 0, y: 0, scale: 1 }
       }
       transition={reduced ? ICON_INSTANT_TRANSITION : { duration: 0.45, ease: TONE_EASE_OUT }}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <circle cx="11" cy="11" r="8" />
@@ -371,7 +511,7 @@ export function ToneIconSettings({
       strokeLinejoin="round"
       animate={{ rotate: !reduced && isOn ? 90 : 0 }}
       transition={reduced ? ICON_INSTANT_TRANSITION : TONE_SPRING_GENTLE}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
@@ -402,7 +542,7 @@ export function ToneIconRefresh({
       strokeLinejoin="round"
       animate={{ rotate: !reduced && isOn ? 180 : 0 }}
       transition={reduced ? ICON_INSTANT_TRANSITION : TONE_SPRING_GENTLE}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
@@ -433,7 +573,7 @@ export function ToneIconCheck({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.path
@@ -539,7 +679,7 @@ export function ToneIconSparkles({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.path
@@ -588,7 +728,7 @@ export function ToneIconSunMoon({
       strokeLinejoin="round"
       animate={{ rotate: !reduced && isOn ? 45 : 0 }}
       transition={reduced ? ICON_INSTANT_TRANSITION : TONE_SPRING_GENTLE}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <circle cx="12" cy="12" r="4" />
@@ -630,7 +770,7 @@ export function ToneIconLock({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
@@ -664,7 +804,7 @@ export function ToneIconMenu({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.path
@@ -709,7 +849,7 @@ export function ToneIconHeart({
       strokeLinejoin="round"
       animate={!reduced && isOn ? { scale: [1, 1.2, 0.94, 1.06, 1] } : { scale: 1 }}
       transition={reduced ? ICON_INSTANT_TRANSITION : { duration: 0.42, ease: TONE_EASE_OUT }}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path
@@ -746,7 +886,7 @@ export function ToneIconBookmark({
       }
       transition={reduced ? ICON_INSTANT_TRANSITION : { duration: 0.36, ease: TONE_EASE_OUT }}
       style={{ originY: "0%" }}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path
@@ -778,7 +918,7 @@ export function ToneIconFolder({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path
@@ -817,7 +957,7 @@ export function ToneIconTerminal({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.polyline
@@ -857,7 +997,7 @@ export function ToneIconDownload({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -892,7 +1032,7 @@ export function ToneIconUpload({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -927,7 +1067,7 @@ export function ToneIconEye({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.path
@@ -973,7 +1113,7 @@ export function ToneIconZap({
           : { scale: 1, rotate: 0 }
       }
       transition={reduced ? ICON_INSTANT_TRANSITION : { duration: 0.38, ease: TONE_EASE_OUT }}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <polygon
@@ -1005,7 +1145,7 @@ export function ToneIconShield({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path
@@ -1048,7 +1188,7 @@ export function ToneIconPlus({
       strokeLinejoin="round"
       animate={{ rotate: active ? 45 : !reduced && isOn ? 90 : 0 }}
       transition={reduced ? ICON_INSTANT_TRANSITION : TONE_SPRING_SNAPPY}
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <path d="M5 12h14" />
@@ -1077,7 +1217,7 @@ export function ToneIconArrowRight({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.g
@@ -1111,7 +1251,7 @@ export function ToneIconLayers({
       strokeWidth={iconSw(size, strokeWidth, abs)}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
       <motion.polygon

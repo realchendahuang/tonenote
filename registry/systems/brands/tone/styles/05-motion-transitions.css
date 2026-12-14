@@ -153,8 +153,16 @@
 .tone-skeleton {
   --tone-skel-delay: 0ms;
   position: relative;
+  display: block;
   overflow: hidden;
+  border-radius: var(--tone-radius-sm);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-muted);
+}
+
+.tone-skeleton[data-variant="circle"] {
+  border-radius: var(--tone-radius-pill, 9999px);
+  corner-shape: round;
 }
 
 .tone-skeleton::after {
@@ -478,34 +486,6 @@
 .tone-collapse-inner {
   min-height: 0;
   overflow: hidden;
-}
-
-/* Progressive CSS Scroll-Driven Chrome Elevation (Zero-JS on Supporting Engines) */
-@keyframes tone-scroll-chrome-reveal {
-  from {
-    background-color: transparent;
-    border-bottom-color: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: blur(0px) saturate(100%);
-    backdrop-filter: blur(0px) saturate(100%);
-  }
-  to {
-    background-color: var(--tone-glass-bar-bg);
-    border-bottom-color: var(--tone-glass-bar-border);
-    box-shadow: var(--tone-glass-bar-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-substrate-saturate, 140%));
-    backdrop-filter: blur(var(--tone-glass-bar-blur, 18px))
-      saturate(var(--tone-glass-substrate-saturate, 140%));
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  .tone-scroll-linked-chrome {
-    animation: tone-scroll-chrome-reveal linear both;
-    animation-timeline: scroll(nearest block);
-    animation-range: 0px 48px;
-  }
 }
 
 /* ==========================================================================

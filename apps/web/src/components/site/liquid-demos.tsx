@@ -1,4 +1,4 @@
-import { ToneActionButton, ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
+import { ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
 import { ToneAccordion } from "@registry/systems/brands/tone/modules/ui/accordion";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
@@ -17,8 +17,13 @@ import { ToneDropdownMenu } from "@registry/systems/brands/tone/modules/ui/dropd
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { TonePopover } from "@registry/systems/brands/tone/modules/ui/popover";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
+import {
+  ToneStatefulButton,
+  type ToneStatefulButtonStatus,
+} from "@registry/systems/brands/tone/modules/ui/stateful-button";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import {
   ToneTable,
@@ -114,9 +119,9 @@ function ButtonDemo({ locale }: { locale: Locale }) {
           <div className="flex flex-wrap items-center gap-2">
             <ToneButton variant="primary">{isZh ? "保存变更" : "Primary"}</ToneButton>
             <ToneButton variant="secondary">{isZh ? "次要操作" : "Secondary"}</ToneButton>
-            <ToneButton variant="outline">{isZh ? "线框按钮" : "Outline"}</ToneButton>
             <ToneButton variant="ghost">{isZh ? "幽灵按钮" : "Ghost"}</ToneButton>
             <ToneButton variant="destructive">{isZh ? "删除项目" : "Destructive"}</ToneButton>
+            <ToneButton variant="link">{isZh ? "文本链接" : "Link"}</ToneButton>
           </div>
         </div>
 
@@ -137,7 +142,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
               {isZh ? "大号 lg" : "Large"}
             </ToneButton>
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="icon"
               aria-label={isZh ? "新建项目" : "Create project"}
             >
@@ -173,12 +178,12 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 }
 
 /* ==========================================================================
- * 2. Action Button — Async State Morph (No Hardcoded Bright Blue)
+ * 2. Stateful Button — Async State Morph
  * ========================================================================== */
 
-function ActionButtonDemo({ locale }: { locale: Locale }) {
+function StatefulButtonDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [state, setState] = React.useState<"idle" | "pending" | "success">("idle");
+  const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
   const timersRef = React.useRef<number[]>([]);
 
   React.useEffect(
@@ -189,34 +194,29 @@ function ActionButtonDemo({ locale }: { locale: Locale }) {
   );
 
   const run = () => {
-    if (state === "pending") return;
-    setState("pending");
+    if (status === "loading") return;
+    setStatus("loading");
     timersRef.current.push(
-      window.setTimeout(() => setState("success"), 1100),
-      window.setTimeout(() => setState("idle"), 2600)
+      window.setTimeout(() => setStatus("success"), 1100),
+      window.setTimeout(() => setStatus("idle"), 2600)
     );
   };
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <ToneActionButton
+      <ToneStatefulButton
         variant="primary"
-        state={state}
-        className="h-9 min-w-[144px] rounded-[var(--tone-radius-md)] px-4 text-[14px] font-medium"
-        pendingLabel={isZh ? "正在部署…" : "Deploying…"}
+        status={status}
+        idleLabel={isZh ? "部署生产环境" : "Deploy production"}
+        loadingLabel={isZh ? "正在部署…" : "Deploying…"}
         successLabel={isZh ? "已部署" : "Deployed"}
+        locale={locale}
         onClick={run}
-      >
-        {isZh ? "部署生产环境" : "Deploy production"}
-      </ToneActionButton>
-      <button
-        type="button"
-        onClick={() => setState("idle")}
-        className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 py-1 text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
-      >
+      />
+      <ToneButton variant="ghost" size="sm" onClick={() => setStatus("idle")}>
         <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
         <span>{isZh ? "重置状态" : "Reset"}</span>
-      </button>
+      </ToneButton>
     </div>
   );
 }
@@ -236,10 +236,9 @@ function TabsDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="w-full max-w-lg space-y-6">
-      {/* Underline Tabs */}
+      {/* Horizontal Liquid Glass Tabs with Badge */}
       <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:p-5">
         <ToneTabs
-          variant="underline"
           ariaLabel={isZh ? "工作区视图" : "Workspace views"}
           value={workspaceTab}
           onChange={setWorkspaceTab}
@@ -251,7 +250,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
         >
           <ToneTabPanel value="overview" className="pt-3">
             <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
                 <div className="text-[14px] text-[var(--tone-ink-muted)]">
                   {isZh ? "本周部署" : "Deployments"}
                 </div>
@@ -259,7 +258,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
                   42
                 </div>
               </div>
-              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
                 <div className="text-[14px] text-[var(--tone-ink-muted)]">
                   {isZh ? "平均构建" : "Build time"}
                 </div>
@@ -267,7 +266,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
                   38s
                 </div>
               </div>
-              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
                 <div className="text-[14px] text-[var(--tone-ink-muted)]">
                   {isZh ? "可用性" : "Uptime"}
                 </div>
@@ -279,7 +278,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
           </ToneTabPanel>
 
           <ToneTabPanel value="members" className="pt-3">
-            <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
+            <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
               {(isZh
                 ? [
                     { name: "林知夏", role: "所有者", handle: "lin@acme.dev" },
@@ -300,16 +299,14 @@ function TabsDemo({ locale }: { locale: Locale }) {
                       {member.handle}
                     </div>
                   </div>
-                  <ToneBadge variant="outline" tone="neutral">
-                    {member.role}
-                  </ToneBadge>
+                  <ToneBadge tone="neutral">{member.role}</ToneBadge>
                 </div>
               ))}
             </div>
           </ToneTabPanel>
 
           <ToneTabPanel value="billing" className="pt-3">
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[14px]">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-4 py-3 text-[14px]">
               <div>
                 <div className="font-medium text-[var(--tone-ink)]">
                   {isZh ? "团队专业版" : "Team Pro"}
@@ -326,10 +323,10 @@ function TabsDemo({ locale }: { locale: Locale }) {
         </ToneTabs>
       </div>
 
-      {/* Segmented Capsule Tabs */}
+      {/* Medium Size Liquid Glass Tabs */}
       <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 sm:p-5">
         <ToneTabs
-          variant="segmented"
+          size="md"
           ariaLabel={isZh ? "设置分组" : "Settings tabs"}
           value={settingsTab}
           onChange={setSettingsTab}
@@ -352,9 +349,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
               <span className="text-[var(--tone-ink-secondary)]">
                 {isZh ? "SAML 单点登录" : "SAML Single Sign-On"}
               </span>
-              <ToneBadge variant="plain" tone="success" dot>
-                {isZh ? "已启用" : "Enabled"}
-              </ToneBadge>
+              <ToneBadge tone="success">{isZh ? "已启用" : "Enabled"}</ToneBadge>
             </div>
           </ToneTabPanel>
           <ToneTabPanel value="tokens" className="pt-2">
@@ -382,7 +377,7 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
   const [confirmed, setConfirmed] = React.useState(false);
 
   return (
-    <ToneCard radius="xl" className="w-full max-w-sm p-5">
+    <ToneCard className="w-full max-w-sm p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[15px] font-semibold text-[var(--tone-ink)]">
@@ -392,7 +387,7 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
             release/v2.4.0 · 12 checks
           </div>
         </div>
-        <ToneBadge variant="plain" tone={confirmed ? "success" : "neutral"} dot>
+        <ToneBadge tone={confirmed ? "success" : "neutral"}>
           {confirmed ? (isZh ? "已发布" : "Live") : isZh ? "待确认" : "Ready"}
         </ToneBadge>
       </div>
@@ -435,14 +430,12 @@ function CardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="grid w-full max-w-2xl grid-cols-1 gap-3.5 sm:grid-cols-2">
       {/* Data / KPI Card */}
-      <ToneCard radius="xl" className="flex flex-col justify-between p-5">
+      <ToneCard className="flex flex-col justify-between p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "活跃工作区" : "Active Workspaces"}
           </span>
-          <ToneBadge variant="plain" tone="success" dot>
-            +14.2%
-          </ToneBadge>
+          <ToneBadge tone="success">+14.2%</ToneBadge>
         </div>
         <div className="mt-4">
           <div className="tone-tabular text-3xl leading-none font-semibold tracking-[-0.03em] text-[var(--tone-ink)]">
@@ -468,12 +461,10 @@ function CardDemo({ locale }: { locale: Locale }) {
       </ToneCard>
 
       {/* Content Card */}
-      <ToneCard radius="xl" className="flex flex-col justify-between">
+      <ToneCard className="flex flex-col justify-between">
         <ToneCardHeader className="flex-col items-stretch justify-start gap-2.5 p-5 pb-4">
           <div className="flex w-full items-center justify-between gap-2">
-            <ToneBadge variant="outline" tone="neutral">
-              v2.4
-            </ToneBadge>
+            <ToneBadge tone="neutral">v2.4</ToneBadge>
             <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">2026-06-12</span>
           </div>
           <div className="space-y-1.5">
@@ -500,19 +491,19 @@ function CardDemo({ locale }: { locale: Locale }) {
       </ToneCard>
 
       {/* Action Card (Full Width) */}
-      <ToneCard radius="xl" className="sm:col-span-2">
+      <ToneCard className="sm:col-span-2">
         <ToneCardContent className="flex flex-row items-center justify-between gap-4 p-5 max-sm:flex-col max-sm:items-start">
           <div className="flex min-w-0 items-center gap-2.5">
             <p className="text-[15px] font-semibold text-[var(--tone-ink)]">
               {isZh ? "预览环境自动部署" : "Preview Deployments"}
             </p>
-            <ToneBadge variant="plain" tone={previewActive ? "success" : "neutral"} dot>
+            <ToneBadge tone={previewActive ? "success" : "neutral"}>
               {previewActive ? (isZh ? "运行中" : "Active") : isZh ? "已暂停" : "Paused"}
             </ToneBadge>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => setPreviewActive((prev) => !prev)}
             >
@@ -697,9 +688,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
             value={region}
             onValueChange={setRegion}
             size="md"
-            surface="subtle"
             placeholder={isZh ? "选择区域" : "Choose region"}
-            className="[&_[role=combobox]]:rounded-[var(--tone-radius-md)] [&_[role=combobox]]:border-[var(--tone-border-control)] [&_[role=combobox]]:bg-[var(--tone-bg-surface)]"
             options={
               isZh
                 ? [
@@ -727,48 +716,58 @@ function SelectDemo({ locale }: { locale: Locale }) {
 }
 
 /* ==========================================================================
- * 10. Button Group — Restrained Continuous-Radius Toolbar Group
+ * 10. Button Group — Attached Action Group + Segmented View Switcher
  * ========================================================================== */
 
 function ButtonGroupDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [view, setView] = React.useState<"list" | "board" | "timeline">("list");
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <ToneButtonGroup attached variant="tinted">
+    <div className="flex flex-col items-center gap-4">
+      <ToneSegmentedControl<"list" | "board" | "timeline">
+        ariaLabel={isZh ? "视图切换" : "View mode"}
+        size="sm"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "list", label: isZh ? "列表" : "List" },
+          { value: "board", label: isZh ? "看板" : "Board" },
+          { value: "timeline", label: isZh ? "时间线" : "Timeline" },
+        ]}
+      />
+
+      <ToneButtonGroup attached>
         <ToneButton
           variant="ghost"
           size="sm"
-          aria-pressed={view === "list"}
-          onClick={() => setView("list")}
+          onClick={() => setLastAction(isZh ? "已复制链接" : "Link copied")}
         >
-          {isZh ? "列表" : "List"}
+          <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          <span>{isZh ? "复制" : "Copy"}</span>
         </ToneButton>
         <ToneButton
           variant="ghost"
           size="sm"
-          aria-pressed={view === "board"}
-          onClick={() => setView("board")}
+          onClick={() => setLastAction(isZh ? "已归档条目" : "Item archived")}
         >
-          {isZh ? "看板" : "Board"}
-        </ToneButton>
-        <ToneButton
-          variant="ghost"
-          size="sm"
-          aria-pressed={view === "timeline"}
-          onClick={() => setView("timeline")}
-        >
-          {isZh ? "时间线" : "Timeline"}
+          <Archive className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          <span>{isZh ? "归档" : "Archive"}</span>
         </ToneButton>
         <ToneButton
           variant="ghost"
           size="icon-sm"
-          aria-label={isZh ? "更多视图选项" : "More view options"}
+          aria-label={isZh ? "更多操作" : "More actions"}
+          onClick={() => setLastAction(isZh ? "打开更多选项" : "Opened more options")}
         >
           <MoreHorizontal className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
         </ToneButton>
       </ToneButtonGroup>
+
+      {lastAction ? (
+        <span className="text-[13px] text-[var(--tone-ink-muted)]">{lastAction}</span>
+      ) : null}
     </div>
   );
 }
@@ -823,7 +822,6 @@ function DialogDemo({ locale }: { locale: Locale }) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={isZh ? "输入工作区名称" : "Enter workspace name"}
-            className="rounded-[var(--tone-radius-md)]"
           />
         </div>
 
@@ -838,7 +836,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
                 : `Current: ${workspaceName}`}
           </span>
           <div className="flex items-center gap-2">
-            <ToneButton variant="outline" size="sm" onClick={() => setDraft(workspaceName)}>
+            <ToneButton variant="secondary" size="sm" onClick={() => setDraft(workspaceName)}>
               {isZh ? "取消" : "Cancel"}
             </ToneButton>
             <ToneButton variant="primary" size="sm" onClick={handleSave}>
@@ -866,13 +864,12 @@ function DialogDemo({ locale }: { locale: Locale }) {
       <ToneDialog
         locale={locale}
         open={open}
-        surface="solid"
         maxWidth="sm"
         onClose={() => setOpen(false)}
         title={isZh ? "重命名工作区" : "Rename workspace"}
         footer={
           <div className="flex w-full items-center justify-end gap-2">
-            <ToneButton variant="outline" size="sm" onClick={() => setOpen(false)}>
+            <ToneButton variant="secondary" size="sm" onClick={() => setOpen(false)}>
               {isZh ? "取消" : "Cancel"}
             </ToneButton>
             <ToneButton variant="primary" size="sm" onClick={handleSave}>
@@ -885,12 +882,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
           <label className="block text-[14px] font-medium text-[var(--tone-ink)]">
             {isZh ? "工作区名称" : "Workspace name"}
           </label>
-          <ToneInput
-            locale={locale}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            className="rounded-[var(--tone-radius-md)]"
-          />
+          <ToneInput locale={locale} value={draft} onChange={(e) => setDraft(e.target.value)} />
         </div>
       </ToneDialog>
     </div>
@@ -932,7 +924,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
         {isZh ? "成功通知" : "Success"}
       </ToneButton>
       <ToneButton
-        variant="outline"
+        variant="destructive"
         size="md"
         onClick={() =>
           toneToast({
@@ -981,7 +973,6 @@ function InputDemo({ locale }: { locale: Locale }) {
             clearable
             leadingIcon={<Globe className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
             placeholder="app.example.com"
-            className="rounded-[var(--tone-radius-md)]"
           />
         </div>
 
@@ -1001,7 +992,6 @@ function InputDemo({ locale }: { locale: Locale }) {
             leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
             trailing={<ToneKbd>⌘K</ToneKbd>}
             placeholder={isZh ? "搜索项目、成员或部署记录…" : "Search projects or deployments…"}
-            className="rounded-[var(--tone-radius-md)]"
           />
         </div>
 
@@ -1026,7 +1016,6 @@ function InputDemo({ locale }: { locale: Locale }) {
                 : null
             }
             placeholder="acme-core"
-            className="rounded-[var(--tone-radius-md)]"
           />
         </div>
 
@@ -1043,7 +1032,7 @@ function InputDemo({ locale }: { locale: Locale }) {
             id="demo-org-id"
             value="org_01j9x7k2m4"
             disabled
-            className="rounded-[var(--tone-radius-md)] font-mono"
+            className="font-mono"
           />
         </div>
       </div>
@@ -1052,16 +1041,15 @@ function InputDemo({ locale }: { locale: Locale }) {
 }
 
 /* ==========================================================================
- * 14. Accordion — Clean Bordered Neutral FAQ
+ * 14. Accordion — Quiet Hairline Flush FAQ
  * ========================================================================== */
 
 function AccordionDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
 
   return (
-    <div className="w-full max-w-md">
+    <ToneCard className="w-full max-w-md px-5 py-1">
       <ToneAccordion
-        variant="bordered"
         defaultValue={["billing"]}
         items={[
           {
@@ -1089,7 +1077,7 @@ function AccordionDemo({ locale }: { locale: Locale }) {
           },
         ]}
       />
-    </div>
+    </ToneCard>
   );
 }
 
@@ -1108,9 +1096,8 @@ function PopoverDemo({ locale }: { locale: Locale }) {
     <div className="flex flex-col items-center gap-3">
       <TonePopover
         locale={locale}
-        surface="solid"
         trigger={
-          <ToneButton variant="outline" size="md">
+          <ToneButton variant="secondary" size="md">
             <SlidersHorizontal className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span>
               {activeCount > 0
@@ -1259,24 +1246,16 @@ function BadgeDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
 
   return (
-    <div className="w-full max-w-md space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
+    <ToneCard className="w-full max-w-md space-y-4 p-5">
       <div className="space-y-2.5">
         <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-          {isZh ? "中性标签" : "Neutral"}
+          {isZh ? "语义色阶" : "Semantic Tones"}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ToneBadge tone="neutral" variant="soft">
-            {isZh ? "草稿" : "Draft"}
-          </ToneBadge>
-          <ToneBadge tone="neutral" variant="outline">
-            v2.4.0
-          </ToneBadge>
-          <ToneBadge tone="default" variant="solid">
-            {isZh ? "生产环境" : "Production"}
-          </ToneBadge>
-          <ToneBadge tone="accent" variant="soft">
-            Beta
-          </ToneBadge>
+          <ToneBadge tone="neutral">{isZh ? "草稿" : "Neutral"}</ToneBadge>
+          <ToneBadge tone="accent">{isZh ? "精选" : "Accent"}</ToneBadge>
+          <ToneBadge tone="info">{isZh ? "信息" : "Info"}</ToneBadge>
+          <ToneBadge tone="ai">AI</ToneBadge>
         </div>
       </div>
 
@@ -1284,24 +1263,16 @@ function BadgeDemo({ locale }: { locale: Locale }) {
 
       <div className="space-y-2.5">
         <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-          {isZh ? "状态点" : "Status"}
+          {isZh ? "状态语义" : "Status"}
         </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <ToneBadge variant="plain" tone="success" dot>
-            {isZh ? "运行正常" : "Operational"}
-          </ToneBadge>
-          <ToneBadge variant="plain" tone="warning" dot>
-            {isZh ? "构建排队" : "Queued"}
-          </ToneBadge>
-          <ToneBadge variant="plain" tone="danger" dot>
-            {isZh ? "校验失败" : "Failed"}
-          </ToneBadge>
-          <ToneBadge variant="plain" tone="neutral" dot>
-            {isZh ? "已归档" : "Archived"}
-          </ToneBadge>
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneBadge tone="success">{isZh ? "运行正常" : "Operational"}</ToneBadge>
+          <ToneBadge tone="warning">{isZh ? "构建排队" : "Queued"}</ToneBadge>
+          <ToneBadge tone="destructive">{isZh ? "校验失败" : "Failed"}</ToneBadge>
+          <ToneBadge tone="neutral">{isZh ? "已归档" : "Archived"}</ToneBadge>
         </div>
       </div>
-    </div>
+    </ToneCard>
   );
 }
 
@@ -1364,11 +1335,9 @@ function TableDemo({ locale }: { locale: Locale }) {
                 {row.region}
               </ToneTableCell>
               <ToneTableCell>
-                <ToneBadge variant="plain" tone={row.status} dot>
-                  {row.statusLabel}
-                </ToneBadge>
+                <ToneBadge tone={row.status}>{row.statusLabel}</ToneBadge>
               </ToneTableCell>
-              <ToneTableCell className="tone-tabular text-right font-mono text-[13.5px] text-[var(--tone-ink-secondary)]">
+              <ToneTableCell className="tone-tabular text-right font-sans text-[13.5px] text-[var(--tone-ink-secondary)]">
                 {row.p95}
               </ToneTableCell>
             </ToneTableRow>
@@ -1405,9 +1374,9 @@ export function ButtonMatrixDemo() {
       <div className="flex flex-wrap items-center gap-2">
         <ToneButton variant="primary">Primary</ToneButton>
         <ToneButton variant="secondary">Secondary</ToneButton>
-        <ToneButton variant="outline">Outline</ToneButton>
         <ToneButton variant="ghost">Ghost</ToneButton>
         <ToneButton variant="destructive">Destructive</ToneButton>
+        <ToneButton variant="link">Link</ToneButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <ToneButton variant="secondary" size="sm">Small</ToneButton>
@@ -1430,28 +1399,26 @@ export function ButtonMatrixDemo() {
   );
 }`,
   },
-  "liquid-action-button": {
-    Component: ActionButtonDemo,
-    source: `import { ToneActionButton } from "@/components/tone/glass";
+  "stateful-button": {
+    Component: StatefulButtonDemo,
+    source: `import { ToneStatefulButton, type ToneStatefulButtonStatus } from "@/components/ui/stateful-button";
 import { useState } from "react";
 
 export function DeployActionDemo() {
-  const [state, setState] = useState<"idle" | "pending" | "success">("idle");
+  const [status, setStatus] = useState<ToneStatefulButtonStatus>("idle");
   const deploy = () => {
-    setState("pending");
-    setTimeout(() => setState("success"), 1100);
+    setStatus("loading");
+    setTimeout(() => setStatus("success"), 1100);
   };
   return (
-    <ToneActionButton
+    <ToneStatefulButton
       variant="primary"
-      state={state}
-      className="h-9 rounded-[var(--tone-radius-md)] px-4 text-sm font-medium"
-      pendingLabel="Deploying…"
+      status={status}
+      idleLabel="Deploy production"
+      loadingLabel="Deploying…"
       successLabel="Deployed"
       onClick={deploy}
-    >
-      Deploy production
-    </ToneActionButton>
+    />
   );
 }`,
   },
@@ -1465,7 +1432,6 @@ export function WorkspaceTabsDemo() {
 
   return (
     <ToneTabs
-      variant="underline"
       value={tab}
       onChange={setTab}
       items={[
@@ -1512,16 +1478,16 @@ import { ToneButton } from "@/components/ui/button";
 
 export function ProductCardDemo() {
   return (
-    <ToneCard radius="xl" className="max-w-sm">
+    <ToneCard className="max-w-sm">
       <ToneCardHeader className="flex-col items-stretch justify-start gap-2 p-5 pb-3">
-        <ToneBadge variant="outline" tone="neutral" className="w-fit">v2.4</ToneBadge>
+        <ToneBadge tone="neutral" className="w-fit">v2.4</ToneBadge>
         <ToneCardTitle>Unified Token System</ToneCardTitle>
         <ToneCardDescription>
           Updated Sand neutral ramp and contrast tokens.
         </ToneCardDescription>
       </ToneCardHeader>
       <ToneCardFooter className="flex justify-end gap-2 border-t border-[var(--tone-border-subtle)] px-5 py-3">
-        <ToneButton variant="outline" size="sm">Cancel</ToneButton>
+        <ToneButton variant="secondary" size="sm">Cancel</ToneButton>
         <ToneButton variant="primary" size="sm">Configure</ToneButton>
       </ToneCardFooter>
     </ToneCard>
@@ -1604,14 +1570,28 @@ export function RegionSelectDemo() {
     Component: ButtonGroupDemo,
     source: `import { ToneButton } from "@/components/ui/button";
 import { ToneButtonGroup } from "@/components/ui/button-group";
+import { ToneSegmentedControl } from "@/components/ui/segmented-control";
+import { useState } from "react";
 
 export function ViewToolbarDemo() {
+  const [view, setView] = useState<"list" | "board" | "timeline">("list");
+
   return (
-    <ToneButtonGroup attached variant="tinted">
-      <ToneButton variant="ghost" size="sm" aria-pressed>List</ToneButton>
-      <ToneButton variant="ghost" size="sm" aria-pressed={false}>Board</ToneButton>
-      <ToneButton variant="ghost" size="sm" aria-pressed={false}>Timeline</ToneButton>
-    </ToneButtonGroup>
+    <div className="flex flex-col items-center gap-4">
+      <ToneSegmentedControl
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "list", label: "List" },
+          { value: "board", label: "Board" },
+          { value: "timeline", label: "Timeline" },
+        ]}
+      />
+      <ToneButtonGroup attached>
+        <ToneButton variant="ghost" size="sm">Copy</ToneButton>
+        <ToneButton variant="ghost" size="sm">Archive</ToneButton>
+      </ToneButtonGroup>
+    </div>
   );
 }`,
   },
@@ -1632,13 +1612,12 @@ export function RenameWorkspaceDialogDemo() {
       </ToneButton>
       <ToneDialog
         open={open}
-        surface="solid"
         maxWidth="sm"
         onClose={() => setOpen(false)}
         title="Rename workspace"
         footer={
           <div className="flex w-full justify-end gap-2">
-            <ToneButton variant="outline" size="sm" onClick={() => setOpen(false)}>
+            <ToneButton variant="secondary" size="sm" onClick={() => setOpen(false)}>
               Cancel
             </ToneButton>
             <ToneButton variant="primary" size="sm" onClick={() => setOpen(false)}>
@@ -1647,7 +1626,7 @@ export function RenameWorkspaceDialogDemo() {
           </div>
         }
       >
-        <ToneInput defaultValue="Core Platform" className="rounded-[var(--tone-radius-md)]" />
+        <ToneInput defaultValue="Core Platform" />
       </ToneDialog>
     </>
   );
@@ -1690,22 +1669,19 @@ export function FormInputDemo() {
         leadingIcon={<Globe className="size-3.5" />}
         defaultValue="docs.acme.dev"
         clearable
-        className="rounded-[var(--tone-radius-md)]"
       />
       <ToneInput
         leadingIcon={<Search className="size-3.5" />}
         placeholder="Search projects…"
-        className="rounded-[var(--tone-radius-md)]"
       />
       <ToneInput
         defaultValue="Team Space!"
         error="Use lowercase letters, numbers, and hyphens only"
-        className="rounded-[var(--tone-radius-md)]"
       />
       <ToneInput
         value="org_01j9x7k2m4"
         disabled
-        className="rounded-[var(--tone-radius-md)] font-mono"
+        className="font-mono"
       />
     </div>
   );
@@ -1714,25 +1690,27 @@ export function FormInputDemo() {
   accordion: {
     Component: AccordionDemo,
     source: `import { ToneAccordion } from "@/components/ui/accordion";
+import { ToneCard } from "@/components/ui/card";
 
 export function FaqAccordionDemo() {
   return (
-    <ToneAccordion
-      variant="bordered"
-      defaultValue={["billing"]}
-      items={[
-        {
-          id: "billing",
-          title: "How are team seats billed?",
-          content: "Seats are prorated daily based on active members.",
-        },
-        {
-          id: "sso",
-          title: "Do you support SAML SSO?",
-          content: "Pro and Enterprise plans include SAML 2.0 SSO and SCIM.",
-        },
-      ]}
-    />
+    <ToneCard className="px-5 py-1">
+      <ToneAccordion
+        defaultValue={["billing"]}
+        items={[
+          {
+            id: "billing",
+            title: "How are team seats billed?",
+            content: "Seats are prorated daily based on active members.",
+          },
+          {
+            id: "sso",
+            title: "Do you support SAML SSO?",
+            content: "Pro and Enterprise plans include SAML 2.0 SSO and SCIM.",
+          },
+        ]}
+      />
+    </ToneCard>
   );
 }`,
   },
@@ -1744,10 +1722,7 @@ import { TonePopover } from "@/components/ui/popover";
 
 export function FilterPopoverDemo() {
   return (
-    <TonePopover
-      surface="solid"
-      trigger={<ToneButton variant="outline">Filters</ToneButton>}
-    >
+    <TonePopover trigger={<ToneButton variant="secondary">Filters</ToneButton>}>
       <div className="flex w-56 flex-col items-start gap-2.5 p-1">
         <ToneCheckbox size="sm" defaultChecked label="Production only" />
         <ToneCheckbox size="sm" label="Failed builds only" />
@@ -1782,11 +1757,11 @@ export function ProjectActionsDemo() {
 
 export function StatusBadgesDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <ToneBadge tone="neutral" variant="outline">v2.4.0</ToneBadge>
-      <ToneBadge variant="plain" tone="success" dot>Operational</ToneBadge>
-      <ToneBadge variant="plain" tone="warning" dot>Queued</ToneBadge>
-      <ToneBadge variant="plain" tone="danger" dot>Failed</ToneBadge>
+    <div className="flex flex-wrap items-center gap-2">
+      <ToneBadge tone="neutral">v2.4.0</ToneBadge>
+      <ToneBadge tone="success">Operational</ToneBadge>
+      <ToneBadge tone="warning">Queued</ToneBadge>
+      <ToneBadge tone="destructive">Failed</ToneBadge>
     </div>
   );
 }`,
@@ -1817,9 +1792,9 @@ export function EndpointsTableDemo() {
         <ToneTableRow>
           <ToneTableCell className="font-mono">/v1/deployments</ToneTableCell>
           <ToneTableCell>
-            <ToneBadge variant="plain" tone="success" dot>Healthy</ToneBadge>
+            <ToneBadge tone="success">Healthy</ToneBadge>
           </ToneTableCell>
-          <ToneTableCell className="text-right font-mono">18 ms</ToneTableCell>
+          <ToneTableCell className="tone-tabular text-right font-sans">18 ms</ToneTableCell>
         </ToneTableRow>
       </ToneTableBody>
     </ToneTable>

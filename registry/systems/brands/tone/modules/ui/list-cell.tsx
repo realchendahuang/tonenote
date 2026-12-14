@@ -33,22 +33,23 @@ export const ToneListGroup = React.forwardRef<HTMLDivElement, ToneListGroupProps
         {...rest}
       >
         {title && (
-          <div className="px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+          <div className="px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {title}
           </div>
         )}
         <div
+          data-slot={variant === "inset" ? "card" : undefined}
           className={toneCn(
-            "divide-y divide-[var(--tone-border-subtle)] overflow-hidden bg-[var(--tone-bg-surface)]",
+            "divide-y divide-[var(--tone-border-subtle)] overflow-hidden",
             variant === "inset"
-              ? "rounded-[var(--tone-radius-xl)] shadow-[var(--tone-shadow-border)]"
-              : "border-y border-[var(--tone-border-subtle)]"
+              ? "tone-card"
+              : "border-y border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]"
           )}
         >
           {children}
         </div>
         {footer && (
-          <div className="px-3.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+          <div className="px-3.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {footer}
           </div>
         )}

@@ -8,21 +8,34 @@ import {
 } from "./token-extractor.ts";
 import type { SystemPack } from "./types.ts";
 
+export interface TailwindV4ThemeOptions extends CssExportOptions {
+  /**
+   * When `true`, omits static shadcn `--color-background`..`--color-sidebar-border`, `--font-*`,
+   * and `--radius-{sm,md,lg,xl}` declarations from `@theme` / `.dark` because a trailing
+   * `@theme inline` runtime bridge defines those exact utilities against live `--tone-*` vars.
+   */
+  omitInlineOverriddenAliases?: boolean;
+}
+
+const TONE_DARK_CUSTOM_VARIANT =
+  '@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tn-mode="dark"], [data-tn-mode="dark"] *, [data-tone-mode="dark"], [data-tone-mode="dark"] *));';
+
 /**
- * Formats a Tailwind CSS v4 `@theme` stylesheet with `.dark` overrides from
+ * Formats a Tailwind CSS v4 `@theme` stylesheet with dark-mode overrides from
  * already-extracted or customized `ExtractedBrandTokens`.
  */
 export function formatTailwindV4ThemeCss(
   manifest: ThemeExportMeta,
   tokens: ExtractedBrandTokens,
-  options: CssExportOptions = {}
+  options: TailwindV4ThemeOptions = {}
 ): string {
   const includeFontImports = options.includeFontImports ?? true;
+  const omitInlineOverriddenAliases = options.omitInlineOverriddenAliases ?? false;
   const { light, dark, typography, radii, motion, swatches } = tokens;
 
   const polarityTip =
     manifest.defaultMode === "dark"
-      ? `\n * Tip: ${manifest.name.en} is dark-first — add class="dark" to <html> for its signature polarity.`
+      ? `\n * Tip: ${manifest.name.en} is dark-first — add class="dark" or data-tone-mode="dark" to <html> for its signature polarity.`
       : "";
 
   const lines: string[] = [];
@@ -30,7 +43,7 @@ export function formatTailwindV4ThemeCss(
     `/* ==========================================================================`,
     ` * ToneNote Tailwind CSS v4 Theme — ${manifest.name.en} (${manifest.slug})`,
     ` * Default polarity: ${manifest.defaultMode} · Supports: ${manifest.supportsModes.join(", ")}`,
-    ` * Usage: Import after \`@import "tailwindcss";\` in your global stylesheet.${polarityTip}`,
+    ` * Usage: Import after \`@import "tailwindcss";\` and \`@import "./styles/tone-tokens.css" layer(components);\`.${polarityTip}`,
     ` * ========================================================================== */`,
     ""
   );
@@ -41,7 +54,7 @@ export function formatTailwindV4ThemeCss(
   }
 
   lines.push(
-    `@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));`,
+    TONE_DARK_CUSTOM_VARIANT,
     "",
     "@theme {",
     "  /* Semantic Surface, Ink & Brand Colors (Light) */",
@@ -71,6 +84,35 @@ export function formatTailwindV4ThemeCss(
     lines.push(`  --color-brand-warning: ${light.warning};`);
   }
 
+  if (!omitInlineOverriddenAliases) {
+    lines.push(
+      "",
+      "  /* Semantic shadcn-Compatible Color Aliases (Light) */",
+      `  --color-background: ${light.background};`,
+      `  --color-foreground: ${light.foreground};`,
+      `  --color-card: ${light.card};`,
+      `  --color-card-foreground: ${light.cardForeground};`,
+      `  --color-popover: ${light.popover};`,
+      `  --color-popover-foreground: ${light.popoverForeground};`,
+      `  --color-primary: ${light.primary};`,
+      `  --color-primary-foreground: ${light.primaryForeground};`,
+      `  --color-secondary: ${light.secondary};`,
+      `  --color-secondary-foreground: ${light.secondaryForeground};`,
+      `  --color-muted: ${light.muted};`,
+      `  --color-muted-foreground: ${light.mutedForeground};`,
+      `  --color-accent: ${light.accent};`,
+      `  --color-accent-foreground: ${light.accentForeground};`,
+      `  --color-destructive: ${light.destructive};`,
+      `  --color-destructive-foreground: ${light.destructiveForeground};`,
+      `  --color-border: ${light.border};`,
+      `  --color-input: ${light.input};`,
+      `  --color-ring: ${light.ring};`,
+      `  --color-sidebar: ${light.sidebar};`,
+      `  --color-sidebar-foreground: ${light.sidebarForeground};`,
+      `  --color-sidebar-border: ${light.sidebarBorder};`
+    );
+  }
+
   if (swatches.length > 0) {
     lines.push("", "  /* Curated Brand Swatches */");
     for (const sw of swatches) {
@@ -78,28 +120,41 @@ export function formatTailwindV4ThemeCss(
     }
   }
 
-  lines.push(
-    "",
-    "  /* Typography */",
-    `  --font-display: ${typography.display};`,
-    `  --font-sans: ${typography.sans};`
-  );
-  if (typography.serif) {
-    lines.push(`  --font-serif: ${typography.serif};`);
-  }
-  lines.push(`  --font-mono: ${typography.mono};`);
+  if (!omitInlineOverriddenAliases) {
+    lines.push(
+      "",
+      "  /* Typography */",
+      `  --font-display: ${typography.display};`,
+      `  --font-sans: ${typography.sans};`
+    );
+    if (typography.serif) {
+      lines.push(`  --font-serif: ${typography.serif};`);
+    }
+    lines.push(`  --font-mono: ${typography.mono};`);
 
-  lines.push(
-    "",
-    "  /* Radii */",
-    `  --radius-sm: ${radii.sm};`,
-    `  --radius-md: ${radii.md};`,
-    `  --radius-lg: ${radii.lg};`,
-    `  --radius-xl: ${radii.xl};`,
-    `  --radius-card: ${radii.card};`,
-    `  --radius-control: ${radii.control};`,
-    `  --radius-pill: ${radii.pill};`
-  );
+    lines.push(
+      "",
+      "  /* Radii */",
+      `  --radius-sm: ${radii.sm};`,
+      `  --radius-md: ${radii.md};`,
+      `  --radius-lg: ${radii.lg};`,
+      `  --radius-xl: ${radii.xl};`,
+      `  --radius-card: ${radii.card};`,
+      `  --radius-control: ${radii.control};`,
+      `  --radius-pill: ${radii.pill};`
+    );
+  } else {
+    if (typography.serif) {
+      lines.push("", "  /* Typography */", `  --font-serif: ${typography.serif};`);
+    }
+    lines.push(
+      "",
+      "  /* Semantic Component Radii */",
+      `  --radius-card: ${radii.card};`,
+      `  --radius-control: ${radii.control};`,
+      `  --radius-pill: ${radii.pill};`
+    );
+  }
 
   if (light.shadowCard || light.shadowElevated) {
     lines.push("", "  /* Elevation & Shadows */");
@@ -123,8 +178,11 @@ export function formatTailwindV4ThemeCss(
 
   lines.push("}", "");
 
-  // Dark mode overrides
+  // Dark mode overrides (keep `.dark {` last in selector list for compatibility while covering all 4 dark hooks)
   lines.push(
+    '[data-theme="dark"],',
+    '[data-tn-mode="dark"],',
+    '[data-tone-mode="dark"],',
     ".dark {",
     "  color-scheme: dark;",
     `  --color-brand-bg: ${dark.background};`,
@@ -145,6 +203,33 @@ export function formatTailwindV4ThemeCss(
     `  --color-brand-danger: ${dark.destructive};`,
     `  --color-brand-danger-fg: ${dark.destructiveForeground};`
   );
+
+  if (!omitInlineOverriddenAliases) {
+    lines.push(
+      `  --color-background: ${dark.background};`,
+      `  --color-foreground: ${dark.foreground};`,
+      `  --color-card: ${dark.card};`,
+      `  --color-card-foreground: ${dark.cardForeground};`,
+      `  --color-popover: ${dark.popover};`,
+      `  --color-popover-foreground: ${dark.popoverForeground};`,
+      `  --color-primary: ${dark.primary};`,
+      `  --color-primary-foreground: ${dark.primaryForeground};`,
+      `  --color-secondary: ${dark.secondary};`,
+      `  --color-secondary-foreground: ${dark.secondaryForeground};`,
+      `  --color-muted: ${dark.muted};`,
+      `  --color-muted-foreground: ${dark.mutedForeground};`,
+      `  --color-accent: ${dark.accent};`,
+      `  --color-accent-foreground: ${dark.accentForeground};`,
+      `  --color-destructive: ${dark.destructive};`,
+      `  --color-destructive-foreground: ${dark.destructiveForeground};`,
+      `  --color-border: ${dark.border};`,
+      `  --color-input: ${dark.input};`,
+      `  --color-ring: ${dark.ring};`,
+      `  --color-sidebar: ${dark.sidebar};`,
+      `  --color-sidebar-foreground: ${dark.sidebarForeground};`,
+      `  --color-sidebar-border: ${dark.sidebarBorder};`
+    );
+  }
 
   if (dark.success && dark.success !== light.success) {
     lines.push(`  --color-brand-success: ${dark.success};`);
@@ -197,28 +282,51 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--color-tone-secondary-hover", "--tone-secondary-hover"],
   ["--color-tone-secondary-fg", "--tone-ink-on-secondary"],
   ["--color-tone-accent", "--tone-accent"],
+  ["--color-tone-accent-solid", "--tone-accent-solid"],
+  ["--color-tone-accent-solid-hover", "--tone-accent-solid-hover"],
+  ["--color-tone-accent-fg", "--tone-ink-on-accent"],
   ["--color-tone-accent-hover", "--tone-accent-hover"],
   ["--color-tone-accent-ink", "--tone-accent-ink"],
   ["--color-tone-accent-soft", "--tone-accent-soft"],
   ["--color-tone-accent-border", "--tone-accent-border"],
   ["--color-tone-border", "--tone-border"],
   ["--color-tone-border-subtle", "--tone-border-subtle"],
+  ["--color-tone-border-control", "--tone-border-control"],
+  ["--color-tone-border-control-soft", "--tone-border-control-soft"],
   ["--color-tone-border-strong", "--tone-border-strong"],
   ["--color-tone-border-hover", "--tone-border-hover"],
   ["--color-tone-grid-line", "--tone-grid-line"],
   ["--color-tone-ring", "--tone-ring"],
   ["--color-tone-success", "--tone-success"],
+  ["--color-tone-success-solid", "--tone-success-solid"],
+  ["--color-tone-success-ink", "--tone-success-ink"],
   ["--color-tone-success-soft", "--tone-success-soft"],
+  ["--color-tone-success-border", "--tone-success-border"],
+  ["--color-tone-success-fg", "--tone-ink-on-success"],
   ["--color-tone-warning", "--tone-warning"],
+  ["--color-tone-warning-solid", "--tone-warning-solid"],
+  ["--color-tone-warning-ink", "--tone-warning-ink"],
   ["--color-tone-warning-soft", "--tone-warning-soft"],
+  ["--color-tone-warning-border", "--tone-warning-border"],
+  ["--color-tone-warning-fg", "--tone-ink-on-warning"],
   ["--color-tone-danger", "--tone-danger"],
   ["--color-tone-danger-solid", "--tone-danger-solid"],
+  ["--color-tone-danger-ink", "--tone-danger-ink"],
   ["--color-tone-danger-soft", "--tone-danger-soft"],
+  ["--color-tone-danger-border", "--tone-danger-border"],
   ["--color-tone-danger-fg", "--tone-ink-on-danger"],
   ["--color-tone-info", "--tone-info"],
+  ["--color-tone-info-solid", "--tone-info-solid"],
+  ["--color-tone-info-ink", "--tone-info-ink"],
   ["--color-tone-info-soft", "--tone-info-soft"],
+  ["--color-tone-info-border", "--tone-info-border"],
+  ["--color-tone-info-fg", "--tone-ink-on-info"],
   ["--color-tone-ai", "--tone-ai"],
+  ["--color-tone-ai-solid", "--tone-ai-solid"],
+  ["--color-tone-ai-ink", "--tone-ai-ink"],
   ["--color-tone-ai-soft", "--tone-ai-soft"],
+  ["--color-tone-ai-border", "--tone-ai-border"],
+  ["--color-tone-ai-fg", "--tone-ink-on-ai"],
   ["--color-tone-chart-1", "--tone-chart-1"],
   ["--color-tone-chart-2", "--tone-chart-2"],
   ["--color-tone-chart-3", "--tone-chart-3"],
@@ -230,19 +338,15 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--color-tone-glass-bg", "--tone-glass-bg"],
   ["--color-tone-glass-bg-clear", "--tone-glass-bg-clear"],
   ["--color-tone-glass-bg-elevated", "--tone-glass-bg-elevated"],
+  ["--color-tone-glass-bar-bg", "--tone-glass-bar-bg"],
+  ["--color-tone-glass-bar-border", "--tone-glass-bar-border"],
+  ["--color-tone-glass-pill-bg", "--tone-glass-pill-bg"],
+  ["--color-tone-glass-pill-border", "--tone-glass-pill-border"],
   ["--color-tone-glass-border", "--tone-glass-border"],
   ["--color-tone-glass-specular", "--tone-glass-specular"],
-  ["--color-tone-glass-caustic", "--tone-glass-caustic"],
-  ["--color-tone-glass-substrate-bg", "--tone-glass-substrate-bg"],
-  ["--color-tone-glass-substrate-border", "--tone-glass-substrate-border"],
-  ["--color-tone-glass-vessel-bg", "--tone-glass-vessel-bg"],
-  ["--color-tone-glass-vessel-border", "--tone-glass-vessel-border"],
-  ["--color-tone-glass-lens-bg", "--tone-glass-lens-bg"],
-  ["--color-tone-glass-lens-border", "--tone-glass-lens-border"],
   ["--color-tone-glass-floating-bg", "--tone-glass-floating-bg"],
   ["--color-tone-glass-floating-border", "--tone-glass-floating-border"],
   ["--color-tone-glass-nested-bg", "--tone-glass-nested-bg"],
-  ["--color-tone-glass-nested-recessed-bg", "--tone-glass-nested-recessed-bg"],
   ["--color-tone-glass-nested-border", "--tone-glass-nested-border"],
   ["--font-tone-sans", "--tone-font-sans"],
   ["--font-tone-display", "--tone-font-display"],
@@ -288,23 +392,21 @@ const TONE_TAILWIND_INLINE_MAPPINGS: ReadonlyArray<readonly [twVar: string, tone
   ["--shadow-tone-md", "--tone-shadow-md"],
   ["--shadow-tone-lg", "--tone-shadow-lg"],
   ["--shadow-tone-soft", "--tone-shadow-soft"],
+  ["--shadow-tone-card", "--tone-shadow-card"],
+  ["--shadow-tone-popover", "--tone-shadow-popover"],
   ["--shadow-tone-focus", "--tone-shadow-focus"],
   ["--shadow-tone-bevel-primary", "--tone-bevel-primary"],
+  ["--shadow-tone-bevel-solid", "--tone-bevel-solid"],
   ["--shadow-tone-bevel-pressed", "--tone-bevel-pressed"],
-  ["--shadow-tone-glass", "--tone-glass-shadow"],
-  ["--shadow-tone-glass-sm", "--tone-glass-shadow-sm"],
-  ["--shadow-tone-glass-card", "--tone-glass-card-shadow"],
+  ["--shadow-tone-glass-bar", "--tone-glass-bar-shadow"],
+  ["--shadow-tone-glass-pill", "--tone-glass-pill-shadow"],
   ["--shadow-tone-glass-dialog", "--tone-glass-dialog-shadow"],
-  ["--shadow-tone-glass-substrate", "--tone-glass-substrate-shadow"],
-  ["--shadow-tone-glass-vessel", "--tone-glass-vessel-shadow"],
-  ["--shadow-tone-glass-lens", "--tone-glass-lens-shadow"],
   ["--shadow-tone-glass-floating", "--tone-glass-floating-shadow"],
   ["--shadow-tone-glass-nested", "--tone-glass-nested-shadow"],
   ["--blur-tone-glass", "--tone-glass-blur"],
   ["--blur-tone-glass-clear", "--tone-glass-blur-clear"],
-  ["--blur-tone-glass-substrate", "--tone-glass-substrate-blur"],
-  ["--blur-tone-glass-vessel", "--tone-glass-vessel-blur"],
-  ["--blur-tone-glass-lens", "--tone-glass-lens-blur"],
+  ["--blur-tone-glass-bar", "--tone-glass-bar-blur"],
+  ["--blur-tone-glass-pill", "--tone-glass-pill-blur"],
   ["--blur-tone-glass-floating", "--tone-glass-floating-blur"],
   ["--ease-tone-dialog-spring", "--tone-ease-dialog-spring"],
 ];
@@ -318,11 +420,74 @@ const TONE_SEMANTIC_SENTINELS = [
   "--tone-radius-md",
 ] as const;
 
+const TONE_TAILWIND_GRAVITY_TYPOGRAPHY_RADII_SHADOWS: ReadonlyArray<
+  readonly [twVar: string, toneVar: string]
+> = [
+  ["--font-sans", "--tone-font-sans"],
+  ["--font-display", "--tone-font-display"],
+  ["--font-mono", "--tone-font-mono"],
+  ["--radius-sm", "--tone-radius-sm"],
+  ["--radius-md", "--tone-radius-md"],
+  ["--radius-lg", "--tone-radius-lg"],
+  ["--radius-xl", "--tone-radius-xl"],
+  ["--shadow-xs", "--tone-shadow-xs"],
+  ["--shadow-sm", "--tone-shadow-sm"],
+  ["--shadow-md", "--tone-shadow-md"],
+  ["--shadow-lg", "--tone-shadow-lg"],
+];
+
+const TONE_TAILWIND_GRAVITY_SEMANTIC_COLORS: ReadonlyArray<
+  readonly [twVar: string, toneVar: string, fallbackVar: string]
+> = [
+  ["--color-background", "--tone-bg", "--color-brand-bg"],
+  ["--color-foreground", "--tone-ink", "--color-brand-ink"],
+  ["--color-card", "--tone-bg-card", "--color-brand-surface"],
+  ["--color-card-foreground", "--tone-ink", "--color-brand-ink"],
+  ["--color-popover", "--tone-bg-popover", "--color-brand-surface-elevated"],
+  ["--color-popover-foreground", "--tone-ink", "--color-brand-ink"],
+  ["--color-primary", "--tone-primary", "--color-brand-primary"],
+  ["--color-primary-foreground", "--tone-ink-on-primary", "--color-brand-primary-fg"],
+  ["--color-secondary", "--tone-secondary", "--color-brand-secondary"],
+  ["--color-secondary-foreground", "--tone-ink-on-secondary", "--color-brand-secondary-fg"],
+  ["--color-muted", "--tone-bg-muted", "--color-brand-surface-muted"],
+  ["--color-muted-foreground", "--tone-ink-muted", "--color-brand-ink-muted"],
+  ["--color-accent", "--tone-secondary", "--color-brand-accent"],
+  ["--color-accent-foreground", "--tone-ink", "--color-brand-accent-fg"],
+  ["--color-brand-accent-foreground", "--tone-ink-on-accent", "--color-brand-accent-fg"],
+  ["--color-destructive", "--tone-danger-solid", "--color-brand-danger"],
+  ["--color-destructive-foreground", "--tone-ink-on-danger", "--color-brand-danger-fg"],
+  ["--color-border", "--tone-border", "--color-brand-border"],
+  ["--color-input", "--tone-border-strong", "--color-brand-border-strong"],
+  ["--color-ring", "--tone-ring", "--color-brand-ring"],
+  ["--color-sidebar", "--tone-bg-sidebar", "--color-brand-surface-muted"],
+  ["--color-sidebar-foreground", "--tone-ink", "--color-brand-ink"],
+  ["--color-sidebar-border", "--tone-border", "--color-brand-border"],
+];
+
+export interface ToneTailwindInlineOptions {
+  /**
+   * Include default Tailwind gravity mappings (`--font-sans/mono/display`, `--radius-sm/md/lg/xl`,
+   * `--shadow-xs/sm/md/lg`, and shadcn-compatible `--color-*` aliases) so standard Tailwind
+   * utilities naturally pull into Tone UI's visual physics. Defaults to `true`.
+   */
+  includeGravityAliases?: boolean;
+}
+
+function normalizeInlineFallback(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const compact = raw.replace(/\s+/g, " ").trim();
+  if (!compact || compact.includes(";")) return null;
+  return compact;
+}
+
 /**
  * Emits a Tailwind CSS v4 `@theme inline` runtime bridge block for packs exposing the complete
  * `--tone-*` semantic variable system, preserving runtime `.dark` and ergonomic switching.
  */
-export function buildToneTailwindInlineBlock(tokensCss: string): string | null {
+export function buildToneTailwindInlineBlock(
+  tokensCss: string,
+  options: ToneTailwindInlineOptions = {}
+): string | null {
   const { light, dark } = extractCssVariablesByMode(tokensCss);
   const defined = new Set<string>([...light.keys(), ...dark.keys()]);
   if (!TONE_SEMANTIC_SENTINELS.every((v) => defined.has(v))) {
@@ -334,10 +499,37 @@ export function buildToneTailwindInlineBlock(tokensCss: string): string | null {
   ).map(([twVar, toneVar]) => `  ${twVar}: var(${toneVar});`);
   if (mappedLines.length === 0) return null;
 
+  const includeGravityAliases = options.includeGravityAliases ?? true;
+  const gravityLines: string[] = [];
+  if (includeGravityAliases) {
+    const physicsLines = TONE_TAILWIND_GRAVITY_TYPOGRAPHY_RADII_SHADOWS.filter(([, toneVar]) =>
+      defined.has(toneVar)
+    ).map(([twVar, toneVar]) => {
+      const fallback = normalizeInlineFallback(light.get(toneVar));
+      return fallback
+        ? `  ${twVar}: var(${toneVar}, ${fallback});`
+        : `  ${twVar}: var(${toneVar});`;
+    });
+
+    const semanticColorLines = TONE_TAILWIND_GRAVITY_SEMANTIC_COLORS.filter(
+      ([twVar, toneVar, fallbackVar]) => defined.has(toneVar) && twVar !== fallbackVar
+    ).map(([twVar, toneVar, fallbackVar]) => `  ${twVar}: var(${toneVar}, var(${fallbackVar}));`);
+
+    if (physicsLines.length > 0 || semanticColorLines.length > 0) {
+      gravityLines.push(
+        "",
+        "  /* CSS Gravity Aliases: Standard Tailwind & shadcn Utilities -> Tone UI Physics */",
+        ...physicsLines,
+        ...semanticColorLines
+      );
+    }
+  }
+
   return [
     "/* Runtime --tone-* Semantic Utilities Bridge (requires tokens.css loaded) */",
     "@theme inline {",
     ...mappedLines,
+    ...gravityLines,
     "}",
     "",
   ].join("\n");
@@ -350,27 +542,32 @@ export function buildToneTailwindInlineBlock(tokensCss: string): string | null {
 export function buildToneTailwindBridgeCss(tokensCss: string): string {
   const { light, dark } = extractCssVariablesByMode(tokensCss);
   const defined = new Set<string>([...light.keys(), ...dark.keys()]);
-  const hasBgHover = defined.has("--tone-bg-hover");
   const hasDangerSolid = defined.has("--tone-danger-solid");
   const hasChart1 = defined.has("--tone-chart-1");
   const hasChart6 = defined.has("--tone-chart-6");
   const hasChart7 = defined.has("--tone-chart-7");
   const hasChart8 = defined.has("--tone-chart-8");
   const hasFontDisplay = defined.has("--tone-font-display");
-  const inlineBlock = buildToneTailwindInlineBlock(tokensCss);
+  const hasInkOnAccent = defined.has("--tone-ink-on-accent");
+  const hasShadowXs = defined.has("--tone-shadow-xs");
+  const hasShadowSm = defined.has("--tone-shadow-sm");
+  const hasShadowMd = defined.has("--tone-shadow-md");
+  const hasShadowLg = defined.has("--tone-shadow-lg");
+  const inlineBlock = buildToneTailwindInlineBlock(tokensCss, { includeGravityAliases: false });
 
   const lines: string[] = [
     "/* ==========================================================================",
     " * Tone UI — Pure CSS Refined Glass + Architectural Studio Tailwind CSS v4 `@theme inline` Bridge",
-    ' * Usage: Import after `@import "tailwindcss";` and `@import "./tone-tokens.css";`',
+    ' * Usage: Import after `@import "tailwindcss";` and `@import "./styles/tone-tokens.css" layer(components);`',
     " * ========================================================================== */",
     "",
-    `@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *, [data-tn-mode="dark"], [data-tn-mode="dark"] *));`,
+    TONE_DARK_CUSTOM_VARIANT,
     "",
     ":root,",
-    ".dark,",
     '[data-theme="dark"],',
-    '[data-tn-mode="dark"] {',
+    '[data-tn-mode="dark"],',
+    '[data-tone-mode="dark"],',
+    ".dark {",
     "  --background: var(--tone-bg);",
     "  --foreground: var(--tone-ink);",
     "  --card: var(--tone-bg-card);",
@@ -383,10 +580,10 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --secondary-foreground: var(--tone-ink-on-secondary);",
     "  --muted: var(--tone-bg-muted);",
     "  --muted-foreground: var(--tone-ink-muted);",
-    `  --accent: ${hasBgHover ? "var(--tone-bg-hover)" : "var(--tone-secondary)"};`,
+    "  --accent: var(--tone-secondary);",
     "  --accent-foreground: var(--tone-ink);",
     "  --brand-accent: var(--tone-accent);",
-    "  --brand-accent-foreground: var(--tone-ink-on-primary);",
+    `  --brand-accent-foreground: ${hasInkOnAccent ? "var(--tone-ink-on-accent)" : "var(--tone-ink-on-primary)"};`,
     `  --destructive: ${hasDangerSolid ? "var(--tone-danger-solid)" : "var(--tone-danger)"};`,
     "  --destructive-foreground: var(--tone-ink-on-danger);",
     "  --border: var(--tone-border);",
@@ -405,7 +602,7 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --sidebar-foreground: var(--tone-ink);",
     "  --sidebar-primary: var(--tone-primary);",
     "  --sidebar-primary-foreground: var(--tone-ink-on-primary);",
-    `  --sidebar-accent: ${hasBgHover ? "var(--tone-bg-hover)" : "var(--tone-secondary)"};`,
+    "  --sidebar-accent: var(--tone-secondary);",
     "  --sidebar-accent-foreground: var(--tone-ink);",
     "  --sidebar-border: var(--tone-border);",
     "  --sidebar-ring: var(--tone-ring);",
@@ -457,6 +654,10 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --radius-md: var(--tone-radius-md);",
     "  --radius-lg: var(--tone-radius-lg);",
     "  --radius-xl: var(--tone-radius-xl);",
+    ...(hasShadowXs ? ["  --shadow-xs: var(--tone-shadow-xs);"] : []),
+    ...(hasShadowSm ? ["  --shadow-sm: var(--tone-shadow-sm);"] : []),
+    ...(hasShadowMd ? ["  --shadow-md: var(--tone-shadow-md);"] : []),
+    ...(hasShadowLg ? ["  --shadow-lg: var(--tone-shadow-lg);"] : []),
     "}",
     "",
   ];
@@ -477,8 +678,11 @@ export function buildTailwindV4ThemeCss(
   options: CssExportOptions = {}
 ): string {
   const tokens = extractBrandTokens(pack, options);
-  const baseCss = formatTailwindV4ThemeCss(pack.manifest, tokens, options);
   const toneInlineBlock = buildToneTailwindInlineBlock(pack.tokensCss);
+  const baseCss = formatTailwindV4ThemeCss(pack.manifest, tokens, {
+    ...options,
+    omitInlineOverriddenAliases: Boolean(toneInlineBlock),
+  });
   if (!toneInlineBlock) {
     return baseCss;
   }

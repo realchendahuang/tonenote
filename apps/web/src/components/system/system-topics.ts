@@ -43,9 +43,8 @@ export type SystemIconName =
   | "Search"
   | "Settings"
   | "Undo2"
-  | "Sparkles"
   | "Users"
-  | "Wand2"
+  | "Cpu"
   | "Accessibility"
   | "Languages"
   | "Printer"
@@ -267,7 +266,8 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "color",
       "palette",
       "sand",
-      "flexoki",
+      "radix",
+      "oklch",
       "semantic",
       "contrast",
       "wcag",
@@ -815,7 +815,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     titleZh: "引导与空状态",
     titleEn: "Onboarding & Empty",
     platforms: ALL_PLATFORMS,
-    iconName: "Sparkles",
+    iconName: "Compass",
     keywords: [
       "onboarding",
       "empty",
@@ -859,7 +859,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     titleZh: "生成式 AI 体验",
     titleEn: "Generative AI",
     platforms: ALL_PLATFORMS,
-    iconName: "Wand2",
+    iconName: "Cpu",
     keywords: [
       "ai",
       "generative",

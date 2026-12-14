@@ -395,6 +395,7 @@ describe("@tonenote/cli", () => {
     expect(helpRes.stdout).toContain("init <slug>");
     expect(helpRes.stdout).toContain("status [slug]");
     expect(helpRes.stdout).toContain("update [slug]");
+    expect(helpRes.stdout).toContain("tone.mjs");
     expect(helpRes.stdout).toContain(DEFAULT_ORIGIN);
 
     for (const cmd of ["list", "search", "info", "pull", "init", "status", "update"]) {
@@ -677,7 +678,7 @@ describe("@tonenote/cli", () => {
     expect(await readFile(path.join(outDir, "extensions.tsx"), "utf8")).toContain("ToneThemeKnobs");
   });
 
-  it("appends ?cjk=1 only to .md and .css files and falls back to /api/systems for contentHash when ETag is absent", async () => {
+  it("never appends ?cjk=1 to static pack URLs, records cjk in lockfile, and falls back to /api/systems for contentHash when ETag is absent", async () => {
     const cwd = await makeTempDir();
     const { mockFetch, calls } = createMockFetch({
       contentHash: "fallbackhash99",
@@ -701,27 +702,26 @@ describe("@tonenote/cli", () => {
     const sortedCalls = [...calls].sort();
     expect(sortedCalls).toEqual([
       "http://127.0.0.1:8787/api/systems?q=claude",
-      "http://127.0.0.1:8787/packs/claude/DESIGN.md?cjk=1",
-      "http://127.0.0.1:8787/packs/claude/SKILL.md?cjk=1",
+      "http://127.0.0.1:8787/packs/claude/DESIGN.md",
+      "http://127.0.0.1:8787/packs/claude/SKILL.md",
       "http://127.0.0.1:8787/packs/claude/examples/landing.tsx",
       "http://127.0.0.1:8787/packs/claude/examples/workspace.tsx",
       "http://127.0.0.1:8787/packs/claude/extensions.tsx",
       "http://127.0.0.1:8787/packs/claude/figma-variables.json",
       "http://127.0.0.1:8787/packs/claude/pack.json",
       "http://127.0.0.1:8787/packs/claude/primitives.tsx",
-      "http://127.0.0.1:8787/packs/claude/shadcn-theme.css?cjk=1",
-      "http://127.0.0.1:8787/packs/claude/tailwind-v4.css?cjk=1",
-      "http://127.0.0.1:8787/packs/claude/tokens.css?cjk=1",
+      "http://127.0.0.1:8787/packs/claude/shadcn-theme.css",
+      "http://127.0.0.1:8787/packs/claude/tailwind-v4.css",
+      "http://127.0.0.1:8787/packs/claude/tokens.css",
       "http://127.0.0.1:8787/packs/claude/tokens.json",
     ]);
+    expect(sortedCalls.every((url) => !url.includes("?cjk=1"))).toBe(true);
 
     const outDir = path.join(cwd, "design", "claude-cjk");
-    expect(await readFile(path.join(outDir, "SKILL.md"), "utf8")).toContain("(CJK)");
-    expect(await readFile(path.join(outDir, "tailwind-v4.css"), "utf8")).toContain("/* CJK=1 */");
-    expect(await readFile(path.join(outDir, "shadcn-theme.css"), "utf8")).toContain("/* CJK=1 */");
     const lock = JSON.parse(
       await readFile(path.join(outDir, LOCKFILE_NAME), "utf8")
     ) as ToneNoteLockfile;
+    expect(lock.cjk).toBe(true);
     expect(lock.contentHash).toBe("fallbackhash99");
   });
 
@@ -793,10 +793,9 @@ describe("@tonenote/cli", () => {
         expect(existsSync(path.join(cwd, target, rel))).toBe(true);
       }
 
-      if (tc.format === "tailwind" || tc.format === "shadcn") {
-        expect(calls[0]).toContain("?cjk=1");
-      } else if (tc.format === "dtcg") {
+      if (tc.format === "tailwind" || tc.format === "shadcn" || tc.format === "dtcg") {
         expect(calls[0]).not.toContain("?cjk=1");
+        expect(lock.cjk).toBe(tc.cjk);
       }
     }
 
@@ -865,7 +864,8 @@ describe("@tonenote/cli", () => {
     expect(claudeContent1).toContain(MARKER_BEGIN);
     expect(claudeContent1).toContain(MARKER_END);
     expect(claudeContent1).toContain(".tonenote/claude/SKILL.md");
-    expect(claudeContent1).toContain("enabled (?cjk=1)");
+    expect(claudeContent1).toContain("CJK typography guardrails: `enabled`");
+    expect(claudeContent1).not.toContain("?cjk=1");
 
     const windsurfContent1 = await readFile(windsurfFile, "utf8");
     expect(windsurfContent1).toContain("Never remove existing unit tests.");
@@ -1189,10 +1189,12 @@ describe("@tonenote/cli", () => {
 
     let remoteHash = "hashv1";
     const etagFor = (suffix: string) => `"tn-${remoteHash}-${suffix}"`;
+    const skillCalls: string[] = [];
 
     const skillMockFetch: typeof globalThis.fetch = async (input, init) => {
       const url =
         typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      skillCalls.push(url);
       const headers = new Headers(init?.headers);
       const inm = headers.get("if-none-match");
 
@@ -1330,9 +1332,20 @@ describe("@tonenote/cli", () => {
     expect(
       await readFile(path.join(homeDir, ".agents", "skills", "tone-ui", "SKILL.md"), "utf8")
     ).toContain("hashv2");
+
+    // 5) `skill sync --cjk` reuses static /packs/tone/SKILL.md without appending ?cjk=1
+    const syncCjk = await execCli(["skill", "sync", "--cjk", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(syncCjk.code).toBe(0);
+    expect(skillCalls.every((url) => !url.includes("?cjk=1"))).toBe(true);
+    expect(JSON.parse(syncCjk.stdout).statuses.packSkill).toBe("not-modified");
   });
 
-  it("auto-detects host framework and supports --framework vue / vanilla in `tonenote add`", async () => {
+  it("auto-detects host framework and supports --framework vue / svelte / vanilla in `tonenote add`", async () => {
     const vueDir = await makeTempDir();
     await writeFile(
       path.join(vueDir, "package.json"),
@@ -1349,8 +1362,10 @@ describe("@tonenote/cli", () => {
     );
     expect(await detectHostFramework(svelteDir)).toBe("svelte");
 
+    const addCalls: string[] = [];
     const vueMockFetch: typeof globalThis.fetch = async (input) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      addCalls.push(url);
       if (url.endsWith("/r/tone-vue/registry.json")) {
         return new Response(
           JSON.stringify({
@@ -1377,6 +1392,47 @@ describe("@tonenote/cli", () => {
     expect(vuePayload.framework).toBe("vue");
     expect(vuePayload.shadcnVueCommand).toContain("/r/tone-vue/button.json");
     expect(vuePayload.cssUrl).toContain("/packs/tone/tone.css");
+
+    // Svelte 5 auto-detected workspace never falls through to React /r/tone/registry.json
+    const callsBeforeSvelte = addCalls.length;
+    const svelteAutoRes = await execCli(["add", "button", "dialog", "--json"], {
+      fetch: vueMockFetch,
+      cwd: svelteDir,
+    });
+    expect(svelteAutoRes.code).toBe(0);
+    expect(addCalls.length).toBe(callsBeforeSvelte);
+    const sveltePayload = JSON.parse(svelteAutoRes.stdout) as {
+      slug: string;
+      framework: string;
+      cssUrl: string;
+      tailwindUrl: string;
+      contractsUrl: string;
+      svelteGuideUrl: string;
+      recommendedHeadless: string;
+      components: string[];
+    };
+    expect(sveltePayload.slug).toBe("tone");
+    expect(sveltePayload.framework).toBe("svelte");
+    expect(sveltePayload.cssUrl).toContain("/packs/tone/tone.css");
+    expect(sveltePayload.tailwindUrl).toContain("/packs/tone/tailwind-v4.css");
+    expect(sveltePayload.contractsUrl).toContain("/r/tone/contracts.json");
+    expect(sveltePayload.svelteGuideUrl).toContain("/r/tone/stacks/svelte.md");
+    expect(sveltePayload.recommendedHeadless).toBe("bits-ui");
+    expect(sveltePayload.components).toEqual(["button", "dialog"]);
+
+    // Explicit --framework svelte text mode prints CSS Core + Svelte 5 guide + DOM contracts
+    const svelteTextRes = await execCli(["add", "tone-card", "--framework", "svelte"], {
+      fetch: vueMockFetch,
+      cwd: vueDir,
+    });
+    expect(svelteTextRes.code).toBe(0);
+    expect(addCalls.length).toBe(callsBeforeSvelte);
+    expect(svelteTextRes.stdout).toContain("Tone UI Svelte 5 setup (card)");
+    expect(svelteTextRes.stdout).toContain("/packs/tone/tone.css");
+    expect(svelteTextRes.stdout).toContain("/r/tone/contracts.json");
+    expect(svelteTextRes.stdout).toContain("/r/tone/stacks/svelte.md");
+    expect(svelteTextRes.stdout).toContain("bits-ui");
+    expect(svelteTextRes.stdout).not.toContain("/r/tone/registry.json");
 
     const vanillaRes = await execCli(["add", "button", "--framework", "vanilla", "--json"], {
       fetch: vueMockFetch,

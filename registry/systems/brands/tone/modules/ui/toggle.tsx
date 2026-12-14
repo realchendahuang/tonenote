@@ -15,7 +15,7 @@ import {
 } from "../motion-tokens";
 import { triggerToneHaptic, useToneMotionMode } from "../runtime";
 
-export type ToneToggleVariant = "default" | "outline" | "ghost";
+export type ToneToggleVariant = "default" | "outline";
 export type ToneToggleSize = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 export interface ToneToggleProps {
@@ -24,7 +24,6 @@ export interface ToneToggleProps {
   defaultPressed?: boolean;
   onPressedChange?: (pressed: boolean) => void;
   variant?: ToneToggleVariant;
-  appearance?: "surface" | "solid";
   size?: ToneToggleSize;
   disabled?: boolean;
   haptic?: boolean;
@@ -39,7 +38,7 @@ export interface ToneToggleProps {
 
 /**
  * Two-state pressable toggle button backed by `@base-ui/react/toggle`
- * with spring-driven active surface, tactile press detent, and reduced-motion fallback.
+ * with liquid droplet active surface, tactile press detent, and reduced-motion fallback.
  */
 export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(function ToneToggle(
   {
@@ -47,8 +46,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
     pressed: controlledPressed,
     defaultPressed = false,
     onPressedChange,
-    variant = "outline",
-    appearance = "surface",
+    variant = "default",
     size = "md",
     disabled = false,
     haptic = true,
@@ -78,7 +76,6 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
 
   const isControlled = controlledPressed !== undefined;
   const isPressed = isControlled ? controlledPressed : uncontrolledPressed;
-  const isSolid = appearance === "solid";
 
   const prevPressedRef = React.useRef(isPressed);
   React.useEffect(() => {
@@ -111,18 +108,9 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
   const variantClass: Record<ToneToggleVariant, string> = {
     default:
       "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
-    outline: isSolid
-      ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-primary)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-[var(--tone-border-strong)] data-[pressed]:text-[var(--tone-ink)]",
-    ghost: isSolid
-      ? "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-      : "border-transparent bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
+    outline:
+      "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)] data-[pressed]:border-transparent data-[pressed]:text-[var(--tone-ink)]",
   };
-
-  const useSolidSurface = isSolid && variant !== "default";
-  const backdropClass = useSolidSurface
-    ? "bg-[var(--tone-primary)] shadow-[var(--tone-bevel-primary)]"
-    : "bg-[var(--tone-bg-selected)] shadow-[var(--tone-control-thumb-shadow)]";
 
   return (
     <BaseToggle
@@ -171,10 +159,7 @@ export const ToneToggle = React.forwardRef<HTMLButtonElement, ToneToggleProps>(f
                 : { opacity: 0, scale: 0.9, transition: exitTx }
             }
             transition={fillTx}
-            className={toneCn(
-              "pointer-events-none absolute inset-0 rounded-[inherit]",
-              backdropClass
-            )}
+            className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)]"
           />
         )}
       </AnimatePresence>

@@ -49,12 +49,13 @@ import {
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
 import {
+  isImeComposing,
   TONE_BREAKPOINTS,
   triggerToneHaptic,
   useToneContainerBelow,
   useToneIsMobile,
-  useToneMotionMode,
   useToneLocale,
+  useToneMotionMode,
 } from "./runtime";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
@@ -577,6 +578,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
   const handleGridRowKeyDown = React.useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>, rowIndex: number, row: (typeof rows)[number]) => {
+      if (isImeComposing(e)) return;
       const targetEl = e.target as HTMLElement | null;
       if (
         targetEl &&
@@ -741,45 +743,34 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
       ref={containerRef}
       data-tone-virtual-grid="true"
       className={toneCn(
-        "tone-card tone-container @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)]",
+        "tone-container @container relative flex w-full min-w-0 flex-col gap-3",
         className
       )}
     >
-      {/* Top Precision Toolbar */}
+      {/* Externalized Top Toolbar */}
       {showToolbar && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             {enableFiltering && (
-              <div className="relative flex min-w-[min(200px,100%)] flex-1 items-center sm:max-w-[300px]">
-                <Search
-                  size={14}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  className="pointer-events-none absolute left-2.5 text-[var(--tone-ink-faint)]"
-                />
-                <ToneInput
-                  value={globalFilter}
-                  onChange={(e) => setGlobalFilter(e.target.value)}
-                  placeholder={
-                    searchPlaceholder ??
-                    (isZh
-                      ? `筛选 ${formatToneNumber(totalCount, { locale: "zh" })} 条记录...`
-                      : `Filter ${formatToneNumber(totalCount, { locale: "en" })} rows...`)
-                  }
-                  aria-label={isZh ? "筛选数据表" : "Filter data grid"}
-                  className="h-8 pr-7 pl-8"
-                />
-                {globalFilter && (
-                  <button
-                    type="button"
-                    onClick={() => setGlobalFilter("")}
-                    aria-label={isZh ? "清空筛选" : "Clear filter"}
-                    className="tone-focus absolute right-2 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:text-[var(--tone-ink)]"
-                  >
-                    <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  </button>
-                )}
-              </div>
+              <ToneInput
+                size="sm"
+                value={globalFilter}
+                onChange={(e) => setGlobalFilter(e.target.value)}
+                clearable
+                onClear={() => setGlobalFilter("")}
+                locale={activeLocale}
+                leadingIcon={
+                  <Search size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                }
+                placeholder={
+                  searchPlaceholder ??
+                  (isZh
+                    ? `筛选 ${formatToneNumber(totalCount, { locale: "zh" })} 条记录...`
+                    : `Filter ${formatToneNumber(totalCount, { locale: "en" })} rows...`)
+                }
+                aria-label={isZh ? "筛选数据表" : "Filter data grid"}
+                wrapperClassName="min-w-[min(200px,100%)] flex-1 sm:max-w-[280px]"
+              />
             )}
 
             {/* Mobile Column Filter Popover */}
@@ -789,7 +780,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                 align="start"
                 className="w-64 p-3"
                 trigger={
-                  <ToneButton variant="outline" size="sm">
+                  <ToneButton variant="secondary" size="sm">
                     <Filter size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>{isZh ? "筛选" : "Filters"}</span>
                     {columnFilters.length > 0 && (
@@ -850,10 +841,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             </div>
                           ) : (
                             <ToneInput
+                              size="sm"
                               value={typeof rawVal === "string" ? rawVal : ""}
                               onChange={(e) => tableCol.setFilterValue(e.target.value || undefined)}
                               placeholder={isZh ? `筛选 ${label}...` : `Filter ${label}...`}
-                              className="h-8 text-[length:var(--tone-text-sm)]"
                             />
                           )}
                         </div>
@@ -867,8 +858,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
           <div className="flex flex-wrap items-center gap-2">
             <span
-              style={{ fontSize: "var(--tone-text-sm)", fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular text-[var(--tone-ink-muted)]"
+              style={{ fontSize: "var(--tone-text-sm)" }}
+              className="tone-tabular font-sans text-[var(--tone-ink-muted)]"
             >
               {loading ? (
                 <span>{isZh ? "加载中..." : "Loading..."}</span>
@@ -876,7 +867,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                 <>
                   {formatToneNumber(filteredCount, { locale: activeLocale })}
                   {filteredCount !== totalCount && (
-                    <span className="text-[var(--tone-ink-faint)]">
+                    <span className="text-[var(--tone-ink-muted)]">
                       {" "}
                       / {formatToneNumber(totalCount, { locale: activeLocale })}
                     </span>
@@ -893,7 +884,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                 className="w-56 p-2"
                 trigger={
                   <ToneButton
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     aria-label={isZh ? "列显示设置" : "Toggle columns"}
                   >
@@ -959,8 +950,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
       {/* Active Column Filters Chip Bar */}
       <ToneCollapse open={columnFilters.length > 0} unmountOnExit>
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3.5 py-2">
-          <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "已筛选：" : "Active filters:"}
           </span>
           <AnimatePresence mode="popLayout" initial={false}>
@@ -978,14 +969,15 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
                   className="inline-flex"
                 >
-                  <ToneBadge tone="neutral" variant="soft" className="gap-1 pr-1">
+                  <ToneBadge tone="neutral" className="gap-1 pr-1">
                     <span className="text-[var(--tone-ink-muted)]">{colLabel}:</span>
                     <span className="max-w-[140px] truncate text-[var(--tone-ink)]">{summary}</span>
                     <button
                       type="button"
+                      data-slot="grid-filter-remove"
                       onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
                       aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
-                      className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -994,13 +986,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
               );
             })}
           </AnimatePresence>
-          <button
-            type="button"
-            onClick={() => setColumnFilters([])}
-            className="tone-focus ml-1 cursor-pointer text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-accent-ink)] hover:underline"
-          >
+          <ToneButton variant="ghost" size="sm" onClick={() => setColumnFilters([])}>
             {isZh ? "清空全部" : "Clear all"}
-          </button>
+          </ToneButton>
         </div>
       </ToneCollapse>
 
@@ -1010,13 +998,14 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
           <div
             style={{ height }}
             aria-busy="true"
-            className="tone-scrollbar space-y-2.5 overflow-y-auto bg-[var(--tone-bg)] p-3"
+            className="tone-scrollbar space-y-2.5 overflow-y-auto"
           >
             {Array.from({ length: skeletonCount }, (_, idx) => (
               <div
                 key={`mobile-skel-${idx}`}
+                data-slot="card"
                 data-tone-loading="true"
-                className="space-y-2.5 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3"
+                className="tone-card space-y-2.5 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2">
                   <ToneSkeleton className="h-4 w-2/5 rounded-[var(--tone-radius-sm)]" />
@@ -1037,9 +1026,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
           </div>
         ) : (
           <div
+            data-slot="card"
             style={{ height }}
             aria-busy="true"
-            className="tone-scrollbar relative w-full overflow-auto bg-[var(--tone-bg-surface)]"
+            className="tone-card tone-scrollbar relative w-full overflow-auto"
           >
             <div style={{ width: Math.max(totalTableWidth, 100), minWidth: "100%" }}>
               <div className="sticky top-0 z-[var(--tone-z-sticky)] flex border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
@@ -1065,11 +1055,11 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         fontSize: "var(--tone-text-sm)",
                       }}
                       className={toneCn(
-                        "flex h-9 items-center border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)] last:border-r-0",
+                        "flex h-9 items-center bg-[var(--tone-bg-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)]",
                         isUtilityColId(col.id) && "justify-center px-0",
                         meta?.align === "right" && "justify-end",
                         meta?.align === "center" && "justify-center",
-                        isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                        isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                         isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
                       )}
                     >
@@ -1086,7 +1076,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   key={`skel-row-${rIdx}`}
                   data-tone-loading="true"
                   style={{ height: rowHeight }}
-                  className="flex border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)]"
+                  className="flex border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-card)]"
                 >
                   {visibleLeafColumns.map((col, cIdx) => {
                     const meta = columnMetaMap.get(col.id);
@@ -1116,12 +1106,12 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           zIndex: pinned ? 2 : 0,
                         }}
                         className={toneCn(
-                          "flex items-center border-r border-[var(--tone-border-subtle)] px-3 last:border-r-0",
-                          pinned && "bg-[var(--tone-bg-surface)]",
+                          "flex items-center px-3",
+                          pinned && "bg-[var(--tone-bg-card)]",
                           isUtilityColId(col.id) && "justify-center px-0",
                           meta?.align === "right" && "justify-end",
                           meta?.align === "center" && "justify-center",
-                          isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                           isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
                         )}
                       >
@@ -1143,8 +1133,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
       ) : rows.length === 0 ? (
         /* Empty State */
         <div
+          data-slot="card"
           style={{ minHeight: Math.min(height, 260) }}
-          className="flex flex-col items-center justify-center gap-3 p-6"
+          className="tone-card flex flex-col items-center justify-center gap-3 p-6"
         >
           <ToneEmptyState
             illustration={hasAnyFilter ? "search" : "empty"}
@@ -1169,7 +1160,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
           />
           {hasAnyFilter && (
             <ToneButton
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={() => {
                 setGlobalFilter("");
@@ -1182,11 +1173,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
         </div>
       ) : isMobile ? (
         /* Mobile < 768px Virtualized Card List Fallback */
-        <div
-          ref={scrollContainerRef}
-          style={{ height }}
-          className="tone-scrollbar overflow-y-auto bg-[var(--tone-bg)] p-3"
-        >
+        <div ref={scrollContainerRef} style={{ height }} className="tone-scrollbar overflow-y-auto">
           {selectable && rows.length > 0 && (
             <div className="mb-2.5 flex items-center justify-between px-1">
               <ToneCheckbox
@@ -1231,13 +1218,14 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                     mobileCardRender(row.original, vRow.index)
                   ) : (
                     <div
+                      data-slot="card"
                       role={onRowClick ? "button" : undefined}
                       tabIndex={onRowClick ? 0 : undefined}
                       onClick={() => onRowClick?.(row.original)}
                       onKeyDown={
                         onRowClick
                           ? (e) => {
-                              if (e.target !== e.currentTarget) return;
+                              if (e.target !== e.currentTarget || isImeComposing(e)) return;
                               if (e.key === "Enter" || e.key === " ") {
                                 e.preventDefault();
                                 onRowClick(row.original);
@@ -1246,11 +1234,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           : undefined
                       }
                       className={toneCn(
-                        "tone-focus rounded-[var(--tone-radius-lg)] border p-3 transition-colors duration-[var(--tone-dur-micro)]",
-                        isSelected
-                          ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)]"
-                          : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)]",
-                        onRowClick && "cursor-pointer active:bg-[var(--tone-bg-hover)]"
+                        "tone-card tone-focus p-3.5 transition-colors duration-[var(--tone-dur-micro)]",
+                        isSelected && "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]",
+                        onRowClick &&
+                          "tone-hover-card cursor-pointer active:bg-[var(--tone-bg-hover)]"
                       )}
                     >
                       {(primaryCol || selectable || hasSubRows) && (
@@ -1289,10 +1276,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               })()}
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
-                            <span
-                              style={{ fontFamily: "var(--tone-font-mono)" }}
-                              className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
-                            >
+                            <span className="tone-tabular font-sans text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                               #{vRow.index + 1}
                             </span>
                             {hasSubRows && (
@@ -1330,14 +1314,14 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               : row.original[col.id];
                           return (
                             <div key={col.id} className="min-w-0">
-                              <div className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                              <div className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                 {col.header}
                               </div>
                               <div
                                 style={{ fontSize: "var(--tone-text-caption)" }}
                                 className={toneCn(
                                   "truncate text-[var(--tone-ink-secondary)]",
-                                  col.numeric && "tone-tabular font-mono"
+                                  col.numeric && "tone-tabular font-sans"
                                 )}
                               >
                                 {col.cell
@@ -1373,8 +1357,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
         /* Desktop Virtualized Hairline Grid with Sticky Pinned Columns & Drag Resizers */
         <div
           ref={scrollContainerRef}
+          data-slot="card"
           style={{ height }}
-          className="tone-scrollbar relative w-full overflow-auto bg-[var(--tone-bg-surface)]"
+          className="tone-card tone-scrollbar relative w-full overflow-auto"
         >
           <div
             role="grid"
@@ -1414,8 +1399,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             zIndex: pinned ? 3 : 1,
                           }}
                           className={toneCn(
-                            "flex h-9 items-center justify-center border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] select-none",
-                            isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                            "flex h-9 items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
+                            isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
                           )}
                         >
                           <ToneCheckbox
@@ -1447,8 +1432,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             zIndex: pinned ? 3 : 1,
                           }}
                           className={toneCn(
-                            "flex h-9 items-center justify-center border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] select-none",
-                            isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                            "flex h-9 items-center justify-center bg-[var(--tone-bg-subtle)] select-none",
+                            isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
                           )}
                         />
                       );
@@ -1485,8 +1470,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           zIndex: pinned ? 3 : 1,
                         }}
                         className={toneCn(
-                          "group/hdr flex h-9 items-center gap-1 border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 select-none last:border-r-0",
-                          isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                          "group/hdr flex h-9 items-center gap-1 bg-[var(--tone-bg-subtle)] px-3 select-none",
+                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                           isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
                         )}
                       >
@@ -1510,7 +1495,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                               : flexRender(header.column.columnDef.header, header.getContext())}
                           </span>
                           {canSort && (
-                            <span className="shrink-0 text-[var(--tone-ink-faint)]">
+                            <span className="shrink-0 text-[var(--tone-ink-muted)]">
                               {sorted === "asc" || sorted === "desc" ? (
                                 <ArrowUp
                                   size={12}
@@ -1523,10 +1508,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                 />
                               ) : (
                                 <ArrowUpDown
-                                  size={11}
+                                  size={12}
                                   strokeWidth={TONE_ICON_STROKE}
                                   absoluteStrokeWidth
-                                  className="opacity-0 transition-opacity duration-[var(--tone-dur-micro)] group-hover/hdr:opacity-75"
+                                  className="text-[var(--tone-ink-muted)]"
                                 />
                               )}
                             </span>
@@ -1542,6 +1527,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                             trigger={
                               <button
                                 type="button"
+                                data-slot="grid-col-action"
                                 aria-label={
                                   isZh ? `筛选列 ${colTextLabel}` : `Filter column ${colTextLabel}`
                                 }
@@ -1602,13 +1588,13 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                 </div>
                               ) : (
                                 <ToneInput
+                                  size="sm"
                                   autoFocus
                                   value={typeof rawFilterVal === "string" ? rawFilterVal : ""}
                                   onChange={(e) => col.setFilterValue(e.target.value || undefined)}
                                   placeholder={
                                     isZh ? `筛选 ${colTextLabel}...` : `Filter ${colTextLabel}...`
                                   }
-                                  className="h-8 text-[length:var(--tone-text-sm)]"
                                 />
                               )}
                             </div>
@@ -1618,6 +1604,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         {canPin && (
                           <button
                             type="button"
+                            data-slot="grid-col-action"
                             onClick={() => toggleColumnPin(col.id, pinned)}
                             title={
                               pinned === "start"
@@ -1733,8 +1720,8 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
 
                   const pinnedBgClass = pinned
                     ? isSelected
-                      ? "bg-[var(--tone-bg-surface)] bg-[image:linear-gradient(var(--tone-bg-selected),var(--tone-bg-selected))]"
-                      : "bg-[var(--tone-bg-surface)] group-hover/row:bg-[image:linear-gradient(var(--tone-bg-hover),var(--tone-bg-hover))]"
+                      ? "bg-[var(--tone-bg-card)] bg-[image:linear-gradient(var(--tone-bg-selected),var(--tone-bg-selected))]"
+                      : "bg-[var(--tone-bg-card)] group-hover/row:bg-[image:linear-gradient(var(--tone-bg-hover),var(--tone-bg-hover))]"
                     : undefined;
 
                   if (col.id === SELECT_COL_ID) {
@@ -1751,9 +1738,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           zIndex: pinned ? 2 : 0,
                         }}
                         className={toneCn(
-                          "flex items-center justify-center border-r border-[var(--tone-border-subtle)]",
+                          "flex items-center justify-center",
                           pinnedBgClass,
-                          isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
                         )}
                       >
                         <ToneCheckbox
@@ -1781,9 +1768,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           zIndex: pinned ? 2 : 0,
                         }}
                         className={toneCn(
-                          "flex items-center justify-center border-r border-[var(--tone-border-subtle)]",
+                          "flex items-center justify-center",
                           pinnedBgClass,
-                          isLastLeftPin && "border-r-[var(--tone-border-strong)]"
+                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]"
                         )}
                       >
                         <button
@@ -1821,12 +1808,12 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                         fontSize: "var(--tone-text-caption)",
                       }}
                       className={toneCn(
-                        "flex items-center overflow-hidden border-r border-[var(--tone-border-subtle)] px-3 text-[var(--tone-ink)] last:border-r-0",
+                        "flex items-center overflow-hidden px-3 text-[var(--tone-ink)]",
                         pinnedBgClass,
-                        meta?.numeric && "tone-tabular font-mono",
+                        meta?.numeric && "tone-tabular font-sans",
                         meta?.align === "right" && "justify-end text-right",
                         meta?.align === "center" && "justify-center text-center",
-                        isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                        isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                         isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
                       )}
                     >
@@ -1870,7 +1857,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           "tone-focus group/row flex transition-colors duration-[var(--tone-dur-micro)]",
                           isSelected
                             ? "bg-[var(--tone-bg-selected)]"
-                            : "bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
+                            : "bg-[var(--tone-bg-card)] hover:bg-[var(--tone-bg-hover)]",
                           onRowClick && "cursor-pointer"
                         )}
                       >
@@ -1926,7 +1913,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       "tone-focus group/row flex border-b border-[var(--tone-border-subtle)] transition-colors duration-[var(--tone-dur-micro)]",
                       isSelected
                         ? "bg-[var(--tone-bg-selected)]"
-                        : "bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
+                        : "bg-[var(--tone-bg-card)] hover:bg-[var(--tone-bg-hover)]",
                       onRowClick && "cursor-pointer"
                     )}
                   >
@@ -1974,12 +1961,12 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           fontSize: "var(--tone-text-sm)",
                         }}
                         className={toneCn(
-                          "flex items-center overflow-hidden border-r border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 font-semibold text-[var(--tone-ink)] last:border-r-0",
+                          "flex items-center overflow-hidden bg-[var(--tone-bg-subtle)] px-3 font-semibold text-[var(--tone-ink)]",
                           isUtilityColId(col.id) && "justify-center px-0",
-                          meta?.numeric && "tone-tabular font-mono",
+                          meta?.numeric && "tone-tabular font-sans",
                           meta?.align === "right" && "justify-end text-right",
                           meta?.align === "center" && "justify-center text-center",
-                          isLastLeftPin && "border-r-[var(--tone-border-strong)]",
+                          isLastLeftPin && "border-r border-r-[var(--tone-border-strong)]",
                           isFirstRightPin && "border-l border-l-[var(--tone-border-strong)]"
                         )}
                       >

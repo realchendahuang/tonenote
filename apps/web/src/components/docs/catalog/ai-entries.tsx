@@ -1,6 +1,4 @@
-import "@xyflow/react/dist/base.css";
 import {
-  ToneAgentGraph,
   ToneAgentPlanCard,
   ToneAgentTree,
   ToneArtifactCanvas,
@@ -11,8 +9,6 @@ import {
   ToneSourcesBar,
   ToneTokenMeter,
   ToneToolCallCard,
-  type ToneAgentGraphEdge,
-  type ToneAgentGraphNode,
   type ToneAgentPlanStep,
   type ToneArtifactVersion,
   type ToneChatFeedback,
@@ -31,16 +27,20 @@ import {
   type ToneModelParams,
 } from "@registry/systems/brands/tone/modules/ui/model-switcher";
 import { TonePromptComposer } from "@registry/systems/brands/tone/modules/ui/prompt-composer";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneToolTrace } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
 const LazyStreamMarkdownDemo = React.lazy(() =>
-  import("./heavy-demos").then((m) => ({ default: m.StreamMarkdownHeavyDemo }))
+  import("./heavy-demos-stream").then((m) => ({ default: m.StreamMarkdownHeavyDemo }))
 );
 const LazyInlineReviewDemo = React.lazy(() =>
-  import("./heavy-demos").then((m) => ({ default: m.InlineReviewHeavyDemo }))
+  import("./heavy-demos-stream").then((m) => ({ default: m.InlineReviewHeavyDemo }))
+);
+const LazyAgentGraphDemo = React.lazy(() =>
+  import("./heavy-demos-agent-graph").then((m) => ({ default: m.AgentGraphHeavyDemo }))
 );
 
 function PromptComposerDemo({ locale }: { locale: Locale }) {
@@ -80,30 +80,17 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-lg space-y-3">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">tokens-audit</span>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          <button
-            type="button"
-            onClick={() => setStreaming(false)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-              !streaming
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "已完成" : "Complete"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStreaming(true)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-              streaming
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "流式输出" : "Streaming"}
-          </button>
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={isZh ? "消息输出状态" : "Message output state"}
+          value={streaming ? "streaming" : "complete"}
+          onChange={(next) => setStreaming(next === "streaming")}
+          options={[
+            { value: "complete", label: isZh ? "已完成" : "Complete" },
+            { value: "streaming", label: isZh ? "流式输出" : "Streaming" },
+          ]}
+        />
       </div>
       <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <ToneChatMessage
@@ -141,30 +128,17 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          <button
-            type="button"
-            onClick={() => setStatus("thinking")}
-            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
-              status === "thinking"
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "思考中" : "Thinking"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatus("done")}
-            className={`rounded-[var(--tone-radius-sm)] px-3 py-1 text-[14px] transition-colors ${
-              status === "done"
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "已完成" : "Done"}
-          </button>
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={isZh ? "推理状态" : "Reasoning status"}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "thinking", label: isZh ? "思考中" : "Thinking" },
+            { value: "done", label: isZh ? "已完成" : "Done" },
+          ]}
+        />
       </div>
       <ToneReasoningPanel
         status={status}
@@ -199,7 +173,7 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
       />
       {status !== "pending" ? (
         <div className="flex justify-center">
-          <ToneButton size="sm" variant="outline" onClick={() => setStatus("pending")}>
+          <ToneButton size="sm" variant="secondary" onClick={() => setStatus("pending")}>
             {locale === "zh" ? "重置为待审批" : "Reset status"}
           </ToneButton>
         </div>
@@ -381,8 +355,8 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
 
 const ARTIFACT_CODE_V1 = `export function LatencyBanner() {
   return (
-    <div className="rounded-lg border p-3">
-      <div className="text-[14px] text-muted">Edge P95</div>
+    <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
+      <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>
       <div className="font-mono text-xl">28 ms</div>
     </div>
   );
@@ -390,12 +364,12 @@ const ARTIFACT_CODE_V1 = `export function LatencyBanner() {
 
 const ARTIFACT_CODE_V2 = `export function LatencyBanner() {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-[var(--tone-border)] p-4">
+    <div className="tone-card flex items-center justify-between p-4">
       <div>
         <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
         <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold">19 ms</div>
       </div>
-      <ToneBadge tone="success" dot>SLO 99.98%</ToneBadge>
+      <ToneBadge tone="success">SLO 99.98%</ToneBadge>
     </div>
   );
 }`;
@@ -407,17 +381,22 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
     lines: [
       { kind: "context", oldLine: 1, newLine: 1, content: "export function LatencyBanner() {" },
       { kind: "context", oldLine: 2, newLine: 2, content: "  return (" },
-      { kind: "del", oldLine: 3, content: '    <div className="rounded-lg border p-3">' },
+      {
+        kind: "del",
+        oldLine: 3,
+        content:
+          '    <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">',
+      },
       {
         kind: "del",
         oldLine: 4,
-        content: '      <div className="text-[14px] text-muted">Edge P95</div>',
+        content: '      <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>',
       },
       { kind: "del", oldLine: 5, content: '      <div className="font-mono text-xl">28 ms</div>' },
       {
         kind: "add",
         newLine: 3,
-        content: '    <div className="flex items-center justify-between rounded-xl border p-4">',
+        content: '    <div className="tone-card flex items-center justify-between p-4">',
       },
       { kind: "add", newLine: 4, content: "      <div>" },
       {
@@ -436,7 +415,7 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
       {
         kind: "add",
         newLine: 8,
-        content: '      <ToneBadge tone="success" dot>SLO 99.98%</ToneBadge>',
+        content: '      <ToneBadge tone="success">SLO 99.98%</ToneBadge>',
       },
       { kind: "context", oldLine: 6, newLine: 9, content: "    </div>" },
     ],
@@ -499,21 +478,19 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
                   19 ms
                 </div>
               </div>
-              <ToneBadge tone="success" dot>
-                SLO 99.98%
-              </ToneBadge>
+              <ToneBadge tone="success">SLO 99.98%</ToneBadge>
             </div>
             <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[14px]">
               <div>
-                <div className="text-[var(--tone-ink-faint)]">P50</div>
+                <div className="text-[var(--tone-ink-muted)]">P50</div>
                 <div className="font-mono font-medium text-[var(--tone-ink)]">11 ms</div>
               </div>
               <div>
-                <div className="text-[var(--tone-ink-faint)]">Cache</div>
+                <div className="text-[var(--tone-ink-muted)]">Cache</div>
                 <div className="font-mono font-medium text-[var(--tone-ink)]">97.2%</div>
               </div>
               <div>
-                <div className="text-[var(--tone-ink-faint)]">Errors</div>
+                <div className="text-[var(--tone-ink-muted)]">Errors</div>
                 <div className="font-mono font-medium text-[var(--tone-success-ink)]">0.01%</div>
               </div>
             </div>
@@ -637,7 +614,7 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full space-y-2.5">
       <div className="flex justify-end">
-        <ToneButton size="sm" variant="outline" onClick={() => setExtraCount((c) => c + 2)}>
+        <ToneButton size="sm" variant="secondary" onClick={() => setExtraCount((c) => c + 2)}>
           {isZh ? "追加对话消息" : "Append turns"}
         </ToneButton>
       </div>
@@ -665,25 +642,14 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex justify-center">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {tabs.map((tab) => {
-            const active = kind === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setKind(tab.id)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-                  active
-                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={isZh ? "工具调用展示形态" : "Tool call layout kind"}
+          value={kind}
+          onChange={setKind}
+          options={tabs.map((tab) => ({ value: tab.id, label: tab.label }))}
+        />
       </div>
 
       {kind === "terminal" && (
@@ -872,81 +838,16 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
 }
 
 function AgentGraphDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-
-  const nodes = React.useMemo<ToneAgentGraphNode[]>(
-    () => [
-      {
-        id: "planner",
-        name: "planner",
-        role: isZh ? "任务拆解" : "Coordinator",
-        status: "done",
-        durationMs: 420,
-        tokens: 1850,
-        input: { goal: "Ship L3 docs catalog", targets: 3 },
-        output: { tracks: ["ai", "charts", "patterns"], parallel: true },
-      },
-      {
-        id: "audit",
-        name: "type-auditor",
-        role: isZh ? "接口核查" : "Schema Check",
-        status: "done",
-        durationMs: 780,
-        tokens: 3120,
-        input: { modules: ["ai.tsx", "charts.tsx", "patterns.tsx"] },
-        output: { symbolsVerified: 21, breakingChanges: 0 },
-      },
-      {
-        id: "author",
-        name: "demo-author",
-        role: isZh ? "示例编写" : "Demo Builder",
-        status: "done",
-        durationMs: 1460,
-        tokens: 8420,
-        input: { entries: 21, bilingual: true },
-        output: { filesWritten: 3, thumbnails: 21 },
-      },
-      {
-        id: "verify",
-        name: "verifier",
-        role: isZh ? "类型与规范检查" : "Typecheck & Lint",
-        status: "running",
-        durationMs: 640,
-        tokens: 1290,
-        input: { checks: ["tsrs --noEmit", "oxlint"] },
-      },
-      {
-        id: "publish",
-        name: "edge-deploy",
-        role: isZh ? "预览发布" : "Deploy",
-        status: "queued",
-        input: { target: "cloudflare-workers" },
-      },
-    ],
-    [isZh]
-  );
-
-  const edges = React.useMemo<ToneAgentGraphEdge[]>(
-    () => [
-      { from: "planner", to: "audit", critical: true },
-      { from: "planner", to: "author", critical: true },
-      { from: "audit", to: "verify", label: "props" },
-      { from: "author", to: "verify", critical: true, label: "3 files" },
-      { from: "verify", to: "author", retry: true, label: "fix" },
-      { from: "verify", to: "publish", critical: true },
-    ],
-    []
-  );
-
   return (
-    <div className="w-full">
-      <ToneAgentGraph
-        title={isZh ? "文档构建：多智能体分工" : "Docs Build Agent Pipeline"}
-        nodes={nodes}
-        edges={edges}
-        locale={locale}
-      />
-    </div>
+    <React.Suspense
+      fallback={
+        <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
+          {locale === "zh" ? "加载拓扑画布..." : "Loading agent graph..."}
+        </div>
+      }
+    >
+      <LazyAgentGraphDemo locale={locale} />
+    </React.Suspense>
   );
 }
 
@@ -984,9 +885,9 @@ export function Example() {
     renderDemo: (locale) => <PromptComposerDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="text-[14px] text-[var(--tone-ink-faint)]">Ask anything...</div>
+        <div className="text-[14px] text-[var(--tone-ink-muted)]">Ask anything...</div>
         <div className="mt-2 flex items-center justify-between">
-          <span className="rounded bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[13px]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[13px]">
             @glass.tsx
           </span>
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[14px] text-[var(--tone-ink-on-primary)]">
@@ -1132,7 +1033,7 @@ export function Example() {
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
           <span>Thought</span>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">1.8s</span>
+          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">1.8s</span>
         </div>
         <div className="mt-1 text-[14px] text-[var(--tone-ink-muted)]">3 steps</div>
       </div>
@@ -1197,11 +1098,11 @@ export function Example() {
       <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
         <div className="flex justify-between">
           <span className="text-[var(--tone-success-ink)]">✓ read_file</span>
-          <span className="text-[var(--tone-ink-faint)]">38ms</span>
+          <span className="text-[var(--tone-ink-muted)]">38ms</span>
         </div>
         <div className="flex justify-between">
           <span className="text-[var(--tone-success-ink)]">✓ edit_file</span>
-          <span className="text-[var(--tone-ink-faint)]">120ms</span>
+          <span className="text-[var(--tone-ink-muted)]">120ms</span>
         </div>
       </div>
     ),
@@ -1252,10 +1153,10 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[13px]">
-        <div className="rounded bg-[var(--tone-danger-soft)] px-2 py-0.5 text-[var(--tone-danger-ink)] line-through">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-2 py-0.5 text-[var(--tone-danger-ink)] line-through">
           radius: 4px
         </div>
-        <div className="rounded bg-[var(--tone-success-soft)] px-2 py-0.5 text-[var(--tone-success-ink)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-2 py-0.5 text-[var(--tone-success-ink)]">
           radius: --tone-md
         </div>
       </div>
@@ -1300,10 +1201,10 @@ export function Example() {
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="text-[14px] font-medium text-[var(--tone-ink)]">Run migration</div>
         <div className="mt-2 flex justify-end gap-1.5">
-          <span className="rounded border border-[var(--tone-border)] px-2 py-0.5 text-[14px]">
+          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[14px]">
             Reject
           </span>
-          <span className="rounded bg-[var(--tone-primary)] px-2 py-0.5 text-[14px] text-[var(--tone-ink-on-primary)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-0.5 text-[14px] text-[var(--tone-ink-on-primary)]">
             Approve
           </span>
         </div>
@@ -1632,7 +1533,7 @@ export function Example() {
       <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="text-[var(--tone-success-ink)]">✓ Scan exports</div>
         <div className="font-medium text-[var(--tone-ink)]">● Generate demos</div>
-        <div className="text-[var(--tone-ink-faint)]">○ Typecheck</div>
+        <div className="text-[var(--tone-ink-muted)]">○ Typecheck</div>
       </div>
     ),
   },
@@ -1708,7 +1609,7 @@ export function Example() {
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
           <span>Tone 4.5 Pro</span>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-faint)]">200K ▾</span>
+          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">200K ▾</span>
         </div>
         <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
           <span>temp 0.3</span>
@@ -1777,21 +1678,13 @@ export function Example() {
         descriptionZh: "预览模式下的默认视口尺寸。",
         descriptionEn: "Initial preview viewport width.",
       },
-      {
-        name: "surface",
-        type: '"glass" | "paper"',
-        defaultValue: '"glass"',
-        descriptionZh: "外层容器材质（默认浮层玻璃，可选无障碍实色回退）。",
-        descriptionEn:
-          "Container surface material (Overlay Glass by default, optional solid fallback).",
-      },
     ],
     renderDemo: (locale) => <ArtifactCanvasDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left">
         <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[13px]">
           <span className="font-medium text-[var(--tone-ink)]">v2 · TSX</span>
-          <span className="text-[var(--tone-ink-faint)]">Preview</span>
+          <span className="text-[var(--tone-ink-muted)]">Preview</span>
         </div>
         <div className="flex items-center justify-between px-2.5 py-2">
           <div>
@@ -1873,13 +1766,13 @@ export function Example() {
     renderDemo: (locale) => <ChatThreadDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
-        <div className="ml-auto w-36 truncate rounded bg-[var(--tone-bg-recessed)] px-2 py-1 text-[var(--tone-ink)]">
+        <div className="ml-auto w-36 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] px-2 py-1 text-[var(--tone-ink)]">
           Optimize query
         </div>
-        <div className="rounded border border-[var(--tone-border-subtle)] px-2 py-1 text-[var(--tone-ink-secondary)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink-secondary)]">
           Keyset index · 38ms
         </div>
-        <div className="flex items-center justify-between font-mono text-[13px] text-[var(--tone-ink-faint)]">
+        <div className="flex items-center justify-between font-mono text-[13px] text-[var(--tone-ink-muted)]">
           <span>← 2 / 3 →</span>
         </div>
       </div>
@@ -1958,7 +1851,7 @@ export function Example() {
       <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[13px]">
         <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1">
           <span className="truncate text-[var(--tone-success-ink)]">✓ postgres_query</span>
-          <span className="text-[var(--tone-ink-faint)]">84ms</span>
+          <span className="text-[var(--tone-ink-muted)]">84ms</span>
         </div>
         <div className="space-y-0.5 px-2.5 py-1.5 text-[var(--tone-ink-muted)]">
           <div className="truncate text-[var(--tone-ink)]">SELECT route, p95_ms</div>
@@ -2040,7 +1933,7 @@ export function Example() {
           <span className="w-1/4 bg-[var(--tone-chart-2)]" />
           <span className="w-1/3 bg-[var(--tone-chart-3)]" />
         </div>
-        <div className="flex justify-between font-mono text-[13px] text-[var(--tone-ink-faint)]">
+        <div className="flex justify-between font-mono text-[13px] text-[var(--tone-ink-muted)]">
           <span>Compact</span>
           <span>Prune</span>
         </div>
@@ -2111,20 +2004,20 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
         <div className="flex items-center justify-between gap-1">
-          <span className="rounded border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
             plan
           </span>
-          <span className="text-[var(--tone-ink-faint)]">→</span>
+          <span className="text-[var(--tone-ink-muted)]">→</span>
           <div className="flex flex-col gap-1">
-            <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]">
+            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]">
               audit
             </span>
-            <span className="rounded border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]">
+            <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]">
               build
             </span>
           </div>
-          <span className="text-[var(--tone-ink-faint)]">→</span>
-          <span className="rounded border border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[var(--tone-accent-ink)]">
+          <span className="text-[var(--tone-ink-muted)]">→</span>
+          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] px-1.5 py-0.5 text-[var(--tone-accent-ink)]">
             qa
           </span>
         </div>

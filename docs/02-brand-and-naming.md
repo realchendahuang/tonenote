@@ -1,5 +1,8 @@
 # 品牌定位与中英文命名规范
 
+> [!NOTE]
+> **历史归档文档（Archival）**：本文记录早期 ToneNote 多图鉴时期的命名规划（含早期 `@tonenote/mcp` 设想）。Tone UI v12.0 现行纯静态零漂移架构与规范请以 [README.md](../README.md)、[docs/08-zero-drift-architecture.md](./08-zero-drift-architecture.md) 及 [registry/systems/brands/tone/DESIGN.md](../registry/systems/brands/tone/DESIGN.md) 为准。
+
 ## 一、 确定命名与 Slogan
 
 - **英文名称**：**`ToneNote`**

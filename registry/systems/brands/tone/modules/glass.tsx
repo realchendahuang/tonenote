@@ -1,21 +1,20 @@
 "use client";
 
+import { Crosshair } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "./cn";
-import {
-  ToneGlassSurfaceContext,
-  ToneGlassSwap,
-  ToneGlassTierContext,
-  type ToneGlassTier,
-} from "./runtime";
+import { TONE_ICON_STROKE } from "./icons";
+import { isImeComposing, ToneGlassSurfaceProvider, type ToneGlassTier } from "./runtime";
 
 export {
   ToneGlassSurfaceContext,
+  ToneGlassSurfaceProvider,
   ToneGlassSwap,
   ToneGlassTierContext,
   useToneGlassContext,
   type ToneGlassContextState,
   type ToneGlassSurfaceLevel,
+  type ToneGlassSurfaceProviderProps,
   type ToneGlassSwapProps,
   type ToneGlassTier,
 } from "./runtime";
@@ -192,13 +191,11 @@ export function useToneGlassGlint(enabled = true, options: { mode?: ToneGlassGli
   };
 }
 
-export type ToneGlassVariant = "regular" | "clear" | "elevated";
-export type ToneGlassRadius = "md" | "lg" | "xl" | "2xl" | "pill";
+export type ToneGlassRadius = "none" | "md" | "lg" | "xl" | "pill";
 export type ToneGlassClarity = "clear" | "regular" | "frosted" | "tinted";
-export type ToneGlassPreset = "clear" | "tinted" | "card" | "dialog" | "pill";
 
 export interface ToneGlassOptics {
-  /** Normalized frost slider position (0 = clear crystal, 100 = dense frosted). */
+  /** Normalized clarity calibration index (0 = clear crystal, 100 = dense tinted). */
   frost: number;
   clarity: ToneGlassClarity;
   blurPx: number;
@@ -251,58 +248,29 @@ export interface ToneGlassProps extends React.HTMLAttributes<HTMLElement> {
   as?: "div" | "section" | "aside" | "header" | "nav" | "footer" | "article" | "button";
   /** Optional button type when `as="button"`. */
   type?: "button" | "submit" | "reset";
-  variant?: ToneGlassVariant;
-  preset?: ToneGlassPreset;
+  /** Strict overlay-only glass tier: sticky chrome bar (`"bar"`) or floating overlay (`"floating"`, default). */
   tier?: ToneGlassTier;
-  /** Frost density (0-100). */
-  frost?: number;
-  /** Adaptive ink polarity over bright/dark media (`"auto"` | `"light"` | `"dark"`). */
-  tone?: "auto" | "light" | "dark";
   rounded?: ToneGlassRadius;
   interactive?: boolean;
   glintMode?: ToneGlassGlintMode;
-  /** Deprecated compatibility props kept as no-ops for smooth upgrades. */
-  bezelWidth?: number;
-  refraction?: boolean | number;
-  optical?: "liquid" | "refraction" | "neutral";
-  cursorLight?: boolean;
   children?: React.ReactNode;
 }
 
 const RADIUS_CLASS: Record<ToneGlassRadius, string> = {
+  none: "rounded-none",
   md: "rounded-[var(--tone-radius-md)]",
   lg: "rounded-[var(--tone-radius-lg)]",
   xl: "rounded-[var(--tone-radius-xl)]",
-  "2xl": "rounded-[var(--tone-radius-xl)]",
-  pill: "rounded-full",
-};
-
-const PRESET_DEFAULTS: Record<
-  ToneGlassPreset,
-  { tier: ToneGlassTier; clarity?: ToneGlassClarity }
-> = {
-  clear: { tier: "lens", clarity: "clear" },
-  tinted: { tier: "lens", clarity: "tinted" },
-  card: { tier: "vessel" },
-  dialog: { tier: "floating" },
-  pill: { tier: "floating" },
+  pill: "rounded-[var(--tone-radius-pill)]",
 };
 
 export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function ToneGlass(
   {
     as = "div",
-    variant = "regular",
-    preset,
-    tier,
-    frost,
-    tone = "auto",
+    tier = "floating",
     rounded = "xl",
     interactive = false,
     glintMode = "press",
-    bezelWidth: _bezelWidth,
-    refraction: _refraction,
-    optical: _optical,
-    cursorLight: _cursorLight,
     className = "",
     style,
     onPointerEnter,
@@ -319,48 +287,9 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
   },
   forwardedRef
 ) {
-  const presetSpec = preset ? PRESET_DEFAULTS[preset] : undefined;
-  void _bezelWidth;
-  void _refraction;
-  void _optical;
-  void _cursorLight;
-  const hasExplicitFrost = frost !== undefined;
-  const resolvedTier: ToneGlassTier =
-    tier ??
-    presetSpec?.tier ??
-    (variant === "elevated" ? "floating" : variant === "clear" ? "lens" : "vessel");
-  const implicitClarity: ToneGlassClarity | undefined = hasExplicitFrost
-    ? undefined
-    : (presetSpec?.clarity ?? (variant === "clear" ? "clear" : undefined));
-  const optics = hasExplicitFrost ? resolveToneGlassOptics(frost) : null;
+  const resolvedTier: ToneGlassTier = tier === "bar" ? "bar" : "floating";
   const glint = useToneGlassGlint(interactive, { mode: glintMode });
-
-  const tierClass =
-    resolvedTier === "floating"
-      ? "tone-glass-floating"
-      : resolvedTier === "lens"
-        ? "tone-glass-lens"
-        : resolvedTier === "substrate"
-          ? "tone-glass-substrate"
-          : "tone-glass-vessel";
-
-  const toneClass =
-    tone === "dark"
-      ? "text-white"
-      : tone === "light"
-        ? "text-[var(--tone-neutral-950)]"
-        : "text-[var(--tone-ink)]";
-
-  const mergedStyle: React.CSSProperties | undefined = optics
-    ? ({
-        "--tone-glass-blur-local": `${optics.blurPx}px`,
-        "--tone-glass-saturate-local": String(optics.saturate),
-        "--tone-glass-tint-local": `${optics.tintPercent}%`,
-        "--tone-glass-tint-dark-local": `${optics.darkTintPercent}%`,
-        "--tone-glass-rim-local": String(optics.rimOpacity),
-        ...style,
-      } as React.CSSProperties)
-    : style;
+  const tierClass = resolvedTier === "bar" ? "tone-glass-bar" : "tone-glass-floating";
 
   const interactiveHandlers = interactive
     ? {
@@ -416,38 +345,30 @@ export const ToneGlass = React.forwardRef<HTMLElement, ToneGlassProps>(function 
   const Component = as as React.ElementType;
 
   return (
-    <ToneGlassTierContext.Provider value={resolvedTier}>
-      <ToneGlassSurfaceContext.Provider value={resolvedTier === "floating"}>
-        <Component
-          ref={forwardedRef}
-          data-tone-glass-surface="true"
-          data-tone-glass-optics={hasExplicitFrost ? "true" : undefined}
-          data-tone-glass-tier={resolvedTier}
-          data-tone-glass-clarity={implicitClarity}
-          data-tone-glass-tone={tone !== "auto" ? tone : undefined}
-          style={mergedStyle}
-          {...interactiveHandlers}
-          className={toneCn(
-            "relative overflow-hidden border",
-            tierClass,
-            RADIUS_CLASS[rounded],
-            toneClass,
-            interactive && "tone-glass-interactive tone-pressable",
-            className
-          )}
-          {...rest}
-        >
-          {children}
-        </Component>
-      </ToneGlassSurfaceContext.Provider>
-    </ToneGlassTierContext.Provider>
+    <ToneGlassSurfaceProvider tier={resolvedTier}>
+      <Component
+        ref={forwardedRef}
+        data-tone-glass-surface="true"
+        data-tone-glass-edge={resolvedTier === "bar" ? "bar" : undefined}
+        style={style}
+        {...interactiveHandlers}
+        className={toneCn(
+          "relative overflow-hidden border text-[var(--tone-ink)]",
+          tierClass,
+          RADIUS_CLASS[rounded],
+          interactive && "tone-glass-interactive tone-pressable",
+          className
+        )}
+        {...rest}
+      >
+        {children}
+      </Component>
+    </ToneGlassSurfaceProvider>
   );
 });
 
 export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: ToneGlassVariant;
-  frost?: number;
-  tone?: "auto" | "light" | "dark";
+  ref?: React.Ref<HTMLDivElement>;
   interactive?: boolean;
   icon?: React.ReactNode;
   badge?: React.ReactNode;
@@ -455,9 +376,7 @@ export interface ToneGlassPillProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 export function ToneGlassPill({
-  variant = "regular",
-  frost,
-  tone = "auto",
+  ref,
   interactive = false,
   icon,
   badge,
@@ -467,11 +386,9 @@ export function ToneGlassPill({
 }: ToneGlassPillProps) {
   return (
     <ToneGlass
-      variant={variant}
+      ref={ref}
       tier="floating"
       rounded="pill"
-      frost={frost}
-      tone={tone}
       interactive={interactive}
       className={toneCn("inline-flex items-center gap-2 px-3.5 py-1.5", className)}
       {...rest}
@@ -500,10 +417,10 @@ const PROGRESSIVE_DIR: Record<ToneProgressiveBlurEdge, string> = {
 };
 
 const PROGRESSIVE_POS: Record<ToneProgressiveBlurEdge, string> = {
-  top: "inset-x-0 top-0",
-  bottom: "inset-x-0 bottom-0",
-  left: "inset-y-0 left-0",
-  right: "inset-y-0 right-0",
+  top: "inset-x-0 top-0 bottom-auto",
+  bottom: "inset-x-0 bottom-0 top-auto",
+  left: "inset-y-0 left-0 right-auto",
+  right: "inset-y-0 right-0 left-auto",
 };
 
 export function ToneProgressiveBlur({
@@ -514,10 +431,36 @@ export function ToneProgressiveBlur({
   style,
   ...rest
 }: ToneProgressiveBlurProps) {
-  const blurPx = intensity === "subtle" ? 8 : intensity === "strong" ? 20 : 14;
-  const isHorizontal = edge === "left" || edge === "right";
-  const mask = `linear-gradient(${PROGRESSIVE_DIR[edge]}, black 0%, rgba(0,0,0,0.65) 45%, transparent 100%)`;
-  const edgeTint = `linear-gradient(${PROGRESSIVE_DIR[edge]}, color-mix(in srgb, var(--tone-bg) 52%, transparent) 0%, transparent 100%)`;
+  const isVertical = edge === "top" || edge === "bottom";
+  const intensityOpacity = intensity === "subtle" ? 0.72 : 1;
+
+  if (isVertical) {
+    return (
+      <div
+        aria-hidden="true"
+        data-tone-progressive-blur={edge}
+        className={toneCn(
+          edge === "top" ? "tone-edge-blur-top" : "tone-edge-blur-bottom",
+          PROGRESSIVE_POS[edge],
+          "z-10",
+          className
+        )}
+        style={{
+          height,
+          opacity: intensityOpacity,
+          ...style,
+        }}
+        {...rest}
+      >
+        <span className="tone-edge-blur-slice" />
+        <span className="tone-edge-blur-slice" />
+        <span className="tone-edge-blur-slice" />
+        <span className="tone-edge-blur-slice" />
+      </div>
+    );
+  }
+
+  const edgeTint = `linear-gradient(${PROGRESSIVE_DIR[edge]}, color-mix(in srgb, var(--tone-bg) 78%, transparent) 0%, transparent 100%)`;
 
   return (
     <div
@@ -525,12 +468,9 @@ export function ToneProgressiveBlur({
       data-tone-progressive-blur={edge}
       className={toneCn("pointer-events-none absolute z-10", PROGRESSIVE_POS[edge], className)}
       style={{
-        ...(isHorizontal ? { width: height } : { height }),
+        width: height,
         backgroundImage: edgeTint,
-        backdropFilter: `blur(${blurPx}px) saturate(var(--tone-glass-substrate-saturate, 140%))`,
-        WebkitBackdropFilter: `blur(${blurPx}px) saturate(var(--tone-glass-substrate-saturate, 140%))`,
-        maskImage: mask,
-        WebkitMaskImage: mask,
+        opacity: intensityOpacity,
         ...style,
       }}
       {...rest}
@@ -667,8 +607,8 @@ export interface ToneSpatialPinProps {
   label?: React.ReactNode;
   children?: React.ReactNode;
   active?: boolean;
-  dot?: boolean;
-  dotTone?: string;
+  /** Optional custom 1.5px optical linear icon (defaults to `Crosshair`; pass `null` to omit). */
+  icon?: React.ReactNode | null;
   ariaLabel?: string;
   className?: string;
   onClick?: () => void;
@@ -680,22 +620,13 @@ export function ToneSpatialPin({
   label,
   children,
   active = false,
-  dot = true,
-  dotTone,
+  icon,
   ariaLabel,
   className = "",
   onClick,
 }: ToneSpatialPinProps) {
   const left = typeof x === "number" ? `${x}%` : x;
   const top = typeof y === "number" ? `${y}%` : y;
-  const dotColorClass =
-    active || dotTone === "accent"
-      ? "bg-[var(--tone-accent)]"
-      : dotTone === "warning" || dotTone === "warm"
-        ? "bg-[var(--tone-warning)]"
-        : dotTone === "success"
-          ? "bg-[var(--tone-success)]"
-          : "bg-[var(--tone-ink-muted)]";
   return (
     <button
       type="button"
@@ -708,7 +639,22 @@ export function ToneSpatialPin({
         className
       )}
     >
-      {dot && <span className={toneCn("h-1.5 w-1.5 rounded-full", dotColorClass)} />}
+      {icon === null ? null : icon ? (
+        <span aria-hidden="true" className="inline-flex shrink-0 text-[var(--tone-ink-secondary)]">
+          {icon}
+        </span>
+      ) : (
+        <Crosshair
+          size={12}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          aria-hidden="true"
+          className={toneCn(
+            "shrink-0",
+            active ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]"
+          )}
+        />
+      )}
       {label ?? children}
     </button>
   );
@@ -1081,7 +1027,7 @@ export function ToneSlideToConfirm({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled || statusRef.current !== "idle") return;
+    if (disabled || statusRef.current !== "idle" || isImeComposing(e)) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       void triggerConfirm();
@@ -1194,58 +1140,3 @@ export function ToneSlideToConfirm({
     </div>
   );
 }
-
-export type ToneActionButtonState = "idle" | "pending" | "success" | "error";
-
-export interface ToneActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  state?: ToneActionButtonState;
-  pendingLabel?: React.ReactNode;
-  successLabel?: React.ReactNode;
-  locale?: "zh" | "en";
-  variant?: "primary" | "glass" | "secondary";
-}
-
-export const ToneActionButton = React.forwardRef<HTMLButtonElement, ToneActionButtonProps>(
-  function ToneActionButton(
-    {
-      state = "idle",
-      pendingLabel,
-      successLabel,
-      locale,
-      variant = "glass",
-      disabled,
-      className = "",
-      children,
-      ...rest
-    },
-    ref
-  ) {
-    const isZh = locale === "zh";
-    const resolvedPending = pendingLabel ?? (isZh ? "处理中…" : "Working…");
-    const resolvedSuccess = successLabel ?? (isZh ? "已完成" : "Done");
-    const isBusy = state === "pending";
-    const label =
-      state === "pending" ? resolvedPending : state === "success" ? resolvedSuccess : children;
-
-    return (
-      <button
-        ref={ref}
-        type="button"
-        disabled={disabled || isBusy}
-        data-state={state}
-        className={toneCn(
-          "tone-focus tone-pressable inline-flex h-[var(--tone-control-h)] cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] border px-4 text-[length:var(--tone-text-caption)] font-medium disabled:cursor-not-allowed disabled:opacity-50",
-          variant === "primary"
-            ? "border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-sm)] hover:bg-[var(--tone-primary-hover)]"
-            : variant === "secondary"
-              ? "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:bg-[var(--tone-bg-hover)]"
-              : "tone-glass-lens text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)]",
-          className
-        )}
-        {...rest}
-      >
-        <ToneGlassSwap swapKey={state}>{label}</ToneGlassSwap>
-      </button>
-    );
-  }
-);

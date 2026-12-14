@@ -8,6 +8,7 @@ import {
   TONE_GLASS_SCHEMA,
   TONE_NEUTRAL_LADDER,
   TONE_SAND_CANVAS_SCHEMA,
+  TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../packages/tokens/src/index.ts";
 
@@ -40,6 +41,8 @@ export function renderGeneratedTokensCss(): string {
   const sandD = TONE_SAND_CANVAS_SCHEMA.dark;
   const accL = TONE_DEFAULT_ACCENT_SCHEMA.light;
   const accD = TONE_DEFAULT_ACCENT_SCHEMA.dark;
+  const stL = TONE_STATUS_SCHEMA.light;
+  const stD = TONE_STATUS_SCHEMA.dark;
   const elL = TONE_ELEVATION_SCHEMA.light;
   const elD = TONE_ELEVATION_SCHEMA.dark;
   const glL = TONE_GLASS_SCHEMA.light;
@@ -51,27 +54,18 @@ export function renderGeneratedTokensCss(): string {
       barBlur: "10px",
       blur: "6px",
       blurClear: "4px",
-      substrateBlur: "8px",
-      vesselBlur: "6px",
-      lensBlur: "4px",
       floatingBlur: "8px",
     },
     frosted: {
       barBlur: "24px",
       blur: "20px",
       blurClear: "12px",
-      substrateBlur: "18px",
-      vesselBlur: "20px",
-      lensBlur: "14px",
       floatingBlur: "22px",
     },
     tinted: {
       barBlur: "30px",
       blur: "26px",
       blurClear: "18px",
-      substrateBlur: "24px",
-      vesselBlur: "26px",
-      lensBlur: "20px",
       floatingBlur: "28px",
     },
   } as const;
@@ -85,20 +79,14 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-bg: ${lc.bg};
   --tone-glass-bg-clear: ${lc.bgClear};
   --tone-glass-bg-elevated: ${lc.bgElevated};
-  --tone-glass-vessel-bg: ${lc.vesselBg};
-  --tone-glass-lens-bg: ${lc.lensBg};
   --tone-glass-floating-bg: ${lc.floatingBg};
   --tone-glass-bar-bg: ${lc.barBg};
   --tone-glass-bar-blur: ${b.barBlur};
+  --tone-glass-bar-saturate: ${lc.saturate};
   --tone-glass-blur: ${b.blur};
   --tone-glass-blur-clear: ${b.blurClear};
-  --tone-glass-substrate-blur: ${b.substrateBlur};
-  --tone-glass-vessel-blur: ${b.vesselBlur};
-  --tone-glass-lens-blur: ${b.lensBlur};
   --tone-glass-floating-blur: ${b.floatingBlur};
   --tone-glass-saturate: ${lc.saturate};
-  --tone-glass-vessel-saturate: ${lc.saturate};
-  --tone-glass-lens-saturate: ${lc.saturate};
   --tone-glass-floating-saturate: ${lc.saturate};
 }
 
@@ -113,13 +101,10 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-bg: ${dc.bg};
   --tone-glass-bg-clear: ${dc.bgClear};
   --tone-glass-bg-elevated: ${dc.bgElevated};
-  --tone-glass-vessel-bg: ${dc.vesselBg};
-  --tone-glass-lens-bg: ${dc.lensBg};
   --tone-glass-floating-bg: ${dc.floatingBg};
   --tone-glass-bar-bg: ${dc.barBg};
+  --tone-glass-bar-saturate: ${dc.saturate};
   --tone-glass-saturate: ${dc.saturate};
-  --tone-glass-vessel-saturate: ${dc.saturate};
-  --tone-glass-lens-saturate: ${dc.saturate};
   --tone-glass-floating-saturate: ${dc.saturate};
 }`;
     })
@@ -193,11 +178,6 @@ export function renderGeneratedTokensCss(): string {
   --tone-rail: rgba(26, 26, 23, 0.068);
   --tone-rivet: rgba(26, 26, 23, 0.14);
   --tone-optical-grid-line: rgba(26, 26, 23, 0.09);
-  --tone-glass-blur-local: 18px;
-  --tone-glass-saturate-local: 165%;
-  --tone-glass-tint-local: 34%;
-  --tone-glass-tint-dark-local: 30%;
-  --tone-glass-rim-local: 0.84;
   --tone-scrim: rgba(17, 17, 16, 0.24);
 
   /* 3. Light Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
@@ -242,46 +222,46 @@ export function renderGeneratedTokensCss(): string {
   --tone-ring-neutral: rgba(26, 26, 23, 0.14);
   --tone-specular-top: ${elL.specularTop};
 
-  /* 7. Five Semantic Status Groups (WCAG 2.1 AA >= 4.5:1 Verified · Restrained Archival Tints) */
-  --tone-success: #1a7e64;
-  --tone-success-solid: #1a7e64;
-  --tone-success-solid-hover: #146b54;
-  --tone-success-ink: #156f57;
-  --tone-success-soft: #eef8f3;
-  --tone-success-border: #cde8db;
-  --tone-ink-on-success: #ffffff;
+  /* 7. Five Semantic Status Groups (Single-Source from palettes.ts · WCAG 2.1 AA >= 4.5:1 & 1.4.11 >= 3.0:1 Verified) */
+  --tone-success: ${stL.success.base};
+  --tone-success-solid: ${stL.success.solid};
+  --tone-success-solid-hover: ${stL.success.solidHover};
+  --tone-success-ink: ${stL.success.ink};
+  --tone-success-soft: ${stL.success.soft};
+  --tone-success-border: ${stL.success.border};
+  --tone-ink-on-success: ${stL.success.onSolid};
 
-  --tone-warning: #d99b18;
-  --tone-warning-solid: #ffc53d;
-  --tone-warning-solid-hover: #ffba18;
-  --tone-warning-ink: #8a4f00;
-  --tone-warning-soft: #fcf8e3;
-  --tone-warning-border: #eedfa4;
-  --tone-ink-on-warning: #1a1a17;
+  --tone-warning: ${stL.warning.base};
+  --tone-warning-solid: ${stL.warning.solid};
+  --tone-warning-solid-hover: ${stL.warning.solidHover};
+  --tone-warning-ink: ${stL.warning.ink};
+  --tone-warning-soft: ${stL.warning.soft};
+  --tone-warning-border: ${stL.warning.border};
+  --tone-ink-on-warning: ${stL.warning.onSolid};
 
-  --tone-danger: #ce2d32;
-  --tone-danger-solid: #ce2d32;
-  --tone-danger-solid-hover: #b82328;
-  --tone-danger-ink: #bf2328;
-  --tone-danger-soft: #fdf1f2;
-  --tone-danger-border: #f4d1d2;
-  --tone-ink-on-danger: #ffffff;
+  --tone-danger: ${stL.danger.base};
+  --tone-danger-solid: ${stL.danger.solid};
+  --tone-danger-solid-hover: ${stL.danger.solidHover};
+  --tone-danger-ink: ${stL.danger.ink};
+  --tone-danger-soft: ${stL.danger.soft};
+  --tone-danger-border: ${stL.danger.border};
+  --tone-ink-on-danger: ${stL.danger.onSolid};
 
-  --tone-info: #2563a8;
-  --tone-info-solid: #006fca;
-  --tone-info-solid-hover: #005eb0;
-  --tone-info-ink: #1d5796;
-  --tone-info-soft: #f2f6fb;
-  --tone-info-border: #d7e4f2;
-  --tone-ink-on-info: #ffffff;
+  --tone-info: ${stL.info.base};
+  --tone-info-solid: ${stL.info.solid};
+  --tone-info-solid-hover: ${stL.info.solidHover};
+  --tone-info-ink: ${stL.info.ink};
+  --tone-info-soft: ${stL.info.soft};
+  --tone-info-border: ${stL.info.border};
+  --tone-ink-on-info: ${stL.info.onSolid};
 
-  --tone-ai: #5b5bd6;
-  --tone-ai-solid: #5b5bd6;
-  --tone-ai-solid-hover: #5151cd;
-  --tone-ai-ink: #524ec2;
-  --tone-ai-soft: #f4f4fd;
-  --tone-ai-border: #dcdef9;
-  --tone-ink-on-ai: #ffffff;
+  --tone-ai: ${stL.ai.base};
+  --tone-ai-solid: ${stL.ai.solid};
+  --tone-ai-solid-hover: ${stL.ai.solidHover};
+  --tone-ai-ink: ${stL.ai.ink};
+  --tone-ai-soft: ${stL.ai.soft};
+  --tone-ai-border: ${stL.ai.border};
+  --tone-ink-on-ai: ${stL.ai.onSolid};
 
   /* 8. 8-Step Neutral-Harmonious Data Visualization Scale */
   --tone-chart-1: #1a1a17;
@@ -473,6 +453,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-gap-inline: 6px;
   --tone-gap-field: 12px;
   --tone-gap-section: 24px;
+  --tone-stack-gap: var(--tone-gap-field);
   --tone-page-px: clamp(16px, 1rem + 1.5vw, 32px);
   --tone-grid-gutter: 20px;
   --tone-bp-sm: 640px;
@@ -485,6 +466,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-container-lg: 1024px;
   --tone-container-xl: 1280px;
   --tone-container-editorial: 1440px;
+  --tone-page-max-w: var(--tone-container-lg);
   --tone-section-py: clamp(3rem, 2.2rem + 3vw, 5rem);
   --tone-section-py-lg: clamp(4rem, 2.8rem + 4.5vw, 7rem);
   --tone-measure-prose: 65ch;
@@ -518,16 +500,16 @@ export function renderGeneratedTokensCss(): string {
   --tone-sheet-handle-h: 4px;
   --tone-keyboard-inset: 0px;
 
-  /* 15. Achromatic Overlay Glass Tokens (Single-Source from glass.ts) */
+  /* 15. Achromatic 3-Primitive Overlay Glass Tokens (Single-Source from glass.ts) */
   --tone-blur-edge-sm: 8px;
   --tone-blur-edge-md: 16px;
   --tone-blur-edge-lg: 28px;
-  --tone-glass-tint-base: ${glL.tintBase};
   --tone-glass-bg: ${glL.bg};
   --tone-glass-bg-clear: ${glL.bgClear};
   --tone-glass-bg-elevated: ${glL.bgElevated};
   --tone-glass-bar-bg: ${glL.barBg};
   --tone-glass-bar-blur: ${glL.barBlur};
+  --tone-glass-bar-saturate: ${glL.barSaturate};
   --tone-glass-bar-border: ${glL.barBorder};
   --tone-glass-bar-shadow: ${glL.barShadow};
   --tone-glass-fill: ${glL.fill};
@@ -542,43 +524,21 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-specular: ${glL.specular};
   --tone-glass-specular-mid: ${glL.specularMid};
   --tone-glass-specular-bottom: ${glL.specularBottom};
-  --tone-glass-caustic: ${glL.caustic};
   --tone-glass-sheen: ${glL.sheen};
   --tone-glass-glint: ${glL.glint};
   --tone-glass-press-glow: ${glL.pressGlow};
   --tone-glass-edge-outer: ${glL.edgeOuter};
   --tone-glass-pill-bg: ${glL.pillBg};
+  --tone-glass-pill-fill: ${glL.pillFill};
   --tone-glass-pill-border: ${glL.pillBorder};
-  --tone-glass-card-shadow: ${glL.cardShadow};
+  --tone-glass-pill-shadow: ${glL.pillShadow};
+  --tone-glass-pill-active-bg: ${glL.pillActiveBg};
+  --tone-glass-pill-active-shadow: ${glL.pillActiveShadow};
+  --tone-glass-pill-blur: ${glL.pillBlur};
+  --tone-glass-pill-saturate: ${glL.pillSaturate};
   --tone-glass-dialog-shadow: ${glL.dialogShadow};
-  --tone-glass-shadow: ${glL.shadow};
-  --tone-glass-shadow-sm: ${glL.shadowSm};
 
-  /* Tier 1 — Substrate */
-  --tone-glass-substrate-bg: ${glL.substrate.bg};
-  --tone-glass-substrate-fill: ${glL.substrate.fill};
-  --tone-glass-substrate-blur: ${glL.substrate.blur};
-  --tone-glass-substrate-saturate: ${glL.substrate.saturate};
-  --tone-glass-substrate-border: ${glL.substrate.border};
-  --tone-glass-substrate-shadow: ${glL.substrate.shadow};
-
-  /* Tier 2 — Vessel */
-  --tone-glass-vessel-bg: ${glL.vessel.bg};
-  --tone-glass-vessel-fill: ${glL.vessel.fill};
-  --tone-glass-vessel-blur: ${glL.vessel.blur};
-  --tone-glass-vessel-saturate: ${glL.vessel.saturate};
-  --tone-glass-vessel-border: ${glL.vessel.border};
-  --tone-glass-vessel-shadow: ${glL.vessel.shadow};
-
-  /* Tier 3 — Lens */
-  --tone-glass-lens-bg: ${glL.lens.bg};
-  --tone-glass-lens-fill: ${glL.lens.fill};
-  --tone-glass-lens-blur: ${glL.lens.blur};
-  --tone-glass-lens-saturate: ${glL.lens.saturate};
-  --tone-glass-lens-border: ${glL.lens.border};
-  --tone-glass-lens-shadow: ${glL.lens.shadow};
-
-  /* Tier 4 — Floating */
+  /* Floating Overlay Chrome Primitive (.tone-glass-floating) */
   --tone-glass-floating-bg: ${glL.floating.bg};
   --tone-glass-floating-fill: ${glL.floating.fill};
   --tone-glass-floating-blur: ${glL.floating.blur};
@@ -586,10 +546,9 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-floating-border: ${glL.floating.border};
   --tone-glass-floating-shadow: ${glL.floating.shadow};
 
-  /* Clean Nested Glass Steps */
+  /* Clean Nested Overlay Glass Steps */
   --tone-glass-nested-bg: ${glL.nested.bg};
   --tone-glass-nested-fill: ${glL.nested.fill};
-  --tone-glass-nested-recessed-bg: ${glL.nested.recessedBg};
   --tone-glass-nested-border: ${glL.nested.border};
   --tone-glass-nested-shadow: ${glL.nested.shadow};
 
@@ -708,7 +667,7 @@ ${DARK_SELECTORS} {
 
   /* Inverted Warm-White Primary CTA */
   --tone-primary: ${sandD.primary};
-  --tone-primary-hover: #deded8;
+  --tone-primary-hover: ${sandD.primaryHover};
   --tone-primary-active: #ffffff;
   --tone-ink-on-primary: ${sandD.onPrimary};
 
@@ -740,46 +699,46 @@ ${DARK_SELECTORS} {
   --tone-ring-neutral: rgba(240, 240, 236, 0.18);
   --tone-specular-top: ${elD.specularTop};
 
-  /* Dark Semantic Status Groups */
-  --tone-success: #17785e;
-  --tone-success-solid: #17785e;
-  --tone-success-solid-hover: #1e856a;
-  --tone-success-ink: #1fd8a4;
-  --tone-success-soft: rgba(27, 127, 101, 0.16);
-  --tone-success-border: rgba(41, 163, 131, 0.34);
-  --tone-ink-on-success: #ffffff;
+  /* Dark Semantic Status Groups (Single-Source from palettes.ts) */
+  --tone-success: ${stD.success.base};
+  --tone-success-solid: ${stD.success.solid};
+  --tone-success-solid-hover: ${stD.success.solidHover};
+  --tone-success-ink: ${stD.success.ink};
+  --tone-success-soft: ${stD.success.soft};
+  --tone-success-border: ${stD.success.border};
+  --tone-ink-on-success: ${stD.success.onSolid};
 
-  --tone-warning: #ffc53d;
-  --tone-warning-solid: #ffc53d;
-  --tone-warning-solid-hover: #ffd60a;
-  --tone-warning-ink: #ffca16;
-  --tone-warning-soft: rgba(255, 197, 61, 0.15);
-  --tone-warning-border: rgba(255, 197, 61, 0.32);
-  --tone-ink-on-warning: #111110;
+  --tone-warning: ${stD.warning.base};
+  --tone-warning-solid: ${stD.warning.solid};
+  --tone-warning-solid-hover: ${stD.warning.solidHover};
+  --tone-warning-ink: ${stD.warning.ink};
+  --tone-warning-soft: ${stD.warning.soft};
+  --tone-warning-border: ${stD.warning.border};
+  --tone-ink-on-warning: ${stD.warning.onSolid};
 
-  --tone-danger: #c6292e;
-  --tone-danger-solid: #c6292e;
-  --tone-danger-solid-hover: #d6353a;
-  --tone-danger-ink: #ff9592;
-  --tone-danger-soft: rgba(207, 46, 51, 0.16);
-  --tone-danger-border: rgba(229, 72, 77, 0.34);
-  --tone-ink-on-danger: #ffffff;
+  --tone-danger: ${stD.danger.base};
+  --tone-danger-solid: ${stD.danger.solid};
+  --tone-danger-solid-hover: ${stD.danger.solidHover};
+  --tone-danger-ink: ${stD.danger.ink};
+  --tone-danger-soft: ${stD.danger.soft};
+  --tone-danger-border: ${stD.danger.border};
+  --tone-ink-on-danger: ${stD.danger.onSolid};
 
-  --tone-info: #0068c0;
-  --tone-info-solid: #0068c0;
-  --tone-info-solid-hover: #0b75d1;
-  --tone-info-ink: #70b8ff;
-  --tone-info-soft: rgba(0, 112, 204, 0.16);
-  --tone-info-border: rgba(0, 144, 255, 0.34);
-  --tone-ink-on-info: #ffffff;
+  --tone-info: ${stD.info.base};
+  --tone-info-solid: ${stD.info.solid};
+  --tone-info-solid-hover: ${stD.info.solidHover};
+  --tone-info-ink: ${stD.info.ink};
+  --tone-info-soft: ${stD.info.soft};
+  --tone-info-border: ${stD.info.border};
+  --tone-ink-on-info: ${stD.info.onSolid};
 
-  --tone-ai: #5858d2;
-  --tone-ai-solid: #5858d2;
-  --tone-ai-solid-hover: #6561db;
-  --tone-ai-ink: #b1a9ff;
-  --tone-ai-soft: rgba(91, 91, 214, 0.16);
-  --tone-ai-border: rgba(91, 91, 214, 0.34);
-  --tone-ink-on-ai: #ffffff;
+  --tone-ai: ${stD.ai.base};
+  --tone-ai-solid: ${stD.ai.solid};
+  --tone-ai-solid-hover: ${stD.ai.solidHover};
+  --tone-ai-ink: ${stD.ai.ink};
+  --tone-ai-soft: ${stD.ai.soft};
+  --tone-ai-border: ${stD.ai.border};
+  --tone-ink-on-ai: ${stD.ai.onSolid};
 
   /* Dark Chart Scale */
   --tone-chart-1: #f0f0ec;
@@ -822,13 +781,13 @@ ${DARK_SELECTORS} {
   --tone-shadow-card: ${elD.shadowCard};
   --tone-shadow-popover: ${elD.shadowPopover};
 
-  /* Dark Warm-Neutral Overlay Glass Tokens (Single-Source from glass.ts) */
-  --tone-glass-tint-base: ${glD.tintBase};
+  /* Dark Warm-Neutral 3-Primitive Overlay Glass Tokens (Single-Source from glass.ts) */
   --tone-glass-bg: ${glD.bg};
   --tone-glass-bg-clear: ${glD.bgClear};
   --tone-glass-bg-elevated: ${glD.bgElevated};
   --tone-glass-bar-bg: ${glD.barBg};
   --tone-glass-bar-blur: ${glD.barBlur};
+  --tone-glass-bar-saturate: ${glD.barSaturate};
   --tone-glass-bar-border: ${glD.barBorder};
   --tone-glass-bar-shadow: ${glD.barShadow};
   --tone-glass-fill: ${glD.fill};
@@ -843,43 +802,21 @@ ${DARK_SELECTORS} {
   --tone-glass-specular: ${glD.specular};
   --tone-glass-specular-mid: ${glD.specularMid};
   --tone-glass-specular-bottom: ${glD.specularBottom};
-  --tone-glass-caustic: ${glD.caustic};
   --tone-glass-sheen: ${glD.sheen};
   --tone-glass-glint: ${glD.glint};
   --tone-glass-press-glow: ${glD.pressGlow};
   --tone-glass-edge-outer: ${glD.edgeOuter};
   --tone-glass-pill-bg: ${glD.pillBg};
+  --tone-glass-pill-fill: ${glD.pillFill};
   --tone-glass-pill-border: ${glD.pillBorder};
-  --tone-glass-card-shadow: ${glD.cardShadow};
+  --tone-glass-pill-shadow: ${glD.pillShadow};
+  --tone-glass-pill-active-bg: ${glD.pillActiveBg};
+  --tone-glass-pill-active-shadow: ${glD.pillActiveShadow};
+  --tone-glass-pill-blur: ${glD.pillBlur};
+  --tone-glass-pill-saturate: ${glD.pillSaturate};
   --tone-glass-dialog-shadow: ${glD.dialogShadow};
-  --tone-glass-shadow: ${glD.shadow};
-  --tone-glass-shadow-sm: ${glD.shadowSm};
 
-  /* Dark Tier 1 — Substrate */
-  --tone-glass-substrate-bg: ${glD.substrate.bg};
-  --tone-glass-substrate-fill: ${glD.substrate.fill};
-  --tone-glass-substrate-blur: ${glD.substrate.blur};
-  --tone-glass-substrate-saturate: ${glD.substrate.saturate};
-  --tone-glass-substrate-border: ${glD.substrate.border};
-  --tone-glass-substrate-shadow: ${glD.substrate.shadow};
-
-  /* Dark Tier 2 — Vessel */
-  --tone-glass-vessel-bg: ${glD.vessel.bg};
-  --tone-glass-vessel-fill: ${glD.vessel.fill};
-  --tone-glass-vessel-blur: ${glD.vessel.blur};
-  --tone-glass-vessel-saturate: ${glD.vessel.saturate};
-  --tone-glass-vessel-border: ${glD.vessel.border};
-  --tone-glass-vessel-shadow: ${glD.vessel.shadow};
-
-  /* Dark Tier 3 — Lens */
-  --tone-glass-lens-bg: ${glD.lens.bg};
-  --tone-glass-lens-fill: ${glD.lens.fill};
-  --tone-glass-lens-blur: ${glD.lens.blur};
-  --tone-glass-lens-saturate: ${glD.lens.saturate};
-  --tone-glass-lens-border: ${glD.lens.border};
-  --tone-glass-lens-shadow: ${glD.lens.shadow};
-
-  /* Dark Tier 4 — Floating */
+  /* Dark Floating Overlay Chrome Primitive (.tone-glass-floating) */
   --tone-glass-floating-bg: ${glD.floating.bg};
   --tone-glass-floating-fill: ${glD.floating.fill};
   --tone-glass-floating-blur: ${glD.floating.blur};
@@ -887,10 +824,9 @@ ${DARK_SELECTORS} {
   --tone-glass-floating-border: ${glD.floating.border};
   --tone-glass-floating-shadow: ${glD.floating.shadow};
 
-  /* Dark Clean Nested Glass Steps */
+  /* Dark Clean Nested Overlay Glass Steps */
   --tone-glass-nested-bg: ${glD.nested.bg};
   --tone-glass-nested-fill: ${glD.nested.fill};
-  --tone-glass-nested-recessed-bg: ${glD.nested.recessedBg};
   --tone-glass-nested-border: ${glD.nested.border};
   --tone-glass-nested-shadow: ${glD.nested.shadow};
 
@@ -946,8 +882,11 @@ export const TONE_CANVAS_PRESETS_GENERATED = ${JSON.stringify(TONE_CANVAS_PRESET
 export function renderNativeFallbacksGeneratedTs(): string {
   const sandL = TONE_SAND_CANVAS_SCHEMA.light;
   const sandD = TONE_SAND_CANVAS_SCHEMA.dark;
+  const stL = TONE_STATUS_SCHEMA.light;
+  const stD = TONE_STATUS_SCHEMA.dark;
   const elL = TONE_ELEVATION_SCHEMA.light;
   const elD = TONE_ELEVATION_SCHEMA.dark;
+  const glL = TONE_GLASS_SCHEMA.light;
   const glD = TONE_GLASS_SCHEMA.dark;
   const accL = TONE_DEFAULT_ACCENT_SCHEMA.light;
   const accD = TONE_DEFAULT_ACCENT_SCHEMA.dark;
@@ -961,6 +900,10 @@ export function renderNativeFallbacksGeneratedTs(): string {
       light: accL,
       dark: accD,
     },
+    status: {
+      light: stL,
+      dark: stD,
+    },
     bevel: {
       lightHighlight: elL.bevelHighlightNative,
       darkHighlight: elD.bevelHighlightNative,
@@ -970,6 +913,34 @@ export function renderNativeFallbacksGeneratedTs(): string {
       lightSolidCss: elL.bevelSolid,
       darkPrimaryCss: elD.bevelPrimary,
       darkSolidCss: elD.bevelSolid,
+    },
+    glass: {
+      light: {
+        barBg: glL.barBg,
+        barBlur: glL.barBlur,
+        barSaturate: glL.barSaturate,
+        floatingBg: glL.floating.bg,
+        floatingBorder: glL.floating.border,
+        floatingBlur: glL.floating.blur,
+        floatingSaturate: glL.floating.saturate,
+        pillBg: glL.pillBg,
+        pillBorder: glL.pillBorder,
+        pillBlur: glL.pillBlur,
+        pillSaturate: glL.pillSaturate,
+      },
+      dark: {
+        barBg: glD.barBg,
+        barBlur: glD.barBlur,
+        barSaturate: glD.barSaturate,
+        floatingBg: glD.floating.bg,
+        floatingBorder: glD.floating.border,
+        floatingBlur: glD.floating.blur,
+        floatingSaturate: glD.floating.saturate,
+        pillBg: glD.pillBg,
+        pillBorder: glD.pillBorder,
+        pillBlur: glD.pillBlur,
+        pillSaturate: glD.pillSaturate,
+      },
     },
     darkGlass: {
       fill: glD.fill,
@@ -986,11 +957,14 @@ export const TONE_NATIVE_FALLBACKS = ${JSON.stringify(payload, null, 2)} as cons
 `;
 }
 
-export function assembleLayeredTokensCss(stylesDir: string): string {
+export function assembleLayeredTokensCss(
+  stylesDir: string,
+  generatedTokensOverride?: string
+): string {
   const readMod = (name: string) => readFileSync(join(stylesDir, name), "utf-8").trim();
 
   const mod00 = readMod("00-layers.css");
-  const mod01 = readMod("01-tokens.generated.css");
+  const mod01 = (generatedTokensOverride ?? readMod("01-tokens.generated.css")).trim();
   const baseModules = [
     readMod("02-base-typography.css"),
     readMod("02b-prose.css"),

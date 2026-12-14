@@ -33,7 +33,6 @@ export interface ToneToggleGroupProps<T extends string = string> {
   onValueChange?: (value: T[]) => void;
   multiple?: boolean;
   orientation?: "horizontal" | "vertical";
-  appearance?: "surface" | "solid";
   size?: "sm" | "md";
   sound?: boolean;
   disabled?: boolean;
@@ -57,7 +56,6 @@ export function ToneToggleGroup<T extends string = string>({
   onValueChange,
   multiple = false,
   orientation = "horizontal",
-  appearance = "surface",
   size = "sm",
   sound = true,
   disabled = false,
@@ -73,7 +71,6 @@ export function ToneToggleGroup<T extends string = string>({
   const groupId = React.useId();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
-  const isSolid = appearance === "solid";
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState<ReadonlyArray<T>>(
     defaultValue ?? []
@@ -98,12 +95,8 @@ export function ToneToggleGroup<T extends string = string>({
 
   const itemSizeClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-2.5 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h-md)-8px)] px-3 text-[length:var(--tone-text-caption)]";
-
-  const activePillClass = isSolid
-    ? "border border-transparent bg-[var(--tone-primary)] shadow-[var(--tone-bevel-primary)]"
-    : "border border-[var(--tone-control-thumb-border)] bg-[var(--tone-control-thumb)] shadow-[var(--tone-control-thumb-shadow)]";
+      ? "h-[var(--tone-control-h-sm)] px-3 text-[length:var(--tone-text-sm)]"
+      : "h-[var(--tone-control-h-md)] px-3.5 text-[length:var(--tone-text-caption)]";
 
   const hoverSpring = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const activeSpring = resolveToneTransition(TONE_SPRING_TACTILE, motionMode);
@@ -134,7 +127,7 @@ export function ToneToggleGroup<T extends string = string>({
         }}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-control-track)] p-1",
+          "relative isolate inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] bg-transparent py-0.5",
           orientation === "vertical" ? "flex-col items-stretch" : "flex-row",
           disabled && "opacity-50",
           className
@@ -163,13 +156,10 @@ export function ToneToggleGroup<T extends string = string>({
                     transform: !reduced && isDown ? `scale(${TONE_PRESS.icon})` : undefined,
                   }}
                   className={toneCn(
-                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap transition-[color,transform] select-none",
+                    "tone-focus relative inline-flex items-center justify-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-transparent bg-transparent font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] transition-[color,transform] select-none hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
                     isDown
                       ? "duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                       : "duration-[var(--tone-dur-press-out)] ease-[var(--tone-ease-press-release)]",
-                    isSolid
-                      ? "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink-on-primary)]"
-                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)] data-[pressed]:text-[var(--tone-ink)]",
                     isItemDisabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
                     itemSizeClass
                   )}
@@ -198,10 +188,7 @@ export function ToneToggleGroup<T extends string = string>({
                               : { opacity: 0, scale: 0.86, transition: exitTx }
                           }
                           transition={activeSpring}
-                          className={toneCn(
-                            "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
-                            activePillClass
-                          )}
+                          className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
                         />
                       )}
                     </AnimatePresence>
@@ -213,10 +200,7 @@ export function ToneToggleGroup<T extends string = string>({
                         layoutDependency={activeValues[0] ?? ""}
                         transition={activeSpring}
                         aria-hidden="true"
-                        className={toneCn(
-                          "pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]",
-                          activePillClass
-                        )}
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)]"
                       />
                     )
                   )}

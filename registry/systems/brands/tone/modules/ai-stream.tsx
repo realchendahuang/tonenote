@@ -2,10 +2,11 @@
 
 import { useChat, type UseChatOptions } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
-import { ArrowUpRight, Check, ExternalLink, RotateCcw, Sparkles } from "lucide-react";
+import { Check, Cpu, ExternalLink, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
+import { ToneCitationChip } from "./ai";
 import { toneCn } from "./cn";
 import { formatToneNumber, triggerToneSound } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
@@ -19,13 +20,6 @@ import {
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./runtime";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
-import { ToneHoverCard } from "./ui/hover-card";
-
-function normalizeStreamPct(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  const pct = value > 0 && value <= 1 ? value * 100 : value;
-  return Math.max(0, Math.min(100, Math.round(pct)));
-}
 
 function sanitizeStreamSafeHref(raw?: string): string | undefined {
   if (!raw) return undefined;
@@ -106,89 +100,6 @@ const CITATION_SKIP_TAGS = new Set([
 
 const INLINE_CITATION_RE = /\[\^?(\d+)\]/g;
 
-function StreamCitationBadge({
-  source,
-  onSelect,
-  isZh = false,
-}: {
-  source: ToneStreamCitation;
-  onSelect?: (source: ToneStreamCitation) => void;
-  isZh?: boolean;
-}) {
-  const safeUrl = sanitizeStreamSafeHref(source.url);
-  return (
-    <ToneHoverCard
-      side="top"
-      align="start"
-      className="w-72"
-      trigger={
-        <button
-          type="button"
-          onClick={() => {
-            triggerToneHaptic("selection");
-            triggerToneSound("tick");
-            onSelect?.(source);
-          }}
-          style={{ fontSize: "var(--tone-text-sm)" }}
-          className="tone-focus tone-tabular mx-0.5 inline-flex h-[20px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] px-1.5 align-baseline font-semibold text-[var(--tone-accent-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-accent-ink)]"
-        >
-          [{source.index}]
-        </button>
-      }
-    >
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div
-              style={{ fontSize: "var(--tone-text-caption)" }}
-              className="line-clamp-2 font-semibold text-[var(--tone-ink)]"
-            >
-              {source.title}
-            </div>
-            <div
-              style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-              className="mt-0.5 truncate text-[var(--tone-ink-faint)]"
-            >
-              {source.domain}
-              {source.publishedAt ? ` · ${source.publishedAt}` : ""}
-            </div>
-          </div>
-          {safeUrl && (
-            <a
-              href={safeUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label={source.title}
-              className="tone-focus shrink-0 rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <ArrowUpRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            </a>
-          )}
-        </div>
-        <p
-          style={{ fontSize: "var(--tone-text-caption)" }}
-          className="line-clamp-3 border-l-2 border-[var(--tone-border)] pl-2.5 leading-relaxed text-[var(--tone-ink-secondary)]"
-        >
-          {source.excerpt}
-        </p>
-        {source.confidence !== undefined && (
-          <div
-            style={{ fontSize: "var(--tone-text-sm)" }}
-            className="tone-tabular flex items-center justify-between text-[var(--tone-ink-faint)]"
-          >
-            <span>{isZh ? `来源 #${source.index}` : `Source #${source.index}`}</span>
-            <span>
-              {isZh
-                ? `匹配度 ${normalizeStreamPct(source.confidence)}%`
-                : `Match ${normalizeStreamPct(source.confidence)}%`}
-            </span>
-          </div>
-        )}
-      </div>
-    </ToneHoverCard>
-  );
-}
-
 function injectStreamCitations(
   node: React.ReactNode,
   citationMap: ReadonlyMap<number, ToneStreamCitation>,
@@ -215,11 +126,15 @@ function injectStreamCitations(
         parts.push(node.slice(lastIdx, match.index));
       }
       parts.push(
-        <StreamCitationBadge
+        <ToneCitationChip
           key={`${keyPrefix}-${source.id}-${matchCount}`}
           source={source}
-          onSelect={onSelect}
-          isZh={isZh}
+          onSelect={(src) => {
+            triggerToneHaptic("selection");
+            triggerToneSound("tick");
+            onSelect?.(src);
+          }}
+          locale={isZh ? "zh" : "en"}
         />
       );
       lastIdx = match.index + match[0].length;
@@ -238,7 +153,7 @@ function injectStreamCitations(
   }
 
   if (React.isValidElement(node)) {
-    if (node.type === StreamCitationBadge) return node;
+    if (node.type === ToneCitationChip) return node;
     if (typeof node.type === "string" && CITATION_SKIP_TAGS.has(node.type)) {
       return node;
     }
@@ -269,6 +184,7 @@ function injectStreamCitations(
 interface StreamCitationContextValue {
   citationMap: ReadonlyMap<number, ToneStreamCitation>;
   onSelectRef: React.RefObject<((source: ToneStreamCitation) => void) | undefined>;
+  customComponentsRef: React.RefObject<StreamdownProps["components"] | undefined>;
   isZh: boolean;
 }
 
@@ -305,7 +221,7 @@ type StreamdownComponentsMap = NonNullable<StreamdownProps["components"]>;
 function createStreamCitedComponent<K extends "p" | "li" | "td" | "blockquote">(
   tag: K,
   keyPrefix: string,
-  BaseComp?: StreamdownComponentsMap[K],
+  defaultBaseComp?: StreamdownComponentsMap[K],
   fallbackClassName?: string
 ): StreamdownComponentsMap[K] {
   const StreamCitedElement = ({
@@ -323,8 +239,9 @@ function createStreamCitedComponent<K extends "p" | "li" | "td" | "blockquote">(
             ctx.isZh
           )
         : children;
+    const resolvedBase = ctx?.customComponentsRef.current?.[tag] ?? defaultBaseComp;
     return renderStreamCitedTag(
-      BaseComp,
+      resolvedBase,
       tag,
       props as Record<string, unknown>,
       enhanced,
@@ -387,6 +304,8 @@ export function ToneStreamMarkdown({
   const markdown = children ?? content ?? "";
   const onSelectCitationRef = React.useRef(onSelectCitation);
   onSelectCitationRef.current = onSelectCitation;
+  const customComponentsRef = React.useRef(components);
+  customComponentsRef.current = components;
 
   const citationMap = React.useMemo(() => {
     const map = new Map<number, ToneStreamCitation>();
@@ -404,6 +323,7 @@ export function ToneStreamMarkdown({
     () => ({
       citationMap,
       onSelectRef: onSelectCitationRef,
+      customComponentsRef,
       isZh,
     }),
     [citationMap, isZh]
@@ -423,15 +343,10 @@ export function ToneStreamMarkdown({
 
     return {
       ...base,
-      p: createStreamCitedComponent("p", "p", base.p),
-      li: createStreamCitedComponent("li", "li", base.li),
-      td: createStreamCitedComponent("td", "td", base.td),
-      blockquote: createStreamCitedComponent(
-        "blockquote",
-        "bq",
-        base.blockquote,
-        TONE_STREAMDOWN_BLOCKQUOTE_CLASS
-      ),
+      p: TONE_STREAMDOWN_CITED_COMPONENTS.p,
+      li: TONE_STREAMDOWN_CITED_COMPONENTS.li,
+      td: TONE_STREAMDOWN_CITED_COMPONENTS.td,
+      blockquote: TONE_STREAMDOWN_CITED_COMPONENTS.blockquote,
     };
   }, [components, hasCitations]);
 
@@ -623,8 +538,9 @@ export function ToneInlineReview({
 
   return (
     <div
+      data-slot="card"
       data-tone-inline-review-status={currentStatus}
-      className={toneCn("tone-card overflow-hidden rounded-[var(--tone-radius-xl)]", className)}
+      className={toneCn("tone-card overflow-hidden", className)}
     >
       {/* Top Meta Bar: Status / Confidence / Source */}
       <div
@@ -635,11 +551,11 @@ export function ToneInlineReview({
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-            <Sparkles
+            <Cpu
               size={13}
               strokeWidth={TONE_ICON_STROKE}
               absoluteStrokeWidth
-              className="text-[var(--tone-accent-ink)]"
+              className="text-[var(--tone-ink-secondary)]"
             />
             <span>
               {currentStatus === "pending"
@@ -657,7 +573,7 @@ export function ToneInlineReview({
           </span>
 
           {normalizedConfidence !== null && (
-            <ToneBadge variant="pill" tone={confidenceTone} dot className="tone-tabular">
+            <ToneBadge tone={confidenceTone} className="tone-tabular">
               {isZh ? "置信度" : "Conf."}{" "}
               {formatToneNumber(normalizedConfidence, { locale: activeLocale, decimals: 0 })}%
             </ToneBadge>
@@ -701,12 +617,12 @@ export function ToneInlineReview({
               </ToneButton>
             </>
           ) : currentStatus === "accepted" ? (
-            <ToneButton variant="outline" size="sm" onClick={handleRevert}>
+            <ToneButton variant="secondary" size="sm" onClick={handleRevert}>
               <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               <span>{isZh ? "一键撤回" : "Undo"}</span>
             </ToneButton>
           ) : (
-            <ToneButton variant="outline" size="sm" onClick={handleAccept}>
+            <ToneButton variant="secondary" size="sm" onClick={handleAccept}>
               <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               <span>{isZh ? "重新应用" : "Re-apply"}</span>
             </ToneButton>

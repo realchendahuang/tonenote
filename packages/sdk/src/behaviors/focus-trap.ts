@@ -32,6 +32,73 @@ export interface FocusTrapBehavior {
   destroy: () => void;
 }
 
+interface InternalFocusTrapLayer {
+  doc: Document;
+  containFocus: boolean;
+  resolveContainer: () => HTMLElement | null;
+  handleKeyDown: (event: KeyboardEvent) => boolean;
+  focusFirst: () => HTMLElement | null;
+}
+
+const focusTrapStacksByDocument = new WeakMap<Document, InternalFocusTrapLayer[]>();
+const boundFocusTrapDocuments = new WeakSet<Document>();
+
+function getFocusTrapStack(doc: Document): InternalFocusTrapLayer[] {
+  let stack = focusTrapStacksByDocument.get(doc);
+  if (!stack) {
+    stack = [];
+    focusTrapStacksByDocument.set(doc, stack);
+  }
+  return stack;
+}
+
+function handleDocumentFocusTrapKeyDown(event: KeyboardEvent): void {
+  const doc = event.currentTarget as Document | null;
+  if (!doc) return;
+  const stack = getFocusTrapStack(doc);
+  const top = stack[stack.length - 1];
+  if (!top) return;
+  top.handleKeyDown(event);
+}
+
+function handleDocumentFocusTrapFocusIn(event: FocusEvent): void {
+  const doc = event.currentTarget as Document | null;
+  if (!doc) return;
+  const stack = getFocusTrapStack(doc);
+  const top = stack[stack.length - 1];
+  if (!top || !top.containFocus) return;
+  const container = top.resolveContainer();
+  if (!container || !container.isConnected) return;
+  const target = event.target;
+  if (target instanceof Node && container.contains(target)) {
+    return;
+  }
+  top.focusFirst();
+}
+
+function attachFocusTrapDocumentListeners(doc: Document): void {
+  if (boundFocusTrapDocuments.has(doc)) return;
+  boundFocusTrapDocuments.add(doc);
+  doc.addEventListener("keydown", handleDocumentFocusTrapKeyDown, true);
+  doc.addEventListener("focusin", handleDocumentFocusTrapFocusIn, true);
+}
+
+function detachFocusTrapDocumentListenersIfEmpty(doc: Document): void {
+  const stack = focusTrapStacksByDocument.get(doc);
+  if (!stack || stack.length > 0) return;
+  if (!boundFocusTrapDocuments.has(doc)) return;
+  boundFocusTrapDocuments.delete(doc);
+  doc.removeEventListener("keydown", handleDocumentFocusTrapKeyDown, true);
+  doc.removeEventListener("focusin", handleDocumentFocusTrapFocusIn, true);
+}
+
+/** Exposes current active focus-trap layer depth (for stacked modal verification and diagnostics). */
+export function getFocusTrapStackSize(ownerDocument?: Document): number {
+  const doc = ownerDocument ?? (typeof document !== "undefined" ? document : undefined);
+  if (!doc) return 0;
+  return getFocusTrapStack(doc).length;
+}
+
 function focusElement(el: HTMLElement): HTMLElement {
   if (el.tabIndex < 0 && !el.hasAttribute("tabindex")) {
     el.setAttribute("tabindex", "-1");
@@ -56,6 +123,7 @@ export function createFocusTrap(options: FocusTrapOptions = {}): FocusTrapBehavi
     typeof options.container === "function" ? null : (options.container ?? null);
   let active = false;
   let destroyed = false;
+  let activeLayer: InternalFocusTrapLayer | null = null;
 
   function resolveContainer(): HTMLElement | null {
     if (manualContainer && manualContainer.isConnected) {
@@ -156,28 +224,26 @@ export function createFocusTrap(options: FocusTrapOptions = {}): FocusTrapBehavi
     return true;
   }
 
-  const onDocumentKeyDown = (event: KeyboardEvent): void => {
-    handleKeyDown(event);
-  };
-
-  const onDocumentFocusIn = (event: FocusEvent): void => {
-    if (!active || !containFocus) return;
-    const container = resolveContainer();
-    if (!container || !container.isConnected) return;
-    const target = event.target;
-    if (target instanceof Node && container.contains(target)) {
-      return;
-    }
-    focusFirst();
-  };
-
   function activate(): void {
     if (destroyed || active) return;
     active = true;
     const targetDoc = resolveContainer()?.ownerDocument ?? doc;
-    targetDoc?.addEventListener("keydown", onDocumentKeyDown, true);
-    if (containFocus) {
-      targetDoc?.addEventListener("focusin", onDocumentFocusIn, true);
+    if (targetDoc) {
+      const layer: InternalFocusTrapLayer = {
+        doc: targetDoc,
+        containFocus,
+        resolveContainer,
+        handleKeyDown,
+        focusFirst,
+      };
+      activeLayer = layer;
+      const stack = getFocusTrapStack(targetDoc);
+      const existingIndex = stack.indexOf(layer);
+      if (existingIndex !== -1) {
+        stack.splice(existingIndex, 1);
+      }
+      stack.push(layer);
+      attachFocusTrapDocumentListeners(targetDoc);
     }
     if (autoFocus) {
       focusInitialTarget();
@@ -187,9 +253,16 @@ export function createFocusTrap(options: FocusTrapOptions = {}): FocusTrapBehavi
   function deactivate(): void {
     if (!active) return;
     active = false;
-    const targetDoc = resolveContainer()?.ownerDocument ?? doc;
-    targetDoc?.removeEventListener("keydown", onDocumentKeyDown, true);
-    targetDoc?.removeEventListener("focusin", onDocumentFocusIn, true);
+    if (activeLayer) {
+      const layer = activeLayer;
+      activeLayer = null;
+      const stack = getFocusTrapStack(layer.doc);
+      const index = stack.indexOf(layer);
+      if (index !== -1) {
+        stack.splice(index, 1);
+      }
+      detachFocusTrapDocumentListenersIfEmpty(layer.doc);
+    }
   }
 
   return {

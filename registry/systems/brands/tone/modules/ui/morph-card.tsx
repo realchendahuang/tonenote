@@ -17,7 +17,13 @@ import {
   TONE_STAGGER,
 } from "../motion-tokens";
 import { TonePortal, useDialogA11y } from "../portal";
-import { useToneLocale, useToneMotionMode, ToneGlassSurfaceContext } from "../runtime";
+import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
+  useToneLocale,
+  useToneMotionMode,
+} from "../runtime";
+import { ToneButton } from "./button";
 
 /**
  * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern).
@@ -113,14 +119,14 @@ export function ToneMorphCard({
                 layoutId={`${scope}-${id}-meta`}
                 transition={cardTransition}
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
+                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
               >
                 {meta}
               </motion.div>
             ) : (
               <div
                 style={{ fontFamily: "var(--tone-font-mono)" }}
-                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
+                className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
               >
                 {meta}
               </div>
@@ -140,9 +146,10 @@ export function ToneMorphCard({
         {open ? (
           <div
             aria-hidden="true"
+            data-slot="card"
             style={{ borderRadius: 16 }}
             className={toneCn(
-              "tone-card pointer-events-none invisible rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-left",
+              "tone-card pointer-events-none invisible p-[var(--tone-card-p)] text-left",
               className
             )}
           >
@@ -151,12 +158,14 @@ export function ToneMorphCard({
         ) : (
           <motion.div
             layoutId={reduced ? undefined : `${scope}-${id}-card`}
+            data-slot="card"
             role="button"
             tabIndex={0}
             aria-haspopup="dialog"
             aria-expanded={false}
             onClick={() => setOpen(true)}
             onKeyDown={(e) => {
+              if (isImeComposing(e)) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 setOpen(true);
@@ -166,7 +175,7 @@ export function ToneMorphCard({
             transition={cardTransition}
             style={{ borderRadius: 16 }}
             className={toneCn(
-              "tone-card tone-hover-card tone-focus cursor-pointer rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-left",
+              "tone-card tone-hover-card tone-focus cursor-pointer p-[var(--tone-card-p)] text-left",
               className
             )}
           >
@@ -208,7 +217,7 @@ export function ToneMorphCard({
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none`}
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
-                    <ToneGlassSurfaceContext.Provider value={true}>
+                    <ToneGlassSurfaceProvider tier="floating">
                       <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-6 pt-5 pb-4">
                         <div className="min-w-0">
                           <motion.div
@@ -225,7 +234,7 @@ export function ToneMorphCard({
                               layoutId={reduced ? undefined : `${scope}-${id}-meta`}
                               transition={cardTransition}
                               style={{ fontFamily: "var(--tone-font-mono)" }}
-                              className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
+                              className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
                             >
                               {meta}
                             </motion.div>
@@ -233,14 +242,15 @@ export function ToneMorphCard({
                         </div>
                         <div className="flex items-center gap-2">
                           {badge}
-                          <button
-                            type="button"
+                          <ToneButton
+                            variant="ghost"
+                            size="icon-sm"
                             aria-label={isZh ? "关闭" : "Close"}
                             onClick={handleClose}
-                            className="tone-pressable tone-press-icon tone-focus tone-touch-target inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            className="tone-overlay-close tone-touch-target"
                           >
                             <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                          </button>
+                          </ToneButton>
                         </div>
                       </div>
                       <motion.div
@@ -262,7 +272,7 @@ export function ToneMorphCard({
                       >
                         {detail}
                       </motion.div>
-                    </ToneGlassSurfaceContext.Provider>
+                    </ToneGlassSurfaceProvider>
                   </div>
                 </motion.div>
               </motion.div>

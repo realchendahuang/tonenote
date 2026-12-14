@@ -13,6 +13,7 @@ import { ToneDialog } from "./dialog";
 export function ToneConfirmDialog({
   open,
   onClose,
+  onOpenChange,
   onConfirm,
   title,
   message,
@@ -23,7 +24,8 @@ export function ToneConfirmDialog({
   locale: localeProp,
 }: {
   open: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  onOpenChange?: (open: boolean) => void;
   onConfirm: () => void;
   title: string;
   message?: string;
@@ -36,11 +38,15 @@ export function ToneConfirmDialog({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const messageId = React.useId();
+  const handleClose = React.useCallback(() => {
+    onClose?.();
+    onOpenChange?.(false);
+  }, [onClose, onOpenChange]);
 
   return (
     <ToneDialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title={title}
       role="alertdialog"
       ariaDescribedby={message ? messageId : undefined}
@@ -51,7 +57,7 @@ export function ToneConfirmDialog({
       maxWidth="sm"
       footer={
         <>
-          <ToneButton variant="outline" size="sm" disabled={loading} onClick={onClose}>
+          <ToneButton variant="secondary" size="sm" disabled={loading} onClick={handleClose}>
             {cancelLabel ?? (isZh ? "取消" : "Cancel")}
           </ToneButton>
           <ToneButton

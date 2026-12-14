@@ -262,16 +262,13 @@ export const ToneOtpInput = React.forwardRef<HTMLInputElement, ToneOtpInputProps
                             ? `第 ${idx + 1} 位验证码`
                             : `Verification code digit ${idx + 1}`
                     }
+                    data-invalid={hasError ? "true" : undefined}
+                    data-disabled={effectiveDisabled ? "true" : undefined}
                     aria-invalid={hasError ? true : undefined}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-tabular tone-focus relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-center text-[16px] font-semibold text-[var(--tone-ink)] transition-[border-color,box-shadow,background-color] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] focus:outline-none sm:text-[length:var(--tone-text-base)]",
-                      hasError
-                        ? "border-[var(--tone-danger)]"
-                        : completeFlash
-                          ? "border-[var(--tone-success)]"
-                          : "border-[var(--tone-border-control)]",
-                      effectiveDisabled && "cursor-not-allowed opacity-45"
+                      "tone-tabular tone-input-focus tone-field-surface relative flex h-[var(--tone-control-h-lg)] w-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-md)] text-center text-[16px] font-semibold text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-base)]",
+                      !hasError && completeFlash && "border-[var(--tone-success)]"
                     )}
                   />
                 </OtpSlotFrame>

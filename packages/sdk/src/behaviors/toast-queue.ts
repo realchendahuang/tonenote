@@ -1,6 +1,6 @@
 import { createToneId, createToneStore } from "../store.ts";
 
-export type ToastVariant = "default" | "success" | "warning" | "danger" | "info";
+export type ToastVariant = "default" | "info" | "success" | "warning" | "destructive" | "ai";
 export type ToastDismissReason = "timeout" | "manual" | "undo" | "evicted";
 
 export interface ToastUndoAction {
@@ -206,6 +206,11 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
     const durationMs = input.durationMs ?? defaultDurationMs;
     const pausedAll = store.get().pausedAll;
 
+    // Clear any existing timer before replacing an active/queued toast with the same ID.
+    if (timers.has(id)) {
+      clearTimer(id);
+    }
+
     const item: ToastItem = {
       id,
       title: input.title,
@@ -228,6 +233,25 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
     });
 
     const current = store.get();
+    const existingVisibleIndex = current.visible.findIndex((entry) => entry.id === id);
+    if (existingVisibleIndex !== -1) {
+      const nextVisible = [...current.visible];
+      nextVisible[existingVisibleIndex] = item;
+      if (!pausedAll) {
+        startTimer(id);
+      }
+      syncSnapshot(nextVisible, current.queued);
+      return item;
+    }
+
+    const existingQueuedIndex = current.queued.findIndex((entry) => entry.id === id);
+    if (existingQueuedIndex !== -1) {
+      const nextQueued = [...current.queued];
+      nextQueued[existingQueuedIndex] = item;
+      syncSnapshot(current.visible, nextQueued);
+      return item;
+    }
+
     if (current.visible.length < maxVisible) {
       const nextVisible = [...current.visible, item];
       if (!pausedAll) {
@@ -324,6 +348,9 @@ export function createToastQueue(options: ToastQueueOptions = {}): ToastQueueBeh
       syncSnapshot(latest.visible, latest.queued);
       return;
     }
+    // Clear pausedAll BEFORE resuming timers so any toast that immediately times out
+    // and promotes a queued toast hands the promoted item `pausedAll === false`.
+    store.set({ pausedAll: false });
     const ids = store.get().visible.map((item) => item.id);
     for (const itemId of ids) {
       resumeSingleTimer(itemId);

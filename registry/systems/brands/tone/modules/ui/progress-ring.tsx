@@ -15,20 +15,30 @@ import { ToneRollingNumber } from "./rolling-number";
 
 export type ToneProgressRingSize = "xs" | "sm" | "md" | "lg";
 
-export type ToneProgressRingTone = "default" | "accent" | "success" | "warning" | "danger" | "auto";
+export type ToneProgressRingTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "ai"
+  | "completion"
+  | "usage";
 
 export interface ToneProgressRingProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Current progress value (ignored when `indeterminate` is `true`). */
   value?: number;
   /** Maximum value (default `100`). */
   max?: number;
-  /** Render a continuous indeterminate orbit spinner. */
+  /** Render a continuous indeterminate orbit spinner aligned with `ToneSpinner` 90° geometry. */
   indeterminate?: boolean;
   /** Optical size preset (default `"md"`). */
   size?: ToneProgressRingSize;
   /**
-   * Semantic stroke tone (default `"default"`).
-   * `"auto"` maps `< 40%` to danger, `40%–74%` to warning, and `>= 75%` to success.
+   * Semantic stroke tone (default `"neutral"`).
+   * - `"completion"` (higher is healthier): `>= 75%` success, `40%–74%` warning, `< 40%` destructive.
+   * - `"usage"` (higher is critical): `>= 90%` destructive, `>= 70%` warning, `< 70%` success.
    */
   tone?: ToneProgressRingTone;
   /** Optional custom stroke width in px (defaults to optical 1.5px–proportional preset). */
@@ -55,29 +65,42 @@ const PROGRESS_RING_METRICS: Record<
   lg: { px: 64, stroke: 2.5, labelClass: "text-[length:var(--tone-text-caption)]" },
 };
 
-function resolveProgressRingStrokeColor(tone: ToneProgressRingTone, pct: number): string {
-  if (tone === "auto") {
-    if (pct >= 75) return "var(--tone-success)";
-    if (pct >= 40) return "var(--tone-warning)";
-    return "var(--tone-danger)";
+type ResolvedRingTone =
+  | "neutral"
+  | "accent"
+  | "info"
+  | "success"
+  | "warning"
+  | "destructive"
+  | "ai";
+
+function resolveProgressRingTone(tone: ToneProgressRingTone, pct: number): ResolvedRingTone {
+  if (tone === "completion") {
+    if (pct >= 75) return "success";
+    if (pct >= 40) return "warning";
+    return "destructive";
   }
-  switch (tone) {
-    case "accent":
-      return "var(--tone-accent)";
-    case "success":
-      return "var(--tone-success)";
-    case "warning":
-      return "var(--tone-warning)";
-    case "danger":
-      return "var(--tone-danger)";
-    default:
-      return "var(--tone-primary)";
+  if (tone === "usage") {
+    if (pct >= 90) return "destructive";
+    if (pct >= 70) return "warning";
+    return "success";
   }
+  return tone;
 }
+
+const PROGRESS_RING_STROKE_MAP: Record<ResolvedRingTone, string> = {
+  neutral: "var(--tone-primary)",
+  accent: "var(--tone-accent)",
+  info: "var(--tone-info)",
+  success: "var(--tone-success)",
+  warning: "var(--tone-warning)",
+  destructive: "var(--tone-danger)",
+  ai: "var(--tone-primary)",
+};
 
 /**
  * Optical 1.5px-proportional circular progress indicator supporting determinate & indeterminate
- * modes, threshold-aware `"auto"` semantic tone, reduced motion, and optional centered readout.
+ * modes, explicit `"completion"` / `"usage"` threshold semantics, three-state motion, and centered readout.
  */
 export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRingProps>(
   function ToneProgressRing(
@@ -86,7 +109,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
       max = 100,
       indeterminate = false,
       size = "md",
-      tone = "default",
+      tone = "neutral",
       strokeWidth: strokeWidthProp,
       showValue = false,
       formatValue,
@@ -119,9 +142,10 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
     const stroke = strokeWidthProp ?? metric.stroke;
     const radius = Math.max(1, (px - stroke) / 2);
     const circumference = 2 * Math.PI * radius;
-    const targetOffset = indeterminate ? circumference * 0.72 : circumference * (1 - pct / 100);
+    const targetOffset = indeterminate ? circumference * 0.75 : circumference * (1 - pct / 100);
 
-    const strokeColor = resolveProgressRingStrokeColor(tone, pct);
+    const resolvedTone = resolveProgressRingTone(tone, pct);
+    const strokeColor = PROGRESS_RING_STROKE_MAP[resolvedTone] ?? PROGRESS_RING_STROKE_MAP.neutral;
     const centerNode =
       children !== undefined ? (
         children
@@ -137,6 +161,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
       <div
         ref={ref}
         role="progressbar"
+        data-tone={resolvedTone}
         aria-label={label ?? (isZh ? "进度" : "Progress")}
         aria-valuemin={0}
         aria-valuemax={safeMax}
@@ -166,7 +191,8 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
             cx={px / 2}
             cy={px / 2}
             r={radius}
-            stroke="var(--tone-bg-muted)"
+            stroke={indeterminate ? strokeColor : "var(--tone-bg-muted)"}
+            strokeOpacity={indeterminate ? 0.2 : 1}
             strokeWidth={stroke}
             className={trackClassName}
           />
@@ -202,7 +228,7 @@ export const ToneProgressRing = React.forwardRef<HTMLDivElement, ToneProgressRin
         {centerNode !== null && (
           <span
             className={toneCn(
-              "tone-tabular pointer-events-none absolute inset-0 flex items-center justify-center font-semibold leading-none text-[var(--tone-ink)]",
+              "tone-tabular pointer-events-none absolute inset-0 flex items-center justify-center leading-none font-semibold text-[var(--tone-ink)]",
               metric.labelClass
             )}
           >

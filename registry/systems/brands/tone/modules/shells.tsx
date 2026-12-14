@@ -72,8 +72,6 @@ export interface ToneAppShellProps {
   activeMobileTabId?: string;
   /** Mobile tab selection handler */
   onMobileTabChange?: (id: string) => void;
-  /** Mobile bottom tab bar style (default `"floating"`) */
-  mobileTabVariant?: "floating" | "bar";
   /** Optional explicit id for `<main>` landmark (used by built-in Skip-to-Content link) */
   mainId?: string;
   /** Main content container max-width constraint (default `"xl"` via `--tone-container-xl`) */
@@ -116,7 +114,6 @@ export function ToneAppShell({
   mobileTabs,
   activeMobileTabId,
   onMobileTabChange,
-  mobileTabVariant = "floating",
   mainId: mainIdProp,
   maxWidth = "xl",
   padded = true,
@@ -375,7 +372,6 @@ export function ToneAppShell({
             items={mobileTabs}
             activeId={activeMobileTabId ?? mobileTabs[0]?.id ?? ""}
             onChange={onMobileTabChange}
-            variant={mobileTabVariant}
             position={contained ? "sticky" : "fixed"}
             persistViewTransition={enableViewTransition}
             locale={locale}

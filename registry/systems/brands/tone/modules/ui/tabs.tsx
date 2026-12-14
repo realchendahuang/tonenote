@@ -5,8 +5,15 @@ import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionTransition } from "../runtime";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
+import {
+  mergeRefs,
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+  useToneMotionTransition,
+  useTonePillScrub,
+} from "../runtime";
 
 export interface ToneTabItem<T extends string> {
   value: T;
@@ -44,14 +51,18 @@ export function ToneTabPanel({
   );
 }
 
+/**
+ * Unified Tone UI tab switcher built on `@base-ui/react/tabs`.
+ * Enforces one signature visual language across all orientations and sizes:
+ * a zero-track airy liquid droplet glass capsule with pointer specular glint,
+ * gliding droplet refraction, drag-to-scrub physics, and automatic solid fallback.
+ */
 export function ToneTabs<T extends string>({
   ref,
   items,
   value: controlledValue,
   defaultValue,
   onChange,
-  variant = "segmented",
-  appearance = "surface",
   orientation = "horizontal",
   size = "sm",
   sound = true,
@@ -67,8 +78,6 @@ export function ToneTabs<T extends string>({
   value?: T;
   defaultValue?: T;
   onChange?: (val: T) => void;
-  variant?: "segmented" | "underline" | "pill";
-  appearance?: "surface" | "solid";
   orientation?: "horizontal" | "vertical";
   size?: "sm" | "md";
   sound?: boolean;
@@ -83,8 +92,11 @@ export function ToneTabs<T extends string>({
   const isZh = locale === "zh";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "标签页" : "Tabs");
   const tabId = React.useId();
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const springTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const isVertical = orientation === "vertical";
+
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
     () => defaultValue ?? items[0]?.value
@@ -92,14 +104,36 @@ export function ToneTabs<T extends string>({
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : (uncontrolledValue ?? items[0]?.value);
 
-  const handleSelect = (next: T) => {
-    if (next !== value) {
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const tabRefs = React.useRef<Array<HTMLElement | null>>([]);
+  const triggerBloomRef = React.useRef<() => void>(() => {});
+
+  const handleSelect = React.useCallback(
+    (next: T, withBloom = true) => {
+      if (next === value) return;
       triggerToneHaptic("selection");
       if (sound) triggerToneSound("tick");
-    }
-    if (!isControlled) setUncontrolledValue(next);
-    onChange?.(next);
-  };
+      if (withBloom) triggerBloomRef.current();
+      if (!isControlled) setUncontrolledValue(next);
+      onChange?.(next);
+    },
+    [isControlled, onChange, sound, value]
+  );
+
+  const scrub = useTonePillScrub<T>({
+    items,
+    activeValue: value,
+    enabled: !isVertical && !reduced,
+    hostRef: listRef,
+    itemRefs: tabRefs,
+    onSelect: (next) => handleSelect(next, false),
+    glintSelector: "[data-tone-glass-highlight]",
+    thresholdPx: 6,
+    glideBloomMs: 240,
+    glideReleaseMs: 160,
+    scaleMode: "flat",
+  });
+  triggerBloomRef.current = scrub.triggerGlideBloom;
 
   const hasChildren = React.Children.count(children) > 0;
   const rootLayoutClass = toneCn(
@@ -108,119 +142,12 @@ export function ToneTabs<T extends string>({
     rootClassName
   );
 
-  if (variant === "underline") {
-    return (
-      <LayoutGroup id={tabId}>
-        <BaseTabs.Root
-          ref={ref}
-          value={value}
-          orientation={orientation}
-          onValueChange={(next) => {
-            if (typeof next === "string") handleSelect(next as T);
-          }}
-          className={rootLayoutClass || undefined}
-        >
-          <BaseTabs.List
-            aria-label={resolvedAriaLabel}
-            onMouseLeave={() => setHoveredVal(null)}
-            className={toneCn(
-              "tone-no-scrollbar relative flex gap-1",
-              isVertical
-                ? "shrink-0 flex-col items-stretch border-r border-[var(--tone-border)] pr-1"
-                : "items-stretch overflow-x-auto border-b border-[var(--tone-border)]",
-              className
-            )}
-          >
-            {items.map((item) => {
-              const active = item.value === value;
-              const hovered = hoveredVal === item.value && !item.disabled;
-              return (
-                <BaseTabs.Tab
-                  key={item.value}
-                  value={item.value}
-                  disabled={item.disabled}
-                  onMouseEnter={() => {
-                    if (!item.disabled) setHoveredVal(item.value);
-                  }}
-                  className={toneCn(
-                    "tone-focus relative inline-flex items-center gap-1.5 px-3 py-2 font-medium whitespace-nowrap transition-colors",
-                    isVertical && "justify-between text-left",
-                    size === "sm"
-                      ? "text-[length:var(--tone-text-sm)]"
-                      : "text-[length:var(--tone-text-caption)]",
-                    active
-                      ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-                    item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
-                  )}
-                >
-                  {hovered && (
-                    <motion.span
-                      layoutId={`${tabId}-hover`}
-                      layoutDependency={hoveredVal}
-                      transition={springTx}
-                      className="pointer-events-none absolute inset-x-0.5 inset-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)]"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {item.icon}
-                    <span className="inline-grid">
-                      <span
-                        aria-hidden="true"
-                        className="invisible col-start-1 row-start-1 font-semibold select-none"
-                      >
-                        {item.label}
-                      </span>
-                      <span
-                        className={toneCn(
-                          "col-start-1 row-start-1",
-                          active ? "font-semibold" : "font-medium"
-                        )}
-                      >
-                        {item.label}
-                      </span>
-                    </span>
-                    {item.badge !== undefined && (
-                      <span className="tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
-                        {item.badge}
-                      </span>
-                    )}
-                  </span>
-                  {active && (
-                    <motion.span
-                      layoutId={`${tabId}-underline`}
-                      layoutDependency={value}
-                      transition={springTx}
-                      className={toneCn(
-                        "pointer-events-none absolute rounded-full bg-[var(--tone-primary)]",
-                        isVertical
-                          ? "top-1.5 right-[-5px] bottom-1.5 w-[2px]"
-                          : "right-1 bottom-0 left-1 h-[2px]"
-                      )}
-                    />
-                  )}
-                </BaseTabs.Tab>
-              );
-            })}
-          </BaseTabs.List>
-          {children}
-        </BaseTabs.Root>
-      </LayoutGroup>
-    );
-  }
-
-  const isSolid = appearance === "solid";
-  const isPill = variant === "pill";
-  const trackRadiusClass = isPill
-    ? "rounded-[var(--tone-radius-pill)]"
-    : "rounded-[var(--tone-radius-md)]";
-  const itemRadiusClass = isPill
-    ? "rounded-[var(--tone-radius-pill)]"
-    : "rounded-[var(--tone-radius-sm)]";
+  const capsuleRadiusClass = "rounded-[var(--tone-radius-pill)]";
   const padClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-3 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h-md)-8px)] px-3.5 text-[length:var(--tone-text-caption)]";
+      ? "h-[var(--tone-control-h-sm)] px-3.5 text-[length:var(--tone-text-sm)]"
+      : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
+  const bloomSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
 
   return (
     <LayoutGroup id={tabId}>
@@ -229,6 +156,7 @@ export function ToneTabs<T extends string>({
         value={value}
         orientation={orientation}
         onValueChange={(next) => {
+          if (scrub.shouldSuppressClick()) return;
           if (typeof next === "string") {
             handleSelect(next as T);
           }
@@ -236,39 +164,69 @@ export function ToneTabs<T extends string>({
         className={rootLayoutClass || undefined}
       >
         <BaseTabs.List
+          ref={mergeRefs(listRef)}
           aria-label={resolvedAriaLabel}
           data-glass-host=""
           data-tone-glass-host=""
-          onMouseLeave={() => setHoveredVal(null)}
+          data-tone-glass-gliding={!reduced && scrub.gliding ? "true" : undefined}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") scrub.updateGlint(e.clientX, e.clientY, "0.75");
+          }}
+          onPointerLeave={() => {
+            setHoveredVal(null);
+            scrub.clearGlint();
+          }}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-0.5 overflow-visible bg-[var(--tone-control-track)] p-1 select-none",
-            trackRadiusClass,
-            isVertical ? "shrink-0 flex-col items-stretch" : "items-center",
+            "relative isolate inline-flex max-w-full gap-1 overflow-visible bg-transparent py-0.5 select-none",
+            capsuleRadiusClass,
+            isVertical ? "shrink-0 flex-col items-stretch" : "touch-pan-y items-center",
             className
           )}
         >
-          {items.map((item) => {
+          {scrub.isScrubbing && !isVertical && (
+            <span
+              ref={scrub.scrubPillRef}
+              data-glass-highlight=""
+              data-tone-glass-highlight=""
+              data-gliding="true"
+              aria-hidden="true"
+              style={scrub.initialScrubStyle}
+              className={toneCn(
+                "tone-glass-pill-active pointer-events-none absolute inset-y-0.5 left-0 z-30",
+                capsuleRadiusClass
+              )}
+            />
+          )}
+          {items.map((item, idx) => {
             const active = item.value === value;
-            const hovered = hoveredVal === item.value && !active && !item.disabled;
+            const hovered =
+              hoveredVal === item.value && !active && !item.disabled && !scrub.isScrubbing;
             return (
               <BaseTabs.Tab
                 key={item.value}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
                 value={item.value}
                 disabled={item.disabled}
                 onMouseEnter={() => {
                   if (!item.disabled) setHoveredVal(item.value);
                 }}
+                onPointerDown={(e) => {
+                  if (item.disabled || isVertical || reduced) return;
+                  scrub.startScrub(e, e.currentTarget);
+                }}
                 className={toneCn(
-                  "tone-focus relative inline-flex items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                  itemRadiusClass,
+                  "tone-focus relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                  capsuleRadiusClass,
                   isVertical ? "justify-between text-left" : "justify-center",
                   active
-                    ? isSolid
-                      ? "text-[var(--tone-ink-on-primary)]"
-                      : "text-[var(--tone-ink)]"
+                    ? "text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
-                  item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
+                  item.disabled
+                    ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"
+                    : "cursor-pointer",
                   padClass
                 )}
               >
@@ -279,39 +237,50 @@ export function ToneTabs<T extends string>({
                     transition={springTx}
                     className={toneCn(
                       "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-                      itemRadiusClass
+                      capsuleRadiusClass
                     )}
                   />
                 )}
-                {active && (
+                {active && !scrub.isScrubbing && (
                   <motion.span
                     layoutId={`${tabId}-active`}
                     layoutDependency={value}
-                    transition={springTx}
+                    animate={
+                      !reduced && scrub.gliding
+                        ? { scaleX: 1.06, scaleY: 1.12 }
+                        : { scaleX: 1, scaleY: 1 }
+                    }
+                    transition={bloomSpringTx}
                     data-glass-highlight=""
                     data-tone-glass-highlight=""
+                    data-gliding={!reduced && scrub.gliding ? "true" : undefined}
                     aria-hidden="true"
                     className={toneCn(
-                      "pointer-events-none absolute inset-0",
-                      itemRadiusClass,
-                      isSolid
-                        ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                        : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
+                      "tone-glass-pill-active pointer-events-none absolute inset-0",
+                      capsuleRadiusClass
                     )}
                   />
                 )}
                 <span className="relative z-20 inline-flex items-center gap-1.5">
                   {item.icon}
-                  <span>{item.label}</span>
-                  {item.badge !== undefined && (
+                  <span className="inline-grid">
+                    <span
+                      aria-hidden="true"
+                      className="invisible col-start-1 row-start-1 font-semibold select-none"
+                    >
+                      {item.label}
+                    </span>
                     <span
                       className={toneCn(
-                        "tone-tabular text-[length:var(--tone-text-sm)]",
-                        active && isSolid
-                          ? "text-[var(--tone-ink-on-primary)]/80"
-                          : "text-[var(--tone-ink-muted)]"
+                        "col-start-1 row-start-1",
+                        active ? "font-semibold" : "font-medium"
                       )}
                     >
+                      {item.label}
+                    </span>
+                  </span>
+                  {item.badge !== undefined && (
+                    <span className="tone-tabular rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-secondary)]">
                       {item.badge}
                     </span>
                   )}

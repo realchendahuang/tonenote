@@ -389,7 +389,7 @@ export const ToneTabsPrimitive = defineTonePrimitive<
       return {
         id: api.getPanelDomId(params.value),
         role: "tabpanel",
-        className: "tone-tabs-content",
+        className: "tone-tabs-panel",
         tabIndex: isSelected ? 0 : -1,
         "aria-labelledby": api.getTabDomId(params.value),
         "data-value": params.value,

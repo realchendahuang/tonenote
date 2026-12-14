@@ -284,45 +284,37 @@ ${darkLines.join("\n")}
     object Glass {
         val blurClear = ${blurClear}.dp
         val blurRegular = ${blurRegular}.dp
-        val blurFrosted = 24.dp
-        val blurTinted = 34.dp
-        val blurCard = 3.dp
-        val blurDialog = 10.25.dp
-        val blurPill = 6.dp
-        val dialogCornerRadius = 38.dp
-        val blurSubstrate = ${model.glassTiers.substrate.blur}.dp
-        val blurVessel = ${model.glassTiers.vessel.blur}.dp
-        val blurLens = ${model.glassTiers.lens.blur}.dp
+        val blurFrosted = 20.dp
+        val blurTinted = 26.dp
+        val blurBar = ${model.glassTiers.bar.blur}.dp
         val blurFloating = ${model.glassTiers.floating.blur}.dp
-        const val saturateSubstrate = ${model.glassTiers.substrate.saturate}f
-        const val saturateVessel = ${model.glassTiers.vessel.saturate}f
-        const val saturateLens = ${model.glassTiers.lens.saturate}f
+        val blurDialog = ${model.glassTiers.floating.blur}.dp
+        val blurPill = ${model.glassTiers.pill.blur}.dp
+        val dialogCornerRadius = ${model.radii.xl}.dp
+        const val saturateBar = ${model.glassTiers.bar.saturate}f
         const val saturateFloating = ${model.glassTiers.floating.saturate}f
+        const val saturatePill = ${model.glassTiers.pill.saturate}f
         val blurEdgeSm = ${model.blurEdge.sm}.dp
         val blurEdgeMd = ${model.blurEdge.md}.dp
         val blurEdgeLg = ${model.blurEdge.lg}.dp
-        val lightSubstrate = LightColors.glassSubstrateBg
-        val lightVessel = LightColors.glassVesselBg
-        val lightLens = LightColors.glassLensBg
+        val lightBar = LightColors.glassBarBg
         val lightFloating = LightColors.glassFloatingBg
+        val lightPill = LightColors.glassPillBg
         val lightNested = LightColors.glassNestedBg
         val lightRegular = LightColors.glassBg
         val lightClear = LightColors.glassBgClear
         val lightElevated = LightColors.glassBgElevated
         val lightBorder = LightColors.glassBorder
         val lightSpecular = LightColors.glassSpecular
-        val lightCaustic = LightColors.glassCaustic
-        val darkSubstrate = DarkColors.glassSubstrateBg
-        val darkVessel = DarkColors.glassVesselBg
-        val darkLens = DarkColors.glassLensBg
+        val darkBar = DarkColors.glassBarBg
         val darkFloating = DarkColors.glassFloatingBg
+        val darkPill = DarkColors.glassPillBg
         val darkNested = DarkColors.glassNestedBg
         val darkRegular = DarkColors.glassBg
         val darkClear = DarkColors.glassBgClear
         val darkElevated = DarkColors.glassBgElevated
         val darkBorder = DarkColors.glassBorder
         val darkSpecular = DarkColors.glassSpecular
-        val darkCaustic = DarkColors.glassCaustic
     }
 
     object Craft {
@@ -385,46 +377,49 @@ enum class ToneGlassStyle {
 }
 
 /**
- * Unified 4-tier full-system overlay glass hierarchy aligned 1:1 with Web \`.tone-glass-{substrate,vessel,lens,floating}\`.
+ * Active 2-tier overlay glass hierarchy aligned 1:1 with Web \`.tone-glass-{bar,floating}\`.
  */
 enum class ToneGlassTier(
     val blurRadius: Dp,
     val saturation: Float,
     val glassStyle: ToneGlassStyle,
 ) {
-    Substrate(ToneTokens.Glass.blurSubstrate, ToneTokens.Glass.saturateSubstrate, ToneGlassStyle.Elevated),
-    Vessel(ToneTokens.Glass.blurVessel, ToneTokens.Glass.saturateVessel, ToneGlassStyle.Regular),
-    Lens(ToneTokens.Glass.blurLens, ToneTokens.Glass.saturateLens, ToneGlassStyle.Clear),
+    Bar(ToneTokens.Glass.blurBar, ToneTokens.Glass.saturateBar, ToneGlassStyle.Elevated),
     Floating(ToneTokens.Glass.blurFloating, ToneTokens.Glass.saturateFloating, ToneGlassStyle.Regular),
 }
 
 /**
- * 4-tier glass clarity stops aligned 1:1 with Web \`TONE_GLASS_CLARITY_STOPS\`.
+ * 4-tier glass clarity stops aligned 1:1 with Web \`TONE_GLASS_SCHEMA.*.clarity\`.
+ * Dark saturation is strictly capped <= 1.50f to prevent neon color bleed.
  */
 enum class ToneGlassClarity(
     val frost: Int,
     val blurRadius: Dp,
     val barBlurRadius: Dp,
+    val lightSaturation: Float,
+    val darkSaturation: Float,
     val tintAlpha: Float,
     val glassStyle: ToneGlassStyle,
 ) {
-    Clear(0, ToneTokens.Glass.blurClear, 14.dp, 0.22f, ToneGlassStyle.Clear),
-    Regular(33, ToneTokens.Glass.blurRegular, 22.dp, 0.44f, ToneGlassStyle.Regular),
-    Frosted(67, ToneTokens.Glass.blurFrosted, 28.dp, 0.68f, ToneGlassStyle.Elevated),
-    Tinted(100, ToneTokens.Glass.blurTinted, 38.dp, 0.86f, ToneGlassStyle.Elevated),
+    Clear(0, ToneTokens.Glass.blurClear, 10.dp, 1.79f, 1.30f, 0.22f, ToneGlassStyle.Clear),
+    Regular(33, ToneTokens.Glass.blurRegular, 18.dp, 1.70f, 1.45f, 0.44f, ToneGlassStyle.Regular),
+    Frosted(67, ToneTokens.Glass.blurFrosted, 24.dp, 2.03f, 1.45f, 0.68f, ToneGlassStyle.Elevated),
+    Tinted(100, ToneTokens.Glass.blurTinted, 30.dp, 1.76f, 1.35f, 0.86f, ToneGlassStyle.Elevated);
+
+    fun saturation(darkTheme: Boolean): Float = if (darkTheme) darkSaturation else lightSaturation
 }
 
 /**
- * Calibrated glass presets (Clear / Tinted / Card / Dialog / Pill) aligned with Tone UI overlay glass.
+ * Calibrated overlay glass presets (Clear / Tinted / Dialog / Pill) aligned with Tone UI overlay-only glass.
+ * Ordinary layout cards stay opaque (\`ToneTokens.LightColors.card\` / \`DarkColors.card\`).
  */
 enum class ToneLiquidPreset(
     val blurRadius: Dp,
     val glassStyle: ToneGlassStyle,
     val defaultCornerRadius: Dp,
 ) {
-    Clear(0.dp, ToneGlassStyle.Clear, ToneTokens.Radius.pill),
-    Tinted(0.dp, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
-    Card(ToneTokens.Glass.blurCard, ToneGlassStyle.Elevated, ToneTokens.Radius.xl),
+    Clear(ToneTokens.Glass.blurClear, ToneGlassStyle.Clear, ToneTokens.Radius.pill),
+    Tinted(ToneTokens.Glass.blurTinted, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
     Dialog(ToneTokens.Glass.blurDialog, ToneGlassStyle.Elevated, ToneTokens.Glass.dialogCornerRadius),
     Pill(ToneTokens.Glass.blurPill, ToneGlassStyle.Regular, ToneTokens.Radius.pill),
 }
@@ -446,7 +441,7 @@ fun Modifier.toneLiquidCanvas(darkTheme: Boolean = false): Modifier {
 }
 
 /**
- * Applies Tone UI Quiet Neutral Showcase Stage surface matching Web \`.tone-stage\` (#ECECEE Light / #121315 Dark).
+ * Applies Tone UI Quiet Neutral Showcase Stage surface matching Web \`.tone-stage\` (#EEEEEA Light / #222220 Dark).
  */
 fun Modifier.toneStageSurface(
     darkTheme: Boolean = false,
@@ -494,7 +489,7 @@ fun Modifier.toneGlassSurface(
 }
 
 /**
- * Applies one of the 5 calibrated glass presets (Clear / Tinted / Card / Dialog / Pill).
+ * Applies one of the 4 calibrated overlay glass presets (Clear / Tinted / Dialog / Pill).
  */
 fun Modifier.toneGlassSurface(
     preset: ToneLiquidPreset,
@@ -517,12 +512,10 @@ fun Modifier.toneGlassSurface(
         ToneLiquidPreset.Tinted ->
             (if (darkTheme) ToneTokens.DarkColors.controlAccent else ToneTokens.LightColors.controlAccent)
                 .copy(alpha = 0.24f)
-        ToneLiquidPreset.Card ->
-            if (darkTheme) ToneTokens.Glass.darkVessel else ToneTokens.Glass.lightVessel
         ToneLiquidPreset.Dialog ->
             if (darkTheme) ToneTokens.Glass.darkFloating else ToneTokens.Glass.lightFloating
         ToneLiquidPreset.Pill ->
-            if (darkTheme) ToneTokens.Glass.darkRegular else ToneTokens.Glass.lightRegular
+            if (darkTheme) ToneTokens.Glass.darkPill else ToneTokens.Glass.lightPill
     }
     return this
         .clip(shape)
@@ -531,7 +524,7 @@ fun Modifier.toneGlassSurface(
 }
 
 /**
- * Applies one of the 4 semantic Tone UI overlay glass tiers (Substrate / Vessel / Lens / Floating).
+ * Applies one of the 2 active Tone UI overlay glass tiers (Bar / Floating).
  */
 fun Modifier.toneGlassSurface(
     tier: ToneGlassTier,
@@ -549,12 +542,8 @@ fun Modifier.toneGlassSurface(
             .border(width = 1.dp, color = solidBorder, shape = shape)
     }
     val fill = when (tier) {
-        ToneGlassTier.Substrate ->
-            if (darkTheme) ToneTokens.Glass.darkSubstrate else ToneTokens.Glass.lightSubstrate
-        ToneGlassTier.Vessel ->
-            if (darkTheme) ToneTokens.Glass.darkVessel else ToneTokens.Glass.lightVessel
-        ToneGlassTier.Lens ->
-            if (darkTheme) ToneTokens.Glass.darkLens else ToneTokens.Glass.lightLens
+        ToneGlassTier.Bar ->
+            if (darkTheme) ToneTokens.Glass.darkBar else ToneTokens.Glass.lightBar
         ToneGlassTier.Floating ->
             if (darkTheme) ToneTokens.Glass.darkFloating else ToneTokens.Glass.lightFloating
     }

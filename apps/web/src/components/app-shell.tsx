@@ -12,12 +12,13 @@ import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { resolveToneFontPreset, TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
-import { Menu, Moon, Search, Sparkles, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
-import { FrameRivets, column } from "@/components/site/frame";
+import { column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
 import {
@@ -38,7 +39,7 @@ import {
 
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 
-type SectionId = "home" | "components" | "system" | null;
+type SectionId = "home" | "components" | "system" | "ai" | null;
 type PageBucket = "home" | "components" | "system" | "ai" | "about" | "other";
 
 function resolveSection(pathname: string): SectionId {
@@ -46,6 +47,7 @@ function resolveSection(pathname: string): SectionId {
   if (stripped === "/" || stripped === "") return "home";
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
+  if (stripped === "/ai") return "ai";
   return null;
 }
 
@@ -148,7 +150,7 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Editorial Hairline 3-Page Navigation (Home · Components · System)
+ * Header Dock — Airy Liquid Droplet Glass 3-Page Navigation (Home · Components · System)
  * ========================================================================== */
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -165,10 +167,11 @@ const NAV_ITEMS: ReadonlyArray<{
     to: getLocalizedComponentsRoute,
   },
   { id: "system", labelEn: "System", labelZh: "系统", to: getLocalizedSystemRoute },
+  { id: "ai", labelEn: "AI", labelZh: "AI", to: getLocalizedAiRoute },
 ];
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus relative z-10 inline-flex h-16 cursor-pointer items-center px-3.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
+  return `tone-focus relative z-10 inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
     active
       ? "text-[var(--tone-ink)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -178,39 +181,117 @@ function dockTriggerCls(active: boolean): string {
 function HeaderDock({ section }: { section: SectionId }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
-  const underlineTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const groupId = React.useId();
+  const listRef = React.useRef<HTMLUListElement | null>(null);
+  const prevSectionRef = React.useRef<SectionId>(section);
+  const glideTimerRef = React.useRef<number | null>(null);
+  const [hoveredId, setHoveredId] = React.useState<SectionId>(null);
+  const [gliding, setGliding] = React.useState(false);
+
+  React.useEffect(() => {
+    if (prevSectionRef.current !== section) {
+      prevSectionRef.current = section;
+      if (!reduced && section !== null) {
+        setGliding(true);
+        if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
+        glideTimerRef.current = window.setTimeout(() => {
+          glideTimerRef.current = null;
+          setGliding(false);
+        }, 220);
+      }
+    }
+  }, [reduced, section]);
+
+  React.useEffect(() => {
+    return () => {
+      if (glideTimerRef.current !== null) window.clearTimeout(glideTimerRef.current);
+    };
+  }, []);
+
+  const updateGlint = React.useCallback(
+    (clientX: number, clientY: number) => {
+      if (reduced) return;
+      const pill = listRef.current?.querySelector<HTMLElement>("[data-tone-glass-highlight]");
+      if (!pill) return;
+      const rect = pill.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const x = Math.max(-20, Math.min(120, ((clientX - rect.left) / rect.width) * 100));
+      const y = Math.max(-20, Math.min(120, ((clientY - rect.top) / rect.height) * 100));
+      pill.style.setProperty("--tone-glint-x", `${x.toFixed(1)}%`);
+      pill.style.setProperty("--tone-glint-y", `${y.toFixed(1)}%`);
+      pill.style.setProperty("--tone-glint-o", "0.75");
+    },
+    [reduced]
+  );
+
+  const clearGlint = React.useCallback(() => {
+    const pill = listRef.current?.querySelector<HTMLElement>("[data-tone-glass-highlight]");
+    if (pill) pill.style.setProperty("--tone-glint-o", "0");
+  }, []);
 
   return (
     <LayoutGroup id={`header-dock-${groupId}`}>
-      <nav
-        aria-label={isZh ? "主导航" : "Primary navigation"}
-        className="flex h-full items-stretch"
-      >
-        <ul className="relative flex h-full items-stretch gap-1">
+      <nav aria-label={isZh ? "主导航" : "Primary navigation"} className="flex h-full items-center">
+        <ul
+          ref={listRef}
+          data-tone-glass-host=""
+          data-tone-glass-gliding={!reduced && gliding ? "true" : undefined}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse") updateGlint(e.clientX, e.clientY);
+          }}
+          onPointerLeave={() => {
+            setHoveredId(null);
+            clearGlint();
+          }}
+          className="relative isolate flex items-center gap-1 bg-transparent py-0.5"
+        >
           {NAV_ITEMS.map((item) => {
             const active = section === item.id;
+            const hovered = hoveredId === item.id && !active;
             const label = isZh ? item.labelZh : item.labelEn;
             return (
-              <li key={item.id} className="flex items-stretch">
+              <li key={item.id} className="flex items-center">
                 <Link
                   to={item.to(locale)}
                   data-nav-section={item.id}
                   aria-current={active ? "page" : undefined}
-                  onPointerEnter={() => preloadRouteSection(item.id)}
+                  onPointerEnter={() => {
+                    setHoveredId(item.id);
+                    preloadRouteSection(item.id);
+                  }}
                   onFocus={() => preloadRouteSection(item.id)}
                   className={dockTriggerCls(active)}
                 >
-                  <span className="relative z-10">{label}</span>
+                  {hovered ? (
+                    <motion.span
+                      layoutId="header-dock-hover"
+                      layoutDependency={hoveredId}
+                      transition={pillTransition}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-hover)]"
+                    />
+                  ) : null}
                   {active ? (
                     <motion.span
                       layoutId="header-dock-underline"
-                      transition={underlineTransition}
+                      transition={pillTransition}
+                      animate={
+                        !reduced && gliding
+                          ? { scaleX: 1.06, scaleY: 1.12 }
+                          : { scaleX: 1, scaleY: 1 }
+                      }
                       data-nav-underline=""
+                      data-glass-highlight=""
+                      data-tone-glass-highlight=""
+                      data-gliding={!reduced && gliding ? "true" : undefined}
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 bottom-0 left-3.5 h-[2px] rounded-full bg-[var(--tone-ink)]"
+                      className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
                     />
                   ) : null}
+                  <span className="relative z-10">{label}</span>
                 </Link>
               </li>
             );
@@ -224,64 +305,21 @@ function HeaderDock({ section }: { section: SectionId }) {
 function HeaderLangSwitch() {
   const { locale, setLocale } = useGallery();
   const isZh = locale === "zh";
-  const underlineTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
 
   return (
     <>
-      {/* Desktop / Tablet: Clean editorial EN / 中文 inline switcher (uniform weight, zero jitter) */}
-      <LayoutGroup id={`header-lang-${groupId}`}>
-        <div
-          role="group"
-          aria-label={isZh ? "语言切换" : "Language"}
-          className="hidden h-8 items-center gap-0.5 px-1 sm:inline-flex"
-        >
-          {(
-            [
-              { id: "en", label: "EN", aria: "English" },
-              { id: "zh", label: "中文", aria: "简体中文" },
-            ] as const
-          ).map((item, idx) => {
-            const active = locale === item.id;
-            return (
-              <React.Fragment key={item.id}>
-                {idx > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="text-[12px] text-[var(--tone-border-strong)] select-none"
-                  >
-                    /
-                  </span>
-                ) : null}
-                <button
-                  type="button"
-                  lang={item.id === "zh" ? "zh-CN" : "en"}
-                  aria-label={item.aria}
-                  aria-pressed={active}
-                  onClick={() => {
-                    if (!active) setLocale(item.id);
-                  }}
-                  className={`tone-focus tone-pressable relative inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1.5 text-[length:var(--tone-text-caption)] leading-none font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ${
-                    active
-                      ? "text-[var(--tone-ink)]"
-                      : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                  }`}
-                >
-                  <span className="relative z-10">{item.label}</span>
-                  {active ? (
-                    <motion.span
-                      layoutId="header-lang-underline"
-                      transition={underlineTransition}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-1.5 bottom-0.5 left-1.5 h-[1.5px] rounded-full bg-[var(--tone-ink)]"
-                    />
-                  ) : null}
-                </button>
-              </React.Fragment>
-            );
-          })}
-        </div>
-      </LayoutGroup>
+      {/* Desktop / Tablet: Airy Liquid Droplet EN / 中文 capsule switcher */}
+      <ToneSegmentedControl<"en" | "zh">
+        ariaLabel={isZh ? "语言切换" : "Language"}
+        size="sm"
+        value={locale}
+        onChange={setLocale}
+        className="hidden sm:inline-flex"
+        options={[
+          { value: "en", label: <span lang="en">EN</span> },
+          { value: "zh", label: <span lang="zh-CN">中文</span> },
+        ]}
+      />
 
       {/* Mobile: Compact 1-tap toggle directly in top header */}
       <button
@@ -373,9 +411,8 @@ function MobileMenu() {
             style={{ zIndex: mobileMenuZIndex }}
             className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] md:hidden"
           >
-            <div className="border-b border-[var(--tone-rail)]">
+            <div className="border-b border-[var(--tone-border-subtle)]">
               <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
-                <FrameRivets at={["bl", "br"]} />
                 <Link
                   to={getLocalizedHomeRoute(locale)}
                   onClick={() => setOpen(false)}
@@ -439,53 +476,19 @@ function MobileMenu() {
                   <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
                     {isZh ? "语言" : "Language"}
                   </span>
-                  <div
-                    role="group"
-                    aria-label={isZh ? "语言切换" : "Language"}
-                    className="inline-flex items-center gap-1"
-                  >
-                    {(
-                      [
-                        { id: "en", label: "English" },
-                        { id: "zh", label: "中文" },
-                      ] as const
-                    ).map((item, idx) => {
-                      const active = locale === item.id;
-                      return (
-                        <React.Fragment key={item.id}>
-                          {idx > 0 ? (
-                            <span
-                              aria-hidden="true"
-                              className="text-[12px] text-[var(--tone-border-strong)] select-none"
-                            >
-                              /
-                            </span>
-                          ) : null}
-                          <button
-                            type="button"
-                            aria-current={active ? "true" : undefined}
-                            onClick={() => {
-                              setLocale(item.id);
-                              setOpen(false);
-                            }}
-                            className={`tone-focus tone-pressable relative inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                              active
-                                ? "text-[var(--tone-ink)]"
-                                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                            }`}
-                          >
-                            {item.label}
-                            {active ? (
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute right-2 bottom-0.5 left-2 h-[2px] rounded-full bg-[var(--tone-ink)]"
-                              />
-                            ) : null}
-                          </button>
-                        </React.Fragment>
-                      );
-                    })}
-                  </div>
+                  <ToneSegmentedControl<"en" | "zh">
+                    ariaLabel={isZh ? "语言切换" : "Language"}
+                    size="sm"
+                    value={locale}
+                    onChange={(next) => {
+                      setLocale(next);
+                      setOpen(false);
+                    }}
+                    options={[
+                      { value: "en", label: "English" },
+                      { value: "zh", label: "中文" },
+                    ]}
+                  />
                 </div>
 
                 <div className="flex flex-col">
@@ -512,18 +515,18 @@ function MobileMenu() {
                     {isZh ? "系统" : "System"}
                   </Link>
                   <Link
+                    to={getLocalizedAiRoute(locale)}
+                    onClick={() => setOpen(false)}
+                    className={rowCls}
+                  >
+                    AI
+                  </Link>
+                  <Link
                     to={getLocalizedAboutRoute(locale)}
                     onClick={() => setOpen(false)}
                     className={rowCls}
                   >
                     {isZh ? "关于" : "About"}
-                  </Link>
-                  <Link
-                    to={getLocalizedAiRoute(locale)}
-                    onClick={() => setOpen(false)}
-                    className={rowCls}
-                  >
-                    <span>{isZh ? "给 AI 用" : "For AI"}</span>
                   </Link>
                 </div>
 
@@ -556,57 +559,18 @@ function MobileMenu() {
 
 function FooterLangSwitch() {
   const { locale, setLocale } = useGallery();
-  const underlineTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const groupId = React.useId();
 
   return (
-    <LayoutGroup id={`footer-lang-${groupId}`}>
-      <nav
-        aria-label={locale === "zh" ? "语言切换" : "Language"}
-        className="flex items-center gap-1"
-      >
-        {(
-          [
-            { id: "en", label: "English" },
-            { id: "zh", label: "中文" },
-          ] as const
-        ).map((item, idx) => {
-          const active = locale === item.id;
-          return (
-            <React.Fragment key={item.id}>
-              {idx > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="text-[12px] text-[var(--tone-border-strong)] select-none"
-                >
-                  /
-                </span>
-              ) : null}
-              <button
-                type="button"
-                aria-current={active ? "true" : undefined}
-                onClick={() => setLocale(item.id)}
-                className={`tone-touch-target tone-focus tone-pressable relative flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-2 text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
-                  active
-                    ? "text-[var(--tone-ink)]"
-                    : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                <span className="relative z-10">{item.label}</span>
-                {active ? (
-                  <motion.span
-                    layoutId="footer-lang-underline"
-                    transition={underlineTransition}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-2 bottom-0 left-2 h-[2px] rounded-full bg-[var(--tone-ink)]"
-                  />
-                ) : null}
-              </button>
-            </React.Fragment>
-          );
-        })}
-      </nav>
-    </LayoutGroup>
+    <ToneSegmentedControl<"en" | "zh">
+      ariaLabel={locale === "zh" ? "语言切换" : "Language"}
+      size="sm"
+      value={locale}
+      onChange={setLocale}
+      options={[
+        { value: "en", label: "English" },
+        { value: "zh", label: "中文" },
+      ]}
+    />
   );
 }
 
@@ -631,7 +595,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const section = resolveSection(pathname);
   const pageBucket = resolvePageBucket(pathname);
   const home = isHomePath(pathname);
-  const isAiPage = strippedPath === "/ai";
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const isFirstRenderRef = React.useRef(true);
   const prevStrippedPathRef = React.useRef(strippedPath);
@@ -749,9 +712,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)]">
-      {/* Sticky Architectural Header */}
-      <header className="tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full border-b border-[var(--tone-rail)]">
+    <div
+      className={`flex flex-col bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)] ${
+        home ? "h-dvh overflow-hidden" : "min-h-dvh overflow-x-clip"
+      }`}
+    >
+      {/* Sticky Header — Completely borderless on the full-viewport homepage */}
+      <header
+        className={`tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full ${
+          solidHeader ? "border-b border-[var(--tone-border-subtle)]" : ""
+        }`}
+      >
         {/* Independent -z-10 Tone Glass Bar backdrop (auto-degrades under reduced-transparency / high-contrast / forced-colors) */}
         <div
           aria-hidden="true"
@@ -760,8 +731,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }`}
         />
         <div className={`${column} flex h-16 items-center gap-2 px-4 sm:gap-4 sm:px-6`}>
-          <FrameRivets at={["bl", "br"]} />
-
           {/* Left: Architectural Mark + Wordmark */}
           <div className="flex shrink-0 items-center">
             <Link
@@ -774,12 +743,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Editorial Hairline 3-Page Navigation (Home · Components · System) */}
+          {/* Center: Editorial Hairline 4-Page Navigation (Home · Components · System · AI) */}
           <div className="absolute inset-y-0 left-1/2 hidden w-max -translate-x-1/2 md:flex md:items-stretch">
             <HeaderDock section={section} />
           </div>
 
-          {/* Right: Utilities (Search · Font · Color · Language · Mode · GitHub) + Right-Aligned For AI CTA */}
+          {/* Right: Utilities (Search · Font · Color · Language · Mode · GitHub) */}
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
             <button
               type="button"
@@ -797,14 +766,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               data-font-studio-trigger=""
               onClick={handleOpenFontStudio}
-              onPointerEnter={() => {
-                void loadGlobalThemeStudio();
-                preloadFontPresetStylesheets();
-              }}
-              onFocus={() => {
-                void loadGlobalThemeStudio();
-                preloadFontPresetStylesheets();
-              }}
+              onPointerEnter={() => void loadGlobalThemeStudio()}
+              onFocus={() => void loadGlobalThemeStudio()}
               aria-label={isZh ? "字体选择" : "Typography"}
               title={
                 isZh
@@ -879,27 +842,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <GitHubMark />
             </a>
 
-            <span
-              aria-hidden="true"
-              className="mx-0.5 hidden h-4 w-px bg-[var(--tone-border)] md:block"
-            />
-
-            <Link
-              to={getLocalizedAiRoute(locale)}
-              aria-current={isAiPage ? "page" : undefined}
-              data-for-ai-trigger=""
-              onPointerEnter={() => preloadRouteSection("ai")}
-              onFocus={() => preloadRouteSection("ai")}
-              className={`tone-focus tone-pressable hidden h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 text-[14px] font-medium whitespace-nowrap md:inline-flex ${
-                isAiPage
-                  ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] hover:bg-[var(--tone-accent-solid-hover)]"
-                  : "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
-              }`}
-            >
-              <Sparkles className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
-              <span>{isZh ? "给 AI 用" : "For AI"}</span>
-            </Link>
-
             <MobileMenu />
           </div>
         </div>
@@ -918,95 +860,94 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.div>
       </div>
 
-      {/* Editorial 4-Column Architectural Footer */}
-      <footer className="tone-no-print tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--tone-rail)]">
-        <div
-          className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
-        >
-          <FrameRivets at={["tl", "tr"]} />
-
-          {/* Brand Column */}
-          <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
-            <Link
-              to={getLocalizedHomeRoute(locale)}
-              aria-label={TONE_BRAND_HOUSE.systemName}
-              className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
-            >
-              <ToneNoteMark size={28} />
-              <ToneNoteWordmark className="text-[1.15rem]" />
-            </Link>
-          </div>
-
-          {/* Navigation Column */}
-          <nav aria-label={isZh ? "导航" : "Navigation"} className="flex flex-col gap-2">
-            <p className={footHead}>{isZh ? "导航" : "Navigation"}</p>
-            <Link to={getLocalizedHomeRoute(locale)} className={footLink}>
-              {isZh ? "首页" : "Home"}
-            </Link>
-            <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
-              {isZh ? "组件" : "Components"}
-            </Link>
-            <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
-              {isZh ? "系统" : "System"}
-            </Link>
-            <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
-              {isZh ? "关于" : "About"}
-            </Link>
-          </nav>
-
-          {/* Resources Column */}
-          <nav
-            aria-label={isZh ? "资源" : "Resources"}
-            className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1"
-          >
-            <p className={footHead}>{isZh ? "资源" : "Resources"}</p>
-            <a href="/packs/tone/SKILL.md" className={footLink}>
-              SKILL.md
-            </a>
-            <a href="/r/tone/llms.txt" className={footLink}>
-              llms.txt
-            </a>
-            <Link to={getLocalizedAiRoute(locale)} className={footLink}>
-              {isZh ? "给 AI 用" : "For AI"}
-            </Link>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
-              GitHub
-            </a>
-          </nav>
-
-          {/* Components Column */}
-          <nav
-            aria-label={isZh ? "组件" : "Components"}
-            className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1"
-          >
-            <p className={footHead}>{isZh ? "组件" : "Components"}</p>
-            {LIQUID_GLASS_SHOWCASE.slice(0, 10).map((item) => (
-              <Link
-                key={item.slug}
-                to={getLocalizedComponentDetailRoute(locale)}
-                params={{ name: item.slug }}
-                className={footLink}
-              >
-                {item.title[locale]}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-[var(--tone-rail)]">
+      {/* Editorial 4-Column Footer (omitted on full-viewport homepage so scene scrolling stays sealed) */}
+      {!home ? (
+        <footer className="tone-no-print tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--tone-border-subtle)]">
           <div
-            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
+            className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
           >
-            <FrameRivets at={["tl", "tr"]} />
-            <p>
-              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license} · MiSans / HarmonyOS Sans /
-              OPPO Sans
-            </p>
-            <FooterLangSwitch />
+            {/* Brand Column */}
+            <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
+              <Link
+                to={getLocalizedHomeRoute(locale)}
+                aria-label={TONE_BRAND_HOUSE.systemName}
+                className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+              >
+                <ToneNoteMark size={28} />
+                <ToneNoteWordmark className="text-[1.15rem]" />
+              </Link>
+            </div>
+
+            {/* Navigation Column */}
+            <nav aria-label={isZh ? "导航" : "Navigation"} className="flex flex-col gap-2">
+              <p className={footHead}>{isZh ? "导航" : "Navigation"}</p>
+              <Link to={getLocalizedHomeRoute(locale)} className={footLink}>
+                {isZh ? "首页" : "Home"}
+              </Link>
+              <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
+                {isZh ? "组件" : "Components"}
+              </Link>
+              <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
+                {isZh ? "系统" : "System"}
+              </Link>
+              <Link to={getLocalizedAiRoute(locale)} className={footLink}>
+                AI
+              </Link>
+              <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
+                {isZh ? "关于" : "About"}
+              </Link>
+            </nav>
+
+            {/* Resources Column */}
+            <nav
+              aria-label={isZh ? "资源" : "Resources"}
+              className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1"
+            >
+              <p className={footHead}>{isZh ? "资源" : "Resources"}</p>
+              <a href="/packs/tone/SKILL.md" className={footLink}>
+                SKILL.md
+              </a>
+              <a href="/r/tone/llms.txt" className={footLink}>
+                llms.txt
+              </a>
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
+                GitHub
+              </a>
+            </nav>
+
+            {/* Components Column */}
+            <nav
+              aria-label={isZh ? "组件" : "Components"}
+              className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1"
+            >
+              <p className={footHead}>{isZh ? "组件" : "Components"}</p>
+              {LIQUID_GLASS_SHOWCASE.slice(0, 10).map((item) => (
+                <Link
+                  key={item.slug}
+                  to={getLocalizedComponentDetailRoute(locale)}
+                  params={{ name: item.slug }}
+                  className={footLink}
+                >
+                  {item.title[locale]}
+                </Link>
+              ))}
+            </nav>
           </div>
-        </div>
-      </footer>
+
+          {/* Bottom Bar */}
+          <div className="border-t border-[var(--tone-border-subtle)]">
+            <div
+              className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
+            >
+              <p>
+                {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license} · MiSans / HarmonyOS Sans
+                / OPPO Sans
+              </p>
+              <FooterLangSwitch />
+            </div>
+          </div>
+        </footer>
+      ) : null}
 
       {commandMounted ? (
         <React.Suspense fallback={null}>

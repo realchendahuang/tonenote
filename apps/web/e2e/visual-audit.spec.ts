@@ -4,6 +4,8 @@ const AUDIT_ROUTES = [
   "/en",
   "/en/components",
   "/en/components/button",
+  "/en/components/badge",
+  "/en/components/card",
   "/en/components/switch",
   "/en/components/checkbox",
   "/en/components/radio-group",
@@ -19,6 +21,7 @@ const AUDIT_ROUTES = [
   "/en/components/input",
   "/en/components/select",
   "/en/components/accordion",
+  "/en/system/states",
   "/zh/system",
   "/zh/system/principles",
   "/zh/system/redlines",
@@ -27,6 +30,8 @@ const AUDIT_ROUTES = [
   "/zh/system/charting",
   "/en/system/component-architecture",
   "/zh/system/component-architecture",
+  "/en/ai",
+  "/zh/ai",
 ] as const;
 
 const MOBILE_SPOT_ROUTES = [
@@ -42,6 +47,8 @@ const MOBILE_SPOT_ROUTES = [
   "/zh/system/motion",
   "/en/system/component-architecture",
   "/zh/system/component-architecture",
+  "/en/ai",
+  "/zh/ai",
 ] as const;
 
 async function applyThemeMode(page: Page, mode: "light" | "dark"): Promise<void> {
@@ -438,6 +445,32 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               }
             }
 
+            // CHECK 4G: Zero Layout-Layer Glass on [data-slot="card"] (Overlay-Only Glass Charter)
+            for (const card of document.querySelectorAll('[data-slot="card"]')) {
+              const cr = card.getBoundingClientRect();
+              if (cr.width === 0 || cr.height === 0) continue;
+              const ccs = getComputedStyle(card);
+              const bf = ccs.backdropFilter || ccs.webkitBackdropFilter || "none";
+              if (bf !== "none") {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: layout [data-slot="card"] has forbidden backdrop-filter (${bf})`
+                );
+              }
+            }
+
+            // CHECK 4H: Zero Gray-Trough Tablists (Horizontal [role="tablist"] must keep transparent background)
+            for (const tablist of document.querySelectorAll('[role="tablist"]')) {
+              const tr = tablist.getBoundingClientRect();
+              if (tr.width === 0 || tr.height === 0) continue;
+              const rawBg = getComputedStyle(tablist).backgroundColor;
+              const parsedBg = parseColor(rawBg);
+              if (parsedBg && parsedBg.a > 0.01) {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: [role="tablist"] has non-transparent trough background (${rawBg})`
+                );
+              }
+            }
+
             // CHECK 5: Tailwind v4 dead arbitrary utility detector
             const loadedCssText: string[] = [];
             for (const sheet of Array.from(document.styleSheets)) {
@@ -531,8 +564,9 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         'header [data-nav-section="components"]'
       );
       const sysLink = document.querySelector<HTMLElement>('header [data-nav-section="system"]');
+      const aiLink = document.querySelector<HTMLElement>('header [data-nav-section="ai"]');
       const indicator = document.querySelector<HTMLElement>("header [data-nav-underline]");
-      if (!header || !homeLink || !compLink || !sysLink || !indicator) {
+      if (!header || !homeLink || !compLink || !sysLink || !aiLink || !indicator) {
         return { ok: false as const };
       }
       (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef = header;
@@ -541,15 +575,17 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         homeLeft: homeLink.getBoundingClientRect().left,
         compLeft: compLink.getBoundingClientRect().left,
         sysLeft: sysLink.getBoundingClientRect().left,
+        aiLeft: aiLink.getBoundingClientRect().left,
         startX: indicator.getBoundingClientRect().left,
       };
     });
     expect(setup.ok).toBe(true);
     if (!setup.ok) return;
 
-    // Warm chunks by hovering Components & System just like a real user, then click Components
+    // Warm chunks by hovering Components, System & AI just like a real user, then click Components
     await page.locator('header [data-nav-section="components"]').hover();
     await page.locator('header [data-nav-section="system"]').hover();
+    await page.locator('header [data-nav-section="ai"]').hover();
     await page.waitForTimeout(150);
 
     // Sample underline X positions across rAF frames while clicking Components -> System
@@ -596,6 +632,14 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       `underline should glide through intermediate frames to System (got ${Array.from(uniqueSysX).join(", ")})`
     ).toBeGreaterThanOrEqual(3);
 
+    const toAi = await sampleGlide('header [data-nav-section="ai"]');
+    expect(toAi.activeVtSeen).toBe(false);
+    const uniqueAiX = new Set(toAi.samples);
+    expect(
+      uniqueAiX.size,
+      `underline should glide through intermediate frames to AI (got ${Array.from(uniqueAiX).join(", ")})`
+    ).toBeGreaterThanOrEqual(3);
+
     // Verify <header> stayed the exact same DOM node & nav links never shifted horizontally
     const after = await page.evaluate(() => {
       const header = document.querySelector("header");
@@ -607,11 +651,13 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         'header [data-nav-section="components"]'
       );
       const sysLink = document.querySelector<HTMLElement>('header [data-nav-section="system"]');
+      const aiLink = document.querySelector<HTMLElement>('header [data-nav-section="ai"]');
       return {
         sameHeader,
         homeLeft: homeLink?.getBoundingClientRect().left ?? -1,
         compLeft: compLink?.getBoundingClientRect().left ?? -1,
         sysLeft: sysLink?.getBoundingClientRect().left ?? -1,
+        aiLeft: aiLink?.getBoundingClientRect().left ?? -1,
       };
     });
     expect(after.sameHeader, "<header> must remain mounted across `/` -> `/en/*` transitions").toBe(
@@ -620,9 +666,10 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     expect(Math.abs(after.homeLeft - setup.homeLeft)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(after.compLeft - setup.compLeft)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(after.sysLeft - setup.sysLeft)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(after.aiLeft - setup.aiLeft)).toBeLessThanOrEqual(0.5);
 
     // Switch EN -> 中文 and confirm <header> STILL stays mounted (zero AppShell remount)
-    await page.locator('header button[aria-label="简体中文"]').click();
+    await page.locator('header [role="radio"]', { hasText: "中文" }).click();
     await page.waitForTimeout(150);
     const sameAfterLang = await page.evaluate(
       () =>
@@ -630,5 +677,505 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef
     );
     expect(sameAfterLang, "<header> must remain mounted across EN <-> 中文 switch").toBe(true);
+  });
+
+  test("Family Parity Matrix & Anti-Hodgepodge Invariants (Light + Dark)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    const PARITY_CORE_ROUTES = [
+      "/en/system/states",
+      "/en/components",
+      "/en/components/card",
+      "/en/components/tabs",
+      "/en/components/badge",
+      "/en/components/alert",
+      "/en/components/select",
+    ] as const;
+
+    for (const mode of ["dark", "light"] as const) {
+      // 1. Inspect the dedicated Family Parity Matrix on /en/system/states
+      await page.goto("/en/system/states", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.waitForTimeout(120);
+
+      const matrixReport = await page.evaluate(() => {
+        const fieldsHost = document.querySelector('[data-parity-matrix="fields"]');
+        const fieldNodes = fieldsHost
+          ? Array.from(fieldsHost.querySelectorAll<HTMLElement>(".tone-field-surface")).filter(
+              (el) => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+              }
+            )
+          : [];
+
+        const fields = fieldNodes.map((el, idx) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return {
+            label:
+              el.getAttribute("aria-label") ||
+              el.getAttribute("placeholder") ||
+              (el.textContent || "").trim().slice(0, 24) ||
+              `${el.tagName.toLowerCase()}#${idx}`,
+            height: Math.round(r.height * 10) / 10,
+            borderTopLeftRadius: cs.borderTopLeftRadius,
+            backgroundColor: cs.backgroundColor,
+            borderTopColor: cs.borderTopColor,
+            boxShadow: cs.boxShadow,
+            backdropFilter: cs.backdropFilter || cs.webkitBackdropFilter || "none",
+          };
+        });
+
+        const buttonsHost = document.querySelector('[data-parity-matrix="buttons"]');
+        const buttonSlots = buttonsHost
+          ? Array.from(buttonsHost.querySelectorAll<HTMLElement>('[data-parity-btn="secondary"]'))
+          : [];
+
+        const buttons = buttonSlots
+          .map((slot, idx) => {
+            const surface = slot.matches('button, [role="group"][data-variant]')
+              ? slot
+              : (slot.querySelector<HTMLElement>('[role="group"][data-variant]') ??
+                Array.from(slot.querySelectorAll<HTMLElement>("button")).find((btn) => {
+                  const r = btn.getBoundingClientRect();
+                  return r.width > 0 && r.height > 0;
+                }));
+            if (!surface) return null;
+            const r = surface.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) return null;
+            const cs = getComputedStyle(surface);
+            return {
+              label: (surface.textContent || "").trim().slice(0, 24) || `btn#${idx}`,
+              backgroundColor: cs.backgroundColor,
+              borderTopColor: cs.borderTopColor,
+              borderTopLeftRadius: cs.borderTopLeftRadius,
+              boxShadow: cs.boxShadow,
+              backdropFilter: cs.backdropFilter || cs.webkitBackdropFilter || "none",
+            };
+          })
+          .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+        return {
+          hasFieldsHost: Boolean(fieldsHost),
+          hasButtonsHost: Boolean(buttonsHost),
+          fields,
+          buttons,
+        };
+      });
+
+      expect(
+        matrixReport.hasFieldsHost,
+        `[${mode}] /en/system/states missing [data-parity-matrix="fields"]`
+      ).toBe(true);
+      expect(
+        matrixReport.fields.length,
+        `[${mode}] expected >= 6 visible .tone-field-surface siblings in [data-parity-matrix="fields"]`
+      ).toBeGreaterThanOrEqual(6);
+
+      const fieldHeights = matrixReport.fields.map((f) => f.height);
+      const heightSpread = Math.max(...fieldHeights) - Math.min(...fieldHeights);
+      expect(
+        heightSpread,
+        `[${mode}] form field height spread ${heightSpread}px > 1px: ${JSON.stringify(matrixReport.fields)}`
+      ).toBeLessThanOrEqual(1);
+
+      for (const prop of [
+        "borderTopLeftRadius",
+        "backgroundColor",
+        "borderTopColor",
+        "boxShadow",
+      ] as const) {
+        const distinct = new Set(matrixReport.fields.map((f) => f[prop]));
+        expect(
+          distinct.size,
+          `[${mode}] form field "${prop}" mismatch across siblings: ${JSON.stringify(
+            matrixReport.fields.map((f) => ({ label: f.label, [prop]: f[prop] }))
+          )}`
+        ).toBe(1);
+      }
+
+      for (const field of matrixReport.fields) {
+        expect(
+          field.backdropFilter,
+          `[${mode}] form field "${field.label}" must not apply backdrop-filter glass`
+        ).toBe("none");
+      }
+
+      expect(
+        matrixReport.hasButtonsHost,
+        `[${mode}] /en/system/states missing [data-parity-matrix="buttons"]`
+      ).toBe(true);
+      expect(
+        matrixReport.buttons.length,
+        `[${mode}] expected >= 3 visible secondary button siblings in [data-parity-matrix="buttons"]`
+      ).toBeGreaterThanOrEqual(3);
+
+      for (const prop of [
+        "backgroundColor",
+        "borderTopColor",
+        "borderTopLeftRadius",
+        "boxShadow",
+      ] as const) {
+        const distinct = new Set(matrixReport.buttons.map((b) => b[prop]));
+        expect(
+          distinct.size,
+          `[${mode}] secondary button "${prop}" mismatch across ToneButton/ToneSplitButton/ToneStatefulButton: ${JSON.stringify(
+            matrixReport.buttons.map((b) => ({ label: b.label, [prop]: b[prop] }))
+          )}`
+        ).toBe(1);
+      }
+
+      for (const btn of matrixReport.buttons) {
+        expect(
+          btn.backdropFilter,
+          `[${mode}] secondary button "${btn.label}" must not apply backdrop-filter glass`
+        ).toBe("none");
+      }
+
+      // 2. Enforce zero layout card glass, zero gray-trough tablists, opaque Select triggers, and zero-stripe Alerts across core routes
+      const coreRouteFailures: string[] = [];
+      for (const route of PARITY_CORE_ROUTES) {
+        if (route !== "/en/system/states") {
+          await page.goto(route, { waitUntil: "networkidle" });
+          await applyThemeMode(page, mode);
+          await page.waitForTimeout(100);
+        }
+
+        const routeIssues = await page.evaluate(
+          ({ currentRoute, currentMode }) => {
+            const issues: string[] = [];
+
+            const parseAlpha = (raw: string): number => {
+              if (!raw || raw === "transparent") return 0;
+              const m = raw.match(
+                /rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:[\s,/]+([\d.]+))?\s*\)/
+              );
+              if (!m) return 1;
+              return m[1] === undefined ? 1 : Number(m[1]);
+            };
+
+            for (const card of document.querySelectorAll('[data-slot="card"]')) {
+              const r = card.getBoundingClientRect();
+              if (r.width === 0 || r.height === 0) continue;
+              const cs = getComputedStyle(card);
+              const bf = cs.backdropFilter || cs.webkitBackdropFilter || "none";
+              if (bf !== "none") {
+                issues.push(
+                  `${currentRoute} [${currentMode}]: [data-slot="card"] has forbidden backdrop-filter="${bf}"`
+                );
+              }
+            }
+
+            for (const tablist of document.querySelectorAll('[role="tablist"]')) {
+              const r = tablist.getBoundingClientRect();
+              if (r.width === 0 || r.height === 0) continue;
+              const bg = getComputedStyle(tablist).backgroundColor;
+              if (parseAlpha(bg) > 0.01) {
+                issues.push(
+                  `${currentRoute} [${currentMode}]: [role="tablist"] has non-transparent background="${bg}"`
+                );
+              }
+            }
+
+            if (currentRoute === "/en/components/select") {
+              for (const combo of document.querySelectorAll('[role="combobox"]')) {
+                const r = combo.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) continue;
+                const cs = getComputedStyle(combo);
+                const bf = cs.backdropFilter || cs.webkitBackdropFilter || "none";
+                if (bf !== "none") {
+                  issues.push(
+                    `${currentRoute} [${currentMode}]: Select [role="combobox"] has forbidden backdrop-filter="${bf}"`
+                  );
+                }
+              }
+            }
+
+            if (document.querySelector(".tone-badge-dot")) {
+              issues.push(
+                `${currentRoute} [${currentMode}]: legacy .tone-badge-dot element found in DOM`
+              );
+            }
+
+            for (const badge of document.querySelectorAll(
+              '[data-slot="badge"][data-iconic="true"]'
+            )) {
+              const r = badge.getBoundingClientRect();
+              if (r.width === 0 || r.height === 0) continue;
+              const cs = getComputedStyle(badge);
+              if (parseAlpha(cs.backgroundColor) > 0.01) {
+                issues.push(
+                  `${currentRoute} [${currentMode}]: iconic ToneBadge has non-transparent pastel fill "${cs.backgroundColor}"`
+                );
+              }
+              if (cs.borderTopWidth !== "0px") {
+                issues.push(
+                  `${currentRoute} [${currentMode}]: iconic ToneBadge has unexpected border "${cs.borderTopWidth}"`
+                );
+              }
+            }
+
+            if (currentRoute === "/en/components/alert") {
+              for (const alert of document.querySelectorAll('[data-slot="alert"]')) {
+                const r = alert.getBoundingClientRect();
+                if (r.width === 0 || r.height === 0) continue;
+                const cs = getComputedStyle(alert);
+                if (cs.borderLeftWidth !== cs.borderTopWidth) {
+                  issues.push(
+                    `${currentRoute} [${currentMode}]: [data-slot="alert"] has asymmetric left stripe (${cs.borderLeftWidth} vs ${cs.borderTopWidth})`
+                  );
+                }
+              }
+            }
+
+            return issues;
+          },
+          { currentRoute: route, currentMode: mode }
+        );
+
+        coreRouteFailures.push(...routeIssues);
+      }
+
+      expect(
+        coreRouteFailures,
+        `[${mode}] anti-hodgepodge invariants violated on core routes`
+      ).toEqual([]);
+    }
+  });
+
+  test("interactive open-state overlays, form validation, and mobile drawer pass contrast, scrim, and layering invariants (Light + Dark)", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const runtimeErrors: string[] = [];
+    page.on("pageerror", (err) => runtimeErrors.push(`pageerror: ${err.message}`));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") runtimeErrors.push(`console.error: ${msg.text()}`);
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400 && !res.url().includes("favicon")) {
+        runtimeErrors.push(`HTTP ${res.status()}: ${res.url()}`);
+      }
+    });
+
+    const inspectSurface = async (selector: string, label: string, mode: "dark" | "light") => {
+      return page.evaluate(
+        ({ sel, tag, currentMode }) => {
+          const isDark = currentMode === "dark";
+          const issues: string[] = [];
+          const root = document.querySelector<HTMLElement>(sel);
+          if (!root) {
+            issues.push(`${tag} [${currentMode}]: missing open surface ${sel}`);
+            return issues;
+          }
+          const rect = root.getBoundingClientRect();
+          if (rect.width < 20 || rect.height < 20) {
+            issues.push(
+              `${tag} [${currentMode}]: open surface collapsed (${Math.round(rect.width)}x${Math.round(rect.height)})`
+            );
+            return issues;
+          }
+          if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+            issues.push(
+              `${tag} [${currentMode}]: horizontal overflow scrollWidth=${document.documentElement.scrollWidth} > innerWidth=${window.innerWidth}`
+            );
+          }
+
+          const parseColor = (raw: string | null | undefined) => {
+            if (!raw) return null;
+            const m = raw.match(
+              /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/
+            );
+            if (!m) return null;
+            return {
+              r: Number(m[1]),
+              g: Number(m[2]),
+              b: Number(m[3]),
+              a: m[4] === undefined ? 1 : Number(m[4]),
+            };
+          };
+
+          const relLum = (c: { r: number; g: number; b: number }) => {
+            const lin = (v: number) => {
+              const s = v / 255;
+              return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+          };
+
+          const contrastRatio = (
+            a: { r: number; g: number; b: number },
+            b: { r: number; g: number; b: number }
+          ) => {
+            const la = relLum(a);
+            const lb = relLum(b);
+            return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+          };
+
+          const resolveBg = (el: Element | null): { r: number; g: number; b: number } => {
+            const layers: Array<{ r: number; g: number; b: number; a: number }> = [];
+            let cur: Element | null = el;
+            while (cur) {
+              const c = parseColor(getComputedStyle(cur).backgroundColor);
+              if (c && c.a > 0) {
+                layers.push(c);
+                if (c.a >= 0.999) break;
+              }
+              cur = cur.parentElement;
+            }
+            let out = isDark ? { r: 17, g: 17, b: 16 } : { r: 253, g: 253, b: 252 };
+            for (let i = layers.length - 1; i >= 0; i--) {
+              const l = layers[i]!;
+              out = {
+                r: l.r * l.a + out.r * (1 - l.a),
+                g: l.g * l.a + out.g * (1 - l.a),
+                b: l.b * l.a + out.b * (1 - l.a),
+              };
+            }
+            return out;
+          };
+
+          // Verify modal scrims never blur
+          for (const scrim of document.querySelectorAll(".tone-modal-scrim")) {
+            const sr = scrim.getBoundingClientRect();
+            if (sr.width === 0 || sr.height === 0) continue;
+            const bf = getComputedStyle(scrim).backdropFilter || "none";
+            if (bf !== "none") {
+              issues.push(`${tag} [${currentMode}]: .tone-modal-scrim has forbidden blur (${bf})`);
+            }
+          }
+
+          // Verify dark-mode open surface has zero brightness(>1) glare
+          if (isDark) {
+            for (const el of [root, ...Array.from(root.querySelectorAll("*"))]) {
+              const cs = getComputedStyle(el);
+              const bf = cs.backdropFilter || cs.webkitBackdropFilter || "";
+              if (bf && bf !== "none" && /brightness\(1\.[0-9]/.test(bf)) {
+                issues.push(
+                  `${tag} [dark]: brightness(>1) backdrop-filter on <${el.tagName.toLowerCase()}> (${bf})`
+                );
+              }
+            }
+          }
+
+          // Verify readable text contrast (>= 4.5:1) on primary interactive/text leaves inside open surface
+          const textNodes = Array.from(
+            root.querySelectorAll<HTMLElement>(
+              'h2, h3, p, a, [role="option"], [role="menuitem"], [role="alert"]'
+            )
+          ).filter((el) => {
+            const r = el.getBoundingClientRect();
+            const txt = (el.textContent || "").trim();
+            return (
+              r.width > 0 &&
+              r.height > 0 &&
+              txt.length > 0 &&
+              el.getAttribute("aria-disabled") !== "true" &&
+              !(el as HTMLButtonElement).disabled
+            );
+          });
+
+          for (const node of textNodes.slice(0, 12)) {
+            const cs = getComputedStyle(node);
+            if (Number.parseFloat(cs.opacity) < 0.7) continue;
+            const fg = parseColor(cs.color);
+            if (!fg) continue;
+            const bg = resolveBg(node);
+            const ratio = contrastRatio(fg, bg);
+            if (ratio < 4.5) {
+              issues.push(
+                `${tag} [${currentMode}]: low contrast ${ratio.toFixed(2)}:1 on "${(node.textContent || "").trim().slice(0, 28)}"`
+              );
+            }
+          }
+
+          return issues;
+        },
+        { sel: selector, tag: label, currentMode: mode }
+      );
+    };
+
+    const failures: string[] = [];
+
+    for (const mode of ["dark", "light"] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+
+      // 1. Open ToneDialog
+      await page.goto("/en/components/dialog", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.locator("#preview").getByRole("button", { name: "Open modal" }).click();
+      await expect(page.getByRole("dialog").first()).toBeVisible();
+      failures.push(...(await inspectSurface('[role="dialog"]', "open-dialog", mode)));
+      await page.keyboard.press("Escape");
+
+      // 2. Open ToneSheet
+      await page.goto("/en/components/sheet", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.locator("#preview").getByRole("button", { name: "Right sheet" }).click();
+      await expect(page.getByRole("dialog").first()).toBeVisible();
+      failures.push(...(await inspectSurface('[role="dialog"]', "open-sheet", mode)));
+      await page.keyboard.press("Escape");
+
+      // 3. Open ToneSelect listbox
+      await page.goto("/en/components/select", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.locator('#preview [role="combobox"]').first().click();
+      await expect(page.getByRole("listbox").first()).toBeVisible();
+      failures.push(...(await inspectSurface('[role="listbox"]', "open-select", mode)));
+      await page.keyboard.press("Escape");
+
+      // 4. Open ToneDropdownMenu
+      await page.goto("/en/components/dropdown-menu", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.locator("#preview").getByRole("button", { name: "Project actions" }).click();
+      await expect(page.getByRole("menu").first()).toBeVisible();
+      failures.push(...(await inspectSurface('[role="menu"]', "open-dropdown-menu", mode)));
+      await page.keyboard.press("Escape");
+
+      // 5. Open TonePopover
+      await page.goto("/en/components/popover", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page
+        .locator("#preview")
+        .getByRole("button", { name: /Filters/i })
+        .click();
+      const popoverSurface = page.locator('[data-tone-portal-layer="true"] .tone-glass-floating');
+      await expect(popoverSurface.first()).toBeVisible();
+      await expect(popoverSurface.first()).toContainText("Filter deployments");
+      failures.push(
+        ...(await inspectSurface(
+          '[data-tone-portal-layer="true"] .tone-glass-floating',
+          "open-popover",
+          mode
+        ))
+      );
+      await page.keyboard.press("Escape");
+
+      // 6. Trigger Form validation errors on /en/system/entering-data
+      await page.goto("/en/system/entering-data", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.getByRole("button", { name: "Fill Invalid" }).click();
+      await page.getByRole("button", { name: "Create workspace" }).click();
+      await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+      await expect(page.locator('main [role="alert"]').first()).toBeVisible();
+      failures.push(
+        ...(await inspectSurface('main [role="alert"]', "form-validation-alert", mode))
+      );
+
+      // 7. Mobile 390x844 open #mobile-nav-drawer
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/en/components/button", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.locator("#mobile-nav-drawer")).toBeVisible();
+      failures.push(...(await inspectSurface("#mobile-nav-drawer", "mobile-nav-drawer", mode)));
+      await page.keyboard.press("Escape");
+    }
+
+    expect(runtimeErrors, "Zero runtime errors across open-state overlay matrix").toEqual([]);
+    expect(failures, "Zero contrast, scrim, or layout failures across open-state overlays").toEqual(
+      []
+    );
   });
 });

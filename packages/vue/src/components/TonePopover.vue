@@ -1,63 +1,235 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, useId } from "vue";
+import { computed, onMounted, onUnmounted, ref, useId, watch } from "vue";
 
-withDefaults(
+interface VueOverlayLayer {
+  close: () => void;
+  getContainer?: () => HTMLElement | null;
+  trapFocus?: boolean;
+}
+
+interface ToneVueDocumentHost extends Document {
+  [key: symbol]: unknown;
+}
+
+const OVERLAY_STACK_KEY = Symbol.for("tone.vue.overlayStack");
+const OVERLAY_BOUND_KEY = Symbol.for("tone.vue.overlayBound");
+const FOCUSABLE_CHILD_SEL = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_SEL =
+  'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable="true"]';
+
+function getOverlayStack(doc: Document): VueOverlayLayer[] {
+  const host = doc as ToneVueDocumentHost;
+  let stack = host[OVERLAY_STACK_KEY] as VueOverlayLayer[] | undefined;
+  if (!stack) {
+    stack = [];
+    host[OVERLAY_STACK_KEY] = stack;
+  }
+  return stack;
+}
+
+function registerOverlayLayer(doc: Document, layer: VueOverlayLayer): void {
+  const stack = getOverlayStack(doc);
+  const existing = stack.indexOf(layer);
+  if (existing !== -1) stack.splice(existing, 1);
+  stack.push(layer);
+  const host = doc as ToneVueDocumentHost;
+  if (!host[OVERLAY_BOUND_KEY]) {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      const top = getOverlayStack(doc)[getOverlayStack(doc).length - 1];
+      if (!top) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        top.close();
+        return;
+      }
+      if (e.key === "Tab" && top.trapFocus && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        const container = top.getContainer?.();
+        if (!container || !container.isConnected) return;
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>(FOCUSABLE_SEL)
+        ).filter(
+          (el) =>
+            !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.hasAttribute("inert")
+        );
+        if (focusables.length === 0) {
+          e.preventDefault();
+          container.focus();
+          return;
+        }
+        const active = doc.activeElement as HTMLElement | null;
+        const idx = active ? focusables.indexOf(active) : -1;
+        e.preventDefault();
+        if (e.shiftKey) {
+          (idx <= 0 ? focusables[focusables.length - 1] : focusables[idx - 1])?.focus();
+        } else {
+          (idx === -1 || idx >= focusables.length - 1
+            ? focusables[0]
+            : focusables[idx + 1]
+          )?.focus();
+        }
+      }
+    };
+    doc.addEventListener("keydown", onKeyDown, true);
+    host[OVERLAY_BOUND_KEY] = onKeyDown;
+  }
+}
+
+function unregisterOverlayLayer(doc: Document, layer: VueOverlayLayer): void {
+  const stack = getOverlayStack(doc);
+  const idx = stack.indexOf(layer);
+  if (idx !== -1) stack.splice(idx, 1);
+  if (stack.length === 0) {
+    const host = doc as ToneVueDocumentHost;
+    const listener = host[OVERLAY_BOUND_KEY] as ((e: KeyboardEvent) => void) | undefined;
+    if (listener) {
+      doc.removeEventListener("keydown", listener, true);
+      delete host[OVERLAY_BOUND_KEY];
+    }
+  }
+}
+
+const props = withDefaults(
   defineProps<{
     side?: "top" | "right" | "bottom" | "left";
-    glass?: boolean;
+    triggerLabel?: string;
   }>(),
   {
     side: "bottom",
-    glass: true,
+    triggerLabel: "Toggle popover",
   }
 );
 
 const open = ref(false);
 const rootRef = ref<HTMLElement | null>(null);
+const triggerWrapRef = ref<HTMLElement | null>(null);
+const hasFocusableChild = ref(true);
 const contentId = useId();
+
+const positionStyle = computed<Record<string, string>>(() => {
+  switch (props.side) {
+    case "top":
+      return {
+        position: "absolute",
+        bottom: "calc(100% + 6px)",
+        left: "0",
+        zIndex: "var(--tone-z-popover, 60)",
+      };
+    case "left":
+      return {
+        position: "absolute",
+        right: "calc(100% + 6px)",
+        top: "0",
+        zIndex: "var(--tone-z-popover, 60)",
+      };
+    case "right":
+      return {
+        position: "absolute",
+        left: "calc(100% + 6px)",
+        top: "0",
+        zIndex: "var(--tone-z-popover, 60)",
+      };
+    case "bottom":
+    default:
+      return {
+        position: "absolute",
+        top: "calc(100% + 6px)",
+        left: "0",
+        zIndex: "var(--tone-z-popover, 60)",
+      };
+  }
+});
+
+function focusTrigger() {
+  const child = triggerWrapRef.value?.querySelector<HTMLElement>(FOCUSABLE_CHILD_SEL);
+  (child ?? triggerWrapRef.value)?.focus();
+}
+
+function closePopover(restoreFocus = false) {
+  if (!open.value) return;
+  open.value = false;
+  if (restoreFocus) {
+    focusTrigger();
+  }
+}
+
+function toggle() {
+  open.value = !open.value;
+}
+
+function handleTriggerKeyDown(e: KeyboardEvent) {
+  if (hasFocusableChild.value) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    toggle();
+  }
+}
 
 function handleOutside(e: Event) {
   if (open.value && rootRef.value && !rootRef.value.contains(e.target as Node)) {
-    open.value = false;
+    closePopover(false);
   }
 }
 
-function handleKeyDown(e: KeyboardEvent) {
-  if (e.key === "Escape" && open.value) {
-    open.value = false;
+const overlayLayer: VueOverlayLayer = {
+  close: () => closePopover(true),
+  trapFocus: false,
+};
+
+watch(open, (next) => {
+  if (typeof document === "undefined") return;
+  if (next) {
+    registerOverlayLayer(document, overlayLayer);
+  } else {
+    unregisterOverlayLayer(document, overlayLayer);
   }
-}
+});
 
 onMounted(() => {
+  if (triggerWrapRef.value) {
+    hasFocusableChild.value = Boolean(triggerWrapRef.value.querySelector(FOCUSABLE_CHILD_SEL));
+  }
   if (typeof document !== "undefined") {
     document.addEventListener("click", handleOutside);
-    document.addEventListener("keydown", handleKeyDown);
   }
 });
 
 onUnmounted(() => {
   if (typeof document !== "undefined") {
     document.removeEventListener("click", handleOutside);
-    document.removeEventListener("keydown", handleKeyDown);
+    unregisterOverlayLayer(document, overlayLayer);
   }
 });
 </script>
 
 <template>
   <div ref="rootRef" style="position: relative; display: inline-block">
-    <div :aria-expanded="open ? 'true' : 'false'" :aria-controls="contentId" @click="open = !open">
-      <slot name="trigger" :open="open" />
-    </div>
-    <div
-      v-if="open"
-      :id="contentId"
-      class="tone-popover-content tone-popup-motion"
-      data-state="open"
-      :data-side="side"
-      :data-tone-glass="glass ? 'floating' : undefined"
-      style="position: absolute; top: calc(100% + 6px); left: 0"
+    <span
+      ref="triggerWrapRef"
+      :role="hasFocusableChild ? undefined : 'button'"
+      :tabindex="hasFocusableChild ? undefined : 0"
+      :aria-expanded="open ? 'true' : 'false'"
+      :aria-controls="contentId"
+      style="display: inline-flex"
+      @click="toggle"
+      @keydown="handleTriggerKeyDown"
     >
-      <slot :close="() => (open = false)" />
+      <slot name="trigger" :open="open" :toggle="toggle">
+        <button type="button" class="tone-btn" data-variant="secondary">
+          {{ triggerLabel }}
+        </button>
+      </slot>
+    </span>
+    <div v-if="open" :style="positionStyle">
+      <div
+        :id="contentId"
+        class="tone-popover-content tone-popup-motion"
+        data-state="open"
+        :data-side="side"
+        data-tone-glass="floating"
+      >
+        <slot :close="() => closePopover(true)" />
+      </div>
     </div>
   </div>
 </template>

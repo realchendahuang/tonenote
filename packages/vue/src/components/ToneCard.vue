@@ -1,15 +1,16 @@
 <script setup lang="ts">
+export type ToneCardVariant = "default" | "subtle";
+export type ToneCardRadius = "md" | "lg";
+
 withDefaults(
   defineProps<{
-    variant?: "default" | "subtle" | "soft" | "outline" | "glass";
-    radius?: "md" | "lg" | "xl" | "2xl";
-    elevated?: boolean;
+    variant?: ToneCardVariant;
+    radius?: ToneCardRadius;
     interactive?: boolean;
   }>(),
   {
     variant: "default",
     radius: "lg",
-    elevated: false,
     interactive: false,
   }
 );
@@ -17,10 +18,10 @@ withDefaults(
 
 <template>
   <div
-    class="tone-card"
+    :class="['tone-card', variant === 'subtle' ? 'tone-card-subtle' : undefined]"
+    data-slot="card"
     :data-variant="variant"
     :data-radius="radius"
-    :data-elevated="elevated ? 'true' : undefined"
     :data-interactive="interactive ? 'true' : undefined"
     :tabindex="interactive ? 0 : undefined"
   >

@@ -16,6 +16,7 @@ import {
   normalizeHexOrNull,
   pickReadableForeground,
   THEME_CLUSTER_IDS,
+  TONE_AUDIT_RULES_CATALOG,
   type SystemManifestIndexEntry,
   type ThemeClusterId,
   type ToneNoteManifestIndex,
@@ -83,9 +84,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "色彩",
     enTitle: "Color",
     zhDescription:
-      "90% Radix Sand 14 档暖中性灰、9% 四级文字深浅、1% Flexoki 品牌强调色与 5 组 WCAG 2.1 AA 状态色。",
+      "90% Radix Sand 14 档暖中性灰、9% 四级文字深浅、1% 纯墨单色 / OKLCH 品牌强调色与 5 组 WCAG 2.1 AA 状态色。",
     enDescription:
-      "90% Radix Sand 14-step warm neutrals, 9% monochrome ink hierarchy, 1% Flexoki brand accent, and 5 WCAG 2.1 AA semantic status palettes.",
+      "90% Radix Sand 14-step warm neutrals, 9% monochrome ink hierarchy, 1% Pure Ink Monochrome / OKLCH brand accent, and 5 WCAG 2.1 AA semantic status palettes.",
   },
   {
     slug: "dark-mode",
@@ -137,9 +138,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "材质与玻璃",
     enTitle: "Materials",
     zhDescription:
-      "常规布局保持实色中性面板，浮层使用 4 档纯 CSS 磨砂玻璃，并在低透明或高对比环境下自动退回实色。",
+      "常规布局保持实色中性面板，浮层使用 3 种纯 CSS 磨砂玻璃（.tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active），并在低透明或高对比环境下自动退回实色。",
     enDescription:
-      "Opaque neutral layout panels paired with 4 pure-CSS refined overlay glass tiers (Substrate, Vessel, Lens, Floating) and automatic solid fallback.",
+      "Opaque neutral layout panels paired with 3 overlay-only pure-CSS glass primitives (.tone-glass-bar, .tone-glass-floating, .tone-glass-pill-active) and automatic solid fallback.",
   },
   {
     slug: "elevation",
@@ -462,15 +463,12 @@ function resolveMarkdownAlternateUrl(normalizedSection: string, origin: string):
   const compMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
   if (compMatch) {
     const comp = findComponentIndexEntry(compMatch[1]!.toLowerCase());
-    if (comp) return `${origin}/r/tone/docs/${comp.slug}.md`;
+    if (comp) return `${origin}/r/tone/api/${comp.slug}.md`;
   }
   if (normalizedSection === "/components") {
     return `${origin}/r/tone/llms.txt`;
   }
-  if (normalizedSection === "/system" || /^\/system\/([a-z0-9-]+)$/i.test(normalizedSection)) {
-    return `${origin}/packs/tone/DESIGN.md`;
-  }
-  return `${origin}/packs/tone/SKILL.md`;
+  return `${origin}/r/tone/start.md`;
 }
 
 export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_ORIGIN): PageMeta {
@@ -595,7 +593,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       description:
         locale === "en"
           ? "Install the Tone UI Live-Sync Agent Skill, run offline compliance audits, explore @tone-ui/sdk & @tone-ui/json-render, or copy static Markdown endpoints for AI."
-          : "安装 Tone UI Live-Sync Skill、本地离线 17 规则检查、体验 @tone-ui/sdk 与 @tone-ui/json-render，或直接复制纯静态规范入口给 AI。",
+          : "安装 Tone UI Live-Sync Skill、本地离线 24 规则检查、体验 @tone-ui/sdk 与 @tone-ui/json-render，或直接复制纯静态规范入口给 AI。",
       canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
       zhAlternateUrl,
       enAlternateUrl,
@@ -633,7 +631,7 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       robots: "index,follow",
       htmlLang,
       ogLocale,
-      title: locale === "en" ? "Tone UI — Simple, Not Simplistic" : "Tone UI — 简约不简单",
+      title: "Tone UI",
       description:
         locale === "en"
           ? "Reusable React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS overlay glass, tactile springs, OKLCH theming & CJK typography."
@@ -691,25 +689,38 @@ function getSystemCluster(system: SystemManifestIndexEntry): ThemeClusterId | un
 }
 
 export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
+  const ruleCount = TONE_AUDIT_RULES_CATALOG.length;
+  const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
+  const catalogCount = COMPONENT_CATALOG_INDEX.length;
   return `# Tone UI
 
-> Pure-static, framework-agnostic Brand House design system for React 19 + Tailwind CSS v4 + @base-ui/react, Vue 3, Svelte 5, and Vanilla HTML/JS: Radix Sand warm-neutral surfaces, pure CSS refined floating glass, tactile spring micro-physics, OKLCH custom brand theming, @tone-ui/sdk headless runtime, @tone-ui/json-render constrained Generative UI, and built-in CJK typography.
+> Pure-static Brand House design system (\`TN-BRAND-111\`, v12.0). Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (37 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint. Radix Sand warm-neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 
-## Primary Static Endpoints
-- **Agent Entry Skill (Live SSOT — Read First)**: ${origin}/packs/tone/SKILL.md
-- **Compact Component & Architecture Guide (189 Components)**: ${origin}/r/tone/llms.txt
-- **Complete Design Spec**: ${origin}/packs/tone/DESIGN.md
+## Progressive Disclosure (L0 → L2 · Start Here to Minimize Context Cost)
+- **L0 Agent Entrypoint (~2.3 KB — Read First)**: ${origin}/r/tone/start.md
+- **L1 Compact Constitution & Redlines (~4.5 KB)**: ${origin}/r/tone/lite.md
+- **L1 Golden Page Recipes Index**: ${origin}/r/tone/recipes/index.md
+- **L1 Retrieval Routing Map (JSON)**: ${origin}/r/tone/retrieval-map.json
+- **L1 Compact Component Slug Index (~25 KB)**: ${origin}/r/tone/slug-index.json
+- **L2 Per-Component Compact API Card (~3 KB each)**: ${origin}/r/tone/api/<slug>.md
+- **L2 Task Guides (Alignment / Critic)**: ${origin}/r/tone/guides/align.md · ${origin}/r/tone/guides/critic.md
+- **L2 Stack Guides (React / Vue / Svelte / Vanilla / Native)**: ${origin}/r/tone/stacks/{react,vue,svelte,vanilla,native}.md
+- **Compact Component & Architecture Directory (${catalogCount} Catalog Components)**: ${origin}/r/tone/llms.txt
+
+## Primary Static Endpoints & Registries
 - **Live-Sync Agent Skill Discovery**: ${origin}/.well-known/skills/index.json
-- **One-Line Global Skill Installer (Offline 17-Rule Audit + Init + Theme)**: \`curl -fsSL ${origin}/skill/install.sh | sh\` (or \`npx skills add ${origin}\`)
-- **Compliance Audit Rules Catalog (TONE-001–TONE-017)**: ${origin}/r/tone/audit-rules.json
-- **shadcn/ui v3 React Registry**: ${origin}/r/tone/registry.json
-- **shadcn-vue Registry**: ${origin}/r/tone-vue/registry.json
-- **Unified DOM Contracts v1**: ${origin}/r/tone/contracts.json
+- **One-Line Global Skill Installer (Offline ${ruleCount}-Rule Audit + Align + Theme + Verify)**: \`curl -fsSL ${origin}/skill/install.sh | sh\` (or \`npx skills add ${origin}\`)
+- **Compliance Audit Rules Catalog (TONE-001–${lastRuleId})**: ${origin}/r/tone/audit-rules.json
+- **shadcn/ui v3 React Registry (Full Tier)**: ${origin}/r/tone/registry.json
+- **shadcn-vue Registry (Core Tier · 37 SFCs + SDK)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/sdk.json
+- **Unified DOM Contracts v1 (Vanilla / Svelte / Multi-Framework)**: ${origin}/r/tone/contracts.json
+- **Framework-Agnostic CSS & Browser Bundles**: ${origin}/packs/tone/tone.css · ${origin}/packs/tone/tone.min.css · ${origin}/packs/tone/tone-vanilla.js · ${origin}/packs/tone/tone-inspector.js
 - **Headless Runtime SDK (Zero-Build ESM & Registry)**: ${origin}/packs/tone/tone-sdk.js · ${origin}/r/tone/sdk.json
 - **Constrained Generative UI & Dual Catalogs**: ${origin}/r/tone/json-render.json · ${origin}/r/tone/catalog.json · ${origin}/r/tone/a2ui-catalog.json
 - **Static Preset Theme Overrides**: ${origin}/r/tone/theme.json · ${origin}/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json
 - **Static Curated Font Presets**: ${origin}/r/tone/fonts.json · ${origin}/r/tone/fonts-{misans,harmony,oppo,system}.json
-- **AST Component Manifest**: ${origin}/r/tone/manifest.json
+- **Full AST Component Manifest (L3 Reference)**: ${origin}/r/tone/manifest.json
+- **Full Agent Skill & Design Bible (L3 Deep Reference)**: ${origin}/packs/tone/SKILL.md · ${origin}/packs/tone/DESIGN.md
 - **Native Token Bridges**:
   - SwiftUI (iOS 26): ${origin}/r/tone/native/ToneTokens.swift
   - Jetpack Compose (Android): ${origin}/r/tone/native/ToneTheme.kt
@@ -722,6 +733,8 @@ export function renderLlmsFullTxt(
   manifestIndex: ToneNoteManifestIndex,
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
+  const ruleCount = TONE_AUDIT_RULES_CATALOG.length;
+  const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
   const systemSections = manifestIndex.systems
     .map((s) => {
       const slug = s.slug;
@@ -733,12 +746,16 @@ export function renderLlmsFullTxt(
       return `## ${s.name.en} (\`${slug}\` · ${s.kind}${cluster ? ` · ${cluster}` : ""})
 > ${s.tagline.en}
 
-- Entry Skill (Read First): ${origin}/packs/${slug}/SKILL.md
+- L0 Agent Entrypoint (~2.3 KB): ${origin}/r/${slug}/start.md
+- L1 Compact Constitution (~4.5 KB): ${origin}/r/${slug}/lite.md
+- L1 Compact Slug Index (~25 KB): ${origin}/r/${slug}/slug-index.json
+- L2 Compact Component API Card: ${origin}/r/${slug}/api/<slug>.md
+- L3 Full Entry Skill: ${origin}/packs/${slug}/SKILL.md
 - Manifest Metadata: ${origin}/packs/${slug}/pack.json
-- Design Bible: ${origin}/packs/${slug}/DESIGN.md
+- L3 Complete Design Bible: ${origin}/packs/${slug}/DESIGN.md
 - Design Tokens CSS: ${origin}/packs/${slug}/tokens.css
-- Framework-Agnostic Pure CSS Recipes: ${origin}/packs/${slug}/tone.css
-- Vanilla JS Progressive Runtime: ${origin}/packs/${slug}/tone-vanilla.js
+- Framework-Agnostic Pure CSS Core: ${origin}/packs/${slug}/tone.css | ${origin}/packs/${slug}/tone.min.css
+- Vanilla JS Progressive Runtime & Visual Inspector: ${origin}/packs/${slug}/tone-vanilla.js | ${origin}/packs/${slug}/tone-inspector.js
 - Headless Runtime SDK (ESM): ${origin}/packs/${slug}/tone-sdk.js
 - Tailwind CSS v4 Theme: ${origin}/packs/${slug}/tailwind-v4.css
 - shadcn/ui CSS Variables: ${origin}/packs/${slug}/shadcn-theme.css
@@ -757,10 +774,36 @@ ${examples}`;
 
   return `# Tone UI (Full Static Index)
 
-> Pure-static Brand House design system with Radix Sand warm-neutral surfaces, pure CSS refined glass overlays, tactile spring physics, OKLCH custom brand theming, @tone-ui/sdk, @tone-ui/json-render, and built-in CJK typography.
+> Pure-static Brand House design system (\`TN-BRAND-111\`, v12.0) with Radix Sand warm-neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 > Compact Index: ${origin}/llms.txt
 > Tone Component Guide: ${origin}/r/tone/llms.txt
-> Offline Skill CLI (17-Rule Audit + Init + Theme): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
+> Offline Skill CLI (${ruleCount}-Rule Audit TONE-001–${lastRuleId} + Align + Theme + Verify): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
+
+## Five Non-Negotiable Architecture Redlines
+1. **90/9/1 Warm-Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#F7F7F5\`, dark obsidian \`#111110\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly ≤1% of viewport.
+2. **Polarity Discipline**: Pair inverting \`--tone-primary\` with \`--tone-ink-on-primary\` / \`--tone-bevel-primary\`; pair non-inverting colored surfaces (\`--tone-accent*\`, \`--tone-danger*\`, \`--tone-success*\`, \`--tone-warning*\`, \`--tone-info*\`, \`--tone-ai*\`) exclusively with \`--tone-ink-on-accent\` / \`--tone-bevel-solid\`.
+3. **Overlay-Only Pure CSS Glass**: Only 3 glass primitives exist (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`). Never apply \`backdrop-filter\` / \`backdrop-blur\` on layout cards, sidebars, forms, or tables.
+4. **Zero Radix UI, Zero \`transition-all\`, Zero Hand-Coded Micro-Controls**: React primitives build exclusively on \`@base-ui/react\` + \`motion/react\` + \`lucide-react\` (1.5px stroke). Animate transform/opacity/color explicitly within ≤250ms and honor \`prefers-reduced-motion: reduce\`.
+5. **No Font Hotlinking & Calm Visual Rhythm**: Install self-hosted fonts via \`/r/tone/fonts*.json\` (never hotlink \`${origin}/fonts/*\`). Enforce \`font-variant-numeric: tabular-nums\`, avoid stacked eyebrow/badge/subcopy clutter, and never place decorative status dots next to text.
+
+## Progressive Retrieval Layers (L0 → L3)
+| Layer | Endpoint | Typical Size | Purpose |
+| --- | --- | --- | --- |
+| L0 | \`${origin}/r/tone/start.md\` | ~2.3 KB | Mandatory first read: 5 redlines, CLI workflow, routing pointers |
+| L1 | \`${origin}/r/tone/lite.md\` | ~4.5 KB | Compact design constitution, token cheat sheet, polarity rules |
+| L1 | \`${origin}/r/tone/recipes/index.md\` | ~2 KB | 6 golden page recipes (workspace, SaaS, settings, form, table, AI chat) |
+| L1 | \`${origin}/r/tone/slug-index.json\` | ~25 KB | Lightweight component slug, export, and import-path directory |
+| L2 | \`${origin}/r/tone/api/<slug>.md\` | ~3 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
+| L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`vanilla\`, and \`native\` |
+| L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit) and \`critic\` (visual audit) |
+| L3 | \`${origin}/packs/tone/DESIGN.md\` | ~60 KB | Complete reference bible (load only when deep specification details are needed) |
+
+## Multi-Framework Delivery Tiers
+- **React 19 (Full Tier)**: 110 atomic L1 UI primitives + L2/L3/L4 modules, \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 26-component generative UI renderer (\`${origin}/r/tone/registry.json\`).
+- **Vue 3 / Nuxt (Core Tier)**: 37 Vue SFC adapters implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`).
+- **Vanilla HTML / JS (Core Runtime)**: Layered \`tone.css\` / \`tone.min.css\`, zero-dependency \`tone-vanilla.js\`, \`tone-sdk.js\`, and \`tone-inspector.js\` (\`${origin}/r/tone/contracts.json\`).
+- **Svelte 5 (CSS & Contract Blueprint)**: Consumes \`tone.css\` + \`tone-sdk.js\` + Tone DOM Contract v1 (\`${origin}/r/tone/stacks/svelte.md\`; no official \`.svelte\` component package yet).
+- **Native Bridges**: SwiftUI (\`${origin}/r/tone/native/ToneTokens.swift\`), Jetpack Compose (\`${origin}/r/tone/native/ToneTheme.kt\`), WeChat WXSS (\`${origin}/r/tone/native/tone.wxss\`).
 
 ${systemSections}
 `;
@@ -822,6 +865,16 @@ ${alternates}
     <loc>${origin}/llms.txt</loc>
     <lastmod>${lastmod}</lastmod>
     <priority>0.8</priority>
+  </url>`,
+    `  <url>
+    <loc>${origin}/r/tone/start.md</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>0.9</priority>
+  </url>`,
+    `  <url>
+    <loc>${origin}/r/tone/lite.md</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>0.85</priority>
   </url>`,
     `  <url>
     <loc>${origin}/r/tone/llms.txt</loc>
@@ -1061,6 +1114,12 @@ export function renderStaticRedirects(): string {
     "/r/dahuang/native/DahuangTokens.swift /r/tone/native/ToneTokens.swift 301",
     "/r/dahuang/native/DahuangTheme.kt /r/tone/native/ToneTheme.kt 301",
     "/r/dahuang/native/dahuang.wxss /r/tone/native/tone.wxss 301",
+    "/packs/tone/native/Tokens.swift /r/tone/native/ToneTokens.swift 301",
+    "/packs/tone/native/ToneTokens.swift /r/tone/native/ToneTokens.swift 301",
+    "/packs/tone/native/Theme.kt /r/tone/native/ToneTheme.kt 301",
+    "/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301",
+    "/packs/tone/native/tokens.wxss /r/tone/native/tone.wxss 301",
+    "/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301",
     "/r/dahuang/* /r/tone/:splat 301",
     "/packs/dahuang/* /packs/tone/:splat 301",
     "/brands /en/system 301",

@@ -1,30 +1,25 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Check, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
-import { useToneGlassGlint } from "../glass";
 import { TONE_ICON_STROKE } from "../icons";
-import { useToneBasePortal } from "../portal";
+import { useModalStack, useToneBasePortal } from "../portal";
 import {
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
+  useToneGlassContext,
   useToneIsMobile,
   useToneLocale,
-  ToneGlassSurfaceContext,
-  useToneGlassContext,
 } from "../runtime";
+import { getToneButtonVariantClass } from "./button";
 import { ToneKbd } from "./kbd";
 import { ToneSheet } from "./sheet";
+import { ToneSpinner } from "./spinner";
 
-export type ToneSplitButtonVariant =
-  | "primary"
-  | "secondary"
-  | "outline"
-  | "destructive"
-  | "danger"
-  | "glass";
+export type ToneSplitButtonVariant = "primary" | "secondary" | "destructive" | "accent";
 
 export type ToneSplitButtonSize = "sm" | "md" | "lg";
 
@@ -83,8 +78,6 @@ export interface ToneSplitButtonProps extends Omit<
   triggerClassName?: string;
 }
 
-type SplitButtonResolvedVariant = "primary" | "secondary" | "outline" | "destructive" | "glass";
-
 const SPLIT_BUTTON_RADIUS: Record<ToneSplitButtonSize, string> = {
   sm: "rounded-[var(--tone-radius-md)]",
   md: "rounded-[var(--tone-radius-md)]",
@@ -103,33 +96,21 @@ const SPLIT_BUTTON_TRIGGER_SIZE: Record<ToneSplitButtonSize, string> = {
   lg: "h-[var(--tone-control-h-lg)] w-11 pr-0.5",
 };
 
-const SPLIT_BUTTON_SHELL_VARIANT: Record<SplitButtonResolvedVariant, string> = {
-  primary:
-    "tone-bevel-cta border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]",
-  secondary:
-    "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
-  outline: "border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)]",
-  destructive:
-    "tone-bevel-cta border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-ink-on-danger)] shadow-[var(--tone-bevel-solid)]",
-  glass: "tone-glass-lens tone-glass-btn text-[var(--tone-ink)]",
-};
-
-const SPLIT_BUTTON_SEGMENT_INTERACTION: Record<SplitButtonResolvedVariant, string> = {
+const SPLIT_BUTTON_SEGMENT_INTERACTION: Record<ToneSplitButtonVariant, string> = {
   primary:
     "hover:bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_12%,transparent)] active:bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_18%,transparent)]",
+  accent:
+    "hover:bg-[color-mix(in_srgb,var(--tone-ink-on-accent)_12%,transparent)] active:bg-[color-mix(in_srgb,var(--tone-ink-on-accent)_18%,transparent)]",
   secondary: "hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
-  outline: "hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
   destructive:
     "hover:bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_12%,transparent)] active:bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_18%,transparent)]",
-  glass: "hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-active)]",
 };
 
-const SPLIT_BUTTON_DIVIDER_VARIANT: Record<SplitButtonResolvedVariant, string> = {
+const SPLIT_BUTTON_DIVIDER_VARIANT: Record<ToneSplitButtonVariant, string> = {
   primary: "bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_24%,transparent)]",
+  accent: "bg-[color-mix(in_srgb,var(--tone-ink-on-accent)_26%,transparent)]",
   secondary: "bg-[var(--tone-border)]",
-  outline: "bg-[var(--tone-border)]",
   destructive: "bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_26%,transparent)]",
-  glass: "bg-[var(--tone-border)]",
 };
 
 function renderSplitButtonMenuItems(
@@ -149,17 +130,18 @@ function renderSplitButtonMenuItems(
       return (
         <div
           key={item.id ?? `sb-lbl-${idx}`}
-          className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
+          className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
         >
           {item.label}
         </div>
       );
     }
     if (item.type === "checkbox") {
+      const checked = Boolean(item.checked);
       return (
         <Menu.CheckboxItem
           key={item.id ?? `sb-chk-${idx}`}
-          checked={Boolean(item.checked)}
+          checked={checked}
           disabled={item.disabled}
           onCheckedChange={(next) => {
             if (item.disabled) return;
@@ -174,7 +156,14 @@ function renderSplitButtonMenuItems(
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
+            <span
+              className={toneCn(
+                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors",
+                checked
+                  ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                  : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)]"
+              )}
+            >
               <Menu.CheckboxItemIndicator className="inline-flex items-center justify-center">
                 <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />
               </Menu.CheckboxItemIndicator>
@@ -190,7 +179,7 @@ function renderSplitButtonMenuItems(
       return (
         <Menu.Group key={item.id ?? `sb-rg-${idx}`}>
           {item.label && (
-            <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+            <Menu.GroupLabel className="px-2.5 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {item.label}
             </Menu.GroupLabel>
           )}
@@ -252,7 +241,6 @@ function renderSplitButtonMenuItems(
           <Menu.Portal container={portal.container}>
             <div
               data-tone-portal-layer="true"
-              data-tone-glass-skip=""
               {...portal.attrs}
               className={portal.className || undefined}
               style={{
@@ -264,21 +252,19 @@ function renderSplitButtonMenuItems(
                 sideOffset={4}
                 alignOffset={-4}
                 collisionPadding={8}
-                data-tone-glass-skip=""
                 style={{ zIndex: "var(--tone-z-popover, 60)" }}
               >
                 <Menu.Popup
-                  data-tone-glass-skip=""
+                  data-tone-floating-popup="true"
                   data-tone-glass-host=""
-                  data-tone-glass-shadow="css"
                   data-tone-glass-surface="true"
                   style={{ fontFamily: "var(--tone-font-sans)" }}
                   className="tone-glass-floating tone-popup-motion relative min-w-[184px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                 >
                   <div className="relative z-10">
-                    <ToneGlassSurfaceContext.Provider value={true}>
+                    <ToneGlassSurfaceProvider tier="floating">
                       {renderSplitButtonMenuItems(item.children, portal)}
-                    </ToneGlassSurfaceContext.Provider>
+                    </ToneGlassSurfaceProvider>
                   </div>
                 </Menu.Popup>
               </Menu.Positioner>
@@ -319,7 +305,7 @@ function renderSplitButtonMenuItems(
           <span className="min-w-0">
             <span className="block truncate">{item.label}</span>
             {item.description && (
-              <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+              <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {item.description}
               </span>
             )}
@@ -350,7 +336,7 @@ function renderSplitButtonSheetItems(
       return (
         <div
           key={item.id ?? `sbs-lbl-${depth}-${idx}`}
-          className="px-3 pt-2 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]"
+          className="px-3 pt-2 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]"
         >
           {item.label}
         </div>
@@ -381,10 +367,10 @@ function renderSplitButtonSheetItems(
           <span className="flex min-w-0 items-center gap-2.5">
             <span
               className={toneCn(
-                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border transition-colors",
                 checked
                   ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                  : "border-[var(--tone-border-strong)] bg-transparent"
+                  : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)]"
               )}
             >
               {checked && <Check size={11} strokeWidth={1.75} absoluteStrokeWidth />}
@@ -399,7 +385,7 @@ function renderSplitButtonSheetItems(
       return (
         <div key={item.id ?? `sbs-rg-${depth}-${idx}`} className="space-y-0.5 py-0.5">
           {item.label && (
-            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {item.label}
             </div>
           )}
@@ -443,7 +429,7 @@ function renderSplitButtonSheetItems(
       return (
         <div key={item.id ?? `sbs-sub-${depth}-${idx}`} className="space-y-0.5 pt-1">
           {item.label && (
-            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+            <div className="px-3 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
               {item.label}
             </div>
           )}
@@ -479,7 +465,7 @@ function renderSplitButtonSheetItems(
           <span className="min-w-0">
             <span className="block truncate">{item.label}</span>
             {item.description && (
-              <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+              <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                 {item.description}
               </span>
             )}
@@ -534,17 +520,19 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
 
     const [menuOpen, setMenuOpen] = React.useState(false);
 
-    const resolvedVariant: SplitButtonResolvedVariant =
-      variant === "danger" ? "destructive" : variant;
     const isPrimaryDisabled = disabled || primaryDisabled || loading;
     const isTriggerDisabled = disabled || menuDisabled || items.length === 0;
 
     const glassCtx = useToneGlassContext();
-    const isFloatingSecondary =
-      glassCtx.isInsideFloating &&
-      (resolvedVariant === "secondary" || resolvedVariant === "outline");
-    const isGlassShell = resolvedVariant === "glass";
-    const glint = useToneGlassGlint(!disabled && isGlassShell, { mode: "both" });
+    const { zIndex: menuZIndex } = useModalStack(
+      !isTriggerDisabled && menuOpen && !useSheet,
+      undefined,
+      "floating"
+    );
+    const shellVariantClass = getToneButtonVariantClass(variant, {
+      insideFloating: glassCtx.isInsideFloating,
+      shellOnly: true,
+    });
 
     const resolvedMenuLabel = menuAriaLabel ?? (isZh ? "更多操作" : "More actions");
     const resolvedSheetTitle = mobileTitle ?? resolvedMenuLabel;
@@ -568,13 +556,15 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
         className={toneCn(
           "tone-focus tone-pressable tone-press-icon relative z-10 inline-flex shrink-0 items-center justify-center rounded-r-[var(--tone-radius-md)]",
           SPLIT_BUTTON_TRIGGER_SIZE[size],
-          SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
+          SPLIT_BUTTON_SEGMENT_INTERACTION[variant],
           menuOpen &&
-            (resolvedVariant === "primary"
+            (variant === "primary"
               ? "bg-[color-mix(in_srgb,var(--tone-ink-on-primary)_18%,transparent)]"
-              : resolvedVariant === "destructive"
-                ? "bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_18%,transparent)]"
-                : "bg-[var(--tone-bg-active)]"),
+              : variant === "accent"
+                ? "bg-[color-mix(in_srgb,var(--tone-ink-on-accent)_18%,transparent)]"
+                : variant === "destructive"
+                  ? "bg-[color-mix(in_srgb,var(--tone-ink-on-danger)_18%,transparent)]"
+                  : "bg-[var(--tone-bg-active)]"),
           isTriggerDisabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
           triggerClassName
         )}
@@ -595,36 +585,17 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
       <div
         ref={ref}
         role="group"
-        data-tone-glass-host={isGlassShell ? "" : undefined}
-        data-tone-glass-tier={isGlassShell ? "lens" : undefined}
-        onPointerMove={(e) => {
-          glint.onPointerMove(e);
-          onPointerMove?.(e);
-        }}
-        onPointerDown={(e) => {
-          glint.onPointerDown(e);
-          onPointerDown?.(e);
-        }}
-        onPointerUp={(e) => {
-          glint.onPointerUp(e);
-          onPointerUp?.(e);
-        }}
-        onPointerCancel={(e) => {
-          glint.onPointerCancel(e);
-          onPointerCancel?.(e);
-        }}
-        onPointerLeave={(e) => {
-          glint.onPointerLeave(e);
-          onPointerLeave?.(e);
-        }}
+        data-variant={variant}
+        onPointerMove={onPointerMove}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onPointerLeave={onPointerLeave}
         style={{ fontFamily: "var(--tone-font-sans)", ...style }}
         className={toneCn(
           "relative inline-flex items-stretch overflow-visible border font-medium select-none",
-          isGlassShell && "tone-glass-interactive",
           SPLIT_BUTTON_RADIUS[size],
-          isFloatingSecondary
-            ? "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-            : SPLIT_BUTTON_SHELL_VARIANT[resolvedVariant],
+          shellVariantClass,
           disabled && "opacity-55",
           className
         )}
@@ -638,7 +609,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           onClick={(e) => {
             if (isPrimaryDisabled) return;
             triggerToneHaptic("impact-light");
-            if (resolvedVariant === "primary" || resolvedVariant === "destructive") {
+            if (variant === "primary" || variant === "accent" || variant === "destructive") {
               triggerToneSound("tick");
             }
             onPrimaryClick?.(e);
@@ -646,7 +617,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           className={toneCn(
             "tone-focus tone-pressable relative z-10 inline-flex items-center justify-center rounded-l-[var(--tone-radius-md)] whitespace-nowrap",
             SPLIT_BUTTON_PRIMARY_SIZE[size],
-            SPLIT_BUTTON_SEGMENT_INTERACTION[resolvedVariant],
+            SPLIT_BUTTON_SEGMENT_INTERACTION[variant],
             isPrimaryDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
             primaryClassName
           )}
@@ -664,11 +635,11 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex items-center justify-center"
             >
-              <Loader2
-                size={14}
-                strokeWidth={TONE_ICON_STROKE}
-                absoluteStrokeWidth
-                className="tone-spinner shrink-0"
+              <ToneSpinner
+                size="sm"
+                role="presentation"
+                aria-hidden="true"
+                className="text-current"
               />
             </span>
           )}
@@ -678,7 +649,7 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
           aria-hidden="true"
           className={toneCn(
             "relative z-10 my-1.5 w-px shrink-0 self-stretch",
-            SPLIT_BUTTON_DIVIDER_VARIANT[resolvedVariant]
+            SPLIT_BUTTON_DIVIDER_VARIANT[variant]
           )}
         />
 
@@ -709,7 +680,6 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
             <Menu.Portal container={portal.container}>
               <div
                 data-tone-portal-layer="true"
-                data-tone-glass-skip=""
                 {...portal.attrs}
                 className={portal.className || undefined}
                 style={{
@@ -722,21 +692,19 @@ export const ToneSplitButton = React.forwardRef<HTMLDivElement, ToneSplitButtonP
                   align={align}
                   sideOffset={6}
                   collisionPadding={8}
-                  data-tone-glass-skip=""
-                  style={{ zIndex: "var(--tone-z-popover, 60)" }}
+                  style={{ zIndex: menuZIndex }}
                 >
                   <Menu.Popup
-                    data-tone-glass-skip=""
+                    data-tone-floating-popup="true"
                     data-tone-glass-host=""
-                    data-tone-glass-shadow="css"
                     data-tone-glass-surface="true"
                     style={{ fontFamily: "var(--tone-font-sans)" }}
                     className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[200px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
                   >
                     <div className="relative z-10">
-                      <ToneGlassSurfaceContext.Provider value={true}>
+                      <ToneGlassSurfaceProvider tier="floating">
                         {renderSplitButtonMenuItems(items, portal)}
-                      </ToneGlassSurfaceContext.Provider>
+                      </ToneGlassSurfaceProvider>
                     </div>
                   </Menu.Popup>
                 </Menu.Positioner>

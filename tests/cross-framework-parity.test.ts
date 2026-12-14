@@ -62,35 +62,39 @@ describe("Cross-Framework Tone DOM Contract v1 Parity (React 19 vs Vue 3 vs Vani
 
     // 2. Card parity
     const vueCard = mount(ToneCard, {
-      props: { variant: "outline", radius: "xl", interactive: true },
+      props: { variant: "subtle", radius: "lg", interactive: true },
     });
     const reactCard = renderReactElement(
       React.createElement(
         ReactToneCard,
-        { variant: "outline", radius: "xl", interactive: true },
+        { variant: "subtle", radius: "lg", interactive: true },
         "Hi"
       )
     );
     const reactCardEl = reactCard.container.firstElementChild!;
     for (const el of [vueCard.element, reactCardEl]) {
-      expect(el.getAttribute("data-variant")).toBe("outline");
-      expect(el.getAttribute("data-radius")).toBe("xl");
+      expect(el.getAttribute("data-variant")).toBe("subtle");
+      expect(el.getAttribute("data-radius")).toBe("lg");
       expect(el.getAttribute("data-interactive")).toBe("true");
     }
     reactCard.unmount();
 
-    // 3. Badge & Alert parity
-    const vueBadge = mount(ToneBadge, { props: { variant: "info" }, slots: { default: "Beta" } });
+    // 3. Badge & Alert parity (Iconic 1.5px Stroke + Calm Warm-Sand Notice Paper)
+    const vueBadge = mount(ToneBadge, { props: { tone: "info" }, slots: { default: "Beta" } });
     const reactBadge = renderReactElement(
       React.createElement(ReactToneBadge, { tone: "info" }, "Beta")
     );
-    expect(vueBadge.element.getAttribute("data-variant")).toBe(
-      reactBadge.container.firstElementChild!.getAttribute("data-variant")
-    );
+    const reactBadgeEl = reactBadge.container.firstElementChild!;
+    expect(vueBadge.element.getAttribute("data-tone")).toBe("info");
+    expect(reactBadgeEl.getAttribute("data-tone")).toBe("info");
+    expect(vueBadge.element.getAttribute("data-iconic")).toBe("true");
+    expect(reactBadgeEl.getAttribute("data-iconic")).toBe("true");
+    expect(vueBadge.element.querySelector(".tone-badge-icon svg")).not.toBeNull();
+    expect(reactBadgeEl.querySelector(".tone-badge-icon svg")).not.toBeNull();
     reactBadge.unmount();
 
     const vueAlert = mount(ToneAlert, {
-      props: { variant: "destructive" },
+      props: { tone: "destructive" },
       slots: { default: "Err" },
     });
     const reactAlert = renderReactElement(
@@ -98,9 +102,8 @@ describe("Cross-Framework Tone DOM Contract v1 Parity (React 19 vs Vue 3 vs Vani
     );
     expect(vueAlert.element.getAttribute("role")).toBe("alert");
     expect(reactAlert.container.firstElementChild!.getAttribute("role")).toBe("alert");
-    expect(vueAlert.element.getAttribute("data-variant")).toBe(
-      reactAlert.container.firstElementChild!.getAttribute("data-variant")
-    );
+    expect(vueAlert.element.getAttribute("data-tone")).toBe("destructive");
+    expect(reactAlert.container.firstElementChild!.getAttribute("data-tone")).toBe("destructive");
     reactAlert.unmount();
   });
 });

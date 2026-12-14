@@ -9,7 +9,44 @@
 import { TONE_ELEVATION_SCHEMA } from "./elevation.ts";
 import { TONE_GEOMETRY_SCHEMA } from "./geometry.ts";
 import { TONE_GLASS_SCHEMA } from "./glass.ts";
-import { TONE_CANVAS_PRESETS_SCHEMA, TONE_DEFAULT_ACCENT_SCHEMA } from "./palettes.ts";
+import {
+  TONE_CANVAS_PRESETS_SCHEMA,
+  TONE_DEFAULT_ACCENT_SCHEMA,
+  TONE_SAND_CANVAS_SCHEMA,
+  TONE_STATUS_SCHEMA,
+} from "./palettes.ts";
+
+function parseColorRgba(raw: string): { r: number; g: number; b: number; a: number } {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("#")) {
+    const { r, g, b } = parseHex(trimmed);
+    return { r, g, b, a: 1 };
+  }
+  const m = trimmed.match(
+    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i
+  );
+  if (!m) {
+    throw new Error(`[tokens/schema] Unsupported color format in status schema: "${raw}"`);
+  }
+  return {
+    r: Number(m[1]),
+    g: Number(m[2]),
+    b: Number(m[3]),
+    a: m[4] !== undefined ? Number(m[4]) : 1,
+  };
+}
+
+function compositeOverHex(fgRaw: string, bgHex: string): string {
+  const fg = parseColorRgba(fgRaw);
+  if (fg.a >= 0.999) {
+    return `#${Math.round(fg.r).toString(16).padStart(2, "0")}${Math.round(fg.g).toString(16).padStart(2, "0")}${Math.round(fg.b).toString(16).padStart(2, "0")}`;
+  }
+  const bg = parseHex(bgHex);
+  const r = Math.round(fg.r * fg.a + bg.r * (1 - fg.a));
+  const g = Math.round(fg.g * fg.a + bg.g * (1 - fg.a));
+  const b = Math.round(fg.b * fg.a + bg.b * (1 - fg.a));
+  return `#${r.toString(16).padStart(2, "0")}${g.toString(16).padStart(2, "0")}${b.toString(16).padStart(2, "0")}`;
+}
 
 function parseHex(hex: string): { r: number; g: number; b: number } {
   const clean = hex.replace("#", "").trim();
@@ -193,6 +230,44 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
+  // 2b. Five semantic status groups (WCAG 2.1 AA >= 4.5:1 onSolid & ink; WCAG 1.4.11 >= 3.0:1 non-text base icon)
+  for (const polarity of ["light", "dark"] as const) {
+    const sand = TONE_SAND_CANVAS_SCHEMA[polarity];
+    for (const [statusName, group] of Object.entries(TONE_STATUS_SCHEMA[polarity])) {
+      const solidRatio = contrastRatio(group.onSolid, group.solid);
+      if (solidRatio < 4.5) {
+        errors.push(
+          `Status "${statusName}" (${polarity}) onSolid (${group.onSolid}) on solid (${group.solid}) < 4.5:1 (${solidRatio.toFixed(2)}:1)`
+        );
+      }
+      const softComposited = compositeOverHex(group.soft, sand.bg);
+      for (const [groundName, groundHex] of [
+        ["bg", sand.bg],
+        ["surface", sand.surface],
+        ["soft", softComposited],
+      ] as const) {
+        const inkRatio = contrastRatio(group.ink, groundHex);
+        if (inkRatio < 4.5) {
+          errors.push(
+            `Status "${statusName}" (${polarity}) ink (${group.ink}) on ${groundName} (${groundHex}) < 4.5:1 (${inkRatio.toFixed(2)}:1)`
+          );
+        }
+      }
+      for (const [groundName, groundHex] of [
+        ["bg", sand.bg],
+        ["surface", sand.surface],
+        ["subtle", sand.subtle],
+      ] as const) {
+        const iconRatio = contrastRatio(group.base, groundHex);
+        if (iconRatio < 3.0) {
+          errors.push(
+            `Status "${statusName}" (${polarity}) base icon (${group.base}) WCAG 1.4.11 contrast on ${groundName} (${groundHex}) < 3.0:1 (${iconRatio.toFixed(2)}:1)`
+          );
+        }
+      }
+    }
+  }
+
   // 3. Matte button discipline: zero glossy top sheen & zero shiny white inset top bevel (Light & Dark)
   for (const polarity of ["light", "dark"] as const) {
     const el = TONE_ELEVATION_SCHEMA[polarity];
@@ -227,20 +302,40 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 5. Dark glass invariants: brightness === "1", clarity saturate <= 150%, fill alpha <= 0.06
+  // 5. Dark glass invariants: brightness === "1", all saturate <= 150%, all dark fill top white alpha <= 0.06
   const darkBrightness: string = TONE_GLASS_SCHEMA.dark.brightness;
   if (darkBrightness !== "1") {
     errors.push(`Dark glass brightness must be "1" (got "${darkBrightness}")`);
   }
-  for (const [name, preset] of Object.entries(TONE_GLASS_SCHEMA.dark.clarity)) {
-    const sat = Number.parseFloat(preset.saturate);
+  const darkSaturates: Array<[string, string]> = [
+    ["base", TONE_GLASS_SCHEMA.dark.saturate],
+    ["bar", TONE_GLASS_SCHEMA.dark.barSaturate],
+    ["pill", TONE_GLASS_SCHEMA.dark.pillSaturate],
+    ["floating", TONE_GLASS_SCHEMA.dark.floating.saturate],
+    ...Object.entries(TONE_GLASS_SCHEMA.dark.clarity).map(([name, preset]): [string, string] => [
+      `clarity.${name}`,
+      preset.saturate,
+    ]),
+  ];
+  for (const [label, rawSat] of darkSaturates) {
+    const sat = Number.parseFloat(rawSat);
     if (Number.isNaN(sat) || sat > 150) {
-      errors.push(`Dark glass clarity "${name}" saturate (${preset.saturate}) exceeds 150%`);
+      errors.push(`Dark glass "${label}" saturate (${rawSat}) exceeds 150%`);
     }
   }
-  const darkFillAlpha = TONE_GLASS_SCHEMA.dark.fill.match(/rgba\(255,\s*255,\s*255,\s*(0?\.\d+)\)/);
-  if (darkFillAlpha && Number(darkFillAlpha[1]) > 0.06) {
-    errors.push(`Dark --tone-glass-fill top white alpha (${darkFillAlpha[1]}) exceeds 0.06`);
+  const darkFills: Array<[string, string]> = [
+    ["fill", TONE_GLASS_SCHEMA.dark.fill],
+    ["fillClear", TONE_GLASS_SCHEMA.dark.fillClear],
+    ["fillElevated", TONE_GLASS_SCHEMA.dark.fillElevated],
+    ["pillFill", TONE_GLASS_SCHEMA.dark.pillFill],
+  ];
+  for (const [label, gradient] of darkFills) {
+    for (const match of gradient.matchAll(/rgba\(255,\s*255,\s*255,\s*(0?\.\d+|1(?:\.0+)?)\)/g)) {
+      const alpha = Number(match[1]);
+      if (alpha > 0.06) {
+        errors.push(`Dark glass "${label}" white alpha (${alpha}) exceeds 0.06 glare ceiling`);
+      }
+    }
   }
 
   // 6. Symmetrical switch geometry invariant: width - 2*pad - thumb === travel

@@ -6,28 +6,35 @@ All notable changes to **Tone UI** (`tonenote`) are documented in this file.
 
 - Tone UI follows **Semantic Versioning (SemVer)**:
   - **MAJOR**: Breaking component API changes or removed semantic CSS tokens (always shipped with a migration table).
-  - **MINOR**: New components, semantic tokens, density modes, native bridge additions, or MCP audit capabilities.
+  - **MINOR**: New components, semantic tokens, density modes, native bridge additions, or offline compliance audit rules.
   - **PATCH**: Visual craft refinements, accessibility fixes, contrast calibrations, and bug fixes.
 - **Deprecation Window**: Deprecated tokens or component props remain functional with `@deprecated` compatibility aliases for at least **one full MINOR release cycle** before removal.
 
 ---
 
-## [12.0.0] — Brand House Design System Architecture
+## [12.0.0] — Pure-Static Zero-Drift Multi-Framework & Progressive AI-Native Architecture
 
 ### Added
 
-- **Master Specification Blueprint**: Added [docs/05-brand-design-system-spec.md](docs/05-brand-design-system-spec.md) covering all 5 layers (Brand Identity, Visual Foundations, Interaction & Sensory, Accessibility & AI-Native UX, Patterns & Governance) with RFC 2119 `MUST` / `SHOULD` / `MAY` compliance levels.
-- **Three-Tier Information Density (`[data-tone-density]`)**: Added `compact`, `default`, and `spacious` container-scoped rhythm overrides in `tokens.css`, W3C DTCG 2025.10 (`densityModes`), Figma Variables JSON, SwiftUI (`ToneTokens.Density`), Jetpack Compose (`ToneTokens.Density`), and WeChat Mini Program (`.tone-density-*`).
-- **Responsive Breakpoints & Grid Gutter Tokens**: Added `--tone-bp-sm..2xl` (`640px`–`1536px`) and `--tone-grid-gutter` across CSS, DTCG, and native bridges.
-- **Scoped Relative Font-Size Support**: Restored `[data-tone-font-size="13"|"14"|"15"|"16"]` recalculation for `--tone-text-*` ladders, plus `[dir="rtl"] .tone-rtl-flip` logical icon mirroring helper.
-- **Unified Apple G² Brand House Emblem & Brand Kit**: Unified `ToneMark`, `ToneNoteMark`, `logo.svg`, `logo-dark.svg`, `logo-mono.svg`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192/512.png`, `og-image.png`, and `site.webmanifest` around the letter-agnostic Apple G² continuous squircle mark.
-- **System Specification Hub (5 Groups, 39 Single-Topic Interactive Specs)**: Replaced legacy `/foundations` and `/showcases` pages with `/system/$topic` (`apps/web/src/routes/system-page.tsx`), featuring live Brand Kit downloads, 10 Do / Don't contrast cards, Voice/Tone & `formatToneNumber` specimens, live Density switcher, Z-Index layering diagram, Iconography & 32-icon cross-platform mappings, 3-palette Data Viz showcase, 8-state interactive matrix, spatial page transitions spec (`transitions`), 5-layer accessibility/RTL resilience panel, and interactive Pattern Decision Trees.
-- **Spatial Page & Route Transitions (`page-transition.tsx`, 82nd L1 Atomic Primitive)**: Added `TonePageTransition`, `useToneViewTransition`, `startToneViewTransition`, and `resolveToneNavDirection` with persistent navigation chrome anchoring (`.tone-vt-persist-header`, `.tone-vt-persist-sidebar`) and strict spatial timing budgets (`180ms` enter / `120ms` exit, `0px` sibling / `14px` hierarchical travel).
-- **Global Theme Studio & Rich File Iconography**: Added `GlobalThemeStudio` for real-time canvas/accent switching across all pages and integrated `@react-symbols/icons` file-type iconography into `ToneTreeView`, `ToneFileDropzone`, and AI workbench components.
-- **RFC 2119 MCP Compliance Auditor**: Upgraded `audit_ui_compliance` (`packages/core/src/audit.ts`) to inspect banned fonts (`Cal Sans`, Songti/Serif), heavy font weight bloat (`800–900`), primitive `--tone-neutral-*` leakage, unguarded `outline-none`, arbitrary giant z-index (`z-[999]+`), and layout glass spam with machine-actionable rule IDs and severity levels.
+- **100% Pure-Static SSG Pipeline (468 Prerendered Routes, Zero Worker / Zero SSR)**: Replaced Cloudflare Worker runtime with build-time static prerendering (`scripts/prerender-static.ts`, `scripts/site-meta.ts`) emitting localized `/en/*`, `/zh/*`, `404.html`, `sitemap.xml`, `robots.txt`, `_headers`, `_redirects`, and static `/packs/tone/*` + `/r/tone/*` assets.
+- **Zero-Drift Token Schema & Modular CSS Architecture**: Consolidated all color, elevation, glass, and geometry tokens into `packages/tokens/src/schema/` (`palettes.ts`, `elevation.ts`, `glass.ts`, `geometry.ts`, `validate.ts`) and modular stylesheets `registry/systems/brands/tone/styles/00-layers.css`–`07-a11y-print.css` generating `tokens.css`, `tailwind-v4.css`, `shadcn-theme.css`, W3C DTCG `tokens.json`, Figma Variables, and native bridges (`ToneTokens.swift`, `ToneTheme.kt`, `tone.wxss`).
+- **Framework-Agnostic Web Core, Vue 3 Core Tier, `@tone-ui/sdk` & `@tone-ui/json-render`**:
+  - Layered pure CSS core (`tone.css`, `tone.min.css`) with `.tone-app` bare-HTML gravity floor and nested-card self-healing.
+  - Zero-dependency browser ESM runtimes (`tone-vanilla.js`, `tone-sdk.js`) and standalone visual inspector (`tone-inspector.js`).
+  - Vue 3 Core Tier (`@tone-ui/vue`): 37 SFC adapters implementing `Tone DOM Contract v1` (`/r/tone/contracts.json`), reactive composables with live OKLCH `applyTheme`, and `/r/tone-vue/sdk.json`.
+  - Constrained 26-component Generative UI engine (`@tone-ui/json-render`) with RFC 6902 streaming specs and dual catalogs (`/r/tone/catalog.json`, `/r/tone/a2ui-catalog.json`).
+- **4-Level Progressive Disclosure AI Retrieval & 24-Rule Offline Auditor (`TONE-001`–`TONE-024`)**:
+  - Shipped compact L0–L2 retrieval artifacts (`/r/tone/start.md`, `/r/tone/lite.md`, `/r/tone/slug-index.json`, `/r/tone/api/<slug>.md`, 6 golden recipes, stack & task guides, `/r/tone/retrieval-map.json`) alongside L3 full-source docs.
+  - Upgraded standalone offline `tone.mjs` (`/.well-known/skills/tone-ui/scripts/tone.mjs` + `/skill/install.sh`) with 24 RFC 2119 rules (`TONE-001`–`TONE-024`), `scan`, `fix`, `audit --align --receipt`, `theme`, `init --gate`, and headless `verify`.
+- **Expanded System Specification Hub (5 Groups, 40 Single-Topic Specs) & 188 Live Component Demos**:
+  - Expanded L1 atomic primitives to **110 standalone `ui/*.json` components** (including `TonePageTransition`, `ToneTreeView`, `ToneFileDropzone`, `ToneRichTextEditor`, `ToneWheelPicker`) plus 10 L4 production blocks.
+  - Added real-browser physical rendering gate (`pnpm run verify:visual`) and golden screenshot regression (`pnpm run verify:snapshots`) across Light + Dark × Desktop + Mobile.
+- **Flagship Self-Hosted Bilingual Typography**: Upgraded typography stack to `Instrument Sans` + `Inter v4.1 opsz` + curated flagship CJK presets (**MiSans VF** default, switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, or **System Native**) + `IBM Plex Mono`, distributed via static `/r/tone/fonts*.json` presets.
+- **Three-Tier Information Density, Breakpoints & Apple G² Brand Kit**: Added `[data-tone-density="compact"|"default"|"spacious"]`, `--tone-bp-sm..2xl`, `[data-tone-font-size="13"|"14"|"15"|"16"]`, and the letter-agnostic Apple G² Brand House emblem kit.
 
 ### Changed
 
-- **Radix Sand × Flexoki 90/9/1 Palette**: Grounded neutral ground in Radix Sand 14-step (`#fdfdfc` Light / `#111110` Dark) with 6 calibrated Flexoki ink accents + OKLCH custom HEX derivation.
-- **Locked Apple G² 5-Step Radii**: Unified all rectangular surfaces to `superellipse(1.75)` and `6 / 10 / 16 / 22 / 9999px` concentric radii, removing redundant radius/tint knobs.
-- **Aligned Documentation**: Synchronized `README.md`, `DESIGN.md`, `SKILL.md`, and `pack.json` to the v12.0 Brand House specification.
+- **Radix Sand × Pure Ink Monochrome 90/9/1 Default**: Calibrated warm alabaster light ground (`#F7F7F5` lifting `#FFFFFF` cards) and warm obsidian dark ground (`#111110` lifting `#191918` / `#222220`) with Pure Ink Monochrome (`obsidian`) default accent (`#1A1A17` / `#EEEEEC`, AAA `>= 16:1`) plus 5 curated color presets and OKLCH custom derivation.
+- **3-Primitive Overlay-Only Glass Law**: Retired Tier 2 `.tone-glass-vessel` and non-overlay glass variants; strictly scoped glass to `.tone-glass-bar`, `.tone-glass-floating`, and `.tone-glass-pill-active`.
+- **Iconic 1.5px Stroke Charter & 6-Variant Button Ceiling**: Replaced status dots and pastel notice washes with 1.5px optical linear icons and warm-sand neutral paper; locked `ToneButton` to `primary | secondary | ghost | destructive | link | accent`.
+- **Unified Registry CSS Targets (`src/styles/*`)**: Aligned React (`base.json`, `fonts*.json`, `theme.json`, `themes/*.json`) and Vue (`tone-vue/base.json`) stylesheet targets to `src/styles/` and redirected legacy `/packs/tone/native/*` paths to canonical `/r/tone/native/*`.

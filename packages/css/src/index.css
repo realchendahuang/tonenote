@@ -2,6 +2,7 @@
  * Tone UI · Framework-Agnostic Pure CSS Core (@tone-ui/css)
  * Cascade Order: tone.tokens < tone.base < tone.components < tone.utilities
  * Zero JavaScript runtime required. Compatible with Tailwind CSS v4 & plain CSS.
+ * Tailwind CSS v4 integration: `@import "@tone-ui/css" layer(components);`
  * ========================================================================== */
 
 @layer tone.tokens, tone.base, tone.components, tone.utilities;
@@ -15,3 +16,4 @@
 @import "./components/typography.css" layer(tone.components);
 @import "./components/overlays.css" layer(tone.components);
 @import "./components/interactive.css" layer(tone.components);
+@import "./components/auto-floor.css";

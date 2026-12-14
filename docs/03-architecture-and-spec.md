@@ -1,5 +1,8 @@
 # ToneNote V4 核心架构、Context Pack 规范与工程实现
 
+> [!NOTE]
+> **历史归档文档（Archival）**：本文记录 V4 时期（211 套图鉴 + 边缘 Worker）的早期架构设计，已被 Tone UI v12.0 纯静态零漂移架构取代。现行架构请查阅 [docs/08-zero-drift-architecture.md](./08-zero-drift-architecture.md) 与 [docs/07-framework-agnostic-architecture.md](./07-framework-agnostic-architecture.md)。
+
 > 核心原则：**Content-as-Code & Single Source of Truth（单一真源）。网站预览实时运行的 React + Tailwind 源码，与交付给 AI Coding Agent、shadcn Registry 及跨端原生平台的设计上下文 100% 同源。**
 
 ---

@@ -5,7 +5,13 @@ import * as React from "react";
 import { toneCn } from "../cn";
 import { type ToneLocale, triggerToneSound } from "../format";
 import { resolveToneTransition, TONE_PRESS, TONE_SPRING_SNAPPY } from "../motion-tokens";
-import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "../runtime";
+import {
+  mergeRefs,
+  triggerToneHaptic,
+  useToneLocale,
+  useToneMotionMode,
+  useTonePillScrub,
+} from "../runtime";
 
 export interface ToneSegmentedOption<T extends string> {
   value: T;
@@ -21,12 +27,7 @@ export function ToneSegmentedControl<T extends string>({
   defaultValue,
   onChange,
   size = "sm",
-  surface = "glass",
-  appearance = "surface",
-  rounded,
   fullWidth = false,
-  frost: _frost,
-  glassTone: _glassTone = "auto",
   haptic = true,
   sound = true,
   ariaLabel,
@@ -40,16 +41,7 @@ export function ToneSegmentedControl<T extends string>({
   defaultValue?: T;
   onChange?: (value: T) => void;
   size?: "sm" | "md";
-  /** @deprecated Retained as a no-op for backward compatibility. */
-  surface?: "default" | "glass";
-  appearance?: "surface" | "solid";
-  /** Corner geometry: concentric continuous corners (`default`) or full pill (`pill`). */
-  rounded?: "default" | "pill";
   fullWidth?: boolean;
-  /** @deprecated Retained as a no-op for backward compatibility. */
-  frost?: number;
-  /** @deprecated Retained as a no-op for backward compatibility. */
-  glassTone?: "auto" | "light" | "dark";
   haptic?: boolean;
   sound?: boolean;
   ariaLabel?: string;
@@ -57,23 +49,13 @@ export function ToneSegmentedControl<T extends string>({
   locale?: ToneLocale;
   className?: string;
 }) {
-  void _frost;
-  void _glassTone;
-  void surface;
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const resolvedAriaLabel = ariaLabelAttr ?? ariaLabel ?? (isZh ? "分段控制" : "Segmented control");
   const segId = React.useId();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
-  const isSolid = appearance === "solid";
-  const isPill = rounded === "pill";
-  const trackRadiusClass = isPill
-    ? "rounded-[var(--tone-radius-pill)]"
-    : "rounded-[var(--tone-radius-md)]";
-  const itemRadiusClass = isPill
-    ? "rounded-[var(--tone-radius-pill)]"
-    : "rounded-[var(--tone-radius-sm)]";
+  const pillRadiusClass = "rounded-[var(--tone-radius-pill)]";
 
   const isControlled = controlledValue !== undefined;
   const [uncontrolledValue, setUncontrolledValue] = React.useState<T | undefined>(
@@ -83,7 +65,11 @@ export function ToneSegmentedControl<T extends string>({
 
   const [hoveredVal, setHoveredVal] = React.useState<string | null>(null);
   const [pressedVal, setPressedVal] = React.useState<string | null>(null);
+
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const triggerBloomRef = React.useRef<() => void>(() => {});
+
   React.useEffect(() => {
     if (pressedVal === null) return;
     const clear = () => setPressedVal(null);
@@ -94,19 +80,39 @@ export function ToneSegmentedControl<T extends string>({
       window.removeEventListener("pointercancel", clear);
     };
   }, [pressedVal]);
-  const selectValue = (nextVal: T) => {
-    if (nextVal !== value) {
+
+  const selectValue = React.useCallback(
+    (nextVal: T, withBloom = true) => {
+      if (nextVal === value) return;
       if (haptic) triggerToneHaptic("selection");
       if (sound) triggerToneSound("tick");
-    }
-    if (!isControlled) setUncontrolledValue(nextVal);
-    onChange?.(nextVal);
-  };
+      if (withBloom) triggerBloomRef.current();
+      if (!isControlled) setUncontrolledValue(nextVal);
+      onChange?.(nextVal);
+    },
+    [haptic, isControlled, onChange, sound, value]
+  );
+
+  const scrub = useTonePillScrub<T>({
+    items: options,
+    activeValue: value,
+    enabled: !reduced,
+    hostRef,
+    itemRefs: tabRefs,
+    onSelect: (next) => selectValue(next, false),
+    glintSelector: "[data-tone-glass-highlight]",
+    thresholdPx: 6,
+    glideBloomMs: 220,
+    glideReleaseMs: 160,
+    scaleMode: "flat",
+  });
+  triggerBloomRef.current = scrub.triggerGlideBloom;
+
   const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
   const padClass =
     size === "sm"
-      ? "h-[calc(var(--tone-control-h-sm)-8px)] px-3 text-[length:var(--tone-text-sm)]"
-      : "h-[calc(var(--tone-control-h-md)-8px)] px-3.5 text-[length:var(--tone-text-caption)]";
+      ? "h-[var(--tone-control-h-sm)] px-3.5 text-[length:var(--tone-text-sm)]"
+      : "h-[var(--tone-control-h-md)] px-4 text-[length:var(--tone-text-caption)]";
 
   const enabledIndices = options.map((o, i) => (o.disabled ? -1 : i)).filter((i) => i >= 0);
 
@@ -139,7 +145,7 @@ export function ToneSegmentedControl<T extends string>({
 
   const radioButtons = options.map((opt, idx) => {
     const active = opt.value === value;
-    const hovered = hoveredVal === opt.value && !active && !opt.disabled;
+    const hovered = hoveredVal === opt.value && !active && !opt.disabled && !scrub.isScrubbing;
     const isFocusable = active || (!hasActive && idx === firstEnabledIdx);
     return (
       <button
@@ -156,20 +162,23 @@ export function ToneSegmentedControl<T extends string>({
           if (!opt.disabled) setHoveredVal(opt.value);
         }}
         onPointerDown={(e) => {
-          if (!opt.disabled && e.button === 0) setPressedVal(opt.value);
+          if (opt.disabled || e.button !== 0) return;
+          setPressedVal(opt.value);
+          if (!reduced) {
+            scrub.startScrub(e, e.currentTarget);
+          }
         }}
         onKeyDown={(e) => handleKeyDown(e, idx)}
         onClick={() => {
+          if (scrub.shouldSuppressClick()) return;
           if (!opt.disabled) selectValue(opt.value);
         }}
         className={toneCn(
-          "tone-focus relative inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-          itemRadiusClass,
+          "tone-focus relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+          pillRadiusClass,
           fullWidth && "min-w-0 flex-1",
           active
-            ? isSolid
-              ? "text-[var(--tone-ink-on-primary)]"
-              : "text-[var(--tone-ink)]"
+            ? "text-[var(--tone-ink)]"
             : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
           opt.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           padClass
@@ -182,24 +191,24 @@ export function ToneSegmentedControl<T extends string>({
             transition={springTx}
             className={toneCn(
               "pointer-events-none absolute inset-0 bg-[var(--tone-bg-hover)]",
-              itemRadiusClass
+              pillRadiusClass
             )}
           />
         )}
-        {active && (
+        {active && !scrub.isScrubbing && (
           <motion.span
             layoutId={`${segId}-active`}
             layoutDependency={value}
+            animate={
+              !reduced && scrub.gliding ? { scaleX: 1.06, scaleY: 1.12 } : { scaleX: 1, scaleY: 1 }
+            }
             transition={springTx}
-            data-glass-highlight=""
             data-tone-glass-highlight=""
+            data-gliding={!reduced && scrub.gliding ? "true" : undefined}
             aria-hidden="true"
             className={toneCn(
-              "pointer-events-none absolute inset-0",
-              itemRadiusClass,
-              isSolid
-                ? "bg-[var(--tone-primary)] shadow-[var(--tone-shadow-xs)]"
-                : "tone-glass-pill-active bg-[var(--tone-control-thumb)]"
+              "tone-glass-pill-active pointer-events-none absolute inset-0",
+              pillRadiusClass
             )}
           />
         )}
@@ -216,7 +225,22 @@ export function ToneSegmentedControl<T extends string>({
           )}
         >
           {opt.icon}
-          <span>{opt.label}</span>
+          <span className="inline-grid">
+            <span
+              aria-hidden="true"
+              className="invisible col-start-1 row-start-1 font-semibold select-none"
+            >
+              {opt.label}
+            </span>
+            <span
+              className={toneCn(
+                "col-start-1 row-start-1",
+                active ? "font-semibold" : "font-medium"
+              )}
+            >
+              {opt.label}
+            </span>
+          </span>
         </span>
       </button>
     );
@@ -225,19 +249,39 @@ export function ToneSegmentedControl<T extends string>({
   return (
     <LayoutGroup id={segId}>
       <div
-        ref={ref}
+        ref={mergeRefs(hostRef, ref)}
         role="radiogroup"
         aria-label={resolvedAriaLabel}
         data-tone-glass-host=""
-        onMouseLeave={() => setHoveredVal(null)}
+        data-tone-glass-gliding={!reduced && scrub.gliding ? "true" : undefined}
+        onPointerMove={(e) => {
+          if (e.pointerType === "mouse") scrub.updateGlint(e.clientX, e.clientY, "0.75");
+        }}
+        onPointerLeave={() => {
+          setHoveredVal(null);
+          scrub.clearGlint();
+        }}
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "relative max-w-full items-center gap-0.5 overflow-visible bg-[var(--tone-control-track)] p-1 select-none",
-          trackRadiusClass,
+          "relative isolate max-w-full touch-pan-y items-center gap-1 overflow-visible bg-transparent py-0.5 select-none",
+          pillRadiusClass,
           fullWidth ? "flex w-full" : "inline-flex",
           className
         )}
       >
+        {scrub.isScrubbing && (
+          <span
+            ref={scrub.scrubPillRef}
+            data-tone-glass-highlight=""
+            data-gliding="true"
+            aria-hidden="true"
+            style={scrub.initialScrubStyle}
+            className={toneCn(
+              "tone-glass-pill-active pointer-events-none absolute inset-y-0.5 left-0 z-30",
+              pillRadiusClass
+            )}
+          />
+        )}
         {radioButtons}
       </div>
     </LayoutGroup>

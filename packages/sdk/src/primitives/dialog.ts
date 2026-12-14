@@ -436,7 +436,7 @@ export const ToneDialogPrimitive = defineTonePrimitive<
       "aria-describedby": `${id}-description`,
       "data-state": state.open ? "open" : "closed",
       "data-approval-status": state.approvalStatus,
-      "data-tone-glass": "modal",
+      "data-tone-glass": "floating",
       hidden: !state.open,
       ref: (el) => {
         api.focusTrap.setContainer(el);
@@ -470,7 +470,7 @@ export const ToneDialogPrimitive = defineTonePrimitive<
     reject: ({ state, options, api }) => ({
       type: "button",
       className: "tone-btn tone-pressable",
-      "data-variant": "danger",
+      "data-variant": "destructive",
       "data-action": "reject",
       disabled: state.pendingCount === 0,
       textContent: options.rejectLabel,

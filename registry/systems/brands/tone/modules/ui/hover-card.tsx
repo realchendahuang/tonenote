@@ -3,8 +3,8 @@
 import { PreviewCard as BasePreviewCard } from "@base-ui/react/preview-card";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { useToneBasePortal } from "../portal";
-import { ToneGlassSurfaceContext } from "../runtime";
+import { useModalStack, useToneBasePortal } from "../portal";
+import { ToneGlassSurfaceProvider } from "../runtime";
 
 /**
  * 9. ToneHoverCard — Rich hover preview card backed by `@base-ui/react/preview-card`.
@@ -14,7 +14,7 @@ export function ToneHoverCard({
   children,
   side = "bottom",
   align = "start",
-  sideOffset = 8,
+  sideOffset = 6,
   delay = 160,
   closeDelay = 140,
   open,
@@ -34,11 +34,21 @@ export function ToneHoverCard({
 }) {
   const portal = useToneBasePortal();
   const triggerEl = React.isValidElement(trigger) ? trigger : null;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const isControlled = open !== undefined;
+  const resolvedOpen = isControlled ? open : uncontrolledOpen;
+  const { zIndex } = useModalStack(resolvedOpen, undefined, "floating");
 
   return (
-    <span className="inline-flex">
+    <span className="contents">
       <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
-      <BasePreviewCard.Root open={open} onOpenChange={(next) => onOpenChange?.(next)}>
+      <BasePreviewCard.Root
+        open={isControlled ? open : undefined}
+        onOpenChange={(next) => {
+          if (!isControlled) setUncontrolledOpen(next);
+          onOpenChange?.(next);
+        }}
+      >
         {triggerEl ? (
           <BasePreviewCard.Trigger delay={delay} closeDelay={closeDelay} render={triggerEl} />
         ) : (
@@ -53,7 +63,6 @@ export function ToneHoverCard({
         <BasePreviewCard.Portal container={portal.container}>
           <div
             data-tone-portal-layer="true"
-            data-tone-glass-skip=""
             {...portal.attrs}
             className={portal.className || undefined}
             style={{
@@ -66,25 +75,27 @@ export function ToneHoverCard({
               align={align}
               sideOffset={sideOffset}
               collisionPadding={8}
-              data-tone-glass-skip=""
-              style={{ zIndex: "var(--tone-z-popover, 60)" }}
+              style={{ zIndex }}
             >
               <BasePreviewCard.Popup
-                data-tone-glass-skip=""
+                data-tone-floating-popup="true"
                 data-tone-glass-host=""
-                data-tone-glass-shadow="css"
-                data-tone-glass-preset="dialog"
                 data-tone-glass-surface="true"
-                style={{ fontFamily: "var(--tone-font-sans)" }}
+                style={
+                  {
+                    fontFamily: "var(--tone-font-sans)",
+                    "--tone-parent-radius": "16px",
+                    "--tone-parent-pad": "6px",
+                    "--tone-radius-concentric": "10px",
+                  } as React.CSSProperties
+                }
                 className={toneCn(
-                  "tone-glass-floating tone-popup-motion relative w-64 overflow-visible rounded-[var(--tone-radius-lg)] border p-4 text-[var(--tone-ink)] outline-none",
+                  "tone-glass-floating tone-popup-motion relative w-64 overflow-visible rounded-[var(--tone-radius-lg)] border p-4 text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
                   className
                 )}
               >
                 <div className="relative z-10">
-                  <ToneGlassSurfaceContext.Provider value={true}>
-                    {children}
-                  </ToneGlassSurfaceContext.Provider>
+                  <ToneGlassSurfaceProvider tier="floating">{children}</ToneGlassSurfaceProvider>
                 </div>
               </BasePreviewCard.Popup>
             </BasePreviewCard.Positioner>

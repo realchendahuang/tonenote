@@ -65,9 +65,10 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
   },
   {
     id: "TONE-007",
-    level: "SHOULD",
+    level: "MUST",
     pattern: "layout-glass-spam",
-    summary: "Reserve backdrop-blur / ToneGlass strictly for floating overlays",
+    summary:
+      'Reserve glass strictly for floating overlays (.tone-glass-bar / .tone-glass-floating / .tone-glass-pill-active); ban layout-card glass, .tone-glass-vessel, tier="vessel", preset="card", and raw backdrop-blur outside overlays',
   },
   {
     id: "TONE-008",
@@ -132,14 +133,78 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
     pattern: "undefined-tone-var",
     summary: "Detect hallucinated or undefined var(--tone-*) references not declared in tokens.css",
   },
+  {
+    id: "TONE-018",
+    level: "SHOULD",
+    pattern: "tailwind-default-geometry",
+    summary:
+      "Replace raw Tailwind default radii (rounded-md..3xl) and shadows (shadow-xs..2xl) with --tone-radius-* / --tone-shadow-* tokens",
+  },
+  {
+    id: "TONE-019",
+    level: "SHOULD",
+    pattern: "styled-raw-native-control",
+    summary:
+      "Adopt Tone* components or .tone-* contract classes instead of heavily hand-styled raw native <button>/<input>/<select>/<textarea>",
+  },
+  {
+    id: "TONE-020",
+    level: "SHOULD",
+    pattern: "nested-border-wireframe",
+    summary:
+      "Eliminate nested bordered rounded containers (border-in-border wireframe cards) in favor of recessed surface hierarchy",
+  },
+  {
+    id: "TONE-021",
+    level: "MUST",
+    pattern: "banned-hodgepodge-variant",
+    summary:
+      "Ban retired multi-skin variants and backdoor props across Button, Card, Badge, Accordion, Tabs/Segmented/ToggleGroup/Toolbar, Input/Select, Glass, and Dialog/Popover",
+  },
+  {
+    id: "TONE-022",
+    level: "MUST",
+    pattern: "no-primitive-skin-hack",
+    summary:
+      "Ban deep [data-slot]/[role] skin override selectors, consumer-side hand-rolled .tone-glass-pill-active fake switchers on <button>, and manual gray-track/solid-block role=tablist switchers",
+  },
+  {
+    id: "TONE-023",
+    level: "MUST",
+    pattern: "no-neon-glow-or-inline-blur",
+    summary:
+      "Ban neon colored drop-shadow(0 0 ...) glows and inline backdropFilter/WebkitBackdropFilter double-blur hacks",
+  },
+  {
+    id: "TONE-024",
+    level: "MUST",
+    pattern: "no-pastel-status-or-dot-slop",
+    summary:
+      "Ban pastel status boxes (--tone-*-soft + --tone-*-border on inline tags/badges/notices), retired .tone-badge-dot / <ToneBadge dot>, pulsing status dots, and Sparkles/Wand2 AI tropes; use 1.5px optical linear micro-icons",
+  },
 ] as const;
+
+export type AuditComplianceMode = "standard" | "align";
 
 export interface AuditBrandRulesInput {
   slug: string;
   css?: string;
   code?: string;
+  /** Optional relative or absolute file path for context-aware checks (e.g. primitive internals vs consumer code). */
+  filePath?: string;
   /** Optional declared CSS custom property set (e.g. from tokens.css) to enable TONE-017 undefined var(--tone-*) checks. */
   declaredVars?: ReadonlySet<string>;
+  /**
+   * Audit strictness mode:
+   * - `"standard"` (default): evaluates `TONE-001`..`TONE-017` and `TONE-021`..`TONE-024` (`MUST` structural locks).
+   * - `"align"`: enforces all 24 rules, escalating `TONE-018`..`TONE-020` to `MUST`.
+   */
+  mode?: AuditComplianceMode;
+  /**
+   * When `true` in `"standard"` mode, also evaluates `TONE-018`..`TONE-020` as `SHOULD` advisories.
+   * Always enabled (at `MUST` severity) when `mode === "align"`.
+   */
+  includeAlignmentRules?: boolean;
 }
 
 export interface AuditBrandRulesResult {
@@ -175,6 +240,8 @@ const RUNTIME_CSS_VARS_ALLOWLIST = new Set([
   "--drawer-snap-point-offset",
   "--tone-keyboard-inset",
   "--tone-radius-concentric",
+  "--tone-page-max-w",
+  "--tone-stack-gap",
 ]);
 
 /**
@@ -371,8 +438,405 @@ function findClassNameExpressions(source: string): LocatedSpan[] {
 interface JsTagStylingBlock {
   tagName: string;
   text: string;
+  rawTag: string;
   index: number;
   endIndex: number;
+}
+
+interface JsTagAttribute {
+  name: string;
+  normalizedName: string;
+  rawValue: string;
+  stringValue?: string;
+  isBooleanShorthand: boolean;
+  index: number;
+}
+
+interface JsOpeningTag {
+  tagName: string;
+  attrs: JsTagAttribute[];
+  rawTag: string;
+  index: number;
+  endIndex: number;
+}
+
+function normalizeJsxAttrName(name: string): string {
+  if (name.startsWith("v-bind:")) return name.slice("v-bind:".length);
+  if (name.startsWith(":")) return name.slice(1);
+  return name;
+}
+
+/**
+ * Extracts JSX/Vue/HTML opening tags together with their top-level attributes only
+ * (ignoring attributes inside nested JSX elements passed via prop expressions).
+ */
+function extractJsxOpeningTags(source: string): JsOpeningTag[] {
+  const results: JsOpeningTag[] = [];
+  const startRe = /<([A-Za-z][A-Za-z0-9._-]*)(?=[\s/>])/g;
+  const len = source.length;
+  let m: RegExpExecArray | null;
+
+  while ((m = startRe.exec(source)) !== null) {
+    // Ignore TypeScript generics (`Array<Foo>`, `useState<string>`) and comparisons (`a<b`)
+    const prevChar = m.index > 0 ? source[m.index - 1]! : "";
+    if (/[A-Za-z0-9_$\])]/.test(prevChar)) continue;
+
+    const tagName = m[1]!;
+    let i = m.index + m[0].length;
+    const attrs: JsTagAttribute[] = [];
+    let closed = false;
+    let aborted = false;
+
+    while (i < len) {
+      while (i < len && /\s/.test(source[i]!)) i++;
+      if (i >= len) break;
+
+      const ch = source[i]!;
+      if (ch === ">") {
+        i++;
+        closed = true;
+        break;
+      }
+      if (ch === "/" && source[i + 1] === ">") {
+        i += 2;
+        closed = true;
+        break;
+      }
+
+      // JSX spread `{...props}`
+      if (ch === "{") {
+        i++;
+        let depth = 1;
+        let q: '"' | "'" | "`" | null = null;
+        while (i < len && depth > 0) {
+          const c = source[i]!;
+          if (q) {
+            if (c === "\\" && i + 1 < len) {
+              i += 2;
+              continue;
+            }
+            if (c === q) q = null;
+          } else if (c === '"' || c === "'" || c === "`") {
+            q = c;
+          } else if (c === "{") {
+            depth++;
+          } else if (c === "}") {
+            depth--;
+          }
+          i++;
+        }
+        continue;
+      }
+
+      const nameMatch = /^[A-Za-z_:@#][A-Za-z0-9_.:-]*/.exec(source.slice(i));
+      if (!nameMatch) {
+        aborted = true;
+        break;
+      }
+
+      const attrStart = i;
+      const attrName = nameMatch[0];
+      const normalizedName = normalizeJsxAttrName(attrName);
+      i += attrName.length;
+
+      let ws = i;
+      while (ws < len && /\s/.test(source[ws]!)) ws++;
+
+      if (source[ws] !== "=") {
+        attrs.push({
+          name: attrName,
+          normalizedName,
+          rawValue: "true",
+          isBooleanShorthand: true,
+          index: attrStart,
+        });
+        i = ws;
+        continue;
+      }
+
+      i = ws + 1;
+      while (i < len && /\s/.test(source[i]!)) i++;
+      if (i >= len) {
+        aborted = true;
+        break;
+      }
+
+      const valStart = i;
+      const first = source[i]!;
+      if (first === '"' || first === "'") {
+        i++;
+        while (i < len) {
+          if (source[i] === "\\" && i + 1 < len) {
+            i += 2;
+            continue;
+          }
+          if (source[i] === first) {
+            i++;
+            break;
+          }
+          i++;
+        }
+        const rawValue = source.slice(valStart, i);
+        attrs.push({
+          name: attrName,
+          normalizedName,
+          rawValue,
+          stringValue: rawValue.slice(1, -1),
+          isBooleanShorthand: false,
+          index: attrStart,
+        });
+        continue;
+      }
+
+      if (first === "{") {
+        i++;
+        let depth = 1;
+        let q: '"' | "'" | "`" | null = null;
+        while (i < len && depth > 0) {
+          const c = source[i]!;
+          if (q) {
+            if (c === "\\" && i + 1 < len) {
+              i += 2;
+              continue;
+            }
+            if (c === q) q = null;
+          } else if (c === '"' || c === "'" || c === "`") {
+            q = c;
+          } else if (c === "{") {
+            depth++;
+          } else if (c === "}") {
+            depth--;
+          }
+          i++;
+        }
+        const rawValue = source.slice(valStart, i);
+        const simpleStr = /^\{\s*(["'`])([^"'`\\$]*)\1\s*\}$/.exec(rawValue);
+        attrs.push({
+          name: attrName,
+          normalizedName,
+          rawValue,
+          ...(simpleStr ? { stringValue: simpleStr[2]! } : {}),
+          isBooleanShorthand: false,
+          index: attrStart,
+        });
+        continue;
+      }
+
+      const unquoted = /^[^\s"'=<>`]+/.exec(source.slice(i));
+      if (!unquoted) {
+        aborted = true;
+        break;
+      }
+      i += unquoted[0].length;
+      attrs.push({
+        name: attrName,
+        normalizedName,
+        rawValue: unquoted[0],
+        stringValue: unquoted[0],
+        isBooleanShorthand: false,
+        index: attrStart,
+      });
+    }
+
+    if (closed && !aborted) {
+      results.push({
+        tagName,
+        attrs,
+        rawTag: source.slice(m.index, i),
+        index: m.index,
+        endIndex: i,
+      });
+    }
+  }
+
+  return results;
+}
+
+/**
+ * Checks whether an attribute value matches one of `banned`, supporting static string
+ * literals (`variant="outline"`), simple JSX expressions (`variant={"outline"}`),
+ * Vue bindings (`:variant="'outline'"`), and ternary branches (`variant={ok ? "primary" : "glass"}`)
+ * while ignoring comparison operands (`mode === "glass" ? "primary" : "secondary"`).
+ */
+function findBannedAttrValue(attr: JsTagAttribute, banned: ReadonlySet<string>): string | null {
+  const isVueBound = attr.name.startsWith(":") || attr.name.startsWith("v-bind:");
+  if (attr.stringValue !== undefined) {
+    if (banned.has(attr.stringValue)) return attr.stringValue;
+    if (!isVueBound) return null;
+  }
+
+  const exprBody =
+    attr.stringValue !== undefined
+      ? attr.stringValue
+      : attr.rawValue.startsWith("{") && attr.rawValue.endsWith("}")
+        ? attr.rawValue.slice(1, -1)
+        : attr.rawValue;
+
+  const litRe = /(["'`])([^"'`\\$]*)\1/g;
+  let m: RegExpExecArray | null;
+  while ((m = litRe.exec(exprBody)) !== null) {
+    const val = m[2]!;
+    if (!banned.has(val)) continue;
+    const before = exprBody.slice(0, m.index).trimEnd();
+    if (/(?:===|!==|==|!=|\.includes\s*\(|\.indexOf\s*\()$/.test(before)) continue;
+    return val;
+  }
+
+  return null;
+}
+
+/**
+ * Returns the full source slice of a JSX/HTML element from its opening tag through its
+ * matching closing tag (or just `rawTag` when self-closing), bounded for safety.
+ */
+function extractJsxElementSubtree(source: string, openTag: JsOpeningTag): string {
+  if (/\/\s*>$/.test(openTag.rawTag) || VOID_HTML_TAGS.has(openTag.tagName.toLowerCase())) {
+    return openTag.rawTag;
+  }
+  const escaped = openTag.tagName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tagTokenRe = new RegExp(`<(/?)${escaped}(?=[\\s/>])`, "g");
+  const maxEnd = Math.min(source.length, openTag.endIndex + 12_000);
+  const windowText = source.slice(openTag.endIndex, maxEnd);
+  let depth = 1;
+  let m: RegExpExecArray | null;
+  while ((m = tagTokenRe.exec(windowText)) !== null) {
+    const isClose = m[1] === "/";
+    if (isClose) {
+      const closeEnd = windowText.indexOf(">", m.index + m[0].length);
+      if (closeEnd === -1) break;
+      depth--;
+      if (depth === 0) {
+        return source.slice(openTag.index, openTag.endIndex + closeEnd + 1);
+      }
+      tagTokenRe.lastIndex = closeEnd + 1;
+    } else {
+      // Find end of nested opening tag to check if self-closing
+      let j = m.index + m[0].length;
+      let braceDepth = 0;
+      let quote: '"' | "'" | "`" | null = null;
+      while (j < windowText.length) {
+        const ch = windowText[j]!;
+        if (quote) {
+          if (ch === "\\" && j + 1 < windowText.length) {
+            j += 2;
+            continue;
+          }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === "'" || ch === "`") {
+          quote = ch;
+        } else if (ch === "{") {
+          braceDepth++;
+        } else if (ch === "}") {
+          if (braceDepth > 0) braceDepth--;
+        } else if (ch === ">" && braceDepth === 0) {
+          break;
+        }
+        j++;
+      }
+      const nestedRaw = windowText.slice(m.index, j + 1);
+      if (!/\/\s*>$/.test(nestedRaw)) {
+        depth++;
+      }
+      tagTokenRe.lastIndex = j + 1;
+    }
+  }
+  return openTag.rawTag;
+}
+
+const OVERLAY_GLASS_COMPONENTS = new Set([
+  "ToneGlass",
+  "ToneDialog",
+  "TonePopover",
+  "ToneSheet",
+  "ToneDrawer",
+  "ToneCommandDialog",
+  "ToneTooltip",
+  "ToneHoverCard",
+  "ToneDropdownMenu",
+  "ToneContextMenu",
+  "ToneMenubar",
+  "ToneFloatingBar",
+  "ToneToaster",
+  "ToneMobileHeader",
+  "ToneBottomTabBar",
+  "ToneFloatingDock",
+  "ToneScrollHeader",
+]);
+
+const BANNED_BUTTON_TAGS = new Set(["ToneButton", "ToneSplitButton", "ToneStatefulButton"]);
+const BANNED_BUTTON_VARIANTS = new Set([
+  "outline",
+  "soft",
+  "soft-accent",
+  "soft-danger",
+  "glass",
+  "seal",
+  "danger",
+]);
+const BANNED_CARD_VARIANTS = new Set(["glass", "soft", "outline"]);
+const BANNED_BADGE_TONES = new Set(["default", "secondary", "outline", "seal", "danger"]);
+const BANNED_ACCORDION_VARIANTS = new Set(["glass", "cards", "bordered"]);
+const SWITCHER_FAMILY_TAGS = new Set([
+  "ToneTabs",
+  "ToneSegmentedControl",
+  "ToneToggleGroup",
+  "ToneToolbar",
+]);
+const BANNED_SWITCHER_APPEARANCES = new Set(["solid"]);
+const BANNED_SWITCHER_VARIANTS = new Set(["underline", "line"]);
+const BANNED_SWITCHER_ROUNDED = new Set(["default"]);
+const FORM_INPUT_FAMILY_TAGS = new Set([
+  "ToneInput",
+  "ToneTextarea",
+  "ToneSelect",
+  "ToneInputGroup",
+]);
+const BANNED_FORM_SURFACES = new Set(["glass", "subtle"]);
+const BANNED_GLASS_TIERS = new Set(["vessel"]);
+const BANNED_GLASS_PRESETS = new Set(["card"]);
+const OVERLAY_SOLID_BACKDOOR_TAGS = new Set(["ToneDialog", "TonePopover"]);
+const BANNED_OVERLAY_SURFACES = new Set(["solid"]);
+const GLASS_ONLY_VALUE = new Set(["glass"]);
+
+const TONE_PRIMITIVE_HEADER_RE = /\/\*\s*@tone-ui-primitive\s*\*\//;
+
+export function hasTonePrimitiveHeader(code?: string): boolean {
+  return Boolean(code && TONE_PRIMITIVE_HEADER_RE.test(code));
+}
+
+function isTonePrimitiveImplementationPath(filePath?: string, rawCode?: string): boolean {
+  if (hasTonePrimitiveHeader(rawCode)) return true;
+  if (!filePath) return false;
+  const norm = filePath.replace(/\\/g, "/");
+  return (
+    /(?:^|\/)registry\/systems\/brands\/tone\/modules\/ui\/[^/]+\.tsx?$/.test(norm) ||
+    /(?:^|\/)registry\/systems\/brands\/tone\/modules\/(?:mobile|shells|glass)\.tsx?$/.test(norm) ||
+    /(?:^|\/)packages\/vue\/src\/components\/[^/]+\.vue$/.test(norm) ||
+    /(?:^|\/)packages\/css\/src\/components\/[^/]+\.css$/.test(norm)
+  );
+}
+
+export interface RawStyledControlHit {
+  tag: "button" | "input" | "select" | "textarea";
+  line: number;
+  snippet: string;
+  inputType?: string;
+}
+
+export interface NestedBorderCardHit {
+  outerTag: string;
+  innerTag: string;
+  line: number;
+  snippet: string;
+}
+
+export interface AlignmentSignalInspection {
+  rawGeometryCount: number;
+  rawGeometryMatches: string[];
+  firstGeometryLine?: number;
+  firstGeometrySnippet?: string;
+  rawStyledControls: RawStyledControlHit[];
+  nestedBorderCards: NestedBorderCardHit[];
 }
 
 /**
@@ -421,6 +885,7 @@ function extractJsxTagStylingBlocks(source: string): JsTagStylingBlock[] {
           results.push({
             tagName,
             text: parts.join(" "),
+            rawTag: source.slice(m.index, i + 1),
             index: m.index,
             endIndex: i + 1,
           });
@@ -595,6 +1060,326 @@ function stripIgnoredComplianceBlocks(input: string): string {
   return out;
 }
 
+const NATIVE_CONTROL_TAGS = new Set(["button", "input", "select", "textarea"]);
+const CARD_CONTAINER_TAGS = new Set([
+  "div",
+  "section",
+  "article",
+  "aside",
+  "main",
+  "form",
+  "li",
+  "ToneCard",
+  "Card",
+]);
+const VOID_HTML_TAGS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+]);
+
+const TW_DEFAULT_GEOMETRY_RE =
+  /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled|group-hover|peer-checked):)*(?:rounded-(?:md|lg|xl|2xl|3xl)|shadow-(?:xs|sm|md|lg|xl|2xl)))(?=$|[\s"'`,;)])/g;
+
+const TONE_CONTROL_CONTRACT_RE =
+  /\btone-(?:btn|button|input|select|textarea|field|control|trigger|chip|tab|pill|switch|checkbox|radio|toggle|menu-item|nav-item|icon-btn)\b/;
+
+function isHeavilyStyledRawNativeControl(block: JsTagStylingBlock): RawStyledControlHit | null {
+  if (!NATIVE_CONTROL_TAGS.has(block.tagName)) return null;
+  const tag = block.tagName as RawStyledControlHit["tag"];
+
+  // Skip internal component definitions (`data-slot=...`) and hidden/sr-only controls
+  if (/\bdata-slot\s*=/.test(block.rawTag)) return null;
+  const inputType =
+    tag === "input"
+      ? /\btype\s*=\s*["']([a-zA-Z0-9_-]+)["']/i.exec(block.rawTag)?.[1]?.toLowerCase()
+      : undefined;
+  if (inputType === "hidden") return null;
+  if (/(?:^|[\s"'`])(?:sr-only|hidden)(?=$|[\s"'`])/.test(block.text)) return null;
+
+  // Skip controls already opting into Tone contract classes or sanctioned low-level trigger contract
+  if (TONE_CONTROL_CONTRACT_RE.test(block.text)) return null;
+  if (/\btone-focus\b/.test(block.text) && /\btone-(?:touch-target|pressable)\b/.test(block.text)) {
+    return null;
+  }
+
+  // Classify resting visual styling categories
+  const hasRestingBg = /(?:^|[\s"'`])bg-(?!transparent\b|none\b)/.test(block.text);
+  const hasRestingBorder =
+    /(?:^|[\s"'`])(?:border(?=$|[\s"'`])|border-(?!(?:0|none|t|r|b|l|x|y|s|e)\b)|ring-(?!(?:0|none)\b))/.test(
+      block.text
+    );
+  const hasRadius = /(?:^|[\s"'`:])rounded(?=$|[\s"'`]|-(?!none\b))/.test(block.text);
+  const hasBoxSizing = /(?:^|[\s"'`:])(?:p[xy]?-(?!0\b)|h-(?!auto\b)|min-h-)/.test(block.text);
+  const hasShadow = /(?:^|[\s"'`:])shadow(?=$|[\s"'`]|-(?!none\b))/.test(block.text);
+  const hasTypography = /(?:^|[\s"'`:])(?:text-|font-)/.test(block.text);
+  const hasInlineBoxStyle =
+    /\bstyle\s*=\s*\{\{[^}]*(?:background|border|padding|borderRadius)\b/i.test(block.text);
+
+  const signalCount =
+    Number(hasRestingBg) +
+    Number(hasRestingBorder) +
+    Number(hasRadius) +
+    Number(hasBoxSizing) +
+    Number(hasShadow) +
+    Number(hasTypography);
+
+  if (tag === "button") {
+    const flagged =
+      (signalCount >= 3 && (hasRestingBg || hasRestingBorder) && (hasBoxSizing || hasRadius)) ||
+      (hasInlineBoxStyle && (hasRestingBg || hasRestingBorder || hasBoxSizing));
+    if (!flagged) return null;
+  } else {
+    // `<input>`, `<select>`, `<textarea>`
+    const flagged = signalCount >= 2 || hasInlineBoxStyle;
+    if (!flagged) return null;
+  }
+
+  return {
+    tag,
+    line: 0,
+    snippet: "",
+    ...(inputType ? { inputType } : {}),
+  };
+}
+
+function isBorderedRoundedCardTag(tagName: string, rawTag: string): boolean {
+  if (!CARD_CONTAINER_TAGS.has(tagName)) return false;
+
+  if (tagName === "ToneCard" || tagName === "Card") {
+    if (
+      /\bvariant\s*=\s*["'](?:subtle|ghost|flat|borderless|plain)["']/i.test(rawTag) ||
+      /\b(?:borderless|border-0|border-none)\b/.test(rawTag)
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  const classSpans = findClassNameExpressions(rawTag);
+  if (classSpans.length === 0) return false;
+  const cls = classSpans.map((s) => s.text).join(" ");
+
+  if (/\btone-card-nested\b/.test(cls) || /\bdata-nested\b/.test(rawTag)) return false;
+  if (/(?:^|[\s"'`])border-(?:0|none)(?=$|[\s"'`])/.test(cls)) return false;
+
+  const hasPerimeterBorder = /(?:^|[\s"'`:])border(?:-[1248])?(?=$|[\s"'`])/.test(cls);
+  const hasBoxRadius = /(?:^|[\s"'`:])rounded-(?:sm|md|lg|xl|2xl|3xl|\[[^\]]+\])(?=$|[\s"'`])/.test(
+    cls
+  );
+
+  return hasPerimeterBorder && hasBoxRadius;
+}
+
+function detectNestedBorderCards(codeClean: string): NestedBorderCardHit[] {
+  const hits: NestedBorderCardHit[] = [];
+  const stack: Array<{ tagName: string; isBorderedCard: boolean }> = [];
+  const len = codeClean.length;
+  let i = 0;
+
+  while (i < len) {
+    const lt = codeClean.indexOf("<", i);
+    if (lt === -1) break;
+
+    // Closing tag `</TagName>` (check BEFORE generic guard since text like `A</div>` precedes `<`)
+    if (codeClean[lt + 1] === "/") {
+      const closeMatch = /^<\/([A-Za-z][A-Za-z0-9._-]*)\s*>/.exec(codeClean.slice(lt));
+      if (closeMatch) {
+        const closeName = closeMatch[1]!;
+        for (let k = stack.length - 1; k >= Math.max(0, stack.length - 12); k--) {
+          if (stack[k]!.tagName === closeName) {
+            stack.length = k;
+            break;
+          }
+        }
+        i = lt + closeMatch[0].length;
+        continue;
+      }
+      i = lt + 2;
+      continue;
+    }
+
+    // Ignore comparisons or TypeScript generics (`Array<Foo>`, `useState<string>`)
+    const prevChar = lt > 0 ? codeClean[lt - 1]! : "";
+    if (/[A-Za-z0-9_$\])]/.test(prevChar)) {
+      i = lt + 1;
+      continue;
+    }
+
+    // Opening tag `<TagName ...>`
+    const openMatch = /^<([A-Za-z][A-Za-z0-9._-]*)(?=[\s/>])/.exec(codeClean.slice(lt));
+    if (!openMatch) {
+      i = lt + 1;
+      continue;
+    }
+
+    const tagName = openMatch[1]!;
+    let j = lt + openMatch[0].length;
+    let braceDepth = 0;
+    let quote: '"' | "'" | "`" | null = null;
+    let foundClose = false;
+
+    while (j < len) {
+      const ch = codeClean[j]!;
+      if (quote) {
+        if (ch === "\\" && j + 1 < len) {
+          j += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      } else if (ch === "{") {
+        braceDepth++;
+      } else if (ch === "}") {
+        if (braceDepth > 0) braceDepth--;
+      } else if (ch === ">" && braceDepth === 0) {
+        foundClose = true;
+        break;
+      }
+      j++;
+    }
+
+    if (!foundClose) {
+      i = lt + 1;
+      continue;
+    }
+
+    const rawTag = codeClean.slice(lt, j + 1);
+    const selfClosing = /\/\s*>$/.test(rawTag) || VOID_HTML_TAGS.has(tagName.toLowerCase());
+
+    if (!selfClosing) {
+      const isCard = isBorderedRoundedCardTag(tagName, rawTag);
+      if (isCard) {
+        // Check direct or shallow (<= 3 levels) bordered-card ancestor
+        const minIdx = Math.max(0, stack.length - 3);
+        for (let k = stack.length - 1; k >= minIdx; k--) {
+          if (stack[k]!.isBorderedCard) {
+            const line = lineNumberAt(codeClean, lt);
+            hits.push({
+              outerTag: stack[k]!.tagName,
+              innerTag: tagName,
+              line,
+              snippet: lineSnippetAt(codeClean, line),
+            });
+            break;
+          }
+        }
+      }
+      stack.push({ tagName, isBorderedCard: isCard });
+    }
+
+    i = j + 1;
+  }
+
+  return hits;
+}
+
+function inspectAlignmentSignalsFromClean(
+  codeClean: string,
+  cssClean: string,
+  classExprs: LocatedSpan[],
+  jsxStylingBlocks: JsTagStylingBlock[]
+): AlignmentSignalInspection {
+  // 1. Raw Tailwind default geometry (radii + shadows)
+  let rawGeometryCount = 0;
+  const rawGeometryMatches: string[] = [];
+  const seenGeom = new Set<string>();
+  let firstGeometryLine: number | undefined;
+  let firstGeometrySnippet: string | undefined;
+
+  for (const expr of classExprs) {
+    TW_DEFAULT_GEOMETRY_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = TW_DEFAULT_GEOMETRY_RE.exec(expr.text)) !== null) {
+      const cls = m[1]!;
+      rawGeometryCount++;
+      if (firstGeometryLine === undefined) {
+        firstGeometryLine = lineNumberAt(codeClean, expr.index + m.index);
+        firstGeometrySnippet = lineSnippetAt(codeClean, firstGeometryLine);
+      }
+      if (!seenGeom.has(cls)) {
+        seenGeom.add(cls);
+        if (rawGeometryMatches.length < 6) rawGeometryMatches.push(cls);
+      }
+    }
+  }
+
+  if (cssClean) {
+    const applyRe = /@apply\s+([^;{}]+);/g;
+    let am: RegExpExecArray | null;
+    while ((am = applyRe.exec(cssClean)) !== null) {
+      TW_DEFAULT_GEOMETRY_RE.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = TW_DEFAULT_GEOMETRY_RE.exec(am[1]!)) !== null) {
+        const cls = m[1]!;
+        rawGeometryCount++;
+        if (firstGeometryLine === undefined) {
+          firstGeometryLine = lineNumberAt(cssClean, am.index + m.index);
+          firstGeometrySnippet = lineSnippetAt(cssClean, firstGeometryLine);
+        }
+        if (!seenGeom.has(cls)) {
+          seenGeom.add(cls);
+          if (rawGeometryMatches.length < 6) rawGeometryMatches.push(cls);
+        }
+      }
+    }
+  }
+
+  // 2. Heavily hand-styled raw native controls (`<button>`, `<input>`, `<select>`, `<textarea>`)
+  const rawStyledControls: RawStyledControlHit[] = [];
+  for (const block of jsxStylingBlocks) {
+    const hit = isHeavilyStyledRawNativeControl(block);
+    if (hit) {
+      const line = lineNumberAt(codeClean, block.index);
+      rawStyledControls.push({
+        ...hit,
+        line,
+        snippet: lineSnippetAt(codeClean, line),
+      });
+    }
+  }
+
+  // 3. Nested bordered rounded card wireframes
+  const nestedBorderCards = codeClean ? detectNestedBorderCards(codeClean) : [];
+
+  return {
+    rawGeometryCount,
+    rawGeometryMatches,
+    ...(firstGeometryLine !== undefined ? { firstGeometryLine } : {}),
+    ...(firstGeometrySnippet ? { firstGeometrySnippet } : {}),
+    rawStyledControls,
+    nestedBorderCards,
+  };
+}
+
+/**
+ * Extracts alignment signals (`TONE-018` raw Tailwind geometry, `TONE-019` heavily
+ * hand-styled raw native controls, `TONE-020` nested border-in-border cards) from
+ * raw code/CSS while honoring comments and `tone-compliance-ignore` directives.
+ */
+export function inspectAlignmentSignals(input: {
+  code?: string;
+  css?: string;
+}): AlignmentSignalInspection {
+  const cssClean = stripComments(stripIgnoredComplianceBlocks(input.css ?? ""));
+  const codeClean = stripComments(stripIgnoredComplianceBlocks(input.code ?? ""));
+  const classExprs = codeClean ? findClassNameExpressions(codeClean) : [];
+  const jsxStylingBlocks = codeClean ? extractJsxTagStylingBlocks(codeClean) : [];
+  return inspectAlignmentSignalsFromClean(codeClean, cssClean, classExprs, jsxStylingBlocks);
+}
+
 /**
  * Evaluates submitted CSS and TSX/JSX/Vue/Svelte/HTML snippets against Tone UI's RFC 2119
  * Brand House design-system redlines (`docs/05-brand-design-system-spec.md`).
@@ -609,6 +1394,12 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
 
   const classExprs = codeClean ? findClassNameExpressions(codeClean) : [];
   const jsxStylingBlocks = codeClean ? extractJsxTagStylingBlocks(codeClean) : [];
+  const jsxOpeningTags = codeClean ? extractJsxOpeningTags(codeClean) : [];
+  const isPrimitiveImpl = isTonePrimitiveImplementationPath(input.filePath, input.code);
+  const isToneTokenDefinitionSheet =
+    Boolean(cssClean) &&
+    ((/--tone-bg\s*:/.test(cssClean) && /--tone-ink\s*:/.test(cssClean)) ||
+      (/@theme\s+inline\b/.test(cssClean) && /--color-tone-bg\s*:/.test(cssClean)));
 
   const pushViolation = (
     ruleId: string,
@@ -718,21 +1509,118 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     );
   }
 
-  // TONE-007 (SHOULD, Tone UI): Warn when raw backdrop-blur is used outside ToneGlass / overlay chrome
-  const rawBackdropBlurRe = /\bbackdrop-blur(?:-[a-z0-9[\]]+)?\b/i;
-  const hasRawBackdropBlur = rawBackdropBlurRe.test(codeClean);
-  const hasOverlayGlassContext =
-    /\bToneGlass\b|\btone-glass\b|dialog|popover|sheet|drawer|command|header|dock|tooltip|toast/i.test(
-      codeClean
-    );
-  if (isTone && hasRawBackdropBlur && !hasOverlayGlassContext) {
-    pushViolation(
-      "TONE-007",
-      "SHOULD",
-      "layout-glass-spam",
-      "SHOULD reserve `backdrop-blur` / `ToneGlass` strictly for floating overlays (headers, docks, popovers, dialogs, command palettes); keep layout cards crisp opaque `--tone-bg-surface`.",
-      locateRegexInSources([codeClean], rawBackdropBlurRe)
-    );
+  // TONE-007 (MUST, Tone UI): Enforce strict Overlay-Only Glass discipline.
+  // Bans layout-card/input/badge/accordion/button glass (`variant="glass"`, `surface="glass"`,
+  // `.tone-glass-vessel`, `<ToneGlass tier="vessel" | preset="card">`), and raw `backdrop-blur`
+  // outside legitimate floating overlay primitives (`.tone-glass-bar` / `.tone-glass-floating` / `.tone-glass-pill-active`).
+  if (isTone) {
+    const glassSpamMatches: string[] = [];
+    const seenGlassSpam = new Set<string>();
+    let firstGlassLine: number | undefined;
+    let firstGlassSnippet: string | undefined;
+
+    const recordGlassSpam = (src: string, index: number, token: string) => {
+      if (firstGlassLine === undefined) {
+        firstGlassLine = lineNumberAt(src, index);
+        firstGlassSnippet = lineSnippetAt(src, firstGlassLine);
+      }
+      if (token && !seenGlassSpam.has(token)) {
+        seenGlassSpam.add(token);
+        if (glassSpamMatches.length < 6) glassSpamMatches.push(token);
+      }
+    };
+
+    // 1. `.tone-glass-vessel` class / selector anywhere in code or non-token CSS
+    //    (ignore CSS custom property names such as `--tone-glass-vessel-*` and official Tone token definition sheets)
+    if (codeClean) {
+      const codeVesselClassRe = /(?<![A-Za-z0-9_-])tone-glass-vessel(?![A-Za-z0-9_-])/g;
+      let m: RegExpExecArray | null;
+      while ((m = codeVesselClassRe.exec(codeClean)) !== null) {
+        recordGlassSpam(codeClean, m.index, m[0]);
+      }
+    }
+    if (cssClean && !isToneTokenDefinitionSheet) {
+      const cssVesselClassRe = /\.tone-glass-vessel(?![A-Za-z0-9_-])/g;
+      let m: RegExpExecArray | null;
+      while ((m = cssVesselClassRe.exec(cssClean)) !== null) {
+        recordGlassSpam(cssClean, m.index, m[0]);
+      }
+    }
+
+    // 2. CSS layout-card / button / badge / input glass variants
+    if (cssClean) {
+      const cssGlassVariantRe =
+        /\.tone-(?:card|btn|badge|input|select|textarea)\[data-(?:variant|surface)\s*=\s*["']glass["']\]/g;
+      let m: RegExpExecArray | null;
+      while ((m = cssGlassVariantRe.exec(cssClean)) !== null) {
+        recordGlassSpam(cssClean, m.index, m[0]);
+      }
+    }
+
+    // 3. JSX/Vue component layout-glass props (`variant="glass"`, `surface="glass"`, `tier="vessel"`, `preset="card"`)
+    for (const tag of jsxOpeningTags) {
+      if (tag.tagName === "ToneGlass") {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "tier") {
+            const bad = findBannedAttrValue(attr, BANNED_GLASS_TIERS);
+            if (bad) recordGlassSpam(codeClean, attr.index, `<ToneGlass tier="${bad}">`);
+          } else if (attr.normalizedName === "preset") {
+            const bad = findBannedAttrValue(attr, BANNED_GLASS_PRESETS);
+            if (bad) recordGlassSpam(codeClean, attr.index, `<ToneGlass preset="${bad}">`);
+          }
+        }
+      } else if (tag.tagName.startsWith("Tone") && !OVERLAY_GLASS_COMPONENTS.has(tag.tagName)) {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "variant" || attr.normalizedName === "surface") {
+            const bad = findBannedAttrValue(attr, GLASS_ONLY_VALUE);
+            if (bad) {
+              recordGlassSpam(
+                codeClean,
+                attr.index,
+                `<${tag.tagName} ${attr.normalizedName}="${bad}">`
+              );
+            }
+          }
+        }
+      }
+    }
+
+    // 4. Raw `backdrop-blur*` outside legitimate overlay chrome
+    if (codeClean) {
+      const rawBackdropBlurRe = /\bbackdrop-blur(?:-[a-z0-9[\]]+)?\b/i;
+      const hasRawBackdropBlur = rawBackdropBlurRe.test(codeClean);
+      const hasLegitOverlayGlassContext =
+        /\bToneGlass\b|\btone-glass-(?:bar|floating|pill-active)\b|dialog|popover|sheet|drawer|command|header|dock|tooltip|toast/i.test(
+          codeClean
+        );
+      if (hasRawBackdropBlur && !hasLegitOverlayGlassContext) {
+        const loc = locateRegexInSources([codeClean], rawBackdropBlurRe);
+        if (firstGlassLine === undefined && loc.line !== undefined) {
+          firstGlassLine = loc.line;
+          firstGlassSnippet = loc.snippet;
+        }
+        for (const tok of loc.matches ?? []) {
+          if (!seenGlassSpam.has(tok) && glassSpamMatches.length < 6) {
+            seenGlassSpam.add(tok);
+            glassSpamMatches.push(tok);
+          }
+        }
+      }
+    }
+
+    if (glassSpamMatches.length > 0) {
+      pushViolation(
+        "TONE-007",
+        "MUST",
+        "layout-glass-spam",
+        `MUST reserve glass strictly for floating overlays (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`); remove banned layout/control glass (${glassSpamMatches.join(", ")}) and keep cards, inputs, badges, buttons, and accordions crisp opaque surfaces.`,
+        {
+          line: firstGlassLine,
+          snippet: firstGlassSnippet,
+          matches: glassSpamMatches,
+        }
+      );
+    }
   }
 
   // TONE-008 (MUST, Tone UI): Ban deprecated WebGL2 liquid glass APIs & attributes removed in v12.0
@@ -1081,8 +1969,6 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       }
     }
 
-    const isToneTokenDefinitionSheet =
-      /--tone-bg\s*:/.test(cssClean) && /--tone-ink\s*:/.test(cssClean);
     if (cssClean && !isToneTokenDefinitionSheet) {
       const nonTokenCss = maskPrintMediaBlocks(maskCssCustomPropertyDeclarations(cssClean));
       cssPropColorRe.lastIndex = 0;
@@ -1294,6 +2180,425 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
           line: firstUnknownLine,
           snippet: firstUnknownSnippet,
           matches: unknownTokens,
+        }
+      );
+    }
+  }
+
+  // TONE-021 (MUST, Tone UI): Ban retired hodgepodge variants & backdoor props across component families
+  if (isTone && jsxOpeningTags.length > 0) {
+    const hodgepodgeMatches: string[] = [];
+    const seenHodgepodge = new Set<string>();
+    let firstHodgepodgeLine: number | undefined;
+    let firstHodgepodgeSnippet: string | undefined;
+
+    const recordHodgepodge = (index: number, token: string) => {
+      if (firstHodgepodgeLine === undefined) {
+        firstHodgepodgeLine = lineNumberAt(codeClean, index);
+        firstHodgepodgeSnippet = lineSnippetAt(codeClean, firstHodgepodgeLine);
+      }
+      if (!seenHodgepodge.has(token)) {
+        seenHodgepodge.add(token);
+        if (hodgepodgeMatches.length < 6) hodgepodgeMatches.push(token);
+      }
+    };
+
+    for (const tag of jsxOpeningTags) {
+      const name = tag.tagName;
+
+      if (BANNED_BUTTON_TAGS.has(name)) {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "variant") {
+            const bad = findBannedAttrValue(attr, BANNED_BUTTON_VARIANTS);
+            if (bad) recordHodgepodge(attr.index, `<${name} variant="${bad}">`);
+          }
+        }
+      } else if (name === "ToneCard") {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "variant") {
+            const bad = findBannedAttrValue(attr, BANNED_CARD_VARIANTS);
+            if (bad) recordHodgepodge(attr.index, `<ToneCard variant="${bad}">`);
+          } else if (attr.normalizedName === "elevated") {
+            recordHodgepodge(attr.index, `<ToneCard elevated>`);
+          }
+        }
+      } else if (name === "ToneBadge") {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "variant") {
+            recordHodgepodge(
+              attr.index,
+              attr.stringValue
+                ? `<ToneBadge variant="${attr.stringValue}">`
+                : `<ToneBadge variant=...>`
+            );
+          } else if (attr.normalizedName === "dot") {
+            recordHodgepodge(attr.index, `<ToneBadge dot>`);
+          } else if (attr.normalizedName === "tone") {
+            const bad = findBannedAttrValue(attr, BANNED_BADGE_TONES);
+            if (bad) recordHodgepodge(attr.index, `<ToneBadge tone="${bad}">`);
+          }
+        }
+      } else if (name === "ToneAccordion") {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "variant") {
+            const bad = findBannedAttrValue(attr, BANNED_ACCORDION_VARIANTS);
+            if (bad) recordHodgepodge(attr.index, `<ToneAccordion variant="${bad}">`);
+          }
+        }
+      } else if (SWITCHER_FAMILY_TAGS.has(name)) {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "appearance") {
+            const bad = findBannedAttrValue(attr, BANNED_SWITCHER_APPEARANCES);
+            if (bad) recordHodgepodge(attr.index, `<${name} appearance="${bad}">`);
+          } else if (attr.normalizedName === "variant") {
+            const bad = findBannedAttrValue(attr, BANNED_SWITCHER_VARIANTS);
+            if (bad) recordHodgepodge(attr.index, `<${name} variant="${bad}">`);
+          } else if (attr.normalizedName === "rounded") {
+            const bad = findBannedAttrValue(attr, BANNED_SWITCHER_ROUNDED);
+            if (bad) recordHodgepodge(attr.index, `<${name} rounded="${bad}">`);
+          }
+        }
+      } else if (FORM_INPUT_FAMILY_TAGS.has(name)) {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "surface") {
+            const bad = findBannedAttrValue(attr, BANNED_FORM_SURFACES);
+            if (bad) recordHodgepodge(attr.index, `<${name} surface="${bad}">`);
+          }
+        }
+      } else if (name === "ToneGlass") {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "tier") {
+            const bad = findBannedAttrValue(attr, BANNED_GLASS_TIERS);
+            if (bad) recordHodgepodge(attr.index, `<ToneGlass tier="${bad}">`);
+          } else if (attr.normalizedName === "preset") {
+            const bad = findBannedAttrValue(attr, BANNED_GLASS_PRESETS);
+            if (bad) recordHodgepodge(attr.index, `<ToneGlass preset="${bad}">`);
+          }
+        }
+      } else if (OVERLAY_SOLID_BACKDOOR_TAGS.has(name)) {
+        for (const attr of tag.attrs) {
+          if (attr.normalizedName === "surface") {
+            const bad = findBannedAttrValue(attr, BANNED_OVERLAY_SURFACES);
+            if (bad) recordHodgepodge(attr.index, `<${name} surface="${bad}">`);
+          }
+        }
+      }
+    }
+
+    if (hodgepodgeMatches.length > 0) {
+      pushViolation(
+        "TONE-021",
+        "MUST",
+        "banned-hodgepodge-variant",
+        `MUST NOT use retired multi-skin variants or backdoor props (${hodgepodgeMatches.join(", ")}); adopt Tone UI's unified single-opinion component charter (and use global \`data-tone-surface="solid"\` for opaque overlay fallback).`,
+        {
+          line: firstHodgepodgeLine,
+          snippet: firstHodgepodgeSnippet,
+          matches: hodgepodgeMatches,
+        }
+      );
+    }
+  }
+
+  // TONE-022 (MUST, Tone UI): Ban primitive skin hacks & hand-rolled switchers in consumer code
+  if (isTone && codeClean) {
+    const hackMatches: string[] = [];
+    const seenHacks = new Set<string>();
+    let firstHackLine: number | undefined;
+    let firstHackSnippet: string | undefined;
+
+    const recordHack = (index: number, token: string) => {
+      if (firstHackLine === undefined) {
+        firstHackLine = lineNumberAt(codeClean, index);
+        firstHackSnippet = lineSnippetAt(codeClean, firstHackLine);
+      }
+      if (!seenHacks.has(token)) {
+        seenHacks.add(token);
+        if (hackMatches.length < 6) hackMatches.push(token);
+      }
+    };
+
+    // 1. Deep slot / role skin override selectors (`[&_[data-slot=...]]:bg-`, `[&_[role=combobox]]:border-`, etc.)
+    const deepSlotSkinHackRe =
+      /(?:^|[\s"'`])(\[&[^\]]*\[(?:data-slot|role)=[^\]]+\][^\]]*\]:(?:(?:hover|focus|focus-visible|active|dark|disabled|data-\[[^\]]+\]):)*(?:bg-|border(?:$|-|(?=\s|["'`]))|rounded(?:$|-|(?=\s|["'`]))|shadow(?:$|-|(?=\s|["'`]))|backdrop-)[^\s"'`,;]*)/g;
+    for (const expr of classExprs) {
+      deepSlotSkinHackRe.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = deepSlotSkinHackRe.exec(expr.text)) !== null) {
+        recordHack(expr.index + m.index, m[1]!);
+      }
+    }
+
+    // 2. Consumer-side `.tone-glass-pill-active` hand-rolled onto `<button>` (or `role="tab|radio|switch"`)
+    //    Allowed inside Tone UI primitive implementation files (`modules/ui/*.tsx`, `modules/mobile.tsx`)
+    //    and on route navigation `<Link>` / `<a>` elements.
+    if (!isPrimitiveImpl) {
+      const pillActiveRe = /\btone-glass-pill-active\b/;
+      for (const tag of jsxOpeningTags) {
+        const lower = tag.tagName.toLowerCase();
+        const roleAttr = tag.attrs.find((a) => a.normalizedName === "role");
+        const isSwitcherControl =
+          lower === "button" ||
+          roleAttr?.stringValue === "tab" ||
+          roleAttr?.stringValue === "radio" ||
+          roleAttr?.stringValue === "switch";
+        if (!isSwitcherControl) continue;
+
+        const ownPillMatch = pillActiveRe.exec(tag.rawTag);
+        if (ownPillMatch) {
+          recordHack(tag.index + ownPillMatch.index, `<${tag.tagName} .tone-glass-pill-active>`);
+          continue;
+        }
+        const subtree = extractJsxElementSubtree(codeClean, tag);
+        const childPillMatch = pillActiveRe.exec(subtree);
+        if (childPillMatch) {
+          recordHack(tag.index + childPillMatch.index, `<${tag.tagName}> .tone-glass-pill-active`);
+        }
+      }
+    }
+
+    // 3. Hand-rolled legacy gray-track (`--tone-control-track`) or solid-block (`bg-[var(--tone-primary)]`) tablist switchers
+    const legacyTabTrackRe =
+      /--tone-control-track\b|bg-\[var\(\s*--tone-primary\s*\)\]|background(?:Color)?\s*:\s*["']var\(\s*--tone-primary\s*\)["']/;
+    for (const tag of jsxOpeningTags) {
+      const roleAttr = tag.attrs.find((a) => a.normalizedName === "role");
+      if (roleAttr?.stringValue === "tablist") {
+        const subtree = extractJsxElementSubtree(codeClean, tag);
+        const legacyMatch = legacyTabTrackRe.exec(subtree);
+        if (legacyMatch) {
+          recordHack(tag.index + legacyMatch.index, `role="tablist" + ${legacyMatch[0]}`);
+        }
+      } else if (roleAttr?.stringValue === "tab") {
+        const legacyMatch = legacyTabTrackRe.exec(tag.rawTag);
+        if (legacyMatch) {
+          recordHack(tag.index + legacyMatch.index, `role="tab" + ${legacyMatch[0]}`);
+        }
+      }
+    }
+
+    if (hackMatches.length > 0) {
+      pushViolation(
+        "TONE-022",
+        "MUST",
+        "no-primitive-skin-hack",
+        `MUST NOT override internal primitive slots or hand-roll fake switchers (${hackMatches.join(", ")}); use official Tone UI primitives (\`<ToneTabs>\`, \`<ToneSegmentedControl>\`, \`<ToneSelect>\`, etc.) directly without deep \`[&_[data-slot=...]]\` skin hacks or legacy \`--tone-control-track\`/\`bg-[var(--tone-primary)]\` tablists.`,
+        {
+          line: firstHackLine,
+          snippet: firstHackSnippet,
+          matches: hackMatches,
+        }
+      );
+    }
+  }
+
+  // TONE-023 (MUST, Tone UI): Ban neon `drop-shadow(0 0 ...)` glows & inline `backdropFilter` double-blur hacks
+  if (isTone) {
+    const opticalMatches: string[] = [];
+    const seenOptical = new Set<string>();
+    let firstOpticalLine: number | undefined;
+    let firstOpticalSnippet: string | undefined;
+
+    const recordOptical = (src: string, index: number, token: string) => {
+      if (firstOpticalLine === undefined) {
+        firstOpticalLine = lineNumberAt(src, index);
+        firstOpticalSnippet = lineSnippetAt(src, firstOpticalLine);
+      }
+      if (!seenOptical.has(token)) {
+        seenOptical.add(token);
+        if (opticalMatches.length < 6) opticalMatches.push(token);
+      }
+    };
+
+    const neonDropShadowRe =
+      /\bdrop-shadow\(\s*0(?:px)?\s+0(?:px)?\s+(?:[1-9]\d*(?:\.\d+)?|0?\.[1-9]\d*)(?:px|rem|em)[^)]*\)|\bdrop-shadow-\[\s*0(?:px)?[_+\s]+0(?:px)?[_+\s]+(?:[1-9]\d*(?:\.\d+)?|0?\.[1-9]\d*)(?:px|rem|em)[^\]]*\]/gi;
+    for (const src of sources) {
+      neonDropShadowRe.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = neonDropShadowRe.exec(src)) !== null) {
+        recordOptical(src, m.index, m[0].trim());
+      }
+    }
+
+    if (codeClean) {
+      const inlineBackdropJsRe =
+        /\b((?:WebkitB|b)ackdropFilter\s*:\s*(?!["']none["'])(?:`[^`]*`|"[^"]*"|'[^']*'|[A-Za-z0-9_.($]+))/g;
+      let m: RegExpExecArray | null;
+      while ((m = inlineBackdropJsRe.exec(codeClean)) !== null) {
+        recordOptical(codeClean, m.index, m[1]!.trim());
+      }
+
+      const inlineBackdropHtmlRe =
+        /\bstyle\s*=\s*["'][^"']*((?:-webkit-)?backdrop-filter\s*:\s*(?!none\b)[^;"']+)[^"']*["']/gi;
+      while ((m = inlineBackdropHtmlRe.exec(codeClean)) !== null) {
+        recordOptical(codeClean, m.index, m[1]!.trim());
+      }
+    }
+
+    if (opticalMatches.length > 0) {
+      pushViolation(
+        "TONE-023",
+        "MUST",
+        "no-neon-glow-or-inline-blur",
+        `MUST NOT use neon \`drop-shadow(0 0 ...)\` outer glows or inline \`backdropFilter\`/\`WebkitBackdropFilter\` double-blur styles (${opticalMatches.join(", ")}); rely strictly on Tone UI's shadow ladder and single-pass overlay glass classes.`,
+        {
+          line: firstOpticalLine,
+          snippet: firstOpticalSnippet,
+          matches: opticalMatches,
+        }
+      );
+    }
+  }
+
+  // Alignment-focused rules (TONE-018..020):
+  // Dormant in default "standard" mode for 100% backward compatibility with existing consumers;
+  // enabled as SHOULD when `includeAlignmentRules: true`, and escalated to MUST when `mode: "align"`.
+  const runAlignmentRules =
+    isTone && (input.mode === "align" || input.includeAlignmentRules === true);
+  // TONE-024 (MUST, Tone UI): Ban pastel status boxes, .tone-badge-dot, Sparkles/Wand2 AI clichés, and pulsing status dots
+  if (isTone) {
+    const slopHits: string[] = [];
+    let firstSlopLine: number | undefined;
+    let firstSlopSnippet: string | undefined;
+
+    const recordSlop = (src: string, index: number, label: string) => {
+      if (firstSlopLine === undefined) {
+        firstSlopLine = lineNumberAt(src, index);
+        firstSlopSnippet = lineSnippetAt(src, firstSlopLine);
+      }
+      if (!slopHits.includes(label)) slopHits.push(label);
+    };
+
+    const badgeDotCssRe = /\.tone-badge-dot\b/g;
+    if (cssClean) {
+      let m: RegExpExecArray | null;
+      while ((m = badgeDotCssRe.exec(cssClean)) !== null) {
+        recordSlop(cssClean, m.index, ".tone-badge-dot");
+      }
+    }
+    if (codeClean) {
+      const badgeDotCodeRe = /\btone-badge-dot\b/g;
+      let m: RegExpExecArray | null;
+      while ((m = badgeDotCodeRe.exec(codeClean)) !== null) {
+        recordSlop(codeClean, m.index, ".tone-badge-dot");
+      }
+
+      // Ban <Sparkles /> and <Wand2 /> AI cliché icons in consumer / UI code
+      // (exempting icon catalog registry files that explicitly document icon primitives)
+      const normalizedPath = (input.filePath ?? "").replace(/\\/g, "/");
+      const isIconCatalogFile = /(?:^|\/)(?:icons\.tsx|group-foundations-craft\.tsx)$/.test(
+        normalizedPath
+      );
+      if (!isIconCatalogFile) {
+        const aiClicheIconRe = /<(Sparkles|Wand2)\b/g;
+        while ((m = aiClicheIconRe.exec(codeClean)) !== null) {
+          recordSlop(codeClean, m.index, `<${m[1]}>`);
+        }
+      }
+
+      // Ban pulsing tiny status dots (`h-1.5 w-1.5` / `h-2 w-2` / `size-1.5` / `size-2` + `rounded-full` + `animate-pulse`/`animate-ping`)
+      for (const expr of classExprs) {
+        const txt = expr.text;
+        const hasTinyDotSize =
+          /\b(?:h-1\.5\b[^]*\bw-1\.5\b|w-1\.5\b[^]*\bh-1\.5\b|h-2\b[^]*\bw-2\b|w-2\b[^]*\bh-2\b|size-1\.5\b|size-2\b)/.test(
+            txt
+          );
+        if (
+          hasTinyDotSize &&
+          /\brounded-full\b/.test(txt) &&
+          /\banimate-(?:pulse|ping)\b/.test(txt)
+        ) {
+          recordSlop(codeClean, expr.index, "pulsing-status-dot");
+        }
+
+        // Ban inline pastel status boxes (`bg-[var(--tone-*-soft)]` + `border-[var(--tone-*-border)]` on inline pill/badge spans)
+        const hasSemanticSoftBg =
+          /\bbg-\[var\(--tone-(?:success|warning|danger|info|ai)-soft\)\]/.test(txt);
+        const hasSemanticBorder =
+          /\bborder-\[var\(--tone-(?:success|warning|danger|info|ai)-border\)\]/.test(txt);
+        if (hasSemanticSoftBg && hasSemanticBorder && /\binline-flex\b/.test(txt)) {
+          recordSlop(codeClean, expr.index, "pastel-inline-status-box");
+        }
+      }
+    }
+
+    if (slopHits.length > 0) {
+      pushViolation(
+        "TONE-024",
+        "MUST",
+        "no-pastel-status-or-dot-slop",
+        `MUST NOT use pastel status boxes, legacy status dots, pulsing indicator dots, or Sparkles/Wand2 AI cliché icons (${slopHits.join(", ")}); use chromeless 1.5px optical linear micro-icons (\`<ToneBadge tone="..."/>\` / \`<ToneStatusIcon />\` / \`<ToneSpinner />\`) with exception-only semantic hue.`,
+        {
+          line: firstSlopLine,
+          snippet: firstSlopSnippet,
+          matches: slopHits,
+        }
+      );
+    }
+  }
+
+  if (runAlignmentRules) {
+    const alignLevel: Rfc2119Level = input.mode === "align" ? "MUST" : "SHOULD";
+    const signals = inspectAlignmentSignalsFromClean(
+      codeClean,
+      cssClean,
+      classExprs,
+      jsxStylingBlocks
+    );
+
+    // TONE-018: Raw Tailwind default radii & shadows bypassing --tone-radius-* / --tone-shadow-*
+    if (signals.rawGeometryMatches.length > 0) {
+      pushViolation(
+        "TONE-018",
+        alignLevel,
+        "tailwind-default-geometry",
+        `${alignLevel} replace raw Tailwind default geometry utilities (${signals.rawGeometryMatches.join(", ")}) with Tone UI radius/shadow tokens (\`rounded-[var(--tone-radius-md)]\`, \`shadow-[var(--tone-shadow-card)]\`, etc.) or run \`tone.mjs fix --write\`.`,
+        {
+          line: signals.firstGeometryLine,
+          snippet: signals.firstGeometrySnippet,
+          matches: signals.rawGeometryMatches,
+        }
+      );
+    }
+
+    // TONE-019: Heavily hand-styled raw native controls without Tone* component or .tone-* contract
+    // Official Tone UI primitives (`/* @tone-ui-primitive */` or repo module paths) intentionally wrap native controls.
+    if (!isPrimitiveImpl && signals.rawStyledControls.length > 0) {
+      const firstCtrl = signals.rawStyledControls[0]!;
+      const uniqueTags = [...new Set(signals.rawStyledControls.map((c) => `<${c.tag}>`))];
+      const suggestionMap: Record<RawStyledControlHit["tag"], string> = {
+        button: "`<ToneButton>` / `.tone-btn`",
+        input: "`<ToneInput>` / `.tone-input`",
+        select: "`<ToneSelect>` / `.tone-select`",
+        textarea: "`<ToneTextarea>` / `.tone-textarea`",
+      };
+      const suggestions = [
+        ...new Set(signals.rawStyledControls.map((c) => suggestionMap[c.tag])),
+      ].join(", ");
+      pushViolation(
+        "TONE-019",
+        alignLevel,
+        "styled-raw-native-control",
+        `${alignLevel} adopt Tone UI components or contract classes (${suggestions}) instead of heavily hand-styling raw native ${uniqueTags.join(", ")} controls.`,
+        {
+          line: firstCtrl.line,
+          snippet: firstCtrl.snippet,
+          matches: uniqueTags,
+        }
+      );
+    }
+
+    // TONE-020: Nested bordered rounded containers (border-in-border wireframe clutter)
+    if (signals.nestedBorderCards.length > 0) {
+      const firstNested = signals.nestedBorderCards[0]!;
+      pushViolation(
+        "TONE-020",
+        alignLevel,
+        "nested-border-wireframe",
+        `${alignLevel} NOT nest a bordered rounded container (\`<${firstNested.innerTag}>\`) inside another bordered container (\`<${firstNested.outerTag}>\`); use borderless recessed \`bg-[var(--tone-bg-subtle)]\` surface hierarchy instead.`,
+        {
+          line: firstNested.line,
+          snippet: firstNested.snippet,
+          matches: [`<${firstNested.outerTag}> > <${firstNested.innerTag}>`],
         }
       );
     }

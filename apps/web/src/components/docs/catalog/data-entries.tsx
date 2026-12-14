@@ -17,6 +17,7 @@ import {
   type ToneMatrixHeatmapCell,
 } from "@registry/systems/brands/tone/modules/charts";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCodeBlock } from "@registry/systems/brands/tone/modules/ui/code-block";
 import {
   ToneDataTable,
@@ -26,6 +27,7 @@ import { ToneDescriptions } from "@registry/systems/brands/tone/modules/ui/descr
 import { ToneKpiCard } from "@registry/systems/brands/tone/modules/ui/kpi-card";
 import { ToneProse } from "@registry/systems/brands/tone/modules/ui/prose";
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
   ToneTable,
   ToneTableBody,
@@ -35,13 +37,14 @@ import {
   ToneTableRow,
 } from "@registry/systems/brands/tone/modules/ui/table";
 import { ToneTimeline } from "@registry/systems/brands/tone/modules/ui/timeline";
+import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
 import { Activity } from "lucide-react";
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
 const LazyVirtualDataGridDemo = React.lazy(() =>
-  import("./heavy-demos").then((m) => ({ default: m.VirtualDataGridHeavyDemo }))
+  import("./heavy-demos-data-grid").then((m) => ({ default: m.VirtualDataGridHeavyDemo }))
 );
 
 interface PackageRow {
@@ -73,11 +76,7 @@ function renderPackageSizeCell(r: PackageRow) {
 }
 
 function renderPackageStatusCell(r: PackageRow) {
-  return (
-    <ToneBadge tone={r.status === "stable" ? "success" : "warning"} dot>
-      {r.status}
-    </ToneBadge>
-  );
+  return <ToneBadge tone={r.status === "stable" ? "success" : "warning"}>{r.status}</ToneBadge>;
 }
 
 function DataTableDemo({ locale }: { locale: Locale }) {
@@ -136,7 +135,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
         <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
           {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
         </span>
-        <ToneBadge tone={delta >= 0 ? "success" : "danger"} dot>
+        <ToneBadge tone={delta >= 0 ? "success" : "destructive"}>
           <ToneRollingNumber
             locale={locale}
             value={delta}
@@ -151,37 +150,39 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
         <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">USD</span>
-        <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          <button
-            type="button"
+        <div className="inline-flex items-center gap-1.5">
+          <ToneButton
+            variant="ghost"
+            size="xs"
+            className="font-mono"
             onClick={() => {
               setVal((v) => Math.max(0, v - 1350));
               setDelta(-3.8);
             }}
-            className="cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             -1,350
-          </button>
-          <button
-            type="button"
+          </ToneButton>
+          <ToneButton
+            variant="ghost"
+            size="xs"
             onClick={() => {
               setVal(12480);
               setDelta(12.4);
             }}
-            className="cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-1 font-mono text-[13px] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
           >
             {isZh ? "重置" : "Reset"}
-          </button>
-          <button
-            type="button"
+          </ToneButton>
+          <ToneButton
+            variant="secondary"
+            size="xs"
+            className="font-mono"
             onClick={() => {
               setVal((v) => v + 2480);
               setDelta(14.6);
             }}
-            className="cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[13px] font-medium text-[var(--tone-ink)]"
           >
             +2,480
-          </button>
+          </ToneButton>
         </div>
       </div>
     </div>
@@ -197,31 +198,17 @@ function BarChartDemo({ locale }: { locale: Locale }) {
         <span className="text-[14px] font-medium text-[var(--tone-ink)]">
           {isZh ? "季度请求分布" : "Quarterly Throughput"}
         </span>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["vertical", "horizontal"] as const).map((dir) => {
-            const active = orientation === dir;
-            return (
-              <button
-                key={dir}
-                type="button"
-                onClick={() => setOrientation(dir)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-                  active
-                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {dir === "vertical"
-                  ? isZh
-                    ? "纵向柱"
-                    : "Vertical"
-                  : isZh
-                    ? "横向条"
-                    : "Horizontal"}
-              </button>
-            );
-          })}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={isZh ? "柱状图方向" : "Bar chart orientation"}
+          value={orientation}
+          onChange={setOrientation}
+          options={[
+            { value: "vertical", label: isZh ? "纵向柱" : "Vertical" },
+            { value: "horizontal", label: isZh ? "横向条" : "Horizontal" },
+          ]}
+        />
       </div>
       <ToneBarChart
         height={210}
@@ -246,30 +233,17 @@ function LineAreaChartDemo({ locale }: { locale: Locale }) {
         <span className="text-[14px] font-medium text-[var(--tone-ink)]">
           {isZh ? "近 7 日边缘请求与缓存命中" : "7-Day Requests & Cache Hits"}
         </span>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          <button
-            type="button"
-            onClick={() => setSmooth(true)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-              smooth
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "平滑曲线" : "Smooth"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSmooth(false)}
-            className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-              !smooth
-                ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
-          >
-            {isZh ? "折线" : "Linear"}
-          </button>
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={isZh ? "折线平滑模式" : "Line smoothing mode"}
+          value={smooth ? "smooth" : "linear"}
+          onChange={(next) => setSmooth(next === "smooth")}
+          options={[
+            { value: "smooth", label: isZh ? "平滑曲线" : "Smooth" },
+            { value: "linear", label: isZh ? "折线" : "Linear" },
+          ]}
+        />
       </div>
       <ToneLineAreaChart
         locale={locale}
@@ -303,33 +277,26 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
           {isZh ? "月度请求量与转化率双轴对比" : "Monthly Volume vs Conversion Rate"}
         </span>
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-            {(["smooth", "linear", "step"] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setCurve(mode)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-                  curve === mode
-                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setStackedBars((s) => !s)}
-            className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[14px] transition-colors ${
-              stackedBars
-                ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-            }`}
+          <ToneSegmentedControl
+            size="sm"
+            locale={locale}
+            ariaLabel={isZh ? "折线插值曲线" : "Line curve mode"}
+            value={curve}
+            onChange={setCurve}
+            options={[
+              { value: "smooth", label: "smooth" },
+              { value: "linear", label: "linear" },
+              { value: "step", label: "step" },
+            ]}
+          />
+          <ToneToggle
+            variant="outline"
+            size="sm"
+            pressed={stackedBars}
+            onPressedChange={setStackedBars}
           >
             {isZh ? "堆叠柱" : "Stacked"}
-          </button>
+          </ToneToggle>
         </div>
       </div>
       <ToneComboChart
@@ -456,17 +423,9 @@ function FunnelChartDemo({ locale }: { locale: Locale }) {
         <span className="text-[14px] font-medium text-[var(--tone-ink)]">
           {isZh ? "开发者上手转化漏斗" : "Developer Onboarding Funnel"}
         </span>
-        <button
-          type="button"
-          onClick={() => setCompare((c) => !c)}
-          className={`rounded-[var(--tone-radius-md)] border px-2.5 py-1 text-[14px] transition-colors ${
-            compare
-              ? "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-              : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
-          }`}
-        >
+        <ToneToggle variant="outline" size="sm" pressed={compare} onPressedChange={setCompare}>
           {isZh ? "对比上月" : "Compare MoM"}
-        </button>
+        </ToneToggle>
       </div>
       <ToneFunnelChart
         stages={stages}
@@ -486,38 +445,30 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["semi", "full"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setVariant(v)}
-              className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[14px] transition-colors ${
-                variant === v
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              {v === "semi" ? (isZh ? "半圆弧" : "Semi") : isZh ? "全圆环" : "Full"}
-            </button>
-          ))}
-        </div>
-        <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5 font-mono">
-          {[42, 76, 93].map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              onClick={() => setValue(preset)}
-              className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
-                value === preset
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-              }`}
-            >
-              {preset}%
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          ariaLabel={isZh ? "仪表盘形态" : "Gauge style"}
+          value={variant}
+          onChange={setVariant}
+          options={[
+            { value: "semi", label: isZh ? "半圆弧" : "Semi" },
+            { value: "full", label: isZh ? "全圆环" : "Full" },
+          ]}
+        />
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          className="font-mono"
+          ariaLabel={isZh ? "预设负载值" : "Preset load value"}
+          value={String(value)}
+          onChange={(next) => setValue(Number(next))}
+          options={[
+            { value: "42", label: "42%" },
+            { value: "76", label: "76%" },
+            { value: "93", label: "93%" },
+          ]}
+        />
       </div>
 
       <ToneRadialGauge
@@ -573,22 +524,18 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
         deltaTone="success"
         locale={locale}
         controls={
-          <div className="inline-flex rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-0.5 font-mono">
-            {(["7d", "30d"] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setWindowRange(r)}
-                className={`rounded-[var(--tone-radius-sm)] px-2.5 py-1 text-[13px] transition-colors ${
-                  windowRange === r
-                    ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
+          <ToneSegmentedControl
+            size="sm"
+            locale={locale}
+            className="font-mono"
+            ariaLabel={isZh ? "时间窗口" : "Time range"}
+            value={windowRange}
+            onChange={setWindowRange}
+            options={[
+              { value: "7d", label: "7d" },
+              { value: "30d", label: "30d" },
+            ]}
+          />
         }
         tableData={{
           headers: [
@@ -871,9 +818,7 @@ export function Example() {
                   {row.method}
                 </ToneTableCell>
                 <ToneTableCell>
-                  <ToneBadge tone="success" dot>
-                    {row.status}
-                  </ToneBadge>
+                  <ToneBadge tone="success">{row.status}</ToneBadge>
                 </ToneTableCell>
                 <ToneTableCell className="tone-tabular text-right font-mono text-[13px]">
                   {row.p95}
@@ -959,11 +904,11 @@ export function Example() {
     renderDemo: (locale) => <DataTableDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 space-y-1.5 text-[14px]">
-        <div className="flex items-center justify-between rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-faint)]">
+        <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-muted)]">
           <span>Filter...</span>
           <span className="font-mono text-[13px]">5</span>
         </div>
-        <div className="divide-y divide-[var(--tone-border-subtle)] rounded border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[13px]">
+        <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[13px]">
           <div className="flex justify-between px-2.5 py-1">
             <span>@tone/button</span>
             <span className="text-[var(--tone-success-ink)]">2.0.4</span>
@@ -1110,11 +1055,11 @@ export function Example() {
     renderThumbnail: () => (
       <div className="grid w-48 grid-cols-2 gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div>
-          <div className="text-[14px] text-[var(--tone-ink-faint)]">Version</div>
+          <div className="text-[14px] text-[var(--tone-ink-muted)]">Version</div>
           <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">2.0.4</div>
         </div>
         <div>
-          <div className="text-[14px] text-[var(--tone-ink-faint)]">License</div>
+          <div className="text-[14px] text-[var(--tone-ink-muted)]">License</div>
           <div className="text-[14px] font-semibold text-[var(--tone-ink)]">MIT</div>
         </div>
       </div>
@@ -1191,14 +1136,15 @@ export function Example() {
     registryItem: "rolling-number",
     keywords: ["counter", "odometer", "animate", "tabular", "数字动画"],
     code: `import * as React from "react";
+import { ToneButton } from "@/components/ui/button";
 import { ToneRollingNumber } from "@/components/ui/rolling-number";
 
 export function Example() {
   const [value, setValue] = React.useState(12480);
   return (
-    <button type="button" onClick={() => setValue((v) => v + 2480)}>
+    <ToneButton variant="secondary" onClick={() => setValue((v) => v + 2480)}>
       <ToneRollingNumber value={value} prefix="$" decimals={0} />
-    </button>
+    </ToneButton>
   );
 }`,
     props: [

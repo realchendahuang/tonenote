@@ -146,8 +146,137 @@ function parseHexToSrgb(raw: string): DtcgColorValue | null {
   return srgbToDtcgColor({ r: hex.r / 255, g: hex.g / 255, b: hex.b / 255, a: hex.a });
 }
 
+function parseColorOrTransparentSrgb(raw: string): SrgbColor | null {
+  const trimmed = raw.trim();
+  if (trimmed.toLowerCase() === "transparent") {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
+  const mixed = parseColorMixSrgb(trimmed);
+  if (mixed) return mixed;
+  return parseColorSrgb(trimmed);
+}
+
+function parseColorMixArg(raw: string): { color: SrgbColor; pct: number | null } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Match trailing or leading percentage outside parentheses: "<color> 48%" or "48% <color>"
+  const trailingPct = trimmed.match(/^([\s\S]+?)\s+([\d.]+)%$/);
+  if (trailingPct) {
+    const color = parseColorOrTransparentSrgb(trailingPct[1]);
+    const pct = parseFloat(trailingPct[2]);
+    if (color && Number.isFinite(pct) && pct >= 0 && pct <= 100) {
+      return { color, pct };
+    }
+  }
+
+  const leadingPct = trimmed.match(/^([\d.]+)%\s+([\s\S]+)$/);
+  if (leadingPct) {
+    const color = parseColorOrTransparentSrgb(leadingPct[2]);
+    const pct = parseFloat(leadingPct[1]);
+    if (color && Number.isFinite(pct) && pct >= 0 && pct <= 100) {
+      return { color, pct };
+    }
+  }
+
+  const color = parseColorOrTransparentSrgb(trimmed);
+  return color ? { color, pct: null } : null;
+}
+
+/**
+ * Evaluates a CSS Color 5 `color-mix(in srgb, <c1> [p1%], <c2> [p2%])` expression into sRGB.
+ * Follows premultiplied-alpha sRGB interpolation & CSS Color 5 percentage normalization.
+ */
+export function parseColorMixSrgb(raw: string): SrgbColor | null {
+  const m = raw.trim().match(/^color-mix\(\s*([\s\S]+)\s*\)$/i);
+  if (!m) return null;
+
+  const args = splitTopLevelCommas(m[1]);
+  if (args.length !== 3) return null;
+  if (!/^in\s+srgb$/i.test(args[0].trim())) return null;
+
+  const left = parseColorMixArg(args[1]);
+  const right = parseColorMixArg(args[2]);
+  if (!left || !right) return null;
+
+  let p1 = left.pct;
+  let p2 = right.pct;
+  if (p1 === null && p2 === null) {
+    p1 = 50;
+    p2 = 50;
+  } else if (p1 !== null && p2 === null) {
+    p2 = Math.max(0, 100 - p1);
+  } else if (p1 === null && p2 !== null) {
+    p1 = Math.max(0, 100 - p2);
+  }
+
+  const sum = p1! + p2!;
+  if (sum <= 0) return null;
+
+  const alphaMultiplier = sum < 100 ? sum / 100 : 1;
+  const w1 = p1! / sum;
+  const w2 = p2! / sum;
+
+  const a1 = left.color.a;
+  const a2 = right.color.a;
+  const premulA = w1 * a1 + w2 * a2;
+  const outA = Math.max(0, Math.min(1, premulA * alphaMultiplier));
+  if (premulA <= 1e-6) {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
+
+  const r = Math.max(0, Math.min(1, (left.color.r * a1 * w1 + right.color.r * a2 * w2) / premulA));
+  const g = Math.max(0, Math.min(1, (left.color.g * a1 * w1 + right.color.g * a2 * w2) / premulA));
+  const b = Math.max(0, Math.min(1, (left.color.b * a1 * w1 + right.color.b * a2 * w2) / premulA));
+  return { r, g, b, a: outA };
+}
+
+function formatSrgbAsCss(c: SrgbColor): string {
+  const r = Math.max(0, Math.min(255, Math.round(c.r * 255)));
+  const g = Math.max(0, Math.min(255, Math.round(c.g * 255)));
+  const b = Math.max(0, Math.min(255, Math.round(c.b * 255)));
+  if (c.a >= 0.9999) {
+    return `#${toHexByte(r)}${toHexByte(g)}${toHexByte(b)}`;
+  }
+  return `rgba(${r}, ${g}, ${b}, ${Number(c.a.toFixed(3))})`;
+}
+
+/**
+ * Replaces all statically evaluable `color-mix(in srgb, ...)` sub-expressions inside a CSS value
+ * (standalone colors or box-shadow layers) with concrete `#rrggbb` / `rgba(...)` literals.
+ */
+export function resolveColorMixExpressions(raw: string): string {
+  if (!/color-mix\(/i.test(raw)) return raw;
+
+  let out = "";
+  let i = 0;
+  while (i < raw.length) {
+    const slice = raw.slice(i);
+    if (/^color-mix\(/i.test(slice)) {
+      let depth = 1;
+      let j = i + "color-mix(".length;
+      while (j < raw.length && depth > 0) {
+        const ch = raw[j];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        if (depth > 0) j++;
+      }
+      if (depth === 0) {
+        const expr = raw.slice(i, j + 1);
+        const evaluated = parseColorMixSrgb(expr);
+        out += evaluated ? formatSrgbAsCss(evaluated) : expr;
+        i = j + 1;
+        continue;
+      }
+    }
+    out += raw[i];
+    i++;
+  }
+  return out;
+}
+
 function parseColorValue(raw: string): DtcgColorValue | null {
-  const parsed = parseColorSrgb(raw);
+  const parsed = parseColorMixSrgb(raw) ?? parseColorSrgb(raw);
   return parsed ? srgbToDtcgColor(parsed) : null;
 }
 
@@ -519,7 +648,7 @@ export function extractCssVariablesByMode(tokensCss: string): ParsedCssModes {
       for (const [k, v] of nested.light) light.set(k, v);
       for (const [k, v] of nested.dark) dark.set(k, v);
     } else if (!header.startsWith("@")) {
-      const selectors = header.split(",").map((s) => s.trim());
+      const selectors = splitTopLevelCommas(header).map((s) => s.trim());
       const isLightRoot = selectors.some((s) => /^(:root|html|body)$/.test(s));
       const isDarkRoot = selectors.some((s) =>
         /^(:root\.dark|html\.dark|body\.dark|\.dark:root|\.dark|\[data-(?:theme|tn-mode|tone-mode)=["']dark["']\])$/.test(
@@ -628,7 +757,7 @@ function resolveCssVarRef(raw: string, map: Map<string, string>, depth = 0): str
 
 function classifyCssValue(cssVar: string, rawVal: string): ClassifiedToken | null {
   const lower = cssVar.toLowerCase();
-  const val = rawVal.trim();
+  const val = resolveColorMixExpressions(rawVal.trim());
 
   const color = parseColorValue(val);
   if (color) {

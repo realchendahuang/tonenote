@@ -94,7 +94,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           "tone-pressable tone-press-card tone-focus tone-tap-highlight-none group relative flex min-h-[72px] min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[var(--tone-radius-lg)] border px-2.5 py-3 text-center",
           active
             ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
-            : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
+            : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
           disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer",
           className
         )}
@@ -132,7 +132,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
             "relative z-10 inline-flex shrink-0 items-center justify-center transition-colors duration-[var(--tone-dur-micro)]",
             active
               ? activeIconTone
-              : "text-[var(--tone-ink-faint)] group-hover:text-[var(--tone-ink-muted)]"
+              : "text-[var(--tone-ink-muted)] group-hover:text-[var(--tone-ink)]"
           )}
         >
           {icon}
@@ -141,7 +141,7 @@ export const TonePresetTile = React.forwardRef<HTMLButtonElement, TonePresetTile
           {label}
         </span>
         {meta && (
-          <span className="tone-tabular relative z-10 max-w-full truncate text-[length:var(--tone-text-sm)] leading-none text-[var(--tone-ink-faint)]">
+          <span className="tone-tabular relative z-10 max-w-full truncate text-[length:var(--tone-text-sm)] leading-none text-[var(--tone-ink-muted)]">
             {meta}
           </span>
         )}

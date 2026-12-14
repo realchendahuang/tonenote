@@ -10,10 +10,10 @@ import { resolveToneTransition, TONE_EXIT_TRANSITION, TONE_SPRING_SNAPPY } from 
 import { TonePortal, useModalStack } from "../portal";
 import {
   isImeComposing,
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneLocale,
   useToneMotionMode,
-  ToneGlassSurfaceContext,
 } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
 import { ToneCollapse } from "./presence";
@@ -65,6 +65,7 @@ export interface ToneMentionInputProps {
   onSubmit?: (value: string) => void;
   /** Switch between multi-line textarea (default `true`) and single-line input (`false`). */
   multiline?: boolean;
+  size?: "sm" | "md" | "lg";
   rows?: number;
   maxSuggestions?: number;
   placeholder?: string;
@@ -233,6 +234,7 @@ export const ToneMentionInput = React.forwardRef<
     onSelectMention,
     onSubmit,
     multiline = true,
+    size = "md",
     rows = 3,
     maxSuggestions = 8,
     placeholder,
@@ -547,6 +549,8 @@ export const ToneMentionInput = React.forwardRef<
     "aria-activedescendant":
       popupOpen && safeActiveIdx >= 0 ? `${listboxId}-opt-${safeActiveIdx}` : undefined,
     "aria-invalid": hasError ? true : ariaInvalidProp,
+    "data-invalid": hasError ? "true" : undefined,
+    "data-disabled": disabled ? "true" : undefined,
     "aria-describedby": describedBy,
     "aria-labelledby": ariaLabelledbyProp ?? (ariaLabelProp ? undefined : field?.labelId),
     "aria-required": required || ariaRequiredProp || undefined,
@@ -576,14 +580,19 @@ export const ToneMentionInput = React.forwardRef<
   };
 
   const baseFieldClass = toneCn(
-    "w-full min-w-0 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] text-[16px] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-caption)]",
-    hasError
-      ? "border-[var(--tone-danger)]"
-      : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-    disabled ? "cursor-not-allowed opacity-50" : "",
+    "tone-input-focus tone-field-surface w-full min-w-0 rounded-[var(--tone-radius-md)] text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)]",
+    size === "sm"
+      ? "sm:text-[length:var(--tone-text-sm)]"
+      : size === "lg"
+        ? "sm:text-[length:var(--tone-text-base)]"
+        : "sm:text-[length:var(--tone-text-caption)]",
     multiline
       ? "tone-scrollbar tone-field-autosize resize-none px-3 py-2 leading-relaxed"
-      : "h-[var(--tone-control-h-md)] px-3",
+      : size === "sm"
+        ? "h-[var(--tone-control-h-sm)] px-3.5"
+        : size === "lg"
+          ? "h-[var(--tone-control-h-lg)] px-3.5"
+          : "h-[var(--tone-control-h-md)] px-3.5",
     inputClassName
   );
 
@@ -645,15 +654,12 @@ export const ToneMentionInput = React.forwardRef<
                   fontFamily: "var(--tone-font-sans)",
                   transformOrigin: popupPos.flipped ? "bottom left" : "top left",
                 }}
-                data-tone-glass-skip=""
                 data-tone-glass-host=""
-                data-tone-glass-shadow="css"
-                data-tone-glass-preset="dialog"
                 className="tone-glass-floating relative w-[min(272px,calc(100vw-16px))] overflow-visible rounded-[var(--tone-radius-lg)] border"
               >
                 <div className="relative z-10 overflow-hidden rounded-[inherit]">
-                  <ToneGlassSurfaceContext.Provider value={true}>
-                    <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                  <ToneGlassSurfaceProvider tier="floating">
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       <span className="inline-flex items-center gap-1.5 font-medium text-[var(--tone-ink-muted)]">
                         {renderMentionTriggerGlyph(match.trigger)}
                         <span>
@@ -671,7 +677,7 @@ export const ToneMentionInput = React.forwardRef<
                       className="tone-scrollbar space-y-0.5 overflow-y-auto p-1"
                     >
                       {suggestions.length === 0 ? (
-                        <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                        <div className="py-5 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                           {resolvedEmpty}
                         </div>
                       ) : (
@@ -683,7 +689,7 @@ export const ToneMentionInput = React.forwardRef<
                           return (
                             <React.Fragment key={`${item.id}-${idx}`}>
                               {showGroupHeader && (
-                                <div className="px-2 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+                                <div className="px-2 pt-1.5 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                                   {item.group}
                                 </div>
                               )}
@@ -694,6 +700,7 @@ export const ToneMentionInput = React.forwardRef<
                                 id={`${listboxId}-opt-${idx}`}
                                 type="button"
                                 role="option"
+                                tabIndex={-1}
                                 aria-selected={highlighted}
                                 disabled={item.disabled}
                                 onMouseDown={(e) => e.preventDefault()}
@@ -722,14 +729,14 @@ export const ToneMentionInput = React.forwardRef<
                                       {item.label}
                                     </span>
                                     {item.description && (
-                                      <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                      <span className="block truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                         {item.description}
                                       </span>
                                     )}
                                   </span>
                                 </span>
                                 {item.meta && (
-                                  <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                                  <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                                     {item.meta}
                                   </span>
                                 )}
@@ -739,7 +746,7 @@ export const ToneMentionInput = React.forwardRef<
                         })
                       )}
                     </div>
-                  </ToneGlassSurfaceContext.Provider>
+                  </ToneGlassSurfaceProvider>
                 </div>
               </motion.div>
             </div>

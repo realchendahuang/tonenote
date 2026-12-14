@@ -50,6 +50,7 @@ export interface ToneColorPickerProps {
   swatches?: ReadonlyArray<string | ToneColorSwatch>;
   /** Show copy value button inside the picker (default `true`). */
   showCopy?: boolean;
+  size?: "sm" | "md" | "lg";
   mobileSheet?: boolean;
   mobileTitle?: string;
   forceMobileSheet?: boolean;
@@ -93,9 +94,9 @@ interface ToneEyeDropperCtor {
 }
 
 const DEFAULT_COLOR_PICKER_SWATCHES: ReadonlyArray<ToneColorSwatch> = [
-  { value: "oklch(0.145 0.005 285.8)", label: "Zinc 950" },
-  { value: "oklch(0.442 0.017 285.8)", label: "Zinc 600" },
-  { value: "oklch(0.705 0.015 286.1)", label: "Zinc 400" },
+  { value: "oklch(0.145 0.005 285.8)", label: "Sand 950" },
+  { value: "oklch(0.442 0.017 285.8)", label: "Sand 600" },
+  { value: "oklch(0.705 0.015 286.1)", label: "Sand 400" },
   { value: "oklch(0.606 0.214 256.4)", label: "Accent Blue" },
   { value: "oklch(0.546 0.215 262.9)", label: "Info Cobalt" },
   { value: "oklch(0.627 0.194 149.2)", label: "Emerald" },
@@ -251,6 +252,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
       showAlpha = true,
       swatches,
       showCopy = true,
+      size = "md",
       mobileSheet = true,
       mobileTitle,
       forceMobileSheet = false,
@@ -502,6 +504,9 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         aria-describedby={describedBy}
         aria-labelledby={resolvedLabelledBy}
         aria-required={required || ariaRequiredProp || undefined}
+        data-invalid={hasError ? "true" : undefined}
+        data-disabled={disabled ? "true" : undefined}
+        data-state={open ? "open" : undefined}
         onClick={
           useSheet
             ? () => {
@@ -511,11 +516,13 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         }
         style={{ fontFamily: "var(--tone-font-sans)" }}
         className={toneCn(
-          "tone-pressable tone-focus inline-flex h-[var(--tone-control-h-md)] w-full min-w-[168px] items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] px-3 text-left",
-          hasError
-            ? "border-[var(--tone-danger)]"
-            : "border-[var(--tone-border-control)] hover:border-[var(--tone-border-hover)]",
-          disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+          "tone-input-focus tone-field-surface inline-flex w-full min-w-[168px] items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-3 text-left",
+          size === "sm"
+            ? "h-[var(--tone-control-h-sm)]"
+            : size === "lg"
+              ? "h-[var(--tone-control-h-lg)]"
+              : "h-[var(--tone-control-h-md)]",
+          disabled ? "cursor-not-allowed" : "cursor-pointer",
           className
         )}
       >
@@ -636,7 +643,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
               backgroundColor: opaqueCss,
               scale: activeKnob === "sv" && motionMode === "normal" ? "1.18" : "1",
             }}
-            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
+            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
           />
         </div>
 
@@ -712,7 +719,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                   backgroundColor: `hsl(${hsva.h} 100% 50%)`,
                   scale: activeKnob === "hue" && motionMode === "normal" ? "1.18" : "1",
                 }}
-                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
+                className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
               />
             </div>
 
@@ -791,7 +798,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     backgroundColor: previewCss,
                     scale: activeKnob === "alpha" && motionMode === "normal" ? "1.18" : "1",
                   }}
-                  className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-neutral-0)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
+                  className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-sm)] transition-[scale] duration-[var(--tone-dur-press-in)] ease-[var(--tone-ease-out)]"
                 />
               </div>
             )}
@@ -815,7 +822,8 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
             <div
               role="radiogroup"
               aria-label={isZh ? "颜色格式" : "Color format"}
-              className="grid grid-cols-3 gap-0.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-1"
+              data-tone-glass-host=""
+              className="relative isolate grid grid-cols-3 gap-1 bg-transparent py-0.5"
             >
               {(["hex", "rgb", "oklch"] as const).map((fmt, fmtIdx, fmtList) => {
                 const active = activeFormat === fmt;
@@ -849,10 +857,10 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                     }}
                     style={{ fontFamily: "var(--tone-font-mono)" }}
                     className={toneCn(
-                      "tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                      "tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                       active
-                        ? "text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                        ? "font-semibold text-[var(--tone-ink)]"
+                        : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     )}
                   >
                     {active && (
@@ -860,7 +868,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                         layoutId="tone-color-fmt-pill"
                         aria-hidden="true"
                         transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]"
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
                       />
                     )}
                     <span className="relative z-10">{fmt.toUpperCase()}</span>
@@ -887,7 +895,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 }
               }}
               style={{ fontFamily: "var(--tone-font-mono)" }}
-              className="tone-tabular h-8 min-w-0 flex-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] px-3 text-[16px] text-[var(--tone-ink)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] outline-none focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-focus)] sm:text-[length:var(--tone-text-sm)]"
+              className="tone-tabular tone-input-focus tone-field-surface h-[var(--tone-control-h-sm)] min-w-0 flex-1 rounded-[var(--tone-radius-md)] px-3 text-[16px] text-[var(--tone-ink)] outline-none sm:text-[length:var(--tone-text-sm)]"
             />
             {showCopy && (
               <button

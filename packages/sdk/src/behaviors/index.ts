@@ -37,6 +37,7 @@ export {
 } from "./focus-recovery.ts";
 export {
   createFocusTrap,
+  getFocusTrapStackSize,
   type FocusTrapBehavior,
   type FocusTrapInitialFocus,
   type FocusTrapOptions,

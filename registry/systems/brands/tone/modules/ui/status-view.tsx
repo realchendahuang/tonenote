@@ -113,10 +113,20 @@ export function ToneStatusView({
   const locale = useToneLocale(localeProp);
   const isZh = locale === "zh";
   const [copiedTrace, setCopiedTrace] = React.useState(false);
+  const copyTimerRef = React.useRef<number | null>(null);
   const meta = STATUS_META[status];
   const IconComp = meta.icon;
   const resolvedIllustration: ToneEmptyIllustrationVariant | null =
     illustration === false ? null : (illustration ?? (compact ? null : meta.illustration));
+
+  React.useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    },
+    []
+  );
 
   const displayTitle = title ?? (isZh ? meta.titleZh : meta.titleEn);
   const displayDesc = description ?? (isZh ? meta.descZh : meta.descEn);
@@ -128,71 +138,76 @@ export function ToneStatusView({
       void navigator.clipboard.writeText(traceId).catch(() => {});
     }
     setCopiedTrace(true);
-    window.setTimeout(() => setCopiedTrace(false), 1500);
+    if (typeof window !== "undefined") {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopiedTrace(false);
+      }, 1500);
+    }
   };
 
   return (
     <div
       role="status"
+      data-slot="status-view"
+      style={{ fontFamily: "var(--tone-font-sans)" }}
       className={toneCn(
-        "flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-center",
-        compact ? "px-5 py-7" : "px-6 py-12",
+        "tone-empty-well flex flex-col items-center justify-center text-center",
+        compact ? "px-4 py-6" : "px-6 py-10",
         className
       )}
     >
       {resolvedIllustration ? (
-        <ToneEmptyIllustration variant={resolvedIllustration} />
+        <div className="mb-3">
+          <ToneEmptyIllustration variant={resolvedIllustration} />
+        </div>
       ) : (
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
-          <IconComp size={19} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        <div className="mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+          <IconComp size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </div>
       )}
 
       {displayCode && (
         <span
           style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
-          className="tone-tabular mt-3 font-medium text-[var(--tone-ink-faint)]"
+          className="tone-tabular mb-1 font-medium text-[var(--tone-ink-muted)]"
         >
           {displayCode}
         </span>
       )}
 
-      <h3
-        style={{ fontSize: "var(--tone-text-lg)" }}
-        className="tone-display-heading mt-2 text-[var(--tone-ink)]"
-      >
+      <h3 className="text-[length:var(--tone-text-base)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
         {displayTitle}
       </h3>
 
       {displayDesc && (
-        <p
-          style={{ fontSize: "var(--tone-text-caption)" }}
-          className="tone-wrap-phrase mt-1.5 max-w-sm leading-relaxed text-[var(--tone-ink-muted)]"
-        >
+        <p className="tone-wrap-phrase mt-1.5 max-w-sm text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
           {displayDesc}
         </p>
       )}
 
       {traceId && (
-        <button
-          type="button"
+        <ToneButton
+          variant="secondary"
+          size="xs"
           onClick={copyTrace}
-          className="tone-focus tone-pressable mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
-          style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
+          className="mt-3"
+          style={{ fontFamily: "var(--tone-font-mono)" }}
           title={isZh ? "点击复制 Trace ID" : "Click to copy Trace ID"}
         >
-          <span className="text-[var(--tone-ink-faint)]">trace:</span>
+          <span className="text-[var(--tone-ink-muted)]">trace:</span>
           <span className="tone-tabular">{traceId}</span>
           <ToneIconCopy
             size={12}
             active={copiedTrace}
-            className={copiedTrace ? undefined : "text-[var(--tone-ink-faint)]"}
+            className={copiedTrace ? undefined : "text-[var(--tone-ink-muted)]"}
           />
-        </button>
+        </ToneButton>
       )}
 
       {(primaryAction || secondaryAction) && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {primaryAction && (
             <ToneButton variant="primary" size="sm" onClick={primaryAction.onClick}>
               {primaryAction.icon}
@@ -200,7 +215,7 @@ export function ToneStatusView({
             </ToneButton>
           )}
           {secondaryAction && (
-            <ToneButton variant="outline" size="sm" onClick={secondaryAction.onClick}>
+            <ToneButton variant="secondary" size="sm" onClick={secondaryAction.onClick}>
               {secondaryAction.label}
             </ToneButton>
           )}

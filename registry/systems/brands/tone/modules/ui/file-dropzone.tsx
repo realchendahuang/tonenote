@@ -292,7 +292,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                 ? "拖拽文件到此处，或点击选择"
                 : "Drop files here or click to browse"}
           </div>
-          <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+          <div className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {resolvedHint}
           </div>
         </motion.div>
@@ -360,7 +360,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center justify-between gap-2 text-[length:var(--tone-text-sm)]">
                     <span className="truncate font-medium text-[var(--tone-ink)]">{file.name}</span>
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                       {status === "uploading"
                         ? `${file.progress}%`
                         : status === "queued"
@@ -387,7 +387,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                       type="button"
                       aria-label={isZh ? `重试 ${file.name}` : `Retry ${file.name}`}
                       onClick={() => onRetryFile(file.id)}
-                      className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -397,7 +397,7 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                     disabled={effectiveDisabled}
                     aria-label={isZh ? `移除 ${file.name}` : `Remove ${file.name}`}
                     onClick={() => onRemoveFile(file.id)}
-                    className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded p-1 text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-45"
+                    className="tone-pressable tone-focus tone-touch-target cursor-pointer rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <ToneIconTrash size={13} />
                   </button>

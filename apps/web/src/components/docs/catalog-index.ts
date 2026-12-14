@@ -45,6 +45,7 @@ export interface ComponentCatalogIndexEntry {
 
 export const COMPONENT_SLUG_ALIASES: Readonly<Record<string, string>> = {
   toast: "toaster",
+  "liquid-action-button": "stateful-button",
 };
 
 export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
@@ -56,7 +57,7 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     category: "core",
     registryItem: "button",
     chunk: "core",
-    keywords: ["btn", "action", "submit", "loading", "glass", "cta", "按钮", "操作"],
+    keywords: ["btn", "action", "submit", "loading", "cta", "按钮", "操作"],
   },
   {
     slug: "button-group",
@@ -1582,16 +1583,6 @@ export const COMPONENT_CATALOG_INDEX: readonly ComponentCatalogIndexEntry[] = [
     registryItem: "glass",
     chunk: "fluid-mobile",
     keywords: ["spatial", "stage", "pin", "callout", "ambient", "frame", "空间舞台", "锚点"],
-  },
-  {
-    slug: "liquid-action-button",
-    name: "Action Button",
-    nameZh: "异步动作按钮",
-    exportName: "ToneActionButton",
-    category: "core",
-    registryItem: "glass",
-    chunk: "fluid-mobile",
-    keywords: ["action", "async", "pending", "button", "confirm", "异步按钮", "焦点动作"],
   },
   {
     slug: "slide-to-confirm",

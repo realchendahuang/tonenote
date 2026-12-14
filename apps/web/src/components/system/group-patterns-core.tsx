@@ -50,7 +50,6 @@ import {
   RotateCcw,
   Search,
   Settings,
-  Sparkles,
   Square,
   Tag,
   Terminal,
@@ -149,8 +148,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-chart-4..8",
-      value: "5 Flexoki Inks",
-      note: isZh ? "橙/青/赭/紫/蓝五色序列" : "Orange, Cyan, Yellow, Purple, Blue",
+      value: "5 OKLCH Semantic Inks",
+      note: isZh ? "红橙/翡翠/琥珀/靛蓝/钴蓝五色序列" : "Tomato, Jade, Amber, Indigo, Blue",
       swatch: "var(--tone-chart-4)",
     },
     {
@@ -180,7 +179,6 @@ function ChartingTopic({ locale }: { locale: Locale }) {
           <ToneSegmentedControl
             ariaLabel={isZh ? "高亮图表序列" : "Focus chart series"}
             size="sm"
-            surface="default"
             value={seriesFocus}
             onChange={setSeriesFocus}
             options={[
@@ -191,7 +189,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
             ]}
           />
         </div>
-        <ToneBadge variant="soft" tone="neutral">
+        <ToneBadge tone="neutral">
           {isZh ? "线型 + 符号双编码" : "Line + shape dual encoding"}
         </ToneBadge>
       </SystemControlBar>
@@ -238,7 +236,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   </span>
                 </div>
               </div>
-              <ToneBadge variant="soft" tone="success" className="tone-tabular">
+              <ToneBadge tone="success" className="tone-tabular">
                 +14.2% ▲
               </ToneBadge>
             </div>
@@ -300,7 +298,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   opacity={seriesOpacity("baseline")}
                 />
 
-                {/* Secondary series: Flexoki Cyan */}
+                {/* Secondary series: Radix Jade */}
                 <path
                   d={buildChartPolyline("secondary")}
                   fill="none"
@@ -312,7 +310,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   opacity={seriesOpacity("secondary")}
                 />
 
-                {/* Primary series: Flexoki Orange */}
+                {/* Primary series: Radix Tomato */}
                 <path
                   d={buildChartPolyline("current")}
                   fill="none"
@@ -725,13 +723,13 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-danger",
-      value: "Flexoki Red",
+      value: "Radix Red",
       note: isZh ? "失焦或提交后显示的错误框" : "Error border revealed onBlur/onSubmit",
       swatch: "var(--tone-danger)",
     },
     {
       token: "--tone-success-ink",
-      value: "Flexoki Teal",
+      value: "Radix Jade",
       note: isZh ? "校验通过后即时给出回执" : "Immediate confirmation once valid",
       swatch: "var(--tone-success-ink)",
     },
@@ -754,7 +752,6 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap items-center gap-2">
           <ToneSegmentedControl
             size="sm"
-            surface="default"
             value={markerStyle}
             onChange={setMarkerStyle}
             options={[
@@ -770,7 +767,7 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ToneButton variant="outline" size="xs" onClick={handleFillInvalid}>
+          <ToneButton variant="secondary" size="xs" onClick={handleFillInvalid}>
             {isZh ? "填入无效样本" : "Fill Invalid"}
           </ToneButton>
           <ToneButton variant="ghost" size="xs" onClick={handleReset}>
@@ -913,7 +910,10 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
           </div>
 
           {submitted && (
-            <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5 text-[13.5px] text-[var(--tone-success-ink)]">
+            <ToneBadge
+              tone="success"
+              className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-[13.5px]"
+            >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <CheckCircle2
                   size={15}
@@ -925,10 +925,8 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
                   {submitted.slug} · {submitted.email}
                 </span>
               </span>
-              <ToneBadge variant="soft" tone="success">
-                {isZh ? "已创建" : "Created"}
-              </ToneBadge>
-            </div>
+              <span>{isZh ? "已创建" : "Created"}</span>
+            </ToneBadge>
           )}
         </form>
       </SystemStageFrame>
@@ -1083,7 +1081,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap items-center gap-2">
           <ToneButton
             size="xs"
-            variant={activeTier === "inline" ? "primary" : "outline"}
+            variant={activeTier === "inline" ? "primary" : "secondary"}
             onClick={triggerInline}
           >
             <AlertCircle size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1091,21 +1089,21 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
           </ToneButton>
           <ToneButton
             size="xs"
-            variant={activeTier === "banner" ? "primary" : "outline"}
+            variant={activeTier === "banner" ? "primary" : "secondary"}
             onClick={triggerBanner}
           >
             <span>{isZh ? "页顶提醒" : "Page banner"}</span>
           </ToneButton>
           <ToneButton
             size="xs"
-            variant={activeTier === "toast" ? "primary" : "outline"}
+            variant={activeTier === "toast" ? "primary" : "secondary"}
             onClick={triggerToastWithUndo}
           >
             <span>{isZh ? "轻提示 + 撤销" : "Toast with undo"}</span>
           </ToneButton>
           <ToneButton
             size="xs"
-            variant={activeTier === "inbox" ? "primary" : "outline"}
+            variant={activeTier === "inbox" ? "primary" : "secondary"}
             onClick={pushUnreadNotification}
           >
             <Bell size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1113,7 +1111,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
           </ToneButton>
         </div>
         {undoCount > 0 && (
-          <ToneBadge variant="soft" tone="success" className="tone-tabular">
+          <ToneBadge tone="success" className="tone-tabular">
             {isZh ? `已撤销 ${undoCount} 次` : `Undone ×${undoCount}`}
           </ToneBadge>
         )}
@@ -1124,11 +1122,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
         tocLabel={isZh ? "反馈层级与通知" : "Feedback tiers & notifications"}
         actions={
           <div className="flex items-center gap-2">
-            <ToneBadge
-              variant="soft"
-              tone={unreadCount > 0 ? "accent" : "neutral"}
-              className="tone-tabular"
-            >
+            <ToneBadge tone={unreadCount > 0 ? "accent" : "neutral"} className="tone-tabular">
               {isZh ? `未读 ${unreadCount}` : `${unreadCount} unread`}
             </ToneBadge>
             <ToneNotificationCenter
@@ -1162,7 +1156,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
               action={
                 <ToneButton
                   size="xs"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     setBannerVisible(false);
                     toast({
@@ -1214,7 +1208,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                 />
               </ToneField>
               <div className="flex items-center justify-end gap-2">
-                <ToneButton size="xs" variant="outline" onClick={triggerInline}>
+                <ToneButton size="xs" variant="secondary" onClick={triggerInline}>
                   {inlineErrorActive
                     ? isZh
                       ? "改用 HTTPS"
@@ -1228,7 +1222,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
 
             <div className="flex flex-col justify-between gap-3 md:col-span-5">
               <ToneCallout
-                variant={inlineErrorActive ? "warning" : "tip"}
+                tone={inlineErrorActive ? "warning" : "success"}
                 locale={locale}
                 title={
                   inlineErrorActive
@@ -1316,19 +1310,19 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-info / --tone-info-soft",
-      value: "Flexoki Blue",
+      value: "Radix Blue",
       note: isZh ? "中性系统通知与同步回执" : "Neutral informational banners & toasts",
       swatch: "var(--tone-info)",
     },
     {
       token: "--tone-warning / --tone-warning-soft",
-      value: "Flexoki Yellow",
+      value: "Radix Amber",
       note: isZh ? "配额提醒与可恢复警告" : "Quota warnings & recoverable alerts",
       swatch: "var(--tone-warning)",
     },
     {
       token: "--tone-danger / --tone-danger-soft",
-      value: "Flexoki Red",
+      value: "Radix Red",
       note: isZh ? "阻断性错误（Inline / Banner）" : "Blocking errors (Inline / Banner)",
       swatch: "var(--tone-danger)",
     },
@@ -1544,7 +1538,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
               </div>
               <ToneButton
                 size="sm"
-                variant={starred ? "soft-accent" : "outline"}
+                variant={starred ? "accent" : "secondary"}
                 onClick={handleToggleStar}
                 className="shrink-0"
               >
@@ -1583,7 +1577,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 >
                   {isZh ? "发布变更" : "Publish update"}
                 </ToneButton>
-                <ToneButton variant="outline" size="sm" onClick={handleWidthLockedSave}>
+                <ToneButton variant="secondary" size="sm" onClick={handleWidthLockedSave}>
                   {isZh ? "预览变更" : "Preview"}
                 </ToneButton>
               </div>
@@ -1635,7 +1629,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                       </div>
                     </div>
                   </div>
-                  <ToneBadge variant="soft" tone="success" className="shrink-0">
+                  <ToneBadge tone="success" className="shrink-0">
                     {isZh ? "已同步" : "Synced"}
                   </ToneBadge>
                 </>
@@ -1648,7 +1642,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 onCheckedChange={setSkeletonMode}
                 label={isZh ? "锁定骨架" : "Hold skeleton"}
               />
-              <ToneButton size="xs" variant="outline" onClick={handleRefetchSkeleton}>
+              <ToneButton size="xs" variant="secondary" onClick={handleRefetchSkeleton}>
                 {isZh ? "重新加载" : "Reload"}
               </ToneButton>
             </div>
@@ -1685,7 +1679,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
             <div className="flex items-center justify-between gap-2">
               <ToneButton
                 size="xs"
-                variant="outline"
+                variant="secondary"
                 disabled={runningExport}
                 onClick={handleStartProgress}
               >
@@ -1830,7 +1824,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                   <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? "Tone UI v12 发布检查单" : "Tone UI v12 Release Checklist"}
                   </span>
-                  <ToneBadge variant="soft" tone={statusMeta[status].tone} dot>
+                  <ToneBadge tone={statusMeta[status].tone}>
                     {isZh ? statusMeta[status].labelZh : statusMeta[status].labelEn}
                   </ToneBadge>
                 </div>
@@ -1856,7 +1850,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                 locale={locale}
                 title={isZh ? "切换状态" : "Change status"}
                 trigger={
-                  <ToneButton size="sm" variant="outline">
+                  <ToneButton size="sm" variant="secondary">
                     <Tag size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>{isZh ? "浮层" : "Popover"}</span>
                   </ToneButton>
@@ -1908,7 +1902,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               {/* 2. Side Sheet */}
               <ToneButton
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => {
                   setSheetOpen(true);
                   setLastEvent(isZh ? "侧滑面板已打开" : "Side panel opened");
@@ -1921,7 +1915,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               {/* 3. Blocking Dialog */}
               <ToneButton
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => {
                   setDialogOpen(true);
                   setLastEvent(isZh ? "确认弹窗已打开" : "Dialog opened");
@@ -2001,7 +1995,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
           <>
             <ToneButton
               size="sm"
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setDialogOpen(false);
                 setLastEvent(isZh ? "已取消" : "Canceled");
@@ -2044,14 +2038,12 @@ function ModalityTopic({ locale }: { locale: Locale }) {
         >
           <ToneGlass
             as="header"
-            tier="substrate"
+            tier="bar"
             rounded="md"
             className="flex items-center justify-between gap-3 rounded-none border-x-0 border-t-0 px-4 py-3 sm:px-6"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <ToneBadge variant="soft" tone="accent">
-                {isZh ? "全屏专注" : "Focus mode"}
-              </ToneBadge>
+              <ToneBadge tone="accent">{isZh ? "全屏专注" : "Focus mode"}</ToneBadge>
               <span className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "Tone UI v12 发布检查单" : "Tone UI v12 Release Checklist"}
               </span>
@@ -2064,7 +2056,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               <ToneButton
                 ref={fullscreenExitRef}
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 onClick={() => closeFullscreen("button")}
               >
                 <Minimize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -2111,7 +2103,7 @@ interface MiniCommandItem {
   titleEn: string;
   meta: string;
   shortcut?: string;
-  icon: "command" | "palette" | "layers" | "terminal" | "settings" | "sparkles" | "file";
+  icon: "command" | "palette" | "layers" | "terminal" | "settings" | "file";
 }
 
 const MINI_COMMANDS: readonly MiniCommandItem[] = [
@@ -2122,7 +2114,7 @@ const MINI_COMMANDS: readonly MiniCommandItem[] = [
     titleEn: "Toggle Dark Mode",
     meta: "dark-mode · theme",
     shortcut: "⌘D",
-    icon: "sparkles",
+    icon: "palette",
   },
   {
     id: "cmd-glass",
@@ -2178,8 +2170,6 @@ function renderCommandIcon(kind: MiniCommandItem["icon"]) {
       return <Terminal {...props} />;
     case "settings":
       return <Settings {...props} />;
-    case "sparkles":
-      return <Sparkles {...props} />;
     case "file":
       return <FileText {...props} />;
     default:
@@ -2305,7 +2295,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap items-center gap-2">
           <ToneButton
             size="xs"
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               setCategory("all");
               setQuery("glass");
@@ -2316,7 +2306,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
           </ToneButton>
           <ToneButton
             size="xs"
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               setCategory("all");
               setQuery("zero-match");
@@ -2386,26 +2376,16 @@ function SearchingTopic({ locale }: { locale: Locale }) {
 
           {/* Category Filter Chips + Recent Queries */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
-            <div className="flex flex-wrap items-center gap-1">
-              {categories.map((cat) => {
-                const active = category === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategory(cat.id)}
-                    className={[
-                      "tone-focus cursor-pointer rounded-[var(--tone-radius-pill)] px-2.5 py-1 text-[13.5px] font-medium transition-colors",
-                      active
-                        ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                        : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    {isZh ? cat.zh : cat.en}
-                  </button>
-                );
-              })}
-            </div>
+            <ToneSegmentedControl
+              ariaLabel={isZh ? "命令分类筛选" : "Filter command category"}
+              size="sm"
+              value={category}
+              onChange={setCategory}
+              options={categories.map((cat) => ({
+                value: cat.id,
+                label: isZh ? cat.zh : cat.en,
+              }))}
+            />
 
             {!query && (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -2503,7 +2483,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                     </ToneButton>
                     <ToneButton
                       size="xs"
-                      variant="outline"
+                      variant="secondary"
                       onClick={() => {
                         setCategory("all");
                         setQuery("dialog");
@@ -2513,7 +2493,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                     </ToneButton>
                     <ToneButton
                       size="xs"
-                      variant="outline"
+                      variant="secondary"
                       onClick={() => {
                         setCategory("all");
                         setQuery("--tone-ai");

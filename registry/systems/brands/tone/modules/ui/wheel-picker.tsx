@@ -71,8 +71,10 @@ function WheelColumn({
   onSelect: (value: string, colIndex: number) => void;
 }) {
   const isReducedOrInstant = motionMode !== "normal";
+  const colId = React.useId();
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const settleTimerRef = React.useRef<number | null>(null);
+  const progScrollTimerRef = React.useRef<number | null>(null);
   const lastIndexRef = React.useRef<number>(-1);
   const programmaticScrollRef = React.useRef<boolean>(false);
 
@@ -93,7 +95,11 @@ function WheelColumn({
         top: targetTop,
         behavior: isReducedOrInstant || lastIndexRef.current < 0 ? "auto" : "smooth",
       });
-      window.setTimeout(() => {
+      if (progScrollTimerRef.current !== null) {
+        window.clearTimeout(progScrollTimerRef.current);
+      }
+      progScrollTimerRef.current = window.setTimeout(() => {
+        progScrollTimerRef.current = null;
         programmaticScrollRef.current = false;
       }, 180);
     }
@@ -104,6 +110,9 @@ function WheelColumn({
     () => () => {
       if (settleTimerRef.current !== null) {
         window.clearTimeout(settleTimerRef.current);
+      }
+      if (progScrollTimerRef.current !== null) {
+        window.clearTimeout(progScrollTimerRef.current);
       }
     },
     []
@@ -172,12 +181,15 @@ function WheelColumn({
     }
   };
 
+  const activeOptionId = column.options[activeIndex] ? `${colId}-opt-${activeIndex}` : undefined;
+
   return (
     <div
       ref={listRef}
       role="listbox"
       tabIndex={0}
       aria-label={column.label ?? column.id}
+      aria-activedescendant={activeOptionId}
       onScroll={handleScroll}
       onKeyDown={handleKeyDown}
       style={{ height: containerHeight }}
@@ -196,8 +208,10 @@ function WheelColumn({
         return (
           <button
             key={opt.value}
+            id={`${colId}-opt-${idx}`}
             type="button"
             role="option"
+            tabIndex={-1}
             aria-selected={isSelected}
             disabled={opt.disabled}
             onClick={() => {
@@ -236,7 +250,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
       value: controlledValue,
       defaultValue,
       onChange,
-      itemHeight = 40,
+      itemHeight = 44,
       visibleCount = 5,
       haptic = true,
       sound = false,
@@ -292,7 +306,7 @@ export const ToneWheelPicker = React.forwardRef<HTMLDivElement, ToneWheelPickerP
               <div
                 key={col.id}
                 className={toneCn(
-                  "min-w-0 flex-1 truncate text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]",
+                  "min-w-0 flex-1 truncate text-center text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]",
                   col.widthClassName
                 )}
               >

@@ -1,16 +1,18 @@
 "use client";
 
+import { ArrowDownRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { formatToneNumber, type ToneLocale } from "../format";
+import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
   TONE_DURATIONS,
   TONE_EASE_OUT,
   TONE_INSTANT_TRANSITION,
 } from "../motion-tokens";
-import { useToneLocale, useToneMotionMode } from "../runtime";
+import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCard, type ToneCardVariant } from "./card";
 import { ToneRollingNumber } from "./rolling-number";
 import { ToneSkeleton } from "./skeleton";
@@ -56,19 +58,17 @@ export interface ToneKpiCardProps {
   href?: string;
   /** Visual emphasis: `"default"` dashboard card or `"hero"` architectural light-weight telemetry readout. */
   appearance?: "default" | "hero";
-  /** Optional card surface variant (pass `"glass"` for pure CSS refined glass over backdrops). */
+  /** Optional card surface variant (`"default"` paper card or `"subtle"` nested fill). */
   variant?: ToneCardVariant;
-  /** @deprecated Legacy optical layer prop retained as a no-op for backward compatibility. */
-  live?: boolean;
-  /** @deprecated Legacy optical layer prop retained as a no-op for backward compatibility. */
-  backdropRef?: React.RefObject<HTMLElement | null>;
   animateNumber?: boolean;
   loading?: boolean;
   locale?: ToneLocale;
+  ref?: React.Ref<HTMLDivElement>;
   className?: string;
 }
 
 export function ToneKpiCard({
+  ref,
   label,
   value,
   prefix,
@@ -88,8 +88,6 @@ export function ToneKpiCard({
   href,
   appearance = "default",
   variant = "default",
-  live = false,
-  backdropRef,
   animateNumber = true,
   loading = false,
   locale: localeProp,
@@ -100,19 +98,29 @@ export function ToneKpiCard({
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
-  const deltaBadgeClass =
-    deltaTone === "success"
-      ? "border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] text-[var(--tone-success-ink)]"
-      : deltaTone === "danger"
-        ? "border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] text-[var(--tone-danger-ink)]"
-        : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]";
+  const deltaInkClass =
+    deltaTone === "danger"
+      ? "text-[var(--tone-danger-ink)]"
+      : deltaTone === "neutral"
+        ? "text-[var(--tone-ink-muted)]"
+        : "text-[var(--tone-ink-secondary)]";
+
+  const deltaIconClass =
+    deltaTone === "danger"
+      ? "text-[var(--tone-danger)]"
+      : deltaTone === "neutral"
+        ? "text-[var(--tone-ink-faint)]"
+        : "text-[var(--tone-ink-secondary)]";
+
+  const DeltaIcon =
+    deltaTone === "danger" ? ArrowDownRight : deltaTone === "neutral" ? Minus : ArrowUpRight;
 
   const sparkStroke =
-    deltaTone === "success"
-      ? "var(--tone-success)"
-      : deltaTone === "danger"
-        ? "var(--tone-danger)"
-        : "var(--tone-accent)";
+    deltaTone === "danger"
+      ? "var(--tone-danger)"
+      : deltaTone === "neutral"
+        ? "var(--tone-ink-muted)"
+        : "var(--tone-ink)";
 
   const sparkGeometry = React.useMemo(() => {
     if (!sparkline || sparkline.length < 2) return null;
@@ -152,7 +160,11 @@ export function ToneKpiCard({
 
   if (loading) {
     return (
-      <ToneCard className={toneCn("space-y-3 p-[var(--tone-card-p)]", className)}>
+      <ToneCard
+        ref={ref}
+        variant={variant}
+        className={toneCn("space-y-3 p-[var(--tone-card-p)]", className)}
+      >
         <div className="flex items-center justify-between gap-2">
           <ToneSkeleton className="h-3.5 w-24 rounded-[var(--tone-radius-sm)]" />
           <ToneSkeleton className="h-4 w-4 rounded-[var(--tone-radius-sm)]" />
@@ -172,7 +184,7 @@ export function ToneKpiCard({
   const isInteractive = Boolean(href || onClick);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!onClick || e.target !== e.currentTarget) return;
+    if (!onClick || e.target !== e.currentTarget || isImeComposing(e)) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       onClick();
@@ -225,7 +237,7 @@ export function ToneKpiCard({
               "block leading-none text-[var(--tone-ink)]",
               appearance === "hero"
                 ? "tone-telemetry-num text-[clamp(2.25rem,1.9rem+1.4vw,3.25rem)]"
-                : "text-[length:var(--tone-text-2xl)] font-semibold tracking-[-0.025em]"
+                : "text-[length:var(--tone-text-2xl)] font-semibold tracking-[var(--tone-tracking-display)]"
             )}
           >
             {animateNumber ? (
@@ -240,19 +252,28 @@ export function ToneKpiCard({
             )}
           </span>
           {(delta || comparison) && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {delta && (
                 <span
+                  data-slot="kpi-delta"
+                  data-tone={deltaTone}
                   className={toneCn(
-                    "tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] border px-1.5 py-0.5 text-[length:var(--tone-text-xs)] leading-none font-medium",
-                    deltaBadgeClass
+                    "tone-tabular inline-flex items-center gap-0.5 text-[length:var(--tone-text-sm)] leading-none font-medium",
+                    deltaInkClass
                   )}
                 >
-                  {delta}
+                  <DeltaIcon
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                    className={toneCn("shrink-0", deltaIconClass)}
+                  />
+                  <span>{delta}</span>
                 </span>
               )}
               {comparison && (
-                <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+                <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                   {comparison}
                 </span>
               )}
@@ -315,19 +336,22 @@ export function ToneKpiCard({
             </span>
             <span className="shrink-0 font-medium text-[var(--tone-ink-secondary)]">
               {target?.label && (
-                <span className="mr-1.5 text-[var(--tone-ink-faint)]">
+                <span className="mr-1.5 text-[var(--tone-ink-muted)]">
                   {formatToneNumber(targetMetrics.current, { locale: "en" })} /{" "}
                   {formatToneNumber(targetMetrics.goal, { locale: "en" })}
                 </span>
               )}
               {targetMetrics.showPercent && (
-                <span
-                  className={
-                    targetMetrics.reached
-                      ? "font-semibold text-[var(--tone-success-ink)]"
-                      : "font-semibold text-[var(--tone-ink)]"
-                  }
-                >
+                <span className="inline-flex items-center gap-1 font-semibold text-[var(--tone-ink)]">
+                  {targetMetrics.reached && (
+                    <Check
+                      size={12}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--tone-ink-secondary)]"
+                    />
+                  )}
                   {Math.round(targetMetrics.rawPct)}%
                 </span>
               )}
@@ -339,15 +363,13 @@ export function ToneKpiCard({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={target?.label ?? (isZh ? `${label} 进度` : `${label} progress`)}
-            className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-switch-track)]"
+            className="h-1 w-full overflow-hidden rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-muted)]"
           >
             <div
               style={{
                 transform: `scaleX(${targetMetrics.clampedPct / 100})`,
                 transformOrigin: "left center",
-                backgroundColor: targetMetrics.reached
-                  ? "var(--tone-success)"
-                  : "var(--tone-primary)",
+                backgroundColor: "var(--tone-primary)",
               }}
               className={toneCn(
                 "h-full w-full rounded-[var(--tone-radius-pill)]",
@@ -379,10 +401,15 @@ export function ToneKpiCard({
   if (href) {
     return (
       <a
+        ref={ref as React.Ref<HTMLAnchorElement>}
         href={href}
         onClick={onClick}
+        data-slot="card"
+        data-variant={variant}
+        data-interactive="true"
         className={toneCn(
-          "group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline",
+          "tone-card group/kpi tone-focus tone-hover-card block min-w-0 cursor-pointer p-[var(--tone-card-p)] text-[var(--tone-ink)] no-underline",
+          variant === "subtle" && "tone-card-subtle",
           className
         )}
       >
@@ -394,9 +421,8 @@ export function ToneKpiCard({
   if (onClick) {
     return (
       <ToneCard
+        ref={ref}
         variant={variant}
-        live={live}
-        backdropRef={backdropRef}
         interactive
         role="button"
         tabIndex={0}
@@ -410,12 +436,7 @@ export function ToneKpiCard({
   }
 
   return (
-    <ToneCard
-      variant={variant}
-      live={live}
-      backdropRef={backdropRef}
-      className={toneCn("p-[var(--tone-card-p)]", className)}
-    >
+    <ToneCard ref={ref} variant={variant} className={toneCn("p-[var(--tone-card-p)]", className)}>
       {innerContent}
     </ToneCard>
   );

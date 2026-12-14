@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { mount } from "@vue/test-utils";
-import { act, type ReactElement } from "react";
+import { act, StrictMode, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -35,6 +35,7 @@ import {
   createTypeahead,
   formatShortcut,
   getDismissStackSize,
+  getFocusTrapStackSize,
 } from "../behaviors/index.ts";
 import {
   DIALOG_REACT_TAGS,
@@ -1545,5 +1546,282 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
 
     vanillaMounted.destroy();
     expect(getDismissStackSize()).toBe(0);
+  });
+
+  it("stays 100% live and interactive under React 19 <StrictMode> double effect invocation", () => {
+    const strictAgent = createToneAgent();
+
+    reactRoot = createRoot(reactContainer);
+    act(() => {
+      reactRoot!.render(
+        <StrictMode>
+          <ReactPickerHarness
+            options={{
+              id: "strict-picker",
+              label: "Strict Region",
+              placeholder: "Choose region...",
+              options: CITY_OPTIONS,
+            }}
+            agent={strictAgent}
+            agentRef="strict-region"
+          />
+        </StrictMode>
+      );
+    });
+
+    const snap = strictAgent.snapshot();
+    expect(snap).toHaveLength(1);
+    expect(snap[0]?.ref).toBe("strict-region");
+    expect(snap[0]?.dom.connected).toBe(true);
+
+    const trigger = reactContainer.querySelector<HTMLButtonElement>(
+      '[data-slot="picker-trigger"]'
+    )!;
+    act(() => {
+      trigger.click();
+    });
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+    const osakaOption = reactContainer.querySelector<HTMLElement>(
+      '[data-slot="picker-option"][data-value="osaka"]'
+    )!;
+    act(() => {
+      osakaOption.click();
+    });
+    expect(reactContainer.querySelector('[data-slot="picker-value"]')?.textContent).toBe("Osaka");
+    expect(strictAgent.snapshot()[0]?.value).toBe("osaka");
+  });
+
+  it("manages stacked modals via per-document LIFO focus-trap stack without stealing focus", () => {
+    const modalA = document.createElement("div");
+    const btnA1 = document.createElement("button");
+    btnA1.textContent = "A1";
+    const btnA2 = document.createElement("button");
+    btnA2.textContent = "A2";
+    modalA.append(btnA1, btnA2);
+
+    const modalB = document.createElement("div");
+    const btnB1 = document.createElement("button");
+    btnB1.textContent = "B1";
+    const btnB2 = document.createElement("button");
+    btnB2.textContent = "B2";
+    modalB.append(btnB1, btnB2);
+
+    document.body.append(modalA, modalB);
+
+    const trapA = createFocusTrap({ container: modalA });
+    const trapB = createFocusTrap({ container: modalB });
+
+    trapA.activate();
+    expect(getFocusTrapStackSize()).toBe(1);
+    expect(document.activeElement).toBe(btnA1);
+
+    // Activate nested modal B on top of A: focus stays in B and A must not steal it back
+    trapB.activate();
+    expect(getFocusTrapStackSize()).toBe(2);
+    expect(document.activeElement).toBe(btnB1);
+
+    // Tab cycles only inside top modal B
+    const tabEvent = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    document.dispatchEvent(tabEvent);
+    expect(document.activeElement).toBe(btnB2);
+
+    // Focus entering btnB1 triggers focusin — trapA must stay passive while trapB is on top
+    btnB1.focus();
+    expect(document.activeElement).toBe(btnB1);
+
+    // Deactivating B restores A as the active top-of-stack trap
+    trapB.deactivate();
+    expect(getFocusTrapStackSize()).toBe(1);
+
+    btnA1.focus();
+    const tabInA = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    document.dispatchEvent(tabInA);
+    expect(document.activeElement).toBe(btnA2);
+
+    trapA.destroy();
+    trapB.destroy();
+    modalA.remove();
+    modalB.remove();
+    expect(getFocusTrapStackSize()).toBe(0);
+  });
+
+  it("repositions createPopup after rAF commit and tracks capture scroll + window resize until close", () => {
+    vi.useFakeTimers();
+    try {
+      const trigger = document.createElement("button");
+      const content = document.createElement("div");
+      document.body.append(trigger, content);
+
+      let triggerTop = 100;
+      let contentHeight = 0; // Simulates hidden=true (0x0) at initial open before framework commit
+      trigger.getBoundingClientRect = () =>
+        ({
+          top: triggerTop,
+          bottom: triggerTop + 32,
+          left: 20,
+          right: 140,
+          width: 120,
+          height: 32,
+          x: 20,
+          y: triggerTop,
+          toJSON: () => ({}),
+        }) as DOMRect;
+      content.getBoundingClientRect = () =>
+        ({
+          top: 0,
+          bottom: contentHeight,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: contentHeight,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        }) as DOMRect;
+
+      const popup = createPopup({
+        placement: "bottom-start",
+        getViewport: () => ({ width: 800, height: 600 }),
+      });
+      popup.setTriggerElement(trigger);
+      popup.setContentElement(content);
+
+      popup.open("trigger");
+      // Simulate framework unhiding the popup before rAF runs, near bottom edge so flip is needed
+      triggerTop = 540;
+      contentHeight = 160;
+      vi.advanceTimersByTime(20);
+      expect(popup.getPosition().flipped).toBe(true);
+      expect(popup.getPosition().side).toBe("top");
+
+      // Scroll moves trigger back near top -> capture scroll listener recalculates without flipping
+      triggerTop = 80;
+      document.dispatchEvent(new Event("scroll"));
+      expect(popup.getPosition().side).toBe("bottom");
+      expect(popup.getPosition().y).toBe(118);
+
+      // Resize updates position while open
+      triggerTop = 120;
+      window.dispatchEvent(new Event("resize"));
+      expect(popup.getPosition().y).toBe(158);
+
+      // Closing detaches scroll/resize listeners
+      popup.close("programmatic");
+      triggerTop = 260;
+      document.dispatchEvent(new Event("scroll"));
+      expect(popup.getPosition().y).toBe(158);
+
+      popup.destroy();
+      trigger.remove();
+      content.remove();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("deduplicates duplicate toast IDs without leaking timers and promotes unpaused toasts on global resume()", () => {
+    vi.useFakeTimers();
+    try {
+      const dismissedFirst = vi.fn();
+      const dismissedSecond = vi.fn();
+      const queue = createToastQueue({ maxVisible: 1, defaultDurationMs: 1000 });
+
+      queue.add({ id: "dup", title: "First", durationMs: 500, onDismiss: dismissedFirst });
+      queue.add({ id: "dup", title: "Second", durationMs: 2000, onDismiss: dismissedSecond });
+
+      expect(queue.getVisible()).toHaveLength(1);
+      expect(queue.getVisible()[0]?.title).toBe("Second");
+
+      // Old 500ms timer must have been cleared
+      vi.advanceTimersByTime(600);
+      expect(dismissedFirst).not.toHaveBeenCalled();
+      expect(queue.getVisible()).toHaveLength(1);
+
+      vi.advanceTimersByTime(1500);
+      expect(dismissedSecond).toHaveBeenCalledWith("timeout");
+      expect(queue.getVisible()).toHaveLength(0);
+
+      // Global resume(): when a paused toast has 0ms remaining and synchronously promotes a
+      // queued toast during resume(), the promoted toast MUST start unpaused and auto-dismiss.
+      queue.add({ id: "v3", title: "Visible", durationMs: 100 });
+      queue.add({ id: "q3", title: "Queued", durationMs: 400 });
+      vi.setSystemTime(Date.now() + 120);
+      queue.pause();
+      expect(queue.isPaused()).toBe(true);
+      expect(queue.getRemainingMs("v3")).toBe(0);
+
+      queue.resume();
+      expect(queue.isPaused()).toBe(false);
+      expect(queue.getVisible()[0]?.id).toBe("q3");
+      expect(queue.getVisible()[0]?.paused).toBe(false);
+
+      vi.advanceTimersByTime(450);
+      expect(queue.getVisible()).toHaveLength(0);
+
+      queue.destroy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("forwards arbitrary Vue event listeners, array/object :class bindings, and aligns ToneTabs panel class to .tone-tabs-panel", async () => {
+    const onHover = vi.fn();
+    const onDouble = vi.fn();
+
+    const VueTabsCustomAttrs = defineComponent({
+      name: "VueTabsCustomAttrs",
+      setup() {
+        return () =>
+          h(
+            VueTabs.Root,
+            {
+              options: {
+                id: "vue-attrs-tabs",
+                label: "Attrs Tabs",
+                tabs: DEMO_TABS,
+                defaultValue: "overview",
+              },
+              class: ["custom-root", { "is-elevated": true, "is-hidden": false }],
+              onMouseenter: onHover,
+              onDblclick: onDouble,
+            },
+            {
+              default: () => [
+                h(VueTabs.List, null, {
+                  default: () =>
+                    DEMO_TABS.map((t) =>
+                      h(VueTabs.Tab, { key: t.value, slotParams: { value: t.value } })
+                    ),
+                }),
+                h(VueTabs.Panels, null, {
+                  default: () =>
+                    DEMO_TABS.map((t) =>
+                      h(VueTabs.Panel, { key: t.value, slotParams: { value: t.value } })
+                    ),
+                }),
+              ],
+            }
+          );
+      },
+    });
+
+    const wrapper = mount(VueTabsCustomAttrs, { attachTo: vueContainer });
+    const rootEl = wrapper.find('[data-slot="tabs-root"]');
+    expect(rootEl.classes()).toContain("tone-tabs");
+    expect(rootEl.classes()).toContain("custom-root");
+    expect(rootEl.classes()).toContain("is-elevated");
+    expect(rootEl.classes()).not.toContain("is-hidden");
+
+    await rootEl.trigger("mouseenter");
+    await rootEl.trigger("dblclick");
+    expect(onHover).toHaveBeenCalledTimes(1);
+    expect(onDouble).toHaveBeenCalledTimes(1);
+
+    const panel = wrapper.find('[data-slot="tabs-panel"][data-value="overview"]');
+    expect(panel.classes()).toContain("tone-tabs-panel");
+    expect(panel.classes()).not.toContain("tone-tabs-content");
+
+    wrapper.unmount();
   });
 });

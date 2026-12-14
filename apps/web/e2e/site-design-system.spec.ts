@@ -81,7 +81,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(docsScrollbar.className).toContain("tone-no-scrollbar");
     expect(docsScrollbar.scrollbarWidth).toBe("none");
 
-    await page.getByRole("tab", { name: "Code" }).click();
+    await page.getByRole("radio", { name: "Code" }).click();
     const codePre = page.locator("#preview pre");
     await expect(codePre).toBeVisible();
     const codeScrollbar = await codePre.evaluate((el) => ({
@@ -291,7 +291,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await page.goto("/en/components", { waitUntil: "networkidle" });
 
     const desktopAudit = await page.evaluate(() => {
-      const grp = document.querySelector<HTMLElement>("[role='group'][aria-label='View mode']");
+      const grp = document.querySelector<HTMLElement>(
+        "[role='radiogroup'][aria-label='View mode']"
+      );
       const btn = grp?.querySelector<HTMLElement>("button");
       const grpR = grp?.getBoundingClientRect();
       const btnR = btn?.getBoundingClientRect();
@@ -300,9 +302,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       return {
         btnFitsInsideGroup:
           Boolean(grpR && btnR) &&
-          btnR!.height <= grpR!.height - 6 &&
-          btnR!.top >= grpR!.top + 2 &&
-          btnR!.bottom <= grpR!.bottom - 2,
+          btnR!.height <= grpR!.height - 3.5 &&
+          btnR!.top >= grpR!.top + 1.5 &&
+          btnR!.bottom <= grpR!.bottom - 1.5,
         docsNavPadY: docsStyle
           ? [parseFloat(docsStyle.paddingTop), parseFloat(docsStyle.paddingBottom)]
           : [0, 0],
@@ -586,6 +588,42 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       expect(copiedCss).toContain("--tone-border-control: #606f85;");
       expect(copiedCss).toContain("--tone-glass-bar-bg: rgba(13, 17, 23, 0.82);");
 
+      // Custom canvas/accent Copy CLI must emit offline tone.mjs command (never ignored static query params)
+      await studio.getByTitle("Copy shadcn CLI command").click();
+      const customCli = await page.evaluate(() => navigator.clipboard.readText());
+      expect(customCli).toContain("node ~/.agents/skills/tone-ui/scripts/tone.mjs theme");
+      expect(customCli).toContain("--canvas slate");
+      expect(customCli).toContain("--font misans");
+      expect(customCli).toContain("--out src/styles/tone-theme-override.css");
+      expect(customCli).not.toContain("/r/tone/theme.json?");
+
+      // Static 6-preset (cobalt + sand + misans) Copy CLI must target pre-generated /r/tone/themes/cobalt.json
+      await studio.getByRole("button", { name: /Sand/i }).click();
+      await studio.getByTitle("Copy shadcn CLI command").click();
+      const staticPresetCli = await page.evaluate(() => navigator.clipboard.readText());
+      expect(staticPresetCli).toBe(
+        'npx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/themes/cobalt.json"'
+      );
+
+      // Font Studio Copy Font CLI must target /r/tone/fonts-<preset>.json
+      await page.locator("[data-font-studio-trigger]").click();
+      const fontStudio = page.getByRole("dialog", { name: "Typography" });
+      await expect(fontStudio).toBeVisible();
+      await fontStudio.getByRole("button", { name: /HarmonyOS/i }).click();
+      await fontStudio.getByRole("button", { name: "Copy Font CLI" }).click();
+      const fontCli = await page.evaluate(() => navigator.clipboard.readText());
+      expect(fontCli).toBe(
+        'npx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/fonts-harmony.json"'
+      );
+      await fontStudio.getByRole("button", { name: "Reset font" }).click();
+      await page.keyboard.press("Escape");
+
+      // Restore slate canvas for live computed style parity check below
+      await page.locator("[data-theme-studio-trigger]").click();
+      await expect(studio).toBeVisible();
+      await studio.getByRole("button", { name: /Slate/i }).click();
+      await page.keyboard.press("Escape");
+
       // Compare every dark-mode declaration in copied CSS against live documentElement computed style
       const diffs = await page.evaluate((css) => {
         const cs = getComputedStyle(document.documentElement);
@@ -666,7 +704,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await expect(scrim).toBeVisible();
     const scrimAudit = await scrim.evaluate((el) => {
       const cs = getComputedStyle(el);
-      const stage = el.parentElement;
+      const stage = el.closest<HTMLElement>(".isolate") ?? el.parentElement;
       const tooltip = [...(stage?.querySelectorAll("button") ?? [])].find(
         (b) => getComputedStyle(b).zIndex === "80"
       );

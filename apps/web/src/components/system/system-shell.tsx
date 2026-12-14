@@ -7,6 +7,7 @@ import {
   TONE_REDUCED_TRANSITION,
 } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { useDialogA11y, useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
+import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
@@ -45,7 +46,6 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
-  Sparkles,
   Squircle,
   Stamp,
   TextCursorInput,
@@ -54,7 +54,7 @@ import {
   Undo2,
   Users,
   Volume2,
-  Wand2,
+  Cpu,
   Wind,
   X,
   type LucideIcon,
@@ -108,9 +108,8 @@ const SYSTEM_ICON_MAP: Record<SystemIconName, LucideIcon> = {
   Search,
   Settings,
   Undo2,
-  Sparkles,
   Users,
-  Wand2,
+  Cpu,
   Accessibility,
   Languages,
   Printer,
@@ -230,32 +229,18 @@ function SidebarTree({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       {/* Live Filter Input */}
-      <div className="relative">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[var(--tone-ink-faint)]"
-          strokeWidth={1.5}
-          absoluteStrokeWidth
-        />
-        <input
-          type="search"
-          value={filterQuery}
-          onChange={(e) => onFilterChange(e.target.value)}
-          placeholder={isZh ? "搜索…" : "Search…"}
-          aria-label={isZh ? "搜索设计系统" : "Search design system"}
-          className="tone-input-focus h-8 w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] pr-7 pl-8 text-[16px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-micro)] outline-none placeholder:text-[var(--tone-ink-faint)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-input)] focus:shadow-[var(--tone-shadow-input-focus)] sm:text-[13.5px]"
-        />
-        {isFiltering ? (
-          <button
-            type="button"
-            onClick={() => onFilterChange("")}
-            aria-label={isZh ? "清除过滤" : "Clear filter"}
-            className="tone-touch-target tone-focus absolute top-1/2 right-1.5 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-          >
-            <X className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-          </button>
-        ) : null}
-      </div>
+      <ToneInput
+        locale={locale}
+        type="search"
+        size="sm"
+        value={filterQuery}
+        onChange={(e) => onFilterChange(e.target.value)}
+        onClear={() => onFilterChange("")}
+        clearable
+        leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
+        placeholder={isZh ? "搜索…" : "Search…"}
+        aria-label={isZh ? "搜索设计系统" : "Search design system"}
+      />
 
       {/* Scrollable Tree */}
       <nav
@@ -561,7 +546,10 @@ export function SystemShell({
 
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[var(--tone-border)]" />
 
-          <div className="tone-no-scrollbar flex h-11 min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
+          <div
+            data-tone-glass-host=""
+            className="tone-no-scrollbar relative isolate flex h-11 min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1"
+          >
             {activeTopic ? (
               activeGroupSiblings.map((sibling) => {
                 const isCurrent = sibling.slug === activeTopic.slug;
@@ -573,20 +561,28 @@ export function SystemShell({
                     params={{ topic: sibling.slug }}
                     aria-current={isCurrent ? "page" : undefined}
                     className={[
-                      "tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-2.5 text-[13.5px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[13.5px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
                       isCurrent
-                        ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] font-medium text-[var(--tone-ink)]"
-                        : "border-transparent text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                        ? "font-medium text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
+                    {isCurrent ? (
+                      <span
+                        aria-hidden="true"
+                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                      />
+                    ) : null}
                     <SystemTopicIcon
                       name={sibling.iconName}
                       className={[
-                        "size-3 shrink-0",
+                        "relative z-10 size-3 shrink-0",
                         isCurrent ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]",
                       ].join(" ")}
                     />
-                    <span>{isZh ? sibling.titleZh : sibling.titleEn}</span>
+                    <span className="relative z-10">
+                      {isZh ? sibling.titleZh : sibling.titleEn}
+                    </span>
                   </Link>
                 );
               })
@@ -594,15 +590,19 @@ export function SystemShell({
               <>
                 <Link
                   to={getLocalizedSystemRoute(locale)}
-                  className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-stage)] px-2.5 text-[13.5px] font-medium whitespace-nowrap text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3 text-[13.5px] font-medium whitespace-nowrap text-[var(--tone-ink)]"
                 >
-                  {isZh ? "总览" : "Overview"}
+                  <span
+                    aria-hidden="true"
+                    className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                  />
+                  <span className="relative z-10">{isZh ? "总览" : "Overview"}</span>
                 </Link>
                 {SYSTEM_GROUPS.map((group) => (
                   <a
                     key={group.id}
                     href={`#group-${group.id}`}
-                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] px-2.5 text-[13.5px] whitespace-nowrap text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3 text-[13.5px] whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     {isZh ? group.shortZh : group.shortEn}
                   </a>

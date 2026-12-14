@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronUp,
   CornerDownLeft,
-  Loader2,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -25,18 +24,22 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_PAGE_EXIT_TRANSITION,
   TONE_SPRING_FLUID,
+  TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
 import { TonePortal, useDialogA11y } from "./portal";
 import {
   isImeComposing,
+  ToneGlassSurfaceProvider,
   triggerToneHaptic,
+  useToneGlassContext,
   useToneLocale,
   useToneMotionMode,
-  ToneGlassSurfaceContext,
-  ToneGlassTierContext,
-  useToneGlassContext,
 } from "./runtime";
+import { ToneButton } from "./ui/button";
+import { ToneKbd } from "./ui/kbd";
+import { ToneCollapse } from "./ui/presence";
+import { ToneSpinner } from "./ui/spinner";
 
 /* ==========================================================================
  * Tone UI v12.0 — Fluid Single-Surface Interactions
@@ -66,12 +69,8 @@ export interface ToneFluidTrayProps {
   onBack?: () => void;
   /** Accessible label for the back button */
   backLabel?: string;
-  /** Pure CSS overlay glass floating chrome or pure neutral solid card (default `"glass"`) */
+  /** Pure CSS overlay glass floating chrome or pure neutral solid card (default `"glass"` for floating, opaque card for `"inline"`) */
   surface?: ToneFluidTraySurface;
-  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
-  frost?: number;
-  /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
-  glassTone?: "auto" | "light" | "dark";
   /** Floating bottom tray (default), centered modal tray, or in-flow inline morphing surface */
   placement?: ToneFluidTrayPlacement;
   /** Maximum tray width in px (default 420 for floating placements) */
@@ -97,8 +96,6 @@ export function ToneFluidTray({
   onBack,
   backLabel,
   surface = "glass",
-  frost,
-  glassTone = "auto",
   placement = "bottom",
   maxWidth = 420,
   showClose,
@@ -116,8 +113,8 @@ export function ToneFluidTray({
   const glassCtx = useToneGlassContext();
   const insideGlass = glassCtx.insideGlass;
 
-  const effectiveSurface: ToneFluidTraySurface = insideGlass ? "solid" : surface;
   const isFloating = placement !== "inline";
+  const effectiveSurface: ToneFluidTraySurface = insideGlass || !isFloating ? "solid" : surface;
   const canDismiss = dismissible && Boolean(onOpenChange);
   const shouldShowClose = showClose ?? (isFloating && canDismiss);
   const showDragHandle = placement === "bottom" && canDismiss;
@@ -224,116 +221,106 @@ export function ToneFluidTray({
   );
 
   const innerBody = (
-    <ToneGlassTierContext.Provider value={nextGlassTier}>
-      <ToneGlassSurfaceContext.Provider value={effectiveSurface === "glass" || insideGlass}>
-        <motion.div
-          animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
-          initial={false}
-          transition={
-            !hasMeasuredRef.current
-              ? resolveToneTransition(
-                  { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },
-                  mode
-                )
-              : trayFluidTransition
-          }
-          className="overflow-hidden"
+    <ToneGlassSurfaceProvider tier={nextGlassTier}>
+      <motion.div
+        animate={measuredHeight !== null ? { height: measuredHeight } : undefined}
+        initial={false}
+        transition={
+          !hasMeasuredRef.current
+            ? resolveToneTransition({ duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT }, mode)
+            : trayFluidTransition
+        }
+        className="overflow-hidden"
+      >
+        <div
+          ref={measureRef}
+          className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}
         >
-          <div
-            ref={measureRef}
-            className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}
-          >
-            {showDragHandle && (
-              <div
-                aria-hidden="true"
-                className="mb-3 flex touch-none justify-center py-1 select-none"
-              >
-                <span
-                  style={{
-                    width: "var(--tone-sheet-handle-w, 36px)",
-                    height: "var(--tone-sheet-handle-h, 4px)",
-                  }}
-                  className="rounded-full bg-[var(--tone-border-strong)]"
-                />
-              </div>
-            )}
-            {hasHeader && (
-              <div className="mb-4 flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  {onBack && (
-                    <button
-                      type="button"
-                      onClick={handleBack}
-                      aria-label={backLabel ?? (isZh ? "返回" : "Back")}
-                      className="tone-focus tone-tactile-bevel inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
-                    >
-                      <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-                  )}
-                  {(title || subtitle) && (
-                    <div className="min-w-0">
-                      {title && (
-                        <h3
-                          style={{ fontSize: "var(--tone-text-base)" }}
-                          className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
-                        >
-                          {title}
-                        </h3>
-                      )}
-                      {subtitle && (
-                        <p
-                          style={{ fontSize: "var(--tone-text-caption)" }}
-                          className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
-                        >
-                          {subtitle}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {shouldShowClose && (
+          {showDragHandle && (
+            <div
+              aria-hidden="true"
+              className="mb-3 flex touch-none justify-center py-1 select-none"
+            >
+              <span
+                style={{
+                  width: "var(--tone-sheet-handle-w, 36px)",
+                  height: "var(--tone-sheet-handle-h, 4px)",
+                }}
+                className="rounded-full bg-[var(--tone-border-strong)]"
+              />
+            </div>
+          )}
+          {hasHeader && (
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                {onBack && (
                   <button
                     type="button"
-                    onClick={handleClose}
-                    aria-label={isZh ? "关闭" : "Close"}
-                    className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    onClick={handleBack}
+                    aria-label={backLabel ?? (isZh ? "返回" : "Back")}
+                    className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
                 )}
+                {(title || subtitle) && (
+                  <div className="min-w-0">
+                    {title && (
+                      <h3
+                        style={{ fontSize: "var(--tone-text-base)" }}
+                        className="truncate font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]"
+                      >
+                        {title}
+                      </h3>
+                    )}
+                    {subtitle && (
+                      <p
+                        style={{ fontSize: "var(--tone-text-caption)" }}
+                        className="mt-0.5 truncate text-[var(--tone-ink-muted)]"
+                      >
+                        {subtitle}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
-            )}
 
-            <div className="relative">
-              <AnimatePresence mode="popLayout" initial={false} custom={activeDir}>
-                <motion.div
-                  key={viewKey}
-                  custom={activeDir}
-                  variants={viewVariants}
-                  initial={mode === "instant" ? false : "enter"}
-                  animate="center"
-                  exit="exit"
-                  transition={viewEnterTransition}
+              {shouldShowClose && (
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label={isZh ? "关闭" : "Close"}
+                  className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
-                  {children}
-                </motion.div>
-              </AnimatePresence>
+                  <X size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                </button>
+              )}
             </div>
+          )}
+
+          <div className="relative">
+            <AnimatePresence mode="popLayout" initial={false} custom={activeDir}>
+              <motion.div
+                key={viewKey}
+                custom={activeDir}
+                variants={viewVariants}
+                initial={mode === "instant" ? false : "enter"}
+                animate="center"
+                exit="exit"
+                transition={viewEnterTransition}
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </motion.div>
-      </ToneGlassSurfaceContext.Provider>
-    </ToneGlassTierContext.Provider>
+        </div>
+      </motion.div>
+    </ToneGlassSurfaceProvider>
   );
 
   const surfaceShell =
     effectiveSurface === "glass" ? (
-      <ToneGlass
-        preset="dialog"
-        tone={glassTone}
-        frost={frost}
-        className={toneCn("w-full rounded-[var(--tone-radius-xl)]", className)}
-      >
+      <ToneGlass tier="floating" rounded="xl" className={toneCn("w-full", className)}>
         <div className="overflow-hidden rounded-[var(--tone-radius-xl)]">{innerBody}</div>
       </ToneGlass>
     ) : (
@@ -517,10 +504,6 @@ export interface ToneDynamicPillProps {
   action?: React.ReactNode;
   /** Anchoring mode: `"inline"` (default), viewport `"top"`, or viewport `"bottom"` */
   position?: ToneDynamicPillPosition;
-  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
-  frost?: number;
-  /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
-  glassTone?: "auto" | "light" | "dark";
   locale?: "zh" | "en";
   className?: string;
 }
@@ -531,14 +514,7 @@ function renderPillStatusGlyph(
   compact = false
 ) {
   if (status === "loading") {
-    return (
-      <Loader2
-        size={compact ? 12 : 14}
-        strokeWidth={TONE_ICON_STROKE}
-        absoluteStrokeWidth
-        className="tone-spinner text-[var(--tone-accent-ink)]"
-      />
-    );
+    return <ToneSpinner size={compact ? "xs" : "sm"} className="text-[var(--tone-accent-ink)]" />;
   }
   if (status === "success") {
     return (
@@ -587,8 +563,6 @@ export function ToneDynamicPill({
   expandedContent,
   action,
   position = "inline",
-  frost,
-  glassTone = "auto",
   locale,
   className = "",
 }: ToneDynamicPillProps) {
@@ -597,7 +571,7 @@ export function ToneDynamicPill({
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const pillSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
-  const pillFluidTransition = resolveToneTransition(TONE_SPRING_FLUID, mode);
+  const pillMorphTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
   const pillExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
   const pillProgressTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
@@ -758,7 +732,6 @@ export function ToneDynamicPill({
       {!dismissed && (
         <motion.div
           key="tone-dynamic-pill"
-          layout={!reduced}
           initial={
             mode === "instant"
               ? false
@@ -766,7 +739,13 @@ export function ToneDynamicPill({
                 ? { opacity: 0 }
                 : { opacity: 0, scale: 0.94, y: position === "top" ? -6 : 6 }
           }
-          animate={{ opacity: 1, scale: 1, y: 0 }}
+          animate={{
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            width: isExpanded ? 360 : "auto",
+            borderRadius: isExpanded ? 22 : 16,
+          }}
           exit={
             reduced
               ? { opacity: 0, transition: pillExitTransition }
@@ -777,42 +756,14 @@ export function ToneDynamicPill({
                   transition: pillExitTransition,
                 }
           }
-          transition={pillFluidTransition}
-          style={{
-            borderRadius: isExpanded ? 22 : 16,
-          }}
+          transition={pillMorphTransition}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className={toneCn(
-            "inline-block max-w-full",
-            isExpanded ? "w-full max-w-[380px]" : "w-fit",
-            className
-          )}
+          className={toneCn("inline-block max-w-full", className)}
         >
-          <ToneGlass
-            preset="pill"
-            interactive={!reduced}
-            frost={frost}
-            tone={glassTone}
-            className={toneCn(
-              "relative",
-              isExpanded ? "rounded-[var(--tone-radius-xl)]" : "rounded-[var(--tone-radius-lg)]"
-            )}
-          >
-            <div
-              className={toneCn(
-                "overflow-hidden",
-                isExpanded ? "rounded-[var(--tone-radius-xl)]" : "rounded-[var(--tone-radius-lg)]"
-              )}
-            >
-              <div
-                role="status"
-                aria-live="polite"
-                className={toneCn(
-                  "flex items-center gap-2",
-                  isExpanded ? "px-4 py-3" : "px-3.5 py-2"
-                )}
-              >
+          <ToneGlass tier="floating" interactive={!reduced} className="relative rounded-[inherit]">
+            <div className="overflow-hidden rounded-[inherit]">
+              <div role="status" aria-live="polite" className="flex items-center gap-2 px-4 py-2.5">
                 <button
                   type="button"
                   disabled={!canExpand}
@@ -841,35 +792,54 @@ export function ToneDynamicPill({
                   >
                     {effectiveLabel}
                   </span>
-                  {effectiveDetail && !isExpanded && (
-                    <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="tone-tabular hidden truncate text-[var(--tone-ink-muted)] sm:inline"
-                    >
-                      {effectiveDetail}
-                    </span>
-                  )}
-                  {clampedProgress !== null && !isExpanded && (
-                    <span
-                      style={{
-                        fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-sm)",
-                      }}
-                      className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
-                    >
-                      {clampedProgress}%
-                    </span>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {effectiveDetail && !isExpanded && (
+                      <motion.span
+                        key="collapsed-detail"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
+                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto" }}
+                        exit={
+                          reduced
+                            ? { opacity: 0, transition: pillExitTransition }
+                            : { opacity: 0, width: 0, transition: pillExitTransition }
+                        }
+                        transition={pillSnappyTransition}
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="tone-tabular hidden overflow-hidden whitespace-nowrap text-[var(--tone-ink-muted)] sm:inline-block"
+                      >
+                        {effectiveDetail}
+                      </motion.span>
+                    )}
+                    {clampedProgress !== null && !isExpanded && (
+                      <motion.span
+                        key="collapsed-progress"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, width: 0 }}
+                        animate={reduced ? { opacity: 1 } : { opacity: 1, width: "auto" }}
+                        exit={
+                          reduced
+                            ? { opacity: 0, transition: pillExitTransition }
+                            : { opacity: 0, width: 0, transition: pillExitTransition }
+                        }
+                        transition={pillSnappyTransition}
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-sm)",
+                        }}
+                        className="tone-tabular shrink-0 overflow-hidden whitespace-nowrap text-[var(--tone-ink-muted)]"
+                      >
+                        {clampedProgress}%
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                   {canExpand && (
-                    <ChevronDown
-                      size={13}
-                      strokeWidth={TONE_ICON_STROKE}
-                      absoluteStrokeWidth
-                      className={toneCn(
-                        "ml-auto shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]",
-                        isExpanded && "rotate-180"
-                      )}
-                    />
+                    <motion.span
+                      initial={false}
+                      animate={{ rotate: isExpanded ? 180 : 0 }}
+                      transition={pillSnappyTransition}
+                      className="ml-auto inline-flex shrink-0 text-[var(--tone-ink-faint)]"
+                    >
+                      <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    </motion.span>
                   )}
                 </button>
 
@@ -891,7 +861,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex - 1)}
                       aria-label={isZh ? "上一个任务" : "Previous task"}
-                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -899,7 +869,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex + 1)}
                       aria-label={isZh ? "下一个任务" : "Next task"}
-                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -914,168 +884,150 @@ export function ToneDynamicPill({
               </div>
 
               {/* 2px Hairline Progress Bar on Collapsed Capsule */}
-              {clampedProgress !== null && !isExpanded && (
-                <div
-                  aria-hidden="true"
-                  className="h-[2px] w-full overflow-hidden bg-[var(--tone-border-subtle)]"
-                >
-                  <motion.div
-                    initial={false}
-                    animate={{ scaleX: clampedProgress / 100 }}
-                    transition={pillProgressTransition}
-                    style={{ backgroundColor: progressColor, transformOrigin: "left center" }}
-                    className="h-full w-full"
-                  />
-                </div>
-              )}
-
               <AnimatePresence initial={false}>
-                {isExpanded && canExpand && (
+                {clampedProgress !== null && !isExpanded && (
                   <motion.div
-                    key="expanded-body"
-                    initial={
-                      mode === "instant"
-                        ? false
-                        : reduced
-                          ? { opacity: 0 }
-                          : { opacity: 0, height: 0 }
-                    }
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={
-                      reduced
-                        ? { opacity: 0, transition: pillExitTransition }
-                        : {
-                            opacity: 0,
-                            height: 0,
-                            transition: pillExitTransition,
-                          }
-                    }
-                    transition={pillFluidTransition}
-                    className="overflow-hidden"
+                    key="collapsed-hairline-progress"
+                    aria-hidden="true"
+                    initial={mode === "instant" ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 2 }}
+                    exit={{ opacity: 0, height: 0, transition: pillExitTransition }}
+                    transition={pillSnappyTransition}
+                    className="w-full overflow-hidden bg-[var(--tone-border-subtle)]"
                   >
-                    <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] px-4 pt-3 pb-3.5">
-                      {(effectiveDetail || clampedProgress !== null) && (
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between gap-2">
-                            {effectiveDetail && (
-                              <div
-                                style={{ fontSize: "var(--tone-text-sm)" }}
-                                className="tone-tabular truncate text-[var(--tone-ink-muted)]"
-                              >
-                                {effectiveDetail}
-                              </div>
-                            )}
-                            {clampedProgress !== null && (
-                              <span
-                                style={{
-                                  fontFamily: "var(--tone-font-mono)",
-                                  fontSize: "var(--tone-text-sm)",
-                                }}
-                                className="tone-tabular ml-auto shrink-0 font-medium text-[var(--tone-ink-secondary)]"
-                              >
-                                {clampedProgress}%
-                              </span>
-                            )}
-                          </div>
-                          {clampedProgress !== null && (
-                            <div
-                              role="progressbar"
-                              aria-valuenow={clampedProgress}
-                              aria-valuemin={0}
-                              aria-valuemax={100}
-                              className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--tone-border-subtle)]"
-                            >
-                              <motion.div
-                                initial={false}
-                                animate={{ scaleX: clampedProgress / 100 }}
-                                transition={pillProgressTransition}
-                                style={{
-                                  backgroundColor: progressColor,
-                                  transformOrigin: "left center",
-                                }}
-                                className="h-full w-full rounded-full"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {effectiveExpandedContent && (
-                        <div
-                          style={{ fontSize: "var(--tone-text-sm)" }}
-                          className="text-[var(--tone-ink-secondary)]"
-                        >
-                          {effectiveExpandedContent}
-                        </div>
-                      )}
-
-                      {hasQueue && queue && queue.length > 1 && (
-                        <div className="space-y-1 border-t border-[var(--tone-border-subtle)] pt-2.5">
-                          <div
-                            style={{ fontSize: "var(--tone-text-sm)" }}
-                            className="font-medium text-[var(--tone-ink-faint)]"
-                          >
-                            {isZh ? `任务队列 (${queue.length})` : `Task Queue (${queue.length})`}
-                          </div>
-                          <div className="tone-scrollbar max-h-44 space-y-1 overflow-y-auto pr-0.5">
-                            {queue.map((item, idx) => {
-                              const isCurrent = idx === activeQueueIndex;
-                              const itemPct =
-                                item.progress !== undefined && Number.isFinite(item.progress)
-                                  ? Math.max(0, Math.min(100, Math.round(item.progress)))
-                                  : null;
-                              return (
-                                <button
-                                  key={item.id}
-                                  type="button"
-                                  onClick={() => selectQueueIndex(idx)}
-                                  className={toneCn(
-                                    "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)]",
-                                    isCurrent
-                                      ? "border-[var(--tone-border)] bg-[var(--tone-bg-selected)]"
-                                      : "border-transparent hover:bg-[var(--tone-bg-hover)]"
-                                  )}
-                                >
-                                  <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center">
-                                    {renderPillStatusGlyph(item.status, undefined, true)}
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span
-                                      style={{ fontSize: "var(--tone-text-sm)" }}
-                                      className="block truncate font-medium text-[var(--tone-ink)]"
-                                    >
-                                      {item.label}
-                                    </span>
-                                    {item.detail && (
-                                      <span
-                                        style={{ fontSize: "var(--tone-text-sm)" }}
-                                        className="tone-tabular block truncate text-[var(--tone-ink-muted)]"
-                                      >
-                                        {item.detail}
-                                      </span>
-                                    )}
-                                  </span>
-                                  {itemPct !== null && (
-                                    <span
-                                      style={{
-                                        fontFamily: "var(--tone-font-mono)",
-                                        fontSize: "var(--tone-text-sm)",
-                                      }}
-                                      className="tone-tabular shrink-0 text-[var(--tone-ink-faint)]"
-                                    >
-                                      {itemPct}%
-                                    </span>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    <motion.div
+                      initial={false}
+                      animate={{ scaleX: clampedProgress / 100 }}
+                      transition={pillProgressTransition}
+                      style={{ backgroundColor: progressColor, transformOrigin: "left center" }}
+                      className="h-full w-full"
+                    />
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              <ToneCollapse open={isExpanded && canExpand}>
+                <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] px-4 pt-3 pb-3.5">
+                  {(effectiveDetail || clampedProgress !== null) && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        {effectiveDetail && (
+                          <div
+                            style={{ fontSize: "var(--tone-text-sm)" }}
+                            className="tone-tabular truncate text-[var(--tone-ink-muted)]"
+                          >
+                            {effectiveDetail}
+                          </div>
+                        )}
+                        {clampedProgress !== null && (
+                          <span
+                            style={{
+                              fontFamily: "var(--tone-font-mono)",
+                              fontSize: "var(--tone-text-sm)",
+                            }}
+                            className="tone-tabular ml-auto shrink-0 font-medium text-[var(--tone-ink-secondary)]"
+                          >
+                            {clampedProgress}%
+                          </span>
+                        )}
+                      </div>
+                      {clampedProgress !== null && (
+                        <div
+                          role="progressbar"
+                          aria-valuenow={clampedProgress}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          className="h-[2px] w-full overflow-hidden rounded-full bg-[var(--tone-border-subtle)]"
+                        >
+                          <motion.div
+                            initial={false}
+                            animate={{ scaleX: clampedProgress / 100 }}
+                            transition={pillProgressTransition}
+                            style={{
+                              backgroundColor: progressColor,
+                              transformOrigin: "left center",
+                            }}
+                            className="h-full w-full rounded-full"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {effectiveExpandedContent && (
+                    <div
+                      style={{ fontSize: "var(--tone-text-sm)" }}
+                      className="text-[var(--tone-ink-secondary)]"
+                    >
+                      {effectiveExpandedContent}
+                    </div>
+                  )}
+
+                  {hasQueue && queue && queue.length > 1 && (
+                    <div className="space-y-1 border-t border-[var(--tone-border-subtle)] pt-2.5">
+                      <div
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="font-medium text-[var(--tone-ink-muted)]"
+                      >
+                        {isZh ? `任务队列 (${queue.length})` : `Task Queue (${queue.length})`}
+                      </div>
+                      <div className="tone-scrollbar max-h-44 space-y-1 overflow-y-auto pr-0.5">
+                        {queue.map((item, idx) => {
+                          const isCurrent = idx === activeQueueIndex;
+                          const itemPct =
+                            item.progress !== undefined && Number.isFinite(item.progress)
+                              ? Math.max(0, Math.min(100, Math.round(item.progress)))
+                              : null;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => selectQueueIndex(idx)}
+                              className={toneCn(
+                                "tone-focus flex w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] border px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)]",
+                                isCurrent
+                                  ? "border-[var(--tone-border)] bg-[var(--tone-bg-selected)]"
+                                  : "border-transparent hover:bg-[var(--tone-bg-hover)]"
+                              )}
+                            >
+                              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center">
+                                {renderPillStatusGlyph(item.status, undefined, true)}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span
+                                  style={{ fontSize: "var(--tone-text-sm)" }}
+                                  className="block truncate font-medium text-[var(--tone-ink)]"
+                                >
+                                  {item.label}
+                                </span>
+                                {item.detail && (
+                                  <span
+                                    style={{ fontSize: "var(--tone-text-sm)" }}
+                                    className="tone-tabular block truncate text-[var(--tone-ink-muted)]"
+                                  >
+                                    {item.detail}
+                                  </span>
+                                )}
+                              </span>
+                              {itemPct !== null && (
+                                <span
+                                  style={{
+                                    fontFamily: "var(--tone-font-mono)",
+                                    fontSize: "var(--tone-text-sm)",
+                                  }}
+                                  className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
+                                >
+                                  {itemPct}%
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </ToneCollapse>
             </div>
           </ToneGlass>
         </motion.div>
@@ -1139,10 +1091,6 @@ export interface ToneSelectionToolbarProps {
   disabled?: boolean;
   /** Clear DOM text selection after clicking an action (default `false`) */
   clearOnAction?: boolean;
-  /** Optional continuous overlay glass clarity/frost calibration (0 = clear .. 100 = tinted) */
-  frost?: number;
-  /** Optional adaptive glass polarity override (`"auto" | "light" | "dark"`) */
-  glassTone?: "auto" | "light" | "dark";
   locale?: "zh" | "en";
   className?: string;
   children?: React.ReactNode;
@@ -1163,8 +1111,6 @@ export function ToneSelectionToolbar({
   offset = 10,
   disabled = false,
   clearOnAction = false,
-  frost,
-  glassTone = "auto",
   locale,
   className = "",
   children,
@@ -1415,11 +1361,10 @@ export function ToneSelectionToolbar({
               className="z-[var(--tone-z-popover)]"
             >
               <ToneGlass
-                preset="pill"
+                tier="floating"
                 interactive={!reduced}
-                frost={frost}
-                tone={glassTone}
-                className="flex items-center gap-0.5 rounded-[var(--tone-radius-md)] p-1"
+                rounded="md"
+                className="flex items-center gap-0.5 p-1"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {activeInputAction?.inlineInput ? (
@@ -1449,7 +1394,7 @@ export function ToneSelectionToolbar({
                           setInputValue("");
                         }}
                         aria-label={isZh ? "返回操作条" : "Back to actions"}
-                        className="tone-focus inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus tone-touch-target inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       >
                         <ArrowLeft size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </button>
@@ -1487,15 +1432,13 @@ export function ToneSelectionToolbar({
                         className="h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
                       />
 
-                      <button
+                      <ToneButton
                         type="button"
+                        variant="primary"
+                        size="sm"
                         disabled={!inputValue.trim()}
                         onClick={handleSubmitInlineInput}
-                        style={{ fontSize: "var(--tone-text-sm)" }}
-                        className={toneCn(
-                          "tone-focus inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-opacity duration-[var(--tone-dur-micro)]",
-                          !inputValue.trim() && "cursor-not-allowed opacity-40"
-                        )}
+                        className="h-7 shrink-0 gap-1 px-2.5 whitespace-nowrap"
                       >
                         <span>
                           {activeInputAction.inlineInput.submitLabel ?? (isZh ? "发送" : "Apply")}
@@ -1505,7 +1448,7 @@ export function ToneSelectionToolbar({
                           strokeWidth={TONE_ICON_STROKE}
                           absoluteStrokeWidth
                         />
-                      </button>
+                      </ToneButton>
                     </motion.div>
                   ) : (
                     <motion.div
@@ -1565,9 +1508,7 @@ export function ToneSelectionToolbar({
                             {action.icon && <span className="shrink-0">{action.icon}</span>}
                             <span>{action.label}</span>
                             {action.shortcut && (
-                              <span className="ml-0.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
-                                {action.shortcut}
-                              </span>
+                              <ToneKbd className="ml-0.5">{action.shortcut}</ToneKbd>
                             )}
                           </button>
                         </React.Fragment>

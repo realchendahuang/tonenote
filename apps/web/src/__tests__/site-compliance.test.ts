@@ -12,11 +12,11 @@ const tokensCssPath = resolve(toneBrandDir, "tokens.css");
 
 function walkSourceFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "__tests__") continue;
+    if (entry.name === "__tests__" || entry.name === "node_modules") continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       walkSourceFiles(full, acc);
-    } else if (/\.(tsx?|css)$/.test(entry.name)) {
+    } else if (/\.(tsx?|css)$/.test(entry.name) && !entry.name.endsWith(".gen.ts")) {
       acc.push(full);
     }
   }
@@ -235,6 +235,9 @@ function extractJsxTagStylingBlocks(source: string): Array<{ text: string; index
 }
 
 const sourceFiles = walkSourceFiles(webSrcDir);
+const toneModuleTsxFiles = walkSourceFiles(resolve(toneBrandDir, "modules")).filter((file) =>
+  file.endsWith(".tsx")
+);
 const toneSourceFiles = [
   ...walkSourceFiles(resolve(toneBrandDir, "modules")),
   ...walkSourceFiles(resolve(toneBrandDir, "examples")),
@@ -251,18 +254,69 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const failures: string[] = [];
 
     for (const file of sourceFiles) {
-      const rel = relative(repoRoot, file);
+      const rel = relative(repoRoot, file).replace(/\\/g, "/");
       const raw = stripIgnoredComplianceBlocks(readFileSync(file, "utf-8"));
       const isCss = file.endsWith(".css");
       const result = auditBrandComplianceRules({
         slug: "tone",
+        filePath: rel,
         css: isCss ? raw : undefined,
         code: isCss ? undefined : raw,
+        declaredVars: definedToneVars,
       });
 
       if (result.violations.length > 0) {
         failures.push(
           `${rel}: ${result.violations.map((v) => `[${v.ruleId}/${v.level}] ${v.pattern}`).join(", ")}`
+        );
+      }
+    }
+
+    expect(failures).toEqual([]);
+  });
+
+  it("enforces Dogfood-Only zero MUST violations (TONE-001..TONE-023) across all Tone UI modules", () => {
+    const failures: string[] = [];
+    expect(toneModuleTsxFiles.length).toBeGreaterThanOrEqual(100);
+
+    for (const file of toneModuleTsxFiles) {
+      const rel = relative(repoRoot, file).replace(/\\/g, "/");
+      const raw = readFileSync(file, "utf-8");
+      const result = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: rel,
+        code: raw,
+        declaredVars: definedToneVars,
+      });
+      const mustViolations = result.violations.filter((v) => v.level === "MUST");
+      if (mustViolations.length > 0) {
+        failures.push(
+          `${rel}: ${mustViolations.map((v) => `[${v.ruleId}] ${v.pattern}`).join(", ")}`
+        );
+      }
+    }
+
+    expect(failures).toEqual([]);
+  });
+
+  it("enforces Dogfood-Only zero MUST violations (TONE-001..TONE-023) across all apps/web/src files", () => {
+    const failures: string[] = [];
+
+    for (const file of sourceFiles) {
+      const rel = relative(repoRoot, file).replace(/\\/g, "/");
+      const raw = readFileSync(file, "utf-8");
+      const isCss = file.endsWith(".css");
+      const result = auditBrandComplianceRules({
+        slug: "tone",
+        filePath: rel,
+        css: isCss ? raw : undefined,
+        code: isCss ? undefined : raw,
+        declaredVars: definedToneVars,
+      });
+      const mustViolations = result.violations.filter((v) => v.level === "MUST");
+      if (mustViolations.length > 0) {
+        failures.push(
+          `${rel}: ${mustViolations.map((v) => `[${v.ruleId}] ${v.pattern}`).join(", ")}`
         );
       }
     }
@@ -604,26 +658,39 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
   });
 
   it("keeps sticky glass bars free of top-edge white glare gradients and brightness lift in dark mode", () => {
-    const glassBarBlock = tokensCss.match(
-      /\.tone-glass-bar,\s*\.tone-chrome-glass-bar\s*\{([\s\S]*?)\}/
-    )?.[1];
-    expect(glassBarBlock).toBeTruthy();
-    expect(glassBarBlock).toContain("background-image: none;");
-    expect(glassBarBlock).not.toContain("var(--tone-glass-fill)");
-    expect(glassBarBlock).not.toContain("brightness(");
+    // Retired aliases and Tier 2 layout glass must stay purged from tokens.css
+    expect(tokensCss).not.toContain(".tone-chrome-glass-bar");
+    expect(tokensCss).not.toContain(".tone-glass-vessel");
 
-    const scrollHeaderBlock = tokensCss.match(
-      /\.tone-scroll-header\[data-scrolled="true"\]\s*\{([\s\S]*?)\}/
-    )?.[1];
-    expect(scrollHeaderBlock).toBeTruthy();
-    expect(scrollHeaderBlock).toContain("background-image: none;");
-    expect(scrollHeaderBlock).not.toContain("var(--tone-glass-fill)");
-    expect(scrollHeaderBlock).not.toContain("brightness(");
+    const glassBarBlocks = [
+      ...tokensCss.matchAll(/(?:^|\n)\s*\.tone-glass-bar\s*\{([\s\S]*?)\}/g),
+    ].map((m) => m[1]!);
+    expect(glassBarBlocks.length).toBeGreaterThanOrEqual(2);
+    for (const block of glassBarBlocks) {
+      expect(block).toContain("background-image: none;");
+      expect(block).not.toContain("var(--tone-glass-fill)");
+      expect(block).not.toContain("brightness(");
+    }
 
-    const darkGlassSection = tokensCss.slice(
-      tokensCss.indexOf("/* Dark Warm-Neutral Overlay Glass Tokens"),
-      tokensCss.indexOf("/* Dark Tier 1 — Substrate")
+    const scrollHeaderBlocks = [
+      ...tokensCss.matchAll(
+        /(?:^|\n)\s*\.tone-scroll-header\[data-scrolled="true"\]\s*\{([\s\S]*?)\}/g
+      ),
+    ].map((m) => m[1]!);
+    expect(scrollHeaderBlocks.length).toBeGreaterThanOrEqual(2);
+    for (const block of scrollHeaderBlocks) {
+      expect(block).toContain("background-image: none;");
+      expect(block).not.toContain("var(--tone-glass-fill)");
+      expect(block).not.toContain("brightness(");
+    }
+
+    const darkGlassStart = tokensCss.indexOf(
+      "/* Dark Warm-Neutral 3-Primitive Overlay Glass Tokens"
     );
+    const darkGlassEnd = tokensCss.indexOf("/* Dark Floating Overlay Chrome Primitive");
+    expect(darkGlassStart).toBeGreaterThan(-1);
+    expect(darkGlassEnd).toBeGreaterThan(darkGlassStart);
+    const darkGlassSection = tokensCss.slice(darkGlassStart, darkGlassEnd);
     const darkGlassFill = darkGlassSection.match(/--tone-glass-fill:\s*([\s\S]*?);/)?.[1];
     expect(darkGlassFill).toBeTruthy();
     expect(darkGlassSection).toContain("--tone-glass-brightness: 1;");
@@ -709,9 +776,8 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(feedbackCss).toContain(".tone-spinner:not(svg)");
     expect(buttonCss).not.toContain("--tone-press-icon-scale");
     expect(cardCss).not.toContain("--tone-press-card-scale");
-    expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-bg-surface\)/);
-    expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-control-thumb\b/);
-    expect(interactiveCss).toContain("var(--tone-switch-thumb-checked");
+    expect(interactiveCss).not.toMatch(/\.tone-switch\s*\{/);
+    expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{/);
     const tactileCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/04-controls-tactile.css"),
       "utf-8"
@@ -721,6 +787,8 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       "utf-8"
     );
     expect(tactileCss).toContain("var(--tone-switch-thumb-checked");
+    expect(tactileCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-bg-surface\)/);
+    expect(tactileCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-control-thumb\b/);
     expect(tactileCss).not.toMatch(
       /\.tone-switch\[data-checked="true"\][\s\S]*?--tone-ink-on-accent/
     );

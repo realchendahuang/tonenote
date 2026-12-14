@@ -147,6 +147,7 @@ function ToneAvatarAmbientDisc({ seed }: { seed: string }) {
 export type ToneAvatarShape = "circle" | "squircle";
 
 export function ToneAvatar({
+  ref,
   name,
   src,
   seed,
@@ -158,7 +159,9 @@ export function ToneAvatar({
   showInitials = true,
   compactInitials,
   className = "",
-}: {
+  ...rest
+}: Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> & {
+  ref?: React.Ref<HTMLSpanElement>;
   name: string;
   src?: string;
   seed?: string;
@@ -190,13 +193,13 @@ export function ToneAvatar({
     },
     md: {
       box: "h-8 w-8",
-      text: "text-[length:var(--tone-text-sm)] tracking-[-0.02em]",
+      text: "text-[length:var(--tone-text-sm)]",
       dot: shape === "squircle" ? "h-2 w-2 -bottom-0.5 -right-0.5" : "h-2 w-2 bottom-0 right-0",
       squircle: "rounded-[var(--tone-radius-md)]",
     },
     lg: {
       box: "h-10 w-10",
-      text: "text-[length:var(--tone-text-caption)] tracking-[-0.02em]",
+      text: "text-[length:var(--tone-text-caption)]",
       dot:
         shape === "squircle"
           ? "h-2.5 w-2.5 -bottom-0.5 -right-0.5"
@@ -205,13 +208,14 @@ export function ToneAvatar({
     },
     xl: {
       box: "h-12 w-12",
-      text: "text-[length:var(--tone-text-base)] tracking-[-0.02em]",
+      text: "text-[length:var(--tone-text-base)]",
       dot: shape === "squircle" ? "h-3 w-3 -bottom-0.5 -right-0.5" : "h-3 w-3 bottom-0.5 right-0.5",
       squircle: "rounded-[var(--tone-radius-xl)]",
     },
   }[size];
 
-  const radiusClass = shape === "squircle" ? sizeConfig.squircle : "rounded-full";
+  const radiusClass =
+    shape === "squircle" ? sizeConfig.squircle : "rounded-full [corner-shape:round]";
 
   const isCompact = compactInitials ?? (size === "xs" || size === "sm");
   const initials = React.useMemo(
@@ -220,10 +224,7 @@ export function ToneAvatar({
   );
 
   const resolvedSeed = (seed ?? name).trim().toLowerCase();
-  const { palette, angle } = React.useMemo(
-    () => resolveToneAvatarPalette(resolvedSeed),
-    [resolvedSeed]
-  );
+  const { palette } = React.useMemo(() => resolveToneAvatarPalette(resolvedSeed), [resolvedSeed]);
 
   const statusColor = status
     ? {
@@ -235,7 +236,7 @@ export function ToneAvatar({
     : null;
 
   return (
-    <span className={toneCn("relative inline-flex shrink-0", className)}>
+    <span ref={ref} className={toneCn("relative inline-flex shrink-0", className)} {...rest}>
       <BaseAvatar.Root
         className={`relative inline-flex items-center justify-center overflow-hidden ${radiusClass} select-none ${sizeConfig.box}`}
       >
@@ -250,10 +251,10 @@ export function ToneAvatar({
           role="img"
           aria-label={name}
           style={{
-            background: initials
-              ? `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 9%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 16%, var(--tone-bg-subtle)) 100%)`
-              : `linear-gradient(${angle}deg, color-mix(in srgb, ${palette.hue} 11%, var(--tone-bg-surface)) 0%, color-mix(in srgb, ${palette.hue} 18%, var(--tone-bg-muted)) 100%)`,
-            borderColor: `color-mix(in srgb, ${palette.hue} 20%, var(--tone-border))`,
+            backgroundColor: initials
+              ? `color-mix(in srgb, ${palette.hue} 8%, var(--tone-bg-subtle))`
+              : `color-mix(in srgb, ${palette.hue} 10%, var(--tone-bg-subtle))`,
+            borderColor: `color-mix(in srgb, ${palette.hue} 16%, var(--tone-border))`,
           }}
           className={`relative inline-flex h-full w-full items-center justify-center overflow-hidden ${radiusClass} border select-none`}
         >
@@ -262,7 +263,7 @@ export function ToneAvatar({
             <span
               style={{
                 fontFamily: "var(--tone-font-sans)",
-                color: `color-mix(in srgb, ${palette.hue} 52%, var(--tone-ink))`,
+                color: `color-mix(in srgb, ${palette.hue} 42%, var(--tone-ink))`,
               }}
               className={`pointer-events-none relative flex items-center justify-center leading-none font-medium ${sizeConfig.text}`}
             >
@@ -276,7 +277,7 @@ export function ToneAvatar({
           <span
             aria-hidden="true"
             style={{ backgroundColor: statusColor }}
-            className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-card)] ${sizeConfig.dot}`}
+            className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-surface)] ${sizeConfig.dot}`}
           />
           <span className="sr-only">
             {statusLabel ?? TONE_AVATAR_STATUS_LABELS[locale ?? "en"][status]}
@@ -288,13 +289,16 @@ export function ToneAvatar({
 }
 
 export function ToneAvatarGroup({
+  ref,
   items,
   max = 4,
   size = "sm",
   shape = "circle",
   showInitials = true,
   className = "",
-}: {
+  ...rest
+}: Omit<React.HTMLAttributes<HTMLDivElement>, "children"> & {
+  ref?: React.Ref<HTMLDivElement>;
   items: ReadonlyArray<{ name: string; src?: string; seed?: string; showInitials?: boolean }>;
   max?: number;
   size?: "xs" | "sm" | "md" | "lg";
@@ -317,10 +321,10 @@ export function ToneAvatarGroup({
         : size === "lg"
           ? "rounded-[var(--tone-radius-lg)]"
           : "rounded-[var(--tone-radius-md)]"
-      : "rounded-full";
+      : "rounded-full [corner-shape:round]";
 
   return (
-    <div className={toneCn("inline-flex items-center -space-x-1.5", className)}>
+    <div ref={ref} className={toneCn("inline-flex items-center -space-x-1.5", className)} {...rest}>
       {shown.map((item, idx) => (
         <ToneAvatar
           key={`${item.name}-${idx}`}

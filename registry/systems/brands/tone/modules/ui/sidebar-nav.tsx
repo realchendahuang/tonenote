@@ -1,20 +1,15 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
-import {
-  resolveToneTransition,
-  TONE_DURATIONS,
-  TONE_EASE_DRAWER,
-  TONE_EXIT_TRANSITION,
-  TONE_SPRING_SNAPPY,
-} from "../motion-tokens";
+import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
 import { TonePopover } from "./popover";
+import { ToneCollapse } from "./presence";
 import { ToneTooltip, ToneTooltipProvider } from "./tooltip";
 
 export interface ToneSidebarNavItem {
@@ -52,13 +47,7 @@ export function ToneSidebarNav({
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const [flyoutId, setFlyoutId] = React.useState<string | null>(null);
   const motionMode = useToneMotionMode();
-  const reduced = motionMode !== "normal";
   const springTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
-  const branchEnterTx = resolveToneTransition(
-    { duration: TONE_DURATIONS.panel, ease: TONE_EASE_DRAWER },
-    motionMode
-  );
-  const branchExitTx = resolveToneTransition(TONE_EXIT_TRANSITION, motionMode);
   const navId = React.useId();
 
   const navBody = (
@@ -110,7 +99,7 @@ export function ToneSidebarNav({
                       <motion.span
                         layoutId={`${navId}-active`}
                         transition={springTx}
-                        className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-selected)]"
+                        className="tone-nav-item-active pointer-events-none absolute inset-0"
                       />
                     )}
                     {isHovered && !isActive && (
@@ -178,14 +167,15 @@ export function ToneSidebarNav({
                                 <button
                                   key={sub.id}
                                   type="button"
+                                  data-slot="sidebar-nav-item"
                                   onClick={() => {
                                     onSelect(sub.id);
                                     setFlyoutId(null);
                                   }}
                                   className={toneCn(
-                                    "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
+                                    "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left text-[length:var(--tone-text-sm)] transition-colors",
                                     subActive
-                                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                                      ? "tone-nav-item-active"
                                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                                   )}
                                 >
@@ -209,52 +199,36 @@ export function ToneSidebarNav({
                       buttonEl
                     )}
 
-                    <AnimatePresence initial={false}>
-                      {hasChildren && !collapsed && isOpen && (
-                        <motion.div
-                          key={`${item.id}-children`}
-                          initial={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={
-                            reduced
-                              ? { opacity: 0, transition: branchExitTx }
-                              : {
-                                  height: 0,
-                                  opacity: 0,
-                                  transition: branchExitTx,
-                                }
-                          }
-                          transition={branchEnterTx}
-                          className="overflow-hidden"
-                        >
-                          <div className="mt-0.5 ml-4 space-y-0.5 border-l border-[var(--tone-border)] pl-2.5">
-                            {item.children!.map((sub) => {
-                              const subActive = sub.id === activeId;
-                              return (
-                                <button
-                                  key={sub.id}
-                                  type="button"
-                                  onClick={() => onSelect(sub.id)}
-                                  className={toneCn(
-                                    "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-left text-[length:var(--tone-text-sm)] transition-colors",
-                                    subActive
-                                      ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                                      : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                                  )}
-                                >
-                                  <span className="truncate">{sub.label}</span>
-                                  {sub.badge !== undefined && (
-                                    <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-                                      {sub.badge}
-                                    </span>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {hasChildren && !collapsed && (
+                      <ToneCollapse open={isOpen} unmountOnExit>
+                        <div className="mt-0.5 ml-4 space-y-0.5 border-l border-[var(--tone-border)] pl-2.5">
+                          {item.children!.map((sub) => {
+                            const subActive = sub.id === activeId;
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                data-slot="sidebar-nav-item"
+                                onClick={() => onSelect(sub.id)}
+                                className={toneCn(
+                                  "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-[calc(var(--tone-row-py)*0.45)] text-left text-[length:var(--tone-text-sm)] transition-colors",
+                                  subActive
+                                    ? "tone-nav-item-active"
+                                    : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                )}
+                              >
+                                <span className="truncate">{sub.label}</span>
+                                {sub.badge !== undefined && (
+                                  <span className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                                    {sub.badge}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </ToneCollapse>
+                    )}
                   </div>
                 );
               })}

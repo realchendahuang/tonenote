@@ -219,32 +219,37 @@ ${provenanceLines.join("\n")}
     const shadcnCmd = isTone
       ? `npx shadcn@latest add ${cleanOrigin}/r/tone/base.json ${cleanOrigin}/r/tone/button.json`
       : `npx shadcn@latest add ${cleanOrigin}/r/${slug}/theme.json${cjkSuffix}`;
-    const cliCmd = isTone
-      ? `npx @tonenote/cli pull ${slug} --format core${options.includeCjk ? " --cjk" : ""}`
-      : `npx @tonenote/cli pull ${slug}${options.includeCjk ? " --cjk" : ""}`;
+    const skillCliCmd = `curl -fsSL ${cleanOrigin}/skill/install.sh | sh`;
     const sourceLines = isTone
-      ? `- **Registry Index (\`llms.txt\`)**: ${cleanOrigin}/r/tone/llms.txt\n- **Registry Manifest (\`manifest.json\`)**: ${cleanOrigin}/r/tone/manifest.json\n- **Per-Component Docs & Source**: ${cleanOrigin}/r/tone/docs/<name>.md\n`
+      ? `- **L0 Start Router (Read First · <= 2.5 KB)**: ${cleanOrigin}/r/tone/start.md\n- **L0 Golden-15 Lite Floor (<= 4.5 KB)**: ${cleanOrigin}/r/tone/lite.md\n- **L2 Slim Component API (~1.8 KB)**: ${cleanOrigin}/r/tone/api/<slug>.md\n- **L2 Golden Recipes**: ${cleanOrigin}/r/tone/recipes/index.md\n- **Registry Index (\`llms.txt\`)**: ${cleanOrigin}/r/tone/llms.txt\n- **Slim Slug Index (\`slug-index.json\`)**: ${cleanOrigin}/r/tone/slug-index.json\n- **Full AST Manifest (\`manifest.json\`, L3)**: ${cleanOrigin}/r/tone/manifest.json\n`
       : `- **Core Primitives (\`primitives.tsx\`)**: ${base}/primitives.tsx\n`;
+    const nativeLine = isTone
+      ? `${cleanOrigin}/r/tone/native/ToneTokens.swift | ${cleanOrigin}/r/tone/native/ToneTheme.kt | ${cleanOrigin}/r/tone/native/tone.wxss`
+      : `${base}/native/Tokens.swift | ${base}/native/Theme.kt | ${base}/native/tokens.wxss`;
+    const cliLine = isTone
+      ? `- **Live-Sync Skill CLI (Offline 24-Rule Audit + Scan/Fix)**: \`${skillCliCmd}\``
+      : `- **ToneNote CLI Pull**: \`npx @tonenote/cli pull ${slug}${options.includeCjk ? " --cjk" : ""}\``;
     const mcpLine = isTone ? "" : `\n- **Remote MCP**: ${cleanOrigin}/mcp`;
 
     out += `
 
 ---
 
-## Direct Online Endpoints (Served Live by ToneNote)
+## Direct Online Endpoints (Pure-Static · Zero Worker)
 
 Fetch only the files you need for the current task:
 - **Manifest Metadata (\`pack.json\`)**: ${base}/pack.json
-- **Design Spec (\`DESIGN.md\`)**: ${base}/DESIGN.md${cjkSuffix}
+- **Design Spec (\`DESIGN.md\`, L3)**: ${base}/DESIGN.md${cjkSuffix}
 - **Design Tokens (\`tokens.css\`)**: ${base}/tokens.css${cjkSuffix}
+- **Pure CSS Floor & Recipes (\`tone.css\`)**: ${base}/tone.css
 - **Tailwind CSS v4 (\`tailwind-v4.css\`)**: ${base}/tailwind-v4.css${cjkSuffix}
 - **shadcn/ui CSS (\`shadcn-theme.css\`)**: ${base}/shadcn-theme.css${cjkSuffix}
 - **W3C DTCG Tokens (\`tokens.json\`)**: ${base}/tokens.json
 - **Figma Variables (\`figma-variables.json\`)**: ${base}/figma-variables.json
-- **Native Exports**: ${base}/native/Tokens.swift | ${base}/native/Theme.kt | ${base}/native/tokens.wxss
+- **Native Exports**: ${nativeLine}
 ${sourceLines}${exampleLines}
 - **shadcn Registry CLI**: \`${shadcnCmd}\`
-- **ToneNote CLI Pull**: \`${cliCmd}\`
+${cliLine}
 - **Offline Archive (\`bundle.zip\`)**: ${base}/bundle.zip${cjkSuffix}${mcpLine}
 `;
   }

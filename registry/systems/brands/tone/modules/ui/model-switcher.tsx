@@ -13,6 +13,8 @@ import {
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
+import { ToneBadge } from "./badge";
+import { ToneButton } from "./button";
 import { ToneInput } from "./input";
 import { TonePopover } from "./popover";
 import { ToneSlider } from "./slider";
@@ -111,16 +113,11 @@ export function ToneModelSwitcher({
       align="start"
       className="w-72 p-2"
       trigger={
-        <button
-          type="button"
+        <ToneButton
+          variant="secondary"
+          size={size === "sm" ? "sm" : "md"}
           aria-label={ariaLabel ?? (isZh ? "选择模型" : "Select model")}
-          className={toneCn(
-            "tone-focus tone-pressable inline-flex max-w-full cursor-pointer items-center justify-between gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
-            size === "sm"
-              ? "h-[calc(var(--tone-control-h)-6px)] px-2.5 text-[length:var(--tone-text-sm)]"
-              : "h-[var(--tone-control-h)] px-3 text-[length:var(--tone-text-caption)]",
-            className
-          )}
+          className={toneCn("max-w-full justify-between gap-1.5", className)}
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
@@ -135,11 +132,7 @@ export function ToneModelSwitcher({
               className="inline-flex min-w-0 items-center gap-1.5"
             >
               <span className="truncate font-medium">{activeModel?.label ?? value}</span>
-              {activeModel?.badge && (
-                <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-                  {activeModel.badge}
-                </span>
-              )}
+              {activeModel?.badge && <ToneBadge tone="neutral">{activeModel.badge}</ToneBadge>}
             </motion.span>
           </AnimatePresence>
           <motion.span
@@ -147,9 +140,9 @@ export function ToneModelSwitcher({
             transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
             className="inline-flex shrink-0 text-[var(--tone-ink-faint)]"
           >
-            <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </motion.span>
-        </button>
+        </ToneButton>
       }
     >
       <div className="space-y-2">
@@ -168,14 +161,14 @@ export function ToneModelSwitcher({
 
         <div className="tone-scrollbar max-h-60 space-y-2 overflow-y-auto pr-0.5">
           {grouped.length === 0 ? (
-            <div className="px-2 py-4 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]">
+            <div className="px-2 py-4 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
               {isZh ? "无匹配模型" : "No matching models"}
             </div>
           ) : (
             grouped.map(([groupName, groupItems]) => (
               <div key={groupName || "__default"} className="space-y-0.5">
                 {groupName && (
-                  <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-faint)]">
+                  <div className="px-2 pt-1 pb-0.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                     {groupName}
                   </div>
                 )}
@@ -185,6 +178,7 @@ export function ToneModelSwitcher({
                     <button
                       key={item.value}
                       type="button"
+                      data-slot="model-option"
                       disabled={item.disabled}
                       onClick={() => {
                         onValueChange(item.value);
@@ -193,7 +187,7 @@ export function ToneModelSwitcher({
                       className={toneCn(
                         "tone-focus flex w-full cursor-pointer items-start justify-between gap-2 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45",
                         selected
-                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                          ? "tone-nav-item-active"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                       )}
                     >
@@ -202,11 +196,7 @@ export function ToneModelSwitcher({
                           <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
                             {item.label}
                           </span>
-                          {item.badge && (
-                            <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-                              {item.badge}
-                            </span>
-                          )}
+                          {item.badge && <ToneBadge tone="neutral">{item.badge}</ToneBadge>}
                         </div>
                         {item.description && (
                           <div className="mt-0.5 line-clamp-1 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
@@ -218,7 +208,7 @@ export function ToneModelSwitcher({
                         {item.contextWindow && (
                           <span
                             style={{ fontFamily: "var(--tone-font-mono)" }}
-                            className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-faint)]"
+                            className="tone-tabular text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
                           >
                             {item.contextWindow}
                           </span>

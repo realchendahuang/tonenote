@@ -52,7 +52,7 @@
   }
 }
 
-/* 2. Switch Directional Stretch-on-Press (40x22 Balanced 2px Inset, 18px Orb, 18px Travel) */
+/* 2. Switch Directional Stretch-on-Press (40x22 Balanced 2px Inset, 18px Orb, 18px Travel — Single Source of Truth) */
 .tone-switch {
   position: relative;
   display: inline-flex;
@@ -60,15 +60,41 @@
   width: var(--tone-switch-w, 40px);
   height: var(--tone-switch-h, 22px);
   padding: var(--tone-switch-pad, 2px);
+  border: 0;
   border-radius: var(--tone-radius-pill);
+  corner-shape: round;
+  background-color: var(--tone-switch-track, var(--tone-border-strong));
   box-shadow: var(--tone-input-trough);
+  cursor: pointer;
   transition:
     background-color var(--tone-dur-control) var(--tone-ease-out),
     border-color var(--tone-dur-control) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
-.tone-switch:not([data-checked="true"]):not([data-checked=""]):not([aria-checked="true"]) {
+.tone-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--tone-shadow-focus);
+}
+
+.tone-switch:disabled,
+.tone-switch[data-disabled="true"] {
+  opacity: var(--tone-opacity-disabled, 0.45);
+  cursor: not-allowed;
+}
+
+.tone-switch:is(
+  [data-state="checked"],
+  [data-checked="true"],
+  [data-checked=""],
+  [aria-checked="true"]
+) {
+  background-color: var(--tone-control-accent, var(--tone-accent-solid));
+}
+
+.tone-switch:not([data-state="checked"]):not([data-checked="true"]):not([data-checked=""]):not(
+    [aria-checked="true"]
+  ) {
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--tone-border-control) 45%, transparent),
     var(--tone-input-trough);
@@ -79,6 +105,7 @@
   width: var(--tone-switch-thumb, 18px);
   height: var(--tone-switch-thumb, 18px);
   border-radius: var(--tone-radius-pill);
+  corner-shape: round;
   background-color: var(--tone-neutral-0);
   box-shadow:
     0 1px 3px rgba(26, 26, 23, 0.2),
@@ -105,6 +132,7 @@
     inset 0 0.5px 0 rgba(255, 255, 255, 0.85);
 }
 
+.tone-switch[data-state="checked"] .tone-switch-thumb,
 .tone-switch[data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-checked=""] .tone-switch-thumb,
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
@@ -120,6 +148,7 @@
   transform: translate3d(var(--tone-switch-travel, 18px), 0, 0);
 }
 
+.tone-switch[data-tone="primary"][data-state="checked"] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][data-checked=""] .tone-switch-thumb,
 .tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
@@ -133,6 +162,7 @@
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
   .tone-switch[data-tone="primary"]:is(
+    [data-state="checked"],
     [data-checked="true"],
     [data-checked=""],
     [aria-checked="true"]
@@ -144,6 +174,7 @@
     inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
 }
 
+.tone-switch[aria-invalid="true"][data-state="checked"] .tone-switch-thumb,
 .tone-switch[aria-invalid="true"][data-checked="true"] .tone-switch-thumb,
 .tone-switch[aria-invalid="true"][data-checked=""] .tone-switch-thumb,
 .tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
@@ -159,6 +190,7 @@
   transform: translate3d(0, 0, 0) scale(1.18, 1.08);
 }
 
+.tone-switch[data-state="checked"]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
@@ -298,4 +330,99 @@
   flex-shrink: 0;
   align-items: center;
   gap: 0.25rem;
+}
+
+/* ==========================================================================
+ * Single-Recipe Component Family Semantic Surfaces (Shared by React, CSS & Vue)
+ * ========================================================================== */
+
+/* 5. Sole Opaque Recessed Form Field & Picker Trigger Surface (.tone-field-surface) */
+.tone-field-surface {
+  border: 1px solid var(--tone-border-control-soft, var(--tone-border-strong));
+  border-radius: var(--tone-radius-md);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-input, var(--tone-bg-surface));
+  color: var(--tone-ink);
+  box-shadow: var(--tone-input-trough);
+  transition:
+    border-color var(--tone-dur-micro) var(--tone-ease-out),
+    box-shadow var(--tone-dur-micro) var(--tone-ease-out),
+    background-color var(--tone-dur-micro) var(--tone-ease-out);
+}
+
+.tone-field-surface::placeholder {
+  color: var(--tone-ink-faint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tone-field-surface:hover:not(:disabled):not([data-disabled="true"]):not(
+      [aria-disabled="true"]
+    ):not([aria-invalid="true"]):not([data-invalid="true"]) {
+    border-color: var(--tone-border-control);
+  }
+}
+
+.tone-field-surface:focus,
+.tone-field-surface:focus-visible,
+.tone-field-surface:focus-within,
+.tone-field-surface:is([data-popup-open], [data-state="open"], [aria-expanded="true"]) {
+  outline: none;
+  border-color: var(--tone-control-accent, var(--tone-accent));
+  box-shadow: var(--tone-shadow-input-focus);
+}
+
+.tone-field-surface:is([aria-invalid="true"], [data-invalid="true"]) {
+  border-color: var(--tone-danger);
+}
+
+.tone-field-surface:is([aria-invalid="true"], [data-invalid="true"]):is(
+    :focus,
+    :focus-visible,
+    :focus-within,
+    [data-popup-open],
+    [data-state="open"],
+    [aria-expanded="true"]
+  ) {
+  border-color: var(--tone-danger);
+  box-shadow: var(--tone-shadow-danger-focus);
+}
+
+.tone-field-surface:disabled,
+.tone-field-surface[data-disabled="true"],
+.tone-field-surface[aria-disabled="true"] {
+  background-color: var(--tone-bg-disabled, var(--tone-bg-subtle));
+  color: var(--tone-ink-disabled);
+  opacity: var(--tone-opacity-disabled, 0.45);
+  cursor: not-allowed;
+}
+
+/* 6. Sole Vertical Navigation Active Surface (.tone-nav-item-active — Sidebars, Trees, TOC) */
+.tone-nav-item-active {
+  border-radius: var(--tone-radius-md);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-selected);
+  color: var(--tone-ink);
+  font-weight: var(--tone-weight-medium, 500);
+}
+
+/* 7. Sole Inline Notice Surface (.tone-alert-surface — Calm Warm-Sand Neutral Paper, Zero Pastel Wash, Zero Left Stripe) */
+.tone-alert-surface {
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+}
+
+.tone-alert-surface:is([data-tone="destructive"], [data-variant="destructive"]) {
+  border-color: var(--tone-danger-border);
+}
+
+/* 8. Sole Borderless Empty & Status Breathing Well (.tone-empty-well — Zero Dashed Borders) */
+.tone-empty-well {
+  border: 0;
+  border-radius: var(--tone-radius-lg);
+  corner-shape: var(--tone-corner-shape, superellipse(1.75));
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink-secondary);
 }

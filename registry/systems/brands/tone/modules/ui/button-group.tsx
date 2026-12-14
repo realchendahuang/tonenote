@@ -8,10 +8,6 @@ import { ToneButtonGroupContext } from "./button";
 export interface ToneButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   orientation?: "horizontal" | "vertical";
   attached?: boolean;
-  /** Glass body material when `attached={true}` (`"clear"` refracts backdrop; `"tinted"` renders luminous solid pill). */
-  variant?: "clear" | "tinted";
-  /** Opt-in SDF liquid bridge cohesion between adjacent buttons (works on both unified bar and detached buttons). */
-  cohesion?: boolean;
 }
 
 function isActiveGroupItem(node: React.ReactNode): boolean {
@@ -36,31 +32,16 @@ function isActiveGroupItem(node: React.ReactNode): boolean {
     return true;
   }
   const variant = props.variant;
-  return (
-    variant === "primary" ||
-    variant === "seal" ||
-    variant === "accent" ||
-    variant === "soft" ||
-    variant === "soft-accent" ||
-    variant === "soft-danger"
-  );
+  return variant === "primary" || variant === "accent";
 }
 
 /**
- * Related actions sharing ONE continuous surface body (`attached={true}`) with crisp
- * hairline dividers — or a cohesive spaced row (`attached={false}`).
+ * Related actions sharing ONE clean opaque paper host (`attached={true}`) with crisp
+ * hairline dividers and liquid active pills — or a cohesive spaced row (`attached={false}`).
  */
 export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupProps>(
   function ToneButtonGroup(
-    {
-      orientation = "horizontal",
-      attached = true,
-      variant = "clear",
-      cohesion = false,
-      className = "",
-      children,
-      ...rest
-    },
+    { orientation = "horizontal", attached = true, className = "", children, ...rest },
     ref
   ) {
     const groupId = React.useId();
@@ -70,13 +51,11 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
       () => ({
         attached,
         orientation,
-        cohesion,
-        variant,
         groupId,
         hoveredId,
         setHoveredId,
       }),
-      [attached, orientation, cohesion, variant, groupId, hoveredId]
+      [attached, orientation, groupId, hoveredId]
     );
 
     if (!attached) {
@@ -109,18 +88,13 @@ export const ToneButtonGroup = React.forwardRef<HTMLDivElement, ToneButtonGroupP
             role="group"
             data-orientation={orientation}
             data-tone-button-group="attached"
-            data-tone-glass-host=""
-            data-tone-glass-tier="lens"
             onMouseLeave={(e) => {
               setHoveredId(null);
               rest.onMouseLeave?.(e);
             }}
             className={toneCn(
-              "relative inline-flex overflow-visible rounded-[var(--tone-radius-md)] border p-1",
+              "relative isolate inline-flex overflow-visible rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-1 text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]",
               isVertical ? "flex-col items-stretch" : "flex-row items-center",
-              variant === "tinted"
-                ? "border-[var(--tone-border)] bg-[var(--tone-control-track)] text-[var(--tone-ink)]"
-                : "tone-glass-lens text-[var(--tone-ink)]",
               className
             )}
             {...rest}

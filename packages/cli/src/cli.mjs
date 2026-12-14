@@ -163,6 +163,8 @@ async function resolvePackageVersion(overrideVersion) {
 }
 
 /**
+ * Returns true for markdown/CSS pack files that carry bilingual CJK typography rules.
+ * Note: Static ToneNote packs now bundle CJK guardrails inline; HTTP fetches never append `?cjk=1`.
  * @param {string} filename
  * @returns {boolean}
  */
@@ -485,6 +487,12 @@ Examples:
   tonenote pull tone --format native --dir ./tokens/tone
   tonenote status
   tonenote update
+
+Live-Sync Skill CLI (v12 Offline Audit & Progressive Disclosure):
+  Offline compliance audit (audit, scan, fix, verify, theme) and progressive
+  disclosure (start, lite, api, recipe, docs) live in the Live-Sync Skill CLI
+  tone.mjs installed by "tonenote skill install --global":
+    node ~/.agents/skills/tone-ui/scripts/tone.mjs --help
 `;
 }
 
@@ -496,10 +504,14 @@ export function formatCommandHelp(command) {
   if (command === "add") {
     return `Usage: tonenote add <component...> [options]
 
-Resolve one or more atomic Tone UI components against /r/tone/registry.json and print
-their verified per-component docs, npm dependencies, and ready-to-run shadcn install command.
+Resolve one or more Tone UI components for the detected or specified host framework:
+  - react:   Resolves /r/tone/registry.json and prints shadcn install commands
+  - vue:     Resolves /r/tone-vue/registry.json and prints shadcn-vue install commands
+  - svelte:  Outputs Pure Web Core CSS (tone.css), Tone DOM Contract v1, and /r/tone/stacks/svelte.md
+  - vanilla: Outputs Pure HTML/CSS/Vanilla JS runtime links and Tone DOM Contract v1
 
 Options:
+  --framework <target>           Target framework: auto | react | vue | svelte | vanilla (default: auto)
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
   --timeout <ms>                 Network request timeout in ms (default: ${DEFAULT_FETCH_TIMEOUT_MS})
   --json                         Output resolved component metadata as JSON
@@ -508,6 +520,7 @@ Options:
 Examples:
   tonenote add button
   tonenote add button dialog tabs --json
+  tonenote add button dialog --framework svelte
 `;
   }
   if (command === "skill") {
@@ -515,6 +528,8 @@ Examples:
 
 Install, live-sync (via HTTP ETag), or inspect the global Tone UI Agent Skill whose
 single source of truth lives on ${DEFAULT_ORIGIN}.
+After install, run the synced scripts/tone.mjs CLI for v12 offline compliance audit
+(audit, scan, fix, verify, theme) and progressive disclosure (start, lite, api, recipe).
 
 Subcommands:
   install                        Install ~/.agents/skills/tone-ui (and link detected Claude/Cursor/Codex/Antigravity roots)
@@ -524,7 +539,7 @@ Subcommands:
 Options:
   -g, --global                   Explicitly target global user skill roots (default when --dir is omitted)
   --dir <path>                   Install or inspect skill in a custom directory (e.g. ./.agents/skills/tone-ui)
-  --cjk                          Also sync CJK-calibrated SKILL.md (?cjk=1)
+  --cjk                          Record CJK typography preference in sync metadata (bilingual rules are built into static SKILL.md)
   --origin <url>                 ToneNote origin URL (default: ${DEFAULT_ORIGIN})
   --timeout <ms>                 Network request timeout in ms (default: ${DEFAULT_FETCH_TIMEOUT_MS})
   --json                         Output machine-readable JSON
@@ -534,6 +549,7 @@ Examples:
   tonenote skill install --global
   tonenote skill sync --cjk
   tonenote skill status --json
+  node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/
 `;
   }
   if (command === "list") {
@@ -586,7 +602,7 @@ Download ToneNote context pack files atomically into a local directory and recor
 
 Options:
   --dir <path>                   Destination directory (default: .tonenote/<slug>)
-  --cjk                          Append ?cjk=1 to .md and .css files for CJK mixed typography
+  --cjk                          Record CJK mixed typography preference in lockfile and agent guidance
   --format <fmt>                 Preset: all | core | tailwind | shadcn | dtcg | figma |
                                  swiftui | compose | wxss | native (default: all)
   --scenes <all|none|csv>        Download example scenes under examples/*.tsx
@@ -607,7 +623,7 @@ Options:
   --agent <targets>              Agent targets: cursor | claude | antigravity | windsurf | all
                                  (comma-separated allowed; default: auto-detect or cursor,claude)
   --dir <path>                   Pack destination directory (default: .tonenote/<slug>)
-  --cjk                          Enable CJK mixed typography guardrails (?cjk=1)
+  --cjk                          Enable CJK mixed typography guardrails in generated agent rules
   --format <fmt>                 Pack format preset (default: all)
   --scenes <all|none|csv>        Example scenes to pull (default: all when --format all, else none)
   --force                        Overwrite non-empty non-ToneNote destination directory
@@ -1240,6 +1256,48 @@ async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
     return 0;
   }
 
+  if (framework === "svelte") {
+    const cssUrl = `${origin}/packs/tone/tone.css`;
+    const tailwindUrl = `${origin}/packs/tone/tailwind-v4.css`;
+    const contractsUrl = `${origin}/r/tone/contracts.json`;
+    const svelteGuideUrl = `${origin}/r/tone/stacks/svelte.md`;
+    const requested = args.map((raw) => validateSlug(raw).replace(/^tone-/, ""));
+    if (options.json) {
+      stdout(
+        `${JSON.stringify(
+          {
+            slug: "tone",
+            framework: "svelte",
+            origin,
+            cssUrl,
+            tailwindUrl,
+            contractsUrl,
+            svelteGuideUrl,
+            recommendedHeadless: "bits-ui",
+            components: requested,
+          },
+          null,
+          2
+        )}\n`
+      );
+      return 0;
+    }
+    stdout(
+      [
+        `Tone UI Svelte 5 setup (${requested.join(", ")}):`,
+        "Svelte 5 uses the Pure Web Core CSS + Tone DOM Contract v1 (no React shadcn registry).",
+        "",
+        `  curl -fsSL ${cssUrl} -o src/styles/tone.css`,
+        `  curl -fsSL ${tailwindUrl} -o src/styles/tone-tailwind.css`,
+        "",
+        `Svelte 5 Guide:   ${svelteGuideUrl}`,
+        `DOM Contracts:    ${contractsUrl}`,
+        "Headless Pairing: bits-ui (or @tone-ui/sdk/svelte) + lucide-svelte",
+      ].join("\n") + "\n"
+    );
+    return 0;
+  }
+
   if (framework === "vue") {
     const vueRegistryUrl = `${origin}/r/tone-vue/registry.json`;
     /** @type {{ items?: RegistryIndexItem[] }} */
@@ -1575,10 +1633,10 @@ function buildAgentNextStep(slug, displayDir, format, cjk) {
 }
 
 /**
- * @param {{ fetchFn: typeof globalThis.fetch; origin: string; slug: string; filename: string; cjk: boolean; timeoutMs: number }} params
+ * @param {{ fetchFn: typeof globalThis.fetch; origin: string; slug: string; filename: string; timeoutMs: number }} params
  * @returns {Promise<FetchedPackFile>}
  */
-async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk, timeoutMs }) {
+async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, timeoutMs }) {
   const nativeSpec = Object.prototype.hasOwnProperty.call(NATIVE_FILE_SPECS, filename)
     ? NATIVE_FILE_SPECS[filename]
     : null;
@@ -1638,8 +1696,9 @@ async function fetchPackFileWithFallback({ fetchFn, origin, slug, filename, cjk,
     );
   }
 
-  const query = cjk && isCjkAwarePackFile(filename) ? "?cjk=1" : "";
-  const url = `${origin}/packs/${slug}/${filename}${query}`;
+  // Pure-static packs bundle bilingual EN+CJK typography guardrails directly;
+  // do not append legacy ?cjk=1 query params that static hosts ignore.
+  const url = `${origin}/packs/${slug}/${filename}`;
   try {
     const res = await fetchOrThrow(fetchFn, url, `${slug}/${filename}`, timeoutMs);
     const content = await res.text();
@@ -1747,7 +1806,6 @@ async function pullPack({
         origin,
         slug,
         filename,
-        cjk,
         timeoutMs,
       })
     )
@@ -2016,7 +2074,7 @@ async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   const modeTags = [
     `format=${result.format}`,
     `scenes=${result.scenes}`,
-    ...(result.cjk ? ["cjk=1"] : []),
+    ...(result.cjk ? ["cjk"] : []),
   ].join(", ");
   const lines = [
     `Pulled ToneNote pack "${result.slug}" (${modeTags}) -> ${displayDir}`,
@@ -2191,7 +2249,7 @@ function buildAgentGuidanceBlock({ slug, displayName, packRelDir, origin, cjk, p
     ...steps,
     "",
     `- Source: \`${origin}/packs/${slug}/SKILL.md\``,
-    `- CJK typography guardrails: \`${cjk ? "enabled (?cjk=1)" : "disabled"}\``,
+    `- CJK typography guardrails: \`${cjk ? "enabled" : "disabled"}\``,
     `- Refresh pack: \`npx @tonenote/cli update ${slug}\``,
   ].join("\n");
 }
@@ -2753,7 +2811,7 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout, timeoutMs }) 
           : p.contentHash
             ? p.contentHash
             : "refreshed";
-      const tags = [`format=${p.format}`, `scenes=${p.scenes}`, ...(p.cjk ? ["cjk=1"] : [])].join(
+      const tags = [`format=${p.format}`, `scenes=${p.scenes}`, ...(p.cjk ? ["cjk"] : [])].join(
         ", "
       );
       return `  ✓ ${p.slug.padEnd(20)} ${p.totalFiles} files (${formatBytes(p.totalBytes)}) · ${tags} · ${hashNote}`;
@@ -3056,8 +3114,8 @@ async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, std
 
   const skillMdPath = path.join(skillDir, "SKILL.md");
   const scriptPath = path.join(skillDir, "scripts", "tone.mjs");
-  const cjkSuffix = options.cjk ? "?cjk=1" : "";
-  const cachedSkillFile = path.join(resolvedCacheDir, options.cjk ? "SKILL.cjk.md" : "SKILL.md");
+  // Pure-static /packs/tone/SKILL.md embeds EN+CJK rules directly (no ?cjk=1 query string).
+  const cachedSkillFile = path.join(resolvedCacheDir, "SKILL.md");
   const cachedLlmsFile = path.join(resolvedCacheDir, "llms.txt");
   const cachedManifestFile = path.join(resolvedCacheDir, "manifest.json");
 
@@ -3084,11 +3142,11 @@ async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, std
     }),
     syncSkillArtifact({
       fetchFn,
-      url: `${origin}/packs/tone/SKILL.md${cjkSuffix}`,
+      url: `${origin}/packs/tone/SKILL.md`,
       label: "live SKILL.md constitution",
       destPath: cachedSkillFile,
       state,
-      key: options.cjk ? "pack-skill-cjk" : "pack-skill",
+      key: "pack-skill",
       timeoutMs,
     }),
     syncSkillArtifact({

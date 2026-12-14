@@ -46,8 +46,8 @@ import {
   TonePresetTileGroup,
 } from "@registry/systems/brands/tone/modules/ui/preset-tile";
 import { ToneRadioGroup } from "@registry/systems/brands/tone/modules/ui/radio-group";
-import { ToneRichTextEditor } from "@registry/systems/brands/tone/modules/ui/rich-text-editor";
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
@@ -57,6 +57,7 @@ import {
   ToneDateTimePicker,
   ToneTimePicker,
 } from "@registry/systems/brands/tone/modules/ui/time-picker";
+import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import {
   ToneCascader,
   ToneTreeSelect,
@@ -80,6 +81,10 @@ import {
 import * as React from "react";
 import type { ComponentDocEntry } from "./types";
 
+const LazyRichTextEditorDemo = React.lazy(() =>
+  import("./heavy-demos-rich-text").then((m) => ({ default: m.RichTextEditorHeavyDemo }))
+);
+
 function InputDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [email, setEmail] = React.useState("");
@@ -94,7 +99,6 @@ function InputDemo({ locale }: { locale: Locale }) {
         <div className="min-w-0 flex-1">
           <ToneInput
             locale={locale}
-            surface="glass"
             type="email"
             value={email}
             onChange={(e) => {
@@ -109,7 +113,7 @@ function InputDemo({ locale }: { locale: Locale }) {
           />
         </div>
         <ToneButton
-          variant="glass"
+          variant={subscribed ? "secondary" : "primary"}
           className="h-10 shrink-0 px-5"
           onClick={() => setSubscribed(true)}
         >
@@ -176,13 +180,9 @@ function TextareaDemo({ locale }: { locale: Locale }) {
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? "版本变更摘要" : "Release summary"}
         </span>
-        <button
-          type="button"
-          onClick={() => setText("")}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-        >
+        <ToneButton variant="ghost" size="xs" onClick={() => setText("")}>
           {isZh ? "清空" : "Clear"}
-        </button>
+        </ToneButton>
       </div>
       <ToneTextarea
         rows={3}
@@ -350,12 +350,7 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
       <div className="tone-telemetry-num text-[44px] text-[var(--tone-ink)]">
         <ToneRollingNumber locale={locale} value={level} decimals={0} suffix="%" stagger={false} />
       </div>
-      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-elevated)] px-3 py-1 text-[14px] text-[var(--tone-ink-muted)] shadow-[var(--tone-shadow-xs)]">
-        <span
-          aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full"
-          style={{ backgroundColor: "var(--tone-spectrum-warm)" }}
-        />
+      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-1 text-[14px] text-[var(--tone-ink-muted)]">
         <span className="tone-tabular inline-flex items-baseline gap-1">
           <ToneRollingNumber
             locale={locale}
@@ -373,7 +368,6 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
           onValueChange={setLevel}
           min={0}
           max={100}
-          tone="warm"
           ticks={21}
           width={220}
           showDragTooltip
@@ -492,19 +486,15 @@ function OtpInputDemo({ locale }: { locale: Locale }) {
         <span className="font-semibold text-[var(--tone-ink)]">
           {isZh ? "双重身份验证 (2FA)" : "Two-Factor Verification"}
         </span>
-        <ToneBadge tone={complete ? "success" : "neutral"} dot={complete}>
+        <ToneBadge tone={complete ? "success" : "neutral"}>
           {complete ? (isZh ? "已校验" : "Verified") : `${code.length}/6`}
         </ToneBadge>
       </div>
       <ToneOtpInput value={code} onChange={setCode} length={6} />
       <div className="flex justify-end text-[14px]">
-        <button
-          type="button"
-          onClick={() => setCode(complete ? "" : "482916")}
-          className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-accent-ink)] hover:underline"
-        >
+        <ToneButton variant="link" size="xs" onClick={() => setCode(complete ? "" : "482916")}>
           {complete ? (isZh ? "重置" : "Reset") : isZh ? "填入示例" : "Fill sample"}
-        </button>
+        </ToneButton>
       </div>
     </div>
   );
@@ -767,16 +757,13 @@ function TimePickerDemo({ locale }: { locale: Locale }) {
   const [showSeconds, setShowSeconds] = React.useState(false);
   const [use12Hour, setUse12Hour] = React.useState(false);
 
-  const toggleSeconds = () => {
-    setShowSeconds((prev) => {
-      const next = !prev;
-      setTime((cur) => {
-        if (!cur) return cur;
-        if (next && cur.length === 5) return `${cur}:00`;
-        if (!next && cur.length === 8) return cur.slice(0, 5);
-        return cur;
-      });
-      return next;
+  const handleSecondsChange = (next: boolean) => {
+    setShowSeconds(next);
+    setTime((cur) => {
+      if (!cur) return cur;
+      if (next && cur.length === 5) return `${cur}:00`;
+      if (!next && cur.length === 8) return cur.slice(0, 5);
+      return cur;
     });
   };
 
@@ -787,30 +774,24 @@ function TimePickerDemo({ locale }: { locale: Locale }) {
           {isZh ? "每日备份窗口" : "Daily backup window"}
         </span>
         <div className="inline-flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setUse12Hour((v) => !v)}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 font-mono text-[13px] transition-colors",
-              use12Hour
-                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                : "border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
+          <ToneToggle
+            size="sm"
+            variant="outline"
+            pressed={use12Hour}
+            onPressedChange={setUse12Hour}
+            className="h-7 px-2 font-mono text-[13px]"
           >
             {use12Hour ? "12h" : "24h"}
-          </button>
-          <button
-            type="button"
-            onClick={toggleSeconds}
-            className={[
-              "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border px-2.5 py-0.5 font-mono text-[13px] transition-colors",
-              showSeconds
-                ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                : "border-[var(--tone-border)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-            ].join(" ")}
+          </ToneToggle>
+          <ToneToggle
+            size="sm"
+            variant="outline"
+            pressed={showSeconds}
+            onPressedChange={handleSecondsChange}
+            className="h-7 px-2 font-mono text-[13px]"
           >
             {showSeconds ? "HH:mm:ss" : "HH:mm"}
-          </button>
+          </ToneToggle>
         </div>
       </div>
 
@@ -839,9 +820,7 @@ function DateTimePickerDemo({ locale }: { locale: Locale }) {
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? "定时发布生效时间" : "Scheduled publish time"}
         </span>
-        <ToneBadge tone="neutral" variant="soft">
-          UTC+8
-        </ToneBadge>
+        <ToneBadge tone="neutral">UTC+8</ToneBadge>
       </div>
 
       <ToneDateTimePicker
@@ -892,26 +871,17 @@ function TreeSelectDemo({ locale }: { locale: Locale }) {
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? "目标所属模块" : "Target module"}
         </span>
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {[
-            { id: false, label: isZh ? "单选" : "Single" },
-            { id: true, label: isZh ? "多选" : "Multi" },
-          ].map((opt) => (
-            <button
-              key={String(opt.id)}
-              type="button"
-              onClick={() => setMultiple(opt.id)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 text-[14px] font-medium transition-colors",
-                multiple === opt.id
-                  ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          value={multiple ? "multi" : "single"}
+          onChange={(next) => setMultiple(next === "multi")}
+          ariaLabel={isZh ? "选择模式" : "Selection mode"}
+          options={[
+            { value: "single", label: isZh ? "单选" : "Single" },
+            { value: "multi", label: isZh ? "多选" : "Multi" },
+          ]}
+        />
       </div>
 
       {multiple ? (
@@ -1003,23 +973,17 @@ function CascaderDemo({ locale }: { locale: Locale }) {
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? "边缘部署可用区" : "Edge availability zone"}
         </span>
-        <div className="inline-flex items-center gap-0.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-0.5">
-          {(["click", "hover"] as const).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() => setTrigger(mode)}
-              className={[
-                "tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-2.5 py-0.5 font-mono text-[13px] transition-colors",
-                trigger === mode
-                  ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
-              ].join(" ")}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
+        <ToneSegmentedControl
+          size="sm"
+          locale={locale}
+          value={trigger}
+          onChange={setTrigger}
+          ariaLabel={isZh ? "展开方式" : "Expand trigger"}
+          options={[
+            { value: "click", label: "click" },
+            { value: "hover", label: "hover" },
+          ]}
+        />
       </div>
 
       <ToneCascader
@@ -1151,7 +1115,7 @@ function ColorPickerDemo({ locale }: { locale: Locale }) {
         locale={locale}
       />
 
-      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-2">
+      <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
             className="h-4 w-4 shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)]"
@@ -1203,6 +1167,20 @@ export function Example() {
         descriptionEn: "Show clear button when non-empty.",
       },
       {
+        name: "surface",
+        type: '"default" | "ghost"',
+        defaultValue: '"default"',
+        descriptionZh: "输入表面模式（默认微凹槽 .tone-field-surface 或无边框 ghost）。",
+        descriptionEn: "Field surface mode (default recessed surface or borderless ghost).",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "统一表单高度阶梯。",
+        descriptionEn: "Unified form control size scale.",
+      },
+      {
         name: "togglePassword",
         type: "boolean",
         defaultValue: "false",
@@ -1250,7 +1228,7 @@ export function Example() {
     props: [
       {
         name: "size",
-        type: '"sm" | "md"',
+        type: '"sm" | "md" | "lg"',
         defaultValue: '"md"',
         descriptionZh: "输入组尺寸。",
         descriptionEn: "Group size scale.",
@@ -1295,6 +1273,13 @@ export function Example() {
         defaultValue: "false",
         descriptionZh: "显示字符计数。",
         descriptionEn: "Show character counter.",
+      },
+      {
+        name: "surface",
+        type: '"default" | "ghost"',
+        defaultValue: '"default"',
+        descriptionZh: "文本域表面模式（默认微凹槽或无边框 ghost）。",
+        descriptionEn: "Textarea surface mode (default recessed surface or borderless ghost).",
       },
       {
         name: "error",
@@ -1347,6 +1332,13 @@ export function Example() {
         defaultValue: "true",
         descriptionZh: "按住标签水平拖拽连续调数。",
         descriptionEn: "Enable horizontal label drag scrubbing.",
+      },
+      {
+        name: "layout",
+        type: '"split" | "stacked"',
+        defaultValue: '"split"',
+        descriptionZh: "步进按钮排布（左右分离或右侧上下堆叠）。",
+        descriptionEn: "Stepper button layout (split sides or stacked right chevrons).",
       },
       { name: "min", type: "number", descriptionZh: "最小值。", descriptionEn: "Minimum value." },
     ],
@@ -1433,13 +1425,13 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-44 space-y-1.5">
         <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-primary)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[14px] font-medium">
-          <span className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-[var(--tone-primary)] text-[14px] leading-none text-[var(--tone-ink-on-primary)]">
+          <span className="flex h-4 w-4 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[14px] leading-none text-[var(--tone-ink-on-primary)]">
             ✓
           </span>
           <span>Tokens</span>
         </div>
         <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[14px] text-[var(--tone-ink-muted)]">
-          <span className="h-4 w-4 rounded-[3px] border border-[var(--tone-border-strong)]" />
+          <span className="h-4 w-4 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)]" />
           <span>Charts</span>
         </div>
       </div>
@@ -1568,13 +1560,6 @@ export function Example() {
         descriptionEn: "Slider axis orientation.",
       },
       {
-        name: "variant",
-        type: '"default" | "capsule"',
-        defaultValue: '"default"',
-        descriptionZh: "默认裸露轨道，也可选悬浮胶囊外壳。",
-        descriptionEn: "Bare track or floating capsule instrument housing.",
-      },
-      {
         name: "trackGradient",
         type: '"none" | "kelvin" | "daylight" | string',
         defaultValue: '"none"',
@@ -1607,7 +1592,7 @@ export function Example() {
     code: `import { ToneArcSlider } from "@/components/ui/arc-slider";
 
 export function Example() {
-  return <ToneArcSlider defaultValue={72} min={0} max={100} tone="warm" ticks={21} />;
+  return <ToneArcSlider defaultValue={72} min={0} max={100} ticks={21} />;
 }`,
     props: [
       {
@@ -1626,9 +1611,9 @@ export function Example() {
       {
         name: "tone",
         type: '"primary" | "accent" | "warm"',
-        defaultValue: '"warm"',
-        descriptionZh: "激活弧段色调（单色、功能蓝或暖光）。",
-        descriptionEn: "Active arc stroke tone.",
+        defaultValue: '"primary"',
+        descriptionZh: "激活弧段色调（默认克制单色 primary，可选功能蓝或暖光）。",
+        descriptionEn: "Active arc stroke tone (monochrome primary by default).",
       },
       {
         name: "ticks",
@@ -1642,7 +1627,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex flex-col items-center">
         <span className="tone-telemetry-num text-2xl text-[var(--tone-ink)]">72%</span>
-        <ToneArcSlider defaultValue={72} width={148} ticks={13} tone="warm" aria-label="Dimmer" />
+        <ToneArcSlider defaultValue={72} width={148} ticks={13} aria-label="Dimmer" />
       </div>
     ),
   },
@@ -1743,6 +1728,13 @@ export function Example() {
         descriptionZh: "当前选中值。",
         descriptionEn: "Selected value.",
       },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯（统一 .tone-field-surface）。",
+        descriptionEn: "Trigger size scale on unified recessed field surface.",
+      },
     ],
     renderDemo: (locale) => <SelectDemo locale={locale} />,
     renderThumbnail: () => (
@@ -1789,6 +1781,13 @@ export function Example() {
         defaultValue: "false",
         descriptionZh: "是否启用多选。",
         descriptionEn: "Enable multi-select mode.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
       },
     ],
     renderDemo: (locale) => <ComboboxDemo locale={locale} />,
@@ -1873,14 +1872,21 @@ export function Example() {
         descriptionZh: "最大允许标签数量。",
         descriptionEn: "Maximum number of tags.",
       },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "输入容器尺寸阶梯。",
+        descriptionEn: "Field container size scale.",
+      },
     ],
     renderDemo: (locale) => <TagInputDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex w-48 flex-wrap items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1.5">
-        <span className="rounded bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[14px] text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[14px] text-[var(--tone-ink)]">
           react ×
         </span>
-        <span className="rounded bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[14px] text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[14px] text-[var(--tone-ink)]">
           base-ui ×
         </span>
       </div>
@@ -1927,7 +1933,9 @@ export function Example() {
             <span
               key={i}
               className={
-                i === 9 ? "rounded bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]" : ""
+                i === 9
+                  ? "rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]"
+                  : ""
               }
             >
               {i + 1}
@@ -1965,6 +1973,13 @@ export function Example() {
         defaultValue: "true",
         descriptionZh: "移动端自动切换底部抽屉。",
         descriptionEn: "Use bottom sheet on small screens.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
       },
     ],
     renderDemo: (locale) => <DatePickerDemo locale={locale} />,
@@ -2101,12 +2116,12 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="font-semibold text-[var(--tone-ink)]">Project *</div>
-        <div className="rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-input)] px-2 py-0.5 font-mono text-[13px] text-[var(--tone-ink)]">
+        <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-2 py-0.5 font-mono text-[13px] text-[var(--tone-ink)]">
           tn
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[var(--tone-danger)]">≥ 3 chars</span>
-          <span className="rounded bg-[var(--tone-primary)] px-2 py-0.5 text-[var(--tone-ink-on-primary)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-0.5 text-[var(--tone-ink-on-primary)]">
             Submit
           </span>
         </div>
@@ -2152,7 +2167,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-48 space-y-1 text-left text-[14px]">
         <div className="font-medium text-[var(--tone-ink)]">Work email *</div>
-        <div className="rounded border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-[13px] text-[var(--tone-ink)]">
+        <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] px-2 py-1 font-mono text-[13px] text-[var(--tone-ink)]">
           invalid-email
         </div>
         <div className="text-[var(--tone-danger)]">Invalid email format</div>
@@ -2336,6 +2351,13 @@ export function Example() {
         descriptionZh: "快捷时间预设按钮。",
         descriptionEn: "Quick time preset chips.",
       },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
+      },
     ],
     renderDemo: (locale) => <TimePickerDemo locale={locale} />,
     renderThumbnail: () => (
@@ -2408,6 +2430,13 @@ export function Example() {
         defaultValue: "false",
         descriptionZh: "是否启用秒级精度。",
         descriptionEn: "Enable seconds selection.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
       },
     ],
     renderDemo: (locale) => <DateTimePickerDemo locale={locale} />,
@@ -2489,12 +2518,19 @@ export function Example() {
         descriptionZh: "多选模式下最多展示的标签数，超出折叠为 +N。",
         descriptionEn: "Max visible chips in multi-select before collapsing to +N.",
       },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
+      },
     ],
     renderDemo: (locale) => <TreeSelectDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-48 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-left text-[14px]">
         <div className="font-medium text-[var(--tone-ink-muted)]">▾ Workspace</div>
-        <div className="flex items-center justify-between rounded bg-[var(--tone-bg-selected)] py-0.5 pr-1.5 pl-3 font-medium text-[var(--tone-ink)]">
+        <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] py-0.5 pr-1.5 pl-3 font-medium text-[var(--tone-ink)]">
           <span>API Routes</span>
           <span className="font-mono text-[13px] text-[var(--tone-accent-ink)]">v2</span>
         </div>
@@ -2572,19 +2608,26 @@ export function Example() {
         descriptionZh: "触发器路径文本分隔符。",
         descriptionEn: "Separator rendered between path segments.",
       },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
+      },
     ],
     renderDemo: (locale) => <CascaderDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="grid w-52 grid-cols-2 divide-x divide-[var(--tone-border)] overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left text-[14px]">
         <div className="min-w-0 space-y-0.5 p-1.5">
-          <div className="flex justify-between rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
+          <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             <span className="truncate">Asia</span>
             <span>›</span>
           </div>
           <div className="truncate px-1.5 py-0.5 text-[var(--tone-ink-muted)]">Europe</div>
         </div>
         <div className="min-w-0 space-y-0.5 p-1.5">
-          <div className="truncate rounded bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
+          <div className="truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             Tokyo
           </div>
           <div className="truncate px-1.5 py-0.5 text-[var(--tone-ink-muted)]">Singapore</div>
@@ -2654,6 +2697,13 @@ export function Example() {
         descriptionZh: "多行文本域或单行输入框切换。",
         descriptionEn: "Toggle between textarea and single-line input.",
       },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "输入框尺寸阶梯。",
+        descriptionEn: "Input size scale.",
+      },
     ],
     renderDemo: (locale) => <MentionInputDemo locale={locale} />,
     renderThumbnail: () => (
@@ -2662,7 +2712,7 @@ export function Example() {
           Ask <span className="font-mono text-[var(--tone-accent-ink)]">@lin</span>
         </div>
         <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-1">
-          <div className="flex items-center justify-between rounded bg-[var(--tone-bg-hover)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
+          <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)] px-1.5 py-0.5 font-medium text-[var(--tone-ink)]">
             <span>@lin</span>
             <span className="text-[var(--tone-ink-muted)]">Design</span>
           </div>
@@ -2732,6 +2782,13 @@ export function Example() {
         defaultValue: "true",
         descriptionZh: "面板内显示一键复制色值按钮。",
         descriptionEn: "Show copy color button inside the popover.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        descriptionZh: "触发器尺寸阶梯。",
+        descriptionEn: "Trigger size scale.",
       },
     ],
     renderDemo: (locale) => <ColorPickerDemo locale={locale} />,
@@ -2822,22 +2879,20 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => (
-      <div className="w-full max-w-xl">
-        <ToneRichTextEditor
-          locale={locale}
-          defaultValue={
-            locale === "zh"
-              ? "<p>周四发布窗口已锁定，所有<strong>边缘节点</strong>将按地域依次完成灰度升级。</p>"
-              : "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>"
-          }
-          showWordCount
-        />
-      </div>
+      <React.Suspense
+        fallback={
+          <div className="flex h-44 w-full max-w-xl items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px] text-[var(--tone-ink-muted)]">
+            {locale === "zh" ? "加载富文本编辑器..." : "Loading rich text editor..."}
+          </div>
+        }
+      >
+        <LazyRichTextEditorDemo locale={locale} />
+      </React.Suspense>
     ),
     renderThumbnail: () => (
       <div className="w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
         <div className="flex items-center gap-1 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-          <span className="rounded bg-[var(--tone-accent-soft)] px-1 text-[var(--tone-accent-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1 text-[var(--tone-accent-ink)]">
             B
           </span>
           <span className="px-1 italic">I</span>

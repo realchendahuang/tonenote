@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { auditBrandComplianceRules } from "../packages/core/src/audit.ts";
+import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
+import { auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "../packages/core/src/audit.ts";
 import { THEME_CLUSTER_GROUPS } from "../packages/core/src/clusters.ts";
 import {
   buildShadcnCssVariables,
@@ -12,6 +13,16 @@ import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import type { SystemKind, SystemManifest } from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
 import { validateToneTokenSchema } from "../packages/tokens/src/index.ts";
+import {
+  PROGRESSIVE_DOC_BUDGETS,
+  PROGRESSIVE_GUIDE_SLUGS,
+  PROGRESSIVE_INDEX_CATEGORIES,
+  PROGRESSIVE_RECIPE_SLUGS,
+  PROGRESSIVE_RULE_SLUGS,
+  PROGRESSIVE_STACK_SLUGS,
+  PROGRESSIVE_TOKEN_SLUGS,
+  type ProgressiveRetrievalMap,
+} from "./build-progressive-docs.ts";
 import {
   assembleLayeredTokensCss,
   renderGeneratedTokensCss,
@@ -29,6 +40,12 @@ const SYSTEMS_ROOT = join(ROOT, "registry/systems");
 const SYSTEM_GROUPS: ReadonlyArray<{ kind: SystemKind; dirName: string; root: string }> = [
   { kind: "brand", dirName: "brands", root: join(SYSTEMS_ROOT, "brands") },
 ];
+
+function normalizeRegistryFileEntries(
+  list: Array<{ path?: string; type?: string; target?: string }> | undefined
+): string {
+  return (list ?? []).map((f) => `${f.path ?? ""}|${f.type ?? ""}|${f.target ?? ""}`).join(";");
+}
 
 const VALID_CATEGORIES = new Set([
   "ai-editorial",
@@ -602,6 +619,689 @@ function validateManifestSchema(
   return true;
 }
 
+function stripSourceComments(input: string): string {
+  let out = "";
+  let i = 0;
+  const len = input.length;
+  while (i < len) {
+    const ch = input[i]!;
+    const next = i + 1 < len ? input[i + 1] : "";
+    if (ch === '"' || ch === "'" || ch === "`") {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < len) {
+        const c = input[i]!;
+        out += c;
+        if (c === "\\" && i + 1 < len) {
+          i++;
+          out += input[i]!;
+          i++;
+          continue;
+        }
+        i++;
+        if (c === quote) break;
+      }
+      continue;
+    }
+    if (ch === "<" && next === "!" && input.slice(i, i + 4) === "<!--") {
+      i += 4;
+      out += " ";
+      while (i < len) {
+        if (input.slice(i, i + 3) === "-->") {
+          i += 3;
+          break;
+        }
+        if (input[i] === "\n") out += "\n";
+        i++;
+      }
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      i += 2;
+      out += " ";
+      while (i < len) {
+        if (input[i] === "*" && input[i + 1] === "/") {
+          i += 2;
+          break;
+        }
+        if (input[i] === "\n") out += "\n";
+        i++;
+      }
+      continue;
+    }
+    if (ch === "/" && next === "/" && (i === 0 || input[i - 1] !== ":")) {
+      out += " ";
+      i += 2;
+      while (i < len && input[i] !== "\n") i++;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+function extractTsTypeUnionMembers(src: string, typeName: string): string[] | null {
+  const m = new RegExp(`(?:export\\s+)?type\\s+${typeName}\\s*=([\\s\\S]*?);`).exec(src);
+  if (!m) return null;
+  return [...m[1]!.matchAll(/["']([^"']+)["']/g)].map((x) => x[1]!);
+}
+
+function extractTsOptionalPropLiterals(src: string, propName: string): string[] {
+  const found: string[] = [];
+  const re = new RegExp(`\\b${propName}\\?\\s*:([^;,{}]+)`, "g");
+  for (const m of src.matchAll(re)) {
+    for (const lit of m[1]!.matchAll(/["']([^"']+)["']/g)) {
+      found.push(lit[1]!);
+    }
+  }
+  return found;
+}
+
+function extractInterfaceBody(src: string, interfaceName: string): string | null {
+  const startMatch = new RegExp(`\\binterface\\s+${interfaceName}\\b[^{]*\\{`).exec(src);
+  if (!startMatch) return null;
+  let i = startMatch.index + startMatch[0].length;
+  let depth = 1;
+  while (i < src.length && depth > 0) {
+    if (src[i] === "{") depth++;
+    else if (src[i] === "}") depth--;
+    i++;
+  }
+  return src.slice(startMatch.index + startMatch[0].length, i - 1);
+}
+
+function extractCssBlocksByPrefix(css: string, prefixRe: RegExp): string[] {
+  const blocks: string[] = [];
+  const flags = prefixRe.flags.includes("g") ? prefixRe.flags : `${prefixRe.flags}g`;
+  const re = new RegExp(prefixRe.source, flags);
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(css)) !== null) {
+    const braceIdx = css.indexOf("{", m.index + m[0].length - 1);
+    if (braceIdx === -1) continue;
+    let i = braceIdx + 1;
+    let depth = 1;
+    while (i < css.length && depth > 0) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}") depth--;
+      i++;
+    }
+    blocks.push(css.slice(braceIdx + 1, i - 1));
+    re.lastIndex = i;
+  }
+  return blocks;
+}
+
+function readBuiltRegistryTsx(toneRegDir: string, slug: string): string | null {
+  const jsonPath = join(toneRegDir, `${slug}.json`);
+  if (!existsSync(jsonPath)) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(jsonPath, "utf-8")) as {
+      files?: Array<{ path?: string; content?: string }>;
+    };
+    const contents = (parsed.files ?? [])
+      .filter((f) => typeof f.content === "string" && /\.(?:tsx?|css)$/.test(f.path ?? ""))
+      .map((f) => f.content!);
+    return contents.length > 0 ? contents.join("\n") : null;
+  } catch {
+    return null;
+  }
+}
+
+function readCleanSourceFile(absPath: string): string | null {
+  return existsSync(absPath) ? stripSourceComments(readFileSync(absPath, "utf-8")) : null;
+}
+
+/**
+ * Lock A — Component Family Variant Budget Contract
+ * Enforces single-opinion design ceilings on Tone UI React primitives, glass stylesheets,
+ * and built shadcn registry artifacts so banned multi-skin variants can never regress.
+ */
+function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string): void {
+  const hasBuiltRegistry = existsSync(toneRegDir);
+
+  const checkComponentTargets = (
+    relSource: string,
+    registrySlug: string,
+    validator: (targetLabel: string, cleanSrc: string) => void
+  ) => {
+    const srcPath = join(toneBase, relSource);
+    if (existsSync(srcPath)) {
+      validator(`brand/tone/${relSource}`, stripSourceComments(readFileSync(srcPath, "utf-8")));
+    }
+    if (hasBuiltRegistry) {
+      const built = readBuiltRegistryTsx(toneRegDir, registrySlug);
+      if (built !== null) {
+        validator(`r/tone/${registrySlug}.json`, stripSourceComments(built));
+      }
+    }
+  };
+
+  // 1. Button family: ToneButtonVariant <= { primary, secondary, ghost, destructive, link, accent }
+  const ALLOWED_BUTTON_VARIANTS = new Set([
+    "primary",
+    "secondary",
+    "ghost",
+    "destructive",
+    "link",
+    "accent",
+  ]);
+  checkComponentTargets("modules/ui/button.tsx", "button", (label, src) => {
+    const members = extractTsTypeUnionMembers(src, "ToneButtonVariant");
+    if (!members || members.length === 0) {
+      fail(`[Lock A · Variant Budget] "${label}": missing ToneButtonVariant union declaration`);
+    } else {
+      const illegal = members.filter((v) => !ALLOWED_BUTTON_VARIANTS.has(v));
+      if (illegal.length > 0) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": ToneButtonVariant contains retired variant(s): ${illegal.join(", ")} (allowed: ${[...ALLOWED_BUTTON_VARIANTS].join(" | ")})`
+        );
+      }
+    }
+    if (/\btone-glass-(?:lens|vessel)\b/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneButton must not use glass lens/vessel styling`
+      );
+    }
+  });
+
+  // 2. Badge family: zero ToneBadgeVariant multi-skin branching; tone strictly semantic
+  const ALLOWED_BADGE_TONES = new Set([
+    "neutral",
+    "accent",
+    "info",
+    "success",
+    "warning",
+    "destructive",
+    "ai",
+  ]);
+  checkComponentTargets("modules/ui/badge.tsx", "badge", (label, src) => {
+    if (/\btype\s+(?:Tone)?BadgeVariant\b/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneBadge must not declare/export ToneBadgeVariant multi-skin branching`
+      );
+    }
+    const badgePropsBody = extractInterfaceBody(src, "ToneBadgeProps");
+    if (badgePropsBody && /\bvariant\??\s*:/.test(badgePropsBody)) {
+      fail(`[Lock A · Variant Budget] "${label}": ToneBadgeProps must not expose a "variant" prop`);
+    }
+    if (badgePropsBody && /\bdot\??\s*:/.test(badgePropsBody)) {
+      fail(
+        `[Lock A · Iconic 1.5px Stroke] "${label}": ToneBadgeProps must not expose retired "dot" prop; use 1.5px optical linear micro-icons`
+      );
+    }
+    if (/var\(--tone-(?:success|warning|danger|info|ai|accent)-soft\)/.test(src)) {
+      fail(
+        `[Lock A · Iconic 1.5px Stroke] "${label}": ToneBadge must not use pastel --tone-*-soft background washes`
+      );
+    }
+    const tones = extractTsTypeUnionMembers(src, "ToneBadgeTone");
+    if (!tones || tones.length === 0) {
+      fail(`[Lock A · Variant Budget] "${label}": missing ToneBadgeTone union declaration`);
+    } else {
+      const illegal = tones.filter((t) => !ALLOWED_BADGE_TONES.has(t));
+      if (illegal.length > 0) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": ToneBadgeTone contains retired/non-semantic tone(s): ${illegal.join(", ")} (allowed: ${[...ALLOWED_BADGE_TONES].join(" | ")})`
+        );
+      }
+    }
+    if (/\btone-glass-(?:lens|vessel)\b/.test(src)) {
+      fail(`[Lock A · Variant Budget] "${label}": ToneBadge must not render glass surfaces`);
+    }
+  });
+
+  // 3. Card family: ban glass/outline/soft/elevated; must bind .tone-card and data-slot="card"
+  const ALLOWED_CARD_VARIANTS = new Set(["default", "subtle"]);
+  checkComponentTargets("modules/ui/card.tsx", "card", (label, src) => {
+    const variants = extractTsTypeUnionMembers(src, "ToneCardVariant");
+    if (variants) {
+      const illegal = variants.filter((v) => !ALLOWED_CARD_VARIANTS.has(v));
+      if (illegal.length > 0) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": ToneCardVariant contains retired variant(s): ${illegal.join(", ")} (allowed: default | subtle)`
+        );
+      }
+    }
+    if (/\bvariant\s*===\s*["'](?:glass|outline|soft)["']|\btone-glass-vessel\b/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneCard must not contain glass/outline/soft branches or .tone-glass-vessel`
+      );
+    }
+    const cardPropsBody = extractInterfaceBody(src, "ToneCardProps");
+    if (cardPropsBody && /\belevated\??\s*:/.test(cardPropsBody)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneCardProps must not expose retired "elevated" prop`
+      );
+    }
+    if (!/["'`\s]tone-card(?=["'`\s])/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneCard must apply the canonical ".tone-card" class`
+      );
+    }
+    if (!/\bdata-slot\s*=\s*["']card["']/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneCard must declare data-slot="card" for nested-card self-healing`
+      );
+    }
+  });
+
+  // 4. Accordion family: flush-only (ban glass/cards/bordered)
+  checkComponentTargets("modules/ui/accordion.tsx", "accordion", (label, src) => {
+    const variants = extractTsTypeUnionMembers(src, "ToneAccordionVariant");
+    if (variants) {
+      const illegal = variants.filter((v) => v !== "flush");
+      if (illegal.length > 0) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": ToneAccordionVariant contains retired skin(s): ${illegal.join(", ")} (flush only)`
+        );
+      }
+    }
+    if (/\bvariant\s*===\s*["'](?:glass|cards|bordered)["']|\btone-glass-vessel\b/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneAccordion must not contain glass/cards/bordered rendering branches`
+      );
+    }
+  });
+
+  // 5. Switcher & toolbar family: ban appearance="solid", underline/line branches, and segmented rounded="default"
+  for (const slug of ["tabs", "segmented-control", "toggle-group", "toolbar"] as const) {
+    checkComponentTargets(`modules/ui/${slug}.tsx`, slug, (label, src) => {
+      const propAppearances = extractTsOptionalPropLiterals(src, "appearance");
+      if (propAppearances.includes("solid") || /\bappearance\s*===\s*["']solid["']/.test(src)) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": must not expose or branch on appearance="solid" (opaque fallback uses global data-tone-surface="solid")`
+        );
+      }
+      const propVariants = extractTsOptionalPropLiterals(src, "variant");
+      const badVariants = propVariants.filter((v) => v === "underline" || v === "line");
+      if (badVariants.length > 0 || /\bvariant\s*===\s*["'](?:underline|line)["']/.test(src)) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": must not expose or branch on retired underline/line variant`
+        );
+      }
+      if (slug === "segmented-control") {
+        const propRounded = extractTsOptionalPropLiterals(src, "rounded");
+        if (propRounded.includes("default") || /\brounded\s*===\s*["']default["']/.test(src)) {
+          fail(
+            `[Lock A · Variant Budget] "${label}": ToneSegmentedControl must not expose or branch on retired rounded="default"`
+          );
+        }
+      }
+    });
+  }
+
+  // 6. Select family: must not default to tone-glass-lens
+  checkComponentTargets("modules/ui/select.tsx", "select", (label, src) => {
+    if (/\btone-glass-lens\b/.test(src)) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneSelect trigger must use the opaque trough input contract, not .tone-glass-lens`
+      );
+    }
+  });
+
+  // 7. Callout / Alert family: ban left 2px/3px accent bar & height: "auto" reflow animation
+  for (const slug of ["callout", "alert"] as const) {
+    checkComponentTargets(`modules/ui/${slug}.tsx`, slug, (label, src) => {
+      const hasLeftStripe =
+        /\bborder-[ls]-(?:2|\[[23]px\])\b/.test(src) ||
+        /\baccentBarClass\b/.test(src) ||
+        /border-(?:left|inline-start)(?:-width)?\s*:\s*[23]px\b/i.test(src) ||
+        (/\bw-\[[23]px\]\b/.test(src) && /\bleft-[0-9]/.test(src));
+      if (hasLeftStripe) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": inline feedback must not render a 2px/3px left accent stripe`
+        );
+      }
+      if (/\bheight\s*:\s*["']auto["']/.test(src)) {
+        fail(
+          `[Lock A · Variant Budget] "${label}": must not animate height: "auto" (use zero-reflow ToneCollapse)`
+        );
+      }
+    });
+  }
+
+  // 8. Glass module &底层 CSS: ban .tone-glass-vessel layout glass and .tone-card !important hijack
+  checkComponentTargets("modules/glass.tsx", "glass", (label, src) => {
+    const tiers = extractTsOptionalPropLiterals(src, "tier");
+    const presets = extractTsOptionalPropLiterals(src, "preset");
+    if (
+      /\btone-glass-vessel\b/.test(src) ||
+      tiers.includes("vessel") ||
+      /\btier\s*===\s*["']vessel["']/.test(src) ||
+      presets.includes("card") ||
+      /\bpreset\s*===\s*["']card["']/.test(src)
+    ) {
+      fail(
+        `[Lock A · Variant Budget] "${label}": ToneGlass must not expose .tone-glass-vessel, tier="vessel", or preset="card"`
+      );
+    }
+  });
+
+  const surfacesGlassCssPath = join(toneBase, "styles/03-surfaces-glass.css");
+  if (existsSync(surfacesGlassCssPath)) {
+    const cleanCss = stripSourceComments(readFileSync(surfacesGlassCssPath, "utf-8"));
+    if (/\btone-glass-vessel\b/.test(cleanCss)) {
+      fail(
+        `[Lock A · Variant Budget] "brand/tone/styles/03-surfaces-glass.css": must remove retired .tone-glass-vessel layout glass class`
+      );
+    }
+    if (/\.tone-card\b/.test(cleanCss)) {
+      fail(
+        `[Lock A · Variant Budget] "brand/tone/styles/03-surfaces-glass.css": must not target or !important-hijack opaque .tone-card inside glass/solid-fallback rules`
+      );
+    }
+  }
+
+  const a11yPrintCssPath = join(toneBase, "styles/07-a11y-print.css");
+  if (existsSync(a11yPrintCssPath)) {
+    const cleanCss = stripSourceComments(readFileSync(a11yPrintCssPath, "utf-8"));
+    if (/\btone-glass-vessel\b/.test(cleanCss)) {
+      fail(
+        `[Lock A · Variant Budget] "brand/tone/styles/07-a11y-print.css": must remove retired .tone-glass-vessel references`
+      );
+    }
+    const reducedTransparencyBlocks = extractCssBlocksByPrefix(
+      cleanCss,
+      /@media\s*\([^)]*prefers-reduced-transparency\s*:\s*reduce[^)]*\)[^{]*\{/i
+    );
+    for (const block of reducedTransparencyBlocks) {
+      if (/\.tone-card\b/.test(block) && /!important/.test(block)) {
+        fail(
+          `[Lock A · Variant Budget] "brand/tone/styles/07-a11y-print.css": prefers-reduced-transparency must not !important-hijack opaque .tone-card`
+        );
+      }
+    }
+  }
+}
+
+/**
+ * Lock B — React <-> @tone-ui/css <-> @tone-ui/vue Cross-Layer Parity Gate
+ * Verifies that pure CSS and Vue 3 layers do not retain retired variants or broken overrides.
+ */
+function validateCrossLayerParityGate(): void {
+  const cssDir = join(ROOT, "packages/css/src/components");
+  const vueDir = join(ROOT, "packages/vue/src/components");
+
+  // CSS component recipes
+  const cssButton = readCleanSourceFile(join(cssDir, "button.css"));
+  if (cssButton !== null) {
+    const hits = [
+      ...new Set(
+        [
+          ...cssButton.matchAll(
+            /\[data-variant\s*=\s*["'](seal|outline|soft|soft-accent|soft-danger|danger|glass)["']\]/g
+          ),
+        ].map((m) => m[1]!)
+      ),
+    ];
+    if (hits.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/css/src/components/button.css": contains retired button variant(s): ${hits.join(", ")}`
+      );
+    }
+  }
+
+  const cssBadge = readCleanSourceFile(join(cssDir, "badge.css"));
+  if (cssBadge !== null) {
+    const hits = [
+      ...new Set(
+        [
+          ...cssBadge.matchAll(
+            /\[data-(?:variant|tone)\s*=\s*["'](outline|glass|solid|plain|pill|seal|danger|secondary|default)["']\]/g
+          ),
+        ].map((m) => m[1]!)
+      ),
+    ];
+    if (hits.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/css/src/components/badge.css": contains retired badge variant/tone(s): ${hits.join(", ")}`
+      );
+    }
+  }
+
+  const cssCard = readCleanSourceFile(join(cssDir, "card.css"));
+  if (cssCard !== null) {
+    const hits = [
+      ...new Set(
+        [...cssCard.matchAll(/\[data-variant\s*=\s*["'](glass|outline|soft)["']\]/g)].map(
+          (m) => `variant="${m[1]!}"`
+        )
+      ),
+    ];
+    if (/\btone-glass-vessel\b/.test(cssCard)) hits.push(".tone-glass-vessel");
+    if (/\[data-elevated\s*=\s*["']true["']\]/.test(cssCard)) hits.push('data-elevated="true"');
+    if (hits.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/css/src/components/card.css": contains retired card rule(s): ${hits.join(", ")}`
+      );
+    }
+  }
+
+  const cssAlert = readCleanSourceFile(join(cssDir, "alert.css"));
+  if (cssAlert !== null) {
+    if (/\bborder-(?:left|inline-start)(?:-width)?\s*:\s*[23]px\b/i.test(cssAlert)) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/css/src/components/alert.css": callout/alert must not draw a 2px/3px left accent border`
+      );
+    }
+  }
+
+  const cssInteractive = readCleanSourceFile(join(cssDir, "interactive.css"));
+  if (cssInteractive !== null) {
+    const hits = [
+      ...new Set(
+        [
+          ...cssInteractive.matchAll(
+            /\[data-variant\s*=\s*["'](underline|line)["']\]|\[data-appearance\s*=\s*["'](solid)["']\]|\[data-rounded\s*=\s*["'](default)["']\]/g
+          ),
+        ].map((m) => m[0])
+      ),
+    ];
+    if (hits.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/css/src/components/interactive.css": contains retired switcher rule(s): ${hits.join(", ")}`
+      );
+    }
+  }
+
+  const cssAutoFloor = readCleanSourceFile(join(cssDir, "auto-floor.css"));
+  if (cssAutoFloor !== null) {
+    const emptyBlocks = extractCssBlocksByPrefix(cssAutoFloor, /\.tone-empty-state\s*\{/);
+    if (emptyBlocks.some((b) => /\bdashed\b/i.test(b))) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/css/src/components/auto-floor.css": .tone-empty-state must not override to a dashed wireframe border`
+      );
+    }
+  }
+
+  // Vue 3 component parity
+  const BANNED_VUE_BUTTON = new Set([
+    "outline",
+    "soft",
+    "soft-accent",
+    "soft-danger",
+    "glass",
+    "seal",
+    "danger",
+  ]);
+  const vueButton = readCleanSourceFile(join(vueDir, "ToneButton.vue"));
+  if (vueButton !== null) {
+    const members = [
+      ...(extractTsTypeUnionMembers(vueButton, "ToneButtonVariant") ?? []),
+      ...extractTsOptionalPropLiterals(vueButton, "variant"),
+    ];
+    const illegal = [...new Set(members.filter((v) => BANNED_VUE_BUTTON.has(v)))];
+    if (illegal.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneButton.vue": contains retired variant(s): ${illegal.join(", ")}`
+      );
+    }
+  }
+
+  const BANNED_VUE_BADGE = new Set([
+    "outline",
+    "glass",
+    "solid",
+    "plain",
+    "pill",
+    "seal",
+    "danger",
+    "secondary",
+    "default",
+  ]);
+  const vueBadge = readCleanSourceFile(join(vueDir, "ToneBadge.vue"));
+  if (vueBadge !== null) {
+    const members = [
+      ...extractTsOptionalPropLiterals(vueBadge, "variant"),
+      ...extractTsOptionalPropLiterals(vueBadge, "tone"),
+    ];
+    const illegal = [...new Set(members.filter((v) => BANNED_VUE_BADGE.has(v)))];
+    if (illegal.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneBadge.vue": contains retired badge variant/tone(s): ${illegal.join(", ")}`
+      );
+    }
+    if (/\bdot\??\s*:/.test(vueBadge) || /\btone-badge-dot\b/.test(vueBadge)) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneBadge.vue": must not expose retired dot / .tone-badge-dot; use 1.5px optical linear micro-icons`
+      );
+    }
+  }
+
+  const vueCard = readCleanSourceFile(join(vueDir, "ToneCard.vue"));
+  if (vueCard !== null) {
+    const variants = extractTsOptionalPropLiterals(vueCard, "variant");
+    const illegal = [...new Set(variants.filter((v) => ["glass", "outline", "soft"].includes(v)))];
+    if (/\btone-glass-vessel\b/.test(vueCard)) illegal.push(".tone-glass-vessel");
+    if (/\belevated\?\s*:/.test(vueCard)) illegal.push("elevated");
+    if (illegal.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneCard.vue": contains retired card prop/variant(s): ${illegal.join(", ")}`
+      );
+    }
+  }
+
+  const vueCallout = readCleanSourceFile(join(vueDir, "ToneCallout.vue"));
+  if (vueCallout !== null) {
+    const variants = extractTsOptionalPropLiterals(vueCallout, "variant");
+    const illegal = [...new Set(variants.filter((v) => ["seal", "glass", "caution"].includes(v)))];
+    if (
+      /\bborder-(?:left|inline-start)(?:-width)?\s*:\s*[23]px\b/i.test(vueCallout) ||
+      /\bborder-[ls]-(?:2|\[[23]px\])\b/.test(vueCallout)
+    ) {
+      illegal.push("left-accent-border");
+    }
+    if (illegal.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneCallout.vue": contains retired callout styling/variant(s): ${illegal.join(", ")}`
+      );
+    }
+  }
+
+  const vueTabs = readCleanSourceFile(join(vueDir, "ToneTabs.vue"));
+  if (vueTabs !== null) {
+    const variants = extractTsOptionalPropLiterals(vueTabs, "variant");
+    const appearances = extractTsOptionalPropLiterals(vueTabs, "appearance");
+    const illegal = [
+      ...new Set(variants.filter((v) => v === "underline" || v === "line")),
+      ...(appearances.includes("solid") ? ['appearance="solid"'] : []),
+    ];
+    if (illegal.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneTabs.vue": contains retired tab variant(s): ${illegal.join(", ")}`
+      );
+    }
+  }
+
+  const vueGlass = readCleanSourceFile(join(vueDir, "ToneGlass.vue"));
+  if (vueGlass !== null) {
+    const hits: string[] = [];
+    if (/["']tone-glass["']|(?:^|[\s"'`])tone-glass(?=$|[\s"'`])/.test(vueGlass)) {
+      hits.push("standalone .tone-glass cascade override");
+    }
+    const tiers = extractTsOptionalPropLiterals(vueGlass, "tier");
+    if (tiers.includes("vessel") || /\btone-glass-vessel\b/.test(vueGlass)) {
+      hits.push('tier="vessel"');
+    }
+    if (hits.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/ToneGlass.vue": ${hits.join(", ")}`
+      );
+    }
+  }
+
+  const vuePagination = readCleanSourceFile(join(vueDir, "TonePagination.vue"));
+  if (vuePagination !== null) {
+    const hits: string[] = [];
+    if (/>\s*[←→]\s*</.test(vuePagination)) {
+      hits.push("raw Unicode ←/→ arrows");
+    }
+    if (
+      /\btone-glass-vessel\b/.test(vuePagination) ||
+      extractTsOptionalPropLiterals(vuePagination, "appearance").includes("solid") ||
+      extractTsOptionalPropLiterals(vuePagination, "variant").includes("outline")
+    ) {
+      hits.push("retired pagination variant");
+    }
+    if (hits.length > 0) {
+      fail(
+        `[Lock B · Cross-Layer Parity] "packages/vue/src/components/TonePagination.vue": ${hits.join(", ")}`
+      );
+    }
+  }
+}
+
+/**
+ * Lock C — Official Website Dogfood-Only Gate
+ * Scans all production source files under `apps/web/src/` (excluding `__tests__`)
+ * through the shared `auditBrandComplianceRules` engine (TONE-001..TONE-023)
+ * and requires 0 MUST violations.
+ */
+function validateOfficialWebsiteDogfoodGate(): void {
+  const webSrcDir = join(ROOT, "apps/web/src");
+  if (!existsSync(webSrcDir)) return;
+
+  const walkWebFiles = (dir: string, acc: string[] = []): string[] => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === "__tests__" || entry.name === "node_modules") continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walkWebFiles(full, acc);
+      } else if (/\.(?:tsx?|css)$/.test(entry.name) && !entry.name.endsWith(".gen.ts")) {
+        acc.push(full);
+      }
+    }
+    return acc;
+  };
+
+  const files = walkWebFiles(webSrcDir).sort();
+  for (const absPath of files) {
+    const relPath = absPath.slice(ROOT.length + 1).replace(/\\/g, "/");
+    const raw = readFileSync(absPath, "utf-8");
+    const isCss = absPath.endsWith(".css");
+    const result = auditBrandComplianceRules({
+      slug: "tone",
+      filePath: relPath,
+      css: isCss ? raw : undefined,
+      code: isCss ? undefined : raw,
+    });
+    const mustViolations = result.violations.filter((v) => v.level === "MUST");
+    if (mustViolations.length > 0) {
+      const summary = mustViolations
+        .map((v) => {
+          const linePart = v.line !== undefined ? `:${v.line}` : "";
+          const matchPart =
+            v.matches && v.matches.length > 0 ? ` (${v.matches.slice(0, 3).join(", ")})` : "";
+          return `${v.ruleId}${linePart} [${v.pattern}]${matchPart}`;
+        })
+        .join("; ");
+      fail(`[Lock C · Dogfood-Only] "${relPath}": ${summary}`);
+    }
+  }
+}
+
 function main() {
   const strictWarnings = process.argv.includes("--strict");
 
@@ -875,7 +1575,7 @@ function main() {
 
       // Internal CI/repository phrasing leak check (non-blocking WARN, or FAIL with --strict)
       const ciLeakPattern =
-        /validate-registry|build-registry|pnpm run validate|core\.test\.ts|locale\s*===\s*["']en["']|@tonenote\/(?!cli\b)|@registry\//i;
+        /validate-registry|build-registry|pnpm run validate|core\.test\.ts|locale\s*===\s*["']en["']|@tonenote\/(?!(?:cli|core)\b)|@registry\//i;
       for (const [fileName, docText] of [
         ["SKILL.md", skill],
         ["DESIGN.md", design],
@@ -1044,6 +1744,7 @@ function main() {
         "fonts-system.json",
         "all.json",
         "audit-rules.json",
+        "retrieval-map.json",
         "theme.json",
         "contracts.json",
         "catalog.json",
@@ -1200,9 +1901,9 @@ function main() {
                 `Registry "r/tone/docs/${itemName}.md": stale contentHash (expected ${parsedManifest.contentHash}; run pnpm run build:registry)`
               );
             }
-            if (!llmsText.includes(`/r/tone/docs/${itemName}.md`)) {
+            if (!llmsText.includes(`/r/tone/api/${itemName}.md`)) {
               fail(
-                `Registry "r/tone/llms.txt": missing doc link for "${itemName}" (/r/tone/docs/${itemName}.md)`
+                `Registry "r/tone/llms.txt": missing L2 API doc link for "${itemName}" (/r/tone/api/${itemName}.md)`
               );
             }
           }
@@ -1228,28 +1929,23 @@ function main() {
             );
           }
 
-          // Catalog slug completeness gate: every documented component slug must resolve to its own single-component JSON + docs/<slug>.md (zero 404s)
-          const catalogDir = join(ROOT, "apps/web/src/components/docs/catalog");
-          if (existsSync(catalogDir)) {
-            const missingCatalogDocs: string[] = [];
-            for (const f of readdirSync(catalogDir)) {
-              if (!f.endsWith("-entries.tsx")) continue;
-              const src = readFileSync(join(catalogDir, f), "utf-8");
-              for (const m of src.matchAll(/\n  \{\n    slug:\s*"([^"]+)"/g)) {
-                const catSlug = m[1]!;
-                if (
-                  !existsSync(join(toneRegDir, `${catSlug}.json`)) ||
-                  !existsSync(join(toneDocsDir, `${catSlug}.md`))
-                ) {
-                  missingCatalogDocs.push(catSlug);
-                }
-              }
+          // Catalog slug completeness gate: every documented component slug must resolve to its own single-component JSON + docs/<slug>.md + api/<slug>.md (zero 404s)
+          const toneApiDir = join(toneRegDir, "api");
+          const missingCatalogDocs: string[] = [];
+          for (const entry of COMPONENT_CATALOG_INDEX) {
+            const catSlug = entry.slug;
+            if (
+              !existsSync(join(toneRegDir, `${catSlug}.json`)) ||
+              !existsSync(join(toneDocsDir, `${catSlug}.md`)) ||
+              !existsSync(join(toneApiDir, `${catSlug}.md`))
+            ) {
+              missingCatalogDocs.push(catSlug);
             }
-            if (missingCatalogDocs.length > 0) {
-              fail(
-                `Registry "r/tone": ${missingCatalogDocs.length} catalog slug(s) missing standalone JSON/doc (${missingCatalogDocs.slice(0, 8).join(", ")}${missingCatalogDocs.length > 8 ? ", ..." : ""})`
-              );
-            }
+          }
+          if (missingCatalogDocs.length > 0) {
+            fail(
+              `Registry "r/tone": ${missingCatalogDocs.length} catalog slug(s) missing standalone JSON/doc/api (${missingCatalogDocs.slice(0, 8).join(", ")}${missingCatalogDocs.length > 8 ? ", ..." : ""})`
+            );
           }
         } catch (err) {
           fail(`Registry "r/tone/manifest.json": invalid JSON (${String(err)})`);
@@ -1322,13 +2018,17 @@ function main() {
       // 3. Verify compiled framework-agnostic core artifacts, SDK/Generative UI artifacts & Vue 3 registry
       const requiredFrameworkArtifacts = [
         "apps/web/public/packs/tone/tone.css",
+        "apps/web/public/packs/tone/tone.min.css",
+        "packages/css/dist/tone.min.css",
         "apps/web/public/packs/tone/tone-vanilla.js",
+        "apps/web/public/packs/tone/tone-inspector.js",
         "apps/web/public/packs/tone/tone-sdk.js",
         "apps/web/public/packs/tone/bundle.zip",
-        "apps/web/public/packs/tone/native/ToneTokens.swift",
-        "apps/web/public/packs/tone/native/ToneTheme.kt",
-        "apps/web/public/packs/tone/native/tone.wxss",
         "packages/sdk/dist/tone-sdk.js",
+        "apps/web/public/r/tone/slug-index.json",
+        "apps/web/public/r/tone/native/ToneTokens.swift",
+        "apps/web/public/r/tone/native/ToneTheme.kt",
+        "apps/web/public/r/tone/native/tone.wxss",
         "apps/web/public/r/tone/contracts.json",
         "apps/web/public/r/tone/sdk.json",
         "apps/web/public/r/tone/json-render.json",
@@ -1345,6 +2045,8 @@ function main() {
         "apps/web/public/r/tone/fonts-system.json",
         "apps/web/public/r/tone-vue/registry.json",
         "apps/web/public/r/tone-vue/base.json",
+        "apps/web/public/r/tone-vue/composables.json",
+        "apps/web/public/r/tone-vue/sdk.json",
         "apps/web/public/r/tone-vue/button.json",
         "apps/web/public/.well-known/skills/index.json",
         "apps/web/public/.well-known/skills/tone-ui/SKILL.md",
@@ -1380,6 +2082,40 @@ function main() {
           );
         }
       }
+      const redirectsPath = join(ROOT, "apps/web/public/_redirects");
+      if (existsSync(redirectsPath)) {
+        const redirectsText = readFileSync(redirectsPath, "utf-8");
+        for (const requiredRedirect of [
+          "/packs/tone/native/ToneTokens.swift /r/tone/native/ToneTokens.swift 301",
+          "/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301",
+          "/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301",
+        ]) {
+          if (!redirectsText.includes(requiredRedirect)) {
+            fail(
+              `Static "_redirects": missing native redirect "${requiredRedirect}" (canonical native assets live under /r/tone/native/)`
+            );
+          }
+        }
+      }
+      const vueComposablesPath = join(ROOT, "apps/web/public/r/tone-vue/composables.json");
+      if (existsSync(vueComposablesPath)) {
+        try {
+          const parsedVueComp = JSON.parse(readFileSync(vueComposablesPath, "utf-8")) as {
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          const useToneFile = parsedVueComp.files?.find(
+            (f) => f.path === "composables/use-tone.ts"
+          );
+          const themeFile = parsedVueComp.files?.find((f) => f.path === "lib/tone-theme.ts");
+          if (!useToneFile?.content?.includes("applyTheme:") || !themeFile) {
+            fail(
+              'Registry "r/tone-vue/composables.json": must preserve live OKLCH applyTheme and ship lib/tone-theme.ts'
+            );
+          }
+        } catch (err) {
+          fail(`Registry "r/tone-vue/composables.json": invalid JSON (${String(err)})`);
+        }
+      }
       const bundleZipPath = join(ROOT, "apps/web/public/packs/tone/bundle.zip");
       if (existsSync(bundleZipPath)) {
         const zipBuf = readFileSync(bundleZipPath);
@@ -1407,15 +2143,164 @@ function main() {
       if (existsSync(auditRulesPath)) {
         try {
           const parsed = JSON.parse(readFileSync(auditRulesPath, "utf-8")) as {
-            rules?: Array<{ ruleId?: string }>;
+            rules?: Array<{ id?: string; ruleId?: string }>;
           };
-          if (!Array.isArray(parsed.rules) || parsed.rules.length !== 17) {
+          if (
+            !Array.isArray(parsed.rules) ||
+            parsed.rules.length < TONE_AUDIT_RULES_CATALOG.length
+          ) {
             fail(
-              `Registry "r/tone/audit-rules.json": expected 17 RFC 2119 rules (got ${String(parsed.rules?.length)})`
+              `Registry "r/tone/audit-rules.json": expected >= ${TONE_AUDIT_RULES_CATALOG.length} RFC 2119 rules (got ${String(parsed.rules?.length)})`
             );
           }
         } catch (err) {
           fail(`Registry "r/tone/audit-rules.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      // 3a-ii. Validate 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 -> L3), byte budgets & link integrity
+      const checkProgressiveFile = (relPath: string, maxBytes: number): string | null => {
+        const full = join(toneRegDir, relPath);
+        if (!existsSync(full)) {
+          fail(
+            `Progressive doc "r/tone/${relPath}": missing artifact (run pnpm run build:registry)`
+          );
+          return null;
+        }
+        const buf = readFileSync(full);
+        if (buf.byteLength === 0) {
+          fail(`Progressive doc "r/tone/${relPath}": empty file`);
+          return null;
+        }
+        if (buf.byteLength > maxBytes) {
+          fail(
+            `Progressive doc "r/tone/${relPath}": ${buf.byteLength}B exceeds strict budget (${maxBytes}B)`
+          );
+        }
+        const text = buf.toString("utf-8");
+        // Verify internal progressive doc links resolve on disk (zero 404s)
+        for (const m of text.matchAll(/\]\((\/r\/tone\/[a-z0-9/_-]+\.md)\)/gi)) {
+          const targetRel = m[1]!.slice("/r/tone/".length);
+          if (!existsSync(join(toneRegDir, targetRel))) {
+            fail(`Progressive doc "r/tone/${relPath}": broken internal link "${m[1]}"`);
+          }
+        }
+        for (const m of text.matchAll(/\]\((api\/[a-z0-9_-]+\.md)\)/gi)) {
+          if (!existsSync(join(toneRegDir, m[1]!))) {
+            fail(`Progressive doc "r/tone/${relPath}": broken relative API link "${m[1]}"`);
+          }
+        }
+        return text;
+      };
+
+      const startText = checkProgressiveFile("start.md", PROGRESSIVE_DOC_BUDGETS.startMaxBytes);
+      if (startText) {
+        for (const requiredRef of [
+          "/r/tone/guides/align.md",
+          "/r/tone/recipes/index.md",
+          "/r/tone/lite.md",
+          "/r/tone/guides/critic.md",
+          "/packs/tone/tone-inspector.js",
+        ]) {
+          if (!startText.includes(requiredRef)) {
+            fail(`Progressive doc "r/tone/start.md": missing required router ref "${requiredRef}"`);
+          }
+        }
+      }
+      const liteText = checkProgressiveFile("lite.md", PROGRESSIVE_DOC_BUDGETS.liteMaxBytes);
+      if (liteText) {
+        if (!liteText.includes(".tone-app") || !liteText.includes("@tone-ui/json-render")) {
+          fail(
+            'Progressive doc "r/tone/lite.md": must document .tone-app CSS floor and @tone-ui/json-render option'
+          );
+        }
+      }
+
+      for (const slug of PROGRESSIVE_GUIDE_SLUGS) {
+        checkProgressiveFile(`guides/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
+      }
+      for (const slug of PROGRESSIVE_STACK_SLUGS) {
+        checkProgressiveFile(`stacks/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
+      }
+      checkProgressiveFile("index/intents.md", PROGRESSIVE_DOC_BUDGETS.l1IndexMaxBytes);
+      for (const cat of PROGRESSIVE_INDEX_CATEGORIES) {
+        checkProgressiveFile(`index/${cat}.md`, PROGRESSIVE_DOC_BUDGETS.l1IndexMaxBytes);
+      }
+      for (const slug of PROGRESSIVE_TOKEN_SLUGS) {
+        const budget =
+          slug === "core"
+            ? PROGRESSIVE_DOC_BUDGETS.coreTokensMaxBytes - 1
+            : PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes;
+        checkProgressiveFile(`tokens/${slug}.md`, budget);
+      }
+      for (const slug of PROGRESSIVE_RULE_SLUGS) {
+        checkProgressiveFile(`rules/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
+      }
+      checkProgressiveFile("recipes/index.md", PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
+      for (const slug of PROGRESSIVE_RECIPE_SLUGS) {
+        checkProgressiveFile(`recipes/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.recipeMaxBytes);
+      }
+
+      const retrievalMapPath = join(toneRegDir, "retrieval-map.json");
+      if (!existsSync(retrievalMapPath)) {
+        fail(
+          'Registry "r/tone/retrieval-map.json": missing artifact (run pnpm run build:registry)'
+        );
+      } else if (existsSync(toneManifestPath)) {
+        try {
+          const manifestObj = JSON.parse(readFileSync(toneManifestPath, "utf-8")) as {
+            contentHash?: string;
+            items?: Record<string, unknown>;
+          };
+          const retrievalMap = JSON.parse(
+            readFileSync(retrievalMapPath, "utf-8")
+          ) as ProgressiveRetrievalMap;
+          const manifestItemSlugs = Object.keys(manifestObj.items ?? {});
+
+          if (manifestObj.contentHash && retrievalMap.contentHash !== manifestObj.contentHash) {
+            fail(
+              `Registry "r/tone/retrieval-map.json": stale contentHash (${retrievalMap.contentHash} !== ${manifestObj.contentHash})`
+            );
+          }
+          if (retrievalMap.levels?.L2?.apiCount !== manifestItemSlugs.length) {
+            fail(
+              `Registry "r/tone/retrieval-map.json": apiCount (${String(retrievalMap.levels?.L2?.apiCount)}) !== manifest.items (${manifestItemSlugs.length})`
+            );
+          }
+          for (const itemSlug of manifestItemSlugs) {
+            const apiText = checkProgressiveFile(
+              `api/${itemSlug}.md`,
+              PROGRESSIVE_DOC_BUDGETS.apiMaxBytes
+            );
+            if (!apiText) continue;
+            if (apiText.includes("## Source Code")) {
+              fail(
+                `Progressive doc "r/tone/api/${itemSlug}.md": must strip full TSX "## Source Code" implementation`
+              );
+            }
+            if (!apiText.includes(`/r/tone/docs/${itemSlug}.md`)) {
+              fail(
+                `Progressive doc "r/tone/api/${itemSlug}.md": missing L3 pointer to /r/tone/docs/${itemSlug}.md`
+              );
+            }
+            if (manifestObj.contentHash && !apiText.includes(manifestObj.contentHash)) {
+              fail(
+                `Progressive doc "r/tone/api/${itemSlug}.md": stale contentHash (expected ${manifestObj.contentHash})`
+              );
+            }
+            const l3DocPath = join(toneDocsDir, `${itemSlug}.md`);
+            if (existsSync(l3DocPath)) {
+              const l3Bytes = readFileSync(l3DocPath).byteLength;
+              const apiBytes = Buffer.byteLength(apiText, "utf-8");
+              if (l3Bytes > 4096 && apiBytes >= l3Bytes) {
+                fail(
+                  `Progressive doc "r/tone/api/${itemSlug}.md": ${apiBytes}B is not smaller than L3 doc (${l3Bytes}B)`
+                );
+              }
+            }
+          }
+        } catch (err) {
+          fail(`Registry "r/tone/retrieval-map.json": invalid JSON (${String(err)})`);
         }
       }
 
@@ -1470,8 +2355,15 @@ function main() {
               'Registry "r/tone/json-render.json": expected name="json-render" and type="registry:lib"'
             );
           }
-          if (!Array.isArray(parsed.dependencies) || !parsed.dependencies.includes("zod")) {
-            fail('Registry "r/tone/json-render.json": must declare "zod" dependency');
+          const hasZod =
+            Array.isArray(parsed.dependencies) &&
+            parsed.dependencies.some((d) => d === "zod" || d.startsWith("zod@"));
+          const hasLucide =
+            Array.isArray(parsed.dependencies) && parsed.dependencies.includes("lucide-react");
+          if (!hasZod || !hasLucide) {
+            fail(
+              'Registry "r/tone/json-render.json": must declare both "zod@^4" (or "zod") and "lucide-react" dependencies'
+            );
           }
           if (!Array.isArray(parsed.files) || parsed.files.length < 5) {
             fail('Registry "r/tone/json-render.json": expected >= 5 bundled source files');
@@ -1545,6 +2437,140 @@ function main() {
         }
       }
 
+      // 3c. Recipe `@/` Import Integrity Gate: every `@/...` import in recipes/*.md After blocks must resolve to a real shipped file in /r/tone/*.json
+      const shippedImportPaths = new Set<string>();
+      for (const fileName of readdirSync(toneRegDir)) {
+        if (
+          !fileName.endsWith(".json") ||
+          fileName === "registry.json" ||
+          fileName === "manifest.json" ||
+          fileName === "slug-index.json" ||
+          fileName === "contracts.json" ||
+          fileName === "audit-rules.json" ||
+          fileName === "retrieval-map.json" ||
+          fileName === "catalog.json" ||
+          fileName === "a2ui-catalog.json"
+        ) {
+          continue;
+        }
+        try {
+          const itemDoc = JSON.parse(readFileSync(join(toneRegDir, fileName), "utf-8")) as {
+            files?: Array<{ path?: string; target?: string }>;
+          };
+          for (const f of itemDoc.files ?? []) {
+            if (typeof f.path === "string" && /\.(?:tsx?|mts|cts)$/.test(f.path)) {
+              shippedImportPaths.add(f.path.replace(/\.(?:tsx?|mts|cts)$/, ""));
+            }
+            if (typeof f.target === "string" && /\.(?:tsx?|mts|cts)$/.test(f.target)) {
+              shippedImportPaths.add(
+                f.target.replace(/^src\//, "").replace(/\.(?:tsx?|mts|cts)$/, "")
+              );
+            }
+          }
+        } catch {
+          // Individual item JSON errors are reported elsewhere
+        }
+      }
+      for (const recipeSlug of PROGRESSIVE_RECIPE_SLUGS) {
+        const recipePath = join(toneRegDir, "recipes", `${recipeSlug}.md`);
+        if (!existsSync(recipePath)) continue;
+        const recipeText = readFileSync(recipePath, "utf-8");
+        const afterBlock = recipeText.split("## ✅ After")[1] ?? "";
+        for (const m of afterBlock.matchAll(/from\s+["']@\/([^"']+)["']/g)) {
+          const target = m[1]!;
+          if (target.startsWith("components/ui/tone-")) {
+            fail(
+              `Progressive recipe "r/tone/recipes/${recipeSlug}.md": invalid "@/${target}" prefix (official UI files install under @/components/ui/<slug>)`
+            );
+          } else if (!shippedImportPaths.has(target)) {
+            fail(
+              `Progressive recipe "r/tone/recipes/${recipeSlug}.md": unresolved import "@/${target}" (no matching file in /r/tone/*.json)`
+            );
+          }
+        }
+      }
+
+      // 3d. Registry Index Consistency Gate: every registry.json entry must match its standalone <slug>.json (type, description, files)
+      const toneRegistryIndexPath = join(toneRegDir, "registry.json");
+      if (existsSync(toneRegistryIndexPath)) {
+        try {
+          const indexDoc = JSON.parse(readFileSync(toneRegistryIndexPath, "utf-8")) as {
+            items?: Array<{
+              name?: string;
+              type?: string;
+              description?: string;
+              files?: Array<{ path?: string; type?: string; target?: string }>;
+            }>;
+          };
+          for (const entry of indexDoc.items ?? []) {
+            if (!entry.name) continue;
+            const itemPath = join(toneRegDir, `${entry.name}.json`);
+            if (!existsSync(itemPath)) {
+              fail(
+                `Registry "r/tone/registry.json": listed item "${entry.name}" is missing "${entry.name}.json"`
+              );
+              continue;
+            }
+            const itemDoc = JSON.parse(readFileSync(itemPath, "utf-8")) as {
+              type?: string;
+              description?: string;
+              files?: Array<{ path?: string; type?: string; target?: string }>;
+            };
+            if (entry.type !== itemDoc.type) {
+              fail(
+                `Registry drift "${entry.name}": registry.json type ("${entry.type}") !== ${entry.name}.json ("${itemDoc.type}")`
+              );
+            }
+            if (entry.description !== itemDoc.description) {
+              fail(
+                `Registry drift "${entry.name}": registry.json description differs from ${entry.name}.json`
+              );
+            }
+            if (
+              normalizeRegistryFileEntries(entry.files) !==
+              normalizeRegistryFileEntries(itemDoc.files)
+            ) {
+              fail(
+                `Registry drift "${entry.name}": registry.json files metadata differs from ${entry.name}.json`
+              );
+            }
+          }
+        } catch (err) {
+          fail(`Registry "r/tone/registry.json": consistency check failed (${String(err)})`);
+        }
+      }
+
+      // 3e. Top-Level Documentation Retired-Term Blacklist Gate
+      const topLevelDocs = [
+        "README.md",
+        "README.zh-CN.md",
+        "CONTRIBUTING.md",
+        "CONTRIBUTING.zh-CN.md",
+      ] as const;
+      const retiredDocTerms: ReadonlyArray<{ label: string; pattern: RegExp }> = [
+        { label: "apps/web/worker/", pattern: /apps\/web\/worker\// },
+        { label: "Remote MCP", pattern: /\bRemote MCP\b/i },
+        { label: "POST /api/audit", pattern: /POST\s+(?:https?:\/\/[^\s]+\/)?api\/audit\b/i },
+        { label: "/api/audit/rules", pattern: /\/api\/audit\/rules\b/ },
+        { label: "Geist Variable", pattern: /\bGeist Variable\b/ },
+        { label: "17-rule", pattern: /\b17-rule\b/i },
+        { label: "reka-ui", pattern: /\breka-ui\b/ },
+        { label: "motion-v", pattern: /\bmotion-v\b/ },
+        { label: "theme.json?accent=", pattern: /theme\.json\?accent=/ },
+      ];
+      for (const docRel of topLevelDocs) {
+        const docAbs = join(ROOT, docRel);
+        if (!existsSync(docAbs)) continue;
+        const docText = readFileSync(docAbs, "utf-8");
+        for (const term of retiredDocTerms) {
+          if (term.pattern.test(docText)) {
+            fail(
+              `Top-level doc "${docRel}": contains retired term "${term.label}" (keep top-level docs synced with v12.0 pure-static architecture)`
+            );
+          }
+        }
+      }
+
       // 4. Verify @tone-ui/css component recipes pass RFC 2119 compliance redlines
       const componentsCssPath = join(ROOT, "packages/css/dist/components.css");
       if (existsSync(componentsCssPath)) {
@@ -1586,6 +2612,14 @@ function main() {
         }
       }
     }
+
+    // 6. Anti-Hodgepodge Architectural Guardrails (Lock A · Variant Budget, Lock B · Cross-Layer Parity, Lock C · Dogfood-Only)
+    const toneBaseDir = join(SYSTEMS_ROOT, "brands/tone");
+    if (existsSync(toneBaseDir)) {
+      validateToneVariantBudgetContract(toneBaseDir, toneRegDir);
+    }
+    validateCrossLayerParityGate();
+    validateOfficialWebsiteDogfoodGate();
 
     if (warnings.length > 0) {
       console.warn(

@@ -23,7 +23,6 @@ import type {
   TonePrimitiveDefinition,
   TonePrimitiveInstance,
 } from "../primitive.ts";
-import { mergeClassNames } from "../store.ts";
 
 type CapitalizeSlot<S extends string> = S extends `${infer First}${infer Rest}`
   ? `${Uppercase<First>}${Rest}`
@@ -129,6 +128,8 @@ const VUE_EVENT_MAP: readonly {
   { slotProp: "onCompositionEnd", vueProp: "onCompositionend" },
 ];
 
+const MAPPED_VUE_EVENT_PROPS = new Set(VUE_EVENT_MAP.map((item) => item.vueProp));
+
 function buildMergedVueProps(
   slotProps: SlotProps,
   userAttrs: Record<string, unknown>
@@ -158,16 +159,18 @@ function buildMergedVueProps(
   }
 
   for (const [key, value] of Object.entries(userAttrs)) {
-    if (key === "class" || key === "style" || key.startsWith("on")) {
+    if (key === "class" || key === "style" || MAPPED_VUE_EVENT_PROPS.has(key)) {
       continue;
     }
     merged[key] = value;
   }
 
-  const userClass = typeof userAttrs.class === "string" ? userAttrs.class : undefined;
-  const mergedClass = mergeClassNames(slotProps.className, userClass);
-  if (mergedClass) {
-    merged.class = mergedClass;
+  if (slotProps.className && userAttrs.class !== undefined) {
+    merged.class = [slotProps.className, userAttrs.class];
+  } else if (userAttrs.class !== undefined) {
+    merged.class = userAttrs.class;
+  } else if (slotProps.className) {
+    merged.class = slotProps.className;
   }
 
   if (slotProps.style || userAttrs.style) {

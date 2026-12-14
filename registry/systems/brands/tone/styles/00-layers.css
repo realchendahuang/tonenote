@@ -5,7 +5,10 @@
  * - Modern Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
  *   + Curated CJK Variable Presets (MiSans VF default · HarmonyOS Sans · OPPO Sans 4.0 · System Native)
  *   + IBM Plex Mono (Code), 400/500/600 weights
- * - Zero remote font URLs in tokens.css: host apps bundle fonts locally via @tone/fonts (npm)
+ * - Zero remote font URLs in tokens.css: host apps bundle self-hosted fonts via `/r/tone/fonts.json` (or `/r/tone/fonts-{misans,harmony,oppo,system}.json`)
+ * - Tailwind CSS v4 integration: import tokens into Tailwind's `components` layer so unlayered or
+ *   Tailwind `@layer utilities` classes (`p-*`, `bg-*`, `rounded-*`) always override Tone recipes:
+ *     @import "./styles/tone-tokens.css" layer(components);
  * ========================================================================== */
 
 @layer tone.tokens, tone.base, tone.components, tone.utilities;

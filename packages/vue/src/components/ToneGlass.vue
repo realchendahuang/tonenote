@@ -1,7 +1,9 @@
 <script setup lang="ts">
+export type ToneGlassTier = "bar" | "floating";
+
 withDefaults(
   defineProps<{
-    tier?: "substrate" | "vessel" | "lens" | "floating";
+    tier?: ToneGlassTier;
   }>(),
   {
     tier: "floating",
@@ -10,7 +12,7 @@ withDefaults(
 </script>
 
 <template>
-  <div :class="['tone-glass', `tone-glass-${tier}`]" :data-tone-glass="tier">
+  <div :class="`tone-glass-${tier}`" :data-tone-glass="tier">
     <slot />
   </div>
 </template>
