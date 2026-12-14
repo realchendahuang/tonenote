@@ -869,6 +869,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
       >
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: Product Screenshot Frame on Configurable Grid & Reticle Stage */}
+          {/* tone-compliance-ignore:start */}
           <div
             data-tone-mode={darkBackdrop ? "dark" : "light"}
             className={[
@@ -944,6 +945,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
               </div>
             </div>
           </div>
+          {/* tone-compliance-ignore:end */}
 
           {/* Right: Monochrome Geometric Empty-State Illustration Card */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
@@ -1357,6 +1359,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       specBadge: "#111110 → #191918",
       locale,
       specimen: (
+        /* tone-compliance-ignore:start */
         <div className="rounded-[var(--tone-radius-md)] bg-[#111110] p-2.5">
           <div
             style={{
@@ -1370,6 +1373,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
             <span className="tone-tabular shrink-0 text-[12px] text-[#b3b1a9]">1px rim</span>
           </div>
         </div>
+        /* tone-compliance-ignore:end */
       ),
     },
   ];

@@ -667,4 +667,88 @@ describe("@tonenote/core system pack engine", () => {
       expect(res.violations.filter((v) => v.ruleId === "TONE-016")).toHaveLength(0);
     }
   });
+
+  it("enforces TONE-011..015 & TONE-017 anti-half-migration, anti-slop copy, and exact line reporting", () => {
+    const declaredVars = new Set([
+      "--tone-bg",
+      "--tone-bg-surface",
+      "--tone-ink",
+      "--tone-ink-secondary",
+      "--tone-ink-muted",
+      "--tone-border",
+    ]);
+
+    const halfMigratedCode = [
+      `import * as Dialog from "@radix-ui/react-dialog";`,
+      `export function HalfMigratedPanel() {`,
+      `  return (`,
+      `    <section className="bg-white border border-gray-200 text-[var(--tone-text-primary)]">`,
+      `      <span className="text-sm uppercase tracking-wider">01 · OVERVIEW</span>`,
+      `      <h2>Workspace</h2>`,
+      `      <p className="text-xs text-[var(--tone-ink-muted)] opacity-70">在这里管理您的团队偏好设置与权限。</p>`,
+      `      <Dialog.Trigger asChild>`,
+      `        <button className="bg-[#121212] text-slate-500">Save</button>`,
+      `      </Dialog.Trigger>`,
+      `    </section>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+
+    const res = auditBrandComplianceRules({
+      slug: "tone",
+      code: halfMigratedCode,
+      declaredVars,
+    });
+    expect(res.passed).toBe(false);
+    const byId = new Map(res.violations.map((v) => [v.ruleId, v]));
+
+    expect(byId.get("TONE-011")?.line).toBe(4);
+    expect(byId.get("TONE-011")?.matches).toEqual(
+      expect.arrayContaining(["bg-white", "border-gray-200", "text-slate-500"])
+    );
+    expect(byId.get("TONE-012")?.line).toBe(7);
+    expect(byId.get("TONE-013")?.line).toBe(7);
+    expect(byId.get("TONE-014")?.line).toBe(1);
+    expect(byId.get("TONE-015")?.line).toBe(9);
+    expect(byId.get("TONE-015")?.matches).toContain("bg-[#121212]");
+    expect(byId.get("TONE-017")?.line).toBe(4);
+    expect(byId.get("TONE-017")?.message).toContain("--tone-ink");
+
+    // Verify each TONE-013 sub-pattern independently (numbered eyebrow, filler subtitle, wide-tracked uppercase)
+    for (const badCopy of [
+      `<span>01 · SETTINGS</span>`,
+      `<p className="text-[12px] text-[var(--tone-ink-muted)]">Secondary caption</p>`,
+      `<span className="text-sm uppercase tracking-widest">Section</span>`,
+      `<div className="text-[14px]">Manage your workspace settings here</div>`,
+      `<ToneSettingsSection description="点击下方按钮以保存您的偏好设置" />`,
+    ]) {
+      const copyRes = auditBrandComplianceRules({ slug: "tone", code: badCopy });
+      expect(copyRes.passed, `expected TONE-013 failure for: ${badCopy}`).toBe(false);
+      expect(copyRes.violations.map((v) => v.ruleId)).toContain("TONE-013");
+    }
+
+    // Verify tone-compliance-ignore directives & clean Tone UI snippet pass with 0 violations
+    const cleanCode = [
+      `export function CleanPanel() {`,
+      `  return (`,
+      `    <section className="bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">`,
+      `      <h2 className="text-[18px] font-semibold">Workspace</h2>`,
+      `      <span className="text-xs font-mono">v12.0</span>`,
+      `      {/* tone-compliance-ignore:start */}`,
+      `      <div className="bg-[#ffffff] text-[#000000]">Print preview specimen</div>`,
+      `      {/* tone-compliance-ignore:end */}`,
+      `      // tone-compliance-ignore-next-line`,
+      `      <div className="bg-white">Intentional specimen</div>`,
+      `    </section>`,
+      `  );`,
+      `}`,
+    ].join("\n");
+    const cleanRes = auditBrandComplianceRules({
+      slug: "tone",
+      code: cleanCode,
+      declaredVars,
+    });
+    expect(cleanRes.passed).toBe(true);
+    expect(cleanRes.violations).toEqual([]);
+  });
 });

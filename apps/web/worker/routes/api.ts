@@ -1,4 +1,4 @@
-import { auditBrandComplianceRules } from "@tonenote/core";
+import { auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import {
   filterSystems,
   getSystemCluster,
   META_CACHE_CONTROL,
+  readPackAssetText,
   resolveAllowedOrigin,
   securityHeaders,
   type AppContext,
@@ -36,18 +37,18 @@ const auditRequestSchema = z
     message: "Provide `code`, `css`, or a `files` array to audit.",
   });
 
-const AUDIT_RULES_CATALOG = [
-  { id: "TONE-001", level: "MUST", pattern: "transition-all" },
-  { id: "TONE-002", level: "MUST", pattern: "banned-font-family" },
-  { id: "TONE-003", level: "MUST", pattern: "heavy-font-weight" },
-  { id: "TONE-004", level: "MUST", pattern: "unguarded-outline-none" },
-  { id: "TONE-005", level: "MUST", pattern: "arbitrary-z-index" },
-  { id: "TONE-006", level: "MUST", pattern: "primitive-neutral-leak" },
-  { id: "TONE-007", level: "SHOULD", pattern: "layout-glass-spam" },
-  { id: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass" },
-  { id: "TONE-009", level: "MUST", pattern: "micro-typography-floor" },
-  { id: "TONE-016", level: "MUST", pattern: "polarity-token-mismatch" },
-] as const;
+const AUDIT_RULES_CATALOG = TONE_AUDIT_RULES_CATALOG;
+
+async function loadDeclaredToneVars(c: AppContext, slug: string): Promise<Set<string> | undefined> {
+  if (slug.toLowerCase() !== "tone") return undefined;
+  const tokensCss = await readPackAssetText(c, "tone/tokens.css");
+  if (!tokensCss) return undefined;
+  const declared = new Set<string>();
+  for (const m of tokensCss.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)) {
+    declared.add(m[1]!);
+  }
+  return declared.size > 0 ? declared : undefined;
+}
 
 async function readLimitedJsonBody(
   req: Request,
@@ -144,6 +145,7 @@ async function handleAuditPost(c: AppContext) {
 
   const record = validated.data;
   const slug = record.slug?.trim() || "tone";
+  const declaredVars = await loadDeclaredToneVars(c, slug);
 
   if (record.files !== undefined) {
     const fileResults = record.files.map((fileObj, idx) => {
@@ -152,6 +154,7 @@ async function handleAuditPost(c: AppContext) {
         slug,
         code: fileObj.code,
         css: fileObj.css,
+        declaredVars,
       });
       return {
         path: filePath,
@@ -161,6 +164,7 @@ async function handleAuditPost(c: AppContext) {
 
     const mustCount = fileResults.reduce((acc, item) => acc + item.mustCount, 0);
     const shouldCount = fileResults.reduce((acc, item) => acc + item.shouldCount, 0);
+    const cleanFiles = fileResults.filter((item) => item.passed).length;
 
     return c.json(
       {
@@ -170,6 +174,8 @@ async function handleAuditPost(c: AppContext) {
         mustCount,
         shouldCount,
         filesChecked: fileResults.length,
+        cleanFiles,
+        dirtyFiles: fileResults.length - cleanFiles,
         files: fileResults,
       },
       200,
@@ -177,7 +183,12 @@ async function handleAuditPost(c: AppContext) {
     );
   }
 
-  const result = auditBrandComplianceRules({ slug, code: record.code, css: record.css });
+  const result = auditBrandComplianceRules({
+    slug,
+    code: record.code,
+    css: record.css,
+    declaredVars,
+  });
   return c.json(
     {
       slug,

@@ -3,6 +3,8 @@ import {
   computeWcagContrast,
   normalizeHexOrNull,
   pickReadableForeground,
+  renderDesignMd,
+  renderSkillMd,
   type SystemManifestIndexEntry,
 } from "@tonenote/core";
 import { tonenoteManifestIndex } from "@tonenote/core/manifests";
@@ -19,8 +21,11 @@ import {
   getSystemCluster,
   META_CACHE_CONTROL,
   OG_CACHE_CONTROL,
+  readPackAssetText,
+  readRegistryAssetText,
   resolveAllowedOrigin,
   securityHeaders,
+  type AppContext,
   type Bindings,
 } from "../lib/shared.ts";
 
@@ -887,13 +892,226 @@ function buildWebSiteJsonLd(meta: PageMeta, origin: string): string {
   return JSON.stringify(payload).replace(/</g, "\\u003c");
 }
 
-function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string): string {
+const SEARCH_OR_SOCIAL_BOT_UA_RE =
+  /\b(?:Googlebot|Bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|Applebot|Twitterbot|facebookexternalhit|Slackbot|Discordbot|LinkedInBot|MicroMessenger|WhatsApp)\b/i;
+
+const AI_OR_CLI_FETCHER_UA_RE =
+  /\b(?:Claude-User|ClaudeBot|ChatGPT-User|GPTBot|OAI-SearchBot|PerplexityBot|Perplexity-User|Anthropic-AI|OpenAI|Cursor|Codex|Antigravity|Windsurf|Cline|Aider|curl|Wget|HTTPie)\b/i;
+
+function parseRouteContext(url: URL): {
+  locale: "zh" | "en";
+  normalizedSection: string;
+} {
+  const queryLang = url.searchParams.get("lang");
+  const prefixMatch = url.pathname.match(/^\/(zh|en)(?=\/|$)/);
+  const locale: "zh" | "en" =
+    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "zh" ? "zh" : "en";
+  const strippedRaw = url.pathname.replace(/^\/(zh|en)(?=\/|$)/, "") || "/";
+  const normalizedSection = strippedRaw.replace(/\/+$/, "") || "/";
+  return { locale, normalizedSection };
+}
+
+export function shouldServeMarkdownForRequest(req: Request, url: URL): boolean {
+  const formatParam = (url.searchParams.get("format") ?? "").trim().toLowerCase();
+  if (formatParam === "html") return false;
+  if (formatParam === "md" || formatParam === "markdown") return true;
+
+  const accept = (req.headers.get("accept") ?? "").toLowerCase();
+  if (accept.includes("text/markdown")) return true;
+  if (accept.includes("text/plain") && !accept.includes("text/html")) return true;
+
+  const ua = req.headers.get("user-agent") ?? "";
+  if (!ua || SEARCH_OR_SOCIAL_BOT_UA_RE.test(ua)) return false;
+  if (AI_OR_CLI_FETCHER_UA_RE.test(ua)) return true;
+
+  return false;
+}
+
+function resolveMarkdownAlternateUrl(url: URL, origin: string): string {
+  const { locale, normalizedSection } = parseRouteContext(url);
+  const cjk = locale === "zh" ? "?cjk=1" : "";
+
+  const compMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
+  if (compMatch) {
+    const comp = findComponentIndexEntry(compMatch[1]!.toLowerCase());
+    if (comp) return `${origin}/r/tone/docs/${comp.slug}.md`;
+  }
+  if (normalizedSection === "/components") {
+    return `${origin}/r/tone/llms.txt`;
+  }
+  if (normalizedSection === "/system" || /^\/system\/([a-z0-9-]+)$/i.test(normalizedSection)) {
+    return `${origin}/packs/tone/DESIGN.md${cjk}`;
+  }
+  return `${origin}/packs/tone/SKILL.md${cjk}`;
+}
+
+async function renderRouteMarkdown(
+  c: AppContext,
+  url: URL,
+  meta: PageMeta,
+  origin: string
+): Promise<string> {
+  const { locale, normalizedSection } = parseRouteContext(url);
+  const isZh = locale === "zh";
+  const cjkQuery = isZh ? "?cjk=1" : "";
+
+  if (meta.status === 404) {
+    return [
+      `# 404 — Page Not Found`,
+      ``,
+      `The requested path \`${url.pathname}\` does not exist on Tone UI.`,
+      ``,
+      `## Canonical AI Entrypoints`,
+      `- Agent Entry Skill (Read First): ${origin}/packs/tone/SKILL.md${cjkQuery}`,
+      `- Compact Component Index (189 components): ${origin}/r/tone/llms.txt`,
+      `- Complete Design Spec: ${origin}/packs/tone/DESIGN.md${cjkQuery}`,
+      `- Remote MCP Server: ${origin}/mcp`,
+      ``,
+    ].join("\n");
+  }
+
+  // 1. Single component page -> exact AST-verified component doc
+  const compMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
+  if (compMatch) {
+    const comp = findComponentIndexEntry(compMatch[1]!.toLowerCase());
+    if (comp) {
+      const doc = await readRegistryAssetText(c, `tone/docs/${comp.slug}.md`);
+      const header = [
+        `> **Tone UI AI Notice**: Before writing or editing UI, follow \`${origin}/packs/tone/SKILL.md${cjkQuery}\` and run compliance audit (\`POST ${origin}/api/audit\` or \`tone.mjs audit src/\`) until 0 MUST violations (\`TONE-001\`–\`TONE-017\`). Never leave half-migrated Tailwind gray/slate/white classes or AI-slop filler subtitles.`,
+        ``,
+      ].join("\n");
+      if (doc) return `${header}${doc}`;
+      return `${header}# ${comp.name} (\`${comp.exportName}\`)\n\n- Install: \`npx shadcn@latest add ${origin}/r/tone/${comp.slug}.json\`\n- Docs: ${origin}/r/tone/docs/${comp.slug}.md\n`;
+    }
+  }
+
+  // 2. Components directory -> compact llms.txt index
+  if (normalizedSection === "/components") {
+    const llms = await readRegistryAssetText(c, "tone/llms.txt");
+    if (llms) return llms;
+  }
+
+  // 3. System specification & topic pages -> topic summary + DESIGN.md
+  const topicMatch = normalizedSection.match(/^\/system\/([a-z0-9-]+)$/i);
+  if (normalizedSection === "/system" || topicMatch) {
+    const topic = topicMatch ? SYSTEM_TOPIC_SEO_MAP.get(topicMatch[1]!.toLowerCase()) : undefined;
+    const rawDesign = await readPackAssetText(c, "tone/DESIGN.md");
+    const designBody = rawDesign
+      ? renderDesignMd({ designMd: rawDesign }, { includeCjk: isZh })
+      : "";
+    const topicBanner = topic
+      ? [
+          `# Tone UI System Specification — ${isZh ? topic.zhTitle : topic.enTitle} (\`${topic.slug}\`)`,
+          ``,
+          `> ${isZh ? topic.zhDescription : topic.enDescription}`,
+          ``,
+          `- **Entry Skill (Follow Mandatory 4-Step Workflow)**: ${origin}/packs/tone/SKILL.md${cjkQuery}`,
+          `- **Compliance Audit API**: \`POST ${origin}/api/audit\` (rules \`TONE-001\`–\`TONE-017\`)`,
+          `- **Component Index**: ${origin}/r/tone/llms.txt`,
+          ``,
+          `---`,
+          ``,
+        ].join("\n")
+      : [
+          `# Tone UI Design System Specification (40 Topics)`,
+          ``,
+          `> ${meta.description}`,
+          ``,
+          `- **Entry Skill (Read First)**: ${origin}/packs/tone/SKILL.md${cjkQuery}`,
+          `- **Component Index**: ${origin}/r/tone/llms.txt`,
+          `- **Remote MCP**: ${origin}/mcp`,
+          ``,
+          `---`,
+          ``,
+        ].join("\n");
+    return `${topicBanner}${designBody}`;
+  }
+
+  // 4. Home / AI / About -> complete live SKILL.md constitution + quick entry endpoints
+  const system = findSystem("tone");
+  const rawSkill = await readPackAssetText(c, "tone/SKILL.md");
+  const renderedSkill =
+    rawSkill && system
+      ? renderSkillMd({ skillMd: rawSkill, manifest: system }, { origin, includeCjk: isZh })
+      : "";
+
+  const quickBanner = [
+    `> **AI Agent Direct Specification View** (\`${meta.canonicalUrl}\` · Markdown Negotiation)`,
+    `> You fetched a Tone UI URL directly. Follow the mandatory 4-step protocol below: **inventory all target files first, replace every non-Tone color/component completely, run a dedicated Copy Diet pass removing all filler subtitles & micro eyebrows, and pass \`tone.mjs audit\` / \`POST ${origin}/api/audit\` with 0 MUST violations.**`,
+    ``,
+    `## Instant Machine-Readable Endpoints`,
+    `- **Install Global Live-Sync Skill**: \`curl -fsSL ${origin}/skill/install.sh | sh\``,
+    `- **Lock Down a Repo (AGENTS.md / Cursor / Claude)**: \`node ~/.agents/skills/tone-ui/scripts/tone.mjs init\``,
+    `- **Remote MCP (Streamable HTTP)**: \`${origin}/mcp\``,
+    `- **Component Index (189 components)**: \`${origin}/r/tone/llms.txt\``,
+    `- **Per-Component Docs & TSX Source**: \`${origin}/r/tone/docs/<slug>.md\``,
+    `- **Tokens & Pure CSS**: \`${origin}/packs/tone/tokens.css${cjkQuery}\` · \`${origin}/packs/tone/tone.css${cjkQuery}\``,
+    `- **RFC 2119 Compliance Audit API**: \`POST ${origin}/api/audit\` (\`TONE-001\`–\`TONE-017\`)`,
+    ``,
+    `---`,
+    ``,
+  ].join("\n");
+
+  return `${quickBanner}${renderedSkill}`;
+}
+
+function buildSsrFallbackHtml(url: URL, meta: PageMeta, origin: string): string {
+  const { locale, normalizedSection } = parseRouteContext(url);
+  const isZh = locale === "zh";
+  const langPrefix = isZh ? "/zh" : "/en";
+  const mdUrl = resolveMarkdownAlternateUrl(url, origin);
+
+  if (meta.status === 404) {
+    return `<main data-tone-ssr-fallback="1" style="max-width:720px;margin:0 auto;padding:64px 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.65;"><h1>${escapeXml(meta.title)}</h1><p>${escapeXml(meta.description)}</p><p><a href="${escapeXml(`${origin}${langPrefix}`)}">${isZh ? "返回首页" : "Back to home"}</a> · <a href="${escapeXml(`${origin}${langPrefix}/components`)}">${isZh ? "组件库" : "Components"}</a> · <a href="${escapeXml(`${origin}${langPrefix}/system`)}">${isZh ? "设计系统" : "Design System"}</a></p></main>`;
+  }
+
+  const navHtml = `<nav aria-label="Primary" style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:28px;font-size:14px;"><a href="${escapeXml(`${origin}${langPrefix}`)}">Tone UI</a><a href="${escapeXml(`${origin}${langPrefix}/system`)}">${isZh ? "设计系统" : "System"}</a><a href="${escapeXml(`${origin}${langPrefix}/components`)}">${isZh ? "组件库" : "Components"}</a><a href="${escapeXml(`${origin}${langPrefix}/ai`)}">${isZh ? "给 AI 用" : "For AI"}</a><a href="${escapeXml(mdUrl)}">Markdown Spec</a><a href="${escapeXml(`${origin}/r/tone/llms.txt`)}">llms.txt</a></nav>`;
+
+  let sectionHtml = "";
+
+  const compMatch = normalizedSection.match(/^\/components\/([a-z0-9-]+)$/i);
+  if (compMatch) {
+    const comp = findComponentIndexEntry(compMatch[1]!.toLowerCase());
+    if (comp) {
+      sectionHtml = `<section><h2>${escapeXml(isZh ? `${comp.nameZh}（${comp.exportName}）` : `${comp.name} (${comp.exportName})`)}</h2><p><code>npx shadcn@latest add ${escapeXml(`${origin}/r/tone/${comp.slug}.json`)}</code></p><ul><li><a href="${escapeXml(`${origin}/r/tone/docs/${comp.slug}.md`)}">${isZh ? "查看完整组件文档与源码 (Markdown)" : "Read complete component docs & TSX source (Markdown)"}</a></li><li><a href="${escapeXml(`${origin}/r/tone/${comp.slug}.json`)}">shadcn v3 Registry JSON</a></li><li><a href="${escapeXml(`${origin}/packs/tone/SKILL.md${isZh ? "?cjk=1" : ""}`)}">Tone UI SKILL.md</a></li></ul></section>`;
+    }
+  } else if (normalizedSection === "/components") {
+    const links = COMPONENT_CATALOG_INDEX.map(
+      (item) =>
+        `<li><a href="${escapeXml(`${origin}${langPrefix}/components/${item.slug}`)}">${escapeXml(isZh ? `${item.nameZh} (${item.name})` : item.name)}</a> — <code>${escapeXml(item.exportName)}</code></li>`
+    ).join("");
+    sectionHtml = `<section><h2>${isZh ? `全部组件（${COMPONENT_CATALOG_INDEX.length}）` : `All Components (${COMPONENT_CATALOG_INDEX.length})`}</h2><ul style="columns:2;gap:24px;padding-left:18px;">${links}</ul></section>`;
+  } else if (
+    normalizedSection === "/system" ||
+    /^\/system\/([a-z0-9-]+)$/i.test(normalizedSection)
+  ) {
+    const topicLinks = SYSTEM_TOPIC_SEO.map(
+      (t) =>
+        `<li><a href="${escapeXml(`${origin}${langPrefix}/system/${t.slug}`)}">${escapeXml(isZh ? t.zhTitle : t.enTitle)}</a> — ${escapeXml(isZh ? t.zhDescription : t.enDescription)}</li>`
+    ).join("");
+    sectionHtml = `<section><h2>${isZh ? "设计系统规范（40 项）" : "Design System Specifications (40 Topics)"}</h2><p><a href="${escapeXml(`${origin}/packs/tone/DESIGN.md${isZh ? "?cjk=1" : ""}`)}">DESIGN.md</a> · <a href="${escapeXml(`${origin}/packs/tone/SKILL.md${isZh ? "?cjk=1" : ""}`)}">SKILL.md</a> · <a href="${escapeXml(`${origin}/packs/tone/tokens.css`)}">tokens.css</a></p><ul>${topicLinks}</ul></section>`;
+  } else {
+    const featuredTopics = SYSTEM_TOPIC_SEO.slice(0, 8)
+      .map(
+        (t) =>
+          `<li><a href="${escapeXml(`${origin}${langPrefix}/system/${t.slug}`)}">${escapeXml(isZh ? t.zhTitle : t.enTitle)}</a></li>`
+      )
+      .join("");
+    sectionHtml = `<section><h2>${isZh ? "AI Agent 接入与核心规则" : "AI Agent Delivery & Non-Negotiable Rules"}</h2><ul><li><strong>90 / 9 / 1</strong>: Radix Sand warm-neutral ground (<code>--tone-bg*</code>), monochrome ink hierarchy (<code>--tone-ink*</code>), max 1% accent (<code>--tone-accent</code>).</li><li><strong>Zero AI-Slop Microcopy &amp; 12px Floor</strong>: No sub-12px text, no <code>text-xs uppercase tracking-*</code> eyebrows, no <code>01 ·</code> prefixes, no redundant explanatory subtitles.</li><li><strong>Strict Compliance Gate</strong>: <code>POST ${escapeXml(`${origin}/api/audit`)}</code> (<code>TONE-001</code>–<code>TONE-017</code>) &amp; Remote MCP <code>${escapeXml(`${origin}/mcp`)}</code>.</li><li><strong>Install Skill</strong>: <code>curl -fsSL ${escapeXml(`${origin}/skill/install.sh`)} | sh</code></li></ul><h3>${isZh ? "核心规范" : "Core Specifications"}</h3><ul>${featuredTopics}</ul></section>`;
+  }
+
+  return `<main data-tone-ssr-fallback="1" style="max-width:960px;margin:0 auto;padding:40px 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.65;">${navHtml}<h1 style="font-size:28px;font-weight:600;margin:0 0 12px;">${escapeXml(meta.title)}</h1><p style="margin:0 0 24px;">${escapeXml(meta.description)}</p>${sectionHtml}</main>`;
+}
+
+function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string, url: URL): string {
   let out = html;
   const cjkStylesheetLink =
     meta.htmlLang === "zh-CN"
       ? '\n    <link id="tone-cjk-webfont" rel="preload" as="style" href="/fonts/tone-fonts-cjk-misans.css" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk-misans.css" /></noscript>'
       : "";
+  const mdAlternateUrl = resolveMarkdownAlternateUrl(url, origin);
   const hreflangLinks = `\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />${cjkStylesheetLink}`;
+  const ssrFallbackHtml = buildSsrFallbackHtml(url, meta, origin);
 
   out = out.replace(/<html\b[^>]*>/i, `<html lang="${escapeXml(meta.htmlLang)}">`);
   out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeXml(meta.title)}</title>`);
@@ -916,6 +1134,24 @@ function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string): stri
     /<link\s+rel="canonical"[\s\S]*?\/?>/i,
     `<link rel="canonical" href="${escapeXml(meta.canonicalUrl)}" />${meta.status === 200 ? hreflangLinks : ""}`
   );
+  if (meta.status === 200) {
+    if (/<link\s+rel="alternate"\s+type="text\/markdown"[\s\S]*?\/?>/i.test(out)) {
+      out = out.replace(
+        /<link\s+rel="alternate"\s+type="text\/markdown"[\s\S]*?\/?>/i,
+        `<link rel="alternate" type="text/markdown" href="${escapeXml(mdAlternateUrl)}" title="Tone UI AI Specification (Markdown)" />`
+      );
+    } else {
+      out = out.replace(
+        /<\/head>/i,
+        `    <link rel="alternate" type="text/markdown" href="${escapeXml(mdAlternateUrl)}" title="Tone UI AI Specification (Markdown)" />\n  </head>`
+      );
+    }
+  } else {
+    out = out.replace(
+      /<link\s+rel="alternate"\s+type="text\/(?:markdown|plain)"[\s\S]*?\/?>/gi,
+      ""
+    );
+  }
   out = out.replace(
     /<meta\s+property="og:locale"[\s\S]*?\/?>/i,
     `<meta property="og:locale" content="${escapeXml(meta.ogLocale)}" />`
@@ -952,6 +1188,7 @@ function rewriteHtmlFallback(html: string, meta: PageMeta, origin: string): stri
     /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i,
     `<script type="application/ld+json">${buildWebSiteJsonLd(meta, origin)}</script>`
   );
+  out = out.replace(/<div\s+id="root"\s*><\/div>/i, `<div id="root">${ssrFallbackHtml}</div>`);
   return out;
 }
 
@@ -1155,7 +1392,7 @@ seoRouter.all("/assets/*", (c) =>
   })
 );
 
-// SPA HTML Catch-All with Legacy 301 Redirects, Edge HTMLRewriter, Real HTTP 404 on invalid routes, and Security Headers
+// SPA HTML Catch-All with AI Markdown Negotiation, SSR-Lite Semantic Injection, Legacy 301 Redirects, Edge HTMLRewriter, Real HTTP 404, and Security Headers
 seoRouter.get("*", async (c) => {
   const url = new URL(c.req.url);
   const legacyRedirect = resolveLegacyRedirect(url);
@@ -1170,19 +1407,49 @@ seoRouter.get("*", async (c) => {
     });
   }
 
+  const origin = resolveAllowedOrigin(url);
+  const meta = resolvePageMeta(url);
+  const mdAlternateUrl = resolveMarkdownAlternateUrl(url, origin);
+
+  // Content Negotiation: serve clean route-specific Markdown directly to AI fetchers, CLI tools,
+  // `Accept: text/markdown`, or `?format=md` so dropping ANY Tone UI URL into an AI works verbatim.
+  if (shouldServeMarkdownForRequest(c.req.raw, url)) {
+    const markdown = await renderRouteMarkdown(c, url, meta, origin);
+    const etag = buildEtag(`md-${url.pathname}-${meta.htmlLang}-${meta.status}`);
+    if (meta.status === 200) {
+      const notMod = checkNotModified(c, etag, META_CACHE_CONTROL);
+      if (notMod) return notMod;
+    }
+    return c.text(markdown, meta.status, {
+      ...baseHeaders(
+        "text/markdown; charset=utf-8",
+        etag,
+        meta.status === 404 ? "no-store" : META_CACHE_CONTROL
+      ),
+      "Access-Control-Allow-Origin": "*",
+      Vary: "Accept, User-Agent",
+      Link: `<${origin}/llms.txt>; rel="alternate"; type="text/plain"`,
+    });
+  }
+
   if (!c.env?.ASSETS) {
     return c.text("Static ASSETS binding unavailable", 500, securityHeaders());
   }
-  const origin = resolveAllowedOrigin(url);
   const assetRes = await c.env.ASSETS.fetch(new Request(new URL("/", url).toString()));
   if (!assetRes.ok) {
     return assetRes;
   }
 
-  const meta = resolvePageMeta(url);
   const headers = new Headers(assetRes.headers);
   for (const [k, v] of Object.entries(securityHeaders({ isHtml: true, origin }))) {
     headers.set(k, v);
+  }
+  headers.set("Vary", "Accept, User-Agent");
+  if (meta.status === 200) {
+    headers.set(
+      "Link",
+      `<${mdAlternateUrl}>; rel="alternate"; type="text/markdown", <${origin}/llms.txt>; rel="alternate"; type="text/plain"`
+    );
   }
   if (meta.status === 404) {
     headers.set("Cache-Control", "no-store");
@@ -1195,7 +1462,7 @@ seoRouter.get("*", async (c) => {
       if (!headers.has("content-type")) {
         headers.set("content-type", "text/html; charset=utf-8");
       }
-      return new Response(rewriteHtmlFallback(html, meta, origin), {
+      return new Response(rewriteHtmlFallback(html, meta, origin, url), {
         status: meta.status,
         headers,
       });
@@ -1217,6 +1484,7 @@ seoRouter.get("*", async (c) => {
       : "";
   const hreflangLinks = `\n    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />\n    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />${cjkStylesheetLink}`;
   const jsonLdPayload = buildWebSiteJsonLd(meta, origin);
+  const ssrFallbackHtml = buildSsrFallbackHtml(url, meta, origin);
 
   return new HTMLRewriter()
     .on("html", {
@@ -1244,6 +1512,15 @@ seoRouter.get("*", async (c) => {
         el.setAttribute("href", meta.canonicalUrl);
         if (meta.status === 200) {
           el.after(hreflangLinks, { html: true });
+        }
+      },
+    })
+    .on('link[rel="alternate"][type="text/markdown"]', {
+      element(el) {
+        if (meta.status === 200) {
+          el.setAttribute("href", mdAlternateUrl);
+        } else {
+          el.remove();
         }
       },
     })
@@ -1290,6 +1567,11 @@ seoRouter.get("*", async (c) => {
     .on('script[type="application/ld+json"]', {
       element(el) {
         el.setInnerContent(jsonLdPayload, { html: true });
+      },
+    })
+    .on("#root", {
+      element(el) {
+        el.setInnerContent(ssrFallbackHtml, { html: true });
       },
     })
     .transform(baseRes);

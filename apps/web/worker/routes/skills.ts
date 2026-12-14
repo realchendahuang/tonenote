@@ -71,7 +71,7 @@ metadata:
 
 > **Single Source of Truth Rule**: \`${origin}\` is the ONLY authoritative source for Tone UI rules, tokens, component inventories, Props APIs, and source code. **Never** rely on memorized component names, legacy WebGL2 patterns, or hardcoded hex palettes.
 
-## Mandatory 3-Step Workflow
+## Mandatory 4-Step Workflow (Zero Half-Migrations · Zero AI-Slop Copy)
 
 Resolve \`<skill-dir>\` as the directory containing this \`SKILL.md\`.
 
@@ -83,6 +83,9 @@ Before writing or editing UI code, run:
 node <skill-dir>/scripts/tone.mjs sync
 # Add --cjk when building Chinese / bilingual CJK interfaces:
 node <skill-dir>/scripts/tone.mjs sync --cjk
+
+# Optional: lock permanent guardrails into a downstream repo (AGENTS.md / Cursor / Claude + lint:tone):
+node <skill-dir>/scripts/tone.mjs init --target all --script
 \`\`\`
 
 What \`sync\` guarantees automatically:
@@ -91,7 +94,9 @@ What \`sync\` guarantees automatically:
 - Falls back gracefully to the last verified local cache (\`~/.cache/tone-ui/\`) when offline.
 - Prints the live Design Constitution and RFC 2119 \`MUST / MUST NOT\` redlines directly to stdout.
 
-### 2. Discover, Inspect Real Source & Install Atomically (Never Guess Props)
+### 2. Inventory All Target Files & Migrate Completely (Never Stop Halfway)
+
+Before editing, list **every** UI/style file in scope. Replace every legacy Tailwind default color (\`bg-white\`, \`text-gray-*\`, \`border-slate-*\`, \`bg-zinc-*\`, \`text-blue-*\`), hardcoded \`#hex\`/\`rgb()\`, and \`@radix-ui/*\` / \`asChild\` usage across **all** listed files — never restyle only 1–2 top-level files and leave inner components half-migrated.
 
 \`\`\`bash
 # Search components across L0–L4 by keyword or layer
@@ -108,15 +113,22 @@ node <skill-dir>/scripts/tone.mjs tokens css --out src/styles/tone-tokens.css
 node <skill-dir>/scripts/tone.mjs tokens swiftui --out ToneTokens.swift
 \`\`\`
 
-### 3. Self-Audit Before Finishing (Mandatory)
+### 3. Dedicated Copy Diet Pass (Mandatory Subtraction Pass)
 
-After creating or modifying UI files, run the live RFC 2119 compliance checker:
+Before running the final audit, make a dedicated subtraction pass over every edited file and **delete** all redundant microcopy:
+- Delete ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`) and decorative numbered prefixes (\`01 · OVERVIEW\`).
+- Delete \`<p className="text-xs">\` captions and explanatory filler subtitles under headings, cards, and settings rows (*"Manage your settings here"*, *"在这里管理您的…"* , *"点击下方…"*).
+- Delete decorative status badges or helper sentences unless removing them makes a control ambiguous.
+
+### 4. Hard Compliance Gate Before Finishing (Mandatory)
+
+After creating or modifying UI files, run the live RFC 2119 compliance checker across the **entire** UI directory:
 
 \`\`\`bash
 node <skill-dir>/scripts/tone.mjs audit src/
 \`\`\`
 
-Fix every \`MUST\` violation (\`TONE-001\`–\`TONE-009\`) before reporting completion.
+Fix **every** \`MUST\` violation (\`TONE-001\`–\`TONE-017\`) — including the 12px floor & zero micro eyebrows (\`TONE-009\`), leftover Tailwind default palettes (\`TONE-011\`), double-dimming (\`TONE-012\`), AI-slop copy (\`TONE-013\`), legacy Radix/\`asChild\` (\`TONE-014\`), hardcoded colors (\`TONE-015\`), polarity mismatches (\`TONE-016\`), and hallucinated \`--tone-*\` variables (\`TONE-017\`) — until \`audit\` prints \`PASS\` with \`MUST: 0\`.
 
 ## Invariant Charter (Never Violate)
 
@@ -152,8 +164,8 @@ const DEFAULT_ORIGIN = ${JSON.stringify(origin)};
 const FETCH_TIMEOUT_MS = 12_000;
 const AUDIT_MAX_BATCH_BYTES = 200 * 1024;
 const AUDIT_MAX_FILES_PER_BATCH = 30;
-const AUDIT_EXTENSIONS = new Set([".tsx", ".jsx", ".ts", ".css"]);
-const IGNORED_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".turbo", ".cache", "coverage"]);
+const AUDIT_EXTENSIONS = new Set([".tsx", ".jsx", ".ts", ".vue", ".svelte", ".html", ".css"]);
+const IGNORED_DIRS = new Set(["node_modules", ".git", "dist", "build", ".next", ".nuxt", ".svelte-kit", ".turbo", ".cache", "coverage"]);
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const SKILL_DIR = path.resolve(path.dirname(SCRIPT_PATH), "..");
@@ -279,7 +291,9 @@ function parseFlags(argv) {
     offline: false,
     noSelfUpdate: false,
     check: false,
+    script: false,
     origin: "",
+    target: "agents",
     layer: "",
     accent: "",
     canvas: "",
@@ -297,8 +311,11 @@ function parseFlags(argv) {
     else if (arg === "--offline") flags.offline = true;
     else if (arg === "--no-self-update") flags.noSelfUpdate = true;
     else if (arg === "--check") flags.check = true;
+    else if (arg === "--script") flags.script = true;
     else if (arg === "--origin" && argv[i + 1]) flags.origin = argv[++i];
     else if (arg.startsWith("--origin=")) flags.origin = arg.slice("--origin=".length);
+    else if (arg === "--target" && argv[i + 1]) flags.target = argv[++i];
+    else if (arg.startsWith("--target=")) flags.target = arg.slice("--target=".length);
     else if (arg === "--layer" && argv[i + 1]) flags.layer = argv[++i];
     else if (arg.startsWith("--layer=")) flags.layer = arg.slice("--layer=".length);
     else if (arg === "--accent" && argv[i + 1]) flags.accent = argv[++i];
@@ -671,11 +688,16 @@ async function cmdTokens(positional, flags) {
 
 async function collectAuditFiles(targets) {
   const files = [];
+  const isAuditableFile = (filePath) => {
+    const lower = filePath.toLowerCase();
+    if (lower.endsWith(".d.ts")) return false;
+    return AUDIT_EXTENSIONS.has(path.extname(lower));
+  };
   async function walk(targetPath) {
     const resolved = path.resolve(process.cwd(), targetPath);
     const info = await stat(resolved);
     if (info.isFile()) {
-      if (AUDIT_EXTENSIONS.has(path.extname(resolved).toLowerCase())) {
+      if (isAuditableFile(resolved)) {
         files.push(resolved);
       }
       return;
@@ -686,7 +708,7 @@ async function collectAuditFiles(targets) {
       if (IGNORED_DIRS.has(entry.name)) continue;
       const child = path.join(resolved, entry.name);
       if (entry.isDirectory()) await walk(child);
-      else if (entry.isFile() && AUDIT_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+      else if (entry.isFile() && isAuditableFile(child)) {
         files.push(child);
       }
     }
@@ -695,6 +717,41 @@ async function collectAuditFiles(targets) {
     await walk(t);
   }
   return [...new Set(files)].sort();
+}
+
+function stripFallbackIgnoredBlocks(input) {
+  let out = input.replace(
+    /\\/\\*\\s*tone-compliance-ignore:start\\s*\\*\\/[\\s\\S]*?\\/\\*\\s*tone-compliance-ignore:end\\s*\\*\\//g,
+    (block) => block.replace(/[^\\n]/g, " ")
+  );
+  const lines = out.split("\\n");
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (/(?:\\/\\/|\\/\\*)\\s*tone-compliance-ignore-next-line\\b/.test(lines[i])) {
+      lines[i + 1] = " ";
+    }
+  }
+  return lines.join("\\n");
+}
+
+function fallbackLineAt(source, index) {
+  let line = 1;
+  const limit = Math.min(Math.max(0, index), source.length);
+  for (let i = 0; i < limit; i++) {
+    if (source[i] === "\\n") line++;
+  }
+  return line;
+}
+
+function fallbackSnippetAt(source, lineNumber) {
+  const raw = (source.split(/\\r?\\n/)[lineNumber - 1] || "").trim();
+  return raw.length > 140 ? raw.slice(0, 137) + "..." : raw;
+}
+
+function fallbackLocate(source, re) {
+  const m = re.exec(source);
+  if (!m) return {};
+  const line = fallbackLineAt(source, m.index);
+  return { line, snippet: fallbackSnippetAt(source, line), matches: [String(m[1] || m[0]).trim()] };
 }
 
 function stripFallbackComments(input) {
@@ -898,39 +955,46 @@ function extractFallbackJsxTagStylingBlocks(source) {
 
 function localFallbackAudit(filePath, content) {
   const isCss = filePath.toLowerCase().endsWith(".css");
-  const clean = stripFallbackComments(content);
+  const clean = stripFallbackComments(stripFallbackIgnoredBlocks(content));
   const violations = [];
-  if (/\\btransition-all\\b|\\btransition\\s*:\\s*all\\b/i.test(clean)) {
-    violations.push({ ruleId: "TONE-001", level: "MUST", pattern: "transition-all", message: "MUST NOT use transition-all." });
-  }
-  if (/\\bfont-serif\\b|\\bCal\\s+Sans\\b|\\bSongti\\b|\\bSTSong\\b|\\bSimSun\\b|\\bNoto\\s+Serif\\b/i.test(clean)) {
-    violations.push({ ruleId: "TONE-002", level: "MUST", pattern: "banned-font-family", message: "MUST NOT use serif/Songti or Cal Sans." });
-  }
-  if (/\\bfont-(?:bold|extrabold|black)\\b|\\bfont-weight\\s*:\\s*(?:800|900)\\b/i.test(clean)) {
-    violations.push({ ruleId: "TONE-003", level: "MUST", pattern: "heavy-font-weight", message: "MUST keep weights at 400/500/600." });
-  }
+  const push = (ruleId, level, pattern, message, loc) => {
+    violations.push({
+      ruleId,
+      level,
+      pattern,
+      message,
+      ...(loc && loc.line ? { line: loc.line } : {}),
+      ...(loc && loc.snippet ? { snippet: loc.snippet } : {}),
+      ...(loc && loc.matches && loc.matches.length ? { matches: loc.matches } : {}),
+    });
+  };
+  const r001 = /\\btransition-all\\b|\\btransition\\s*:\\s*all\\b/i;
+  if (r001.test(clean)) push("TONE-001", "MUST", "transition-all", "MUST NOT use transition-all.", fallbackLocate(clean, r001));
+  const r002 = /\\bfont-serif\\b|\\bCal\\s+Sans\\b|\\bSongti\\b|\\bSTSong\\b|\\bSimSun\\b|\\bNoto\\s+Serif\\b/i;
+  if (r002.test(clean)) push("TONE-002", "MUST", "banned-font-family", "MUST NOT use serif/Songti or Cal Sans.", fallbackLocate(clean, r002));
+  const r003 = /\\bfont-(?:bold|extrabold|black)\\b|\\bfont-weight\\s*:\\s*(?:800|900)\\b/i;
+  if (r003.test(clean)) push("TONE-003", "MUST", "heavy-font-weight", "MUST keep weights at 400/500/600.", fallbackLocate(clean, r003));
+  const r004 = /\\boutline-none\\b|\\boutline\\s*:\\s*(?:none|0)\\b/i;
   if (
-    (/\\boutline-none\\b|\\boutline\\s*:\\s*(?:none|0)\\b/i.test(clean)) &&
+    r004.test(clean) &&
     !(/focus-visible:|focus-visible\\b|\\btone-focus\\b|\\btone-input-focus\\b|--tone-shadow-focus/i.test(clean))
   ) {
-    violations.push({ ruleId: "TONE-004", level: "MUST", pattern: "unguarded-outline-none", message: "MUST provide :focus-visible recovery when using outline-none." });
+    push("TONE-004", "MUST", "unguarded-outline-none", "MUST provide :focus-visible recovery when using outline-none.", fallbackLocate(clean, r004));
   }
-  if (/\\bz-\\[\\s*(?:99|999|9999|[1-9]\\d{2,})\\s*\\]|\\bz-index\\s*:\\s*(?:[1-9]\\d{2,})\\b/i.test(clean)) {
-    violations.push({ ruleId: "TONE-005", level: "MUST", pattern: "arbitrary-z-index", message: "MUST use --tone-z-* tokens instead of arbitrary large z-index." });
-  }
-  if (!isCss && /var\\(\\s*--tone-neutral-[0-9]+\\b/.test(clean)) {
-    violations.push({ ruleId: "TONE-006", level: "MUST", pattern: "primitive-neutral-leak", message: "MUST consume Tier-2 semantic tokens instead of raw --tone-neutral-*." });
-  }
+  const r005 = /\\bz-\\[\\s*(?:99|999|9999|[1-9]\\d{2,})\\s*\\]|\\bz-index\\s*:\\s*(?:[1-9]\\d{2,})\\b/i;
+  if (r005.test(clean)) push("TONE-005", "MUST", "arbitrary-z-index", "MUST use --tone-z-* tokens instead of arbitrary large z-index.", fallbackLocate(clean, r005));
+  const r006 = /var\\(\\s*--tone-neutral-[0-9]+\\b/;
+  if (!isCss && r006.test(clean)) push("TONE-006", "MUST", "primitive-neutral-leak", "MUST consume Tier-2 semantic tokens instead of raw --tone-neutral-*.", fallbackLocate(clean, r006));
+  const r007 = /\\bbackdrop-blur(?:-[a-z0-9[\\]]+)?\\b/i;
   if (
     !isCss &&
-    /\\bbackdrop-blur(?:-[a-z0-9[\\]]+)?\\b/i.test(clean) &&
+    r007.test(clean) &&
     !/\\bToneGlass\\b|\\btone-glass\\b|dialog|popover|sheet|drawer|command|header|dock|tooltip|toast/i.test(clean)
   ) {
-    violations.push({ ruleId: "TONE-007", level: "SHOULD", pattern: "layout-glass-spam", message: "SHOULD reserve glass blur strictly for overlays." });
+    push("TONE-007", "SHOULD", "layout-glass-spam", "SHOULD reserve glass blur strictly for overlays.", fallbackLocate(clean, r007));
   }
-  if (/\\b(?:ToneLiquidLayer|ToneLiquidPopup|ToneLiquidSurface|ToneLiquidLens|ToneLiquidCheckbox|ToneLiquidSlider|ToneLiquidSwitch|toneSweepPage|toneGatherPage|toneLeanPage|tonePullPage|getToneLiquidEngine)\\b|\\bdata-tone-glass-(?:skip|pick|item|preset|shadow)\\b/.test(clean)) {
-    violations.push({ ruleId: "TONE-008", level: "MUST", pattern: "deprecated-webgl2-glass", message: "MUST NOT use removed WebGL2 liquid-glass APIs." });
-  }
+  const r008 = /\\b(?:ToneLiquidLayer|ToneLiquidPopup|ToneLiquidSurface|ToneLiquidLens|ToneLiquidCheckbox|ToneLiquidSlider|ToneLiquidSwitch|toneSweepPage|toneGatherPage|toneLeanPage|tonePullPage|getToneLiquidEngine)\\b|\\bdata-tone-glass-(?:skip|pick|item|preset|shadow)\\b/;
+  if (r008.test(clean)) push("TONE-008", "MUST", "deprecated-webgl2-glass", "MUST NOT use removed WebGL2 liquid-glass APIs.", fallbackLocate(clean, r008));
   const sub12TwRe = /(?:^|[^a-zA-Z0-9_-])text-\\[\\s*(?:length\\s*:\\s*)?(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)px|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*\\]/i;
   const sub12CssRe = /(?:^|[^a-zA-Z0-9_-])font-size\\s*:\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)px|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\b/i;
   const sub12SvgAttrRe = /(?:^|[^a-zA-Z0-9_-])font-size\\s*=\\s*(?:\\{\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?![0-9.%a-zA-Z])|["']\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?:px)?|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*["'])\\s*\\}|["']\\s*(?:(?:(?:1[01]|[0-9])(?:\\.\\d+)?|\\.\\d+)(?:px)?|0?\\.(?:[0-6]\\d*|7[0-4]\\d*)rem)\\s*["'])/i;
@@ -950,8 +1014,20 @@ function localFallbackAudit(filePath, content) {
     (!isCss && findFallbackClassNameExpressions(clean).some(isMicroEyebrow)) ||
     (!isCss && extractFallbackJsxTagStylingBlocks(clean).some(isMicroEyebrow));
   if (hasSub12PxFontSize || hasDeprecated2xsUsage || hasMicroUppercaseEyebrow) {
-    violations.push({ ruleId: "TONE-009", level: "MUST", pattern: "micro-typography-floor", message: "MUST enforce 12px typography floor (no <12px / --tone-text-2xs) and ban text-xs/12px uppercase tracking-* eyebrows." });
+    push("TONE-009", "MUST", "micro-typography-floor", "MUST enforce 12px typography floor (no <12px / --tone-text-2xs) and ban text-xs/12px uppercase tracking-* eyebrows.", fallbackLocate(clean, sub12TwRe.test(clean) ? sub12TwRe : /--tone-text-2xs|text-xs|font-size\\s*:/i));
   }
+  const r010 = /tonenote\\.chendahuang\\.com\\/fonts\\//i;
+  if (r010.test(clean)) push("TONE-010", "MUST", "font-hotlink", "MUST NOT hotlink tonenote.chendahuang.com/fonts/*.", fallbackLocate(clean, r010));
+  const r011 = /(?:^|[\\s"'\`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|active|disabled):)*(?:(?:bg|text|border|ring|outline|divide|fill|stroke)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\\/\\d{1,3})?|(?:bg-white|bg-black|text-black|border-white|border-black)(?!\\/)))/;
+  if (!isCss && r011.test(clean)) push("TONE-011", "MUST", "tailwind-default-palette", "MUST replace unmigrated Tailwind default palette classes with --tone-* semantic tokens.", fallbackLocate(clean, r011));
+  const r012 = /(?:--tone-ink-(?:muted|faint)[^"'\\n]{0,80}\\bopacity-(?:10|15|20|25|30|35|40|45|50|55|60|65|70|75|80|85|90)\\b|text-\\[var\\(\\s*--tone-ink-(?:muted|faint)\\s*\\)\\]\\/(?:10|15|20|25|30|35|40|45|50|55|60|65|70|75|80|85|90)\\b)/;
+  if (!isCss && r012.test(clean)) push("TONE-012", "MUST", "double-dimming", "MUST NOT stack opacity-* dimming onto --tone-ink-muted / --tone-ink-faint.", fallbackLocate(clean, r012));
+  const r013 = /<p\\b[^>]*\\b(?:text-xs|text-\\[\\s*(?:length\\s*:\\s*)?(?:12(?:\\.0+)?px|0?\\.750*rem|var\\(\\s*--tone-text-xs\\s*\\))\\s*\\])|<(?:span|p|div|h[1-6]|label)\\b[^>]*>\\s*(?:0[1-9]|1[0-9])\\s*[·•|]\\s*[A-Za-z\\u4e00-\\u9fff]|(?:在这里(?:管理|配置|查看|设置)|点击下方(?:按钮)?以|Manage your [^<"'\\n]{0,40}\\b(?:here|settings|preferences)\\b|Try clicking below)/i;
+  if (!isCss && r013.test(clean)) push("TONE-013", "MUST", "ai-slop-redundant-copy", "MUST NOT include AI-slop filler subtitles, 12px <p> captions, or 01 · numbered eyebrows.", fallbackLocate(clean, r013));
+  const r014 = /from\\s+["']@radix-ui\\/[^"']+["']|\\basChild(?=\\s*(?:=|>|\\/>|\\s))/;
+  if (!isCss && r014.test(clean)) push("TONE-014", "MUST", "legacy-radix-or-aschild", "MUST NOT import @radix-ui/* or use Radix asChild; use @base-ui/react render prop.", fallbackLocate(clean, r014));
+  const r015 = /(?:bg|text|border|ring|outline|fill|stroke)-\\[\\s*(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?)\\([^)\\]]+\\))\\s*\\]/i;
+  if (!isCss && r015.test(clean)) push("TONE-015", "MUST", "hardcoded-color-literal", "MUST NOT hardcode #hex/rgb()/hsl() colors in UI styles; use --tone-* tokens.", fallbackLocate(clean, r015));
   const mustCount = violations.filter((v) => v.level === "MUST").length;
   const shouldCount = violations.filter((v) => v.level === "SHOULD").length;
   return { path: filePath, passed: mustCount === 0, mustCount, shouldCount, violations };
@@ -1030,11 +1106,15 @@ async function cmdAudit(positional, flags) {
 
   const totalMust = results.reduce((sum, r) => sum + (r.mustCount || 0), 0);
   const totalShould = results.reduce((sum, r) => sum + (r.shouldCount || 0), 0);
+  const cleanFiles = results.filter((r) => r.passed).length;
+  const dirtyFiles = results.length - cleanFiles;
   const passed = totalMust === 0;
   const report = {
     mode,
     origin,
     filesChecked: results.length,
+    cleanFiles,
+    dirtyFiles,
     passed,
     mustCount: totalMust,
     shouldCount: totalShould,
@@ -1047,15 +1127,124 @@ async function cmdAudit(positional, flags) {
   }
 
   process.stdout.write(
-    \`[tone-ui audit] \${passed ? "PASS" : "FAIL"} · \${results.length} file(s) · MUST: \${totalMust} · SHOULD: \${totalShould} (mode: \${mode})\\n\`
+    \`[tone-ui audit] \${passed ? "PASS" : "FAIL"} · \${results.length} file(s) · Clean: \${cleanFiles} · Remaining: \${dirtyFiles} · MUST: \${totalMust} · SHOULD: \${totalShould} (mode: \${mode})\\n\`
   );
   for (const fileResult of report.findings) {
     process.stdout.write(\`\\n  \${fileResult.path}\\n\`);
     for (const v of fileResult.violations) {
-      process.stdout.write(\`    [\${v.level}] \${v.ruleId} (\${v.pattern}): \${v.message}\\n\`);
+      const loc = v.line ? \`:\${v.line}\` : "";
+      const hitList = Array.isArray(v.matches) && v.matches.length > 0 ? \` [hits: \${v.matches.join(", ")}]\` : "";
+      process.stdout.write(\`    [\${v.level}] \${v.ruleId}\${loc} (\${v.pattern})\${hitList}: \${v.message}\\n\`);
+      if (v.snippet) {
+        process.stdout.write(\`      > \${v.snippet}\\n\`);
+      }
     }
   }
+  if (!passed) {
+    process.stdout.write(\`\\n  Fix every MUST violation across all \${dirtyFiles} remaining file(s) and re-run audit until PASS.\\n\`);
+  }
   return passed ? 0 : 1;
+}
+
+function buildProjectGuardrailBlock(origin, scriptRef) {
+  return [
+    "<!-- tone-ui:start -->",
+    "## Tone UI Design System Guardrails (SSOT: " + origin + ")",
+    "",
+    "When creating, styling, or refactoring ANY UI in this repository, you MUST obey Tone UI v12.0 completely:",
+    "1. **Sync & Inspect First**: Fetch live rules via \`node " + scriptRef + " sync --cjk\` (or \`" + origin + "/packs/tone/SKILL.md?cjk=1\`) and inspect real component docs at \`" + origin + "/r/tone/docs/<slug>.md\` before writing code.",
+    "2. **Zero Half-Migrations**: Enumerate every UI/style file in scope before editing. Eliminate ALL Tailwind default colors (\`bg-white\`, \`bg-gray-*\`, \`text-slate-*\`, \`border-zinc-*\`, \`text-blue-*\`), hardcoded \`#hex\`/\`rgb()\`, hallucinated \`--tone-*\` names, and \`@radix-ui/*\` / \`asChild\`.",
+    "3. **Mandatory Copy Diet Pass (Zero AI-Slop Microcopy)**: Run a dedicated subtraction pass before finishing. Delete ALL redundant explanatory subtitles, card/settings helper sentences (*\\"Manage your ... here\\"*, *\\"在这里管理您的…\\"*), \`01 ·\` numbered prefixes, ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`), and \`<p className=\\"text-xs\\">\`. Keep \`12px\` strictly for compact badges, \`<kbd>\`, and chart ticks.",
+    "4. **4-Tier Ink, 3-Tier Weights & Overlay-Only Glass**: Use \`400 / 500 / 600\` weights only (never \`font-bold/extrabold/black\`), never stack \`opacity-*\` on \`--tone-ink-muted/faint\`, never use \`transition-all\`, and keep \`ToneGlass\` / \`backdrop-blur\` strictly on floating overlays.",
+    "5. **Hard Gate Before Reporting Done**: Run \`node " + scriptRef + " audit src/\` (or \`pnpm run lint:tone\`) and fix EVERY \`MUST\` violation (\`TONE-001\`–\`TONE-017\`) until it exits \`0\` (\`PASS\`).",
+    "<!-- tone-ui:end -->",
+  ].join("\\n");
+}
+
+async function upsertManagedBlock(filePath, block, preamble = "") {
+  const existing = await readTextIfExists(filePath);
+  const blockRe = /<!-- tone-ui:start -->[\\s\\S]*?<!-- tone-ui:end -->/;
+  if (existing === null) {
+    const content = preamble ? \`\${preamble}\\n\\n\${block}\\n\` : \`\${block}\\n\`;
+    await atomicWriteFile(filePath, content);
+    return "created";
+  }
+  if (blockRe.test(existing)) {
+    const next = existing.replace(blockRe, block);
+    if (next === existing) return "unchanged";
+    await atomicWriteFile(filePath, next);
+    return "updated";
+  }
+  const sep = existing.endsWith("\\n\\n") ? "" : existing.endsWith("\\n") ? "\\n" : "\\n\\n";
+  await atomicWriteFile(filePath, \`\${existing}\${sep}\${block}\\n\`);
+  return "appended";
+}
+
+async function cmdInit(positional, flags) {
+  const origin = normalizeOrigin(flags.origin);
+  const projectRoot = path.resolve(process.cwd(), positional[0] || ".");
+  const target = (flags.target || "agents").trim().toLowerCase();
+  const allowedTargets = new Set(["agents", "cursor", "claude", "all"]);
+  if (!allowedTargets.has(target)) {
+    throw new Error(\`Unsupported --target "\${target}". Valid: agents, cursor, claude, all\`);
+  }
+
+  const scriptRef = "~/.agents/skills/tone-ui/scripts/tone.mjs";
+  const block = buildProjectGuardrailBlock(origin, scriptRef);
+  const actions = [];
+
+  if (target === "agents" || target === "all") {
+    const dest = path.join(projectRoot, "AGENTS.md");
+    const status = await upsertManagedBlock(dest, block);
+    actions.push({ file: path.relative(process.cwd(), dest) || "AGENTS.md", status });
+  }
+
+  if (target === "cursor" || target === "all") {
+    const dest = path.join(projectRoot, ".cursor", "rules", "tone-ui.mdc");
+    const frontmatter = [
+      "---",
+      'description: "Enforce Tone UI v12.0 semantic tokens, zero AI-slop microcopy, and RFC 2119 compliance audit"',
+      'globs: ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.html", "**/*.css"]',
+      "alwaysApply: true",
+      "---",
+    ].join("\\n");
+    const status = await upsertManagedBlock(dest, block, frontmatter);
+    actions.push({ file: path.relative(process.cwd(), dest) || ".cursor/rules/tone-ui.mdc", status });
+  }
+
+  if (target === "claude" || target === "all") {
+    const dest = path.join(projectRoot, ".claude", "rules", "tone-ui.md");
+    const status = await upsertManagedBlock(dest, block);
+    actions.push({ file: path.relative(process.cwd(), dest) || ".claude/rules/tone-ui.md", status });
+  }
+
+  if (flags.script) {
+    const pkgPath = path.join(projectRoot, "package.json");
+    const pkgRaw = await readTextIfExists(pkgPath);
+    if (pkgRaw) {
+      const pkg = JSON.parse(pkgRaw);
+      pkg.scripts = pkg.scripts && typeof pkg.scripts === "object" ? pkg.scripts : {};
+      const desired = \`node \${scriptRef} audit src\`;
+      if (!pkg.scripts["lint:tone"]) {
+        pkg.scripts["lint:tone"] = desired;
+        await atomicWriteFile(pkgPath, \`\${JSON.stringify(pkg, null, 2)}\\n\`);
+        actions.push({ file: path.relative(process.cwd(), pkgPath) || "package.json", status: "added scripts.lint:tone" });
+      } else {
+        actions.push({ file: path.relative(process.cwd(), pkgPath) || "package.json", status: "kept existing scripts.lint:tone" });
+      }
+    }
+  }
+
+  if (flags.json) {
+    process.stdout.write(\`\${JSON.stringify({ projectRoot, target, actions }, null, 2)}\\n\`);
+    return 0;
+  }
+
+  process.stdout.write(\`[tone-ui init] Locked Tone UI guardrails into \${projectRoot}\\n\`);
+  for (const act of actions) {
+    process.stdout.write(\`  - \${act.file} (\${act.status})\\n\`);
+  }
+  return 0;
 }
 
 async function cmdStatus(flags) {
@@ -1122,6 +1311,7 @@ function printHelp() {
       "  node tone.mjs add <name...> [--accent terracotta] [--canvas sand] [--pm pnpm|npm|bun]",
       "  node tone.mjs tokens [css|tailwind-v4|shadcn|dtcg|figma|swiftui|compose|miniprogram] [--cjk] [--out <file>]",
       "  node tone.mjs audit <file-or-dir...> [--offline] [--json]",
+      "  node tone.mjs init [dir] [--target agents|cursor|claude|all] [--script] [--json]",
       "  node tone.mjs status [--check] [--json]",
       "",
     ].join("\\n")
@@ -1141,6 +1331,7 @@ async function main() {
   if (command === "add") return await cmdAdd(positional, flags);
   if (command === "tokens") return await cmdTokens(positional, flags);
   if (command === "audit") return await cmdAudit(positional, flags);
+  if (command === "init") return await cmdInit(positional, flags);
   if (command === "status") return await cmdStatus(flags);
   throw new Error(\`Unknown command "\${command}". Run with --help for usage.\`);
 }
