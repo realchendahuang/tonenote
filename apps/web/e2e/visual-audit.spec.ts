@@ -478,4 +478,120 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
 
     expect(overflowFailures).toEqual([]);
   });
+
+  test("top nav underline glides smoothly without header unmount, text jitter, or ViewTransition freeze", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Start on bare `/` to also prove `/` -> `/en/components` -> `/en/system` -> `/zh/system` never unmounts <AppShell>
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForTimeout(250);
+
+    const setup = await page.evaluate(() => {
+      const header = document.querySelector("header");
+      const homeLink = document.querySelector<HTMLElement>('header [data-nav-section="home"]');
+      const compLink = document.querySelector<HTMLElement>(
+        'header [data-nav-section="components"]'
+      );
+      const sysLink = document.querySelector<HTMLElement>('header [data-nav-section="system"]');
+      const indicator = document.querySelector<HTMLElement>("header [data-nav-underline]");
+      if (!header || !homeLink || !compLink || !sysLink || !indicator) {
+        return { ok: false as const };
+      }
+      (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef = header;
+      return {
+        ok: true as const,
+        homeLeft: homeLink.getBoundingClientRect().left,
+        compLeft: compLink.getBoundingClientRect().left,
+        sysLeft: sysLink.getBoundingClientRect().left,
+        startX: indicator.getBoundingClientRect().left,
+      };
+    });
+    expect(setup.ok).toBe(true);
+    if (!setup.ok) return;
+
+    // Warm chunks by hovering Components & System just like a real user, then click Components
+    await page.locator('header [data-nav-section="components"]').hover();
+    await page.locator('header [data-nav-section="system"]').hover();
+    await page.waitForTimeout(150);
+
+    // Sample underline X positions across rAF frames while clicking Components -> System
+    const sampleGlide = async (targetSelector: string) => {
+      const samplingPromise = page.evaluate(
+        () =>
+          new Promise<{ samples: number[]; activeVtSeen: boolean }>((resolve) => {
+            const samples: number[] = [];
+            let activeVtSeen = false;
+            const start = performance.now();
+            const tick = () => {
+              const doc = document as Document & { activeViewTransition?: unknown };
+              if (doc.activeViewTransition) activeVtSeen = true;
+              const el = document.querySelector<HTMLElement>("header [data-nav-underline]");
+              if (el) samples.push(Math.round(el.getBoundingClientRect().left * 10) / 10);
+              if (performance.now() - start < 320) {
+                requestAnimationFrame(tick);
+              } else {
+                resolve({ samples, activeVtSeen });
+              }
+            };
+            requestAnimationFrame(tick);
+          })
+      );
+      await page.locator(targetSelector).click();
+      return samplingPromise;
+    };
+
+    const toComponents = await sampleGlide('header [data-nav-section="components"]');
+    expect(toComponents.activeVtSeen, "header must not be frozen by activeViewTransition").toBe(
+      false
+    );
+    const uniqueCompX = new Set(toComponents.samples);
+    expect(
+      uniqueCompX.size,
+      `underline should glide through intermediate frames to Components (got ${Array.from(uniqueCompX).join(", ")})`
+    ).toBeGreaterThanOrEqual(3);
+
+    const toSystem = await sampleGlide('header [data-nav-section="system"]');
+    expect(toSystem.activeVtSeen).toBe(false);
+    const uniqueSysX = new Set(toSystem.samples);
+    expect(
+      uniqueSysX.size,
+      `underline should glide through intermediate frames to System (got ${Array.from(uniqueSysX).join(", ")})`
+    ).toBeGreaterThanOrEqual(3);
+
+    // Verify <header> stayed the exact same DOM node & nav links never shifted horizontally
+    const after = await page.evaluate(() => {
+      const header = document.querySelector("header");
+      const sameHeader =
+        header !== null &&
+        header === (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef;
+      const homeLink = document.querySelector<HTMLElement>('header [data-nav-section="home"]');
+      const compLink = document.querySelector<HTMLElement>(
+        'header [data-nav-section="components"]'
+      );
+      const sysLink = document.querySelector<HTMLElement>('header [data-nav-section="system"]');
+      return {
+        sameHeader,
+        homeLeft: homeLink?.getBoundingClientRect().left ?? -1,
+        compLeft: compLink?.getBoundingClientRect().left ?? -1,
+        sysLeft: sysLink?.getBoundingClientRect().left ?? -1,
+      };
+    });
+    expect(after.sameHeader, "<header> must remain mounted across `/` -> `/en/*` transitions").toBe(
+      true
+    );
+    expect(Math.abs(after.homeLeft - setup.homeLeft)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(after.compLeft - setup.compLeft)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(after.sysLeft - setup.sysLeft)).toBeLessThanOrEqual(0.5);
+
+    // Switch EN -> 中文 and confirm <header> STILL stays mounted (zero AppShell remount)
+    await page.locator('header button[aria-label="简体中文"]').click();
+    await page.waitForTimeout(150);
+    const sameAfterLang = await page.evaluate(
+      () =>
+        document.querySelector("header") ===
+        (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef
+    );
+    expect(sameAfterLang, "<header> must remain mounted across EN <-> 中文 switch").toBe(true);
+  });
 });

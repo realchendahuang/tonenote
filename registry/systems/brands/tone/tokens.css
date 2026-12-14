@@ -2986,9 +2986,11 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-::view-transition-group(tone-main) {
-  animation-duration: var(--tone-dur-page-enter, 180ms);
-  animation-timing-function: var(--tone-ease-out);
+/* Prevent bounding-box morphing and vertical bitmap stretching across routes with different heights or sidebars. */
+::view-transition-group(tone-main),
+::view-transition-group(tone-header),
+::view-transition-group(tone-sidebar) {
+  animation: none;
 }
 
 ::view-transition-old(tone-header),
@@ -2997,6 +2999,15 @@ html::-webkit-scrollbar-thumb:hover {
 ::view-transition-new(tone-sidebar) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition-old(tone-main),
+::view-transition-new(tone-main) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: top left;
+  overflow: clip;
 }
 
 ::view-transition-old(tone-main) {

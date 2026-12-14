@@ -1,4 +1,6 @@
 import {
+  TONE_DURATIONS,
+  TONE_EASE_OUT,
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
   TONE_INSTANT_TRANSITION,
@@ -27,11 +29,13 @@ import {
   getLocalizedSystemRoute,
   stripLocalePrefix,
 } from "@/lib/locale-url";
+import { preloadRouteSection, schedulePrimaryRoutePreload } from "@/routes/route-loaders";
 import { useGallery } from "@/state/gallery-store";
 
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 
 type SectionId = "home" | "components" | "system" | null;
+type PageBucket = "home" | "components" | "system" | "ai" | "about" | "other";
 
 function resolveSection(pathname: string): SectionId {
   const stripped = stripLocalePrefix(pathname);
@@ -39,6 +43,16 @@ function resolveSection(pathname: string): SectionId {
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   return null;
+}
+
+function resolvePageBucket(pathname: string): PageBucket {
+  const stripped = stripLocalePrefix(pathname);
+  if (stripped === "/" || stripped === "") return "home";
+  if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
+  if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
+  if (stripped === "/ai") return "ai";
+  if (stripped === "/about") return "about";
+  return "other";
 }
 
 function isHomePath(pathname: string): boolean {
@@ -99,8 +113,6 @@ const NAV_ITEMS: ReadonlyArray<{
   { id: "system", labelEn: "System", labelZh: "系统", to: getLocalizedSystemRoute },
 ];
 
-const UNDERLINE_INSET_PX = 14;
-
 function dockTriggerCls(active: boolean): string {
   return `tone-focus relative z-10 inline-flex h-16 cursor-pointer items-center px-3.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
     active ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
@@ -110,100 +122,46 @@ function dockTriggerCls(active: boolean): string {
 function HeaderDock({ section }: { section: SectionId }) {
   const { locale } = useGallery();
   const isZh = locale === "zh";
-  const listRef = React.useRef<HTMLUListElement | null>(null);
-
-  // Measure the active link so the 2px architectural hairline aligns cleanly with label bounds.
-  const [indicator, setIndicator] = React.useState<{
-    x: number;
-    w: number;
-    instant: boolean;
-  } | null>(null);
-  const hasMeasuredRef = React.useRef(false);
-
-  const measureActive = React.useCallback(
-    (forceInstant = false) => {
-      if (!section || !listRef.current) {
-        hasMeasuredRef.current = false;
-        setIndicator(null);
-        return;
-      }
-      const anchor = listRef.current.querySelector<HTMLElement>(`[data-nav-section="${section}"]`);
-      if (!anchor) {
-        hasMeasuredRef.current = false;
-        setIndicator(null);
-        return;
-      }
-      const x = anchor.offsetLeft + UNDERLINE_INSET_PX;
-      const w = Math.max(16, anchor.offsetWidth - UNDERLINE_INSET_PX * 2);
-      const instant = forceInstant || !hasMeasuredRef.current;
-      hasMeasuredRef.current = true;
-      setIndicator((prev) =>
-        prev && prev.x === x && prev.w === w && prev.instant === instant ? prev : { x, w, instant }
-      );
-    },
-    [section]
-  );
-
-  React.useLayoutEffect(() => {
-    measureActive(false);
-  }, [measureActive, locale]);
-
-  React.useEffect(() => {
-    const el = listRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => measureActive(true));
-    ro.observe(el);
-    let cancelled = false;
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      void document.fonts.ready.then(() => {
-        if (!cancelled) measureActive(true);
-      });
-    }
-    return () => {
-      cancelled = true;
-      ro.disconnect();
-    };
-  }, [measureActive]);
-
-  const indicatorVisible = Boolean(indicator);
+  const underlineTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const groupId = React.useId();
 
   return (
-    <nav aria-label={isZh ? "主导航" : "Primary navigation"} className="flex h-full items-stretch">
-      <ul ref={listRef} className="relative flex h-full items-stretch gap-1">
-        {/* Architectural 2px bottom hairline anchored to the active section */}
-        <li
-          aria-hidden="true"
-          role="presentation"
-          className={`pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-[var(--tone-ink)] motion-reduce:transition-opacity ${
-            indicator?.instant
-              ? "transition-opacity duration-[var(--tone-dur-micro)]"
-              : "transition-[translate,width,opacity] duration-[var(--tone-dur-surface),var(--tone-dur-surface),var(--tone-dur-control)] ease-[var(--tone-ease-drawer)]"
-          }`}
-          style={{
-            translate: `${indicator?.x ?? 0}px 0`,
-            width: indicator?.w ?? 0,
-            opacity: indicatorVisible ? 1 : 0,
-          }}
-        />
-
-        {NAV_ITEMS.map((item) => {
-          const active = section === item.id;
-          const label = isZh ? item.labelZh : item.labelEn;
-          return (
-            <li key={item.id} className="flex items-stretch">
-              <Link
-                to={item.to(locale)}
-                data-nav-section={item.id}
-                aria-current={active ? "page" : undefined}
-                className={dockTriggerCls(active)}
-              >
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <LayoutGroup id={`header-dock-${groupId}`}>
+      <nav
+        aria-label={isZh ? "主导航" : "Primary navigation"}
+        className="flex h-full items-stretch"
+      >
+        <ul className="relative flex h-full items-stretch gap-1">
+          {NAV_ITEMS.map((item) => {
+            const active = section === item.id;
+            const label = isZh ? item.labelZh : item.labelEn;
+            return (
+              <li key={item.id} className="flex items-stretch">
+                <Link
+                  to={item.to(locale)}
+                  data-nav-section={item.id}
+                  aria-current={active ? "page" : undefined}
+                  onPointerEnter={() => preloadRouteSection(item.id)}
+                  onFocus={() => preloadRouteSection(item.id)}
+                  className={dockTriggerCls(active)}
+                >
+                  <span className="relative z-10">{label}</span>
+                  {active ? (
+                    <motion.span
+                      layoutId="header-dock-underline"
+                      transition={underlineTransition}
+                      data-nav-underline=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-3.5 bottom-0 left-3.5 h-[2px] rounded-full bg-[var(--tone-ink)]"
+                    />
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </LayoutGroup>
   );
 }
 
@@ -603,11 +561,36 @@ function FooterLangSwitch() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, mode, toggleMode } = useGallery();
   const isZh = locale === "zh";
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const motionMode = useToneMotionMode();
+  const sectionSettleTransition = useToneMotionTransition({
+    duration: TONE_DURATIONS.control,
+    ease: TONE_EASE_OUT,
+  });
+  const { pathname, hash } = useRouterState({
+    select: (state) => ({ pathname: state.location.pathname, hash: state.location.hash }),
+  });
+  const strippedPath = stripLocalePrefix(pathname);
   const section = resolveSection(pathname);
+  const pageBucket = resolvePageBucket(pathname);
   const home = isHomePath(pathname);
-  const isAiPage = stripLocalePrefix(pathname) === "/ai";
+  const isAiPage = strippedPath === "/ai";
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
+  const isFirstRenderRef = React.useRef(true);
+  const prevStrippedPathRef = React.useRef(strippedPath);
+
+  React.useEffect(() => {
+    isFirstRenderRef.current = false;
+    schedulePrimaryRoutePreload();
+  }, []);
+
+  // Reset scroll synchronously before paint on real route switches (preserve scroll on EN <-> 中文 switches and hash jumps).
+  React.useLayoutEffect(() => {
+    if (prevStrippedPathRef.current === strippedPath) return;
+    prevStrippedPathRef.current = strippedPath;
+    if (!hash && typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [strippedPath, hash]);
 
   const [scrolled, setScrolled] = React.useState(false);
   const [commandMounted, setCommandMounted] = React.useState(false);
@@ -808,6 +791,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               to={getLocalizedAiRoute(locale)}
               aria-current={isAiPage ? "page" : undefined}
               data-for-ai-trigger=""
+              onPointerEnter={() => preloadRouteSection("ai")}
+              onFocus={() => preloadRouteSection("ai")}
               className={`tone-focus tone-pressable hidden h-8 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-3.5 text-[14px] font-medium whitespace-nowrap md:inline-flex ${
                 isAiPage
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] hover:bg-[var(--tone-accent-solid-hover)]"
@@ -823,9 +808,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Main Content — Each Route/Shell Owns `.tone-vt-main` (and `.tone-vt-persist-sidebar`) */}
+      {/* Main Content — Calm GPU opacity settle on top-level section change (zero bounding-box warp or sidebar flicker) */}
       <div id="content" className="flex flex-1 flex-col">
-        {children}
+        <motion.div
+          key={pageBucket}
+          initial={isFirstRenderRef.current || motionMode === "instant" ? false : { opacity: 0.4 }}
+          animate={{ opacity: 1 }}
+          transition={sectionSettleTransition}
+          className="flex flex-1 flex-col"
+        >
+          {children}
+        </motion.div>
       </div>
 
       {/* Editorial 4-Column Architectural Footer */}

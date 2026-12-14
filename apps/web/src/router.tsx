@@ -1,5 +1,4 @@
 import { ToneMotionRoot } from "@registry/systems/brands/tone/modules/ui/motion-root";
-import { resolveToneNavDirection } from "@registry/systems/brands/tone/modules/ui/page-transition";
 import {
   createRootRoute,
   createRoute,
@@ -20,21 +19,20 @@ import {
   getLocalizedSystemRoute,
   isSupportedLocale,
 } from "@/lib/locale-url";
+import {
+  loadAboutPage,
+  loadAiPage,
+  loadComponentsPage,
+  loadOverviewPage,
+  loadSystemPage,
+} from "@/routes/route-loaders";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
-const OverviewPage = React.lazy(() =>
-  import("@/routes/overview-page").then((m) => ({ default: m.OverviewPage }))
-);
-const ComponentsPage = React.lazy(() =>
-  import("@/routes/components-page").then((m) => ({ default: m.ComponentsPage }))
-);
-const SystemPage = React.lazy(() =>
-  import("@/routes/system-page").then((m) => ({ default: m.SystemPage }))
-);
-const AboutPage = React.lazy(() =>
-  import("@/routes/about-page").then((m) => ({ default: m.AboutPage }))
-);
-const AiPage = React.lazy(() => import("@/routes/ai-page").then((m) => ({ default: m.AiPage })));
+const OverviewPage = React.lazy(loadOverviewPage);
+const ComponentsPage = React.lazy(loadComponentsPage);
+const SystemPage = React.lazy(loadSystemPage);
+const AboutPage = React.lazy(loadAboutPage);
+const AiPage = React.lazy(loadAiPage);
 
 function SiteMotionRoot({ children }: { children: React.ReactNode }) {
   return <ToneMotionRoot>{children}</ToneMotionRoot>;
@@ -64,38 +62,36 @@ function NotFoundPage() {
   const copy = getGalleryCopy(locale);
   const isZh = locale === "zh";
   return (
-    <AppShell>
-      <main
-        className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
-      >
-        <p className="font-mono text-[length:var(--tone-text-caption)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
-          {copy.notFound.eyebrow}
-        </p>
-        <h1 className="tone-display-heading mt-3 text-[36px] leading-[1.08] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[44px]">
-          {copy.notFound.title}
-        </h1>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-          <Link
-            to={getLocalizedHomeRoute(locale)}
-            className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
-          >
-            {copy.notFound.cta}
-          </Link>
-          <Link
-            to={getLocalizedComponentsRoute(locale)}
-            className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          >
-            {copy.notFound.ctaThemes}
-          </Link>
-          <Link
-            to={getLocalizedSystemRoute(locale)}
-            className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          >
-            {isZh ? "设计系统" : "Design System"}
-          </Link>
-        </div>
-      </main>
-    </AppShell>
+    <main
+      className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
+    >
+      <p className="font-mono text-[length:var(--tone-text-caption)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
+        {copy.notFound.eyebrow}
+      </p>
+      <h1 className="tone-display-heading mt-3 text-[36px] leading-[1.08] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[44px]">
+        {copy.notFound.title}
+      </h1>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+        <Link
+          to={getLocalizedHomeRoute(locale)}
+          className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
+        >
+          {copy.notFound.cta}
+        </Link>
+        <Link
+          to={getLocalizedComponentsRoute(locale)}
+          className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {copy.notFound.ctaThemes}
+        </Link>
+        <Link
+          to={getLocalizedSystemRoute(locale)}
+          className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {isZh ? "设计系统" : "Design System"}
+        </Link>
+      </div>
+    </main>
   );
 }
 
@@ -135,9 +131,11 @@ const rootRoute = createRootRoute({
   component: () => (
     <SiteMotionRoot>
       <GalleryProvider>
-        <React.Suspense fallback={<RouteLoadingFallback />}>
-          <Outlet />
-        </React.Suspense>
+        <AppShell>
+          <React.Suspense fallback={<RouteLoadingFallback />}>
+            <Outlet />
+          </React.Suspense>
+        </AppShell>
       </GalleryProvider>
     </SiteMotionRoot>
   ),
@@ -146,30 +144,18 @@ const rootRoute = createRootRoute({
 
 /**
  * Generates the complete route branch (bare default, /zh, or /en).
- * Using explicit static `/zh` and `/en` parent routes ensures unknown single-segment
- * paths such as `/foundations`, `/showcases`, or `/foobar` fall through cleanly to `NotFoundPage`.
+ * `<AppShell>` lives once at `rootRoute` so `<HeaderDock>` and `<HeaderLangSwitch>`
+ * stay mounted across `/`, `/en/*`, and `/zh/*`, enabling unbroken shared-element
+ * spring animations on every navigation and language switch.
  */
 function createStorefrontBranch<TParent extends AnyRoute>(
   parentRoute: TParent,
-  branchId: "bare" | Locale,
   fixedLang?: Locale
 ) {
   const defaultTargetLang: Locale = fixedLang ?? "en";
 
-  const galleryLayout = createRoute({
-    getParentRoute: () => parentRoute,
-    id: `${branchId}-gallery-layout`,
-    component: () => (
-      <AppShell>
-        <React.Suspense fallback={<RouteLoadingFallback />}>
-          <Outlet />
-        </React.Suspense>
-      </AppShell>
-    ),
-  });
-
   const indexRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
@@ -184,7 +170,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   const componentsRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/components",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
@@ -199,7 +185,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   const componentDetailRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/components/$name",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ params, search }) => {
@@ -217,7 +203,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   const systemRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/system",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
@@ -232,7 +218,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   const systemTopicRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/system/$topic",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ params, search }) => {
@@ -250,7 +236,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   const aboutRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/about",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
@@ -265,7 +251,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   const aiRoute = createRoute({
-    getParentRoute: () => galleryLayout,
+    getParentRoute: () => parentRoute,
     path: "/ai",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ search }) => {
@@ -346,15 +332,13 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   });
 
   return [
-    galleryLayout.addChildren([
-      indexRoute,
-      componentsRoute,
-      componentDetailRoute,
-      systemRoute,
-      systemTopicRoute,
-      aboutRoute,
-      aiRoute,
-    ]),
+    indexRoute,
+    componentsRoute,
+    componentDetailRoute,
+    systemRoute,
+    systemTopicRoute,
+    aboutRoute,
+    aiRoute,
     brandsIndexRoute,
     themesIndexRoute,
     brandDetailRoute,
@@ -376,72 +360,23 @@ const enLocaleRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  ...createStorefrontBranch(rootRoute, "bare"),
-  zhLocaleRoute.addChildren(createStorefrontBranch(zhLocaleRoute, "zh", "zh")),
-  enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, "en", "en")),
+  ...createStorefrontBranch(rootRoute),
+  zhLocaleRoute.addChildren(createStorefrontBranch(zhLocaleRoute, "zh")),
+  enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, "en")),
 ]);
 
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: unknown;
-  activeViewTransition?: { finished?: Promise<void> } | null;
-};
-
-let navTransitionSeq = 0;
-
-function clearNavTransitionDir() {
-  if (typeof document === "undefined") return;
-  delete document.documentElement.dataset.toneNavDir;
-}
-
 /**
- * Guard against legacy View Transitions Level 1 browsers (Safari 18.0-18.1, Chrome 111-124)
- * that support `document.startViewTransition` but NOT `:active-view-transition-type()`.
- * In those browsers, `@tanstack/router-core` bypasses `types()` and runs an unguarded transition,
- * breaking same-route 0ms, `prefers-reduced-motion`, `data-tone-motion="instant"`, and anchored chrome.
+ * Keep `defaultViewTransition: false` at the SPA router level:
+ * - Cross-section routes (`Home` 0-sidebar <-> `Components` 248px-sidebar <-> `System` 260px-sidebar)
+ *   have incompatible layouts; native `document.startViewTransition` both morphs/warps `.tone-vt-main`
+ *   and freezes `<header>` as a static bitmap, swallowing live spring indicator transitions.
+ * - Instead, `<AppShell>` stays mounted at `rootRoute` so header indicators glide natively at 60/120fps,
+ *   while section content resolves cleanly without layout jumping.
  */
-function supportsTypedViewTransitions(): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") return false;
-  const doc = document as DocumentWithViewTransition;
-  if (typeof doc.startViewTransition !== "function") return false;
-  if (!("activeViewTransition" in doc)) return false;
-  return window.CSS?.supports?.("selector(:active-view-transition-type(a))") ?? false;
-}
-
 export const router = createRouter({
   routeTree,
   defaultNotFoundComponent: NotFoundPage,
-  defaultViewTransition: supportsTypedViewTransitions()
-    ? {
-        types: ({ fromLocation, toLocation }) => {
-          if (typeof window === "undefined" || typeof document === "undefined") return false;
-          if (!fromLocation || fromLocation.pathname === toLocation.pathname) return false;
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-          if (document.documentElement.getAttribute("data-tone-motion") === "instant") return false;
-          if (document.documentElement.classList.contains("tone-theme-switching")) return false;
-
-          const dir = resolveToneNavDirection(fromLocation.pathname, toLocation.pathname);
-          const seq = ++navTransitionSeq;
-          document.documentElement.dataset.toneNavDir = dir;
-
-          // Bind cleanup deterministically to the browser's ViewTransition `finished` promise
-          // (no hardcoded setTimeout race with lazy chunks or rapid theme switches).
-          queueMicrotask(() => {
-            const vt = (document as DocumentWithViewTransition).activeViewTransition;
-            if (vt?.finished && typeof vt.finished.finally === "function") {
-              void vt.finished.finally(() => {
-                if (navTransitionSeq === seq) {
-                  clearNavTransitionDir();
-                }
-              });
-            } else if (navTransitionSeq === seq) {
-              clearNavTransitionDir();
-            }
-          });
-
-          return [dir];
-        },
-      }
-    : false,
+  defaultViewTransition: false,
 });
 
 declare module "@tanstack/react-router" {
