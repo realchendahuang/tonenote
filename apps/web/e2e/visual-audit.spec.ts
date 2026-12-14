@@ -20,6 +20,11 @@ const AUDIT_ROUTES = [
   "/en/components/select",
   "/en/components/accordion",
   "/zh/system",
+  "/zh/system/principles",
+  "/zh/system/redlines",
+  "/zh/system/typography",
+  "/zh/system/motion",
+  "/zh/system/charting",
   "/en/system/component-architecture",
   "/zh/system/component-architecture",
 ] as const;
@@ -33,6 +38,8 @@ const MOBILE_SPOT_ROUTES = [
   "/en/components/radio-group",
   "/en/components/input",
   "/zh/system",
+  "/zh/system/redlines",
+  "/zh/system/motion",
   "/en/system/component-architecture",
   "/zh/system/component-architecture",
 ] as const;

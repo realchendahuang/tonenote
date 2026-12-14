@@ -10,21 +10,30 @@ import {
 } from "@/components/system/system-topics";
 import { getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 
-function TopicOverviewCard({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
+function TopicOverviewCard({
+  topic,
+  locale,
+  onPreloadTopic,
+}: {
+  topic: SystemTopic;
+  locale: Locale;
+  onPreloadTopic?: (topic: SystemTopic) => void;
+}) {
   const isZh = locale === "zh";
 
   return (
     <Link
       to={getLocalizedSystemTopicRoute(locale)}
       params={{ topic: topic.slug }}
-      className="tone-focus group flex min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-5 py-4 transition-colors duration-[var(--tone-dur-control)] hover:bg-[var(--tone-bg-subtle)]"
+      onPointerEnter={() => onPreloadTopic?.(topic)}
+      onFocus={() => onPreloadTopic?.(topic)}
+      className="tone-focus tone-pressable tone-press-card group flex min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] px-4 py-3.5 shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-subtle)] transition-[box-shadow,background-color] duration-[var(--tone-dur-control)] hover:shadow-[var(--tone-shadow-card)] hover:ring-[var(--tone-border-strong)]"
     >
       <div className="flex min-w-0 items-center gap-3">
-        <SystemTopicIcon
-          name={topic.iconName}
-          className="size-[17px] shrink-0 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-control)] group-hover:text-[var(--tone-ink)]"
-        />
-        <h3 className="truncate text-[14.5px] font-medium tracking-[-0.012em] text-[var(--tone-ink)]">
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-control)] group-hover:bg-[var(--tone-bg-stage)] group-hover:text-[var(--tone-ink)]">
+          <SystemTopicIcon name={topic.iconName} className="size-4 shrink-0" />
+        </span>
+        <h3 className="truncate text-[14.5px] font-medium text-[var(--tone-ink)]">
           {isZh ? topic.titleZh : topic.titleEn}
         </h3>
       </div>
@@ -38,48 +47,73 @@ function TopicOverviewCard({ topic, locale }: { topic: SystemTopic; locale: Loca
   );
 }
 
-export function SystemOverview({ locale }: { locale: Locale }): React.ReactElement {
+export function SystemOverview({
+  locale,
+  onPreloadTopic,
+}: {
+  locale: Locale;
+  onPreloadTopic?: (topic: SystemTopic) => void;
+}): React.ReactElement {
   const isZh = locale === "zh";
 
   return (
-    <div className="min-w-0 space-y-12">
-      <header className="space-y-4">
-        <h1 className="tone-display-heading text-[32px] leading-[1.12] tracking-[-0.026em] text-[var(--tone-ink)] sm:text-[40px]">
+    <div className="min-w-0 space-y-11">
+      <header className="space-y-5">
+        <h1 className="tone-display-heading text-[32px] leading-[1.12] text-[var(--tone-ink)] sm:text-[40px]">
           {isZh ? "设计系统" : "Design System"}
         </h1>
 
         <nav
           aria-label={isZh ? "分组跳转" : "Jump to group"}
-          className="flex flex-wrap items-center gap-x-5 gap-y-2"
+          className="flex flex-wrap items-center gap-2"
         >
-          {SYSTEM_GROUPS.map((group) => (
-            <a
-              key={group.id}
-              href={`#group-${group.id}`}
-              className="tone-focus rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-            >
-              {isZh ? group.titleZh : group.titleEn}
-            </a>
-          ))}
+          {SYSTEM_GROUPS.map((group) => {
+            const count = getTopicsByGroup(group.id).length;
+            return (
+              <a
+                key={group.id}
+                href={`#group-${group.id}`}
+                className="tone-focus tone-pressable inline-flex h-8 items-center gap-2 rounded-full bg-[var(--tone-bg-surface)] px-3.5 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-subtle)] transition-[color,box-shadow,background-color] duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:ring-[var(--tone-border-strong)]"
+              >
+                <span>{isZh ? group.titleZh : group.titleEn}</span>
+                <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
+                  {count}
+                </span>
+              </a>
+            );
+          })}
         </nav>
       </header>
 
-      <div className="space-y-12">
-        {SYSTEM_GROUPS.map((group) => {
+      <div className="divide-y divide-[var(--tone-border-subtle)]">
+        {SYSTEM_GROUPS.map((group, idx) => {
           const topics = getTopicsByGroup(group.id);
           return (
             <section
               key={group.id}
               id={`group-${group.id}`}
-              className="min-w-0 scroll-mt-24 space-y-4"
+              className={[
+                "min-w-0 scroll-mt-24 space-y-4",
+                idx === 0 ? "pb-9" : "py-9 last:pb-0",
+              ].join(" ")}
             >
-              <h2 className="text-[18px] font-semibold tracking-[-0.016em] text-[var(--tone-ink)]">
-                {isZh ? group.titleZh : group.titleEn}
-              </h2>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[17px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {isZh ? group.titleZh : group.titleEn}
+                </h2>
+                <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                  {String(topics.length).padStart(2, "0")}
+                </span>
+              </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {topics.map((topic) => (
-                  <TopicOverviewCard key={topic.slug} topic={topic} locale={locale} />
+                  <TopicOverviewCard
+                    key={topic.slug}
+                    topic={topic}
+                    locale={locale}
+                    onPreloadTopic={onPreloadTopic}
+                  />
                 ))}
               </div>
             </section>

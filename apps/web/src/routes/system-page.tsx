@@ -218,7 +218,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   if (!topicSlug) {
     return (
       <SystemShell onPreloadTopic={preloadSystemTopic}>
-        <SystemOverview locale={locale} />
+        <SystemOverview locale={locale} onPreloadTopic={preloadSystemTopic} />
       </SystemShell>
     );
   }

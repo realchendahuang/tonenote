@@ -42,7 +42,6 @@ import {
   Share2,
   Trash2,
   Undo2,
-  UploadCloud,
   X,
 } from "lucide-react";
 import * as React from "react";
@@ -56,14 +55,6 @@ import {
 /* ==========================================================================
  * 29 · Settings & Preferences (设置与偏好)
  * ========================================================================== */
-
-function formatNowClock(): string {
-  const d = new Date();
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  const ss = String(d.getSeconds()).padStart(2, "0");
-  return `${hh}:${mm}:${ss}`;
-}
 
 function SettingsTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
@@ -103,7 +94,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
 
   const emitInstantSaved = () => {
     if (instantTimer.current) window.clearTimeout(instantTimer.current);
-    setInstantSavedAt(formatNowClock());
+    setInstantSavedAt(isZh ? "刚刚" : "Just now");
     instantTimer.current = window.setTimeout(() => setInstantSavedAt(null), 3200);
   };
 
@@ -113,7 +104,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
     saveTimer.current = window.setTimeout(() => {
       setCommitted(draft);
       setSavingExplicit(false);
-      setExplicitReceipt(formatNowClock());
+      setExplicitReceipt(isZh ? "刚刚" : "Just now");
     }, 650);
   };
 
@@ -605,13 +596,30 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
 
             {!destroyed ? (
               unlockMode === "type" ? (
-                <div className="space-y-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3.5">
+                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3.5">
+                  <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-secondary)]">
+                    <span>
+                      {isZh
+                        ? `输入 ${WORKSPACE_TARGET_NAME} 以确认删除`
+                        : `Type ${WORKSPACE_TARGET_NAME} to confirm`}
+                    </span>
+                    {exactMatch ? (
+                      <span className="font-medium text-[var(--tone-success-ink)]">
+                        {isZh ? "名称已匹配" : "Matched"}
+                      </span>
+                    ) : null}
+                  </div>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <div className="min-w-0 flex-1">
                       <ToneInput
                         value={typedName}
                         locale={locale}
                         placeholder={WORKSPACE_TARGET_NAME}
+                        aria-label={
+                          isZh
+                            ? `输入 ${WORKSPACE_TARGET_NAME} 以确认删除`
+                            : `Type ${WORKSPACE_TARGET_NAME} to confirm`
+                        }
                         onChange={(e) => setTypedName(e.target.value)}
                       />
                     </div>
@@ -1004,15 +1012,19 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
 
   const handleRoleChange = (id: string, nextRole: MemberRole) => {
     const target = members.find((m) => m.id === id);
-    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, role: nextRole } : m)));
-    if (target) {
-      const roleLabel = roleOptions.find((r) => r.value === nextRole)?.label ?? nextRole;
-      setRoleReceipt(
-        isZh
-          ? `已将 ${target.nameZh} 的权限更新为「${roleLabel}」`
-          : `Updated ${target.nameEn} to ${roleLabel}`
-      );
+    if (!target) return;
+    const adminCount = members.filter((m) => m.role === "admin").length;
+    if (target.role === "admin" && nextRole !== "admin" && adminCount <= 1) {
+      setRoleReceipt(isZh ? "至少保留一位工作区管理员" : "Keep at least one workspace admin");
+      return;
     }
+    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, role: nextRole } : m)));
+    const roleLabel = roleOptions.find((r) => r.value === nextRole)?.label ?? nextRole;
+    setRoleReceipt(
+      isZh
+        ? `已将 ${target.nameZh} 的权限更新为「${roleLabel}」`
+        : `Updated ${target.nameEn} to ${roleLabel}`
+    );
   };
 
   const startExportJob = () => {
@@ -1065,22 +1077,42 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
   ];
 
   const onlineCount = members.filter((m) => m.status === "online").length;
+  const awayCount = members.length - onlineCount;
+
+  const resetCollaboration = () => {
+    if (fileTimer.current) window.clearInterval(fileTimer.current);
+    setMembers([...INITIAL_MEMBERS]);
+    setLinkAccess("viewer");
+    setShareOpen(false);
+    setRoleReceipt(null);
+    setFileState("ready");
+    setFilePct(100);
+    setDownloadCount(0);
+  };
 
   return (
     <div className="min-w-0 space-y-5">
+      <SystemControlBar>
+        <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
+          {isZh
+            ? `${onlineCount} 人在线 · ${awayCount} 人离开`
+            : `${onlineCount} online · ${awayCount} away`}
+        </span>
+        <ToneButton size="xs" variant="outline" onClick={resetCollaboration}>
+          <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          <span>{isZh ? "恢复初始状态" : "Reset"}</span>
+        </ToneButton>
+      </SystemControlBar>
+
       <SystemStageFrame
         id="collaboration-workspace"
         tocLabel={isZh ? "多人在线与权限协作" : "Presence & role collaboration"}
         actions={
           roleReceipt ? (
-            <ToneBadge variant="soft" tone="success">
+            <ToneBadge variant="soft" tone="neutral">
               {roleReceipt}
             </ToneBadge>
-          ) : (
-            <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-              {isZh ? `${onlineCount} 人在线` : `${onlineCount} online`}
-            </span>
-          )
+          ) : null
         }
       >
         <div className="space-y-4">
@@ -1095,10 +1127,10 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                   {isZh ? "实时同步" : "Live"}
                 </ToneBadge>
               </div>
-              <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
+              <div className="tone-tabular mt-0.5 text-[13.5px] text-[var(--tone-ink-muted)]">
                 {isZh
-                  ? `${onlineCount} 人正在查看 · 1 人离开`
-                  : `${onlineCount} editing now · 1 away`}
+                  ? `${onlineCount} 人正在查看 · ${awayCount} 人离开`
+                  : `${onlineCount} editing now · ${awayCount} away`}
               </div>
             </div>
 
@@ -1109,14 +1141,15 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                   <div
                     key={m.id}
                     className="rounded-full ring-2 ring-[var(--tone-bg-surface)]"
-                    title={`${isZh ? m.nameZh : m.nameEn} (${m.status})`}
+                    title={
+                      isZh
+                        ? `${m.nameZh}（${m.status === "online" ? "在线" : "离开"}）`
+                        : `${m.nameEn} (${m.status === "online" ? "Online" : "Away"})`
+                    }
                   >
                     <ToneAvatar name={isZh ? m.nameZh : m.nameEn} size="sm" status={m.status} />
                   </div>
                 ))}
-                <span className="tone-tabular inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--tone-bg-subtle)] text-[13px] font-medium text-[var(--tone-ink-muted)] ring-2 ring-[var(--tone-bg-surface)]">
-                  +2
-                </span>
               </div>
 
               {/* Share Popover with Role + Copy Link */}
@@ -1278,8 +1311,8 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                     <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
                       {fileState === "exporting"
                         ? isZh
-                          ? `正在导出 ${filePct}% · 预计剩余 2s`
-                          : `Exporting ${filePct}% · ~2s left`
+                          ? "正在生成跨端资源包…"
+                          : "Packaging cross-platform assets…"
                         : "ZIP · 4.8 MB · SVG / DTCG / SwiftUI"}
                     </div>
                   </div>
@@ -1288,7 +1321,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                 {fileState === "exporting" ? (
                   <ToneProgress value={filePct} tone="accent" size="sm" />
                 ) : (
-                  <div className="flex items-center gap-1.5 text-[14px] text-[var(--tone-success-ink)]">
+                  <div className="flex items-center gap-1.5 text-[13.5px] text-[var(--tone-success-ink)]">
                     <CheckCircle2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>
                       {downloadCount > 0
@@ -1319,7 +1352,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                       <span>{isZh ? "下载归档" : "Download"}</span>
                     </ToneButton>
                     <ToneButton size="xs" variant="outline" onClick={startExportJob}>
-                      <UploadCloud size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                      <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       <span>{isZh ? "重新打包" : "Rebuild"}</span>
                     </ToneButton>
                   </>
@@ -1475,7 +1508,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
         id="generative-ai-stream"
         tocLabel={isZh ? "生成式 AI 流式与审阅" : "Generative AI stream & review"}
       >
-        <div className="mx-auto max-w-2xl space-y-3.5">
+        <div className="space-y-3.5">
           {/* AI Trigger Header + Shimmer while Thinking */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -1498,7 +1531,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
           {/* 1. Collapsible Reasoning / Thinking Panel */}
           <ToneReasoningPanel
             status={phase === "thinking" ? "thinking" : "done"}
-            durationSec={1.4}
+            durationSec={phase === "thinking" ? undefined : 1.4}
             open={reasoningOpen}
             onOpenChange={setReasoningOpen}
             locale={locale}
@@ -1506,13 +1539,13 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
               isZh
                 ? [
                     "读取 registry/systems/brands/tone/tokens.css 暗色语义段",
-                    "核算 --tone-ai-ink 在 #111110 与 #151514 表面的对比度",
-                    "只提亮到 6.4:1，保持色相不变、不偏霓虹紫",
+                    "核算 --tone-ai-ink 在深色画布与卡片表面的对比度",
+                    "仅提亮墨迹到 6.4:1，保持克制紫靛色相不变",
                   ]
                 : [
                     "Read dark-mode semantic block in registry/systems/brands/tone/tokens.css",
-                    "Compute --tone-ai-ink contrast ratio over #111110 and #151514",
-                    "Lift lightness to 6.4:1 while locking indigo hue against neon drift",
+                    "Compute --tone-ai-ink contrast over dark canvas and card surfaces",
+                    "Lift lightness to 6.4:1 while locking calm indigo hue",
                   ]
             }
           />
@@ -1525,7 +1558,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
               title={isZh ? "校验暗色模式语义对比度" : "Audit dark-mode semantic contrast"}
               status={phase === "tool" ? "running" : "success"}
               durationMs={phase === "tool" ? undefined : 340}
-              command="tone audit --target tokens.css --mode dark --wcag aa"
+              command="npx @tonenote/cli audit registry/systems/brands/tone/tokens.css --mode dark"
               logs={
                 phase === "tool"
                   ? ["[1/2] scanning semantic tokens..."]
@@ -1568,15 +1601,19 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                   <span>tokens.css · L794</span>
                   <span className="tone-tabular">−1 / +1</span>
                 </div>
-                <pre className="tone-scrollbar overflow-x-auto p-3 font-mono text-[13px] leading-6">
+                <div
+                  role="region"
+                  aria-label={isZh ? "代码变更对比" : "Code diff preview"}
+                  className="tone-scrollbar overflow-x-auto p-3 font-mono text-[13px] leading-6 whitespace-pre"
+                >
                   {DIFF_LINES.map((line, i) => (
                     <div
-                      key={i}
+                      key={`${line.kind}-${i}`}
                       className={
                         line.kind === "add"
-                          ? "rounded-[3px] bg-[var(--tone-success-soft)] px-2 text-[var(--tone-success-ink)]"
+                          ? "rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-2 text-[var(--tone-success-ink)]"
                           : line.kind === "del"
-                            ? "rounded-[3px] bg-[var(--tone-danger-soft)] px-2 text-[var(--tone-danger-ink)]"
+                            ? "rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-2 text-[var(--tone-danger-ink)]"
                             : "px-2 text-[var(--tone-ink-muted)]"
                       }
                     >
@@ -1584,7 +1621,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
                       {line.text}
                     </div>
                   ))}
-                </pre>
+                </div>
               </div>
 
               <ToneApprovalCard

@@ -282,6 +282,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
   const [autoSync, setAutoSync] = React.useState(true);
   const [cjkGuard, setCjkGuard] = React.useState(true);
   const [cssCopied, setCssCopied] = React.useState(false);
+  const [stageNotice, setStageNotice] = React.useState<string | null>(null);
 
   const derived = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
@@ -684,19 +685,55 @@ function TokensTopic({ locale }: { locale: Locale }) {
                 />
                 <ToneProgress value={rollout} tone="accent" />
 
-                <div className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
-                  <ToneButton variant="primary" size="sm">
-                    {isZh ? "保存更改" : "Save changes"}
-                  </ToneButton>
-                  <ToneButton variant="accent" size="sm">
-                    {isZh ? "应用主题" : "Apply theme"}
-                  </ToneButton>
-                  <ToneButton variant="soft-accent" size="sm">
-                    {isZh ? "复制链接" : "Copy link"}
-                  </ToneButton>
-                  <ToneButton variant="secondary" size="sm">
-                    {isZh ? "预览" : "Preview"}
-                  </ToneButton>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ToneButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() =>
+                        setStageNotice(isZh ? "已保存工作区配置" : "Workspace settings saved")
+                      }
+                    >
+                      {isZh ? "保存更改" : "Save changes"}
+                    </ToneButton>
+                    <ToneButton
+                      variant="accent"
+                      size="sm"
+                      onClick={() =>
+                        setStageNotice(
+                          isZh
+                            ? `已应用 ${derived.presetId ?? derived.accentHex.toUpperCase()}`
+                            : `Applied ${derived.presetId ?? derived.accentHex.toUpperCase()}`
+                        )
+                      }
+                    >
+                      {isZh ? "应用主题" : "Apply theme"}
+                    </ToneButton>
+                    <ToneButton
+                      variant="soft-accent"
+                      size="sm"
+                      onClick={() => {
+                        copy("theme-url", themeUrl);
+                        setStageNotice(isZh ? "已复制主题链接" : "Theme URL copied");
+                      }}
+                    >
+                      {isZh ? "复制链接" : "Copy link"}
+                    </ToneButton>
+                    <ToneButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        setStageNotice(
+                          isZh ? `当前发布进度 ${rollout}%` : `Previewing ${rollout}% rollout`
+                        )
+                      }
+                    >
+                      {isZh ? "预览" : "Preview"}
+                    </ToneButton>
+                  </div>
+                  {stageNotice ? (
+                    <span className="text-[13px] text-[var(--tone-ink-muted)]">{stageNotice}</span>
+                  ) : null}
                 </div>
               </ToneCardContent>
             </ToneCard>
@@ -1052,17 +1089,31 @@ function ColorTopic({ locale }: { locale: Locale }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                    {isZh ? "状态提示与按钮" : "Status messages & buttons"}
+                    {selectedNav === "tokens"
+                      ? isZh
+                        ? "状态提示与按钮"
+                        : "Status messages & buttons"
+                      : selectedNav === "audit"
+                        ? isZh
+                          ? "WCAG 2.1 AA 对比度校准"
+                          : "WCAG 2.1 AA contrast check"
+                        : isZh
+                          ? "多端色板同步导出"
+                          : "Cross-platform palette export"}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <ToneButton variant="secondary" size="xs">
+                  <ToneButton
+                    variant="secondary"
+                    size="xs"
+                    onClick={() => setSelectedNav("tokens")}
+                  >
                     {isZh ? "次要" : "Secondary"}
                   </ToneButton>
-                  <ToneButton variant="primary" size="xs">
+                  <ToneButton variant="primary" size="xs" onClick={() => setSelectedNav("audit")}>
                     {isZh ? "主要" : "Primary"}
                   </ToneButton>
-                  <ToneButton variant="accent" size="xs">
+                  <ToneButton variant="accent" size="xs" onClick={() => setSelectedNav("exports")}>
                     {isZh ? "强调" : "Accent"}
                   </ToneButton>
                 </div>
@@ -1252,6 +1303,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                       key={layer.token}
                       type="button"
                       onMouseEnter={() => setActiveSurfaceLayer(layer.token)}
+                      onFocus={() => setActiveSurfaceLayer(layer.token)}
                       onClick={() => copy(layer.token, resolvedColors[layer.token] || layer.token)}
                       className={[
                         "tone-focus cursor-pointer rounded-[var(--tone-radius-md)] px-2.5 py-2 text-left ring-1 transition-colors",
@@ -1576,7 +1628,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-bg (dark)",
       value: "#111110",
-      note: isZh ? "暖黑画布底色（禁用纯黑 #000）" : "Warm obsidian ground (never #000)",
+      note: isZh ? "校准暖黑画布底色" : "Calibrated warm obsidian ground",
       swatch: "#111110",
     },
     {
@@ -1734,8 +1786,12 @@ const FINANCIAL_SCENARIOS = [
 function TypographyTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [fontScale, setFontScale] = React.useState<FontSizePreset>("15");
-  const [tabularOn, setTabularOn] = React.useState(true);
+  const [currency, setCurrency] = React.useState<"CNY" | "USD">(() => (isZh ? "CNY" : "USD"));
   const [scenarioIdx, setScenarioIdx] = React.useState(0);
+
+  React.useEffect(() => {
+    setCurrency(isZh ? "CNY" : "USD");
+  }, [isZh]);
 
   const rows = FINANCIAL_SCENARIOS[scenarioIdx];
   const basePx = Number(fontScale);
@@ -1850,11 +1906,17 @@ function TypographyTopic({ locale }: { locale: Locale }) {
             ]}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <ToneSwitch
-            checked={tabularOn}
-            onCheckedChange={setTabularOn}
-            label={isZh ? "等宽数字" : "Tabular figures"}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ToneSegmentedControl
+            ariaLabel={isZh ? "金额币种" : "Currency format"}
+            size="sm"
+            surface="default"
+            value={currency}
+            onChange={setCurrency}
+            options={[
+              { value: "CNY", label: "¥ CNY" },
+              { value: "USD", label: "$ USD" },
+            ]}
           />
           <ToneButton
             variant="outline"
@@ -2072,16 +2134,16 @@ function TypographyTopic({ locale }: { locale: Locale }) {
               </div>
             </div>
 
-            {/* Right: Financial Metrics Table (tabular-nums ON vs OFF) + 400/500/600 Weight Ladder */}
+            {/* Right: Financial Metrics Table (tabular-nums) + 400/500/600 Weight Ladder */}
             <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-6">
               {/* Financial Metrics Table */}
               <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-2.5">
                   <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                    {isZh ? "金额对齐" : "Number alignment"}
+                    {isZh ? "等宽金额对齐" : "Tabular number alignment"}
                   </span>
-                  <span className="text-[14px] text-[var(--tone-ink-muted)]">
-                    {tabularOn ? (isZh ? "已等宽对齐" : "Aligned") : isZh ? "未对齐" : "Misaligned"}
+                  <span className="font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                    tabular-nums · U+2212
                   </span>
                 </div>
 
@@ -2096,30 +2158,15 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         {isZh ? row.metricZh : row.metricEn}
                       </span>
                       <div className="flex shrink-0 items-center gap-3">
-                        <span
-                          style={{
-                            fontVariantNumeric: tabularOn ? "tabular-nums" : "proportional-nums",
-                            fontFamily: tabularOn ? "var(--tone-font-sans)" : "Georgia, sans-serif",
-                          }}
-                          className={[
-                            "border-r border-dashed pr-2 text-right font-medium text-[var(--tone-ink)]",
-                            tabularOn
-                              ? "border-[var(--tone-border)]"
-                              : "border-[var(--tone-danger)]",
-                          ].join(" ")}
-                        >
+                        <span className="tone-tabular border-r border-dashed border-[var(--tone-border-strong)] pr-2.5 text-right font-medium text-[var(--tone-ink)]">
                           {formatToneNumber(row.val, {
                             locale,
-                            currency: isZh ? "CNY" : "USD",
+                            currency,
                           })}
                         </span>
                         <span
-                          style={{
-                            fontVariantNumeric: tabularOn ? "tabular-nums" : "proportional-nums",
-                            fontFamily: tabularOn ? "var(--tone-font-sans)" : "Georgia, sans-serif",
-                          }}
                           className={[
-                            "w-16 text-right text-[length:var(--tone-text-sm)] font-medium",
+                            "tone-tabular min-w-[4.25rem] text-right text-[length:var(--tone-text-sm)] font-medium",
                             row.val < 0
                               ? "text-[var(--tone-danger-ink)]"
                               : "text-[var(--tone-success-ink)]",
@@ -2177,12 +2224,8 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         fontSize: `var(${w.sizeVar})`,
                         letterSpacing:
                           w.weight === 600
-                            ? isZh
-                              ? "-0.004em"
-                              : "-0.024em"
-                            : isZh
-                              ? "0.01em"
-                              : "0em",
+                            ? "var(--tone-tracking-heading)"
+                            : "var(--tone-tracking-body)",
                       }}
                       className="truncate text-[var(--tone-ink)]"
                     >
@@ -2293,6 +2336,8 @@ function LayoutTopic({ locale }: { locale: Locale }) {
   const { copiedKey, copy } = useCopyToken();
   const [bp, setBp] = React.useState<BreakpointKey>("lg");
   const [showGuides, setShowGuides] = React.useState(true);
+  const [domainValue, setDomainValue] = React.useState("tonenote.chendahuang.com");
+  const [domainSaved, setDomainSaved] = React.useState(false);
   const meta = BREAKPOINT_META[bp];
 
   const tokens: readonly SystemTokenItem[] = [
@@ -2411,23 +2456,31 @@ function LayoutTopic({ locale }: { locale: Locale }) {
                   meta.cardCols === 1
                     ? "grid-cols-1"
                     : meta.cardCols === 2
-                      ? "grid-cols-2"
+                      ? "grid-cols-1 sm:grid-cols-2"
                       : "grid-cols-1 sm:grid-cols-3",
                 ].join(" ")}
               >
                 {[
-                  { id: "01", titleZh: "卡片面板", titleEn: "Card Panel", metric: "20px pad" },
+                  {
+                    id: "01",
+                    titleZh: "卡片内边距",
+                    titleEn: "Card Padding",
+                    metric: "20px",
+                    guidePx: 20,
+                  },
                   {
                     id: "02",
                     titleZh: "栅格栏距",
                     titleEn: "Grid Gutter",
                     metric: `${meta.gutter}px`,
+                    guidePx: meta.gutter,
                   },
                   {
                     id: "03",
                     titleZh: "页边距",
                     titleEn: "Page Margin",
                     metric: `${meta.margin}px`,
+                    guidePx: meta.margin,
                   },
                 ].map((card) => (
                   <div
@@ -2438,7 +2491,7 @@ function LayoutTopic({ locale }: { locale: Locale }) {
                       <span className="text-[14px] font-medium text-[var(--tone-ink)]">
                         {isZh ? card.titleZh : card.titleEn}
                       </span>
-                      {showGuides ? <SpacingGuideBadge px={20} /> : null}
+                      {showGuides ? <SpacingGuideBadge px={card.guidePx} /> : null}
                     </div>
                     <div className="tone-tabular mt-2 text-[13px] text-[var(--tone-ink-muted)]">
                       {card.metric}
@@ -2472,15 +2525,25 @@ function LayoutTopic({ locale }: { locale: Locale }) {
                     <ToneInput
                       locale={locale}
                       size="sm"
-                      readOnly
-                      value="tonenote.chendahuang.com"
+                      value={domainValue}
+                      onChange={(e) => {
+                        setDomainValue(e.target.value);
+                        setDomainSaved(false);
+                      }}
                       aria-label={isZh ? "域名示例" : "Domain sample"}
                     />
-                    <div className="flex items-center gap-1.5">
-                      <ToneButton variant="primary" size="xs">
-                        {isZh ? "保存" : "Save"}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <ToneButton variant="primary" size="xs" onClick={() => setDomainSaved(true)}>
+                        {domainSaved ? (isZh ? "已保存" : "Saved") : isZh ? "保存" : "Save"}
                       </ToneButton>
-                      <ToneButton variant="secondary" size="xs">
+                      <ToneButton
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => {
+                          setDomainValue("tonenote.chendahuang.com");
+                          setDomainSaved(false);
+                        }}
+                      >
                         {isZh ? "重置" : "Reset"}
                       </ToneButton>
                       {showGuides ? <SpacingGuideBadge px={6} /> : null}
@@ -2640,6 +2703,7 @@ function DensityTopic({ locale }: { locale: Locale }) {
   const [selectedId, setSelectedId] = React.useState<string>("TN-201");
   const [emailNotify, setEmailNotify] = React.useState(true);
   const [webhookUrl, setWebhookUrl] = React.useState("https://api.tonenote.dev/hooks");
+  const [densitySaved, setDensitySaved] = React.useState(false);
 
   const spec = DENSITY_SPECS[density];
 
@@ -2763,8 +2827,13 @@ function DensityTopic({ locale }: { locale: Locale }) {
               <div className="min-w-0 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-7">
                 <div className="divide-y divide-[var(--tone-border-subtle)]">
                   {visibleRows.length === 0 ? (
-                    <div className="px-4 py-6 text-center text-[14px] text-[var(--tone-ink-muted)]">
-                      {isZh ? "无匹配记录" : "No matching entries"}
+                    <div className="flex flex-col items-center gap-2.5 px-4 py-8 text-center">
+                      <span className="text-[14px] text-[var(--tone-ink-muted)]">
+                        {isZh ? "无匹配记录" : "No matching entries"}
+                      </span>
+                      <ToneButton size="xs" variant="outline" onClick={() => setFilterText("")}>
+                        {isZh ? "清除筛选" : "Clear filter"}
+                      </ToneButton>
                     </div>
                   ) : (
                     visibleRows.map((row) => {
@@ -2834,8 +2903,25 @@ function DensityTopic({ locale }: { locale: Locale }) {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--tone-border-subtle)] pt-3">
-                  <ToneButton variant="outline">{isZh ? "取消" : "Cancel"}</ToneButton>
-                  <ToneButton variant="primary">{isZh ? "保存变更" : "Save Changes"}</ToneButton>
+                  <ToneButton
+                    variant="outline"
+                    onClick={() => {
+                      setWebhookUrl("https://api.tonenote.dev/hooks");
+                      setEmailNotify(true);
+                      setDensitySaved(false);
+                    }}
+                  >
+                    {isZh ? "重置" : "Reset"}
+                  </ToneButton>
+                  <ToneButton variant="primary" onClick={() => setDensitySaved(true)}>
+                    {densitySaved
+                      ? isZh
+                        ? "已保存"
+                        : "Saved"
+                      : isZh
+                        ? "保存变更"
+                        : "Save Changes"}
+                  </ToneButton>
                 </div>
               </div>
             </div>

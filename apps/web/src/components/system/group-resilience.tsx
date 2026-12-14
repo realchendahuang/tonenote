@@ -30,15 +30,12 @@ import {
   Clock,
   Code2,
   Copy,
-  Cpu,
   ExternalLink,
   Eye,
   EyeOff,
   FileCode2,
-  Globe,
   Keyboard,
   KeyRound,
-  Layers,
   Lock,
   Printer,
   RefreshCw,
@@ -46,10 +43,8 @@ import {
   Shield,
   ShieldCheck,
   SlidersHorizontal,
-  Smartphone,
   Terminal,
   WifiOff,
-  X,
 } from "lucide-react";
 import * as React from "react";
 import {
@@ -307,7 +302,6 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                 onClick={triggerSync}
                 disabled={syncing}
                 aria-busy={syncing}
-                className={reducedMotion ? "!transform-none !transition-none" : undefined}
               >
                 <RefreshCw
                   size={14}
@@ -372,7 +366,10 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
                       : "bg-[var(--tone-bg-subtle)]",
                 ].join(" ")}
               >
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)]">
+                    {isZh ? "ARIA 实时播报" : "ARIA live announcements"}
+                  </span>
                   <div className="flex flex-wrap items-center gap-2">
                     <ToneButton
                       variant="outline"
@@ -697,10 +694,10 @@ const REPORT_ROWS = [
   },
   {
     id: "r3",
-    zh: "对比度不达标项",
-    en: "Contrast issues",
-    value: 0,
-    delta: -1,
+    zh: "平均响应耗时 (ms)",
+    en: "Median response (ms)",
+    value: 39,
+    delta: -0.184,
   },
 ] as const;
 
@@ -708,6 +705,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [viewMode, setViewMode] = React.useState<ResilienceViewMode>("screen");
   const [queuedEdits, setQueuedEdits] = React.useState(2);
+  const [syncedNotice, setSyncedNotice] = React.useState<string | null>(null);
   const [retrying, setRetrying] = React.useState(false);
   const [retryAttempts, setRetryAttempts] = React.useState(0);
   const retryTimerRef = React.useRef<number | null>(null);
@@ -730,8 +728,15 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
   const handleModeChange = (next: ResilienceViewMode) => {
     setViewMode(next);
     if (next === "screen" && queuedEdits > 0) {
-      // Simulate clean flush on reconnect
+      const flushed = queuedEdits;
       setQueuedEdits(0);
+      setSyncedNotice(
+        isZh
+          ? `网络已恢复，自动同步了 ${flushed} 条本地批注`
+          : `Back online — synced ${flushed} local edits`
+      );
+    } else if (next !== "screen") {
+      setSyncedNotice(null);
     }
   };
 
@@ -848,6 +853,11 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
               </div>
             </ToneGlass>
           )}
+
+          {/* Reconnect Synced Confirmation */}
+          {!isOffline && !isPrint && syncedNotice ? (
+            <ToneAlert locale={locale} tone="success" title={syncedNotice} />
+          ) : null}
 
           {/* Offline Degradation Banner */}
           {isOffline && (
@@ -1064,7 +1074,6 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
     setCrashDiag(false);
     setAiContext(false);
     setWebhookSync(false);
-    setKeyRevealed(false);
   };
 
   const tokens: SystemTokenItem[] = [
@@ -1208,14 +1217,21 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
               <ToneButton
                 variant="ghost"
                 size="xs"
+                aria-pressed={phoneHolding}
                 onPointerDown={() => setPhoneHolding(true)}
                 onPointerUp={() => setPhoneHolding(false)}
                 onPointerLeave={() => setPhoneHolding(false)}
                 onPointerCancel={() => setPhoneHolding(false)}
+                onBlur={() => setPhoneHolding(false)}
                 onKeyDown={(e) => {
-                  if (e.key === " " || e.key === "Enter") setPhoneHolding(true);
+                  if (!e.repeat && (e.key === " " || e.key === "Enter")) {
+                    e.preventDefault();
+                    setPhoneHolding(true);
+                  }
                 }}
-                onKeyUp={() => setPhoneHolding(false)}
+                onKeyUp={(e) => {
+                  if (e.key === " " || e.key === "Enter") setPhoneHolding(false);
+                }}
               >
                 <Eye size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 <span>{isZh ? "按住查看" : "Hold to reveal"}</span>
@@ -1552,20 +1568,6 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
 
   const current = PLATFORM_SPECS.find((p) => p.id === activeId) ?? PLATFORM_SPECS[0];
 
-  const platformIcon = (id: PlatformId) => {
-    switch (id) {
-      case "web":
-        return <Globe size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />;
-      case "ios":
-      case "android":
-        return <Smartphone size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />;
-      case "miniprogram":
-        return <Layers size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />;
-      case "dtcg-mcp":
-        return <Cpu size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />;
-    }
-  };
-
   const tokens: SystemTokenItem[] = [
     {
       token: "/r/tone/native/ToneTokens.swift",
@@ -1608,32 +1610,18 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-6">
       <SystemControlBar>
-        <div
-          className="flex flex-1 flex-wrap items-center gap-1.5"
-          role="tablist"
-          aria-label={isZh ? "选择目标平台" : "Select target platform"}
-        >
-          {PLATFORM_SPECS.map((spec) => {
-            const active = spec.id === activeId;
-            return (
-              <button
-                key={spec.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveId(spec.id)}
-                className={[
-                  "tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-3 py-1.5 text-[13.5px] font-medium transition-colors",
-                  active
-                    ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
-                    : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                {platformIcon(spec.id)}
-                <span>{isZh ? spec.tabZh : spec.tabEn}</span>
-              </button>
-            );
-          })}
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <ToneSegmentedControl
+            ariaLabel={isZh ? "选择目标平台" : "Select target platform"}
+            size="sm"
+            surface="default"
+            value={activeId}
+            onChange={(val) => setActiveId(val as PlatformId)}
+            options={PLATFORM_SPECS.map((spec) => ({
+              value: spec.id,
+              label: isZh ? spec.tabZh : spec.tabEn,
+            }))}
+          />
         </div>
       </SystemControlBar>
 
@@ -1885,8 +1873,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
     tag: string;
     href: string | null;
     variant: string | null;
-    size: string | null;
-  }>({ tag: "A", href: "#polymorphism", variant: "outline", size: "sm" });
+  }>({ tag: "A", href: "#polymorphism", variant: "outline" });
 
   React.useLayoutEffect(() => {
     const el = polymorphRef.current;
@@ -1895,7 +1882,6 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
       tag: el.tagName,
       href: el.getAttribute("href"),
       variant: el.getAttribute("data-variant"),
-      size: el.getAttribute("data-size"),
     });
   }, [polymorphMode]);
 
@@ -1981,11 +1967,12 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
     },
     {
       id: "redlines",
-      titleZh: "正反用例",
-      titleEn: "Do / Don't",
-      detailZh: "对照正确组合与常见误用（如禁用 asChild、禁用 *ClassName 爆炸）。",
-      detailEn: "Side-by-side canonical usage against banned anti-patterns.",
-      artifact: "/system/component-architecture",
+      titleZh: "品质基准",
+      titleEn: "Craft Standards",
+      detailZh: "聚焦推荐组合模式、语义变量边界与跨端一致性规范。",
+      detailEn:
+        "Canonical composition patterns, semantic token boundaries, and cross-platform standards.",
+      artifact: "/system/redlines",
     },
   ];
 
@@ -2017,17 +2004,25 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
   }
 </ToneCard>`;
 
-  const propSoupSnippet = `<MegaCard
-  title="Release v12"
-  showBadge={true}
-  badgeText="Ready"
-  badgeTone="success"
-  headerActionLabel="Edit"
-  headerActionVariant="outline"
-  showFooter={true}
-  primaryCtaLabel="Publish"
-  hideSecondaryCta={true}
-  openClassName="border-active"
+  const dataAttrSnippet = `<div
+  data-slot="panel-root"
+  data-state={open ? "open" : "closed"}
+  data-invalid={invalid ? "true" : undefined}
+  className="data-[state=open]:border-[var(--tone-border-strong)]"
+/>`;
+
+  const polymorphButtonSnippet = `// Polymorphic anchor via Base UI render
+<ToneButton
+  variant="outline"
+  render={<a href="/en/components" />}
+>
+  Components
+</ToneButton>`;
+
+  const polymorphTriggerSnippet = `// Headless trigger via Base UI render
+<Menu.Trigger
+  render={<ToneButton variant="ghost" />}
+  nativeButton
 />`;
 
   const typesSnippet = `export interface ToneInputProps
@@ -2044,19 +2039,21 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
     {
       token: 'data-slot="<part>"',
       value: "Semantic Part ID",
-      note: isZh ? "声明子部件角色，避免外部脆弱选择器" : "Identifies compound sub-parts cleanly",
+      note: isZh ? "为复合子部件提供稳定的语义标识" : "Identifies compound sub-parts cleanly",
     },
     {
       token: 'data-state="open|closed|checked|active"',
       value: "State Hook",
-      note: isZh ? "驱动状态样式，禁用 *ClassName 爆炸" : "Drives state CSS; bans *ClassName props",
+      note: isZh
+        ? "用标准数据属性驱动状态样式，保持 API 简洁"
+        : "Drives state CSS cleanly via data attributes",
     },
     {
       token: 'render={<a href="..." />}',
       value: "@base-ui/react",
       note: isZh
-        ? "多态宿主替换协议，禁用 Radix asChild"
-        : "Base UI polymorphism; bans Radix asChild",
+        ? "Base UI 原生 render 属性实现类型安全的多态宿主替换"
+        : "Type-safe Base UI polymorphic host swapping",
     },
     {
       token: "toneCn(base, variant, state, className)",
@@ -2221,47 +2218,42 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Do vs Don't Code Contrast (Full-Width 2-Column) */}
-          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-              <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-success-ink)]">
-                  <Check size={14} strokeWidth={2} absoluteStrokeWidth />
-                  <span>{isZh ? "推荐 · 复合子部件" : "Do · Compound Parts"}</span>
+          {/* Canonical Compound Composition Code */}
+          <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
+              <span className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--tone-ink)]">
+                <Code2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                <span>{isZh ? "复合子部件结构" : "Compound Parts JSX"}</span>
+              </span>
+              <ToneButton
+                variant="ghost"
+                size="xs"
+                onClick={() => copy("arch-composed", composedCodeSnippet)}
+              >
+                {copiedKey === "arch-composed" ? (
+                  <Check
+                    size={13}
+                    strokeWidth={2}
+                    absoluteStrokeWidth
+                    className="text-[var(--tone-success)]"
+                  />
+                ) : (
+                  <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                )}
+                <span>
+                  {copiedKey === "arch-composed"
+                    ? isZh
+                      ? "已复制"
+                      : "Copied"
+                    : isZh
+                      ? "复制"
+                      : "Copy"}
                 </span>
-                <ToneButton
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => copy("arch-composed", composedCodeSnippet)}
-                >
-                  {copiedKey === "arch-composed" ? (
-                    <Check
-                      size={13}
-                      strokeWidth={2}
-                      absoluteStrokeWidth
-                      className="text-[var(--tone-success)]"
-                    />
-                  ) : (
-                    <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  )}
-                </ToneButton>
-              </div>
-              <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-secondary)]">
-                <code>{composedCodeSnippet}</code>
-              </pre>
+              </ToneButton>
             </div>
-
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-              <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-danger-ink)]">
-                  <X size={14} strokeWidth={2} absoluteStrokeWidth />
-                  <span>{isZh ? "避免 · Prop 汤" : "Don't · Prop Soup"}</span>
-                </span>
-              </div>
-              <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-muted)]">
-                <code>{propSoupSnippet}</code>
-              </pre>
-            </div>
+            <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-secondary)]">
+              <code>{composedCodeSnippet}</code>
+            </pre>
           </div>
         </div>
       </SystemStageFrame>
@@ -2380,40 +2372,65 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Do / Don't Comparison */}
+          {/* Semantic Data Selector Code + Cross-Framework State Map */}
           <div className="flex min-w-0 flex-col gap-3 lg:col-span-6">
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-              <div className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-success-ink)]">
-                <Check size={14} strokeWidth={2} absoluteStrokeWidth />
-                <span>
-                  {isZh ? "推荐 · data-slot + data-state 选择器" : "Do · Semantic Data Selectors"}
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--tone-ink)]">
+                  <Code2 size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  <span>{isZh ? "data-slot + data-state 选择器" : "Semantic Data Selectors"}</span>
                 </span>
+                <ToneButton
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => copy("arch-data-attr", dataAttrSnippet)}
+                >
+                  {copiedKey === "arch-data-attr" ? (
+                    <Check
+                      size={13}
+                      strokeWidth={2}
+                      absoluteStrokeWidth
+                      className="text-[var(--tone-success)]"
+                    />
+                  ) : (
+                    <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  )}
+                </ToneButton>
               </div>
               <pre className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-secondary)]">
-                <code>{`<div
-  data-slot="panel-root"
-  data-state={open ? "open" : "closed"}
-  data-invalid={invalid ? "true" : undefined}
-  className="data-[state=open]:border-[var(--tone-border-strong)]"
-/>`}</code>
+                <code>{dataAttrSnippet}</code>
               </pre>
             </div>
 
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-              <div className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-danger-ink)]">
-                <X size={14} strokeWidth={2} absoluteStrokeWidth />
-                <span>
-                  {isZh ? "禁止 · *ClassName 状态参数爆炸" : "Don't · *ClassName Prop Explosion"}
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
+                  {isZh ? "DOM Contract v1 契约" : "DOM Contract v1 States"}
                 </span>
+                <code className="shrink-0 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                  contracts.json
+                </code>
               </div>
-              <pre className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-muted)]">
-                <code>{`<Panel
-  openClassName="border-strong"
-  closedClassName="border-subtle"
-  activeHeaderClassName="text-primary"
-  disabledIconClassName="opacity-40"
-/>`}</code>
-              </pre>
+              <div className="grid grid-cols-2 gap-2 text-[12.5px]">
+                {[
+                  { attr: "data-slot", descZh: "语义部件定位", descEn: "Semantic part ID" },
+                  { attr: "data-state", descZh: "展开 / 选中态", descEn: "Open / active state" },
+                  { attr: "data-loading", descZh: "异步加载锁定", descEn: "Async loading lock" },
+                  { attr: "data-invalid", descZh: "表单校验态", descEn: "Validation state" },
+                ].map((row) => (
+                  <div
+                    key={row.attr}
+                    className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2.5 py-2"
+                  >
+                    <code className="block font-mono text-[12px] font-medium text-[var(--tone-ink)]">
+                      {row.attr}
+                    </code>
+                    <span className="text-[12.5px] text-[var(--tone-ink-muted)]">
+                      {isZh ? row.descZh : row.descEn}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -2500,55 +2517,69 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Do (Base UI render) vs Don't (Radix asChild) */}
+          {/* Two Canonical Base UI render Prop Patterns */}
           <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
             <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
               <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-success-ink)]">
-                  <Check size={14} strokeWidth={2} absoluteStrokeWidth />
-                  <span>
-                    {isZh ? "推荐 · @base-ui/react render 属性" : "Do · Base UI render prop"}
-                  </span>
+                <span className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
+                  {isZh ? "按钮多态为链接" : "Polymorphic link host"}
                 </span>
-                <ToneBadge tone="success" variant="soft">
-                  @base-ui/react
-                </ToneBadge>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <ToneBadge tone="neutral" variant="soft">
+                    @base-ui/react
+                  </ToneBadge>
+                  <ToneButton
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => copy("arch-poly-btn", polymorphButtonSnippet)}
+                  >
+                    {copiedKey === "arch-poly-btn" ? (
+                      <Check
+                        size={13}
+                        strokeWidth={2}
+                        absoluteStrokeWidth
+                        className="text-[var(--tone-success)]"
+                      />
+                    ) : (
+                      <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    )}
+                  </ToneButton>
+                </div>
               </div>
               <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-secondary)]">
-                <code>{`// ToneButton & Base UI Trigger primitives
-<ToneButton
-  variant="outline"
-  render={<a href="/en/components" />}
->
-  Components
-</ToneButton>
-
-<Menu.Trigger
-  render={<ToneButton variant="ghost" />}
-  nativeButton
-/>`}</code>
+                <code>{polymorphButtonSnippet}</code>
               </pre>
             </div>
 
             <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
               <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-danger-ink)]">
-                  <X size={14} strokeWidth={2} absoluteStrokeWidth />
-                  <span>{isZh ? "禁止 · Radix UI asChild" : "Don't · Radix asChild (Banned)"}</span>
+                <span className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
+                  {isZh ? "原语触发器组合" : "Headless trigger composition"}
                 </span>
-                <ToneBadge tone="danger" variant="soft">
-                  Zero Radix
-                </ToneBadge>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <ToneBadge tone="neutral" variant="soft">
+                    nativeButton
+                  </ToneBadge>
+                  <ToneButton
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => copy("arch-poly-trig", polymorphTriggerSnippet)}
+                  >
+                    {copiedKey === "arch-poly-trig" ? (
+                      <Check
+                        size={13}
+                        strokeWidth={2}
+                        absoluteStrokeWidth
+                        className="text-[var(--tone-success)]"
+                      />
+                    ) : (
+                      <Copy size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    )}
+                  </ToneButton>
+                </div>
               </div>
-              <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-muted)]">
-                <code>{`// Banned in Tone UI (zero @radix-ui/* packages)
-<Button asChild>
-  <a href="/en/components">Components</a>
-</Button>
-
-<DialogTrigger asChild>
-  <Button>Open</Button>
-</DialogTrigger>`}</code>
+              <pre className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[var(--tone-ink-secondary)]">
+                <code>{polymorphTriggerSnippet}</code>
               </pre>
             </div>
           </div>

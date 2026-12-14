@@ -12,7 +12,7 @@ import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
-import { ArrowUpRight, Check, Download, Play, Plus, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Check, Download, Play, Plus, Sparkles } from "lucide-react";
 import * as React from "react";
 import {
   SystemControlBar,
@@ -20,18 +20,112 @@ import {
   SystemStageFrame,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
  * 01 · Principles (设计原则) — Editorial, Quiet, Visual-First
  * ========================================================================== */
 
+type PrincipleFolder = "inbox" | "today" | "archive";
+
 function PrinciplesTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const [published, setPublished] = React.useState(false);
+  const [folder, setFolder] = React.useState<PrincipleFolder>("inbox");
+  const [extraDocs, setExtraDocs] = React.useState(0);
+
+  const folderDocs: Record<
+    PrincipleFolder,
+    readonly { titleZh: string; titleEn: string; timeZh: string; timeEn: string; dot: boolean }[]
+  > = {
+    inbox: [
+      {
+        titleZh: "春季版本发布说明",
+        titleEn: "Spring release notes",
+        timeZh: "刚刚",
+        timeEn: "Now",
+        dot: true,
+      },
+      {
+        titleZh: "移动端导航细节调整",
+        titleEn: "Mobile navigation polish",
+        timeZh: "昨天",
+        timeEn: "Yesterday",
+        dot: false,
+      },
+      {
+        titleZh: "用户访谈纪要",
+        titleEn: "Customer interview notes",
+        timeZh: "3 天前",
+        timeEn: "3d ago",
+        dot: false,
+      },
+    ],
+    today: [
+      {
+        titleZh: "深色模式对比度核验",
+        titleEn: "Dark-mode contrast verification",
+        timeZh: "10 分钟前",
+        timeEn: "10m ago",
+        dot: true,
+      },
+      {
+        titleZh: "双语字体预载清单",
+        titleEn: "Bilingual font preload checklist",
+        timeZh: "2 小时前",
+        timeEn: "2h ago",
+        dot: false,
+      },
+    ],
+    archive: [
+      {
+        titleZh: "v11 令牌迁移归档",
+        titleEn: "v11 token migration archive",
+        timeZh: "上月",
+        timeEn: "Last month",
+        dot: false,
+      },
+      {
+        titleZh: "触控热区评审记录",
+        titleEn: "Touch target review log",
+        timeZh: "2 个月前",
+        timeEn: "2mo ago",
+        dot: false,
+      },
+    ],
+  };
+
+  const workspaceRows = [
+    ...(extraDocs > 0
+      ? [
+          {
+            title: isZh ? `未命名规范草案 ${extraDocs}` : `Untitled spec draft ${extraDocs}`,
+            meta: isZh ? "刚刚" : "Just now",
+            active: true,
+          },
+        ]
+      : []),
+    {
+      title: isZh ? "春季版本发布说明" : "Spring release notes",
+      meta: isZh ? "刚刚" : "Just now",
+      active: true,
+    },
+    {
+      title: isZh ? "移动端导航优化" : "Mobile navigation polish",
+      meta: isZh ? "昨天" : "Yesterday",
+      active: true,
+    },
+    {
+      title: isZh ? "客户访谈纪要" : "Customer interview notes",
+      meta: isZh ? "3 天前" : "3d ago",
+      active: false,
+    },
+  ].slice(0, 3);
 
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-bg",
-      value: "#fdfdfc / #111110",
+      value: "#f7f7f5 / #111110",
       note: isZh ? "暖中性页面底色" : "Warm-neutral page ground",
       swatch: "var(--tone-bg)",
     },
@@ -43,8 +137,8 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-accent",
-      value: "#bc5215 / #da702c",
-      note: isZh ? "主强调色" : "Primary accent",
+      value: "#1a1a17 / #eeeeec",
+      note: isZh ? "纯墨默认强调色（可切换 6 组预设）" : "Pure ink default accent (6 presets)",
       swatch: "var(--tone-accent)",
     },
     {
@@ -60,34 +154,42 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 space-y-16">
+    <div className="min-w-0 space-y-14">
       {/* 01 — Let content lead */}
       <section
         id="let-content-lead"
         data-system-toc={isZh ? "让内容成为主角" : "Let content lead"}
-        className="scroll-mt-24 space-y-5"
+        className="scroll-mt-24 space-y-4"
       >
-        <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
+        <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "让内容成为主角" : "Let content lead"}
         </h2>
 
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-6 sm:p-10">
-          <div className="mx-auto max-w-[560px] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-7 shadow-[var(--tone-shadow-xs)] sm:p-9">
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-6 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-10">
+          <div className="mx-auto max-w-[580px] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-7 shadow-[var(--tone-shadow-xs)] sm:p-9">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-[14px] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
                 {isZh ? "设计周记 · 04" : "Journal · 04"}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--tone-accent)]">
+              <span
+                className={[
+                  "inline-flex items-center gap-1.5 text-[13.5px] font-medium",
+                  published ? "text-[var(--tone-success-ink)]" : "text-[var(--tone-accent-ink)]",
+                ].join(" ")}
+              >
                 <span
                   aria-hidden="true"
-                  className="size-1.5 rounded-full bg-[var(--tone-accent)]"
+                  className={[
+                    "size-1.5 rounded-full",
+                    published ? "bg-[var(--tone-success)]" : "bg-[var(--tone-accent)]",
+                  ].join(" ")}
                 />
-                {isZh ? "已定稿" : "Ready"}
+                {published ? (isZh ? "已发布" : "Published") : isZh ? "已定稿" : "Ready"}
               </span>
             </div>
 
             <div className="mt-5 space-y-3">
-              <div className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--tone-ink)]">
+              <div className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {isZh ? "安静的界面更容易被记住" : "Quiet interfaces last longer"}
               </div>
               <p className="text-[15px] leading-[1.75] text-[var(--tone-ink-secondary)]">
@@ -98,11 +200,22 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
             </div>
 
             <div className="mt-7 flex items-center justify-between gap-3 pt-1">
-              <span className="text-[14px] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
                 {isZh ? "3 分钟阅读" : "3 min read"}
               </span>
-              <ToneButton variant="primary" size="xs">
-                {isZh ? "发布" : "Publish"}
+              <ToneButton
+                variant={published ? "outline" : "primary"}
+                size="xs"
+                onClick={() => setPublished((v) => !v)}
+              >
+                {published ? (
+                  <>
+                    <Check className="size-3" />
+                    <span>{isZh ? "已发布" : "Published"}</span>
+                  </>
+                ) : (
+                  <span>{isZh ? "发布" : "Publish"}</span>
+                )}
               </ToneButton>
             </div>
           </div>
@@ -113,54 +226,50 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       <section
         id="space-over-borders"
         data-system-toc={isZh ? "留白代替边框" : "Space over borders"}
-        className="scroll-mt-24 space-y-5"
+        className="scroll-mt-24 space-y-4"
       >
-        <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
+        <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "留白代替边框" : "Space over borders"}
         </h2>
 
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-6 sm:p-10">
-          <div className="mx-auto grid max-w-[680px] grid-cols-1 gap-5 sm:grid-cols-[180px_1fr]">
-            <div className="space-y-1.5 py-2">
-              {[
-                { label: isZh ? "收件箱" : "Inbox", active: true },
-                { label: isZh ? "今天" : "Today", active: false },
-                { label: isZh ? "已归档" : "Archive", active: false },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className={[
-                    "rounded-[var(--tone-radius-md)] px-3 py-2 text-[14px]",
-                    item.active
-                      ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                      : "text-[var(--tone-ink-muted)]",
-                  ].join(" ")}
-                >
-                  {item.label}
-                </div>
-              ))}
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-6 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-10">
+          <div className="mx-auto grid max-w-[700px] grid-cols-1 gap-5 sm:grid-cols-[180px_1fr]">
+            <div className="space-y-1 py-1" role="tablist" aria-label={isZh ? "视图筛选" : "Views"}>
+              {(
+                [
+                  { id: "inbox", label: isZh ? "收件箱" : "Inbox" },
+                  { id: "today", label: isZh ? "今天" : "Today" },
+                  { id: "archive", label: isZh ? "已归档" : "Archive" },
+                ] as const
+              ).map((item) => {
+                const active = folder === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFolder(item.id)}
+                    className={[
+                      "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
+                      active
+                        ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                        : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    <span>{item.label}</span>
+                    <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
+                      {folderDocs[item.id].length}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-xs)]">
               <div className="space-y-4">
-                {[
-                  {
-                    title: isZh ? "春季版本发布说明" : "Spring release notes",
-                    time: isZh ? "刚刚" : "Now",
-                    dot: true,
-                  },
-                  {
-                    title: isZh ? "移动端导航细节调整" : "Mobile navigation polish",
-                    time: isZh ? "昨天" : "Yesterday",
-                    dot: false,
-                  },
-                  {
-                    title: isZh ? "用户访谈纪要" : "Customer interview notes",
-                    time: isZh ? "3 天前" : "3d ago",
-                    dot: false,
-                  },
-                ].map((row) => (
-                  <div key={row.title} className="flex items-center justify-between gap-4">
+                {folderDocs[folder].map((row) => (
+                  <div key={row.titleEn} className="flex items-center justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
                         aria-hidden="true"
@@ -170,11 +279,11 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                         ].join(" ")}
                       />
                       <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                        {row.title}
+                        {isZh ? row.titleZh : row.titleEn}
                       </span>
                     </div>
-                    <span className="shrink-0 text-[14px] text-[var(--tone-ink-muted)]">
-                      {row.time}
+                    <span className="shrink-0 text-[13.5px] text-[var(--tone-ink-muted)]">
+                      {isZh ? row.timeZh : row.timeEn}
                     </span>
                   </div>
                 ))}
@@ -188,16 +297,16 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       <section
         id="showcase-and-work"
         data-system-toc={isZh ? "展示与工作分开" : "Showcase, and work"}
-        className="scroll-mt-24 space-y-5"
+        className="scroll-mt-24 space-y-4"
       >
-        <h2 className="tone-display-heading text-[22px] leading-[1.2] tracking-[-0.022em] text-[var(--tone-ink)] sm:text-[26px]">
+        <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
           {isZh ? "展示与工作分开" : "Showcase, and work"}
         </h2>
 
-        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2">
           {/* Showcase */}
           <div className="space-y-3">
-            <div className="relative flex min-h-[260px] flex-col justify-between gap-6 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-7">
+            <div className="relative flex min-h-[260px] flex-col justify-between gap-6 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-7 ring-1 ring-[var(--tone-border-subtle)] ring-inset">
               <div aria-hidden="true" className="tone-optical-grid absolute inset-0 opacity-60" />
               <div
                 style={{ fontSize: "var(--tone-text-display-sm)" }}
@@ -218,49 +327,37 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                     {TONE_BRAND_HOUSE.systemName}
                   </span>
                 </div>
-                <ToneButton variant="primary" size="xs">
-                  {isZh ? "开始" : "Start"}
+                <ToneButton variant="primary" size="xs" render={<a href="#let-content-lead" />}>
+                  <span>{isZh ? "浏览" : "Explore"}</span>
                   <ArrowUpRight className="size-3" />
                 </ToneButton>
               </ToneGlass>
             </div>
-            <div className="px-1 text-[14px] font-medium text-[var(--tone-ink-muted)]">
+            <div className="px-1 text-[13.5px] font-medium text-[var(--tone-ink-muted)]">
               {isZh ? "官网与展示" : "Showcase"}
             </div>
           </div>
 
           {/* Workspace */}
           <div className="space-y-3">
-            <div className="flex min-h-[260px] flex-col justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-7">
+            <div className="flex min-h-[260px] flex-col justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-7 ring-1 ring-[var(--tone-border-subtle)] ring-inset">
               <div className="flex flex-1 flex-col justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
                     {isZh ? "最近文档" : "Recent docs"}
                   </span>
-                  <ToneButton variant="primary" size="xs">
+                  <ToneButton
+                    variant="primary"
+                    size="xs"
+                    onClick={() => setExtraDocs((n) => (n >= 3 ? 0 : n + 1))}
+                  >
                     <Plus className="size-3" />
                     <span>{isZh ? "新建" : "New"}</span>
                   </ToneButton>
                 </div>
 
                 <div className="mt-4 space-y-3">
-                  {[
-                    {
-                      title: isZh ? "春季版本发布说明" : "Spring release notes",
-                      meta: isZh ? "刚刚" : "Just now",
-                      active: true,
-                    },
-                    {
-                      title: isZh ? "移动端导航优化" : "Mobile navigation polish",
-                      meta: isZh ? "昨天" : "Yesterday",
-                      active: true,
-                    },
-                    {
-                      title: isZh ? "客户访谈纪要" : "Customer interview notes",
-                      meta: isZh ? "3 天前" : "3d ago",
-                      active: false,
-                    },
-                  ].map((row) => (
+                  {workspaceRows.map((row) => (
                     <div
                       key={row.title}
                       className="flex items-center justify-between gap-3 text-[14px]"
@@ -279,7 +376,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                           {row.title}
                         </span>
                       </div>
-                      <span className="shrink-0 text-[14px] text-[var(--tone-ink-muted)]">
+                      <span className="shrink-0 text-[13.5px] text-[var(--tone-ink-muted)]">
                         {row.meta}
                       </span>
                     </div>
@@ -287,7 +384,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                 </div>
               </div>
             </div>
-            <div className="px-1 text-[14px] font-medium text-[var(--tone-ink-muted)]">
+            <div className="px-1 text-[13.5px] font-medium text-[var(--tone-ink-muted)]">
               {isZh ? "日常工作台" : "Workspace"}
             </div>
           </div>
@@ -309,10 +406,9 @@ const BRAND_KIT_ASSETS = [
   {
     id: "logo-light",
     file: "/logo.svg",
-    labelZh: "亮色版",
-    labelEn: "Light",
-    formatZh: "SVG",
-    formatEn: "SVG",
+    labelZh: "浅色标志",
+    labelEn: "Light mark",
+    format: "SVG",
     bg: "#fdfdfc",
     fg: "#1a1a17",
     muted: "#504f4a",
@@ -322,10 +418,9 @@ const BRAND_KIT_ASSETS = [
   {
     id: "logo-dark",
     file: "/logo-dark.svg",
-    labelZh: "暗色版",
-    labelEn: "Dark",
-    formatZh: "SVG",
-    formatEn: "SVG",
+    labelZh: "深色标志",
+    labelEn: "Dark mark",
+    format: "SVG",
     bg: "#111110",
     fg: "#f0f0ec",
     muted: "#b3b1a9",
@@ -335,10 +430,9 @@ const BRAND_KIT_ASSETS = [
   {
     id: "logo-mono",
     file: "/logo-mono.svg",
-    labelZh: "单色版",
+    labelZh: "单色标志",
     labelEn: "Monochrome",
-    formatZh: "SVG",
-    formatEn: "SVG",
+    format: "SVG",
     bg: "#f3f3f2",
     fg: "#1a1a17",
     muted: "#504f4a",
@@ -350,8 +444,7 @@ const BRAND_KIT_ASSETS = [
     file: "/icon-512.png",
     labelZh: "应用图标",
     labelEn: "App Icon",
-    formatZh: "PNG · 512px",
-    formatEn: "PNG · 512px",
+    format: "PNG · 512px",
     bg: "#191918",
     fg: "#f0f0ec",
     muted: "#b3b1a9",
@@ -363,8 +456,6 @@ const BRAND_KIT_ASSETS = [
 const BACKDROP_STYLES: Record<
   IdentityBackdrop,
   {
-    labelZh: string;
-    labelEn: string;
     bg: string;
     fg: string;
     muted: string;
@@ -374,12 +465,9 @@ const BACKDROP_STYLES: Record<
     badgeBg: string;
     badgeFg: string;
     markSrc: string;
-    markMode: "light" | "dark" | "mono";
   }
 > = {
   light: {
-    labelZh: "浅色画布",
-    labelEn: "Light",
     bg: "#fdfdfc",
     fg: "#1a1a17",
     muted: "#504f4a",
@@ -389,11 +477,8 @@ const BACKDROP_STYLES: Record<
     badgeBg: "#1a1a17",
     badgeFg: "#fdfdfc",
     markSrc: "/logo.svg",
-    markMode: "light",
   },
   stage: {
-    labelZh: "中性灰底",
-    labelEn: "Stage",
     bg: "#f3f3f2",
     fg: "#1a1a17",
     muted: "#504f4a",
@@ -403,11 +488,8 @@ const BACKDROP_STYLES: Record<
     badgeBg: "#1a1a17",
     badgeFg: "#fdfdfc",
     markSrc: "/logo.svg",
-    markMode: "light",
   },
   dark: {
-    labelZh: "暖黑深色",
-    labelEn: "Dark",
     bg: "#111110",
     fg: "#f0f0ec",
     muted: "#b3b1a9",
@@ -417,21 +499,17 @@ const BACKDROP_STYLES: Record<
     badgeBg: "#f0f0ec",
     badgeFg: "#111110",
     markSrc: "/logo-dark.svg",
-    markMode: "dark",
   },
   accent: {
-    labelZh: "强调色底",
-    labelEn: "Accent",
-    bg: "#bc5215",
+    bg: "#a8440e",
     fg: "#ffffff",
-    muted: "rgba(255,255,255,0.82)",
-    ring: "rgba(255,255,255,0.16)",
-    guide: "rgba(255,255,255,0.68)",
-    guideFill: "rgba(255,255,255,0.18)",
+    muted: "#fef4ec",
+    ring: "rgba(255, 255, 255, 0.16)",
+    guide: "rgba(255, 255, 255, 0.72)",
+    guideFill: "rgba(255, 255, 255, 0.2)",
     badgeBg: "#ffffff",
     badgeFg: "#1a1a17",
     markSrc: "/logo-mono.svg",
-    markMode: "mono",
   },
 };
 
@@ -503,15 +581,14 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               color: surface.fg,
               boxShadow: `0 0 0 1px ${surface.ring}`,
             }}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--tone-radius-xl)] px-5 py-5 transition-colors duration-[var(--tone-dur-control)] sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--tone-radius-xl)] px-5 py-6 transition-colors duration-[var(--tone-dur-control)] sm:px-6"
           >
             <div className="flex items-center">
               <div
-                style={showGuides ? { borderColor: surface.guide } : undefined}
-                className={[
-                  "relative inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] transition-[padding,border-color]",
-                  showGuides ? "border border-dashed p-1.5" : "p-0",
-                ].join(" ")}
+                style={{
+                  borderColor: showGuides ? surface.guide : "transparent",
+                }}
+                className="relative inline-flex items-center justify-center rounded-[var(--tone-radius-sm)] border border-dashed p-1.5 transition-[border-color]"
               >
                 {showGuides ? (
                   <span
@@ -521,25 +598,26 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                     0.25×
                   </span>
                 ) : null}
-                <img src={surface.markSrc} alt="Tone UI emblem" className="h-7 w-7 shrink-0" />
+                <img
+                  src={surface.markSrc}
+                  alt={isZh ? "Tone UI 标志" : "Tone UI emblem"}
+                  className="h-7 w-7 shrink-0"
+                />
               </div>
 
-              {/* 0.375x Lockup Gap Visualizer */}
+              {/* 0.375x Lockup Gap Visualizer (constant width for zero horizontal shift) */}
               <span
                 aria-hidden="true"
                 style={
                   showGuides ? { backgroundColor: surface.guideFill, color: surface.fg } : undefined
                 }
-                className={[
-                  "inline-flex h-6 items-center justify-center text-[12px]",
-                  showGuides ? "w-3" : "w-[10.5px] bg-transparent text-transparent",
-                ].join(" ")}
-                title="0.375× gap"
+                className="inline-flex h-6 w-[11px] items-center justify-center rounded-[2px] text-[12px] transition-colors"
+                title="0.375×"
               >
                 {showGuides ? "·" : ""}
               </span>
 
-              <span className="text-[17px] leading-none font-semibold tracking-[-0.025em] select-none">
+              <span className="text-[17px] leading-none font-semibold tracking-[-0.02em] select-none">
                 {TONE_BRAND_HOUSE.systemName}
               </span>
             </div>
@@ -562,8 +640,8 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                 download
                 aria-label={
                   isZh
-                    ? `下载${asset.labelZh}（${asset.formatZh}）`
-                    : `Download ${asset.labelEn} (${asset.formatEn})`
+                    ? `下载${asset.labelZh}（${asset.format}）`
+                    : `Download ${asset.labelEn} (${asset.format})`
                 }
                 style={{
                   backgroundColor: asset.bg,
@@ -574,11 +652,8 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               >
                 <div className="flex items-center justify-center pt-3 pb-1">
                   <div
-                    style={showGuides ? { borderColor: asset.guide } : undefined}
-                    className={[
-                      "inline-flex items-center justify-center rounded-[var(--tone-radius-md)] transition-[border-color]",
-                      showGuides ? "border border-dashed p-3" : "p-3",
-                    ].join(" ")}
+                    style={{ borderColor: showGuides ? asset.guide : "transparent" }}
+                    className="inline-flex items-center justify-center rounded-[var(--tone-radius-md)] border border-dashed p-3 transition-[border-color]"
                   >
                     <img src={asset.file} alt="" className="size-12 shrink-0 object-contain" />
                   </div>
@@ -591,9 +666,9 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                     </div>
                     <div
                       style={{ color: asset.muted }}
-                      className="tone-tabular truncate text-[13px]"
+                      className="tone-tabular truncate text-[12.5px]"
                     >
-                      {isZh ? asset.formatZh : asset.formatEn}
+                      {asset.format}
                     </div>
                   </div>
                   <Download
@@ -654,26 +729,81 @@ const EMPTY_VARIANT_OPTIONS: readonly {
   value: ToneEmptyIllustrationVariant;
   zh: string;
   en: string;
+  titleZh: string;
+  titleEn: string;
+  ctaZh: string;
+  ctaEn: string;
+  doneZh: string;
+  doneEn: string;
 }[] = [
-  { value: "empty", zh: "空白", en: "Empty" },
-  { value: "search", zh: "搜索", en: "Search" },
-  { value: "inbox", zh: "收件箱", en: "Inbox" },
-  { value: "offline", zh: "离线", en: "Offline" },
+  {
+    value: "empty",
+    zh: "空白",
+    en: "Empty",
+    titleZh: "暂无归档快照",
+    titleEn: "No snapshots yet",
+    ctaZh: "创建快照",
+    ctaEn: "Create snapshot",
+    doneZh: "已创建新快照",
+    doneEn: "Snapshot created",
+  },
+  {
+    value: "search",
+    zh: "搜索",
+    en: "Search",
+    titleZh: "没有找到相关内容",
+    titleEn: "No matches yet",
+    ctaZh: "重置筛选",
+    ctaEn: "Reset filter",
+    doneZh: "已重置筛选条件",
+    doneEn: "Filters cleared",
+  },
+  {
+    value: "inbox",
+    zh: "收件箱",
+    en: "Inbox",
+    titleZh: "没有待处理事项",
+    titleEn: "Nothing to review",
+    ctaZh: "查看归档",
+    ctaEn: "View archive",
+    doneZh: "已打开归档列表",
+    doneEn: "Archive opened",
+  },
+  {
+    value: "offline",
+    zh: "离线",
+    en: "Offline",
+    titleZh: "当前离线",
+    titleEn: "You are offline",
+    ctaZh: "重新连接",
+    ctaEn: "Retry connection",
+    doneZh: "正在重新连接…",
+    doneEn: "Reconnecting…",
+  },
 ];
 
 function GraphicsTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const { mode } = useGallery();
   const [gridMode, setGridMode] = React.useState<GridMode>("optical");
   const [shadowBorder, setShadowBorder] = React.useState(true);
-  const [dimImage, setDimImage] = React.useState(false);
+  const [darkBackdrop, setDarkBackdrop] = React.useState(() => mode === "dark");
   const [reticle, setReticle] = React.useState(true);
   const [emptyVariant, setEmptyVariant] = React.useState<ToneEmptyIllustrationVariant>("empty");
+  const [emptyActionNote, setEmptyActionNote] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    setDarkBackdrop(mode === "dark");
+  }, [mode]);
+
+  const activeEmpty =
+    EMPTY_VARIANT_OPTIONS.find((item) => item.value === emptyVariant) ?? EMPTY_VARIANT_OPTIONS[0]!;
 
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-shadow-border",
       value: "0 0 0 1px rgba(26,26,23,.075)",
-      note: isZh ? "浅色底上给截图加描边，防止和背景融在一起" : "Light screenshot edge outline",
+      note: isZh ? "浅色底上给截图加描边，防止与画布融在一起" : "Light screenshot edge outline",
     },
     {
       token: ".tone-optical-grid",
@@ -693,7 +823,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
     {
       token: "filter (dark media)",
       value: "brightness(0.94)",
-      note: isZh ? "深色模式下适当压暗配图" : "Dark-mode image luminance reduction",
+      note: isZh ? "深色模式下柔和压暗高亮配图" : "Dark-mode image luminance calibration",
     },
   ];
 
@@ -721,9 +851,9 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
             label={isZh ? "边缘描边" : "Edge outline"}
           />
           <ToneSwitch
-            checked={dimImage}
-            onCheckedChange={setDimImage}
-            label={isZh ? "暗色下略压暗" : "Dim in dark"}
+            checked={darkBackdrop}
+            onCheckedChange={setDarkBackdrop}
+            label={isZh ? "暗底压暗" : "Dark dim"}
           />
           <ToneSwitch
             checked={reticle}
@@ -740,9 +870,10 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: Product Screenshot Frame on Configurable Grid & Reticle Stage */}
           <div
+            data-tone-mode={darkBackdrop ? "dark" : "light"}
             className={[
-              "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors lg:col-span-7",
-              dimImage ? "bg-[#151514]" : "bg-[#fdfdfc]",
+              "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-control)] lg:col-span-7",
+              darkBackdrop ? "bg-[#151514]" : "bg-[#fdfdfc]",
               gridMode === "precision" ? "tone-precision-grid" : "",
               reticle ? "tone-crosshair-corners" : "",
             ].join(" ")}
@@ -755,11 +886,11 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
             <div
               style={{
                 boxShadow: shadowBorder
-                  ? dimImage
+                  ? darkBackdrop
                     ? "0 0 0 1px rgba(240, 240, 236, 0.14), 0 10px 28px -8px rgba(0,0,0,0.55)"
                     : "0 0 0 1px rgba(26, 26, 23, 0.09), 0 4px 16px -6px rgba(26, 26, 23, 0.08)"
                   : "none",
-                filter: dimImage ? "brightness(0.94)" : "none",
+                filter: darkBackdrop ? "brightness(0.94)" : "none",
               }}
               className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#1a1a17] transition-[box-shadow,filter] duration-[var(--tone-dur-surface)]"
             >
@@ -770,7 +901,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   <span className="size-2 rounded-full bg-[#d8d8d3]" />
                   <span className="size-2 rounded-full bg-[#d8d8d3]" />
                 </div>
-                <span className="text-[13px] text-[#52514c]">tonenote.app/workspace</span>
+                <span className="text-[12.5px] text-[#52514c]">tonenote.app/workspace</span>
                 <span className="size-2 rounded-full bg-[#bc5215]" />
               </div>
 
@@ -789,19 +920,19 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="rounded-[6px] bg-[#f9f9f8] p-2">
-                      <div className="text-[13px] text-[#52514c]">{isZh ? "文档" : "Docs"}</div>
+                      <div className="text-[12.5px] text-[#52514c]">{isZh ? "文档" : "Docs"}</div>
                       <div className="tone-tabular text-[15px] font-semibold text-[#1a1a17]">
                         12
                       </div>
                     </div>
                     <div className="rounded-[6px] bg-[#f9f9f8] p-2">
-                      <div className="text-[13px] text-[#52514c]">{isZh ? "已完成" : "Done"}</div>
-                      <div className="tone-tabular text-[15px] font-semibold text-[#24837b]">
+                      <div className="text-[12.5px] text-[#52514c]">{isZh ? "已完成" : "Done"}</div>
+                      <div className="tone-tabular text-[15px] font-semibold text-[#1a7e64]">
                         86%
                       </div>
                     </div>
                     <div className="rounded-[6px] bg-[#f9f9f8] p-2">
-                      <div className="text-[13px] text-[#52514c]">
+                      <div className="text-[12.5px] text-[#52514c]">
                         {isZh ? "本周" : "This week"}
                       </div>
                       <div className="tone-tabular text-[15px] font-semibold text-[#1a1a17]">
@@ -819,26 +950,15 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
             <ToneEmptyState
               compact
               illustration={emptyVariant}
-              title={
-                emptyVariant === "empty"
-                  ? isZh
-                    ? "暂无归档快照"
-                    : "No snapshots yet"
-                  : emptyVariant === "search"
-                    ? isZh
-                      ? "没有找到相关内容"
-                      : "No matches yet"
-                    : emptyVariant === "inbox"
-                      ? isZh
-                        ? "没有待处理事项"
-                        : "Nothing to review"
-                      : isZh
-                        ? "当前离线"
-                        : "You are offline"
-              }
+              title={isZh ? activeEmpty.titleZh : activeEmpty.titleEn}
+              description={emptyActionNote ?? undefined}
               action={
-                <ToneButton variant="primary" size="xs">
-                  {isZh ? "创建快照" : "Create Snapshot"}
+                <ToneButton
+                  variant="primary"
+                  size="xs"
+                  onClick={() => setEmptyActionNote(isZh ? activeEmpty.doneZh : activeEmpty.doneEn)}
+                >
+                  {isZh ? activeEmpty.ctaZh : activeEmpty.ctaEn}
                 </ToneButton>
               }
             />
@@ -850,12 +970,16 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() => setEmptyVariant(option.value)}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setEmptyVariant(option.value);
+                      setEmptyActionNote(null);
+                    }}
                     className={[
-                      "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[13.5px] font-medium transition-colors",
+                      "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[13px] font-medium transition-colors",
                       active
                         ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
-                        : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]",
+                        : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
                     <ToneEmptyIllustration variant={option.value} className="h-7 w-10" />
@@ -874,60 +998,54 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
 }
 
 /* ==========================================================================
- * 04 · Do & Don't (该这样 / 别这样 · 10 组对照)
+ * 04 · Craft Standards (品质基准 · 10 项精选标准) — Positive-Only Gold Specimens
  * ========================================================================== */
 
-type RedlineCategory = "all" | "visual" | "type" | "interaction";
+type CraftCategory = "all" | "visual" | "type" | "interaction";
 
-interface RedlineCardProps {
+interface CraftBenchmarkCardProps {
   index: number;
   titleZh: string;
   titleEn: string;
-  category: Exclude<RedlineCategory, "all">;
-  doLabel?: string;
-  dontLabel?: string;
-  doNode: React.ReactNode;
-  dontNode: React.ReactNode;
+  category: Exclude<CraftCategory, "all">;
+  specBadge: string;
+  specimen: React.ReactNode;
   action?: React.ReactNode;
+  spanFull?: boolean;
   locale: Locale;
 }
 
-function RedlinePairCard({
+function CraftBenchmarkCard({
   titleZh,
   titleEn,
-  doLabel = "DO",
-  dontLabel = "DON'T",
-  doNode,
-  dontNode,
+  specBadge,
+  specimen,
   action,
+  spanFull = false,
   locale,
-}: RedlineCardProps) {
+}: CraftBenchmarkCardProps) {
   const isZh = locale === "zh";
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
+    <div
+      className={[
+        "flex min-w-0 flex-col justify-between gap-3.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4.5 shadow-[var(--tone-shadow-xs)]",
+        spanFull ? "md:col-span-2" : "",
+      ].join(" ")}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+        <span className="min-w-0 text-[14.5px] font-semibold text-[var(--tone-ink)]">
           {isZh ? titleZh : titleEn}
         </span>
-        {action}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[12px] font-medium text-[var(--tone-ink-muted)]">
+            {specBadge}
+          </span>
+          {action}
+        </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-2 gap-2.5">
-        <div className="flex min-w-0 flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
-          <div className="tone-tabular flex items-center gap-1 text-[13px] font-medium text-[var(--tone-success-ink)]">
-            <Check size={13} strokeWidth={2.2} absoluteStrokeWidth />
-            <span className="truncate">{doLabel}</span>
-          </div>
-          <div className="min-w-0">{doNode}</div>
-        </div>
-
-        <div className="flex min-w-0 flex-col justify-between gap-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
-          <div className="tone-tabular flex items-center gap-1 text-[13px] font-medium text-[var(--tone-danger-ink)]">
-            <X size={13} strokeWidth={2.2} absoluteStrokeWidth />
-            <span className="truncate">{dontLabel}</span>
-          </div>
-          <div className="min-w-0">{dontNode}</div>
-        </div>
+      <div className="flex min-h-[84px] min-w-0 items-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
+        <div className="w-full min-w-0">{specimen}</div>
       </div>
     </div>
   );
@@ -935,9 +1053,11 @@ function RedlinePairCard({
 
 function RedlinesTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [category, setCategory] = React.useState<RedlineCategory>("all");
+  const [category, setCategory] = React.useState<CraftCategory>("all");
   const [loadingDemo, setLoadingDemo] = React.useState(false);
   const [motionMoved, setMotionMoved] = React.useState(false);
+  const [focusPreview, setFocusPreview] = React.useState(true);
+  const [copyFeedback, setCopyFeedback] = React.useState<string | null>(null);
   const loadingTimerRef = React.useRef<number | null>(null);
 
   const triggerLoading = React.useCallback(() => {
@@ -952,314 +1072,302 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
     };
   }, []);
 
-  const cards: readonly RedlineCardProps[] = [
-    // 01. Color 90/9/1 vs Rainbow
+  const cards: readonly Omit<CraftBenchmarkCardProps, "spanFull">[] = [
+    // 01. 90 / 9 / 1 Color Restraint
     {
       index: 1,
       category: "visual",
-      titleZh: "让一处颜色说话，其余安静",
-      titleEn: "One accent, quiet everywhere else",
+      titleZh: "90 / 9 / 1 色彩分配",
+      titleEn: "90 / 9 / 1 color balance",
+      specBadge: "90 · 9 · 1",
       locale,
-      doNode: (
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <ToneButton variant="primary" size="xs">
-            {isZh ? "发布" : "Ship"}
-          </ToneButton>
-          <span className="tone-tabular inline-flex items-center gap-1 text-[13px] text-[var(--tone-ink-muted)]">
-            <span className="size-2 rounded-full bg-[var(--tone-accent)]" />
-            1%
-          </span>
+      specimen: (
+        <div className="space-y-3">
+          <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--tone-bg-surface)] ring-1 ring-[var(--tone-border-subtle)]">
+            <span className="h-full w-[90%] bg-[var(--tone-bg-surface)]" />
+            <span className="h-full w-[9%] bg-[var(--tone-primary)]" />
+            <span className="h-full w-[1%] min-w-[6px] bg-[var(--tone-accent)]" />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <ToneButton
+              variant="primary"
+              size="xs"
+              onClick={() => setCopyFeedback(isZh ? "已触发主操作" : "Primary action")}
+            >
+              {isZh ? "发布版本" : "Ship release"}
+            </ToneButton>
+            <span className="tone-tabular inline-flex items-center gap-1.5 text-[13px] text-[var(--tone-ink-secondary)]">
+              <span className="size-2 rounded-full bg-[var(--tone-accent)]" />
+              <span>{isZh ? "单一视觉焦点" : "Single focal accent"}</span>
+            </span>
+          </div>
         </div>
-      ),
-      dontNode: (
-        /* tone-compliance-ignore:start */
-        <div className="flex flex-wrap items-center gap-1">
-          <span
-            style={{
-              background: "linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4)",
-            }}
-            className="inline-flex h-7 items-center rounded-full px-2.5 text-[13.5px] font-semibold text-white"
-          >
-            {isZh ? "炫彩霓虹" : "Neon CTA"}
-          </span>
-          <span className="size-2.5 rounded-full bg-[#22c55e]" />
-          <span className="size-2.5 rounded-full bg-[#eab308]" />
-        </div>
-        /* tone-compliance-ignore:end */
       ),
     },
 
-    // 02. Concentric Radius vs Equal Radius
+    // 02. Concentric Corner Math
     {
       index: 2,
       category: "visual",
-      titleZh: "圆角跟着外层走",
-      titleEn: "Nested corners follow the container",
-      doLabel: "16 − 6 = 10px",
-      dontLabel: "16 / 16px",
+      titleZh: "同心圆角几何",
+      titleEn: "Concentric corner math",
+      specBadge: "16 − 6 = 10px",
       locale,
-      doNode: (
-        <div className="rounded-[16px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-[6px]">
-          <div className="h-7 rounded-[10px] border border-[var(--tone-accent)] bg-[var(--tone-bg-surface)]" />
-        </div>
-      ),
-      dontNode: (
-        <div className="rounded-[16px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-[6px]">
-          <div className="h-7 rounded-[16px] border border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]" />
+      specimen: (
+        <div className="rounded-[16px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]/55 p-[6px]">
+          <div className="flex h-10 items-center justify-between rounded-[10px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 shadow-[var(--tone-shadow-xs)]">
+            <span className="text-[13.5px] font-medium text-[var(--tone-ink)]">
+              {isZh ? "外 16px · 内 10px" : "Outer 16px · Inner 10px"}
+            </span>
+            <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">pad 6px</span>
+          </div>
         </div>
       ),
     },
 
-    // 03. Glass Boundary
+    // 03. Solid Layout + Floating Glass Boundary
     {
       index: 3,
       category: "visual",
-      titleZh: "毛玻璃只用在浮层",
-      titleEn: "Frosted glass only on floating layers",
+      titleZh: "实色布局与浮层玻璃",
+      titleEn: "Solid layout & overlay glass",
+      specBadge: "Opaque · Overlay",
       locale,
-      doNode: (
-        <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-2 text-[13.5px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "纯实色布局面板" : "Opaque layout card"}
+      specimen: (
+        <div className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 shadow-[var(--tone-shadow-xs)]">
+          <div className="min-w-0">
+            <div className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
+              {isZh ? "实色工作区面板" : "Opaque workspace panel"}
+            </div>
+            <div className="truncate text-[12.5px] text-[var(--tone-ink-muted)]">
+              --tone-bg-surface
+            </div>
+          </div>
+          <ToneGlass
+            tier="floating"
+            rounded="md"
+            frost={28}
+            className="shrink-0 px-2.5 py-1 text-[12.5px] font-medium text-[var(--tone-ink)]"
+          >
+            {isZh ? "浮层玻璃" : "Overlay glass"}
+          </ToneGlass>
         </div>
-      ),
-      dontNode: (
-        <ToneGlass
-          tier="floating"
-          rounded="md"
-          frost={42}
-          className="px-2.5 py-2 text-[13.5px] text-[var(--tone-ink-muted)]"
-        >
-          {isZh ? "常规表单滥用毛玻璃" : "Blur abused on body"}
-        </ToneGlass>
       ),
     },
 
-    // 04. Weight 400/500/600 Sans vs Bold Serif
+    // 04. Three-Tier Weight Hierarchy (400 / 500 / 600)
     {
       index: 4,
       category: "type",
-      titleZh: "用字重分层级，不用粗衬线",
-      titleEn: "Weight separates, bold serif shouts",
-      doLabel: "400 / 600",
-      dontLabel: "900",
+      titleZh: "三档字重清晰分层",
+      titleEn: "Three-tier weight hierarchy",
+      specBadge: "400 · 500 · 600",
       locale,
-      doNode: (
-        <div className="space-y-0.5">
-          <div className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
-            {isZh ? "系统设置" : "Preferences"}
+      specimen: (
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 space-y-0.5">
+            <div className="truncate text-[15px] font-semibold text-[var(--tone-ink)]">
+              {isZh ? "工作区偏好设置" : "Workspace preferences"}
+            </div>
+            <div className="truncate text-[13.5px] font-normal text-[var(--tone-ink-secondary)]">
+              {isZh ? "正文轻盈克制，层级自然清晰" : "Crisp optical weight without bloat"}
+            </div>
           </div>
-          <div className="text-[14px] font-normal text-[var(--tone-ink-muted)]">
-            {isZh ? "清晰轻盈可读" : "Crisp optical weight"}
-          </div>
+          <ToneBadge tone="neutral" variant="soft" className="shrink-0">
+            500
+          </ToneBadge>
         </div>
-      ),
-      dontNode: (
-        /* tone-compliance-ignore:start */
-        <div style={{ fontFamily: "Georgia, 'Songti SC', serif" }} className="space-y-0.5">
-          <div className="text-[15px] font-black text-[var(--tone-ink)]">
-            {isZh ? "系统设置" : "Preferences"}
-          </div>
-          <div className="text-[14px] font-bold text-[var(--tone-ink-muted)]">
-            {isZh ? "粗黑衬线臃肿" : "Heavy serif mix"}
-          </div>
-        </div>
-        /* tone-compliance-ignore:end */
       ),
     },
 
-    // 05. Tabular Nums & True Minus
+    // 05. Tabular Numbers & True Minus
     {
       index: 5,
       category: "type",
-      titleZh: "数字要能对齐",
-      titleEn: "Numbers that line up",
-      doLabel: isZh ? "等宽" : "Tabular",
-      dontLabel: isZh ? "比例" : "Proportional",
+      titleZh: "等宽数字与标准负号",
+      titleEn: "Tabular figures & true minus",
+      specBadge: "tabular-nums",
       locale,
-      doNode: (
-        <div className="tone-tabular text-right text-[14px] font-medium text-[var(--tone-ink)]">
-          <div>{formatToneNumber(-1180.5, { locale, currency: "USD" })}</div>
-          <div>{formatToneNumber(8880.0, { locale, currency: "USD" })}</div>
-        </div>
-      ),
-      dontNode: (
-        <div
-          style={{ fontVariantNumeric: "proportional-nums" }}
-          className="text-left text-[13.5px] text-[var(--tone-ink-muted)]"
-        >
-          <div>-$1180.5</div>
-          <div>$8880</div>
+      specimen: (
+        <div className="flex items-center justify-between gap-4 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 shadow-[var(--tone-shadow-xs)]">
+          <div className="space-y-1 text-[13px] text-[var(--tone-ink-muted)]">
+            <div>{isZh ? "云端开销" : "Cloud spend"}</div>
+            <div>{isZh ? "季度营收" : "Quarterly rev"}</div>
+          </div>
+          <div className="tone-tabular space-y-1 border-r border-dashed border-[var(--tone-border-strong)] pr-2.5 text-right text-[14px] font-medium">
+            <div className="text-[var(--tone-ink)]">
+              {formatToneNumber(-1180.5, { locale, currency: isZh ? "CNY" : "USD" })}
+            </div>
+            <div className="text-[var(--tone-ink)]">
+              {formatToneNumber(8880.0, { locale, currency: isZh ? "CNY" : "USD" })}
+            </div>
+          </div>
         </div>
       ),
     },
 
-    // 06. Width-Locked Loading
+    // 06. Width-Locked Loading Button
     {
       index: 6,
       category: "interaction",
-      titleZh: "加载时按钮不跳动",
-      titleEn: "The button holds its width",
+      titleZh: "加载时按钮锁定宽度",
+      titleEn: "Width-locked button loading",
+      specBadge: "0px shift",
       locale,
       action: (
         <button
           type="button"
-          aria-label={isZh ? "播放加载动效" : "Play loading motion"}
+          aria-label={isZh ? "演示宽度锁定加载" : "Replay width-locked loading"}
           onClick={triggerLoading}
-          className="tone-focus inline-flex cursor-pointer items-center rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-subtle)]"
+          className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
         >
-          <Play className="size-2.5" />
+          <Play className="size-3" />
         </button>
       ),
-      doNode: (
-        <div className="flex items-center gap-1.5">
-          <ToneButton size="xs" variant="primary" loading={loadingDemo} onClick={triggerLoading}>
-            {isZh ? "保存变更" : "Save"}
-          </ToneButton>
-          <span className="size-2 shrink-0 rounded-full bg-[var(--tone-border-strong)]" />
-        </div>
-      ),
-      dontNode: (
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={triggerLoading}
-            className="inline-flex h-[30px] cursor-pointer items-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 text-[14px] font-medium text-[var(--tone-ink-on-primary)]"
-          >
-            {loadingDemo ? "..." : isZh ? "保存变更" : "Save"}
-          </button>
-          <span className="size-2 shrink-0 rounded-full bg-[var(--tone-danger)]" />
+      specimen: (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="h-5 w-px bg-[var(--tone-border-strong)]" />
+            <ToneButton size="sm" variant="primary" loading={loadingDemo} onClick={triggerLoading}>
+              {isZh ? "保存变更" : "Save changes"}
+            </ToneButton>
+            <span aria-hidden="true" className="h-5 w-px bg-[var(--tone-border-strong)]" />
+          </div>
+          <span className="text-[13px] text-[var(--tone-ink-muted)]">
+            {loadingDemo
+              ? isZh
+                ? "宽度恒定不抖动"
+                : "Width stays locked"
+              : isZh
+                ? "点击体验"
+                : "Click to test"}
+          </span>
         </div>
       ),
     },
 
-    // 07. Crisp Copy vs Filler
+    // 07. Action-Specific Microcopy
     {
       index: 7,
       category: "type",
-      titleZh: "按钮写清楚要做什么",
-      titleEn: "Say exactly what the button does",
+      titleZh: "动词与对象明确清晰",
+      titleEn: "Concrete verb + object copy",
+      specBadge: "Verb + Object",
       locale,
-      doNode: (
-        <div className="space-y-1.5">
-          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {isZh ? "访问密钥" : "API Keys"}
+      specimen: (
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <ToneButton
+              size="xs"
+              variant="primary"
+              onClick={() => setCopyFeedback(isZh ? "已保存密钥配置" : "Key settings saved")}
+            >
+              {isZh ? "保存密钥" : "Save key"}
+            </ToneButton>
+            <ToneButton
+              size="xs"
+              variant="soft-danger"
+              onClick={() => setCopyFeedback(isZh ? "待确认删除密钥" : "Confirm key deletion")}
+            >
+              {isZh ? "删除密钥" : "Delete key"}
+            </ToneButton>
           </div>
-          <ToneBadge tone="danger" variant="soft">
-            {isZh ? "删除密钥" : "Delete key"}
-          </ToneBadge>
-        </div>
-      ),
-      dontNode: (
-        <div className="space-y-1">
-          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {isZh ? "访问密钥" : "API Keys"}
-          </div>
-          <div className="text-[13px] text-[var(--tone-ink-muted)] line-through">
-            {isZh ? "在这里管理密钥" : "Manage keys here"}
-          </div>
-          <ToneBadge tone="neutral" variant="outline">
-            {isZh ? "确定" : "OK"}
-          </ToneBadge>
+          <span className="truncate text-[13px] text-[var(--tone-ink-muted)]">
+            {copyFeedback ?? (isZh ? "访问密钥" : "API Keys")}
+          </span>
         </div>
       ),
     },
 
-    // 08. Focus-Visible Double Ring
+    // 08. Double-Ring Keyboard Focus
     {
       index: 8,
       category: "interaction",
-      titleZh: "键盘焦点要看得见",
-      titleEn: "Keyboard focus stays visible",
+      titleZh: "双环键盘焦点",
+      titleEn: "Double-ring focus",
+      specBadge: ":focus-visible",
       locale,
-      doNode: (
-        <button
-          type="button"
-          style={{ boxShadow: "var(--tone-shadow-focus)" }}
-          className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] font-medium text-[var(--tone-ink)]"
-        >
-          {isZh ? "键盘焦点清晰" : "Clear focus ring"}
-        </button>
-      ),
-      dontNode: (
-        /* tone-compliance-ignore:start */
-        <button
-          type="button"
-          className="inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[14px] text-[var(--tone-ink-muted)] outline-none"
-        >
-          {isZh ? "outline: none（看不见焦点）" : "outline: none"}
-        </button>
-        /* tone-compliance-ignore:end */
+      specimen: (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setFocusPreview((v) => !v)}
+            style={focusPreview ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
+            className="tone-focus inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-[13.5px] font-medium text-[var(--tone-ink)] transition-shadow duration-[var(--tone-dur-micro)]"
+          >
+            {isZh ? "键盘焦点环" : "Keyboard focus"}
+          </button>
+          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+            {isZh ? "2px 间隙 + 4px 焦点环" : "2px gap + 4px ring"}
+          </span>
+        </div>
       ),
     },
 
-    // 09. Fast Motion <=250ms vs Sluggish Wobble
+    // 09. Crisp <=250ms Motion
     {
       index: 9,
       category: "interaction",
-      titleZh: "动效要快，不要弹",
-      titleEn: "Quick motion, no bounce",
-      doLabel: "140ms",
-      dontLabel: "900ms",
+      titleZh: "迅捷阻尼动效",
+      titleEn: "Crisp ≤250ms motion",
+      specBadge: "160ms / 110ms",
       locale,
       action: (
         <button
           type="button"
           aria-label={isZh ? "播放动效" : "Play motion"}
           onClick={() => setMotionMoved((v) => !v)}
-          className="tone-focus inline-flex cursor-pointer items-center rounded-[var(--tone-radius-sm)] p-1 text-[var(--tone-accent-ink)] hover:bg-[var(--tone-bg-subtle)]"
+          className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
         >
-          <Play className="size-2.5" />
+          <Play className="size-3" />
         </button>
       ),
-      doNode: (
-        <div className="relative h-6 w-full overflow-hidden rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)] p-1">
+      specimen: (
+        <button
+          type="button"
+          onClick={() => setMotionMoved((v) => !v)}
+          aria-label={isZh ? "切换动效位置" : "Toggle motion position"}
+          className="tone-focus relative flex h-9 w-full cursor-pointer items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-1 shadow-[var(--tone-shadow-xs)]"
+        >
           <div
             style={{
-              transform: motionMoved ? "translateX(calc(100% + 28px))" : "translateX(0px)",
-              transition: "transform 140ms cubic-bezier(0.23, 1, 0.32, 1)",
+              transform: motionMoved ? "translateX(100%)" : "translateX(0%)",
+              transition: "transform var(--tone-dur-control) var(--tone-ease-out)",
             }}
-            className="h-4 w-8 rounded-[4px] bg-[var(--tone-primary)]"
-          />
-        </div>
-      ),
-      dontNode: (
-        <div className="relative h-6 w-full overflow-hidden rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-stage)] p-1">
-          <div
-            style={{
-              transform: motionMoved ? "translateX(calc(100% + 28px))" : "translateX(0px)",
-              transition: "transform 900ms cubic-bezier(0.34, 1.8, 0.64, 1)",
-            }}
-            className="h-4 w-8 rounded-[4px] bg-[var(--tone-danger)]"
-          />
-        </div>
+            className="flex h-7 w-1/2 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] text-[12.5px] font-medium text-[var(--tone-ink-on-primary)]"
+          >
+            {motionMoved
+              ? isZh
+                ? "110ms 退出"
+                : "110ms exit"
+              : isZh
+                ? "160ms 进入"
+                : "160ms enter"}
+          </div>
+        </button>
       ),
     },
 
-    // 10. Dark Elevation vs Pure #000000 Void
+    // 10. Warm Obsidian Dark Elevation + 1px Specular Top Rim
     {
       index: 10,
       category: "visual",
-      titleZh: "暗色用暖黑，不要死黑",
-      titleEn: "Warm dark, never pure black",
-      doLabel: isZh ? "暖黑层级" : "Warm dark",
-      dontLabel: isZh ? "死黑纯白" : "Pure black",
+      titleZh: "暖黑与 1px 顶高光",
+      titleEn: "Warm obsidian & rim",
+      specBadge: "#111110 → #191918",
       locale,
-      doNode: (
-        <div className="rounded-[var(--tone-radius-sm)] bg-[#111110] p-2">
+      specimen: (
+        <div className="rounded-[var(--tone-radius-md)] bg-[#111110] p-2.5">
           <div
             style={{
-              boxShadow: "inset 0 1px 0 0 rgba(255,255,255,0.08)",
+              boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.085)",
             }}
-            className="rounded-[6px] border border-[#2e2d2a] bg-[#151514] px-2.5 py-2 text-[14px] text-[#f0f0ec]"
+            className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] border border-[#252522] bg-[#191918] px-3.5 py-2.5"
           >
-            {isZh ? "暖黑层级清晰" : "Warm sand dark"}
-          </div>
-        </div>
-      ),
-      dontNode: (
-        <div className="rounded-[var(--tone-radius-sm)] bg-[#000000] p-2">
-          <div className="rounded-[6px] border border-[#ffffff] bg-[#000000] px-2.5 py-2 text-[14px] text-[#ffffff]">
-            {isZh ? "死黑配刺眼白框" : "Pure black harsh rim"}
+            <span className="truncate text-[13.5px] font-medium text-[#f0f0ec]">
+              {isZh ? "暖黑浮层表面" : "Warm obsidian surface"}
+            </span>
+            <span className="tone-tabular shrink-0 text-[12px] text-[#b3b1a9]">1px rim</span>
           </div>
         </div>
       ),
@@ -1292,6 +1400,8 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
     },
   ];
 
+  const hasMotionCards = category === "all" || category === "interaction";
+
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
@@ -1305,28 +1415,37 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
             options={[
               { value: "all", label: isZh ? "全部" : "All" },
               { value: "visual", label: isZh ? "视觉" : "Visual" },
-              { value: "type", label: isZh ? "文字" : "Copy" },
+              { value: "type", label: isZh ? "排版与文案" : "Type & Copy" },
               { value: "interaction", label: isZh ? "交互" : "Interaction" },
             ]}
           />
         </div>
-        <ToneButton
-          variant="outline"
-          size="xs"
-          onClick={() => {
-            triggerLoading();
-            setMotionMoved((v) => !v);
-          }}
-        >
-          <Sparkles className="size-3" />
-          <span>{isZh ? "动效" : "Motion"}</span>
-        </ToneButton>
+        {hasMotionCards ? (
+          <ToneButton
+            variant="outline"
+            size="xs"
+            onClick={() => {
+              triggerLoading();
+              setMotionMoved((v) => !v);
+            }}
+          >
+            <Sparkles className="size-3" />
+            <span>{isZh ? "演示交互" : "Play motion"}</span>
+          </ToneButton>
+        ) : null}
       </SystemControlBar>
 
-      <SystemStageFrame id="redline-pairs" tocLabel={isZh ? "正反对照" : "Do / Don't pairs"}>
+      <SystemStageFrame
+        id="craft-benchmarks"
+        tocLabel={isZh ? "十项品质基准" : "Ten craft benchmarks"}
+      >
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-          {visibleCards.map((card) => (
-            <RedlinePairCard key={card.index} {...card} />
+          {visibleCards.map((card, idx) => (
+            <CraftBenchmarkCard
+              key={card.index}
+              {...card}
+              spanFull={visibleCards.length % 2 === 1 && idx === visibleCards.length - 1}
+            />
           ))}
         </div>
       </SystemStageFrame>

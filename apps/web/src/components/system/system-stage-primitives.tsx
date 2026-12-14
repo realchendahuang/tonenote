@@ -68,7 +68,7 @@ export function SystemStageFrame({
       {(label || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {label ? (
-            <h2 className="min-w-0 truncate text-[16px] font-semibold tracking-[-0.014em] text-[var(--tone-ink)]">
+            <h2 className="min-w-0 truncate text-[16px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
               {label}
             </h2>
           ) : (
@@ -82,7 +82,7 @@ export function SystemStageFrame({
       ) : (
         <div
           className={[
-            "min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/75 p-5 sm:p-7",
+            "min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-5 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-7",
             className ?? "",
           ]
             .filter(Boolean)
@@ -190,7 +190,7 @@ export function SystemTokenGrid({
                       {item.token}
                     </code>
                     {item.note ? (
-                      <span className="block truncate text-[14px] text-[var(--tone-ink-muted)]">
+                      <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
                         {item.note}
                       </span>
                     ) : null}

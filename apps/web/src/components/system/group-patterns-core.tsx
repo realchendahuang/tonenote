@@ -7,6 +7,7 @@ import {
   ToneNotificationCenter,
   type ToneNotificationItem,
 } from "@registry/systems/brands/tone/modules/patterns";
+import { useDialogA11y } from "@registry/systems/brands/tone/modules/portal";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneBanner } from "@registry/systems/brands/tone/modules/ui/banner";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
@@ -40,7 +41,6 @@ import {
   Command,
   CornerDownLeft,
   FileText,
-  Filter,
   Layers,
   Maximize2,
   Minimize2,
@@ -123,9 +123,11 @@ function buildChartPolyline(key: "current" | "baseline" | "secondary"): string {
   );
 }
 
+type ChartSeriesFocus = "all" | "current" | "secondary" | "baseline";
+
 function ChartingTopic({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [dualEncoded, setDualEncoded] = React.useState(true);
+  const [seriesFocus, setSeriesFocus] = React.useState<ChartSeriesFocus>("all");
   const [activeMonthIdx, setActiveMonthIdx] = React.useState<number>(5);
   const [hoveredCell, setHoveredCell] = React.useState<{
     week: number;
@@ -135,6 +137,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
   const { copiedKey, copy } = useCopyToken();
 
   const activePoint = CHART_MONTHS[activeMonthIdx] ?? CHART_MONTHS[5];
+  const seriesOpacity = (key: Exclude<ChartSeriesFocus, "all">) =>
+    seriesFocus === "all" || seriesFocus === key ? 1 : 0.22;
 
   const tokens: readonly SystemTokenItem[] = [
     {
@@ -172,17 +176,24 @@ function ChartingTopic({ locale }: { locale: Locale }) {
   return (
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
-        <div className="flex flex-wrap items-center gap-3">
-          <ToneSwitch
-            checked={dualEncoded}
-            onCheckedChange={setDualEncoded}
-            tone="accent"
-            label={isZh ? "双编码" : "Dual encoding"}
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <ToneSegmentedControl
+            ariaLabel={isZh ? "高亮图表序列" : "Focus chart series"}
+            size="sm"
+            surface="default"
+            value={seriesFocus}
+            onChange={setSeriesFocus}
+            options={[
+              { value: "all", label: isZh ? "全部序列" : "All series" },
+              { value: "current", label: isZh ? "当期" : "Current" },
+              { value: "secondary", label: isZh ? "原生端" : "Native" },
+              { value: "baseline", label: isZh ? "对比基线" : "Baseline" },
+            ]}
           />
-          <ToneBadge variant="soft" tone={dualEncoded ? "success" : "warning"}>
-            {dualEncoded ? (isZh ? "线型 + 符号" : "Line + sign") : isZh ? "仅色彩" : "Color only"}
-          </ToneBadge>
         </div>
+        <ToneBadge variant="soft" tone="neutral">
+          {isZh ? "线型 + 符号双编码" : "Line + shape dual encoding"}
+        </ToneBadge>
       </SystemControlBar>
 
       <SystemStageFrame
@@ -212,24 +223,14 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className={[
-                        "h-0.5 w-4 border-t-[1.5px] border-[var(--tone-chart-5)]",
-                        dualEncoded ? "border-dotted" : "border-solid",
-                      ].join(" ")}
-                    />
+                    <span className="h-0.5 w-4 border-t-[1.5px] border-dotted border-[var(--tone-chart-5)]" />
                     <span>{isZh ? "原生端" : "Native"}</span>
                     <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.secondary}k
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className={[
-                        "h-0.5 w-4 border-t-[1.5px] border-[var(--tone-chart-2)]",
-                        dualEncoded ? "border-dashed" : "border-solid",
-                      ].join(" ")}
-                    />
+                    <span className="h-0.5 w-4 border-t-[1.5px] border-dashed border-[var(--tone-chart-2)]" />
                     <span>{isZh ? "对比基线" : "Baseline"}</span>
                     <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
                       {activePoint.baseline}k
@@ -238,7 +239,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                 </div>
               </div>
               <ToneBadge variant="soft" tone="success" className="tone-tabular">
-                {dualEncoded ? "+14.2% ▲" : "14.2%"}
+                +14.2% ▲
               </ToneBadge>
             </div>
 
@@ -293,9 +294,10 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   fill="none"
                   stroke="var(--tone-chart-2)"
                   strokeWidth={1.6}
-                  strokeDasharray={dualEncoded ? "5 3.5" : undefined}
+                  strokeDasharray="5 3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  opacity={seriesOpacity("baseline")}
                 />
 
                 {/* Secondary series: Flexoki Cyan */}
@@ -304,9 +306,10 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   fill="none"
                   stroke="var(--tone-chart-5)"
                   strokeWidth={1.75}
-                  strokeDasharray={dualEncoded ? "2 3.5" : undefined}
+                  strokeDasharray="2 3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  opacity={seriesOpacity("secondary")}
                 />
 
                 {/* Primary series: Flexoki Orange */}
@@ -317,6 +320,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   strokeWidth={2.2}
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  opacity={seriesOpacity("current")}
                 />
 
                 {/* Interactive Points + Distinct Dual-Encoded Markers */}
@@ -329,47 +333,56 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                   return (
                     <g
                       key={pt.id}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={
+                        isZh ? `${pt.zh}：当期 ${pt.current}k` : `${pt.en}: ${pt.current}k`
+                      }
                       onMouseEnter={() => setActiveMonthIdx(idx)}
+                      onFocus={() => setActiveMonthIdx(idx)}
                       onClick={() => setActiveMonthIdx(idx)}
-                      className="cursor-pointer"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setActiveMonthIdx(idx);
+                        }
+                      }}
+                      className="tone-focus cursor-pointer"
                     >
                       <rect x={cx - 26} y={16} width={52} height={138} fill="transparent" />
 
-                      {/* Baseline diamond marker (when dual-encoded) */}
-                      {dualEncoded && (
-                        <polygon
-                          points={`${cx},${cyBase - 3.5} ${cx + 3.5},${cyBase} ${cx},${cyBase + 3.5} ${cx - 3.5},${cyBase}`}
-                          fill="var(--tone-bg)"
-                          stroke="var(--tone-chart-2)"
-                          strokeWidth={1.5}
-                        />
-                      )}
+                      {/* Baseline diamond marker */}
+                      <polygon
+                        points={`${cx},${cyBase - 3.5} ${cx + 3.5},${cyBase} ${cx},${cyBase + 3.5} ${cx - 3.5},${cyBase}`}
+                        fill="var(--tone-bg)"
+                        stroke="var(--tone-chart-2)"
+                        strokeWidth={1.5}
+                        opacity={seriesOpacity("baseline")}
+                      />
 
-                      {/* Secondary square marker (when dual-encoded) */}
-                      {dualEncoded && (
-                        <rect
-                          x={cx - 3}
-                          y={cySec - 3}
-                          width={6}
-                          height={6}
-                          rx={1}
-                          fill="var(--tone-bg)"
-                          stroke="var(--tone-chart-5)"
-                          strokeWidth={1.5}
-                        />
-                      )}
+                      {/* Secondary square marker */}
+                      <rect
+                        x={cx - 3}
+                        y={cySec - 3}
+                        width={6}
+                        height={6}
+                        rx={1}
+                        fill="var(--tone-bg)"
+                        stroke="var(--tone-chart-5)"
+                        strokeWidth={1.5}
+                        opacity={seriesOpacity("secondary")}
+                      />
 
                       {/* Primary circle marker */}
-                      {(dualEncoded || isActive) && (
-                        <circle
-                          cx={cx}
-                          cy={cyCur}
-                          r={isActive ? 4.2 : 3.2}
-                          fill={isActive ? "var(--tone-chart-4)" : "var(--tone-bg)"}
-                          stroke="var(--tone-chart-4)"
-                          strokeWidth={1.8}
-                        />
-                      )}
+                      <circle
+                        cx={cx}
+                        cy={cyCur}
+                        r={isActive ? 4.2 : 3.2}
+                        fill={isActive ? "var(--tone-chart-4)" : "var(--tone-bg)"}
+                        stroke="var(--tone-chart-4)"
+                        strokeWidth={1.8}
+                        opacity={seriesOpacity("current")}
+                      />
 
                       <text
                         x={cx}
@@ -450,20 +463,22 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                           onClick={() => copy(`seq-${level}`, `var(--tone-chart-seq-${level})`)}
                           style={{ backgroundColor: `var(--tone-chart-seq-${level})` }}
                           className="tone-focus flex h-7 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-subtle)] transition-transform duration-[var(--tone-dur-micro)] ring-inset hover:scale-[1.04]"
-                          aria-label={`Week ${wIdx + 1} Day ${dIdx + 1} Level ${level}`}
+                          aria-label={
+                            isZh
+                              ? `第 ${wIdx + 1} 周第 ${dIdx + 1} 天 · 强度 ${level}`
+                              : `Week ${wIdx + 1} Day ${dIdx + 1} Level ${level}`
+                          }
                         >
-                          {dualEncoded && (
-                            <span
-                              className={[
-                                "tone-tabular text-[13px] font-medium",
-                                level >= 4
-                                  ? "text-[var(--tone-ink-on-accent)]"
-                                  : "text-[var(--tone-ink)]",
-                              ].join(" ")}
-                            >
-                              {level}
-                            </span>
-                          )}
+                          <span
+                            className={[
+                              "tone-tabular text-[13px] font-medium",
+                              level >= 4
+                                ? "text-[var(--tone-ink-on-accent)]"
+                                : "text-[var(--tone-ink)]",
+                            ].join(" ")}
+                          >
+                            {level}
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -505,9 +520,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                 {DIVERGING_METRICS.map((m) => {
                   const isPos = m.delta >= 0;
                   const widthPct = Math.min(100, (Math.abs(m.delta) / 16) * 100);
-                  const formatted = dualEncoded
-                    ? `${formatToneNumber(m.delta, { locale, decimals: 1, signDisplay: "always" })}%`
-                    : `${formatToneNumber(Math.abs(m.delta), { locale, decimals: 1 })}%`;
+                  const formatted = `${formatToneNumber(m.delta, { locale, decimals: 1, signDisplay: "always" })}%`;
 
                   return (
                     <div key={m.id} className="space-y-1">
@@ -523,20 +536,19 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                               : "text-[var(--tone-danger-ink)]",
                           ].join(" ")}
                         >
-                          {dualEncoded &&
-                            (isPos ? (
-                              <ArrowUpRight
-                                size={12}
-                                strokeWidth={TONE_ICON_STROKE}
-                                absoluteStrokeWidth
-                              />
-                            ) : (
-                              <ArrowDownRight
-                                size={12}
-                                strokeWidth={TONE_ICON_STROKE}
-                                absoluteStrokeWidth
-                              />
-                            ))}
+                          {isPos ? (
+                            <ArrowUpRight
+                              size={12}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                            />
+                          ) : (
+                            <ArrowDownRight
+                              size={12}
+                              strokeWidth={TONE_ICON_STROKE}
+                              absoluteStrokeWidth
+                            />
+                          )}
                           <span>{formatted}</span>
                         </span>
                       </div>
@@ -554,9 +566,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                               style={{
                                 width: `${widthPct}%`,
                                 backgroundColor: "var(--tone-chart-div-neg)",
-                                backgroundImage: dualEncoded
-                                  ? "repeating-linear-gradient(-45deg, transparent 0 4px, rgba(255,255,255,0.22) 4px 6px)"
-                                  : undefined,
+                                backgroundImage:
+                                  "repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--tone-bg-surface) 28%, transparent) 4px 6px)",
                               }}
                               className="h-3 rounded-l-[3px] transition-[width] duration-[var(--tone-dur-control)]"
                             />
@@ -582,7 +593,14 @@ function ChartingTopic({ locale }: { locale: Locale }) {
 
               <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[14px] text-[var(--tone-ink-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--tone-chart-div-neg)]" />
+                  <span
+                    style={{
+                      backgroundColor: "var(--tone-chart-div-neg)",
+                      backgroundImage:
+                        "repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--tone-bg-surface) 32%, transparent) 3px 5px)",
+                    }}
+                    className="h-2.5 w-2.5 rounded-[2px]"
+                  />
                   <span>{isZh ? "下降" : "Down"}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -1250,7 +1268,29 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                   return (
                     <tr
                       key={row.id}
-                      className={selected ? "bg-[var(--tone-bg-selected)]" : undefined}
+                      tabIndex={0}
+                      role="button"
+                      onClick={() => {
+                        if (row.id === "inline") triggerInline();
+                        else if (row.id === "banner") triggerBanner();
+                        else if (row.id === "toast") triggerToastWithUndo();
+                        else pushUnreadNotification();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          if (row.id === "inline") triggerInline();
+                          else if (row.id === "banner") triggerBanner();
+                          else if (row.id === "toast") triggerToastWithUndo();
+                          else pushUnreadNotification();
+                        }
+                      }}
+                      className={[
+                        "tone-focus cursor-pointer transition-colors",
+                        selected
+                          ? "bg-[var(--tone-bg-selected)]"
+                          : "hover:bg-[var(--tone-bg-hover)]",
+                      ].join(" ")}
                     >
                       <td className="px-3 py-2.5 text-[14px] font-semibold text-[var(--tone-ink)]">
                         {row.tier}
@@ -1485,7 +1525,10 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
                   tokens-v12-spec.md
                 </div>
-                <div className="text-[14px] text-[var(--tone-ink-muted)]">
+                <div
+                  aria-live="polite"
+                  className="min-h-[20px] text-[13.5px] text-[var(--tone-ink-muted)]"
+                >
                   {rollbackMsg ? (
                     <span className="text-[var(--tone-danger-ink)]">{rollbackMsg}</span>
                   ) : starred ? (
@@ -1494,7 +1537,9 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                     ) : (
                       "Bookmarked"
                     )
-                  ) : null}
+                  ) : (
+                    <span>{isZh ? "即时响应 · 0ms 延迟" : "Instant update · 0ms"}</span>
+                  )}
                 </div>
               </div>
               <ToneButton
@@ -1538,19 +1583,22 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 >
                   {isZh ? "发布变更" : "Publish update"}
                 </ToneButton>
-                <ToneButton variant="outline" size="sm">
+                <ToneButton variant="outline" size="sm" onClick={handleWidthLockedSave}>
                   {isZh ? "预览变更" : "Preview"}
                 </ToneButton>
               </div>
             </div>
 
-            {btnSavedCount > 0 ? (
-              <div className="flex items-center justify-end text-[14px] text-[var(--tone-ink-muted)]">
-                <span className="tone-tabular">
-                  {isZh ? `已发布 ${btnSavedCount} 次` : `Published ×${btnSavedCount}`}
-                </span>
-              </div>
-            ) : null}
+            <div className="flex items-center justify-between text-[13.5px] text-[var(--tone-ink-muted)]">
+              <span>{isZh ? "加载时锁定宽度" : "Width stays locked"}</span>
+              <span className="tone-tabular">
+                {btnSavedCount > 0
+                  ? isZh
+                    ? `已发布 ${btnSavedCount} 次`
+                    : `Published ×${btnSavedCount}`
+                  : "0px shift"}
+              </span>
+            </div>
           </div>
 
           {/* Tier 3: Isomorphic Skeleton <-> Real Card */}
@@ -1611,9 +1659,6 @@ function LoadingTopic({ locale }: { locale: Locale }) {
             <div className="flex items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? "具体进度 · > 3s" : "Determinate · > 3s"}
-              </span>
-              <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                {progress}%
               </span>
             </div>
 
@@ -1724,20 +1769,14 @@ function ModalityTopic({ locale }: { locale: Locale }) {
     [isZh]
   );
 
-  React.useEffect(() => {
-    if (!fullscreenOpen) return;
-    fullscreenExitRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing) return;
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        closeFullscreen("esc");
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [fullscreenOpen, closeFullscreen]);
+  const fullscreenPanelRef = React.useRef<HTMLDivElement | null>(null);
+  const closeFullscreenOnEsc = React.useCallback(() => closeFullscreen("esc"), [closeFullscreen]);
+  const { zIndex: fullscreenZIndex } = useDialogA11y(
+    fullscreenOpen,
+    fullscreenPanelRef,
+    closeFullscreenOnEsc,
+    { lockScroll: true, restoreFocus: true, closeOnEscape: true }
+  );
 
   const statusMeta: Record<
     ReleaseStatus,
@@ -1996,10 +2035,12 @@ function ModalityTopic({ locale }: { locale: Locale }) {
       {/* Fullscreen Focus Container */}
       {fullscreenOpen && (
         <div
+          ref={fullscreenPanelRef}
           role="dialog"
           aria-modal="true"
           aria-label={isZh ? "全屏写作页" : "Fullscreen editor"}
-          className="fixed inset-0 z-[var(--tone-z-modal)] flex flex-col bg-[var(--tone-bg)]"
+          style={{ zIndex: fullscreenZIndex }}
+          className="fixed inset-0 flex flex-col bg-[var(--tone-bg)]"
         >
           <ToneGlass
             as="header"
@@ -2104,8 +2145,7 @@ const MINI_COMMANDS: readonly MiniCommandItem[] = [
     category: "tokens",
     titleZh: "--tone-ai 紫靛语义变量",
     titleEn: "--tone-ai Semantic Indigo Token",
-    meta: "#5e409d / #8b7ec8",
-    shortcut: "↵",
+    meta: "--tone-ai / --tone-ai-ink",
     icon: "palette",
   },
   {
@@ -2272,19 +2312,18 @@ function SearchingTopic({ locale }: { locale: Locale }) {
               inputRef.current?.focus();
             }}
           >
-            {"glass"}
+            {isZh ? "搜索 glass" : "Search glass"}
           </ToneButton>
           <ToneButton
             size="xs"
             variant="outline"
             onClick={() => {
               setCategory("all");
-              setQuery("neon-gradient");
+              setQuery("zero-match");
               inputRef.current?.focus();
             }}
           >
-            <Filter size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>neon-gradient</span>
+            {isZh ? "无结果恢复" : "Zero-result state"}
           </ToneButton>
           {(query || category !== "all") && (
             <ToneButton size="xs" variant="ghost" onClick={resetSearch}>

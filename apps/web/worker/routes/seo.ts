@@ -62,12 +62,12 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
   },
   {
     slug: "redlines",
-    zhTitle: "推荐与避免",
-    enTitle: "Do & Don't",
+    zhTitle: "品质基准",
+    enTitle: "Craft Standards",
     zhDescription:
-      "10 组可交互正反对照：色彩、圆角、玻璃、字重、数字、Loading、文案、焦点、动效与深色层级。",
+      "10 项精选品质基准：90/9/1 色彩分配、同心圆角、浮层玻璃边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与暖黑顶高光。",
     enDescription:
-      "Ten live Do & Don't redlines covering color restraint, concentric radii, overlay glass, weights, tabular numbers, width-locked loading, copy, focus, motion, and dark elevation.",
+      "Ten curated craft standards covering 90/9/1 color balance, concentric radii, overlay glass boundaries, three-tier weights, tabular figures, width-locked loading, concrete copy, focus rings, <=250ms motion, and warm dark elevation.",
   },
   // Group 2 · Foundations (12)
   {
@@ -389,9 +389,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "组件架构",
     enTitle: "Component Architecture",
     zhDescription:
-      "吸收并本地化 components.build 工程规范：组合优先、data-slot 与 data-state 契约、Base UI render 多态（禁用 Radix asChild）、受控与非受控状态、toneCn 样式优先级、类型透传与源码归属。",
+      "吸收并本地化 components.build 工程规范：组合优先、data-slot 与 data-state 契约、Base UI render 多态渲染、受控与非受控双模式、toneCn 样式优先级、类型透传与源码归属。",
     enDescription:
-      "Tone UI component engineering specification absorbing components.build: composition over prop soup, data-slot & data-state contracts, Base UI render polymorphism (banning Radix asChild), controllable state, toneCn styling precedence, TypeScript HTML forwarding, and registry ownership.",
+      "Tone UI component engineering specification absorbing components.build: compound composition, data-slot & data-state contracts, Base UI render polymorphism, controllable state, toneCn styling precedence, TypeScript HTML forwarding, and registry ownership.",
   },
 ] as const;
 
