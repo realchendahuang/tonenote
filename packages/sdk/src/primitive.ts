@@ -1,10 +1,14 @@
 import { createToneId, createToneStore, type ToneStore } from "./store.ts";
 
+export type IntrinsicHtmlTag = keyof HTMLElementTagNameMap;
+
 export type PrimitiveActionRisk = "safe" | "confirm" | "destructive";
 
 export interface PrimitiveAgentAction {
   description: string;
   risk: PrimitiveActionRisk;
+  /** Optional JSON Schema describing `args` for W3C WebMCP tool registration. */
+  inputSchema?: Record<string, unknown>;
   execute: (args: Record<string, unknown>, meta: { source: "agent" | "user" }) => unknown;
 }
 
@@ -29,6 +33,7 @@ export interface SlotProps {
   id?: string;
   role?: string;
   className?: string;
+  style?: Record<string, string | number | undefined>;
   tabIndex?: number;
   hidden?: boolean;
   disabled?: boolean;
@@ -42,10 +47,14 @@ export interface SlotProps {
   [attr: `aria-${string}`]: string | number | boolean | undefined;
   onClick?: (event: MouseEvent) => void;
   onKeyDown?: (event: KeyboardEvent) => void;
+  onKeyUp?: (event: KeyboardEvent) => void;
   onInput?: (event: Event) => void;
+  onChange?: (event: Event) => void;
   onFocus?: (event: FocusEvent) => void;
   onBlur?: (event: FocusEvent) => void;
   onPointerDown?: (event: PointerEvent) => void;
+  onPointerMove?: (event: PointerEvent) => void;
+  onPointerUp?: (event: PointerEvent) => void;
   onPointerEnter?: (event: PointerEvent) => void;
   onCompositionStart?: (event: CompositionEvent) => void;
   onCompositionEnd?: (event: CompositionEvent) => void;
@@ -128,7 +137,7 @@ export interface TonePrimitiveConfig<
     api: NoInfer<TApi>;
     setState: PrimitiveSetupContext<NoInfer<TOptions>, NoInfer<TState>>["setState"];
   }) => void;
-  /** Optional live runtime agent descriptor for `createToneAgent()`. */
+  /** Optional live runtime agent descriptor for `createToneAgent()` and W3C WebMCP. */
   agent?: (ctx: {
     id: string;
     name: string;
@@ -179,10 +188,10 @@ export interface TonePrimitiveDefinition<
 }
 
 /**
- * Framework-agnostic primitive compiler inspired by Vercel UI SDK (`definePrimitive`):
+ * Framework-agnostic primitive compiler:
  * Combines a reactive store, composed atomic behaviors (`api`), and declarative DOM `slots`
- * so the exact same primitive definition renders identically across React, Vanilla DOM,
- * and the live runtime Tone Agent Bridge.
+ * so the exact same primitive definition renders identically across React 19, Vue 3,
+ * Vanilla DOM, and the live runtime Tone Agent + W3C WebMCP bridge.
  */
 export function defineTonePrimitive<
   TOptions extends Record<string, unknown>,

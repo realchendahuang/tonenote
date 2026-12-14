@@ -1,10 +1,16 @@
 import type { ToneAgent } from "../agent.ts";
 import type {
   AnySlotMap,
+  IntrinsicHtmlTag,
   SlotProps,
   TonePrimitiveDefinition,
   TonePrimitiveInstance,
 } from "../primitive.ts";
+import {
+  PICKER_VANILLA_TREE,
+  TonePickerPrimitive,
+  type TonePickerOptions,
+} from "../primitives/picker.ts";
 import { mergeClassNames } from "../store.ts";
 
 export interface VanillaRepeatItem {
@@ -19,7 +25,7 @@ export interface VanillaRepeatConfig<
   TSlotName extends string,
 > {
   slot: TSlotName;
-  tag: keyof HTMLElementTagNameMap;
+  tag: IntrinsicHtmlTag;
   className?: string;
   getItems: (state: TState, api: TApi) => readonly VanillaRepeatItem[];
 }
@@ -30,7 +36,7 @@ export interface VanillaSlotNode<
   TSlotName extends string = string,
 > {
   slot: TSlotName;
-  tag: keyof HTMLElementTagNameMap;
+  tag: IntrinsicHtmlTag;
   className?: string;
   text?: string;
   children?: readonly VanillaSlotNode<TState, TApi, TSlotName>[];
@@ -75,10 +81,14 @@ const EVENT_BINDINGS: readonly {
 }[] = [
   { prop: "onClick", domEvent: "click" },
   { prop: "onKeyDown", domEvent: "keydown" },
+  { prop: "onKeyUp", domEvent: "keyup" },
   { prop: "onInput", domEvent: "input" },
+  { prop: "onChange", domEvent: "change" },
   { prop: "onFocus", domEvent: "focus" },
   { prop: "onBlur", domEvent: "blur" },
   { prop: "onPointerDown", domEvent: "pointerdown" },
+  { prop: "onPointerMove", domEvent: "pointermove" },
+  { prop: "onPointerUp", domEvent: "pointerup" },
   { prop: "onPointerEnter", domEvent: "pointerenter" },
   { prop: "onCompositionStart", domEvent: "compositionstart" },
   { prop: "onCompositionEnd", domEvent: "compositionend" },
@@ -141,6 +151,17 @@ function applySlotPropsToDom(
   const mergedClass = mergeClassNames(nextProps.className, record.extraClassName);
   if (el.className !== mergedClass) {
     el.className = mergedClass;
+  }
+
+  if (nextProps.style) {
+    for (const [propName, propVal] of Object.entries(nextProps.style)) {
+      if (propVal === undefined) continue;
+      if (propName.startsWith("--")) {
+        el.style.setProperty(propName, String(propVal));
+      } else {
+        (el.style as unknown as Record<string, string>)[propName] = String(propVal);
+      }
+    }
   }
 
   if (nextProps.tabIndex !== undefined) {
@@ -381,4 +402,26 @@ export function mountVanillaPrimitive<
       root.remove();
     },
   };
+}
+
+export interface MountTonePickerOptions extends Partial<TonePickerOptions> {
+  id?: string;
+  agent?: ToneAgent;
+  agentRef?: string;
+  agentLabel?: string;
+}
+
+/**
+ * Convenience zero-framework mounter for `TonePickerPrimitive` into any DOM container.
+ * Returns the live mounted handle with `instance`, `root`, `getElement()`, and `destroy()`.
+ */
+export function mountTonePicker(container: HTMLElement, config: MountTonePickerOptions = {}) {
+  const { agent, agentRef, agentLabel, ...pickerOptions } = config;
+  return mountVanillaPrimitive(TonePickerPrimitive, container, {
+    options: pickerOptions,
+    tree: PICKER_VANILLA_TREE,
+    agent,
+    agentRef,
+    agentLabel,
+  });
 }

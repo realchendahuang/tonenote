@@ -1,4 +1,4 @@
-import { isElementDisabled } from "../store.ts";
+import { isElementDisabled, isElementHidden } from "../store.ts";
 
 export interface FocusRecoveryOptions {
   /** Fallback element used if the previously focused element is removed or disabled. */
@@ -44,7 +44,7 @@ export interface FocusRecoveryBehavior {
 
 function isFocusableElement(el: HTMLElement | null | undefined): el is HTMLElement {
   if (!el || !el.isConnected) return false;
-  if (el.hidden) return false;
+  if (isElementHidden(el)) return false;
   if (isElementDisabled(el)) return false;
   return true;
 }
@@ -167,7 +167,11 @@ export function createFocusRecovery(options: FocusRecoveryOptions = {}): FocusRe
       observer = new MutationObserver(() => {
         if (!lastFocusedItem) return;
         const stillInside = lastFocusedItem.isConnected && container.contains(lastFocusedItem);
-        if (stillInside && !isElementDisabled(lastFocusedItem)) {
+        if (
+          stillInside &&
+          !isElementDisabled(lastFocusedItem) &&
+          !isElementHidden(lastFocusedItem)
+        ) {
           return;
         }
         const remaining = getItems();

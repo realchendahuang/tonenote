@@ -5,7 +5,7 @@ import type {
 } from "./primitive.ts";
 import { createToneId } from "./store.ts";
 
-export type ToneAgentFramework = "react" | "vanilla" | "headless";
+export type ToneAgentFramework = "react" | "vue" | "vanilla" | "headless";
 export type ToneAgentActionSource = "agent" | "user";
 
 export interface ToneAgentAttachOptions {
@@ -31,6 +31,7 @@ export interface ToneAgentSnapshotAction {
   name: string;
   description: string;
   risk: PrimitiveActionRisk;
+  inputSchema?: Record<string, unknown>;
 }
 
 export interface ToneAgentSnapshotNode {
@@ -125,8 +126,45 @@ export interface ToneAgentOptions {
   requireApprovalForRisks?: readonly PrimitiveActionRisk[];
 }
 
+/** W3C WebMCP tool definition registered on `navigator.modelContext`. */
+export interface WebMCPToolDefinition {
+  name: string;
+  description: string;
+  inputSchema?: Record<string, unknown>;
+  annotations?: {
+    readOnlyHint?: boolean;
+    destructiveHint?: boolean;
+    idempotentHint?: boolean;
+  };
+  execute: (args: Record<string, unknown>, client?: unknown) => unknown;
+}
+
+/** W3C WebMCP `navigator.modelContext` browser contract. */
+export interface WebMCPModelContext {
+  registerTool: (tool: WebMCPToolDefinition) => void;
+  unregisterTool: (name: string) => void;
+}
+
+export interface WebMCPSyncOptions {
+  /** Prefix applied to registered WebMCP tool names (default: `"tone_ui"`). */
+  prefix?: string;
+  /** Register read-only `${prefix}_snapshot` & `${prefix}_query` discovery tools (default: true). */
+  includeDiscoveryTools?: boolean;
+  /** Register per-instance executable action tools (default: true). */
+  includeActionTools?: boolean;
+}
+
+export interface WebMCPSyncHandle {
+  /** Reconciles attached primitive tools against `modelContext` immediately. */
+  sync: () => readonly string[];
+  /** Lists all currently registered WebMCP tool names managed by this handle. */
+  getRegisteredTools: () => readonly string[];
+  /** Unregisters all managed WebMCP tools and stops watching future mounts/unmounts. */
+  dispose: () => void;
+}
+
 export interface ToneAgent {
-  /** Attaches directly to a live mounted primitive instance (React, Vanilla, or headless). */
+  /** Attaches directly to a live mounted primitive instance (React, Vue, Vanilla, or headless). */
   attach: (
     instance: TonePrimitiveInstance<any, any, any, any>,
     options?: ToneAgentAttachOptions
@@ -147,6 +185,15 @@ export interface ToneAgent {
   getPendingApprovals: () => readonly ToneAgentPendingApproval[];
   getAuditLog: () => readonly ToneAgentAuditEntry[];
   getAttachedRefs: () => readonly string[];
+  /** Monotonic state/attachment revision for tear-free React/Vue subscriptions. */
+  getVersion: () => number;
+  /** Subscribes to attachment, state, approval, or audit changes. */
+  subscribe: (listener: () => void) => () => void;
+  /** Synchronizes live mounted primitives & actions to W3C WebMCP (`navigator.modelContext`). */
+  syncToWebMCP: (
+    modelContext?: WebMCPModelContext | null,
+    options?: WebMCPSyncOptions
+  ) => WebMCPSyncHandle;
 }
 
 interface AttachedEntry {
@@ -155,12 +202,34 @@ interface AttachedEntry {
   framework: ToneAgentFramework;
   instance: TonePrimitiveInstance<any, any, any, any>;
   getRootElement?: () => HTMLElement | null;
+  unsubscribeInstance: () => void;
 }
 
 interface StoredPendingApproval {
   record: ToneAgentPendingApproval;
   step: ToneAgentActStep;
   source: ToneAgentActionSource;
+}
+
+function sanitizeToolToken(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function resolveDefaultModelContext(): WebMCPModelContext | null {
+  if (typeof navigator === "undefined") return null;
+  const candidate = (navigator as Navigator & { modelContext?: WebMCPModelContext }).modelContext;
+  if (
+    candidate &&
+    typeof candidate.registerTool === "function" &&
+    typeof candidate.unregisterTool === "function"
+  ) {
+    return candidate;
+  }
+  return null;
 }
 
 function readDomTelemetry(entry: AttachedEntry): ToneAgentDomTelemetry {
@@ -186,6 +255,7 @@ function buildSnapshotNode(entry: AttachedEntry): ToneAgentSnapshotNode {
         name,
         description: handler.description,
         risk: handler.risk,
+        inputSchema: handler.inputSchema,
       }))
     : [];
 
@@ -206,18 +276,174 @@ function buildSnapshotNode(entry: AttachedEntry): ToneAgentSnapshotNode {
 }
 
 /**
- * Live runtime Agent Bridge inspired by Vercel UI SDK (`@ui-sdk/core/agent`):
- * Attaches directly to live mounted primitive instances (both React and Vanilla DOM),
- * exposing `snapshot()`, `query()`, and `act({ steps, source })` with optional
- * approval/intercept gating.
+ * Synchronizes a live `ToneAgent` with a W3C WebMCP `modelContext`
+ * (`navigator.modelContext.registerTool` / `unregisterTool`), exposing both
+ * read-only discovery tools and live DOM-mutating primitive action tools.
+ */
+export function syncToWebMCP(
+  agent: ToneAgent,
+  modelContext?: WebMCPModelContext | null,
+  options: WebMCPSyncOptions = {}
+): WebMCPSyncHandle {
+  const resolvedCtx = modelContext === undefined ? resolveDefaultModelContext() : modelContext;
+  if (!resolvedCtx) {
+    return {
+      sync: () => [],
+      getRegisteredTools: () => [],
+      dispose: () => {},
+    };
+  }
+  const ctx: WebMCPModelContext = resolvedCtx;
+
+  const prefix = sanitizeToolToken(options.prefix ?? "tone_ui") || "tone_ui";
+  const includeDiscoveryTools = options.includeDiscoveryTools ?? true;
+  const includeActionTools = options.includeActionTools ?? true;
+
+  const registered = new Map<string, string>();
+  let disposed = false;
+
+  function computeDesiredTools(): Map<string, { signature: string; tool: WebMCPToolDefinition }> {
+    const desired = new Map<string, { signature: string; tool: WebMCPToolDefinition }>();
+
+    if (includeDiscoveryTools) {
+      const snapshotName = `${prefix}_snapshot`;
+      desired.set(snapshotName, {
+        signature: "discovery:snapshot",
+        tool: {
+          name: snapshotName,
+          description: "Inspect live mounted Tone UI primitives, values, options, and DOM state.",
+          inputSchema: { type: "object", properties: {} },
+          annotations: { readOnlyHint: true, idempotentHint: true },
+          execute: () => ({ nodes: agent.snapshot() }),
+        },
+      });
+
+      const queryName = `${prefix}_query`;
+      desired.set(queryName, {
+        signature: "discovery:query",
+        tool: {
+          name: queryName,
+          description:
+            "Filter mounted Tone UI primitives by ref, label, primitive, framework, or option.",
+          inputSchema: {
+            type: "object",
+            properties: {
+              ref: { type: "string" },
+              primitive: { type: "string" },
+              framework: { type: "string", enum: ["react", "vue", "vanilla", "headless"] },
+              status: { type: "string" },
+              labelIncludes: { type: "string" },
+              optionIncludes: { type: "string" },
+              hasAction: { type: "string" },
+            },
+          },
+          annotations: { readOnlyHint: true, idempotentHint: true },
+          execute: (args) => ({ matches: agent.query(args as ToneAgentQueryFilter) }),
+        },
+      });
+    }
+
+    if (includeActionTools) {
+      for (const node of agent.snapshot()) {
+        const refToken = sanitizeToolToken(node.ref);
+        for (const action of node.actions) {
+          const actionToken = sanitizeToolToken(action.name);
+          const toolName = `${prefix}_${refToken}_${actionToken}`;
+          const signature = `${node.id}:${node.label}:${action.name}:${action.risk}:${action.description}`;
+          desired.set(toolName, {
+            signature,
+            tool: {
+              name: toolName,
+              description: `[${node.label} (${node.framework})] ${action.description}`,
+              inputSchema: action.inputSchema ?? { type: "object", properties: {} },
+              annotations: {
+                readOnlyHint: false,
+                destructiveHint: action.risk === "destructive",
+              },
+              execute: (args) =>
+                agent.act({
+                  source: "agent",
+                  steps: [{ ref: node.ref, action: action.name, args }],
+                }),
+            },
+          });
+        }
+      }
+    }
+
+    return desired;
+  }
+
+  function sync(): readonly string[] {
+    if (disposed) return [];
+    const desired = computeDesiredTools();
+
+    // Unregister tools for detached primitives or renamed refs.
+    for (const name of Array.from(registered.keys())) {
+      if (!desired.has(name)) {
+        ctx.unregisterTool(name);
+        registered.delete(name);
+      }
+    }
+
+    // Register new or updated tools.
+    for (const [name, entry] of desired.entries()) {
+      const existingSig = registered.get(name);
+      if (existingSig !== entry.signature) {
+        if (existingSig !== undefined) {
+          ctx.unregisterTool(name);
+        }
+        ctx.registerTool(entry.tool);
+        registered.set(name, entry.signature);
+      }
+    }
+
+    return Array.from(registered.keys());
+  }
+
+  sync();
+
+  const unsubscribe = agent.subscribe(() => {
+    sync();
+  });
+
+  return {
+    sync,
+    getRegisteredTools: () => Array.from(registered.keys()),
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      unsubscribe();
+      for (const name of Array.from(registered.keys())) {
+        ctx.unregisterTool(name);
+      }
+      registered.clear();
+    },
+  };
+}
+
+/**
+ * Production runtime Agent Bridge + W3C WebMCP host:
+ * Attaches directly to live mounted primitive instances (React 19, Vue 3, Vanilla DOM,
+ * or headless), exposing `snapshot()`, `query()`, `act({ steps, source })`, approval gating,
+ * audit logging, and live `syncToWebMCP(modelContext)` registration.
  */
 export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
   const entries = new Map<string, AttachedEntry>();
   const pendingApprovals = new Map<string, StoredPendingApproval>();
   const auditLog: ToneAgentAuditEntry[] = [];
+  const listeners = new Set<() => void>();
   const requireApprovalForRisks = new Set<PrimitiveActionRisk>(
     options.requireApprovalForRisks ?? []
   );
+  let version = 0;
+
+  function emitChange(): void {
+    version += 1;
+    for (const listener of Array.from(listeners)) {
+      listener();
+    }
+  }
 
   function recordAudit(
     source: ToneAgentActionSource,
@@ -241,17 +467,31 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     attachOptions: ToneAgentAttachOptions = {}
   ): () => void {
     const ref = attachOptions.ref ?? instance.id;
+    const prev = entries.get(ref);
+    if (prev) {
+      prev.unsubscribeInstance();
+    }
+
+    const unsubscribeInstance = instance.subscribe(() => {
+      emitChange();
+    });
+
     const entry: AttachedEntry = {
       ref,
       labelOverride: attachOptions.label,
       framework: attachOptions.framework ?? "headless",
       instance,
       getRootElement: attachOptions.getRootElement,
+      unsubscribeInstance,
     };
     entries.set(ref, entry);
+    emitChange();
+
     return () => {
       if (entries.get(ref) === entry) {
+        entry.unsubscribeInstance();
         entries.delete(ref);
+        emitChange();
       }
     };
   }
@@ -305,12 +545,14 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     if (!handler) {
       const error = `Unknown action "${step.action}" on ref "${step.ref}".`;
       recordAudit(source, step.ref, step.action, "error", error);
+      emitChange();
       return { ref: step.ref, action: step.action, status: "error", error };
     }
 
     try {
       const output = handler.execute(step.args ?? {}, { source });
       recordAudit(source, step.ref, step.action, "executed");
+      emitChange();
       return {
         ref: step.ref,
         action: step.action,
@@ -320,6 +562,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
       recordAudit(source, step.ref, step.action, "error", error);
+      emitChange();
       return { ref: step.ref, action: step.action, status: "error", error };
     }
   }
@@ -363,6 +606,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
         recordAudit(source, step.ref, step.action, "error", error);
         results.push({ ref: step.ref, action: step.action, status: "error", error });
         allExecuted = false;
+        emitChange();
         continue;
       }
 
@@ -373,6 +617,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
         recordAudit(source, step.ref, step.action, "error", error);
         results.push({ ref: step.ref, action: step.action, status: "error", error });
         allExecuted = false;
+        emitChange();
         continue;
       }
 
@@ -387,6 +632,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
           error: reason,
         });
         allExecuted = false;
+        emitChange();
         continue;
       }
 
@@ -413,6 +659,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
           approval,
         });
         allExecuted = false;
+        emitChange();
         continue;
       }
 
@@ -462,10 +709,11 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     if (!stored || stored.record.status !== "pending") return null;
     stored.record.status = "rejected";
     recordAudit(stored.source, stored.step.ref, stored.step.action, "rejected");
+    emitChange();
     return stored.record;
   }
 
-  return {
+  const agent: ToneAgent = {
     attach,
     snapshot,
     query,
@@ -478,5 +726,17 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
         .filter((record) => record.status === "pending"),
     getAuditLog: () => [...auditLog],
     getAttachedRefs: () => Array.from(entries.keys()),
+    getVersion: () => version,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    syncToWebMCP(modelContext, syncOptions) {
+      return syncToWebMCP(agent, modelContext, syncOptions);
+    },
   };
+
+  return agent;
 }

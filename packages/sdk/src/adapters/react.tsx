@@ -11,9 +11,20 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import type { ToneAgent } from "../agent.ts";
+import type {
+  ToneAgent,
+  ToneAgentActResult,
+  ToneAgentActStep,
+  ToneAgentActionSource,
+  ToneAgentAuditEntry,
+  ToneAgentPendingApproval,
+  ToneAgentQueryFilter,
+  ToneAgentQueryMatch,
+  ToneAgentSnapshotNode,
+} from "../agent.ts";
 import type {
   AnySlotMap,
+  IntrinsicHtmlTag,
   SlotParamsOf,
   SlotProps,
   TonePrimitiveDefinition,
@@ -21,7 +32,7 @@ import type {
 } from "../primitive.ts";
 import { mergeClassNames } from "../store.ts";
 
-export type IntrinsicHtmlTag = keyof HTMLElementTagNameMap;
+export type { IntrinsicHtmlTag };
 
 type CapitalizeSlot<S extends string> = S extends `${infer First}${infer Rest}`
   ? `${Uppercase<First>}${Rest}`
@@ -80,6 +91,45 @@ export type ReactPartsResult<
   };
 };
 
+export interface UseReactTonePrimitiveOptions<TOptions extends Record<string, unknown>> {
+  options?: Partial<TOptions> & { id?: string };
+  agent?: ToneAgent;
+  agentRef?: string;
+  agentLabel?: string;
+}
+
+export interface UseReactTonePrimitiveResult<
+  TOptions extends Record<string, unknown>,
+  TState extends Record<string, unknown>,
+  TApi extends Record<string, unknown>,
+  TSlots extends AnySlotMap<TOptions, TState, TApi>,
+> {
+  instance: TonePrimitiveInstance<TOptions, TState, TApi, TSlots>;
+  state: TState;
+  api: TApi;
+  getSlotProps: TonePrimitiveInstance<TOptions, TState, TApi, TSlots>["getSlotProps"];
+}
+
+export interface UseToneAgentAttachConfig {
+  ref?: string;
+  label?: string;
+}
+
+export interface UseToneAgentResult {
+  agent: ToneAgent;
+  version: number;
+  snapshot: readonly ToneAgentSnapshotNode[];
+  pendingApprovals: readonly ToneAgentPendingApproval[];
+  auditLog: readonly ToneAgentAuditEntry[];
+  query: (filter?: ToneAgentQueryFilter) => readonly ToneAgentQueryMatch[];
+  act: (payload: {
+    steps: readonly ToneAgentActStep[];
+    source?: ToneAgentActionSource;
+  }) => ToneAgentActResult;
+  approve: ToneAgent["approve"];
+  reject: ToneAgent["reject"];
+}
+
 function capitalizeSlotName(slot: string): string {
   return slot.length === 0 ? slot : `${slot[0]!.toUpperCase()}${slot.slice(1)}`;
 }
@@ -113,14 +163,19 @@ function buildMergedReactProps(
 ): Record<string, unknown> {
   const {
     className: slotClassName,
+    style: slotStyle,
     textContent: _slotTextContent,
     ref: _slotRef,
     onClick: slotOnClick,
     onKeyDown: slotOnKeyDown,
+    onKeyUp: slotOnKeyUp,
     onInput: slotOnInput,
+    onChange: slotOnChange,
     onFocus: slotOnFocus,
     onBlur: slotOnBlur,
     onPointerDown: slotOnPointerDown,
+    onPointerMove: slotOnPointerMove,
+    onPointerUp: slotOnPointerUp,
     onPointerEnter: slotOnPointerEnter,
     onCompositionStart: slotOnCompositionStart,
     onCompositionEnd: slotOnCompositionEnd,
@@ -129,13 +184,17 @@ function buildMergedReactProps(
 
   const {
     className: userClassName,
+    style: userStyle,
     onClick: userOnClick,
     onKeyDown: userOnKeyDown,
+    onKeyUp: userOnKeyUp,
     onInput: userOnInput,
     onChange: userOnChange,
     onFocus: userOnFocus,
     onBlur: userOnBlur,
     onPointerDown: userOnPointerDown,
+    onPointerMove: userOnPointerMove,
+    onPointerUp: userOnPointerUp,
     onPointerEnter: userOnPointerEnter,
     onCompositionStart: userOnCompositionStart,
     onCompositionEnd: userOnCompositionEnd,
@@ -152,60 +211,46 @@ function buildMergedReactProps(
     ),
   };
 
-  const onClick = composeHandlers(
-    slotOnClick as ((e: unknown) => void) | undefined,
-    userOnClick as ((e: unknown) => void) | undefined
-  );
-  if (onClick) merged.onClick = onClick;
+  if (slotStyle || userStyle) {
+    merged.style = {
+      ...slotStyle,
+      ...(typeof userStyle === "object" && userStyle !== null
+        ? (userStyle as Record<string, unknown>)
+        : undefined),
+    };
+  }
 
-  const onKeyDown = composeHandlers(
-    slotOnKeyDown as ((e: unknown) => void) | undefined,
-    userOnKeyDown as ((e: unknown) => void) | undefined
-  );
-  if (onKeyDown) merged.onKeyDown = onKeyDown;
+  const eventPairs: Array<readonly [string, unknown, unknown]> = [
+    ["onClick", slotOnClick, userOnClick],
+    ["onKeyDown", slotOnKeyDown, userOnKeyDown],
+    ["onKeyUp", slotOnKeyUp, userOnKeyUp],
+    ["onFocus", slotOnFocus, userOnFocus],
+    ["onBlur", slotOnBlur, userOnBlur],
+    ["onPointerDown", slotOnPointerDown, userOnPointerDown],
+    ["onPointerMove", slotOnPointerMove, userOnPointerMove],
+    ["onPointerUp", slotOnPointerUp, userOnPointerUp],
+    ["onPointerEnter", slotOnPointerEnter, userOnPointerEnter],
+    ["onCompositionStart", slotOnCompositionStart, userOnCompositionStart],
+    ["onCompositionEnd", slotOnCompositionEnd, userOnCompositionEnd],
+  ];
 
-  const onFocus = composeHandlers(
-    slotOnFocus as ((e: unknown) => void) | undefined,
-    userOnFocus as ((e: unknown) => void) | undefined
-  );
-  if (onFocus) merged.onFocus = onFocus;
-
-  const onBlur = composeHandlers(
-    slotOnBlur as ((e: unknown) => void) | undefined,
-    userOnBlur as ((e: unknown) => void) | undefined
-  );
-  if (onBlur) merged.onBlur = onBlur;
-
-  const onPointerDown = composeHandlers(
-    slotOnPointerDown as ((e: unknown) => void) | undefined,
-    userOnPointerDown as ((e: unknown) => void) | undefined
-  );
-  if (onPointerDown) merged.onPointerDown = onPointerDown;
-
-  const onPointerEnter = composeHandlers(
-    slotOnPointerEnter as ((e: unknown) => void) | undefined,
-    userOnPointerEnter as ((e: unknown) => void) | undefined
-  );
-  if (onPointerEnter) merged.onPointerEnter = onPointerEnter;
-
-  const onCompositionStart = composeHandlers(
-    slotOnCompositionStart as ((e: unknown) => void) | undefined,
-    userOnCompositionStart as ((e: unknown) => void) | undefined
-  );
-  if (onCompositionStart) merged.onCompositionStart = onCompositionStart;
-
-  const onCompositionEnd = composeHandlers(
-    slotOnCompositionEnd as ((e: unknown) => void) | undefined,
-    userOnCompositionEnd as ((e: unknown) => void) | undefined
-  );
-  if (onCompositionEnd) merged.onCompositionEnd = onCompositionEnd;
+  for (const [key, slotFn, userFn] of eventPairs) {
+    const composed = composeHandlers(
+      slotFn as ((e: unknown) => void) | undefined,
+      userFn as ((e: unknown) => void) | undefined
+    );
+    if (composed) merged[key] = composed;
+  }
 
   // Map framework-agnostic `onInput` cleanly to React's `onChange` on text inputs
   // so controlled inputs trigger zero React warnings and never double-fire.
   const isFormInputTag = tag === "input" || tag === "textarea" || tag === "select";
   if (isFormInputTag && slotOnInput) {
     merged.onChange = composeHandlers(
-      slotOnInput as (e: unknown) => void,
+      composeHandlers(
+        slotOnInput as (e: unknown) => void,
+        slotOnChange as ((e: unknown) => void) | undefined
+      ),
       userOnChange as ((e: unknown) => void) | undefined
     );
     if (userOnInput) merged.onInput = userOnInput;
@@ -215,10 +260,109 @@ function buildMergedReactProps(
       userOnInput as ((e: unknown) => void) | undefined
     );
     if (onInput) merged.onInput = onInput;
-    if (userOnChange) merged.onChange = userOnChange;
+    const onChange = composeHandlers(
+      slotOnChange as ((e: unknown) => void) | undefined,
+      userOnChange as ((e: unknown) => void) | undefined
+    );
+    if (onChange) merged.onChange = onChange;
   }
 
   return merged;
+}
+
+/**
+ * React 19 hook managing a live `TonePrimitiveInstance` with tear-free
+ * `useSyncExternalStore` reactivity, option synchronization, optional `ToneAgent`
+ * attachment, and deterministic unmount cleanup.
+ */
+export function useTonePrimitive<
+  TOptions extends Record<string, unknown>,
+  TState extends Record<string, unknown>,
+  TApi extends Record<string, unknown>,
+  TSlots extends AnySlotMap<TOptions, TState, TApi>,
+>(
+  primitive: TonePrimitiveDefinition<TOptions, TState, TApi, TSlots>,
+  config: UseReactTonePrimitiveOptions<TOptions> = {}
+): UseReactTonePrimitiveResult<TOptions, TState, TApi, TSlots> {
+  type LiveInstance = TonePrimitiveInstance<TOptions, TState, TApi, TSlots>;
+
+  const { options, agent, agentRef, agentLabel } = config;
+  const instanceRef = useRef<LiveInstance | null>(null);
+  if (instanceRef.current === null || instanceRef.current.isDestroyed()) {
+    instanceRef.current = primitive.create(options);
+  }
+  const instance = instanceRef.current;
+
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (options) {
+      instance.updateOptions(options);
+    }
+  }, [instance, options]);
+
+  useEffect(() => {
+    if (!agent) return;
+    return agent.attach(instance, {
+      ref: agentRef,
+      label: agentLabel,
+      framework: "react",
+    });
+  }, [agent, agentLabel, agentRef, instance]);
+
+  useEffect(() => {
+    return () => {
+      instance.destroy();
+    };
+  }, [instance]);
+
+  const state = useSyncExternalStore(instance.subscribe, instance.getState, instance.getState);
+
+  return {
+    instance,
+    state,
+    api: instance.api,
+    getSlotProps: instance.getSlotProps,
+  };
+}
+
+/**
+ * React 19 hook subscribing to a live `ToneAgent` (optionally attaching a mounted
+ * primitive instance on mount and detaching on unmount).
+ */
+export function useToneAgent(
+  agent: ToneAgent,
+  instance?: TonePrimitiveInstance<any, any, any, any> | null,
+  attachConfig?: UseToneAgentAttachConfig
+): UseToneAgentResult {
+  const attachRef = attachConfig?.ref;
+  const attachLabel = attachConfig?.label;
+
+  useEffect(() => {
+    if (!instance) return;
+    return agent.attach(instance, {
+      ref: attachRef,
+      label: attachLabel,
+      framework: "react",
+    });
+  }, [agent, attachLabel, attachRef, instance]);
+
+  const version = useSyncExternalStore(agent.subscribe, agent.getVersion, agent.getVersion);
+
+  return {
+    agent,
+    version,
+    snapshot: agent.snapshot(),
+    pendingApprovals: agent.getPendingApprovals(),
+    auditLog: agent.getAuditLog(),
+    query: agent.query,
+    act: agent.act,
+    approve: agent.approve,
+    reject: agent.reject,
+  };
 }
 
 /**
@@ -276,43 +420,16 @@ export function createReactParts<
           [key: string]: unknown;
         };
 
-        const instanceRef = useRef<LiveInstance | null>(null);
-        if (instanceRef.current === null || instanceRef.current.isDestroyed()) {
-          instanceRef.current = primitive.create(options);
-        }
-        const instance = instanceRef.current;
-
-        const isFirstRender = useRef(true);
-        useEffect(() => {
-          if (isFirstRender.current) {
-            isFirstRender.current = false;
-            return;
-          }
-          if (options) {
-            instance.updateOptions(options);
-          }
-        }, [instance, options]);
+        const { instance } = useTonePrimitive(primitive, {
+          options,
+          agent,
+          agentRef,
+          agentLabel,
+        });
 
         useEffect(() => {
           onInstance?.(instance);
         }, [instance, onInstance]);
-
-        useEffect(() => {
-          if (!agent) return;
-          return agent.attach(instance, {
-            ref: agentRef,
-            label: agentLabel,
-            framework: "react",
-          });
-        }, [agent, agentLabel, agentRef, instance]);
-
-        useEffect(() => {
-          return () => {
-            instance.destroy();
-          };
-        }, [instance]);
-
-        useSyncExternalStore(instance.subscribe, instance.getState, instance.getState);
 
         const slotProps = instance.getSlotProps("root" as keyof TSlots & string);
         const latestSlotRef = useRef(slotProps.ref);
