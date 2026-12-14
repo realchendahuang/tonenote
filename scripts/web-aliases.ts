@@ -16,10 +16,50 @@ export function createWebAliases(options: {
 }): WebAliasEntry[] {
   const { webRoot, registryRoot } = options;
   const webNodeModules = resolve(webRoot, "./node_modules");
+  const packagesRoot = resolve(registryRoot, "../packages");
 
   return [
     { find: "@", replacement: resolve(webRoot, "./src") },
     { find: "@registry", replacement: registryRoot },
+    {
+      find: "@tone-ui/sdk/behaviors",
+      replacement: resolve(packagesRoot, "sdk/src/behaviors/index.ts"),
+    },
+    {
+      find: "@tone-ui/sdk/primitives",
+      replacement: resolve(packagesRoot, "sdk/src/primitives/index.ts"),
+    },
+    {
+      find: "@tone-ui/sdk/react",
+      replacement: resolve(packagesRoot, "sdk/src/adapters/react.tsx"),
+    },
+    { find: "@tone-ui/sdk/vue", replacement: resolve(packagesRoot, "sdk/src/adapters/vue.ts") },
+    {
+      find: "@tone-ui/sdk/vanilla",
+      replacement: resolve(packagesRoot, "sdk/src/adapters/vanilla.ts"),
+    },
+    { find: "@tone-ui/sdk/agent", replacement: resolve(packagesRoot, "sdk/src/agent.ts") },
+    { find: "@tone-ui/sdk", replacement: resolve(packagesRoot, "sdk/src/index.ts") },
+    {
+      find: "@tone-ui/json-render/catalog",
+      replacement: resolve(packagesRoot, "json-render/src/catalog.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/spec",
+      replacement: resolve(packagesRoot, "json-render/src/spec.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/registry",
+      replacement: resolve(packagesRoot, "json-render/src/registry.tsx"),
+    },
+    {
+      find: "@tone-ui/json-render/renderer",
+      replacement: resolve(packagesRoot, "json-render/src/renderer.tsx"),
+    },
+    {
+      find: "@tone-ui/json-render",
+      replacement: resolve(packagesRoot, "json-render/src/index.ts"),
+    },
     { find: "react-dom", replacement: resolve(webNodeModules, "react-dom") },
     { find: "react", replacement: resolve(webNodeModules, "react") },
     { find: "clsx", replacement: resolve(webNodeModules, "clsx/dist/clsx.mjs") },

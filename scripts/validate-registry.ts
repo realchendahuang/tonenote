@@ -1308,11 +1308,17 @@ function main() {
         }
       }
 
-      // 3. Verify compiled framework-agnostic core artifacts & Vue 3 registry
+      // 3. Verify compiled framework-agnostic core artifacts, SDK/Generative UI artifacts & Vue 3 registry
       const requiredFrameworkArtifacts = [
         "apps/web/public/_packs/tone/tone.css",
         "apps/web/public/_packs/tone/tone-vanilla.js",
+        "apps/web/public/_packs/tone/tone-sdk.js",
+        "packages/sdk/dist/tone-sdk.js",
         "apps/web/public/_r/tone/contracts.json",
+        "apps/web/public/_r/tone/sdk.json",
+        "apps/web/public/_r/tone/json-render.json",
+        "apps/web/public/_r/tone/catalog.json",
+        "apps/web/public/_r/tone/a2ui-catalog.json",
         "apps/web/public/_r/tone-vue/registry.json",
         "apps/web/public/_r/tone-vue/base.json",
         "apps/web/public/_r/tone-vue/button.json",
@@ -1323,6 +1329,132 @@ function main() {
           fail(
             `Missing or empty framework-agnostic artifact: "${rel}" (run pnpm run build:registry)`
           );
+        }
+      }
+
+      // 3b. Validate @tone-ui/sdk zero-build ESM bundle & registry items + dual Generative UI catalogs
+      const publicSdkBundlePath = join(ROOT, "apps/web/public/_packs/tone/tone-sdk.js");
+      const distSdkBundlePath = join(ROOT, "packages/sdk/dist/tone-sdk.js");
+      if (existsSync(publicSdkBundlePath) && existsSync(distSdkBundlePath)) {
+        const publicSdkJs = readFileSync(publicSdkBundlePath, "utf-8");
+        const distSdkJs = readFileSync(distSdkBundlePath, "utf-8");
+        if (publicSdkJs !== distSdkJs) {
+          fail(
+            'SDK bundle drift: "apps/web/public/_packs/tone/tone-sdk.js" differs from "packages/sdk/dist/tone-sdk.js" (run pnpm run build:registry)'
+          );
+        }
+        if (/from\s*["'](?:react|react-dom|vue)["']/.test(publicSdkJs)) {
+          fail(
+            'SDK browser bundle "_packs/tone/tone-sdk.js": must not import React or Vue framework peers'
+          );
+        }
+      }
+
+      const sdkRegPath = join(ROOT, "apps/web/public/_r/tone/sdk.json");
+      if (existsSync(sdkRegPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(sdkRegPath, "utf-8")) as {
+            name?: string;
+            type?: string;
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          if (parsed.name !== "sdk" || parsed.type !== "registry:lib") {
+            fail('Registry "_r/tone/sdk.json": expected name="sdk" and type="registry:lib"');
+          }
+          if (!Array.isArray(parsed.files) || parsed.files.length < 15) {
+            fail('Registry "_r/tone/sdk.json": expected >= 15 bundled SDK source files');
+          }
+        } catch (err) {
+          fail(`Registry "_r/tone/sdk.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const jsonRenderRegPath = join(ROOT, "apps/web/public/_r/tone/json-render.json");
+      if (existsSync(jsonRenderRegPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(jsonRenderRegPath, "utf-8")) as {
+            name?: string;
+            type?: string;
+            dependencies?: string[];
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          if (parsed.name !== "json-render" || parsed.type !== "registry:lib") {
+            fail(
+              'Registry "_r/tone/json-render.json": expected name="json-render" and type="registry:lib"'
+            );
+          }
+          if (!Array.isArray(parsed.dependencies) || !parsed.dependencies.includes("zod")) {
+            fail('Registry "_r/tone/json-render.json": must declare "zod" dependency');
+          }
+          if (!Array.isArray(parsed.files) || parsed.files.length < 5) {
+            fail('Registry "_r/tone/json-render.json": expected >= 5 bundled source files');
+          }
+          for (const f of parsed.files ?? []) {
+            if (typeof f.content === "string" && /\.\.\/\.\.\/\.\.\/registry\//.test(f.content)) {
+              fail(
+                `Registry "_r/tone/json-render.json" (${f.path ?? ""}): contains unrewritten relative registry import`
+              );
+            }
+          }
+        } catch (err) {
+          fail(`Registry "_r/tone/json-render.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const catalogJsonPath = join(ROOT, "apps/web/public/_r/tone/catalog.json");
+      if (existsSync(catalogJsonPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(catalogJsonPath, "utf-8")) as {
+            version?: string;
+            format?: string;
+            componentCount?: number;
+            schema?: { components?: Record<string, unknown> };
+            prompt?: string;
+          };
+          if (parsed.format !== "tone-json-render-catalog/v1") {
+            fail(
+              `Registry "_r/tone/catalog.json": expected format="tone-json-render-catalog/v1" (got "${String(parsed.format)}")`
+            );
+          }
+          if (typeof parsed.componentCount !== "number" || parsed.componentCount < 20) {
+            fail(
+              `Registry "_r/tone/catalog.json": expected componentCount >= 20 (got ${String(parsed.componentCount)})`
+            );
+          }
+          if (
+            !parsed.schema?.components ||
+            Object.keys(parsed.schema.components).length !== parsed.componentCount
+          ) {
+            fail(
+              'Registry "_r/tone/catalog.json": schema.components count must match componentCount'
+            );
+          }
+          if (typeof parsed.prompt !== "string" || parsed.prompt.trim().length < 200) {
+            fail('Registry "_r/tone/catalog.json": missing or empty compiled prompt');
+          }
+        } catch (err) {
+          fail(`Registry "_r/tone/catalog.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const a2uiCatalogPath = join(ROOT, "apps/web/public/_r/tone/a2ui-catalog.json");
+      if (existsSync(a2uiCatalogPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(a2uiCatalogPath, "utf-8")) as {
+            catalogId?: string;
+            components?: Record<string, unknown>;
+          };
+          if (
+            !parsed.catalogId ||
+            !parsed.components ||
+            Object.keys(parsed.components).length < 20
+          ) {
+            fail(
+              'Registry "_r/tone/a2ui-catalog.json": expected valid A2UI catalog with catalogId and >= 20 components'
+            );
+          }
+        } catch (err) {
+          fail(`Registry "_r/tone/a2ui-catalog.json": invalid JSON (${String(err)})`);
         }
       }
 

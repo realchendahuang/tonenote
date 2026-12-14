@@ -93,7 +93,7 @@ const MCP_TOOLS = [
   {
     name: "get_system_file",
     description:
-      "Fetch a specific file from a ToneNote context pack (pack.json, SKILL.md, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, primitives.tsx, or examples/<scene>.tsx).",
+      "Fetch a specific file from a ToneNote context pack or registry (pack.json, SKILL.md, DESIGN.md, tokens.css, tone.css, tone-vanilla.js, tone-sdk.js, catalog.json, a2ui-catalog.json, tailwind-v4.css, shadcn-theme.css, tokens.json, figma-variables.json, primitives.tsx, or examples/<scene>.tsx).",
     inputSchema: {
       type: "object",
       required: ["slug", "file"],
@@ -102,9 +102,25 @@ const MCP_TOOLS = [
         file: {
           type: "string",
           description:
-            "File path within the pack, e.g. pack.json, DESIGN.md, tokens.css, tailwind-v4.css, shadcn-theme.css, primitives.tsx, examples/landing.tsx",
+            "File path within the pack or registry, e.g. pack.json, DESIGN.md, tokens.css, tone-sdk.js, catalog.json, a2ui-catalog.json, examples/landing.tsx",
         },
         cjk: { type: "boolean" },
+      },
+    },
+  },
+  {
+    name: "get_tone_catalog",
+    description:
+      "Fetch Tone UI's compiled Generative UI catalog in either Tone JSON Render format ('json-render', including JSON Schema + compiled LLM prompt) or Google A2UI 1.0 Draft 2020-12 format ('a2ui').",
+    inputSchema: {
+      type: "object",
+      properties: {
+        format: {
+          type: "string",
+          enum: ["json-render", "a2ui"],
+          default: "json-render",
+          description: "Target Generative UI catalog format: 'json-render' (default) or 'a2ui'",
+        },
       },
     },
   },
@@ -227,7 +243,7 @@ const MCP_TOOLS = [
   {
     name: "audit_ui_compliance",
     description:
-      "Audit submitted CSS, TSX/JSX, Vue SFC (.vue), Svelte (.svelte), or HTML snippets and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (undefined CSS variables, hardcoded colors, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, removed WebGL2 APIs, 12px typography floor & zero micro uppercase eyebrows, and WCAG 2.1 AA contrast).",
+      "Audit submitted CSS, TSX/JSX, Vue SFC (.vue), Svelte (.svelte), or HTML snippets and/or foreground/background color pairs against Tone UI's RFC 2119 Brand House rules (TONE-001..TONE-017: undefined CSS variables, hardcoded colors, unmigrated Tailwind gray/slate/zinc/white palettes, double-dimming, AI-slop filler subtitles & 12px <p> captions, legacy @radix-ui/asChild, transition-all, banned serif/Cal Sans fonts, weight bloat, unguarded outline-none, arbitrary z-index, primitive token leakage, overlay-only glass hygiene, removed WebGL2 APIs, 12px typography floor & micro eyebrows, polarity isolation, and WCAG 2.1 AA contrast).",
     inputSchema: {
       type: "object",
       required: ["slug"],
@@ -295,6 +311,12 @@ const RESOURCE_PACK_FILES: ReadonlyArray<{
     description: "Zero-build Vanilla JS progressive enhancement runtime for Tone DOM Contract v1",
   },
   {
+    file: "tone-sdk.js",
+    mimeType: "text/javascript",
+    description:
+      "Zero-build ESM runtime for @tone-ui/sdk (14 headless behaviors, 3 primitives, Vanilla DOM adapter, and Runtime Agent + WebMCP bridge)",
+  },
+  {
     file: "tailwind-v4.css",
     mimeType: "text/css",
     description: "Tailwind CSS v4 @theme stylesheet",
@@ -336,6 +358,19 @@ const MCP_STATIC_RESOURCES = [
     description: `Official Tone UI v12.0 flagship ${entry.description.toLowerCase()}.`,
     mimeType: entry.mimeType,
   })),
+  {
+    uri: "tonenote://r/tone/catalog.json",
+    name: "Tone UI · Generative UI Catalog (json-render)",
+    description:
+      "Compiled 26-component Tone UI Generative UI JSON Schema and constrained LLM system prompt.",
+    mimeType: "application/json",
+  },
+  {
+    uri: "tonenote://r/tone/a2ui-catalog.json",
+    name: "Tone UI · Generative UI Catalog (Google A2UI 1.0)",
+    description: "Compiled 26-component Tone UI catalog exported to Google A2UI 1.0 Draft 2020-12.",
+    mimeType: "application/json",
+  },
 ] as const;
 
 const MCP_RESOURCE_TEMPLATES = [
@@ -751,6 +786,9 @@ async function executeMcpTool(
       "tokens.css",
       "tone.css",
       "tone-vanilla.js",
+      "tone-sdk.js",
+      "catalog.json",
+      "a2ui-catalog.json",
       "tailwind-v4.css",
       "shadcn-theme.css",
       "tokens.json",
@@ -765,6 +803,13 @@ async function executeMcpTool(
         `File "${file}" is not available for "${slug}". Allowed: ${[...allowedStaticFiles].join(", ")}`,
         true
       );
+    }
+
+    if (file === "catalog.json" || file === "a2ui-catalog.json") {
+      const text = await readRegistryAssetText(c, `${system.slug}/${file}`);
+      return text
+        ? mcpTextResult(text)
+        : mcpTextResult(`Unable to read registry catalog "${slug}/${file}".`, true);
     }
 
     if (file === "tailwind-v4.css" || file === "shadcn-theme.css") {
@@ -789,6 +834,17 @@ async function executeMcpTool(
     }
     if (file === "tokens.css") {
       return mcpTextResult(appendCjkRulesToCss(text, includeCjk));
+    }
+    return mcpTextResult(text);
+  }
+
+  if (name === "get_tone_catalog") {
+    const rawFormat = typeof args.format === "string" ? args.format.trim().toLowerCase() : "";
+    const format = rawFormat === "a2ui" ? "a2ui" : "json-render";
+    const file = format === "a2ui" ? "a2ui-catalog.json" : "catalog.json";
+    const text = await readRegistryAssetText(c, `tone/${file}`);
+    if (!text) {
+      return mcpTextResult(`Tone UI catalog "${file}" is unavailable.`, true);
     }
     return mcpTextResult(text);
   }
@@ -1196,11 +1252,12 @@ async function executeMcpTool(
     }
     const hardcodedColors = [...hardcodedSet];
 
-    // 4. Check (c): RFC 2119 Brand House compliance rules (MUST failures + SHOULD advisories)
+    // 4. Check (c): RFC 2119 Brand House compliance rules (MUST failures + SHOULD advisories, with exact lines & TONE-017)
     const brandRuleAudit = auditBrandComplianceRules({
       slug: system.slug,
       css: cssInput,
       code: codeInput,
+      declaredVars,
     });
     const bannedUtilities = brandRuleAudit.violations.filter((v) => v.level === "MUST");
     const advisories = brandRuleAudit.violations.filter((v) => v.level === "SHOULD");
@@ -1320,10 +1377,12 @@ async function executeMcpTool(
       );
     }
     for (const item of bannedUtilities) {
-      fixes.push(`[${item.ruleId} · ${item.level}] ${item.message}`);
+      const loc = item.line !== undefined ? ` (line ${item.line})` : "";
+      fixes.push(`[${item.ruleId} · ${item.level}]${loc} ${item.message}`);
     }
     for (const item of advisories) {
-      fixes.push(`[${item.ruleId} · ${item.level}] ${item.message}`);
+      const loc = item.line !== undefined ? ` (line ${item.line})` : "";
+      fixes.push(`[${item.ruleId} · ${item.level}]${loc} ${item.message}`);
     }
     for (const pair of contrastFailures) {
       fixes.push(
@@ -1409,6 +1468,31 @@ async function readMcpResource(
             null,
             2
           ),
+        },
+      ],
+    };
+  }
+
+  const catalogMatch = uri.match(
+    /^tonenote:\/\/r\/([a-z0-9-]+)\/(catalog\.json|a2ui-catalog\.json)$/i
+  );
+  if (catalogMatch) {
+    const slug = catalogMatch[1];
+    const catalogFile = catalogMatch[2];
+    const system = findSystem(slug);
+    if (!system) {
+      return { error: `Unknown design system slug "${slug}" in resource URI.` };
+    }
+    const text = await readRegistryAssetText(c, `${system.slug}/${catalogFile}`);
+    if (!text) {
+      return { error: `Catalog resource unavailable: ${uri}` };
+    }
+    return {
+      contents: [
+        {
+          uri,
+          mimeType: "application/json",
+          text,
         },
       ],
     };
@@ -1577,7 +1661,8 @@ Follow this progressive context workflow:
 1. Read \`tonenote://packs/${system.slug}/SKILL.md\` (or call \`get_system_skill({ slug: "${system.slug}", cjk: ${cjkEnabled} })\`) first to align on aesthetic redlines and layout rhythm.
 2. Read \`tonenote://packs/${system.slug}/DESIGN.md\` for typography, motion, surface elevation, and polarity rules.${nativeHint}
 ${componentStep}
-5. Before finishing, call \`audit_ui_compliance({ slug: "${system.slug}", css, code })\` to verify zero undefined CSS variables, zero hardcoded colors, no \`transition-all\`, 12px minimum typography floor (no \`< 12px\`, \`--tone-text-2xs\`, or micro uppercase eyebrows), and WCAG 2.1 AA contrast.`,
+5. Run a dedicated **Copy Diet Pass** across every touched file: delete all redundant subtitles, card descriptions, settings filler sentences ("Manage your ... here", "在这里管理您的…"), \`01 ·\` numbered eyebrows, ALL-CAPS wide-tracked tags, and \`<p className="text-xs">\`.
+6. Before finishing, call \`audit_ui_compliance({ slug: "${system.slug}", css, code })\` on **every** edited file until 0 MUST violations (\`TONE-001\`–\`TONE-017\`: zero leftover Tailwind default gray/slate/zinc/white palette classes, zero undefined \`--tone-*\` vars, zero hardcoded colors, zero double-dimming, zero AI-slop copy, zero \`@radix-ui/asChild\`, no \`transition-all\`, 12px floor, and WCAG 2.1 AA contrast).`,
           },
         },
       ],
@@ -1622,7 +1707,8 @@ Execution steps:
 ${installStep}
 3. Use \`search_components({ slug: "tone", query })\` and \`get_component_spec({ slug: "tone", name, framework: "${detectedFw}" })\` to map legacy UI components to Tone UI primitives without bloating context.
 4. Enforce Tone UI invariants: Radix Sand warm-alabaster canvas (#f7f7f5 lifting #ffffff cards with whisper-soft elevation / #111110 Dark) with 90/9/1 color restraint, Pure Ink Monochrome default accent (#1a1a17 Light / #eeeeec Dark, or WCAG-verified OKLCH derivation), monochrome primary CTAs, sculptural desktop controls (40×22 Switch, 6px Slider + 18px orb, 16px Checkbox), Apple G² continuous squircle corners (--tone-corner-shape: superellipse(1.75)) + concentric radii, Shadow-Border & dark 1px top specular catchlights, pure CSS refined glass strictly on floating overlays (zero WebGL2, data-tone-surface="solid" fallback), host-bundled curated cross-OS typography via \`/r/tone/fonts.json?preset=misans|harmony|oppo|system\` (Instrument Sans Display + Inter v4.1 opsz + MiSans VF default / HarmonyOS Sans / OPPO Sans 4.0 + IBM Plex Mono; NEVER hotlink \`tonenote.chendahuang.com/fonts/*\`; strict 3-tier 400/500/600 weight charter with 400 on single-line switches/checkboxes/radios, \`font-sans tone-tabular\` for ordinary UI numbers and \`--tone-font-mono\` strictly for code/hex/versions/kbd/OTP, language-aware \`--tone-tracking-*\`, global \`antialiased\`, 15px body, hard 12px typography floor with zero sub-12px / --tone-text-2xs / micro uppercase eyebrows, zero serif UI / Cal Sans), 1.5–1.75px optical icons, zero explanatory filler subtitles, and zero \`transition-all\`.
-5. Run \`audit_ui_compliance({ slug: "tone", css, code })\` on migrated styles and components (\`.tsx\`, \`.vue\`, \`.svelte\`, \`.html\`, \`.css\`).`,
+5. Run a dedicated **Copy Diet Pass** across every migrated file: remove all redundant explanatory subtitles, card/settings descriptions, \`01 ·\` prefixes, ALL-CAPS wide-tracked eyebrows, and \`12px\` \`<p>\` captions.
+6. Run \`audit_ui_compliance({ slug: "tone", css, code })\` (or \`tone.mjs audit src/\`) on **all** migrated files (\`.tsx\`, \`.vue\`, \`.svelte\`, \`.html\`, \`.css\`) until 0 MUST violations (\`TONE-001\`–\`TONE-017\`) remain — never stop half-migrated.`,
           },
         },
       ],

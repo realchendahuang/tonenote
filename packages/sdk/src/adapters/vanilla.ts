@@ -240,7 +240,7 @@ export function mountVanillaPrimitive<
   const repeatHosts: RepeatHostRecord<TState, TApi>[] = [];
 
   function buildNode(node: VanillaSlotNode<TState, TApi, keyof TSlots & string>): HTMLElement {
-    const el = doc.createElement(node.tag);
+    const el = doc.createElement(node.tag) as unknown as HTMLElement;
     const hasChildren = Boolean((node.children && node.children.length > 0) || node.repeat);
 
     const record: BoundNodeRecord = {
@@ -308,7 +308,7 @@ export function mountVanillaPrimitive<
         );
 
         if (!record) {
-          const el = doc.createElement(host.config.tag);
+          const el = doc.createElement(host.config.tag) as unknown as HTMLElement;
           record = {
             element: el,
             slot: host.config.slot,

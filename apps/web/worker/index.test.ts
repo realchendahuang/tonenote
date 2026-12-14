@@ -1106,4 +1106,360 @@ describe("Tone UI Hono Edge Worker", () => {
     expect(specPayload.frameworkAdapter.vueItemUrl).toContain("/r/tone-vue/button.json");
     expect(specPayload.domContract.rootClass).toBe(".tone-btn");
   });
+
+  it("serves @tone-ui/sdk ESM bundle, shadcn SDK & json-render items, dual Generative UI catalogs, and MCP catalog tools", async () => {
+    const [sdkJsRes, sdkRegRes, jsonRenderRegRes, catalogRes, a2uiCatalogRes] = await Promise.all([
+      app.request("https://tonenote.chendahuang.com/packs/tone/tone-sdk.js"),
+      app.request("https://tonenote.chendahuang.com/r/tone/sdk.json"),
+      app.request("https://tonenote.chendahuang.com/r/tone/json-render.json"),
+      app.request("https://tonenote.chendahuang.com/r/tone/catalog.json"),
+      app.request("https://tonenote.chendahuang.com/r/tone/a2ui-catalog.json"),
+    ]);
+
+    expect(sdkJsRes.status).toBe(200);
+    expect(sdkJsRes.headers.get("content-type")).toContain("text/javascript");
+    expect(sdkJsRes.headers.get("access-control-allow-origin")).toBe("*");
+    const sdkJsEtag = sdkJsRes.headers.get("etag");
+    expect(sdkJsEtag).toMatch(/^"tn-/);
+    const sdkJs = await sdkJsRes.text();
+    expect(sdkJs.length).toBeGreaterThan(5_000);
+    expect(sdkJs).toContain("TonePickerPrimitive");
+    expect(sdkJs).toContain("createToneAgent");
+
+    const sdkJs304 = await app.request("https://tonenote.chendahuang.com/packs/tone/tone-sdk.js", {
+      headers: { "If-None-Match": sdkJsEtag ?? "" },
+    });
+    expect(sdkJs304.status).toBe(304);
+
+    expect(sdkRegRes.status).toBe(200);
+    expect(sdkRegRes.headers.get("content-type")).toContain("application/json");
+    expect(sdkRegRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(sdkRegRes.headers.get("etag")).toMatch(/^"tn-/);
+    const sdkReg = (await sdkRegRes.json()) as {
+      name: string;
+      type: string;
+      files: Array<{ path: string; content: string }>;
+    };
+    expect(sdkReg.name).toBe("sdk");
+    expect(sdkReg.type).toBe("registry:lib");
+    expect(sdkReg.files.length).toBeGreaterThanOrEqual(15);
+
+    expect(jsonRenderRegRes.status).toBe(200);
+    expect(jsonRenderRegRes.headers.get("content-type")).toContain("application/json");
+    expect(jsonRenderRegRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(jsonRenderRegRes.headers.get("etag")).toMatch(/^"tn-/);
+    const jsonRenderReg = (await jsonRenderRegRes.json()) as {
+      name: string;
+      type: string;
+      dependencies: string[];
+      registryDependencies: string[];
+      files: Array<{ path: string; content: string }>;
+    };
+    expect(jsonRenderReg.name).toBe("json-render");
+    expect(jsonRenderReg.type).toBe("registry:lib");
+    expect(jsonRenderReg.dependencies).toContain("zod");
+    expect(jsonRenderReg.registryDependencies).toContain(
+      "https://tonenote.chendahuang.com/r/tone/button.json"
+    );
+    expect(jsonRenderReg.files.length).toBeGreaterThanOrEqual(5);
+
+    expect(catalogRes.status).toBe(200);
+    expect(catalogRes.headers.get("content-type")).toContain("application/json");
+    expect(catalogRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(catalogRes.headers.get("etag")).toMatch(/^"tn-/);
+    const catalogDoc = (await catalogRes.json()) as {
+      version: string;
+      format: string;
+      componentCount: number;
+      schema: { components: Record<string, unknown> };
+      prompt: string;
+    };
+    expect(catalogDoc.format).toBe("tone-json-render-catalog/v1");
+    expect(catalogDoc.componentCount).toBeGreaterThanOrEqual(26);
+    expect(Object.keys(catalogDoc.schema.components)).toHaveLength(catalogDoc.componentCount);
+    expect(catalogDoc.prompt).toContain("Constrained Generative UI Prompt");
+
+    expect(a2uiCatalogRes.status).toBe(200);
+    expect(a2uiCatalogRes.headers.get("content-type")).toContain("application/json");
+    expect(a2uiCatalogRes.headers.get("access-control-allow-origin")).toBe("*");
+    expect(a2uiCatalogRes.headers.get("etag")).toMatch(/^"tn-/);
+    const a2uiDoc = (await a2uiCatalogRes.json()) as {
+      catalogId: string;
+      components: Record<string, unknown>;
+    };
+    expect(a2uiDoc.catalogId).toBeTruthy();
+    expect(Object.keys(a2uiDoc.components).length).toBeGreaterThanOrEqual(26);
+
+    const postMcp = (body: unknown) =>
+      app.request("https://tonenote.chendahuang.com/mcp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const [mcpCatalogRes, mcpA2uiRes, mcpSdkFileRes, mcpCatalogFileRes] = await Promise.all([
+      postMcp({
+        jsonrpc: "2.0",
+        id: 101,
+        method: "tools/call",
+        params: { name: "get_tone_catalog", arguments: { format: "json-render" } },
+      }),
+      postMcp({
+        jsonrpc: "2.0",
+        id: 102,
+        method: "tools/call",
+        params: { name: "get_tone_catalog", arguments: { format: "a2ui" } },
+      }),
+      postMcp({
+        jsonrpc: "2.0",
+        id: 103,
+        method: "tools/call",
+        params: { name: "get_system_file", arguments: { slug: "tone", file: "tone-sdk.js" } },
+      }),
+      postMcp({
+        jsonrpc: "2.0",
+        id: 104,
+        method: "tools/call",
+        params: { name: "get_system_file", arguments: { slug: "tone", file: "a2ui-catalog.json" } },
+      }),
+    ]);
+
+    expect(mcpCatalogRes.status).toBe(200);
+    const mcpCatalogOuter = (await mcpCatalogRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const mcpCatalogParsed = JSON.parse(mcpCatalogOuter.result.content[0]!.text) as {
+      format: string;
+      componentCount: number;
+    };
+    expect(mcpCatalogParsed.format).toBe("tone-json-render-catalog/v1");
+    expect(mcpCatalogParsed.componentCount).toBeGreaterThanOrEqual(26);
+
+    expect(mcpA2uiRes.status).toBe(200);
+    const mcpA2uiOuter = (await mcpA2uiRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const mcpA2uiParsed = JSON.parse(mcpA2uiOuter.result.content[0]!.text) as {
+      catalogId: string;
+      components: Record<string, unknown>;
+    };
+    expect(mcpA2uiParsed.catalogId).toBeTruthy();
+    expect(Object.keys(mcpA2uiParsed.components).length).toBeGreaterThanOrEqual(26);
+
+    expect(mcpSdkFileRes.status).toBe(200);
+    const mcpSdkFileOuter = (await mcpSdkFileRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    expect(mcpSdkFileOuter.result.content[0]!.text).toContain("createToneAgent");
+
+    expect(mcpCatalogFileRes.status).toBe(200);
+    const mcpCatalogFileOuter = (await mcpCatalogFileRes.json()) as {
+      result: { content: Array<{ text: string }> };
+    };
+    const mcpCatalogFileParsed = JSON.parse(mcpCatalogFileOuter.result.content[0]!.text) as {
+      catalogId: string;
+    };
+    expect(mcpCatalogFileParsed.catalogId).toBeTruthy();
+  });
+
+  it("supports AI Markdown content negotiation, SSR-lite semantic HTML injection, TONE-011..017 audit rules, and tone.mjs init", async () => {
+    const indexHtml = readFileSync(resolve(process.cwd(), "apps/web/index.html"), "utf-8");
+    const mockAssetsEnv = {
+      ASSETS: {
+        fetch: async () =>
+          new Response(indexHtml, {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          }),
+      },
+    };
+
+    // 1. Direct homepage fetch by AI fetcher UA -> serves live Markdown SKILL.md directly
+    const aiHomeRes = await app.request("https://tonenote.chendahuang.com/zh", {
+      headers: { "User-Agent": "Claude-User/1.0" },
+    });
+    expect(aiHomeRes.status).toBe(200);
+    expect(aiHomeRes.headers.get("content-type")).toContain("text/markdown");
+    expect(aiHomeRes.headers.get("vary")).toContain("Accept");
+    const aiHomeMd = await aiHomeRes.text();
+    expect(aiHomeMd).toContain("Mandatory 4-Step Execution Protocol");
+    expect(aiHomeMd).toContain("TONE-001");
+    expect(aiHomeMd).toContain("Copy Diet");
+
+    // 2. Component URL with Accept: text/markdown -> serves exact AST-verified component doc
+    const mdCompRes = await app.request("https://tonenote.chendahuang.com/en/components/button", {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(mdCompRes.status).toBe(200);
+    expect(mdCompRes.headers.get("content-type")).toContain("text/markdown");
+    const mdCompText = await mdCompRes.text();
+    expect(mdCompText).toContain("ToneButton");
+    expect(mdCompText).toContain("TONE-001");
+
+    // 3. System topic URL with ?format=md -> serves topic summary + DESIGN.md
+    const mdSystemRes = await app.request(
+      "https://tonenote.chendahuang.com/zh/system/color?format=md"
+    );
+    expect(mdSystemRes.status).toBe(200);
+    const mdSystemText = await mdSystemRes.text();
+    expect(mdSystemText).toContain("色彩");
+    expect(mdSystemText).toContain("DESIGN.md");
+
+    // 4. Missing URL in Markdown mode still returns real HTTP 404
+    const mdMissingRes = await app.request(
+      "https://tonenote.chendahuang.com/en/components/not-a-real-comp",
+      { headers: { Accept: "text/markdown" } }
+    );
+    expect(mdMissingRes.status).toBe(404);
+
+    // 5. Search crawler (Googlebot) gets HTML with SSR-lite semantic <main> + Markdown discovery <link>
+    const botHtmlRes = await app.request(
+      "https://tonenote.chendahuang.com/en/components/button",
+      { headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" } },
+      mockAssetsEnv
+    );
+    expect(botHtmlRes.status).toBe(200);
+    expect(botHtmlRes.headers.get("content-type")).toContain("text/html");
+    expect(botHtmlRes.headers.get("link")).toContain("/r/tone/docs/button.md");
+    const botHtml = await botHtmlRes.text();
+    expect(botHtml).toContain('data-tone-ssr-fallback="1"');
+    expect(botHtml).toContain("ToneButton");
+    expect(botHtml).toContain("npx shadcn@latest add");
+    expect(botHtml).toContain(
+      'type="text/markdown" href="https://tonenote.chendahuang.com/r/tone/docs/button.md"'
+    );
+
+    // 6. /api/audit enforces TONE-011..017 with line numbers, matches, and cleanFiles/dirtyFiles counts
+    const rulesRes = await app.request("https://tonenote.chendahuang.com/api/audit/rules");
+    const rulesJson = (await rulesRes.json()) as { rules: Array<{ id: string }> };
+    expect(rulesJson.rules.map((r) => r.id)).toEqual(
+      expect.arrayContaining([
+        "TONE-011",
+        "TONE-012",
+        "TONE-013",
+        "TONE-014",
+        "TONE-015",
+        "TONE-016",
+        "TONE-017",
+      ])
+    );
+
+    const strictAuditRes = await app.request("https://tonenote.chendahuang.com/api/audit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug: "tone",
+        files: [
+          {
+            path: "src/Clean.tsx",
+            code: `<section className="bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]"><h2>Settings</h2></section>`,
+          },
+          {
+            path: "src/HalfMigrated.tsx",
+            code: [
+              `import * as Dialog from "@radix-ui/react-dialog";`,
+              `<div className="bg-white text-[var(--tone-text-primary)]">`,
+              `  <p className="text-xs text-[var(--tone-ink-muted)] opacity-70">在这里管理您的偏好设置</p>`,
+              `  <Dialog.Trigger asChild><button className="bg-[#111111]">Go</button></Dialog.Trigger>`,
+              `</div>`,
+            ].join("\n"),
+          },
+        ],
+      }),
+    });
+    expect(strictAuditRes.status).toBe(200);
+    const strictAudit = (await strictAuditRes.json()) as {
+      passed: boolean;
+      cleanFiles: number;
+      dirtyFiles: number;
+      files: Array<{
+        path: string;
+        passed: boolean;
+        violations: Array<{ ruleId: string; line?: number }>;
+      }>;
+    };
+    expect(strictAudit.passed).toBe(false);
+    expect(strictAudit.cleanFiles).toBe(1);
+    expect(strictAudit.dirtyFiles).toBe(1);
+    const dirtyRules = strictAudit.files[1]!.violations.map((v) => v.ruleId);
+    expect(dirtyRules).toEqual(
+      expect.arrayContaining([
+        "TONE-011",
+        "TONE-012",
+        "TONE-013",
+        "TONE-014",
+        "TONE-015",
+        "TONE-017",
+      ])
+    );
+    expect(strictAudit.files[1]!.violations.every((v) => typeof v.line === "number")).toBe(true);
+
+    // 7. Execute generated tone.mjs `init --target all --script` and `audit --offline` in scratch dir
+    const scriptRes = await app.request(
+      "https://tonenote.chendahuang.com/.well-known/skills/tone-ui/scripts/tone.mjs"
+    );
+    const scriptBody = await scriptRes.text();
+    const scratch = mkdtempSync(join(tmpdir(), "tone-init-e2e-"));
+    try {
+      const mjsPath = join(scratch, "tone.mjs");
+      writeFileSync(mjsPath, scriptBody, "utf8");
+      writeFileSync(
+        join(scratch, "package.json"),
+        JSON.stringify({ name: "demo", scripts: {} }),
+        "utf8"
+      );
+      writeFileSync(
+        join(scratch, "BadView.tsx"),
+        `<div className="bg-white border-gray-200"><p className="text-xs">Manage your settings here</p></div>\n`,
+        "utf8"
+      );
+
+      execFileSync(process.execPath, [mjsPath, "init", "--target", "all", "--script"], {
+        cwd: scratch,
+        stdio: "pipe",
+      });
+      const agentsMd = readFileSync(join(scratch, "AGENTS.md"), "utf8");
+      expect(agentsMd).toContain("<!-- tone-ui:start -->");
+      expect(agentsMd).toContain("TONE-001");
+      expect(readFileSync(join(scratch, ".cursor/rules/tone-ui.mdc"), "utf8")).toContain(
+        "alwaysApply: true"
+      );
+      expect(readFileSync(join(scratch, ".claude/rules/tone-ui.md"), "utf8")).toContain(
+        "Copy Diet Pass"
+      );
+      const pkg = JSON.parse(readFileSync(join(scratch, "package.json"), "utf8")) as {
+        scripts: Record<string, string>;
+      };
+      expect(pkg.scripts["lint:tone"]).toContain("tone.mjs audit");
+
+      // Idempotent second run should not duplicate block
+      execFileSync(process.execPath, [mjsPath, "init", "--target", "agents"], {
+        cwd: scratch,
+        stdio: "pipe",
+      });
+      const agentsAfter = readFileSync(join(scratch, "AGENTS.md"), "utf8");
+      expect(agentsAfter.match(/<!-- tone-ui:start -->/g)).toHaveLength(1);
+
+      // Offline audit catches half-migrated palette & AI-slop copy and exits non-zero
+      let exitCode = 0;
+      let stdout = "";
+      try {
+        execFileSync(process.execPath, [mjsPath, "audit", "BadView.tsx", "--offline"], {
+          cwd: scratch,
+          encoding: "utf8",
+          stdio: "pipe",
+        });
+      } catch (err) {
+        const e = err as { status?: number; stdout?: string };
+        exitCode = e.status ?? 1;
+        stdout = e.stdout ?? "";
+      }
+      expect(exitCode).toBe(1);
+      expect(stdout).toContain("TONE-011");
+      expect(stdout).toContain("TONE-013");
+      expect(stdout).toContain("Remaining: 1");
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,7 +1,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { runInNewContext } from "node:vm";
 import * as esbuild from "esbuild";
 import { buildToneContractsBundle, TONE_UI_VERSION } from "../packages/core/src/index.ts";
+import type { DefaultToneCatalog } from "../packages/json-render/src/catalog.ts";
 
 const CSS_COMPONENT_ORDER = [
   "button.css",
@@ -21,6 +24,73 @@ function writeTextIfChanged(filePath: string, content: string): void {
   }
   mkdirSync(dirname(filePath), { recursive: true });
   writeFileSync(filePath, content, "utf-8");
+}
+
+function collectPackageSourceFiles(
+  baseDir: string,
+  skipRelPaths: ReadonlySet<string> = new Set(),
+  prefix = ""
+): string[] {
+  if (!existsSync(baseDir)) return [];
+  const results: string[] = [];
+  for (const entry of readdirSync(baseDir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".") || entry.name === "__tests__" || entry.name === "node_modules") {
+      continue;
+    }
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (skipRelPaths.has(rel)) continue;
+    const full = join(baseDir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectPackageSourceFiles(full, skipRelPaths, rel));
+    } else if (entry.isFile() && /\.(?:tsx?|mts|cts)$/.test(entry.name)) {
+      results.push(rel);
+    }
+  }
+  return results.sort((a, b) => a.localeCompare(b));
+}
+
+function stripRelativeTsExtensions(source: string): string {
+  return source
+    .replace(/(from\s+["'])(\.\.?\/[^"']+?)\.(?:tsx?|mts|cts)(["'])/g, "$1$2$3")
+    .replace(/(import\s+["'])(\.\.?\/[^"']+?)\.(?:tsx?|mts|cts)(["'])/g, "$1$2$3");
+}
+
+function ensureUseClientDirective(relPath: string, source: string): string {
+  if (!relPath.endsWith(".tsx")) return source;
+  if (/^["']use client["'];/.test(source.trimStart())) return source;
+  return `"use client";\n\n${source}`;
+}
+
+function loadToneCatalog(rootDir: string): DefaultToneCatalog {
+  const catalogEntry = join(rootDir, "packages/json-render/src/catalog.ts");
+  const built = esbuild.buildSync({
+    entryPoints: [catalogEntry],
+    bundle: true,
+    format: "cjs",
+    platform: "node",
+    target: ["node22"],
+    write: false,
+    alias: {
+      zod: join(rootDir, "apps/web/node_modules/zod/index.js"),
+    },
+  });
+  const code = built.outputFiles[0]?.text ?? "";
+  const mod: { exports: { toneCatalog?: DefaultToneCatalog } } = { exports: {} };
+  const localRequire = createRequire(import.meta.url);
+  runInNewContext(code, {
+    exports: mod.exports,
+    require: localRequire,
+    module: mod,
+    console,
+    process,
+    URL,
+    TextEncoder,
+    TextDecoder,
+  });
+  if (!mod.exports.toneCatalog) {
+    throw new Error("Failed to load toneCatalog from packages/json-render/src/catalog.ts");
+  }
+  return mod.exports.toneCatalog;
 }
 
 function kebabFromVueFile(fileName: string): string {
@@ -60,9 +130,15 @@ export function frameworkCoreOutputsComplete(opts: BuildFrameworkCoreOptions): b
     join(opts.rootDir, "packages/css/dist/components.css"),
     join(opts.rootDir, "packages/css/dist/tone.css"),
     join(opts.rootDir, "packages/vanilla/dist/tone-vanilla.js"),
+    join(opts.rootDir, "packages/sdk/dist/tone-sdk.js"),
     join(opts.publicPacksDir, "tone/tone.css"),
     join(opts.publicPacksDir, "tone/tone-vanilla.js"),
+    join(opts.publicPacksDir, "tone/tone-sdk.js"),
     join(opts.publicRegistryDir, "tone/contracts.json"),
+    join(opts.publicRegistryDir, "tone/sdk.json"),
+    join(opts.publicRegistryDir, "tone/json-render.json"),
+    join(opts.publicRegistryDir, "tone/catalog.json"),
+    join(opts.publicRegistryDir, "tone/a2ui-catalog.json"),
     join(opts.publicRegistryDir, "tone-vue/registry.json"),
     join(opts.publicRegistryDir, "tone-vue/base.json"),
     join(opts.publicRegistryDir, "tone-vue/button.json"),
@@ -322,5 +398,153 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
   writeTextIfChanged(
     join(vueRegDir, "registry.json"),
     `${JSON.stringify(vueRegistryIndex, null, 2)}\n`
+  );
+
+  // 6. Bundle @tone-ui/sdk zero-build ESM browser runtime (core + 14 behaviors + 3 primitives + vanilla + agent/WebMCP; zero React/Vue)
+  const sdkSrcDir = join(rootDir, "packages/sdk/src");
+  const sdkDistFile = join(rootDir, "packages/sdk/dist/tone-sdk.js");
+  const sdkBrowserEntry = [
+    'export * from "./store.ts";',
+    'export * from "./primitive.ts";',
+    'export * from "./behaviors/index.ts";',
+    'export * from "./primitives/index.ts";',
+    'export * from "./adapters/vanilla.ts";',
+    'export * from "./agent.ts";',
+  ].join("\n");
+  const builtSdk = esbuild.buildSync({
+    stdin: {
+      contents: sdkBrowserEntry,
+      resolveDir: sdkSrcDir,
+      loader: "ts",
+      sourcefile: "tone-sdk-browser-entry.ts",
+    },
+    bundle: true,
+    minify: true,
+    format: "esm",
+    platform: "browser",
+    target: ["es2022"],
+    write: false,
+    banner: {
+      js: `/* Tone UI v${TONE_UI_VERSION} — Framework-Agnostic Headless SDK, Behaviors, Primitives & Agent/WebMCP Runtime (MIT) */`,
+    },
+  });
+  const sdkBundleCode = builtSdk.outputFiles[0]?.text ?? "";
+  writeTextIfChanged(sdkDistFile, sdkBundleCode);
+  writeTextIfChanged(join(tonePackDir, "tone-sdk.js"), sdkBundleCode);
+
+  // 7. Emit installable shadcn v3 Registry items for @tone-ui/sdk and @tone-ui/json-render
+  const toneRegDir = join(publicRegistryDir, "tone");
+  const sdkRelFiles = collectPackageSourceFiles(sdkSrcDir, new Set(["adapters/vue.ts"]));
+  const sdkRegistryFiles = sdkRelFiles.map((rel) => {
+    let raw = readFileSync(join(sdkSrcDir, rel), "utf-8");
+    if (rel === "index.ts") {
+      raw = raw.replace(
+        /export\s*\{[\s\S]*?\}\s*from\s*["']\.\/adapters\/vue(?:\.ts)?["'];\r?\n?/g,
+        ""
+      );
+    }
+    const portable = ensureUseClientDirective(rel, stripRelativeTsExtensions(raw));
+    return {
+      path: `lib/tone-sdk/${rel}`,
+      type: "registry:lib",
+      content: portable,
+    };
+  });
+  const sdkRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "sdk",
+    type: "registry:lib",
+    title: "Tone UI Runtime SDK (@tone-ui/sdk)",
+    description:
+      "Framework-agnostic headless behaviors (14), composed primitives (Picker, Dialog, Tabs), React 19 & Vanilla DOM adapters, and Runtime Agent + W3C WebMCP bridge.",
+    dependencies: [],
+    files: sdkRegistryFiles,
+    docs: 'Import headless primitives and adapters from "@/lib/tone-sdk" (or "@/lib/tone-sdk/adapters/react"). For zero-build browser ESM, import directly from "/packs/tone/tone-sdk.js".',
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
+      layer: "L0",
+      package: "@tone-ui/sdk",
+    },
+  };
+  writeTextIfChanged(join(toneRegDir, "sdk.json"), `${JSON.stringify(sdkRegistryItem, null, 2)}\n`);
+
+  const jsonRenderSrcDir = join(rootDir, "packages/json-render/src");
+  const jsonRenderRelFiles = collectPackageSourceFiles(jsonRenderSrcDir);
+  const derivedToneRegDeps = new Set<string>([`${canonicalOrigin}/r/tone/base.json`]);
+  const jsonRenderRegistryFiles = jsonRenderRelFiles.map((rel) => {
+    let raw = readFileSync(join(jsonRenderSrcDir, rel), "utf-8");
+    if (rel === "registry.tsx") {
+      raw = raw
+        .replace(
+          /from\s+["']\.\.\/\.\.\/\.\.\/registry\/systems\/brands\/tone\/modules\/cn\.ts["']/g,
+          () => {
+            derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/utils.json`);
+            return 'from "@/lib/tone-cn"';
+          }
+        )
+        .replace(
+          /from\s+["']\.\.\/\.\.\/\.\.\/registry\/systems\/brands\/tone\/modules\/avatar\.tsx["']/g,
+          () => {
+            derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/avatar.json`);
+            return 'from "@/components/tone/avatar"';
+          }
+        )
+        .replace(
+          /from\s+["']\.\.\/\.\.\/\.\.\/registry\/systems\/brands\/tone\/modules\/ui\/([a-z0-9-]+)\.tsx["']/g,
+          (_match, uiName: string) => {
+            derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/${uiName}.json`);
+            return `from "@/components/ui/${uiName}"`;
+          }
+        );
+    }
+    const portable = ensureUseClientDirective(rel, stripRelativeTsExtensions(raw));
+    return {
+      path: `lib/tone-json-render/${rel}`,
+      type: "registry:lib",
+      content: portable,
+    };
+  });
+  const jsonRenderRegistryItem = {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    name: "json-render",
+    type: "registry:lib",
+    title: "Tone UI Generative UI Engine (@tone-ui/json-render)",
+    description:
+      "Constrained 26-component Tone UI Generative UI catalog, RFC 6902 streaming spec engine, Google A2UI 1.0 exporter, and real Tone React renderer.",
+    dependencies: ["zod"],
+    registryDependencies: [...derivedToneRegDeps].sort((a, b) => a.localeCompare(b)),
+    files: jsonRenderRegistryFiles,
+    docs: 'Import `toneCatalog`, `toneRegistry`, `ToneSpecRenderer`, and `useToneSpecStream` from "@/lib/tone-json-render". Fetch compiled JSON Schema and Google A2UI 1.0 catalogs at `/r/tone/catalog.json` and `/r/tone/a2ui-catalog.json`.',
+    meta: {
+      version: TONE_UI_VERSION,
+      slug: "tone",
+      layer: "L3",
+      package: "@tone-ui/json-render",
+    },
+  };
+  writeTextIfChanged(
+    join(toneRegDir, "json-render.json"),
+    `${JSON.stringify(jsonRenderRegistryItem, null, 2)}\n`
+  );
+
+  // 8. Emit Dual Generative UI Catalogs straight from toneCatalog (zero drift)
+  const toneCatalog = loadToneCatalog(rootDir);
+  const compiledCatalog = {
+    version: toneCatalog.version,
+    format: "tone-json-render-catalog/v1",
+    componentCount: Object.keys(toneCatalog.components).length,
+    schema: toneCatalog.toJsonSchema(),
+    prompt: toneCatalog.prompt(),
+  };
+  writeTextIfChanged(
+    join(toneRegDir, "catalog.json"),
+    `${JSON.stringify(compiledCatalog, null, 2)}\n`
+  );
+
+  const a2uiCatalog = toneCatalog.toA2UICatalog();
+  writeTextIfChanged(
+    join(toneRegDir, "a2ui-catalog.json"),
+    `${JSON.stringify(a2uiCatalog, null, 2)}\n`
   );
 }

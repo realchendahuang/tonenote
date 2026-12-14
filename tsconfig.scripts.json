@@ -1,7 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "zod": ["./apps/web/node_modules/zod"]
+    }
   },
   "include": ["scripts/*.ts"]
 }

@@ -5,6 +5,7 @@ import { TONE_UI_VERSION } from "@tonenote/core";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
+import { AiSdkDemos } from "@/components/site/ai-sdk-demos";
 import { SiteCopyButton } from "@/components/site/code";
 import { FrameSection, column } from "@/components/site/frame";
 import { getGalleryCopy } from "@/lib/i18n";
@@ -125,6 +126,7 @@ export function AiPage() {
   const mcpTools = [
     { name: "search_components", desc: isZh ? "找组件" : "Search components" },
     { name: "get_component_spec", desc: isZh ? "查组件源码" : "Component source" },
+    { name: "get_tone_catalog", desc: isZh ? "查生成式目录" : "Generative catalog" },
     { name: "get_design_tokens", desc: isZh ? "查样式变量" : "CSS tokens" },
     { name: "audit_ui_compliance", desc: isZh ? "检查代码" : "Check UI" },
     { name: "get_system_skill", desc: isZh ? "读使用规范" : "Guidelines" },
@@ -161,6 +163,36 @@ export function AiPage() {
       title: isZh ? "原生 JS 运行时" : "Vanilla JS Runtime",
       path: "/packs/tone/tone-vanilla.js",
       url: `${origin}/packs/tone/tone-vanilla.js`,
+    },
+    {
+      key: "sdk-esm",
+      title: isZh ? "无头 SDK (ESM)" : "Headless SDK (ESM)",
+      path: "/packs/tone/tone-sdk.js",
+      url: `${origin}/packs/tone/tone-sdk.js`,
+    },
+    {
+      key: "sdk-registry",
+      title: isZh ? "SDK 源码包" : "SDK Registry",
+      path: "/r/tone/sdk.json",
+      url: `${origin}/r/tone/sdk.json`,
+    },
+    {
+      key: "json-render-registry",
+      title: isZh ? "生成式渲染器" : "JSON Render Engine",
+      path: "/r/tone/json-render.json",
+      url: `${origin}/r/tone/json-render.json`,
+    },
+    {
+      key: "catalog-json",
+      title: isZh ? "生成式 UI 目录" : "Generative Catalog",
+      path: "/r/tone/catalog.json",
+      url: `${origin}/r/tone/catalog.json`,
+    },
+    {
+      key: "a2ui-catalog",
+      title: isZh ? "A2UI 1.0 目录" : "A2UI 1.0 Catalog",
+      path: "/r/tone/a2ui-catalog.json",
+      url: `${origin}/r/tone/a2ui-catalog.json`,
     },
     {
       key: "contracts",
@@ -566,9 +598,11 @@ export function AiPage() {
         </div>
       </section>
 
-      {/* ── Band 2: Source Endpoints & Native Tokens on the Same 780px Axis ── */}
+      {/* ── Band 2: Runtime SDK & Generative UI, Source Endpoints & Native Tokens on the Same 780px Axis ── */}
       <FrameSection inner="px-6 py-14 sm:px-10 md:py-16">
         <div className="mx-auto max-w-[780px] space-y-14">
+          <AiSdkDemos locale={locale} origin={origin} />
+
           {/* Files & API — Quiet Editorial Directory */}
           <section className="min-w-0">
             <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">

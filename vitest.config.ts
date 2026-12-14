@@ -20,6 +20,8 @@ export default defineConfig({
         "packages/tokens/src/**/*.ts",
         "packages/core/src/**/*.ts",
         "packages/vanilla/src/**/*.ts",
+        "packages/sdk/src/**/*.ts",
+        "packages/json-render/src/**/*.ts",
       ],
       exclude: ["**/__tests__/**", "**/generated/**", "**/*.d.ts"],
     },

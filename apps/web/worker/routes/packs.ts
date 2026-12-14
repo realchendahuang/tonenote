@@ -152,6 +152,18 @@ packsRouter.get("/:slug/tone-vanilla.js", async (c) => {
   return c.body(js, 200, baseHeaders("text/javascript; charset=utf-8", etag));
 });
 
+packsRouter.get("/:slug/tone-sdk.js", async (c) => {
+  const system = findSystem(c.req.param("slug"));
+  if (!system) return c.text("System pack not found", 404, securityHeaders());
+  const etag = buildEtag(`${system.slug}-tone-sdk-js`);
+  const notMod = checkNotModified(c, etag, PACK_CACHE_CONTROL);
+  if (notMod) return notMod;
+
+  const js = await readPackAssetText(c, `${system.slug}/tone-sdk.js`);
+  if (!js) return c.text("Pack file not found", 404, securityHeaders());
+  return c.body(js, 200, baseHeaders("text/javascript; charset=utf-8", etag));
+});
+
 packsRouter.get("/:slug/tailwind-v4.css", async (c) => {
   const system = findSystem(c.req.param("slug"));
   if (!system) return c.text("System pack not found", 404, securityHeaders());

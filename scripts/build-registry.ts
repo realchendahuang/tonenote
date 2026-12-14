@@ -285,6 +285,8 @@ function computeGeneratorHash(): string {
     ...collectSourceFilesRecursive(join(ROOT, "packages/css/src"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(ROOT, "packages/vanilla/src"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(ROOT, "packages/vue/src"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(ROOT, "packages/sdk/src"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(ROOT, "packages/json-render/src"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(TONE_DIR, "styles"), new Set()),
   ];
 
