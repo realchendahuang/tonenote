@@ -54,7 +54,7 @@ function isRepeatedSingleChar(buffer: string): boolean {
 /**
  * Atomic typeahead behavior:
  * Performs debounced prefix character matching across enabled items with a strict
- * CJK IME `isComposing` guard so IME keystrokes never hijack selection or focus.
+ * CJK IME `isComposing` & `keyCode === 229` guard so IME keystrokes never hijack selection.
  */
 export function createTypeahead(options: TypeaheadOptions): TypeaheadBehavior {
   const timeoutMs = options.timeoutMs ?? 500;

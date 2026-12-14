@@ -119,7 +119,7 @@ function toTypeaheadItems(options: readonly TonePickerOption[]) {
   return options.map((opt) => ({ id: opt.value, label: opt.label, disabled: opt.disabled }));
 }
 
-export const PICKER_REACT_TAGS = {
+export const PICKER_SLOT_TAGS = {
   root: "div",
   trigger: "button",
   value: "span",
@@ -131,9 +131,12 @@ export const PICKER_REACT_TAGS = {
   empty: "div",
 } as const;
 
-export type TonePickerSlotName = keyof typeof PICKER_REACT_TAGS;
+export const PICKER_REACT_TAGS = PICKER_SLOT_TAGS;
+export const PICKER_VUE_TAGS = PICKER_SLOT_TAGS;
 
-/** Declarative Vanilla DOM slot tree matching `PICKER_REACT_TAGS` 1:1. */
+export type TonePickerSlotName = keyof typeof PICKER_SLOT_TAGS;
+
+/** Declarative Vanilla DOM slot tree matching `PICKER_SLOT_TAGS` 1:1. */
 export const PICKER_VANILLA_TREE: VanillaSlotNode<
   TonePickerState,
   TonePickerApi,
@@ -179,8 +182,8 @@ export const PICKER_VANILLA_TREE: VanillaSlotNode<
 /**
  * Scenario-composed, framework-agnostic searchable Picker / Combobox primitive.
  *
- * Assembles all 6 atomic Tone UI SDK behaviors cleanly into a single definition:
- * - `createPopup` (composing `createDismissable` + `createFocusRecovery`)
+ * Composes:
+ * - `createPopup` (internally composing `createDismissable` + `createFocusRecovery` + viewport positioning)
  * - `createRovingFocus`
  * - `createTypeahead` (with CJK IME `isComposing` guard)
  * - `createSelection` (controlled + uncontrolled, single + multiple)
@@ -300,9 +303,9 @@ export const TonePickerPrimitive = defineTonePrimitive<
       return !opt || Boolean(opt.disabled);
     };
 
-    // 1. Atomic Selection (controlled + uncontrolled, single + multiple)
     const selection = createSelection({
       mode: initialOpts.selectionMode,
+      items: initialOpts.options.map((opt) => opt.value),
       defaultSelected: initialOpts.defaultSelected,
       selected: initialOpts.selected,
       isItemDisabled: isValueDisabled,
@@ -312,7 +315,6 @@ export const TonePickerPrimitive = defineTonePrimitive<
       },
     });
 
-    // 2. Atomic Roving Focus (single Tab stop + arrows/Home/End skipping disabled)
     const rovingFocus = createRovingFocus({
       items: toRovingItems(ctx.getState().filteredOptions),
       initialActiveId: ctx.getState().highlightedValue,
@@ -324,7 +326,6 @@ export const TonePickerPrimitive = defineTonePrimitive<
       },
     });
 
-    // 3. Atomic Typeahead (debounced prefix matching + CJK IME isComposing guard)
     const typeahead = createTypeahead({
       getItems: () => toTypeaheadItems(ctx.getState().filteredOptions),
       getActiveId: () => rovingFocus.getActiveId(),
@@ -338,7 +339,6 @@ export const TonePickerPrimitive = defineTonePrimitive<
       },
     });
 
-    // 4. Composed Popup (internally composes createDismissable + createFocusRecovery!)
     const popup = createPopup({
       id: ctx.id,
       defaultOpen: initialOpts.defaultOpen,
@@ -403,6 +403,7 @@ export const TonePickerPrimitive = defineTonePrimitive<
         : -1;
 
       const filtered = filterPickerOptions(nextAllOptions, nextQuery);
+      selection.setItems(nextAllOptions.map((opt) => opt.value));
       const nextActiveId = rovingFocus.setItems(toRovingItems(filtered));
 
       ctx.setState({
@@ -412,7 +413,6 @@ export const TonePickerPrimitive = defineTonePrimitive<
         highlightedValue: nextActiveId,
       });
 
-      // If the currently focused option disappeared due to removal/filtering, recover focus safely.
       if (
         wasActiveFocused &&
         prevActiveId &&
@@ -809,16 +809,25 @@ export const TonePickerPrimitive = defineTonePrimitive<
       open: {
         description: "Open the picker popup surface",
         risk: "safe",
+        inputSchema: { type: "object", properties: {} },
         execute: () => ({ open: api.open("agent") }),
       },
       close: {
         description: "Close the picker popup surface",
         risk: "safe",
+        inputSchema: { type: "object", properties: {} },
         execute: () => ({ open: api.close("agent") }),
       },
       search: {
         description: "Filter available picker options by search query",
         risk: "safe",
+        inputSchema: {
+          type: "object",
+          properties: {
+            query: { type: "string", description: "Search filter string" },
+          },
+          required: ["query"],
+        },
         execute: (args) => {
           const query = typeof args.query === "string" ? args.query : "";
           api.setQuery(query);
@@ -831,6 +840,13 @@ export const TonePickerPrimitive = defineTonePrimitive<
       select: {
         description: "Select a picker option by value",
         risk: "safe",
+        inputSchema: {
+          type: "object",
+          properties: {
+            value: { type: "string", description: "Option value to select" },
+          },
+          required: ["value"],
+        },
         execute: (args) => {
           const value = typeof args.value === "string" ? args.value : "";
           const selected = api.select(value, "agent");
@@ -840,6 +856,13 @@ export const TonePickerPrimitive = defineTonePrimitive<
       toggle: {
         description: "Toggle a picker option by value",
         risk: "safe",
+        inputSchema: {
+          type: "object",
+          properties: {
+            value: { type: "string", description: "Option value to toggle" },
+          },
+          required: ["value"],
+        },
         execute: (args) => {
           const value = typeof args.value === "string" ? args.value : "";
           const selected = api.toggleValue(value);
@@ -849,6 +872,7 @@ export const TonePickerPrimitive = defineTonePrimitive<
       clear: {
         description: "Clear all selected values and search query",
         risk: "confirm",
+        inputSchema: { type: "object", properties: {} },
         execute: () => {
           api.clear();
           return { selected: [], query: "" };
