@@ -704,5 +704,13 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(buttonCss).not.toContain("--tone-press-icon-scale");
     expect(cardCss).not.toContain("--tone-press-card-scale");
     expect(interactiveCss).not.toMatch(/\.tone-switch-thumb\s*\{[^}]*var\(--tone-bg-surface\)/);
+
+    // 6. ToneButton inner label must inherit button justify-content so full-width justify-between triggers (DatePicker/TimePicker) anchor chevrons to the trailing edge
+    const buttonTsx = readFileSync(
+      resolve(repoRoot, "registry/systems/brands/tone/modules/ui/button.tsx"),
+      "utf-8"
+    );
+    expect(buttonTsx).toContain("w-full min-w-0 items-center justify-[inherit]");
+    expect(buttonCss).toContain("justify-content: inherit;");
   });
 });
