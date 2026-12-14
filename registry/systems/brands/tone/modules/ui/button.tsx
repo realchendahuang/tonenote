@@ -175,7 +175,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           : "tone-pressable border-[var(--tone-border-strong)] bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:bg-[var(--tone-secondary-hover)] active:bg-[var(--tone-bg-active)]",
         outline: isFloatingSecondary
           ? "tone-pressable border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+          : "tone-pressable border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-control)] hover:bg-[var(--tone-bg-hover)]",
         ghost:
           "tone-pressable bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         soft: "tone-pressable border-transparent bg-[var(--tone-bg-muted)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-active)]",

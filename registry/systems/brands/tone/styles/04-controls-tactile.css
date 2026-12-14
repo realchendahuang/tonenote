@@ -52,14 +52,14 @@
   }
 }
 
-/* 2. Switch Directional Stretch-on-Press (44x26 Symmetrical 3px Inset, 20px Orb, 18px Travel) */
+/* 2. Switch Directional Stretch-on-Press (36x20 Precision 2px Inset, 16px Orb, 16px Travel) */
 .tone-switch {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 44px;
-  height: 26px;
-  padding: 3px;
+  width: var(--tone-switch-w, 36px);
+  height: var(--tone-switch-h, 20px);
+  padding: var(--tone-switch-pad, 2px);
   border-radius: var(--tone-radius-pill);
   transition:
     background-color var(--tone-dur-control) var(--tone-ease-out),
@@ -69,14 +69,14 @@
 
 .tone-switch:not([data-checked="true"]):not([data-checked=""]):not([aria-checked="true"]) {
   box-shadow:
-    inset 0 0 0 1px var(--tone-border-control),
+    inset 0 0 0 1px color-mix(in srgb, var(--tone-border-control) 45%, transparent),
     var(--tone-input-trough);
 }
 
 .tone-switch-thumb {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: var(--tone-switch-thumb, 16px);
+  height: var(--tone-switch-thumb, 16px);
   border-radius: var(--tone-radius-pill);
   background-color: var(--tone-neutral-0);
   box-shadow:
@@ -108,7 +108,7 @@
 .tone-switch[aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-ink-on-accent);
   transform-origin: right center;
-  transform: translate3d(18px, 0, 0);
+  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0);
 }
 
 .tone-switch[data-tone="primary"][data-checked="true"] .tone-switch-thumb,
@@ -118,13 +118,13 @@
 }
 
 .tone-switch:active:not(:disabled) .tone-switch-thumb {
-  transform: translate3d(0, 0, 0) scale(1.26, 1.15);
+  transform: translate3d(0, 0, 0) scale(1.18, 1.08);
 }
 
 .tone-switch[data-checked="true"]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[data-checked=""]:active:not(:disabled) .tone-switch-thumb,
 .tone-switch[aria-checked="true"]:active:not(:disabled) .tone-switch-thumb {
-  transform: translate3d(18px, 0, 0) scale(1.26, 1.15);
+  transform: translate3d(var(--tone-switch-travel, 16px), 0, 0) scale(1.18, 1.08);
 }
 
 /* 3. Slider Tactile White Orb + Refined Glass Magnifying Capsule on Drag */
@@ -226,7 +226,7 @@
 
 /* Shared Control-Row Alignment Primitive (Eliminates scattered items-start + mt-0.5 / pt-[3px] hacks) */
 .tone-control-row {
-  --tone-control-size: 18px;
+  --tone-control-size: 16px;
   display: inline-flex;
   align-items: center;
   gap: var(--tone-control-gap, 10px);
@@ -237,11 +237,11 @@
 }
 
 .tone-control-row[data-multiline="true"] > .tone-control-row-leading {
-  margin-block-start: max(0px, calc((1.375em - var(--tone-control-size, 18px)) / 2));
+  margin-block-start: max(0px, calc((1.375em - var(--tone-control-size, 16px)) / 2));
 }
 
 .tone-control-row[data-multiline="true"] > .tone-control-row-body {
-  margin-block-start: max(0px, calc((var(--tone-control-size, 18px) - 1.375em) / 2));
+  margin-block-start: max(0px, calc((var(--tone-control-size, 16px) - 1.375em) / 2));
 }
 
 /* Shared Field-Trigger & Trailing Slot Primitives (Eliminates absolute clear/chevron overlap) */

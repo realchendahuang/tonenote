@@ -15,7 +15,7 @@ export interface ToneCheckboxProps {
   onCheckedChange?: (checked: boolean) => void;
   label?: string;
   description?: string;
-  /** Physical checkbox size (`"sm"` 16px, `"md"` 18px default, `"lg"` 22px). */
+  /** Physical checkbox size (`"sm"` 14px, `"md"` 16px default, `"lg"` 20px). */
   size?: "sm" | "md" | "lg";
   /** Optional custom checked fill color (defaults to `--tone-accent`). */
   accentColor?: string;
@@ -102,7 +102,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     const isIndeterminate = checked === "indeterminate";
     const isActive = isChecked || isIndeterminate;
 
-    const boxSize = size === "sm" ? 16 : size === "lg" ? 22 : 18;
+    const boxSize = size === "sm" ? 14 : size === "lg" ? 20 : 16;
     const activeBg = hasError
       ? "var(--tone-danger-solid)"
       : (accentColor ?? "var(--tone-accent-solid)");
@@ -144,14 +144,14 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
           isActive
             ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
-              ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
-              : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+              ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
+              : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-hover)]",
           effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
           !label && className
         )}
       >
         <BaseCheckbox.Indicator keepMounted className="flex items-center justify-center">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
             <motion.path
               d="M2.4 6.2L4.9 8.7L9.6 3.5"
               stroke="currentColor"

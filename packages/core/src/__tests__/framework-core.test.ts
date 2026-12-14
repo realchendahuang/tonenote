@@ -102,7 +102,7 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
       join(ROOT, "apps/web/public/_packs/tone/shadcn-theme.css"),
       "utf-8"
     );
-    expect(shadcnCss).toContain(`--accent: ${TONE_DEFAULT_ACCENT.light};`);
+    expect(shadcnCss).toContain(`--primary: ${TONE_DEFAULT_ACCENT.light};`);
     expect(shadcnCss).toContain(`--accent: ${TONE_DEFAULT_ACCENT.dark};`);
 
     const packJson = JSON.parse(

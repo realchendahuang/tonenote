@@ -205,7 +205,7 @@ function ToneRadioGroupInner<T extends string = string>(
                         ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                         : hasError
                           ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
+                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
                     )}
                   >
                     <Radio.Indicator
@@ -251,7 +251,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
                 )}
               >
                 <Radio.Indicator keepMounted className="inline-flex items-center justify-center">

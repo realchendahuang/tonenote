@@ -2,12 +2,12 @@
  * Single source of truth for Tone UI default accent & Tone DOM Contract v1 types.
  */
 export const TONE_DEFAULT_ACCENT = {
-  id: "terracotta",
-  source: "Radix Tomato AA-Calibrated (WCAG >= 4.5:1)",
-  light: "#cc3a1d",
-  lightInk: "#b92c11",
-  dark: "#c43519",
-  darkInk: "#ff977d",
+  id: "obsidian",
+  source: "Radix Sand 12 · Pure Ink Monochrome (AAA >= 16:1)",
+  light: "#1a1a17",
+  lightInk: "#1a1a17",
+  dark: "#eeeeec",
+  darkInk: "#eeeeec",
 } as const;
 
 export type ToneFrameworkSupportLevel = "native-css" | "adapter" | "blueprint" | "planned";

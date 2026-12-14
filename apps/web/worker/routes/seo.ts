@@ -102,9 +102,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "字体与排版",
     enTitle: "Typography",
     zhDescription:
-      "内置 SIL OFL 1.1 四角色双语字体体系：Instrument Sans 展示、Inter v4.1 opsz 正文、IBM Plex Sans SC 400/500/600 分片中文与 IBM Plex Mono 等宽。",
+      "内置 SIL OFL 1.1 四角色双语字体体系：Instrument Sans 展示、Inter v4.1 opsz 正文、Noto Sans SC Variable 可变思源黑体中文与 IBM Plex Mono 等宽。",
     enDescription:
-      "Built-in SIL OFL 1.1 four-role bilingual type system: Instrument Sans Display, Inter v4.1 opsz UI, IBM Plex Sans SC 400/500/600 CJK slices, and IBM Plex Mono.",
+      "Built-in SIL OFL 1.1 four-role bilingual type system: Instrument Sans Display, Inter v4.1 opsz UI, Noto Sans SC Variable CJK, and IBM Plex Mono.",
   },
   {
     slug: "layout",
@@ -527,7 +527,7 @@ function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
     .join("\n");
 
   const zhSvg = zhName
-    ? `  <text x="64" y="280" font-family="'IBM Plex Sans SC', 'PingFang SC', 'Noto Sans SC', 'Inter', sans-serif" font-size="28" font-weight="500" fill="${escapeXml(mutedInkHex)}">${escapeXml(zhName)}</text>`
+    ? `  <text x="64" y="280" font-family="'Noto Sans SC', 'PingFang SC', 'Inter', sans-serif" font-size="28" font-weight="500" fill="${escapeXml(mutedInkHex)}">${escapeXml(zhName)}</text>`
     : "";
 
   const routeSegment = system.kind === "theme" ? "themes" : "brands";

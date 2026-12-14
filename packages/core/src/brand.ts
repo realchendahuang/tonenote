@@ -24,5 +24,5 @@ export const TONE_BRAND_HOUSE: BrandHouseConfig = {
   repoUrl: "https://github.com/realchendahuang/tonenote",
   siteUrl: "https://tonenote.chendahuang.com",
   license: "MIT",
-  defaultAccent: "terracotta",
+  defaultAccent: "obsidian",
 } as const;

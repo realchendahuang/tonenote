@@ -127,6 +127,44 @@ export interface ToneAccentPreset {
  */
 export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
   {
+    id: "obsidian",
+    labelZh: "纯墨",
+    labelEn: "Graphite",
+    noteZh: "Radix Sand 12",
+    noteEn: "Radix Sand 12",
+    source: "Radix Sand 12 · Pure Ink Monochrome (AAA >= 16:1)",
+    hex: "#1a1a17",
+    isMono: true,
+    calibrated: {
+      light: {
+        accent: "#1a1a17",
+        solid: "#1a1a17",
+        solidHover: "#2e2d2a",
+        active: "#111110",
+        onAccent: "#fdfdfc",
+        ink: "#1a1a17",
+        soft: "#eeeeea",
+        border: "#d4d3cd",
+        ring: "rgba(26, 26, 23, 0.22)",
+        selectionBg: "rgba(26, 26, 23, 0.14)",
+        bgSelected: "rgba(26, 26, 23, 0.07)",
+      },
+      dark: {
+        accent: "#eeeeec",
+        solid: "#eeeeec",
+        solidHover: "#ddddd8",
+        active: "#ccccc6",
+        onAccent: "#111110",
+        ink: "#eeeeec",
+        soft: "rgba(238, 238, 236, 0.1)",
+        border: "rgba(238, 238, 236, 0.22)",
+        ring: "rgba(238, 238, 236, 0.28)",
+        selectionBg: "rgba(238, 238, 236, 0.2)",
+        bgSelected: "rgba(238, 238, 236, 0.13)",
+      },
+    },
+  },
+  {
     id: "terracotta",
     labelZh: "赤陶",
     labelEn: "Tomato",
@@ -164,44 +202,6 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
     },
   },
   {
-    id: "obsidian",
-    labelZh: "纯墨",
-    labelEn: "Graphite",
-    noteZh: "Radix Sand 12",
-    noteEn: "Radix Sand 12",
-    source: "Radix Sand 12",
-    hex: "#1a1a17",
-    isMono: true,
-    calibrated: {
-      light: {
-        accent: "#1a1a17",
-        solid: "#1a1a17",
-        solidHover: "#2e2d2a",
-        active: "#111110",
-        onAccent: "#fdfdfc",
-        ink: "#1a1a17",
-        soft: "#f3f3f2",
-        border: "#d8d8d3",
-        ring: "rgba(26, 26, 23, 0.22)",
-        selectionBg: "rgba(26, 26, 23, 0.14)",
-        bgSelected: "rgba(26, 26, 23, 0.07)",
-      },
-      dark: {
-        accent: "#eeeeec",
-        solid: "#eeeeec",
-        solidHover: "#ddddd8",
-        active: "#ccccc6",
-        onAccent: "#111110",
-        ink: "#eeeeec",
-        soft: "rgba(238, 238, 236, 0.1)",
-        border: "rgba(238, 238, 236, 0.22)",
-        ring: "rgba(238, 238, 236, 0.28)",
-        selectionBg: "rgba(238, 238, 236, 0.2)",
-        bgSelected: "rgba(238, 238, 236, 0.13)",
-      },
-    },
-  },
-  {
     id: "cobalt",
     labelZh: "蔚蓝",
     labelEn: "Blue",
@@ -216,7 +216,7 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
         solidHover: "#0588f0",
         active: "#0d74ce",
         onAccent: "#ffffff",
-        ink: "#0d74ce",
+        ink: "#0a6dc4",
         soft: "#e6f4fe",
         border: "#acd8fc",
         ring: "rgba(0, 144, 255, 0.28)",
@@ -253,7 +253,7 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
         solidHover: "#26997b",
         active: "#208368",
         onAccent: "#ffffff",
-        ink: "#208368",
+        ink: "#1a795f",
         soft: "#e6f7ed",
         border: "#b1dec8",
         ring: "rgba(41, 163, 131, 0.28)",
@@ -383,9 +383,9 @@ function createOpenSourcePreset(s: CompactPresetSeed): ToneAccentPreset {
   const lightOnAccent = pickReadableForeground(lightSolid, "#ffffff", "#111110");
   const lightInk = s.isMono
     ? s.li
-    : computeWcagContrast(s.li, "#fdfdfc").passesAA
+    : computeWcagContrast(s.li, "#f7f7f5").passesAA
       ? s.li
-      : ensureContrastL(hexToOklch(s.li), "#fdfdfc", "darker", 4.65);
+      : ensureContrastL(hexToOklch(s.li), "#f7f7f5", "darker", 4.65);
   const lightSoft = s.isMono ? "#f3f3f2" : oklchToHex(0.966, Math.min(0.024, lOk.c * 0.16), lOk.h);
   const lightBorder = s.isMono
     ? "#d8d8d3"
@@ -1779,7 +1779,7 @@ export function resolveAccentInput(raw?: string): {
   hex: string;
   isMono: boolean;
 } {
-  const cleaned = (raw ?? "terracotta").trim().toLowerCase();
+  const cleaned = (raw ?? "obsidian").trim().toLowerCase();
   const preset = TONE_ALL_ACCENT_PRESETS.find((p) => p.id === cleaned);
   if (preset) {
     return { presetId: preset.id, preset, hex: preset.hex, isMono: Boolean(preset.isMono) };
@@ -1790,7 +1790,12 @@ export function resolveAccentInput(raw?: string): {
     return { presetId: null, preset: null, hex: normalized, isMono: ok.c < 0.025 };
   }
   const fallback = TONE_ACCENT_PRESETS[0];
-  return { presetId: fallback.id, preset: fallback, hex: fallback.hex, isMono: false };
+  return {
+    presetId: fallback.id,
+    preset: fallback,
+    hex: fallback.hex,
+    isMono: Boolean(fallback.isMono),
+  };
 }
 
 const CONTRAST_YIELD_VAR_KEYS = new Set<string>([
@@ -1901,7 +1906,10 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     lightSolidHover = cal.light.solidHover;
     lightActive = cal.light.active;
     lightOnAccent = cal.light.onAccent;
-    lightInk = cal.light.ink;
+    lightInk =
+      isMono || computeWcagContrast(cal.light.ink, lightBg).passesAA
+        ? cal.light.ink
+        : ensureContrastL(hexToOklch(cal.light.ink), lightBg, "darker", 4.65);
     lightSoft = cal.light.soft;
     lightBorder = cal.light.border;
     lightRing = cal.light.ring;
@@ -2103,7 +2111,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   );
 
   return {
-    accentInput: config.accent ?? "terracotta",
+    accentInput: config.accent ?? "obsidian",
     accentHex: resolvedAccent.hex,
     canvasId: canvasPreset.id,
     familyId,

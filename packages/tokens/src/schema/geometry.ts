@@ -33,14 +33,14 @@ export const TONE_GEOMETRY_SCHEMA = {
   },
   controlRow: {
     gap: 10,
-    checkboxSize: 18,
+    checkboxSize: 16,
     radioSize: 16,
   },
   switchTrack: {
-    width: 44,
-    height: 26,
-    pad: 3,
-    thumb: 20,
-    travel: 18,
+    width: 36,
+    height: 20,
+    pad: 2,
+    thumb: 16,
+    travel: 16,
   },
 } as const;

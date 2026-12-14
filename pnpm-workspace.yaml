@@ -3,9 +3,7 @@ packages:
   - "packages/*"
 allowBuilds:
   "@ibm/plex-mono": false
-  "@ibm/plex-sans-sc": false
   esbuild: true
-  koffi: false
   workerd: true
 minimumReleaseAgeExclude:
   - "@cloudflare/workers-types@5.20261118.1"

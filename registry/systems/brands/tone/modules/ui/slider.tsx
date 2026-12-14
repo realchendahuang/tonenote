@@ -213,7 +213,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           }}
           className={toneCn(
             "relative overflow-hidden rounded-full shadow-[var(--tone-input-trough)]",
-            isVertical ? "h-full w-[8px]" : "h-[8px] w-full"
+            isVertical ? "h-full w-[4px]" : "h-[4px] w-full"
           )}
         >
           {!gradientBg && (
@@ -251,7 +251,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               className={toneCn(
                 "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)] bg-[var(--tone-neutral-0)]",
                 "shadow-[var(--tone-control-thumb-shadow)]",
-                isVertical ? "h-[28px] w-[20px]" : "h-[20px] w-[28px]",
+                "h-[16px] w-[16px]",
                 isDragging && "shadow-[var(--tone-shadow-md)]"
               )}
             >

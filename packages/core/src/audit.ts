@@ -307,7 +307,7 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       level: "MUST",
       pattern: "banned-font-family",
       message:
-        "MUST NOT use serif/Songti fonts or `Cal Sans` in Tone UI product interfaces; consume `--tone-font-sans` (Inter v4.1 + IBM Plex Sans SC), `--tone-font-display` (Instrument Sans), or `--tone-font-mono` (IBM Plex Mono).",
+        "MUST NOT use serif/Songti fonts or `Cal Sans` in Tone UI product interfaces; consume `--tone-font-sans` (Inter v4.1 + Noto Sans SC Variable), `--tone-font-display` (Instrument Sans), or `--tone-font-mono` (IBM Plex Mono).",
     });
   }
 
@@ -318,7 +318,7 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       level: "MUST",
       pattern: "font-hotlink",
       message:
-        "MUST NOT hotlink `tonenote.chendahuang.com/fonts/*` (same-origin site assets only); bundle fonts locally inside your own project via `npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/fonts.json` (`@fontsource-variable/instrument-sans`, `inter-ui`, `@ibm/plex-mono`).",
+        "MUST NOT hotlink `tonenote.chendahuang.com/fonts/*` (same-origin site assets only); bundle fonts locally inside your own project via `npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/fonts.json` (`@fontsource-variable/instrument-sans`, `inter-ui`, `@fontsource-variable/noto-sans-sc`, `@ibm/plex-mono`).",
     });
   }
 

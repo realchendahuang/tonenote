@@ -35,7 +35,7 @@
 .tone-input,
 .tone-textarea {
   width: 100%;
-  border: 1px solid var(--tone-border-control, var(--tone-border-strong));
+  border: 1px solid var(--tone-border-control-soft, var(--tone-border-control));
   border-radius: var(--tone-radius-md);
   corner-shape: var(--tone-corner-shape, superellipse(1.75));
   background-color: var(--tone-bg-input, var(--tone-bg-surface));
@@ -43,7 +43,7 @@
   font-family: var(--tone-font-sans);
   font-size: 1rem;
   line-height: 1.5;
-  box-shadow: var(--tone-shadow-inset, none);
+  box-shadow: var(--tone-input-trough, var(--tone-shadow-inset, none));
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-micro) var(--tone-ease-out),
@@ -91,7 +91,7 @@
 @media (hover: hover) {
   .tone-input:hover:not(:disabled):not([data-invalid="true"]),
   .tone-textarea:hover:not(:disabled):not([data-invalid="true"]) {
-    border-color: var(--tone-border-hover);
+    border-color: var(--tone-border-control);
   }
 }
 

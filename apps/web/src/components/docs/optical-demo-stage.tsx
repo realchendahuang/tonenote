@@ -272,7 +272,7 @@ const STAGE_NODES = [
 ] as const;
 
 const DEFAULT_LIGHT_VARS = deriveToneOklchTheme({
-  accent: "terracotta",
+  accent: "obsidian",
   canvas: "sand",
 }).lightVars;
 

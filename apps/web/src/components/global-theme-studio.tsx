@@ -287,7 +287,7 @@ export function GlobalThemeStudio({ defaultOpen = false }: { defaultOpen?: boole
       text = derivedTheme.css;
     } else if (kind === "cli") {
       const params = new URLSearchParams();
-      if (themeConfig.accent !== "terracotta") params.set("accent", themeConfig.accent);
+      if (themeConfig.accent !== "obsidian") params.set("accent", themeConfig.accent);
       if (themeConfig.canvas !== "sand") params.set("canvas", themeConfig.canvas);
       const qs = params.toString();
       text = `npx shadcn@latest add "${TONE_BRAND_HOUSE.siteUrl}/r/tone/theme.json${qs ? `?${qs}` : ""}"`;

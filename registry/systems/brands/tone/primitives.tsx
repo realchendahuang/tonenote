@@ -6694,7 +6694,7 @@ export const ToneButton = React.forwardRef<HTMLButtonElement, ToneButtonProps>(f
           : "tone-pressable border-[var(--tone-border-strong)] bg-[var(--tone-secondary)] text-[var(--tone-ink-on-secondary)] hover:bg-[var(--tone-secondary-hover)] active:bg-[var(--tone-bg-active)]",
         outline: isFloatingSecondary
           ? "tone-pressable border-[var(--tone-border)] bg-transparent text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
-          : "tone-pressable border-[var(--tone-border-control)] bg-transparent text-[var(--tone-ink)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]",
+          : "tone-pressable border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-control)] hover:bg-[var(--tone-bg-hover)]",
         ghost:
           "tone-pressable bg-transparent text-[var(--tone-ink-secondary)] border-transparent hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
         soft: "tone-pressable border-transparent bg-[var(--tone-bg-muted)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-active)]",
@@ -7638,7 +7638,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                     : "border-transparent bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border)] focus:border-[var(--tone-control-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
                   : hasError
                     ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
-                    : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-control-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
+                    : "border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-control)] focus:border-[var(--tone-control-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
             resolvedLeading ? "pl-9" : "px-3.5",
             effectiveTrailingSlotCount > 0 ? fallbackPaddingRightClass : "",
             className
@@ -7838,7 +7838,7 @@ export const ToneTextarea = React.forwardRef<HTMLTextAreaElement, ToneTextareaPr
                   : "border-transparent bg-[var(--tone-bg-subtle)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border)] focus:border-[var(--tone-accent)] focus:bg-[var(--tone-bg-surface)] focus:shadow-[var(--tone-shadow-input-focus)]"
                 : hasError
                   ? "border-[var(--tone-danger)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] focus:shadow-[var(--tone-shadow-danger-focus)]"
-                  : "border-[var(--tone-border-control)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-hover)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
+                  : "border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-control)] focus:border-[var(--tone-accent)] focus:shadow-[var(--tone-shadow-input-focus)]",
             className
           )}
         />
@@ -10243,7 +10243,7 @@ export interface ToneCheckboxProps {
   onCheckedChange?: (checked: boolean) => void;
   label?: string;
   description?: string;
-  /** Physical checkbox size (`"sm"` 16px, `"md"` 18px default, `"lg"` 22px). */
+  /** Physical checkbox size (`"sm"` 14px, `"md"` 16px default, `"lg"` 20px). */
   size?: "sm" | "md" | "lg";
   /** Optional custom checked fill color (defaults to `--tone-accent`). */
   accentColor?: string;
@@ -10330,7 +10330,7 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     const isIndeterminate = checked === "indeterminate";
     const isActive = isChecked || isIndeterminate;
 
-    const boxSize = size === "sm" ? 16 : size === "lg" ? 22 : 18;
+    const boxSize = size === "sm" ? 14 : size === "lg" ? 20 : 16;
     const activeBg = hasError
       ? "var(--tone-danger-solid)"
       : (accentColor ?? "var(--tone-accent-solid)");
@@ -10372,14 +10372,14 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
           isActive
             ? "shadow-[var(--tone-bevel-solid)]"
             : hasError
-              ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)]"
-              : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] hover:border-[var(--tone-border-hover)]",
+              ? "border-[var(--tone-danger-solid)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
+              : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)] hover:border-[var(--tone-border-hover)]",
           effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
           !label && className
         )}
       >
         <BaseCheckbox.Indicator keepMounted className="flex items-center justify-center">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
             <motion.path
               d="M2.4 6.2L4.9 8.7L9.6 3.5"
               stroke="currentColor"
@@ -10938,7 +10938,7 @@ function ToneRadioGroupInner<T extends string = string>(
                         ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                         : hasError
                           ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
+                          : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
                     )}
                   >
                     <Radio.Indicator
@@ -10984,7 +10984,7 @@ function ToneRadioGroupInner<T extends string = string>(
                     ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
                 )}
               >
                 <Radio.Indicator keepMounted className="inline-flex items-center justify-center">
@@ -11163,7 +11163,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
       ? "var(--tone-primary)"
       : "var(--tone-accent)";
 
-  const thumbTranslateX = checked ? 18 : 0;
+  const thumbTranslateX = checked ? 16 : 0;
   const thumbTransform = `translate3d(${thumbTranslateX}px, 0, 0)${!reduced && pressed ? " scaleX(1.2)" : ""}`;
 
   const control = (
@@ -11245,7 +11245,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
         backgroundColor: checked ? activeTrackBg : "var(--tone-switch-track)",
       }}
       className={toneCn(
-        "tone-switch tone-focus relative inline-flex h-[26px] w-[44px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[3px] select-none",
+        "tone-switch tone-focus relative inline-flex h-[20px] w-[36px] shrink-0 cursor-pointer touch-none items-center rounded-full p-[2px] select-none",
         "shadow-[var(--tone-input-trough)]",
         effectiveDisabled && (label ? "cursor-not-allowed" : "cursor-not-allowed opacity-55"),
         !label && className
@@ -11256,7 +11256,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
           transformOrigin: checked ? "right center" : "left center",
           transform: thumbTransform,
         }}
-        className="tone-switch-thumb pointer-events-none block h-[20px] w-[20px] rounded-full shadow-[var(--tone-control-thumb-shadow)]"
+        className="tone-switch-thumb pointer-events-none block h-[16px] w-[16px] rounded-full shadow-[var(--tone-control-thumb-shadow)]"
       />
     </BaseSwitch.Root>
   );
@@ -11267,7 +11267,7 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
     <label
       htmlFor={switchId}
       data-multiline={description ? "true" : undefined}
-      style={{ "--tone-control-size": "var(--tone-switch-h, 26px)" } as React.CSSProperties}
+      style={{ "--tone-control-size": "var(--tone-switch-h, 20px)" } as React.CSSProperties}
       className={toneCn(
         "tone-control-row select-none",
         effectiveDisabled ? "cursor-not-allowed opacity-55" : "cursor-pointer",
@@ -11500,7 +11500,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
           }}
           className={toneCn(
             "relative overflow-hidden rounded-full shadow-[var(--tone-input-trough)]",
-            isVertical ? "h-full w-[8px]" : "h-[8px] w-full"
+            isVertical ? "h-full w-[4px]" : "h-[4px] w-full"
           )}
         >
           {!gradientBg && (
@@ -11538,7 +11538,7 @@ export function ToneSlider<T extends ToneSliderValue = number>({
               className={toneCn(
                 "tone-slider-thumb tone-focus relative flex items-center justify-center rounded-full border border-[var(--tone-control-thumb-border)] bg-[var(--tone-neutral-0)]",
                 "shadow-[var(--tone-control-thumb-shadow)]",
-                isVertical ? "h-[28px] w-[20px]" : "h-[20px] w-[28px]",
+                "h-[16px] w-[16px]",
                 isDragging && "shadow-[var(--tone-shadow-md)]"
               )}
             >

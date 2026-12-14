@@ -465,8 +465,8 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const sand = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
     expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
-    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
-    expect(sand.lightVars["--tone-border-control"]).toBe("#929089");
+    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f2f2ef");
+    expect(sand.lightVars["--tone-border-control"]).toBe("#8f8d86");
     expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
     expect(sand.darkVars["--tone-bg-input"]).toBe("#141413");
@@ -663,7 +663,8 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(darkElevationSection).toContain(
       "--tone-shadow-border: 0 0 0 1px rgba(240, 240, 236, 0.075);"
     );
-    expect(darkElevationSection).toContain("--tone-shadow-card: none;");
+    expect(darkElevationSection).not.toContain("--tone-shadow-card: none;");
+    expect(darkElevationSection).not.toMatch(/--tone-shadow-card:[^;]*0 0 0 1px/);
     expect(darkElevationSection).not.toMatch(/--tone-shadow-xs:[^;]*0 0 0 1px/);
     expect(darkElevationSection).not.toMatch(
       /--tone-bevel-primary:[^;]*rgba\(255,\s*255,\s*255,\s*0\.[5-9]/
@@ -735,14 +736,14 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       )
     ).toHaveLength(0);
 
-    // 8. 4-tier ink zero-drift, crisp global antialiasing, language-aware tracking & 99% CJK cap-height scale
+    // 8. 4-tier ink zero-drift, crisp global antialiasing, language-aware tracking & 98% Noto Sans SC Variable scale
     const generatedTokensCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/01-tokens.generated.css"),
       "utf-8"
     );
     expect(generatedTokensCss).toContain("--tone-ink-secondary: #383733;");
-    expect(generatedTokensCss).toContain("--tone-ink-muted: #52514c;");
-    expect(generatedTokensCss).toContain("--tone-ink-faint: #666560;");
+    expect(generatedTokensCss).toContain("--tone-ink-muted: #504f4a;");
+    expect(generatedTokensCss).toContain("--tone-ink-faint: #63625d;");
     expect(generatedTokensCss).toContain("--tone-ink-secondary: #d2d0c9;");
     expect(generatedTokensCss).toContain("--tone-ink-muted: #b3b1a9;");
     expect(generatedTokensCss).toContain("--tone-ink-faint: #929088;");
@@ -755,7 +756,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       resolve(repoRoot, "registry/systems/brands/tone/styles/00-layers.css"),
       "utf-8"
     );
-    expect(layersCss).toContain("size-adjust: 99%;");
+    expect(layersCss).toContain("size-adjust: 98%;");
     expect(layersCss).not.toContain("size-adjust: 95.5%;");
 
     const appShellSrc = readFileSync(
@@ -774,8 +775,9 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     );
 
     // 9. WCAG 1.4.11 control border contrast, global focus-visible fallback & zero ink*opacity double-dimming
-    expect(generatedTokensCss).toContain("--tone-border-control: #929089;");
+    expect(generatedTokensCss).toContain("--tone-border-control: #8f8d86;");
     expect(generatedTokensCss).toContain("--tone-border-control: #696760;");
+    expect(generatedTokensCss).toContain("--tone-border-control-soft:");
     const baseTypoCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/02-base-typography.css"),
       "utf-8"
@@ -820,7 +822,9 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const fontsRegistry = JSON.parse(
       readFileSync(resolve(repoRoot, "apps/web/public/_r/tone/fonts.json"), "utf-8")
     ) as { dependencies: string[]; files: Array<{ content: string }> };
-    expect(fontsRegistry.dependencies).toContain("@ibm/plex-sans-sc");
-    expect(fontsRegistry.files[0]?.content).toContain("IBMPlexSansSC-Regular.css");
+    expect(fontsRegistry.dependencies).toContain("@fontsource-variable/noto-sans-sc");
+    expect(fontsRegistry.files[0]?.content).toContain(
+      '@import "@fontsource-variable/noto-sans-sc";'
+    );
   });
 });

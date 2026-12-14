@@ -23,7 +23,7 @@ const LEGACY_MODE_STORAGE_KEY = "tonenote-color-mode";
 const THEME_STORAGE_KEY = "tone-ui-theme-config";
 
 export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
-  accent: "terracotta",
+  accent: "obsidian",
   canvas: "sand",
 };
 

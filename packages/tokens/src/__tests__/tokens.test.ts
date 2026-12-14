@@ -45,12 +45,17 @@ describe("@tone-ui/tokens single-source schema", () => {
   });
 
   it("preserves matte bevel, dark glass zero-glare, and switch travel symmetry", () => {
-    expect(TONE_DEFAULT_ACCENT_SCHEMA.light.onAccent).toBe("#ffffff");
-    expect(TONE_DEFAULT_ACCENT_SCHEMA.dark.onAccent).toBe("#ffffff");
+    expect(TONE_DEFAULT_ACCENT_SCHEMA.id).toBe("obsidian");
+    expect(TONE_DEFAULT_ACCENT_SCHEMA.light.onAccent).toBe("#fdfdfc");
+    expect(TONE_DEFAULT_ACCENT_SCHEMA.dark.onAccent).toBe("#111110");
     expect(TONE_ELEVATION_SCHEMA.light.bevelSheen).toBe("none");
     expect(TONE_ELEVATION_SCHEMA.dark.bevelSheen).toBe("none");
+    expect(TONE_ELEVATION_SCHEMA.light.shadowCard).not.toBe("none");
+    expect(TONE_ELEVATION_SCHEMA.dark.shadowCard).not.toBe("none");
     expect(TONE_GLASS_SCHEMA.dark.brightness).toBe("1");
+    expect(TONE_GEOMETRY_SCHEMA.controlRow.checkboxSize).toBe(16);
     const sw = TONE_GEOMETRY_SCHEMA.switchTrack;
+    expect(sw).toEqual({ width: 36, height: 20, pad: 2, thumb: 16, travel: 16 });
     expect(sw.width - 2 * sw.pad - sw.thumb).toBe(sw.travel);
   });
 });

@@ -29,7 +29,7 @@
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", mode === "dark" ? "#111110" : "#fdfdfc");
+      meta.setAttribute("content", mode === "dark" ? "#111110" : "#f7f7f5");
     }
   } catch {
     // Ignore storage or matchMedia access errors.

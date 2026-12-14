@@ -24,7 +24,7 @@ export const TONE_GLASS_SCHEMA = {
     bg: "rgba(255, 255, 255, 0.72)",
     bgClear: "rgba(255, 255, 255, 0.32)",
     bgElevated: "rgba(255, 255, 255, 0.84)",
-    barBg: "rgba(253, 253, 252, 0.86)",
+    barBg: "rgba(247, 247, 245, 0.86)",
     barBlur: "18px",
     barBorder: "var(--tone-rail)",
     barShadow: "0 1px 0 rgba(26, 26, 23, 0.045)",
@@ -56,7 +56,7 @@ export const TONE_GLASS_SCHEMA = {
     shadowSm:
       "0 4px 14px -3px rgba(26, 26, 23, 0.075), 0 1px 3px rgba(26, 26, 23, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
     substrate: {
-      bg: "rgba(253, 253, 252, 0.88)",
+      bg: "rgba(247, 247, 245, 0.88)",
       fill: "none",
       blur: "14px",
       saturate: "140%",
@@ -104,7 +104,7 @@ export const TONE_GLASS_SCHEMA = {
         vesselBg: "rgba(255, 255, 255, 0.21)",
         lensBg: "rgba(255, 255, 255, 0.18)",
         floatingBg: "rgba(255, 255, 255, 0.25)",
-        barBg: "rgba(253, 253, 252, 0.33)",
+        barBg: "rgba(247, 247, 245, 0.33)",
         saturate: "179%",
       },
       frosted: {
@@ -114,7 +114,7 @@ export const TONE_GLASS_SCHEMA = {
         vesselBg: "rgba(255, 255, 255, 0.63)",
         lensBg: "rgba(255, 255, 255, 0.56)",
         floatingBg: "rgba(255, 255, 255, 0.66)",
-        barBg: "rgba(253, 253, 252, 0.75)",
+        barBg: "rgba(247, 247, 245, 0.75)",
         saturate: "203%",
       },
       tinted: {
@@ -124,7 +124,7 @@ export const TONE_GLASS_SCHEMA = {
         vesselBg: "rgba(255, 255, 255, 0.8)",
         lensBg: "rgba(255, 255, 255, 0.76)",
         floatingBg: "rgba(255, 255, 255, 0.84)",
-        barBg: "rgba(253, 253, 252, 0.92)",
+        barBg: "rgba(247, 247, 245, 0.92)",
         saturate: "176%",
       },
     } satisfies Record<"clear" | "frosted" | "tinted", ToneGlassClarityPreset>,

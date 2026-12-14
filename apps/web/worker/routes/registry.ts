@@ -91,7 +91,7 @@ registryRouter.get("/tone/theme.json", (c) => {
   const url = new URL(c.req.url);
   const origin = resolveAllowedOrigin(url);
 
-  const rawAccent = c.req.query("accent")?.trim() || "terracotta";
+  const rawAccent = c.req.query("accent")?.trim() || "obsidian";
   const rawCanvas = c.req.query("canvas")?.trim().toLowerCase();
   const canvas =
     rawCanvas === "sand" ||

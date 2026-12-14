@@ -1274,7 +1274,7 @@ function main() {
         defaultPreset.calibrated.dark.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.dark
       ) {
         fail(
-          `Single-source Accent drift: theme-engine terracotta preset does not match TONE_DEFAULT_ACCENT (${TONE_DEFAULT_ACCENT.light} / ${TONE_DEFAULT_ACCENT.dark})`
+          `Single-source Accent drift: theme-engine ${TONE_DEFAULT_ACCENT.id} preset does not match TONE_DEFAULT_ACCENT (${TONE_DEFAULT_ACCENT.light} / ${TONE_DEFAULT_ACCENT.dark})`
         );
       }
 

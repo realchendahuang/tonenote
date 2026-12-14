@@ -217,9 +217,12 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
         );
       }
     }
-    if (TONE_ELEVATION_SCHEMA[polarity].shadowCard !== "none") {
+    if (
+      !TONE_ELEVATION_SCHEMA[polarity].shadowCard ||
+      TONE_ELEVATION_SCHEMA[polarity].shadowCard === "none"
+    ) {
       errors.push(
-        `${polarity} elevation.shadowCard must be "none" for crisp zero-halo Swiss print-hairline cards`
+        `${polarity} elevation.shadowCard must define subtle tactile depth (without 0 0 0 1px double rings)`
       );
     }
   }

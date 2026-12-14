@@ -95,7 +95,7 @@ textarea,
   caret-color: var(--tone-accent);
 }
 
-/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from IBM Plex Sans SC; nested English subtrees restore Latin punctuation) */
+/* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from Noto Sans SC Variable; nested English subtrees restore Latin punctuation) */
 :root:lang(zh),
 [lang^="zh"] {
   --tone-tracking-display: -0.004em;
@@ -103,15 +103,15 @@ textarea,
   --tone-tracking-body: 0em;
   --tone-font-sans:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Sans", "InterVariable",
-    "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local", "Tone CJK Fallback",
-    -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans",
-    "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local",
+    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
     "Tone CJK Punct Web", "Tone CJK Punct", "Tone CJK Sans", "Tone Display",
     "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable",
-    "Inter", "IBM Plex Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
-    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
-    "Microsoft YaHei UI", sans-serif;
+    "Inter", "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans",
+    "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
 [lang^="en"] {
@@ -119,14 +119,15 @@ textarea,
   --tone-tracking-heading: -0.015em;
   --tone-tracking-body: -0.004em;
   --tone-font-sans:
-    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC",
-    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter",
+    "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
     "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
-    "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local",
-    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "InterVariable", "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC",
+    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
 /* Razor-Clean Architectural Studio Canvas (Pure Neutral — Zero Pastel Orbs or Gradient Fog) */
@@ -282,11 +283,15 @@ textarea,
   color: var(--tone-ink);
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-xl);
-  box-shadow: var(--tone-shadow-xs);
+  box-shadow: var(--tone-shadow-card);
   font-feature-settings:
     "cv02" 1,
     "cv03" 1,
     "cv04" 1;
+}
+
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-card {
+  box-shadow: var(--tone-specular-top), var(--tone-shadow-card);
 }
 
 .tone-hairline {

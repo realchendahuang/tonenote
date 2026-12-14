@@ -97,16 +97,16 @@
 }
 
 .tone-btn[data-variant="outline"] {
-  background-color: transparent;
+  background-color: var(--tone-bg-surface);
   color: var(--tone-ink);
-  border-color: var(--tone-border-control, var(--tone-border-strong));
-  box-shadow: none;
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-xs);
 }
 
 @media (hover: hover) {
   .tone-btn[data-variant="outline"]:hover:not(:disabled):not([data-disabled="true"]) {
     background-color: var(--tone-bg-hover);
-    border-color: var(--tone-border-hover);
+    border-color: var(--tone-border-control, var(--tone-border-hover));
   }
 }
 

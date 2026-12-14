@@ -175,7 +175,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-bg-popover: ${sandL.popover};
   --tone-bg-input: ${sandL.input};
   --tone-bg-hover: rgba(26, 26, 23, 0.045);
-  --tone-bg-selected: rgba(204, 58, 29, 0.055);
+  --tone-bg-selected: rgba(26, 26, 23, 0.06);
   --tone-bg-active: rgba(26, 26, 23, 0.08);
   --tone-bg-bubble: #f3f3f2;
   --tone-bg-disabled: rgba(26, 26, 23, 0.045);
@@ -214,7 +214,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-secondary-hover: #e9e9e6;
   --tone-ink-on-secondary: #1a1a17;
 
-  /* 5. Single 1% Functional Accent Touchpoint (Radix Tomato — WCAG 2.1 AA >= 4.5:1 Verified) */
+  /* 5. Single 1% Functional Accent Touchpoint (Pure Ink Monochrome — AAA >= 16:1 Verified) */
   --tone-accent: ${accL.accent};
   --tone-accent-solid: ${accL.solid};
   --tone-accent-solid-hover: ${accL.solidHover};
@@ -231,6 +231,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-border: ${sandL.border};
   --tone-border-subtle: rgba(26, 26, 23, 0.055);
   --tone-border-control: ${sandL.borderControl};
+  --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
   --tone-border-strong: ${sandL.borderStrong};
   --tone-border-hover: ${sandL.borderHover};
   --tone-ring: ${accL.ring};
@@ -298,18 +299,19 @@ export function renderGeneratedTokensCss(): string {
 
   /* 9. Typography Stacks */
   --tone-font-sans:
-    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC",
-    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "Tone CJK Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter",
+    "Noto Sans SC Variable", "Noto Sans SC", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
+    BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB",
+    "Microsoft YaHei UI", sans-serif;
   --tone-font-display:
     "Tone CJK Sans", "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans",
-    "InterVariable", "Inter Variable", "Inter", "IBM Plex Sans SC", "Tone CJK Local",
-    "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
-    "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+    "InterVariable", "Inter Variable", "Inter", "Noto Sans SC Variable", "Noto Sans SC",
+    "Tone CJK Local", "Tone CJK Fallback", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --tone-font-mono:
     "Tone Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Tone CJK Sans", "IBM Plex Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI",
-    "Noto Sans SC", monospace;
+    "Tone CJK Sans", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC",
+    "Microsoft YaHei UI", monospace;
   --tone-font-kbd:
     "Tone Sans", "InterVariable", "Inter Variable", -apple-system, BlinkMacSystemFont,
     "SF Pro Text", "Tone Mono", "IBM Plex Mono", "Apple Symbols", "Segoe UI Symbol", ui-monospace,
@@ -673,7 +675,7 @@ ${DARK_SELECTORS} {
   --tone-bg-popover: ${sandD.popover};
   --tone-bg-input: ${sandD.input};
   --tone-bg-hover: rgba(240, 240, 236, 0.065);
-  --tone-bg-selected: rgba(229, 77, 46, 0.11);
+  --tone-bg-selected: rgba(238, 238, 236, 0.1);
   --tone-bg-active: rgba(240, 240, 236, 0.11);
   --tone-bg-bubble: #1b1b19;
   --tone-bg-disabled: rgba(240, 240, 236, 0.045);
@@ -706,7 +708,7 @@ ${DARK_SELECTORS} {
   --tone-secondary-hover: #2d2c29;
   --tone-ink-on-secondary: #f0f0ec;
 
-  /* Single 1% Functional Accent Touchpoint (Dark Radix Tomato — WCAG 2.1 AA >= 4.5:1 Verified) */
+  /* Single 1% Functional Accent Touchpoint (Dark Pure Ink Monochrome — AAA >= 16:1 Verified) */
   --tone-accent: ${accD.accent};
   --tone-accent-solid: ${accD.solid};
   --tone-accent-solid-hover: ${accD.solidHover};
@@ -723,6 +725,7 @@ ${DARK_SELECTORS} {
   --tone-border: ${sandD.border};
   --tone-border-subtle: rgba(240, 240, 236, 0.06);
   --tone-border-control: ${sandD.borderControl};
+  --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
   --tone-border-strong: ${sandD.borderStrong};
   --tone-border-hover: ${sandD.borderHover};
   --tone-ring: ${accD.ring};

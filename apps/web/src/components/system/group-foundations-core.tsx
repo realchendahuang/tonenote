@@ -114,26 +114,26 @@ function useResolvedTokenColors(tokens: readonly string[], depKey: string): Reco
  * ========================================================================== */
 
 const LIGHT_SCOPE_VARS: Record<string, string> = {
-  "--tone-bg": "#fdfdfc",
-  "--tone-canvas-base": "#fdfdfc",
-  "--tone-bg-stage": "#f3f3f2",
+  "--tone-bg": "#f7f7f5",
+  "--tone-canvas-base": "#f7f7f5",
+  "--tone-bg-stage": "#eeeeea",
   "--tone-bg-surface": "#ffffff",
   "--tone-bg-card": "#ffffff",
-  "--tone-bg-sidebar": "#f9f9f8",
-  "--tone-bg-recessed": "#f3f3f2",
-  "--tone-bg-subtle": "#f9f9f8",
+  "--tone-bg-sidebar": "#f2f2ef",
+  "--tone-bg-recessed": "#eeeeea",
+  "--tone-bg-subtle": "#f2f2ef",
   "--tone-bg-muted": "rgba(26, 26, 23, 0.05)",
   "--tone-bg-elevated": "#ffffff",
   "--tone-bg-popover": "#ffffff",
   "--tone-bg-input": "#ffffff",
   "--tone-bg-hover": "rgba(26, 26, 23, 0.045)",
   "--tone-bg-active": "rgba(26, 26, 23, 0.08)",
-  "--tone-switch-track": "#d0cfc9",
+  "--tone-switch-track": "#c9c8c2",
   "--tone-rail": "rgba(26, 26, 23, 0.085)",
   "--tone-ink": "#1a1a17",
   "--tone-ink-secondary": "#383733",
-  "--tone-ink-muted": "#52514c",
-  "--tone-ink-faint": "#666560",
+  "--tone-ink-muted": "#504f4a",
+  "--tone-ink-faint": "#63625d",
   "--tone-ink-disabled": "#a9a8a2",
   "--tone-primary": "#1a1a17",
   "--tone-primary-hover": "#2e2e2a",
@@ -142,11 +142,12 @@ const LIGHT_SCOPE_VARS: Record<string, string> = {
   "--tone-secondary": "#f3f3f2",
   "--tone-secondary-hover": "#e9e9e6",
   "--tone-ink-on-secondary": "#1a1a17",
-  "--tone-border": "#e3e3e0",
+  "--tone-border": "#e6e6e1",
   "--tone-border-subtle": "rgba(26, 26, 23, 0.06)",
-  "--tone-border-control": "#929089",
-  "--tone-border-strong": "#d8d8d3",
-  "--tone-border-hover": "#c5c4be",
+  "--tone-border-control": "#8f8d86",
+  "--tone-border-control-soft": "color-mix(in srgb, #8f8d86 48%, #d2d1cb)",
+  "--tone-border-strong": "#d2d1cb",
+  "--tone-border-hover": "#6f6d67",
   "--tone-ring-neutral": "rgba(26, 26, 23, 0.14)",
   "--tone-specular-top": "inset 0 1px 0 0 rgba(255, 255, 255, 0.9)",
   "--tone-shadow-border": "0 0 0 1px rgba(26, 26, 23, 0.075)",
@@ -320,7 +321,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
 
   const themeUrl = React.useMemo(() => {
     const params = new URLSearchParams();
-    if (themeConfig.accent !== "terracotta") params.set("accent", themeConfig.accent);
+    if (themeConfig.accent !== "obsidian") params.set("accent", themeConfig.accent);
     if (themeConfig.canvas !== "sand") params.set("canvas", themeConfig.canvas);
     const qs = params.toString();
     return qs
@@ -549,7 +550,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
               type="button"
               onClick={resetThemeConfig}
               className="tone-focus inline-flex h-8 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13.5px] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
-              title={isZh ? "恢复赤陶默认" : "Reset to terracotta"}
+              title={isZh ? "恢复纯墨默认" : "Reset to graphite"}
             >
               <RotateCcw className="size-3" />
               <span>{isZh ? "重置" : "Reset"}</span>
@@ -865,7 +866,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
         id: "canvas",
         name: isZh ? "画布" : "Canvas",
         bg: "var(--tone-bg)",
-        hex: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#FDFDFC"),
+        hex: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#F7F7F5"),
         fg: "var(--tone-ink)",
         sub: "var(--tone-ink-muted)",
         ring: "var(--tone-border)",
@@ -926,7 +927,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-bg",
-      value: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#FDFDFC"),
+      value: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#F7F7F5"),
       note: isZh ? "Radix Sand 画布底色" : "Radix Sand canvas ground",
       swatch: "var(--tone-bg)",
     },
@@ -1483,7 +1484,7 @@ function DualPolarityPane({
           {[
             {
               role: "canvas",
-              hex: isDark ? "#111110" : "#FDFDFC",
+              hex: isDark ? "#111110" : "#F7F7F5",
               tone: "neutral" as const,
               tag: "L0",
             },
@@ -1536,7 +1537,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
   const { mode } = useGallery();
   const isDark = mode === "dark";
   const defaultReleaseTitle = isZh ? "2025 春季版本 2.4" : "Spring Release 2.4";
-  const [accentId, setAccentId] = React.useState<string>("terracotta");
+  const [accentId, setAccentId] = React.useState<string>("obsidian");
   const [titleInput, setTitleInput] = React.useState(defaultReleaseTitle);
   const [autoDeploy, setAutoDeploy] = React.useState(true);
   const [deployCount, setDeployCount] = React.useState(4);
@@ -1664,7 +1665,7 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
           {/* Calibration Comparison Strip */}
           <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
             {[
-              { labelZh: "画布底色", labelEn: "Canvas", pair: "#FDFDFC ↔ #111110" },
+              { labelZh: "画布底色", labelEn: "Canvas", pair: "#F7F7F5 ↔ #111110" },
               { labelZh: "卡片底色", labelEn: "Surface", pair: "#FFFFFF ↔ #151514" },
               { labelZh: "浮起层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220" },
               { labelZh: "边缘高光", labelEn: "Edge Cue", pair: "Shadow ↔ 1px Rim" },
@@ -1778,15 +1779,15 @@ function TypographyTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-font-display",
-      value: "Instrument Sans + IBM Plex Sans SC",
+      value: "Instrument Sans + Noto Sans SC Variable",
       note: isZh ? "展示标题与大号 KPI 字族" : "Architectural display & KPI face",
     },
     {
       token: "--tone-font-sans",
-      value: "Inter v4.1 (opsz) + IBM Plex Sans SC (99%)",
+      value: "Inter v4.1 (opsz) + Noto Sans SC Variable (98%)",
       note: isZh
-        ? "光学字号正文、99% 齐高内置中文切片与全局清晰抗锯齿"
-        : "Optical UI sans, 99% built-in CJK slices & crisp global antialiasing",
+        ? "光学字号正文、98% 齐高内置可变中文与全局清晰抗锯齿"
+        : "Optical UI sans, 98% built-in variable CJK & crisp global antialiasing",
     },
     {
       token: "--tone-font-mono",
@@ -1880,12 +1881,12 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                 } as React.CSSProperties,
               },
               {
-                roleZh: "内置中文切片",
-                roleEn: "Built-in CJK",
-                family: "IBM Plex Sans SC",
-                token: "400 / 500 / 600 · 99%",
+                roleZh: "内置可变中文",
+                roleEn: "Built-in Variable CJK",
+                family: "Noto Sans SC Variable",
+                token: "100–900 · 98%",
                 sampleZh: "克制清晰、舒展耐读",
-                sampleEn: "简体中文 · 99% 齐高对齐",
+                sampleEn: "简体中文 · 98% 齐高对齐",
                 style: {
                   fontFamily: "var(--tone-font-sans)",
                   fontWeight: 500,
@@ -1979,8 +1980,8 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                       <p>
                         正文基准为<code>{fontScale}px</code>，英文用<code>Inter v4.1</code>（含{" "}
                         <code>opsz</code> 光学字号、行高<code>1.62</code>），展示标题用{" "}
-                        <code>Instrument Sans</code>，中文内置开源<code>IBM Plex Sans SC</code>（
-                        <code>99%</code>齐高缩放、<code>400/500/600</code>
+                        <code>Instrument Sans</code>，中文内置开源<code>Noto Sans SC Variable</code>
+                        （<code>98%</code>齐高缩放、<code>400/500/600</code>
                         三档字重宪章、全局<code>antialiased</code>防 macOS 笔画发胖、语言感知{" "}
                         <code>0em</code>字距与行高<code>1.72</code>），通过{" "}
                         <code>/r/tone/fonts.json</code> 直接内置进宿主应用，跨 macOS / Windows /
@@ -1995,9 +1996,9 @@ function TypographyTopic({ locale }: { locale: Locale }) {
                         <code>Instrument Sans</code> for display headings with{" "}
                         <code>Inter v4.1</code> (<code>opsz 14–32</code>, <code>1.62</code> leading)
                         for UI copy, while CJK ships built-in SIL OFL 1.1{" "}
-                        <code>IBM Plex Sans SC</code> slices at <code>99%</code> cap-height scale
-                        with crisp global antialiasing, <code>0em</code> language-aware tracking,
-                        and <code>1.72</code> leading — bundled locally via{" "}
+                        <code>Noto Sans SC Variable</code> slices at <code>98%</code> cap-height
+                        scale with crisp global antialiasing, <code>0em</code> language-aware
+                        tracking, and <code>1.72</code> leading — bundled locally via{" "}
                         <code>/r/tone/fonts.json</code> for unified cross-OS rendering.
                       </p>
                     </>
