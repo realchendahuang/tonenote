@@ -102,9 +102,9 @@ const HEATMAP_DAYS_ZH = ["一", "二", "三", "四", "五", "六", "日"] as con
 const HEATMAP_DAYS_EN = ["M", "T", "W", "T", "F", "S", "S"] as const;
 
 const DIVERGING_METRICS = [
-  { id: "retention", zh: "30 日留存", en: "30d Retention", delta: 14.2 },
-  { id: "conversion", zh: "工作区激活", en: "Activation", delta: 8.6 },
-  { id: "latency", zh: "P95 延迟", en: "P95 Latency", delta: -6.4 },
+  { id: "retention", zh: "30 日留存", en: "30d Retention", delta: 9.4 },
+  { id: "conversion", zh: "工作区激活", en: "Activation", delta: 6.8 },
+  { id: "latency", zh: "P95 延迟", en: "P95 Latency", delta: -4.6 },
   { id: "errors", zh: "回归报错", en: "Error Rate", delta: -11.5 },
 ] as const;
 
@@ -237,7 +237,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                 </div>
               </div>
               <ToneBadge tone="success" className="tone-tabular">
-                +14.2% ▲
+                +11.8% ▲
               </ToneBadge>
             </div>
 

@@ -8,6 +8,7 @@ import { ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass"
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
 import {
   resolveToneTransition,
+  TONE_EASE_EXIT_SPATIAL,
   TONE_INSTANT_TRANSITION,
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
@@ -75,6 +76,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import * as React from "react";
+import { MotionFirstFrameLab, MotionGuardrailsLab } from "@/components/system/motion-lab-panels";
 import {
   SystemControlBar,
   SystemSpecFooter,
@@ -1875,29 +1877,51 @@ function MotionTopic({ locale }: { locale: Locale }) {
 
   const tokens: SystemTokenItem[] = [
     {
+      token: "--tone-ease-out",
+      value: "cubic-bezier(0.23, 1, 0.32, 1)",
+      note: isZh
+        ? "默认指数减速，160ms 首帧即推进 39.8%"
+        : "Default ease-out (39.8% on frame 1 at 160ms)",
+    },
+    {
+      token: "--tone-ease-exit",
+      value: "cubic-bezier(0.4, 0, 1, 1)",
+      note: isZh
+        ? "弹层/折叠/页面加速离场（110–120ms，零拖尾）"
+        : "Accelerating overlay & page exit (110–120ms)",
+    },
+    {
+      token: "--tone-ease-exit-spatial",
+      value: "cubic-bezier(0.55, 0, 1, 0.45)",
+      note: isZh
+        ? "抽屉、侧滑 Sheet 与 Toast 锐利滑出（150ms）"
+        : "Crisp spatial exit for drawers, sheets & toasts",
+    },
+    {
       token: "TONE_SPRING_SNAPPY",
-      value: "k=520 · c=38 · m=0.9",
-      note: isZh ? "分段控件与 Tab 指示条切换干脆利落" : "Segmented tabs & crisp indicators",
+      value: "k=520 · c=38 · m=0.9 · 240ms",
+      note: isZh
+        ? "分段控件与 Tab 指示条接力（resp 0.261s）"
+        : "Interruptible tabs & indicator handoffs",
     },
     {
       token: "TONE_SPRING_TACTILE",
-      value: "k=500 · c=30 · m=0.8",
-      note: isZh ? "开关与滑块 2.8% 轻回弹" : "Switches & sliders with 2.8% detent",
+      value: "k=500 · c=30 · m=0.8 · 290ms",
+      note: isZh
+        ? "开关与滑块 2.84% 轻回弹（resp 0.251s）"
+        : "Switches & sliders with 2.84% detent",
     },
     {
       token: "TONE_SPRING_FLUID",
-      value: "k=420 · c=34 · m=0.85",
-      note: isZh ? "折叠面板与卡片流畅展开" : "Collapsible panels & layout transitions",
+      value: "k=420 · c=34 · m=0.85 · 260ms",
+      note: isZh
+        ? "手势释放与共享布局连续过渡（resp 0.283s）"
+        : "Fluid gesture release & layout continuity",
     },
     {
       token: "TONE_SPRING_GENTLE",
-      value: "k=320 · c=34 · m=1.0",
-      note: isZh ? "抽屉、侧滑 Sheet 与大图落位" : "Drawers, sheets & large surfaces",
-    },
-    {
-      token: "Enter / Exit Timing",
-      value: "160ms / 110ms (≤250ms)",
-      note: isZh ? "进慢出快，常规交互 ≤250ms" : "Exit faster than enter; UI ≤250ms",
+      value: "k=320 · c=34 · m=1.0 · 370ms",
+      note: isZh ? "抽屉与大表面进场落位，不用于退场" : "Drawer & sheet settle (never for exits)",
     },
     {
       token: 'data-tone-motion="instant"',
@@ -2050,7 +2074,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     </span>
                     <motion.span
                       animate={{ rotate: fluidOpen ? 180 : 0 }}
-                      transition={resolveToneTransition(TONE_SPRING_FLUID, motionMode)}
+                      transition={isReducedOrInstant ? TONE_INSTANT_TRANSITION : TONE_SPRING_FLUID}
                       className="inline-flex"
                     >
                       <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -2072,7 +2096,9 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       {isZh ? "底部抽屉" : "Bottom drawer"}
                     </div>
                     <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                      stiffness 320 · damping 34
+                      {isZh
+                        ? "进 320 / 34 · 出 150ms 加速"
+                        : "in 320 / 34 · out 150ms exit-spatial"}
                     </div>
                   </div>
                   <ToneButton
@@ -2092,9 +2118,26 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       <motion.div
                         key="gentle-drawer"
                         initial={isReducedOrInstant ? { opacity: 0 } : { y: 76, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={isReducedOrInstant ? { opacity: 0 } : { y: 76, opacity: 0 }}
-                        transition={resolveToneTransition(TONE_SPRING_GENTLE, motionMode)}
+                        animate={{
+                          y: 0,
+                          opacity: 1,
+                          transition: resolveToneTransition(TONE_SPRING_GENTLE, motionMode),
+                        }}
+                        exit={
+                          isReducedOrInstant
+                            ? {
+                                opacity: 0,
+                                transition:
+                                  motionMode === "instant"
+                                    ? TONE_INSTANT_TRANSITION
+                                    : TONE_REDUCED_TRANSITION,
+                              }
+                            : {
+                                y: 76,
+                                opacity: 0,
+                                transition: { duration: 0.15, ease: TONE_EASE_EXIT_SPATIAL },
+                              }
+                        }
                         className="absolute inset-x-2 bottom-2 space-y-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-md)]"
                       >
                         <div className="mx-auto h-1 w-7 rounded-full bg-[var(--tone-border-strong)]" />
@@ -2191,50 +2234,56 @@ function MotionTopic({ locale }: { locale: Locale }) {
               {(
                 [
                   {
-                    token: "--tone-dur-micro",
+                    token: "--tone-dur-instant",
                     ms: 75,
-                    zh: "微交互悬停",
-                    en: "Micro hover",
+                    ease: "var(--tone-ease-out)",
+                    zh: "瞬时悬停",
+                    en: "Instant hover",
                   },
                   {
-                    token: "--tone-dur-exit",
+                    token: "--tone-dur-micro",
                     ms: 110,
-                    zh: "浮层退场",
-                    en: "Overlay exit",
+                    ease: "var(--tone-ease-exit)",
+                    zh: "微交互与加速退场",
+                    en: "Micro & accelerating exit",
                   },
                   {
                     token: "--tone-dur-control",
                     ms: 160,
+                    ease: "var(--tone-ease-out)",
                     zh: "控件进场",
                     en: "Control enter",
                   },
                   {
                     token: "--tone-dur-surface",
                     ms: 220,
-                    zh: "抽屉与表面",
-                    en: "Surface & sheet",
+                    ease: "var(--tone-ease-out)",
+                    zh: "浮层与面板",
+                    en: "Surface & panel",
                   },
                 ] as const
               ).map((tier) => (
                 <div key={tier.token} className="space-y-1">
-                  <div className="flex items-center justify-between text-[13px]">
-                    <span className="text-[var(--tone-ink-secondary)]">
+                  <div className="flex items-center justify-between gap-2 text-[13px]">
+                    <span className="min-w-0 truncate text-[var(--tone-ink-secondary)]">
                       {isZh ? tier.zh : tier.en}
+                      <code className="ml-1.5 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                        {tier.token}
+                      </code>
                     </span>
-                    <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                    <span className="tone-tabular shrink-0 text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
                       {tier.ms}ms
                     </span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-[var(--tone-bg-subtle)]">
                     <div
                       style={{
-                        width: durationPlaying ? "100%" : `${Math.round((tier.ms / 240) * 100)}%`,
+                        transform: `scaleX(${durationPlaying ? 1 : tier.ms / 240})`,
+                        transformOrigin: "left center",
                         transition:
-                          motionMode === "instant"
-                            ? "none"
-                            : `width ${tier.ms}ms var(--tone-ease-out)`,
+                          motionMode !== "normal" ? "none" : `transform ${tier.ms}ms ${tier.ease}`,
                       }}
-                      className="h-full rounded-full bg-[var(--tone-primary)]"
+                      className="h-full w-full rounded-full bg-[var(--tone-primary)]"
                     />
                   </div>
                 </div>
@@ -2243,6 +2292,10 @@ function MotionTopic({ locale }: { locale: Locale }) {
           </div>
         </div>
       </SystemStageFrame>
+
+      <MotionFirstFrameLab locale={locale} motionMode={motionMode} />
+
+      <MotionGuardrailsLab locale={locale} motionMode={motionMode} />
 
       <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
     </div>
@@ -2802,8 +2855,10 @@ function TransitionsTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-dur-page-exit",
-      value: "120ms",
-      note: isZh ? "旧页面退得更快，不拖慢新页面出现" : "Outgoing view exits faster than incoming",
+      value: "120ms · --tone-ease-exit",
+      note: isZh
+        ? "旧页面经加速曲线更快退出，不拖慢新页面出现"
+        : "Outgoing view accelerates out faster than incoming",
     },
     {
       token: "--tone-page-travel",

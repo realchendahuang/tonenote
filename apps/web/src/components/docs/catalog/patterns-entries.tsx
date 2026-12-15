@@ -25,6 +25,13 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneListCell } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
+import {
+  ALDER_BRAND,
+  ALDER_MEMBERS,
+  ALDER_TICKETS,
+  ALDER_TIMESTAMPS,
+  alderMemberName,
+} from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
@@ -197,86 +204,34 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
   );
 }
 
-interface TicketItem {
-  id: string;
-  code: string;
-  titleZh: string;
-  titleEn: string;
-  owner: string;
-  status: "open" | "review" | "done";
-  summaryZh: string;
-  summaryEn: string;
-  scope: string;
-  updated: string;
-}
-
-const MASTER_DETAIL_TICKETS: readonly TicketItem[] = [
-  {
-    id: "t-1",
-    code: "TN-412",
-    titleZh: "重构多图同步十字准星状态",
-    titleEn: "Sync hover crosshair across multi-chart dashboards",
-    owner: "Lin Wei",
-    status: "review",
-    summaryZh:
-      "通过 ToneChartSyncProvider 在相同 syncId 的折线图与柱状图间共享索引，并支持受控回调。",
-    summaryEn:
-      "Share hover index across line and bar charts using ToneChartSyncProvider with matching syncId.",
-    scope: "modules/charts.tsx",
-    updated: "12m ago",
-  },
-  {
-    id: "t-2",
-    code: "TN-418",
-    titleZh: "为快捷键录制器补充冲突提醒",
-    titleEn: "Add binding collision feedback in ShortcutRecorder",
-    owner: "Alex Chen",
-    status: "open",
-    summaryZh: "录入时实时比对已占用的快捷键，冲突时震动提醒并标红边框。",
-    summaryEn:
-      "Compare captured chords against conflictKeys in real time and highlight collisions inline.",
-    scope: "modules/patterns.tsx",
-    updated: "46m ago",
-  },
-  {
-    id: "t-3",
-    code: "TN-421",
-    titleZh: "验证产物画布移动端视口切换",
-    titleEn: "Verify mobile viewport preview in ArtifactCanvas",
-    owner: "Mina Park",
-    status: "done",
-    summaryZh: "切换 Mobile 视口后画布自动缩为 390px 居中框，支持一键恢复全宽桌面视图。",
-    summaryEn:
-      "Switching to mobile viewport constrains preview to a 390px frame with instant desktop restore.",
-    scope: "modules/ai.tsx",
-    updated: "2h ago",
-  },
-];
-
 function MasterDetailDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const [selectedId, setSelectedId] = React.useState<string | null>("t-1");
-  const active = MASTER_DETAIL_TICKETS.find((t) => t.id === selectedId) ?? null;
+  const active = ALDER_TICKETS.find((t) => t.id === selectedId) ?? null;
 
   return (
     <div className="w-full">
       <ToneMasterDetail
         className="h-[310px]"
-        itemIds={MASTER_DETAIL_TICKETS.map((t) => t.id)}
+        itemIds={ALDER_TICKETS.map((t) => t.id)}
         selectedId={selectedId}
         onSelectId={setSelectedId}
         mobileDetailTitle={active ? active.code : undefined}
         locale={locale}
         master={
           <div className="divide-y divide-[var(--tone-border-subtle)]">
-            {MASTER_DETAIL_TICKETS.map((ticket) => {
+            {ALDER_TICKETS.map((ticket) => {
               const isSelected = ticket.id === selectedId;
               return (
                 <ToneListCell
                   key={ticket.id}
                   title={isZh ? ticket.titleZh : ticket.titleEn}
                   description={<span className="font-mono">{ticket.code}</span>}
-                  value={<span className="font-mono text-[13px]">{ticket.updated}</span>}
+                  value={
+                    <span className="tone-tabular text-[13px]">
+                      {isZh ? ticket.updatedZh : ticket.updatedEn}
+                    </span>
+                  }
                   showChevron={false}
                   onClick={() => setSelectedId(ticket.id)}
                   className={isSelected ? "bg-[var(--tone-bg-selected)]" : undefined}
@@ -305,7 +260,9 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                     {active.status}
                   </ToneBadge>
                 </div>
-                <span className="text-[14px] text-[var(--tone-ink-muted)]">{active.owner}</span>
+                <span className="text-[14px] text-[var(--tone-ink-muted)]">
+                  {alderMemberName(active.ownerId, locale)}
+                </span>
               </div>
               <h4 className="text-[15px] font-semibold text-[var(--tone-ink)]">
                 {isZh ? active.titleZh : active.titleEn}
@@ -325,43 +282,44 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
 }
 
 function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
+  const locale: Locale = isZh ? "zh" : "en";
   return [
     {
       id: "n1",
       category: "approval",
-      actor: "Lin Wei",
-      title: isZh ? "请求审批生产发布 v2.4.1" : "Requested approval for v2.4.1 deploy",
+      actor: alderMemberName("zhiyao", locale),
+      title: isZh ? "请求审批格尔木 B3 固件 3.4.2" : "Requested approval for firmware 3.4.2",
       body: isZh
-        ? "包含多区域限流策略，并支持导出会话审计。"
-        : "Includes multi-region rate limits and audit log exports.",
-      timestamp: isZh ? "3 分钟前" : "3m ago",
+        ? "包含低温充电倍率限幅与 36 台 PCS 控制器同步策略。"
+        : "Includes sub-zero C-rate throttling across 36 PCS units.",
+      timestamp: isZh ? ALDER_TIMESTAMPS.justNow.zh : ALDER_TIMESTAMPS.justNow.en,
       read: false,
-      actionLabel: isZh ? "批准发布" : "Approve",
+      actionLabel: isZh ? "批准下发" : "Approve",
     },
     {
       id: "n2",
       category: "mention",
-      actor: "Mina Park",
-      title: isZh ? "在 TN-412 中提到了你" : "Mentioned you in TN-412",
+      actor: alderMemberName("mina", locale),
+      title: isZh ? "在 AG-214 中提到了你" : "Mentioned you in AG-214",
       body: isZh
-        ? "请确认深色模式下柱线组合图的右轴刻度对比度。"
-        : "Please verify right-axis tick contrast in dark mode.",
-      timestamp: isZh ? "18 分钟前" : "18m ago",
+        ? "请确认 -12°C 阈值曲线与北海道风场安全回退阈值是否一致。"
+        : "Please confirm -12°C threshold matches Hokkaido safety fallback.",
+      timestamp: isZh ? ALDER_TIMESTAMPS.todayMorning.zh : ALDER_TIMESTAMPS.todayMorning.en,
       read: false,
     },
     {
       id: "n3",
       category: "system",
-      title: isZh ? "发布检查全部通过" : "Release checks passed",
-      body: "184 checks · 0 regressions · 42s deploy",
-      timestamp: isZh ? "1 小时前" : "1h ago",
+      title: isZh ? "场站遥测巡检全部通过" : "Station telemetry checks passed",
+      body: isZh ? "46 座场站 · 0 异常 · 37 ms P95" : "46 stations · 0 faults · 37 ms P95",
+      timestamp: isZh ? ALDER_TIMESTAMPS.yesterday.zh : ALDER_TIMESTAMPS.yesterday.en,
       read: true,
     },
     {
       id: "n4",
       category: "update",
-      title: isZh ? "边缘节点证书已自动续期" : "Edge TLS certificate renewed",
-      timestamp: isZh ? "昨天" : "Yesterday",
+      title: isZh ? "鹿特丹港区网关证书已自动续期" : "Rotterdam gateway TLS cert renewed",
+      timestamp: isZh ? ALDER_TIMESTAMPS.nov28.zh : ALDER_TIMESTAMPS.nov28.en,
       read: true,
     },
   ];
@@ -399,7 +357,7 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md">
       <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
         <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-          {isZh ? "Tone 工作台" : "Tone Workspace"}
+          {isZh ? ALDER_BRAND.studioZh : ALDER_BRAND.studioEn}
         </div>
         <div className="flex items-center gap-2">
           {unread === 0 ? (
@@ -435,38 +393,42 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
       {
         id: "a1",
         dateGroup: isZh ? "今天" : "Today",
-        actor: "Lin Wei",
-        action: isZh ? "更新了网关限流阈值" : "updated gateway rate limit",
-        target: "edge-gateway",
-        scope: "production",
+        actor: isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en,
+        action: isZh ? "更新了低温充电倍率限幅" : "updated sub-zero C-rate cap",
+        target: "qinghai-b3-pcs",
+        scope: "dispatch",
         tone: "info",
-        timestamp: "14:26",
+        timestamp: "09:14",
         changes: [
-          { field: "burst_rps", before: "1200", after: "2400" },
-          { field: "canary", before: "false", after: "true" },
+          { field: "charge_c_rate", before: "0.65C", after: "0.42C" },
+          { field: "debounce_sec", before: "30", after: "90" },
         ],
-        metadata: { actorRole: "maintainer", commit: "8a91c4e", region: "global" },
+        metadata: {
+          actorRole: "architect",
+          commit: ALDER_BRAND.commitHash,
+          region: ALDER_BRAND.region,
+        },
       },
       {
         id: "a2",
         dateGroup: isZh ? "今天" : "Today",
-        actor: "CI Bot",
-        action: isZh ? "完成组件注册表构建" : "completed registry build",
-        target: "r/tone/manifest.json",
-        scope: "ci",
+        actor: "Telemetry Sync",
+        action: isZh ? "完成华东储能场站遥测核验" : "verified storage telemetry batch",
+        target: "qinghai-b3.aldergrid.org",
+        scope: "telemetry",
         tone: "success",
-        timestamp: "11:04",
-        metadata: { items: 114, durationMs: 840 },
+        timestamp: "08:52",
+        metadata: { stations: 46, p95Ms: 37 },
       },
       {
         id: "a3",
         dateGroup: isZh ? "昨天" : "Yesterday",
-        actor: "Alex Chen",
-        action: isZh ? "吊销了过期访问密钥" : "revoked expired API key",
-        target: "tk_live_98a2",
+        actor: isZh ? ALDER_MEMBERS[2].zh : ALDER_MEMBERS[2].en,
+        action: isZh ? "吊销了过期边缘网关密钥" : "revoked expired ingest key",
+        target: "ag_stg_19e4",
         scope: "security",
         tone: "warning",
-        timestamp: "19:42",
+        timestamp: "16:42",
       },
     ],
     [isZh]
@@ -480,42 +442,43 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
 }
 
 function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
+  const locale: Locale = isZh ? "zh" : "en";
   return [
     {
       id: "k1",
       columnId: "todo",
-      code: "TN-430",
-      title: isZh ? "补充矩阵热力图键盘焦点遍历" : "Keyboard traversal for matrix heatmap",
+      code: "AG-219",
+      title: isZh ? "补充逆变器离线 90 秒二次确认防抖" : "Add 90s inverter offline alert debounce",
       priority: "medium",
-      assignee: "Mina Park",
-      tags: ["a11y", "charts"],
+      assignee: alderMemberName("linqi", locale),
+      tags: ["telemetry", "alerts"],
     },
     {
       id: "k2",
       columnId: "doing",
-      code: "TN-432",
-      title: isZh ? "完成支付回调幂等校验" : "Add webhook idempotency check",
+      code: "AG-214",
+      title: isZh ? "校准格尔木 B3 低温充电倍率阈值" : "Calibrate Golmud B3 sub-zero C-rate",
       priority: "high",
-      assignee: "Lin Wei",
-      tags: ["docs", "l3"],
+      assignee: alderMemberName("zhiyao", locale),
+      tags: ["storage", "pcs"],
     },
     {
       id: "k3",
       columnId: "doing",
-      code: "TN-435",
-      title: isZh ? "对齐权限矩阵浮动保存条动效" : "Tune floating save bar in permission matrix",
+      code: "AG-227",
+      title: isZh ? "验证北海道风场固件签名回滚通道" : "Verify Hokkaido wind rollback signing",
       priority: "urgent",
-      assignee: "Alex Chen",
-      tags: ["patterns"],
+      assignee: alderMemberName("mina", locale),
+      tags: ["firmware"],
     },
     {
       id: "k4",
       columnId: "done",
-      code: "TN-428",
-      title: isZh ? "验证 Base UI 对话框的焦点回落" : "Verify Base UI dialog focus restoration",
+      code: "AG-223",
+      title: isZh ? "核对鹿特丹港区微网峰谷电价切换日志" : "Audit Rotterdam tariff switch logs",
       priority: "low",
-      assignee: "Sam Liu",
-      tags: ["qa"],
+      assignee: alderMemberName("alexandrina", locale),
+      tags: ["audit"],
     },
   ];
 }
@@ -559,7 +522,7 @@ function KanbanBoardDemo({ locale }: { locale: Locale }) {
             {
               id: `k-${Date.now()}`,
               columnId,
-              code: `TN-${440 + prev.length}`,
+              code: `AG-${230 + prev.length}`,
               title,
               priority: "medium",
             },
@@ -617,28 +580,28 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "reg:read",
-        group: "Registry",
-        label: isZh ? "拉取组件清单" : "Read registry",
+        group: isZh ? "遥测" : "Telemetry",
+        label: isZh ? "读取场站实时遥测" : "Read station telemetry",
       },
       {
         id: "reg:publish",
-        group: "Registry",
-        label: isZh ? "发布组件版本" : "Publish package",
+        group: isZh ? "调度" : "Dispatch",
+        label: isZh ? "下发充放电限幅策略" : "Push charge policies",
       },
       {
         id: "deploy:preview",
-        group: isZh ? "部署" : "Deployments",
-        label: isZh ? "创建预览环境" : "Deploy preview",
+        group: isZh ? "固件" : "Firmware",
+        label: isZh ? "创建灰度演练窗口" : "Stage firmware dry-run",
       },
       {
         id: "deploy:prod",
-        group: isZh ? "部署" : "Deployments",
-        label: isZh ? "推送生产集群" : "Deploy production",
+        group: isZh ? "固件" : "Firmware",
+        label: isZh ? "推送生产逆变器集群" : "Roll out to fleet",
       },
       {
         id: "keys:manage",
         group: isZh ? "安全" : "Security",
-        label: isZh ? "轮换与吊销密钥" : "Rotate & revoke keys",
+        label: isZh ? "轮换与吊销网关密钥" : "Rotate & revoke ingest keys",
       },
     ],
     [isZh]
@@ -662,32 +625,32 @@ function createInitialApiKeys(isZh: boolean): ToneApiKeyItem[] {
   return [
     {
       id: "key-1",
-      name: "Production Edge CI",
-      prefix: "tk_live_9f2a",
-      secret: "tk_live_9f2a8c41e0b7d312f68a",
+      name: isZh ? "边缘遥测写入网关" : "Edge Telemetry Ingest",
+      prefix: "ag_live_7d3c",
+      secret: "ag_live_7d3c9b41e0a8f215d60e",
       scope: "read-write",
-      lastUsed: isZh ? "2 分钟前" : "2m ago",
-      expiresAt: "2027-06-01",
+      lastUsed: isZh ? ALDER_TIMESTAMPS.todayMorning.zh : ALDER_TIMESTAMPS.todayMorning.en,
+      expiresAt: "2027-06-15",
       status: "active",
     },
     {
       id: "key-2",
-      name: "Docs MCP Reader",
-      prefix: "tk_read_41cd",
-      secret: "tk_read_41cd77b29e0411ac9b20",
+      name: isZh ? "季度研报只读通道" : "Quarterly Report Reader",
+      prefix: "ag_read_41f8",
+      secret: "ag_read_41f877b29e0411ac9b20",
       scope: "read-only",
-      lastUsed: isZh ? "3 小时前" : "3h ago",
-      expiresAt: "2026-12-20",
+      lastUsed: isZh ? ALDER_TIMESTAMPS.yesterday.zh : ALDER_TIMESTAMPS.yesterday.en,
+      expiresAt: "2026-12-28",
       status: "expiring",
     },
     {
       id: "key-3",
-      name: "Legacy Staging Bot",
-      prefix: "tk_stg_10ab",
-      secret: "tk_stg_10ab33f8901c22e47d11",
+      name: isZh ? "测试场站模拟器" : "Staging Site Simulator",
+      prefix: "ag_stg_19e4",
+      secret: "ag_stg_19e433f8901c22e47d11",
       scope: "read-only",
-      lastUsed: "2026-10-08",
-      expiresAt: "2026-11-01",
+      lastUsed: isZh ? ALDER_TIMESTAMPS.nov28.zh : ALDER_TIMESTAMPS.nov28.en,
+      expiresAt: "2026-11-30",
       status: "expired",
     },
   ];
@@ -1064,12 +1027,12 @@ export function Example() {
       <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
         <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[13px]">
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
-            TN-412
+            AG-214
           </div>
-          <div className="px-1.5 font-mono text-[var(--tone-ink-muted)]">TN-418</div>
+          <div className="px-1.5 font-mono text-[var(--tone-ink-muted)]">AG-219</div>
         </div>
         <div className="col-span-3 space-y-1.5 p-2 text-left">
-          <div className="truncate font-medium text-[var(--tone-ink)]">Crosshair sync</div>
+          <div className="truncate font-medium text-[var(--tone-ink)]">Golmud B3 C-rate</div>
           <div className="h-1.5 w-16 rounded-full bg-[var(--tone-border)]" />
         </div>
       </div>
@@ -1088,7 +1051,7 @@ import * as React from "react";
 
 export function Example() {
   const [items, setItems] = React.useState([
-    { id: "1", category: "approval" as const, title: "Approve v2.4.1 deploy", timestamp: "3m ago", read: false },
+    { id: "1", category: "approval" as const, title: "Approve firmware 3.4.2 rollout", timestamp: "Today 09:14", read: false },
   ]);
 
   return (
@@ -1155,11 +1118,11 @@ export function Example() {
         {
           id: "1",
           dateGroup: "Today",
-          actor: "Lin Wei",
-          action: "updated rate limit",
-          target: "edge-gateway",
-          timestamp: "14:26",
-          changes: [{ field: "burst_rps", before: "1200", after: "2400" }],
+          actor: "Shen Zhiyao",
+          action: "updated C-rate cap",
+          target: "qinghai-b3-pcs",
+          timestamp: "09:14",
+          changes: [{ field: "charge_c_rate", before: "0.65C", after: "0.42C" }],
         },
       ]}
     />
@@ -1190,16 +1153,16 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="flex justify-between text-[var(--tone-ink)]">
-          <span className="text-[14px] font-medium">Lin Wei</span>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">14:26</span>
+          <span className="text-[14px] font-medium">Shen Zhiyao</span>
+          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">09:14</span>
         </div>
         <div className="flex items-center gap-1.5 font-mono text-[13px]">
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
-            1200
+            0.65C
           </span>
           <span>→</span>
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 text-[var(--tone-success-ink)]">
-            2400
+            0.42C
           </span>
         </div>
       </div>
@@ -1219,8 +1182,8 @@ import * as React from "react";
 
 export function Example() {
   const [cards, setCards] = React.useState([
-    { id: "1", columnId: "todo", code: "TN-430", title: "Audit heatmap keyboard focus", priority: "medium" as const },
-    { id: "2", columnId: "doing", code: "TN-432", title: "Ship onboarding flow", priority: "high" as const },
+    { id: "1", columnId: "todo", code: "AG-219", title: "Add 90s inverter offline debounce", priority: "medium" as const },
+    { id: "2", columnId: "doing", code: "AG-214", title: "Calibrate Golmud B3 sub-zero C-rate", priority: "high" as const },
   ]);
 
   return (

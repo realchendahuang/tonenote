@@ -39,71 +39,63 @@ import {
 import { ToneTimeline } from "@registry/systems/brands/tone/modules/ui/timeline";
 import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
-import { Activity } from "lucide-react";
+import { Activity, Check } from "lucide-react";
 import * as React from "react";
+import {
+  ALDER_BRAND,
+  ALDER_ENDPOINTS,
+  ALDER_MEMBERS,
+  ALDER_METRICS,
+  ALDER_SITES,
+  type AlderSiteRow,
+} from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 const LazyVirtualDataGridDemo = React.lazy(() =>
   import("./heavy-demos-data-grid").then((m) => ({ default: m.VirtualDataGridHeavyDemo }))
 );
 
-interface PackageRow {
-  id: string;
-  name: string;
-  version: string;
-  size: string;
-  status: "stable" | "beta";
+function renderSiteCodeCell(r: AlderSiteRow) {
+  return <span className="font-mono text-[13px]">{r.code}</span>;
 }
 
-const PACKAGE_ROWS: PackageRow[] = [
-  { id: "1", name: "@tone/button", version: "2.0.4", size: "2.1 KB", status: "stable" },
-  { id: "2", name: "@tone/dialog", version: "2.0.4", size: "3.4 KB", status: "stable" },
-  { id: "3", name: "@tone/data-grid", version: "2.1.0-beta.1", size: "9.8 KB", status: "beta" },
-  { id: "4", name: "@tone/charts", version: "2.0.2", size: "6.2 KB", status: "stable" },
-  { id: "5", name: "@tone/ai-stream", version: "2.0.1", size: "4.5 KB", status: "stable" },
-];
-
-function renderPackageNameCell(r: PackageRow) {
-  return <span className="font-mono text-[13px]">{r.name}</span>;
+function renderSiteFirmwareCell(r: AlderSiteRow) {
+  return <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{r.firmware}</span>;
 }
 
-function renderPackageVersionCell(r: PackageRow) {
-  return <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{r.version}</span>;
+function renderSiteUptimeCell(r: AlderSiteRow) {
+  return <span className="tone-tabular text-[13px]">{r.uptime}</span>;
 }
 
-function renderPackageSizeCell(r: PackageRow) {
-  return <span className="tone-tabular text-[13px]">{r.size}</span>;
-}
-
-function renderPackageStatusCell(r: PackageRow) {
-  return <ToneBadge tone={r.status === "stable" ? "success" : "warning"}>{r.status}</ToneBadge>;
+function renderSiteStatusCell(r: AlderSiteRow) {
+  return <ToneBadge tone={r.status === "online" ? "success" : "warning"}>{r.status}</ToneBadge>;
 }
 
 function DataTableDemo({ locale }: { locale: Locale }) {
-  const columns = React.useMemo<ToneDataTableColumn<PackageRow>[]>(
+  const columns = React.useMemo<ToneDataTableColumn<AlderSiteRow>[]>(
     () => [
       {
-        id: "name",
-        header: locale === "zh" ? "模块" : "Package",
+        id: "code",
+        header: locale === "zh" ? "场站代号" : "Station",
         sortable: true,
-        sortValue: (r) => r.name,
-        cell: renderPackageNameCell,
+        sortValue: (r) => r.code,
+        cell: renderSiteCodeCell,
       },
       {
-        id: "version",
-        header: locale === "zh" ? "版本" : "Version",
-        cell: renderPackageVersionCell,
+        id: "firmware",
+        header: locale === "zh" ? "固件" : "Firmware",
+        cell: renderSiteFirmwareCell,
       },
       {
-        id: "size",
-        header: locale === "zh" ? "体积" : "Size",
+        id: "uptime",
+        header: locale === "zh" ? "在线率" : "Uptime",
         align: "right",
-        cell: renderPackageSizeCell,
+        cell: renderSiteUptimeCell,
       },
       {
         id: "status",
         header: locale === "zh" ? "状态" : "Status",
-        cell: renderPackageStatusCell,
+        cell: renderSiteStatusCell,
       },
     ],
     [locale]
@@ -112,11 +104,11 @@ function DataTableDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full min-w-0">
       <ToneDataTable
-        data={PACKAGE_ROWS}
+        data={ALDER_SITES}
         columns={columns}
         getRowId={(r) => r.id}
-        searchKeys={["name", "version"]}
-        searchPlaceholder={locale === "zh" ? "过滤模块..." : "Filter packages..."}
+        searchKeys={["code", "firmware"]}
+        searchPlaceholder={locale === "zh" ? "筛选场站或固件..." : "Filter stations..."}
         selectable
         locale={locale}
       />
@@ -126,20 +118,20 @@ function DataTableDemo({ locale }: { locale: Locale }) {
 
 function RollingNumberDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [val, setVal] = React.useState(12480);
-  const [delta, setDelta] = React.useState(12.4);
+  const [val, setVal] = React.useState<number>(ALDER_METRICS.arbitrageNetUsd);
+  const [delta, setDelta] = React.useState<number>(ALDER_METRICS.arbitrageDeltaNum);
 
   return (
     <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-          {isZh ? "月度经常性收入 (MRR)" : "Monthly Recurring Revenue"}
+          {isZh ? "峰谷套利净值" : "Peak-Valley Arbitrage Net"}
         </span>
         <ToneBadge tone={delta >= 0 ? "success" : "destructive"}>
           <ToneRollingNumber
             locale={locale}
             value={delta}
-            decimals={1}
+            decimals={2}
             suffix="%"
             signDisplay="always"
           />
@@ -149,25 +141,27 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
         <ToneRollingNumber locale={locale} value={val} prefix="$" decimals={0} />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">USD</span>
+        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+          {isZh ? "格尔木 B3 · USD" : "Golmud B3 · USD"}
+        </span>
         <div className="inline-flex items-center gap-1.5">
           <ToneButton
             variant="ghost"
             size="xs"
-            className="font-mono"
+            className="tone-tabular"
             onClick={() => {
-              setVal((v) => Math.max(0, v - 1350));
-              setDelta(-3.8);
+              setVal((v) => Math.max(0, v - 1420));
+              setDelta(-2.84);
             }}
           >
-            -1,350
+            -1,420
           </ToneButton>
           <ToneButton
             variant="ghost"
             size="xs"
             onClick={() => {
-              setVal(12480);
-              setDelta(12.4);
+              setVal(ALDER_METRICS.arbitrageNetUsd);
+              setDelta(ALDER_METRICS.arbitrageDeltaNum);
             }}
           >
             {isZh ? "重置" : "Reset"}
@@ -175,13 +169,13 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
           <ToneButton
             variant="secondary"
             size="xs"
-            className="font-mono"
+            className="tone-tabular"
             onClick={() => {
-              setVal((v) => v + 2480);
-              setDelta(14.6);
+              setVal((v) => v + 2640);
+              setDelta(5.91);
             }}
           >
-            +2,480
+            +2,640
           </ToneButton>
         </div>
       </div>
@@ -518,9 +512,11 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full space-y-2">
       <ToneChartCard
-        title={isZh ? "边缘网络吞吐" : "Edge Network Throughput"}
-        metric={windowRange === "7d" ? "489k" : "1.61M"}
-        delta={windowRange === "7d" ? "+14.2%" : "+22.8%"}
+        title={isZh ? "并网清洁出力" : "Clean Grid Dispatch"}
+        metric={
+          windowRange === "7d" ? ALDER_METRICS.yesterdayMwhLabel : ALDER_METRICS.monthMwhLabel
+        }
+        delta={windowRange === "7d" ? ALDER_METRICS.yesterdayMwhDelta : ALDER_METRICS.monthMwhDelta}
         deltaTone="success"
         locale={locale}
         controls={
@@ -540,9 +536,9 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
         tableData={{
           headers: [
             isZh ? "时段" : "Bucket",
-            isZh ? "总请求 (k)" : "Requests (k)",
-            isZh ? "缓存命中 (k)" : "Cached (k)",
-            isZh ? "命中率" : "Hit Rate",
+            isZh ? "并网出力 (MWh)" : "Dispatch (MWh)",
+            isZh ? "储能消纳 (MWh)" : "Stored (MWh)",
+            isZh ? "消纳率" : "Capture",
           ],
           rows: labels.map((lbl, idx) => [
             lbl,
@@ -553,7 +549,7 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
         }}
         onExportCsv={() =>
           setExportMsg(
-            isZh ? `已导出 ${windowRange}-throughput.csv` : `Exported ${windowRange}-throughput.csv`
+            isZh ? `已导出 qinghai-b3-${windowRange}.csv` : `Exported qinghai-b3-${windowRange}.csv`
           )
         }
         footer={
@@ -569,8 +565,8 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
           labels={labels}
           locale={locale}
           series={[
-            { id: "req", label: isZh ? "总请求" : "Requests", data: requests, area: true },
-            { id: "hit", label: isZh ? "缓存命中" : "Cached", data: cached, dashed: true },
+            { id: "req", label: isZh ? "并网出力" : "Dispatch", data: requests, area: true },
+            { id: "hit", label: isZh ? "储能消纳" : "Stored", data: cached, dashed: true },
           ]}
         />
       </ToneChartCard>
@@ -650,10 +646,10 @@ export const DATA_ENTRIES: readonly ComponentDocEntry[] = [
 export function Example() {
   return (
     <div className="flex items-center gap-4">
-      <ToneAvatar name="Lin Wei" size="md" status="online" />
+      <ToneAvatar name="Shen Zhiyao" size="md" status="online" />
       <ToneAvatarGroup
         max={3}
-        items={[{ name: "Lin Wei" }, { name: "Alex Chen" }, { name: "Mina Park" }]}
+        items={[{ name: "Shen Zhiyao" }, { name: "Lin Qi" }, { name: "Alexandrina Kowalski" }]}
       />
     </div>
   );
@@ -674,72 +670,65 @@ export function Example() {
     ],
     renderDemo: (locale) => {
       const isZh = locale === "zh";
-      const members = [
-        {
-          name: "Lin Wei",
-          role: isZh ? "系统架构" : "Architecture",
-          status: "online" as const,
-          size: "md" as const,
-        },
-        {
-          name: "Alex Chen",
-          role: isZh ? "界面设计" : "Optical UI",
-          status: "busy" as const,
-          size: "md" as const,
-        },
-        {
-          name: "Mina Park",
-          role: isZh ? "设计工程" : "Design Eng",
-          status: "away" as const,
-          size: "md" as const,
-        },
-      ];
+      const members = [ALDER_MEMBERS[0], ALDER_MEMBERS[1], ALDER_MEMBERS[3]];
       return (
         <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
           <div className="flex items-center justify-between gap-2 pb-3">
             <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-              {isZh ? "活跃协作者" : "Active Reviewers"}
+              {isZh ? "并网值班工程师" : "On-Call Dispatchers"}
             </span>
             <ToneAvatarGroup
               max={4}
               size="sm"
-              items={[
-                { name: "Lin Wei" },
-                { name: "Alex Chen" },
-                { name: "Mina Park" },
-                { name: "Sam Liu" },
-                { name: "Kai Wu" },
-              ]}
+              items={ALDER_MEMBERS.map((m) => ({ name: isZh ? m.zh : m.en }))}
             />
           </div>
           <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
-            {members.map((m) => (
-              <div key={m.name} className="flex items-center justify-between py-2.5">
-                <div className="flex items-center gap-2.5">
-                  <ToneAvatar name={m.name} size={m.size} status={m.status} />
-                  <div>
-                    <div className="text-[14px] font-medium text-[var(--tone-ink)]">{m.name}</div>
-                    <div className="text-[14px] text-[var(--tone-ink-muted)]">{m.role}</div>
+            {members.map((m) => {
+              const displayName = isZh ? m.zh : m.en;
+              return (
+                <div key={m.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <ToneAvatar name={displayName} size="md" status={m.status} />
+                    <div className="min-w-0">
+                      <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
+                        {displayName}
+                      </div>
+                      <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
+                        {isZh ? m.roleZh : m.roleEn}
+                      </div>
+                    </div>
                   </div>
+                  <span className="shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                    {m.status}
+                  </span>
                 </div>
-                <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                  {m.status}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       );
     },
-    renderThumbnail: () => (
-      <div className="flex w-52 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <ToneAvatar name="Lin Wei" size="sm" status="online" />
-          <span className="text-[14px] font-medium text-[var(--tone-ink)]">Lin Wei</span>
+    renderThumbnail: (locale) => {
+      const isZh = locale === "zh";
+      const lead = isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en;
+      return (
+        <div className="flex w-52 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <ToneAvatar name={lead} size="sm" status="online" />
+            <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">{lead}</span>
+          </div>
+          <ToneAvatarGroup
+            max={2}
+            size="xs"
+            items={[
+              { name: isZh ? ALDER_MEMBERS[1].zh : ALDER_MEMBERS[1].en },
+              { name: isZh ? ALDER_MEMBERS[2].zh : ALDER_MEMBERS[2].en },
+            ]}
+          />
         </div>
-        <ToneAvatarGroup max={2} size="xs" items={[{ name: "Alex Chen" }, { name: "Mina Park" }]} />
-      </div>
-    ),
+      );
+    },
   },
   {
     slug: "table",
@@ -771,9 +760,9 @@ export function Example() {
       </ToneTableHeader>
       <ToneTableBody>
         <ToneTableRow>
-          <ToneTableCell>/r/tone/registry.json</ToneTableCell>
+          <ToneTableCell>/v1/sites/qinghai-b3/telemetry</ToneTableCell>
           <ToneTableCell>GET</ToneTableCell>
-          <ToneTableCell className="text-right">18 ms</ToneTableCell>
+          <ToneTableCell className="text-right">37 ms</ToneTableCell>
         </ToneTableRow>
       </ToneTableBody>
     </ToneTable>
@@ -806,12 +795,7 @@ export function Example() {
             </ToneTableRow>
           </ToneTableHeader>
           <ToneTableBody>
-            {[
-              { ep: "/r/tone/registry.json", method: "GET", status: "200", p95: "18 ms" },
-              { ep: "/r/tone/manifest.json", method: "GET", status: "200", p95: "24 ms" },
-              { ep: "/r/tone/theme.json", method: "GET", status: "200", p95: "14 ms" },
-              { ep: "/llms.txt", method: "GET", status: "200", p95: "9 ms" },
-            ].map((row) => (
+            {ALDER_ENDPOINTS.map((row) => (
               <ToneTableRow key={row.ep}>
                 <ToneTableCell className="font-mono text-[13px]">{row.ep}</ToneTableCell>
                 <ToneTableCell className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
@@ -820,7 +804,7 @@ export function Example() {
                 <ToneTableCell>
                   <ToneBadge tone="success">{row.status}</ToneBadge>
                 </ToneTableCell>
-                <ToneTableCell className="tone-tabular text-right font-mono text-[13px]">
+                <ToneTableCell className="tone-tabular text-right text-[13px]">
                   {row.p95}
                 </ToneTableCell>
               </ToneTableRow>
@@ -837,14 +821,14 @@ export function Example() {
           <span className="text-right">P95</span>
         </div>
         <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 font-mono text-[13px]">
-          <span>/r/tone</span>
+          <span>/v1/sites</span>
           <span className="text-[var(--tone-success-ink)]">200</span>
-          <span className="text-right">18ms</span>
+          <span className="text-right">37ms</span>
         </div>
         <div className="grid grid-cols-3 px-2.5 py-1.5 font-mono text-[13px]">
-          <span>/llms</span>
+          <span>/v1/health</span>
           <span className="text-[var(--tone-success-ink)]">200</span>
-          <span className="text-right">9ms</span>
+          <span className="text-right">19ms</span>
         </div>
       </div>
     ),
@@ -861,8 +845,8 @@ export function Example() {
     code: `import { ToneDataTable } from "@/components/ui/data-table";
 
 const rows = [
-  { id: "1", name: "@tone/button", version: "2.0.4", size: "2.1 KB" },
-  { id: "2", name: "@tone/dialog", version: "2.0.4", size: "3.4 KB" },
+  { id: "1", code: "qinghai-b3", firmware: "3.4.2", uptime: "98.47%" },
+  { id: "2", code: "hokkaido-e09", firmware: "3.4.2", uptime: "99.12%" },
 ];
 
 export function Example() {
@@ -870,12 +854,12 @@ export function Example() {
     <ToneDataTable
       data={rows}
       getRowId={(r) => r.id}
-      searchKeys={["name"]}
+      searchKeys={["code"]}
       selectable
       columns={[
-        { id: "name", header: "Package", sortable: true, sortValue: (r) => r.name, cell: (r) => r.name },
-        { id: "version", header: "Version", cell: (r) => r.version },
-        { id: "size", header: "Size", align: "right", cell: (r) => r.size },
+        { id: "code", header: "Station", sortable: true, sortValue: (r) => r.code, cell: (r) => r.code },
+        { id: "firmware", header: "Firmware", cell: (r) => r.firmware },
+        { id: "uptime", header: "Uptime", align: "right", cell: (r) => r.uptime },
       ]}
     />
   );
@@ -906,16 +890,16 @@ export function Example() {
       <div className="w-52 space-y-1.5 text-[14px]">
         <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-muted)]">
           <span>Filter...</span>
-          <span className="font-mono text-[13px]">5</span>
+          <span className="tone-tabular text-[13px]">5</span>
         </div>
         <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[13px]">
           <div className="flex justify-between px-2.5 py-1">
-            <span>@tone/button</span>
-            <span className="text-[var(--tone-success-ink)]">2.0.4</span>
+            <span>qinghai-b3</span>
+            <span className="text-[var(--tone-success-ink)]">3.4.2</span>
           </div>
           <div className="flex justify-between px-2.5 py-1">
-            <span>@tone/dialog</span>
-            <span className="text-[var(--tone-success-ink)]">2.0.4</span>
+            <span>hokkaido-e09</span>
+            <span className="text-[var(--tone-success-ink)]">3.4.2</span>
           </div>
         </div>
       </div>
@@ -1012,12 +996,12 @@ export function Example() {
 export function Example() {
   return (
     <ToneDescriptions
-      title="Release Metadata"
+      title="Station Telemetry Metadata"
       columns={2}
       items={[
-        { label: "Version", value: "2.0.4", mono: true },
-        { label: "License", value: "MIT" },
-        { label: "Registry", value: "/r/tone/registry.json", mono: true, span: 2 },
+        { label: "Firmware", value: "3.4.2", mono: true },
+        { label: "Region", value: "cn-northwest-1", mono: true },
+        { label: "Gateway", value: "qinghai-b3.aldergrid.org", mono: true, span: 2 },
       ]}
     />
   );
@@ -1040,14 +1024,29 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-xl">
         <ToneDescriptions
-          title={locale === "zh" ? "构建信息" : "Build metadata"}
+          title={locale === "zh" ? "格尔木 B3 场站遥测配置" : "Golmud B3 station metadata"}
           columns={2}
           bordered
           items={[
-            { label: locale === "zh" ? "版本" : "Version", value: "2.0.4", mono: true },
-            { label: locale === "zh" ? "协议" : "License", value: "MIT" },
-            { label: "Runtime", value: "Cloudflare Workers" },
-            { label: "Hash", value: "dd78bf2a", mono: true },
+            {
+              label: locale === "zh" ? "固件版本" : "Firmware",
+              value: ALDER_BRAND.releaseVersion,
+              mono: true,
+            },
+            {
+              label: locale === "zh" ? "所在区域" : "Region",
+              value: ALDER_BRAND.region,
+              mono: true,
+            },
+            {
+              label: locale === "zh" ? "运行网关" : "Gateway",
+              value: locale === "zh" ? ALDER_BRAND.runtimeZh : ALDER_BRAND.runtimeEn,
+            },
+            {
+              label: locale === "zh" ? "校验摘要" : "Checksum",
+              value: ALDER_BRAND.commitHash,
+              mono: true,
+            },
           ]}
         />
       </div>
@@ -1055,12 +1054,12 @@ export function Example() {
     renderThumbnail: () => (
       <div className="grid w-48 grid-cols-2 gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div>
-          <div className="text-[14px] text-[var(--tone-ink-muted)]">Version</div>
-          <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">2.0.4</div>
+          <div className="text-[14px] text-[var(--tone-ink-muted)]">Firmware</div>
+          <div className="tone-tabular text-[13px] font-semibold text-[var(--tone-ink)]">3.4.2</div>
         </div>
         <div>
-          <div className="text-[14px] text-[var(--tone-ink-muted)]">License</div>
-          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">MIT</div>
+          <div className="text-[14px] text-[var(--tone-ink-muted)]">Site</div>
+          <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">b3-west</div>
         </div>
       </div>
     ),
@@ -1078,8 +1077,8 @@ export function Example() {
 export function Example() {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <ToneKpiCard label="Active Users" value={24890} delta="+14.2%" deltaTone="success" />
-      <ToneKpiCard label="P95 Latency" value={24} suffix=" ms" delta="-6.1%" deltaTone="success" />
+      <ToneKpiCard label="Online Inverters" value={1482} delta="+1.83%" deltaTone="success" />
+      <ToneKpiCard label="Telemetry P95" value={37} suffix=" ms" delta="-4.6%" deltaTone="success" />
     </div>
   );
 }`,
@@ -1106,24 +1105,29 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
         <ToneKpiCard
-          label={locale === "zh" ? "日请求量" : "Daily Requests"}
-          value={128420}
-          delta="+12.4%"
+          label={locale === "zh" ? "在线逆变器" : "Online Inverters"}
+          value={ALDER_METRICS.onlineInverters}
+          delta={ALDER_METRICS.onlineInvertersDelta}
           deltaTone="success"
           icon={<Activity className="h-4 w-4" />}
         />
         <ToneKpiCard
-          label={locale === "zh" ? "P95 延迟" : "P95 Latency"}
-          value={24}
+          label={locale === "zh" ? "遥测 P95 延迟" : "Telemetry P95"}
+          value={ALDER_METRICS.telemetryP95Ms}
           suffix=" ms"
-          delta="-6.1%"
+          delta={ALDER_METRICS.telemetryP95Delta}
           deltaTone="success"
         />
       </div>
     ),
     renderThumbnail: () => (
       <div className="w-44 scale-90">
-        <ToneKpiCard label="Requests" value="128.4k" delta="+12.4%" deltaTone="success" />
+        <ToneKpiCard
+          label="Inverters"
+          value="1,482"
+          delta={ALDER_METRICS.onlineInvertersDelta}
+          deltaTone="success"
+        />
       </div>
     ),
   },
@@ -1140,9 +1144,9 @@ import { ToneButton } from "@/components/ui/button";
 import { ToneRollingNumber } from "@/components/ui/rolling-number";
 
 export function Example() {
-  const [value, setValue] = React.useState(12480);
+  const [value, setValue] = React.useState(48390);
   return (
-    <ToneButton variant="secondary" onClick={() => setValue((v) => v + 2480)}>
+    <ToneButton variant="secondary" onClick={() => setValue((v) => v + 2640)}>
       <ToneRollingNumber value={value} prefix="$" decimals={0} />
     </ToneButton>
   );
@@ -1166,11 +1170,13 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-left">
         <div className="flex items-center justify-between text-[14px] text-[var(--tone-ink-muted)]">
-          <span>MRR</span>
-          <span className="font-mono text-[13px] text-[var(--tone-success-ink)]">+12.4%</span>
+          <span>{locale === "zh" ? "套利净值" : "Arbitrage"}</span>
+          <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success-ink)]">
+            {ALDER_METRICS.arbitrageDeltaLabel}
+          </span>
         </div>
-        <div className="tone-tabular mt-0.5 font-mono text-lg font-semibold tracking-tight text-[var(--tone-ink)]">
-          <ToneRollingNumber locale={locale} value={12480} prefix="$" />
+        <div className="tone-tabular mt-0.5 text-lg font-semibold tracking-tight text-[var(--tone-ink)]">
+          <ToneRollingNumber locale={locale} value={ALDER_METRICS.arbitrageNetUsd} prefix="$" />
         </div>
       </div>
     ),
@@ -1189,8 +1195,8 @@ export function Example() {
   return (
     <ToneTimeline
       items={[
-        { id: "1", title: "Deployed v2.0.4", time: "14:20", tone: "success" },
-        { id: "2", title: "Built registry", time: "14:18", tone: "info" },
+        { id: "1", title: "Firmware 3.4.2 live", time: "09:14", tone: "success" },
+        { id: "2", title: "46 stations verified", time: "09:08", tone: "info" },
       ]}
     />
   );
@@ -1215,22 +1221,24 @@ export function Example() {
           items={[
             {
               id: "1",
-              title: locale === "zh" ? "生产环境发布完成" : "Production deploy succeeded",
-              time: "14:22",
-              detail: "dd78bf2 · Workers",
+              title:
+                locale === "zh" ? "格尔木 B3 固件 3.4.2 已生效" : "Golmud B3 firmware 3.4.2 live",
+              time: locale === "zh" ? "今天 09:14" : "Today 09:14",
+              detail: "7d3c9b4 · cn-northwest-1",
               tone: "success",
             },
             {
               id: "2",
-              title: locale === "zh" ? "注册表清单已生成" : "Registry manifest compiled",
-              time: "14:19",
-              detail: "86 items · 333 symbols",
+              title: locale === "zh" ? "46 座储能场站遥测校验完成" : "46 storage stations verified",
+              time: locale === "zh" ? "今天 09:08" : "Today 09:08",
+              detail:
+                locale === "zh" ? "1,482 台逆变器 · 37 ms P95" : "1,482 inverters · 37 ms P95",
               tone: "info",
             },
             {
               id: "3",
-              title: locale === "zh" ? "类型检查通过" : "Typecheck passed",
-              time: "14:17",
+              title: locale === "zh" ? "低温充电限幅策略已归档" : "Sub-zero charge policy archived",
+              time: locale === "zh" ? "昨天 16:42" : "Yesterday 16:42",
               tone: "neutral",
             },
           ]}
@@ -1239,13 +1247,19 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="w-48 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-left text-[14px]">
-        <div className="relative">
-          <span className="absolute top-1.5 -left-[16.5px] h-2 w-2 rounded-full bg-[var(--tone-success)]" />
-          <div className="font-medium text-[var(--tone-ink)]">Deployed v2.0.4</div>
+        <div className="flex items-center gap-1.5">
+          <Check
+            className="h-3.5 w-3.5 shrink-0 text-[var(--tone-success-ink)]"
+            strokeWidth={1.5}
+          />
+          <div className="truncate font-medium text-[var(--tone-ink)]">Firmware 3.4.2</div>
         </div>
-        <div className="relative">
-          <span className="absolute top-1.5 -left-[16.5px] h-2 w-2 rounded-full bg-[var(--tone-info)]" />
-          <div className="text-[var(--tone-ink-muted)]">Registry compiled</div>
+        <div className="flex items-center gap-1.5">
+          <Activity
+            className="h-3.5 w-3.5 shrink-0 text-[var(--tone-info-ink)]"
+            strokeWidth={1.5}
+          />
+          <div className="truncate text-[var(--tone-ink-muted)]">46 sites synced</div>
         </div>
       </div>
     ),
@@ -2072,18 +2086,18 @@ export function Example() {
 export function Example() {
   return (
     <ToneChartCard
-      title="Edge Throughput"
-      metric="489k"
-      delta="+14.2%"
+      title="Clean Grid Dispatch"
+      metric="418.6 MWh"
+      delta="+6.42%"
       tableData={{
-        headers: ["Day", "Requests"],
-        rows: [["Mon", 48], ["Tue", 62], ["Wed", 59]],
+        headers: ["Day", "Dispatch (MWh)"],
+        rows: [["Mon", 54], ["Tue", 61], ["Wed", 58]],
       }}
     >
       <ToneLineAreaChart
         height={180}
         labels={["Mon", "Tue", "Wed"]}
-        series={[{ id: "req", label: "Requests", data: [48, 62, 59], area: true }]}
+        series={[{ id: "dispatch", label: "Dispatch", data: [54, 61, 58], area: true }]}
       />
     </ToneChartCard>
   );
@@ -2125,8 +2139,8 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[13px]">
-          <span className="font-mono font-semibold text-[var(--tone-ink)]">489k</span>
-          <span className="font-mono text-[var(--tone-success-ink)]">+14.2%</span>
+          <span className="tone-tabular font-semibold text-[var(--tone-ink)]">418.6 MWh</span>
+          <span className="tone-tabular font-medium text-[var(--tone-success-ink)]">+6.42%</span>
         </div>
         <div className="mt-1.5">
           <ToneSparkline data={[48, 62, 59, 74, 83, 92]} variant="area" width={160} height={28} />

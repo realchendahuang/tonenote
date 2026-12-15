@@ -79,6 +79,7 @@ import {
   Upload,
 } from "lucide-react";
 import * as React from "react";
+import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 const LazyRichTextEditorDemo = React.lazy(() =>
@@ -108,7 +109,7 @@ function InputDemo({ locale }: { locale: Locale }) {
             leadingIcon={<Mail className="h-4 w-4" />}
             clearable
             onClear={() => setEmail("")}
-            placeholder="you@example.com"
+            placeholder={ALDER_MEMBERS[0].email}
             aria-label={isZh ? "电子邮箱" : "Email"}
           />
         </div>
@@ -125,7 +126,7 @@ function InputDemo({ locale }: { locale: Locale }) {
 }
 
 function InputGroupDemo({ locale }: { locale: Locale }) {
-  const [slug, setSlug] = React.useState("tonenote");
+  const [slug, setSlug] = React.useState<string>(ALDER_BRAND.subdomain);
   return (
     <div className="w-full max-w-sm space-y-3">
       <ToneInputGroup>
@@ -139,7 +140,7 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
           aria-label="Subdomain"
         />
         <ToneInputGroupAddon align="inline-end">
-          <ToneInputGroupText>.app</ToneInputGroupText>
+          <ToneInputGroupText>.aldergrid.org</ToneInputGroupText>
         </ToneInputGroupAddon>
       </ToneInputGroup>
       <ToneInputGroup>
@@ -148,7 +149,7 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
         </ToneInputGroupAddon>
         <ToneInput
           locale={locale}
-          defaultValue="48.00"
+          defaultValue="483.90"
           aria-label={locale === "zh" ? "金额" : "Amount"}
         />
         <ToneInputGroupAddon align="inline-end">
@@ -162,14 +163,15 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
 function TextareaDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
   const defaultText = isZh
-    ? "香港与新加坡边缘节点已切换至单写者 WAL 模式，P99 稳定在 34 ms。"
-    : "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99.";
+    ? "格尔木 B3 与张北 14 光伏场站已切换至 15 秒遥测采样，P95 延迟稳定在 37 ms。"
+    : "Golmud B3 and Zhangbei 14 solar arrays switched to 15s telemetry frames at 37 ms P95.";
   const [text, setText] = React.useState(defaultText);
 
   React.useEffect(() => {
     setText((prev) =>
-      prev === "香港与新加坡边缘节点已切换至单写者 WAL 模式，P99 稳定在 34 ms。" ||
-      prev === "HKG and SIN edge nodes migrated to single-writer WAL pools with 34 ms P99."
+      prev === "格尔木 B3 与张北 14 光伏场站已切换至 15 秒遥测采样，P95 延迟稳定在 37 ms。" ||
+      prev ===
+        "Golmud B3 and Zhangbei 14 solar arrays switched to 15s telemetry frames at 37 ms P95."
         ? defaultText
         : prev
     );
@@ -178,7 +180,7 @@ function TextareaDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md space-y-2.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-[var(--tone-ink)]">
-          {isZh ? "版本变更摘要" : "Release summary"}
+          {isZh ? "调度交班备注" : "Shift handover note"}
         </span>
         <ToneButton variant="ghost" size="xs" onClick={() => setText("")}>
           {isZh ? "清空" : "Clear"}
@@ -190,7 +192,7 @@ function TextareaDemo({ locale }: { locale: Locale }) {
         showCount
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={isZh ? "输入发布说明..." : "Write a release summary..."}
+        placeholder={isZh ? "输入场站调度说明..." : "Write a station handover note..."}
       />
     </div>
   );
@@ -198,7 +200,7 @@ function TextareaDemo({ locale }: { locale: Locale }) {
 
 function NumberFieldDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [qty, setQty] = React.useState<number | null>(16);
+  const [qty, setQty] = React.useState<number | null>(36);
   return (
     <div className="w-full max-w-[240px] space-y-2">
       <ToneNumberField
@@ -208,8 +210,8 @@ function NumberFieldDemo({ locale }: { locale: Locale }) {
         max={128}
         step={1}
         scrub
-        label={isZh ? "并发线程（拖动标签可调数）" : "Workers (drag label to scrub)"}
-        suffix={isZh ? "线程" : "workers"}
+        label={isZh ? "在线逆变器（拖动标签可调数）" : "Inverters (drag label to scrub)"}
+        suffix={isZh ? "台" : "units"}
         locale={locale}
       />
     </div>
@@ -237,18 +239,18 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
 }
 
 function CheckboxGroupDemo({ locale }: { locale: Locale }) {
-  const [selected, setSelected] = React.useState<string[]>(["tokens", "cli"]);
+  const [selected, setSelected] = React.useState<string[]>(["telemetry", "dispatch"]);
   return (
     <div className="w-full max-w-sm">
       <ToneCheckboxGroup
         value={selected}
         onValueChange={setSelected}
         variant="cards"
-        label={locale === "zh" ? "安装模块" : "Modules"}
+        label={locale === "zh" ? "订阅数据流" : "Feed channels"}
         options={[
-          { value: "tokens", label: "CSS Tokens" },
-          { value: "cli", label: "Registry CLI" },
-          { value: "charts", label: "Charts" },
+          { value: "telemetry", label: locale === "zh" ? "逆变器遥测" : "Telemetry" },
+          { value: "dispatch", label: locale === "zh" ? "并网调度" : "Dispatch" },
+          { value: "tariffs", label: locale === "zh" ? "峰谷电价" : "Tariffs" },
         ]}
       />
     </div>
@@ -294,15 +296,17 @@ function SwitchDemo({ locale }: { locale: Locale }) {
 
 function SliderDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [brightness, setBrightness] = React.useState(59);
+  const [ratio, setRatio] = React.useState(64);
   return (
     <div className="w-full max-w-sm space-y-3 py-4">
       <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium text-[var(--tone-ink)]">{isZh ? "亮度" : "Brightness"}</span>
-        <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="font-medium text-[var(--tone-ink)]">
+          {isZh ? "日间峰值调频占比" : "Daytime peak dispatch"}
+        </span>
+        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
           <ToneRollingNumber
             locale={locale}
-            value={brightness}
+            value={ratio}
             decimals={0}
             suffix="%"
             stagger={false}
@@ -313,13 +317,13 @@ function SliderDemo({ locale }: { locale: Locale }) {
         <Moon className="h-4 w-4 shrink-0 text-[var(--tone-ink-muted)]" />
         <div className="min-w-0 flex-1">
           <ToneSlider
-            value={brightness}
-            onValueChange={setBrightness}
+            value={ratio}
+            onValueChange={setRatio}
             min={0}
             max={100}
             showValue={false}
             showDragTooltip={false}
-            aria-label={isZh ? "亮度" : "Brightness"}
+            aria-label={isZh ? "日间峰值调频占比" : "Daytime peak dispatch"}
           />
         </div>
         <Sun className="h-4 w-4 shrink-0 text-[var(--tone-ink-muted)]" />
@@ -590,8 +594,8 @@ function FileDropzoneDemo({ locale }: { locale: Locale }) {
 
 function FormDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [project, setProject] = React.useState("tn");
-  const [email, setEmail] = React.useState("dev@tonenote.dev");
+  const [project, setProject] = React.useState("ag");
+  const [email, setEmail] = React.useState<string>(ALDER_MEMBERS[0].email);
   const [errors, setErrors] = React.useState<Record<string, string>>({
     project: isZh ? "项目名至少需要 3 个字符" : "Project name must be at least 3 characters",
   });
@@ -1218,9 +1222,9 @@ export function Example() {
       <ToneInputGroupAddon align="inline-start">
         <ToneInputGroupText>https://</ToneInputGroupText>
       </ToneInputGroupAddon>
-      <ToneInput defaultValue="tonenote" />
+      <ToneInput defaultValue="qinghai-b3" />
       <ToneInputGroupAddon align="inline-end">
-        <ToneInputGroupText>.app</ToneInputGroupText>
+        <ToneInputGroupText>.aldergrid.org</ToneInputGroupText>
       </ToneInputGroupAddon>
     </ToneInputGroup>
   );

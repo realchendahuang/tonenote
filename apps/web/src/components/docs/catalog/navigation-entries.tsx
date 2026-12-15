@@ -25,6 +25,7 @@ import type { Locale } from "@tonenote/core";
 import { Check, ChevronDown, Folder, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { ALDER_BRAND, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function TabsDemo({ locale }: { locale: Locale }) {
@@ -160,22 +161,22 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
             },
             {
               id: "resources",
-              label: isZh ? "协议与资源" : "Resources",
+              label: isZh ? "遥测与研报" : "Telemetry & Reports",
               links: [
                 {
-                  title: "Registry JSON",
+                  title: isZh ? "场站遥测接口" : "Station Telemetry",
                   badge: "API",
-                  description: "/r/tone/registry.json",
-                  onSelect: () => setActiveTarget("/r/tone/registry.json"),
+                  description: "/v1/sites/qinghai-b3/telemetry",
+                  onSelect: () => setActiveTarget("/v1/sites/qinghai-b3/telemetry"),
                 },
                 {
-                  title: "llms.txt",
-                  description: "/llms.txt",
-                  onSelect: () => setActiveTarget("/llms.txt"),
+                  title: isZh ? "Q3 峰谷调频季报" : "Q3 Tariff Report",
+                  description: "/reports/2026-q3-tariff",
+                  onSelect: () => setActiveTarget("/reports/2026-q3-tariff"),
                 },
               ],
             },
-            { id: "releases", label: "v1.0", onSelect: () => setActiveTarget("Changelog v1.0") },
+            { id: "releases", label: "v3.4", onSelect: () => setActiveTarget("Firmware v3.4.2") },
           ]}
         />
       </div>
@@ -295,7 +296,11 @@ function AppShellDemo({ locale }: { locale: Locale }) {
         locale={locale}
         contained
         sidebarWidth={172}
-        sidebarHeader={<span className="text-[14px] font-semibold">Tone Studio</span>}
+        sidebarHeader={
+          <span className="text-[14px] font-semibold">
+            {isZh ? ALDER_BRAND.zh : ALDER_BRAND.en}
+          </span>
+        }
         sidebar={
           <div className="space-y-1 p-2 text-[14px]">
             {navItems.map((item) => {
@@ -332,28 +337,41 @@ function AppShellDemo({ locale }: { locale: Locale }) {
         {nav === "overview" ? (
           <div className="grid grid-cols-2 gap-3 p-4 text-[14px]">
             <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="text-[var(--tone-ink-muted)]">Requests</div>
-              <div className="tone-tabular mt-1 text-base font-semibold">128.4k</div>
+              <div className="text-[var(--tone-ink-muted)]">
+                {isZh ? "昨日并网出力" : "Grid Dispatch"}
+              </div>
+              <div className="tone-tabular mt-1 text-base font-semibold">
+                {ALDER_METRICS.yesterdayMwhLabel}
+              </div>
             </div>
             <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="text-[var(--tone-ink-muted)]">P95 Latency</div>
-              <div className="tone-tabular mt-1 text-base font-semibold">24 ms</div>
+              <div className="text-[var(--tone-ink-muted)]">
+                {isZh ? "遥测 P95 延迟" : "Telemetry P95"}
+              </div>
+              <div className="tone-tabular mt-1 text-base font-semibold">
+                {ALDER_METRICS.telemetryP95Ms} ms
+              </div>
             </div>
           </div>
         ) : nav === "deploys" ? (
           <div className="space-y-2 p-4 font-mono text-[13px]">
             <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-              <span>v1.0.4 · main</span>
+              <span>v3.4.2 · qinghai-b3</span>
               <span className="text-[var(--tone-success-ink)]">live</span>
             </div>
             <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-              <span>v1.0.3 · canary</span>
-              <span className="text-[var(--tone-ink-muted)]">2h ago</span>
+              <span>v3.5.0-rc2 · rotterdam</span>
+              <span className="font-sans text-[var(--tone-ink-muted)]">
+                {isZh ? ALDER_TIMESTAMPS.yesterday.zh : ALDER_TIMESTAMPS.yesterday.en}
+              </span>
             </div>
           </div>
         ) : (
           <div className="p-4">
-            <ToneSwitch defaultChecked label={isZh ? "开启边缘缓存同步" : "Enable edge cache"} />
+            <ToneSwitch
+              defaultChecked
+              label={isZh ? "开启低温充电限幅保护" : "Enable sub-zero charge guard"}
+            />
           </div>
         )}
       </ToneAppShell>
@@ -1051,9 +1069,9 @@ export function Example() {
           }
         >
           <div className="mt-2 space-y-1 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3 font-mono text-[13px] text-[var(--tone-ink-secondary)]">
-            <div>✓ registry.json (86 items)</div>
-            <div>✓ manifest.json (333 symbols)</div>
-            <div>✓ done in 1.2s</div>
+            <div>✓ qinghai-b3 telemetry (46 stations)</div>
+            <div>✓ tariff-rules.ts checksum matched</div>
+            <div>✓ verified in 0.9s (37 ms P95)</div>
           </div>
         </ToneCollapsible>
       </div>
@@ -1061,11 +1079,11 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
-          <span>Build output</span>
+          <span>Sync output</span>
           <ChevronDown className="h-3.5 w-3.5" />
         </div>
         <div className="mt-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-mono text-[13px] text-[var(--tone-success-ink)]">
-          ✓ 86 built
+          ✓ 46 synced
         </div>
       </div>
     ),
@@ -1351,8 +1369,8 @@ export function Example() {
         </div>
         <div className="flex flex-1 flex-col">
           <div className="flex items-center justify-between border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[14px] font-medium text-[var(--tone-ink)]">
-            <span>Studio</span>
-            <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
+            <span>Alder</span>
+            <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
           </div>
           <div className="grid flex-1 grid-cols-2 gap-1.5 p-2">
             <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]" />

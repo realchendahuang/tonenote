@@ -20,6 +20,7 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import {
+  Activity,
   ArrowUpRight,
   Blocks,
   BookOpen,
@@ -33,8 +34,14 @@ import {
   Terminal,
 } from "lucide-react";
 import * as React from "react";
-import { COMPONENT_CATALOG_INDEX } from "../catalog-index";
 import { ArchitecturalOpticalBackdrop } from "../optical-demo-stage";
+import {
+  ALDER_BRAND,
+  ALDER_DOCS,
+  ALDER_FLEET_COUNTS,
+  ALDER_MEMBERS,
+  ALDER_TIMESTAMPS,
+} from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 const LazyAuthGlassBlock = React.lazy(() =>
@@ -79,7 +86,6 @@ function BlockFallback({ locale }: { locale: Locale }) {
 function DirectoryBarDemo({ locale }: { locale: Locale }) {
   const [cat, setCat] = React.useState("all");
   const [q, setQ] = React.useState("");
-  const counts: Record<string, number> = { all: 174, ui: 79, ai: 18, charts: 12 };
   return (
     <div className="w-full">
       <ToneDirectoryBar
@@ -87,14 +93,26 @@ function DirectoryBarDemo({ locale }: { locale: Locale }) {
         onValueChange={setCat}
         query={q}
         onQueryChange={setQ}
-        resultCount={counts[cat] ?? 174}
-        searchPlaceholder={locale === "zh" ? "筛选目录..." : "Filter directory..."}
+        resultCount={ALDER_FLEET_COUNTS[cat] ?? ALDER_FLEET_COUNTS.all}
+        searchPlaceholder={locale === "zh" ? "筛选场站目录..." : "Filter stations..."}
         locale={locale}
         chips={[
-          { value: "all", label: locale === "zh" ? "全部" : "All", count: 174 },
-          { value: "ui", label: "UI", count: 79 },
-          { value: "ai", label: "AI", count: 18 },
-          { value: "charts", label: "Charts", count: 12 },
+          { value: "all", label: locale === "zh" ? "全部" : "All", count: ALDER_FLEET_COUNTS.all },
+          {
+            value: "storage",
+            label: locale === "zh" ? "储能" : "Storage",
+            count: ALDER_FLEET_COUNTS.storage,
+          },
+          {
+            value: "wind",
+            label: locale === "zh" ? "风电" : "Wind",
+            count: ALDER_FLEET_COUNTS.wind,
+          },
+          {
+            value: "solar",
+            label: locale === "zh" ? "光伏" : "Solar",
+            count: ALDER_FLEET_COUNTS.solar,
+          },
         ]}
       />
     </div>
@@ -108,17 +126,17 @@ function ActionTileDemo({ locale }: { locale: Locale }) {
     <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
       <ToneActionTile
         tone={active === "cli" ? "primary" : "surface"}
-        title={isZh ? "CLI 按需安装" : "Registry CLI"}
+        title={isZh ? "遥测写入网关" : "Telemetry Ingest"}
         icon={<Terminal className="h-4 w-4" />}
-        meta="/r/tone/registry.json"
+        meta="aldergrid.org/v1/ingest"
         onClick={() => setActive("cli")}
         locale={locale}
       />
       <ToneActionTile
         tone={active === "blocks" ? "primary" : "surface"}
-        title={isZh ? "整页区块" : "Page Blocks"}
+        title={isZh ? "场站调度矩阵" : "Fleet Dispatch"}
         icon={<Blocks className="h-4 w-4" />}
-        meta="10 blocks"
+        meta={isZh ? "148 座场站" : "148 stations"}
         onClick={() => setActive("blocks")}
         locale={locale}
       />
@@ -267,12 +285,12 @@ function AnnotationThreadDemo({ locale }: { locale: Locale }) {
 
 function DocumentHeaderDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [title, setTitle] = React.useState(
-    isZh ? "Q3 边缘路由与容灾手册" : "Q3 Edge Routing & Failover Runbook"
+  const [title, setTitle] = React.useState<string>(
+    isZh ? ALDER_DOCS.quarterlyReport.zh : ALDER_DOCS.quarterlyReport.en
   );
 
   React.useEffect(() => {
-    setTitle(isZh ? "Q3 边缘路由与容灾手册" : "Q3 Edge Routing & Failover Runbook");
+    setTitle(isZh ? ALDER_DOCS.quarterlyReport.zh : ALDER_DOCS.quarterlyReport.en);
   }, [isZh]);
 
   return (
@@ -282,10 +300,18 @@ function DocumentHeaderDemo({ locale }: { locale: Locale }) {
         title={title}
         onTitleChange={setTitle}
         status="verified"
-        collaborators={[{ name: "Chen" }, { name: "Lin" }, { name: "Mina" }]}
-        updatedAt={isZh ? "10 分钟前更新" : "Updated 10m ago"}
+        collaborators={[
+          { name: isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en },
+          { name: isZh ? ALDER_MEMBERS[1].zh : ALDER_MEMBERS[1].en },
+          { name: isZh ? ALDER_MEMBERS[4].zh : ALDER_MEMBERS[4].en },
+        ]}
+        updatedAt={
+          isZh
+            ? `${ALDER_TIMESTAMPS.todayMorning.zh} 更新`
+            : `Updated ${ALDER_TIMESTAMPS.todayMorning.en}`
+        }
         readingMinutes={6}
-        tags={["L0–L4", "Overlay Glass", "CJK"]}
+        tags={isZh ? ["储能", "峰谷电价", "Q3 研报"] : ["Storage", "Tariffs", "Q3 Report"]}
         actions={
           <ToneButton variant="secondary" size="sm">
             {isZh ? "导出 Markdown" : "Export MD"}
@@ -302,21 +328,17 @@ function BookmarkCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-xl space-y-3">
       <ToneBookmarkCard
-        title={isZh ? "Tone UI 设计规范（DESIGN.md）" : "Tone UI Design Spec (DESIGN.md)"}
-        url="https://tonenote.chendahuang.com/packs/tone/DESIGN.md"
-        domain="tonenote.chendahuang.com"
-        meta={isZh ? "规格文档 · MIT" : "Specification · MIT"}
+        title={isZh ? ALDER_DOCS.quarterlyReport.zh : ALDER_DOCS.quarterlyReport.en}
+        url={ALDER_DOCS.quarterlyReport.url}
+        domain={ALDER_BRAND.domain}
+        meta={isZh ? ALDER_DOCS.quarterlyReport.metaZh : ALDER_DOCS.quarterlyReport.metaEn}
       />
       <ToneBookmarkCard
         compact
-        title={isZh ? "shadcn v3 组件注册表索引" : "shadcn v3 Registry Index"}
-        url="https://tonenote.chendahuang.com/r/tone/registry.json"
-        domain="tonenote.chendahuang.com"
-        meta={
-          isZh
-            ? `${COMPONENT_CATALOG_INDEX.length} 个组件`
-            : `${COMPONENT_CATALOG_INDEX.length} components`
-        }
+        title={isZh ? ALDER_DOCS.telemetrySpec.zh : ALDER_DOCS.telemetrySpec.en}
+        url={ALDER_DOCS.telemetrySpec.url}
+        domain={ALDER_BRAND.domain}
+        meta={isZh ? ALDER_DOCS.telemetrySpec.metaZh : ALDER_DOCS.telemetrySpec.metaEn}
       />
     </div>
   );
@@ -593,8 +615,8 @@ export function Example() {
       value={cat}
       onValueChange={setCat}
       chips={[
-        { value: "all", label: "All", count: 174 },
-        { value: "ui", label: "UI", count: 79 },
+        { value: "all", label: "All", count: 148 },
+        { value: "storage", label: "Storage", count: 46 },
       ]}
     />
   );
@@ -619,8 +641,8 @@ export function Example() {
         <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 font-medium text-[var(--tone-ink)]">
           All
         </span>
-        <span className="px-2 py-0.5 text-[var(--tone-ink-muted)]">UI</span>
-        <span className="px-2 py-0.5 text-[var(--tone-ink-muted)]">AI</span>
+        <span className="px-2 py-0.5 text-[var(--tone-ink-muted)]">Storage</span>
+        <span className="px-2 py-0.5 text-[var(--tone-ink-muted)]">Wind</span>
       </div>
     ),
   },
@@ -661,9 +683,9 @@ export function Example() {
       <div className="w-full max-w-xs">
         <ToneShowcaseCard
           index="01"
-          title={locale === "zh" ? "研发工单工作台" : "Issue Tracker"}
+          title={locale === "zh" ? "格尔木 B3 储能调度台" : "Golmud B3 Dispatch"}
           badge={<ToneBadge tone="neutral">Live</ToneBadge>}
-          meta="ToneFilterBar · ToneSheet"
+          meta="36 PCS · 48.6 MW"
           media={
             <div className="relative h-32 w-full overflow-hidden">
               <ArchitecturalOpticalBackdrop className="h-full w-full" />
@@ -673,8 +695,11 @@ export function Example() {
                   rounded="md"
                   className="flex items-center gap-2 px-3 py-1.5 text-[14px] font-medium text-[var(--tone-ink)]"
                 >
-                  <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
-                  <span>Cycle 24 · 14 active</span>
+                  <Activity
+                    className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]"
+                    strokeWidth={1.5}
+                  />
+                  <span>B3 Array · 98.47%</span>
                 </ToneGlass>
               </div>
             </div>
@@ -1017,9 +1042,9 @@ export function Example() {
 export function Example() {
   return (
     <ToneBookmarkCard
-      title="Tone UI Design Spec (DESIGN.md)"
-      url="https://tonenote.chendahuang.com/packs/tone/DESIGN.md"
-      meta="Specification · MIT"
+      title="2026 Q3 East China Microgrid Tariff Report"
+      url="https://aldergrid.org/reports/2026-q3-tariff"
+      meta="Quarterly Report · PDF / MD"
     />
   );
 }`,
@@ -1054,9 +1079,9 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="min-w-0">
-          <div className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">DESIGN.md</div>
+          <div className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">Q3 Tariff</div>
           <div className="truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
-            tonenote.dev
+            aldergrid.org
           </div>
         </div>
         <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
@@ -1168,11 +1193,11 @@ export function Example() {
 export function Example() {
   return (
     <ToneDirectoryHeader
-      title="Component Directory"
+      title="Alder Grid Fleet Directory"
       stats={[
-        { id: "ui", label: "Atomic UI", value: 79 },
-        { id: "slices", label: "Slices", value: 14 },
-        { id: "blocks", label: "Blocks", value: 10 },
+        { id: "storage", label: "Storage", value: 46 },
+        { id: "wind", label: "Wind", value: 38 },
+        { id: "solar", label: "Solar", value: 64 },
       ]}
     />
   );
@@ -1208,17 +1233,21 @@ export function Example() {
       return (
         <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneDirectoryHeader
-            title={isZh ? "Tone UI 组件体系" : "Tone UI Catalog"}
-            avatars={[{ name: "Chen" }, { name: "Lin" }, { name: "Aria" }, { name: "Ken" }]}
-            avatarLabel={isZh ? "核心维护团队" : "Core maintainers"}
+            title={isZh ? "桤木电网场站目录" : "Alder Grid Fleet Directory"}
+            avatars={ALDER_MEMBERS.slice(0, 4).map((m) => ({ name: isZh ? m.zh : m.en }))}
+            avatarLabel={isZh ? "并网值班团队" : "Dispatch team"}
             stats={[
-              { id: "ui", label: isZh ? "基础 UI" : "Atomic UI", value: 79 },
-              { id: "slices", label: isZh ? "独立切片" : "Slices", value: 14 },
-              { id: "blocks", label: isZh ? "业务区块" : "Blocks", value: 10 },
+              {
+                id: "storage",
+                label: isZh ? "储能站" : "Storage",
+                value: ALDER_FLEET_COUNTS.storage,
+              },
+              { id: "wind", label: isZh ? "风电场" : "Wind", value: ALDER_FLEET_COUNTS.wind },
+              { id: "solar", label: isZh ? "光伏站" : "Solar", value: ALDER_FLEET_COUNTS.solar },
             ]}
             actions={
               <ToneButton variant="primary" size="sm">
-                {isZh ? "安装基础包" : "Install Base"}
+                {isZh ? "新增场站" : "Add Station"}
               </ToneButton>
             }
             bordered={false}
@@ -1229,16 +1258,16 @@ export function Example() {
     },
     renderThumbnail: () => (
       <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Catalog</div>
-        <div className="grid grid-cols-3 gap-1 font-mono text-[13px]">
+        <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Fleet</div>
+        <div className="tone-tabular grid grid-cols-3 gap-1 text-[13px]">
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-1 text-center font-semibold">
-            79
+            46
           </div>
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-1 text-center font-semibold">
-            14
+            38
           </div>
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] p-1 text-center font-semibold">
-            10
+            64
           </div>
         </div>
       </div>
@@ -1258,7 +1287,7 @@ export function Example() {
     code: `import { ToneAuthGlassBlock } from "@/components/tone/blocks";
 
 export function Example() {
-  return <ToneAuthGlassBlock brand="Tone Studio" defaultEmail="dev@tonenote.dev" />;
+  return <ToneAuthGlassBlock brand="Alder Grid" defaultEmail="zhiyao@aldergrid.org" />;
 }`,
     props: [
       { name: "brand", type: "string", descriptionZh: "品牌名称。", descriptionEn: "Brand label." },
@@ -1287,7 +1316,7 @@ export function Example() {
         >
           <div className="font-semibold">Sign in</div>
           <div className="mt-1 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[13px] text-[var(--tone-ink-secondary)]">
-            dev@tone.dev
+            zhiyao@aldergrid.org
           </div>
         </ToneGlass>
       </div>
@@ -1452,7 +1481,7 @@ export function Example() {
     code: `import { ToneEditorialPortalBlock } from "@/components/tone/blocks";
 
 export function Example() {
-  return <ToneEditorialPortalBlock brandName="Tone UI" />;
+  return <ToneEditorialPortalBlock brandName="Alder Grid" />;
 }`,
     props: [
       {

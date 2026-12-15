@@ -12,7 +12,7 @@ import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { deriveToneOklchTheme, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
-import { ArrowUpRight, Check, Download, Play, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Clock, Download, Play, Plus } from "lucide-react";
 import * as React from "react";
 import {
   SystemControlBar,
@@ -72,8 +72,8 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       {
         titleZh: "双语字体预载清单",
         titleEn: "Bilingual font preload checklist",
-        timeZh: "2 小时前",
-        timeEn: "2h ago",
+        timeZh: "今天 09:14",
+        timeEn: "Today 09:14",
         dot: false,
       },
     ],
@@ -177,13 +177,21 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                   published ? "text-[var(--tone-success-ink)]" : "text-[var(--tone-accent-ink)]",
                 ].join(" ")}
               >
-                <span
-                  aria-hidden="true"
-                  className={[
-                    "size-1.5 rounded-full",
-                    published ? "bg-[var(--tone-success)]" : "bg-[var(--tone-accent)]",
-                  ].join(" ")}
-                />
+                {published ? (
+                  <Check
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Clock
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                )}
                 {published ? (isZh ? "已发布" : "Published") : isZh ? "已定稿" : "Ready"}
               </span>
             </div>

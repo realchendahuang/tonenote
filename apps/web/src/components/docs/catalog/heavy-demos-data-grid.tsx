@@ -15,21 +15,21 @@ interface GridRow extends Record<string, unknown> {
   status: "healthy" | "degraded";
 }
 
-const REGIONS = ["ap-northeast-1", "ap-southeast-1", "eu-central-1", "us-east-1"] as const;
+const REGIONS = ["cn-northwest-1", "jp-north-2", "eu-west-3", "cn-north-1", "eu-north-1"] as const;
 const SERVICES = [
-  "edge-router",
-  "auth-gateway",
-  "registry-cdn",
-  "stream-worker",
-  "search-index",
+  "qinghai-b3-pcs",
+  "hokkaido-e09-wind",
+  "rotterdam-p4-grid",
+  "zhangbei-pv14-inv",
+  "malmo-s02-freq",
 ] as const;
 
 const GRID_ROWS: GridRow[] = Array.from({ length: 200 }, (_, i) => ({
-  id: `node-${String(i + 1).padStart(3, "0")}`,
+  id: `inv-${String(i + 1).padStart(3, "0")}`,
   service: SERVICES[i % SERVICES.length],
   region: REGIONS[i % REGIONS.length],
-  latencyMs: 12 + ((i * 17) % 68),
-  requests: 4200 + ((i * 937) % 48000),
+  latencyMs: 14 + ((i * 17) % 68),
+  requests: 3840 + ((i * 937) % 42000),
   status: i % 11 === 0 ? "degraded" : "healthy",
 }));
 

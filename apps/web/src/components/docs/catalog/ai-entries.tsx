@@ -31,6 +31,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneToolTrace } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
+import { ALDER_AI_MODELS, alderMemberName } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 const LazyStreamMarkdownDemo = React.lazy(() =>
@@ -47,7 +48,8 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
   const [val, setVal] = React.useState("");
   const [streaming, setStreaming] = React.useState(false);
   const [mentions, setMentions] = React.useState([
-    { id: "1", label: "glass.tsx", kind: "file" as const },
+    { id: "1", label: "qinghai-b3-telemetry.csv", kind: "file" as const },
+    { id: "2", label: "tariff-rules.ts", kind: "file" as const },
   ]);
 
   return (
@@ -79,7 +81,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">tokens-audit</span>
+        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">qinghai-b3-ops</span>
         <ToneSegmentedControl
           size="sm"
           locale={locale}
@@ -147,11 +149,15 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
         locale={locale}
         steps={
           isZh
-            ? ["读取 manifest.json 组件索引", "匹配导出 Props 签名", "生成交互预览配置"]
+            ? [
+                "读取 qinghai-b3-telemetry.csv 负荷序列",
+                "匹配华东峰谷电价规则 tariff-rules.ts",
+                "生成储能充放电均衡建议",
+              ]
             : [
-                "Read manifest.json symbol index",
-                "Match exported prop signatures",
-                "Assemble demo specs",
+                "Load qinghai-b3-telemetry.csv load series",
+                "Match tariff-rules.ts peak-valley windows",
+                "Synthesize storage rebalance plan",
               ]
         }
       />
@@ -164,8 +170,10 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md space-y-2.5">
       <ToneApprovalCard
-        title={locale === "zh" ? "执行数据库迁移脚本" : "Run schema migration"}
-        scope={["pnpm db:migrate --env=staging"]}
+        title={
+          locale === "zh" ? "执行格尔木 B3 储能均衡演练" : "Run Golmud B3 storage rebalance dry-run"
+        }
+        scope={["alder-cli rebalance --site qinghai-b3 --dry-run"]}
         status={status}
         onApprove={() => setStatus("approved")}
         onReject={() => setStatus("rejected")}
@@ -189,10 +197,10 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
       header: "@@ -12,4 +12,5 @@",
       decision: "pending",
       lines: [
-        { kind: "context", oldLine: 12, newLine: 12, content: "export const tokens = {" },
-        { kind: "del", oldLine: 13, content: '  radius: "6px",' },
-        { kind: "add", newLine: 13, content: '  radius: "8px",' },
-        { kind: "add", newLine: 14, content: '  border: "1px solid var(--tone-border)",' },
+        { kind: "context", oldLine: 12, newLine: 12, content: "export const eastChinaTariff = {" },
+        { kind: "del", oldLine: 13, content: "  peakRateUsd: 0.148," },
+        { kind: "add", newLine: 13, content: "  peakRateUsd: 0.162," },
+        { kind: "add", newLine: 14, content: '  valleyWindow: "23:00-07:00",' },
         { kind: "context", oldLine: 14, newLine: 15, content: "};" },
       ],
     },
@@ -201,7 +209,7 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full">
       <ToneDiffViewer
-        filename="src/tokens.ts"
+        filename="billing/tariff-rules.ts"
         language="ts"
         hunks={hunks}
         locale={locale}
@@ -216,15 +224,19 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
 
 function createInitialPlanSteps(isZh: boolean): ToneAgentPlanStep[] {
   return [
-    { id: "1", title: isZh ? "扫描组件接口" : "Scan component exports", status: "done" },
+    {
+      id: "1",
+      title: isZh ? "拉取格尔木 B3 遥测快照" : "Fetch Golmud B3 telemetry snapshot",
+      status: "done",
+    },
     {
       id: "2",
-      title: isZh ? "生成文档示例" : "Generate interactive demos",
+      title: isZh ? "校准低温峰谷充放电阈值" : "Calibrate sub-zero charge thresholds",
       status: "in_progress",
     },
     {
       id: "3",
-      title: isZh ? "运行类型检查" : "Run typecheck & lint",
+      title: isZh ? "校验 36 台 PCS 限幅签名" : "Verify 36 PCS limit checksums",
       status: "pending",
     },
   ];
@@ -263,60 +275,22 @@ function AgentPlanCardDemo({ locale }: { locale: Locale }) {
 
 function ModelSwitcherDemo({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
-  const [model, setModel] = React.useState("tone-4.5-pro");
+  const [model, setModel] = React.useState("claude-sonnet-4.5");
   const [params, setParams] = React.useState<ToneModelParams>({
     temperature: 0.3,
     reasoning: true,
   });
 
   const models = React.useMemo<ToneModelOption[]>(
-    () => [
-      {
-        value: "tone-4.5-pro",
-        label: "Tone 4.5 Pro",
-        group: isZh ? "旗舰模型" : "Flagship",
-        provider: "Tone",
-        contextWindow: "200K",
-        badge: "Pro",
-      },
-      {
-        value: "claude-sonnet-4.5",
-        label: "Claude 4.5 Sonnet",
-        group: isZh ? "旗舰模型" : "Flagship",
-        provider: "Anthropic",
-        contextWindow: "200K",
-      },
-      {
-        value: "gemini-2.5-pro",
-        label: "Gemini 2.5 Pro",
-        group: isZh ? "旗舰模型" : "Flagship",
-        provider: "Google",
-        contextWindow: "1M",
-      },
-      {
-        value: "deepseek-v4.1-flash",
-        label: "DeepSeek V4.1 Flash",
-        group: isZh ? "高速轻量" : "Fast",
-        provider: "DeepSeek",
-        contextWindow: "128K",
-        badge: "Fast",
-      },
-      {
-        value: "tone-4.5-mini",
-        label: "Tone 4.5 Mini",
-        group: isZh ? "高速轻量" : "Fast",
-        provider: "Tone",
-        contextWindow: "128K",
-      },
-      {
-        value: "o4-deep",
-        label: "O4 Deep Research",
-        group: isZh ? "深度思考" : "Reasoning",
-        provider: "OpenAI",
-        contextWindow: "256K",
-        badge: "Deep",
-      },
-    ],
+    () =>
+      ALDER_AI_MODELS.map((m) => ({
+        value: m.value,
+        label: m.label,
+        group: isZh ? m.groupZh : m.groupEn,
+        provider: m.provider,
+        contextWindow: m.contextWindow,
+        badge: "badge" in m ? m.badge : undefined,
+      })),
     [isZh]
   );
 
@@ -543,21 +517,22 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
 
   const activeReply = branchBodies[branchIdx - 1] ?? branchBodies[0];
 
+  const leadAuthor = alderMemberName("zhiyao", locale);
   const baseMessages: ToneChatThreadMessage[] = [
     {
       id: "m1",
       role: "user",
-      author: "Lin Wei",
-      timestamp: "10:14",
+      author: leadAuthor,
+      timestamp: "09:14",
       content: isZh
-        ? "订单列表在 50 万行数据下翻页变慢，怎么在不改业务接口的前提下优化？"
-        : "Order pagination slows down past 500k rows. How can we optimize without breaking the API?",
+        ? "遥测表超过 50 万条记录后翻页变慢，怎么在不改网关接口的前提下优化？"
+        : "Telemetry pagination slows past 500k rows. How can we optimize without breaking the API?",
     },
     {
       id: "m2",
       role: "assistant",
-      author: "Tone 4.5 Pro",
-      timestamp: "10:14",
+      author: "Claude 4.5 Sonnet",
+      timestamp: "09:14",
       content: activeReply,
       copyText: activeReply,
       feedback: feedbackMap.m2 ?? null,
@@ -568,16 +543,16 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       },
       onRegenerate: () => setBranchIdx((cur) => (cur % branchBodies.length) + 1),
       meta: (
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          {isZh ? "预估 38ms" : "est. 38ms"}
+        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+          {isZh ? "预估 37ms" : "est. 37ms"}
         </span>
       ),
     },
     {
       id: "m3",
       role: "user",
-      author: "Lin Wei",
-      timestamp: "10:16",
+      author: leadAuthor,
+      timestamp: "09:16",
       content: isZh
         ? "请给出方案 B 对应的迁移 SQL 与回滚语句。"
         : "Share the migration SQL and rollback statement for Option B.",
@@ -585,22 +560,22 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
     {
       id: "m4",
       role: "assistant",
-      author: "Tone 4.5 Pro",
-      timestamp: "10:16",
+      author: "Claude 4.5 Sonnet",
+      timestamp: "09:16",
       feedback: feedbackMap.m4 ?? null,
       copyText:
-        "CREATE INDEX CONCURRENTLY idx_orders_tenant_created ON orders (tenant_id, created_at DESC, id DESC);",
+        "CREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);",
       content: isZh
-        ? "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_orders_tenant_created ON orders (tenant_id, created_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。"
-        : "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_orders_tenant_created ON orders (tenant_id, created_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY.",
+        ? "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。"
+        : "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY.",
     },
   ];
 
   const extraMessages: ToneChatThreadMessage[] = Array.from({ length: extraCount }, (_, i) => ({
     id: `extra-${i + 1}`,
     role: i % 2 === 0 ? "user" : "assistant",
-    author: i % 2 === 0 ? "Lin Wei" : "Tone 4.5 Pro",
-    timestamp: `10:${17 + i}`,
+    author: i % 2 === 0 ? leadAuthor : "Claude 4.5 Sonnet",
+    timestamp: `09:${17 + i}`,
     content:
       i % 2 === 0
         ? isZh
@@ -656,15 +631,15 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="terminal"
           toolName="run_command"
-          title={isZh ? "验证组件注册表" : "Validate component registry"}
+          title={isZh ? "校验格尔木 B3 遥测流" : "Verify Golmud B3 telemetry feed"}
           status="success"
           durationMs={612}
-          command="pnpm run validate:registry --strict"
+          command="alder-cli telemetry verify --site qinghai-b3"
           exitCode={0}
           logs={[
-            "✓ Loaded 114 items from public/r/tone/registry.json",
-            "✓ Verified zero Radix imports across registry modules",
-            "✓ All manifest symbol exports match TypeScript signatures",
+            "✓ Loaded 46 stations from telemetry/qinghai-b3.json",
+            "✓ Verified 1,482 inverter heartbeats within 37 ms P95",
+            "✓ All PCS sub-zero charge limits match tariff-rules.ts",
           ]}
           locale={locale}
         />
@@ -674,16 +649,16 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="sql"
           toolName="postgres_query"
-          title={isZh ? "查询近 24h 慢接口" : "Query slow endpoints (24h)"}
+          title={isZh ? "查询近 24h 高延迟遥测路由" : "Query slow telemetry routes (24h)"}
           status="success"
           durationMs={84}
-          query="SELECT route, p95_ms, error_rate FROM edge_metrics ORDER BY p95_ms DESC LIMIT 3;"
+          query="SELECT route, p95_ms, error_rate FROM gateway_metrics ORDER BY p95_ms DESC LIMIT 3;"
           sqlResult={{
             columns: ["route", "p95_ms", "error_rate"],
             rows: [
-              ["/api/export/csv", 214, "0.08%"],
-              ["/api/search/vector", 132, "0.02%"],
-              ["/r/tone/manifest.json", 21, "0.00%"],
+              ["/v1/reports/2026-q3/export", 214, "0.08%"],
+              ["/v1/sites/rotterdam-p4/frames", 84, "0.02%"],
+              ["/v1/sites/qinghai-b3/telemetry", 37, "0.00%"],
             ],
             rowCount: 3,
           }}
@@ -1549,7 +1524,7 @@ export function Example() {
 import * as React from "react";
 
 export function Example() {
-  const [model, setModel] = React.useState("tone-4.5-pro");
+  const [model, setModel] = React.useState("claude-sonnet-4.5");
   const [params, setParams] = React.useState({ temperature: 0.3, reasoning: true });
 
   return (
@@ -1560,7 +1535,7 @@ export function Example() {
       onParamsChange={setParams}
       showParams
       models={[
-        { value: "tone-4.5-pro", label: "Tone 4.5 Pro", group: "Flagship", contextWindow: "200K" },
+        { value: "claude-sonnet-4.5", label: "Claude 4.5 Sonnet", group: "Flagship", contextWindow: "200K" },
         { value: "deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", group: "Fast", contextWindow: "128K" },
       ]}
     />
@@ -1608,8 +1583,8 @@ export function Example() {
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
-          <span>Tone 4.5 Pro</span>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">200K ▾</span>
+          <span>Claude 4.5 Sonnet</span>
+          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">200K ▾</span>
         </div>
         <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
           <span>temp 0.3</span>

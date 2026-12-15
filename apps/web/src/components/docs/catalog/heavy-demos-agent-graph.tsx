@@ -14,49 +14,49 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "planner",
-        name: "planner",
-        role: isZh ? "任务拆解" : "Coordinator",
+        name: "dispatch-planner",
+        role: isZh ? "调度拆解" : "Coordinator",
         status: "done",
         durationMs: 420,
         tokens: 1850,
-        input: { goal: "Ship L3 docs catalog", targets: 3 },
-        output: { tracks: ["ai", "charts", "patterns"], parallel: true },
+        input: { site: "qinghai-b3", horizonHours: 24 },
+        output: { tracks: ["telemetry", "tariff", "pcs-limits"], parallel: true },
       },
       {
         id: "audit",
-        name: "type-auditor",
-        role: isZh ? "接口核查" : "Schema Check",
+        name: "tariff-auditor",
+        role: isZh ? "电价规则核查" : "Tariff Check",
         status: "done",
         durationMs: 780,
         tokens: 3120,
-        input: { modules: ["ai.tsx", "charts.tsx", "patterns.tsx"] },
-        output: { symbolsVerified: 21, breakingChanges: 0 },
+        input: { rules: ["tariff-rules.ts", "charge-curve.ts"] },
+        output: { windowsVerified: 96, conflicts: 0 },
       },
       {
         id: "author",
-        name: "demo-author",
-        role: isZh ? "示例编写" : "Demo Builder",
+        name: "schedule-builder",
+        role: isZh ? "充放计划生成" : "Schedule Builder",
         status: "done",
         durationMs: 1460,
         tokens: 8420,
-        input: { entries: 21, bilingual: true },
-        output: { filesWritten: 3, thumbnails: 21 },
+        input: { stations: 46, cRateCap: "0.42C" },
+        output: { schedules: 46, expectedNetUsd: 48390 },
       },
       {
         id: "verify",
-        name: "verifier",
-        role: isZh ? "类型与规范检查" : "Typecheck & Lint",
+        name: "pcs-verifier",
+        role: isZh ? "PCS 限幅校验" : "PCS Safety Check",
         status: "running",
         durationMs: 640,
         tokens: 1290,
-        input: { checks: ["tsrs --noEmit", "oxlint"] },
+        input: { checks: ["alder-cli rebalance --dry-run", "voltage-guard"] },
       },
       {
         id: "publish",
-        name: "edge-deploy",
-        role: isZh ? "预览发布" : "Deploy",
+        name: "gateway-push",
+        role: isZh ? "灰度下发" : "Canary Push",
         status: "queued",
-        input: { target: "cloudflare-assets" },
+        input: { target: "cn-northwest-1" },
       },
     ],
     [isZh]
@@ -66,9 +66,9 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
     () => [
       { from: "planner", to: "audit", critical: true },
       { from: "planner", to: "author", critical: true },
-      { from: "audit", to: "verify", label: "props" },
-      { from: "author", to: "verify", critical: true, label: "3 files" },
-      { from: "verify", to: "author", retry: true, label: "fix" },
+      { from: "audit", to: "verify", label: "tariffs" },
+      { from: "author", to: "verify", critical: true, label: "46 sites" },
+      { from: "verify", to: "author", retry: true, label: "clamp" },
       { from: "verify", to: "publish", critical: true },
     ],
     []
@@ -77,7 +77,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full">
       <ToneAgentGraph
-        title={isZh ? "文档构建：多智能体分工" : "Docs Build Agent Pipeline"}
+        title={isZh ? "场站调频巡检：多智能体协同" : "Grid Dispatch Agent Pipeline"}
         nodes={nodes}
         edges={edges}
         locale={locale}

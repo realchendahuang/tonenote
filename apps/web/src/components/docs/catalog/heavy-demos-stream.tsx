@@ -7,32 +7,32 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import { RotateCcw } from "lucide-react";
 import * as React from "react";
-import { COMPONENT_CATALOG_INDEX } from "../catalog-index";
+import { ALDER_METRICS } from "./demo-universe";
 
-const CATALOG_COUNT = COMPONENT_CATALOG_INDEX.length;
+const STATION_BATCH = ALDER_METRICS.fleetSyncBatch;
 
-const STREAM_SAMPLE_ZH = `### 流式文档渲染
+const STREAM_SAMPLE_ZH = `### 格尔木 B3 储能遥测巡检简报
 
-边缘连接池已切换至 \`WAL\` 单写者模式，跨区域查询延迟显著下降：
+边缘写入网关已切换至 15 秒压缩遥测帧，跨区域采集延迟显著下降：
 
-- 已生成 \`registry.json\`（${CATALOG_COUNT} 个组件条目）
-- 已校验 \`manifest.json\`（全量类型安全）
-- 12 区域冷启动 P99 由 \`218 ms\` 降至 \`34 ms\`
+- 已校验 \`${STATION_BATCH}\` 座储能场站（\`${ALDER_METRICS.onlineInverters.toLocaleString()}\` 台在线逆变器）
+- 已核对 \`tariff-rules.ts\` 华东峰谷电价窗口与低温充电倍率限幅
+- 5 区域遥测 P95 延迟由 \`112 ms\` 降至 \`${ALDER_METRICS.telemetryP95Ms} ms\`
 
 \`\`\`bash
-pnpm validate:registry
+alder-cli telemetry verify --site qinghai-b3
 \`\`\``;
 
-const STREAM_SAMPLE_EN = `### Streaming Markdown
+const STREAM_SAMPLE_EN = `### Golmud B3 Telemetry Verification Summary
 
-Edge connection pools now run single-writer \`WAL\` leases with zero read blocking:
+Edge ingest gateways now run 15-second compressed telemetry frames with zero write contention:
 
-- Compiled \`registry.json\` (${CATALOG_COUNT} catalog components)
-- Audited \`manifest.json\` strict prop signatures
-- Reduced 12-region P99 latency from \`218 ms\` to \`34 ms\`
+- Verified \`${STATION_BATCH}\` storage stations (\`${ALDER_METRICS.onlineInverters.toLocaleString()}\` online inverters)
+- Audited \`tariff-rules.ts\` peak-valley windows and sub-zero C-rate caps
+- Reduced 5-region telemetry P95 latency from \`112 ms\` to \`${ALDER_METRICS.telemetryP95Ms} ms\`
 
 \`\`\`bash
-pnpm validate:registry
+alder-cli telemetry verify --site qinghai-b3
 \`\`\``;
 
 /**

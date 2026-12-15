@@ -25,6 +25,7 @@ import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
 import { ToneTooltip, ToneTooltipProvider } from "@registry/systems/brands/tone/modules/ui/tooltip";
 import type { Locale } from "@tonenote/core";
 import {
+  Check,
   Copy,
   Download,
   Keyboard,
@@ -32,9 +33,11 @@ import {
   MoreHorizontal,
   Search,
   Settings,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import * as React from "react";
+import { ALDER_BRAND } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function DialogDemo({ locale }: { locale: Locale }) {
@@ -195,12 +198,14 @@ function SheetDemo({ locale }: { locale: Locale }) {
       >
         <div className="space-y-3 text-sm text-[var(--tone-ink-secondary)]">
           <div className="flex justify-between">
-            <span>Region</span>
-            <span className="font-mono text-[var(--tone-ink)]">ap-northeast-1</span>
+            <span>{isZh ? "场站区域" : "Region"}</span>
+            <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.region}</span>
           </div>
           <div className="flex justify-between">
-            <span>Runtime</span>
-            <span className="font-mono text-[var(--tone-ink)]">Cloudflare Workers</span>
+            <span>{isZh ? "遥测网关" : "Gateway"}</span>
+            <span className="font-mono text-[var(--tone-ink)]">
+              {isZh ? ALDER_BRAND.runtimeZh : ALDER_BRAND.runtimeEn}
+            </span>
           </div>
         </div>
       </ToneSheet>
@@ -216,10 +221,10 @@ function DrawerDemo({ locale }: { locale: Locale }) {
       <div className="flex items-center justify-between gap-2">
         <div>
           <div className="text-sm font-semibold text-[var(--tone-ink)]">
-            {isZh ? "环境变量 (2)" : "Env Vars (2)"}
+            {isZh ? "场站环境变量 (2)" : "Station Env Vars (2)"}
           </div>
           <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
-            NODE_ENV · TONE_REGISTRY
+            ALDER_SITE · TELEMETRY_URL
           </div>
         </div>
         <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
@@ -823,7 +828,7 @@ export function Example() {
       <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
         <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Rename board</div>
         <div className="mt-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          tonenote
+          qinghai-b3
         </div>
         <div className="mt-2.5 flex justify-end gap-1.5 text-[14px]">
           <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[var(--tone-ink-muted)]">
@@ -959,7 +964,7 @@ export function Example() {
             <div className="h-2 w-16 rounded-sm bg-[var(--tone-border-strong)]" />
             <div className="flex items-center justify-between">
               <div className="h-2 w-10 rounded-sm bg-[var(--tone-border)]" />
-              <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
+              <Check className="h-3 w-3 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
             </div>
           </div>
         </div>
@@ -1010,7 +1015,10 @@ export function Example() {
           <div className="mx-auto mb-1.5 h-1 w-8 rounded-full bg-[var(--tone-border-strong)]" />
           <div className="flex items-center justify-between text-[14px] font-semibold text-[var(--tone-ink)]">
             <span>Env Vars</span>
-            <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
+            <SlidersHorizontal
+              className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]"
+              strokeWidth={1.5}
+            />
           </div>
           <div className="mt-1.5 h-2 w-24 rounded-sm bg-[var(--tone-border)]" />
         </div>
@@ -1061,19 +1069,21 @@ export function Example() {
       >
         <div className="w-60 space-y-2 p-1 text-[14px]">
           <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {locale === "zh" ? "构建信息" : "Build metadata"}
+            {locale === "zh" ? "场站同步信息" : "Station sync metadata"}
           </div>
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
-            <span>Branch</span>
-            <span className="font-mono text-[var(--tone-ink)]">main</span>
+            <span>{locale === "zh" ? "场站" : "Site"}</span>
+            <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.subdomain}</span>
           </div>
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
-            <span>Commit</span>
-            <span className="font-mono text-[var(--tone-ink)]">3345e84</span>
+            <span>{locale === "zh" ? "固件摘要" : "Commit"}</span>
+            <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.commitHash}</span>
           </div>
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
-            <span>Registry</span>
-            <span className="font-mono text-[var(--tone-success-ink)]">87 items</span>
+            <span>{locale === "zh" ? "同步场站" : "Stations"}</span>
+            <span className="tone-tabular font-medium text-[var(--tone-success-ink)]">
+              {locale === "zh" ? "46 座在线" : "46 synced"}
+            </span>
           </div>
         </div>
       </TonePopover>
@@ -1171,8 +1181,8 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneHoverCard trigger={<span className="underline">@tonenote/ui</span>}>
-      <div className="text-sm">Tone UI · v1.0</div>
+    <ToneHoverCard trigger={<span className="underline">@aldergrid/ops</span>}>
+      <div className="text-sm">Alder Grid · v3.4</div>
     </ToneHoverCard>
   );
 }`,
@@ -1194,24 +1204,26 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-secondary)]">
-          <span>{locale === "zh" ? "维护团队" : "Maintained by"}</span>
+          <span>{locale === "zh" ? "值班团队" : "Operated by"}</span>
           <ToneHoverCard
             trigger={
               <button
                 type="button"
                 className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-[14px] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 hover:text-[var(--tone-accent-ink)]"
               >
-                @tonenote/ui
+                {ALDER_BRAND.handle}
               </button>
             }
           >
             <div className="w-60 space-y-1.5 p-1">
               <div className="flex items-center justify-between">
-                <span className="text-[14px] font-semibold text-[var(--tone-ink)]">Tone UI</span>
-                <ToneBadge tone="accent">v1.0</ToneBadge>
+                <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                  {locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+                </span>
+                <ToneBadge tone="accent">v3.4</ToneBadge>
               </div>
-              <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
-                React 19 · MIT
+              <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                {locale === "zh" ? "148 座场站 · 98.9% 在线" : "148 stations · 98.9% uptime"}
               </div>
             </div>
           </ToneHoverCard>
@@ -1220,11 +1232,11 @@ export function Example() {
     ),
     renderThumbnail: () => (
       <div className="flex flex-col items-center gap-2">
-        <span className="font-mono text-[13px] font-medium underline">@tonenote/ui</span>
+        <span className="font-mono text-[13px] font-medium underline">@aldergrid/ops</span>
         <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left">
           <div className="flex items-center justify-between text-[14px] font-semibold">
-            <span>Tone UI</span>
-            <span className="text-[14px] text-[var(--tone-accent-ink)]">v1.0</span>
+            <span>Alder Grid</span>
+            <span className="text-[14px] text-[var(--tone-accent-ink)]">v3.4</span>
           </div>
           <div className="mt-1.5 h-2 w-24 rounded-sm bg-[var(--tone-border)]" />
         </div>

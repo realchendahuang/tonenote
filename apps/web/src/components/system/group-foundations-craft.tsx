@@ -763,7 +763,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                           {isZh ? "设计系统 v1.0" : "Design System v1.0"}
                         </div>
                         <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
-                          {isZh ? "林晨 · 2 小时前更新" : "Lin Chen · updated 2h ago"}
+                          {isZh ? "沈知遥 · 今天 09:14 更新" : "Shen Zhiyao · updated Today 09:14"}
                         </div>
                       </div>
                     </div>
@@ -1617,7 +1617,13 @@ function LayeringTopic({ locale }: { locale: Locale }) {
                   layerHighlight("toast"),
                 ].join(" ")}
               >
-                <span className="size-2 rounded-full bg-[var(--tone-success)]" />
+                <Check
+                  size={13}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--tone-success-ink)]"
+                />
                 <span className="text-[13.5px] font-medium text-[var(--tone-ink)]">
                   {isZh ? "权限已更新" : "Role updated"}
                 </span>

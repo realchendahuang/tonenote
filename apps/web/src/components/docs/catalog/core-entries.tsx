@@ -51,6 +51,7 @@ import {
   ChevronDown,
   ChevronLeft,
   CloudSun,
+  Crosshair,
   FileEdit,
   Heart,
   Italic,
@@ -63,6 +64,7 @@ import {
   Play,
   Redo2,
   Send,
+  Wrench,
   Shield,
   Trash2,
   Underline,
@@ -70,6 +72,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function ButtonDemo({ locale }: { locale: Locale }) {
@@ -201,22 +204,22 @@ function CardDemo({ locale }: { locale: Locale }) {
         <div>
           <div className="flex items-center justify-between gap-1 text-[14px] font-semibold text-[var(--tone-ink)]">
             <span className="inline-flex items-center gap-1">
-              <span>{isZh ? "东京" : "Tokyo"}</span>
+              <span>{isZh ? "格尔木 B3" : "Golmud B3"}</span>
               <Navigation className="h-3 w-3 fill-current opacity-80" />
             </span>
             <ToneBadge tone="neutral">default</ToneBadge>
           </div>
           <div className="tone-tabular mt-1 text-[42px] leading-none font-light tracking-[-0.04em] text-[var(--tone-ink)]">
-            22°
+            14.3°
           </div>
         </div>
         <div className="mt-5 space-y-0.5">
           <CloudSun className="h-4 w-4 text-[var(--tone-ink)]" />
           <div className="text-[14px] font-medium text-[var(--tone-ink)]">
-            {isZh ? "晴朗" : "Clear"}
+            {isZh ? "晴 · 西北风 6.8 m/s" : "Clear · NW 6.8 m/s"}
           </div>
-          <div className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
-            H:24° L:16°
+          <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+            H:17.2° L:3.4°
           </div>
         </div>
       </ToneCard>
@@ -228,33 +231,41 @@ function CardDemo({ locale }: { locale: Locale }) {
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)]">
-              {isZh ? "星期一" : "Monday"}
+              {isZh ? "星期二" : "Tuesday"}
             </span>
             <ToneBadge tone="neutral">subtle</ToneBadge>
           </div>
           <span className="tone-tabular text-2xl leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
-            7
+            19
           </span>
         </div>
         <div className="mt-4 space-y-2.5">
           <div className="flex items-start gap-2.5">
-            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--tone-accent-solid)]" />
+            <CalendarClock
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tone-accent-ink)]"
+              strokeWidth={1.5}
+            />
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-                {isZh ? "架构同步会" : "Architecture sync"}
+                {isZh ? "调频策略评审" : "Frequency policy review"}
               </div>
               <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
-                10:00 · Room 4B
+                {isZh ? "09:40 · 青海调度室" : "09:40 · Qinghai Ops"}
               </div>
             </div>
           </div>
           <div className="flex items-start gap-2.5">
-            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--tone-warning)]" />
+            <Wrench
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tone-warning-ink)]"
+              strokeWidth={1.5}
+            />
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-                {isZh ? "发布前演练" : "Release rehearsal"}
+                {isZh ? "B3 逆变器固件窗口" : "B3 firmware window"}
               </div>
-              <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">14:30 · #ops</div>
+              <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
+                14:15 · #grid-ops
+              </div>
             </div>
           </div>
         </div>
@@ -471,7 +482,7 @@ function AspectRatioDemo() {
           />
         </svg>
         <div className="relative z-10 flex h-full flex-col items-center justify-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
+          <Crosshair className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
           <span
             style={{ fontFamily: "var(--tone-font-mono)" }}
             className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 text-sm font-semibold text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
@@ -1121,14 +1132,14 @@ export function Example() {
 export function Example() {
   return (
     <div className="w-full max-w-xs space-y-3 text-sm">
-      <div className="font-medium">Tone UI</div>
+      <div className="font-medium">Alder Grid</div>
       <ToneSeparator />
       <div className="flex h-5 items-center gap-3 text-[14px]">
-        <span>Tokens</span>
+        <span>Sites</span>
         <ToneSeparator orientation="vertical" />
-        <span>Components</span>
+        <span>Telemetry</span>
         <ToneSeparator orientation="vertical" />
-        <span>Showcases</span>
+        <span>Reports</span>
       </div>
     </div>
   );
@@ -1150,27 +1161,31 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-        <div className="text-[15px] font-semibold text-[var(--tone-ink)]">Tone UI</div>
+        <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
+          {locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+        </div>
         <ToneSeparator className="my-3.5" />
         <div className="flex h-5 items-center gap-3 text-sm font-medium text-[var(--tone-ink-secondary)]">
-          <span>{locale === "zh" ? "样式" : "Styles"}</span>
+          <span>{locale === "zh" ? "场站" : "Sites"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "组件" : "Components"}</span>
+          <span>{locale === "zh" ? "遥测" : "Telemetry"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "示例" : "Examples"}</span>
+          <span>{locale === "zh" ? "季报" : "Reports"}</span>
         </div>
       </div>
     ),
     renderThumbnail: (locale) => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
-        <div className="font-semibold text-[var(--tone-ink)]">Tone UI</div>
+        <div className="font-semibold text-[var(--tone-ink)]">
+          {locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+        </div>
         <ToneSeparator className="my-2" />
         <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
-          <span>{locale === "zh" ? "令牌" : "Tokens"}</span>
+          <span>{locale === "zh" ? "场站" : "Sites"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "接口" : "API"}</span>
+          <span>{locale === "zh" ? "遥测" : "Feed"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "命令" : "CLI"}</span>
+          <span>{locale === "zh" ? "告警" : "Ops"}</span>
         </div>
       </div>
     ),
@@ -1276,7 +1291,7 @@ export function Example() {
   return (
     <div className="w-full max-w-xs space-y-1.5">
       <ToneLabel htmlFor="email" required>Email</ToneLabel>
-      <ToneInput id="email" placeholder="name@example.com" />
+      <ToneInput id="email" placeholder="zhiyao@aldergrid.org" />
     </div>
   );
 }`,
@@ -1301,7 +1316,7 @@ export function Example() {
           <ToneLabel htmlFor="demo-label-email" required>
             {locale === "zh" ? "工作邮箱" : "Work email"}
           </ToneLabel>
-          <ToneInput locale={locale} id="demo-label-email" defaultValue="dev@tonenote.dev" />
+          <ToneInput locale={locale} id="demo-label-email" defaultValue={ALDER_MEMBERS[0].email} />
         </div>
         <div className="space-y-1.5">
           <ToneLabel
@@ -1321,7 +1336,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-40 space-y-1.5 text-left">
         <ToneLabel required>{locale === "zh" ? "工作邮箱" : "Work email"}</ToneLabel>
-        <ToneInput locale={locale} defaultValue="dev@tone.dev" readOnly />
+        <ToneInput locale={locale} defaultValue={ALDER_MEMBERS[0].email} readOnly />
       </div>
     ),
   },
@@ -1339,7 +1354,7 @@ export function Example() {
   return (
     <div className="flex items-center gap-2">
       <ToneCopyButton value="npx shadcn@latest add @tone/button" />
-      <ToneCopyButton value="sk_live_94f2" variant="ghost" />
+      <ToneCopyButton value="ag_live_7d3c" variant="ghost" />
     </div>
   );
 }`,
@@ -1372,23 +1387,18 @@ export function Example() {
         </div>
         <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
           <code className="truncate font-mono text-[13px] text-[var(--tone-ink-secondary)]">
-            sk_live_tonenote_94f2a8c
+            ag_live_7d3c9b4a
           </code>
-          <ToneCopyButton
-            value="sk_live_tonenote_94f2a8c"
-            variant="ghost"
-            size="sm"
-            locale={locale}
-          />
+          <ToneCopyButton value="ag_live_7d3c9b4a" variant="ghost" size="sm" locale={locale} />
         </div>
       </div>
     ),
     renderThumbnail: (locale) => (
       <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
         <span className="truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          @tone/ui
+          aldergrid.org
         </span>
-        <ToneCopyButton value="@tone/ui" size="sm" variant="ghost" locale={locale} />
+        <ToneCopyButton value="aldergrid.org" size="sm" variant="ghost" locale={locale} />
       </div>
     ),
   },

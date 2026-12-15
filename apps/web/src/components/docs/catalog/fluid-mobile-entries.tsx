@@ -55,6 +55,7 @@ import {
 } from "@registry/systems/brands/tone/modules/ui/wheel-picker";
 import type { Locale } from "@tonenote/core";
 import {
+  Activity,
   Archive,
   Bell,
   Check,
@@ -240,7 +241,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
             interactive
             className="flex items-center gap-2.5 px-5 py-2.5 select-none"
           >
-            <span className="h-2 w-2 rounded-full bg-[var(--tone-accent)]" />
+            <Layers className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
             <span className="text-[14px] font-semibold">{isZh ? "浮层玻璃" : "Overlay Glass"}</span>
             <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-secondary)]">
               floating
@@ -292,7 +293,12 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
               <ToneGlassPill
                 interactive
                 onClick={() => setSelected("live")}
-                icon={<span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />}
+                icon={
+                  <Activity
+                    className="h-3.5 w-3.5 text-[var(--tone-success-ink)]"
+                    strokeWidth={1.5}
+                  />
+                }
                 className={selected === "live" ? "ring-1 ring-[var(--tone-accent)]" : ""}
               >
                 {isDarkGlass ? (isZh ? "深色同步" : "Dark Sync") : isZh ? "实时同步" : "Live Sync"}
@@ -361,11 +367,12 @@ function ProgressiveBlurDemo({ locale }: { locale: Locale }) {
               className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[13px]"
             >
               <span className="flex items-center gap-2.5 font-mono font-medium text-[var(--tone-ink)]">
-                <span
+                <Activity
                   className={[
-                    "h-2 w-2 rounded-full",
-                    r.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-primary)]",
+                    "h-3.5 w-3.5 shrink-0",
+                    r.accent ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]",
                   ].join(" ")}
+                  strokeWidth={1.5}
                 />
                 {r.id}
               </span>
@@ -445,11 +452,12 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
               className="flex items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3.5 py-3 text-[14px]"
             >
               <span className="flex items-center gap-2 font-medium text-[var(--tone-ink)]">
-                <span
+                <Layers
                   className={[
-                    "h-2 w-2 rounded-full",
-                    row.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-primary)]",
+                    "h-3.5 w-3.5 shrink-0",
+                    row.accent ? "text-[var(--tone-accent-ink)]" : "text-[var(--tone-ink-muted)]",
                   ].join(" ")}
+                  strokeWidth={1.5}
                 />
                 {row.name}
               </span>
@@ -671,30 +679,32 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
                 label={
                   status === "idle"
                     ? isZh
-                      ? "边缘节点待命"
-                      : "Edge standby"
+                      ? "遥测网关待命"
+                      : "Gateway standby"
                     : status === "loading"
                       ? isZh
-                        ? "正在发布 87 项资产..."
-                        : "Deploying 87 items..."
+                        ? "正在同步 46 座场站..."
+                        : "Syncing 46 stations..."
                       : status === "success"
                         ? isZh
-                          ? "全球节点已同步"
-                          : "Synced globally"
+                          ? "场站遥测已同步"
+                          : "Fleet telemetry synced"
                         : isZh
-                          ? "构建校验未通过"
-                          : "Check failed"
+                          ? "固件校验未通过"
+                          : "Checksum failed"
                 }
-                detail={status === "error" ? "1 error" : "24 ms"}
+                detail={status === "error" ? "1 fault" : "37 ms"}
                 expandedContent={
                   <div className="space-y-2 text-[14px] text-[var(--tone-ink-secondary)]">
                     <div className="flex justify-between">
-                      <span>Workers Edge</span>
-                      <span className="font-mono text-[13px] text-[var(--tone-ink)]">312 PoPs</span>
+                      <span>{isZh ? "并网场站" : "Active Sites"}</span>
+                      <span className="tone-tabular text-[13px] font-medium text-[var(--tone-ink)]">
+                        46 / 46
+                      </span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Registry Hash</span>
-                      <span className="font-mono text-[13px] text-[var(--tone-ink)]">b2f78954</span>
+                      <span>{isZh ? "固件校验" : "Firmware Hash"}</span>
+                      <span className="font-mono text-[13px] text-[var(--tone-ink)]">7d3c9b4a</span>
                     </div>
                   </div>
                 }
@@ -1080,11 +1090,14 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
                 className="flex items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-[14px]"
               >
                 <span className="flex items-center gap-2 font-medium text-[var(--tone-ink)]">
-                  <span
+                  <Compass
                     className={[
-                      "h-2 w-2 rounded-full",
-                      card.accent ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-primary)]",
+                      "h-3.5 w-3.5 shrink-0",
+                      card.accent
+                        ? "text-[var(--tone-accent-ink)]"
+                        : "text-[var(--tone-ink-muted)]",
                     ].join(" ")}
+                    strokeWidth={1.5}
                   />
                   {card.title}
                 </span>
@@ -2141,8 +2154,8 @@ export function Example() {
           rounded="none"
           className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-0 border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[14px] font-semibold"
         >
-          <span>{locale === "zh" ? "吸顶导航" : "Tone Studio"}</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-accent)]" />
+          <span>{locale === "zh" ? "桤木电网" : "Alder Grid"}</span>
+          <Activity className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
         </ToneGlass>
       </div>
     ),
@@ -2232,9 +2245,9 @@ export function Example() {
     <ToneDynamicPill
       position="inline"
       status="loading"
-      label="Deploying 87 items..."
-      detail="24 ms"
-      expandedContent={<div className="text-[14px]">312 edge PoPs synced</div>}
+      label="Syncing 46 stations..."
+      detail="37 ms"
+      expandedContent={<div className="text-[14px]">1,482 inverters reporting</div>}
     />
   );
 }`,
@@ -2261,8 +2274,8 @@ export function Example() {
           rounded="pill"
           className="relative z-10 inline-flex items-center gap-2 px-3 py-1.5 text-[14px] font-medium"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--tone-success)]" />
-          <span>{locale === "zh" ? "已同步 · 24ms" : "Synced · 24ms"}</span>
+          <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
+          <span>{locale === "zh" ? "已同步 · 37ms" : "Synced · 37ms"}</span>
         </ToneGlass>
       </div>
     ),

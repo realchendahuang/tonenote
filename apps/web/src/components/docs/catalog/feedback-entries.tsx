@@ -17,8 +17,9 @@ import { ToneStatusView } from "@registry/systems/brands/tone/modules/ui/status-
 import { toneToast, ToneToaster } from "@registry/systems/brands/tone/modules/ui/toaster";
 import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
-import { Inbox } from "lucide-react";
+import { Check, Inbox } from "lucide-react";
 import * as React from "react";
+import { ALDER_BRAND, ALDER_MEMBERS, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function ProgressDemo({ locale }: { locale: Locale }) {
@@ -31,10 +32,10 @@ function ProgressDemo({ locale }: { locale: Locale }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {isZh ? "构建并同步注册表产物" : "Build & sync registry bundle"}
+            {isZh ? "下发逆变器固件至 46 座场站" : "Roll out firmware to 46 stations"}
           </div>
           <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
-            edge-prod · 87 items
+            {ALDER_BRAND.subdomain} · v{ALDER_BRAND.releaseVersion}
           </div>
         </div>
         <ToneBadge tone={done ? "success" : "info"}>
@@ -51,14 +52,16 @@ function ProgressDemo({ locale }: { locale: Locale }) {
         <ToneProgress
           value={Math.min(100, Math.round(value * 1.15))}
           tone="neutral"
-          label={isZh ? "静态类型校验" : "Typecheck"}
+          label={isZh ? "签名与健康核验" : "Signature verification"}
           size="sm"
           showValue
         />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          {value === 100 ? "87 / 87" : `${Math.round((value / 100) * 87)} / 87`}
+        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+          {value === 100
+            ? `${ALDER_METRICS.fleetSyncBatch} / ${ALDER_METRICS.fleetSyncBatch}`
+            : `${Math.round((value / 100) * ALDER_METRICS.fleetSyncBatch)} / ${ALDER_METRICS.fleetSyncBatch}`}
         </span>
         <div className="inline-flex items-center gap-1.5">
           <ToneButton
@@ -147,14 +150,14 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
             <div className="text-[14px] font-medium text-[var(--tone-ink)]">
               {busy
                 ? isZh
-                  ? "正在校验 87 项注册表产物…"
-                  : "Verifying 87 registry items…"
+                  ? "正在校验 46 座场站遥测签名…"
+                  : "Verifying 46 station telemetry checksums…"
                 : isZh
                   ? "队列空闲 · 等待触发"
                   : "Queue idle · Ready"}
             </div>
             <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
-              cloudflare-edge · sha256
+              aldergrid-ingest · sha256
             </div>
           </div>
         </div>
@@ -223,12 +226,15 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[13px] font-semibold text-[var(--tone-ink)] [corner-shape:round]">
-                  LW
+                  SZ
                 </span>
                 <div>
-                  <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Lin Wei</div>
+                  <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                    {isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en}
+                  </div>
                   <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
-                    v2.0.4 · 2m ago
+                    v{ALDER_BRAND.releaseVersion} ·{" "}
+                    {isZh ? ALDER_TIMESTAMPS.todayMorning.zh : ALDER_TIMESTAMPS.todayMorning.en}
                   </div>
                 </div>
               </div>
@@ -236,8 +242,8 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
             </div>
             <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
               {isZh
-                ? "最新版本的页面样式与交互检查已全部完成，可以随时发布。"
-                : "Latest layout and interaction checks passed and are ready to ship."}
+                ? "格尔木 B3 低温充电倍率校准与 PCS 限幅检查已全部通过，可按窗下发。"
+                : "Golmud B3 sub-zero charge curve and PCS limit checks passed for rollout."}
             </p>
           </div>
         )}
@@ -661,8 +667,8 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]">
         <span className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[var(--tone-success)]" />
-          <span className="font-medium text-[var(--tone-ink)]">Settings saved</span>
+          <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
+          <span className="font-medium text-[var(--tone-ink)]">Policy saved</span>
         </span>
         <span className="text-[var(--tone-ink-muted)]">×</span>
       </div>
