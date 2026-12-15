@@ -831,7 +831,7 @@ describe("@tonenote/cli", () => {
       "utf8"
     );
 
-    // 1) Explicit --agent all wires all 4 agents without clobbering existing rules
+    // 1) Explicit --agent all wires all 5 canonical host rule destinations without clobbering existing rules
     const initAll = await execCli(["init", "claude", "--agent", "all", "--cjk", "--json"], {
       fetch: mockFetch,
       cwd,
@@ -847,15 +847,18 @@ describe("@tonenote/cli", () => {
       "claude",
       "antigravity",
       "windsurf",
+      "agents",
     ]);
 
     const cursorFile = path.join(cwd, ".cursor", "rules", "tonenote-claude.mdc");
     const claudeFile = path.join(cwd, "CLAUDE.md");
     const agyFile = path.join(cwd, ".agents", "skills", "tonenote-claude", "SKILL.md");
     const windsurfFile = path.join(cwd, ".windsurfrules");
+    const agentsFile = path.join(cwd, "AGENTS.md");
 
     expect(existsSync(cursorFile)).toBe(true);
     expect(existsSync(agyFile)).toBe(true);
+    expect(existsSync(agentsFile)).toBe(true);
     expect(existsSync(path.join(cwd, ".tonenote", "claude", LOCKFILE_NAME))).toBe(true);
     expect(existsSync(path.join(cwd, ".tonenote", "claude", "examples", "landing.tsx"))).toBe(true);
 
@@ -923,6 +926,37 @@ describe("@tonenote/cli", () => {
     expect(parsedDetected.agents.map((a) => a.agent)).toEqual(["antigravity", "windsurf"]);
     expect(existsSync(path.join(agyCwd, "CLAUDE.md"))).toBe(false);
     expect(existsSync(path.join(agyCwd, ".cursor"))).toBe(false);
+
+    // 6) Unified multi-host targets (codex / cline / roo / opencode) wire AGENTS.md with deduplication & auto-detect
+    const multiHostCwd = await makeTempDir();
+    await mkdir(path.join(multiHostCwd, ".codex"), { recursive: true });
+    await mkdir(path.join(multiHostCwd, ".cline"), { recursive: true });
+    const autoMulti = await execCli(["init", "linear", "--json"], {
+      fetch: mockFetch,
+      cwd: multiHostCwd,
+    });
+    expect(autoMulti.code).toBe(0);
+    const parsedMulti = JSON.parse(autoMulti.stdout) as {
+      agents: Array<{ agent: string; file: string }>;
+    };
+    expect(parsedMulti.agents).toEqual([
+      expect.objectContaining({ agent: "agents", file: "AGENTS.md" }),
+    ]);
+
+    const explicitMulti = await execCli(
+      ["init", "claude", "--agent", "codex,cline,roo,opencode", "--json"],
+      { fetch: mockFetch, cwd: multiHostCwd }
+    );
+    expect(explicitMulti.code).toBe(0);
+    const parsedExplicitMulti = JSON.parse(explicitMulti.stdout) as {
+      agents: Array<{ agent: string; file: string }>;
+    };
+    expect(parsedExplicitMulti.agents).toEqual([
+      expect.objectContaining({ agent: "codex", file: "AGENTS.md" }),
+    ]);
+    expect(await readFile(path.join(multiHostCwd, "AGENTS.md"), "utf8")).toContain(
+      ".tonenote/claude/SKILL.md"
+    );
   });
 
   it("upsertMarkerBlock preserves surrounding text and rejects malformed markers", () => {
@@ -1343,6 +1377,35 @@ describe("@tonenote/cli", () => {
     expect(syncCjk.code).toBe(0);
     expect(skillCalls.every((url) => !url.includes("?cjk=1"))).toBe(true);
     expect(JSON.parse(syncCjk.stdout).statuses.packSkill).toBe("not-modified");
+
+    // 6) Global skill install links ALL detected unified host roots (Codex, Antigravity config, Windsurf, Cline, Roo, OpenCode)
+    const multiHome = await makeTempDir();
+    const multiCache = path.join(multiHome, ".cache", "tone-ui");
+    const expectedRoots = [
+      ".claude",
+      ".cursor",
+      ".codex",
+      ".gemini/antigravity",
+      ".gemini/config",
+      ".codeium/windsurf",
+      ".cline",
+      ".roo",
+      ".config/opencode",
+    ];
+    for (const rel of expectedRoots) {
+      await mkdir(path.join(multiHome, ...rel.split("/")), { recursive: true });
+    }
+    const multiInstall = await execCli(["skill", "install", "--global", "--json"], {
+      fetch: skillMockFetch,
+      cwd,
+      homeDir: multiHome,
+      cacheDir: multiCache,
+    });
+    expect(multiInstall.code).toBe(0);
+    const multiJson = JSON.parse(multiInstall.stdout) as { linkedPaths: string[] };
+    expect(multiJson.linkedPaths).toEqual(
+      expectedRoots.map((rel) => path.join(multiHome, ...rel.split("/"), "skills", "tone-ui"))
+    );
   });
 
   it("auto-detects host framework and supports --framework vue / svelte / vanilla in `tonenote add`", async () => {

@@ -22,7 +22,19 @@ export type ThemeClusterId =
   | "art-pop"
   | "calm-organic";
 
-export type AgentTarget = "cursor" | "claude" | "antigravity" | "windsurf";
+export type AgentTarget =
+  | "agents"
+  | "cursor"
+  | "claude"
+  | "codex"
+  | "antigravity"
+  | "windsurf"
+  | "cline"
+  | "roo"
+  | "opencode";
+
+export type InitAgentTarget = AgentTarget | "auto" | "all";
+export type InitAgentDestination = "agents" | "cursor" | "claude" | "windsurf";
 
 export type DetectedCodingAgentName =
   | "claude-code"
@@ -30,7 +42,10 @@ export type DetectedCodingAgentName =
   | "cursor"
   | "windsurf"
   | "cline"
+  | "roo"
+  | "opencode"
   | "antigravity"
+  | "deepseek-harness"
   | "pi-agent"
   | "ci"
   | "non-tty"
@@ -232,6 +247,8 @@ export interface ParsedCliOptions {
   scenesExplicit: boolean;
   agent?: string;
   agentExplicit: boolean;
+  target?: string;
+  targetExplicit: boolean;
   framework?: string;
   frameworkExplicit: boolean;
   global: boolean;
@@ -265,6 +282,8 @@ export declare const VALID_CLUSTERS: Set<string>;
 export declare const VALID_FORMATS: Set<string>;
 export declare const VALID_FRAMEWORKS: Set<string>;
 export declare const VALID_AGENTS: Set<string>;
+export declare const INIT_HOST_TARGETS: readonly InitAgentTarget[];
+export declare const GLOBAL_SKILL_HOST_ROOTS: readonly string[];
 export declare const ALL_AGENT_TARGETS: readonly AgentTarget[];
 export declare const DEFAULT_AGENT_FALLBACK: readonly AgentTarget[];
 export declare const LOCKFILE_NAME: string;

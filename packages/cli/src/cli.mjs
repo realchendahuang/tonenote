@@ -22,6 +22,8 @@ export const DEFAULT_FETCH_TIMEOUT_MS = 15_000;
 /**
  * @typedef {import("./cli.d.mts").PullFormat} PullFormat
  * @typedef {import("./cli.d.mts").AgentTarget} AgentTarget
+ * @typedef {import("./cli.d.mts").InitAgentTarget} InitAgentTarget
+ * @typedef {import("./cli.d.mts").InitAgentDestination} InitAgentDestination
  * @typedef {import("./cli.d.mts").ToneNoteLockfile} ToneNoteLockfile
  * @typedef {import("./cli.d.mts").CliRuntime} CliRuntime
  * @typedef {import("./cli.d.mts").ParsedCliOptions} ParsedCliOptions
@@ -99,9 +101,43 @@ export const VALID_FORMATS = new Set([
   "native",
 ]);
 export const VALID_FRAMEWORKS = new Set(["auto", "react", "vue", "svelte", "vanilla", "html"]);
-export const VALID_AGENTS = new Set(["cursor", "claude", "antigravity", "windsurf", "all"]);
 
-export const ALL_AGENT_TARGETS = ["cursor", "claude", "antigravity", "windsurf"];
+/** @type {readonly InitAgentTarget[]} */
+export const INIT_HOST_TARGETS = [
+  "agents",
+  "claude",
+  "cursor",
+  "codex",
+  "antigravity",
+  "windsurf",
+  "cline",
+  "roo",
+  "opencode",
+  "auto",
+  "all",
+];
+
+/** @type {Set<string>} */
+export const VALID_AGENTS = new Set(INIT_HOST_TARGETS);
+
+/** @type {readonly string[]} */
+export const GLOBAL_SKILL_HOST_ROOTS = [
+  ".claude",
+  ".cursor",
+  ".codex",
+  ".gemini/antigravity",
+  ".gemini/config",
+  ".codeium/windsurf",
+  ".windsurf",
+  ".cline",
+  ".roo",
+  ".config/opencode",
+  ".opencode",
+];
+
+/** @type {readonly AgentTarget[]} */
+export const ALL_AGENT_TARGETS = ["cursor", "claude", "antigravity", "windsurf", "agents"];
+/** @type {readonly AgentTarget[]} */
 export const DEFAULT_AGENT_FALLBACK = ["cursor", "claude"];
 
 export const LOCKFILE_NAME = ".tonenote-lock.json";
@@ -122,8 +158,13 @@ const CODING_AGENT_ENV_SIGNALS = [
   { envKey: "CURSOR_AGENT", agent: "cursor" },
   { envKey: "WINDSURF", agent: "windsurf" },
   { envKey: "CLINE", agent: "cline" },
+  { envKey: "ROO_CODE", agent: "roo" },
+  { envKey: "ROO", agent: "roo" },
+  { envKey: "OPENCODE", agent: "opencode" },
   { envKey: "ANTIGRAVITY", agent: "antigravity" },
   { envKey: "AGY_AGENT", agent: "antigravity" },
+  { envKey: "DEEPSEEK_HARNESS", agent: "deepseek-harness" },
+  { envKey: "DSH_AGENT", agent: "deepseek-harness" },
   { envKey: "PI_AGENT", agent: "pi-agent" },
 ];
 
@@ -564,7 +605,7 @@ Commands:
   skill <install|sync|status>    Install or live-sync the global Tone UI Agent Skill (SSOT: website)
   pull <slug> [options]          Pull a context pack, scenes, or native/web token preset
   init <slug> [options]          Pull a pack and idempotently wire AI coding agent rules
-  init-agent [options]           Idempotently inject Tone UI & GenUI guide into AGENTS.md
+  init-agent [options]           Idempotently inject Tone UI & GenUI guide into host rule files
   genui <prompt|validate> [...]  Offline GenUI prompt compiler & Spec/JSONL/Markdown validator
   status [slug] [options]        Check tracked .tonenote packs against live content hashes
   update [slug] [options]        Re-pull one or all tracked packs using their lockfile settings
@@ -584,8 +625,8 @@ Examples:
   tonenote skill install --global
   tonenote skill sync --cjk
   tonenote skill status
-  tonenote init tone --agent cursor,claude --cjk
-  tonenote init-agent --file AGENTS.md --lang zh
+  tonenote init tone --agent cursor,claude,codex --cjk
+  tonenote init-agent --target auto --lang zh
   tonenote genui prompt --groups layout,input --format compact
   tonenote genui validate ./spec.json --repair-prompt
   tonenote pull tone --format core --cjk
@@ -593,9 +634,9 @@ Examples:
   tonenote status
   tonenote update
 
-Live-Sync Skill CLI (Offline Audit & Progressive Disclosure):
-  Offline compliance audit (audit, scan, fix, verify, theme) and progressive
-  disclosure (start, lite, api, recipe, docs) live in the Live-Sync Skill CLI
+Live-Sync Skill CLI (Offline Audit, Zero-Playwright CDP Verify & Comparator):
+  Offline compliance audit (audit, scan, fix, verify [--motion], compare, check-update, theme)
+  and progressive disclosure (start, lite, api, recipe, guide) live in the Live-Sync Skill CLI
   tone.mjs installed by "tonenote skill install --global":
     node ~/.agents/skills/tone-ui/scripts/tone.mjs --help
 `;
@@ -634,11 +675,13 @@ Examples:
 Install, live-sync (via HTTP ETag), or inspect the global Tone UI Agent Skill whose
 single source of truth lives on ${DEFAULT_ORIGIN}.
 After install, run the synced scripts/tone.mjs CLI for offline compliance audit
-(audit, scan, fix, verify, theme) and progressive disclosure (start, lite, api, recipe).
+(audit, scan, fix, verify [--motion], compare, check-update, theme) and progressive
+disclosure (start, lite, api, recipe, guide).
 
 Subcommands:
-  install                        Install ~/.agents/skills/tone-ui (and link detected Claude/Cursor/Codex/Antigravity roots)
-  sync                           Incrementally sync cached rules/docs & self-update skill files via ETag
+  install                        Install ~/.agents/skills/tone-ui and link detected host roots
+                                 (Claude Code / Cursor / Codex / Antigravity / Windsurf / Cline / Roo / OpenCode)
+  sync                           Incrementally sync cached rules/docs & update skill files via ETag
   status                         Compare local synced contentHash against live /.well-known/skills/index.json
 
 Options:
@@ -725,7 +768,8 @@ Pull a ToneNote pack into .tonenote/<slug>/ and idempotently wire AI coding agen
 using marker blocks (never clobbering existing user rules).
 
 Options:
-  --agent <targets>              Agent targets: cursor | claude | antigravity | windsurf | all
+  --agent <targets>              Agent targets: agents | claude | cursor | codex | antigravity |
+                                 windsurf | cline | roo | opencode | auto | all
                                  (comma-separated allowed; default: auto-detect or cursor,claude)
   --dir <path>                   Pack destination directory (default: .tonenote/<slug>)
   --cjk                          Enable CJK mixed typography guardrails in generated agent rules
@@ -754,11 +798,14 @@ Options:
     return `Usage: tonenote init-agent [options]
 
 Idempotently inject or update a concise Tone UI & GenUI guide inside AGENTS.md
-(or another target file) using <!-- tone-ui:start --> ... <!-- tone-ui:end --> markers.
+or detected AI coding host rule files using <!-- tone-ui:start --> ... <!-- tone-ui:end --> markers.
 All content outside the marker block is preserved untouched. Zero network calls required.
 
 Options:
-  --file <path>                  Target file path (default: AGENTS.md)
+  --file <path>                  Single target file path (default: AGENTS.md; mutually exclusive with --target)
+  --target <targets>             Host targets aligned with tone.mjs init:
+                                 agents | claude | cursor | codex | antigravity | windsurf |
+                                 cline | roo | opencode | auto | all (comma-separated allowed)
   --lang <zh|en>                 Guide language: zh | en (default: en)
   --dry-run                      Print resulting file content without writing to disk
   --json                         Output machine-readable JSON summary
@@ -767,6 +814,8 @@ Options:
 Examples:
   tonenote init-agent
   tonenote init-agent --file AGENTS.md --lang zh
+  tonenote init-agent --target auto --lang zh
+  tonenote init-agent --target all --dry-run
   tonenote init-agent --file CLAUDE.md --dry-run
 `;
   }
@@ -861,6 +910,7 @@ const VALUE_FLAGS = new Set([
   "--format",
   "--scenes",
   "--agent",
+  "--target",
   "--framework",
 ]);
 const BOOLEAN_FLAGS = new Set([
@@ -906,6 +956,8 @@ export function parseArgs(argv) {
     scenesExplicit: false,
     agent: undefined,
     agentExplicit: false,
+    target: undefined,
+    targetExplicit: false,
     framework: undefined,
     frameworkExplicit: false,
     global: false,
@@ -1014,6 +1066,9 @@ export function parseArgs(argv) {
       } else if (flag === "--agent") {
         options.agent = value.trim().toLowerCase();
         options.agentExplicit = true;
+      } else if (flag === "--target") {
+        options.target = value.trim().toLowerCase();
+        options.targetExplicit = true;
       } else if (flag === "--framework") {
         const fw = value.trim().toLowerCase();
         if (!VALID_FRAMEWORKS.has(fw)) {
@@ -2350,34 +2405,9 @@ export function upsertMarkerBlock(existingContent, innerBlock, options = {}) {
 
 /**
  * @param {string} cwd
- * @param {string | null | undefined} rawAgent
- * @param {boolean} explicit
  * @returns {Promise<AgentTarget[]>}
  */
-async function resolveAgentTargets(cwd, rawAgent, explicit) {
-  if (explicit) {
-    const tokens = (rawAgent ?? "")
-      .split(",")
-      .map((item) => item.trim().toLowerCase())
-      .filter(Boolean);
-    if (tokens.length === 0) {
-      throw new CliUsageError(
-        "Flag --agent requires one or more targets: cursor, claude, antigravity, windsurf, all."
-      );
-    }
-    for (const token of tokens) {
-      if (!VALID_AGENTS.has(token)) {
-        throw new CliUsageError(
-          `Invalid --agent "${token}". Expected one of: cursor, claude, antigravity, windsurf, all.`
-        );
-      }
-    }
-    if (tokens.includes("all")) {
-      return /** @type {AgentTarget[]} */ ([...ALL_AGENT_TARGETS]);
-    }
-    return /** @type {AgentTarget[]} */ ([...new Set(tokens)]);
-  }
-
+async function detectProjectAgentTargets(cwd) {
   /** @type {AgentTarget[]} */
   const detected = [];
   if (await pathExists(path.join(cwd, ".cursor"))) {
@@ -2401,10 +2431,82 @@ async function resolveAgentTargets(cwd, rawAgent, explicit) {
   ) {
     detected.push("windsurf");
   }
+  if (
+    (await pathExists(path.join(cwd, "AGENTS.md"))) ||
+    (await pathExists(path.join(cwd, ".codex"))) ||
+    (await pathExists(path.join(cwd, ".cline"))) ||
+    (await pathExists(path.join(cwd, ".roo"))) ||
+    (await pathExists(path.join(cwd, ".opencode")))
+  ) {
+    detected.push("agents");
+  }
 
   return detected.length > 0
     ? detected
     : /** @type {AgentTarget[]} */ ([...DEFAULT_AGENT_FALLBACK]);
+}
+
+/**
+ * @param {string} cwd
+ * @param {string | null | undefined} rawAgent
+ * @param {boolean} explicit
+ * @returns {Promise<AgentTarget[]>}
+ */
+async function resolveAgentTargets(cwd, rawAgent, explicit) {
+  if (explicit) {
+    const tokens = (rawAgent ?? "")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+    if (tokens.length === 0) {
+      throw new CliUsageError(
+        `Flag --agent requires one or more targets: ${INIT_HOST_TARGETS.join(", ")}.`
+      );
+    }
+    for (const token of tokens) {
+      if (!VALID_AGENTS.has(token)) {
+        throw new CliUsageError(
+          `Invalid --agent "${token}". Expected one of: ${INIT_HOST_TARGETS.join(", ")}.`
+        );
+      }
+    }
+    if (tokens.includes("all")) {
+      return /** @type {AgentTarget[]} */ ([...ALL_AGENT_TARGETS]);
+    }
+
+    /** @type {AgentTarget[]} */
+    const resolved = [];
+    const seenPaths = new Set();
+    const pushTarget = (/** @type {AgentTarget} */ target) => {
+      const targetFile =
+        target === "cursor"
+          ? "cursor"
+          : target === "claude"
+            ? "claude"
+            : target === "antigravity"
+              ? "antigravity"
+              : target === "windsurf"
+                ? "windsurf"
+                : "AGENTS.md";
+      if (!seenPaths.has(targetFile)) {
+        seenPaths.add(targetFile);
+        resolved.push(target);
+      }
+    };
+
+    for (const token of tokens) {
+      if (token === "auto") {
+        for (const detected of await detectProjectAgentTargets(cwd)) {
+          pushTarget(detected);
+        }
+      } else {
+        pushTarget(/** @type {AgentTarget} */ (token));
+      }
+    }
+    return resolved;
+  }
+
+  return await detectProjectAgentTargets(cwd);
 }
 
 /**
@@ -2514,6 +2616,18 @@ function getAgentFileSpec(agent, slug, displayName, packRelDir) {
   if (agent === "windsurf") {
     return {
       relPath: ".windsurfrules",
+      defaultHeader: "",
+    };
+  }
+  if (
+    agent === "agents" ||
+    agent === "codex" ||
+    agent === "cline" ||
+    agent === "roo" ||
+    agent === "opencode"
+  ) {
+    return {
+      relPath: "AGENTS.md",
       defaultHeader: "",
     };
   }
@@ -3077,9 +3191,17 @@ function resolveSkillCacheDir(homeDir, overrideCacheDir) {
   if (overrideCacheDir && overrideCacheDir.trim()) {
     return path.resolve(overrideCacheDir.trim());
   }
-  const xdg = process.env.XDG_CACHE_HOME;
-  if (xdg && xdg.trim() && homeDir === os.homedir()) {
-    return path.join(xdg.trim(), LIVE_SKILL_NAME);
+  if (homeDir === os.homedir()) {
+    if (process.platform === "win32") {
+      const localAppData = process.env.LOCALAPPDATA?.trim();
+      if (localAppData) {
+        return path.join(localAppData, LIVE_SKILL_NAME);
+      }
+    }
+    const xdg = process.env.XDG_CACHE_HOME?.trim();
+    if (xdg) {
+      return path.join(xdg, LIVE_SKILL_NAME);
+    }
   }
   return path.join(homeDir, ".cache", LIVE_SKILL_NAME);
 }
@@ -3203,12 +3325,7 @@ async function syncSkillArtifact({
  * @returns {Promise<string[]>}
  */
 async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
-  const agentRoots = [
-    path.join(homeDir, ".claude"),
-    path.join(homeDir, ".cursor"),
-    path.join(homeDir, ".codex"),
-    path.join(homeDir, ".gemini", "antigravity"),
-  ];
+  const agentRoots = GLOBAL_SKILL_HOST_ROOTS.map((rel) => path.join(homeDir, ...rel.split("/")));
   /** @type {string[]} */
   const linked = [];
   for (const agentRoot of agentRoots) {
@@ -3465,7 +3582,7 @@ export function buildToneUiAgentGuide(lang = "en") {
       "- **仅使用语义 Token**：样式必须消费 `--tone-*` CSS 变量，严禁硬编码 `#hex` / `rgb()` / Tailwind 原始色板，严禁 `transition-all`。",
       "- **极性隔离**：`--tone-ink-on-primary` 与 `--tone-bevel-primary` 仅用于 `--tone-primary` 反相主表面；彩色语义表面（`accent`/`danger`/`success`/`warning`/`info`/`ai`）统一使用 `--tone-ink-on-accent` / `--tone-bevel-solid`。",
       "- **架构边界**：零 `@radix-ui/*`（React 19 统一基于 `@base-ui/react`），禁止在普通布局卡片上施加液态玻璃模糊（仅浮层 Overlay 可用）。",
-      "- **离线合规审计**：可通过 `tonenote skill install --global` 安装全局技能并用 `tone.mjs audit` 离线校验 `TONE-001`–`TONE-024`。",
+      "- **离线合规与真机验收**：可通过 `npx skills add https://tonenote.chendahuang.com` 或 `tonenote skill install --global` 安装全局技能，运行 `tone.mjs audit` 离线校验 `TONE-001`–`TONE-024`，并用零 Playwright 原生 CDP `tone.mjs verify [--motion]` 与离线 `tone.mjs compare` 完成视觉与动效复核（`tone.mjs check-update` 安全只读检查更新）。",
       "",
       "### 2. Tone GenUI（受限生成式 UI）契约",
       "- **标准协议**：使用扁平元素表 `{ root, elements, state }` 或 RFC 6902 JSONL 补丁流（对话混排时包裹在 ```` ```tone-ui ```` 围栏中）；省略空 `children`，数据与图表一律采用内联数组 props（`columns`/`rows`/`data`/`series`/`items`）。",
@@ -3483,7 +3600,7 @@ export function buildToneUiAgentGuide(lang = "en") {
     "- **Semantic tokens only**: Consume `--tone-*` tokens exclusively. Never hardcode `#hex` / `rgb()` / raw Tailwind palette scales, and never use `transition-all`.",
     "- **Polarity discipline**: Pair `--tone-ink-on-primary` / `--tone-bevel-primary` only with inverting `--tone-primary`; use `--tone-ink-on-accent` / `--tone-bevel-solid` on non-inverting colored surfaces (`accent`, `danger`, `success`, `warning`, `info`, `ai`).",
     "- **Architecture boundaries**: Zero `@radix-ui/*` (React 19 uses `@base-ui/react`), zero runtime CSS-in-JS, and never apply liquid glass blur to ordinary layout cards (overlay-only).",
-    "- **Offline compliance**: Run `tonenote skill install --global` and audit with `tone.mjs audit` against `TONE-001`–`TONE-024`.",
+    "- **Offline compliance & real-browser verify**: Install the global skill via `npx skills add https://tonenote.chendahuang.com` or `tonenote skill install --global`, audit `TONE-001`–`TONE-024` offline via `tone.mjs audit`, run zero-Playwright native CDP `tone.mjs verify [--motion]` + offline `tone.mjs compare`, and check updates read-only via `tone.mjs check-update`.",
     "",
     "### 2. Tone GenUI (Constrained Generative UI) Contract",
     "- **Standard protocol**: Emit a flat element map `{ root, elements, state }` or RFC 6902 JSONL patch stream (wrapped in a ```` ```tone-ui ```` fence in chat mode); omit empty `children` and pass data/chart arrays inline via props (`columns`, `rows`, `data`, `series`, `items`).",
@@ -3495,22 +3612,263 @@ export function buildToneUiAgentGuide(lang = "en") {
 }
 
 /**
+ * @param {string} cwd
+ * @param {string} homeDir
+ * @returns {Promise<InitAgentDestination[]>}
+ */
+async function detectAutoInitAgentDestinations(cwd, homeDir) {
+  /** @type {Set<InitAgentDestination>} */
+  const detected = new Set();
+
+  /** @type {Array<{ dest: InitAgentDestination; paths: string[] }>} */
+  const checks = [
+    {
+      dest: "cursor",
+      paths: [path.join(cwd, ".cursor"), path.join(homeDir, ".cursor")],
+    },
+    {
+      dest: "claude",
+      paths: [
+        path.join(cwd, ".claude"),
+        path.join(cwd, "CLAUDE.md"),
+        path.join(homeDir, ".claude"),
+      ],
+    },
+    {
+      dest: "windsurf",
+      paths: [
+        path.join(cwd, ".windsurf"),
+        path.join(cwd, ".windsurfrules"),
+        path.join(homeDir, ".codeium", "windsurf"),
+        path.join(homeDir, ".windsurf"),
+      ],
+    },
+    {
+      dest: "agents",
+      paths: [
+        path.join(cwd, "AGENTS.md"),
+        path.join(cwd, ".agents"),
+        path.join(cwd, ".codex"),
+        path.join(cwd, ".cline"),
+        path.join(cwd, ".roo"),
+        path.join(cwd, ".opencode"),
+        path.join(homeDir, ".agents"),
+        path.join(homeDir, ".codex"),
+        path.join(homeDir, ".gemini", "antigravity"),
+        path.join(homeDir, ".gemini", "config"),
+        path.join(homeDir, ".cline"),
+        path.join(homeDir, ".roo"),
+        path.join(homeDir, ".config", "opencode"),
+        path.join(homeDir, ".opencode"),
+      ],
+    },
+  ];
+
+  for (const item of checks) {
+    for (const candidate of item.paths) {
+      if (await pathExists(candidate)) {
+        detected.add(item.dest);
+        break;
+      }
+    }
+  }
+
+  if (detected.size === 0) {
+    detected.add("agents");
+  }
+  /** @type {InitAgentDestination[]} */
+  const order = ["agents", "cursor", "claude", "windsurf"];
+  return order.filter((d) => detected.has(d));
+}
+
+/**
+ * @param {string} rawTarget
+ * @param {string} cwd
+ * @param {string} homeDir
+ * @returns {Promise<InitAgentDestination[]>}
+ */
+async function resolveInitAgentDestinations(rawTarget, cwd, homeDir) {
+  const tokens = rawTarget
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) {
+    throw new CliUsageError(
+      `Flag --target requires one or more targets: ${INIT_HOST_TARGETS.join(", ")}.`
+    );
+  }
+
+  /** @type {Set<InitAgentDestination>} */
+  const destinations = new Set();
+  for (const token of tokens) {
+    if (!VALID_AGENTS.has(token)) {
+      throw new CliUsageError(
+        `Invalid --target "${token}". Expected one of: ${INIT_HOST_TARGETS.join(", ")}.`
+      );
+    }
+    if (token === "all") {
+      destinations.add("agents");
+      destinations.add("cursor");
+      destinations.add("claude");
+      destinations.add("windsurf");
+    } else if (token === "auto") {
+      for (const d of await detectAutoInitAgentDestinations(cwd, homeDir)) {
+        destinations.add(d);
+      }
+    } else if (token === "cursor" || token === "claude" || token === "windsurf") {
+      destinations.add(token);
+    } else {
+      // agents, codex, antigravity, cline, roo, opencode -> standardized AGENTS.md
+      destinations.add("agents");
+    }
+  }
+
+  /** @type {InitAgentDestination[]} */
+  const order = ["agents", "cursor", "claude", "windsurf"];
+  return order.filter((d) => destinations.has(d));
+}
+
+/**
+ * @param {InitAgentDestination} dest
+ * @returns {{ relPath: string; defaultHeader: string }}
+ */
+function getInitAgentDestinationSpec(dest) {
+  if (dest === "cursor") {
+    return {
+      relPath: ".cursor/rules/tone-ui.mdc",
+      defaultHeader: [
+        "---",
+        'description: "Enforce Tone UI semantic tokens, zero AI-slop microcopy, and Tone GenUI guardrails"',
+        'globs: ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.html", "**/*.css"]',
+        "alwaysApply: true",
+        "---",
+      ].join("\n"),
+    };
+  }
+  if (dest === "claude") {
+    return { relPath: ".claude/rules/tone-ui.md", defaultHeader: "" };
+  }
+  if (dest === "windsurf") {
+    return { relPath: ".windsurf/rules/tone-ui.md", defaultHeader: "" };
+  }
+  return { relPath: "AGENTS.md", defaultHeader: "" };
+}
+
+/**
  * @param {{
  *   options: ParsedCliOptions;
  *   cwd: string;
+ *   homeDir: string;
  *   stdout: (text: string) => void;
  *   stderr: (text: string) => void;
  *   agentEnv: CodingAgentDetection;
  * }} ctx
  * @returns {Promise<number>}
  */
-async function handleInitAgent({ options, cwd, stdout, stderr, agentEnv }) {
+async function handleInitAgent({ options, cwd, homeDir, stdout, stderr, agentEnv }) {
   const rawLang = options.lang ?? "en";
   if (rawLang !== "zh" && rawLang !== "en") {
     throw new CliUsageError(`Invalid --lang "${rawLang}". Expected "zh" or "en".`);
   }
   /** @type {InitAgentLang} */
   const lang = rawLang;
+
+  if (options.targetExplicit && options.file) {
+    throw new CliUsageError("Flags --file and --target cannot be combined in init-agent.");
+  }
+
+  const innerBlock = buildToneUiAgentGuide(lang);
+
+  if (options.targetExplicit) {
+    const rawTarget = options.target ?? "agents";
+    const resolvedHome = path.resolve(homeDir);
+    const destinations = await resolveInitAgentDestinations(rawTarget, cwd, resolvedHome);
+    /** @type {Array<{ destination: InitAgentDestination; file: string; path: string; action: "created" | "updated" | "unchanged"; written: boolean; content?: string }>} */
+    const results = [];
+
+    for (const dest of destinations) {
+      const spec = getInitAgentDestinationSpec(dest);
+      const fullPath = path.resolve(cwd, spec.relPath);
+      /** @type {string | null} */
+      let existing = null;
+      try {
+        const info = await stat(fullPath);
+        if (info.isDirectory()) {
+          throw new CliUsageError(`Target path "${spec.relPath}" is a directory, not a file.`);
+        }
+        existing = await readFile(fullPath, "utf8");
+      } catch (error) {
+        if (error instanceof CliUsageError) throw error;
+        if (!(error && typeof error === "object" && "code" in error && error.code === "ENOENT")) {
+          throw error;
+        }
+      }
+
+      const nextContent = upsertMarkerBlock(existing, innerBlock, {
+        defaultHeader: spec.defaultHeader,
+        fileLabel: spec.relPath,
+        markerStart: TONE_UI_MARKER_START,
+        markerEnd: TONE_UI_MARKER_END,
+      });
+      /** @type {"created" | "updated" | "unchanged"} */
+      const action =
+        existing === null ? "created" : existing === nextContent ? "unchanged" : "updated";
+      const written = !options.dryRun && action !== "unchanged";
+
+      if (written) {
+        await atomicWriteUtf8(fullPath, nextContent);
+      }
+
+      results.push({
+        destination: dest,
+        file: spec.relPath,
+        path: fullPath,
+        action,
+        written,
+        ...(options.dryRun ? { content: nextContent } : {}),
+      });
+    }
+
+    if (options.json) {
+      stdout(
+        `${JSON.stringify(
+          {
+            target: rawTarget,
+            destinations,
+            lang,
+            dryRun: options.dryRun,
+            files: results,
+            markers: {
+              start: TONE_UI_MARKER_START,
+              end: TONE_UI_MARKER_END,
+            },
+            detectedAgent: agentEnv.agent,
+            nonInteractive: agentEnv.nonInteractive,
+          },
+          null,
+          2
+        )}\n`
+      );
+      return 0;
+    }
+
+    if (options.dryRun) {
+      for (const item of results) {
+        stdout(`=== ${item.file} (${item.action}) ===\n${item.content ?? ""}\n`);
+      }
+      stderr(
+        `[dry-run] Would sync ${results.length} host rule file(s) (target=${rawTarget}, lang=${lang}, no files written).\n`
+      );
+      return 0;
+    }
+
+    for (const item of results) {
+      stdout(
+        `✓ ${item.file} (${item.action}, lang=${lang}) — Tone UI & GenUI guide synced [${TONE_UI_MARKER_START} ... ${TONE_UI_MARKER_END}]\n`
+      );
+    }
+    return 0;
+  }
 
   const rawFile = options.file ?? "AGENTS.md";
   if (!rawFile.trim() || rawFile.includes("\0")) {
@@ -3536,7 +3894,6 @@ async function handleInitAgent({ options, cwd, stdout, stderr, agentEnv }) {
     }
   }
 
-  const innerBlock = buildToneUiAgentGuide(lang);
   const nextContent = upsertMarkerBlock(existing, innerBlock, {
     fileLabel: displayFile,
     markerStart: TONE_UI_MARKER_START,
@@ -6216,7 +6573,7 @@ export async function runCli(argv, runtime = {}) {
       return await handleInit({ args, options, fetchFn, cwd, stdout, timeoutMs });
     }
     if (command === "init-agent") {
-      return await handleInitAgent({ options, cwd, stdout, stderr, agentEnv });
+      return await handleInitAgent({ options, cwd, homeDir, stdout, stderr, agentEnv });
     }
     if (command === "genui") {
       return await handleGenUi({

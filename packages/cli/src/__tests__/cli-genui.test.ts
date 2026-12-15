@@ -32,6 +32,7 @@ async function execCli(
   options: {
     fetch?: typeof globalThis.fetch;
     cwd?: string;
+    homeDir?: string;
     stdin?: string | (() => Promise<string>);
     env?: Readonly<Record<string, string | undefined>>;
     isTTY?: boolean;
@@ -42,6 +43,7 @@ async function execCli(
   const code = await runCli(argv, {
     fetch: options.fetch ?? NEVER_FETCH,
     cwd: options.cwd,
+    homeDir: options.homeDir,
     stdin: options.stdin,
     env: options.env ?? {},
     isTTY: options.isTTY ?? true,
@@ -92,8 +94,13 @@ describe("@tonenote/cli Wave 1 enhancements (detectCodingAgent, init-agent, genu
         ["CURSOR_AGENT", "cursor"],
         ["WINDSURF", "windsurf"],
         ["CLINE", "cline"],
+        ["ROO_CODE", "roo"],
+        ["ROO", "roo"],
+        ["OPENCODE", "opencode"],
         ["ANTIGRAVITY", "antigravity"],
         ["AGY_AGENT", "antigravity"],
+        ["DEEPSEEK_HARNESS", "deepseek-harness"],
+        ["DSH_AGENT", "deepseek-harness"],
         ["PI_AGENT", "pi-agent"],
       ];
 
@@ -230,6 +237,92 @@ describe("@tonenote/cli Wave 1 enhancements (detectCodingAgent, init-agent, genu
       const malformed = await execCli(["init-agent"], { cwd });
       expect(malformed.code).toBe(1);
       expect(malformed.stderr).toContain("Malformed ToneNote marker block");
+    });
+
+    it("supports unified multi-host --target (auto / all / codex / windsurf / cline / roo / opencode / antigravity) aligned with tone.mjs init", async () => {
+      const cwd = await makeTempDir();
+      const homeDir = await makeTempDir();
+
+      // 1) --target all wires all 4 canonical rule files idempotently
+      const allRes = await execCli(["init-agent", "--target", "all", "--lang", "zh", "--json"], {
+        cwd,
+        homeDir,
+      });
+      expect(allRes.code).toBe(0);
+      const allJson = JSON.parse(allRes.stdout) as {
+        target: string;
+        destinations: string[];
+        files: Array<{ destination: string; file: string; action: string; written: boolean }>;
+      };
+      expect(allJson.destinations).toEqual(["agents", "cursor", "claude", "windsurf"]);
+      expect(allJson.files.map((f) => f.file)).toEqual([
+        "AGENTS.md",
+        ".cursor/rules/tone-ui.mdc",
+        ".claude/rules/tone-ui.md",
+        ".windsurf/rules/tone-ui.md",
+      ]);
+      expect(allJson.files.every((f) => f.action === "created" && f.written)).toBe(true);
+      const cursorRule = await readFile(path.join(cwd, ".cursor", "rules", "tone-ui.mdc"), "utf8");
+      expect(cursorRule).toContain("alwaysApply: true");
+      expect(cursorRule).toContain(TONE_UI_MARKER_START);
+      expect(cursorRule).toContain("tone.mjs verify");
+
+      // Re-running --target all is 100% idempotent
+      const allAgain = await execCli(["init-agent", "--target", "all", "--lang", "zh", "--json"], {
+        cwd,
+        homeDir,
+      });
+      expect(allAgain.code).toBe(0);
+      expect(
+        (JSON.parse(allAgain.stdout) as { files: Array<{ action: string }> }).files.every(
+          (f) => f.action === "unchanged"
+        )
+      ).toBe(true);
+
+      // 2) --target auto detects Windsurf, Claude, Antigravity/Codex/Cline/Roo/OpenCode across cwd and homeDir
+      const autoCwd = await makeTempDir();
+      const autoHome = await makeTempDir();
+      await mkdir(path.join(autoCwd, ".windsurf"), { recursive: true });
+      await mkdir(path.join(autoHome, ".gemini", "config"), { recursive: true });
+      await mkdir(path.join(autoHome, ".claude"), { recursive: true });
+      const autoRes = await execCli(["init-agent", "--target", "auto", "--dry-run", "--json"], {
+        cwd: autoCwd,
+        homeDir: autoHome,
+      });
+      expect(autoRes.code).toBe(0);
+      const autoJson = JSON.parse(autoRes.stdout) as {
+        destinations: string[];
+        files: Array<{ file: string; written: boolean; content?: string }>;
+      };
+      expect(autoJson.destinations).toEqual(["agents", "claude", "windsurf"]);
+      expect(autoJson.files.every((f) => !f.written && typeof f.content === "string")).toBe(true);
+      expect(existsSync(path.join(autoCwd, "AGENTS.md"))).toBe(false);
+
+      // 3) --target codex,cline,roo,opencode,antigravity deduplicates cleanly to AGENTS.md
+      const aliasesRes = await execCli(
+        ["init-agent", "--target", "codex,cline,roo,opencode,antigravity", "--json"],
+        { cwd: autoCwd, homeDir: autoHome }
+      );
+      expect(aliasesRes.code).toBe(0);
+      const aliasesJson = JSON.parse(aliasesRes.stdout) as {
+        destinations: string[];
+        files: Array<{ file: string; action: string }>;
+      };
+      expect(aliasesJson.destinations).toEqual(["agents"]);
+      expect(aliasesJson.files).toEqual([
+        expect.objectContaining({ file: "AGENTS.md", action: "created" }),
+      ]);
+
+      // 4) Rejects invalid --target and combining --file with --target
+      const badTarget = await execCli(["init-agent", "--target", "notepad"], { cwd: autoCwd });
+      expect(badTarget.code).toBe(1);
+      expect(badTarget.stderr).toContain('Invalid --target "notepad"');
+
+      const conflict = await execCli(["init-agent", "--file", "CLAUDE.md", "--target", "all"], {
+        cwd: autoCwd,
+      });
+      expect(conflict.code).toBe(1);
+      expect(conflict.stderr).toContain("cannot be combined");
     });
   });
 
