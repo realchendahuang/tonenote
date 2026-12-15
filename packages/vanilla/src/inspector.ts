@@ -4,7 +4,7 @@
  * plain HTML, Django, Rails, Laravel, PHP) with zero Node/CLI required.
  * ========================================================================== */
 
-export const TONE_INSPECTOR_VERSION = "1.0.1";
+export const TONE_INSPECTOR_VERSION = "1.1.0";
 export const INSPECTOR_ROOT_ATTR = "data-tone-inspector-root";
 
 export type ToneInspectorSeverity = "error" | "warning";
@@ -17,7 +17,34 @@ export type ToneInspectorRuleId =
   | "TONE-VIS-NESTED-CARD"
   | "TONE-VIS-RAW-CONTROL"
   | "TONE-VIS-OVERFLOW"
-  | "TONE-VIS-DARK-ELEVATION";
+  | "TONE-VIS-DARK-ELEVATION"
+  | "TONE-VIS-STATUS-SLOP"
+  | "TONE-VIS-WEIGHT-BALANCE"
+  | "TONE-VIS-STUCK"
+  | "TONE-VIS-MOBILE-ERGONOMICS"
+  | "TONE-VIS-DIALOG-ACTIONS"
+  | "TONE-VIS-TRACK-PROPORTION"
+  | "TONE-VIS-TIGHT-LEADING"
+  | "TONE-VIS-BILINGUAL-LEAK";
+
+export const TONE_INSPECTOR_RULE_IDS: readonly ToneInspectorRuleId[] = [
+  "TONE-VIS-TOKENS",
+  "TONE-VIS-FONT",
+  "TONE-VIS-CONTRAST",
+  "TONE-VIS-TYPOGRAPHY",
+  "TONE-VIS-NESTED-CARD",
+  "TONE-VIS-RAW-CONTROL",
+  "TONE-VIS-OVERFLOW",
+  "TONE-VIS-DARK-ELEVATION",
+  "TONE-VIS-STATUS-SLOP",
+  "TONE-VIS-WEIGHT-BALANCE",
+  "TONE-VIS-STUCK",
+  "TONE-VIS-MOBILE-ERGONOMICS",
+  "TONE-VIS-DIALOG-ACTIONS",
+  "TONE-VIS-TRACK-PROPORTION",
+  "TONE-VIS-TIGHT-LEADING",
+  "TONE-VIS-BILINGUAL-LEAK",
+];
 
 export interface RgbaColor {
   r: number;
@@ -70,6 +97,8 @@ export interface ToneInspectorOptions {
   maxElements?: number;
   /** Skip bounding-box geometry filtering (useful for jsdom/happy-dom unit tests). */
   includeZeroSizeElements?: boolean;
+  /** Attach live DOM element references to each issue (default `true`; set `false` for pure JSON / CDP serialization). */
+  includeElementRefs?: boolean;
 }
 
 export interface ToneInspectorHandle {
@@ -176,6 +205,21 @@ function parseAlphaToken(token: string | undefined): number | null {
 }
 
 let offscreenColorCtx: CanvasRenderingContext2D | null | undefined;
+const CSS_COLOR_CACHE_LIMIT = 512;
+const cssColorCache = new Map<string, RgbaColor | null>();
+
+export function clearCssColorCache(): void {
+  cssColorCache.clear();
+  offscreenColorCtx = undefined;
+}
+
+function cacheColorResult(key: string, value: RgbaColor | null): RgbaColor | null {
+  if (cssColorCache.size >= CSS_COLOR_CACHE_LIMIT) {
+    cssColorCache.clear();
+  }
+  cssColorCache.set(key, value ? { ...value } : null);
+  return value ? { ...value } : null;
+}
 
 function parseCssColorViaCanvas(raw: string): RgbaColor | null {
   if (typeof document === "undefined") return null;
@@ -220,27 +264,32 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
   const clean = raw.trim().toLowerCase();
   if (!clean) return null;
 
+  if (cssColorCache.has(clean)) {
+    const cached = cssColorCache.get(clean) ?? null;
+    return cached ? { ...cached } : null;
+  }
+
   const named = NAMED_COLORS[clean];
-  if (named) return { ...named };
+  if (named) return cacheColorResult(clean, named);
 
   if (clean.startsWith("#")) {
     const hex = clean.slice(1);
-    if (!/^[0-9a-f]+$/.test(hex)) return null;
+    if (!/^[0-9a-f]+$/.test(hex)) return cacheColorResult(clean, null);
     if (hex.length === 3 || hex.length === 4) {
       const r = Number.parseInt(hex[0]! + hex[0]!, 16);
       const g = Number.parseInt(hex[1]! + hex[1]!, 16);
       const b = Number.parseInt(hex[2]! + hex[2]!, 16);
       const a = hex.length === 4 ? Number.parseInt(hex[3]! + hex[3]!, 16) / 255 : 1;
-      return { r, g, b, a };
+      return cacheColorResult(clean, { r, g, b, a });
     }
     if (hex.length === 6 || hex.length === 8) {
       const r = Number.parseInt(hex.slice(0, 2), 16);
       const g = Number.parseInt(hex.slice(2, 4), 16);
       const b = Number.parseInt(hex.slice(4, 6), 16);
       const a = hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) / 255 : 1;
-      return { r, g, b, a };
+      return cacheColorResult(clean, { r, g, b, a });
     }
-    return null;
+    return cacheColorResult(clean, null);
   }
 
   const rgbMatch = clean.match(
@@ -259,8 +308,13 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
           ? Number.parseFloat(rgbMatch[7]) / 100
           : Number.parseFloat(rgbMatch[7])
         : 1;
-    if ([r, g, b, a].some((v) => Number.isNaN(v))) return null;
-    return { r: clampByte(r), g: clampByte(g), b: clampByte(b), a: clampAlpha(a) };
+    if ([r, g, b, a].some((v) => Number.isNaN(v))) return cacheColorResult(clean, null);
+    return cacheColorResult(clean, {
+      r: clampByte(r),
+      g: clampByte(g),
+      b: clampByte(b),
+      a: clampAlpha(a),
+    });
   }
 
   const hslMatch = clean.match(
@@ -276,7 +330,7 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
           ? Number.parseFloat(hslMatch[4]) / 100
           : Number.parseFloat(hslMatch[4])
         : 1;
-    if ([h, s, l, a].some((v) => Number.isNaN(v))) return null;
+    if ([h, s, l, a].some((v) => Number.isNaN(v))) return cacheColorResult(clean, null);
     let r = l;
     let g = l;
     let b = l;
@@ -287,12 +341,12 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
       g = hueToChannel(p, q, h);
       b = hueToChannel(p, q, h - 1 / 3);
     }
-    return {
+    return cacheColorResult(clean, {
       r: clampByte(r * 255),
       g: clampByte(g * 255),
       b: clampByte(b * 255),
       a: clampAlpha(a),
-    };
+    });
   }
 
   // CSS Color 4: oklch(L C H [/ A]) — serialized by modern browsers for Tailwind CSS v4 palettes
@@ -304,9 +358,9 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     const C = parseUnitOrPct(oklchMatch[2]!, 0.4);
     const H = parseCssAngleDeg(oklchMatch[3]!);
     const A = parseAlphaToken(oklchMatch[4]);
-    if (L === null || C === null || H === null || A === null) return null;
+    if (L === null || C === null || H === null || A === null) return cacheColorResult(clean, null);
     const rad = (H * Math.PI) / 180;
-    return oklabToRgba(L, C * Math.cos(rad), C * Math.sin(rad), A);
+    return cacheColorResult(clean, oklabToRgba(L, C * Math.cos(rad), C * Math.sin(rad), A));
   }
 
   // CSS Color 4: oklab(L a b [/ A])
@@ -318,8 +372,8 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     const a = parseUnitOrPct(oklabMatch[2]!, 0.4);
     const b = parseUnitOrPct(oklabMatch[3]!, 0.4);
     const A = parseAlphaToken(oklabMatch[4]);
-    if (L === null || a === null || b === null || A === null) return null;
-    return oklabToRgba(L, a, b, A);
+    if (L === null || a === null || b === null || A === null) return cacheColorResult(clean, null);
+    return cacheColorResult(clean, oklabToRgba(L, a, b, A));
   }
 
   // CSS Color 4: color(srgb | srgb-linear | display-p3 r g b [/ A])
@@ -332,17 +386,24 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     const c2 = parseUnitOrPct(colorFnMatch[3]!, 1);
     const c3 = parseUnitOrPct(colorFnMatch[4]!, 1);
     const A = parseAlphaToken(colorFnMatch[5]);
-    if (c1 === null || c2 === null || c3 === null || A === null) return null;
+    if (c1 === null || c2 === null || c3 === null || A === null) {
+      return cacheColorResult(clean, null);
+    }
     if (space === "srgb") {
-      return { r: clampByte(c1 * 255), g: clampByte(c2 * 255), b: clampByte(c3 * 255), a: A };
+      return cacheColorResult(clean, {
+        r: clampByte(c1 * 255),
+        g: clampByte(c2 * 255),
+        b: clampByte(c3 * 255),
+        a: A,
+      });
     }
     if (space === "srgb-linear") {
-      return {
+      return cacheColorResult(clean, {
         r: linearToSrgbByte(c1),
         g: linearToSrgbByte(c2),
         b: linearToSrgbByte(c3),
         a: A,
-      };
+      });
     }
     // display-p3 -> linear Display-P3 -> linear sRGB -> gamma sRGB
     const rP3 = srgbToLinear(c1);
@@ -351,15 +412,15 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     const rLin = 1.2249401763 * rP3 - 0.2249401763 * gP3;
     const gLin = -0.0420569547 * rP3 + 1.0420569547 * gP3;
     const bLin = -0.0196375546 * rP3 - 0.0786360456 * gP3 + 1.0982736002 * bP3;
-    return {
+    return cacheColorResult(clean, {
       r: linearToSrgbByte(rLin),
       g: linearToSrgbByte(gLin),
       b: linearToSrgbByte(bLin),
       a: A,
-    };
+    });
   }
 
-  return parseCssColorViaCanvas(clean);
+  return cacheColorResult(clean, parseCssColorViaCanvas(clean));
 }
 
 function toHexByte(n: number): string {
@@ -402,6 +463,47 @@ export function computeContrastRatio(a: RgbaColor, b: RgbaColor): number {
 
 export function isLargeText(fontSizePx: number, fontWeight: number): boolean {
   return fontSizePx >= 24 || (fontSizePx >= 18.66 && fontWeight >= 700);
+}
+
+export function rgbToHsl(c: RgbaColor): { h: number; s: number; l: number } {
+  const r = clampByte(c.r) / 255;
+  const g = clampByte(c.g) / 255;
+  const b = clampByte(c.b) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h =
+    (max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4) *
+    60;
+  return { h, s, l };
+}
+
+export function isChromaticColor(c: RgbaColor | null, minS = 0.22): boolean {
+  if (!c || c.a < 0.05) return false;
+  const chroma = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+  if (chroma < 24) return false;
+  const { s, l } = rgbToHsl(c);
+  if (l < 0.22 && chroma < 48) return false;
+  return s >= minS && l > 0.08 && l < 0.94;
+}
+
+function isRedHue(h: number): boolean {
+  return h <= 20 || h >= 340;
+}
+
+function isAlertDotHue(h: number): boolean {
+  return h <= 45 || h >= 340;
+}
+
+function isNormalTintColor(c: RgbaColor | null, minS = 0.22): boolean {
+  return Boolean(c && isChromaticColor(c, minS) && !isRedHue(rgbToHsl(c).h));
+}
+
+function rgbLightness(c: RgbaColor): number {
+  return (Math.max(c.r, c.g, c.b) + Math.min(c.r, c.g, c.b)) / 510;
 }
 
 // ============================================================================
@@ -569,39 +671,96 @@ export function parsePx(raw: string | null | undefined): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export function hasVisibleBorderOrShadow(
-  style: Pick<
-    CSSStyleDeclaration,
-    "borderTopWidth" | "borderTopStyle" | "borderTopColor" | "boxShadow"
-  >
+export type FourSideBorderStyle = Pick<
+  CSSStyleDeclaration,
+  "borderTopWidth" | "borderTopStyle" | "borderTopColor"
+> &
+  Partial<
+    Pick<
+      CSSStyleDeclaration,
+      | "borderRightWidth"
+      | "borderRightStyle"
+      | "borderRightColor"
+      | "borderBottomWidth"
+      | "borderBottomStyle"
+      | "borderBottomColor"
+      | "borderLeftWidth"
+      | "borderLeftStyle"
+      | "borderLeftColor"
+    >
+  >;
+
+function isVisibleBorderSide(
+  widthRaw: string | undefined,
+  styleRaw: string | undefined,
+  colorRaw: string | undefined
 ): boolean {
-  const bw = parsePx(style.borderTopWidth);
-  const bStyle = (style.borderTopStyle || "").trim().toLowerCase();
-  const bColor = parseCssColor(style.borderTopColor);
-  const hasVisibleBorder =
-    bw > 0 &&
-    bStyle !== "" &&
-    bStyle !== "none" &&
-    bStyle !== "hidden" &&
-    (bColor === null || bColor.a > 0.01);
+  const bw = parsePx(widthRaw);
+  const bStyle = (styleRaw ?? "").trim().toLowerCase();
+  if (!(bw >= 0.5) || bStyle === "" || bStyle === "none" || bStyle === "hidden") {
+    return false;
+  }
+  const bColor = parseCssColor(colorRaw);
+  return bColor === null || bColor.a >= 0.08;
+}
 
-  const shadow = (style.boxShadow || "").trim().toLowerCase();
-  const hasVisibleShadow = Boolean(shadow && shadow !== "none");
+export function hasAllFourVisibleBorders(style: FourSideBorderStyle): boolean {
+  const hasOtherSides =
+    style.borderRightWidth !== undefined ||
+    style.borderBottomWidth !== undefined ||
+    style.borderLeftWidth !== undefined;
+  if (!hasOtherSides) {
+    return isVisibleBorderSide(style.borderTopWidth, style.borderTopStyle, style.borderTopColor);
+  }
+  return (
+    isVisibleBorderSide(style.borderTopWidth, style.borderTopStyle, style.borderTopColor) &&
+    isVisibleBorderSide(style.borderRightWidth, style.borderRightStyle, style.borderRightColor) &&
+    isVisibleBorderSide(
+      style.borderBottomWidth,
+      style.borderBottomStyle,
+      style.borderBottomColor
+    ) &&
+    isVisibleBorderSide(style.borderLeftWidth, style.borderLeftStyle, style.borderLeftColor)
+  );
+}
 
-  return hasVisibleBorder || hasVisibleShadow;
+const SHADOW_COLOR_TOKEN_RE =
+  /(?:rgba?|hsla?|oklch|oklab|lch|lab|hwb|color)\([^)]+\)|#[0-9a-f]{3,8}\b/i;
+
+export function hasVisibleBoxShadow(boxShadowRaw: string | null | undefined): boolean {
+  const shadow = (boxShadowRaw ?? "").trim();
+  if (!shadow || shadow.toLowerCase() === "none") return false;
+  const layers = shadow.split(/,(?![^(]*\))/);
+  for (const layer of layers) {
+    const isInset = /\binset\b/i.test(layer);
+    const colorMatch = layer.match(SHADOW_COLOR_TOKEN_RE);
+    if (!colorMatch) continue;
+    const parsedColor = parseCssColor(colorMatch[0]);
+    if (!parsedColor || parsedColor.a < 0.06) continue;
+    const stripped = layer.replace(colorMatch[0], " ").replace(/\binset\b/gi, " ");
+    const numTokens = stripped.match(/-?(?:\d+\.?\d*|\.\d+)(?:px)?/g) ?? [];
+    const nums = numTokens.map((tok) => Number.parseFloat(tok)).filter((n) => Number.isFinite(n));
+    if (!nums.some((n) => Math.abs(n) >= 0.5)) continue;
+    if (isInset) {
+      const [ox = 0, oy = 0, blur = 0, spread = 0] = nums;
+      // Exempt single-edge 1px inset hairlines and dark-mode --tone-specular-top rims
+      if (blur === 0 && spread === 0 && (ox !== 0) !== (oy !== 0)) continue;
+    }
+    return true;
+  }
+  return false;
+}
+
+export function hasVisibleBorderOrShadow(
+  style: FourSideBorderStyle & Pick<CSSStyleDeclaration, "boxShadow">
+): boolean {
+  return hasAllFourVisibleBorders(style) || hasVisibleBoxShadow(style.boxShadow);
 }
 
 export function isCardLikeElement(
   el: Element,
-  style: Pick<
-    CSSStyleDeclaration,
-    | "borderTopWidth"
-    | "borderTopStyle"
-    | "borderTopColor"
-    | "borderTopLeftRadius"
-    | "paddingTop"
-    | "boxShadow"
-  >
+  style: FourSideBorderStyle &
+    Pick<CSSStyleDeclaration, "borderTopLeftRadius" | "paddingTop" | "boxShadow">
 ): boolean {
   if (el.classList.contains("tone-card") || el.getAttribute("data-slot") === "card") {
     return true;
@@ -613,14 +772,9 @@ export function isCardLikeElement(
   if (tag !== "div" && tag !== "section" && tag !== "article") {
     return false;
   }
-  const bw = parsePx(style.borderTopWidth);
-  const bStyle = (style.borderTopStyle || "").trim().toLowerCase();
   const radius = parsePx(style.borderTopLeftRadius);
   const pad = parsePx(style.paddingTop);
-  const bColor = parseCssColor(style.borderTopColor);
-  const hasBorder =
-    bw >= 1 && bStyle !== "none" && bStyle !== "hidden" && (bColor === null || bColor.a > 0.01);
-  return hasBorder && radius >= 6 && pad >= 8;
+  return hasAllFourVisibleBorders(style) && radius >= 6 && pad >= 8;
 }
 
 const TONE_CONTROL_CLASS_RE =
@@ -741,6 +895,14 @@ const RULE_SCORING_BUDGET: Record<
   "TONE-VIS-RAW-CONTROL": { errorPenalty: 6, warningPenalty: 5, cap: 15 },
   "TONE-VIS-OVERFLOW": { errorPenalty: 12, warningPenalty: 6, cap: 12 },
   "TONE-VIS-DARK-ELEVATION": { errorPenalty: 10, warningPenalty: 5, cap: 16 },
+  "TONE-VIS-STATUS-SLOP": { errorPenalty: 6, warningPenalty: 4, cap: 14 },
+  "TONE-VIS-WEIGHT-BALANCE": { errorPenalty: 6, warningPenalty: 4, cap: 10 },
+  "TONE-VIS-STUCK": { errorPenalty: 10, warningPenalty: 5, cap: 15 },
+  "TONE-VIS-MOBILE-ERGONOMICS": { errorPenalty: 8, warningPenalty: 4, cap: 12 },
+  "TONE-VIS-DIALOG-ACTIONS": { errorPenalty: 10, warningPenalty: 5, cap: 10 },
+  "TONE-VIS-TRACK-PROPORTION": { errorPenalty: 4, warningPenalty: 3, cap: 6 },
+  "TONE-VIS-TIGHT-LEADING": { errorPenalty: 4, warningPenalty: 3, cap: 8 },
+  "TONE-VIS-BILINGUAL-LEAK": { errorPenalty: 4, warningPenalty: 3, cap: 6 },
 };
 
 export function computeAlignmentScore(issues: readonly ToneInspectorIssue[]): number {
@@ -768,7 +930,7 @@ export function classifyAlignmentGrade(score: number): "aligned" | "polish" | "o
 }
 
 // ============================================================================
-// 3. Live DOM Inspection Engine
+// 3. Live DOM Inspection Engine (Pure Core — Zero HUD Side Effects)
 // ============================================================================
 
 const SKIPPED_TAGS = new Set([
@@ -793,8 +955,82 @@ const SKIPPED_TAGS = new Set([
   "optgroup",
 ]);
 
+const NON_TEXT_INPUT_TYPES = new Set([
+  "hidden",
+  "checkbox",
+  "radio",
+  "range",
+  "color",
+  "file",
+  "button",
+  "submit",
+  "reset",
+  "image",
+]);
+
+const FRAMED_EXEMPT_INSIDE =
+  "table,[role='grid'],[role='treegrid'],dialog,[role='dialog'],[role='alertdialog'],[role='menu'],[role='listbox'],[role='tooltip'],[popover]";
+const FIELD_CTRL_SEL =
+  "input,select,textarea,[role='textbox'],[role='combobox'],[role='searchbox'],[contenteditable='true']";
+const STATUS_EXEMPT_SEL =
+  "[role='application'],[class*='leaflet'],[class*='mapboxgl'],[class*='legend'],[class*='chart'],[class*='brand'],.logo,header a,nav a,code,pre,mark,button,[role='button'],a,[data-slot='diff-line'],[data-tone-diff],[data-tone-swatch]";
+const STUCK_EXEMPT_SEL =
+  "[role='dialog'],[role='tooltip'],[role='menu'],[role='listbox'],[hidden],[aria-hidden='true'],dialog:not([open]),details:not([open]),.tone-collapse[data-open='false'],[data-state='closed'],[data-closed]";
+const WEIGHT_EXEMPT_SEL =
+  "h1,h2,h3,h4,h5,h6,dt,legend,summary,button,[role='button'],[role='tab'],th,header a,nav a,.logo,[class*='brand'],[data-slot='badge'],.tone-badge";
+const DIALOG_CLOSE_SEL =
+  ".tone-overlay-close,[data-slot='dialog-close'],[aria-label='Close'],[aria-label='关闭'],[aria-label*='Close dialog'],[aria-label*='关闭弹窗']";
+
+const DOT_CHAR_RE = /^[•●·◦]$/;
+const LEADING_DOT_RE = /^[•●·◦]/;
+const STATUS_WORD_RE =
+  /^(?:运行中|生效中|正常|在线|使用中|已完成|进行中|赏味|养豆|待处理|已暂停|已启用|已关闭|未开始|异常|故障|警告|超时|失败|成功|已同步|部署中|审核中|已归档|待审核|active|online|running|healthy|degraded|normal|enabled|live|ready|open|pending|paused|inactive|done|completed|failed|error|warning|ok|synced|deploying|building|queued|offline|archived)$/i;
+const NUMERIC_OR_METRIC_RE = /^[\d\s+\-−–—~.,:/%°$¥€£₩₹▲▼↑↓△▽年月日时分秒天周月]+$/;
+const CURRENCY_PREFIX_RE =
+  /^(?:[A-Z]{3}|[$¥€£₩₹])\s*[\d,.]+(?:\s*\/\s*[A-Za-z\u4e00-\u9fff]{1,4})?$/i;
+const CURRENCY_SUFFIX_RE =
+  /^[\d,.]+\s*(?:[A-Z]{3}|[元块天周月年次项条个%]|\/[A-Za-z\u4e00-\u9fff]{1,4})$/i;
+const METRIC_NUM_RE =
+  /^[+\-~$¥€£₩]?\s*\d[\d,.:/%+\-\s]*([a-zA-Z]{1,4}|小时|分钟|[天分秒次个元万亿倍%°℃])?$/u;
+const CJK_CHAR_RE = /[\u4e00-\u9fff]/;
+const EN_SENTENCE_RE = /\b[A-Za-z]+(?:['’-][A-Za-z]+)?(?:\s+[A-Za-z]+(?:['’-][A-Za-z]+)?){3,}\b/g;
+const EN_FUNC_WORD_RE = /^(?:the|and|of|to|for|with|is|are|your|in|a|an|our|from|that|this)$/i;
+const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g;
+
+interface BoxLike {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+
+function matchesSafe(el: Element, selector: string): boolean {
+  try {
+    return el.matches(selector);
+  } catch {
+    return false;
+  }
+}
+
+function closestSafe(el: Element, selector: string): Element | null {
+  try {
+    return el.closest(selector);
+  } catch {
+    return null;
+  }
+}
+
+function isSyntheticDomEnv(win: Window): boolean {
+  const ua = win.navigator?.userAgent ?? "";
+  return /happy-?dom|jsdom/i.test(ua);
+}
+
 function isInspectorOwnedNode(el: Element): boolean {
-  return el.hasAttribute(INSPECTOR_ROOT_ATTR) || el.closest(`[${INSPECTOR_ROOT_ATTR}]`) !== null;
+  return (
+    el.hasAttribute(INSPECTOR_ROOT_ATTR) || closestSafe(el, `[${INSPECTOR_ROOT_ATTR}]`) !== null
+  );
 }
 
 export function describeElementSelector(el: Element): string {
@@ -812,11 +1048,61 @@ function hasDirectVisibleText(el: Element): string {
   for (let i = 0; i < el.childNodes.length; i += 1) {
     const node = el.childNodes[i];
     if (node && node.nodeType === 3) {
-      const trimmed = (node.textContent || "").trim();
-      if (trimmed) out += (out ? " " : "") + trimmed;
+      const cleaned = (node.textContent || "").replace(ZERO_WIDTH_RE, "").trim();
+      if (cleaned) out += (out ? " " : "") + cleaned;
     }
   }
   return out;
+}
+
+function getElementText(el: Element): string {
+  const htmlEl = el as HTMLElement;
+  const raw =
+    typeof htmlEl.innerText === "string" && htmlEl.innerText.length > 0
+      ? htmlEl.innerText
+      : el.textContent || "";
+  return raw.replace(ZERO_WIDTH_RE, "").trim();
+}
+
+function isTextFormControl(el: Element): boolean {
+  const tag = el.tagName.toLowerCase();
+  if (tag === "textarea" || tag === "select") return true;
+  if (tag === "input") {
+    const type = (el.getAttribute("type") || "text").toLowerCase();
+    return !NON_TEXT_INPUT_TYPES.has(type);
+  }
+  return false;
+}
+
+function getBoxWithStyleFallback(
+  el: Element,
+  cs: CSSStyleDeclaration,
+  includeZeroSize: boolean
+): BoxLike {
+  const r =
+    typeof el.getBoundingClientRect === "function"
+      ? el.getBoundingClientRect()
+      : { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+  if (r.width > 0 || r.height > 0 || !includeZeroSize) {
+    return {
+      left: r.left,
+      top: r.top,
+      right: r.right,
+      bottom: r.bottom,
+      width: r.width,
+      height: r.height,
+    };
+  }
+  const w = parsePx(cs.width);
+  const h = parsePx(cs.height);
+  return {
+    left: r.left,
+    top: r.top,
+    right: r.left + w,
+    bottom: r.top + h,
+    width: w,
+    height: h,
+  };
 }
 
 function isElementVisiblyHidden(
@@ -824,7 +1110,11 @@ function isElementVisiblyHidden(
   style: CSSStyleDeclaration,
   includeZeroSize: boolean
 ): boolean {
-  if (el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true") {
+  if (
+    el.hasAttribute("hidden") ||
+    el.getAttribute("aria-hidden") === "true" ||
+    closestSafe(el, "[hidden],[aria-hidden='true']") !== null
+  ) {
     return true;
   }
   if (
@@ -851,7 +1141,9 @@ function isControlDisabled(el: Element): boolean {
   return (
     el.hasAttribute("disabled") ||
     el.getAttribute("aria-disabled") === "true" ||
-    el.getAttribute("data-disabled") === "true"
+    el.getAttribute("data-disabled") === "true" ||
+    matchesSafe(el, ":disabled") ||
+    closestSafe(el, "[disabled],[aria-disabled='true'],[data-disabled='true'],option") !== null
   );
 }
 
@@ -879,28 +1171,6 @@ function isDarkModeActive(doc: Document, win: Window): boolean {
   return false;
 }
 
-function resolveEffectiveBackground(
-  el: Element,
-  win: Window,
-  fallbackCanvas: RgbaColor
-): RgbaColor {
-  const layers: RgbaColor[] = [];
-  let cur: Element | null = el;
-  while (cur) {
-    const bg = parseCssColor(win.getComputedStyle(cur).backgroundColor);
-    if (bg && bg.a > 0) {
-      layers.push(bg);
-      if (bg.a >= 0.999) break;
-    }
-    cur = cur.parentElement;
-  }
-  let out: RgbaColor = { ...fallbackCanvas, a: 1 };
-  for (let i = layers.length - 1; i >= 0; i -= 1) {
-    out = compositeRgbaOver(layers[i]!, out);
-  }
-  return out;
-}
-
 function resolveCumulativeOpacity(el: Element, win: Window): number {
   let alpha = 1;
   let cur: Element | null = el;
@@ -914,11 +1184,502 @@ function resolveCumulativeOpacity(el: Element, win: Window): number {
   return alpha;
 }
 
+function getFirstVisibleTextRect(el: Element, doc: Document): BoxLike | null {
+  if (typeof doc.createRange !== "function") return null;
+  for (let i = 0; i < el.childNodes.length; i += 1) {
+    const node = el.childNodes[i];
+    if (!node || node.nodeType !== 3) continue;
+    const raw = node.textContent || "";
+    const trimmed = raw.replace(ZERO_WIDTH_RE, "").trim();
+    if (!trimmed) continue;
+    const start = raw.search(/\S/);
+    if (start < 0) continue;
+    try {
+      const range = doc.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, raw.trimEnd().length);
+      if (typeof range.getClientRects === "function") {
+        const rects = range.getClientRects();
+        for (let j = 0; j < rects.length; j += 1) {
+          const r = rects[j];
+          if (r && r.width > 0 && r.height > 0) {
+            return {
+              left: r.left,
+              top: r.top,
+              right: r.right,
+              bottom: r.bottom,
+              width: r.width,
+              height: r.height,
+            };
+          }
+        }
+      }
+    } catch {
+      // Ignore synthetic DOM Range errors
+    }
+  }
+  return null;
+}
+
+function isScaledDown(el: Element, win: Window): boolean {
+  const MatrixCtor =
+    (win as unknown as { DOMMatrixReadOnly?: typeof DOMMatrixReadOnly }).DOMMatrixReadOnly ??
+    (typeof DOMMatrixReadOnly !== "undefined" ? DOMMatrixReadOnly : undefined);
+
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const transform = (win.getComputedStyle(node).transform || "").trim();
+    if (!transform || transform === "none") continue;
+    if (MatrixCtor && /^matrix(?:3d)?\(/i.test(transform)) {
+      try {
+        const m = new MatrixCtor(transform);
+        if (Math.hypot(m.m11, m.m12, m.m13) < 0.999 || Math.hypot(m.m21, m.m22, m.m23) < 0.999) {
+          return true;
+        }
+        continue;
+      } catch {
+        // Fall through to regex parsing
+      }
+    }
+    const matrix2d = transform.match(
+      /matrix\(\s*([^,\s]+)\s*,\s*([^,\s]+)\s*,\s*([^,\s]+)\s*,\s*([^,\s]+)/i
+    );
+    if (matrix2d) {
+      const a = Number.parseFloat(matrix2d[1]!);
+      const b = Number.parseFloat(matrix2d[2]!);
+      const c = Number.parseFloat(matrix2d[3]!);
+      const d = Number.parseFloat(matrix2d[4]!);
+      if (
+        Number.isFinite(a) &&
+        Number.isFinite(b) &&
+        Number.isFinite(c) &&
+        Number.isFinite(d) &&
+        (Math.hypot(a, b) < 0.999 || Math.hypot(c, d) < 0.999)
+      ) {
+        return true;
+      }
+    }
+    const scaleFn = transform.match(/scale(?:3d)?\(\s*([^,)\s]+)(?:\s*,\s*([^,)\s]+))?/i);
+    if (scaleFn) {
+      const sx = Number.parseFloat(scaleFn[1]!);
+      const sy = scaleFn[2] !== undefined ? Number.parseFloat(scaleFn[2]) : sx;
+      if (
+        (Number.isFinite(sx) && Math.abs(sx) < 0.999) ||
+        (Number.isFinite(sy) && Math.abs(sy) < 0.999)
+      ) {
+        return true;
+      }
+    }
+    const scaleAxis = transform.match(/scale[XY]\(\s*([^)\s]+)\s*\)/i);
+    if (scaleAxis) {
+      const s = Number.parseFloat(scaleAxis[1]!);
+      if (Number.isFinite(s) && Math.abs(s) < 0.999) return true;
+    }
+  }
+  return false;
+}
+
+function getPseudoContainingOrigin(
+  node: Element,
+  pos: string,
+  win: Window,
+  doc: Document
+): { left: number; top: number } {
+  if (pos === "fixed") return { left: 0, top: 0 };
+  for (let p: Element | null = node; p && p.nodeType === 1; p = p.parentElement) {
+    if (win.getComputedStyle(p).position !== "static") {
+      const pr = p.getBoundingClientRect();
+      return { left: pr.left, top: pr.top };
+    }
+  }
+  const dr = doc.documentElement?.getBoundingClientRect?.();
+  return dr ? { left: dr.left, top: dr.top } : { left: 0, top: 0 };
+}
+
+function hasBackgroundImage(raw: string | null | undefined): boolean {
+  const clean = (raw ?? "").trim().toLowerCase();
+  return (
+    clean !== "" &&
+    clean !== "none" &&
+    clean !== "initial" &&
+    clean !== "inherit" &&
+    clean !== "unset"
+  );
+}
+
+function hasPseudoOverlayPlate(
+  el: Element,
+  rect: BoxLike,
+  win: Window,
+  doc: Document,
+  imageOnly = false
+): boolean {
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let node: Element | null = el; node && node.nodeType === 1; node = node.parentElement) {
+    for (const pseudo of ["::before", "::after"] as const) {
+      let ps: CSSStyleDeclaration;
+      try {
+        ps = win.getComputedStyle(node, pseudo);
+      } catch {
+        continue;
+      }
+      if (!ps.content || ps.content === "none" || ps.content === "normal") continue;
+      const hasBgImage = hasBackgroundImage(ps.backgroundImage);
+      const psBg = parseCssColor(ps.backgroundColor);
+      if (!(hasBgImage || (psBg && psBg.a > 0.05))) continue;
+      if (imageOnly && !hasBgImage) continue;
+
+      const pw = parsePx(ps.width);
+      const ph = parsePx(ps.height);
+      if (!(pw >= rect.width * 0.5 && ph >= rect.height * 0.5)) continue;
+
+      const base =
+        ps.position === "absolute" || ps.position === "fixed"
+          ? getPseudoContainingOrigin(node, ps.position, win, doc)
+          : node.getBoundingClientRect();
+      const pl = base.left + parsePx(ps.left);
+      const pt = base.top + parsePx(ps.top);
+      if (cx >= pl && cx <= pl + pw && cy >= pt && cy <= pt + ph) {
+        return true;
+      }
+    }
+    const ownBg = parseCssColor(win.getComputedStyle(node).backgroundColor);
+    if (ownBg && ownBg.a >= 0.99) break;
+  }
+  return false;
+}
+
+function isOverflowClippedStyle(overflowVal: string): boolean {
+  return (
+    overflowVal === "hidden" ||
+    overflowVal === "clip" ||
+    overflowVal === "scroll" ||
+    overflowVal === "auto"
+  );
+}
+
+function resolveEffectiveBackgroundAtPoint(
+  el: Element,
+  sampleRect: BoxLike | null,
+  win: Window,
+  doc: Document,
+  fallbackCanvas: RgbaColor,
+  includeZeroSize: boolean
+): RgbaColor | null {
+  const vw = win.innerWidth || doc.documentElement.clientWidth || 0;
+  const vh = win.innerHeight || doc.documentElement.clientHeight || 0;
+  const synthetic = isSyntheticDomEnv(win);
+  const hasGeomRect =
+    !includeZeroSize && sampleRect !== null && sampleRect.width > 0 && sampleRect.height > 0;
+
+  let stack: Element[] = [];
+
+  if (hasGeomRect) {
+    const cx = sampleRect.left + sampleRect.width / 2;
+    const cy = sampleRect.top + sampleRect.height / 2;
+
+    if (hasPseudoOverlayPlate(el, sampleRect, win, doc, true)) {
+      return null;
+    }
+
+    let usedHitStack = false;
+    if (
+      vw > 0 &&
+      vh > 0 &&
+      cx >= 0 &&
+      cx < vw &&
+      cy >= 0 &&
+      cy < vh &&
+      typeof doc.elementsFromPoint === "function"
+    ) {
+      const hitStack = doc.elementsFromPoint(cx, cy);
+      if (hitStack.length > 0 || !synthetic) {
+        const start = hitStack.indexOf(el);
+        if (start < 0) return null;
+        stack = hitStack.slice(start);
+        usedHitStack = true;
+      }
+    }
+
+    if (!usedHitStack) {
+      // Offscreen or synthetic fallback: bail if clipped by any overflow ancestor, and only sample ancestors physically covering (cx, cy).
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        const nr = node.getBoundingClientRect();
+        const ns = win.getComputedStyle(node);
+        if (nr.width > 0 || nr.height > 0) {
+          const inX = cx >= nr.left && cx <= nr.right;
+          const inY = cy >= nr.top && cy <= nr.bottom;
+          const ovX = ns.overflowX || ns.overflow;
+          const ovY = ns.overflowY || ns.overflow;
+          if ((isOverflowClippedStyle(ovX) && !inX) || (isOverflowClippedStyle(ovY) && !inY)) {
+            return null;
+          }
+          if (inX && inY) stack.push(node);
+        } else if (synthetic) {
+          stack.push(node);
+        }
+      }
+    }
+  } else {
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      stack.push(node);
+    }
+  }
+
+  const layers: RgbaColor[] = [];
+  for (const node of stack) {
+    if (isInspectorOwnedNode(node)) continue;
+    const ns = win.getComputedStyle(node);
+    if (resolveCumulativeOpacity(node, win) <= 0.05) continue;
+    if (
+      matchesSafe(node, "img,video,canvas,picture,iframe,svg image") ||
+      hasBackgroundImage(ns.backgroundImage)
+    ) {
+      return null;
+    }
+    const bg = parseCssColor(ns.backgroundColor);
+    if (bg && bg.a > 0) {
+      layers.push(bg);
+      if (bg.a >= 0.99) break;
+    }
+  }
+
+  let out: RgbaColor = { ...fallbackCanvas, a: 1 };
+  for (let i = layers.length - 1; i >= 0; i -= 1) {
+    out = compositeRgbaOver(layers[i]!, out);
+  }
+  return out;
+}
+
+export function maxInViewportBand<T extends Element>(
+  items: readonly T[],
+  viewportHeight: number
+): T[] {
+  if (items.length === 0) return [];
+  if (viewportHeight <= 0) return [...items];
+
+  const entries = items.map((el) => ({ el, r: el.getBoundingClientRect() }));
+  const hasAnyGeometry = entries.some((entry) => entry.r.width > 0 || entry.r.height > 0);
+  if (!hasAnyGeometry) return [...items];
+
+  entries.sort((a, b) => a.r.top - b.r.top);
+  let best: T[] = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const bandTop = entries[i]!.r.top;
+    const bandBottom = bandTop + viewportHeight;
+    const band: T[] = [];
+    for (const item of entries) {
+      if (item.r.bottom > bandTop && item.r.top < bandBottom) {
+        band.push(item.el);
+      }
+    }
+    if (band.length > best.length) best = band;
+  }
+  return best;
+}
+
+function isButtonLikeElement(
+  el: Element,
+  cs: CSSStyleDeclaration,
+  includeZeroSize: boolean
+): boolean {
+  if (matchesSafe(el, "button,[role='button']")) return true;
+  if (el.tagName.toLowerCase() === "a") {
+    const r = getBoxWithStyleFallback(el, cs, includeZeroSize);
+    return r.height <= 64;
+  }
+  return false;
+}
+
+function isFieldWrapperElement(
+  el: Element,
+  cs: CSSStyleDeclaration,
+  includeZeroSize: boolean
+): boolean {
+  const ctrls = el.querySelectorAll(FIELD_CTRL_SEL);
+  if (ctrls.length === 0) return false;
+  if (el.tagName.toLowerCase() === "label") return true;
+  const r = getBoxWithStyleFallback(el, cs, includeZeroSize);
+  return (
+    ctrls.length === 1 &&
+    (r.height === 0 || r.height <= 88) &&
+    el.querySelector("h1,h2,h3,h4,table,[role='grid']") === null
+  );
+}
+
+function isButtonLinkElement(el: Element, win: Window): boolean {
+  const a = closestSafe(el, "a");
+  if (!a) return false;
+  if (matchesSafe(a, "[class*='btn'],[class*='button'],[class*='cta']")) return true;
+  const bg = parseCssColor(win.getComputedStyle(a).backgroundColor);
+  return Boolean(bg && bg.a >= 0.08 && closestSafe(a, "p,li,td") === null);
+}
+
+function isFormFieldLabel(el: Element): boolean {
+  if (matchesSafe(el, "[data-slot='label'],.tone-label")) return true;
+  const label = closestSafe(el, "label");
+  if (!label) return false;
+  if (label.hasAttribute("for")) return true;
+  return (
+    label.querySelector(
+      "input,select,textarea,[role='switch'],[role='checkbox'],[role='radio'],[role='combobox']"
+    ) !== null
+  );
+}
+
+function resolvePaintedAncestorBg(el: Element, win: Window, fallbackCanvas: RgbaColor): RgbaColor {
+  const chain: Element[] = [];
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    chain.push(p);
+  }
+  let bg: RgbaColor = { ...fallbackCanvas, a: 1 };
+  for (let i = chain.length - 1; i >= 0; i -= 1) {
+    const c = parseCssColor(win.getComputedStyle(chain[i]!).backgroundColor);
+    if (c && c.a > 0.01) bg = compositeRgbaOver(c, bg);
+  }
+  return bg;
+}
+
+function isDotPseudoStyle(ps: CSSStyleDeclaration | null): boolean {
+  if (!ps || !ps.content || ps.content === "none" || ps.content === "normal") return false;
+  const raw = ps.content.replace(/^['"]|['"]$/g, "").trim();
+  if (DOT_CHAR_RE.test(raw)) return true;
+  const w = parsePx(ps.width);
+  const h = parsePx(ps.height);
+  if (!(w >= 4 && w <= 14 && h >= 4 && h <= 14)) return false;
+  const br = parsePx(ps.borderTopLeftRadius);
+  const bg = parseCssColor(ps.backgroundColor);
+  return Boolean(bg && bg.a >= 0.2 && (br >= 3 || (ps.borderTopLeftRadius || "").includes("%")));
+}
+
+function isDotElementNode(node: Element | null, win: Window, includeZeroSize: boolean): boolean {
+  if (!node) return false;
+  const ns = win.getComputedStyle(node);
+  if (isElementVisiblyHidden(node, ns, includeZeroSize)) return false;
+  const r = getBoxWithStyleFallback(node, ns, includeZeroSize);
+  if (r.width < 4 || r.width > 14 || r.height < 4 || r.height > 14) return false;
+  const t = getElementText(node);
+  if (DOT_CHAR_RE.test(t)) return true;
+  if (node.tagName.toLowerCase() === "svg") {
+    const shapes = node.querySelectorAll("circle,ellipse,rect,path,polygon,polyline,line");
+    return shapes.length === 1 && shapes[0]!.tagName.toLowerCase() === "circle";
+  }
+  if (t.length > 0) return false;
+  const br = parsePx(ns.borderTopLeftRadius);
+  const bg = parseCssColor(ns.backgroundColor);
+  return Boolean(bg && bg.a >= 0.2 && (br >= 3 || (ns.borderTopLeftRadius || "").includes("%")));
+}
+
+function hasStatusTokenMatch(text: string, word: string): boolean {
+  const t = text.trim();
+  if (!t) return false;
+  if (t === word) return true;
+  return t.split(/[\s·•●|/,:;()[\]【】、，。]+/).some((part) => part === word);
+}
+
+function parseComputedLineHeightPx(rawLineHeight: string, fontSizePx: number): number {
+  const clean = (rawLineHeight || "").trim().toLowerCase();
+  if (!clean || clean === "normal") return fontSizePx * 1.2;
+  if (/^\d+(?:\.\d+)?$/.test(clean)) {
+    const mult = Number.parseFloat(clean);
+    return Number.isFinite(mult) ? mult * fontSizePx : fontSizePx * 1.2;
+  }
+  const px = parsePx(clean);
+  return px > 0 ? px : fontSizePx * 1.2;
+}
+
+function isTrackControlExempt(
+  el: Element,
+  r: BoxLike,
+  win: Window,
+  includeZeroSize: boolean
+): boolean {
+  if (r.width > 0 && r.height > 0 && Math.abs(r.width - r.height) <= 8) return true;
+  if (el.querySelector("svg circle") !== null) return true;
+  const kids = Array.from(el.children).filter(
+    (k) => !isElementVisiblyHidden(k, win.getComputedStyle(k), includeZeroSize)
+  );
+  if (
+    kids.length >= 4 &&
+    kids.every((k) => {
+      const kr = getBoxWithStyleFallback(k, win.getComputedStyle(k), includeZeroSize);
+      return kr.width > 0 && kr.width <= 16;
+    })
+  ) {
+    return true;
+  }
+  if (
+    r.height >= 40 &&
+    (el.querySelector("img,canvas,[class*='clip'],[class*='thumb']") !== null || kids.length >= 3)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isDialogActionReachable(
+  btn: Element,
+  dialog: Element,
+  win: Window,
+  viewportWidth: number,
+  viewportHeight: number
+): boolean {
+  const r = btn.getBoundingClientRect();
+  if (r.bottom > viewportHeight + 1 || r.top < -1 || r.right > viewportWidth + 1 || r.left < -1) {
+    return false;
+  }
+  for (
+    let node: Element | null = btn.parentElement;
+    node && node !== dialog.parentElement;
+    node = node.parentElement
+  ) {
+    const ns = win.getComputedStyle(node);
+    const ovY = ns.overflowY || ns.overflow;
+    if (!isOverflowClippedStyle(ovY)) continue;
+    const nr = node.getBoundingClientRect();
+    if (nr.height > 0 && (r.bottom > nr.bottom + 1 || r.top < nr.top - 1)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function extractTextWithoutCode(node: Element): string {
+  let out = "";
+  for (let i = 0; i < node.childNodes.length; i += 1) {
+    const ch = node.childNodes[i];
+    if (!ch) continue;
+    if (ch.nodeType === 3) {
+      out += ch.textContent || "";
+    } else if (
+      ch.nodeType === 1 &&
+      !matchesSafe(ch as Element, "code,pre,script,style,svg,kbd,samp,var")
+    ) {
+      out += " " + extractTextWithoutCode(ch as Element);
+    }
+  }
+  return out.replace(/\s+/g, " ").trim();
+}
+
+export function serializeInspectorReport(report: ToneInspectorReport): ToneInspectorReport {
+  return {
+    ...report,
+    viewport: { ...report.viewport },
+    tokens: { ...report.tokens, missing: [...report.tokens.missing] },
+    issues: report.issues.map((issue) => {
+      const { element: _ignored, ...rest } = issue;
+      return rest;
+    }),
+  };
+}
+
 export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneInspectorReport {
   const doc = options.doc ?? document;
   const win = options.win ?? doc.defaultView ?? window;
   const maxElements = options.maxElements ?? 1200;
   const includeZeroSize = options.includeZeroSizeElements ?? false;
+  const includeElementRefs = options.includeElementRefs ?? true;
+  const synthetic = isSyntheticDomEnv(win);
 
   const rootStyle = win.getComputedStyle(doc.documentElement);
   const darkMode = isDarkModeActive(doc, win);
@@ -927,7 +1688,12 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
 
   const pushIssue = (issue: Omit<ToneInspectorIssue, "id">) => {
     issueCounter += 1;
-    issues.push({ id: `ti-${issueCounter}`, ...issue });
+    if (includeElementRefs) {
+      issues.push({ id: `ti-${issueCounter}`, ...issue });
+    } else {
+      const { element: _ignored, ...rest } = issue;
+      issues.push({ id: `ti-${issueCounter}`, ...rest });
+    }
   };
 
   // (a) Tone CSS token resolution
@@ -957,16 +1723,43 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
     parseCssColor(tokenBg) ??
     (darkMode ? { r: 17, g: 17, b: 16, a: 1 } : { r: 247, g: 247, b: 245, a: 1 });
 
-  // (g1) Horizontal overflow check
+  const body = doc.body;
+  const allElements = body ? Array.from(body.querySelectorAll("*")) : [];
+  const limit = Math.min(allElements.length, maxElements);
+
+  // (g1) Horizontal overflow check (root clip exemption + 2px tolerance + top-3 offenders)
   const viewportWidth = win.innerWidth || doc.documentElement.clientWidth || 0;
   const viewportHeight = win.innerHeight || doc.documentElement.clientHeight || 0;
   const scrollWidth = doc.documentElement.scrollWidth || 0;
-  if (viewportWidth > 0 && scrollWidth > viewportWidth + 1) {
+  const rootOvX = rootStyle.overflowX || rootStyle.overflow;
+  const bodyOvX = body
+    ? win.getComputedStyle(body).overflowX || win.getComputedStyle(body).overflow
+    : "";
+  const rootOverflowClipped =
+    rootOvX === "hidden" || rootOvX === "clip" || bodyOvX === "hidden" || bodyOvX === "clip";
+  if (viewportWidth > 0 && scrollWidth > viewportWidth + 2 && !rootOverflowClipped) {
+    const offenders: string[] = [];
+    for (let i = 0; i < limit && offenders.length < 3; i += 1) {
+      const el = allElements[i]!;
+      if (isInspectorOwnedNode(el)) continue;
+      const cs = win.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0 || r.right <= viewportWidth + 2) continue;
+      if (resolveCumulativeOpacity(el, win) <= 0.05) continue;
+      const extraPx = Math.round((r.right - viewportWidth) * 10) / 10;
+      offenders.push(`${describeElementSelector(el)} (+${extraPx}px)`);
+    }
     pushIssue({
       ruleId: "TONE-VIS-OVERFLOW",
       severity: "error",
-      message: `Horizontal viewport overflow detected (${scrollWidth}px > ${viewportWidth}px)`,
-      measured: `scrollWidth=${scrollWidth}px`,
+      message: `Horizontal viewport overflow detected (${scrollWidth}px > ${viewportWidth}px)${
+        offenders.length > 0 ? `: ${offenders.join(", ")}` : ""
+      }`,
+      measured:
+        offenders.length > 0
+          ? `scrollWidth=${scrollWidth}px (${offenders.join("; ")})`
+          : `scrollWidth=${scrollWidth}px`,
       expected: `scrollWidth <= ${viewportWidth}px`,
       suggestion:
         "Add min-w-0 on flex/grid children, overflow-x: clip on wide bands, or responsive wrapping.",
@@ -998,7 +1791,6 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
   }
 
   // (b) Body font stack check
-  const body = doc.body;
   let bodyFontFamily = "";
   if (body) {
     const bodyCs = win.getComputedStyle(body);
@@ -1019,11 +1811,41 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
     }
   }
 
-  // Walk visible DOM nodes inside body
-  const allElements = body ? Array.from(body.querySelectorAll("*")) : [];
-  const limit = Math.min(allElements.length, maxElements);
+  // Probe whether Range.getClientRects is active in this environment (true in real browsers or when mocked).
+  let rangeRectsOperational = !synthetic && !includeZeroSize;
+  if (!rangeRectsOperational && typeof doc.createRange === "function") {
+    for (let i = 0; i < Math.min(limit, 40); i += 1) {
+      const candidate = allElements[i]!;
+      if (!isInspectorOwnedNode(candidate) && hasDirectVisibleText(candidate)) {
+        if (getFirstVisibleTextRect(candidate, doc) !== null) {
+          rangeRectsOperational = true;
+          break;
+        }
+      }
+    }
+  }
+
+  // State accumulators for multi-element & viewport-band guards
   const seenFontOverrides = new Set<string>();
   const cardElements = new Set<Element>();
+  const nonToneFilledTiles: Element[] = [];
+  const alertDotItems: Element[] = [];
+  const alertPillsByWord = new Map<string, Element[]>();
+  const statusEntries: Array<{
+    el: Element;
+    clean: string;
+    isColorPill: boolean;
+    row: Element | null;
+    list: Element | null;
+  }> = [];
+  const flaggedStatus = new Set<Element>();
+  const decoIconCandidates: Element[] = [];
+  const weightEls: Array<{ el: Element; weight: number; chars: number }> = [];
+  let totalWeightChars = 0;
+  let heavyWeightChars = 0;
+  let mediumPlusWeightChars = 0;
+  const heavyDisplayNumCandidates: Array<{ el: Element; size: number; weight: number }> = [];
+  const seenBottomNavBars = new Set<Element>();
 
   for (let i = 0; i < limit; i += 1) {
     const el = allElements[i]!;
@@ -1033,26 +1855,122 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
     if (SKIPPED_TAGS.has(tag)) continue;
 
     const cs = win.getComputedStyle(el);
-    if (isElementVisiblyHidden(el, cs, includeZeroSize)) continue;
-
     const selector = describeElementSelector(el);
 
-    // Track card-like nodes & check (e) nested border-in-border cards
-    if (isCardLikeElement(el, cs)) {
+    // (h) TONE-VIS-STUCK — First-screen content stuck at opacity ~0 (must run BEFORE hidden opacity skip!)
+    if (
+      cs.display !== "none" &&
+      cs.visibility !== "hidden" &&
+      cs.visibility !== "collapse" &&
+      closestSafe(el, STUCK_EXEMPT_SEL) === null
+    ) {
+      const stuckRect = getBoxWithStyleFallback(el, cs, includeZeroSize);
+      const inFirstScreen =
+        viewportHeight <= 0 ||
+        (stuckRect.top < viewportHeight && stuckRect.bottom > 0) ||
+        (includeZeroSize && stuckRect.top === 0 && stuckRect.bottom > 0);
+      const hasStuckArea = stuckRect.width >= 40 && stuckRect.height >= 16;
+      const hasStuckContent =
+        hasDirectVisibleText(el).length >= 4 ||
+        (tag === "img" && (el as HTMLImageElement).complete);
+      if (inFirstScreen && hasStuckArea && hasStuckContent) {
+        let alpha = 1;
+        let hider: Element | null = null;
+        for (
+          let node: Element | null = el;
+          node && node.nodeType === 1;
+          node = node.parentElement
+        ) {
+          const o = Number.parseFloat(win.getComputedStyle(node).opacity || "1");
+          if (Number.isFinite(o)) {
+            if (o < 0.5 && !hider) hider = node;
+            alpha *= clampAlpha(o);
+          }
+        }
+        if (alpha < 0.05 && hider) {
+          const hs = win.getComputedStyle(hider);
+          if (
+            !/absolute|fixed/.test(hs.position) &&
+            hs.pointerEvents !== "none" &&
+            hs.visibility !== "hidden" &&
+            hs.display !== "none"
+          ) {
+            pushIssue({
+              ruleId: "TONE-VIS-STUCK",
+              severity: "error",
+              message: `First-screen content stuck invisible at opacity ${alpha.toFixed(2)}`,
+              measured: `opacity=${alpha.toFixed(2)} (${Math.round(stuckRect.width)}x${Math.round(stuckRect.height)}px)`,
+              expected: "opacity >= 0.05 after entrance settles",
+              suggestion:
+                "Ensure entrance animation settles to opacity: 1 and never leaves content hidden when intersection/scroll triggers miss.",
+              selector,
+              element: el,
+            });
+          }
+        }
+      }
+    }
+
+    if (isElementVisiblyHidden(el, cs, includeZeroSize)) continue;
+
+    const cumAlpha = resolveCumulativeOpacity(el, win);
+    if (cumAlpha <= 0.05) continue;
+
+    const box = getBoxWithStyleFallback(el, cs, includeZeroSize);
+    const isPosFloating = /absolute|fixed/.test(cs.position);
+    const inFramedExempt = closestSafe(el, FRAMED_EXEMPT_INSIDE) !== null;
+
+    // (e) Upgraded TONE-VIS-NESTED-CARD (four-side border + multi-layer box-shadow + exemptions)
+    const isExplicitCard =
+      el.classList.contains("tone-card") ||
+      el.getAttribute("data-slot") === "card" ||
+      el.classList.contains("card") ||
+      el.getAttribute("data-card") === "true";
+    const cardLike = !isPosFloating && !inFramedExempt && isCardLikeElement(el, cs);
+    if (cardLike) {
       cardElements.add(el);
+    }
+
+    const isInlineChipExempt = matchesSafe(
+      el,
+      "[data-slot='badge'],.tone-badge,kbd,.tone-kbd,[data-slot='kbd'],code,pre"
+    );
+    const isNestedBoxCandidate =
+      !isPosFloating &&
+      !inFramedExempt &&
+      !isInlineChipExempt &&
+      !isButtonLikeElement(el, cs, includeZeroSize) &&
+      !isFieldWrapperElement(el, cs, includeZeroSize) &&
+      !matchesSafe(el, `${FIELD_CTRL_SEL},img,video,canvas,iframe,picture,hr`) &&
+      (cardLike ||
+        ((tag === "div" ||
+          tag === "section" ||
+          tag === "article" ||
+          tag === "aside" ||
+          tag === "fieldset" ||
+          tag === "form" ||
+          tag === "ul" ||
+          tag === "ol" ||
+          tag === "li") &&
+          (includeZeroSize || (box.width >= 48 && box.height >= 32)) &&
+          getElementText(el).length > 0)) &&
+      hasVisibleBorderOrShadow(cs);
+
+    if (isNestedBoxCandidate) {
       let ancestor: Element | null = el.parentElement;
       let insideCard = false;
       while (ancestor && ancestor !== body) {
         if (
           cardElements.has(ancestor) ||
-          isCardLikeElement(ancestor, win.getComputedStyle(ancestor))
+          (!/absolute|fixed/.test(win.getComputedStyle(ancestor).position) &&
+            isCardLikeElement(ancestor, win.getComputedStyle(ancestor)))
         ) {
           insideCard = true;
           break;
         }
         ancestor = ancestor.parentElement;
       }
-      if (insideCard && hasVisibleBorderOrShadow(cs)) {
+      if (insideCard) {
         pushIssue({
           ruleId: "TONE-VIS-NESTED-CARD",
           severity: "warning",
@@ -1065,6 +1983,53 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
           selector,
           element: el,
         });
+      }
+    }
+
+    // Collect non-Tone borderless filled tiles for gentle >= 6 card-wall warning (spares .tone-card)
+    if (
+      !isExplicitCard &&
+      !el.classList.contains("tone-card-subtle") &&
+      !el.classList.contains("tone-empty-well") &&
+      !el.classList.contains("tone-empty-state") &&
+      !isPosFloating &&
+      !inFramedExempt &&
+      !hasVisibleBorderOrShadow(cs) &&
+      !isButtonLikeElement(el, cs, includeZeroSize) &&
+      !isFieldWrapperElement(el, cs, includeZeroSize) &&
+      !matchesSafe(
+        el,
+        `${FIELD_CTRL_SEL},img,video,canvas,iframe,picture,hr,header,footer,nav,aside,main`
+      ) &&
+      box.width >= 120 &&
+      box.height >= 48 &&
+      !(
+        viewportWidth > 0 &&
+        viewportHeight > 0 &&
+        box.width >= viewportWidth * 0.95 &&
+        box.height >= viewportHeight * 0.85
+      ) &&
+      getElementText(el).length > 0
+    ) {
+      const maxRadius = Math.max(
+        parsePx(cs.borderTopLeftRadius),
+        parsePx(cs.borderTopRightRadius),
+        parsePx(cs.borderBottomRightRadius),
+        parsePx(cs.borderBottomLeftRadius)
+      );
+      const ownBg = parseCssColor(cs.backgroundColor);
+      if (maxRadius >= 4 && ownBg && ownBg.a >= 0.35) {
+        const ancBg = resolvePaintedAncestorBg(el, win, fallbackCanvas);
+        const selfBg = compositeRgbaOver(ownBg, ancBg);
+        const lDiff = Math.abs(rgbLightness(selfBg) - rgbLightness(ancBg));
+        const cDiff = Math.max(
+          Math.abs(selfBg.r - ancBg.r),
+          Math.abs(selfBg.g - ancBg.g),
+          Math.abs(selfBg.b - ancBg.b)
+        );
+        if (lDiff >= 0.02 || cDiff >= 10) {
+          nonToneFilledTiles.push(el);
+        }
       }
     }
 
@@ -1087,7 +2052,7 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
     }
 
     // (g2-extra) Dark mode surface glare & backdrop brightness lift
-    if (darkMode && el.closest('[data-tone-mode="light"], [data-theme="light"]') === null) {
+    if (darkMode && closestSafe(el, '[data-tone-mode="light"], [data-theme="light"]') === null) {
       const bf = cs.backdropFilter || "";
       if (bf && bf !== "none" && /brightness\(1\.[0-9]/.test(bf)) {
         pushIssue({
@@ -1125,77 +2090,1118 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
       }
     }
 
-    // Text-bearing checks: (b) font override, (c) contrast, (d) typography floor/weight/eyebrow
+    // (i) TONE-VIS-STATUS-SLOP — Branch A (retired .tone-badge-dot & pulsing dots) + Branch D (decoIconCircles)
+    const inStatusExempt =
+      matchesSafe(el, STATUS_EXEMPT_SEL) || closestSafe(el, STATUS_EXEMPT_SEL) !== null;
+    if (!inStatusExempt) {
+      if (el.classList.contains("tone-badge-dot")) {
+        pushIssue({
+          ruleId: "TONE-VIS-STATUS-SLOP",
+          severity: "error",
+          message: "Retired .tone-badge-dot status dot violates TONE-024",
+          measured: ".tone-badge-dot",
+          expected: "Chromeless 1.5px optical linear micro-icon (<ToneBadge tone='...' />)",
+          suggestion:
+            "Remove .tone-badge-dot / dot prop and use Tone UI's chromeless 1.5px linear micro-icon.",
+          selector,
+          element: el,
+        });
+        flaggedStatus.add(el);
+      } else if (
+        !matchesSafe(el, ".tone-spinner,.tone-spinner-ring,[role='progressbar']") &&
+        box.width >= 4 &&
+        box.width <= 14 &&
+        box.height >= 4 &&
+        box.height <= 14 &&
+        getElementText(el).length === 0
+      ) {
+        const dotBr = parsePx(cs.borderTopLeftRadius);
+        const dotBg = parseCssColor(cs.backgroundColor);
+        const isRoundedDot =
+          Boolean(dotBg && dotBg.a >= 0.2) &&
+          (dotBr >= 3 || (cs.borderTopLeftRadius || "").includes("%"));
+        const animName = (cs.animationName || "").trim().toLowerCase();
+        const isPulsing =
+          (Boolean(animName) && animName !== "none") ||
+          /\banimate-(?:pulse|ping)\b/.test(el.getAttribute("class") || "");
+        if (isRoundedDot && isPulsing) {
+          pushIssue({
+            ruleId: "TONE-VIS-STATUS-SLOP",
+            severity: "error",
+            message: "Pulsing status dot violates Tone UI TONE-024 calm telemetry charter",
+            measured: `${Math.round(box.width)}x${Math.round(box.height)}px animated dot`,
+            expected: "Static 1.5px linear micro-icon or <ToneSpinner /> for active loading",
+            suggestion:
+              "Replace pulsing status dots with a 1.5px Lucide micro-icon or <ToneSpinner />.",
+            selector,
+            element: el,
+          });
+          flaggedStatus.add(el);
+        }
+      }
+    }
+
+    // Collect decorative colored icon circle candidates (20–56px, chromatic fill, no text, svg/i inside)
+    if (
+      !matchesSafe(
+        el,
+        "button,[role='button'],a,[class*='avatar'],.logo,[class*='brand'],[data-tone-swatch]"
+      ) &&
+      closestSafe(
+        el,
+        "header a,nav a,.logo,[class*='brand'],[class*='avatar'],[data-tone-swatch]"
+      ) === null &&
+      cs.position !== "fixed" &&
+      el.querySelector("img") === null &&
+      box.width >= 20 &&
+      box.width <= 56 &&
+      box.height >= 20 &&
+      box.height <= 56 &&
+      Math.max(box.width, box.height) / Math.min(box.width, box.height) <= 1.35
+    ) {
+      const iconBr = parsePx(cs.borderTopLeftRadius);
+      if (iconBr >= 8 || (cs.borderTopLeftRadius || "").includes("%")) {
+        const iconBg = parseCssColor(cs.backgroundColor);
+        if (iconBg && iconBg.a >= 0.08) {
+          const { s: sat, l: lit } = rgbToHsl(iconBg);
+          if (
+            sat >= 0.18 &&
+            lit > 0.05 &&
+            lit < 0.97 &&
+            getElementText(el).length === 0 &&
+            el.querySelector("svg,i") !== null
+          ) {
+            decoIconCandidates.push(el);
+          }
+        }
+      }
+    }
+
+    // (j) TONE-VIS-TRACK-PROPORTION (calibrated for 6px ToneSlider & 6px/10px ToneProgress/ToneMeter)
+    if (tag === "input" && (el.getAttribute("type") || "").toLowerCase() === "range") {
+      if (box.width >= 40) {
+        const rangeBg = parseCssColor(cs.backgroundColor);
+        const hasBg =
+          (rangeBg !== null && rangeBg.a >= 0.05) || hasBackgroundImage(cs.backgroundImage);
+        const webkitApp = (cs as unknown as { webkitAppearance?: string }).webkitAppearance ?? "";
+        const isCustom = cs.appearance === "none" || webkitApp === "none";
+        if (isCustom && hasBg && box.height > 6.5) {
+          pushIssue({
+            ruleId: "TONE-VIS-TRACK-PROPORTION",
+            severity: "warning",
+            message: `Chunky range slider track (${Math.round(box.height)}px)`,
+            measured: `${Math.round(box.height)}px track`,
+            expected: "<= 6px track (ToneSlider sculptural proportion)",
+            suggestion:
+              "Slim the slider track to 6px (0.375rem) or use <ToneSlider> / .tone-slider-input.",
+            selector,
+            element: el,
+          });
+        }
+      }
+    } else if (matchesSafe(el, "[role='slider']")) {
+      if (box.width >= 60 && !isTrackControlExempt(el, box, win, includeZeroSize)) {
+        const descTracks = Array.from(el.querySelectorAll("*")).filter((child) => {
+          const ccs = win.getComputedStyle(child);
+          if (isElementVisiblyHidden(child, ccs, includeZeroSize)) return false;
+          const cr = getBoxWithStyleFallback(child, ccs, includeZeroSize);
+          const cbg = parseCssColor(ccs.backgroundColor);
+          const hasBg = (cbg !== null && cbg.a >= 0.05) || hasBackgroundImage(ccs.backgroundImage);
+          return (
+            cr.width >= 60 &&
+            cr.width >= box.width * 0.5 &&
+            cr.height > 6.5 &&
+            cr.height < 40 &&
+            hasBg
+          );
+        });
+        if (descTracks.length > 0) {
+          const tr = getBoxWithStyleFallback(
+            descTracks[0]!,
+            win.getComputedStyle(descTracks[0]!),
+            includeZeroSize
+          );
+          pushIssue({
+            ruleId: "TONE-VIS-TRACK-PROPORTION",
+            severity: "warning",
+            message: `Chunky slider track (${Math.round(tr.height)}px)`,
+            measured: `${Math.round(tr.height)}px track`,
+            expected: "<= 6px slider track",
+            suggestion:
+              "Slim the slider track to 6px (--tone-slider-track) for Tone UI proportions.",
+            selector,
+            element: el,
+          });
+        } else if (box.height > 6.5 && box.height < 40) {
+          const sbg = parseCssColor(cs.backgroundColor);
+          if ((sbg && sbg.a >= 0.05) || hasBackgroundImage(cs.backgroundImage)) {
+            pushIssue({
+              ruleId: "TONE-VIS-TRACK-PROPORTION",
+              severity: "warning",
+              message: `Chunky slider track (${Math.round(box.height)}px)`,
+              measured: `${Math.round(box.height)}px track`,
+              expected: "<= 6px slider track",
+              suggestion: "Slim the slider track to 6px for Tone UI proportions.",
+              selector,
+              element: el,
+            });
+          }
+        }
+      }
+    } else if (matchesSafe(el, "progress,[role='progressbar'],[role='meter']")) {
+      if (box.width >= 60 && !isTrackControlExempt(el, box, win, includeZeroSize)) {
+        if (tag === "progress") {
+          if (box.height > 10.5) {
+            pushIssue({
+              ruleId: "TONE-VIS-TRACK-PROPORTION",
+              severity: "warning",
+              message: `Chunky progress track (${Math.round(box.height)}px)`,
+              measured: `${Math.round(box.height)}px`,
+              expected: "6px (sm) or 10px (md) progress track",
+              suggestion: "Use 6px (h-1.5) or 10px (h-2.5) via <ToneProgress>.",
+              selector,
+              element: el,
+            });
+          }
+        } else {
+          // Base UI Progress.Root / Meter.Root wraps label + track; penetrate to measure the visual track itself.
+          const innerTracks = Array.from(el.querySelectorAll("*")).filter((child) => {
+            const ccs = win.getComputedStyle(child);
+            if (isElementVisiblyHidden(child, ccs, includeZeroSize)) return false;
+            const cr = getBoxWithStyleFallback(child, ccs, includeZeroSize);
+            const cbg = parseCssColor(ccs.backgroundColor);
+            const hasBg =
+              (cbg !== null && cbg.a >= 0.05) || hasBackgroundImage(ccs.backgroundImage);
+            return (
+              cr.width >= 60 &&
+              cr.width >= box.width * 0.5 &&
+              cr.height > 0 &&
+              cr.height < 40 &&
+              hasBg &&
+              hasDirectVisibleText(child).length === 0
+            );
+          });
+          if (innerTracks.length > 0) {
+            const trackSet = new Set(innerTracks);
+            const outerTracks = innerTracks.filter((t) => {
+              for (let p = t.parentElement; p && p !== el; p = p.parentElement) {
+                if (trackSet.has(p)) return false;
+              }
+              return true;
+            });
+            const primaryTrack = outerTracks[0] ?? innerTracks[0]!;
+            const tr = getBoxWithStyleFallback(
+              primaryTrack,
+              win.getComputedStyle(primaryTrack),
+              includeZeroSize
+            );
+            if (tr.height > 10.5) {
+              pushIssue({
+                ruleId: "TONE-VIS-TRACK-PROPORTION",
+                severity: "warning",
+                message: `Chunky progress/meter track (${Math.round(tr.height)}px)`,
+                measured: `${Math.round(tr.height)}px track`,
+                expected: "6px (sm) or 10px (md) track",
+                suggestion:
+                  "Keep progress/meter tracks at 6px–10px (<ToneProgress> / <ToneMeter>).",
+                selector,
+                element: el,
+              });
+            }
+          } else if (el.children.length === 0 && box.height > 10.5) {
+            pushIssue({
+              ruleId: "TONE-VIS-TRACK-PROPORTION",
+              severity: "warning",
+              message: `Chunky progress/meter track (${Math.round(box.height)}px)`,
+              measured: `${Math.round(box.height)}px`,
+              expected: "6px (sm) or 10px (md) track",
+              suggestion: "Keep progress/meter tracks at 6px–10px (<ToneProgress> / <ToneMeter>).",
+              selector,
+              element: el,
+            });
+          }
+        }
+      }
+    }
+
+    // (k) TONE-VIS-MOBILE-ERGONOMICS — Mobile chrome bloat (bottom nav > 5 items, 2x2 quick cards)
+    if (viewportWidth > 0 && viewportWidth <= 480) {
+      if (matchesSafe(el, "nav,[role='tablist'],[role='navigation'],footer")) {
+        const parentEl = el.parentElement;
+        const parentPos = parentEl ? win.getComputedStyle(parentEl).position : "";
+        const isBottomPositioned =
+          /fixed|sticky/.test(cs.position) || /fixed|sticky/.test(parentPos);
+        const isAtBottom =
+          box.height > 0 &&
+          viewportHeight > 0 &&
+          box.bottom >= viewportHeight - 36 &&
+          box.top >= viewportHeight - 150;
+        const barRoot = /fixed|sticky/.test(cs.position)
+          ? el
+          : parentEl && /fixed|sticky/.test(parentPos)
+            ? parentEl
+            : el;
+        if (isBottomPositioned && isAtBottom && !seenBottomNavBars.has(barRoot)) {
+          let alreadyCovered = false;
+          for (const prev of seenBottomNavBars) {
+            if (prev.contains(el) || el.contains(prev)) {
+              alreadyCovered = true;
+              break;
+            }
+          }
+          if (!alreadyCovered) {
+            seenBottomNavBars.add(barRoot);
+            const items = Array.from(
+              el.querySelectorAll("a,button,[role='tab'],[role='button']")
+            ).filter(
+              (item) =>
+                !isElementVisiblyHidden(item, win.getComputedStyle(item), includeZeroSize) &&
+                resolveCumulativeOpacity(item, win) > 0.05
+            );
+            if (items.length > 5) {
+              pushIssue({
+                ruleId: "TONE-VIS-MOBILE-ERGONOMICS",
+                severity: "warning",
+                message: `Mobile bottom navigation has ${items.length} items (exceeds 5-item cap)`,
+                measured: `${items.length} bottom nav items`,
+                expected: "<= 5 items in ToneBottomTabBar",
+                suggestion: "Limit fixed mobile bottom tab bars to <= 5 primary destinations.",
+                selector,
+                element: el,
+              });
+            }
+          }
+        }
+      }
+
+      // 2x2 chunky interactive quick-entry card grid on phone viewports
+      const visibleKids = Array.from(el.children).filter(
+        (c) =>
+          !isInspectorOwnedNode(c) &&
+          !isElementVisiblyHidden(c, win.getComputedStyle(c), includeZeroSize) &&
+          resolveCumulativeOpacity(c, win) > 0.05
+      );
+      if (
+        visibleKids.length === 4 &&
+        visibleKids.every((k) => matchesSafe(k, "a,button,[role='button']"))
+      ) {
+        const rects = visibleKids.map((k) => k.getBoundingClientRect());
+        const twoByTwo =
+          Math.abs(rects[0]!.top - rects[1]!.top) < 16 &&
+          Math.abs(rects[2]!.top - rects[3]!.top) < 16 &&
+          rects[2]!.top >= rects[0]!.bottom - 4 &&
+          rects.every((kr) => kr.width >= 130 && kr.height >= 72);
+        if (twoByTwo) {
+          const hasBigImg = visibleKids.some((k) =>
+            Array.from(k.querySelectorAll("img")).some((img) => {
+              const ir = img.getBoundingClientRect();
+              return ir.height >= 120 || (ir.width >= 120 && ir.height >= 100);
+            })
+          );
+          if (!hasBigImg) {
+            const isQuickCard = visibleKids.every((k) => {
+              const hasIcon = k.querySelector("svg,img,i,[class*='icon']") !== null;
+              const lines = getElementText(k)
+                .split(/\n+/)
+                .map((x) => x.trim())
+                .filter(Boolean);
+              return (
+                hasIcon &&
+                (lines.length >= 2 ||
+                  k.querySelectorAll("p,span,div,small,strong,h3,h4").length >= 2)
+              );
+            });
+            if (isQuickCard) {
+              pushIssue({
+                ruleId: "TONE-VIS-MOBILE-ERGONOMICS",
+                severity: "warning",
+                message: "Bloated 2x2 mobile quick-entry card grid crowds narrow viewport",
+                measured: "4 interactive 2x2 shortcut tiles (>=130x72px)",
+                expected: "Compact list rows or streamlined horizontal strip",
+                suggestion:
+                  "Replace 2x2 mobile shortcut tiles with compact rows or focused primary actions.",
+                selector,
+                element: el,
+              });
+            }
+          }
+        }
+      }
+    }
+
+    // Text & Text-Control checks
+    const control = isTextFormControl(el);
     const directText = hasDirectVisibleText(el);
-    if (!directText) continue;
+    if (!control && !directText) continue;
+    if (!control && closestSafe(el, "input,textarea,select") !== null) continue;
+
+    // Collect status-slop candidates (Branch B & C) on non-heading, non-control text elements
+    if (
+      !control &&
+      !inStatusExempt &&
+      !flaggedStatus.has(el) &&
+      !matchesSafe(el, "h1,h2,h3,h4,h5,h6")
+    ) {
+      const fullText = getElementText(el).replace(/\s+/g, " ");
+      if (fullText.length >= 2 && fullText.length <= 28) {
+        const fgColor = parseCssColor(cs.color);
+        const bgColor = parseCssColor(cs.backgroundColor);
+        const parentBg = el.parentElement
+          ? parseCssColor(win.getComputedStyle(el.parentElement).backgroundColor)
+          : null;
+        const noPillBg =
+          (!bgColor || bgColor.a < 0.05) &&
+          !(
+            parentBg &&
+            parentBg.a >= 0.08 &&
+            el.parentElement &&
+            getElementText(el.parentElement) === fullText
+          );
+        let beforePseudo: CSSStyleDeclaration | null = null;
+        try {
+          beforePseudo = win.getComputedStyle(el, "::before");
+        } catch {
+          beforePseudo = null;
+        }
+        const hasDot =
+          LEADING_DOT_RE.test(directText) ||
+          isDotPseudoStyle(beforePseudo) ||
+          isDotElementNode(el.firstElementChild, win, includeZeroSize) ||
+          isDotElementNode(el.previousElementSibling, win, includeZeroSize);
+
+        if (hasDot && noPillBg && fgColor && isChromaticColor(fgColor, 0.22)) {
+          if (isAlertDotHue(rgbToHsl(fgColor).h)) {
+            alertDotItems.push(el);
+          } else {
+            pushIssue({
+              ruleId: "TONE-VIS-STATUS-SLOP",
+              severity: "error",
+              message: `Decorative status dot paired with chromatic text "${fullText.slice(0, 24)}"`,
+              measured: `dot + ${rgbaToHex(fgColor)}`,
+              expected: "Chromeless 1.5px optical linear micro-icon + neutral ink (TONE-024)",
+              suggestion:
+                "Remove status dots and use <ToneBadge tone='...'> with Tone UI's 1.5px linear micro-icon.",
+              selector,
+              element: el,
+            });
+            flaggedStatus.add(el);
+          }
+        } else {
+          const clean = fullText.replace(/^[•●·◦]\s*/, "").trim();
+          const isNumericOrMetric =
+            NUMERIC_OR_METRIC_RE.test(clean) ||
+            CURRENCY_PREFIX_RE.test(clean) ||
+            CURRENCY_SUFFIX_RE.test(clean);
+          if (clean.length >= 2 && clean.length <= 16 && !isNumericOrMetric) {
+            const br = parsePx(cs.borderTopLeftRadius);
+            const isRoundedPill =
+              Boolean(bgColor && bgColor.a >= 0.08) &&
+              (br >= 3 || (cs.borderTopLeftRadius || "").includes("%"));
+            const isColorPill = isRoundedPill && isNormalTintColor(bgColor, 0.18);
+            const bgChroma = bgColor
+              ? Math.max(bgColor.r, bgColor.g, bgColor.b) -
+                Math.min(bgColor.r, bgColor.g, bgColor.b)
+              : 0;
+            const bgHsl = bgColor ? rgbToHsl(bgColor) : { h: 0, s: 0, l: 0 };
+            const isAlertPill =
+              isRoundedPill &&
+              bgChroma >= 24 &&
+              bgHsl.s >= 0.18 &&
+              bgHsl.l > 0.08 &&
+              bgHsl.l < 0.96 &&
+              isRedHue(bgHsl.h);
+            const isBadgeSlot = matchesSafe(el, "[data-slot='badge'],.tone-badge");
+
+            if (isAlertPill) {
+              if (isBadgeSlot || hasAllFourVisibleBorders(cs)) {
+                pushIssue({
+                  ruleId: "TONE-VIS-STATUS-SLOP",
+                  severity: "error",
+                  message: `Pastel alert status box "${clean}" violates TONE-024`,
+                  measured: `bg=${bgColor ? rgbaToHex(bgColor) : "tinted"}`,
+                  expected: "Chromeless 1.5px linear icon + --tone-danger-ink without pastel fill",
+                  suggestion:
+                    "Use <ToneBadge tone='destructive'> (transparent ground + 1.5px XCircle icon).",
+                  selector,
+                  element: el,
+                });
+                flaggedStatus.add(el);
+              } else {
+                const list = alertPillsByWord.get(clean) ?? [];
+                list.push(el);
+                alertPillsByWord.set(clean, list);
+              }
+            } else if (
+              isColorPill &&
+              (STATUS_WORD_RE.test(clean) || isBadgeSlot || hasAllFourVisibleBorders(cs))
+            ) {
+              pushIssue({
+                ruleId: "TONE-VIS-STATUS-SLOP",
+                severity: "error",
+                message: `Pastel chromatic status pill "${clean}" violates TONE-024`,
+                measured: `bg=${bgColor ? rgbaToHex(bgColor) : "tinted"}`,
+                expected: "Chromeless 1.5px linear micro-icon or monochrome warm-sand neutral chip",
+                suggestion:
+                  "Replace pastel status boxes with <ToneBadge tone='...'> (chromeless 1.5px icon).",
+                selector,
+                element: el,
+              });
+              flaggedStatus.add(el);
+            } else {
+              const isColorText = isNormalTintColor(fgColor, 0.22);
+              const isStatusLike = hasDot || isColorPill || STATUS_WORD_RE.test(clean);
+              if ((isColorPill || isColorText) && isStatusLike) {
+                const row = closestSafe(
+                  el,
+                  "tr,li,[role='row'],[role='listitem'],[class~='row'],[class*='-row'],[class*='row-'],[class*='item']"
+                );
+                const list = row
+                  ? (closestSafe(row, "tbody,table,ul,ol,[role='list'],[role='grid']") ??
+                    row.parentElement)
+                  : null;
+                statusEntries.push({ el, clean, isColorPill, row, list });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const fontSizePx = parsePx(cs.fontSize);
+    if (!(fontSizePx > 0)) continue; // Zero-font icon buttons intentionally hide text
+
+    const fontWeight = parseFontWeight(cs.fontWeight);
+    const letterSpacingPx = parsePx(cs.letterSpacing);
+    const disabled = isControlDisabled(el);
+
+    // Sample Range text rect (for ordinary text) or control rect (for form controls)
+    let sampleRect: BoxLike | null = null;
+    if (control) {
+      sampleRect = box;
+    } else {
+      const rangeRect = getFirstVisibleTextRect(el, doc);
+      if (rangeRect) {
+        sampleRect = rangeRect;
+      } else if (!rangeRectsOperational) {
+        sampleRect = box;
+      } else {
+        continue; // Empty Range on ordinary text: skip instead of measuring icon/padding box
+      }
+    }
 
     // (b) Element-level banned font override (skip if identical to already-reported body font)
-    const elFont = cs.fontFamily || "";
-    if (elFont && elFont !== bodyFontFamily && tag !== "code" && tag !== "pre" && tag !== "kbd") {
-      const fontCheck = analyzeFontFamily(elFont);
-      if (fontCheck.banned && !seenFontOverrides.has(`${selector}|${fontCheck.primaryFamily}`)) {
-        seenFontOverrides.add(`${selector}|${fontCheck.primaryFamily}`);
+    if (!control) {
+      const elFont = cs.fontFamily || "";
+      if (elFont && elFont !== bodyFontFamily && tag !== "code" && tag !== "pre" && tag !== "kbd") {
+        const fontCheck = analyzeFontFamily(elFont);
+        if (fontCheck.banned && !seenFontOverrides.has(`${selector}|${fontCheck.primaryFamily}`)) {
+          seenFontOverrides.add(`${selector}|${fontCheck.primaryFamily}`);
+          pushIssue({
+            ruleId: "TONE-VIS-FONT",
+            severity: "error",
+            message: `Off-system font "${fontCheck.matchedBanned}" on <${tag}>`,
+            measured: elFont,
+            expected: "var(--tone-font-sans) or var(--tone-font-display)",
+            suggestion: "Remove serif/Arial/SimSun font declarations and inherit --tone-font-sans.",
+            selector,
+            element: el,
+          });
+        }
+      }
+    }
+
+    const scaled = isScaledDown(el, win);
+
+    // (k-inputZoom) Mobile input font-size floor (>= 16px on <= 480px viewports)
+    if (
+      control &&
+      !disabled &&
+      viewportWidth > 0 &&
+      viewportWidth <= 480 &&
+      fontSizePx < 15.9 &&
+      !scaled
+    ) {
+      pushIssue({
+        ruleId: "TONE-VIS-MOBILE-ERGONOMICS",
+        severity: "error",
+        message: `Mobile text control renders at ${fontSizePx.toFixed(1)}px (< 16px triggers iOS Safari focus zoom)`,
+        measured: `${fontSizePx.toFixed(1)}px`,
+        expected: ">= 16px on <= 480px viewports (text-[16px] sm:...)",
+        suggestion:
+          "Apply text-[16px] on mobile viewports (or use <ToneInput> / <ToneTextarea> / .tone-app).",
+        selector,
+        element: el,
+      });
+    }
+
+    // (d) Sub-12px (exempting sup/sub & scaledDown), heavy weight (>=700), or micro uppercase eyebrow
+    if (!disabled) {
+      const typoFindings = analyzeTypography({
+        fontSizePx,
+        fontWeight,
+        textTransform: cs.textTransform || "none",
+        letterSpacingPx,
+      });
+      const inSupSub = closestSafe(el, "sup,sub") !== null;
+      for (const finding of typoFindings) {
+        if (finding.kind === "micro-font-size" && (inSupSub || scaled)) continue;
+        if (control && finding.kind === "micro-uppercase-eyebrow") continue;
         pushIssue({
-          ruleId: "TONE-VIS-FONT",
-          severity: "error",
-          message: `Off-system font "${fontCheck.matchedBanned}" on <${tag}>`,
-          measured: elFont,
-          expected: "var(--tone-font-sans) or var(--tone-font-display)",
-          suggestion: "Remove serif/Arial/SimSun font declarations and inherit --tone-font-sans.",
+          ruleId: "TONE-VIS-TYPOGRAPHY",
+          severity: finding.severity,
+          message: finding.message,
+          measured: finding.measured,
+          expected: finding.expected,
+          suggestion: finding.suggestion,
           selector,
           element: el,
         });
       }
     }
 
-    const fontSizePx = parsePx(cs.fontSize);
-    const fontWeight = parseFontWeight(cs.fontWeight);
-    const letterSpacingPx = parsePx(cs.letterSpacing);
+    // (c) Real composited WCAG 2.1 contrast check (Range + elementsFromPoint + ::placeholder + media bail-out)
+    if (!disabled) {
+      let inkStyle: CSSStyleDeclaration = cs;
+      let isPlaceholder = false;
+      let hasTextToCheck = true;
+      let displayLabel = directText;
 
-    // (d) Sub-12px, heavy weight (>=700), or micro uppercase tracked eyebrow
-    const typoFindings = analyzeTypography({
-      fontSizePx,
-      fontWeight,
-      textTransform: cs.textTransform || "none",
-      letterSpacingPx,
-    });
-    for (const finding of typoFindings) {
-      pushIssue({
-        ruleId: "TONE-VIS-TYPOGRAPHY",
-        severity: finding.severity,
-        message: finding.message,
-        measured: finding.measured,
-        expected: finding.expected,
-        suggestion: finding.suggestion,
-        selector,
-        element: el,
-      });
+      if (control) {
+        const valueStr =
+          tag === "select"
+            ? Array.from((el as HTMLSelectElement).selectedOptions || [])
+                .map((o) => o.text)
+                .join("")
+            : (el as HTMLInputElement | HTMLTextAreaElement).value || "";
+        hasTextToCheck = valueStr.length > 0;
+        displayLabel = valueStr;
+        if (!hasTextToCheck) {
+          const ph = (el.getAttribute("placeholder") || "").trim();
+          const phShown =
+            ph.length > 0 &&
+            (matchesSafe(el, ":placeholder-shown") || (synthetic && valueStr.length === 0));
+          if (phShown) {
+            try {
+              inkStyle = win.getComputedStyle(el, "::placeholder");
+              isPlaceholder = true;
+              hasTextToCheck = true;
+              displayLabel = ph;
+            } catch {
+              hasTextToCheck = false;
+            }
+          }
+        }
+      }
+
+      if (hasTextToCheck) {
+        const effectiveBg = resolveEffectiveBackgroundAtPoint(
+          el,
+          sampleRect,
+          win,
+          doc,
+          fallbackCanvas,
+          includeZeroSize
+        );
+        const fgRaw = parseCssColor(inkStyle.color);
+        if (effectiveBg && fgRaw && (fgRaw.a > 0 || control)) {
+          const parsedInkOp = Number.parseFloat(inkStyle.opacity || "1");
+          const inkAlpha =
+            isPlaceholder && Number.isFinite(parsedInkOp) ? clampAlpha(parsedInkOp) : 1;
+          const effectiveFg = compositeRgbaOver(
+            { ...fgRaw, a: fgRaw.a * cumAlpha * inkAlpha },
+            effectiveBg
+          );
+          const ratio = computeContrastRatio(effectiveFg, effectiveBg);
+          const required = !control && isLargeText(fontSizePx, fontWeight) ? 3.0 : 4.5;
+          const sparedByPseudoPlate =
+            ratio < 1.5 &&
+            !includeZeroSize &&
+            sampleRect !== null &&
+            sampleRect.width > 0 &&
+            sampleRect.height > 0 &&
+            hasPseudoOverlayPlate(el, sampleRect, win, doc, false);
+          if (!sparedByPseudoPlate && ratio < required) {
+            pushIssue({
+              ruleId: "TONE-VIS-CONTRAST",
+              severity: "error",
+              message: `Insufficient WCAG contrast ${ratio.toFixed(2)}:1 on ${
+                isPlaceholder ? "placeholder " : ""
+              }"${displayLabel.slice(0, 28)}"`,
+              measured: `${ratio.toFixed(2)}:1 (${rgbaToHex(effectiveFg)} on ${rgbaToHex(effectiveBg)})`,
+              expected: `>= ${required.toFixed(1)}:1`,
+              suggestion: isPlaceholder
+                ? "Use --tone-ink-faint (calibrated >= 5.5:1) for placeholders without lowering ::placeholder opacity."
+                : "Use calibrated --tone-ink / --tone-ink-secondary / --tone-ink-muted tokens without stacking opacity-*.",
+              selector,
+              element: el,
+            });
+          }
+        }
+      }
     }
 
-    // (c) Real composited WCAG 2.1 contrast check
-    if (!isControlDisabled(el)) {
-      const fgRaw = parseCssColor(cs.color);
-      if (fgRaw) {
-        const effectiveBg = resolveEffectiveBackground(el, win, fallbackCanvas);
-        const cumulativeOpacity = resolveCumulativeOpacity(el, win);
-        const effectiveFg = compositeRgbaOver(
-          { ...fgRaw, a: fgRaw.a * cumulativeOpacity },
-          effectiveBg
-        );
-        const ratio = computeContrastRatio(effectiveFg, effectiveBg);
-        const required = isLargeText(fontSizePx, fontWeight) ? 3.0 : 4.5;
-        if (ratio < required) {
-          pushIssue({
-            ruleId: "TONE-VIS-CONTRAST",
-            severity: "error",
-            message: `Insufficient WCAG contrast ${ratio.toFixed(2)}:1 on "${directText.slice(0, 28)}"`,
-            measured: `${ratio.toFixed(2)}:1 (${rgbaToHex(effectiveFg)} on ${rgbaToHex(effectiveBg)})`,
-            expected: `>= ${required.toFixed(1)}:1`,
-            suggestion:
-              "Use calibrated --tone-ink / --tone-ink-secondary / --tone-ink-muted tokens without stacking opacity-*.",
-            selector,
-            element: el,
-          });
+    if (control) continue;
+
+    // (l) TONE-VIS-TIGHT-LEADING (multiline body prose)
+    const isZhText = CJK_CHAR_RE.test(directText);
+    if (
+      directText.length >= (isZhText ? 30 : 60) &&
+      closestSafe(el, "code,pre,table,nav,button,label,figcaption,kbd") === null
+    ) {
+      const lhPx = parseComputedLineHeightPx(cs.lineHeight, fontSizePx);
+      const isMultiline = box.height > 0 ? box.height >= lhPx * 1.8 : includeZeroSize;
+      const lhRatio = lhPx / fontSizePx;
+      const minLeading = isZhText ? 1.4 : 1.3;
+      if (isMultiline && lhRatio < minLeading) {
+        pushIssue({
+          ruleId: "TONE-VIS-TIGHT-LEADING",
+          severity: "warning",
+          message: `Multiline ${isZhText ? "CJK" : "Latin"} body leading is too tight (${lhRatio.toFixed(2)})`,
+          measured: `line-height ${lhRatio.toFixed(2)}`,
+          expected: isZhText
+            ? ">= 1.40 (Tone UI prose target 1.76–1.82)"
+            : ">= 1.30 (Tone UI prose target 1.62)",
+          suggestion:
+            "Use .tone-prose or --tone-leading-relaxed (1.62 EN / 1.76–1.82 ZH) on multiline paragraphs.",
+          selector,
+          element: el,
+        });
+      }
+    }
+
+    // (m) Accumulate TONE-VIS-WEIGHT-BALANCE (character-weighted non-heading text + >=36px giant metric numerals)
+    if (
+      closestSafe(el, WEIGHT_EXEMPT_SEL) === null &&
+      !isButtonLinkElement(el, win) &&
+      !isFormFieldLabel(el)
+    ) {
+      const normalizedChars = directText.replace(/\s+/g, " ").trim().length;
+      if (normalizedChars > 0) {
+        weightEls.push({ el, weight: fontWeight, chars: normalizedChars });
+        totalWeightChars += normalizedChars;
+        if (fontWeight >= 600) heavyWeightChars += normalizedChars;
+        if (fontWeight >= 500) mediumPlusWeightChars += normalizedChars;
+      }
+    }
+
+    if (
+      fontSizePx >= 36 &&
+      fontWeight >= 600 &&
+      closestSafe(el, "h1,h2,h3,button,[role='button'],header a,nav a,.logo,[class*='brand']") ===
+        null
+    ) {
+      const metricTxt = getElementText(el).replace(/\s+/g, " ");
+      if (
+        metricTxt.length > 0 &&
+        metricTxt.length <= 20 &&
+        /\d/.test(metricTxt) &&
+        METRIC_NUM_RE.test(metricTxt) &&
+        !Array.from(el.children).some(
+          (child) => getElementText(child).replace(/\s+/g, " ") === metricTxt
+        )
+      ) {
+        heavyDisplayNumCandidates.push({ el, size: fontSizePx, weight: fontWeight });
+      }
+    }
+  }
+
+  // --- Post-loop aggregated & cluster guards ---
+
+  // 1) Broken <img> check under TONE-VIS-STUCK
+  const images = body ? Array.from(body.querySelectorAll("img")) : [];
+  for (const img of images) {
+    if (isInspectorOwnedNode(img)) continue;
+    const imgCs = win.getComputedStyle(img);
+    if (
+      img.hasAttribute("hidden") ||
+      img.getAttribute("aria-hidden") === "true" ||
+      imgCs.display === "none" ||
+      imgCs.visibility === "hidden" ||
+      resolveCumulativeOpacity(img, win) <= 0.05
+    ) {
+      continue;
+    }
+    const srcAttr = (img.getAttribute("src") || "").trim();
+    if (srcAttr && img.complete && img.naturalWidth === 0) {
+      pushIssue({
+        ruleId: "TONE-VIS-STUCK",
+        severity: "error",
+        message: `Broken image failed to load ("${srcAttr.slice(0, 64)}")`,
+        measured: "complete=true, naturalWidth=0",
+        expected: "naturalWidth > 0",
+        suggestion: "Verify image asset URL/CORS or provide a clean fallback.",
+        selector: describeElementSelector(img),
+        element: img,
+      });
+    }
+  }
+
+  // 2) Non-Tone filled card wall warning (>= 6 borderless shadowless filled tiles in one viewport band)
+  if (nonToneFilledTiles.length >= 6) {
+    const tileSet = new Set(nonToneFilledTiles);
+    const outerTiles = nonToneFilledTiles.filter((tile) => {
+      for (let p = tile.parentElement; p; p = p.parentElement) {
+        if (tileSet.has(p)) return false;
+      }
+      return true;
+    });
+    if (outerTiles.length >= 6) {
+      const band = maxInViewportBand(outerTiles, viewportHeight);
+      if (band.length >= 6) {
+        const rep = band[0]!;
+        pushIssue({
+          ruleId: "TONE-VIS-NESTED-CARD",
+          severity: "warning",
+          message: `Dense unframed card wall detected (${band.length} non-Tone filled tiles in one viewport)`,
+          measured: `${band.length} borderless filled tiles`,
+          expected: "Whitespace layering or structured .tone-card hierarchy",
+          suggestion:
+            "Consolidate scattered filled tiles into structured .tone-card surfaces or whitespace groups.",
+          selector: describeElementSelector(rep),
+          element: rep,
+        });
+      }
+    }
+  }
+
+  // 3) TONE-VIS-STATUS-SLOP post-loop aggregations
+  if (alertDotItems.length >= 2) {
+    for (const el of alertDotItems) {
+      pushIssue({
+        ruleId: "TONE-VIS-STATUS-SLOP",
+        severity: "error",
+        message: `Repeated alert status dots (${alertDotItems.length} occurrences)`,
+        measured: `${alertDotItems.length} dot + alert-hue items`,
+        expected: "1.5px linear AlertTriangle / XCircle micro-icons (TONE-024)",
+        suggestion: "Replace repeated alert dots with <ToneBadge tone='warning'|'destructive'>.",
+        selector: describeElementSelector(el),
+        element: el,
+      });
+      flaggedStatus.add(el);
+    }
+  }
+
+  for (const [word, els] of alertPillsByWord.entries()) {
+    if (els.length < 3) continue;
+    const band = maxInViewportBand(els, viewportHeight);
+    if (band.length >= 3 && !band.some((el) => flaggedStatus.has(el))) {
+      const rep = band[0]!;
+      pushIssue({
+        ruleId: "TONE-VIS-STATUS-SLOP",
+        severity: "error",
+        message: `Repeated alert status pill "${word}" (${band.length}x in one viewport)`,
+        measured: `${band.length} red alert pills`,
+        expected: "Chromeless 1.5px icon + --tone-danger-ink without pill stacking",
+        suggestion:
+          "Replace repeated pastel alert pills with chromeless <ToneBadge tone='destructive'>.",
+        selector: describeElementSelector(rep),
+        element: rep,
+      });
+      for (const el of band) flaggedStatus.add(el);
+    }
+  }
+
+  // Status slop branch 2a: duplicate status token in the same list/table row
+  const rowReported = new Set<Element>();
+  for (const item of statusEntries) {
+    if (!item.row || rowReported.has(item.row) || item.clean.length < 2 || item.clean.length > 10) {
+      continue;
+    }
+    const rowOthers = Array.from(item.row.querySelectorAll("*")).filter((n) => {
+      if (n === item.el || n.contains(item.el) || item.el.contains(n)) return false;
+      if (isElementVisiblyHidden(n, win.getComputedStyle(n), includeZeroSize)) return false;
+      return hasStatusTokenMatch(hasDirectVisibleText(n), item.clean);
+    });
+    if (rowOthers.length > 0) {
+      pushIssue({
+        ruleId: "TONE-VIS-STATUS-SLOP",
+        severity: "warning",
+        message: `Duplicate status label "${item.clean}" repeated inside the same row`,
+        measured: `"${item.clean}" in row subtitle + status cell`,
+        expected: "Single authoritative status indicator per row",
+        suggestion: "Remove redundant status copy from row subtitles when a status column exists.",
+        selector: describeElementSelector(item.el),
+        element: item.el,
+      });
+      rowReported.add(item.row);
+      flaggedStatus.add(item.el);
+    }
+  }
+
+  // Status slop branch 2b: repeated chromatic status across list rows / viewport band / pills
+  const byList = new Map<Element, Map<Element, Element>>();
+  const byWord = new Map<string, Element[]>();
+  const colorPills: Element[] = [];
+  for (const item of statusEntries) {
+    if (item.list && item.row) {
+      let rowMap = byList.get(item.list);
+      if (!rowMap) {
+        rowMap = new Map<Element, Element>();
+        byList.set(item.list, rowMap);
+      }
+      if (!rowMap.has(item.row)) rowMap.set(item.row, item.el);
+    }
+    const wordList = byWord.get(item.clean) ?? [];
+    wordList.push(item.el);
+    byWord.set(item.clean, wordList);
+    if (item.isColorPill) colorPills.push(item.el);
+  }
+
+  for (const rowMap of byList.values()) {
+    const els = Array.from(rowMap.values());
+    if (els.length >= 2 && !els.some((el) => flaggedStatus.has(el))) {
+      const rep = els[0]!;
+      pushIssue({
+        ruleId: "TONE-VIS-STATUS-SLOP",
+        severity: "warning",
+        message: `Repeated chromatic routine statuses across ${els.length} list rows`,
+        measured: `${els.length} colored status rows`,
+        expected: "Monochrome ink + 1.5px icons for routine statuses; hue for exceptions only",
+        suggestion:
+          "Use neutral monochrome ink for everyday statuses and reserve color for warning/destructive exceptions.",
+        selector: describeElementSelector(rep),
+        element: rep,
+      });
+      for (const el of els) flaggedStatus.add(el);
+    }
+  }
+
+  for (const [word, els] of byWord.entries()) {
+    if (els.length < 2) continue;
+    const band = maxInViewportBand(els, viewportHeight);
+    if (band.length >= 2 && !band.some((el) => flaggedStatus.has(el))) {
+      const rep = band[0]!;
+      pushIssue({
+        ruleId: "TONE-VIS-STATUS-SLOP",
+        severity: "warning",
+        message: `Repeated chromatic status "${word}" (${band.length}x in viewport)`,
+        measured: `${band.length} chromatic "${word}" nodes`,
+        expected: "Quiet monochrome status ink with exception-only semantic color",
+        suggestion: "Demote routine repeated status labels to --tone-ink / --tone-ink-secondary.",
+        selector: describeElementSelector(rep),
+        element: rep,
+      });
+      for (const el of band) flaggedStatus.add(el);
+    }
+  }
+
+  if (colorPills.length >= 2) {
+    const band = maxInViewportBand(colorPills, viewportHeight);
+    if (band.length >= 2 && !band.some((el) => flaggedStatus.has(el))) {
+      const rep = band[0]!;
+      pushIssue({
+        ruleId: "TONE-VIS-STATUS-SLOP",
+        severity: "error",
+        message: `Repeated chromatic pills (${band.length}x in viewport) violate TONE-024`,
+        measured: `${band.length} chromatic pills`,
+        expected: "Chromeless 1.5px icon badges or monochrome neutral chips",
+        suggestion:
+          "Replace chromatic pill clutter with chromeless <ToneBadge> or neutral metadata chips.",
+        selector: describeElementSelector(rep),
+        element: rep,
+      });
+    }
+  }
+
+  // Status slop branch D: decorative chromatic icon circles (>= 3 in viewport band)
+  if (decoIconCandidates.length >= 3) {
+    const decoSet = new Set(decoIconCandidates);
+    const outerDeco = decoIconCandidates.filter((el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        if (decoSet.has(p)) return false;
+      }
+      return true;
+    });
+    if (outerDeco.length >= 3) {
+      const band = maxInViewportBand(outerDeco, viewportHeight);
+      if (band.length >= 3) {
+        const rep = band[0]!;
+        pushIssue({
+          ruleId: "TONE-VIS-STATUS-SLOP",
+          severity: "warning",
+          message: `Decorative colored icon circles (${band.length}x in viewport) break 90/9/1 restraint`,
+          measured: `${band.length} chromatic 20–56px icon shells`,
+          expected: "Direct 1.5px monochrome linear icons without pastel circle shells",
+          suggestion:
+            "Strip chromatic circular icon backgrounds and render clean 1.5px Lucide icons directly.",
+          selector: describeElementSelector(rep),
+          element: rep,
+        });
+      }
+    }
+  }
+
+  // 4) TONE-VIS-WEIGHT-BALANCE post-loop checks
+  if (weightEls.length >= 8 && totalWeightChars >= 40) {
+    const heavyRatio = heavyWeightChars / totalWeightChars;
+    const medRatio = mediumPlusWeightChars / totalWeightChars;
+    if (heavyRatio >= 0.35) {
+      const first = weightEls.find((item) => item.weight >= 600);
+      if (first) {
+        pushIssue({
+          ruleId: "TONE-VIS-WEIGHT-BALANCE",
+          severity: "warning",
+          message: `Body and list text overuses >= 600 semibold weight (${Math.round(heavyRatio * 100)}% of characters)`,
+          measured: `${Math.round(heavyRatio * 100)}% >=600 (${heavyWeightChars}/${totalWeightChars} chars)`,
+          expected: "< 35% of non-heading/non-button copy at >= 600",
+          suggestion:
+            "Keep body copy and list items at font-weight 400 (regular) and reserve 600 strictly for headings/hero KPIs.",
+          selector: describeElementSelector(first.el),
+          element: first.el,
+        });
+      }
+    } else if (medRatio >= 0.75) {
+      const first = weightEls.find((item) => item.weight >= 500);
+      if (first) {
+        pushIssue({
+          ruleId: "TONE-VIS-WEIGHT-BALANCE",
+          severity: "warning",
+          message: `Body and list text overuses >= 500 medium weight (${Math.round(medRatio * 100)}% of characters)`,
+          measured: `${Math.round(medRatio * 100)}% >=500 (${mediumPlusWeightChars}/${totalWeightChars} chars)`,
+          expected: "< 75% of non-heading/non-label copy at >= 500",
+          suggestion:
+            "Use 400 weight for running copy and secondary rows so 500/600 hierarchy remains distinct.",
+          selector: describeElementSelector(first.el),
+          element: first.el,
+        });
+      }
+    }
+  }
+
+  if (heavyDisplayNumCandidates.length >= 3) {
+    const bandEls = maxInViewportBand(
+      heavyDisplayNumCandidates.map((c) => c.el),
+      viewportHeight
+    );
+    if (bandEls.length >= 3) {
+      const bandSet = new Set(bandEls);
+      const firstMatch = heavyDisplayNumCandidates.find((c) => bandSet.has(c.el));
+      if (firstMatch) {
+        pushIssue({
+          ruleId: "TONE-VIS-WEIGHT-BALANCE",
+          severity: "warning",
+          message: `${bandEls.length} giant display numerals (>= 36px) simultaneously use >= 600 weight`,
+          measured: `${bandEls.length} metrics (${Math.round(firstMatch.size)}px / weight ${firstMatch.weight})`,
+          expected:
+            "Light 300 (.tone-telemetry-num) or regular 400 for >= 36px hero telemetry numerals",
+          suggestion:
+            "Apply .tone-telemetry-num (weight 300) or <ToneKpiCard appearance='hero'> for >= 36px hero metrics.",
+          selector: describeElementSelector(firstMatch.el),
+          element: firstMatch.el,
+        });
+      }
+    }
+  }
+
+  // 5) TONE-VIS-DIALOG-ACTIONS — Open form dialog submit/last action reachability
+  if (viewportWidth > 0 && viewportHeight > 0) {
+    const dialogs = Array.from(
+      doc.querySelectorAll("dialog[open],[role='dialog'],[role='alertdialog'],[aria-modal='true']")
+    );
+    const missedActions = new Set<Element>();
+    for (const dialog of dialogs) {
+      if (
+        isInspectorOwnedNode(dialog) ||
+        closestSafe(dialog, "[hidden],[aria-hidden='true'],[data-state='closed'],[data-closed]") !==
+          null
+      ) {
+        continue;
+      }
+      const dcs = win.getComputedStyle(dialog);
+      if (isElementVisiblyHidden(dialog, dcs, includeZeroSize)) continue;
+      if (resolveCumulativeOpacity(dialog, win) <= 0.05) continue;
+      const dr = dialog.getBoundingClientRect();
+      if (dr.width <= 0 || dr.height <= 0 || dr.bottom <= 0 || dr.top >= viewportHeight) continue;
+      if (dialog.querySelector("form,input:not([type='hidden']),textarea,select") === null)
+        continue;
+
+      const buttons = Array.from(
+        dialog.querySelectorAll("button,[role='button'],input[type='submit'],input[type='button']")
+      ).filter(
+        (b) =>
+          !matchesSafe(b, DIALOG_CLOSE_SEL) &&
+          !isControlDisabled(b) &&
+          !isElementVisiblyHidden(b, win.getComputedStyle(b), includeZeroSize) &&
+          resolveCumulativeOpacity(b, win) > 0.05
+      );
+      if (buttons.length === 0) continue;
+
+      const targets = new Set<Element>([
+        buttons[buttons.length - 1]!,
+        ...buttons.filter((b) => b.getAttribute("type") === "submit"),
+      ]);
+      for (const button of targets) {
+        if (!isDialogActionReachable(button, dialog, win, viewportWidth, viewportHeight)) {
+          missedActions.add(button);
+        }
+      }
+    }
+
+    for (const button of missedActions) {
+      pushIssue({
+        ruleId: "TONE-VIS-DIALOG-ACTIONS",
+        severity: "error",
+        message:
+          "Form dialog primary/submit action is clipped outside viewport or inner scroll area",
+        measured: "action button unreachable without scrolling dialog",
+        expected: "Submit/primary action pinned in visible ToneDialogFooter within viewport",
+        suggestion:
+          "Place scrollable content inside <ToneDialogBody> and keep submit actions pinned in <ToneDialogFooter>.",
+        selector: describeElementSelector(button),
+        element: button,
+      });
+    }
+  }
+
+  // 6) TONE-VIS-BILINGUAL-LEAK — Chinese pages leaking full English sentences (respects [lang] subtree override)
+  const docLang = (doc.documentElement.getAttribute("lang") || "").toLowerCase();
+  if (docLang.startsWith("zh") && body) {
+    const bodyText = getElementText(body);
+    const zhCount = (bodyText.match(/[\u4e00-\u9fff]/g) || []).length;
+    const enWords = (bodyText.match(/[A-Za-z]+/g) || []).length;
+    if (zhCount >= 10 && zhCount / (zhCount + enWords) > 0.3) {
+      const proseNodes = Array.from(body.querySelectorAll("p,blockquote,figcaption"));
+      for (const el of proseNodes) {
+        if (isInspectorOwnedNode(el)) continue;
+        const ecs = win.getComputedStyle(el);
+        if (isElementVisiblyHidden(el, ecs, includeZeroSize)) continue;
+        if (resolveCumulativeOpacity(el, win) <= 0.05) continue;
+        if (
+          closestSafe(
+            el,
+            "h1,h2,h3,h4,h5,h6,nav,code,pre,[aria-hidden='true'],[data-tone-demo-locale='en'],[data-tone-bilingual-exempt]"
+          ) !== null
+        ) {
+          continue;
+        }
+        // Respect explicit non-zh lang subtree overrides (e.g., bilingual EN/ZH side-by-side showcases)
+        const closestLangNode = closestSafe(el, "[lang]");
+        const closestLang = (closestLangNode?.getAttribute("lang") || "").toLowerCase();
+        if (closestLang && !closestLang.startsWith("zh")) continue;
+
+        const cleanText = extractTextWithoutCode(el);
+        EN_SENTENCE_RE.lastIndex = 0;
+        let match: RegExpExecArray | null;
+        while ((match = EN_SENTENCE_RE.exec(cleanText)) !== null) {
+          const seg = match[0];
+          if (/^[A-Z0-9\s'’-]+$/.test(seg)) continue;
+          const words = seg.split(/\s+/);
+          if (words.every((w) => /^[A-Z]/.test(w))) continue;
+          const funcCount = words.filter((w) => EN_FUNC_WORD_RE.test(w)).length;
+          if (funcCount >= 2) {
+            pushIssue({
+              ruleId: "TONE-VIS-BILINGUAL-LEAK",
+              severity: "warning",
+              message: `Chinese page leaks English prose sentence: "${seg.slice(0, 36)}"`,
+              measured: seg.slice(0, 48),
+              expected: "Natural Chinese prose (or explicit lang='en' for intentional EN examples)",
+              suggestion:
+                "Translate leaked English prose into Chinese, or wrap intentional bilingual examples in lang='en'.",
+              selector: describeElementSelector(el),
+              element: el,
+            });
+            break;
+          }
         }
       }
     }
