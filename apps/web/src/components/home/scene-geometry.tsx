@@ -1,27 +1,14 @@
 import { useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
-import { Link } from "@tanstack/react-router";
-import { computeConcentricRadius, getAppleSquirclePath, TONE_BRAND_HOUSE } from "@tonenote/core";
-import { ArrowUpRight } from "lucide-react";
+import { computeConcentricRadius, getAppleSquirclePath } from "@tonenote/core";
 import * as React from "react";
-import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { type HomeSceneProps, useKineticNumber } from "@/components/home/scene-kit";
-import { SiteCopyButton } from "@/components/site/code";
-import { SYSTEM_TOPICS } from "@/components/system/system-topics";
-import {
-  getLocalizedAiRoute,
-  getLocalizedComponentsRoute,
-  getLocalizedSystemRoute,
-} from "@/lib/locale-url";
-import { preloadRouteSection } from "@/routes/route-loaders";
 
 type GeometryPaddingStep = "12" | "18" | "24";
 
-const SKILL_INSTALL_CMD = `curl -fsSL ${TONE_BRAND_HOUSE.siteUrl}/skill/install.sh | sh`;
-
 /* ==========================================================================
- * Scene 01 — Restrained Brand Masthead + Apple G² Continuous Squircle Stage
+ * Scene 01 — Apple G² Continuous Squircle Stage
  * Kept dependency-light so initial home load stays free of heavy demo vendors.
  * ========================================================================== */
 
@@ -237,70 +224,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   }, [r1, tangentP]);
 
   return (
-    <div className="flex w-full flex-col gap-4 sm:gap-6">
-      {/* Quiet Editorial Masthead — Immediate Value Prop, Direct Entry CTAs & Copyable Install */}
-      <header className="flex flex-col gap-3 sm:gap-3.5">
-        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
-          <div className="min-w-0 space-y-1.5">
-            <h1 className="tone-display-heading text-[30px] leading-[1.08] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[40px]">
-              {isZh ? "Tone UI — 简约而不简陋" : "Tone UI — Simple, Not Simplistic"}
-            </h1>
-            <p className="max-w-[58ch] text-[14.5px] leading-relaxed text-[var(--tone-ink-secondary)] sm:text-[15px]">
-              {isZh
-                ? "面向 React 19、Tailwind CSS v4 与 AI 协同的开源设计系统：暖沙中性基底、OKLCH 对比度校准、纯 CSS 浮层玻璃与双语排印。"
-                : "Open-source design system for React 19, Tailwind CSS v4, and AI agents: warm-neutral grounds, calibrated OKLCH palettes, pure CSS overlay glass, and bilingual typography."}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to={getLocalizedComponentsRoute(locale)}
-              onPointerEnter={() => preloadRouteSection("components")}
-              onFocus={() => preloadRouteSection("components")}
-              className="tone-touch-target tone-focus tone-pressable inline-flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink-on-primary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-primary-hover)]"
-            >
-              <span>
-                {isZh
-                  ? `浏览 ${COMPONENT_CATALOG_INDEX.length} 个组件`
-                  : `Browse ${COMPONENT_CATALOG_INDEX.length} Components`}
-              </span>
-              <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-            </Link>
-            <Link
-              to={getLocalizedSystemRoute(locale)}
-              onPointerEnter={() => preloadRouteSection("system")}
-              onFocus={() => preloadRouteSection("system")}
-              className="tone-touch-target tone-focus tone-pressable inline-flex h-9 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
-            >
-              <span>
-                {isZh ? `${SYSTEM_TOPICS.length} 项规范` : `${SYSTEM_TOPICS.length} Specs`}
-              </span>
-            </Link>
-            <Link
-              to={getLocalizedAiRoute(locale)}
-              onPointerEnter={() => preloadRouteSection("ai")}
-              onFocus={() => preloadRouteSection("ai")}
-              className="tone-touch-target tone-focus tone-pressable inline-flex h-9 items-center gap-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
-            >
-              <span>{isZh ? "给 AI 用" : "For AI"}</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="flex max-w-full min-w-0 items-center gap-2 self-start rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1 pr-1 pl-3">
-          <span
-            aria-hidden="true"
-            className="font-mono text-[13px] text-[var(--tone-ink-muted)] select-none"
-          >
-            $
-          </span>
-          <code className="tone-no-scrollbar min-w-0 overflow-x-auto font-mono text-[13px] whitespace-nowrap text-[var(--tone-ink)]">
-            {SKILL_INSTALL_CMD}
-          </code>
-          <SiteCopyButton text={SKILL_INSTALL_CMD} locale={locale} className="shrink-0" />
-        </div>
-      </header>
-
+    <div className="flex w-full flex-col gap-5 sm:gap-9">
       <div className="tone-precision-grid relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         <svg
           viewBox={`0 0 ${viewW} ${viewH}`}
@@ -310,7 +234,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               ? `连续超椭圆同心几何，外层 ${outerRadius}px，中层 ${midRadius}px，内层 ${innerRadius}px`
               : `Continuous concentric squircle geometry, ${outerRadius}px, ${midRadius}px, ${innerRadius}px`
           }
-          className="block h-[200px] w-full select-none sm:h-[280px] lg:h-[348px]"
+          className="block h-[300px] w-full select-none sm:h-[400px] lg:h-[440px]"
           preserveAspectRatio="xMinYMin slice"
         >
           <defs>

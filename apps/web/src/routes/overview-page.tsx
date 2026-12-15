@@ -650,7 +650,7 @@ export function OverviewPage() {
 
   return (
     <main className="tone-vt-main flex flex-1 flex-col">
-      {activeIdx !== 0 ? <h1 className="sr-only">Tone UI</h1> : null}
+      <h1 className="sr-only">Tone UI</h1>
       {/* ── Full-Viewport 18-Scene Kinetic Beat Exhibition Deck ── */}
       <section
         ref={deckRef}
