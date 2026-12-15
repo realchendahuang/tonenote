@@ -494,7 +494,8 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       const touchPage = await touchContext.newPage();
       try {
         await touchPage.goto("/en?accent=apple-red&canvas=slate", { waitUntil: "networkidle" });
-        await touchPage.locator("[data-theme-studio-trigger]").tap();
+        await touchPage.locator('button[aria-controls="mobile-nav-drawer"]').tap();
+        await touchPage.locator("#mobile-nav-drawer [data-theme-studio-trigger]").tap();
         const touchStudio = touchPage.getByRole("dialog", { name: "Theme Studio" });
         await expect(touchStudio).toBeVisible();
         await expect
@@ -781,7 +782,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
 
-    // 1. English homepage Scene 03 (Hamburgefonstiv — 1.0 + Aa tiers)
+    // 1. English homepage Scene 03 (Tone Type — 永和 1.0 + Aa 永 tiers)
     await page.goto("/#typography", { waitUntil: "networkidle" });
     const card = page.locator('[data-scene-card="typography"]');
     await card.scrollIntoViewIfNeeded();
@@ -827,7 +828,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await expect(headline).toHaveAttribute("data-font-preset", item.id);
       await page.evaluate(async (face) => {
         if (face) {
-          await document.fonts.load(`600 48px "${face}"`, "Hamburgefonstiv 1.0 Aa");
+          await document.fonts.load(`600 48px "${face}"`, "Tone Type 1.0 Aa");
         }
         await document.fonts.ready;
       }, item.loadedFace);
@@ -863,7 +864,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(Buffer.compare(enShots.get("harmony")!, enShots.get("oppo")!)).not.toBe(0);
     expect(Buffer.compare(enShots.get("oppo")!, enShots.get("system")!)).not.toBe(0);
 
-    // 2. Chinese homepage Scene 03 (永和九年 —— 1.0 + 永 tiers)
+    // 2. Chinese homepage Scene 03 (永和九年 —— Tone 1.0 + 永 Aa tiers)
     await page.goto("/zh#typography", { waitUntil: "networkidle" });
     const zhCard = page.locator('[data-scene-card="typography"]');
     await zhCard.scrollIntoViewIfNeeded();
@@ -878,7 +879,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await expect(zhHeadline).toHaveAttribute("data-font-preset", "harmony");
     await page.evaluate(async () => {
       await document.fonts.load('600 48px "Tone CJK Harmony"', "永和九年");
-      await document.fonts.load('600 48px "Tone Specimen Harmony"', "1.0");
+      await document.fonts.load('600 48px "Tone Specimen Harmony"', "Tone 1.0 Aa");
       await document.fonts.ready;
     });
     const zhHarmonyFamily = await zhHeadline.evaluate((el) => getComputedStyle(el).fontFamily);
@@ -887,5 +888,90 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(zhHarmonyFamily).toContain("Tone Specimen Harmony");
     const zhHarmonyShot = await zhHeadline.screenshot();
     expect(Buffer.compare(zhMisansShot, zhHarmonyShot)).not.toBe(0);
+  });
+
+  test("ToneWheelPicker supports smooth desktop mouse drag, discrete wheel notches, gentle trackpad nudges, and click selection without scroll-snap lockup", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/en#instruments", { waitUntil: "networkidle" });
+
+    const picker = page.locator('[data-tone-wheel-picker="true"]').first();
+    await picker.scrollIntoViewIfNeeded();
+    await expect(picker).toBeVisible();
+    await page.waitForTimeout(450);
+
+    const readHour = () =>
+      picker.evaluate((el) => {
+        const col = el.querySelector<HTMLElement>('[role="listbox"]');
+        if (!col) return null;
+        return {
+          selected: col.querySelector('[aria-selected="true"]')?.textContent?.trim() ?? "",
+          scrollTop: Math.round(col.scrollTop),
+          scrollBehavior: getComputedStyle(col).scrollBehavior,
+          cursor: getComputedStyle(col).cursor,
+          rect: col.getBoundingClientRect().toJSON(),
+        };
+      });
+
+    const initial = await readHour();
+    expect(initial).toBeTruthy();
+    expect(initial!.selected).toBe("09");
+    expect(initial!.scrollBehavior).toBe("auto");
+    expect(initial!.cursor).toBe("grab");
+
+    const cx = initial!.rect.x + initial!.rect.width / 2;
+    const cy = initial!.rect.y + initial!.rect.height / 2;
+
+    // 1. Mouse click-and-drag DOWN (+102px => scrolls UP toward earlier hours)
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) {
+      await page.mouse.move(cx, cy + i * 10);
+      await page.waitForTimeout(16);
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(350);
+    const afterDragDown = await readHour();
+    expect(Number(afterDragDown!.selected)).toBeLessThan(9);
+
+    // 2. Mouse click-and-drag UP (-102px => scrolls DOWN toward later hours)
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i += 1) {
+      await page.mouse.move(cx, cy - i * 10);
+      await page.waitForTimeout(16);
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(350);
+    const afterDragUp = await readHour();
+    expect(Number(afterDragUp!.selected)).toBeGreaterThan(Number(afterDragDown!.selected));
+
+    // 3. Slow gentle trackpad nudges (-10px spaced 150ms apart) must advance instead of bouncing back
+    const beforeGentle = Number((await readHour())!.selected);
+    await page.mouse.move(cx, cy);
+    for (let i = 0; i < 3; i += 1) {
+      await page.mouse.wheel(0, -10);
+      await page.waitForTimeout(160);
+    }
+    await page.waitForTimeout(300);
+    const afterGentle = Number((await readHour())!.selected);
+    expect(afterGentle).toBeLessThan(beforeGentle);
+
+    // 4. Discrete mouse wheel notch (+100px) advances cleanly by 1 step
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(260);
+    const afterNotchDown = Number((await readHour())!.selected);
+    expect(afterNotchDown).toBe(afterGentle + 1);
+
+    // 5. Direct click on an adjacent option still works cleanly
+    const targetOption = String(afterNotchDown + 1).padStart(2, "0");
+    await picker
+      .locator('[role="listbox"]')
+      .first()
+      .getByRole("option", { name: targetOption })
+      .click();
+    await page.waitForTimeout(260);
+    expect((await readHour())!.selected).toBe(targetOption);
   });
 });

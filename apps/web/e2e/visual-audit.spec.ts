@@ -1046,6 +1046,44 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             }
           }
 
+          // Verify floating glass surfaces prevent underlying text bleed-through & mobile compositor blur bugs
+          const glassTargets = root.matches(".tone-glass-floating")
+            ? [root]
+            : Array.from(root.querySelectorAll<HTMLElement>(".tone-glass-floating"));
+          for (const g of glassTargets) {
+            const gcs = getComputedStyle(g);
+            const gBg = parseColor(gcs.backgroundColor);
+            const minAlpha = isDark ? 0.88 : 0.86;
+            if (gBg && gBg.a < minAlpha) {
+              issues.push(
+                `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} < ${minAlpha} (risk of underlying text bleed-through)`
+              );
+            }
+            const gBf = gcs.backdropFilter || gcs.webkitBackdropFilter || "";
+            const blurMatch = gBf.match(/blur\(([\d.]+)px\)/);
+            if (!blurMatch || Number(blurMatch[1]) < 20) {
+              issues.push(
+                `${tag} [${currentMode}]: .tone-glass-floating backdrop-filter blur too weak or missing ("${gBf}")`
+              );
+            }
+            if (gcs.overflowY === "auto" || gcs.overflowY === "scroll") {
+              issues.push(
+                `${tag} [${currentMode}]: .tone-glass-floating must not combine overflow-y: ${gcs.overflowY} directly with backdrop-filter (causes mobile WebKit/Chromium offset bug)`
+              );
+            }
+            let anc = g.parentElement;
+            while (anc && anc !== document.documentElement) {
+              const ancOpacity = Number.parseFloat(getComputedStyle(anc).opacity);
+              if (!Number.isNaN(ancOpacity) && ancOpacity < 0.999) {
+                issues.push(
+                  `${tag} [${currentMode}]: ancestor <${anc.tagName.toLowerCase()}> has opacity=${ancOpacity} (creates W3C Backdrop Root that disables backdrop-filter)`
+                );
+                break;
+              }
+              anc = anc.parentElement;
+            }
+          }
+
           // Verify dark-mode open surface has zero brightness(>1) glare
           if (isDark) {
             for (const el of [root, ...Array.from(root.querySelectorAll("*"))]) {
@@ -1170,6 +1208,22 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       await page.getByRole("button", { name: "Open menu" }).click();
       await expect(page.locator("#mobile-nav-drawer")).toBeVisible();
       failures.push(...(await inspectSurface("#mobile-nav-drawer", "mobile-nav-drawer", mode)));
+      await page.keyboard.press("Escape");
+
+      // 8. Mobile 390x640 open GlobalThemeStudio (Color Studio) over dense homepage text
+      await page.setViewportSize({ width: 390, height: 640 });
+      await page.goto("/zh", { waitUntil: "networkidle" });
+      await applyThemeMode(page, mode);
+      await page.getByRole("button", { name: "打开菜单" }).click();
+      await page.locator("#mobile-nav-drawer [data-theme-studio-trigger]").click();
+      await expect(page.locator('[role="dialog"].tone-glass-floating').first()).toBeVisible();
+      failures.push(
+        ...(await inspectSurface(
+          '[role="dialog"].tone-glass-floating',
+          "mobile-theme-studio-color",
+          mode
+        ))
+      );
       await page.keyboard.press("Escape");
     }
 

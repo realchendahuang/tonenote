@@ -717,7 +717,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **Unified DOM Contracts v1 (Vanilla / Svelte / Multi-Framework)**: ${origin}/r/tone/contracts.json
 - **Framework-Agnostic CSS & Browser Bundles**: ${origin}/packs/tone/tone.css · ${origin}/packs/tone/tone.min.css · ${origin}/packs/tone/tone-vanilla.js · ${origin}/packs/tone/tone-inspector.js
 - **Headless Runtime SDK (Zero-Build ESM & Registry)**: ${origin}/packs/tone/tone-sdk.js · ${origin}/r/tone/sdk.json
-- **Constrained Generative UI & Dual Catalogs**: ${origin}/r/tone/json-render.json · ${origin}/r/tone/catalog.json · ${origin}/r/tone/a2ui-catalog.json
+- **Constrained Generative UI & Catalogs**: ${origin}/r/tone/json-render.json · ${origin}/r/tone/catalog.json · ${origin}/r/tone/a2ui-catalog.json · ${origin}/r/tone/openui-library.json
 - **Static Preset Theme Overrides**: ${origin}/r/tone/theme.json · ${origin}/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json
 - **Static Curated Font Presets**: ${origin}/r/tone/fonts.json · ${origin}/r/tone/fonts-{misans,harmony,oppo,system}.json
 - **Full AST Component Manifest (L3 Reference)**: ${origin}/r/tone/manifest.json
@@ -761,7 +761,7 @@ export function renderLlmsFullTxt(
 - Tailwind CSS v4 Theme: ${origin}/packs/${slug}/tailwind-v4.css
 - shadcn/ui CSS Variables: ${origin}/packs/${slug}/shadcn-theme.css
 - shadcn v3 Theme Registry JSON: ${origin}/r/${slug}/theme.json
-- Constrained Generative UI Catalogs: ${origin}/r/${slug}/catalog.json | ${origin}/r/${slug}/a2ui-catalog.json
+- Constrained Generative UI Catalogs: ${origin}/r/${slug}/catalog.json | ${origin}/r/${slug}/a2ui-catalog.json | ${origin}/r/${slug}/openui-library.json
 - W3C DTCG 2025.10 Tokens: ${origin}/packs/${slug}/tokens.json
 - Figma Variables JSON: ${origin}/packs/${slug}/figma-variables.json
 - Native Token Bridges: ${origin}/r/${slug}/native/ToneTokens.swift | ${origin}/r/${slug}/native/ToneTheme.kt | ${origin}/r/${slug}/native/tone.wxss
@@ -800,7 +800,7 @@ ${examples}`;
 | L3 | \`${origin}/packs/tone/DESIGN.md\` | ~60 KB | Complete reference bible (load only when deep specification details are needed) |
 
 ## Multi-Framework Delivery Tiers
-- **React 19 (Full Tier)**: 110 atomic L1 UI primitives + L2/L3/L4 modules, \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 26-component generative UI renderer (\`${origin}/r/tone/registry.json\`).
+- **React 19 (Full Tier)**: 110 atomic L1 UI primitives + L2/L3/L4 modules, \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 58-component generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & 8 IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
 - **Vue 3 / Nuxt (Core Tier)**: 37 Vue SFC adapters implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`).
 - **Vanilla HTML / JS (Core Runtime)**: Layered \`tone.css\` / \`tone.min.css\`, zero-dependency \`tone-vanilla.js\`, \`tone-sdk.js\`, and \`tone-inspector.js\` (\`${origin}/r/tone/contracts.json\`).
 - **Svelte 5 (CSS & Contract Blueprint)**: Consumes \`tone.css\` + \`tone-sdk.js\` + Tone DOM Contract v1 (\`${origin}/r/tone/stacks/svelte.md\`; no official \`.svelte\` component package yet).

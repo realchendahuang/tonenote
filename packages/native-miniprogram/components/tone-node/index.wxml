@@ -1,0 +1,858 @@
+<view class="tone-genui-node" wx:if="{{node}}">
+  <!-- ==================== 1. LAYOUT (6) ==================== -->
+  <block wx:if="{{node.type === 'Card'}}">
+    <view
+      class="tone-genui-card {{node.props.variant === 'subtle' ? 'tone-genui-card--subtle' : ''}} {{node.props.radius === 'md' ? 'tone-genui-card--radius-md' : ''}} {{node.props.interactive ? 'tone-genui-card--interactive' : ''}}"
+      bindtap="{{node.props.interactive ? 'onPress' : 'onNoop'}}"
+    >
+      <view wx:if="{{node.props.title || node.props.description}}" class="tone-genui-card-header">
+        <text wx:if="{{node.props.title}}" class="tone-genui-card-title">{{node.props.title}}</text>
+        <text wx:if="{{node.props.description}}" class="tone-genui-card-desc">{{node.props.description}}</text>
+      </view>
+      <view class="tone-genui-stack tone-genui-stack--vertical tone-genui-stack--gap-sm">
+        <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Stack'}}">
+    <view class="tone-genui-stack tone-genui-stack--{{node.props.direction}} tone-genui-stack--gap-{{node.props.gap}} tone-genui-stack--align-{{node.props.align}} tone-genui-stack--justify-{{node.props.justify}} {{node.props.wrap ? 'tone-genui-stack--wrap' : ''}}">
+      <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Text'}}">
+    <text class="tone-genui-text tone-genui-text--{{node.props.variant}} {{node.props.tabular ? 'tone-tabular' : ''}}">{{node.props.content}}</text>
+  </block>
+
+  <block wx:elif="{{node.type === 'Label'}}">
+    <view class="tone-genui-label {{node.props.disabled ? 'tone-genui-label--disabled' : ''}}">
+      <text>{{node.props.text}}</text>
+      <text wx:if="{{node.props.required}}" class="tone-genui-label-req">*</text>
+      <text wx:if="{{node.props.optionalLabel}}" class="tone-genui-label-opt">{{node.props.optionalLabel}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Separator'}}">
+    <view wx:if="{{node.props.orientation === 'vertical'}}" class="tone-genui-separator--vertical"></view>
+    <view wx:else class="tone-genui-separator">
+      <view class="tone-genui-separator-line"></view>
+      <text wx:if="{{node.props.label}}" class="tone-genui-separator-label">{{node.props.label}}</text>
+      <view wx:if="{{node.props.label}}" class="tone-genui-separator-line"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Collapsible'}}">
+    <view class="tone-genui-collapsible">
+      <view class="tone-genui-collapsible-trigger" bindtap="onToggleCollapsible">
+        <text>{{node.props.trigger}}</text>
+        <text>{{node.props.open ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{node.props.open}}" class="tone-genui-collapsible-body">
+        <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+      </view>
+    </view>
+  </block>
+
+  <!-- ==================== 2. FEEDBACK (10) ==================== -->
+  <block wx:elif="{{node.type === 'Alert'}}">
+    <view wx:if="{{!node.props.dismissed}}" class="tone-genui-alert tone-genui-tone--{{node.props.tone}}">
+      <view class="tone-genui-notice-head">
+        <text wx:if="{{node.props.title}}" class="tone-genui-notice-title">{{node.props.title}}</text>
+        <text wx:if="{{node.props.dismissible}}" class="tone-genui-text--caption" bindtap="onDismiss">关闭</text>
+      </view>
+      <text wx:if="{{node.props.message}}" class="tone-genui-notice-msg">{{node.props.message}}</text>
+      <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Callout'}}">
+    <view class="tone-genui-callout tone-genui-tone--{{node.props.tone}}">
+      <view class="tone-genui-notice-head" bindtap="{{node.props.collapsible ? 'onToggleCollapsible' : 'onNoop'}}">
+        <text wx:if="{{node.props.title}}" class="tone-genui-notice-title">{{node.props.title}}</text>
+        <text wx:if="{{node.props.collapsible}}" class="tone-genui-text--caption">{{node.props.open ? '收起' : '展开'}}</text>
+      </view>
+      <view wx:if="{{node.props.open}}">
+        <text wx:if="{{node.props.message}}" class="tone-genui-notice-msg">{{node.props.message}}</text>
+        <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+        <text wx:if="{{node.props.cite}}" class="tone-genui-callout-cite">— {{node.props.cite}}</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Banner'}}">
+    <view wx:if="{{!node.props.dismissed}}" class="tone-genui-banner tone-genui-tone--{{node.props.tone}} {{node.props.sticky ? 'tone-genui-banner--sticky' : ''}}">
+      <view>
+        <text wx:if="{{node.props.title}}" class="tone-genui-notice-title">{{node.props.title}}</text>
+        <text wx:if="{{node.props.message}}" class="tone-genui-notice-msg">{{node.props.message}}</text>
+      </view>
+      <text wx:if="{{node.props.dismissible}}" class="tone-genui-text--caption" bindtap="onDismiss">关闭</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Badge'}}">
+    <view class="tone-genui-badge tone-genui-badge--{{node.props.tone}}">
+      <text>{{node.props.label}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Progress'}}">
+    <view class="tone-genui-field">
+      <view wx:if="{{node.props.label || node.props.showValue}}" class="tone-genui-progress-head">
+        <text>{{node.props.label}}</text>
+        <text wx:if="{{node.props.showValue}}" class="tone-tabular">{{node.props.percent}}%</text>
+      </view>
+      <view class="tone-genui-track {{node.props.size === 'sm' ? 'tone-genui-track--sm' : ''}}">
+        <view class="tone-genui-fill tone-genui-fill--{{node.props.tone}}" style="width: {{node.props.indeterminate ? 45 : node.props.percent}}%;"></view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Meter'}}">
+    <view class="tone-genui-field">
+      <view wx:if="{{node.props.label || node.props.showValue}}" class="tone-genui-meter-head">
+        <text>{{node.props.label}}</text>
+        <text wx:if="{{node.props.showValue}}" class="tone-tabular">{{node.props.percent}}%</text>
+      </view>
+      <view wx:if="{{node.props.segmentList.length > 0}}" class="tone-genui-meter-segments">
+        <view
+          wx:for="{{node.props.segmentList}}"
+          wx:key="index"
+          class="tone-genui-meter-seg {{item.filled ? 'tone-genui-fill--' + node.props.tone : ''}}"
+        ></view>
+      </view>
+      <view wx:else class="tone-genui-track {{node.props.size === 'sm' ? 'tone-genui-track--sm' : ''}}">
+        <view class="tone-genui-fill tone-genui-fill--{{node.props.tone}}" style="width: {{node.props.percent}}%;"></view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Skeleton'}}">
+    <view wx:if="{{node.props.variant === 'circle'}}" class="tone-genui-skeleton-circle"></view>
+    <view wx:else>
+      <view wx:for="{{node.props.lineItems}}" wx:key="index" class="tone-genui-skeleton-box" style="width: {{item.widthPct}}%;"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Kbd'}}">
+    <text class="tone-genui-kbd {{node.props.inverted ? 'tone-genui-kbd--inverted' : ''}}">{{node.props.keys}}</text>
+  </block>
+
+  <block wx:elif="{{node.type === 'Avatar'}}">
+    <view class="tone-genui-avatar tone-genui-avatar--{{node.props.size}} tone-genui-avatar--{{node.props.shape}}">
+      <image wx:if="{{node.props.src}}" class="tone-genui-avatar-img" src="{{node.props.src}}" mode="aspectFill" />
+      <text wx:elif="{{node.props.showInitials}}">{{node.props.initials}}</text>
+      <view wx:if="{{node.props.status}}" class="tone-genui-avatar-dot tone-genui-avatar-dot--{{node.props.status}}"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'StatusView'}}">
+    <view class="tone-genui-status-view {{node.props.compact ? 'tone-genui-status-view--compact' : ''}}">
+      <view class="tone-genui-badge tone-genui-badge--{{node.props.status === 'error' ? 'destructive' : node.props.status === 'success' ? 'success' : 'neutral'}}">
+        <text>{{node.props.code || node.props.status}}</text>
+      </view>
+      <text class="tone-genui-card-title" style="margin-top: 8px;">{{node.props.title}}</text>
+      <text wx:if="{{node.props.description}}" class="tone-genui-card-desc">{{node.props.description}}</text>
+      <text wx:if="{{node.props.traceId}}" class="tone-genui-text--caption tone-genui-text--mono">Trace: {{node.props.traceId}}</text>
+      <view wx:if="{{node.props.primaryActionLabel || node.props.secondaryActionLabel}}" class="tone-genui-approval-actions">
+        <button wx:if="{{node.props.secondaryActionLabel}}" class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--sm" bindtap="onStatusSecondary">{{node.props.secondaryActionLabel}}</button>
+        <button wx:if="{{node.props.primaryActionLabel}}" class="tone-genui-btn tone-genui-btn--primary tone-genui-btn--sm" bindtap="onStatusPrimary">{{node.props.primaryActionLabel}}</button>
+      </view>
+      <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+    </view>
+  </block>
+
+  <!-- ==================== 3. INPUTS & FORMS (9) ==================== -->
+  <block wx:elif="{{node.type === 'Form'}}">
+    <view class="tone-genui-form">
+      <view wx:if="{{node.props.title || node.props.description}}">
+        <text wx:if="{{node.props.title}}" class="tone-genui-card-title">{{node.props.title}}</text>
+        <text wx:if="{{node.props.description}}" class="tone-genui-card-desc">{{node.props.description}}</text>
+      </view>
+      <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+      <view wx:if="{{node.props.submitLabel || node.props.resetLabel}}" class="tone-genui-approval-actions">
+        <button wx:if="{{node.props.resetLabel}}" class="tone-genui-btn tone-genui-btn--secondary" bindtap="onFormReset">{{node.props.resetLabel}}</button>
+        <button wx:if="{{node.props.submitLabel}}" class="tone-genui-btn tone-genui-btn--primary" bindtap="onFormSubmit">{{node.props.submitLabel}}</button>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Button'}}">
+    <button
+      class="tone-genui-btn tone-genui-btn--{{node.props.variant}} tone-genui-btn--{{node.props.size}} {{node.props.fullWidth ? 'tone-genui-btn--full' : ''}} {{node.props.disabled ? 'tone-genui-btn--disabled' : ''}}"
+      disabled="{{node.props.disabled}}"
+      loading="{{node.props.loading}}"
+      bindtap="onPress"
+    >{{node.props.label}}</button>
+  </block>
+
+  <block wx:elif="{{node.type === 'Input'}}">
+    <view class="tone-genui-field">
+      <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>
+      <view class="tone-genui-input-box {{node.props.surface === 'ghost' ? 'tone-genui-input-box--ghost' : ''}} {{node.props.hasError ? 'tone-genui-input-box--error' : ''}}">
+        <input
+          class="tone-genui-input-native"
+          type="{{node.props.inputType}}"
+          password="{{node.props.isPassword}}"
+          value="{{node.props.value}}"
+          placeholder="{{node.props.placeholder}}"
+          disabled="{{node.props.disabled}}"
+          bindinput="onInput"
+        />
+        <text wx:if="{{node.props.clearable}}" class="tone-genui-text--caption" bindtap="onClearInput">清空</text>
+      </view>
+      <text wx:if="{{node.props.errorText}}" class="tone-genui-field-error">{{node.props.errorText}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Textarea'}}">
+    <view class="tone-genui-field">
+      <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>
+      <view class="tone-genui-textarea-box {{node.props.surface === 'ghost' ? 'tone-genui-textarea-box--ghost' : ''}} {{node.props.hasError ? 'tone-genui-textarea-box--error' : ''}}">
+        <textarea
+          class="tone-genui-textarea-native"
+          value="{{node.props.value}}"
+          placeholder="{{node.props.placeholder}}"
+          maxlength="{{node.props.maxLength}}"
+          disabled="{{node.props.disabled}}"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="tone-genui-field-meta">
+        <text wx:if="{{node.props.errorText}}" class="tone-genui-field-error">{{node.props.errorText}}</text>
+        <text wx:if="{{node.props.showCount}}" class="tone-tabular">{{node.props.charCount}}{{node.props.maxLength > 0 ? '/' + node.props.maxLength : ''}}</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Switch'}}">
+    <view class="tone-genui-switch-row">
+      <view>
+        <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>
+        <text wx:if="{{node.props.description}}" class="tone-genui-text--caption">{{node.props.description}}</text>
+      </view>
+      <switch checked="{{node.props.checked}}" disabled="{{node.props.disabled}}" bindchange="onSwitchChange" />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Checkbox'}}">
+    <view class="tone-genui-field">
+      <view class="tone-genui-checkbox-row" bindtap="onCheckboxTap">
+        <view class="tone-genui-checkbox-box {{node.props.checked || node.props.indeterminate ? 'tone-genui-checkbox-box--checked' : ''}}">
+          <text wx:if="{{node.props.checked}}">✓</text>
+          <text wx:elif="{{node.props.indeterminate}}">−</text>
+        </view>
+        <view>
+          <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>
+          <text wx:if="{{node.props.description}}" class="tone-genui-text--caption">{{node.props.description}}</text>
+        </view>
+      </view>
+      <text wx:if="{{node.props.errorText}}" class="tone-genui-field-error">{{node.props.errorText}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Slider'}}">
+    <view class="tone-genui-field">
+      <view wx:if="{{node.props.label || node.props.showValue}}" class="tone-genui-progress-head">
+        <text>{{node.props.label}}</text>
+        <text wx:if="{{node.props.showValue}}" class="tone-tabular">{{node.props.value}}</text>
+      </view>
+      <slider
+        min="{{node.props.min}}"
+        max="{{node.props.max}}"
+        step="{{node.props.step}}"
+        value="{{node.props.value}}"
+        disabled="{{node.props.disabled}}"
+        bindchange="onSliderChange"
+      />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Select'}}">
+    <view class="tone-genui-field">
+      <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>
+      <picker
+        mode="selector"
+        range="{{node.props.optionLabels}}"
+        value="{{node.props.selectedIndex}}"
+        disabled="{{node.props.disabled}}"
+        bindchange="onPickerChange"
+      >
+        <view class="tone-genui-select-trigger {{node.props.hasError ? 'tone-genui-select-trigger--error' : ''}}">
+          <text style="flex: 1;">{{node.props.selectedLabel || node.props.placeholder}}</text>
+          <text class="tone-genui-text--caption">▾</text>
+        </view>
+      </picker>
+      <text wx:if="{{node.props.errorText}}" class="tone-genui-field-error">{{node.props.errorText}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'SegmentedControl'}}">
+    <view class="tone-genui-segmented {{node.props.fullWidth ? 'tone-genui-segmented--full' : ''}}">
+      <view
+        wx:for="{{node.props.options}}"
+        wx:key="value"
+        class="tone-genui-segmented-item {{item.active ? 'tone-genui-segmented-item--active' : ''}}"
+        data-value="{{item.value}}"
+        data-disabled="{{item.disabled}}"
+        bindtap="onSegmentTap"
+      >{{item.label}}</view>
+    </view>
+  </block>
+
+  <!-- ==================== 4. NAVIGATION (3) ==================== -->
+  <block wx:elif="{{node.type === 'Tabs'}}">
+    <view>
+      <view class="tone-genui-tabs-list">
+        <view
+          wx:for="{{node.props.items}}"
+          wx:key="value"
+          class="tone-genui-tab {{item.active ? 'tone-genui-tab--active' : ''}}"
+          data-value="{{item.value}}"
+          data-disabled="{{item.disabled}}"
+          bindtap="onTabTap"
+        >
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.badge}}" class="tone-genui-badge">{{item.badge}}</text>
+        </view>
+      </view>
+      <view class="tone-genui-tabs-panel">
+        <text wx:if="{{node.props.activeContent}}" class="tone-genui-text">{{node.props.activeContent}}</text>
+        <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Accordion'}}">
+    <view class="tone-genui-accordion">
+      <view wx:for="{{node.props.items}}" wx:key="id" class="tone-genui-accordion-item">
+        <view class="tone-genui-accordion-head" data-id="{{item.id}}" data-disabled="{{item.disabled}}" bindtap="onAccordionTap">
+          <text>{{item.title}}</text>
+          <text class="tone-genui-text--caption">{{item.meta || (item.open ? '−' : '+')}}</text>
+        </view>
+        <view wx:if="{{item.open}}" class="tone-genui-accordion-body">
+          <text>{{item.content}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Breadcrumb'}}">
+    <view class="tone-genui-breadcrumb">
+      <block wx:for="{{node.props.items}}" wx:key="index">
+        <text wx:if="{{index > 0}}">/</text>
+        <text
+          class="{{item.isCurrent ? 'tone-genui-breadcrumb-current' : ''}}"
+          data-href="{{item.href}}"
+          data-label="{{item.label}}"
+          data-current="{{item.isCurrent}}"
+          data-ellipsis="{{item.isEllipsis}}"
+          bindtap="onBreadcrumbTap"
+        >{{item.label}}</text>
+      </block>
+    </view>
+  </block>
+
+  <!-- ==================== 5. DATA DISPLAY (6) ==================== -->
+  <block wx:elif="{{node.type === 'KpiCard'}}">
+    <view class="tone-genui-kpi" bindtap="onPress">
+      <view class="tone-genui-ai-head">
+        <text class="tone-genui-text--caption">{{node.props.label}}</text>
+        <view wx:if="{{node.props.statusLabel}}" class="tone-genui-badge tone-genui-badge--{{node.props.statusTone}}">{{node.props.statusLabel}}</view>
+      </view>
+      <text class="tone-genui-kpi-value">{{node.props.displayValue}}</text>
+      <view wx:if="{{node.props.delta || node.props.comparison}}" class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-sm tone-genui-stack--align-center" style="margin-top: 6px;">
+        <text wx:if="{{node.props.delta}}" class="tone-genui-text--caption tone-tabular tone-genui-kpi-delta--{{node.props.deltaTone}}">{{node.props.delta}}</text>
+        <text wx:if="{{node.props.comparison}}" class="tone-genui-text--caption">{{node.props.comparison}}</text>
+      </view>
+      <view wx:if="{{node.props.target}}" style="margin-top: 8px;">
+        <view class="tone-genui-track tone-genui-track--sm">
+          <view class="tone-genui-fill tone-genui-fill--accent" style="width: {{node.props.target.percent}}%;"></view>
+        </view>
+      </view>
+      <text wx:if="{{node.props.footer}}" class="tone-genui-card-desc">{{node.props.footer}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'DataTable'}}">
+    <view class="tone-genui-table-wrap">
+      <view wx:if="{{node.props.searchPlaceholder}}" style="padding: 8px 12px;">
+        <view class="tone-genui-input-box tone-genui-input-box--ghost">
+          <input class="tone-genui-input-native" value="{{node.props.searchValue}}" placeholder="{{node.props.searchPlaceholder}}" bindinput="onTableSearch" />
+        </view>
+      </view>
+      <scroll-view scroll-x class="tone-genui-table-scroll">
+        <view class="tone-genui-table-row tone-genui-table-row--head">
+          <view wx:for="{{node.props.columns}}" wx:key="key" class="tone-genui-table-cell {{item.align === 'right' ? 'tone-genui-table-cell--right' : ''}}" data-key="{{item.key}}" bindtap="onTableSort">{{item.label}}</view>
+        </view>
+        <view wx:if="{{node.props.rows.length === 0}}" style="padding: 16px; text-align: center;">
+          <text class="tone-genui-text--muted">{{node.props.emptyTitle}}</text>
+        </view>
+        <view wx:for="{{node.props.rows}}" wx:key="rowKey" class="tone-genui-table-row" data-rowkey="{{item.rowKey}}" data-index="{{item.index}}" bindtap="onTableRowTap">
+          <view wx:for="{{item.cells}}" wx:for-item="cell" wx:key="key" class="tone-genui-table-cell {{cell.align === 'right' ? 'tone-genui-table-cell--right' : ''}}">{{cell.text}}</view>
+        </view>
+      </scroll-view>
+      <view class="tone-genui-table-footer">
+        <text class="tone-tabular">共 {{node.props.totalCount}} 条 · 第 {{node.props.page}}/{{node.props.totalPages}} 页</text>
+        <view class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-xs" style="width: auto;">
+          <button wx:if="{{node.props.hasPrev}}" class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--xs" bindtap="onTablePrevPage">上一页</button>
+          <button wx:if="{{node.props.hasNext}}" class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--xs" bindtap="onTableNextPage">下一页</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'VirtualDataGrid'}}">
+    <view class="tone-genui-table-wrap">
+      <view wx:if="{{node.props.enableFiltering}}" style="padding: 8px 12px;">
+        <view class="tone-genui-input-box tone-genui-input-box--ghost">
+          <input class="tone-genui-input-native" value="{{node.props.searchValue}}" placeholder="筛选数据..." bindinput="onTableSearch" />
+        </view>
+      </view>
+      <view class="tone-genui-table-row tone-genui-table-row--head">
+        <view wx:for="{{node.props.columns}}" wx:key="key" class="tone-genui-table-cell {{item.align === 'right' ? 'tone-genui-table-cell--right' : ''}}" data-key="{{item.key}}" bindtap="onTableSort">{{item.label}}</view>
+      </view>
+      <scroll-view scroll-y style="height: {{node.props.height}}px;" bindscroll="onVirtualScroll">
+        <view style="height: {{node.props.topSpacerPx}}px;"></view>
+        <view wx:for="{{node.props.visibleRows}}" wx:key="rowKey" class="tone-genui-table-row" style="height: {{node.props.rowHeight}}px;" data-rowkey="{{item.rowKey}}" data-index="{{item.index}}" bindtap="onTableRowTap">
+          <view wx:for="{{item.cells}}" wx:for-item="cell" wx:key="key" class="tone-genui-table-cell {{cell.align === 'right' ? 'tone-genui-table-cell--right' : ''}}">{{cell.text}}</view>
+        </view>
+        <view style="height: {{node.props.bottomSpacerPx}}px;"></view>
+      </scroll-view>
+      <view class="tone-genui-table-footer">
+        <text class="tone-tabular">虚拟滚动窗口 {{node.props.startIndex + 1}}–{{node.props.endIndex}} / {{node.props.totalCount}} 行</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'CodeBlock'}}">
+    <view class="tone-genui-codeblock">
+      <view class="tone-genui-codeblock-head">
+        <view class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-xs" style="width: auto;">
+          <block wx:if="{{node.props.tabs.length > 0}}">
+            <text wx:for="{{node.props.tabs}}" wx:key="id" data-index="{{index}}" bindtap="onCodeTabTap" class="{{index === node.props.activeTabIndex ? 'tone-genui-breadcrumb-current' : ''}}">{{item.label}}</text>
+          </block>
+          <text wx:else>{{node.props.title || node.props.language}}</text>
+        </view>
+        <text bindtap="onCopyCode">复制</text>
+      </view>
+      <scroll-view scroll-x style="padding: 8px 0;">
+        <view wx:for="{{node.props.lines}}" wx:key="lineNo" class="tone-genui-code-line tone-genui-code-line--{{item.kind}}">
+          <text wx:if="{{node.props.showLineNumbers}}" class="tone-genui-code-num">{{item.lineNo}}</text>
+          <text>{{item.text}}</text>
+        </view>
+      </scroll-view>
+      <view wx:if="{{node.props.canCollapse}}" class="tone-genui-table-footer" bindtap="onCodeExpandToggle">
+        <text>{{node.props.expanded ? '收起代码' : '展开全部 (' + node.props.totalLines + ' 行)'}}</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Markdown'}}">
+    <view class="tone-genui-markdown">
+      <block wx:for="{{node.props.blocks}}" wx:key="index">
+        <text wx:if="{{item.kind === 'heading'}}" class="tone-genui-md-h">{{item.text}}</text>
+        <view wx:elif="{{item.kind === 'blockquote'}}" class="tone-genui-md-quote"><text>{{item.text}}</text></view>
+        <view wx:elif="{{item.kind === 'code'}}" class="tone-genui-codeblock" style="padding: 8px 10px;"><text class="tone-genui-text--mono">{{item.text}}</text></view>
+        <view wx:elif="{{item.kind === 'hr'}}" class="tone-genui-separator-line"></view>
+        <view wx:elif="{{item.kind === 'list'}}">
+          <view wx:for="{{item.items}}" wx:for-item="li" wx:for-index="liIdx" wx:key="liIdx">
+            <text>{{item.ordered ? (liIdx + 1) + '. ' : '• '}}{{li}}</text>
+          </view>
+        </view>
+        <text wx:else class="tone-genui-text">{{item.text}}</text>
+      </block>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Timeline'}}">
+    <view class="tone-genui-timeline">
+      <view wx:for="{{node.props.items}}" wx:key="id" class="tone-genui-timeline-item">
+        <view class="tone-genui-ai-head">
+          <text class="tone-genui-ai-title">{{item.title}}</text>
+          <text wx:if="{{item.timestamp}}" class="tone-genui-text--caption tone-tabular">{{item.timestamp}}</text>
+        </view>
+        <text wx:if="{{item.description}}" class="tone-genui-card-desc">{{item.description}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ==================== 6. CHARTS (11) ==================== -->
+  <block wx:elif="{{node.type === 'ChartCard'}}">
+    <view class="tone-genui-card">
+      <view class="tone-genui-ai-head">
+        <view>
+          <text class="tone-genui-card-title">{{node.props.title}}</text>
+          <text wx:if="{{node.props.subtitle}}" class="tone-genui-card-desc">{{node.props.subtitle}}</text>
+        </view>
+        <view wx:if="{{node.props.hasTableData}}" class="tone-genui-segmented">
+          <view class="tone-genui-segmented-item {{node.props.activeView === 'chart' ? 'tone-genui-segmented-item--active' : ''}}" data-view="chart" bindtap="onChartViewToggle">图表</view>
+          <view class="tone-genui-segmented-item {{node.props.activeView === 'table' ? 'tone-genui-segmented-item--active' : ''}}" data-view="table" bindtap="onChartViewToggle">表格</view>
+        </view>
+      </view>
+      <view wx:if="{{node.props.metric}}" style="margin: 6px 0 10px;">
+        <text class="tone-genui-kpi-value">{{node.props.metric}}</text>
+        <text wx:if="{{node.props.delta}}" class="tone-genui-text--caption tone-genui-kpi-delta--{{node.props.deltaTone}}">{{node.props.delta}}</text>
+      </view>
+      <view wx:if="{{node.props.activeView === 'table' && node.props.tableData}}">
+        <view class="tone-genui-table-row tone-genui-table-row--head">
+          <view wx:for="{{node.props.tableData.columns}}" wx:key="key" class="tone-genui-table-cell">{{item.label}}</view>
+        </view>
+        <view wx:for="{{node.props.tableData.rows}}" wx:key="rowKey" class="tone-genui-table-row">
+          <view wx:for="{{item.cells}}" wx:for-item="cell" wx:key="key" class="tone-genui-table-cell">{{cell.text}}</view>
+        </view>
+      </view>
+      <view wx:else>
+        <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+      </view>
+      <text wx:if="{{node.props.footer}}" class="tone-genui-card-desc">{{node.props.footer}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'BarChart'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+      <view wx:if="{{node.props.showLegend}}" class="tone-genui-chart-legend">
+        <view wx:for="{{node.props.series}}" wx:key="name" class="tone-genui-chart-legend-item">
+          <view class="tone-genui-chart-swatch tone-genui-chart-swatch--{{index % 8}}"></view>
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'LineAreaChart'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+      <view wx:if="{{node.props.showLegend}}" class="tone-genui-chart-legend">
+        <view wx:for="{{node.props.series}}" wx:key="name" class="tone-genui-chart-legend-item">
+          <view class="tone-genui-chart-swatch tone-genui-chart-swatch--{{index % 8}}"></view>
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'DonutChart'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.size}}px;" />
+      <view wx:if="{{node.props.showLegend}}" class="tone-genui-chart-legend">
+        <view wx:for="{{node.props.segments}}" wx:key="id" class="tone-genui-chart-legend-item">
+          <view class="tone-genui-chart-swatch tone-genui-chart-swatch--{{index % 8}}"></view>
+          <text class="tone-tabular">{{item.label}} ({{item.percent}}%)</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Sparkline'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="width: {{node.props.width}}px; height: {{node.props.height}}px;" />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'BreakdownBar'}}">
+    <view class="tone-genui-chart-box">
+      <view wx:if="{{node.props.title || node.props.showTotal}}" class="tone-genui-progress-head">
+        <text>{{node.props.title}}</text>
+        <text wx:if="{{node.props.showTotal}}" class="tone-tabular">{{node.props.sum}} / {{node.props.total}}</text>
+      </view>
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+      <view wx:if="{{node.props.showLegend}}" class="tone-genui-chart-legend">
+        <view wx:for="{{node.props.segments}}" wx:key="id" class="tone-genui-chart-legend-item">
+          <view class="tone-genui-chart-swatch tone-genui-chart-swatch--{{index % 8}}"></view>
+          <text class="tone-tabular">{{item.label}}{{node.props.showPercent ? ' ' + item.percent + '%' : ''}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'ComboChart'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+      <view wx:if="{{node.props.showLegend}}" class="tone-genui-chart-legend">
+        <view wx:for="{{node.props.barSeries}}" wx:key="name" class="tone-genui-chart-legend-item">
+          <view class="tone-genui-chart-swatch tone-genui-chart-swatch--{{index % 8}}"></view>
+          <text>{{item.name}}</text>
+        </view>
+        <view wx:for="{{node.props.lineSeries}}" wx:key="name" class="tone-genui-chart-legend-item">
+          <view class="tone-genui-chart-swatch tone-genui-chart-swatch--{{(index + 3) % 8}}"></view>
+          <text>{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'HeatmapGrid'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+      <text wx:if="{{node.props.unitLabel}}" class="tone-genui-text--caption">{{node.props.unitLabel}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'MatrixHeatmap'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'FunnelChart'}}">
+    <view class="tone-genui-chart-box">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="height: {{node.props.height}}px;" />
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'RadialGauge'}}">
+    <view class="tone-genui-chart-box" style="display: flex; justify-content: center;">
+      <canvas id="tone-chart-canvas" type="2d" class="tone-genui-chart-canvas" style="width: {{node.props.size}}px; height: {{node.props.variant === 'full' ? node.props.size : node.props.size * 0.66}}px;" />
+    </view>
+  </block>
+
+  <!-- ==================== 7. OVERLAYS (4) ==================== -->
+  <block wx:elif="{{node.type === 'Dialog'}}">
+    <view wx:if="{{node.props.open}}" class="tone-genui-overlay-scrim" bindtap="onOverlayBackdropTap">
+      <view class="tone-genui-dialog-surface tone-glass-floating" catchtap="onNoop">
+        <view class="tone-genui-ai-head">
+          <text wx:if="{{node.props.title}}" class="tone-genui-card-title">{{node.props.title}}</text>
+          <text wx:if="{{!node.props.closeDisabled}}" class="tone-genui-text--caption" bindtap="onOverlayClose">关闭</text>
+        </view>
+        <text wx:if="{{node.props.description}}" class="tone-genui-card-desc">{{node.props.description}}</text>
+        <view style="margin-top: 12px;">
+          <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Sheet'}}">
+    <view wx:if="{{node.props.open}}" class="tone-genui-overlay-scrim tone-genui-overlay-scrim--bottom" bindtap="onOverlayBackdropTap">
+      <view class="tone-genui-sheet-surface tone-glass-floating" catchtap="onNoop">
+        <view class="tone-genui-ai-head">
+          <text wx:if="{{node.props.title}}" class="tone-genui-card-title">{{node.props.title}}</text>
+          <text class="tone-genui-text--caption" bindtap="onOverlayClose">关闭</text>
+        </view>
+        <text wx:if="{{node.props.description}}" class="tone-genui-card-desc">{{node.props.description}}</text>
+        <view style="margin-top: 12px;">
+          <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'Drawer'}}">
+    <view wx:if="{{node.props.open}}" class="tone-genui-overlay-scrim tone-genui-overlay-scrim--bottom" bindtap="onOverlayBackdropTap">
+      <view class="tone-genui-drawer-surface tone-glass-floating" catchtap="onNoop">
+        <view class="tone-genui-drawer-handle"></view>
+        <view class="tone-genui-ai-head">
+          <text wx:if="{{node.props.title}}" class="tone-genui-card-title">{{node.props.title}}</text>
+          <text class="tone-genui-text--caption" bindtap="onOverlayClose">关闭</text>
+        </view>
+        <text wx:if="{{node.props.description}}" class="tone-genui-card-desc">{{node.props.description}}</text>
+        <view style="margin-top: 12px;">
+          <tone-node wx:for="{{node.children}}" wx:key="nodeKey" node="{{item}}" theme="{{theme}}" is-streaming="{{isStreaming}}" />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'ConfirmDialog'}}">
+    <view wx:if="{{node.props.open}}" class="tone-genui-overlay-scrim" bindtap="onOverlayBackdropTap">
+      <view class="tone-genui-dialog-surface tone-glass-floating" catchtap="onNoop">
+        <text class="tone-genui-card-title">{{node.props.title}}</text>
+        <text wx:if="{{node.props.message}}" class="tone-genui-card-desc">{{node.props.message}}</text>
+        <view class="tone-genui-approval-actions">
+          <button class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--full" disabled="{{node.props.loading}}" bindtap="onConfirmDialogCancel">{{node.props.cancelLabel}}</button>
+          <button class="tone-genui-btn {{node.props.destructive ? 'tone-genui-btn--destructive' : 'tone-genui-btn--primary'}} tone-genui-btn--full" loading="{{node.props.loading}}" bindtap="onConfirmDialogConfirm">{{node.props.confirmLabel}}</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ==================== 8. AI NATIVE (9) ==================== -->
+  <block wx:elif="{{node.type === 'ReasoningPanel'}}">
+    <view class="tone-genui-ai-panel">
+      <view class="tone-genui-ai-head" bindtap="onToggleCollapsible">
+        <view class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-xs tone-genui-stack--align-center" style="width: auto;">
+          <view class="tone-genui-badge tone-genui-badge--ai">{{node.props.status === 'thinking' ? '思考中' : '推理完成'}}</view>
+          <text class="tone-genui-ai-title">{{node.props.title}}</text>
+        </view>
+        <text class="tone-genui-text--caption tone-tabular">{{node.props.durationSec !== null ? node.props.durationSec + 's ' : ''}}{{node.props.open ? '▾' : '▸'}}</text>
+      </view>
+      <view wx:if="{{node.props.open}}" style="margin-top: 8px;">
+        <view wx:for="{{node.props.steps}}" wx:key="index" class="tone-genui-text--caption" style="margin-bottom: 4px;">{{index + 1}}. {{item}}</view>
+        <text wx:if="{{node.props.content}}" class="tone-genui-text tone-genui-text--muted">{{node.props.content}}</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'SourcesBar'}}">
+    <view class="tone-genui-ai-panel">
+      <view class="tone-genui-ai-head" bindtap="onToggleSources">
+        <text class="tone-genui-ai-title">{{node.props.title}} ({{node.props.count}})</text>
+        <text class="tone-genui-text--caption">{{node.props.expanded ? '收起' : '展开'}}</text>
+      </view>
+      <view class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-xs tone-genui-stack--wrap" style="margin-top: 8px;">
+        <view
+          wx:for="{{node.props.sources}}"
+          wx:key="id"
+          class="tone-genui-source-chip"
+          data-id="{{item.id}}"
+          data-url="{{item.url}}"
+          data-title="{{item.title}}"
+          bindtap="onSelectSource"
+        >
+          <text>{{item.title}}</text>
+          <text wx:if="{{node.props.expanded && item.domain}}" class="tone-genui-text--caption">· {{item.domain}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'DiffViewer'}}">
+    <view class="tone-genui-codeblock">
+      <view class="tone-genui-codeblock-head">
+        <text class="tone-genui-ai-title">{{node.props.filename}}</text>
+        <text class="tone-tabular">+{{node.props.additions}} / -{{node.props.deletions}}</text>
+      </view>
+      <view wx:if="{{node.props.files.length > 1}}" class="tone-genui-tabs-list">
+        <view wx:for="{{node.props.files}}" wx:key="id" class="tone-genui-tab {{item.active ? 'tone-genui-tab--active' : ''}}" data-id="{{item.id}}" bindtap="onSelectDiffFile">{{item.filename}}</view>
+      </view>
+      <block wx:for="{{node.props.hunks}}" wx:key="id">
+        <view class="tone-genui-table-footer">
+          <text class="tone-genui-text--mono">{{item.header}}</text>
+          <view class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-xs" style="width: auto;">
+            <button class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--xs" data-id="{{item.id}}" bindtap="onDiffRejectHunk">拒绝</button>
+            <button class="tone-genui-btn tone-genui-btn--primary tone-genui-btn--xs" data-id="{{item.id}}" bindtap="onDiffAcceptHunk">接受</button>
+          </view>
+        </view>
+        <scroll-view scroll-x>
+          <view wx:for="{{item.lines}}" wx:for-item="ln" wx:key="index" class="tone-genui-code-line tone-genui-code-line--{{ln.kind}}">
+            <text class="tone-genui-code-num">{{ln.prefix}}</text>
+            <text>{{ln.text}}</text>
+          </view>
+        </scroll-view>
+      </block>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'ToolTrace'}}">
+    <view class="tone-genui-ai-panel">
+      <view class="tone-genui-ai-head" bindtap="onToggleCollapsible">
+        <text class="tone-genui-ai-title">{{node.props.title}}</text>
+        <text class="tone-genui-text--caption tone-tabular">{{node.props.doneCount}}/{{node.props.steps.length}} 完成</text>
+      </view>
+      <view wx:if="{{node.props.open}}" style="margin-top: 8px;">
+        <view wx:for="{{node.props.steps}}" wx:key="id" class="tone-genui-context-row">
+          <view>
+            <text class="tone-genui-text--mono">{{item.tool}}</text>
+            <text class="tone-genui-text--caption"> · {{item.label}}</text>
+          </view>
+          <view class="tone-genui-badge tone-genui-badge--{{item.status === 'error' ? 'destructive' : item.status === 'running' ? 'ai' : 'success'}}">
+            <text>{{item.status}}{{item.durationMs !== null ? ' ' + item.durationMs + 'ms' : ''}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'ToolCallCard'}}">
+    <view class="tone-genui-ai-panel">
+      <view class="tone-genui-ai-head" bindtap="onToggleToolExpand">
+        <view>
+          <text class="tone-genui-ai-title">{{node.props.title}}</text>
+          <text class="tone-genui-text--caption tone-genui-text--mono"> · {{node.props.kind}}</text>
+        </view>
+        <view class="tone-genui-badge tone-genui-badge--{{node.props.status === 'error' ? 'destructive' : node.props.awaitingApproval ? 'warning' : 'ai'}}">{{node.props.status}}</view>
+      </view>
+      <view wx:if="{{node.props.expanded}}" style="margin-top: 8px;">
+        <text wx:if="{{node.props.command}}" class="tone-genui-text--mono">$ {{node.props.command}}</text>
+        <text wx:if="{{node.props.query}}" class="tone-genui-text--mono">{{node.props.query}}</text>
+        <view wx:if="{{node.props.logs.length > 0}}" class="tone-genui-codeblock" style="margin-top: 6px; padding: 6px 8px;">
+          <text wx:for="{{node.props.logs}}" wx:key="index" class="tone-genui-text--mono" style="display: block;">{{item}}</text>
+        </view>
+        <text wx:if="{{node.props.outputText}}" class="tone-genui-text--caption tone-genui-text--mono">{{node.props.outputText}}</text>
+        <text wx:if="{{node.props.error}}" class="tone-genui-field-error">{{node.props.error}}</text>
+        <view wx:if="{{node.props.awaitingApproval}}" class="tone-genui-approval-actions">
+          <button class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--sm" bindtap="onRejectAction">拒绝</button>
+          <button class="tone-genui-btn tone-genui-btn--primary tone-genui-btn--sm" bindtap="onApproveAction">批准执行</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'AgentPlanCard'}}">
+    <view class="tone-genui-ai-panel">
+      <view class="tone-genui-ai-head">
+        <text class="tone-genui-ai-title">{{node.props.title}}</text>
+        <text class="tone-genui-text--caption tone-tabular">{{node.props.doneCount}}/{{node.props.totalCount}} ({{node.props.percent}}%)</text>
+      </view>
+      <view class="tone-genui-track tone-genui-track--sm" style="margin: 8px 0;">
+        <view class="tone-genui-fill tone-genui-fill--ai" style="width: {{node.props.percent}}%;"></view>
+      </view>
+      <view wx:for="{{node.props.steps}}" wx:key="id" class="tone-genui-context-row" data-id="{{item.id}}" bindtap="onTogglePlanStep">
+        <text>{{item.status === 'done' ? '✓ ' : item.status === 'in_progress' ? '● ' : '○ '}}{{item.title}}</text>
+        <view class="tone-genui-badge tone-genui-badge--{{item.status === 'done' ? 'success' : item.status === 'in_progress' ? 'ai' : 'neutral'}}">{{item.status}}</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'TokenMeter'}}">
+    <view class="tone-genui-ai-panel" bindtap="onOpenContextTray">
+      <view class="tone-genui-progress-head">
+        <text class="tone-genui-ai-title">{{node.props.model || 'Context Window'}}</text>
+        <text class="tone-tabular">{{node.props.usedTokens}} / {{node.props.maxTokens}} ({{node.props.percent}}%)</text>
+      </view>
+      <view class="tone-genui-track tone-genui-track--sm">
+        <view class="tone-genui-fill tone-genui-fill--{{node.props.tone}}" style="width: {{node.props.percent}}%;"></view>
+      </view>
+      <view class="tone-genui-field-meta" style="margin-top: 6px;">
+        <text wx:if="{{node.props.cacheHitRate !== null}}" class="tone-tabular">Cache {{node.props.cacheHitRate}}%</text>
+        <text wx:if="{{node.props.tokensPerSec !== null}}" class="tone-tabular">{{node.props.tokensPerSec}} tok/s</text>
+        <text wx:if="{{node.props.estimatedCostText}}" class="tone-tabular">{{node.props.estimatedCostText}}</text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'ApprovalCard'}}">
+    <view class="tone-genui-ai-panel tone-genui-tone--{{node.props.riskLevel === 'critical' || node.props.riskLevel === 'high' ? 'destructive' : 'warning'}}">
+      <view class="tone-genui-ai-head">
+        <text class="tone-genui-ai-title">{{node.props.title}}</text>
+        <view class="tone-genui-badge tone-genui-badge--{{node.props.riskLevel === 'critical' || node.props.riskLevel === 'high' ? 'destructive' : 'warning'}}">{{node.props.riskLevel}}</view>
+      </view>
+      <view wx:if="{{node.props.scope.length > 0}}" class="tone-genui-stack tone-genui-stack--horizontal tone-genui-stack--gap-xs tone-genui-stack--wrap" style="margin-top: 6px;">
+        <view wx:for="{{node.props.scope}}" wx:key="index" class="tone-genui-badge">{{item}}</view>
+      </view>
+      <view wx:for="{{node.props.parameters}}" wx:key="key" class="tone-genui-context-row">
+        <text class="tone-genui-text--caption tone-genui-text--mono">{{item.key}}</text>
+        <text class="tone-genui-text--mono">{{item.value}}</text>
+      </view>
+      <view wx:if="{{node.props.status === 'pending'}}" class="tone-genui-approval-actions">
+        <button class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--full" bindtap="onRejectAction">{{node.props.rejectLabel}}</button>
+        <button class="tone-genui-btn tone-genui-btn--destructive tone-genui-btn--full" bindtap="onApproveAction">{{node.props.approveLabel}}</button>
+      </view>
+      <view wx:else style="margin-top: 8px;">
+        <view class="tone-genui-badge tone-genui-badge--{{node.props.status === 'approved' ? 'success' : 'destructive'}}">{{node.props.status}}</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{node.type === 'ContextTray'}}">
+    <view class="tone-genui-ai-panel">
+      <view class="tone-genui-ai-head">
+        <text class="tone-genui-ai-title">{{node.props.title}}</text>
+        <text class="tone-genui-text--caption tone-tabular">{{node.props.usedTokens}} / {{node.props.maxTokens}} ({{node.props.percent}}%)</text>
+      </view>
+      <view class="tone-genui-track tone-genui-track--sm" style="margin: 6px 0;">
+        <view class="tone-genui-fill tone-genui-fill--ai" style="width: {{node.props.percent}}%;"></view>
+      </view>
+      <view wx:for="{{node.props.items}}" wx:key="id" class="tone-genui-context-row" data-id="{{item.id}}" data-enabled="{{item.enabled}}" bindtap="onToggleContextItem">
+        <text>{{item.enabled ? '✓ ' : '○ '}}{{item.label}}</text>
+        <text class="tone-genui-text--caption tone-tabular">{{item.tokens}} tok</text>
+      </view>
+      <view class="tone-genui-approval-actions">
+        <button class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--xs" bindtap="onPruneContext">清理未启用</button>
+        <button class="tone-genui-btn tone-genui-btn--primary tone-genui-btn--xs" loading="{{node.props.compacting}}" bindtap="onCompactContext">压缩上下文</button>
+      </view>
+    </view>
+  </block>
+</view>

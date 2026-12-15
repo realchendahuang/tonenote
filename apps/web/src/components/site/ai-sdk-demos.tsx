@@ -2,10 +2,17 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
+  createToneGenUIEventBus,
+  DEFAULT_TONE_DEVTOOLS_PRESETS,
+  toneCatalog,
+  ToneGenUIDevtools,
   toneRegistry,
   ToneSpecRenderer,
   type ToneActionHandler,
+  type ToneDevtoolsPreset,
+  type ToneDevtoolsRenderPreviewProps,
   type ToneSpec,
+  type ToneSpecSurfaceSnapshot,
 } from "@tone-ui/json-render";
 import { createToneAgent } from "@tone-ui/sdk/agent";
 import {
@@ -15,7 +22,7 @@ import {
 } from "@tone-ui/sdk/primitives";
 import { createReactParts, useToneAgent } from "@tone-ui/sdk/react";
 import type { Locale } from "@tonenote/core";
-import { ArrowUpRight, Bot, Check, ChevronDown } from "lucide-react";
+import { ArrowUpRight, Bot, Check, ChevronDown, ShieldCheck, Terminal } from "lucide-react";
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
 
@@ -353,6 +360,311 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
   );
 }
 
+const DASHBOARD_58_PRESET: ToneDevtoolsPreset = {
+  id: "catalog-58-dashboard",
+  label: "58-Comp Dashboard",
+  format: "json",
+  description: "Real Tone KpiCard, BarChart, BreakdownBar, and declarative Tabs slot routing.",
+  source: JSON.stringify(
+    {
+      root: "dash-stack",
+      state: {
+        activeView: "metrics",
+        owner: "ops@tonenote.dev",
+      },
+      elements: {
+        "dash-stack": {
+          type: "Stack",
+          props: { direction: "vertical", gap: "md" },
+          children: ["kpi-row", "dash-tabs"],
+        },
+        "kpi-row": {
+          type: "Stack",
+          props: { direction: "horizontal", gap: "sm", wrap: true },
+          children: ["kpi-tokens", "kpi-components"],
+        },
+        "kpi-tokens": {
+          type: "KpiCard",
+          props: {
+            label: "Compact Prompt Reduction",
+            value: 68.6,
+            suffix: "%",
+            decimals: 1,
+            delta: "+4.2%",
+            deltaTone: "success",
+            comparison: "vs verbose JSON schema",
+          },
+        },
+        "kpi-components": {
+          type: "KpiCard",
+          props: {
+            label: "Catalog Coverage",
+            value: 58,
+            suffix: " comps",
+            delta: "8 groups",
+            deltaTone: "neutral",
+            comparison: "React / Vue / Native",
+          },
+        },
+        "dash-tabs": {
+          type: "Tabs",
+          props: {
+            ariaLabel: "Dashboard views",
+            value: { $bindState: "/activeView" },
+            items: [
+              { value: "metrics", label: "Throughput" },
+              { value: "budget", label: "Prompt Budget" },
+            ],
+          },
+          children: ["panel-metrics", "panel-budget"],
+        },
+        "panel-metrics": {
+          type: "BarChart",
+          slot: "metrics",
+          props: {
+            ariaLabel: "Prompt token footprint by preset",
+            height: 180,
+            showGrid: true,
+            labels: ["Core 26", "Charts", "AI", "Full 58"],
+            series: [
+              {
+                id: "compact",
+                label: "Compact tokens",
+                data: [2176, 1557, 1719, 5207],
+              },
+            ],
+          },
+        },
+        "panel-budget": {
+          type: "BreakdownBar",
+          slot: "budget",
+          props: {
+            title: "Component Category Distribution",
+            showTotal: true,
+            showLegend: true,
+            showPercent: true,
+            segments: [
+              { id: "charts", label: "Charts", value: 11 },
+              { id: "feedback", label: "Feedback", value: 10 },
+              { id: "input", label: "Input", value: 9 },
+              { id: "ai", label: "AI", value: 9 },
+              { id: "other", label: "Layout / Data / Nav / Overlay", value: 19 },
+            ],
+          },
+        },
+      },
+    },
+    null,
+    2
+  ),
+};
+
+const SITE_DEVTOOLS_PRESETS: readonly ToneDevtoolsPreset[] = [
+  DEFAULT_TONE_DEVTOOLS_PRESETS[0]!,
+  DASHBOARD_58_PRESET,
+  DEFAULT_TONE_DEVTOOLS_PRESETS[1]!,
+  DEFAULT_TONE_DEVTOOLS_PRESETS[2]!,
+];
+
+function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
+  const [eventBus] = React.useState(() => createToneGenUIEventBus());
+  const [devtoolsAgent] = React.useState(() =>
+    createToneAgent({ requireApprovalForRisks: ["destructive"] })
+  );
+  const { snapshot, act, pendingApprovals, approve, reject } = useToneAgent(devtoolsAgent);
+  const [webMcpNotice, setWebMcpNotice] = React.useState<string>("");
+
+  const surfaceNode = snapshot.find((entry) => entry.ref === "devtools-surface");
+  const surfaceValue = (surfaceNode?.value ?? null) as ToneSpecSurfaceSnapshot | null;
+  const bindableFields = surfaceValue?.bindableFields ?? [];
+  const declaredActions = surfaceValue?.actions ?? [];
+
+  const handleWebMcpMutateField = () => {
+    const firstStringField = bindableFields.find(
+      (field) => typeof field.value === "string" || field.value === undefined
+    );
+    const targetPath = firstStringField?.statePath ?? "/form/email";
+    const currentStr =
+      typeof firstStringField?.value === "string" ? firstStringField.value : "ops@tonenote.dev";
+    const nextValue =
+      targetPath === "/activeView"
+        ? currentStr === "metrics"
+          ? "budget"
+          : "metrics"
+        : currentStr === "agent@tonenote.dev"
+          ? "ops@tonenote.dev"
+          : "agent@tonenote.dev";
+
+    const result = act({
+      source: "agent",
+      steps: [
+        {
+          ref: "devtools-surface",
+          action: "setField",
+          args: { statePath: targetPath, value: nextValue },
+        },
+      ],
+    });
+    const first = result.results[0];
+    setWebMcpNotice(
+      first?.status === "executed"
+        ? `setField(${targetPath}) -> ${nextValue}`
+        : (first?.error ?? (isZh ? "当前预设无可写绑定字段" : "No bound field in current preset"))
+    );
+  };
+
+  const handleWebMcpValidate = () => {
+    const result = act({
+      source: "agent",
+      steps: [{ ref: "devtools-surface", action: "validateForm", args: {} }],
+    });
+    const first = result.results[0];
+    const data = first?.output as { valid?: boolean; errors?: unknown[] } | undefined;
+    if (first?.status === "executed" && data) {
+      setWebMcpNotice(
+        data.valid
+          ? isZh
+            ? "validateForm: 通过（0 项错误）"
+            : "validateForm: valid (0 errors)"
+          : isZh
+            ? `validateForm: 拦截 ${data.errors?.length ?? 1} 项错误`
+            : `validateForm: blocked (${data.errors?.length ?? 1} error)`
+      );
+    } else {
+      setWebMcpNotice(first?.error ?? "validateForm: unavailable");
+    }
+  };
+
+  const renderRealPreview = React.useCallback(
+    (preview: ToneDevtoolsRenderPreviewProps) => (
+      <ToneSpecRenderer
+        spec={preview.spec}
+        registry={toneRegistry}
+        isStreaming={preview.isStreaming}
+        actionHandlers={preview.actionHandlers}
+        onApprovalRequired={preview.onApprovalRequired}
+        onStateChange={preview.onStateChange}
+        eventBus={preview.eventBus}
+        agent={devtoolsAgent}
+        agentRef="devtools-surface"
+        agentLabel={isZh ? "GenUI 离线演练画布" : "GenUI Offline Playground"}
+      />
+    ),
+    [devtoolsAgent, isZh]
+  );
+
+  return (
+    <div data-testid="genui-devtools-live-demo" className="flex min-w-0 flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {isZh ? "离线 GenUI DevTools 演练台" : "Offline GenUI DevTools"}
+          </h3>
+          <ToneBadge tone="neutral">
+            <span className="tone-tabular font-sans">
+              {Object.keys(toneCatalog.components).length} {isZh ? "真实组件" : "components"}
+            </span>
+          </ToneBadge>
+        </div>
+
+        <ToneBadge tone="info">
+          {isZh ? "100% 离线 · 零 CDN · WebMCP 联动" : "100% Offline · WebMCP"}
+        </ToneBadge>
+      </div>
+
+      {/* Live W3C WebMCP Surface Bridge Bar */}
+      <div
+        data-testid="genui-webmcp-bridge"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5"
+      >
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 text-[13px] text-[var(--tone-ink-secondary)]">
+          <Terminal
+            aria-hidden="true"
+            className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+          />
+          <code className="font-mono text-[12.5px] text-[var(--tone-ink)]">devtools-surface</code>
+          <span className="tone-tabular font-sans text-[var(--tone-ink-muted)]">
+            {isZh
+              ? `${bindableFields.length} 绑定字段 · ${declaredActions.length} 动作`
+              : `${bindableFields.length} bound · ${declaredActions.length} actions`}
+          </span>
+          {webMcpNotice ? (
+            <code
+              data-testid="genui-webmcp-notice"
+              className="truncate font-mono text-[12.5px] text-[var(--tone-ink)]"
+            >
+              {webMcpNotice}
+            </code>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneButton
+            variant="secondary"
+            size="sm"
+            data-testid="genui-webmcp-setfield-btn"
+            onClick={handleWebMcpMutateField}
+          >
+            <Bot className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+            <span>{isZh ? "WebMCP 写入字段" : "WebMCP setField"}</span>
+          </ToneButton>
+
+          <ToneButton
+            variant="secondary"
+            size="sm"
+            data-testid="genui-webmcp-validate-btn"
+            onClick={handleWebMcpValidate}
+          >
+            <ShieldCheck
+              className="size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+            <span>{isZh ? "校验表单" : "Validate"}</span>
+          </ToneButton>
+        </div>
+      </div>
+
+      {pendingApprovals.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 text-[13px]">
+          <span className="font-medium text-[var(--tone-danger-ink)]">
+            {isZh
+              ? `WebMCP 高危审批挂起：${pendingApprovals[0]!.action}`
+              : `WebMCP approval pending: ${pendingApprovals[0]!.action}`}
+          </span>
+          <div className="flex items-center gap-2">
+            <ToneButton
+              size="sm"
+              variant="primary"
+              onClick={() => approve(pendingApprovals[0]!.approvalId)}
+            >
+              {isZh ? "批准执行" : "Approve"}
+            </ToneButton>
+            <ToneButton
+              size="sm"
+              variant="secondary"
+              onClick={() => reject(pendingApprovals[0]!.approvalId)}
+            >
+              {isZh ? "拒绝" : "Reject"}
+            </ToneButton>
+          </div>
+        </div>
+      ) : null}
+
+      <ToneGenUIDevtools
+        catalog={toneCatalog}
+        presets={SITE_DEVTOOLS_PRESETS}
+        eventBus={eventBus}
+        renderPreview={renderRealPreview}
+        title={isZh ? "Tone GenUI DevTools" : "Tone GenUI DevTools"}
+      />
+    </div>
+  );
+}
+
 export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string }) {
   const isZh = locale === "zh";
   const [pkgTab, setPkgTab] = React.useState<PackageTab>("sdk");
@@ -375,6 +687,7 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
       links: [
         { label: "catalog.json", url: `${origin}/r/tone/catalog.json` },
         { label: "a2ui-catalog.json", url: `${origin}/r/tone/a2ui-catalog.json` },
+        { label: "openui-library.json", url: `${origin}/r/tone/openui-library.json` },
         { label: "json-render.json", url: `${origin}/r/tone/json-render.json` },
       ],
     },
@@ -437,6 +750,7 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
       <div className="mt-5 grid gap-5">
         <LiveSdkDemoCard isZh={isZh} />
         <LiveJsonRenderDemoCard isZh={isZh} />
+        <LiveGenUIDevtoolsSection isZh={isZh} />
       </div>
     </section>
   );

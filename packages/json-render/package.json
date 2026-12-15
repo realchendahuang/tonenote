@@ -1,8 +1,8 @@
 {
   "name": "@tone-ui/json-render",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Constrained Generative UI catalog, RFC 6902 spec engine, Google A2UI 1.0 exporter, and real Tone UI React renderer.",
+  "description": "Constrained 58-component Tone UI Generative UI engine: compact prompt compiler, RFC 6902 streaming parser & self-healing repair stream, Chat/HITL tools, W3C WebMCP bridge, offline DevTools, Google A2UI 1.0 & AG-UI adapters, OpenUI compatibility bridge, and 8 IM/Email channel compilers.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -11,7 +11,16 @@
     "./catalog": "./src/catalog.ts",
     "./spec": "./src/spec.ts",
     "./registry": "./src/registry.tsx",
-    "./renderer": "./src/renderer.tsx"
+    "./renderer": "./src/renderer.tsx",
+    "./core": "./src/core/index.ts",
+    "./stream": "./src/stream.ts",
+    "./chat": "./src/chat.tsx",
+    "./webmcp": "./src/webmcp.ts",
+    "./devtools": "./src/devtools/index.ts",
+    "./a2ui": "./src/a2ui/index.ts",
+    "./channels": "./src/channels/index.ts",
+    "./openui": "./src/openui/index.ts",
+    "./ag-ui": "./src/ag-ui/index.ts"
   },
   "scripts": {
     "typecheck": "tsrs -p tsconfig.json --noEmit --fast",

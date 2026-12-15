@@ -6,8 +6,10 @@ import * as React from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   ToneBarChart,
+  ToneChartSyncProvider,
   ToneCitationChip,
   ToneComboChart,
+  ToneDonutChart,
   ToneLineAreaChart,
   ToneMobileHeader,
   TonePullRefresh,
@@ -37,6 +39,7 @@ import {
   ToneToaster,
   ToneTreeSelect,
   ToneTreeView,
+  ToneWheelPicker,
   toneToast,
 } from "../../../../registry/systems/brands/tone/primitives.tsx";
 
@@ -839,6 +842,152 @@ describe("10. Charts ResizeObserver binding after empty -> populated transition 
     expect(Number.isFinite(Number(circle!.getAttribute("cx")))).toBe(true);
     expect(Number.isFinite(Number(circle!.getAttribute("cy")))).toBe(true);
   });
+
+  it("resolves exact tapped index on pointerdown/click without focus jumping to index 0, preserves touch selection, and obeys controlled ToneChartSyncProvider", () => {
+    const labels = ["01", "02", "03", "04", "05"];
+    const clicked: Array<{ index: number; label: string }> = [];
+
+    function ControlledSyncedPair() {
+      const [activeIdx, setActiveIdx] = React.useState<number | null>(null);
+      const [pinnedIdx, setPinnedIdx] = React.useState<number | null>(null);
+      return (
+        <ToneLocaleProvider locale="en">
+          <ToneChartSyncProvider
+            activeIndex={activeIdx ?? pinnedIdx}
+            onActiveIndexChange={(idx) => setActiveIdx(idx)}
+          >
+            <button type="button" onClick={() => setPinnedIdx(3)}>
+              Pin 04
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPinnedIdx(null);
+                setActiveIdx(null);
+              }}
+            >
+              Reset
+            </button>
+            <ToneLineAreaChart
+              ariaLabel="Synced line"
+              labels={labels}
+              syncId="test-sync"
+              series={[
+                { id: "p95", label: "P95", data: [78, 70, 62, 54, 46] },
+                { id: "p50", label: "P50", data: [44, 40, 36, 32, 28], dashed: true },
+              ]}
+              onPointClick={(p) => {
+                clicked.push({ index: p.index, label: p.label });
+                setPinnedIdx(p.index);
+              }}
+            />
+            <ToneBarChart
+              ariaLabel="Synced bar"
+              labels={labels}
+              syncId="test-sync"
+              series={[{ id: "ops", label: "OPS", data: [20, 40, 60, 80, 100] }]}
+              onPointClick={(p) => {
+                clicked.push({ index: p.index, label: p.label });
+                setPinnedIdx(p.index);
+              }}
+            />
+          </ToneChartSyncProvider>
+        </ToneLocaleProvider>
+      );
+    }
+
+    const { container } = render(<ControlledSyncedPair />);
+    const lineSvg = screen.getByRole("img", { name: "Synced line" });
+    const barSvg = screen.getByRole("img", { name: "Synced bar" });
+
+    // Dashed series keeps its stroke-dasharray intact
+    const dashedPaths = Array.from(lineSvg.querySelectorAll("path")).filter(
+      (p) => p.getAttribute("stroke-dasharray") === "4 4"
+    );
+    expect(dashedPaths.length).toBeGreaterThan(0);
+
+    // Mock SVG bounding rect so clientX maps deterministically to default width=440 (padLeft=48, plotW=376)
+    const mockRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 440,
+        bottom: 224,
+        width: 440,
+        height: 224,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    vi.spyOn(lineSvg, "getBoundingClientRect").mockImplementation(mockRect);
+    vi.spyOn(barSvg, "getBoundingClientRect").mockImplementation(mockRect);
+
+    // Touch tap directly at index 3 ("04"): x = padLeft (48) + 3/4 * plotW (376) = 330
+    fireEvent.pointerDown(lineSvg, {
+      clientX: 330,
+      clientY: 80,
+      pointerType: "touch",
+      pointerId: 1,
+    });
+    fireEvent.focus(lineSvg);
+    fireEvent.pointerUp(lineSvg, { clientX: 330, clientY: 80, pointerType: "touch", pointerId: 1 });
+    fireEvent.pointerLeave(lineSvg, {
+      clientX: 330,
+      clientY: 80,
+      pointerType: "touch",
+      pointerId: 1,
+    });
+    fireEvent.click(lineSvg, { clientX: 330, clientY: 80 });
+
+    // Exact tapped point "04" (index 3) is clicked and synced — NOT clobbered to index 0 ("01")
+    expect(clicked).toEqual([{ index: 3, label: "04" }]);
+    const liveRegions = Array.from(container.querySelectorAll('[aria-live="polite"]')).map(
+      (el) => el.textContent
+    );
+    expect(liveRegions.some((t) => t?.includes("04: P95 54"))).toBe(true);
+    expect(liveRegions.some((t) => t?.includes("04: OPS 80"))).toBe(true);
+
+    // Controlled reset clears synced channels even after named channel interaction
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    const clearedRegions = Array.from(container.querySelectorAll('[aria-live="polite"]')).map(
+      (el) => el.textContent
+    );
+    expect(clearedRegions.every((t) => t === "")).toBe(true);
+
+    // Controlled programmatic pin activates synced charts on named channel
+    fireEvent.click(screen.getByRole("button", { name: "Pin 04" }));
+    const pinnedRegions = Array.from(container.querySelectorAll('[aria-live="polite"]')).map(
+      (el) => el.textContent
+    );
+    expect(pinnedRegions.some((t) => t?.includes("04: P95 54"))).toBe(true);
+    expect(pinnedRegions.some((t) => t?.includes("04: OPS 80"))).toBe(true);
+  });
+
+  it("toggles active slice inspection on click/tap in ToneDonutChart", () => {
+    const { container } = render(
+      <ToneLocaleProvider locale="en">
+        <ToneDonutChart
+          showLegend={false}
+          centerValue="90/9/1"
+          segments={[
+            { id: "canvas", label: "Canvas", value: 90 },
+            { id: "ink", label: "Ink", value: 9 },
+            { id: "accent", label: "Accent", value: 1 },
+          ]}
+        />
+      </ToneLocaleProvider>
+    );
+
+    expect(container.textContent).toContain("90/9/1");
+    const circles = container.querySelectorAll("svg circle");
+    // circles[0] is background track; circles[2] is second segment ("Ink", value 9)
+    fireEvent.click(circles[2]!);
+    expect(container.textContent).toContain("Ink");
+    expect(container.textContent).toContain("9%");
+    // Clicking the same segment again clears inspection back to centerValue
+    fireEvent.click(circles[2]!);
+    expect(container.textContent).toContain("90/9/1");
+  });
 });
 
 describe("11. AI safety: javascript: href blocking and circular + BigInt ToolCallCard serialization", () => {
@@ -1024,5 +1173,124 @@ describe("12. English locale full-chain zero-CJK verification", () => {
     }
 
     expect(container.textContent).toContain("Drop files here or click to browse");
+  });
+});
+
+describe("13. ToneWheelPicker pointer drag, desktop wheel stepping, gentle trackpad nudges & keyboard navigation", () => {
+  const wheelColumns = [
+    {
+      id: "hour",
+      label: "Hour",
+      options: [
+        { value: "07", label: "07" },
+        { value: "08", label: "08" },
+        { value: "09", label: "09" },
+        { value: "10", label: "10", disabled: true },
+        { value: "11", label: "11" },
+        { value: "12", label: "12" },
+      ],
+    },
+  ] as const;
+
+  it("supports discrete mouse wheel notches, gentle trackpad nudges, pointer drag, clicks, and keyboard skipping disabled items", async () => {
+    const onChange = vi.fn();
+    render(
+      <ToneLocaleProvider locale="en">
+        <ToneWheelPicker
+          columns={wheelColumns}
+          defaultValue={["09"]}
+          itemHeight={34}
+          visibleCount={5}
+          haptic={false}
+          onChange={onChange}
+        />
+      </ToneLocaleProvider>
+    );
+
+    const listbox = screen.getByRole("listbox", { name: "Hour" });
+    // Regression guard: never pair scroll-smooth with snap-y snap-mandatory
+    expect(listbox.className).not.toContain("scroll-smooth");
+    expect(listbox.className).toContain("cursor-grab");
+    expect(listbox.scrollTop).toBe(68); // index 2 * 34px
+
+    // 1. Discrete mouse wheel notch down (+100px) skips disabled "10" and lands on "11"
+    const wheelDown = new WheelEvent("wheel", {
+      deltaY: 100,
+      deltaMode: 0,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      listbox.dispatchEvent(wheelDown);
+    });
+    expect(wheelDown.defaultPrevented).toBe(true);
+    expect(onChange).toHaveBeenLastCalledWith(["11"], 0);
+
+    // 2. Discrete mouse wheel notch up (-100px) skips disabled "10" back to "09"
+    act(() => {
+      listbox.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: -100, deltaMode: 0, bubbles: true, cancelable: true })
+      );
+    });
+    expect(onChange).toHaveBeenLastCalledWith(["09"], 0);
+
+    // 3. Gentle trackpad nudge (-10px < half row 17px) settles 1 step up to "08" instead of snapping back
+    vi.useFakeTimers();
+    try {
+      listbox.scrollTop = 68;
+      act(() => {
+        listbox.dispatchEvent(
+          new WheelEvent("wheel", { deltaY: -10, deltaMode: 0, bubbles: true, cancelable: true })
+        );
+      });
+      act(() => {
+        vi.advanceTimersByTime(140);
+      });
+      expect(onChange).toHaveBeenLastCalledWith(["08"], 0);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    // 4. Desktop mouse pointer drag up (-102px => +3 rows from index 1 -> index 4 "11")
+    listbox.scrollTop = 34;
+    act(() => {
+      fireEvent.pointerDown(listbox, {
+        button: 0,
+        pointerId: 1,
+        pointerType: "mouse",
+        clientY: 200,
+      });
+      window.dispatchEvent(
+        new PointerEvent("pointermove", {
+          pointerId: 1,
+          pointerType: "mouse",
+          clientY: 98,
+          bubbles: true,
+          cancelable: true,
+        })
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointerup", {
+          pointerId: 1,
+          pointerType: "mouse",
+          clientY: 98,
+          bubbles: true,
+        })
+      );
+    });
+    expect(onChange).toHaveBeenLastCalledWith(["11"], 0);
+
+    // 5. Keyboard ArrowUp / ArrowDown / Home / End skip disabled option cleanly
+    fireEvent.keyDown(listbox, { key: "ArrowUp" });
+    expect(onChange).toHaveBeenLastCalledWith(["09"], 0);
+
+    fireEvent.keyDown(listbox, { key: "ArrowDown" });
+    expect(onChange).toHaveBeenLastCalledWith(["11"], 0);
+
+    fireEvent.keyDown(listbox, { key: "Home" });
+    expect(onChange).toHaveBeenLastCalledWith(["07"], 0);
+
+    fireEvent.keyDown(listbox, { key: "End" });
+    expect(onChange).toHaveBeenLastCalledWith(["12"], 0);
   });
 });

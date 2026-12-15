@@ -338,6 +338,34 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
+  // 5b. Floating overlay glass legibility floor: dense dialogs/popovers/menus must prevent underlying text bleed-through
+  for (const [polarity, minAlpha] of [
+    ["light", 0.86],
+    ["dark", 0.88],
+  ] as const) {
+    const gl = TONE_GLASS_SCHEMA[polarity];
+    const regularAlpha = parseColorRgba(gl.floating.bg).a;
+    if (regularAlpha < minAlpha || regularAlpha >= 1) {
+      errors.push(
+        `Floating glass (${polarity}) alpha (${regularAlpha}) must stay in [${minAlpha}, 1) for readable overlay separation`
+      );
+    }
+    const blurPx = Number.parseFloat(gl.floating.blur);
+    if (Number.isNaN(blurPx) || blurPx < 20) {
+      errors.push(
+        `Floating glass (${polarity}) blur (${gl.floating.blur}) must be >= 20px to diffuse underlying text`
+      );
+    }
+    const clearAlpha = parseColorRgba(gl.clarity.clear.floatingBg).a;
+    const frostedAlpha = parseColorRgba(gl.clarity.frosted.floatingBg).a;
+    const tintedAlpha = parseColorRgba(gl.clarity.tinted.floatingBg).a;
+    if (!(clearAlpha < regularAlpha && regularAlpha < frostedAlpha && frostedAlpha < tintedAlpha)) {
+      errors.push(
+        `Floating glass clarity ladder (${polarity}) must stay strictly monotonic: clear=${clearAlpha} < regular=${regularAlpha} < frosted=${frostedAlpha} < tinted=${tintedAlpha}`
+      );
+    }
+  }
+
   // 6. Symmetrical switch geometry invariant: width - 2*pad - thumb === travel
   const sw = TONE_GEOMETRY_SCHEMA.switchTrack;
   if (sw.width - 2 * sw.pad - sw.thumb !== sw.travel) {

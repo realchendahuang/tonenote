@@ -37,3 +37,4 @@ export { default as ToneToaster } from "./components/ToneToaster.vue";
 export { default as ToneTooltip } from "./components/ToneTooltip.vue";
 
 export * from "./composables.ts";
+export * from "./genui/index.ts";

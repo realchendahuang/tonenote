@@ -5,6 +5,7 @@ import {
 } from "@registry/systems/brands/tone/modules/ai";
 import {
   ToneBarChart,
+  type ToneChartPointClickPayload,
   ToneChartSyncProvider,
   ToneDonutChart,
   type ToneHeatmapCell,
@@ -12,6 +13,7 @@ import {
   ToneLineAreaChart,
   ToneRadialGauge,
 } from "@registry/systems/brands/tone/modules/charts";
+import { triggerToneSound } from "@registry/systems/brands/tone/modules/format";
 import {
   TONE_EXIT_TRANSITION,
   TONE_SPRING_SNAPPY,
@@ -24,6 +26,7 @@ import { ToneApprovalCard } from "@registry/systems/brands/tone/modules/ui/appro
 import { ToneKpiCard } from "@registry/systems/brands/tone/modules/ui/kpi-card";
 import type { ToneModelOption } from "@registry/systems/brands/tone/modules/ui/model-switcher";
 import { TonePromptComposer } from "@registry/systems/brands/tone/modules/ui/prompt-composer";
+import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
 import { ToneThinkingShimmer } from "@registry/systems/brands/tone/modules/ui/thinking-shimmer";
@@ -56,6 +59,8 @@ const CHART_LABELS = ["01", "02", "03", "04", "05", "06", "07", "08"] as const;
 type ChartHorizon = "7d" | "30d" | "90d";
 const CHART_BEAT_HORIZONS: ReadonlyArray<ChartHorizon> = ["7d", "30d", "90d"];
 
+type DonutTriple = readonly [number, number, number];
+
 const CHART_SNAPSHOTS: Record<
   ChartHorizon,
   {
@@ -74,8 +79,9 @@ const CHART_SNAPSHOTS: Record<
       colorVar: string;
     }>;
     gauge: number;
-    donutCenter: string;
-    donut: ReadonlyArray<{ id: string; label: string; value: number; colorVar: string }>;
+    gaugeByMoment: ReadonlyArray<number>;
+    donut: DonutTriple;
+    donutByMoment: ReadonlyArray<DonutTriple>;
   }
 > = {
   "7d": {
@@ -104,11 +110,17 @@ const CHART_SNAPSHOTS: Record<
       },
     ],
     gauge: 96,
-    donutCenter: "90/9/1",
-    donut: [
-      { id: "canvas", label: "90%", value: 90, colorVar: "var(--tone-chart-2)" },
-      { id: "ink", label: "9%", value: 9, colorVar: "var(--tone-chart-1)" },
-      { id: "accent", label: "1%", value: 1, colorVar: "var(--tone-accent)" },
+    gaugeByMoment: [74, 79, 84, 88, 91, 93, 95, 96],
+    donut: [90, 9, 1],
+    donutByMoment: [
+      [68, 22, 10],
+      [72, 20, 8],
+      [76, 17, 7],
+      [80, 15, 5],
+      [83, 13, 4],
+      [86, 11, 3],
+      [88, 10, 2],
+      [90, 9, 1],
     ],
   },
   "30d": {
@@ -137,11 +149,17 @@ const CHART_SNAPSHOTS: Record<
       },
     ],
     gauge: 92,
-    donutCenter: "84/12/4",
-    donut: [
-      { id: "canvas", label: "84%", value: 84, colorVar: "var(--tone-chart-2)" },
-      { id: "ink", label: "12%", value: 12, colorVar: "var(--tone-chart-1)" },
-      { id: "accent", label: "4%", value: 4, colorVar: "var(--tone-accent)" },
+    gaugeByMoment: [68, 73, 78, 82, 85, 88, 90, 92],
+    donut: [84, 12, 4],
+    donutByMoment: [
+      [64, 24, 12],
+      [68, 22, 10],
+      [71, 20, 9],
+      [75, 17, 8],
+      [78, 16, 6],
+      [80, 15, 5],
+      [82, 13, 5],
+      [84, 12, 4],
     ],
   },
   "90d": {
@@ -170,25 +188,61 @@ const CHART_SNAPSHOTS: Record<
       },
     ],
     gauge: 99,
-    donutCenter: "92/6/2",
-    donut: [
-      { id: "canvas", label: "92%", value: 92, colorVar: "var(--tone-chart-2)" },
-      { id: "ink", label: "6%", value: 6, colorVar: "var(--tone-chart-1)" },
-      { id: "accent", label: "2%", value: 2, colorVar: "var(--tone-accent)" },
+    gaugeByMoment: [64, 71, 77, 83, 89, 94, 97, 99],
+    donut: [92, 6, 2],
+    donutByMoment: [
+      [66, 23, 11],
+      [71, 20, 9],
+      [76, 17, 7],
+      [80, 14, 6],
+      [84, 12, 4],
+      [87, 10, 3],
+      [90, 8, 2],
+      [92, 6, 2],
     ],
   },
 };
+
+function buildDonutSegments(triple: DonutTriple, isZh: boolean) {
+  return [
+    {
+      id: "canvas",
+      label: isZh ? "留白" : "Canvas",
+      value: triple[0],
+      colorVar: "var(--tone-chart-2)",
+    },
+    {
+      id: "ink",
+      label: isZh ? "墨色" : "Ink",
+      value: triple[1],
+      colorVar: "var(--tone-chart-1)",
+    },
+    {
+      id: "accent",
+      label: isZh ? "点睛" : "Accent",
+      value: triple[2],
+      colorVar: "var(--tone-accent)",
+    },
+  ] as const;
+}
 
 export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
   const isZh = locale === "zh";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
+  const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const isCompact = useIsCompactViewport();
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  const hasInteractedRef = React.useRef(false);
+  const hasSweptRef = React.useRef(false);
+  const sweepTimersRef = React.useRef<number[]>([]);
+
   const [horizon, setHorizon] = React.useState<ChartHorizon>(
     () => CHART_BEAT_HORIZONS[beat] ?? "7d"
   );
-  const [syncIndex, setSyncIndex] = React.useState<number | null>(null);
-  const sweepTimersRef = React.useRef<number[]>([]);
+  const [hoverIndex, setHoverIndex] = React.useState<number | null>(null);
+  const [pinnedIndex, setPinnedIndex] = React.useState<number | null>(null);
+  const [demoIndex, setDemoIndex] = React.useState<number | null>(null);
 
   const clearTimers = React.useCallback(() => {
     for (const id of sweepTimersRef.current) {
@@ -199,39 +253,113 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
 
   React.useEffect(() => clearTimers, [clearTimers]);
 
+  const startDemoSweep = React.useCallback(
+    (stops: ReadonlyArray<number>) => {
+      clearTimers();
+      if (reduced || hasInteractedRef.current) {
+        setDemoIndex(null);
+        return;
+      }
+      stops.forEach((ptIdx, step) => {
+        const id = window.setTimeout(
+          () => {
+            if (!hasInteractedRef.current) setDemoIndex(ptIdx);
+          },
+          220 + step * 320
+        );
+        sweepTimersRef.current.push(id);
+      });
+      const clearId = window.setTimeout(
+        () => {
+          setDemoIndex(null);
+        },
+        220 + stops.length * 320 + 520
+      );
+      sweepTimersRef.current.push(clearId);
+    },
+    [clearTimers, reduced]
+  );
+
+  // Run the arrival sync preview only once the scene actually scrolls into view
   React.useEffect(() => {
-    clearTimers();
+    if (reduced || hasSweptRef.current || hasInteractedRef.current) return;
+    const node = stageRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !hasSweptRef.current && !hasInteractedRef.current) {
+            hasSweptRef.current = true;
+            startDemoSweep([1, 4, 6]);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.35 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [reduced, startDemoSweep]);
+
+  React.useEffect(() => {
     const nextHorizon = CHART_BEAT_HORIZONS[beat] ?? "7d";
     setHorizon(nextHorizon);
-
-    if (reduced) {
-      setSyncIndex(null);
-      return;
+    if (beat > 0) {
+      startDemoSweep(beat === 1 ? [2, 5] : [3, 7]);
     }
+  }, [beat, startDemoSweep]);
 
-    // Synchronized crosshair glide across Line + Bar charts on arrival and every beat
-    const stops = beat === 0 ? [2, 5, 7] : beat === 1 ? [3, 6] : [4, 7];
-    stops.forEach((ptIdx, step) => {
-      const id = window.setTimeout(() => setSyncIndex(ptIdx), 180 + step * 240);
-      sweepTimersRef.current.push(id);
-    });
-    const clearId = window.setTimeout(() => setSyncIndex(null), 180 + stops.length * 240 + 480);
-    sweepTimersRef.current.push(clearId);
-  }, [beat, reduced, clearTimers]);
+  const handleToggleMoment = React.useCallback(
+    (idx: number) => {
+      clearTimers();
+      hasInteractedRef.current = true;
+      setDemoIndex(null);
+      triggerToneSound("tick");
+      setPinnedIndex((prev) => {
+        const next = prev === idx ? null : idx;
+        if (next === null) setHoverIndex(null);
+        return next;
+      });
+    },
+    [clearTimers]
+  );
 
+  const handlePointClick = React.useCallback(
+    (payload: ToneChartPointClickPayload) => {
+      handleToggleMoment(payload.index);
+    },
+    [handleToggleMoment]
+  );
+
+  const activeIndex = hoverIndex ?? pinnedIndex ?? demoIndex;
+  const activeLabel = activeIndex !== null ? CHART_LABELS[activeIndex] : undefined;
   const snap = CHART_SNAPSHOTS[horizon];
+  const activeGauge =
+    activeIndex !== null ? (snap.gaugeByMoment[activeIndex] ?? snap.gauge) : snap.gauge;
+  const activeDonutTriple =
+    activeIndex !== null ? (snap.donutByMoment[activeIndex] ?? snap.donut) : snap.donut;
+  const activeDonutSegments = React.useMemo(
+    () => buildDonutSegments(activeDonutTriple, isZh),
+    [activeDonutTriple, isZh]
+  );
 
   return (
     <ToneChartSyncProvider
-      activeIndex={syncIndex}
+      activeIndex={activeIndex}
       onActiveIndexChange={(idx) => {
-        if (idx !== null) clearTimers();
-        setSyncIndex(idx);
+        if (idx !== null) {
+          clearTimers();
+          hasInteractedRef.current = true;
+          setDemoIndex(null);
+        }
+        setHoverIndex(idx);
       }}
     >
-      <div className="flex w-full flex-col gap-3.5 sm:gap-5">
+      <div ref={stageRef} className="flex w-full flex-col gap-3.5 sm:gap-5">
         <div className="grid w-full grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[1.35fr_0.65fr]">
-          {/* Left: Synchronized Line-Area + Bar Pair */}
+          {/* Left: Synchronized Line-Area + Bar Pair (Click / Tap / Hover / Drag-Scrub) */}
           <div className="flex flex-col gap-3 sm:gap-4">
             <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)] sm:p-6 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
               <ToneLineAreaChart
@@ -241,6 +369,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                 height={isCompact ? 124 : 176}
                 syncId="tone-home-charts"
                 showLegend={false}
+                onPointClick={handlePointClick}
                 locale={locale}
               />
             </div>
@@ -253,46 +382,101 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                 height={isCompact ? 132 : 152}
                 syncId="tone-home-charts"
                 showLegend={false}
+                onPointClick={handlePointClick}
                 locale={locale}
               />
             </div>
           </div>
 
-          {/* Right: Radial Gauge + Archival Donut (Side-by-Side on Mobile for Zero-Overflow Framing) */}
+          {/* Right: Synchronized Radial Gauge + Archival Donut (Side-by-Side on Mobile) */}
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-1">
-            <div className="flex items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-card)] sm:p-6 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-              <ToneRadialGauge
-                value={snap.gauge}
-                max={100}
-                variant="semi"
-                size={isCompact ? 124 : 188}
-                thickness={isCompact ? 11 : 14}
-                colorVar="var(--tone-accent)"
-                valueFormatter={(v) => `${v}%`}
-              />
+            <div
+              className={`flex flex-col items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] border bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-card)] transition-colors duration-[var(--tone-dur-micro)] sm:p-5 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)] ${
+                activeIndex !== null
+                  ? "border-[var(--tone-border-strong)]"
+                  : "border-[var(--tone-border)]"
+              }`}
+            >
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="text-[12px] font-medium tracking-[0.02em] text-[var(--tone-ink-muted)]">
+                  {isZh ? "可用率" : "SLA"}
+                </span>
+                <span
+                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                    activeIndex !== null
+                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
+                  }`}
+                >
+                  {activeLabel ?? horizon.toUpperCase()}
+                </span>
+              </div>
+              <div className="flex flex-1 items-center justify-center py-0.5">
+                <ToneRadialGauge
+                  value={activeGauge}
+                  max={100}
+                  variant="semi"
+                  size={isCompact ? 116 : 176}
+                  thickness={isCompact ? 10 : 13}
+                  colorVar="var(--tone-accent)"
+                  valueFormatter={(v) => `${v}%`}
+                />
+              </div>
             </div>
 
-            <div className="flex items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-card)] sm:p-6 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
-              <ToneDonutChart
-                segments={snap.donut}
-                size={isCompact ? 110 : 156}
-                thickness={isCompact ? 14 : 18}
-                centerValue={snap.donutCenter}
-                showLegend={false}
-                locale={locale}
-              />
+            <div
+              className={`flex flex-col items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] border bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-card)] transition-colors duration-[var(--tone-dur-micro)] sm:p-5 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)] ${
+                activeIndex !== null
+                  ? "border-[var(--tone-border-strong)]"
+                  : "border-[var(--tone-border)]"
+              }`}
+            >
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="text-[12px] font-medium tracking-[0.02em] text-[var(--tone-ink-muted)]">
+                  {isZh ? "构成占比" : "Mix"}
+                </span>
+                <span
+                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                    activeIndex !== null
+                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
+                  }`}
+                >
+                  {activeLabel ?? horizon.toUpperCase()}
+                </span>
+              </div>
+              <div className="flex flex-1 items-center justify-center py-0.5">
+                <ToneDonutChart
+                  segments={activeDonutSegments}
+                  size={isCompact ? 102 : 148}
+                  thickness={isCompact ? 13 : 17}
+                  centerValue={
+                    <span className="inline-flex items-baseline text-[16px] sm:text-[18px]">
+                      <ToneRollingNumber value={activeDonutTriple[0]} />
+                      <span className="text-[var(--tone-ink-muted)]">/</span>
+                      <ToneRollingNumber value={activeDonutTriple[1]} />
+                      <span className="text-[var(--tone-ink-muted)]">/</span>
+                      <ToneRollingNumber value={activeDonutTriple[2]} />
+                    </span>
+                  }
+                  showLegend={false}
+                  locale={locale}
+                />
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-start">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <ToneSegmentedControl<ChartHorizon>
             ariaLabel={isZh ? "时间范围" : "Time horizon"}
             size="sm"
             value={horizon}
             onChange={(next) => {
               clearTimers();
-              setSyncIndex(null);
+              hasInteractedRef.current = true;
+              setDemoIndex(null);
+              setHoverIndex(null);
               setHorizon(next);
             }}
             options={[
@@ -301,6 +485,58 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
               { value: "90d", label: "90D" },
             ]}
           />
+
+          <div
+            role="group"
+            aria-label={isZh ? "轻触任意时刻" : "Inspect any moment"}
+            className="inline-flex max-w-full items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 shadow-[var(--tone-shadow-xs)]"
+          >
+            {CHART_LABELS.map((lbl, idx) => {
+              const isActive = activeIndex === idx;
+              const isPinned = pinnedIndex === idx;
+              return (
+                <button
+                  key={lbl}
+                  type="button"
+                  aria-pressed={isPinned}
+                  aria-label={
+                    isZh
+                      ? `${isPinned ? "取消锁定" : "查看"}时刻 ${lbl}`
+                      : `${isPinned ? "Unpin" : "Inspect"} moment ${lbl}`
+                  }
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "touch") {
+                      clearTimers();
+                      hasInteractedRef.current = true;
+                      setDemoIndex(null);
+                      setHoverIndex(idx);
+                    }
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType !== "touch") {
+                      setHoverIndex(null);
+                    }
+                  }}
+                  onClick={() => handleToggleMoment(idx)}
+                  className={`tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[12px] transition-colors duration-[var(--tone-dur-micro)] sm:min-w-[34px] sm:px-2.5 sm:text-[13px] ${
+                    isActive
+                      ? "font-semibold text-[var(--tone-ink-on-primary)]"
+                      : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="charts-scene-moment-pill"
+                      transition={pillTransition}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)] bg-[var(--tone-primary)]"
+                    />
+                  )}
+                  <span className="relative z-10">{lbl}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </ToneChartSyncProvider>

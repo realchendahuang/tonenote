@@ -563,12 +563,12 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
   const tokens: SystemTokenItem[] = [
     {
       token: ".tone-glass-bar",
-      value: "blur 14px · sat 140%",
+      value: "blur 18px · sat 140%",
       note: isZh ? "原语 1 · 吸顶栏与滚动导航栏" : "Primitive 1 · sticky bars & scrolled headers",
     },
     {
       token: ".tone-glass-floating",
-      value: "blur 16px · sat 150%",
+      value: "blur 24px · 88% / 90% tint",
       note: isZh
         ? "原语 2 · 弹窗、菜单、气泡、命令面板与轻提示"
         : "Primitive 2 · dialogs, popovers, menus, ⌘K & toasts",

@@ -41,6 +41,18 @@ export function createWebAliases(options: {
     { find: "@tone-ui/sdk/agent", replacement: resolve(packagesRoot, "sdk/src/agent.ts") },
     { find: "@tone-ui/sdk", replacement: resolve(packagesRoot, "sdk/src/index.ts") },
     {
+      find: "@tone-ui/vue/genui",
+      replacement: resolve(packagesRoot, "vue/src/genui/index.ts"),
+    },
+    {
+      find: "@tone-ui/vue/composables",
+      replacement: resolve(packagesRoot, "vue/src/composables.ts"),
+    },
+    {
+      find: "@tone-ui/vue",
+      replacement: resolve(packagesRoot, "vue/src/index.ts"),
+    },
+    {
       find: "@tone-ui/json-render/catalog",
       replacement: resolve(packagesRoot, "json-render/src/catalog.ts"),
     },
@@ -55,6 +67,42 @@ export function createWebAliases(options: {
     {
       find: "@tone-ui/json-render/renderer",
       replacement: resolve(packagesRoot, "json-render/src/renderer.tsx"),
+    },
+    {
+      find: "@tone-ui/json-render/core",
+      replacement: resolve(packagesRoot, "json-render/src/core/index.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/stream",
+      replacement: resolve(packagesRoot, "json-render/src/stream.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/chat",
+      replacement: resolve(packagesRoot, "json-render/src/chat.tsx"),
+    },
+    {
+      find: "@tone-ui/json-render/webmcp",
+      replacement: resolve(packagesRoot, "json-render/src/webmcp.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/devtools",
+      replacement: resolve(packagesRoot, "json-render/src/devtools/index.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/a2ui",
+      replacement: resolve(packagesRoot, "json-render/src/a2ui/index.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/channels",
+      replacement: resolve(packagesRoot, "json-render/src/channels/index.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/openui",
+      replacement: resolve(packagesRoot, "json-render/src/openui/index.ts"),
+    },
+    {
+      find: "@tone-ui/json-render/ag-ui",
+      replacement: resolve(packagesRoot, "json-render/src/ag-ui/index.ts"),
     },
     {
       find: "@tone-ui/json-render",

@@ -1,0 +1,34 @@
+<view class="tone-genui-root {{resolvedTheme === 'dark' ? 'tone-dark' : ''}} {{isStreaming ? 'tone-genui-streaming' : ''}}">
+  <tone-node
+    wx:if="{{renderTree}}"
+    node="{{renderTree}}"
+    theme="{{resolvedTheme}}"
+    is-streaming="{{isStreaming}}"
+    bind:nodeaction="onNodeAction"
+    bind:nodeinput="onNodeInput"
+    bind:nodeui="onNodeUi"
+  />
+
+  <view wx:elif="{{isStreaming}}" class="tone-genui-card tone-genui-card--subtle">
+    <view class="tone-genui-skeleton-box" style="width: 60%;"></view>
+    <view class="tone-genui-skeleton-box" style="width: 100%;"></view>
+    <view class="tone-genui-skeleton-box" style="width: 78%;"></view>
+  </view>
+
+  <view wx:if="{{pendingApproval}}" class="tone-genui-overlay-scrim">
+    <view class="tone-genui-dialog-surface tone-glass-floating">
+      <text class="tone-genui-card-title">高危动作确认 · {{pendingApproval.action}}</text>
+      <text class="tone-genui-card-desc">{{pendingApproval.description}}</text>
+      <view class="tone-genui-approval-actions">
+        <button
+          class="tone-genui-btn tone-genui-btn--secondary tone-genui-btn--full"
+          bindtap="onRejectPendingApproval"
+        >拒绝</button>
+        <button
+          class="tone-genui-btn tone-genui-btn--destructive tone-genui-btn--full"
+          bindtap="onApprovePendingApproval"
+        >确认执行</button>
+      </view>
+    </view>
+  </view>
+</view>

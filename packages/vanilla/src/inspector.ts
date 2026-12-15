@@ -4,7 +4,7 @@
  * plain HTML, Django, Rails, Laravel, PHP) with zero Node/CLI required.
  * ========================================================================== */
 
-export const TONE_INSPECTOR_VERSION = "1.0.0";
+export const TONE_INSPECTOR_VERSION = "1.0.1";
 export const INSPECTOR_ROOT_ATTR = "data-tone-inspector-root";
 
 export type ToneInspectorSeverity = "error" | "warning";

@@ -68,12 +68,13 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
 
     // Must preserve default dark glass values rather than being polluted by [data-tone-glass-clarity="tinted"]
     expect(dark.get("--tone-glass-bg")).toBe("rgba(24, 24, 23, 0.72)");
-    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(21, 21, 20, 0.74)");
+    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(28, 28, 26, 0.9)");
     expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(17, 17, 16, 0.82)");
     expect(dark.get("--tone-glass-saturate")).toBe("140%");
 
     // Light defaults stay intact as well
     expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.72)");
+    expect(light.get("--tone-glass-floating-bg")).toBe("rgba(255, 255, 255, 0.88)");
     expect(light.get("--tone-glass-bar-saturate")).toBe("140%");
     expect(light.get("--tone-warning")).toBe("#b87700");
     expect(dark.get("--tone-primary-hover")).toBe("#ddddd8");
@@ -106,7 +107,7 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     expect(dtcg.shadow["tone-shadow-danger-focus"]).toBeDefined();
     expect(dtcg.shadow["tone-shadow-focus"]).toBeDefined();
 
-    // Ensure dark mode glass tokens in DTCG are NOT polluted by tinted clarity (0.75 / 0.84)
+    // Ensure dark mode glass tokens in DTCG are NOT polluted by tinted clarity (0.75 / 0.96)
     const glassBgModes = dtcg.color["tone-glass-bg"]?.$extensions?.["com.tonenote.modes"] as
       | { dark?: { alpha?: number } }
       | undefined;
@@ -114,7 +115,7 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
       "com.tonenote.modes"
     ] as { dark?: { alpha?: number } } | undefined;
     expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.72, 2);
-    expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.74, 2);
+    expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.9, 2);
 
     const figma = buildFigmaVariables(pack);
     expect(figma.color["tone-border-control-soft"]).toBeDefined();

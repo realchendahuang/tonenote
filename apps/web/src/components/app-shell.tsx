@@ -15,16 +15,25 @@ import {
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { resolveToneFontPreset, TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Globe,
+  Info,
+  Languages,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { column } from "@/components/site/frame";
-import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
 import {
   getLocalizedAboutRoute,
   getLocalizedAiRoute,
-  getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
   getLocalizedSystemRoute,
@@ -38,6 +47,7 @@ import {
 } from "@/state/gallery-store";
 
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
+const BLOG_URL = "https://chendahuang.com";
 
 type SectionId = "home" | "components" | "system" | "ai" | null;
 type PageBucket = "home" | "components" | "system" | "ai" | "about" | "other";
@@ -171,7 +181,7 @@ const NAV_ITEMS: ReadonlyArray<{
 ];
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus relative z-10 inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-4 text-[length:var(--tone-text-caption)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none ${
+  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[370px]:px-2.5 sm:px-3.5 md:h-9 md:px-4 md:text-[length:var(--tone-text-caption)] ${
     active
       ? "text-[var(--tone-ink)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -246,7 +256,7 @@ function HeaderDock({ section }: { section: SectionId }) {
             setHoveredId(null);
             clearGlint();
           }}
-          className="relative isolate flex items-center gap-1 bg-transparent py-0.5"
+          className="relative isolate flex items-center gap-0.5 bg-transparent py-0.5 sm:gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const active = section === item.id;
@@ -307,43 +317,34 @@ function HeaderLangSwitch() {
   const isZh = locale === "zh";
 
   return (
-    <>
-      {/* Desktop / Tablet: Airy Liquid Droplet EN / 中文 capsule switcher */}
-      <ToneSegmentedControl<"en" | "zh">
-        ariaLabel={isZh ? "语言切换" : "Language"}
-        size="sm"
-        value={locale}
-        onChange={setLocale}
-        className="hidden sm:inline-flex"
-        options={[
-          { value: "en", label: <span lang="en">EN</span> },
-          { value: "zh", label: <span lang="zh-CN">中文</span> },
-        ]}
-      />
-
-      {/* Mobile: Compact 1-tap toggle directly in top header */}
-      <button
-        type="button"
-        onClick={() => setLocale(isZh ? "en" : "zh")}
-        aria-label={isZh ? "Switch to English" : "切换到简体中文"}
-        className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] sm:hidden"
-      >
-        <span lang={isZh ? "en" : "zh-CN"}>{isZh ? "EN" : "中"}</span>
-      </button>
-    </>
+    <ToneSegmentedControl<"en" | "zh">
+      ariaLabel={isZh ? "语言切换" : "Language"}
+      size="sm"
+      value={locale}
+      onChange={setLocale}
+      options={[
+        { value: "en", label: <span lang="en">EN</span> },
+        { value: "zh", label: <span lang="zh-CN">中文</span> },
+      ]}
+    />
   );
 }
 
 /* ==========================================================================
- * Mobile Menu — Full-Screen Architectural Sheet with Matching Rails & Rivets
+ * Mobile Menu — Full-Screen Architectural Sheet for Folded Utilities & Links
  * ========================================================================== */
 
-function MobileMenu() {
-  const { locale, setLocale, mode, toggleMode } = useGallery();
+function MobileMenu({
+  onOpenCommand,
+  onOpenThemeStudio,
+}: {
+  onOpenCommand: () => void;
+  onOpenThemeStudio: () => void;
+}) {
+  const { locale, setLocale, mode, setMode } = useGallery();
   const isZh = locale === "zh";
   const motionMode = useToneMotionMode();
   const [open, setOpen] = React.useState(false);
-  const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const closeMenu = React.useCallback(() => setOpen(false), []);
 
@@ -360,10 +361,14 @@ function MobileMenu() {
     return () => mq.removeEventListener("change", close);
   }, []);
 
-  const rowCls =
-    "tone-focus flex h-11 items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-base)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]";
+  const cardCls =
+    "divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-card)] ring-1 ring-[var(--tone-border)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]";
+  const actionRowCls =
+    "tone-focus flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 text-left text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-stage)]";
+  const controlRowCls =
+    "flex min-h-[52px] items-center justify-between gap-3 px-4 text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)]";
   const groupCls =
-    "px-3 pb-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]";
+    "px-1.5 pb-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]";
 
   const drawerEnterTransition =
     motionMode === "instant"
@@ -386,7 +391,7 @@ function MobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         aria-label={isZh ? "打开菜单" : "Open menu"}
-        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] md:hidden"
+        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] md:hidden"
       >
         <Menu className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
       </button>
@@ -400,7 +405,7 @@ function MobileMenu() {
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label={isZh ? "导航菜单" : "Navigation menu"}
+            aria-label={isZh ? "工具与更多" : "Tools and menu"}
             initial={motionMode === "normal" ? { opacity: 0, y: -8 } : { opacity: 0 }}
             animate={{ opacity: 1, y: 0, transition: drawerEnterTransition }}
             exit={
@@ -416,47 +421,17 @@ function MobileMenu() {
                 <Link
                   to={getLocalizedHomeRoute(locale)}
                   onClick={() => setOpen(false)}
-                  className="tone-focus flex items-center rounded-[var(--tone-radius-sm)]"
+                  className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
                 >
+                  <ToneNoteMark size={24} />
                   <ToneNoteWordmark />
                 </Link>
-                <div className="ml-auto flex items-center gap-1.5">
-                  <a
-                    href={REPO_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="GitHub"
-                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    <GitHubMark />
-                  </a>
-                  <button
-                    ref={themeBtnRef}
-                    type="button"
-                    onClick={() => toggleMode(themeBtnRef.current)}
-                    aria-label={isZh ? "切换主题" : "Toggle theme"}
-                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    <span aria-hidden="true" className="icon-swap" data-spin="true">
-                      <Sun
-                        className="size-4"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                        data-shown={mode === "dark"}
-                      />
-                      <Moon
-                        className="size-4"
-                        strokeWidth={1.5}
-                        absoluteStrokeWidth
-                        data-shown={mode !== "dark"}
-                      />
-                    </span>
-                  </button>
+                <div className="ml-auto flex items-center">
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label={isZh ? "关闭菜单" : "Close menu"}
-                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                   </button>
@@ -468,81 +443,196 @@ function MobileMenu() {
               className={`${column} tone-no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
             >
               <nav
-                aria-label={isZh ? "移动导航" : "Mobile navigation"}
-                className="flex flex-col gap-7"
+                aria-label={isZh ? "移动工具与菜单" : "Mobile tools and menu"}
+                className="flex flex-col gap-6"
               >
-                {/* Language Switcher for Mobile */}
-                <div className="flex items-center justify-between gap-3 px-3">
-                  <span className="text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
-                    {isZh ? "语言" : "Language"}
-                  </span>
-                  <ToneSegmentedControl<"en" | "zh">
-                    ariaLabel={isZh ? "语言切换" : "Language"}
-                    size="sm"
-                    value={locale}
-                    onChange={(next) => {
-                      setLocale(next);
-                      setOpen(false);
-                    }}
-                    options={[
-                      { value: "en", label: "English" },
-                      { value: "zh", label: "中文" },
-                    ]}
-                  />
-                </div>
-
-                <div className="flex flex-col">
-                  <p className={groupCls}>{isZh ? "导航" : "Navigation"}</p>
-                  <Link
-                    to={getLocalizedHomeRoute(locale)}
-                    onClick={() => setOpen(false)}
-                    className={rowCls}
-                  >
-                    {isZh ? "首页" : "Home"}
-                  </Link>
-                  <Link
-                    to={getLocalizedComponentsRoute(locale)}
-                    onClick={() => setOpen(false)}
-                    className={rowCls}
-                  >
-                    {isZh ? "组件" : "Components"}
-                  </Link>
-                  <Link
-                    to={getLocalizedSystemRoute(locale)}
-                    onClick={() => setOpen(false)}
-                    className={rowCls}
-                  >
-                    {isZh ? "系统" : "System"}
-                  </Link>
-                  <Link
-                    to={getLocalizedAiRoute(locale)}
-                    onClick={() => setOpen(false)}
-                    className={rowCls}
-                  >
-                    AI
-                  </Link>
-                  <Link
-                    to={getLocalizedAboutRoute(locale)}
-                    onClick={() => setOpen(false)}
-                    className={rowCls}
-                  >
-                    {isZh ? "关于" : "About"}
-                  </Link>
-                </div>
-
-                <div className="flex flex-col">
-                  <p className={groupCls}>{isZh ? "精选组件" : "Core Components"}</p>
-                  {LIQUID_GLASS_SHOWCASE.map((item) => (
-                    <Link
-                      key={item.slug}
-                      to={getLocalizedComponentDetailRoute(locale)}
-                      params={{ name: item.slug }}
-                      onClick={() => setOpen(false)}
-                      className={rowCls}
+                {/* Group 1: Tools & Appearance */}
+                <div>
+                  <p className={groupCls}>{isZh ? "工具与外观" : "Tools & Appearance"}</p>
+                  <div className={cardCls}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onOpenCommand();
+                      }}
+                      className={actionRowCls}
                     >
-                      {item.title[locale]}
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <Search
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{isZh ? "搜索" : "Search"}</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      data-theme-studio-trigger=""
+                      onClick={() => {
+                        setOpen(false);
+                        onOpenThemeStudio();
+                      }}
+                      className={actionRowCls}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <ColorStudioIcon className="size-4 shrink-0 text-[var(--tone-ink-secondary)]" />
+                        <span className="truncate">{isZh ? "配色与画布" : "Theme Studio"}</span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="size-2.5 rounded-full bg-[var(--tone-accent)] ring-1 ring-[var(--tone-border-strong)]"
+                        />
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                      </span>
+                    </button>
+
+                    <div className={controlRowCls}>
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="icon-swap shrink-0 text-[var(--tone-ink-secondary)]"
+                          data-spin="true"
+                        >
+                          <Sun
+                            className="size-4"
+                            strokeWidth={1.5}
+                            absoluteStrokeWidth
+                            data-shown={mode === "dark"}
+                          />
+                          <Moon
+                            className="size-4"
+                            strokeWidth={1.5}
+                            absoluteStrokeWidth
+                            data-shown={mode !== "dark"}
+                          />
+                        </span>
+                        <span className="truncate">{isZh ? "外观" : "Appearance"}</span>
+                      </span>
+                      <ToneSegmentedControl<"light" | "dark">
+                        ariaLabel={isZh ? "外观模式" : "Appearance"}
+                        size="sm"
+                        value={mode}
+                        onChange={setMode}
+                        options={[
+                          { value: "light", label: isZh ? "浅色" : "Light" },
+                          { value: "dark", label: isZh ? "深色" : "Dark" },
+                        ]}
+                      />
+                    </div>
+
+                    <div className={controlRowCls}>
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <Languages
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{isZh ? "语言" : "Language"}</span>
+                      </span>
+                      <ToneSegmentedControl<"en" | "zh">
+                        ariaLabel={isZh ? "语言切换" : "Language"}
+                        size="sm"
+                        value={locale}
+                        onChange={setLocale}
+                        options={[
+                          { value: "en", label: "English" },
+                          { value: "zh", label: "中文" },
+                        ]}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Group 2: More */}
+                <div>
+                  <p className={groupCls}>{isZh ? "更多" : "More"}</p>
+                  <div className={cardCls}>
+                    <Link
+                      to={getLocalizedAboutRoute(locale)}
+                      onClick={() => setOpen(false)}
+                      className={actionRowCls}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <Info
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{isZh ? "关于" : "About"}</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
                     </Link>
-                  ))}
+
+                    <a
+                      href={REPO_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setOpen(false)}
+                      className={actionRowCls}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <GitHubMark className="size-4 shrink-0 text-[var(--tone-ink-secondary)]" />
+                        <span className="truncate">GitHub</span>
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                    </a>
+
+                    <a
+                      href={BLOG_URL}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setOpen(false)}
+                      className={actionRowCls}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <Globe
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{isZh ? "博客" : "Blog"}</span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1.5">
+                        <span className="text-[13px] font-normal text-[var(--tone-ink-muted)]">
+                          chendahuang.com
+                        </span>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                      </span>
+                    </a>
+                  </div>
                 </div>
               </nav>
             </div>
@@ -707,7 +797,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [themeStudioMounted]);
 
   const solidHeader = scrolled || !home;
-  const footHead = "pb-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]";
   const footLink =
     "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
 
@@ -726,8 +815,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
-        <div className={`${column} flex h-16 items-center gap-2 px-4 sm:gap-4 sm:px-6`}>
-          {/* Left: Architectural Mark + Wordmark */}
+        <div className={`${column} flex h-16 items-center gap-1.5 px-3 sm:gap-4 sm:px-6`}>
+          {/* Left: Architectural Mark (+ Wordmark on md+) */}
           <div className="flex shrink-0 items-center">
             <Link
               to={getLocalizedHomeRoute(locale)}
@@ -735,110 +824,117 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
             >
               <ToneNoteMark size={24} />
-              <ToneNoteWordmark />
+              <span className="hidden sm:inline-flex">
+                <ToneNoteWordmark />
+              </span>
             </Link>
           </div>
 
-          {/* Center: Editorial Hairline 4-Page Navigation (Home · Components · System · AI) */}
-          <div className="absolute inset-y-0 left-1/2 hidden w-max -translate-x-1/2 md:flex md:items-stretch">
+          {/* Center: Always-Visible 4-Page Navigation (Home · Components · System · AI) */}
+          <div className="flex min-w-0 flex-1 items-center justify-center md:absolute md:inset-y-0 md:left-1/2 md:w-max md:flex-none md:-translate-x-1/2 md:items-stretch">
             <HeaderDock section={section} />
           </div>
 
-          {/* Right: Utilities (Search · Font · Color · Language · Mode · GitHub) */}
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
-            <button
-              type="button"
-              onClick={handleOpenCommand}
-              onPointerEnter={() => void loadGlobalCommandMenu()}
-              onFocus={() => void loadGlobalCommandMenu()}
-              aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
-              title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
-              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-            </button>
+          {/* Right: Desktop Utilities (Folded into MobileMenu on < md) */}
+          <div className="flex shrink-0 items-center gap-0.5 md:ml-auto md:gap-1.5">
+            <div className="hidden md:flex md:items-center md:gap-1.5">
+              <button
+                type="button"
+                onClick={handleOpenCommand}
+                onPointerEnter={() => void loadGlobalCommandMenu()}
+                onFocus={() => void loadGlobalCommandMenu()}
+                aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
+                title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
+                className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+              </button>
 
-            <button
-              type="button"
-              data-font-studio-trigger=""
-              onClick={handleOpenFontStudio}
-              onPointerEnter={() => void loadGlobalThemeStudio()}
-              onFocus={() => void loadGlobalThemeStudio()}
-              aria-label={isZh ? "字体选择" : "Typography"}
-              title={
-                isZh
-                  ? `字体 · ${activeFontPreset.labelZh}`
-                  : `Typography · ${activeFontPreset.labelEn}`
-              }
-              className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)] ${
-                isFontCustomized ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
-              }`}
-            >
-              <FontStudioIcon />
-            </button>
+              <button
+                type="button"
+                data-font-studio-trigger=""
+                onClick={handleOpenFontStudio}
+                onPointerEnter={() => void loadGlobalThemeStudio()}
+                onFocus={() => void loadGlobalThemeStudio()}
+                aria-label={isZh ? "字体选择" : "Typography"}
+                title={
+                  isZh
+                    ? `字体 · ${activeFontPreset.labelZh}`
+                    : `Typography · ${activeFontPreset.labelEn}`
+                }
+                className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)] ${
+                  isFontCustomized ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
+                }`}
+              >
+                <FontStudioIcon />
+              </button>
 
-            <button
-              type="button"
-              data-theme-studio-trigger=""
-              onClick={handleOpenThemeStudio}
-              onPointerEnter={() => void loadGlobalThemeStudio()}
-              onFocus={() => void loadGlobalThemeStudio()}
-              aria-label={isZh ? "配色与画布 (⌘⇧T)" : "Theme Studio (⌘⇧T)"}
-              title={
-                isZh
-                  ? `配色与画布 · ${TONE_ALL_ACCENT_PRESETS.length} 套配色 (⌘⇧T)`
-                  : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
-              }
-              className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
-            >
-              <ColorStudioIcon />
-            </button>
+              <button
+                type="button"
+                data-theme-studio-trigger=""
+                onClick={handleOpenThemeStudio}
+                onPointerEnter={() => void loadGlobalThemeStudio()}
+                onFocus={() => void loadGlobalThemeStudio()}
+                aria-label={isZh ? "配色与画布 (⌘⇧T)" : "Theme Studio (⌘⇧T)"}
+                title={
+                  isZh
+                    ? `配色与画布 · ${TONE_ALL_ACCENT_PRESETS.length} 套配色 (⌘⇧T)`
+                    : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
+                }
+                className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
+              >
+                <ColorStudioIcon />
+              </button>
 
-            <HeaderLangSwitch />
+              <HeaderLangSwitch />
 
-            <button
-              ref={themeBtnRef}
-              type="button"
-              onClick={() => toggleMode(themeBtnRef.current)}
-              aria-label={
-                mode === "dark"
-                  ? isZh
-                    ? "切换到浅色模式"
-                    : "Switch to light mode"
-                  : isZh
-                    ? "切换到深色模式"
-                    : "Switch to dark mode"
-              }
-              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-            >
-              <span aria-hidden="true" className="icon-swap" data-spin="true">
-                <Sun
-                  className="size-4"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                  data-shown={mode === "dark"}
-                />
-                <Moon
-                  className="size-4"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                  data-shown={mode !== "dark"}
-                />
-              </span>
-            </button>
+              <button
+                ref={themeBtnRef}
+                type="button"
+                onClick={() => toggleMode(themeBtnRef.current)}
+                aria-label={
+                  mode === "dark"
+                    ? isZh
+                      ? "切换到浅色模式"
+                      : "Switch to light mode"
+                    : isZh
+                      ? "切换到深色模式"
+                      : "Switch to dark mode"
+                }
+                className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
+                <span aria-hidden="true" className="icon-swap" data-spin="true">
+                  <Sun
+                    className="size-4"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={mode === "dark"}
+                  />
+                  <Moon
+                    className="size-4"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={mode !== "dark"}
+                  />
+                </span>
+              </button>
 
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              title="GitHub"
-              className="tone-focus tone-pressable hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
-            >
-              <GitHubMark />
-            </a>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+                className="tone-focus tone-pressable hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
+              >
+                <GitHubMark />
+              </a>
+            </div>
 
-            <MobileMenu />
+            <MobileMenu
+              onOpenCommand={handleOpenCommand}
+              onOpenThemeStudio={handleOpenThemeStudio}
+            />
           </div>
         </div>
       </header>
@@ -856,89 +952,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.div>
       </div>
 
-      {/* Editorial 4-Column Footer */}
+      {/* Swiss Minimalist Two-Tier Footer */}
       <footer className="tone-no-print tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--tone-border-subtle)]">
         <div
-          className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
+          className={`${column} flex flex-col gap-6 px-5 py-8 sm:px-10 md:flex-row md:items-center md:justify-between`}
         >
-          {/* Brand Column */}
-          <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
             <Link
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
-              className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+              className="tone-focus inline-flex w-fit items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
             >
-              <ToneNoteMark size={28} />
-              <ToneNoteWordmark className="text-[1.15rem]" />
+              <ToneNoteMark size={24} />
+              <ToneNoteWordmark />
             </Link>
+
+            <nav
+              aria-label={isZh ? "页脚导航" : "Footer navigation"}
+              className="flex flex-wrap items-center gap-x-5 gap-y-2.5"
+            >
+              <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
+                {isZh ? "组件" : "Components"}
+              </Link>
+              <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
+                {isZh ? "系统" : "System"}
+              </Link>
+              <Link to={getLocalizedAiRoute(locale)} className={footLink}>
+                AI
+              </Link>
+              <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
+                {isZh ? "关于" : "About"}
+              </Link>
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
+                GitHub
+              </a>
+              <a href="/packs/tone/SKILL.md" className={footLink}>
+                SKILL.md
+              </a>
+              <a href="/r/tone/llms.txt" className={footLink}>
+                llms.txt
+              </a>
+            </nav>
           </div>
 
-          {/* Navigation Column */}
-          <nav aria-label={isZh ? "导航" : "Navigation"} className="flex flex-col gap-2">
-            <p className={footHead}>{isZh ? "导航" : "Navigation"}</p>
-            <Link to={getLocalizedHomeRoute(locale)} className={footLink}>
-              {isZh ? "首页" : "Home"}
-            </Link>
-            <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
-              {isZh ? "组件" : "Components"}
-            </Link>
-            <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
-              {isZh ? "系统" : "System"}
-            </Link>
-            <Link to={getLocalizedAiRoute(locale)} className={footLink}>
-              AI
-            </Link>
-            <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
-              {isZh ? "关于" : "About"}
-            </Link>
-          </nav>
-
-          {/* Resources Column */}
-          <nav
-            aria-label={isZh ? "资源" : "Resources"}
-            className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1"
-          >
-            <p className={footHead}>{isZh ? "资源" : "Resources"}</p>
-            <a href="/packs/tone/SKILL.md" className={footLink}>
-              SKILL.md
-            </a>
-            <a href="/r/tone/llms.txt" className={footLink}>
-              llms.txt
-            </a>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
-              GitHub
-            </a>
-          </nav>
-
-          {/* Components Column */}
-          <nav
-            aria-label={isZh ? "组件" : "Components"}
-            className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1"
-          >
-            <p className={footHead}>{isZh ? "组件" : "Components"}</p>
-            {LIQUID_GLASS_SHOWCASE.slice(0, 10).map((item) => (
-              <Link
-                key={item.slug}
-                to={getLocalizedComponentDetailRoute(locale)}
-                params={{ name: item.slug }}
-                className={footLink}
-              >
-                {item.title[locale]}
-              </Link>
-            ))}
-          </nav>
+          <div className="shrink-0">
+            <FooterLangSwitch />
+          </div>
         </div>
 
-        {/* Bottom Bar */}
         <div className="border-t border-[var(--tone-border-subtle)]">
           <div
-            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
+            className={`${column} flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
           >
             <p>
-              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license} · MiSans / HarmonyOS Sans /
-              OPPO Sans
+              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license}
             </p>
-            <FooterLangSwitch />
+            <a
+              href={BLOG_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            >
+              <span>chendahuang.com</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
+            </a>
           </div>
         </div>
       </footer>

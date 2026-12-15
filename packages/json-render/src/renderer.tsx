@@ -5,73 +5,55 @@ import {
   type ToneCatalog,
   type ToneValidationCode,
 } from "./catalog.ts";
-import { type ToneRegistry } from "./registry.tsx";
 import {
   applySpecPatch,
   applySpecPatches,
+  createToneFunctionRegistry,
+  createToneRendererRuntime,
+  createToneStreamParser,
   deepEqual,
+  defaultToneFunctionRegistry,
   escapePointerSegment,
-  evaluateVisibility,
   getByPointer,
-  isBindStateRef,
   isForbiddenObjectKey,
   isPlainObject,
-  MAX_RENDER_NODES,
+  mapToneActionRiskToPrimitiveRisk,
   MAX_SPEC_DEPTH,
   normalizeActionTrigger,
-  parseJsonPointer,
-  removeByPointer,
-  resolveDynamicValue,
-  setByPointer,
+  resolveDynamicValueWithContext,
   type ActionBinding,
+  type RepeatItemScope,
+  type ToneActionContext,
+  type ToneActionHandler,
+  type ToneApprovalDecision,
+  type ToneApprovalHandler,
+  type ToneApprovalRequest,
+  type ToneFunctionMap,
+  type ToneFunctionRegistry,
+  type ToneGenUIEventBus,
+  type ToneRendererRuntime,
+  type ToneResolvedNode,
   type ToneSpec,
   type ToneSpecPatch,
-} from "./spec.ts";
+  type ToneStateChange,
+  type ToneStreamDiagnostic,
+  type ToneStreamFormat,
+  type ToneStreamSegment,
+  type ToneStreamSnapshot,
+  type ToneValidationViolation,
+} from "./core/index.ts";
+import { type ToneRegistry } from "./registry.tsx";
+import { attachToneSpecToAgent, type ToneAgentLike } from "./webmcp.ts";
 
-export interface ToneValidationViolation {
-  readonly code: ToneValidationCode;
-  readonly message: string;
-  readonly elementKey?: string;
-  readonly componentType?: string;
-  readonly actionName?: string;
-  readonly issues?: readonly string[];
-}
-
-export interface ToneStateChange {
-  readonly path: string;
-  readonly previousValue: unknown;
-  readonly value: unknown;
-}
-
-export interface ToneApprovalRequest {
-  readonly action: string;
-  readonly risk: ToneActionRisk;
-  readonly params: Readonly<Record<string, unknown>>;
-  readonly description: string;
-  readonly elementKey?: string;
-  readonly eventName?: string;
-  readonly state: Readonly<Record<string, unknown>>;
-}
-
-export type ToneApprovalDecision =
-  | boolean
-  | { readonly approved: boolean; readonly reason?: string };
-
-export type ToneApprovalHandler = (
-  request: ToneApprovalRequest
-) => ToneApprovalDecision | Promise<ToneApprovalDecision>;
-
-export interface ToneActionContext {
-  readonly state: Readonly<Record<string, unknown>>;
-  getState: (pointer?: string) => unknown;
-  setState: (statePath: string, value: unknown) => void;
-  dispatch: (binding: ActionBinding, eventPayload?: Record<string, unknown>) => Promise<void>;
-}
-
-export type ToneActionHandler<TParams = Record<string, unknown>> = (
-  params: TParams,
-  context: ToneActionContext
-) => void | Promise<void>;
+export type {
+  ToneActionContext,
+  ToneActionHandler,
+  ToneApprovalDecision,
+  ToneApprovalHandler,
+  ToneApprovalRequest,
+  ToneStateChange,
+  ToneValidationViolation,
+};
 
 export interface ToneSpecRendererProps<TCatalog extends ToneCatalog = ToneCatalog> {
   readonly spec: ToneSpec;
@@ -95,52 +77,29 @@ export interface ToneSpecRendererProps<TCatalog extends ToneCatalog = ToneCatalo
   readonly allowDestructiveWithoutApproval?: boolean;
   readonly onValidationError?: (violation: ToneValidationViolation) => void;
   readonly renderBlocked?: (violation: ToneValidationViolation) => React.ReactNode;
+  /**
+   * While `true`, unarrived root or child IDs are silently skipped (monotonic
+   * zero-flash streaming). Once `false`, missing references report `MISSING_ELEMENT`.
+   */
+  readonly isStreaming?: boolean;
+  /** Optional zero-dependency local observability event bus. */
+  readonly eventBus?: ToneGenUIEventBus;
+  /** Optional custom whitelisted pure `$fn` functions. */
+  readonly functions?: ToneFunctionMap;
+  /** Optional callback receiving the live `ToneRendererRuntime` instance (e.g. for WebMCP/DevTools). */
+  readonly onRuntimeReady?: (runtime: ToneRendererRuntime) => void;
+  /** Explicit opt-in `@tone-ui/sdk` `ToneAgent` / W3C WebMCP bridge to attach this rendered Surface. */
+  readonly agent?: ToneAgentLike;
+  /** Stable Surface ref prefix exposed in `ToneAgent` & WebMCP tools (default: `"genui"`). */
+  readonly agentRef?: string;
+  /** Human-readable Surface label exposed in `ToneAgent` & WebMCP tool descriptions. */
+  readonly agentLabel?: string;
+  /** Optional fallback when a node crashes on its very first render before any valid frame exists. */
+  readonly renderNodeError?: (error: Error, elementKey: string) => React.ReactNode;
 }
 
-interface ActionOrigin {
-  readonly elementKey?: string;
-  readonly eventName?: string;
-}
-
-const MAX_WATCH_CASCADE_DEPTH = 10;
-
-function deepMergePlainObjects(
-  base: Record<string, unknown>,
-  override: Readonly<Record<string, unknown>>,
-  depth = 0
-): Record<string, unknown> {
-  if (depth > MAX_SPEC_DEPTH) return { ...base };
-  const out: Record<string, unknown> = {};
-  for (const key of Object.keys(base)) {
-    if (isForbiddenObjectKey(key)) continue;
-    out[key] = base[key];
-  }
-  for (const key of Object.keys(override)) {
-    if (isForbiddenObjectKey(key)) continue;
-    const value = override[key];
-    const existing = out[key];
-    if (isPlainObject(existing) && isPlainObject(value)) {
-      out[key] = deepMergePlainObjects(existing, value, depth + 1);
-    } else {
-      out[key] = clonePlainValue(value, depth + 1);
-    }
-  }
-  return out;
-}
-
-function mergeInitialState(
-  specState: Readonly<Record<string, unknown>> | undefined,
-  externalState: Readonly<Record<string, unknown>> | undefined
-): Record<string, unknown> {
-  let merged: Record<string, unknown> = {};
-  if (isPlainObject(specState)) {
-    merged = deepMergePlainObjects(merged, specState, 0);
-  }
-  if (isPlainObject(externalState)) {
-    merged = deepMergePlainObjects(merged, externalState, 0);
-  }
-  return merged;
-}
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 function clonePlainValue(value: unknown, depth = 0): unknown {
   if (depth > MAX_SPEC_DEPTH) return undefined;
@@ -158,414 +117,361 @@ function clonePlainValue(value: unknown, depth = 0): unknown {
   return value;
 }
 
-interface StateDiffOp {
-  readonly kind: "set" | "remove";
-  readonly path: string;
-  readonly value?: unknown;
-}
-
-function collectStateDiffs(
-  prevObj: Readonly<Record<string, unknown>> | undefined,
-  nextObj: Readonly<Record<string, unknown>> | undefined,
+function collectResetPaths(
+  current: Readonly<Record<string, unknown>>,
+  target: Readonly<Record<string, unknown>>,
   prefix = "",
   depth = 0
-): StateDiffOp[] {
+): Array<{ readonly path: string; readonly value: unknown }> {
   if (depth > MAX_SPEC_DEPTH) return [];
-  const prev = isPlainObject(prevObj) ? prevObj : {};
-  const next = isPlainObject(nextObj) ? nextObj : {};
-  const ops: StateDiffOp[] = [];
-
-  for (const key of Object.keys(next)) {
+  const ops: Array<{ readonly path: string; readonly value: unknown }> = [];
+  for (const key of Object.keys(target)) {
     if (isForbiddenObjectKey(key)) continue;
     const path = `${prefix}/${escapePointerSegment(key)}`;
-    const prevVal = prev[key];
-    const nextVal = next[key];
+    const prevVal = current[key];
+    const nextVal = target[key];
     if (deepEqual(prevVal, nextVal)) continue;
     if (isPlainObject(prevVal) && isPlainObject(nextVal)) {
-      ops.push(...collectStateDiffs(prevVal, nextVal, path, depth + 1));
+      ops.push(...collectResetPaths(prevVal, nextVal, path, depth + 1));
     } else {
-      ops.push({ kind: "set", path, value: clonePlainValue(nextVal, depth + 1) });
+      ops.push({ path, value: clonePlainValue(nextVal, depth + 1) });
     }
   }
-
-  for (const key of Object.keys(prev)) {
+  for (const key of Object.keys(current)) {
     if (isForbiddenObjectKey(key)) continue;
-    if (!Object.prototype.hasOwnProperty.call(next, key)) {
-      const path = `${prefix}/${escapePointerSegment(key)}`;
-      ops.push({ kind: "remove", path });
+    if (!Object.hasOwn(target, key)) {
+      ops.push({ path: `${prefix}/${escapePointerSegment(key)}`, value: undefined });
     }
   }
-
   return ops;
 }
 
-function collectVisibleWatchers(
-  spec: ToneSpec,
-  state: Record<string, unknown>
-): Array<{
+function buildRendererFunctionRegistry(
+  catalog: ToneCatalog,
+  custom?: ToneFunctionMap
+): ToneFunctionRegistry {
+  const base = catalog.functions
+    ? createToneFunctionRegistry(catalog.functions)
+    : defaultToneFunctionRegistry;
+  if (!custom) return base;
+  return base.extend({ add: custom });
+}
+
+// ── Per-node ElementErrorBoundary (retains lastValidChildren — zero white-screen) ──
+
+interface ElementErrorBoundaryProps {
   readonly elementKey: string;
-  readonly watchPath: string;
-  readonly bindings: readonly ActionBinding[];
-}> {
-  const result: Array<{
-    readonly elementKey: string;
-    readonly watchPath: string;
-    readonly bindings: readonly ActionBinding[];
-  }> = [];
-  const visited = new Set<string>();
-
-  const walk = (elementKey: string) => {
-    if (visited.has(elementKey)) return;
-    visited.add(elementKey);
-    const element = spec.elements[elementKey];
-    if (!element) return;
-    if (!evaluateVisibility(element.visible, state)) return;
-
-    if (element.watch) {
-      for (const [watchPath, trigger] of Object.entries(element.watch)) {
-        result.push({
-          elementKey,
-          watchPath,
-          bindings: normalizeActionTrigger(trigger),
-        });
-      }
-    }
-
-    if (element.children) {
-      for (const childKey of element.children) {
-        walk(childKey);
-      }
-    }
-  };
-
-  if (spec.root) {
-    walk(spec.root);
-  }
-  return result;
+  readonly componentType: string;
+  readonly resetSignature: string;
+  readonly onError?: (error: Error, elementKey: string, componentType: string) => void;
+  readonly fallback?: (error: Error, elementKey: string) => React.ReactNode;
+  readonly children: React.ReactNode;
 }
 
-function normalizeApprovalDecision(decision: ToneApprovalDecision): {
-  readonly approved: boolean;
-  readonly reason?: string;
-} {
-  if (typeof decision === "boolean") {
-    return { approved: decision };
-  }
-  if (isPlainObject(decision)) {
-    return {
-      approved: decision.approved,
-      reason: typeof decision.reason === "string" ? decision.reason : undefined,
-    };
-  }
-  return { approved: false };
-}
-
-interface BlockedElementNoticeProps {
-  readonly violation: ToneValidationViolation;
-  readonly onValidationError?: (violation: ToneValidationViolation) => void;
-  readonly renderBlocked?: (violation: ToneValidationViolation) => React.ReactNode;
-}
-
-function BlockedElementNotice({
-  violation,
-  onValidationError,
-  renderBlocked,
-}: BlockedElementNoticeProps) {
-  const onValidationErrorRef = React.useRef(onValidationError);
-  onValidationErrorRef.current = onValidationError;
-
-  const signature = `${violation.code}:${violation.elementKey ?? ""}:${violation.componentType ?? ""}:${violation.message}`;
-  const violationRef = React.useRef(violation);
-  violationRef.current = violation;
-
-  React.useEffect(() => {
-    onValidationErrorRef.current?.(violationRef.current);
-  }, [signature]);
-
-  return renderBlocked ? <>{renderBlocked(violation)}</> : null;
+interface ElementErrorBoundaryState {
+  readonly error: Error | null;
+  readonly lastSignature: string;
 }
 
 /**
- * Pure pre-flight walk enforcing `MAX_SPEC_DEPTH` and `MAX_RENDER_NODES` over
- * the visible render graph before mounting React subtrees (prevents diamond-DAG
- * exponential expansion without mutating props during render).
+ * Isolated per-node error boundary that caches `lastValidChildren` after each
+ * successful commit and retains the last valid frame if a subsequent streaming
+ * patch or render throws—preventing white screens and automatically recovering
+ * when the next valid patch arrives.
  */
-function detectRenderGraphLimit(
-  spec: ToneSpec,
-  state: Readonly<Record<string, unknown>>
-): ToneValidationViolation | null {
-  let visited = 0;
-  const walk = (
-    elementKey: string,
-    ancestors: readonly string[],
-    depth: number
-  ): ToneValidationViolation | null => {
-    if (ancestors.includes(elementKey)) return null;
-    if (depth > MAX_SPEC_DEPTH) {
-      return {
-        code: "INVALID_SPEC",
-        elementKey,
-        message: `Maximum spec render depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${elementKey}".`,
-      };
+export class ToneElementErrorBoundary extends React.Component<
+  ElementErrorBoundaryProps,
+  ElementErrorBoundaryState
+> {
+  private lastValidChildren: React.ReactNode = null;
+  private hasValidFrame = false;
+
+  constructor(props: ElementErrorBoundaryProps) {
+    super(props);
+    this.state = {
+      error: null,
+      lastSignature: props.resetSignature,
+    };
+  }
+
+  static getDerivedStateFromError(error: Error): Partial<ElementErrorBoundaryState> {
+    return { error };
+  }
+
+  static getDerivedStateFromProps(
+    nextProps: ElementErrorBoundaryProps,
+    prevState: ElementErrorBoundaryState
+  ): Partial<ElementErrorBoundaryState> | null {
+    if (prevState.error && nextProps.resetSignature !== prevState.lastSignature) {
+      return { error: null, lastSignature: nextProps.resetSignature };
     }
-    visited += 1;
-    if (visited > MAX_RENDER_NODES) {
-      return {
-        code: "INVALID_SPEC",
-        elementKey,
-        message: `Maximum spec rendered element budget exceeded (limit: ${MAX_RENDER_NODES}) at "${elementKey}".`,
-      };
+    if (nextProps.resetSignature !== prevState.lastSignature) {
+      return { lastSignature: nextProps.resetSignature };
     }
-    const element = Object.prototype.hasOwnProperty.call(spec.elements, elementKey)
-      ? spec.elements[elementKey]
-      : undefined;
-    if (!element || !evaluateVisibility(element.visible, state)) {
+    return null;
+  }
+
+  override componentDidMount(): void {
+    if (!this.state.error) {
+      this.lastValidChildren = this.props.children;
+      this.hasValidFrame = true;
+    }
+  }
+
+  override componentDidUpdate(): void {
+    if (!this.state.error) {
+      this.lastValidChildren = this.props.children;
+      this.hasValidFrame = true;
+    }
+  }
+
+  override componentDidCatch(error: Error): void {
+    this.props.onError?.(error, this.props.elementKey, this.props.componentType);
+  }
+
+  override render(): React.ReactNode {
+    if (this.state.error) {
+      if (this.hasValidFrame) {
+        return <React.Fragment>{this.lastValidChildren}</React.Fragment>;
+      }
+      if (this.props.fallback) {
+        return (
+          <React.Fragment>
+            {this.props.fallback(this.state.error, this.props.elementKey)}
+          </React.Fragment>
+        );
+      }
       return null;
     }
-    if (!Array.isArray(element.children)) return null;
-    const nextAncestors = [...ancestors, elementKey];
-    for (const childKey of element.children) {
-      if (typeof childKey !== "string") continue;
-      const violation = walk(childKey, nextAncestors, depth + 1);
-      if (violation) return violation;
-    }
-    return null;
-  };
-  return walk(spec.root, [], 0);
+    return this.props.children;
+  }
 }
 
-interface SpecElementNodeProps {
-  readonly elementKey: string;
-  readonly spec: ToneSpec;
+// ── Structural Memo Comparison (ignores streaming transients) ────────────────
+
+function areResolvedNodesStructurallyEqual(a: ToneResolvedNode, b: ToneResolvedNode): boolean {
+  if (a === b) return true;
+  if (
+    a.instanceKey !== b.instanceKey ||
+    a.elementKey !== b.elementKey ||
+    a.type !== b.type ||
+    a.slot !== b.slot ||
+    a.repeatKey !== b.repeatKey ||
+    a.repeatIndex !== b.repeatIndex ||
+    a.formScopeKey !== b.formScopeKey ||
+    a.validationError !== b.validationError
+  ) {
+    return false;
+  }
+  if (Boolean(a.blocked) !== Boolean(b.blocked)) return false;
+  if (a.blocked && b.blocked) {
+    if (
+      a.blocked.code !== b.blocked.code ||
+      a.blocked.message !== b.blocked.message ||
+      a.blocked.elementKey !== b.blocked.elementKey
+    ) {
+      return false;
+    }
+  }
+  if (!deepEqual(a.props, b.props)) return false;
+  if (!deepEqual(a.bindPaths, b.bindPaths)) return false;
+  if (a.children.length !== b.children.length) return false;
+  for (let i = 0; i < a.children.length; i += 1) {
+    if (!areResolvedNodesStructurallyEqual(a.children[i]!, b.children[i]!)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+interface NodeRenderBridge {
+  readonly getRuntime: () => ToneRendererRuntime;
+  readonly getSpec: () => ToneSpec;
+  readonly getInitialStateSnapshot: () => Record<string, unknown>;
+  readonly getActionHandlers: () => Readonly<Record<string, ToneActionHandler>> | undefined;
+  readonly getOnValidationError: () => ((violation: ToneValidationViolation) => void) | undefined;
+  readonly getRenderBlocked: () =>
+    | ((violation: ToneValidationViolation) => React.ReactNode)
+    | undefined;
+  readonly getRenderNodeError: () =>
+    | ((error: Error, elementKey: string) => React.ReactNode)
+    | undefined;
+  readonly getFunctionRegistry: () => ToneFunctionRegistry;
+  readonly dispatchNodeEvent: (
+    node: ToneResolvedNode,
+    eventName: string,
+    eventPayload: Record<string, unknown> | undefined,
+    frozenRepeat: RepeatItemScope | undefined
+  ) => void;
+}
+
+interface MemoSpecNodeProps {
+  readonly node: ToneResolvedNode;
   readonly registry: ToneRegistry;
-  readonly state: Record<string, unknown>;
-  readonly ancestors: readonly string[];
-  readonly depth: number;
-  readonly updateStatePath: (statePath: string, nextValue: unknown) => void;
-  readonly dispatchAction: (
-    binding: ActionBinding,
-    eventPayload?: Record<string, unknown>,
-    origin?: ActionOrigin
-  ) => Promise<void>;
-  readonly onValidationError?: (violation: ToneValidationViolation) => void;
-  readonly renderBlocked?: (violation: ToneValidationViolation) => React.ReactNode;
+  readonly bridge: NodeRenderBridge;
+  readonly parentRepeat?: RepeatItemScope;
 }
 
-function SpecElementNode({
-  elementKey,
-  spec,
-  registry,
-  state,
-  ancestors,
-  depth,
-  updateStatePath,
-  dispatchAction,
-  onValidationError,
-  renderBlocked,
-}: SpecElementNodeProps) {
-  if (ancestors.includes(elementKey)) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "CYCLE_DETECTED",
-          elementKey,
-          message: `Circular element reference detected at "${elementKey}".`,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
+function buildResetSignature(node: ToneResolvedNode): string {
+  try {
+    return `${node.instanceKey}:${node.type}:${node.validationError ?? ""}:${JSON.stringify(node.props)}:${node.children.map((c) => c.instanceKey).join(",")}`;
+  } catch {
+    return `${node.instanceKey}:${node.type}:${node.validationError ?? ""}`;
   }
+}
 
-  if (depth > MAX_SPEC_DEPTH) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "INVALID_SPEC",
-          elementKey,
-          message: `Maximum spec render depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${elementKey}".`,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
-  }
-
-  const element = Object.prototype.hasOwnProperty.call(spec.elements, elementKey)
-    ? spec.elements[elementKey]
+function resolveNodeRepeatScope(
+  node: ToneResolvedNode,
+  spec: ToneSpec,
+  state: Readonly<Record<string, unknown>>,
+  parentRepeat?: RepeatItemScope
+): RepeatItemScope | undefined {
+  if (node.repeatIndex === undefined) return parentRepeat;
+  const element = Object.hasOwn(spec.elements, node.elementKey)
+    ? spec.elements[node.elementKey]
     : undefined;
+  if (!element?.repeat) return parentRepeat;
 
-  if (!element) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "MISSING_ELEMENT",
-          elementKey,
-          message: `Element "${elementKey}" does not exist in spec.elements.`,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
+  let item: unknown;
+  try {
+    const source = getByPointer(state, element.repeat.statePath);
+    if (Array.isArray(source)) {
+      item = source[node.repeatIndex];
+    }
+  } catch {
+    item = undefined;
   }
 
-  if (!evaluateVisibility(element.visible, state)) {
-    return null;
+  return Object.freeze({
+    item,
+    index: node.repeatIndex,
+    statePath: element.repeat.statePath,
+    itemPointer: `${element.repeat.statePath}/${node.repeatIndex}`,
+    key: node.repeatKey ?? String(node.repeatIndex),
+    parent: parentRepeat,
+  });
+}
+
+function SpecNodeInner({ node, registry, bridge, parentRepeat }: MemoSpecNodeProps) {
+  if (node.blocked) {
+    const renderBlocked = bridge.getRenderBlocked();
+    return renderBlocked ? <>{renderBlocked(node.blocked)}</> : null;
   }
 
-  const { catalog } = registry;
-  const Component = catalog.hasComponent(element.type) ? registry.get(element.type) : undefined;
+  const Component = registry.get(node.type);
   if (!Component) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "UNKNOWN_COMPONENT",
-          elementKey,
-          componentType: element.type,
-          message: `Component "${element.type}" is not allowed by catalog "${catalog.name}".`,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
+    const renderBlocked = bridge.getRenderBlocked();
+    const violation: ToneValidationViolation = {
+      code: "UNKNOWN_COMPONENT",
+      elementKey: node.elementKey,
+      componentType: node.type,
+      message: `Component "${node.type}" has no implementation in registry for "${registry.catalog.name}".`,
+    };
+    return renderBlocked ? <>{renderBlocked(violation)}</> : null;
   }
 
-  if (!isPlainObject(element.props)) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "INVALID_PROPS",
-          elementKey,
-          componentType: element.type,
-          message: `Props for "${elementKey}" (${element.type}) must be a plain object.`,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
+  const runtime = bridge.getRuntime();
+  const frozenRepeat = resolveNodeRepeatScope(
+    node,
+    bridge.getSpec(),
+    runtime.getState() as Readonly<Record<string, unknown>>,
+    parentRepeat
+  );
+
+  // Build children plus declarative slot groupings (e.g. Tabs slot routing)
+  const renderedChildren: React.ReactNode[] = [];
+  const slottedChildren: Record<string, React.ReactNode[]> = Object.create(null) as Record<
+    string,
+    React.ReactNode[]
+  >;
+  const unslottedChildren: React.ReactNode[] = [];
+  let hasSlottedChildren = false;
+
+  for (const childNode of node.children) {
+    const childElement = (
+      <MemoSpecNode
+        key={childNode.instanceKey}
+        node={childNode}
+        registry={registry}
+        bridge={bridge}
+        parentRepeat={frozenRepeat}
       />
     );
-  }
-
-  const rawForbidden = findForbiddenPropViolation(element.props);
-  if (rawForbidden) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "FORBIDDEN_PROP",
-          elementKey,
-          componentType: element.type,
-          message: rawForbidden,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
-  }
-
-  const bindings: Record<string, (nextValue: unknown) => void> = {};
-  const resolvedProps: Record<string, unknown> = {};
-
-  for (const [propKey, rawValue] of Object.entries(element.props)) {
-    if (isBindStateRef(rawValue)) {
-      const pointer = rawValue.$bindState;
-      try {
-        parseJsonPointer(pointer);
-      } catch (err) {
-        return (
-          <BlockedElementNotice
-            violation={{
-              code: "FORBIDDEN_PROP",
-              elementKey,
-              componentType: element.type,
-              message:
-                err instanceof Error ? err.message : `Invalid $bindState pointer "${pointer}".`,
-            }}
-            onValidationError={onValidationError}
-            renderBlocked={renderBlocked}
-          />
-        );
+    renderedChildren.push(childElement);
+    if (childNode.slot !== undefined && !isForbiddenObjectKey(childNode.slot)) {
+      hasSlottedChildren = true;
+      if (!Object.hasOwn(slottedChildren, childNode.slot)) {
+        slottedChildren[childNode.slot] = [];
       }
-      bindings[propKey] = (nextValue: unknown) => {
-        updateStatePath(pointer, nextValue);
-      };
-      resolvedProps[propKey] = getByPointer(state, pointer);
+      slottedChildren[childNode.slot]!.push(childElement);
     } else {
-      try {
-        resolvedProps[propKey] = resolveDynamicValue(rawValue, state);
-      } catch (err) {
-        return (
-          <BlockedElementNotice
-            violation={{
-              code: "FORBIDDEN_PROP",
-              elementKey,
-              componentType: element.type,
-              message:
-                err instanceof Error ? err.message : "Failed to resolve dynamic prop binding.",
-            }}
-            onValidationError={onValidationError}
-            renderBlocked={renderBlocked}
-          />
-        );
-      }
+      unslottedChildren.push(childElement);
     }
   }
-
-  const validated = catalog.validateProps(element.type, resolvedProps, {
-    allowDynamicExpressions: false,
-  });
-
-  if (!validated.ok) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: validated.code,
-          elementKey,
-          componentType: element.type,
-          message: validated.message,
-          issues: validated.issues,
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
-  }
-
-  const nextAncestors = [...ancestors, elementKey];
-  const renderedChildren = element.children?.map((childKey, childIndex) => (
-    <SpecElementNode
-      key={`${childKey}#${childIndex}`}
-      elementKey={childKey}
-      spec={spec}
-      registry={registry}
-      state={state}
-      ancestors={nextAncestors}
-      depth={depth + 1}
-      updateStatePath={updateStatePath}
-      dispatchAction={dispatchAction}
-      onValidationError={onValidationError}
-      renderBlocked={renderBlocked}
-    />
-  ));
 
   const emit = (eventName: string, eventPayload?: Record<string, unknown>) => {
-    const trigger = element.on?.[eventName];
-    const actionBindings = normalizeActionTrigger(trigger);
-    for (const binding of actionBindings) {
-      void dispatchAction(binding, eventPayload, { elementKey, eventName });
-    }
+    bridge.dispatchNodeEvent(node, eventName, eventPayload, frozenRepeat);
   };
 
+  const resetSignature = buildResetSignature(node);
+
   return (
-    <Component props={validated.data} bindings={bindings} emit={emit} elementKey={elementKey}>
-      {renderedChildren}
-    </Component>
+    <ToneElementErrorBoundary
+      elementKey={node.elementKey}
+      componentType={node.type}
+      resetSignature={resetSignature}
+      fallback={bridge.getRenderNodeError()}
+      onError={(error, elementKey, componentType) => {
+        const violation: ToneValidationViolation = {
+          code: "INVALID_PROPS",
+          elementKey,
+          componentType,
+          message: `Component "${componentType}" (${elementKey}) threw during render: ${error.message}`,
+        };
+        runtime.events.emit("render:error", {
+          timestamp: Date.now(),
+          violation,
+        });
+        bridge.getOnValidationError()?.(violation);
+      }}
+    >
+      <Component
+        props={node.props}
+        bindings={node.bindings}
+        emit={emit}
+        elementKey={node.elementKey}
+        instanceKey={node.instanceKey}
+        slot={node.slot}
+        fieldError={node.validationError}
+        validateForm={(scope) => runtime.validateForm(scope)}
+        clearFieldErrors={(fieldKey) => runtime.clearFieldErrors(fieldKey)}
+        state={runtime.getState() as Readonly<Record<string, unknown>>}
+        slottedChildren={hasSlottedChildren ? slottedChildren : undefined}
+        unslottedChildren={hasSlottedChildren ? unslottedChildren : undefined}
+      >
+        {renderedChildren.length > 0 ? renderedChildren : undefined}
+      </Component>
+    </ToneElementErrorBoundary>
   );
 }
 
+const MemoSpecNode = React.memo(SpecNodeInner, (prev, next) => {
+  if (prev.registry !== next.registry) return false;
+  if (prev.bridge !== next.bridge) return false;
+  if (prev.parentRepeat?.key !== next.parentRepeat?.key) return false;
+  if (prev.parentRepeat?.index !== next.parentRepeat?.index) return false;
+  if (!deepEqual(prev.parentRepeat?.item, next.parentRepeat?.item)) return false;
+  return areResolvedNodesStructurallyEqual(prev.node, next.node);
+});
+
 /**
- * Executable Generative UI renderer that mounts a flat declarative `ToneSpec`
- * onto Tone UI's real React components with strict catalog enforcement, reactive
- * `$state` / `$bindState` bindings, `visible` evaluation, `on` actions, `watch`
- * listeners, and human-in-the-loop `onApprovalRequired` gating for destructive actions.
+ * Executable Generative UI renderer backed by the framework-agnostic
+ * `createToneRendererRuntime` core engine. Supports strict catalog enforcement,
+ * monotonic zero-flash streaming (`isStreaming`), per-node `ToneElementErrorBoundary`
+ * retaining the previous valid frame, structural memoization, `$repeat` list
+ * expansion with frozen `$item`/`$index` closures, whitelisted `$fn` expressions,
+ * declarative `Form` validation gates, Tabs `slot` routing, `watch` cascades,
+ * observability `eventBus`, and fail-closed human approval gating.
  */
 export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   spec,
@@ -577,26 +483,23 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   allowDestructiveWithoutApproval = false,
   onValidationError,
   renderBlocked,
+  isStreaming = false,
+  eventBus,
+  functions,
+  onRuntimeReady,
+  agent,
+  agentRef,
+  agentLabel,
+  renderNodeError,
 }: ToneSpecRendererProps<TCatalog>) {
-  const initialSnapshotRef = React.useRef<Record<string, unknown> | null>(null);
-  const [liveState, setLiveState] = React.useState<Record<string, unknown>>(() => {
-    const merged = mergeInitialState(spec.state, initialState);
-    initialSnapshotRef.current = clonePlainValue(merged) as Record<string, unknown>;
-    return merged;
-  });
-
-  const stateRef = React.useRef<Record<string, unknown>>(liveState);
-  stateRef.current = liveState;
-
-  const specRef = React.useRef<ToneSpec>(spec);
+  const specRef = React.useRef(spec);
   specRef.current = spec;
-
-  const prevSpecStateRef = React.useRef<Readonly<Record<string, unknown>> | undefined>(spec.state);
-  const onStateChangeRef = React.useRef(onStateChange);
-  onStateChangeRef.current = onStateChange;
 
   const actionHandlersRef = React.useRef(actionHandlers);
   actionHandlersRef.current = actionHandlers;
+
+  const onStateChangeRef = React.useRef(onStateChange);
+  onStateChangeRef.current = onStateChange;
 
   const onApprovalRequiredRef = React.useRef(onApprovalRequired);
   onApprovalRequiredRef.current = onApprovalRequired;
@@ -607,120 +510,211 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   const onValidationErrorRef = React.useRef(onValidationError);
   onValidationErrorRef.current = onValidationError;
 
-  const dispatchActionRef = React.useRef<
-    (
-      binding: ActionBinding,
-      eventPayload?: Record<string, unknown>,
-      cascadeDepth?: number,
-      origin?: ActionOrigin
-    ) => Promise<void>
-  >(async () => {});
+  const renderBlockedRef = React.useRef(renderBlocked);
+  renderBlockedRef.current = renderBlocked;
 
-  const commitStateTransition = React.useCallback(
-    (
-      nextState: Record<string, unknown>,
-      changes: readonly ToneStateChange[],
-      cascadeDepth: number
-    ) => {
-      if (changes.length === 0) return;
-      const prevState = stateRef.current;
-      stateRef.current = nextState;
-      setLiveState(nextState);
-      onStateChangeRef.current?.(nextState, changes);
+  const renderNodeErrorRef = React.useRef(renderNodeError);
+  renderNodeErrorRef.current = renderNodeError;
 
-      const watchers = collectVisibleWatchers(specRef.current, nextState);
-      for (const watcher of watchers) {
-        let prevVal: unknown;
-        let nextVal: unknown;
-        try {
-          prevVal = getByPointer(prevState, watcher.watchPath);
-          nextVal = getByPointer(nextState, watcher.watchPath);
-        } catch (err) {
-          onValidationErrorRef.current?.({
-            code: "FORBIDDEN_PROP",
-            elementKey: watcher.elementKey,
-            message:
-              err instanceof Error ? err.message : `Invalid watch pointer "${watcher.watchPath}".`,
-          });
-          continue;
-        }
-        if (deepEqual(prevVal, nextVal)) continue;
-
-        if (cascadeDepth >= MAX_WATCH_CASCADE_DEPTH) {
-          onValidationErrorRef.current?.({
-            code: "INVALID_SPEC",
-            elementKey: watcher.elementKey,
-            message: `Watch cascade depth exceeded limit (${MAX_WATCH_CASCADE_DEPTH}) on "${watcher.watchPath}".`,
-          });
-          continue;
-        }
-
-        const watchPayload: Record<string, unknown> = {
-          path: watcher.watchPath,
-          value: nextVal,
-          previousValue: prevVal,
-        };
-        for (const binding of watcher.bindings) {
-          void dispatchActionRef.current(binding, watchPayload, cascadeDepth + 1, {
-            elementKey: watcher.elementKey,
-            eventName: `watch:${watcher.watchPath}`,
-          });
-        }
-      }
-    },
-    []
+  const functionRegistry = React.useMemo(
+    () => buildRendererFunctionRegistry(registry.catalog, functions),
+    [registry.catalog, functions]
   );
+  const functionRegistryRef = React.useRef(functionRegistry);
+  functionRegistryRef.current = functionRegistry;
 
-  const updateStatePath = React.useCallback(
-    (statePath: string, nextValue: unknown, cascadeDepth = 0) => {
-      let prevValue: unknown;
-      let nextState: Record<string, unknown>;
-      try {
-        prevValue = getByPointer(stateRef.current, statePath);
-        if (deepEqual(prevValue, nextValue)) return;
-        nextState = setByPointer(stateRef.current, statePath, nextValue);
-      } catch (err) {
-        onValidationErrorRef.current?.({
-          code: "FORBIDDEN_PROP",
-          message: err instanceof Error ? err.message : `Invalid state pointer "${statePath}".`,
-        });
-        return;
+  const runtimeStateRef = React.useRef<{
+    runtime: ToneRendererRuntime;
+    catalog: ToneCatalog;
+    eventBus: ToneGenUIEventBus | undefined;
+    functions: ToneFunctionMap | undefined;
+    initialStateSnapshot: Record<string, unknown>;
+  } | null>(null);
+
+  if (
+    runtimeStateRef.current === null ||
+    runtimeStateRef.current.catalog !== registry.catalog ||
+    runtimeStateRef.current.eventBus !== eventBus ||
+    runtimeStateRef.current.functions !== functions
+  ) {
+    if (runtimeStateRef.current) {
+      runtimeStateRef.current.runtime.dispose();
+    }
+    const created = createToneRendererRuntime({
+      spec,
+      catalog: registry.catalog,
+      initialState,
+      isStreaming,
+      actionHandlers,
+      functions,
+      onStateChange,
+      onApprovalRequired,
+      allowDestructiveWithoutApproval,
+      onValidationError,
+      eventBus,
+    });
+    const initialSnap = clonePlainValue(created.getState()) as Record<string, unknown>;
+    runtimeStateRef.current = {
+      runtime: created,
+      catalog: registry.catalog,
+      eventBus,
+      functions,
+      initialStateSnapshot: initialSnap,
+    };
+  }
+
+  const runtime = runtimeStateRef.current.runtime;
+
+  // Keep dynamic callback refs synchronized without triggering notifications
+  runtime.updateOptions({
+    actionHandlers,
+    onStateChange,
+    onApprovalRequired,
+    allowDestructiveWithoutApproval,
+    onValidationError,
+  });
+
+  // Synchronize spec & streaming state cleanly after render
+  const lastSyncedSpecRef = React.useRef(spec);
+  const lastSyncedStreamingRef = React.useRef(isStreaming);
+
+  useIsomorphicLayoutEffect(() => {
+    const specChanged = lastSyncedSpecRef.current !== spec;
+    const streamChanged = lastSyncedStreamingRef.current !== isStreaming;
+    if (specChanged || streamChanged) {
+      lastSyncedSpecRef.current = spec;
+      lastSyncedStreamingRef.current = isStreaming;
+      if (specChanged) {
+        runtime.setSpec(spec, { isStreaming });
+      } else {
+        runtime.setStreaming(isStreaming);
       }
+    }
+  }, [runtime, spec, isStreaming]);
 
-      commitStateTransition(
-        nextState,
-        [{ path: statePath, previousValue: prevValue, value: nextValue }],
-        cascadeDepth
-      );
-    },
-    [commitStateTransition]
-  );
+  React.useEffect(() => {
+    onRuntimeReady?.(runtime);
+  }, [onRuntimeReady, runtime]);
 
-  const dispatchAction = React.useCallback(
-    async (
+  const hasApprovalHandler = typeof onApprovalRequired === "function";
+  React.useEffect(() => {
+    if (!agent) return;
+    const attachment = attachToneSpecToAgent(runtime, agent, {
+      ref: agentRef,
+      label: agentLabel,
+      framework: "react",
+      catalog: registry.catalog,
+      onApprovalRequired: hasApprovalHandler
+        ? (request) => onApprovalRequiredRef.current?.(request) ?? false
+        : undefined,
+    });
+    return () => {
+      attachment.detach();
+    };
+  }, [agent, agentRef, agentLabel, runtime, registry.catalog, hasApprovalHandler]);
+
+  React.useEffect(() => {
+    return () => {
+      runtime.dispose();
+    };
+  }, [runtime]);
+
+  const inFlightAsyncRef = React.useRef<Promise<void> | null>(null);
+
+  // Stable bridge for memoized child nodes so action handlers & runtime updates
+  // never break structural memoization during streaming.
+  const bridge = React.useMemo<NodeRenderBridge>(() => {
+    const reportSyncViolation = (violation: ToneValidationViolation) => {
+      const rt = runtimeStateRef.current!.runtime;
+      rt.events.emit("render:error", { timestamp: Date.now(), violation });
+      onValidationErrorRef.current?.(violation);
+    };
+
+    const executeSyncBinding = (
       binding: ActionBinding,
-      eventPayload?: Record<string, unknown>,
-      cascadeDepth = 0,
-      origin?: ActionOrigin
-    ): Promise<void> => {
-      const { catalog } = registry;
+      eventPayload: Record<string, unknown> | undefined,
+      node: ToneResolvedNode,
+      eventName: string,
+      frozenRepeat: RepeatItemScope | undefined
+    ): void => {
+      const rt = runtimeStateRef.current!.runtime;
+      const catalog = runtimeStateRef.current!.catalog;
+      const startTs = Date.now();
+
       if (!catalog.hasAction(binding.action)) {
-        onValidationErrorRef.current?.({
+        reportSyncViolation({
           code: "UNKNOWN_ACTION",
           actionName: binding.action,
-          elementKey: origin?.elementKey,
+          elementKey: node.elementKey,
           message: `Action "${binding.action}" is not declared in catalog "${catalog.name}".`,
         });
         return;
       }
 
+      const risk: ToneActionRisk = catalog.getActionRisk(binding.action) ?? "write";
+      const primitiveRisk = mapToneActionRiskToPrimitiveRisk(risk);
+
+      // Destructive actions or queued async actions always execute via Core Runtime's
+      // serialized queue & fail-closed human approval gate.
+      if (risk === "destructive" || inFlightAsyncRef.current !== null) {
+        const task = rt.dispatchAction(binding, eventPayload, {
+          elementKey: node.elementKey,
+          instanceKey: node.instanceKey,
+          eventName,
+          formScopeKey: node.formScopeKey,
+          repeat: frozenRepeat,
+        });
+        inFlightAsyncRef.current = task.finally(() => {
+          if (inFlightAsyncRef.current === task) {
+            inFlightAsyncRef.current = null;
+          }
+        });
+        return;
+      }
+
+      // Form submit validation gate before executing submitForm or Form on.submit
+      const shouldValidateForm = binding.action === "submitForm" || eventName === "submit";
+      if (shouldValidateForm) {
+        const scope = node.type === "Form" ? node.elementKey : node.formScopeKey;
+        const snap = rt.getSnapshot();
+        const relevantFields = snap.registeredFields.filter(
+          (f) => !scope || !f.formScopeKey || f.formScopeKey === scope
+        );
+        if (relevantFields.length > 0) {
+          const validation = rt.validateForm(scope);
+          if (!validation.valid) {
+            const issues = validation.fields.map((f) => `${f.fieldKey}: ${f.message}`);
+            reportSyncViolation({
+              code: "FORM_VALIDATION_FAILED",
+              actionName: binding.action,
+              elementKey: node.elementKey,
+              message: `Form validation failed (${issues.length} field error(s)): ${issues.join("; ")}`,
+              issues,
+            });
+            rt.events.emit("action:dispatch", {
+              timestamp: Date.now(),
+              action: binding.action,
+              risk,
+              primitiveRisk,
+              elementKey: node.elementKey,
+              eventName,
+              params: binding.params ?? {},
+              status: "blocked",
+              durationMs: Math.max(0, Date.now() - startTs),
+              error: "Form validation failed",
+            });
+            return;
+          }
+        }
+      }
+
       const rawParams = binding.params ?? {};
       const forbidden = findForbiddenPropViolation(rawParams);
       if (forbidden) {
-        onValidationErrorRef.current?.({
+        reportSyncViolation({
           code: "FORBIDDEN_PROP",
           actionName: binding.action,
-          elementKey: origin?.elementKey,
+          elementKey: node.elementKey,
           message: forbidden,
         });
         return;
@@ -728,12 +722,20 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
 
       let resolvedParams: unknown;
       try {
-        resolvedParams = resolveDynamicValue(rawParams, stateRef.current, eventPayload);
+        resolvedParams = resolveDynamicValueWithContext(
+          rawParams,
+          rt.getState() as Readonly<Record<string, unknown>>,
+          {
+            eventPayload,
+            repeat: frozenRepeat,
+            functions: functionRegistryRef.current,
+          }
+        );
       } catch (err) {
-        onValidationErrorRef.current?.({
+        reportSyncViolation({
           code: "FORBIDDEN_PROP",
           actionName: binding.action,
-          elementKey: origin?.elementKey,
+          elementKey: node.elementKey,
           message: err instanceof Error ? err.message : "Failed to resolve action params.",
         });
         return;
@@ -741,250 +743,345 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
 
       const validated = catalog.validateActionParams(binding.action, resolvedParams);
       if (!validated.ok) {
-        onValidationErrorRef.current?.({
-          code: validated.code,
+        reportSyncViolation({
+          code: validated.code as ToneValidationCode,
           actionName: binding.action,
-          elementKey: origin?.elementKey,
+          elementKey: node.elementKey,
           message: validated.message,
           issues: validated.issues,
         });
         return;
       }
 
-      const risk = catalog.getActionRisk(binding.action) ?? "write";
-      if (risk === "destructive") {
-        const approvalHandler = onApprovalRequiredRef.current;
-        if (!approvalHandler) {
-          if (!allowDestructiveRef.current) {
-            onValidationErrorRef.current?.({
-              code: "APPROVAL_REQUIRED",
-              actionName: binding.action,
-              elementKey: origin?.elementKey,
-              message: `Destructive action "${binding.action}" was blocked because no onApprovalRequired handler is configured.`,
-            });
-            return;
-          }
-        } else {
-          const approvalRequest: ToneApprovalRequest = {
-            action: binding.action,
-            risk,
-            params: validated.data,
-            description: catalog.actions[binding.action]?.description ?? "",
-            elementKey: origin?.elementKey,
-            eventName: origin?.eventName,
-            state: stateRef.current,
-          };
+      rt.events.emit("action:dispatch", {
+        timestamp: startTs,
+        action: binding.action,
+        risk,
+        primitiveRisk,
+        elementKey: node.elementKey,
+        eventName,
+        params: validated.data,
+        status: "started",
+      });
 
-          let decision: { readonly approved: boolean; readonly reason?: string };
-          try {
-            const rawDecision = await approvalHandler(approvalRequest);
-            decision = normalizeApprovalDecision(rawDecision);
-          } catch (err) {
-            onValidationErrorRef.current?.({
-              code: "APPROVAL_REJECTED",
-              actionName: binding.action,
-              elementKey: origin?.elementKey,
-              message:
-                err instanceof Error
-                  ? `Approval gate threw for destructive action "${binding.action}": ${err.message}`
-                  : `Approval gate failed for destructive action "${binding.action}".`,
-            });
-            return;
-          }
-
-          if (!decision.approved) {
-            onValidationErrorRef.current?.({
-              code: "APPROVAL_REJECTED",
-              actionName: binding.action,
-              elementKey: origin?.elementKey,
-              message: decision.reason
-                ? `Destructive action "${binding.action}" rejected: ${decision.reason}`
-                : `Destructive action "${binding.action}" was rejected by approval gate.`,
-            });
-            return;
-          }
-        }
-      }
-
-      const context: ToneActionContext = {
+      const actionContext: ToneActionContext = {
         get state() {
-          return stateRef.current;
+          return rt.getState() as Readonly<Record<string, unknown>>;
         },
         getState(pointer?: string) {
-          if (!pointer) return stateRef.current;
-          return getByPointer(stateRef.current, pointer);
+          return rt.getState(pointer);
         },
         setState(statePath: string, value: unknown) {
-          updateStatePath(statePath, value, cascadeDepth);
+          rt.setState(statePath, value);
         },
         dispatch(nextBinding: ActionBinding, nextEventPayload?: Record<string, unknown>) {
-          return dispatchActionRef.current(nextBinding, nextEventPayload, cascadeDepth + 1, origin);
+          return rt.dispatchAction(nextBinding, nextEventPayload, {
+            elementKey: node.elementKey,
+            instanceKey: node.instanceKey,
+            eventName,
+            formScopeKey: node.formScopeKey,
+            repeat: frozenRepeat,
+          });
+        },
+        validateForm(scopeElementKey?: string) {
+          return rt.validateForm(scopeElementKey ?? node.formScopeKey);
         },
       };
 
-      const customHandler = actionHandlersRef.current?.[binding.action];
-      if (customHandler) {
-        await customHandler(validated.data, context);
-        return;
-      }
-
-      if (binding.action === "setState") {
-        const statePath = validated.data.statePath as string;
-        updateStatePath(statePath, validated.data.value, cascadeDepth);
-        return;
-      }
-
-      if (binding.action === "toggleState") {
-        const statePath = validated.data.statePath as string;
-        const current = Boolean(getByPointer(stateRef.current, statePath));
-        updateStatePath(statePath, !current, cascadeDepth);
-        return;
-      }
-
-      if (binding.action === "resetState") {
-        const statePath = validated.data.statePath as string | undefined;
-        const snapshot = initialSnapshotRef.current ?? {};
-        if (statePath) {
-          const resetVal =
-            validated.data.value !== undefined
-              ? validated.data.value
-              : clonePlainValue(getByPointer(snapshot, statePath));
-          updateStatePath(statePath, resetVal, cascadeDepth);
-        } else {
-          const nextState = clonePlainValue(snapshot) as Record<string, unknown>;
-          const diffs = collectStateDiffs(stateRef.current, nextState);
-          const changes: ToneStateChange[] = diffs.map((d) => ({
-            path: d.path,
-            previousValue: getByPointer(stateRef.current, d.path),
-            value: d.kind === "set" ? d.value : undefined,
-          }));
-          commitStateTransition(nextState, changes, cascadeDepth);
-        }
-      }
-    },
-    [commitStateTransition, registry, updateStatePath]
-  );
-
-  dispatchActionRef.current = dispatchAction;
-
-  // Apply incremental `/state/...` diffs when `spec.state` is updated via `applySpecPatch`.
-  React.useEffect(() => {
-    const prevSpecState = prevSpecStateRef.current;
-    const nextSpecState = spec.state;
-    if (prevSpecState === nextSpecState) return;
-    prevSpecStateRef.current = nextSpecState;
-
-    const diffs = collectStateDiffs(prevSpecState, nextSpecState);
-    if (diffs.length === 0) return;
-
-    let nextLive = stateRef.current;
-    const changes: ToneStateChange[] = [];
-    for (const diff of diffs) {
-      try {
-        const previousValue = getByPointer(nextLive, diff.path);
-        if (diff.kind === "set") {
-          if (deepEqual(previousValue, diff.value)) continue;
-          nextLive = setByPointer(nextLive, diff.path, diff.value);
-          changes.push({ path: diff.path, previousValue, value: diff.value });
-        } else {
-          if (previousValue === undefined) continue;
-          try {
-            nextLive = removeByPointer(nextLive, diff.path);
-            changes.push({ path: diff.path, previousValue, value: undefined });
-          } catch {
-            // Ignore already-absent path
-          }
-        }
-      } catch (err) {
-        onValidationErrorRef.current?.({
-          code: "FORBIDDEN_PROP",
-          message:
-            err instanceof Error ? err.message : `Invalid spec.state pointer "${diff.path}".`,
+      const finishDispatch = (status: "completed" | "error", error?: string) => {
+        rt.events.emit("action:dispatch", {
+          timestamp: Date.now(),
+          action: binding.action,
+          risk,
+          primitiveRisk,
+          elementKey: node.elementKey,
+          eventName,
+          params: validated.data,
+          status,
+          durationMs: Math.max(0, Date.now() - startTs),
+          ...(error ? { error } : {}),
         });
+      };
+
+      try {
+        const customHandler = actionHandlersRef.current?.[binding.action];
+        if (customHandler) {
+          const maybePromise = customHandler(validated.data, actionContext);
+          if (maybePromise && typeof (maybePromise as Promise<void>).then === "function") {
+            const p = (maybePromise as Promise<void>).then(
+              () => finishDispatch("completed"),
+              (err) => {
+                finishDispatch(
+                  "error",
+                  err instanceof Error ? err.message : "Action handler threw an error."
+                );
+              }
+            );
+            inFlightAsyncRef.current = p.finally(() => {
+              if (inFlightAsyncRef.current === p) {
+                inFlightAsyncRef.current = null;
+              }
+            });
+            return;
+          }
+          finishDispatch("completed");
+          return;
+        }
+
+        if (binding.action === "setState") {
+          rt.setState(validated.data.statePath as string, validated.data.value);
+          finishDispatch("completed");
+          return;
+        }
+
+        if (binding.action === "toggleState") {
+          const statePath = validated.data.statePath as string;
+          const current = Boolean(rt.getState(statePath));
+          rt.setState(statePath, !current);
+          finishDispatch("completed");
+          return;
+        }
+
+        if (binding.action === "resetState") {
+          const statePath = validated.data.statePath as string | undefined;
+          const snapshot = runtimeStateRef.current!.initialStateSnapshot;
+          if (statePath) {
+            const resetVal =
+              validated.data.value !== undefined
+                ? validated.data.value
+                : clonePlainValue(getByPointer(snapshot, statePath));
+            rt.setState(statePath, resetVal);
+          } else {
+            const currentState = rt.getState() as Readonly<Record<string, unknown>>;
+            const ops = collectResetPaths(currentState, snapshot);
+            for (const op of ops) {
+              rt.setState(op.path, op.value);
+            }
+          }
+          finishDispatch("completed");
+          return;
+        }
+
+        finishDispatch("completed");
+      } catch (err) {
+        finishDispatch(
+          "error",
+          err instanceof Error ? err.message : "Action handler threw an error."
+        );
       }
-    }
+    };
 
-    if (changes.length > 0) {
-      commitStateTransition(nextLive, changes, 0);
-    }
-  }, [spec.state, commitStateTransition]);
+    return {
+      getRuntime: () => runtimeStateRef.current!.runtime,
+      getSpec: () => specRef.current,
+      getInitialStateSnapshot: () => runtimeStateRef.current!.initialStateSnapshot,
+      getActionHandlers: () => actionHandlersRef.current,
+      getOnValidationError: () => onValidationErrorRef.current,
+      getRenderBlocked: () => renderBlockedRef.current,
+      getRenderNodeError: () => renderNodeErrorRef.current,
+      getFunctionRegistry: () => functionRegistryRef.current,
+      dispatchNodeEvent(node, eventName, eventPayload, frozenRepeat) {
+        const currentSpec = specRef.current;
+        const element = Object.hasOwn(currentSpec.elements, node.elementKey)
+          ? currentSpec.elements[node.elementKey]
+          : undefined;
+        const trigger = element?.on?.[eventName];
+        const bindings = normalizeActionTrigger(trigger);
+        for (const binding of bindings) {
+          executeSyncBinding(binding, eventPayload, node, eventName, frozenRepeat);
+        }
+      },
+    };
+  }, []);
 
-  const stableUpdateStatePath = React.useCallback(
-    (statePath: string, nextValue: unknown) => {
-      updateStatePath(statePath, nextValue, 0);
-    },
-    [updateStatePath]
+  const subscribeRuntime = React.useCallback(
+    (listener: () => void) => runtime.subscribe(listener),
+    [runtime]
+  );
+  const getRuntimeSnapshot = React.useCallback(() => runtime.getSnapshot(), [runtime]);
+
+  const snapshot = React.useSyncExternalStore(
+    subscribeRuntime,
+    getRuntimeSnapshot,
+    getRuntimeSnapshot
   );
 
-  const stableDispatchAction = React.useCallback(
-    (binding: ActionBinding, eventPayload?: Record<string, unknown>, origin?: ActionOrigin) => {
-      return dispatchAction(binding, eventPayload, 0, origin);
-    },
-    [dispatchAction]
-  );
-
-  if (!spec || typeof spec.root !== "string" || !isPlainObject(spec.elements)) {
-    return (
-      <BlockedElementNotice
-        violation={{
-          code: "INVALID_SPEC",
-          message: "Spec must provide a valid `root` string and `elements` record.",
-        }}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
+  if (snapshot.rootViolation) {
+    return renderBlocked ? <>{renderBlocked(snapshot.rootViolation)}</> : null;
   }
 
-  const graphLimitViolation = detectRenderGraphLimit(spec, liveState);
-  if (graphLimitViolation) {
-    return (
-      <BlockedElementNotice
-        violation={graphLimitViolation}
-        onValidationError={onValidationError}
-        renderBlocked={renderBlocked}
-      />
-    );
+  if (!snapshot.tree) {
+    return null;
   }
 
-  return (
-    <SpecElementNode
-      elementKey={spec.root}
-      spec={spec}
-      registry={registry}
-      state={liveState}
-      ancestors={[]}
-      depth={0}
-      updateStatePath={stableUpdateStatePath}
-      dispatchAction={stableDispatchAction}
-      onValidationError={onValidationError}
-      renderBlocked={renderBlocked}
-    />
-  );
+  return <MemoSpecNode node={snapshot.tree} registry={registry} bridge={bridge} />;
 }
 
-/**
- * Stateful React hook for streaming RFC 6902 patches into a live `ToneSpec`.
- */
-export function useToneSpecStream(initialSpec: ToneSpec): {
+// ── Streaming Hook (100% backward compatible + full chunk/ReadableStream API) ──
+
+export interface UseToneSpecStreamOptions {
+  readonly format?: ToneStreamFormat;
+  readonly fenceTags?: readonly string[];
+  readonly eventBus?: ToneGenUIEventBus;
+}
+
+export interface UseToneSpecStreamReturn {
   readonly spec: ToneSpec;
+  readonly isStreaming: boolean;
+  readonly isSettled: boolean;
+  readonly hasSpec: boolean;
+  readonly segments: readonly ToneStreamSegment[];
+  readonly markdown: string;
+  readonly diagnostics: readonly ToneStreamDiagnostic[];
+  readonly patches: readonly ToneSpecPatch[];
   applyPatch: (patch: ToneSpecPatch) => void;
   applyPatches: (patches: readonly ToneSpecPatch[]) => void;
-  reset: (nextSpec: ToneSpec) => void;
-} {
-  const [spec, setSpec] = React.useState<ToneSpec>(initialSpec);
+  pushChunk: (chunk: string) => ToneStreamSnapshot;
+  consumeStream: (
+    readable: ReadableStream<string | Uint8Array> | AsyncIterable<string | Uint8Array>,
+    signal?: AbortSignal
+  ) => Promise<ToneStreamSnapshot>;
+  finish: () => ToneStreamSnapshot;
+  reset: (nextSpec?: ToneSpec) => void;
+}
+
+function isReadableStreamLike(
+  input: ReadableStream<string | Uint8Array> | AsyncIterable<string | Uint8Array>
+): input is ReadableStream<string | Uint8Array> {
+  return typeof (input as ReadableStream<string | Uint8Array>).getReader === "function";
+}
+
+const DEFAULT_EMPTY_SPEC: ToneSpec = { root: "", elements: {} };
+
+/**
+ * Stateful React hook for streaming RFC 6902 patches, full JSON specs, or mixed
+ * Markdown + ` ```tone-ui ` fenced streams into a live `ToneSpec`.
+ */
+export function useToneSpecStream(
+  initialSpec: ToneSpec = DEFAULT_EMPTY_SPEC,
+  options?: UseToneSpecStreamOptions
+): UseToneSpecStreamReturn {
+  const parserRef = React.useRef<ReturnType<typeof createToneStreamParser> | null>(null);
+  if (parserRef.current === null) {
+    parserRef.current = createToneStreamParser({
+      initialSpec,
+      format: options?.format,
+      fenceTags: options?.fenceTags,
+      eventBus: options?.eventBus,
+    });
+  }
+
+  const [snapshot, setSnapshot] = React.useState<ToneStreamSnapshot>(() =>
+    parserRef.current!.getSnapshot()
+  );
 
   const applyPatch = React.useCallback((patch: ToneSpecPatch) => {
-    setSpec((prev) => applySpecPatch(prev, patch));
+    setSnapshot((prev) => {
+      const nextSpec = applySpecPatch(prev.spec, patch);
+      return {
+        ...prev,
+        spec: nextSpec,
+        patches: [...prev.patches, patch],
+        hasSpec: Boolean(nextSpec.root || Object.keys(nextSpec.elements).length > 0),
+      };
+    });
   }, []);
 
   const applyPatches = React.useCallback((patches: readonly ToneSpecPatch[]) => {
-    setSpec((prev) => applySpecPatches(prev, patches));
+    setSnapshot((prev) => {
+      const nextSpec = applySpecPatches(prev.spec, patches);
+      return {
+        ...prev,
+        spec: nextSpec,
+        patches: [...prev.patches, ...patches],
+        hasSpec: Boolean(nextSpec.root || Object.keys(nextSpec.elements).length > 0),
+      };
+    });
   }, []);
 
-  const reset = React.useCallback((nextSpec: ToneSpec) => {
-    setSpec(nextSpec);
+  const pushChunk = React.useCallback((chunk: string): ToneStreamSnapshot => {
+    const next = parserRef.current!.push(chunk);
+    setSnapshot(next);
+    return next;
   }, []);
 
-  return { spec, applyPatch, applyPatches, reset };
+  const finish = React.useCallback((): ToneStreamSnapshot => {
+    const next = parserRef.current!.end();
+    setSnapshot(next);
+    return next;
+  }, []);
+
+  const consumeStream = React.useCallback(
+    async (
+      readable: ReadableStream<string | Uint8Array> | AsyncIterable<string | Uint8Array>,
+      signal?: AbortSignal
+    ): Promise<ToneStreamSnapshot> => {
+      const decoder = new TextDecoder("utf-8", { fatal: false });
+      if (isReadableStreamLike(readable)) {
+        const reader = readable.getReader();
+        try {
+          while (true) {
+            if (signal?.aborted) {
+              await reader.cancel().catch(() => {});
+              break;
+            }
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value !== undefined) {
+              const text =
+                typeof value === "string" ? value : decoder.decode(value, { stream: true });
+              if (text.length > 0) {
+                const next = parserRef.current!.push(text);
+                setSnapshot(next);
+              }
+            }
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      } else {
+        for await (const chunk of readable) {
+          if (signal?.aborted) break;
+          const text = typeof chunk === "string" ? chunk : decoder.decode(chunk, { stream: true });
+          if (text.length > 0) {
+            const next = parserRef.current!.push(text);
+            setSnapshot(next);
+          }
+        }
+      }
+
+      const trailing = decoder.decode();
+      if (trailing.length > 0) {
+        const next = parserRef.current!.push(trailing);
+        setSnapshot(next);
+      }
+
+      const settled = parserRef.current!.end();
+      setSnapshot(settled);
+      return settled;
+    },
+    []
+  );
+
+  const reset = React.useCallback((nextSpec?: ToneSpec) => {
+    const next = parserRef.current!.reset(nextSpec);
+    setSnapshot(next);
+  }, []);
+
+  return {
+    spec: snapshot.spec,
+    isStreaming: snapshot.isStreaming,
+    isSettled: snapshot.isSettled,
+    hasSpec: snapshot.hasSpec,
+    segments: snapshot.segments,
+    markdown: snapshot.markdown,
+    diagnostics: snapshot.diagnostics,
+    patches: snapshot.patches,
+    applyPatch,
+    applyPatches,
+    pushChunk,
+    consumeStream,
+    finish,
+    reset,
+  };
 }

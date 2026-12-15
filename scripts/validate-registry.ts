@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import * as esbuild from "esbuild";
 import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
 import { auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "../packages/core/src/audit.ts";
 import { THEME_CLUSTER_GROUPS } from "../packages/core/src/clusters.ts";
@@ -1753,6 +1754,7 @@ function main() {
         "contracts.json",
         "catalog.json",
         "a2ui-catalog.json",
+        "openui-library.json",
       ]);
       const modularSliceFiles = new Set([
         "glass.json",
@@ -2038,6 +2040,7 @@ function main() {
         "apps/web/public/r/tone/json-render.json",
         "apps/web/public/r/tone/catalog.json",
         "apps/web/public/r/tone/a2ui-catalog.json",
+        "apps/web/public/r/tone/openui-library.json",
         "apps/web/public/r/tone/audit-rules.json",
         "apps/web/public/r/tone/theme.json",
         "apps/web/public/r/tone/themes/terracotta.json",
@@ -2101,6 +2104,71 @@ function main() {
           }
         }
       }
+      const vueBasePath = join(ROOT, "apps/web/public/r/tone-vue/base.json");
+      const cssSyntaxTargets: Array<{
+        label: string;
+        css: string;
+        requireToneTokensBlock?: boolean;
+      }> = [
+        "apps/web/public/packs/tone/tokens.css",
+        "apps/web/public/packs/tone/tone.css",
+        "apps/web/public/packs/tone/tone.min.css",
+        "apps/web/public/packs/tone/tailwind-v4.css",
+        "apps/web/public/packs/tone/shadcn-theme.css",
+        "packages/css/dist/components.css",
+        "packages/css/dist/tone.css",
+        "packages/css/dist/tone.min.css",
+      ]
+        .filter((rel) => existsSync(join(ROOT, rel)))
+        .map((rel) => ({
+          label: rel,
+          css: readFileSync(join(ROOT, rel), "utf-8"),
+          requireToneTokensBlock: rel.endsWith("/tone.css") || rel.endsWith("/tokens.css"),
+        }));
+      if (existsSync(vueBasePath)) {
+        try {
+          const parsedVueBase = JSON.parse(readFileSync(vueBasePath, "utf-8")) as {
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          const vueToneCss = parsedVueBase.files?.find(
+            (f) => f.path === "styles/tone.css"
+          )?.content;
+          if (!vueToneCss) {
+            fail('Registry "r/tone-vue/base.json": missing styles/tone.css payload');
+          } else {
+            cssSyntaxTargets.push({
+              label: "r/tone-vue/base.json -> styles/tone.css",
+              css: vueToneCss,
+              requireToneTokensBlock: true,
+            });
+          }
+        } catch (err) {
+          fail(`Registry "r/tone-vue/base.json": invalid JSON (${String(err)})`);
+        }
+      }
+      for (const target of cssSyntaxTargets) {
+        const res = esbuild.transformSync(target.css, { loader: "css", minify: false });
+        if (res.warnings.length > 0) {
+          const first = res.warnings[0]!;
+          const loc = first.location
+            ? `line ${first.location.line}:${first.location.column}`
+            : "unknown";
+          fail(
+            `CSS syntax gate "${target.label}": ${res.warnings.length} esbuild warning(s) (first at ${loc}: ${first.text})`
+          );
+        }
+        if (target.requireToneTokensBlock) {
+          if (!/@layer\s+tone\.tokens\s*\{/.test(target.css)) {
+            fail(`CSS syntax gate "${target.label}": missing "@layer tone.tokens {" block wrapper`);
+          }
+          if (!/:root\s*\{\s*color-scheme\s*:\s*light\s*;/.test(target.css)) {
+            fail(
+              `CSS syntax gate "${target.label}": missing ":root { color-scheme: light;" opening declaration`
+            );
+          }
+        }
+      }
+
       const vueComposablesPath = join(ROOT, "apps/web/public/r/tone-vue/composables.json");
       if (existsSync(vueComposablesPath)) {
         try {
@@ -2373,9 +2441,20 @@ function main() {
             fail('Registry "r/tone/json-render.json": expected >= 5 bundled source files');
           }
           for (const f of parsed.files ?? []) {
-            if (typeof f.content === "string" && /\.\.\/\.\.\/\.\.\/registry\//.test(f.content)) {
+            if (
+              typeof f.path === "string" &&
+              (f.path.includes("__tests__") || /\.(?:test|spec)\.[a-z]+$/i.test(f.path))
+            ) {
               fail(
-                `Registry "r/tone/json-render.json" (${f.path ?? ""}): contains unrewritten relative registry import`
+                `Registry "r/tone/json-render.json" (${f.path}): must not bundle test files into installable registry item`
+              );
+            }
+            if (
+              typeof f.content === "string" &&
+              /\.\.\/\.\.\/\.\.\/(?:registry|tokens)\//.test(f.content)
+            ) {
+              fail(
+                `Registry "r/tone/json-render.json" (${f.path ?? ""}): contains unrewritten relative registry/token import`
               );
             }
           }
@@ -2399,9 +2478,9 @@ function main() {
               `Registry "r/tone/catalog.json": expected format="tone-json-render-catalog/v1" (got "${String(parsed.format)}")`
             );
           }
-          if (typeof parsed.componentCount !== "number" || parsed.componentCount < 20) {
+          if (typeof parsed.componentCount !== "number" || parsed.componentCount < 50) {
             fail(
-              `Registry "r/tone/catalog.json": expected componentCount >= 20 (got ${String(parsed.componentCount)})`
+              `Registry "r/tone/catalog.json": expected componentCount >= 50 (got ${String(parsed.componentCount)})`
             );
           }
           if (
@@ -2430,14 +2509,55 @@ function main() {
           if (
             !parsed.catalogId ||
             !parsed.components ||
-            Object.keys(parsed.components).length < 20
+            Object.keys(parsed.components).length < 50
           ) {
             fail(
-              'Registry "r/tone/a2ui-catalog.json": expected valid A2UI catalog with catalogId and >= 20 components'
+              'Registry "r/tone/a2ui-catalog.json": expected valid A2UI catalog with catalogId and >= 50 components'
             );
           }
         } catch (err) {
           fail(`Registry "r/tone/a2ui-catalog.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      const openuiLibraryPath = join(ROOT, "apps/web/public/r/tone/openui-library.json");
+      if (existsSync(openuiLibraryPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(openuiLibraryPath, "utf-8")) as {
+            id?: string;
+            root?: string;
+            generatedBy?: string;
+            componentCount?: number;
+            componentGroups?: Array<{ name?: string; components?: string[] }>;
+            rules?: string[];
+            components?: Record<string, unknown>;
+          };
+          if (parsed.id !== "tone-ui" || parsed.generatedBy !== "@tone-ui/json-render/openui") {
+            fail(
+              'Registry "r/tone/openui-library.json": expected id="tone-ui" and generatedBy="@tone-ui/json-render/openui"'
+            );
+          }
+          if (typeof parsed.componentCount !== "number" || parsed.componentCount < 50) {
+            fail(
+              `Registry "r/tone/openui-library.json": expected componentCount >= 50 (got ${String(parsed.componentCount)})`
+            );
+          }
+          if (
+            !parsed.components ||
+            Object.keys(parsed.components).length !== parsed.componentCount
+          ) {
+            fail(
+              'Registry "r/tone/openui-library.json": components map count must match componentCount'
+            );
+          }
+          if (!Array.isArray(parsed.componentGroups) || parsed.componentGroups.length < 6) {
+            fail('Registry "r/tone/openui-library.json": expected >= 6 componentGroups');
+          }
+          if (!Array.isArray(parsed.rules) || parsed.rules.length < 3) {
+            fail('Registry "r/tone/openui-library.json": expected >= 3 OpenUI aesthetic rules');
+          }
+        } catch (err) {
+          fail(`Registry "r/tone/openui-library.json": invalid JSON (${String(err)})`);
         }
       }
 
@@ -2453,7 +2573,8 @@ function main() {
           fileName === "audit-rules.json" ||
           fileName === "retrieval-map.json" ||
           fileName === "catalog.json" ||
-          fileName === "a2ui-catalog.json"
+          fileName === "a2ui-catalog.json" ||
+          fileName === "openui-library.json"
         ) {
           continue;
         }

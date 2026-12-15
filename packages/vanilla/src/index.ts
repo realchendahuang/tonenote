@@ -19,6 +19,7 @@ import {
   startToneViewTransition,
 } from "@tonenote/core/navigation";
 import { isToneSoundEnabled, setToneSoundEnabled, triggerToneSound } from "@tonenote/core/sound";
+import { mountToneSpec } from "./genui.ts";
 
 export interface ToneToastOptions {
   variant?: "default" | "info" | "success" | "warning" | "destructive" | "ai";
@@ -529,14 +530,17 @@ export const ToneViewTransition = {
 };
 
 export const ToneUI = {
-  version: "1.0.0",
+  version: "1.0.1",
   init: initToneDom,
+  mountSpec: mountToneSpec,
   toast: toneToast,
   formatNumber: formatToneNumber,
   theme: ToneTheme,
   sound: ToneSound,
   viewTransition: ToneViewTransition,
 };
+
+export * from "./genui.ts";
 
 export {
   formatToneNumber,

@@ -60,13 +60,13 @@ export function renderGeneratedTokensCss(): string {
       barBlur: "24px",
       blur: "20px",
       blurClear: "12px",
-      floatingBlur: "22px",
+      floatingBlur: "26px",
     },
     tinted: {
       barBlur: "30px",
       blur: "26px",
       blurClear: "18px",
-      floatingBlur: "28px",
+      floatingBlur: "30px",
     },
   } as const;
 

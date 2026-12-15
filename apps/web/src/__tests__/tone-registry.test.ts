@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { TONE_UI_VERSION } from "@tonenote/core";
+import { compile as compileTailwindV4 } from "tailwindcss";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -932,5 +933,37 @@ describe("Tone UI shadcn registry artifacts", () => {
     const lineChart = collectTransitive("line-area-chart");
     expect(lineChart.items.has("charts")).toBe(false);
     expect(lineChart.npmDeps.has("@number-flow/react")).toBe(false);
+  });
+
+  it("compiles all published CSS packs and Vue registry CSS cleanly under Tailwind CSS v4", async () => {
+    const cssTargets: Array<{ label: string; content: string }> = [
+      "apps/web/public/packs/tone/tokens.css",
+      "apps/web/public/packs/tone/tone.css",
+      "apps/web/public/packs/tone/tone.min.css",
+      "apps/web/public/packs/tone/tailwind-v4.css",
+      "apps/web/public/packs/tone/shadcn-theme.css",
+      "packages/css/dist/components.css",
+      "packages/css/dist/tone.css",
+      "packages/css/dist/tone.min.css",
+    ].map((rel) => ({
+      label: rel,
+      content: readFileSync(join(REPO_ROOT, rel), "utf-8"),
+    }));
+
+    const vueBase = JSON.parse(
+      readFileSync(join(REPO_ROOT, "apps/web/public/r/tone-vue/base.json"), "utf-8")
+    ) as { files: Array<{ path: string; content: string }> };
+    const vueToneCss = vueBase.files.find((f) => f.path === "styles/tone.css")?.content ?? "";
+    expect(vueToneCss.length).toBeGreaterThan(0);
+    cssTargets.push({ label: "r/tone-vue/base.json -> styles/tone.css", content: vueToneCss });
+
+    for (const target of cssTargets) {
+      await expect(
+        compileTailwindV4(target.content, {
+          loadStylesheet: async (id, base) => ({ content: "", base, path: id }),
+        }),
+        `Tailwind CSS v4 failed to compile ${target.label}`
+      ).resolves.toBeDefined();
+    }
   });
 });

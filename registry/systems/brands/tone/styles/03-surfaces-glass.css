@@ -357,7 +357,7 @@
 }
 
 /* Overlay Glass Host */
-[data-tone-glass-host] {
+:where([data-tone-glass-host]) {
   position: relative;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;

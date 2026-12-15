@@ -223,111 +223,110 @@ export function TonePromptComposer({
                   ? "引用候选项"
                   : "Mention suggestions"
             }
+            data-tone-glass-host=""
+            data-tone-glass-surface="true"
+            data-tone-glass-overlay="true"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
-            transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-            className="absolute right-0 bottom-full left-0 z-[var(--tone-z-popover)] mb-2"
+            transition={resolveToneTransition(
+              { ...TONE_SPRING_SNAPPY, opacity: { duration: 0.16, ease: [0.23, 1, 0.32, 1] } },
+              motionMode
+            )}
+            className="tone-glass-floating absolute right-0 bottom-full left-0 z-[var(--tone-z-popover)] mb-2 overflow-hidden rounded-[var(--tone-radius-lg)] border"
           >
-            <div
-              data-tone-glass-host=""
-              data-tone-glass-surface="true"
-              data-tone-glass-overlay="true"
-              className="tone-glass-floating relative overflow-visible rounded-[var(--tone-radius-lg)] border"
-            >
-              <ToneGlassSurfaceProvider tier="floating">
-                <div className="tone-scrollbar relative z-10 max-h-56 overflow-y-auto rounded-[inherit] p-1.5">
-                  <div className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-                    {activeTrigger.kind === "slash"
-                      ? isZh
-                        ? "命令 (/)"
-                        : "Commands (/)"
-                      : isZh
-                        ? "引用 (@)"
-                        : "Mentions (@)"}
-                  </div>
+            <ToneGlassSurfaceProvider tier="floating">
+              <div className="tone-scrollbar relative z-10 max-h-56 overflow-y-auto rounded-[inherit] p-1.5">
+                <div className="px-2 py-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
                   {activeTrigger.kind === "slash"
-                    ? activeTrigger.items.map((cmd, idx) => {
-                        const active = idx === activeMenuIdx;
-                        return (
-                          <button
-                            key={cmd.id}
-                            type="button"
-                            data-slot="composer-option"
-                            role="option"
-                            tabIndex={-1}
-                            aria-selected={active}
-                            onMouseEnter={() => setActiveMenuIdx(idx)}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              commitTriggerSelection(idx);
-                            }}
-                            className={toneCn(
-                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
-                              active
-                                ? "tone-nav-item-active"
-                                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
-                            )}
-                          >
-                            <span className="flex min-w-0 items-center gap-2">
-                              {cmd.icon && (
-                                <span className="shrink-0 text-[var(--tone-ink-muted)]">
-                                  {cmd.icon}
-                                </span>
-                              )}
-                              <span
-                                style={{ fontFamily: "var(--tone-font-mono)" }}
-                                className="shrink-0 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]"
-                              >
-                                /{cmd.command}
-                              </span>
-                              <span className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-                                {cmd.description ?? cmd.label}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })
-                    : activeTrigger.items.map((m, idx) => {
-                        const active = idx === activeMenuIdx;
-                        return (
-                          <button
-                            key={m.id}
-                            type="button"
-                            data-slot="composer-option"
-                            role="option"
-                            tabIndex={-1}
-                            aria-selected={active}
-                            onMouseEnter={() => setActiveMenuIdx(idx)}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              commitTriggerSelection(idx);
-                            }}
-                            className={toneCn(
-                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
-                              active
-                                ? "tone-nav-item-active"
-                                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
-                            )}
-                          >
-                            <span className="flex min-w-0 items-center gap-2">
-                              {renderMentionKindIcon(m.kind)}
-                              <span
-                                style={{ fontFamily: "var(--tone-font-mono)" }}
-                                className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
-                              >
-                                {m.label}
-                              </span>
-                            </span>
-                            <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-                              {m.kind}
-                            </span>
-                          </button>
-                        );
-                      })}
+                    ? isZh
+                      ? "命令 (/)"
+                      : "Commands (/)"
+                    : isZh
+                      ? "引用 (@)"
+                      : "Mentions (@)"}
                 </div>
-              </ToneGlassSurfaceProvider>
-            </div>
+                {activeTrigger.kind === "slash"
+                  ? activeTrigger.items.map((cmd, idx) => {
+                      const active = idx === activeMenuIdx;
+                      return (
+                        <button
+                          key={cmd.id}
+                          type="button"
+                          data-slot="composer-option"
+                          role="option"
+                          tabIndex={-1}
+                          aria-selected={active}
+                          onMouseEnter={() => setActiveMenuIdx(idx)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            commitTriggerSelection(idx);
+                          }}
+                          className={toneCn(
+                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
+                            active
+                              ? "tone-nav-item-active"
+                              : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            {cmd.icon && (
+                              <span className="shrink-0 text-[var(--tone-ink-muted)]">
+                                {cmd.icon}
+                              </span>
+                            )}
+                            <span
+                              style={{ fontFamily: "var(--tone-font-mono)" }}
+                              className="shrink-0 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]"
+                            >
+                              /{cmd.command}
+                            </span>
+                            <span className="truncate text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                              {cmd.description ?? cmd.label}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })
+                  : activeTrigger.items.map((m, idx) => {
+                      const active = idx === activeMenuIdx;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          data-slot="composer-option"
+                          role="option"
+                          tabIndex={-1}
+                          aria-selected={active}
+                          onMouseEnter={() => setActiveMenuIdx(idx)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            commitTriggerSelection(idx);
+                          }}
+                          className={toneCn(
+                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
+                            active
+                              ? "tone-nav-item-active"
+                              : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            {renderMentionKindIcon(m.kind)}
+                            <span
+                              style={{ fontFamily: "var(--tone-font-mono)" }}
+                              className="truncate text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]"
+                            >
+                              {m.label}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                            {m.kind}
+                          </span>
+                        </button>
+                      );
+                    })}
+              </div>
+            </ToneGlassSurfaceProvider>
           </motion.div>
         )}
       </AnimatePresence>

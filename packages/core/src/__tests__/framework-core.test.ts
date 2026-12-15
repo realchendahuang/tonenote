@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import * as esbuild from "esbuild";
 import { describe, expect, it } from "vitest";
 import {
   auditBrandComplianceRules,
@@ -116,6 +117,21 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
   it("ensures every component contract part class is covered in compiled tone.css", () => {
     const toneCss = readFileSync(join(ROOT, "apps/web/public/packs/tone/tone.css"), "utf-8");
     expect(toneCss).toContain("@layer tone.tokens, tone.base, tone.components, tone.utilities;");
+    expect(toneCss).toMatch(/@layer\s+tone\.tokens\s*\{/);
+    expect(toneCss).toMatch(/:root\s*\{\s*color-scheme:\s*light;/);
+    expect(esbuild.transformSync(toneCss, { loader: "css" }).warnings).toEqual([]);
+
+    const toneMinCss = readFileSync(join(ROOT, "apps/web/public/packs/tone/tone.min.css"), "utf-8");
+    expect(esbuild.transformSync(toneMinCss, { loader: "css" }).warnings).toEqual([]);
+
+    const vueBase = JSON.parse(
+      readFileSync(join(ROOT, "apps/web/public/r/tone-vue/base.json"), "utf-8")
+    ) as { files: Array<{ path: string; content: string }> };
+    const vueToneCss = vueBase.files.find((f) => f.path === "styles/tone.css")?.content ?? "";
+    expect(vueToneCss).toMatch(/@layer\s+tone\.tokens\s*\{/);
+    expect(vueToneCss).toMatch(/:root\s*\{\s*color-scheme:\s*light;/);
+    expect(esbuild.transformSync(vueToneCss, { loader: "css" }).warnings).toEqual([]);
+
     const bundle = buildToneContractsBundle();
     expect(bundle.count).toBeGreaterThanOrEqual(30);
 

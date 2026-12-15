@@ -594,11 +594,11 @@
     background-image: var(--tone-glass-floating-fill);
     border-color: var(--tone-glass-floating-border);
     box-shadow: var(--tone-glass-floating-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 18px))
-      saturate(var(--tone-glass-floating-saturate, 170%)) brightness(var(--tone-glass-brightness))
+    -webkit-backdrop-filter: blur(var(--tone-glass-floating-blur, 24px))
+      saturate(var(--tone-glass-floating-saturate, 165%)) brightness(var(--tone-glass-brightness))
       contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-floating-blur, 18px))
-      saturate(var(--tone-glass-floating-saturate, 170%)) brightness(var(--tone-glass-brightness))
+    backdrop-filter: blur(var(--tone-glass-floating-blur, 24px))
+      saturate(var(--tone-glass-floating-saturate, 165%)) brightness(var(--tone-glass-brightness))
       contrast(var(--tone-glass-contrast));
   }
 

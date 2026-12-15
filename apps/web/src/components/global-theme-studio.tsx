@@ -1,4 +1,4 @@
-import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
+import { ToneGlassSurfaceProvider } from "@registry/systems/brands/tone/modules/glass";
 import {
   TONE_ENTER_TRANSITION,
   TONE_EXIT_TRANSITION,
@@ -414,7 +414,11 @@ export function GlobalThemeStudio({
   };
 
   const motionMode = useToneMotionMode();
-  const panelTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
+  const panelTransition = useToneMotionTransition({
+    ...TONE_SPRING_SNAPPY,
+    opacity: TONE_ENTER_TRANSITION,
+  });
+  const panelExitTransition = useToneMotionTransition(TONE_EXIT_TRANSITION);
   const resetEnterTransition = useToneMotionTransition(TONE_ENTER_TRANSITION);
   const resetExitTransition = useToneMotionTransition(TONE_EXIT_TRANSITION);
 
@@ -434,161 +438,165 @@ export function GlobalThemeStudio({
           ref={panelRef}
           role="dialog"
           aria-label={isZh ? "字体选择" : "Typography"}
+          data-tone-glass-host=""
+          data-tone-glass-surface="true"
           initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
+          exit={
+            motionMode === "normal"
+              ? { opacity: 0, y: -6, scale: 0.98, transition: panelExitTransition }
+              : { opacity: 0, transition: panelExitTransition }
+          }
           transition={panelTransition}
           style={anchoredStyle}
-          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[316px] origin-top sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[316px]"
+          className="tone-no-print tone-glass-floating fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[316px] origin-top flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[316px]"
         >
-          <ToneGlass
-            tier="floating"
-            rounded="xl"
-            className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
-          >
-            {/* Header · Clean Typography Title + Quiet Reset / Close */}
-            <div className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
-              <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
-                {isZh ? "字体" : "Typography"}
-              </span>
+          <ToneGlassSurfaceProvider tier="floating">
+            <div className="tone-scrollbar relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+              {/* Header · Clean Typography Title + Quiet Reset / Close */}
+              <div className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
+                <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
+                  {isZh ? "字体" : "Typography"}
+                </span>
 
-              <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
-                <AnimatePresence initial={false}>
-                  {isFontCustomized ? (
-                    <motion.button
-                      key="font-studio-reset"
+                <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
+                  <AnimatePresence initial={false}>
+                    {isFontCustomized ? (
+                      <motion.button
+                        key="font-studio-reset"
+                        type="button"
+                        initial={
+                          motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
+                        }
+                        animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
+                        exit={
+                          motionMode === "normal"
+                            ? { opacity: 0, scale: 0.82, transition: resetExitTransition }
+                            : { opacity: 0, transition: resetExitTransition }
+                        }
+                        onClick={() => {
+                          clearHoverPreview();
+                          updateThemeConfig({ font: DEFAULT_TONE_THEME_CONFIG.font });
+                        }}
+                        aria-label={isZh ? "恢复默认字体" : "Reset font"}
+                        title={isZh ? "恢复默认字体" : "Reset font"}
+                        className={iconBtnCls}
+                      >
+                        <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                      </motion.button>
+                    ) : null}
+                  </AnimatePresence>
+                  <button
+                    type="button"
+                    onClick={closeStudio}
+                    aria-label={isZh ? "关闭" : "Close"}
+                    className={iconBtnCls}
+                  >
+                    <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  </button>
+                </div>
+              </div>
+
+              {/* Single-Column Authentic Typeface Rows — One Font Per Row, Zero Redundant Subtitles */}
+              <div
+                onMouseLeave={() => previewThemeConfig(null)}
+                className="flex flex-col gap-1 px-2.5 pb-2.5"
+              >
+                {TONE_FONT_PRESETS.map((preset) => {
+                  const selected = themeConfig.font === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
                       type="button"
-                      initial={
-                        motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
-                      }
-                      animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
-                      exit={
-                        motionMode === "normal"
-                          ? { opacity: 0, scale: 0.82, transition: resetExitTransition }
-                          : { opacity: 0, transition: resetExitTransition }
-                      }
-                      onClick={() => {
-                        clearHoverPreview();
-                        updateThemeConfig({ font: DEFAULT_TONE_THEME_CONFIG.font });
+                      data-font-preset={preset.id}
+                      onClick={() => updateThemeConfig({ font: preset.id })}
+                      onMouseEnter={() => previewThemeConfig({ font: preset.id })}
+                      onFocus={() => previewThemeConfig({ font: preset.id })}
+                      onBlur={() => previewThemeConfig(null)}
+                      aria-pressed={selected}
+                      style={{
+                        fontFamily: preset.previewStack,
+                        fontFeatureSettings: "normal",
+                        letterSpacing: "0em",
                       }}
-                      aria-label={isZh ? "恢复默认字体" : "Reset font"}
-                      title={isZh ? "恢复默认字体" : "Reset font"}
-                      className={iconBtnCls}
+                      className={`tone-focus tone-pressable flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-12 ${
+                        selected
+                          ? "tone-nav-item-active"
+                          : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      }`}
                     >
-                      <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                    </motion.button>
-                  ) : null}
-                </AnimatePresence>
-                <button
-                  type="button"
-                  onClick={closeStudio}
-                  aria-label={isZh ? "关闭" : "Close"}
-                  className={iconBtnCls}
+                      <span className="min-w-0 truncate text-[15px] leading-snug font-medium text-[var(--tone-ink)]">
+                        {isZh ? preset.labelZh : preset.labelEn}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className={`text-[15px] leading-snug font-normal whitespace-nowrap ${
+                            selected
+                              ? "text-[var(--tone-ink-secondary)]"
+                              : "text-[var(--tone-ink-muted)]"
+                          }`}
+                        >
+                          {isZh ? "清风明月" : "Aa 清风"}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex size-4 shrink-0 items-center justify-center"
+                        >
+                          {selected ? (
+                            <Check
+                              className="size-4 text-[var(--tone-ink)]"
+                              strokeWidth={1.75}
+                              absoluteStrokeWidth
+                            />
+                          ) : null}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Footer · Direct Static Font Registry CLI Export */}
+              <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-2.5 py-2.5">
+                <ToneButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void handleCopy("font-cli")}
+                  title={
+                    isZh
+                      ? `复制 /r/tone/fonts-${themeConfig.font}.json 安装命令`
+                      : `Copy /r/tone/fonts-${themeConfig.font}.json CLI command`
+                  }
+                  className="w-full"
                 >
-                  <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                </button>
+                  <span aria-hidden="true" className="icon-swap">
+                    <Terminal
+                      className="size-3.5 text-[var(--tone-ink-muted)]"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType !== "font-cli"}
+                    />
+                    <Check
+                      className="size-3.5 text-[var(--tone-success)]"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copiedType === "font-cli"}
+                    />
+                  </span>
+                  <span>
+                    {copiedType === "font-cli"
+                      ? isZh
+                        ? "已复制"
+                        : "Copied"
+                      : isZh
+                        ? "复制字体 CLI"
+                        : "Copy Font CLI"}
+                  </span>
+                </ToneButton>
               </div>
             </div>
-
-            {/* Single-Column Authentic Typeface Rows — One Font Per Row, Zero Redundant Subtitles */}
-            <div
-              onMouseLeave={() => previewThemeConfig(null)}
-              className="flex flex-col gap-1 px-2.5 pb-2.5"
-            >
-              {TONE_FONT_PRESETS.map((preset) => {
-                const selected = themeConfig.font === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    data-font-preset={preset.id}
-                    onClick={() => updateThemeConfig({ font: preset.id })}
-                    onMouseEnter={() => previewThemeConfig({ font: preset.id })}
-                    onFocus={() => previewThemeConfig({ font: preset.id })}
-                    onBlur={() => previewThemeConfig(null)}
-                    aria-pressed={selected}
-                    style={{
-                      fontFamily: preset.previewStack,
-                      fontFeatureSettings: "normal",
-                      letterSpacing: "0em",
-                    }}
-                    className={`tone-focus tone-pressable flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-12 ${
-                      selected
-                        ? "tone-nav-item-active"
-                        : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                    }`}
-                  >
-                    <span className="min-w-0 truncate text-[15px] leading-snug font-medium text-[var(--tone-ink)]">
-                      {isZh ? preset.labelZh : preset.labelEn}
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className={`text-[15px] leading-snug font-normal whitespace-nowrap ${
-                          selected
-                            ? "text-[var(--tone-ink-secondary)]"
-                            : "text-[var(--tone-ink-muted)]"
-                        }`}
-                      >
-                        {isZh ? "清风明月" : "Aa 清风"}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex size-4 shrink-0 items-center justify-center"
-                      >
-                        {selected ? (
-                          <Check
-                            className="size-4 text-[var(--tone-ink)]"
-                            strokeWidth={1.75}
-                            absoluteStrokeWidth
-                          />
-                        ) : null}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Footer · Direct Static Font Registry CLI Export */}
-            <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-2.5 py-2.5">
-              <ToneButton
-                variant="secondary"
-                size="sm"
-                onClick={() => void handleCopy("font-cli")}
-                title={
-                  isZh
-                    ? `复制 /r/tone/fonts-${themeConfig.font}.json 安装命令`
-                    : `Copy /r/tone/fonts-${themeConfig.font}.json CLI command`
-                }
-                className="w-full"
-              >
-                <span aria-hidden="true" className="icon-swap">
-                  <Terminal
-                    className="size-3.5 text-[var(--tone-ink-muted)]"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={copiedType !== "font-cli"}
-                  />
-                  <Check
-                    className="size-3.5 text-[var(--tone-success)]"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={copiedType === "font-cli"}
-                  />
-                </span>
-                <span>
-                  {copiedType === "font-cli"
-                    ? isZh
-                      ? "已复制"
-                      : "Copied"
-                    : isZh
-                      ? "复制字体 CLI"
-                      : "Copy Font CLI"}
-                </span>
-              </ToneButton>
-            </div>
-          </ToneGlass>
+          </ToneGlassSurfaceProvider>
         </motion.div>
       ) : activePanel === "color" ? (
         <motion.div
@@ -596,330 +604,334 @@ export function GlobalThemeStudio({
           ref={panelRef}
           role="dialog"
           aria-label={isZh ? "配色与画布" : "Theme Studio"}
+          data-tone-glass-host=""
+          data-tone-glass-surface="true"
           initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
+          exit={
+            motionMode === "normal"
+              ? { opacity: 0, y: -6, scale: 0.98, transition: panelExitTransition }
+              : { opacity: 0, transition: panelExitTransition }
+          }
           transition={panelTransition}
           style={anchoredStyle}
-          className="tone-no-print fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[368px] origin-top sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[368px]"
+          className="tone-no-print tone-glass-floating fixed top-[calc(70px+var(--tone-safe-top))] right-[max(1rem,var(--tone-safe-right))] flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] w-[calc(100vw-32px)] max-w-[368px] origin-top flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] sm:right-[max(1.5rem,var(--tone-safe-right))] pointer-coarse:right-[max(0.75rem,var(--tone-safe-right))] pointer-coarse:w-[calc(100vw-24px)] pointer-coarse:max-w-[368px]"
         >
-          <ToneGlass
-            tier="floating"
-            rounded="xl"
-            className="tone-scrollbar flex max-h-[calc(100dvh-86px-var(--tone-safe-top)-var(--tone-safe-bottom))] flex-col overflow-y-auto overscroll-contain text-[var(--tone-ink)]"
-          >
-            {/* Header · Live Color Readout + Quiet Utility Icons */}
-            <div className="flex items-center justify-between gap-2 px-3.5 pt-3.5 pb-2.5 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
-              <div className="flex min-w-0 flex-1 items-center gap-2 pointer-coarse:gap-1.5">
-                <span
-                  className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] transition-colors duration-[var(--tone-dur-micro)] ring-inset"
-                  style={{ backgroundColor: displayVars["--tone-accent"] }}
-                />
-                <div className="flex max-w-full min-w-0 items-center gap-1">
-                  <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
-                    {displayPreset
-                      ? isZh
-                        ? displayPreset.labelZh
-                        : displayPreset.labelEn
-                      : isZh
-                        ? "自定义色"
-                        : "Custom"}
-                  </span>
-                  {collisionHint ? (
-                    <span
-                      title={collisionHint}
-                      aria-label={collisionHint}
-                      className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
-                    >
-                      <AlertTriangle className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          <ToneGlassSurfaceProvider tier="floating">
+            <div className="tone-scrollbar relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+              {/* Header · Live Color Readout + Quiet Utility Icons */}
+              <div className="flex items-center justify-between gap-2 px-3.5 pt-3.5 pb-2.5 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2 pointer-coarse:gap-1.5">
+                  <span
+                    className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)] transition-colors duration-[var(--tone-dur-micro)] ring-inset"
+                    style={{ backgroundColor: displayVars["--tone-accent"] }}
+                  />
+                  <div className="flex max-w-full min-w-0 items-center gap-1">
+                    <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
+                      {displayPreset
+                        ? isZh
+                          ? displayPreset.labelZh
+                          : displayPreset.labelEn
+                        : isZh
+                          ? "自定义色"
+                          : "Custom"}
                     </span>
-                  ) : null}
+                    {collisionHint ? (
+                      <span
+                        title={collisionHint}
+                        aria-label={collisionHint}
+                        className="inline-flex shrink-0 items-center text-[var(--tone-warning-ink)]"
+                      >
+                        <AlertTriangle className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
+                  <button
+                    type="button"
+                    onClick={handleRandomize}
+                    aria-label={isZh ? "随机换色 (R)" : "Randomize (R)"}
+                    title={isZh ? "随机换色 (快捷键 R)" : "Randomize (Press R)"}
+                    className={iconBtnCls}
+                  >
+                    <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy("link")}
+                    aria-label={isZh ? "复制分享链接" : "Copy shareable link"}
+                    title={isZh ? "复制当前配色分享链接" : "Copy shareable theme URL"}
+                    className={iconBtnCls}
+                  >
+                    <span aria-hidden="true" className="icon-swap">
+                      <Link2
+                        className="size-3.5"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copiedType !== "link"}
+                      />
+                      <Check
+                        className="size-3.5 text-[var(--tone-success)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copiedType === "link"}
+                      />
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isColorCustomized ? (
+                      <motion.button
+                        key="theme-studio-reset"
+                        type="button"
+                        initial={
+                          motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
+                        }
+                        animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
+                        exit={
+                          motionMode === "normal"
+                            ? { opacity: 0, scale: 0.82, transition: resetExitTransition }
+                            : { opacity: 0, transition: resetExitTransition }
+                        }
+                        onClick={() => {
+                          clearHoverPreview();
+                          updateThemeConfig({
+                            accent: DEFAULT_TONE_THEME_CONFIG.accent,
+                            canvas: DEFAULT_TONE_THEME_CONFIG.canvas,
+                          });
+                        }}
+                        aria-label={isZh ? "恢复默认配色" : "Reset"}
+                        title={isZh ? "恢复默认配色" : "Reset"}
+                        className={iconBtnCls}
+                      >
+                        <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                      </motion.button>
+                    ) : null}
+                  </AnimatePresence>
+                  <button
+                    type="button"
+                    onClick={closeStudio}
+                    aria-label={isZh ? "关闭" : "Close"}
+                    className={iconBtnCls}
+                  >
+                    <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  </button>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
-                <button
-                  type="button"
-                  onClick={handleRandomize}
-                  aria-label={isZh ? "随机换色 (R)" : "Randomize (R)"}
-                  title={isZh ? "随机换色 (快捷键 R)" : "Randomize (Press R)"}
-                  className={iconBtnCls}
-                >
-                  <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleCopy("link")}
-                  aria-label={isZh ? "复制分享链接" : "Copy shareable link"}
-                  title={isZh ? "复制当前配色分享链接" : "Copy shareable theme URL"}
-                  className={iconBtnCls}
-                >
-                  <span aria-hidden="true" className="icon-swap">
-                    <Link2
-                      className="size-3.5"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copiedType !== "link"}
-                    />
-                    <Check
-                      className="size-3.5 text-[var(--tone-success)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copiedType === "link"}
-                    />
+              {/* Section 1 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
+              <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
+                <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                  <span>{isZh ? "画布底色" : "Canvas"}</span>
+                  <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
+                    90%
                   </span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isColorCustomized ? (
-                    <motion.button
-                      key="theme-studio-reset"
-                      type="button"
-                      initial={
-                        motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
-                      }
-                      animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
-                      exit={
-                        motionMode === "normal"
-                          ? { opacity: 0, scale: 0.82, transition: resetExitTransition }
-                          : { opacity: 0, transition: resetExitTransition }
-                      }
-                      onClick={() => {
-                        clearHoverPreview();
-                        updateThemeConfig({
-                          accent: DEFAULT_TONE_THEME_CONFIG.accent,
-                          canvas: DEFAULT_TONE_THEME_CONFIG.canvas,
-                        });
-                      }}
-                      aria-label={isZh ? "恢复默认配色" : "Reset"}
-                      title={isZh ? "恢复默认配色" : "Reset"}
-                      className={iconBtnCls}
-                    >
-                      <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                    </motion.button>
-                  ) : null}
-                </AnimatePresence>
-                <button
-                  type="button"
-                  onClick={closeStudio}
-                  aria-label={isZh ? "关闭" : "Close"}
-                  className={iconBtnCls}
+                </div>
+                <div
+                  onMouseLeave={() => previewThemeConfig(null)}
+                  className="grid grid-cols-4 gap-1.5"
                 >
-                  <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                </button>
-              </div>
-            </div>
-
-            {/* Section 1 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
-            <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
-              <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                <span>{isZh ? "画布底色" : "Canvas"}</span>
-                <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                  90%
-                </span>
-              </div>
-              <div
-                onMouseLeave={() => previewThemeConfig(null)}
-                className="grid grid-cols-4 gap-1.5"
-              >
-                {TONE_CANVAS_PRESETS.map((canvas) => {
-                  const selected = themeConfig.canvas === canvas.id;
-                  return (
-                    <button
-                      key={canvas.id}
-                      type="button"
-                      onClick={() => updateThemeConfig({ canvas: canvas.id })}
-                      onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
-                      aria-pressed={selected}
-                      className={`tone-focus tone-pressable inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-1.5 text-[13px] font-medium pointer-coarse:h-11 ${
-                        selected
-                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
-                          : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                      }`}
-                    >
-                      <span
-                        style={{
-                          backgroundColor: isDark ? canvas.swatchDark : canvas.swatchLight,
-                        }}
-                        className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)]"
-                      />
-                      <span>{isZh ? canvas.labelZh : canvas.labelEn}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Section 2 · 1% Accent (Liquid Droplet Family Switcher + Fixed 3-Row G² Squircle Swatch Matrix) */}
-            <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
-              <ToneSegmentedControl<TonePaletteFamilyId>
-                ariaLabel={isZh ? "配色来源" : "Color systems"}
-                size="sm"
-                fullWidth
-                value={activeFamily.id}
-                onChange={setActiveFamilyId}
-                className="mb-2.5 [&_button]:px-1.5"
-                options={TONE_PALETTE_FAMILIES.map((family) => ({
-                  value: family.id,
-                  label: FAMILY_SHORT_LABELS[family.id],
-                }))}
-              />
-
-              <div
-                onMouseLeave={clearHoverPreview}
-                className="grid min-h-[104px] grid-cols-7 place-items-center content-start gap-y-2 py-0.5 pointer-coarse:min-h-[128px]"
-              >
-                {activeFamily.presets.map((preset) => {
-                  const tokens = isDark ? preset.calibrated.dark : preset.calibrated.light;
-                  const active = derivedTheme.presetId === preset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => {
-                        if (hoverTimerRef.current !== null) {
-                          window.clearTimeout(hoverTimerRef.current);
-                          hoverTimerRef.current = null;
-                        }
-                        setHoveredPreset(null);
-                        updateThemeConfig({ accent: preset.id });
-                      }}
-                      onMouseEnter={() => scheduleAccentPreview(preset)}
-                      onFocus={() => scheduleAccentPreview(preset)}
-                      aria-label={`${isZh ? preset.labelZh : preset.labelEn} ${tokens.accent}`}
-                      aria-pressed={active}
-                      title={`${isZh ? preset.labelZh : preset.labelEn} · ${tokens.accent.toUpperCase()}`}
-                      style={{ backgroundColor: tokens.accent }}
-                      className={`tone-focus relative flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-105 pointer-coarse:size-9 ${
-                        active
-                          ? "ring-[1.5px] ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
-                          : "ring-1 ring-[var(--tone-border-strong)] ring-inset"
-                      }`}
-                    >
-                      {active ? (
-                        <Check
-                          className="size-3.5"
-                          strokeWidth={2}
-                          absoluteStrokeWidth
-                          style={{ color: tokens.onAccent }}
+                  {TONE_CANVAS_PRESETS.map((canvas) => {
+                    const selected = themeConfig.canvas === canvas.id;
+                    return (
+                      <button
+                        key={canvas.id}
+                        type="button"
+                        onClick={() => updateThemeConfig({ canvas: canvas.id })}
+                        onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
+                        aria-pressed={selected}
+                        className={`tone-focus tone-pressable inline-flex h-8.5 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-1.5 text-[13px] font-medium pointer-coarse:h-11 ${
+                          selected
+                            ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
+                            : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        }`}
+                      >
+                        <span
+                          style={{
+                            backgroundColor: isDark ? canvas.swatchDark : canvas.swatchLight,
+                          }}
+                          className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)]"
                         />
-                      ) : null}
-                    </button>
-                  );
-                })}
+                        <span>{isZh ? canvas.labelZh : canvas.labelEn}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            {/* Section 3 · Unified Custom HEX + Contrast + Export Footer */}
-            <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-3.5 py-3">
-              {/* Integrated HEX + EyeDropper + Quiet Contrast Readout */}
-              <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] hover:border-[var(--tone-border-control)] pointer-coarse:h-11">
-                <label
-                  title={isZh ? "自定义 HEX" : "Custom HEX"}
-                  className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] ring-1 ring-[var(--tone-border-strong)] pointer-coarse:size-5"
-                >
-                  <input
-                    type="color"
-                    value={derivedTheme.accentHex}
-                    onChange={(e) => handleHexChange(e.target.value)}
-                    aria-label={isZh ? "取色器" : "Color picker"}
-                    className="absolute -inset-2 size-8 cursor-pointer border-0 bg-transparent p-0"
-                  />
-                </label>
-                <input
-                  type="text"
-                  value={customHex}
-                  onChange={(e) => handleHexChange(e.target.value)}
-                  spellCheck={false}
-                  aria-label="HEX"
-                  className="tone-input-focus w-full min-w-0 bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase outline-none sm:text-[13px]"
+              {/* Section 2 · 1% Accent (Liquid Droplet Family Switcher + Fixed 3-Row G² Squircle Swatch Matrix) */}
+              <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
+                <ToneSegmentedControl<TonePaletteFamilyId>
+                  ariaLabel={isZh ? "配色来源" : "Color systems"}
+                  size="sm"
+                  fullWidth
+                  value={activeFamily.id}
+                  onChange={setActiveFamilyId}
+                  className="mb-2.5 [&_button]:px-1.5"
+                  options={TONE_PALETTE_FAMILIES.map((family) => ({
+                    value: family.id,
+                    label: FAMILY_SHORT_LABELS[family.id],
+                  }))}
                 />
-                {hasEyeDropper ? (
-                  <button
-                    type="button"
-                    onClick={() => void handlePickEyeDropper()}
-                    aria-label={isZh ? "从屏幕取色" : "Screen eyedropper"}
-                    title={isZh ? "从屏幕任意位置取色" : "Pick any color from screen"}
-                    className="tone-focus inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)] pointer-coarse:size-9"
-                  >
-                    <Pipette className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  </button>
-                ) : null}
-                <span
-                  title={`WCAG 2.1 ${displayInkWcag.grade} ${displayInkWcag.formatted} · APCA-W3 Lc ${displayInkLc}`}
-                  className="tone-tabular shrink-0 border-l border-[var(--tone-border)] pl-2 font-mono text-[13px] text-[var(--tone-ink-muted)]"
+
+                <div
+                  onMouseLeave={clearHoverPreview}
+                  className="grid min-h-[104px] grid-cols-7 place-items-center content-start gap-y-2 py-0.5 pointer-coarse:min-h-[128px]"
                 >
-                  {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
-                </span>
+                  {activeFamily.presets.map((preset) => {
+                    const tokens = isDark ? preset.calibrated.dark : preset.calibrated.light;
+                    const active = derivedTheme.presetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => {
+                          if (hoverTimerRef.current !== null) {
+                            window.clearTimeout(hoverTimerRef.current);
+                            hoverTimerRef.current = null;
+                          }
+                          setHoveredPreset(null);
+                          updateThemeConfig({ accent: preset.id });
+                        }}
+                        onMouseEnter={() => scheduleAccentPreview(preset)}
+                        onFocus={() => scheduleAccentPreview(preset)}
+                        aria-label={`${isZh ? preset.labelZh : preset.labelEn} ${tokens.accent}`}
+                        aria-pressed={active}
+                        title={`${isZh ? preset.labelZh : preset.labelEn} · ${tokens.accent.toUpperCase()}`}
+                        style={{ backgroundColor: tokens.accent }}
+                        className={`tone-focus relative flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-105 pointer-coarse:size-9 ${
+                          active
+                            ? "ring-[1.5px] ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
+                            : "ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                        }`}
+                      >
+                        {active ? (
+                          <Check
+                            className="size-3.5"
+                            strokeWidth={2}
+                            absoluteStrokeWidth
+                            style={{ color: tokens.onAccent }}
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Clean 2-Column Export Actions */}
-              <div className="grid grid-cols-2 gap-1.5">
-                <ToneButton
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void handleCopy("css")}
-                  title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
-                  className="w-full"
-                >
-                  <span aria-hidden="true" className="icon-swap">
-                    <Copy
-                      className="size-3.5 text-[var(--tone-ink-muted)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copiedType !== "css"}
+              {/* Section 3 · Unified Custom HEX + Contrast + Export Footer */}
+              <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-3.5 py-3">
+                {/* Integrated HEX + EyeDropper + Quiet Contrast Readout */}
+                <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] hover:border-[var(--tone-border-control)] pointer-coarse:h-11">
+                  <label
+                    title={isZh ? "自定义 HEX" : "Custom HEX"}
+                    className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] ring-1 ring-[var(--tone-border-strong)] pointer-coarse:size-5"
+                  >
+                    <input
+                      type="color"
+                      value={derivedTheme.accentHex}
+                      onChange={(e) => handleHexChange(e.target.value)}
+                      aria-label={isZh ? "取色器" : "Color picker"}
+                      className="absolute -inset-2 size-8 cursor-pointer border-0 bg-transparent p-0"
                     />
-                    <Check
-                      className="size-3.5 text-[var(--tone-success)]"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copiedType === "css"}
-                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={customHex}
+                    onChange={(e) => handleHexChange(e.target.value)}
+                    spellCheck={false}
+                    aria-label="HEX"
+                    className="tone-input-focus w-full min-w-0 bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase outline-none sm:text-[13px]"
+                  />
+                  {hasEyeDropper ? (
+                    <button
+                      type="button"
+                      onClick={() => void handlePickEyeDropper()}
+                      aria-label={isZh ? "从屏幕取色" : "Screen eyedropper"}
+                      title={isZh ? "从屏幕任意位置取色" : "Pick any color from screen"}
+                      className="tone-focus inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)] pointer-coarse:size-9"
+                    >
+                      <Pipette className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    </button>
+                  ) : null}
+                  <span
+                    title={`WCAG 2.1 ${displayInkWcag.grade} ${displayInkWcag.formatted} · APCA-W3 Lc ${displayInkLc}`}
+                    className="tone-tabular shrink-0 border-l border-[var(--tone-border)] pl-2 font-mono text-[13px] text-[var(--tone-ink-muted)]"
+                  >
+                    {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
                   </span>
-                  <span>
-                    {copiedType === "css"
-                      ? isZh
-                        ? "已复制"
-                        : "Copied"
-                      : isZh
-                        ? "复制 CSS"
-                        : "Copy CSS"}
-                  </span>
-                </ToneButton>
+                </div>
 
-                <ToneButton
-                  variant="primary"
-                  size="sm"
-                  onClick={() => void handleCopy("cli")}
-                  title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
-                  className="w-full"
-                >
-                  <span aria-hidden="true" className="icon-swap">
-                    <Terminal
-                      className="size-3.5"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copiedType !== "cli"}
-                    />
-                    <Check
-                      className="size-3.5"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                      data-shown={copiedType === "cli"}
-                    />
-                  </span>
-                  <span>
-                    {copiedType === "cli"
-                      ? isZh
-                        ? "已复制"
-                        : "Copied"
-                      : isZh
-                        ? "复制 CLI"
-                        : "Copy CLI"}
-                  </span>
-                </ToneButton>
+                {/* Clean 2-Column Export Actions */}
+                <div className="grid grid-cols-2 gap-1.5">
+                  <ToneButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void handleCopy("css")}
+                    title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
+                    className="w-full"
+                  >
+                    <span aria-hidden="true" className="icon-swap">
+                      <Copy
+                        className="size-3.5 text-[var(--tone-ink-muted)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copiedType !== "css"}
+                      />
+                      <Check
+                        className="size-3.5 text-[var(--tone-success)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copiedType === "css"}
+                      />
+                    </span>
+                    <span>
+                      {copiedType === "css"
+                        ? isZh
+                          ? "已复制"
+                          : "Copied"
+                        : isZh
+                          ? "复制 CSS"
+                          : "Copy CSS"}
+                    </span>
+                  </ToneButton>
+
+                  <ToneButton
+                    variant="primary"
+                    size="sm"
+                    onClick={() => void handleCopy("cli")}
+                    title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
+                    className="w-full"
+                  >
+                    <span aria-hidden="true" className="icon-swap">
+                      <Terminal
+                        className="size-3.5"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copiedType !== "cli"}
+                      />
+                      <Check
+                        className="size-3.5"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                        data-shown={copiedType === "cli"}
+                      />
+                    </span>
+                    <span>
+                      {copiedType === "cli"
+                        ? isZh
+                          ? "已复制"
+                          : "Copied"
+                        : isZh
+                          ? "复制 CLI"
+                          : "Copy CLI"}
+                    </span>
+                  </ToneButton>
+                </div>
               </div>
             </div>
-          </ToneGlass>
+          </ToneGlassSurfaceProvider>
         </motion.div>
       ) : null}
     </AnimatePresence>

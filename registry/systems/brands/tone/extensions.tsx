@@ -5293,9 +5293,7 @@ export function useToneChartSync(syncId?: string): ToneChartSyncState {
 
   const entry = ctx.channels[channelKey];
   const resolvedIndex =
-    channelKey === DEFAULT_SYNC_CHANNEL && ctx.controlledIndex !== undefined
-      ? ctx.controlledIndex
-      : (entry?.index ?? (ctx.controlledIndex !== undefined ? ctx.controlledIndex : null));
+    ctx.controlledIndex !== undefined ? ctx.controlledIndex : (entry?.index ?? null);
 
   return {
     activeIndex: resolvedIndex,
@@ -5364,6 +5362,7 @@ function useToneChart<T extends ChartSeriesBase>(
   const setHoverIdx = React.useCallback(
     (next: React.SetStateAction<number | null>) => {
       const resolved = typeof next === "function" ? next(hoverIdxRef.current) : next;
+      hoverIdxRef.current = resolved;
       if (useSync) {
         sync.setActiveIndex(resolved, resolved !== null ? labels[resolved] : undefined);
       } else {
@@ -5544,7 +5543,7 @@ function ChartFrame({
   showLegend,
   showGrid,
   ariaLabel,
-  onPointerMove,
+  resolvePointerIndex,
   onPointClick,
   referenceLines,
   thresholdBands,
@@ -5561,7 +5560,9 @@ function ChartFrame({
   showLegend: boolean;
   showGrid: boolean;
   ariaLabel: string;
-  onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => void;
+  resolvePointerIndex: (
+    e: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>
+  ) => number | null;
   onPointClick?: (payload: ToneChartPointClickPayload) => void;
   referenceLines?: ReadonlyArray<ToneChartReferenceLine>;
   thresholdBands?: ReadonlyArray<ToneChartThresholdBand>;
@@ -5575,6 +5576,7 @@ function ChartFrame({
 }) {
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
+  const pointerDownRef = React.useRef(false);
   const lbl = c.hoverIdx !== null ? c.labels[c.hoverIdx] : undefined;
   const resolvedTipWidth = Math.min(tipWidth, Math.max(120, c.width - 16));
   const resolvedTipLeft = Math.max(
@@ -5592,9 +5594,57 @@ function ChartFrame({
       : "";
   const dot = c.bar ? "rounded-[2px]" : "rounded-full";
 
-  const handleActivatePoint = () => {
-    if (!onPointClick || c.hoverIdx === null) return;
-    onPointClick(buildPointClickPayload(c.hoverIdx, c.labels, c.visible));
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointerDownRef.current = true;
+    const idx = resolvePointerIndex(e);
+    if (idx !== null) {
+      c.setHoverIdx(idx);
+    }
+    if (e.pointerType === "touch") {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture errors in synthetic / non-active pointer environments
+      }
+    }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const idx = resolvePointerIndex(e);
+    if (e.pointerType === "touch") {
+      if (idx !== null) c.setHoverIdx(idx);
+      return;
+    }
+    c.setHoverIdx(idx);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointerDownRef.current = false;
+    if (e.pointerType === "touch") {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+    }
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
+    pointerDownRef.current = false;
+    if (e.pointerType === "touch") return;
+    c.setHoverIdx(null);
+  };
+
+  const handleActivatePoint = (e?: React.MouseEvent<SVGSVGElement>) => {
+    const idx = (e ? resolvePointerIndex(e) : null) ?? c.hoverIdx;
+    if (idx === null) return;
+    if (idx !== c.hoverIdx) {
+      c.setHoverIdx(idx);
+    }
+    if (!onPointClick) return;
+    onPointClick(buildPointClickPayload(idx, c.labels, c.visible));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
@@ -5605,6 +5655,14 @@ function ChartFrame({
       return;
     }
     c.onKeyDown(e);
+  };
+
+  const handleFocus = () => {
+    if (pointerDownRef.current) {
+      pointerDownRef.current = false;
+      return;
+    }
+    c.setHoverIdx((p) => (p === null && c.labels.length > 0 ? 0 : p));
   };
 
   return (
@@ -5635,15 +5693,21 @@ function ChartFrame({
           height={c.height}
           viewBox={`0 0 ${c.width} ${c.height}`}
           tabIndex={0}
-          className={`tone-focus block w-full overflow-visible rounded-[var(--tone-radius-md)] ${
+          className={`tone-focus block w-full touch-pan-y overflow-visible rounded-[var(--tone-radius-md)] outline-none ${
             onPointClick ? "cursor-pointer" : ""
           }`}
-          onPointerMove={onPointerMove}
-          onPointerLeave={() => c.setHoverIdx(null)}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onPointerLeave={handlePointerLeave}
           onClick={handleActivatePoint}
           onKeyDown={handleKeyDown}
-          onFocus={() => c.setHoverIdx((p) => (p === null && c.labels.length > 0 ? 0 : p))}
-          onBlur={() => c.setHoverIdx(null)}
+          onFocus={handleFocus}
+          onBlur={() => {
+            pointerDownRef.current = false;
+            c.setHoverIdx(null);
+          }}
           role="img"
           aria-label={ariaLabel}
         >
@@ -5793,28 +5857,30 @@ function ChartFrame({
                 width: resolvedTipWidth,
                 maxHeight: resolvedTipMaxH,
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-sm)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 flex flex-col overflow-hidden rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-sm)]"
             >
-              <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
-              <div className="space-y-1">
-                {c.visible.map((s) =>
-                  s.data[c.hoverIdx!] === undefined ? null : (
-                    <div key={s.id} className="flex items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
-                        <span
-                          className={`h-1.5 w-1.5 shrink-0 ${dot}`}
-                          style={{ backgroundColor: s.color }}
-                        />
-                        <span className="truncate">{s.label}</span>
-                      </span>
-                      <span className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]">
-                        {valueFormatter(s.data[c.hoverIdx!])}
-                      </span>
-                    </div>
-                  )
-                )}
+              <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
+                <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{lbl}</div>
+                <div className="space-y-1">
+                  {c.visible.map((s) =>
+                    s.data[c.hoverIdx!] === undefined ? null : (
+                      <div key={s.id} className="flex items-center justify-between gap-2">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
+                          <span
+                            className={`h-1.5 w-1.5 shrink-0 ${dot}`}
+                            style={{ backgroundColor: s.color }}
+                          />
+                          <span className="truncate">{s.label}</span>
+                        </span>
+                        <span className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]">
+                          {valueFormatter(s.data[c.hoverIdx!])}
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
+                {tooltipExtra?.(c.hoverIdx)}
               </div>
-              {tooltipExtra?.(c.hoverIdx)}
             </motion.div>
           )}
         </AnimatePresence>
@@ -5952,18 +6018,7 @@ export function ToneLineAreaChart({
     referenceLines,
     thresholdBands,
   });
-  const {
-    width,
-    hoverIdx,
-    setHoverIdx,
-    colored,
-    visible,
-    padTop,
-    padLeft,
-    plotW,
-    plotH,
-    valPos: getY,
-  } = chart;
+  const { width, hoverIdx, colored, visible, padTop, padLeft, plotW, plotH, valPos: getY } = chart;
   const xCount = Math.max(1, labels.length);
   const getX = (i: number) =>
     xCount <= 1 ? padLeft + plotW / 2 : padLeft + (i / (xCount - 1)) * plotW;
@@ -6023,17 +6078,16 @@ export function ToneLineAreaChart({
     );
   }
 
-  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  const resolvePointerIndex = (
+    e: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>
+  ): number | null => {
     const rect = e.currentTarget.getBoundingClientRect();
     const svgX = (e.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1);
     const relX = svgX - padLeft;
-    if (relX < -12 || relX > plotW + 12 || !labels.length) return setHoverIdx(null);
-    if (labels.length === 1 || !xDelaunay) {
-      setHoverIdx(0);
-      return;
-    }
+    if (relX < -12 || relX > plotW + 12 || !labels.length) return null;
+    if (labels.length === 1 || !xDelaunay) return 0;
     const nearest = xDelaunay.find(svgX, 0);
-    setHoverIdx(nearest >= 0 && nearest < labels.length ? nearest : null);
+    return nearest >= 0 && nearest < labels.length ? nearest : null;
   };
 
   return (
@@ -6043,7 +6097,7 @@ export function ToneLineAreaChart({
       showLegend={showLegend}
       showGrid={showGrid}
       ariaLabel={ariaLabel}
-      onPointerMove={onPointerMove}
+      resolvePointerIndex={resolvePointerIndex}
       onPointClick={onPointClick}
       referenceLines={referenceLines}
       thresholdBands={thresholdBands}
@@ -6083,7 +6137,8 @@ export function ToneLineAreaChart({
             x={getX(idx)}
             y={height - 6}
             textAnchor={idx === 0 ? "start" : idx === labels.length - 1 ? "end" : "middle"}
-            fill="var(--tone-ink-faint)"
+            fill={hoverIdx === idx ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
+            fontWeight={hoverIdx === idx ? 600 : 400}
             fontSize="12"
             className="tone-tabular"
           >
@@ -6141,8 +6196,8 @@ export function ToneLineAreaChart({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray={s.dashed ? "4 4" : undefined}
-                initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
-                animate={{ pathLength: 1 }}
+                initial={reduced ? { opacity: 1 } : s.dashed ? { opacity: 0 } : { pathLength: 0 }}
+                animate={s.dashed ? { opacity: 1 } : { pathLength: 1 }}
                 transition={
                   reduced
                     ? TONE_INSTANT_TRANSITION
@@ -6181,16 +6236,19 @@ export function ToneLineAreaChart({
             {visible.map((s, idx) => {
               const val = stackedBounds ? stackedBounds[idx]?.tops[hoverIdx] : s.data[hoverIdx];
               if (val === undefined) return null;
+              const cy = getY(val);
               return (
-                <circle
-                  key={s.id}
-                  cx={hoverX}
-                  cy={getY(val)}
-                  r={4}
-                  fill="var(--tone-bg-surface)"
-                  stroke={s.color}
-                  strokeWidth={2}
-                />
+                <g key={s.id}>
+                  <circle cx={hoverX} cy={cy} r={8.5} fill={s.color} fillOpacity={0.14} />
+                  <circle
+                    cx={hoverX}
+                    cy={cy}
+                    r={4.25}
+                    fill="var(--tone-bg-surface)"
+                    stroke={s.color}
+                    strokeWidth={2}
+                  />
+                </g>
               );
             })}
           </motion.g>
@@ -6564,7 +6622,7 @@ export interface ToneDonutChartProps {
   size?: number;
   thickness?: number;
   centerLabel?: string;
-  centerValue?: string;
+  centerValue?: React.ReactNode;
   valueFormatter?: (value: number) => string;
   showLegend?: boolean;
   emptyLabel?: string;
@@ -6676,10 +6734,21 @@ export function ToneDonutChart({
                 strokeDasharray={`${a.drawLen} ${circ}`}
                 initial={
                   reduced
-                    ? { strokeDashoffset: a.offset, opacity: 1, scale: 1 }
-                    : { strokeDashoffset: circ, opacity: 0.2, scale: 1 }
+                    ? {
+                        strokeDasharray: `${a.drawLen} ${circ}`,
+                        strokeDashoffset: a.offset,
+                        opacity: 1,
+                        scale: 1,
+                      }
+                    : {
+                        strokeDasharray: `${a.drawLen} ${circ}`,
+                        strokeDashoffset: circ,
+                        opacity: 0.2,
+                        scale: 1,
+                      }
                 }
                 animate={{
+                  strokeDasharray: `${a.drawLen} ${circ}`,
                   strokeDashoffset: a.offset,
                   opacity: hoveredId && !on ? 0.35 : 1,
                   scale: !reduced && on ? 1.02 : 1,
@@ -6690,18 +6759,25 @@ export function ToneDonutChart({
                     ? TONE_INSTANT_TRANSITION
                     : motionMode === "reduced"
                       ? {
+                          strokeDasharray: TONE_INSTANT_TRANSITION,
                           strokeDashoffset: TONE_INSTANT_TRANSITION,
                           scale: TONE_INSTANT_TRANSITION,
                           opacity: TONE_REDUCED_TRANSITION,
                         }
                       : {
+                          strokeDasharray: { duration: TONE_DURATIONS.spring, ease: TONE_EASE_OUT },
                           strokeDashoffset: TONE_SPRING_GENTLE,
                           scale: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
                           opacity: { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
                         }
                 }
-                onMouseEnter={() => setHoveredId(a.id)}
-                onMouseLeave={() => setHoveredId(null)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "touch") setHoveredId(a.id);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "touch") setHoveredId(null);
+                }}
+                onClick={() => setHoveredId((prev) => (prev === a.id ? null : a.id))}
                 className="cursor-pointer"
               />
             );
@@ -6979,7 +7055,7 @@ export function ToneBarChart({
     referenceLines,
     thresholdBands,
   });
-  const { width, hoverIdx, setHoverIdx, visible, padTop, padLeft, plotW, plotH, valPos } = chart;
+  const { width, hoverIdx, visible, padTop, padLeft, plotW, plotH, valPos } = chart;
 
   if (!labels.length || !series.some((s) => s.data.length > 0)) {
     return (
@@ -7025,17 +7101,16 @@ export function ToneBarChart({
       ? Math.max(8, Math.min(chartHeight - 88, padTop + hoverIdx * slotSize))
       : 10;
 
-  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  const resolvePointerIndex = (
+    e: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>
+  ): number | null => {
     const rect = e.currentTarget.getBoundingClientRect();
     const pos = isHoriz
       ? (e.clientY - rect.top) * (rect.height > 0 ? chartHeight / rect.height : 1) - padTop
       : (e.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1) - padLeft;
     const limit = isHoriz ? plotH : plotW;
-    setHoverIdx(
-      pos < 0 || pos > limit
-        ? null
-        : Math.max(0, Math.min(labels.length - 1, Math.floor(pos / slotSize)))
-    );
+    if (pos < -12 || pos > limit + 12 || !labels.length) return null;
+    return Math.max(0, Math.min(labels.length - 1, Math.floor(Math.max(0, pos) / slotSize)));
   };
 
   return (
@@ -7045,7 +7120,7 @@ export function ToneBarChart({
       showLegend={showLegend}
       showGrid={showGrid}
       ariaLabel={ariaLabel}
-      onPointerMove={onPointerMove}
+      resolvePointerIndex={resolvePointerIndex}
       onPointClick={onPointClick}
       referenceLines={referenceLines}
       thresholdBands={thresholdBands}
@@ -7125,6 +7200,7 @@ export function ToneBarChart({
                   y={isHoriz ? slotStart + slotSize / 2 + 3.5 : chartHeight - 6}
                   textAnchor={isHoriz ? "end" : "middle"}
                   fill={hoverIdx === cIdx ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
+                  fontWeight={hoverIdx === cIdx ? 600 : 400}
                   fontSize="12"
                   className="tone-tabular"
                 >
@@ -7246,6 +7322,7 @@ export function ToneBarChart({
                 y={isHoriz ? slotStart + slotSize / 2 + 3.5 : chartHeight - 6}
                 textAnchor={isHoriz ? "end" : "middle"}
                 fill={hoverIdx === cIdx ? "var(--tone-ink)" : "var(--tone-ink-faint)"}
+                fontWeight={hoverIdx === cIdx ? 600 : 400}
                 fontSize="12"
                 className="tone-tabular"
               >
@@ -7742,6 +7819,7 @@ export function ToneComboChart({
   const setHoverIdx = React.useCallback(
     (next: React.SetStateAction<number | null>) => {
       const resolved = typeof next === "function" ? next(hoverIdxRef.current) : next;
+      hoverIdxRef.current = resolved;
       if (useSync) {
         sync.setActiveIndex(resolved, resolved !== null ? labels[resolved] : undefined);
       } else {
@@ -7750,6 +7828,7 @@ export function ToneComboChart({
     },
     [useSync, sync, labels]
   );
+  const comboPointerDownRef = React.useRef(false);
 
   const totalSeriesCount = barSeries.length + lineSeries.length;
   const coloredBars = barSeries.map((s, idx) => ({
@@ -7845,16 +7924,62 @@ export function ToneComboChart({
   const barGroupSpan = stackedBars ? barW : barW * barCount + barGap * (barCount - 1);
   const labelStep = Math.max(1, Math.ceil(labels.length / Math.max(3, Math.floor(plotW / 64))));
 
-  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  const resolveComboPointerIndex = (
+    e: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>
+  ): number | null => {
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1) - padLeft;
-    if (relX < 0 || relX > plotW) return setHoverIdx(null);
-    setHoverIdx(Math.max(0, Math.min(labels.length - 1, Math.floor(relX / slotW))));
+    if (relX < -12 || relX > plotW + 12 || !labels.length) return null;
+    return Math.max(0, Math.min(labels.length - 1, Math.floor(Math.max(0, relX) / slotW)));
   };
 
-  const handleActivatePoint = () => {
-    if (!onPointClick || hoverIdx === null) return;
-    onPointClick(buildPointClickPayload(hoverIdx, labels, [...visibleBars, ...visibleLines]));
+  const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    comboPointerDownRef.current = true;
+    const idx = resolveComboPointerIndex(e);
+    if (idx !== null) setHoverIdx(idx);
+    if (e.pointerType === "touch") {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture errors
+      }
+    }
+  };
+
+  const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const idx = resolveComboPointerIndex(e);
+    if (e.pointerType === "touch") {
+      if (idx !== null) setHoverIdx(idx);
+      return;
+    }
+    setHoverIdx(idx);
+  };
+
+  const onPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    comboPointerDownRef.current = false;
+    if (e.pointerType === "touch") {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+    }
+  };
+
+  const onPointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
+    comboPointerDownRef.current = false;
+    if (e.pointerType === "touch") return;
+    setHoverIdx(null);
+  };
+
+  const handleActivatePoint = (e?: React.MouseEvent<SVGSVGElement>) => {
+    const idx = (e ? resolveComboPointerIndex(e) : null) ?? hoverIdx;
+    if (idx === null) return;
+    if (idx !== hoverIdx) setHoverIdx(idx);
+    if (!onPointClick) return;
+    onPointClick(buildPointClickPayload(idx, labels, [...visibleBars, ...visibleLines]));
   };
 
   const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
@@ -7946,15 +8071,27 @@ export function ToneComboChart({
           height={height}
           viewBox={`0 0 ${width} ${height}`}
           tabIndex={0}
-          className={`tone-focus block w-full overflow-visible rounded-[var(--tone-radius-md)] ${
+          className={`tone-focus block w-full touch-pan-y overflow-visible rounded-[var(--tone-radius-md)] outline-none ${
             onPointClick ? "cursor-pointer" : ""
           }`}
+          onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerLeave={() => setHoverIdx(null)}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onPointerLeave={onPointerLeave}
           onClick={handleActivatePoint}
           onKeyDown={onKeyDown}
-          onFocus={() => setHoverIdx((p) => (p === null && labels.length > 0 ? 0 : p))}
-          onBlur={() => setHoverIdx(null)}
+          onFocus={() => {
+            if (comboPointerDownRef.current) {
+              comboPointerDownRef.current = false;
+              return;
+            }
+            setHoverIdx((p) => (p === null && labels.length > 0 ? 0 : p));
+          }}
+          onBlur={() => {
+            comboPointerDownRef.current = false;
+            setHoverIdx(null);
+          }}
           role="img"
           aria-label={ariaLabel}
         >
@@ -8325,42 +8462,44 @@ export function ToneComboChart({
                 width: comboTipWidth,
                 maxHeight: Math.max(72, height - 16),
               }}
-              className="tone-glass-floating pointer-events-none absolute z-20 overflow-y-auto rounded-[var(--tone-radius-md)] border p-2.5 text-[length:var(--tone-text-sm)]"
+              className="tone-glass-floating pointer-events-none absolute z-20 flex flex-col overflow-hidden rounded-[var(--tone-radius-md)] border text-[length:var(--tone-text-sm)]"
             >
-              <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>
-              <div className="space-y-1">
-                {visibleBars.map((s) =>
-                  s.data[hoverIdx] === undefined ? null : (
-                    <div key={s.id} className="flex items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-[2px]"
-                          style={{ backgroundColor: s.color }}
-                        />
-                        <span className="truncate">{s.label}</span>
-                      </span>
-                      <span className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]">
-                        {leftValueFormatter(s.data[hoverIdx])}
-                      </span>
-                    </div>
-                  )
-                )}
-                {visibleLines.map((s) =>
-                  s.data[hoverIdx] === undefined ? null : (
-                    <div key={s.id} className="flex items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: s.color }}
-                        />
-                        <span className="truncate">{s.label}</span>
-                      </span>
-                      <span className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]">
-                        {rightValueFormatter(s.data[hoverIdx])}
-                      </span>
-                    </div>
-                  )
-                )}
+              <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
+                <div className="mb-1.5 font-medium text-[var(--tone-ink-muted)]">{hoverLbl}</div>
+                <div className="space-y-1">
+                  {visibleBars.map((s) =>
+                    s.data[hoverIdx] === undefined ? null : (
+                      <div key={s.id} className="flex items-center justify-between gap-2">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-[2px]"
+                            style={{ backgroundColor: s.color }}
+                          />
+                          <span className="truncate">{s.label}</span>
+                        </span>
+                        <span className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]">
+                          {leftValueFormatter(s.data[hoverIdx])}
+                        </span>
+                      </div>
+                    )
+                  )}
+                  {visibleLines.map((s) =>
+                    s.data[hoverIdx] === undefined ? null : (
+                      <div key={s.id} className="flex items-center justify-between gap-2">
+                        <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--tone-ink-secondary)]">
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: s.color }}
+                          />
+                          <span className="truncate">{s.label}</span>
+                        </span>
+                        <span className="tone-tabular shrink-0 font-semibold text-[var(--tone-ink)]">
+                          {rightValueFormatter(s.data[hoverIdx])}
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
               </div>
             </motion.div>
           )}
@@ -12631,7 +12770,13 @@ export function ToneChatThread({
                     transition: { duration: TONE_DURATIONS.pageExit, ease: TONE_EASE_OUT },
                   }
             }
-            transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+            transition={resolveToneTransition(
+              {
+                ...TONE_SPRING_SNAPPY,
+                opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+              },
+              motionMode
+            )}
             className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center px-4"
           >
             <ToneGlass
@@ -17242,7 +17387,13 @@ export function ToneDynamicPill({
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const pillSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
-  const pillMorphTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
+  const pillMorphTransition = resolveToneTransition(
+    {
+      ...TONE_SPRING_GENTLE,
+      opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    },
+    mode
+  );
   const pillExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
   const pillProgressTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
@@ -17790,7 +17941,13 @@ export function ToneSelectionToolbar({
   const isZh = activeLocale === "zh";
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
-  const toolbarSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
+  const toolbarSnappyTransition = resolveToneTransition(
+    {
+      ...TONE_SPRING_SNAPPY,
+      opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    },
+    mode
+  );
   const toolbarExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
   const toolbarInnerExitTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },

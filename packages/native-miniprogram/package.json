@@ -1,0 +1,39 @@
+{
+  "name": "@tone-ui/miniprogram-genui",
+  "version": "1.1.0",
+  "description": "Zero-dependency WeChat Mini Program Generative UI runtime, 58-component Tone UI catalog, Canvas 2D chart suite, and recursive WXML/WXSS renderer (TN-BRAND-111).",
+  "license": "MIT",
+  "files": [
+    "src/",
+    "components/",
+    "styles/",
+    "README.md"
+  ],
+  "type": "commonjs",
+  "sideEffects": false,
+  "main": "./src/index.js",
+  "module": "./src/index.mjs",
+  "exports": {
+    ".": {
+      "import": "./src/index.mjs",
+      "require": "./src/index.js"
+    },
+    "./engine": {
+      "import": "./src/engine.mjs",
+      "require": "./src/engine.js"
+    },
+    "./catalog": {
+      "import": "./src/catalog.mjs",
+      "require": "./src/catalog.js"
+    },
+    "./charts": {
+      "import": "./src/charts-canvas.mjs",
+      "require": "./src/charts-canvas.js"
+    }
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "miniprogram": "."
+}

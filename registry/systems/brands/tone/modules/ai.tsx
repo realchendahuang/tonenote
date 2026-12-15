@@ -3316,7 +3316,13 @@ export function ToneChatThread({
                     transition: { duration: TONE_DURATIONS.pageExit, ease: TONE_EASE_OUT },
                   }
             }
-            transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+            transition={resolveToneTransition(
+              {
+                ...TONE_SPRING_SNAPPY,
+                opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+              },
+              motionMode
+            )}
             className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 flex justify-center px-4"
           >
             <ToneGlass

@@ -155,7 +155,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         <motion.div
           animate={{ backgroundColor: surfaceBg }}
           transition={colorTx}
-          className="flex min-h-[176px] flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:min-h-[340px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
+          className="flex min-h-[168px] flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:min-h-[340px] sm:p-10 lg:min-h-[380px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
         >
           <span className="tone-display-heading tone-tabular text-[52px] leading-none text-[var(--tone-ink)] sm:text-[84px]">
             90%
@@ -189,7 +189,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         <motion.div
           animate={{ backgroundColor: primaryBg }}
           transition={colorTx}
-          className="flex min-h-[58px] flex-row items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] px-5 py-3 text-[var(--tone-ink-on-primary)] sm:min-h-[340px] sm:flex-col sm:items-start sm:justify-between sm:p-6"
+          className="flex min-h-[58px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] px-5 py-3 text-[var(--tone-ink-on-primary)] sm:min-h-[340px] sm:flex-col sm:items-start sm:justify-between sm:p-6 lg:min-h-[380px]"
         >
           <span className="tone-tabular font-display text-[22px] leading-none font-semibold sm:text-[30px]">
             9%
@@ -199,7 +199,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         <motion.div
           animate={{ backgroundColor: accentBg }}
           transition={colorTx}
-          className="flex min-h-[54px] flex-row items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent)] px-5 py-3 text-[var(--tone-ink-on-accent)] sm:min-h-[340px] sm:flex-col sm:items-center sm:justify-between sm:px-2 sm:py-6"
+          className="flex min-h-[54px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] px-5 py-3 text-[var(--tone-ink-on-accent)] sm:min-h-[340px] sm:flex-col sm:items-center sm:justify-between sm:px-2 sm:py-6 lg:min-h-[380px]"
         >
           <span className="tone-tabular font-display text-[18px] leading-none font-semibold">
             1%
@@ -421,24 +421,24 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                 letterSpacing: `${trackingEm.toFixed(4)}em`,
               }}
               className={`tone-display-heading relative leading-[1.08] whitespace-nowrap text-[var(--tone-ink)] ${
-                isZh ? "text-[clamp(26px,6.8vw,84px)]" : "text-[clamp(20px,5.5vw,84px)]"
+                isZh ? "text-[clamp(22px,5.4vw,80px)]" : "text-[clamp(20px,5.2vw,80px)]"
               }`}
             >
               {isZh ? (
                 <>
                   <span>永和九年</span>
-                  <span className="mx-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2 text-[var(--tone-accent-ink)]">
+                  <span className="mx-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1.5 text-[var(--tone-accent-ink)] sm:mx-2.5 sm:px-2">
                     ——
                   </span>
-                  <span>1.0</span>
+                  <span>Tone 1.0</span>
                 </>
               ) : (
                 <>
-                  <span>Hamburgefonstiv</span>
+                  <span>Tone Type</span>
                   <span className="mx-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1.5 text-[var(--tone-accent-ink)] sm:mx-2.5 sm:px-2">
                     —
                   </span>
-                  <span>1.0</span>
+                  <span>永和 1.0</span>
                 </>
               )}
             </div>
@@ -478,9 +478,9 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                       fontFeatureSettings: "normal",
                       fontVariationSettings: `"wght" ${tier.weight}`,
                     }}
-                    className={`tone-tabular text-[26px] tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[34px] ${tier.cls}`}
+                    className={`tone-tabular text-[24px] tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[34px] ${tier.cls}`}
                   >
-                    {isZh ? "永" : "Aa"}
+                    {isZh ? "永 Aa" : "Aa 永"}
                   </span>
                   <span
                     className={`font-mono text-[13px] transition-colors duration-[var(--tone-dur-micro)] ${
@@ -582,9 +582,9 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   const [isGliding, setIsGliding] = React.useState(false);
   const [dragOffset, setDragOffset] = React.useState<{ x: number; y: number }>(() => {
     if (reduced) {
-      return beat === 1 ? { x: 148, y: 0 } : beat === 2 ? { x: -148, y: 0 } : { x: 0, y: 0 };
+      return { x: 0, y: 0 };
     }
-    return direction > 0 ? { x: -210, y: -14 } : { x: 210, y: 12 };
+    return direction > 0 ? { x: -36, y: -6 } : { x: 36, y: 6 };
   });
 
   const entryTimerRef = React.useRef<number | null>(null);
@@ -708,8 +708,9 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
     }
     if (!state.moved) return;
     const stageRect = stageRef.current?.getBoundingClientRect();
-    const maxX = stageRect ? Math.max(56, stageRect.width * 0.34) : 220;
-    const maxY = stageRect ? Math.max(44, stageRect.height * 0.28) : 96;
+    const lensRect = e.currentTarget.getBoundingClientRect();
+    const maxX = stageRect ? Math.max(12, (stageRect.width - lensRect.width) / 2 - 8) : 180;
+    const maxY = stageRect ? Math.max(16, (stageRect.height - lensRect.height) / 2 - 8) : 84;
     const nextX = Math.max(-maxX, Math.min(maxX, state.baseX + dx));
     const nextY = Math.max(-maxY, Math.min(maxY, state.baseY + dy));
     setDragOffset({ x: nextX, y: nextY });
@@ -751,16 +752,16 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
           aria-hidden="true"
           animate={reduced ? undefined : { x: -dragOffset.x * 0.14, y: -dragOffset.y * 0.1 }}
           transition={orbGlideTx}
-          className="pointer-events-none absolute -inset-x-4 -inset-y-4 grid grid-cols-[0.38fr_1.24fr_0.38fr] sm:-inset-x-10 sm:-inset-y-6 sm:grid-cols-[1.05fr_0.9fr_1.05fr]"
+          className="pointer-events-none absolute inset-0 grid grid-cols-[0.62fr_1fr_0.62fr] sm:-inset-x-10 sm:-inset-y-6 sm:grid-cols-[1.05fr_0.9fr_1.05fr]"
         >
-          <div className="relative flex flex-col justify-between bg-[var(--tone-primary)] p-5 text-[var(--tone-ink-on-primary)] sm:p-14">
-            <span className="tone-display-heading tone-tabular text-[44px] leading-none sm:text-[136px]">
+          <div className="relative flex flex-col justify-between bg-[var(--tone-primary)] p-4 text-[var(--tone-ink-on-primary)] sm:p-14">
+            <span className="tone-display-heading tone-tabular text-[30px] leading-none sm:text-[136px]">
               01
             </span>
-            <div className="flex items-end justify-between gap-4">
-              <div className="flex flex-col gap-2">
-                <div className="h-2.5 w-14 rounded-full bg-[var(--tone-accent)] sm:h-3 sm:w-36" />
-                <div className="h-2.5 w-10 rounded-full bg-[var(--tone-ink-on-primary)] opacity-45 sm:h-3 sm:w-24" />
+            <div className="flex items-end justify-between gap-2 sm:gap-4">
+              <div className="flex flex-col gap-1.5 sm:gap-2">
+                <div className="h-2 w-10 rounded-full bg-[var(--tone-accent)] sm:h-3 sm:w-36" />
+                <div className="h-2 w-7 rounded-full bg-[var(--tone-ink-on-primary)] opacity-45 sm:h-3 sm:w-24" />
               </div>
               <div className="hidden size-24 rounded-full border-2 border-[var(--tone-accent)] sm:block sm:size-32" />
             </div>
@@ -783,17 +784,17 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 />
               ))}
             </div>
-            <div className="relative z-10 flex size-36 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-accent)] shadow-[var(--tone-shadow-lg)] sm:size-64">
-              <span className="tone-display-heading tone-tabular text-[56px] leading-none text-[var(--tone-ink-on-accent)] sm:text-[108px]">
+            <div className="relative z-10 flex size-28 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-accent)] shadow-[var(--tone-shadow-lg)] sm:size-64">
+              <span className="tone-display-heading tone-tabular text-[40px] leading-none text-[var(--tone-ink-on-accent)] sm:text-[108px]">
                 135°
               </span>
             </div>
           </div>
 
-          <div className="tone-precision-grid relative flex flex-col justify-between bg-[var(--tone-bg-surface)] p-5 sm:p-14">
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
-              <span className="size-6 rounded-full bg-[var(--tone-accent)] sm:size-16" />
-              <span className="size-6 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] sm:size-16 sm:rounded-[var(--tone-radius-xl)]" />
+          <div className="tone-precision-grid relative flex flex-col justify-between bg-[var(--tone-bg-surface)] p-4 sm:p-14">
+            <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+              <span className="size-4 rounded-full bg-[var(--tone-accent)] sm:size-16" />
+              <span className="size-4 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] sm:size-16 sm:rounded-[var(--tone-radius-xl)]" />
             </div>
             <div className="flex items-end justify-between gap-2 sm:gap-4">
               <div className="hidden grid-cols-3 gap-2 sm:grid">
@@ -801,7 +802,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 <span className="h-24 w-4 rounded-full bg-[var(--tone-accent)]" />
                 <span className="h-24 w-4 rounded-full bg-[var(--tone-border-strong)]" />
               </div>
-              <span className="tone-display-heading tone-tabular ml-auto text-[44px] leading-none text-[var(--tone-ink)] sm:text-[136px]">
+              <span className="tone-display-heading tone-tabular ml-auto text-[30px] leading-none text-[var(--tone-ink)] sm:text-[136px]">
                 03
               </span>
             </div>

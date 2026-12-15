@@ -39,7 +39,7 @@ export function AboutPage() {
         },
         {
           k: isZh ? "字体" : "Typography",
-          v: "Instrument · Inter · MiSans VF",
+          v: "Inter · MiSans / HarmonyOS / OPPO",
         },
       ],
     },
@@ -92,6 +92,11 @@ export function AboutPage() {
       label: isZh ? "GitHub 源码" : "GitHub",
       path: "realchendahuang/tonenote",
       href: "https://github.com/realchendahuang/tonenote",
+    },
+    {
+      label: isZh ? "博客主页" : "Blog",
+      path: "chendahuang.com",
+      href: "https://chendahuang.com",
     },
   ] as const;
 

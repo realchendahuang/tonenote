@@ -58,6 +58,7 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
       "r/tone/json-render.json",
       "r/tone/catalog.json",
       "r/tone/a2ui-catalog.json",
+      "r/tone/openui-library.json",
       "r/tone/audit-rules.json",
       "r/tone/theme.json",
       "r/tone/themes/obsidian.json",
@@ -101,6 +102,25 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     const zipBytes = readFileSync(join(PUBLIC_DIR, "packs/tone/bundle.zip"));
     expect(zipBytes[0]).toBe(0x50);
     expect(zipBytes[1]).toBe(0x4b);
+
+    // Pure-static OpenUI library & 58-component GenUI catalog endpoints stay synced
+    const openuiManifest = JSON.parse(
+      readFileSync(join(PUBLIC_DIR, "r/tone/openui-library.json"), "utf-8")
+    ) as {
+      id: string;
+      componentCount: number;
+      componentGroups: Array<{ name: string; components: string[] }>;
+      components: Record<string, unknown>;
+    };
+    expect(openuiManifest.id).toBe("tone-ui");
+    expect(openuiManifest.componentCount).toBe(58);
+    expect(Object.keys(openuiManifest.components)).toHaveLength(58);
+    expect(openuiManifest.componentGroups.length).toBe(8);
+
+    const compiledCatalog = JSON.parse(
+      readFileSync(join(PUBLIC_DIR, "r/tone/catalog.json"), "utf-8")
+    ) as { componentCount: number; version: string };
+    expect(compiledCatalog.componentCount).toBe(58);
 
     // All RFC 2119 rules in audit-rules.json stay synced with TONE_AUDIT_RULES_CATALOG (23 rules)
     const auditRules = JSON.parse(

@@ -1,0 +1,39 @@
+{
+  "name": "@tone-ui/example-openui-tone-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official-spec OpenUI design-system integration template for Tone UI (TN-BRAND-111): 58 React components, 37+ Vue SFCs, zero-prompt-change OpenUI migration, and zero-dependency AG-UI streaming.",
+  "type": "module",
+  "scripts": {
+    "generate": "openui generate src/library.ts --spec --out src/generated/spec.json",
+    "dev": "pnpm run generate && vite",
+    "build": "pnpm run generate && vite build"
+  },
+  "dependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependencies": {
+    "@openuidev/react-lang": ">=1.0.0",
+    "@openuidev/vue-lang": ">=1.0.0",
+    "@tone-ui/json-render": ">=1.0.0",
+    "react": "^19.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@openuidev/react-lang": {
+      "optional": true
+    },
+    "@openuidev/vue-lang": {
+      "optional": true
+    },
+    "@tone-ui/json-render": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}

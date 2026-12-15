@@ -237,7 +237,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
   return (
     <div className="w-full">
-      <div className="relative h-[400px] w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-card)] sm:h-[480px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
+      <div className="relative h-[400px] w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-card)] sm:h-[480px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         {/* Live Full-Bleed Architectural Backdrop (Directly Refracted Behind Pill & Liquid Dock) */}
         <AnimatePresence initial={false} custom={viewState.dir}>
           <motion.div
@@ -284,22 +284,22 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
             )}
 
             {viewState.id === "explore" && (
-              <div className="relative grid h-full w-full grid-cols-1 bg-[var(--tone-bg-surface)] sm:grid-cols-[0.42fr_0.58fr]">
-                <div className="flex flex-col justify-between bg-[var(--tone-accent)] px-6 pt-18 pb-6 text-[var(--tone-ink-on-accent)] sm:p-12">
-                  <span className="tone-display-heading tone-tabular text-[68px] leading-none sm:text-[132px]">
+              <div className="relative grid h-full w-full grid-cols-1 grid-rows-[auto_1fr] bg-[var(--tone-bg-surface)] sm:grid-cols-[0.42fr_0.58fr] sm:grid-rows-none">
+                <div className="flex flex-row items-center justify-between gap-4 bg-[var(--tone-accent)] px-5 pt-16 pb-3.5 text-[var(--tone-ink-on-accent)] sm:flex-col sm:items-stretch sm:p-12">
+                  <span className="tone-display-heading tone-tabular text-[44px] leading-none sm:text-[132px]">
                     02
                   </span>
-                  <div className="h-14 w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] opacity-85 sm:h-20" />
+                  <div className="h-8 w-28 rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] opacity-85 sm:h-20 sm:w-full sm:rounded-[var(--tone-radius-xl)]" />
                 </div>
-                <div className="tone-precision-grid flex flex-col justify-between bg-[var(--tone-bg-subtle)] p-6 sm:p-12">
-                  <div className="grid grid-cols-3 gap-2.5 sm:gap-3 sm:pt-10">
-                    <div className="h-20 rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] sm:h-28" />
-                    <div className="h-20 rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] sm:h-28" />
-                    <div className="h-20 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] sm:h-28" />
+                <div className="tone-precision-grid flex flex-col justify-between gap-2.5 bg-[var(--tone-bg-subtle)] p-4 sm:gap-0 sm:p-12">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 sm:pt-10">
+                    <div className="h-14 rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
+                    <div className="h-14 rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
+                    <div className="h-14 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] sm:h-28 sm:rounded-[var(--tone-radius-xl)]" />
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5 pb-14 sm:gap-3">
-                    <div className="h-16 rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent-soft)] sm:h-24" />
-                    <div className="h-16 rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] sm:h-24" />
+                  <div className="grid grid-cols-2 gap-2 pb-16 sm:gap-3 sm:pb-14">
+                    <div className="h-12 rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent-soft)] sm:h-24 sm:rounded-[var(--tone-radius-xl)]" />
+                    <div className="h-12 rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] sm:h-24 sm:rounded-[var(--tone-radius-xl)]" />
                   </div>
                 </div>
               </div>
@@ -563,7 +563,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
   return (
     <div className="flex w-full flex-col items-center gap-4 sm:gap-6">
       {/* Precision-Grid Architectural Stage Holding the Single Height-Morphing Surface */}
-      <div className="tone-precision-grid relative flex min-h-[400px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 shadow-[var(--tone-shadow-xs)] sm:min-h-[456px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+      <div className="tone-precision-grid relative flex min-h-[400px] w-full items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 shadow-[var(--tone-shadow-xs)] sm:min-h-[456px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
         <div className="w-full max-w-[440px]">
           <ToneFluidTray
             open
@@ -1041,7 +1041,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[680px] flex-col gap-4 sm:gap-6">
+    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-4 sm:gap-6">
       {/* Top: Sleek Horizontal Workflow Stepper */}
       <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-3.5 shadow-[var(--tone-shadow-card)] sm:px-6 sm:py-5 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         <ToneStepper

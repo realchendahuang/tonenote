@@ -581,7 +581,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
   return (
     <div
       data-tone-density={density}
-      className="mx-auto flex w-full max-w-[740px] flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
+      className="mx-auto flex w-full max-w-[880px] flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
     >
       {/* Hero Pedestal: Physical Slide-to-Confirm */}
       <div className="tone-precision-grid flex flex-col justify-between bg-[var(--tone-bg-subtle)] px-5 pt-5 pb-10 sm:px-10 sm:pt-7 sm:pb-16">
@@ -959,7 +959,7 @@ export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
 
   return (
     <ToneShortcutProvider enableDefaultSheetShortcut={false}>
-      <div className="mx-auto grid w-full max-w-[960px] grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2 lg:items-stretch">
+      <div className="grid w-full grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2 lg:items-stretch">
         {/* Card 1: Half-Star & Geometric Accent Rating + Tactile Numeric Stepper */}
         <div className="flex flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:gap-7 sm:p-8 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
           <div className="flex flex-col gap-4 sm:gap-5">

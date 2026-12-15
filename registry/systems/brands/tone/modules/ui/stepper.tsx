@@ -190,7 +190,7 @@ export function ToneStepper({
   return (
     <div
       className={toneCn(
-        "tone-no-scrollbar flex w-full max-w-full items-start overflow-x-auto pb-0.5",
+        "tone-no-scrollbar flex w-full max-w-full items-start overflow-x-auto p-1.5",
         className
       )}
     >

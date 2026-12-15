@@ -571,7 +571,13 @@ export function ToneDynamicPill({
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
   const pillSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
-  const pillMorphTransition = resolveToneTransition(TONE_SPRING_GENTLE, mode);
+  const pillMorphTransition = resolveToneTransition(
+    {
+      ...TONE_SPRING_GENTLE,
+      opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    },
+    mode
+  );
   const pillExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
   const pillProgressTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
@@ -1119,7 +1125,13 @@ export function ToneSelectionToolbar({
   const isZh = activeLocale === "zh";
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
-  const toolbarSnappyTransition = resolveToneTransition(TONE_SPRING_SNAPPY, mode);
+  const toolbarSnappyTransition = resolveToneTransition(
+    {
+      ...TONE_SPRING_SNAPPY,
+      opacity: { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    },
+    mode
+  );
   const toolbarExitTransition = resolveToneTransition(TONE_EXIT_TRANSITION, mode);
   const toolbarInnerExitTransition = resolveToneTransition(
     { duration: TONE_DURATIONS.instant, ease: TONE_EASE_OUT },

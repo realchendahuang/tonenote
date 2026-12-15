@@ -5,6 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { toneCoreCatalog } from "../catalog.ts";
 import {
   applySpecPatch,
   applySpecPatches,
@@ -148,7 +149,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(toneCatalog.getActionRisk("nonExistent")).toBeUndefined();
 
       const prompt = toneCatalog.prompt();
-      expect(prompt).toContain("Tone UI Generative Catalog (v1.0.0)");
+      expect(prompt).toContain("Tone UI Generative Catalog (v1.1.0)");
       expect(prompt).toContain("### Card");
       expect(prompt).toContain("### Textarea");
       expect(prompt).toContain("### Checkbox");
@@ -182,7 +183,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(a2ui.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
       expect(a2ui.a2uiVersion).toBe("1.0");
       expect(a2ui.catalogId).toBe("urn:tone-ui:a2ui:catalog:tone-v1");
-      expect(a2ui.version).toBe("1.0.0");
+      expect(a2ui.version).toBe("1.1.0");
 
       // Exact 1:1 component and action parity between both exports
       expect(Object.keys(a2ui.components)).toEqual(Object.keys(jsonSchema.components));
@@ -604,9 +605,9 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         },
       };
 
-      // Confirm our showcase spec covers EVERY registered catalog component
+      // Confirm our showcase spec covers EVERY core 26 catalog component (58-component full showcase is tested in react-58-chat.test.tsx)
       const usedTypes = new Set(Object.values(fullCatalogSpec.elements).map((el) => el.type));
-      expect(Array.from(usedTypes).sort()).toEqual(Object.keys(toneCatalog.components).sort());
+      expect(Array.from(usedTypes).sort()).toEqual(Object.keys(toneCoreCatalog.components).sort());
 
       act(() => {
         root.render(

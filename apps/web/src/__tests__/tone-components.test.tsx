@@ -3131,4 +3131,20 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
       TONE_INSTANT_TRANSITION
     );
   });
+
+  it("gives horizontal ToneStepper uniform padding so overflow-x-auto never clips the active badge ring or focus shadow", () => {
+    const html = renderToStaticMarkup(
+      <ToneStepper
+        currentIndex={2}
+        steps={[
+          { id: "tokens", label: "01 · Tokens" },
+          { id: "build", label: "02 · Build" },
+          { id: "edge", label: "03 · Edge" },
+        ]}
+      />
+    );
+    expect(html).toContain("overflow-x-auto p-1.5");
+    expect(html).toContain("ring-[3px]");
+    expect(html).toContain('aria-current="step"');
+  });
 });

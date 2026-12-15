@@ -7,6 +7,7 @@ import * as esbuild from "esbuild";
 import { TONE_UI_VERSION } from "../packages/core/src/types.ts";
 import { buildToneContractsBundle } from "../packages/core/src/web/component-contracts.ts";
 import type { DefaultToneCatalog } from "../packages/json-render/src/catalog.ts";
+import type { ToneOpenUILibraryManifest } from "../packages/json-render/src/openui/types.ts";
 
 const CSS_COMPONENT_ORDER = [
   "button.css",
@@ -44,7 +45,11 @@ function collectPackageSourceFiles(
     const full = join(baseDir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectPackageSourceFiles(full, skipRelPaths, rel));
-    } else if (entry.isFile() && /\.(?:tsx?|mts|cts)$/.test(entry.name)) {
+    } else if (
+      entry.isFile() &&
+      /\.(?:tsx?|mts|cts)$/.test(entry.name) &&
+      !/\.(?:test|spec)\.(?:tsx?|mts|cts)$/.test(entry.name)
+    ) {
       results.push(rel);
     }
   }
@@ -68,10 +73,21 @@ function ensureUseClientDirective(relPath: string, source: string): string {
   return withUseClient.replace(/^(["']use client["'];)(\r?\n)/, `$1$2${TONE_PRIMITIVE_HEADER}$2`);
 }
 
-function loadToneCatalog(rootDir: string): DefaultToneCatalog {
-  const catalogEntry = join(rootDir, "packages/json-render/src/catalog.ts");
+function loadToneCatalogAndOpenUI(rootDir: string): {
+  toneCatalog: DefaultToneCatalog;
+  exportToneOpenUILibraryManifest: (catalog: DefaultToneCatalog) => ToneOpenUILibraryManifest;
+} {
+  const jsonRenderSrcDir = join(rootDir, "packages/json-render/src");
   const built = esbuild.buildSync({
-    entryPoints: [catalogEntry],
+    stdin: {
+      contents: [
+        'export { toneCatalog } from "./catalog.ts";',
+        'export { exportToneOpenUILibraryManifest } from "./openui/library-adapter.ts";',
+      ].join("\n"),
+      resolveDir: jsonRenderSrcDir,
+      loader: "ts",
+      sourcefile: "tone-catalog-openui-entry.ts",
+    },
     bundle: true,
     format: "cjs",
     platform: "node",
@@ -82,7 +98,12 @@ function loadToneCatalog(rootDir: string): DefaultToneCatalog {
     },
   });
   const code = built.outputFiles[0]?.text ?? "";
-  const mod: { exports: { toneCatalog?: DefaultToneCatalog } } = { exports: {} };
+  const mod: {
+    exports: {
+      toneCatalog?: DefaultToneCatalog;
+      exportToneOpenUILibraryManifest?: (catalog: DefaultToneCatalog) => ToneOpenUILibraryManifest;
+    };
+  } = { exports: {} };
   const localRequire = createRequire(import.meta.url);
   runInNewContext(code, {
     exports: mod.exports,
@@ -94,10 +115,15 @@ function loadToneCatalog(rootDir: string): DefaultToneCatalog {
     TextEncoder,
     TextDecoder,
   });
-  if (!mod.exports.toneCatalog) {
-    throw new Error("Failed to load toneCatalog from packages/json-render/src/catalog.ts");
+  if (!mod.exports.toneCatalog || !mod.exports.exportToneOpenUILibraryManifest) {
+    throw new Error(
+      "Failed to load toneCatalog / exportToneOpenUILibraryManifest from packages/json-render/src"
+    );
   }
-  return mod.exports.toneCatalog;
+  return {
+    toneCatalog: mod.exports.toneCatalog,
+    exportToneOpenUILibraryManifest: mod.exports.exportToneOpenUILibraryManifest,
+  };
 }
 
 function kebabFromVueFile(fileName: string): string {
@@ -134,6 +160,26 @@ function hoistTopLevelRules(css: string): { imports: string; properties: string;
   };
 }
 
+function assertValidCssSyntax(label: string, css: string, minify = false): string {
+  const result = esbuild.transformSync(css, {
+    loader: "css",
+    minify,
+    legalComments: minify ? "none" : "inline",
+  });
+  if (result.warnings.length > 0) {
+    const details = result.warnings
+      .map((w) => {
+        const loc = w.location ? `line ${w.location.line}:${w.location.column}` : "unknown";
+        return `  - [${loc}] ${w.text}`;
+      })
+      .join("\n");
+    throw new Error(
+      `[build-framework-core] Invalid CSS syntax in ${label} (${result.warnings.length} esbuild warning(s)):\n${details}`
+    );
+  }
+  return result.code;
+}
+
 export interface BuildFrameworkCoreOptions {
   rootDir: string;
   publicPacksDir: string;
@@ -160,6 +206,7 @@ export function frameworkCoreOutputsComplete(opts: BuildFrameworkCoreOptions): b
     join(opts.publicRegistryDir, "tone/json-render.json"),
     join(opts.publicRegistryDir, "tone/catalog.json"),
     join(opts.publicRegistryDir, "tone/a2ui-catalog.json"),
+    join(opts.publicRegistryDir, "tone/openui-library.json"),
     join(opts.publicRegistryDir, "tone-vue/registry.json"),
     join(opts.publicRegistryDir, "tone-vue/base.json"),
     join(opts.publicRegistryDir, "tone-vue/composables.json"),
@@ -226,6 +273,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
     .filter(Boolean)
     .join("\n\n")
     .concat("\n");
+  assertValidCssSyntax("components.css", componentsCss, false);
   writeTextIfChanged(join(cssDistDir, "components.css"), componentsCss);
 
   const tokensCssSource = existsSync(join(tonePackDir, "tokens.css"))
@@ -233,10 +281,14 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
     : join(rootDir, "registry/systems/brands/tone/tokens.css");
   const builtTokensCss = readFileSync(tokensCssSource, "utf-8");
   const { imports, properties, rest: tokensBody } = hoistTopLevelRules(builtTokensCss);
-  const alreadyLayered = /@layer\s+tone\.tokens\b/.test(tokensBody);
+  // Strip only top-level `@layer tone.tokens, ...;` ordering statements (never `@layer tone.tokens {` blocks)
+  const withoutLayerOrderStmt = tokensBody
+    .replace(/^[ \t]*@layer\s+tone\.tokens[^;{}]*;\s*/gm, "")
+    .trim();
+  const alreadyLayered = /^[ \t]*@layer\s+tone\.tokens\s*\{/m.test(withoutLayerOrderStmt);
   const normalizedTokensBody = alreadyLayered
-    ? tokensBody.replace(/@layer\s+tone\.tokens[^;]*;\s*/g, "").trim()
-    : `@layer tone.tokens {\n${tokensBody}\n}`;
+    ? withoutLayerOrderStmt
+    : `@layer tone.tokens {\n${withoutLayerOrderStmt}\n}`;
   const fullToneCss = [
     imports,
     `/* ==========================================================================`,
@@ -254,15 +306,12 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
     .join("\n\n")
     .concat("\n");
 
+  const minifiedToneCss = assertValidCssSyntax("tone.css", fullToneCss, true);
   writeTextIfChanged(join(cssDistDir, "tone.css"), fullToneCss);
   writeTextIfChanged(join(tonePackDir, "tone.css"), fullToneCss);
 
-  const minifiedToneCss = esbuild.transformSync(fullToneCss, {
-    loader: "css",
-    minify: true,
-    legalComments: "none",
-  }).code;
   const fullToneMinCss = `/* Tone UI v${TONE_UI_VERSION} — Minified Pure CSS Core (MIT) */\n${minifiedToneCss}`;
+  assertValidCssSyntax("tone.min.css", fullToneMinCss, false);
   writeTextIfChanged(join(cssDistDir, "tone.min.css"), fullToneMinCss);
   writeTextIfChanged(join(tonePackDir, "tone.min.css"), fullToneMinCss);
 
@@ -648,31 +697,39 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
   const jsonRenderSrcDir = join(rootDir, "packages/json-render/src");
   const jsonRenderRelFiles = collectPackageSourceFiles(jsonRenderSrcDir);
   const derivedToneRegDeps = new Set<string>([`${canonicalOrigin}/r/tone/base.json`]);
+  let needsEmailPalettes = false;
   const jsonRenderRegistryFiles = jsonRenderRelFiles.map((rel) => {
     let raw = readFileSync(join(jsonRenderSrcDir, rel), "utf-8");
-    if (rel === "registry.tsx") {
+    if (raw.includes("registry/systems/brands/tone/modules/")) {
       raw = raw
         .replace(
-          /from\s+["']\.\.\/\.\.\/\.\.\/registry\/systems\/brands\/tone\/modules\/cn\.ts["']/g,
+          /from\s+["'](?:\.\.\/)+registry\/systems\/brands\/tone\/modules\/cn\.ts["']/g,
           () => {
             derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/utils.json`);
             return 'from "@/lib/tone-cn"';
           }
         )
         .replace(
-          /from\s+["']\.\.\/\.\.\/\.\.\/registry\/systems\/brands\/tone\/modules\/avatar\.tsx["']/g,
-          () => {
-            derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/avatar.json`);
-            return 'from "@/components/tone/avatar"';
-          }
-        )
-        .replace(
-          /from\s+["']\.\.\/\.\.\/\.\.\/registry\/systems\/brands\/tone\/modules\/ui\/([a-z0-9-]+)\.tsx["']/g,
+          /from\s+["'](?:\.\.\/)+registry\/systems\/brands\/tone\/modules\/ui\/([a-z0-9-]+)\.tsx["']/g,
           (_match, uiName: string) => {
             derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/${uiName}.json`);
             return `from "@/components/ui/${uiName}"`;
           }
+        )
+        .replace(
+          /from\s+["'](?:\.\.\/)+registry\/systems\/brands\/tone\/modules\/([a-z0-9-]+)\.tsx["']/g,
+          (_match, sliceName: string) => {
+            derivedToneRegDeps.add(`${canonicalOrigin}/r/tone/${sliceName}.json`);
+            return `from "@/components/tone/${sliceName}"`;
+          }
         );
+    }
+    if (raw.includes("tokens/src/schema/palettes.ts")) {
+      needsEmailPalettes = true;
+      raw = raw.replace(
+        /from\s+["'](?:\.\.\/)+tokens\/src\/schema\/palettes\.ts["']/g,
+        'from "./email-palettes"'
+      );
     }
     const portable = ensureUseClientDirective(rel, stripRelativeTsExtensions(raw));
     return {
@@ -681,17 +738,24 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
       content: portable,
     };
   });
+  if (needsEmailPalettes) {
+    jsonRenderRegistryFiles.push({
+      path: "lib/tone-json-render/channels/email-palettes.ts",
+      type: "registry:lib",
+      content: readFileSync(join(rootDir, "packages/tokens/src/schema/palettes.ts"), "utf-8"),
+    });
+  }
   const jsonRenderRegistryItem = {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: "json-render",
     type: "registry:lib",
     title: "Tone UI Generative UI Engine (@tone-ui/json-render)",
     description:
-      "Constrained 26-component Tone UI Generative UI catalog, RFC 6902 streaming spec engine, Google A2UI 1.0 exporter, and real Tone React renderer.",
+      "Constrained 58-component Tone UI Generative UI catalog, compact prompt compiler, RFC 6902 streaming parser & self-healing repair stream, Chat/HITL tools, W3C WebMCP bridge, offline DevTools, Google A2UI 1.0 & AG-UI adapters, OpenUI compatibility bridge, 8 IM/Email channel compilers, and real Tone React renderer.",
     dependencies: ["zod@^4", "lucide-react"],
     registryDependencies: [...derivedToneRegDeps].sort((a, b) => a.localeCompare(b)),
     files: jsonRenderRegistryFiles,
-    docs: 'Import `toneCatalog`, `toneRegistry`, `ToneSpecRenderer`, and `useToneSpecStream` from "@/lib/tone-json-render". Fetch compiled JSON Schema and Google A2UI 1.0 catalogs at `/r/tone/catalog.json` and `/r/tone/a2ui-catalog.json`.',
+    docs: 'Import `toneCatalog`, `toneRegistry`, `ToneSpecRenderer`, and `useToneSpecStream` from "@/lib/tone-json-render". Fetch compiled JSON Schema, Google A2UI 1.0, and OpenUI Library manifests at `/r/tone/catalog.json`, `/r/tone/a2ui-catalog.json`, and `/r/tone/openui-library.json`.',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
@@ -704,8 +768,8 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
     `${JSON.stringify(jsonRenderRegistryItem, null, 2)}\n`
   );
 
-  // 8. Emit Dual Generative UI Catalogs straight from toneCatalog (zero drift)
-  const toneCatalog = loadToneCatalog(rootDir);
+  // 8. Emit Triple Generative UI Catalogs straight from toneCatalog (zero drift)
+  const { toneCatalog, exportToneOpenUILibraryManifest } = loadToneCatalogAndOpenUI(rootDir);
   const compiledCatalog = {
     version: toneCatalog.version,
     format: "tone-json-render-catalog/v1",
@@ -722,6 +786,12 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
   writeTextIfChanged(
     join(toneRegDir, "a2ui-catalog.json"),
     `${JSON.stringify(a2uiCatalog, null, 2)}\n`
+  );
+
+  const openuiLibrary = exportToneOpenUILibraryManifest(toneCatalog);
+  writeTextIfChanged(
+    join(toneRegDir, "openui-library.json"),
+    `${JSON.stringify(openuiLibrary, null, 2)}\n`
   );
 }
 

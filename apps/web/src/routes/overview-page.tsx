@@ -3,7 +3,9 @@ import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
+import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
+import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { GeometryScene } from "@/components/home/scene-geometry";
@@ -13,13 +15,18 @@ import {
   type SceneCatalogEntry,
   type SceneId,
 } from "@/components/home/scene-kit";
-import { column } from "@/components/site/frame";
+import { getSystemTopic } from "@/components/system/system-topics";
+import { getLocalizedSystemTopicRoute } from "@/lib/locale-url";
+import { preloadRouteSection } from "@/routes/route-loaders";
 import { useGallery } from "@/state/gallery-store";
 
 const loadFoundationsScenes = () => import("@/components/home/scenes-foundations");
 const loadControlsScenes = () => import("@/components/home/scenes-controls");
 const loadFluidScenes = () => import("@/components/home/scenes-fluid");
 const loadSystemsScenes = () => import("@/components/home/scenes-systems");
+const loadOrderScenes = () => import("@/components/home/scenes-order");
+const loadResilienceScenes = () => import("@/components/home/scenes-resilience");
+const loadSystemAtlasSection = () => import("@/components/home/scene-system-atlas");
 
 const LazyColorScene = React.lazy(() =>
   loadFoundationsScenes().then((m) => ({ default: m.ColorScene }))
@@ -32,6 +39,9 @@ const LazyMaterialScene = React.lazy(() =>
 );
 const LazyElevationScene = React.lazy(() =>
   loadFoundationsScenes().then((m) => ({ default: m.ElevationScene }))
+);
+const LazyDarkDensityScene = React.lazy(() =>
+  loadOrderScenes().then((m) => ({ default: m.DarkDensityScene }))
 );
 
 const LazyIconsScene = React.lazy(() =>
@@ -62,6 +72,12 @@ const LazySpatialScene = React.lazy(() =>
 const LazyGesturesScene = React.lazy(() =>
   loadFluidScenes().then((m) => ({ default: m.GesturesScene }))
 );
+const LazyTransitionsLoadingScene = React.lazy(() =>
+  loadOrderScenes().then((m) => ({ default: m.TransitionsLoadingScene }))
+);
+const LazyFeedbackAcousticsScene = React.lazy(() =>
+  loadOrderScenes().then((m) => ({ default: m.FeedbackAcousticsScene }))
+);
 
 const LazyChartsScene = React.lazy(() =>
   loadSystemsScenes().then((m) => ({ default: m.ChartsScene }))
@@ -76,9 +92,33 @@ const LazyAiWorkbenchScene = React.lazy(() =>
   loadSystemsScenes().then((m) => ({ default: m.AiWorkbenchScene }))
 );
 
+const LazyResilienceI18nScene = React.lazy(() =>
+  loadResilienceScenes().then((m) => ({ default: m.ResilienceI18nScene }))
+);
+const LazyPlatformsAuditScene = React.lazy(() =>
+  loadResilienceScenes().then((m) => ({ default: m.PlatformsAuditScene }))
+);
+const LazySystemAtlasSection = React.lazy(() =>
+  loadSystemAtlasSection().then((m) => ({ default: m.SystemAtlasSection }))
+);
+
+const ORDER_SCENE_IDS = new Set<SceneId>([
+  "dark-density",
+  "transitions-loading",
+  "feedback-acoustics",
+]);
+
 function preloadSceneByIndex(idx: number): void {
+  if (idx >= SCENE_CATALOG.length) {
+    void loadSystemAtlasSection();
+    return;
+  }
   const entry = SCENE_CATALOG[idx];
   if (!entry || entry.id === "geometry") return;
+  if (ORDER_SCENE_IDS.has(entry.id)) {
+    void loadOrderScenes();
+    return;
+  }
   switch (entry.act) {
     case 1:
       void loadFoundationsScenes();
@@ -92,6 +132,9 @@ function preloadSceneByIndex(idx: number): void {
     case 4:
       void loadSystemsScenes();
       break;
+    case 5:
+      void loadResilienceScenes();
+      break;
   }
 }
 
@@ -101,6 +144,7 @@ const SCENE_COMPONENTS: Record<SceneId, React.ComponentType<HomeSceneProps>> = {
   typography: LazyTypographyScene,
   material: LazyMaterialScene,
   elevation: LazyElevationScene,
+  "dark-density": LazyDarkDensityScene,
   icons: LazyIconsScene,
   instruments: LazyInstrumentsScene,
   tactile: LazyTactileScene,
@@ -110,22 +154,36 @@ const SCENE_COMPONENTS: Record<SceneId, React.ComponentType<HomeSceneProps>> = {
   "fluid-tray": LazyFluidTrayScene,
   spatial: LazySpatialScene,
   gestures: LazyGesturesScene,
+  "transitions-loading": LazyTransitionsLoadingScene,
+  "feedback-acoustics": LazyFeedbackAcousticsScene,
   charts: LazyChartsScene,
   telemetry: LazyTelemetryScene,
   "ai-governance": LazyAiGovernanceScene,
   "ai-workbench": LazyAiWorkbenchScene,
+  "resilience-i18n": LazyResilienceI18nScene,
+  "platforms-audit": LazyPlatformsAuditScene,
 };
 
 const SCENE_HASH_ALIASES: Record<string, SceneId> = {
+  density: "dark-density",
   fluid: "fluid-dock",
+  transitions: "transitions-loading",
+  feedback: "feedback-acoustics",
   approval: "ai-governance",
   ai: "ai-workbench",
   precision: "spatial",
+  a11y: "resilience-i18n",
+  platforms: "platforms-audit",
 };
 
 const CARD_SUPER_CORNER_STYLE = {
   cornerShape: "superellipse(1.75)",
 } as React.CSSProperties;
+
+function isAtlasHash(rawHash: string): boolean {
+  const hash = rawHash.replace(/^#/, "");
+  return hash === "system-atlas" || hash === "atlas";
+}
 
 function resolveSceneFromHash(rawHash: string): number {
   const hash = rawHash.replace(/^#/, "");
@@ -137,7 +195,7 @@ function resolveSceneFromHash(rawHash: string): number {
 
 function SceneLoadingFallback() {
   return (
-    <div className="flex min-h-[280px] w-full items-center justify-center sm:min-h-[380px]">
+    <div className="flex min-h-[260px] w-full items-center justify-center sm:min-h-[380px]">
       <span
         aria-hidden="true"
         className="tone-spinner size-4 rounded-full border-[1.5px] border-[var(--tone-border-strong)] border-t-[var(--tone-accent)]"
@@ -168,11 +226,6 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
   cardRef,
 }: DesignSpecimenCardProps) {
   const isZh = locale === "zh";
-  const indicatorTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
-  const [beatState, setBeatState] = React.useState<{ beat: number; direction: 1 | -1 }>({
-    beat: 0,
-    direction: 1,
-  });
   const localRef = React.useRef<HTMLElement | null>(null);
 
   const setRefs = React.useCallback(
@@ -211,19 +264,12 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
   }, [index, mounted, onRequestMount]);
 
   const ActiveScene = SCENE_COMPONENTS[sceneId];
-  const sceneCode = String(index + 1).padStart(2, "0");
-  const caption = isZh ? scene.captionZh : scene.captionEn;
   const label = isZh ? scene.labelZh : scene.labelEn;
-
-  const handleSelectBeat = (nextBeat: number) => {
-    setBeatState((prev) => {
-      if (nextBeat === prev.beat) return prev;
-      return {
-        beat: nextBeat,
-        direction: nextBeat > prev.beat ? 1 : -1,
-      };
-    });
-  };
+  const lead = isZh ? scene.captionLeadZh : scene.captionLeadEn;
+  const tail = isZh ? scene.captionTailZh : scene.captionTailEn;
+  const needsEnSpace = !isZh && !lead.endsWith("—");
+  const specTopic = getSystemTopic(scene.systemTopic);
+  const specTitle = specTopic ? (isZh ? specTopic.titleZh : specTopic.titleEn) : null;
 
   return (
     <article
@@ -232,75 +278,69 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
       data-scene-card={sceneId}
       data-scene-act={scene.act}
       data-scene-index={index}
-      data-scene-beat={beatState.beat}
       aria-label={label}
       style={CARD_SUPER_CORNER_STYLE}
-      className={`min-w-0 scroll-mt-24 rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] sm:rounded-[28px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)] ${
-        hasActGap ? "mt-5 sm:mt-8" : ""
+      className={`min-w-0 scroll-mt-20 rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 pt-5 pb-5 sm:rounded-[32px] sm:px-8 sm:pt-8 sm:pb-8 lg:rounded-[36px] lg:px-12 lg:pt-11 lg:pb-11 xl:px-14 xl:pt-12 xl:pb-12 ${
+        hasActGap ? "mt-4 sm:mt-7 lg:mt-9" : ""
       }`}
     >
-      {/* Top-Left Specimen Caption + Right-Aligned Optional Preset Dots */}
-      <header className="flex items-start justify-between gap-3 rounded-t-[23px] border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-4 py-3.5 sm:items-center sm:gap-6 sm:rounded-t-[27px] sm:px-7 sm:py-4.5">
-        <div className="flex min-w-0 items-baseline gap-2.5 sm:gap-3">
-          <span
-            aria-hidden="true"
-            className="tone-tabular shrink-0 font-mono text-[12px] font-medium tracking-[0.04em] text-[var(--tone-ink-muted)]"
-          >
-            {sceneCode}
-          </span>
-          <h2 className="min-w-0 text-[14.5px] leading-snug font-medium tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[15.5px]">
-            {caption}
-          </h2>
-        </div>
+      {/* Pure Editorial Headline — One Sentence, Zero Chrome Clutter */}
+      <h2
+        className={`mb-5 max-w-[1040px] font-display font-medium sm:mb-7 lg:mb-9 ${
+          isZh
+            ? "text-[21px] leading-[1.36] tracking-[-0.02em] sm:text-[28px] sm:leading-[1.26] sm:text-balance lg:text-[34px] lg:leading-[1.22] xl:text-[38px] xl:leading-[1.18]"
+            : "text-[20px] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[40px] xl:leading-[1.12]"
+        }`}
+      >
+        <span className="text-[var(--tone-ink)]">{lead}</span>
+        {needsEnSpace ? " " : null}
+        <span
+          className={
+            isZh
+              ? "mt-0.5 block text-[var(--tone-ink-muted)] sm:mt-0 sm:inline"
+              : "text-[var(--tone-ink-muted)]"
+          }
+        >
+          {tail}
+        </span>
+      </h2>
 
-        {scene.beats > 1 ? (
-          <div
-            role="group"
-            aria-label={isZh ? `${label} 预设` : `${label} presets`}
-            className="inline-flex shrink-0 items-center gap-1 pt-0.5 sm:pt-0"
-          >
-            {Array.from({ length: scene.beats }, (_, b) => {
-              const isCurrent = b === beatState.beat;
-              return (
-                <button
-                  key={b}
-                  type="button"
-                  aria-label={isZh ? `预设 ${b + 1}` : `Preset ${b + 1}`}
-                  aria-pressed={isCurrent}
-                  onClick={() => handleSelectBeat(b)}
-                  className="tone-focus inline-flex h-6 cursor-pointer items-center justify-center rounded-full px-1"
-                >
-                  <motion.span
-                    initial={false}
-                    animate={{ width: isCurrent ? 18 : 5 }}
-                    transition={indicatorTransition}
-                    className={`block h-[3px] rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
-                      isCurrent
-                        ? "bg-[var(--tone-ink)]"
-                        : "bg-[var(--tone-border-strong)] hover:bg-[var(--tone-ink-muted)]"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-      </header>
-
-      {/* Recessed Interactive Component Stage */}
-      <div className="min-w-0 rounded-b-[23px] bg-[var(--tone-bg-subtle)] px-3.5 py-4 sm:rounded-b-[27px] sm:px-7 sm:py-7 lg:px-8 lg:py-8">
+      {/* Open Full-Width Interactive Component Stage */}
+      <div className="min-w-0">
         {mounted ? (
           sceneId === "geometry" ? (
-            <GeometryScene locale={locale} beat={beatState.beat} direction={beatState.direction} />
+            <GeometryScene locale={locale} beat={0} direction={1} />
           ) : (
             <React.Suspense fallback={<SceneLoadingFallback />}>
-              <ActiveScene locale={locale} beat={beatState.beat} direction={beatState.direction} />
+              <ActiveScene locale={locale} beat={0} direction={1} />
             </React.Suspense>
           )
         ) : (
           <SceneLoadingFallback />
         )}
       </div>
+
+      {/* Quiet Spec Deep-Link — Restrained Footer Edge */}
+      {specTitle ? (
+        <div className="mt-4 flex justify-end sm:mt-5">
+          <Link
+            to={getLocalizedSystemTopicRoute(locale)}
+            params={{ topic: scene.systemTopic }}
+            data-scene-spec-link={scene.systemTopic}
+            onPointerEnter={() => preloadRouteSection("system")}
+            onFocus={() => preloadRouteSection("system")}
+            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] py-0.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+          >
+            <span>{specTitle}</span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-3.5 shrink-0 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
+          </Link>
+        </div>
+      ) : null}
     </article>
   );
 });
@@ -317,8 +357,10 @@ export function OverviewPage() {
   const [mountedIndices, setMountedIndices] = React.useState<ReadonlySet<number>>(
     () => new Set([0])
   );
+  const [atlasMounted, setAtlasMounted] = React.useState(false);
 
   const cardRefs = React.useRef<Array<HTMLElement | null>>([]);
+  const atlasAnchorRef = React.useRef<HTMLDivElement | null>(null);
   const railRef = React.useRef<HTMLElement | null>(null);
   const railScrubPointerIdRef = React.useRef<number | null>(null);
   const activeIdxRef = React.useRef(activeIdx);
@@ -357,6 +399,33 @@ export function OverviewPage() {
     mountScene(1);
   }, [mountScene]);
 
+  // Pre-mount bottom 40-topic System Atlas finale as it nears the viewport
+  React.useEffect(() => {
+    if (atlasMounted) return;
+    const node = atlasAnchorRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      void loadSystemAtlasSection();
+      setAtlasMounted(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            void loadSystemAtlasSection();
+            setAtlasMounted(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "700px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [atlasMounted]);
+
   const scrollToScene = React.useCallback(
     (idx: number, instant = false) => {
       const clamped = Math.max(0, Math.min(SCENE_CATALOG.length - 1, idx));
@@ -372,10 +441,29 @@ export function OverviewPage() {
     [motionMode, mountSceneRange]
   );
 
-  // Deep-link hash navigation (e.g. #color, #ai-workbench, #start)
+  const scrollToAtlas = React.useCallback(
+    (instant = false) => {
+      void loadSystemAtlasSection();
+      setAtlasMounted(true);
+      setActiveIdx(SCENE_CATALOG.length - 1);
+      const target = atlasAnchorRef.current;
+      if (!target) return;
+      target.scrollIntoView({
+        behavior: instant || motionMode !== "normal" ? "auto" : "smooth",
+        block: "start",
+      });
+    },
+    [motionMode]
+  );
+
+  // Deep-link hash navigation (e.g. #color, #dark-density, #ai-workbench, #system-atlas, #start)
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     const syncFromHash = (instant: boolean) => {
+      if (isAtlasHash(window.location.hash)) {
+        scrollToAtlas(instant);
+        return;
+      }
       const idx = resolveSceneFromHash(window.location.hash);
       if (idx >= 0) {
         scrollToScene(idx, instant);
@@ -385,7 +473,7 @@ export function OverviewPage() {
     const onHashChange = () => syncFromHash(false);
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [scrollToScene]);
+  }, [scrollToAtlas, scrollToScene]);
 
   // Track which card is closest to the upper-middle focal line during natural scrolling
   React.useEffect(() => {
@@ -430,7 +518,7 @@ export function OverviewPage() {
     };
   }, []);
 
-  // Right-edge vertical vernier rail scrubbing (desktop wide screens)
+  // Right-edge vertical vernier rail scrubbing (centered inside the 48px xl outer gutter)
   const scrubRailToClientY = React.useCallback(
     (clientY: number) => {
       const rail = railRef.current;
@@ -510,12 +598,12 @@ export function OverviewPage() {
     <main className="tone-vt-main flex flex-1 flex-col bg-[var(--tone-bg)]">
       <h1 className="sr-only">Tone UI</h1>
 
-      {/* ── Scrollable 18-Card Rounded Specimen Gallery ── */}
+      {/* ── Full-Width Responsive 23-Card 5-Act Seamless Rounded Exhibition Stream + System Atlas ── */}
       <section
         aria-label={isZh ? "Tone UI 设计卡片展陈" : "Tone UI design specimen cards"}
-        className={`${column} py-4 pb-16 sm:py-8 sm:pb-24`}
+        className="mx-auto w-full max-w-[1760px] px-3 pt-2 pb-16 sm:px-5 sm:pt-4 sm:pb-20 lg:px-8 lg:pt-5 lg:pb-24 xl:px-12"
       >
-        <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-6 sm:gap-9">
+        <div className="flex w-full flex-col gap-4 sm:gap-6 lg:gap-7">
           {SCENE_CATALOG.map((scene, idx) => {
             const prevAct = idx > 0 ? SCENE_CATALOG[idx - 1]!.act : scene.act;
             const hasActGap = idx > 0 && scene.act !== prevAct;
@@ -535,10 +623,26 @@ export function OverviewPage() {
               />
             );
           })}
+
+          {/* Bottom 40-Topic System Atlas Finale */}
+          <div
+            ref={atlasAnchorRef}
+            id={atlasMounted ? undefined : "system-atlas"}
+            data-system-atlas-slot="true"
+            className="mt-4 scroll-mt-20 sm:mt-7 lg:mt-9"
+          >
+            {atlasMounted ? (
+              <React.Suspense fallback={<SceneLoadingFallback />}>
+                <LazySystemAtlasSection locale={locale} />
+              </React.Suspense>
+            ) : (
+              <SceneLoadingFallback />
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Wide-Screen Floating 18-Tick 4-Act Quick Index Rail */}
+      {/* Wide-Screen Floating 23-Tick 5-Act Quick Index Rail */}
       <nav
         ref={railRef}
         aria-label={isZh ? "设计卡片快速导航" : "Design card navigation"}
@@ -546,7 +650,7 @@ export function OverviewPage() {
         onPointerMove={onRailPointerMove}
         onPointerUp={onRailPointerEnd}
         onPointerCancel={onRailPointerEnd}
-        className="tone-no-print fixed top-1/2 right-4 z-10 hidden -translate-y-1/2 touch-none flex-col items-center select-none xl:flex"
+        className="tone-no-print fixed top-1/2 right-3 z-10 hidden -translate-y-1/2 touch-none flex-col items-center select-none xl:flex"
       >
         {SCENE_CATALOG.map((scene, idx) => {
           const active = idx === activeIdx;
@@ -565,17 +669,17 @@ export function OverviewPage() {
               onPointerEnter={() => preloadSceneByIndex(idx)}
               onFocus={() => preloadSceneByIndex(idx)}
               onClick={() => scrollToScene(idx, false)}
-              className={`tone-focus group inline-flex w-6 cursor-pointer items-center justify-center rounded-full py-1 ${
-                hasActGap ? "mt-2.5" : ""
+              className={`tone-focus group inline-flex w-6 cursor-pointer items-center justify-center rounded-full py-[3px] ${
+                hasActGap ? "mt-2" : ""
               }`}
             >
               <motion.span
                 initial={false}
-                animate={{ height: active ? 20 : 4 }}
+                animate={{ height: active ? 18 : 4 }}
                 transition={indicatorTransition}
                 className={`block w-[3px] rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
                   active
-                    ? "h-[20px] bg-[var(--tone-ink)]"
+                    ? "h-[18px] bg-[var(--tone-ink)]"
                     : "h-[4px] bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                 }`}
               />

@@ -12,7 +12,13 @@ export default defineConfig({
     }),
   },
   test: {
-    exclude: ["**/node_modules/**", "**/dist/**", "**/e2e/**"],
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/e2e/**",
+      "packages/native-kotlin/**",
+      "packages/native-swift/**",
+    ],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

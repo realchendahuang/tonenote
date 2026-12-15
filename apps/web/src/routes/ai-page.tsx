@@ -1,11 +1,10 @@
-import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import * as React from "react";
 import { AiSdkDemos } from "@/components/site/ai-sdk-demos";
 import { SiteCopyButton } from "@/components/site/code";
 import { FrameSection, column } from "@/components/site/frame";
-import { getGalleryCopy } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
 const GITHUB_SOURCE_URL =
@@ -21,24 +20,15 @@ const INSPECTOR_MODES: readonly InspectorInstallMode[] = ["console", "script"];
 
 export function AiPage() {
   const { locale } = useGallery();
-  const copy = getGalleryCopy(locale);
   const isZh = locale === "zh";
 
   const [promptPreset, setPromptPreset] = React.useState<PromptPreset>("align");
   const [inspectorMode, setInspectorMode] = React.useState<InspectorInstallMode>("console");
   const [nativePlatform, setNativePlatform] = React.useState<NativePlatform>("swiftui");
-  const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
-  const copyTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     document.title = isZh ? "给 AI 用 ｜ Tone UI" : "For AI — Tone UI";
   }, [isZh]);
-
-  React.useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-    };
-  }, []);
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://tonenote.chendahuang.com";
@@ -409,6 +399,12 @@ export function AiPage() {
       url: `${origin}/r/tone/a2ui-catalog.json`,
     },
     {
+      key: "openui-library",
+      title: isZh ? "OpenUI 组件清单" : "OpenUI Library",
+      path: "/r/tone/openui-library.json",
+      url: `${origin}/r/tone/openui-library.json`,
+    },
+    {
       key: "contracts",
       title: isZh ? "DOM 契约" : "DOM Contracts",
       path: "/r/tone/contracts.json",
@@ -477,20 +473,6 @@ export function AiPage() {
   };
   const activeNative = nativeBridges[nativePlatform];
 
-  const handleCopy = async (key: string, value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedKey(key);
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedKey((prev) => (prev === key ? null : prev));
-        copyTimerRef.current = null;
-      }, 1600);
-    } catch {
-      // Ignore clipboard failures in restricted environments.
-    }
-  };
-
   return (
     <main className="tone-vt-main">
       {/* ── Band 1: Centered Calm Title + Single-Focus Prompt Stage ── */}
@@ -505,51 +487,33 @@ export function AiPage() {
           </div>
 
           <div className="mx-auto mt-10 max-w-[780px] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:mt-12 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <ToneSegmentedControl<PromptPreset>
-                ariaLabel={isZh ? "提示词预设" : "Prompt presets"}
-                size="sm"
-                value={promptPreset}
-                onChange={setPromptPreset}
-                className="flex-wrap"
-                options={PROMPT_PRESETS.map((preset) => ({
-                  value: preset,
-                  label: promptTemplates[preset].label,
-                }))}
+            <ToneSegmentedControl<PromptPreset>
+              ariaLabel={isZh ? "提示词预设" : "Prompt presets"}
+              size="sm"
+              value={promptPreset}
+              onChange={setPromptPreset}
+              className="flex-wrap"
+              options={PROMPT_PRESETS.map((preset) => ({
+                value: preset,
+                label: promptTemplates[preset].label,
+              }))}
+            />
+
+            <div className="relative mt-4">
+              <ToneCopyButton
+                value={activePrompt.text}
+                variant="ghost"
+                size="icon-sm"
+                locale={locale}
+                className="absolute top-2.5 right-2.5 z-10 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               />
-
-              <ToneButton
-                variant="primary"
-                size="sm"
-                className="min-w-[82px] shrink-0"
-                onClick={() => void handleCopy(`prompt-${promptPreset}`, activePrompt.text)}
+              <pre
+                id="ai-prompt-panel"
+                className="tone-no-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4 pr-12 font-mono text-[13.5px] leading-[1.75] whitespace-pre-wrap text-[var(--tone-ink)] sm:p-5 sm:pr-14"
               >
-                <span aria-hidden="true" className="icon-swap">
-                  <Copy
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={copiedKey !== `prompt-${promptPreset}`}
-                  />
-                  <Check
-                    className="size-3.5"
-                    strokeWidth={1.5}
-                    absoluteStrokeWidth
-                    data-shown={copiedKey === `prompt-${promptPreset}`}
-                  />
-                </span>
-                <span>
-                  {copiedKey === `prompt-${promptPreset}` ? copy.actions.copied : copy.actions.copy}
-                </span>
-              </ToneButton>
+                {activePrompt.text}
+              </pre>
             </div>
-
-            <pre
-              id="ai-prompt-panel"
-              className="tone-no-scrollbar mt-4 overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4 font-mono text-[13.5px] leading-[1.75] whitespace-pre-wrap text-[var(--tone-ink)] sm:p-5"
-            >
-              {activePrompt.text}
-            </pre>
           </div>
         </div>
       </section>
