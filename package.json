@@ -16,6 +16,7 @@
     "test": "pnpm run build:registry && vitest run",
     "test:e2e": "playwright test",
     "verify:visual": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-audit.spec.ts",
+    "verify:motion": "playwright test --config=playwright.visual.config.ts apps/web/e2e/motion-audit.spec.ts",
     "verify:snapshots": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-snapshots.spec.ts",
     "verify:snapshots:update": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-snapshots.spec.ts --update-snapshots",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json --noEmit",

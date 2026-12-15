@@ -20,6 +20,13 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import {
+  formatMotionMarkdownSection,
+  type MotionAuditReport,
+  parseMotionAction,
+  parseTimelineSpec,
+  runMotionAudit,
+} from "../motion-audit-core/index.ts";
+import {
   CdpClient,
   type CdpPageSession,
   cdpSessionStore,
@@ -78,6 +85,12 @@ export interface VerifyOptions {
   dryRun?: boolean;
   json?: boolean;
   inspectorCoreOverride?: string;
+  motion?: boolean;
+  motionAudit?: boolean;
+  motionActions?: string[];
+  motionTimelines?: string[];
+  motionScrollFilms?: string[];
+  motionSlow?: number;
 }
 
 export interface InspectorIssueSummary {
@@ -164,6 +177,7 @@ export interface VerifyReport {
   checks: VerifyViewportCheck[];
   sheet?: string;
   sheetReview?: ReviewPackInfo;
+  motion?: MotionAuditReport;
   notices?: string[];
   inspectorUrl?: string;
   consoleSnippet?: string;
@@ -1018,6 +1032,10 @@ function formatVerifyMarkdown(report: VerifyReport): string {
     }
     lines.push("");
   }
+  if (report.motion) {
+    lines.push(formatMotionMarkdownSection(report.motion).trimEnd());
+    lines.push("");
+  }
   return `${lines.join("\n").trimEnd()}\n`;
 }
 
@@ -1124,6 +1142,31 @@ export async function runVerify(
     }
   }
 
+  const motionActions = options.motionActions ?? [];
+  const motionTimelines = options.motionTimelines ?? [];
+  const motionScrollFilms = options.motionScrollFilms ?? [];
+  const enableMotion =
+    Boolean(options.motion) ||
+    Boolean(options.motionAudit) ||
+    motionActions.length > 0 ||
+    motionTimelines.length > 0 ||
+    motionScrollFilms.length > 0;
+  const motionSlow =
+    options.motionSlow !== undefined && Number.isFinite(options.motionSlow)
+      ? Math.max(1, Math.min(20, Math.round(options.motionSlow)))
+      : 10;
+  // Validate motion DSL flags upfront so syntax errors fail fast even in --dry-run
+  if (enableMotion) {
+    for (const act of motionActions) parseMotionAction(act);
+    for (const tl of motionTimelines) parseTimelineSpec(tl);
+  }
+  const motionAuditAuto = enableMotion
+    ? (options.motionAudit ??
+      (motionActions.length === 0 &&
+        motionTimelines.length === 0 &&
+        motionScrollFilms.length === 0))
+    : false;
+
   if (options.dryRun) {
     return {
       report: {
@@ -1135,6 +1178,11 @@ export async function runVerify(
         checks: [],
         notices: [
           `Planned ${jobs.length} capture job(s) across modes=${modes.join(",")} sizes=${sizeSpecs.map((s) => `${s.w}x${s.h}${s.full ? ":full" : ""}`).join(",")}`,
+          ...(enableMotion
+            ? [
+                `Planned motion safety audit (autoAudit=${motionAuditAuto}, slow=${motionSlow}x, actions=${motionActions.length}, timelines=${motionTimelines.length}, scrollFilms=${motionScrollFilms.length})`,
+              ]
+            : []),
         ],
       },
       exitCode: 0,
@@ -1211,9 +1259,11 @@ export async function runVerify(
 
   try {
     if (chromePath && engineChoice !== "playwright") {
+      const firstSize = sizeGroups[0] ?? { w: 1440, h: 900 };
       const checks = await runWithCdp({
         chromePath,
         targetUrl,
+        displayUrl: isHttp ? new URL(rawTarget).href : rawTarget,
         outDir,
         jobs,
         zoom,
@@ -1230,9 +1280,22 @@ export async function runVerify(
         mask: Boolean(options.mask),
         inspectorCore,
         notices,
+        motionConfig: enableMotion
+          ? {
+              viewport: { width: firstSize.w, height: firstSize.h },
+              colorMode: modes[0] ?? "light",
+              slow: motionSlow,
+              audit: motionAuditAuto,
+              actions: motionActions,
+              timelines: motionTimelines,
+              scrollFilms: motionScrollFilms,
+            }
+          : null,
       });
 
-      const passed = checks.checks.every((c) => c.passed);
+      const visualPassed = checks.checks.every((c) => c.passed);
+      const motionPassed = checks.motion ? checks.motion.passed : true;
+      const passed = visualPassed && motionPassed;
       const report: VerifyReport = {
         status: "verified",
         engine: "cdp",
@@ -1242,6 +1305,7 @@ export async function runVerify(
         checks: checks.checks,
         ...(checks.sheet ? { sheet: checks.sheet } : {}),
         ...(checks.sheetReview ? { sheetReview: checks.sheetReview } : {}),
+        ...(checks.motion ? { motion: checks.motion } : {}),
         ...(notices.length > 0 ? { notices } : {}),
       };
 
@@ -1254,6 +1318,11 @@ export async function runVerify(
     }
 
     // Playwright compatibility path (for Node 18-21 or explicit --engine playwright)
+    if (enableMotion) {
+      notices.push(
+        "--motion requires native CDP (Node.js 22+ with Chrome/Chromium/Edge); skipped under --engine playwright fallback."
+      );
+    }
     const pwChecks = await runWithPlaywright({
       playwright: playwrightMod!,
       targetUrl,
@@ -1281,9 +1350,20 @@ export async function runVerify(
   }
 }
 
+interface VerifyMotionConfig {
+  viewport: { width: number; height: number };
+  colorMode: VerifyColorMode;
+  slow: number;
+  audit: boolean;
+  actions: string[];
+  timelines: string[];
+  scrollFilms: string[];
+}
+
 async function runWithCdp(ctx: {
   chromePath: string;
   targetUrl: string;
+  displayUrl: string;
   outDir: string;
   jobs: CaptureJob[];
   zoom: number;
@@ -1300,7 +1380,13 @@ async function runWithCdp(ctx: {
   mask: boolean;
   inspectorCore: string;
   notices: string[];
-}): Promise<{ checks: VerifyViewportCheck[]; sheet?: string; sheetReview?: ReviewPackInfo }> {
+  motionConfig: VerifyMotionConfig | null;
+}): Promise<{
+  checks: VerifyViewportCheck[];
+  sheet?: string;
+  sheetReview?: ReviewPackInfo;
+  motion?: MotionAuditReport;
+}> {
   // Retry once with doubled timeout scale on transient browser launch/connect/transport timeout.
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -1334,6 +1420,7 @@ async function runWithCdp(ctx: {
 async function runCdpAttempt(ctx: {
   chromePath: string;
   targetUrl: string;
+  displayUrl: string;
   outDir: string;
   jobs: CaptureJob[];
   zoom: number;
@@ -1350,7 +1437,13 @@ async function runCdpAttempt(ctx: {
   mask: boolean;
   inspectorCore: string;
   notices: string[];
-}): Promise<{ checks: VerifyViewportCheck[]; sheet?: string; sheetReview?: ReviewPackInfo }> {
+  motionConfig: VerifyMotionConfig | null;
+}): Promise<{
+  checks: VerifyViewportCheck[];
+  sheet?: string;
+  sheetReview?: ReviewPackInfo;
+  motion?: MotionAuditReport;
+}> {
   const browser = createChrome({
     chromePath: ctx.chromePath,
     timeoutMs: (ms) => Math.min(2_147_483_647, Math.round(ms * ctx.timeoutScale)),
@@ -1597,7 +1690,30 @@ async function runCdpAttempt(ctx: {
         sheetReview = sheetRes.review;
       }
 
-      return { checks: orderedChecks, sheet, sheetReview };
+      let motion: MotionAuditReport | undefined;
+      if (ctx.motionConfig) {
+        motion = await runMotionAudit({
+          target: ctx.targetUrl,
+          outDir: path.join(ctx.outDir, "motion"),
+          viewport: ctx.motionConfig.viewport,
+          colorMode: ctx.motionConfig.colorMode,
+          slow: ctx.motionConfig.slow,
+          audit: ctx.motionConfig.audit,
+          actions: ctx.motionConfig.actions,
+          timelines: ctx.motionConfig.timelines,
+          scrollFilms: ctx.motionConfig.scrollFilms,
+          scrollCheck: true,
+          reducedCheck: true,
+          instantCheck: true,
+          writeSheets: true,
+          writeReport: true,
+          existingClient: client,
+        });
+        // Preserve display URL instead of loopback server URL in joint report
+        motion = { ...motion, url: ctx.displayUrl };
+      }
+
+      return { checks: orderedChecks, sheet, sheetReview, motion };
     } finally {
       await Promise.all(extraSessions.map((s) => s.close().catch(() => {})));
       await mainSession.close().catch(() => {});

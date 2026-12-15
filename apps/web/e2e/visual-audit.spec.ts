@@ -1,4 +1,80 @@
+import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import * as esbuild from "esbuild";
+
+const REPO_ROOT = process.cwd();
+
+let cachedInspectorIife: string | null = null;
+
+function getInspectorCoreIife(): string {
+  if (cachedInspectorIife !== null) return cachedInspectorIife;
+  const built = esbuild.buildSync({
+    stdin: {
+      contents: `
+        import {
+          inspectToneDocument,
+          serializeInspectorReport,
+        } from "./packages/vanilla/src/inspector.ts";
+        globalThis.__toneAuditInspect = (opts) =>
+          serializeInspectorReport(
+            inspectToneDocument({ ...(opts ?? {}), includeElementRefs: false })
+          );
+      `,
+      resolveDir: REPO_ROOT,
+      loader: "ts",
+    },
+    bundle: true,
+    minify: true,
+    format: "iife",
+    platform: "browser",
+    target: ["es2020"],
+    write: false,
+  });
+  cachedInspectorIife = built.outputFiles[0]?.text ?? "";
+  if (!cachedInspectorIife) {
+    throw new Error(
+      `Failed to bundle packages/vanilla/src/inspector.ts from ${path.resolve(REPO_ROOT)}`
+    );
+  }
+  return cachedInspectorIife;
+}
+
+interface SerializedInspectorIssue {
+  id: string;
+  ruleId: string;
+  severity: "error" | "warning";
+  message: string;
+  suggestion: string;
+  selector: string;
+  measured?: string;
+  expected?: string;
+}
+
+interface SerializedInspectorReport {
+  version: string;
+  score: number;
+  grade: "aligned" | "polish" | "off-system";
+  errorCount: number;
+  warningCount: number;
+  issues: SerializedInspectorIssue[];
+}
+
+async function runToneInspectorOnPage(page: Page): Promise<SerializedInspectorReport> {
+  const alreadyLoaded = await page.evaluate(
+    () =>
+      typeof (globalThis as unknown as { __toneAuditInspect?: unknown }).__toneAuditInspect ===
+      "function"
+  );
+  if (!alreadyLoaded) {
+    await page.addScriptTag({ content: getInspectorCoreIife() });
+  }
+  return await page.evaluate(() => {
+    const win = globalThis as unknown as {
+      __toneAuditInspect: (opts?: Record<string, unknown>) => SerializedInspectorReport;
+    };
+    return win.__toneAuditInspect({ maxElements: 1500, includeElementRefs: false });
+  });
+}
 
 const AUDIT_ROUTES = [
   "/en",
@@ -98,30 +174,58 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             const failures: string[] = [];
             const isDark = currentMode === "dark";
 
+            // Color parser with Map cache + 1x1 Canvas CSS Color 4 evaluator (supports oklch(), color-mix(), display-p3)
+            const colorCache = new Map<
+              string,
+              { r: number; g: number; b: number; a: number } | null
+            >();
+            const colorCanvas = document.createElement("canvas");
+            colorCanvas.width = 1;
+            colorCanvas.height = 1;
+            const colorCtx = colorCanvas.getContext("2d", { willReadFrequently: true });
+
             const parseColor = (raw: string | null | undefined) => {
               if (!raw) return null;
-              const m = raw.match(
-                /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/
-              );
-              if (m) {
-                return {
-                  r: Number(m[1]),
-                  g: Number(m[2]),
-                  b: Number(m[3]),
-                  a: m[4] === undefined ? 1 : Number(m[4]),
-                };
+              const key = raw.trim();
+              if (!key) return null;
+              if (colorCache.has(key)) return colorCache.get(key) ?? null;
+
+              let parsed: { r: number; g: number; b: number; a: number } | null = null;
+              if (key === "transparent") {
+                parsed = { r: 0, g: 0, b: 0, a: 0 };
+              } else {
+                const m = key.match(
+                  /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i
+                );
+                if (m) {
+                  const alphaRaw = m[4];
+                  const a =
+                    alphaRaw === undefined
+                      ? 1
+                      : alphaRaw.endsWith("%")
+                        ? Number.parseFloat(alphaRaw) / 100
+                        : Number(alphaRaw);
+                  parsed = { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a };
+                } else if (colorCtx) {
+                  // Dual-sentinel Canvas evaluation handles oklch(), oklab(), color-mix(), hex, hsl, named colors
+                  colorCtx.clearRect(0, 0, 1, 1);
+                  colorCtx.fillStyle = "#010203";
+                  colorCtx.fillStyle = key;
+                  let accepted = colorCtx.fillStyle !== "#010203";
+                  if (!accepted) {
+                    colorCtx.fillStyle = "#040506";
+                    colorCtx.fillStyle = key;
+                    accepted = colorCtx.fillStyle !== "#040506";
+                  }
+                  if (accepted) {
+                    colorCtx.fillRect(0, 0, 1, 1);
+                    const d = colorCtx.getImageData(0, 0, 1, 1).data;
+                    parsed = { r: d[0]!, g: d[1]!, b: d[2]!, a: d[3]! / 255 };
+                  }
+                }
               }
-              const hex = raw.trim().match(/^#([0-9a-f]{6})$/i);
-              if (hex) {
-                const h = hex[1]!;
-                return {
-                  r: Number.parseInt(h.slice(0, 2), 16),
-                  g: Number.parseInt(h.slice(2, 4), 16),
-                  b: Number.parseInt(h.slice(4, 6), 16),
-                  a: 1,
-                };
-              }
-              return null;
+              colorCache.set(key, parsed);
+              return parsed;
             };
 
             const relLum = (c: { r: number; g: number; b: number }) => {
@@ -141,20 +245,92 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
             };
 
+            const firstTextRect = (el: Element): DOMRect | null => {
+              if (typeof document.createRange !== "function") return null;
+              for (const node of Array.from(el.childNodes)) {
+                if (node.nodeType !== Node.TEXT_NODE) continue;
+                const text = node.textContent || "";
+                const start = text.search(/\S/);
+                if (start < 0) continue;
+                const end = text.trimEnd().length;
+                const range = document.createRange();
+                range.setStart(node, start);
+                range.setEnd(node, end);
+                for (const rect of Array.from(range.getClientRects())) {
+                  if (rect.width > 0 && rect.height > 0) return rect;
+                }
+              }
+              return null;
+            };
+
+            const rootToneBgColor = parseColor(
+              getComputedStyle(document.documentElement).getPropertyValue("--tone-bg")
+            );
+            const fallbackBaseBg =
+              rootToneBgColor && rootToneBgColor.a >= 0.99
+                ? { r: rootToneBgColor.r, g: rootToneBgColor.g, b: rootToneBgColor.b }
+                : isDark
+                  ? { r: 17, g: 17, b: 16 }
+                  : { r: 253, g: 253, b: 252 };
+
+            // Hit-stack effective background sampler using Range.getClientRects() + elementsFromPoint()
+            // with offscreen ancestor spatial containment & clip fallback.
             const resolveEffectiveBg = (
-              el: Element | null
+              el: Element | null,
+              preferTextRect = false
             ): { r: number; g: number; b: number } => {
+              if (!el) return fallbackBaseBg;
+              const sampleRect =
+                (preferTextRect ? firstTextRect(el) : null) ?? el.getBoundingClientRect();
+              const cx = sampleRect.left + sampleRect.width / 2;
+              const cy = sampleRect.top + sampleRect.height / 2;
+
+              let stack: Element[] = [];
+              if (
+                sampleRect.width > 0 &&
+                sampleRect.height > 0 &&
+                cx >= 0 &&
+                cx < window.innerWidth &&
+                cy >= 0 &&
+                cy < window.innerHeight &&
+                typeof document.elementsFromPoint === "function"
+              ) {
+                const hit = document.elementsFromPoint(cx, cy);
+                const idx = hit.indexOf(el);
+                if (idx >= 0) {
+                  stack = hit.slice(idx);
+                }
+              }
+
+              if (stack.length === 0) {
+                let cur: Element | null = el;
+                while (cur) {
+                  const cr = cur.getBoundingClientRect();
+                  const containsPt =
+                    sampleRect.width <= 0 ||
+                    sampleRect.height <= 0 ||
+                    cur === el ||
+                    (cx >= cr.left - 1 &&
+                      cx <= cr.right + 1 &&
+                      cy >= cr.top - 1 &&
+                      cy <= cr.bottom + 1);
+                  if (containsPt) stack.push(cur);
+                  cur = cur.parentElement;
+                }
+              }
+
               const layers: Array<{ r: number; g: number; b: number; a: number }> = [];
-              let cur: Element | null = el;
-              while (cur) {
-                const c = parseColor(getComputedStyle(cur).backgroundColor);
+              for (const node of stack) {
+                const ncs = getComputedStyle(node);
+                if (Number.parseFloat(ncs.opacity) <= 0.05) continue;
+                const c = parseColor(ncs.backgroundColor);
                 if (c && c.a > 0) {
                   layers.push(c);
                   if (c.a >= 0.999) break;
                 }
-                cur = cur.parentElement;
               }
-              let out = isDark ? { r: 17, g: 17, b: 16 } : { r: 253, g: 253, b: 252 };
+
+              let out = { ...fallbackBaseBg };
               for (let i = layers.length - 1; i >= 0; i--) {
                 const l = layers[i]!;
                 out = {
@@ -166,11 +342,59 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               return out;
             };
 
-            // CHECK 7: Horizontal overflow
+            const describeOverflowCulprits = (): string => {
+              const culprits: Array<{ label: string; over: number }> = [];
+              for (const el of Array.from(document.body.querySelectorAll("*"))) {
+                const r = el.getBoundingClientRect();
+                if (r.width <= 0 || r.height <= 0 || r.right <= window.innerWidth + 1) continue;
+                let alpha = 1;
+                let hidden = false;
+                for (let n: Element | null = el; n; n = n.parentElement) {
+                  const cs = getComputedStyle(n);
+                  if (cs.display === "none" || cs.visibility === "hidden") {
+                    hidden = true;
+                    break;
+                  }
+                  alpha *= Number.parseFloat(cs.opacity);
+                }
+                if (hidden || alpha <= 0.05) continue;
+                const cls =
+                  typeof el.className === "string"
+                    ? el.className
+                        .trim()
+                        .split(/\s+/)
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((c) => `.${c}`)
+                        .join("")
+                    : "";
+                const label = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${cls}`;
+                culprits.push({ label, over: r.right - window.innerWidth });
+              }
+              culprits.sort((a, b) => b.over - a.over);
+              const top3 = culprits
+                .slice(0, 3)
+                .map((c) => `${c.label} (+${c.over.toFixed(1)}px)`)
+                .join(", ");
+              return top3 ? ` · top culprits: ${top3}` : "";
+            };
+
+            // CHECK 7: Horizontal overflow with Top-3 culprit diagnostics
             if (document.documentElement.scrollWidth > window.innerWidth + 1) {
               failures.push(
-                `${currentRoute} [${currentMode}]: horizontal overflow scrollWidth=${document.documentElement.scrollWidth} > innerWidth=${window.innerWidth}`
+                `${currentRoute} [${currentMode}]: horizontal overflow scrollWidth=${document.documentElement.scrollWidth} > innerWidth=${window.innerWidth}${describeOverflowCulprits()}`
               );
+            }
+
+            // CHECK 8A: Broken images (naturalWidth === 0)
+            for (const img of Array.from(document.images)) {
+              const ir = img.getBoundingClientRect();
+              if (ir.width === 0 && ir.height === 0) continue;
+              if (img.complete && img.naturalWidth === 0) {
+                failures.push(
+                  `${currentRoute} [${currentMode}]: broken image src="${(img.getAttribute("src") || "(empty)").slice(0, 80)}"`
+                );
+              }
             }
 
             // CHECK 4A: Monotonic dark elevation ladder
@@ -306,7 +530,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               if (r.width === 0 || r.height === 0) continue;
               const fg = parseColor(getComputedStyle(link).color);
               if (!fg) continue;
-              const bg = resolveEffectiveBg(link);
+              const bg = resolveEffectiveBg(link, true);
               const ratio = contrastRatio(fg, bg);
               if (ratio < 8.0) {
                 failures.push(
@@ -516,6 +740,16 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         );
 
         allFailures.push(...routeFailures);
+
+        // CHECK 8: Fused calibrated runtime guards via inspectToneDocument() (16 TONE-VIS-* rules)
+        const inspectorReport = await runToneInspectorOnPage(page);
+        for (const issue of inspectorReport.issues) {
+          if (issue.severity === "error") {
+            allFailures.push(
+              `${route} [${mode}] [${issue.ruleId}] ${issue.selector}: ${issue.message}${issue.measured ? ` (measured=${issue.measured})` : ""}`
+            );
+          }
+        }
       }
 
       expect(runtimeErrors, `[${mode}] zero console/page/HTTP errors`).toEqual([]);
@@ -523,30 +757,77 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     });
   }
 
-  test("mobile 390x844 viewport maintains zero horizontal overflow in dark & light modes", async ({
+  test("mobile 390x844 viewport maintains zero horizontal overflow & passes runtime guards in dark & light modes", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const overflowFailures: string[] = [];
+    const mobileFailures: string[] = [];
 
     for (const mode of ["dark", "light"] as const) {
       for (const route of MOBILE_SPOT_ROUTES) {
         await page.goto(route, { waitUntil: "networkidle" });
         await applyThemeMode(page, mode);
         await page.waitForTimeout(80);
-        const overflow = await page.evaluate(() => ({
-          sw: document.documentElement.scrollWidth,
-          iw: window.innerWidth,
-        }));
+        const overflow = await page.evaluate(() => {
+          const sw = document.documentElement.scrollWidth;
+          const iw = window.innerWidth;
+          let culprits = "";
+          if (sw > iw + 1) {
+            const list: Array<{ label: string; over: number }> = [];
+            for (const el of Array.from(document.body.querySelectorAll("*"))) {
+              const r = el.getBoundingClientRect();
+              if (r.width <= 0 || r.height <= 0 || r.right <= iw + 1) continue;
+              const cs = getComputedStyle(el);
+              if (
+                cs.display === "none" ||
+                cs.visibility === "hidden" ||
+                Number.parseFloat(cs.opacity) <= 0.05
+              ) {
+                continue;
+              }
+              const cls =
+                typeof el.className === "string"
+                  ? el.className
+                      .trim()
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((c) => `.${c}`)
+                      .join("")
+                  : "";
+              list.push({
+                label: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${cls}`,
+                over: r.right - iw,
+              });
+            }
+            list.sort((a, b) => b.over - a.over);
+            const top3 = list
+              .slice(0, 3)
+              .map((c) => `${c.label} (+${c.over.toFixed(1)}px)`)
+              .join(", ");
+            if (top3) culprits = ` · top culprits: ${top3}`;
+          }
+          return { sw, iw, culprits };
+        });
         if (overflow.sw > overflow.iw + 1) {
-          overflowFailures.push(
-            `${route} [mobile/${mode}]: scrollWidth=${overflow.sw} > innerWidth=${overflow.iw}`
+          mobileFailures.push(
+            `${route} [mobile/${mode}]: scrollWidth=${overflow.sw} > innerWidth=${overflow.iw}${overflow.culprits}`
           );
+        }
+
+        // CHECK 8 (Mobile): Fused inspectToneDocument() covering TONE-VIS-MOBILE-ERGONOMICS + all error guards
+        const mobileInspector = await runToneInspectorOnPage(page);
+        for (const issue of mobileInspector.issues) {
+          if (issue.severity === "error") {
+            mobileFailures.push(
+              `${route} [mobile/${mode}] [${issue.ruleId}] ${issue.selector}: ${issue.message}${issue.measured ? ` (measured=${issue.measured})` : ""}`
+            );
+          }
         }
       }
     }
 
-    expect(overflowFailures).toEqual([]);
+    expect(mobileFailures).toEqual([]);
   });
 
   test("top nav underline glides smoothly without header unmount, text jitter, or ViewTransition freeze", async ({
@@ -846,13 +1127,27 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
           ({ currentRoute, currentMode }) => {
             const issues: string[] = [];
 
+            const alphaCanvas = document.createElement("canvas");
+            alphaCanvas.width = 1;
+            alphaCanvas.height = 1;
+            const alphaCtx = alphaCanvas.getContext("2d", { willReadFrequently: true });
             const parseAlpha = (raw: string): number => {
               if (!raw || raw === "transparent") return 0;
               const m = raw.match(
-                /rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:[\s,/]+([\d.]+))?\s*\)/
+                /rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:[\s,/]+([\d.]+%?))?\s*\)/i
               );
-              if (!m) return 1;
-              return m[1] === undefined ? 1 : Number(m[1]);
+              if (m) {
+                if (m[1] === undefined) return 1;
+                return m[1].endsWith("%") ? Number.parseFloat(m[1]) / 100 : Number(m[1]);
+              }
+              if (alphaCtx) {
+                alphaCtx.clearRect(0, 0, 1, 1);
+                alphaCtx.fillStyle = "rgba(0,0,0,0)";
+                alphaCtx.fillStyle = raw;
+                alphaCtx.fillRect(0, 0, 1, 1);
+                return alphaCtx.getImageData(0, 0, 1, 1).data[3]! / 255;
+              }
+              return 1;
             };
 
             for (const card of document.querySelectorAll('[data-slot="card"]')) {
@@ -960,7 +1255,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     });
 
     const inspectSurface = async (selector: string, label: string, mode: "dark" | "light") => {
-      return page.evaluate(
+      const surfaceIssues = await page.evaluate(
         ({ sel, tag, currentMode }) => {
           const isDark = currentMode === "dark";
           const issues: string[] = [];
@@ -977,23 +1272,77 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             return issues;
           }
           if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+            const culprits: Array<{ label: string; over: number }> = [];
+            for (const el of Array.from(document.body.querySelectorAll("*"))) {
+              const er = el.getBoundingClientRect();
+              if (er.width <= 0 || er.height <= 0 || er.right <= window.innerWidth + 1) continue;
+              const ecs = getComputedStyle(el);
+              if (ecs.display === "none" || ecs.visibility === "hidden") continue;
+              culprits.push({
+                label: `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`,
+                over: er.right - window.innerWidth,
+              });
+            }
+            culprits.sort((a, b) => b.over - a.over);
+            const top3 = culprits
+              .slice(0, 3)
+              .map((c) => `${c.label} (+${c.over.toFixed(1)}px)`)
+              .join(", ");
             issues.push(
-              `${tag} [${currentMode}]: horizontal overflow scrollWidth=${document.documentElement.scrollWidth} > innerWidth=${window.innerWidth}`
+              `${tag} [${currentMode}]: horizontal overflow scrollWidth=${document.documentElement.scrollWidth} > innerWidth=${window.innerWidth}${top3 ? ` · top culprits: ${top3}` : ""}`
             );
           }
 
+          const surfaceColorCache = new Map<
+            string,
+            { r: number; g: number; b: number; a: number } | null
+          >();
+          const surfaceCanvas = document.createElement("canvas");
+          surfaceCanvas.width = 1;
+          surfaceCanvas.height = 1;
+          const surfaceCtx = surfaceCanvas.getContext("2d", { willReadFrequently: true });
+
           const parseColor = (raw: string | null | undefined) => {
             if (!raw) return null;
-            const m = raw.match(
-              /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/
-            );
-            if (!m) return null;
-            return {
-              r: Number(m[1]),
-              g: Number(m[2]),
-              b: Number(m[3]),
-              a: m[4] === undefined ? 1 : Number(m[4]),
-            };
+            const key = raw.trim();
+            if (!key) return null;
+            if (surfaceColorCache.has(key)) return surfaceColorCache.get(key) ?? null;
+
+            let parsed: { r: number; g: number; b: number; a: number } | null = null;
+            if (key === "transparent") {
+              parsed = { r: 0, g: 0, b: 0, a: 0 };
+            } else {
+              const m = key.match(
+                /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)$/i
+              );
+              if (m) {
+                const alphaRaw = m[4];
+                const a =
+                  alphaRaw === undefined
+                    ? 1
+                    : alphaRaw.endsWith("%")
+                      ? Number.parseFloat(alphaRaw) / 100
+                      : Number(alphaRaw);
+                parsed = { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a };
+              } else if (surfaceCtx) {
+                surfaceCtx.clearRect(0, 0, 1, 1);
+                surfaceCtx.fillStyle = "#010203";
+                surfaceCtx.fillStyle = key;
+                let accepted = surfaceCtx.fillStyle !== "#010203";
+                if (!accepted) {
+                  surfaceCtx.fillStyle = "#040506";
+                  surfaceCtx.fillStyle = key;
+                  accepted = surfaceCtx.fillStyle !== "#040506";
+                }
+                if (accepted) {
+                  surfaceCtx.fillRect(0, 0, 1, 1);
+                  const d = surfaceCtx.getImageData(0, 0, 1, 1).data;
+                  parsed = { r: d[0]!, g: d[1]!, b: d[2]!, a: d[3]! / 255 };
+                }
+              }
+            }
+            surfaceColorCache.set(key, parsed);
+            return parsed;
           };
 
           const relLum = (c: { r: number; g: number; b: number }) => {
@@ -1013,18 +1362,61 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
           };
 
+          const firstTextRect = (el: Element): DOMRect | null => {
+            if (typeof document.createRange !== "function") return null;
+            for (const node of Array.from(el.childNodes)) {
+              if (node.nodeType !== Node.TEXT_NODE) continue;
+              const text = node.textContent || "";
+              const start = text.search(/\S/);
+              if (start < 0) continue;
+              const end = text.trimEnd().length;
+              const range = document.createRange();
+              range.setStart(node, start);
+              range.setEnd(node, end);
+              for (const r of Array.from(range.getClientRects())) {
+                if (r.width > 0 && r.height > 0) return r;
+              }
+            }
+            return null;
+          };
+
+          const surfaceFallbackBg = isDark ? { r: 17, g: 17, b: 16 } : { r: 253, g: 253, b: 252 };
+
           const resolveBg = (el: Element | null): { r: number; g: number; b: number } => {
+            if (!el) return surfaceFallbackBg;
+            const sr = firstTextRect(el) ?? el.getBoundingClientRect();
+            const cx = sr.left + sr.width / 2;
+            const cy = sr.top + sr.height / 2;
+            let stack: Element[] = [];
+            if (
+              sr.width > 0 &&
+              sr.height > 0 &&
+              cx >= 0 &&
+              cx < window.innerWidth &&
+              cy >= 0 &&
+              cy < window.innerHeight &&
+              typeof document.elementsFromPoint === "function"
+            ) {
+              const hit = document.elementsFromPoint(cx, cy);
+              const idx = hit.indexOf(el);
+              if (idx >= 0) stack = hit.slice(idx);
+            }
+            if (stack.length === 0) {
+              let cur: Element | null = el;
+              while (cur) {
+                stack.push(cur);
+                cur = cur.parentElement;
+              }
+            }
             const layers: Array<{ r: number; g: number; b: number; a: number }> = [];
-            let cur: Element | null = el;
-            while (cur) {
-              const c = parseColor(getComputedStyle(cur).backgroundColor);
+            for (const node of stack) {
+              const c = parseColor(getComputedStyle(node).backgroundColor);
               if (c && c.a > 0) {
                 layers.push(c);
                 if (c.a >= 0.999) break;
               }
-              cur = cur.parentElement;
             }
-            let out = isDark ? { r: 17, g: 17, b: 16 } : { r: 253, g: 253, b: 252 };
+            let out = { ...surfaceFallbackBg };
             for (let i = layers.length - 1; i >= 0; i--) {
               const l = layers[i]!;
               out = {
@@ -1132,6 +1524,15 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         },
         { sel: selector, tag: label, currentMode: mode }
       );
+      const overlayInspector = await runToneInspectorOnPage(page);
+      for (const issue of overlayInspector.issues) {
+        if (issue.ruleId === "TONE-VIS-DIALOG-ACTIONS" && issue.severity === "error") {
+          surfaceIssues.push(
+            `${label} [${mode}] [${issue.ruleId}] ${issue.selector}: ${issue.message}`
+          );
+        }
+      }
+      return surfaceIssues;
     };
 
     const failures: string[] = [];

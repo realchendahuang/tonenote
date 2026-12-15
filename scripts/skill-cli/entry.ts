@@ -127,6 +127,12 @@ interface CliFlags {
   mask: boolean;
   strict: boolean;
   dryRun: boolean;
+  motion: boolean;
+  motionAudit?: boolean;
+  motionActions: string[];
+  motionTimelines: string[];
+  motionScrollFilms: string[];
+  motionSlow?: number;
   origin: string;
   target: string;
   layer: string;
@@ -303,6 +309,10 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     mask: false,
     strict: false,
     dryRun: false,
+    motion: false,
+    motionActions: [],
+    motionTimelines: [],
+    motionScrollFilms: [],
     origin: "",
     target: "agents",
     layer: "",
@@ -361,7 +371,37 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     else if (arg === "--mask") flags.mask = true;
     else if (arg === "--strict") flags.strict = true;
     else if (arg === "--dry-run") flags.dryRun = true;
-    else if (arg === "--origin") flags.origin = takeValue("--origin");
+    else if (arg === "--motion") flags.motion = true;
+    else if (arg === "--motion-audit") {
+      flags.motion = true;
+      flags.motionAudit = true;
+    } else if (arg === "--no-motion-audit") {
+      flags.motionAudit = false;
+    } else if (arg === "--motion-action") {
+      flags.motion = true;
+      flags.motionActions.push(takeValue("--motion-action"));
+    } else if (arg.startsWith("--motion-action=")) {
+      flags.motion = true;
+      flags.motionActions.push(arg.slice("--motion-action=".length));
+    } else if (arg === "--motion-timeline") {
+      flags.motion = true;
+      flags.motionTimelines.push(takeValue("--motion-timeline"));
+    } else if (arg.startsWith("--motion-timeline=")) {
+      flags.motion = true;
+      flags.motionTimelines.push(arg.slice("--motion-timeline=".length));
+    } else if (arg === "--motion-scroll-film") {
+      flags.motion = true;
+      flags.motionScrollFilms.push(takeValue("--motion-scroll-film"));
+    } else if (arg.startsWith("--motion-scroll-film=")) {
+      flags.motion = true;
+      flags.motionScrollFilms.push(arg.slice("--motion-scroll-film=".length));
+    } else if (arg === "--motion-slow") {
+      flags.motion = true;
+      flags.motionSlow = parseOptionalNumber(takeValue("--motion-slow"), "--motion-slow");
+    } else if (arg.startsWith("--motion-slow=")) {
+      flags.motion = true;
+      flags.motionSlow = parseOptionalNumber(arg.slice("--motion-slow=".length), "--motion-slow");
+    } else if (arg === "--origin") flags.origin = takeValue("--origin");
     else if (arg.startsWith("--origin=")) flags.origin = arg.slice("--origin=".length);
     else if (arg === "--target") flags.target = takeValue("--target");
     else if (arg.startsWith("--target=")) flags.target = arg.slice("--target=".length);
@@ -1989,7 +2029,7 @@ async function cmdVerify(positional: string[], flags: CliFlags): Promise<number>
   const target = positional[0]?.trim();
   if (!target) {
     throw new Error(
-      "Usage: tone.mjs verify <url-or-local-html-or-dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--engine auto|cdp|playwright] [--json]"
+      "Usage: tone.mjs verify <url-or-local-html-or-dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--motion] [--motion-audit] [--motion-action '<op:sel>'] [--motion-timeline '<ms[@sel]>'] [--motion-scroll-film '<sel>'] [--motion-slow 10] [--engine auto|cdp|playwright] [--json]"
     );
   }
 
@@ -2026,6 +2066,12 @@ async function cmdVerify(positional: string[], flags: CliFlags): Promise<number>
     strict: flags.strict,
     dryRun: flags.dryRun,
     json: flags.json,
+    motion: flags.motion,
+    motionAudit: flags.motionAudit,
+    motionActions: flags.motionActions.length > 0 ? flags.motionActions : undefined,
+    motionTimelines: flags.motionTimelines.length > 0 ? flags.motionTimelines : undefined,
+    motionScrollFilms: flags.motionScrollFilms.length > 0 ? flags.motionScrollFilms : undefined,
+    motionSlow: flags.motionSlow,
   });
 
   if (flags.json) {
@@ -2086,6 +2132,22 @@ async function cmdVerify(positional: string[], flags: CliFlags): Promise<number>
     process.stdout.write(
       `  Sheet: ${report.sheet}${report.sheetReview ? ` (review: ${report.sheetReview.file})` : ""}\n`
     );
+  }
+  if (report.motion) {
+    const m = report.motion;
+    process.stdout.write(
+      `  [MOTION ${m.passed ? "PASS" : "FAIL"}] errors=${m.errorCount} · warnings=${m.warningCount} · load=${m.load.count} (${m.load.totalMs}ms) · loaf=${m.loafCount} (worst ${m.worstLoafMs}ms)\n`
+    );
+    for (const f of m.findings) {
+      const tag = f.severity === "error" ? "ERR" : "WARN";
+      process.stdout.write(`    [${tag}] ${f.ruleId} (${f.code}/${f.mode}): ${f.message}\n`);
+      for (const item of f.items) {
+        process.stdout.write(`      · ${item}\n`);
+      }
+    }
+    if (m.contactSheets.length > 0) {
+      process.stdout.write(`    Sheets: ${m.contactSheets.join(", ")}\n`);
+    }
   }
   return exitCode;
 }
@@ -2223,7 +2285,7 @@ function printHelp(): void {
       "  node tone.mjs fix [dir] [--write] [--json]",
       "  node tone.mjs audit <file-or-dir...> [--align] [--receipt] [--json]",
       "  node tone.mjs init [dir] [--target agents|claude|cursor|codex|antigravity|windsurf|cline|roo|opencode|auto|all] [--script] [--gate] [--git-hook] [--json]",
-      "  node tone.mjs verify <url|html|dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--engine auto|cdp|playwright] [--json]",
+      "  node tone.mjs verify <url|html|dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--motion] [--motion-audit] [--motion-action '<op:sel>'] [--motion-timeline '<ms[@sel]>'] [--motion-scroll-film '<sel>'] [--motion-slow 10] [--engine auto|cdp|playwright] [--json]",
       "  node tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/index.html] [--force] [--json]",
       "",
       "Registry, Tokens & Sync:",
