@@ -1,947 +1,1814 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src http://localhost:* http://127.0.0.1:* https://localhost:* https://127.0.0.1:*; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tone UI Compare</title>
-<style>
-:root{
-  color-scheme:light;
-  --tone-bg:#f7f7f5;
-  --tone-bg-surface:#ffffff;
-  --tone-bg-subtle:#f2f2ef;
-  --tone-bg-recessed:#eeeeea;
-  --tone-bg-hover:rgba(26,26,23,.045);
-  --tone-border:#e6e6e1;
-  --tone-border-strong:#d2d1cb;
-  --tone-ink:#1a1a17;
-  --tone-ink-secondary:#383733;
-  --tone-ink-muted:#504f4a;
-  --tone-ink-faint:#63625d;
-  --tone-primary:#1a1a17;
-  --tone-primary-hover:#2e2e2a;
-  --tone-ink-on-primary:#fdfdfc;
-  --tone-success:#1a7e64;
-  --tone-warning:#b37400;
-  --tone-danger:#ce2d32;
-  --tone-shadow-card:0 1px 2px rgba(26,26,23,.05),0 10px 28px -18px rgba(26,26,23,.18);
-  --tone-shadow-float:0 12px 32px -10px rgba(26,26,23,.22),0 2px 6px -1px rgba(26,26,23,.08);
-  --tone-glass-bg:rgba(255,255,255,.82);
-  --tone-radius-sm:6px;
-  --tone-radius-md:8px;
-  --tone-radius-lg:12px;
-  --tone-ease:cubic-bezier(.2,.8,.2,1);
-  --tone-enter:180ms;
-  --tone-exit:120ms;
-  --bar-h:60px;
-  --sans:-apple-system,BlinkMacSystemFont,"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-  font-family:var(--sans);
-  color:var(--tone-ink);
-  background:var(--tone-bg);
-  -webkit-font-smoothing:antialiased;
-  font-variant-numeric:tabular-nums;
-}
-:root.dark,:root[data-tone-mode=dark]{
-  color-scheme:dark;
-  --tone-bg:#111110;
-  --tone-bg-surface:#1b1b19;
-  --tone-bg-subtle:#242421;
-  --tone-bg-recessed:#181816;
-  --tone-bg-hover:rgba(255,255,255,.06);
-  --tone-border:#2e2d2a;
-  --tone-border-strong:#494844;
-  --tone-ink:#f4f4f1;
-  --tone-ink-secondary:#cfcfc9;
-  --tone-ink-muted:#a1a09a;
-  --tone-ink-faint:#8a8983;
-  --tone-primary:#f4f4f1;
-  --tone-primary-hover:#e3e3e0;
-  --tone-ink-on-primary:#111110;
-  --tone-success:#3dd68c;
-  --tone-warning:#ffc53d;
-  --tone-danger:#f25c61;
-  --tone-shadow-card:0 1px 2px rgba(0,0,0,.35),0 14px 32px -18px rgba(0,0,0,.55);
-  --tone-shadow-float:0 16px 38px -8px rgba(0,0,0,.62),0 2px 8px -2px rgba(0,0,0,.38);
-  --tone-glass-bg:rgba(27,27,25,.84);
-}
-*{box-sizing:border-box}
-body{margin:0;min-width:320px;background:var(--tone-bg);color:var(--tone-ink);font-size:14px;line-height:1.5}
-h1,h2,h3,p,dl,dd{margin:0}
-button,textarea,input{font:inherit;color:inherit}
-button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--tone-ink);outline-offset:2px}
-[hidden]{display:none!important}
-
-.bar{position:sticky;top:0;z-index:20;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 24px;background:var(--tone-bg-surface);border-bottom:1px solid var(--tone-border);view-transition-name:tone-compare-bar}
-.bar-l{display:flex;align-items:center;gap:10px;min-width:0}
-.brand{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:15px;font-weight:600;letter-spacing:-.015em;color:var(--tone-ink)}
-.brand-mark{width:20px;height:20px;border-radius:6px;background:var(--tone-primary);color:var(--tone-ink-on-primary);display:grid;place-items:center;font-size:12px;font-weight:600}
-.sep{width:1px;height:16px;background:var(--tone-border-strong);flex:none}
-.proj{font-size:14px;font-weight:500;color:var(--tone-ink-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-c{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-
-.seg{position:relative;display:inline-flex;padding:2px;border-radius:var(--tone-radius-md);background:var(--tone-bg-subtle);border:1px solid var(--tone-border)}
-.seg button{position:relative;z-index:1;font-size:13px;font-weight:500;line-height:1.4;padding:4px 10px;border-radius:var(--tone-radius-sm);color:var(--tone-ink-muted);white-space:nowrap;transition:color var(--tone-enter) var(--tone-ease),background-color var(--tone-enter) var(--tone-ease)}
-.seg button:hover{color:var(--tone-ink)}
-.seg button[aria-pressed=true]{background:var(--tone-bg-surface);color:var(--tone-ink);box-shadow:0 1px 2px rgba(26,26,23,.08)}
-
-.intro{max-width:1800px;margin:0 auto;padding:20px 24px 0}
-.intro p{font-size:14px;line-height:1.65;color:var(--tone-ink-muted);max-width:72ch}
-
-.grid{max-width:1800px;margin:0 auto;padding:20px 24px 56px;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:32px 24px;align-items:start}
-.card{min-width:0;display:flex;flex-direction:column;gap:12px}
-.frame{position:relative;background:var(--tone-bg-surface);border-radius:var(--tone-radius-lg);border:1px solid var(--tone-border);overflow:hidden;box-shadow:var(--tone-shadow-card);transition:border-color var(--tone-enter) var(--tone-ease),transform var(--tone-enter) var(--tone-ease)}
-.frame:hover{border-color:var(--tone-border-strong);transform:translateY(-2px)}
-.frame[data-viewport=mobile]{padding:16px 0;background:var(--tone-bg-recessed)}
-.is-chosen .frame{border-color:var(--tone-ink);box-shadow:0 0 0 1px var(--tone-ink),var(--tone-shadow-card)}
-
-.stage{position:relative;overflow:hidden;margin:0 auto;border-radius:var(--tone-radius-sm);background:var(--tone-bg-subtle)}
-.stage.ready{background:transparent}
-.stage iframe,.stage img{position:absolute;left:0;top:0;border:0;display:block;transform-origin:top left;background:#fff;opacity:0;transition:opacity var(--tone-enter) var(--tone-ease)}
-.stage.ready iframe,.stage.ready img{opacity:1}
-.stage iframe{pointer-events:none}
-.stage img{object-fit:contain;background:transparent}
-.hit{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:zoom-in}
-
-.peek{position:absolute;inset:auto 0 0 0;z-index:2;padding:8px 12px;font-size:12px;font-weight:500;color:#fdfdfc;background:linear-gradient(transparent,rgba(17,17,16,.78));opacity:0;transform:translateY(4px);transition:opacity var(--tone-exit) var(--tone-ease),transform var(--tone-enter) var(--tone-ease);pointer-events:none}
-.frame:hover .peek,.frame:focus-within .peek{opacity:1;transform:none}
-
-.badge-kind{position:absolute;left:10px;bottom:10px;z-index:2;font-size:12px;font-weight:500;line-height:1.4;padding:2px 8px;border-radius:var(--tone-radius-sm);background:rgba(17,17,16,.76);color:#fdfdfc;pointer-events:none;transition:opacity var(--tone-exit) var(--tone-ease)}
-.frame:hover .badge-kind,.frame:focus-within .badge-kind,.slide .badge-kind,.stage.offline .badge-kind{opacity:0}
-
-.pick-mark{position:absolute;top:10px;right:10px;z-index:3;display:none;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--tone-primary);color:var(--tone-ink-on-primary);font-size:12px;font-weight:600;line-height:1.4;pointer-events:none}
-.is-chosen .pick-mark{display:inline-flex}
-
-.cap{display:flex;align-items:center;gap:8px;min-width:0}
-.no{flex:none;font-family:var(--mono);font-size:12px;font-weight:500;color:var(--tone-ink-faint)}
-.no.base{font-family:var(--sans);font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;background:var(--tone-bg-subtle);border:1px solid var(--tone-border);color:var(--tone-ink-secondary)}
-.name{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;line-height:1.35;color:var(--tone-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.score-pill{flex:none;font-family:var(--mono);font-size:12px;font-weight:500;padding:1px 7px;border-radius:var(--tone-radius-sm);border:1px solid var(--tone-border);background:var(--tone-bg-subtle);color:var(--tone-ink-secondary)}
-.score-pill[data-grade=aligned]{color:var(--tone-success)}
-.score-pill[data-grade=polish]{color:var(--tone-warning)}
-.score-pill[data-grade=off-system]{color:var(--tone-danger)}
-.strip-mini{display:inline-flex;flex:none;height:6px;width:44px;border-radius:3px;overflow:hidden;border:1px solid var(--tone-border)}
-.strip-mini i{flex:1}
-.lede{font-size:13px;line-height:1.6;color:var(--tone-ink-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
-.pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;line-height:1.4;padding:5px 12px;border-radius:var(--tone-radius-md);border:1px solid var(--tone-border-strong);background:var(--tone-bg-surface);color:var(--tone-ink);white-space:nowrap;transition:background-color var(--tone-exit) var(--tone-ease),color var(--tone-exit) var(--tone-ease),border-color var(--tone-exit) var(--tone-ease)}
-.pick:hover{background:var(--tone-bg-hover)}
-.pick[data-on]{background:var(--tone-primary);color:var(--tone-ink-on-primary);border-color:var(--tone-primary)}
-.pick[data-on]:hover{background:var(--tone-primary-hover)}
-.pick kbd{font-family:var(--mono);font-size:12px;font-weight:500;padding:0 5px;border-radius:4px;border:1px solid var(--tone-border-strong);color:var(--tone-ink-muted)}
-.pick[data-on] kbd{border-color:rgba(255,255,255,.32);color:inherit}
-
-.service-note{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--tone-bg);overflow:auto;pointer-events:none}
-.service-message{width:100%;max-width:440px;font-size:13px;line-height:1.65;color:var(--tone-ink-muted)}
-.service-message h3{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--tone-ink)}
-.service-command{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px;pointer-events:auto}
-.service-command code{flex:1 1 200px;min-width:0;padding:6px 10px;border-radius:var(--tone-radius-sm);background:var(--tone-bg-subtle);border:1px solid var(--tone-border);font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
-
-.loupe{position:fixed;top:var(--bar-h);left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-rows:minmax(0,1fr)}
-.view{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--tone-bg)}
-.surface{position:relative;flex:1;min-height:0;overflow:clip}
-.track{display:flex;height:100%;transition:transform var(--tone-enter) var(--tone-ease)}
-.slide{flex:0 0 100%;min-width:0;height:100%;overflow:auto;padding:20px 68px;display:flex;justify-content:center;align-items:center}
-.slide[data-zoom=actual]{display:block}
-.slide .stage{flex:none;border:1px solid var(--tone-border);box-shadow:var(--tone-shadow-card);transition:transform var(--tone-enter) var(--tone-ease),opacity var(--tone-enter) var(--tone-ease)}
-.slide:not(.is-current) .stage{transform:scale(.96);opacity:.35}
-.slide.is-current .stage iframe{pointer-events:auto}
-
-.nav{position:absolute;top:50%;z-index:2;width:40px;height:40px;margin-top:-20px;border-radius:999px;display:grid;place-items:center;font-size:16px;font-weight:500;background:var(--tone-glass-bg);color:var(--tone-ink);border:1px solid var(--tone-border-strong);box-shadow:var(--tone-shadow-float);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity var(--tone-exit) var(--tone-ease),transform var(--tone-enter) var(--tone-ease)}
-.nav.prev{left:14px}
-.nav.next{right:14px}
-.nav:disabled{opacity:0;pointer-events:none}
-
-.info{grid-row:1;grid-column:2;overflow:auto;border-left:1px solid var(--tone-border);background:var(--tone-bg-surface);display:flex;flex-direction:column;view-transition-name:tone-compare-info}
-.film{display:grid;gap:2px;padding:10px;border-bottom:1px solid var(--tone-border)}
-.film button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:7px 10px;border-radius:var(--tone-radius-md);color:var(--tone-ink-muted);text-align:left;transition:background-color var(--tone-exit) var(--tone-ease),color var(--tone-exit) var(--tone-ease)}
-.film button:hover{background:var(--tone-bg-hover);color:var(--tone-ink)}
-.film button[aria-current=true]{background:var(--tone-bg-subtle);color:var(--tone-ink);font-weight:500}
-.film .fn{font-family:var(--mono);font-size:12px;color:var(--tone-ink-faint)}
-.film .ft{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-.info-body{padding:18px 20px 24px;display:flex;flex-direction:column;gap:14px}
-.idx{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--tone-ink-faint)}
-.info .name{font-size:18px;font-weight:600;white-space:normal;overflow-wrap:anywhere}
-.north{font-size:13px;line-height:1.65;color:var(--tone-ink-secondary)}
-.metrics-box{display:grid;gap:6px;padding:10px 12px;border-radius:var(--tone-radius-md);background:var(--tone-bg-subtle);font-size:13px}
-.metrics-row{display:flex;justify-content:space-between;gap:8px;color:var(--tone-ink-secondary)}
-.metrics-row strong{font-weight:600;color:var(--tone-ink)}
-.big-sw{display:grid;gap:6px}
-.big-sw div{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--tone-ink-muted)}
-.big-sw i{height:18px;border-radius:4px;border:1px solid var(--tone-border-strong)}
-.spec{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;font-size:13px;line-height:1.55}
-.spec dt{color:var(--tone-ink-faint)}
-.spec dd{color:var(--tone-ink-secondary);min-width:0;overflow-wrap:anywhere}
-.info .pick{align-self:stretch;padding:8px 14px}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tool{font-size:13px;font-weight:500;padding:5px 11px;border-radius:var(--tone-radius-md);border:1px solid var(--tone-border-strong);color:var(--tone-ink-secondary);background:var(--tone-bg-surface);transition:background-color var(--tone-exit) var(--tone-ease),color var(--tone-exit) var(--tone-ease)}
-.tool:hover{background:var(--tone-bg-hover);color:var(--tone-ink)}
-.tool[aria-pressed=true]{background:var(--tone-primary);color:var(--tone-ink-on-primary);border-color:var(--tone-primary)}
-.hint{font-size:12px;line-height:1.8;color:var(--tone-ink-faint)}
-.hint kbd{font-family:var(--mono);font-size:12px;padding:0 5px;border-radius:4px;border:1px solid var(--tone-border-strong);color:var(--tone-ink-secondary)}
-
-.toast{position:fixed;left:50%;bottom:20px;z-index:40;display:flex;align-items:center;gap:10px;max-width:min(600px,calc(100vw - 32px));padding:9px 14px;border-radius:var(--tone-radius-lg);background:var(--tone-primary);color:var(--tone-ink-on-primary);box-shadow:var(--tone-shadow-float);font-size:13px;line-height:1.45;opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity var(--tone-exit) var(--tone-ease),transform var(--tone-enter) var(--tone-ease)}
-.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast b{font-weight:600;flex:none}
-.toast code{flex:1;font-family:var(--mono);font-size:12px;opacity:.85;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:all}
-.toast[data-fail]{background:var(--tone-danger);color:#fff}
-.toast[data-fail] code{white-space:pre-wrap}
-
-.empty{max-width:560px;margin:16vh auto;padding:24px;text-align:center;font-size:14px;line-height:1.7;color:var(--tone-ink-muted)}
-
-::view-transition-group(*){animation-duration:var(--tone-enter);animation-timing-function:var(--tone-ease)}
-::view-transition-old(*),::view-transition-new(*){height:100%;object-fit:cover;object-position:50% 0}
-::view-transition-old(root),::view-transition-new(root){animation-duration:var(--tone-exit)}
-::view-transition-old(tone-compare-bar){display:none}
-::view-transition-new(tone-compare-bar){animation:none}
-/* Reshape mode suppresses crossfade ghosting on viewport/zoom switches */
-html[data-vt=reshape]::view-transition-old(*){animation:none;opacity:0}
-html[data-vt=reshape]::view-transition-new(*){animation:none}
-
-@media(max-width:1180px){.grid{--cols:2!important}.loupe{grid-template-columns:minmax(0,1fr) 280px}}
-@media(max-width:760px){.bar{grid-template-columns:1fr;padding:10px 16px}.intro{padding:16px 16px 0}.grid{--cols:1!important;padding:16px 16px 48px}.loupe{position:static;display:flex;flex-direction:column}.surface{flex:none}.track{height:auto;align-items:flex-start}.slide{height:auto;padding:16px 12px}.info{border-left:0;border-top:1px solid var(--tone-border)}.film{display:flex;overflow-x:auto}.film button{flex:none}.nav{display:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}::view-transition-group(*){animation-duration:0s!important}}
-:root[data-tone-motion=instant] *, :root[data-tone-motion=instant] *::before, :root[data-tone-motion=instant] *::after{transition-duration:0s!important;animation-duration:0s!important}
-</style>
-</head>
-<body>
-<header class="bar" id="bar" hidden>
-  <div class="bar-l">
-    <span class="brand"><span class="brand-mark" aria-hidden="true">T</span>Tone UI</span>
-    <span class="sep" aria-hidden="true"></span>
-    <span class="proj" id="project"></span>
-  </div>
-  <div class="bar-c">
-    <div class="seg" role="group" data-i18n-aria-label="layoutLabel">
-      <button type="button" data-layout="compare" aria-pressed="true" data-i18n="compare"></button>
-      <button type="button" data-layout="loupe" aria-pressed="false" data-i18n="loupe"></button>
-    </div>
-    <div class="seg" role="group" id="viewport-seg" data-i18n-aria-label="viewportLabel">
-      <button type="button" data-viewport="desktop" aria-pressed="true" data-i18n="desktop"></button>
-      <button type="button" data-viewport="mobile" aria-pressed="false" data-i18n="mobile"></button>
-    </div>
-    <div class="seg" role="group" data-i18n-aria-label="shellModeLabel">
-      <button type="button" data-shell-mode="light" aria-pressed="true" data-i18n="light"></button>
-      <button type="button" data-shell-mode="dark" aria-pressed="false" data-i18n="dark"></button>
-    </div>
-  </div>
-</header>
-<div id="compare-view" hidden>
-  <section class="intro" id="intro-wrap" hidden><p id="brief"></p></section>
-  <main id="grid" class="grid" data-i18n-aria-label="candidates"></main>
-</div>
-<main id="loupe" class="loupe" hidden data-i18n-aria-label="singleView">
-  <div class="view">
-    <button type="button" class="nav prev" id="prev" data-i18n-aria-label="previous">←</button>
-    <div id="surface" class="surface"><div id="track" class="track"></div></div>
-    <button type="button" class="nav next" id="next" data-i18n-aria-label="next">→</button>
-  </div>
-  <aside id="info" class="info">
-    <nav id="film" class="film" data-i18n-aria-label="switchCandidate"></nav>
-    <div id="info-body" class="info-body" aria-live="polite"></div>
-  </aside>
-</main>
-<div id="empty" class="empty" hidden data-i18n="empty"></div>
-<div id="toast" class="toast" role="status" aria-live="polite"><b></b><code></code></div>
-<script>
-const DATA = /*__TONE_COMPARE_DATA__*/ null;
-const I18N = {
-  zh: {
-    htmlLang: "zh-CN",
-    pageTitle: "Tone UI 对比器",
-    projectTitle: "{project} · Tone UI 对比器",
-    layoutLabel: "查看方式",
-    compare: "并排",
-    loupe: "单张",
-    viewportLabel: "预览视口",
-    desktop: "桌面 1280",
-    mobile: "手机 390",
-    shellModeLabel: "外壳主题",
-    light: "浅色",
-    dark: "深色",
-    candidates: "对比候选",
-    singleView: "单张查看",
-    previous: "上一个候选",
-    next: "下一个候选",
-    switchCandidate: "切换候选",
-    empty: "尚未载入对比候选。请运行 tone.mjs compare 生成离线对比页。",
-    baseline: "基线",
-    serviceUnavailable: "本机开发服务器未运行",
-    serviceHelp: "启动本地服务后此预览会自动恢复。",
-    copyCommand: "复制命令",
-    live: "本机服务",
-    image: "静态图",
-    interactive: "可交互",
-    fonts: "字体",
-    traits: "特征",
-    score: "对齐分",
-    delta: "较基线变化",
-    mustViolations: "MUST 违规",
-    viewCandidate: "单张查看 {name}",
-    selected: "已选定",
-    peek: "点击单张查看 · 实际尺寸",
-    fit: "适应窗口",
-    actual: "实际尺寸 100%",
-    keyboardHint: "<kbd>←</kbd> <kbd>→</kbd> 切换　<kbd>P</kbd> 选定并复制<br><kbd>Esc</kbd> 回到并排",
-    selectedCopy: "已选定 · 复制指令",
-    select: "选定",
-    selectCandidate: "选定此方案",
-    copyRound: "轮次 {round}：",
-    copyChoice: "{round}选定 {number} {name}（id: {id}）",
-    copied: "已复制，可直接粘贴给 Agent",
-    copyFailed: "复制失败，请手动选中文本"
-  },
-  en: {
-    htmlLang: "en",
-    pageTitle: "Tone UI Compare",
-    projectTitle: "{project} · Tone UI Compare",
-    layoutLabel: "View mode",
-    compare: "Side by side",
-    loupe: "Single",
-    viewportLabel: "Preview viewport",
-    desktop: "Desktop 1280",
-    mobile: "Mobile 390",
-    shellModeLabel: "Shell theme",
-    light: "Light",
-    dark: "Dark",
-    candidates: "Candidates",
-    singleView: "Single view",
-    previous: "Previous candidate",
-    next: "Next candidate",
-    switchCandidate: "Switch candidate",
-    empty: "No candidates embedded. Generate this page with tone.mjs compare.",
-    baseline: "Baseline",
-    serviceUnavailable: "Local dev server is not running",
-    serviceHelp: "Start your dev server and this preview will reconnect automatically.",
-    copyCommand: "Copy command",
-    live: "Live",
-    image: "Image",
-    interactive: "Interactive",
-    fonts: "Fonts",
-    traits: "Traits",
-    score: "Alignment Score",
-    delta: "vs Baseline",
-    mustViolations: "MUST Issues",
-    viewCandidate: "Inspect {name}",
-    selected: "Selected",
-    peek: "Click to inspect · 100% scale",
-    fit: "Fit window",
-    actual: "Actual size (100%)",
-    keyboardHint: "<kbd>←</kbd> <kbd>→</kbd> Switch · <kbd>P</kbd> Select & copy<br><kbd>Esc</kbd> Back to grid",
-    selectedCopy: "Selected · Copy",
-    select: "Select",
-    selectCandidate: "Select candidate",
-    copyRound: "Round {round}: ",
-    copyChoice: "{round}Select {number} {name} (id: {id})",
-    copied: "Copied for your agent",
-    copyFailed: "Copy failed; select manually"
-  }
-};
-const LANG = DATA?.lang || (/^zh/i.test(navigator.language || "") ? "zh" : "en");
-function t(key, vals = {}) {
-  return (I18N[LANG]?.[key] ?? I18N.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vals[k] ?? ""));
-}
-(() => {
-  const $ = (s) => document.querySelector(s);
-  const $$ = (s) => document.querySelectorAll(s);
-  const root = document.documentElement;
-  root.lang = t("htmlLang");
-  document.title = DATA?.project ? t("projectTitle", { project: DATA.project }) : t("pageTitle");
-  $$("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
-  ["aria-label", "title"].forEach((attr) =>
-    $$(`[data-i18n-${attr}]`).forEach((n) => n.setAttribute(attr, t(n.getAttribute(`data-i18n-${attr}`))))
-  );
-  if (!DATA?.candidates?.length) {
-    $("#empty").hidden = false;
-    return;
-  }
-
-  const C = DATA.candidates;
-  const SIZES = { desktop: { w: 1280, h: 900 }, mobile: { w: 390, h: 844 } };
-  const KEY = `tone-compare:${DATA.fingerprint || DATA.project || "default"}`;
-  const byId = Object.fromEntries(C.map((c) => [c.id, c]));
-  const baselineCand = C.find((c) => c.baseline) || null;
-  const nonBase = C.filter((c) => !c.baseline);
-  const no = (c) => (c.baseline ? t("baseline") : String(nonBase.indexOf(c) + 1).padStart(2, "0"));
-  const vtName = (c) => `tone-stage-${C.indexOf(c)}`;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const prefersDark = matchMedia("(prefers-color-scheme: dark)");
-  const narrow = () => matchMedia("(max-width:760px)").matches;
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-  const checkIconSvg = () => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("width", "13");
-    svg.setAttribute("height", "13");
-    svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", "M3.2 8.4L6.5 11.6L12.8 4.8");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "1.6");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("stroke-linejoin", "round");
-    svg.append(path);
-    return svg;
-  };
-
-  let st = {
-    layout: "compare",
-    viewport: "desktop",
-    shellMode: prefersDark.matches ? "dark" : "light",
-    current: C[0].id,
-    chosen: null,
-  };
-  let stored = true;
-  let zoomActual = false;
-  let compareScroll = 0;
-  let gridKey = "";
-  let loupeKey = "";
-  let toastTimer = 0;
-  let vtSeq = 0;
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (saved && typeof saved === "object") {
-      for (const k of Object.keys(st)) if (k in saved) st[k] = saved[k];
-      if (!byId[st.chosen]) st.chosen = null;
-      if (!byId[st.current]) st.current = C[0].id;
-      if (!["compare", "loupe"].includes(st.layout)) st.layout = "compare";
-      if (!SIZES[st.viewport]) st.viewport = "desktop";
-      if (!["light", "dark"].includes(st.shellMode)) st.shellMode = "light";
-    }
-  } catch {
-    stored = false;
-  }
-  function save() {
-    if (!stored) return;
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { stored = false; }
-  }
-  function applyShellMode() {
-    const isDark = st.shellMode === "dark";
-    root.classList.toggle("dark", isDark);
-    root.setAttribute("data-tone-mode", st.shellMode);
-    $$("[data-shell-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.shellMode === st.shellMode)));
-  }
-
-  function morph(update, kind) {
-    if (calm.matches || root.dataset.toneMotion === "instant" || !document.startViewTransition || document.hidden) {
-      update();
-      return;
-    }
-    const n = ++vtSeq;
-    root.dataset.vt = kind || "";
-    try {
-      document.startViewTransition(update).finished.finally(() => {
-        if (n === vtSeq) delete root.dataset.vt;
-      });
-    } catch {
-      update();
-    }
-  }
-
-  const services = new Map(C.filter((c) => c.kind === "url").map((c) => [c.content, { ready: null, pending: false }]));
-  const startCommand = DATA.serve
-    ? DATA.serve.cwd
-      ? `cd "${DATA.serve.cwd.replace(/[\\"$`]/g, "\\$&")}" && ${DATA.serve.command}`
-      : DATA.serve.command
-    : "";
-
-  function serviceNotice() {
-    const note = el("div", "service-note");
-    note.hidden = true;
-    note.setAttribute("role", "status");
-    const msg = el("div", "service-message");
-    msg.append(el("h3", null, t("serviceUnavailable")), el("p", null, t("serviceHelp")));
-    if (startCommand) {
-      const row = el("div", "service-command");
-      const btn = el("button", "tool", t("copyCommand"));
-      btn.type = "button";
-      btn.addEventListener("click", () => copy(startCommand));
-      row.append(el("code", null, startCommand), btn);
-      msg.append(row);
-    }
-    note.append(msg);
-    return note;
-  }
-
-  function syncService(stageEl, cand) {
-    const ready = services.get(cand.content).ready;
-    const frame = stageEl.querySelector("iframe");
-    stageEl.classList.toggle("offline", ready === false);
-    stageEl.querySelector(".service-note").hidden = ready !== false;
-    frame.hidden = ready !== true;
-    if (ready === true) {
-      if (frame.getAttribute("src") !== cand.content) {
-        stageEl.classList.remove("ready");
-        frame.src = cand.content;
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src http://localhost:* http://127.0.0.1:* https://localhost:* https://127.0.0.1:*; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tone UI Compare</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --tone-bg: #f7f7f5;
+        --tone-bg-surface: #ffffff;
+        --tone-bg-subtle: #f2f2ef;
+        --tone-bg-recessed: #eeeeea;
+        --tone-bg-hover: rgba(26, 26, 23, 0.045);
+        --tone-border: #e6e6e1;
+        --tone-border-strong: #d2d1cb;
+        --tone-ink: #1a1a17;
+        --tone-ink-secondary: #383733;
+        --tone-ink-muted: #504f4a;
+        --tone-ink-faint: #63625d;
+        --tone-primary: #1a1a17;
+        --tone-primary-hover: #2e2e2a;
+        --tone-ink-on-primary: #fdfdfc;
+        --tone-success: #1a7e64;
+        --tone-warning: #b37400;
+        --tone-danger: #ce2d32;
+        --tone-shadow-card:
+          0 1px 2px rgba(26, 26, 23, 0.05), 0 10px 28px -18px rgba(26, 26, 23, 0.18);
+        --tone-shadow-float:
+          0 12px 32px -10px rgba(26, 26, 23, 0.22), 0 2px 6px -1px rgba(26, 26, 23, 0.08);
+        --tone-glass-bg: rgba(255, 255, 255, 0.82);
+        --tone-radius-sm: 6px;
+        --tone-radius-md: 8px;
+        --tone-radius-lg: 12px;
+        --tone-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --tone-enter: 180ms;
+        --tone-exit: 120ms;
+        --bar-h: 60px;
+        --sans:
+          -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", sans-serif;
+        --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+        font-family: var(--sans);
+        color: var(--tone-ink);
+        background: var(--tone-bg);
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
       }
-    } else {
-      stageEl.classList.remove("ready");
-      if (frame.hasAttribute("src")) frame.removeAttribute("src");
-    }
-  }
+      :root.dark,
+      :root[data-tone-mode="dark"] {
+        color-scheme: dark;
+        --tone-bg: #111110;
+        --tone-bg-surface: #1b1b19;
+        --tone-bg-subtle: #242421;
+        --tone-bg-recessed: #181816;
+        --tone-bg-hover: rgba(255, 255, 255, 0.06);
+        --tone-border: #2e2d2a;
+        --tone-border-strong: #494844;
+        --tone-ink: #f4f4f1;
+        --tone-ink-secondary: #cfcfc9;
+        --tone-ink-muted: #a1a09a;
+        --tone-ink-faint: #8a8983;
+        --tone-primary: #f4f4f1;
+        --tone-primary-hover: #e3e3e0;
+        --tone-ink-on-primary: #111110;
+        --tone-success: #3dd68c;
+        --tone-warning: #ffc53d;
+        --tone-danger: #f25c61;
+        --tone-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 32px -18px rgba(0, 0, 0, 0.55);
+        --tone-shadow-float:
+          0 16px 38px -8px rgba(0, 0, 0, 0.62), 0 2px 8px -2px rgba(0, 0, 0, 0.38);
+        --tone-glass-bg: rgba(27, 27, 25, 0.84);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--tone-bg);
+        color: var(--tone-ink);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      button,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      :focus-visible {
+        outline: 2px solid var(--tone-ink);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
 
-  async function checkService(url) {
-    const state = services.get(url);
-    if (state.pending) return;
-    state.pending = true;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2500);
-    const target = new URL(url);
-    if (target.hostname === "[::1]") target.hostname = "localhost";
-    try {
-      await fetch(target.href, { mode: "no-cors", cache: "no-store", credentials: "omit", signal: ctrl.signal });
-      state.ready = true;
-    } catch {
-      state.ready = false;
-    } finally {
-      clearTimeout(timer);
-      state.pending = false;
-    }
-    $$(".stage").forEach((s) => {
-      const c = byId[s.dataset.id];
-      if (c.kind === "url" && c.content === url) syncService(s, c);
-    });
-  }
-  const checkServices = () => services.forEach((_, url) => checkService(url));
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        min-height: 60px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px;
+        background: var(--tone-bg-surface);
+        border-bottom: 1px solid var(--tone-border);
+        view-transition-name: tone-compare-bar;
+      }
+      .bar-l {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--tone-ink);
+      }
+      .brand-mark {
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: var(--tone-primary);
+        color: var(--tone-ink-on-primary);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .sep {
+        width: 1px;
+        height: 16px;
+        background: var(--tone-border-strong);
+        flex: none;
+      }
+      .proj {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--tone-ink-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .bar-c {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
 
-  $("#project").textContent = DATA.project || t("pageTitle");
-  if (DATA.brief) {
-    $("#brief").textContent = DATA.brief;
-    $("#intro-wrap").hidden = false;
-  }
+      .seg {
+        position: relative;
+        display: inline-flex;
+        padding: 2px;
+        border-radius: var(--tone-radius-md);
+        background: var(--tone-bg-subtle);
+        border: 1px solid var(--tone-border);
+      }
+      .seg button {
+        position: relative;
+        z-index: 1;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        padding: 4px 10px;
+        border-radius: var(--tone-radius-sm);
+        color: var(--tone-ink-muted);
+        white-space: nowrap;
+        transition:
+          color var(--tone-enter) var(--tone-ease),
+          background-color var(--tone-enter) var(--tone-ease);
+      }
+      .seg button:hover {
+        color: var(--tone-ink);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--tone-bg-surface);
+        color: var(--tone-ink);
+        box-shadow: 0 1px 2px rgba(26, 26, 23, 0.08);
+      }
 
-  function stripMini(c) {
-    if (!c.palette?.length) return null;
-    const s = el("span", "strip-mini");
-    c.palette.slice(0, 5).forEach((hex) => {
-      const i = el("i");
-      i.style.background = hex;
-      s.append(i);
-    });
-    return s;
-  }
+      .intro {
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 20px 24px 0;
+      }
+      .intro p {
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--tone-ink-muted);
+        max-width: 72ch;
+      }
 
-  function stage(c, interactive) {
-    const s = el("div", "stage");
-    s.dataset.id = c.id;
-    const m = document.createElement(c.kind === "image" ? "img" : "iframe");
-    if (c.kind === "image") {
-      m.alt = c.name;
-      m.draggable = false;
-    } else {
-      m.title = c.name;
-      m.setAttribute(
-        "sandbox",
-        c.kind === "url"
-          ? "allow-scripts allow-same-origin allow-forms"
-          : c.interactive
-            ? "allow-scripts allow-forms"
-            : ""
-      );
-      m.referrerPolicy = "no-referrer";
-      if (!interactive) m.tabIndex = -1;
-    }
-    m.addEventListener("load", () => {
-      if (c.kind === "url" && services.get(c.content).ready !== true) return;
-      s.classList.add("ready");
-      fit(s);
-    });
-    if (c.kind === "image") {
-      m.src = c.content;
-      if (m.complete && m.naturalWidth > 0) s.classList.add("ready");
-    } else if (c.kind !== "url") {
-      m.srcdoc = c.content;
-    }
-    s.append(m);
-    if (c.kind === "url") {
-      s.append(serviceNotice());
-      syncService(s, c);
-    }
-    if (c.kind !== "html" || c.interactive) {
-      s.append(el("span", "badge-kind", c.kind === "url" ? t("live") : c.kind === "image" ? t("image") : t("interactive")));
-    }
-    return s;
-  }
+      .grid {
+        max-width: 1800px;
+        margin: 0 auto;
+        padding: 20px 24px 56px;
+        display: grid;
+        grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+        gap: 32px 24px;
+        align-items: start;
+      }
+      .card {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .frame {
+        position: relative;
+        background: var(--tone-bg-surface);
+        border-radius: var(--tone-radius-lg);
+        border: 1px solid var(--tone-border);
+        overflow: hidden;
+        box-shadow: var(--tone-shadow-card);
+        transition:
+          border-color var(--tone-enter) var(--tone-ease),
+          transform var(--tone-enter) var(--tone-ease);
+      }
+      .frame:hover {
+        border-color: var(--tone-border-strong);
+        transform: translateY(-2px);
+      }
+      .frame[data-viewport="mobile"] {
+        padding: 16px 0;
+        background: var(--tone-bg-recessed);
+      }
+      .is-chosen .frame {
+        border-color: var(--tone-ink);
+        box-shadow:
+          0 0 0 1px var(--tone-ink),
+          var(--tone-shadow-card);
+      }
 
-  function fit(s) {
-    if (!s.isConnected) return;
-    const c = byId[s.dataset.id];
-    const m = s.querySelector("iframe,img");
-    const native = c.nativeViewport;
-    const imgSize = !native && c.kind === "image" && m.naturalWidth > 0 && m.naturalHeight > 0
-      ? { w: m.naturalWidth, h: m.naturalHeight }
-      : null;
-    const size = native ? { w: native.width, h: native.height } : imgSize || SIZES[st.viewport];
-    const box = s.parentElement;
-    let r;
-    if (c.kind === "image" && m.complete && m.naturalWidth > 0) s.classList.add("ready");
-    if (box.classList.contains("slide")) {
-      const cs = getComputedStyle(box);
-      const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      const h = narrow()
-        ? native || imgSize
-          ? innerHeight - $("#bar").offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-          : Infinity
-        : box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      r = box.dataset.zoom === "actual" ? 1 : Math.min(w / size.w, h / size.h, 1);
-    } else {
-      r = Math.min(box.clientWidth / size.w, 1);
-    }
-    if (!(r > 0)) return;
-    s.style.width = `${size.w * r}px`;
-    s.style.height = `${size.h * r}px`;
-    m.style.width = `${size.w}px`;
-    m.style.height = `${size.h}px`;
-    m.style.transform = `scale(${r})`;
-  }
-  const fitAll = () => $$(".stage").forEach(fit);
+      .stage {
+        position: relative;
+        overflow: hidden;
+        margin: 0 auto;
+        border-radius: var(--tone-radius-sm);
+        background: var(--tone-bg-subtle);
+      }
+      .stage.ready {
+        background: transparent;
+      }
+      .stage iframe,
+      .stage img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border: 0;
+        display: block;
+        transform-origin: top left;
+        background: #fff;
+        opacity: 0;
+        transition: opacity var(--tone-enter) var(--tone-ease);
+      }
+      .stage.ready iframe,
+      .stage.ready img {
+        opacity: 1;
+      }
+      .stage iframe {
+        pointer-events: none;
+      }
+      .stage img {
+        object-fit: contain;
+        background: transparent;
+      }
+      .hit {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        cursor: zoom-in;
+      }
 
-  function pickButton(c) {
-    const b = el("button", "pick");
-    b.type = "button";
-    b.dataset.pick = c.id;
-    b.addEventListener("click", () => choose(c.id));
-    return b;
-  }
+      .peek {
+        position: absolute;
+        inset: auto 0 0 0;
+        z-index: 2;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #fdfdfc;
+        background: linear-gradient(transparent, rgba(17, 17, 16, 0.78));
+        opacity: 0;
+        transform: translateY(4px);
+        transition:
+          opacity var(--tone-exit) var(--tone-ease),
+          transform var(--tone-enter) var(--tone-ease);
+        pointer-events: none;
+      }
+      .frame:hover .peek,
+      .frame:focus-within .peek {
+        opacity: 1;
+        transform: none;
+      }
 
-  function scoreBadge(c) {
-    const score = c.toneMetrics?.score;
-    if (typeof score !== "number") return null;
-    const badge = el("span", "score-pill", `${score}/100`);
-    if (c.toneMetrics.grade) badge.dataset.grade = c.toneMetrics.grade;
-    return badge;
-  }
+      .badge-kind {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        z-index: 2;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+        padding: 2px 8px;
+        border-radius: var(--tone-radius-sm);
+        background: rgba(17, 17, 16, 0.76);
+        color: #fdfdfc;
+        pointer-events: none;
+        transition: opacity var(--tone-exit) var(--tone-ease);
+      }
+      .frame:hover .badge-kind,
+      .frame:focus-within .badge-kind,
+      .slide .badge-kind,
+      .stage.offline .badge-kind {
+        opacity: 0;
+      }
 
-  function card(c) {
-    const a = el("article", "card");
-    a.dataset.id = c.id;
-    const frame = el("div", "frame");
-    frame.style.viewTransitionName = vtName(c);
-    const s = stage(c, false);
-    const hit = el("button", "hit");
-    hit.type = "button";
-    hit.setAttribute("aria-label", t("viewCandidate", { name: c.name }));
-    hit.addEventListener("click", () => setLayout("loupe", c.id));
-    s.append(hit);
-    const mark = el("span", "pick-mark");
-    mark.append(checkIconSvg(), document.createTextNode(t("selected")));
-    frame.append(s, mark, el("span", "peek", t("peek")));
+      .pick-mark {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 3;
+        display: none;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--tone-primary);
+        color: var(--tone-ink-on-primary);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+        pointer-events: none;
+      }
+      .is-chosen .pick-mark {
+        display: inline-flex;
+      }
 
-    const cap = el("div", "cap");
-    cap.append(el("span", c.baseline ? "no base" : "no", no(c)));
-    const title = el("h2", "name", c.name);
-    title.title = c.name;
-    cap.append(title);
-    const sb = scoreBadge(c);
-    if (sb) cap.append(sb);
-    const mini = stripMini(c);
-    if (mini) cap.append(mini);
-    cap.append(pickButton(c));
-    a.append(frame, cap);
-    if (c.concept) {
-      const lede = el("p", "lede", c.concept);
-      lede.title = c.concept;
-      a.append(lede);
-    }
-    return a;
-  }
+      .cap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .no {
+        flex: none;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--tone-ink-faint);
+      }
+      .no.base {
+        font-family: var(--sans);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--tone-bg-subtle);
+        border: 1px solid var(--tone-border);
+        color: var(--tone-ink-secondary);
+      }
+      .name {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--tone-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .score-pill {
+        flex: none;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 1px 7px;
+        border-radius: var(--tone-radius-sm);
+        border: 1px solid var(--tone-border);
+        background: var(--tone-bg-subtle);
+        color: var(--tone-ink-secondary);
+      }
+      .score-pill[data-grade="aligned"] {
+        color: var(--tone-success);
+      }
+      .score-pill[data-grade="polish"] {
+        color: var(--tone-warning);
+      }
+      .score-pill[data-grade="off-system"] {
+        color: var(--tone-danger);
+      }
+      .strip-mini {
+        display: inline-flex;
+        flex: none;
+        height: 6px;
+        width: 44px;
+        border-radius: 3px;
+        overflow: hidden;
+        border: 1px solid var(--tone-border);
+      }
+      .strip-mini i {
+        flex: 1;
+      }
+      .lede {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--tone-ink-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
 
-  function syncCompare() {
-    const key = C.map((c) => c.id).join();
-    if (key !== gridKey) {
-      gridKey = key;
-      $("#grid").replaceChildren(...C.map(card));
-    }
-    $("#grid").style.setProperty("--cols", String(Math.min(Math.max(C.length, 1), st.viewport === "mobile" ? 4 : 3)));
-    $$(".card .frame").forEach((f) => {
-      const c = byId[f.parentElement.dataset.id];
-      f.dataset.viewport = c.nativeViewport || c.kind === "image" ? "native" : st.viewport;
-    });
-  }
+      .pick {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        padding: 5px 12px;
+        border-radius: var(--tone-radius-md);
+        border: 1px solid var(--tone-border-strong);
+        background: var(--tone-bg-surface);
+        color: var(--tone-ink);
+        white-space: nowrap;
+        transition:
+          background-color var(--tone-exit) var(--tone-ease),
+          color var(--tone-exit) var(--tone-ease),
+          border-color var(--tone-exit) var(--tone-ease);
+      }
+      .pick:hover {
+        background: var(--tone-bg-hover);
+      }
+      .pick[data-on] {
+        background: var(--tone-primary);
+        color: var(--tone-ink-on-primary);
+        border-color: var(--tone-primary);
+      }
+      .pick[data-on]:hover {
+        background: var(--tone-primary-hover);
+      }
+      .pick kbd {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 0 5px;
+        border-radius: 4px;
+        border: 1px solid var(--tone-border-strong);
+        color: var(--tone-ink-muted);
+      }
+      .pick[data-on] kbd {
+        border-color: rgba(255, 255, 255, 0.32);
+        color: inherit;
+      }
 
-  function syncLoupe(dir) {
-    const key = C.map((c) => c.id).join();
-    if (key !== loupeKey) {
-      loupeKey = key;
-      dir = 0;
-      $("#track").replaceChildren(
-        ...C.map((c) => {
-          const sl = el("div", "slide");
-          sl.dataset.id = c.id;
-          sl.append(stage(c, true));
-          return sl;
-        })
-      );
-      $("#film").replaceChildren(
-        ...C.map((c) => {
-          const b = el("button");
-          b.type = "button";
-          b.dataset.id = c.id;
-          const ft = el("span", "ft", c.name);
-          ft.title = c.name;
-          b.append(el("span", "fn", no(c)), ft);
-          const sb = scoreBadge(c);
-          if (sb) b.append(sb);
-          b.addEventListener("click", () => go(c.id));
-          return b;
-        })
-      );
-    }
-    if (!byId[st.current]) st.current = C[0].id;
-    const i = C.findIndex((c) => c.id === st.current);
-    const track = $("#track");
-    if (!dir) track.style.transition = "none";
-    track.style.transform = `translateX(${-i * 100}%)`;
-    if (!dir) {
-      void track.offsetWidth;
-      track.style.transition = "";
-    }
-    $$(".slide").forEach((sl) => {
-      const on = sl.dataset.id === st.current;
-      sl.classList.toggle("is-current", on);
-      sl.inert = !on;
-      sl.dataset.zoom = on && zoomActual ? "actual" : "fit";
-      sl.firstElementChild.style.viewTransitionName = on ? vtName(byId[sl.dataset.id]) : "none";
-    });
-    $("#prev").disabled = i <= 0;
-    $("#next").disabled = i >= C.length - 1;
-    $$("#film button").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === st.current)));
-    renderInfo();
-  }
+      .service-note {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: var(--tone-bg);
+        overflow: auto;
+        pointer-events: none;
+      }
+      .service-message {
+        width: 100%;
+        max-width: 440px;
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--tone-ink-muted);
+      }
+      .service-message h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--tone-ink);
+      }
+      .service-command {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 12px;
+        pointer-events: auto;
+      }
+      .service-command code {
+        flex: 1 1 200px;
+        min-width: 0;
+        padding: 6px 10px;
+        border-radius: var(--tone-radius-sm);
+        background: var(--tone-bg-subtle);
+        border: 1px solid var(--tone-border);
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
 
-  function renderInfo() {
-    const c = byId[st.current];
-    const body = $("#info-body");
-    const blocks = [el("span", "idx", no(c)), el("h2", "name", c.name)];
-    if (c.concept) blocks.push(el("p", "north", c.concept));
+      .loupe {
+        position: fixed;
+        top: var(--bar-h);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 316px;
+        grid-template-rows: minmax(0, 1fr);
+      }
+      .view {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--tone-bg);
+      }
+      .surface {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: clip;
+      }
+      .track {
+        display: flex;
+        height: 100%;
+        transition: transform var(--tone-enter) var(--tone-ease);
+      }
+      .slide {
+        flex: 0 0 100%;
+        min-width: 0;
+        height: 100%;
+        overflow: auto;
+        padding: 20px 68px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .slide[data-zoom="actual"] {
+        display: block;
+      }
+      .slide .stage {
+        flex: none;
+        border: 1px solid var(--tone-border);
+        box-shadow: var(--tone-shadow-card);
+        transition:
+          transform var(--tone-enter) var(--tone-ease),
+          opacity var(--tone-enter) var(--tone-ease);
+      }
+      .slide:not(.is-current) .stage {
+        transform: scale(0.96);
+        opacity: 0.35;
+      }
+      .slide.is-current .stage iframe {
+        pointer-events: auto;
+      }
 
-    if (c.toneMetrics && (typeof c.toneMetrics.score === "number" || typeof c.toneMetrics.mustCount === "number")) {
-      const box = el("div", "metrics-box");
-      if (typeof c.toneMetrics.score === "number") {
-        const row = el("div", "metrics-row");
-        row.append(el("span", null, t("score")), el("strong", null, `${c.toneMetrics.score}/100`));
-        box.append(row);
-        if (!c.baseline && baselineCand && typeof baselineCand.toneMetrics?.score === "number") {
-          const diff = c.toneMetrics.score - baselineCand.toneMetrics.score;
-          const dRow = el("div", "metrics-row");
-          dRow.append(el("span", null, t("delta")), el("strong", null, `${diff >= 0 ? "+" : ""}${diff}`));
-          box.append(dRow);
+      .nav {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        width: 40px;
+        height: 40px;
+        margin-top: -20px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        font-weight: 500;
+        background: var(--tone-glass-bg);
+        color: var(--tone-ink);
+        border: 1px solid var(--tone-border-strong);
+        box-shadow: var(--tone-shadow-float);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition:
+          opacity var(--tone-exit) var(--tone-ease),
+          transform var(--tone-enter) var(--tone-ease);
+      }
+      .nav.prev {
+        left: 14px;
+      }
+      .nav.next {
+        right: 14px;
+      }
+      .nav:disabled {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .info {
+        grid-row: 1;
+        grid-column: 2;
+        overflow: auto;
+        border-left: 1px solid var(--tone-border);
+        background: var(--tone-bg-surface);
+        display: flex;
+        flex-direction: column;
+        view-transition-name: tone-compare-info;
+      }
+      .film {
+        display: grid;
+        gap: 2px;
+        padding: 10px;
+        border-bottom: 1px solid var(--tone-border);
+      }
+      .film button {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 7px 10px;
+        border-radius: var(--tone-radius-md);
+        color: var(--tone-ink-muted);
+        text-align: left;
+        transition:
+          background-color var(--tone-exit) var(--tone-ease),
+          color var(--tone-exit) var(--tone-ease);
+      }
+      .film button:hover {
+        background: var(--tone-bg-hover);
+        color: var(--tone-ink);
+      }
+      .film button[aria-current="true"] {
+        background: var(--tone-bg-subtle);
+        color: var(--tone-ink);
+        font-weight: 500;
+      }
+      .film .fn {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--tone-ink-faint);
+      }
+      .film .ft {
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .info-body {
+        padding: 18px 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .idx {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--tone-ink-faint);
+      }
+      .info .name {
+        font-size: 18px;
+        font-weight: 600;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .north {
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--tone-ink-secondary);
+      }
+      .metrics-box {
+        display: grid;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: var(--tone-radius-md);
+        background: var(--tone-bg-subtle);
+        font-size: 13px;
+      }
+      .metrics-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--tone-ink-secondary);
+      }
+      .metrics-row strong {
+        font-weight: 600;
+        color: var(--tone-ink);
+      }
+      .big-sw {
+        display: grid;
+        gap: 6px;
+      }
+      .big-sw div {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--tone-ink-muted);
+      }
+      .big-sw i {
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid var(--tone-border-strong);
+      }
+      .spec {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 8px 12px;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .spec dt {
+        color: var(--tone-ink-faint);
+      }
+      .spec dd {
+        color: var(--tone-ink-secondary);
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .info .pick {
+        align-self: stretch;
+        padding: 8px 14px;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tool {
+        font-size: 13px;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: var(--tone-radius-md);
+        border: 1px solid var(--tone-border-strong);
+        color: var(--tone-ink-secondary);
+        background: var(--tone-bg-surface);
+        transition:
+          background-color var(--tone-exit) var(--tone-ease),
+          color var(--tone-exit) var(--tone-ease);
+      }
+      .tool:hover {
+        background: var(--tone-bg-hover);
+        color: var(--tone-ink);
+      }
+      .tool[aria-pressed="true"] {
+        background: var(--tone-primary);
+        color: var(--tone-ink-on-primary);
+        border-color: var(--tone-primary);
+      }
+      .hint {
+        font-size: 12px;
+        line-height: 1.8;
+        color: var(--tone-ink-faint);
+      }
+      .hint kbd {
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 0 5px;
+        border-radius: 4px;
+        border: 1px solid var(--tone-border-strong);
+        color: var(--tone-ink-secondary);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: min(600px, calc(100vw - 32px));
+        padding: 9px 14px;
+        border-radius: var(--tone-radius-lg);
+        background: var(--tone-primary);
+        color: var(--tone-ink-on-primary);
+        box-shadow: var(--tone-shadow-float);
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0;
+        transform: translate(-50%, 10px);
+        pointer-events: none;
+        transition:
+          opacity var(--tone-exit) var(--tone-ease),
+          transform var(--tone-enter) var(--tone-ease);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+        pointer-events: auto;
+      }
+      .toast b {
+        font-weight: 600;
+        flex: none;
+      }
+      .toast code {
+        flex: 1;
+        font-family: var(--mono);
+        font-size: 12px;
+        opacity: 0.85;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        user-select: all;
+      }
+      .toast[data-fail] {
+        background: var(--tone-danger);
+        color: #fff;
+      }
+      .toast[data-fail] code {
+        white-space: pre-wrap;
+      }
+
+      .empty {
+        max-width: 560px;
+        margin: 16vh auto;
+        padding: 24px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--tone-ink-muted);
+      }
+
+      ::view-transition-group(*) {
+        animation-duration: var(--tone-enter);
+        animation-timing-function: var(--tone-ease);
+      }
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 0;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: var(--tone-exit);
+      }
+      ::view-transition-old(tone-compare-bar) {
+        display: none;
+      }
+      ::view-transition-new(tone-compare-bar) {
+        animation: none;
+      }
+      /* Reshape mode suppresses crossfade ghosting on viewport/zoom switches */
+      html[data-vt="reshape"]::view-transition-old(*) {
+        animation: none;
+        opacity: 0;
+      }
+      html[data-vt="reshape"]::view-transition-new(*) {
+        animation: none;
+      }
+
+      @media (max-width: 1180px) {
+        .grid {
+          --cols: 2 !important;
+        }
+        .loupe {
+          grid-template-columns: minmax(0, 1fr) 280px;
         }
       }
-      if (typeof c.toneMetrics.mustCount === "number") {
-        const mRow = el("div", "metrics-row");
-        mRow.append(el("span", null, t("mustViolations")), el("strong", null, String(c.toneMetrics.mustCount)));
-        box.append(mRow);
+      @media (max-width: 760px) {
+        .bar {
+          grid-template-columns: 1fr;
+          padding: 10px 16px;
+        }
+        .intro {
+          padding: 16px 16px 0;
+        }
+        .grid {
+          --cols: 1 !important;
+          padding: 16px 16px 48px;
+        }
+        .loupe {
+          position: static;
+          display: flex;
+          flex-direction: column;
+        }
+        .surface {
+          flex: none;
+        }
+        .track {
+          height: auto;
+          align-items: flex-start;
+        }
+        .slide {
+          height: auto;
+          padding: 16px 12px;
+        }
+        .info {
+          border-left: 0;
+          border-top: 1px solid var(--tone-border);
+        }
+        .film {
+          display: flex;
+          overflow-x: auto;
+        }
+        .film button {
+          flex: none;
+        }
+        .nav {
+          display: none;
+        }
       }
-      blocks.push(box);
-    }
-
-    if (c.palette?.length) {
-      const sw = el("div", "big-sw");
-      c.palette.forEach((hex) => {
-        const row = el("div");
-        const chip = el("i");
-        chip.style.background = hex;
-        row.append(chip, document.createTextNode(hex.toUpperCase()));
-        sw.append(row);
-      });
-      blocks.push(sw);
-    }
-
-    const dl = el("dl", "spec");
-    if (c.typography) dl.append(el("dt", null, t("fonts")), el("dd", null, c.typography));
-    if (c.traits?.length) dl.append(el("dt", null, t("traits")), el("dd", null, c.traits.join(" · ")));
-    if (dl.children.length) blocks.push(dl);
-
-    const tools = el("div", "tools");
-    const z = el("button", "tool", zoomActual ? t("fit") : t("actual"));
-    z.id = "zoom";
-    z.type = "button";
-    z.setAttribute("aria-pressed", String(zoomActual));
-    z.addEventListener("click", () => {
-      morph(() => {
-        zoomActual = !zoomActual;
-        const sl = $(".slide.is-current");
-        sl.dataset.zoom = zoomActual ? "actual" : "fit";
-        fitAll();
-        sl.scrollTo(0, 0);
-        z.textContent = zoomActual ? t("fit") : t("actual");
-        z.setAttribute("aria-pressed", String(zoomActual));
-      }, "reshape");
-    });
-    tools.append(z);
-
-    const hint = el("p", "hint");
-    hint.innerHTML = t("keyboardHint");
-    blocks.push(pickButton(c), tools, hint);
-    body.replaceChildren(...blocks);
-    paintChoice();
-  }
-
-  function paintChoice() {
-    $$(".card").forEach((a) => a.classList.toggle("is-chosen", a.dataset.id === st.chosen));
-    $$("[data-pick]").forEach((b) => {
-      const on = b.dataset.pick === st.chosen;
-      const short = Boolean(b.closest(".cap"));
-      b.replaceChildren();
-      if (on) b.append(checkIconSvg());
-      b.append(document.createTextNode(on ? (short ? t("selected") : t("selectedCopy")) : short ? t("select") : t("selectCandidate")));
-      if (!short) b.append(el("kbd", null, "P"));
-      b.toggleAttribute("data-on", on);
-    });
-  }
-
-  function render() {
-    const loupe = st.layout === "loupe";
-    $("#compare-view").hidden = loupe;
-    $("#loupe").hidden = !loupe;
-    syncCompare();
-    syncLoupe(0);
-    $$("[data-layout]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layout === st.layout)));
-    $$("[data-viewport]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewport === st.viewport)));
-    applyShellMode();
-    paintChoice();
-    fitAll();
-  }
-
-  function setLayout(layout, id) {
-    if (layout === st.layout && !(id && id !== st.current)) return;
-    if (layout === "loupe" && st.layout === "compare") compareScroll = scrollY;
-    if (id) st.current = id;
-    st.layout = layout;
-    zoomActual = false;
-    save();
-    morph(() => {
-      render();
-      if (layout === "loupe") {
-        window.scrollTo(0, 0);
-        return;
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0s !important;
+          animation-duration: 0s !important;
+        }
+        ::view-transition-group(*) {
+          animation-duration: 0s !important;
+        }
       }
-      window.scrollTo(0, compareScroll);
-      const cardEl = $(`.card[data-id="${CSS.escape(st.current)}"]`);
-      const r = cardEl?.getBoundingClientRect();
-      if (r && (r.top < 60 || r.bottom > innerHeight)) cardEl.scrollIntoView({ block: "center" });
-    });
-  }
+      :root[data-tone-motion="instant"] *,
+      :root[data-tone-motion="instant"] *::before,
+      :root[data-tone-motion="instant"] *::after {
+        transition-duration: 0s !important;
+        animation-duration: 0s !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar" id="bar" hidden>
+      <div class="bar-l">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">T</span>Tone UI</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="proj" id="project"></span>
+      </div>
+      <div class="bar-c">
+        <div class="seg" role="group" data-i18n-aria-label="layoutLabel">
+          <button
+            type="button"
+            data-layout="compare"
+            aria-pressed="true"
+            data-i18n="compare"
+          ></button>
+          <button type="button" data-layout="loupe" aria-pressed="false" data-i18n="loupe"></button>
+        </div>
+        <div class="seg" role="group" id="viewport-seg" data-i18n-aria-label="viewportLabel">
+          <button
+            type="button"
+            data-viewport="desktop"
+            aria-pressed="true"
+            data-i18n="desktop"
+          ></button>
+          <button
+            type="button"
+            data-viewport="mobile"
+            aria-pressed="false"
+            data-i18n="mobile"
+          ></button>
+        </div>
+        <div class="seg" role="group" data-i18n-aria-label="shellModeLabel">
+          <button
+            type="button"
+            data-shell-mode="light"
+            aria-pressed="true"
+            data-i18n="light"
+          ></button>
+          <button
+            type="button"
+            data-shell-mode="dark"
+            aria-pressed="false"
+            data-i18n="dark"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <div id="compare-view" hidden>
+      <section class="intro" id="intro-wrap" hidden><p id="brief"></p></section>
+      <main id="grid" class="grid" data-i18n-aria-label="candidates"></main>
+    </div>
+    <main id="loupe" class="loupe" hidden data-i18n-aria-label="singleView">
+      <div class="view">
+        <button type="button" class="nav prev" id="prev" data-i18n-aria-label="previous">←</button>
+        <div id="surface" class="surface"><div id="track" class="track"></div></div>
+        <button type="button" class="nav next" id="next" data-i18n-aria-label="next">→</button>
+      </div>
+      <aside id="info" class="info">
+        <nav id="film" class="film" data-i18n-aria-label="switchCandidate"></nav>
+        <div id="info-body" class="info-body" aria-live="polite"></div>
+      </aside>
+    </main>
+    <div id="empty" class="empty" hidden data-i18n="empty"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"><b></b><code></code></div>
+    <script>
+      const DATA = /*__TONE_COMPARE_DATA__*/ null;
+      const I18N = {
+        zh: {
+          htmlLang: "zh-CN",
+          pageTitle: "Tone UI 对比器",
+          projectTitle: "{project} · Tone UI 对比器",
+          layoutLabel: "查看方式",
+          compare: "并排",
+          loupe: "单张",
+          viewportLabel: "预览视口",
+          desktop: "桌面 1280",
+          mobile: "手机 390",
+          shellModeLabel: "外壳主题",
+          light: "浅色",
+          dark: "深色",
+          candidates: "对比候选",
+          singleView: "单张查看",
+          previous: "上一个候选",
+          next: "下一个候选",
+          switchCandidate: "切换候选",
+          empty: "尚未载入对比候选。请运行 tone.mjs compare 生成离线对比页。",
+          baseline: "基线",
+          serviceUnavailable: "本机开发服务器未运行",
+          serviceHelp: "启动本地服务后此预览会自动恢复。",
+          copyCommand: "复制命令",
+          live: "本机服务",
+          image: "静态图",
+          interactive: "可交互",
+          fonts: "字体",
+          traits: "特征",
+          score: "对齐分",
+          delta: "较基线变化",
+          mustViolations: "MUST 违规",
+          viewCandidate: "单张查看 {name}",
+          selected: "已选定",
+          peek: "点击单张查看 · 实际尺寸",
+          fit: "适应窗口",
+          actual: "实际尺寸 100%",
+          keyboardHint:
+            "<kbd>←</kbd> <kbd>→</kbd> 切换　<kbd>P</kbd> 选定并复制<br><kbd>Esc</kbd> 回到并排",
+          selectedCopy: "已选定 · 复制指令",
+          select: "选定",
+          selectCandidate: "选定此方案",
+          copyRound: "轮次 {round}：",
+          copyChoice: "{round}选定 {number} {name}（id: {id}）",
+          copied: "已复制，可直接粘贴给 Agent",
+          copyFailed: "复制失败，请手动选中文本",
+        },
+        en: {
+          htmlLang: "en",
+          pageTitle: "Tone UI Compare",
+          projectTitle: "{project} · Tone UI Compare",
+          layoutLabel: "View mode",
+          compare: "Side by side",
+          loupe: "Single",
+          viewportLabel: "Preview viewport",
+          desktop: "Desktop 1280",
+          mobile: "Mobile 390",
+          shellModeLabel: "Shell theme",
+          light: "Light",
+          dark: "Dark",
+          candidates: "Candidates",
+          singleView: "Single view",
+          previous: "Previous candidate",
+          next: "Next candidate",
+          switchCandidate: "Switch candidate",
+          empty: "No candidates embedded. Generate this page with tone.mjs compare.",
+          baseline: "Baseline",
+          serviceUnavailable: "Local dev server is not running",
+          serviceHelp: "Start your dev server and this preview will reconnect automatically.",
+          copyCommand: "Copy command",
+          live: "Live",
+          image: "Image",
+          interactive: "Interactive",
+          fonts: "Fonts",
+          traits: "Traits",
+          score: "Alignment Score",
+          delta: "vs Baseline",
+          mustViolations: "MUST Issues",
+          viewCandidate: "Inspect {name}",
+          selected: "Selected",
+          peek: "Click to inspect · 100% scale",
+          fit: "Fit window",
+          actual: "Actual size (100%)",
+          keyboardHint:
+            "<kbd>←</kbd> <kbd>→</kbd> Switch · <kbd>P</kbd> Select & copy<br><kbd>Esc</kbd> Back to grid",
+          selectedCopy: "Selected · Copy",
+          select: "Select",
+          selectCandidate: "Select candidate",
+          copyRound: "Round {round}: ",
+          copyChoice: "{round}Select {number} {name} (id: {id})",
+          copied: "Copied for your agent",
+          copyFailed: "Copy failed; select manually",
+        },
+      };
+      const LANG = DATA?.lang || (/^zh/i.test(navigator.language || "") ? "zh" : "en");
+      function t(key, vals = {}) {
+        return (I18N[LANG]?.[key] ?? I18N.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) =>
+          String(vals[k] ?? "")
+        );
+      }
+      (() => {
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => document.querySelectorAll(s);
+        const root = document.documentElement;
+        root.lang = t("htmlLang");
+        document.title = DATA?.project
+          ? t("projectTitle", { project: DATA.project })
+          : t("pageTitle");
+        $$("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
+        ["aria-label", "title"].forEach((attr) =>
+          $$(`[data-i18n-${attr}]`).forEach((n) =>
+            n.setAttribute(attr, t(n.getAttribute(`data-i18n-${attr}`)))
+          )
+        );
+        if (!DATA?.candidates?.length) {
+          $("#empty").hidden = false;
+          return;
+        }
 
-  function go(id) {
-    const from = C.findIndex((c) => c.id === st.current);
-    const to = C.findIndex((c) => c.id === id);
-    if (to < 0 || to === from) return;
-    st.current = id;
-    zoomActual = false;
-    save();
-    syncLoupe(Math.sign(to - from));
-    fitAll();
-  }
+        const C = DATA.candidates;
+        const SIZES = { desktop: { w: 1280, h: 900 }, mobile: { w: 390, h: 844 } };
+        const KEY = `tone-compare:${DATA.fingerprint || DATA.project || "default"}`;
+        const byId = Object.fromEntries(C.map((c) => [c.id, c]));
+        const baselineCand = C.find((c) => c.baseline) || null;
+        const nonBase = C.filter((c) => !c.baseline);
+        const no = (c) =>
+          c.baseline ? t("baseline") : String(nonBase.indexOf(c) + 1).padStart(2, "0");
+        const vtName = (c) => `tone-stage-${C.indexOf(c)}`;
+        const calm = matchMedia("(prefers-reduced-motion: reduce)");
+        const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+        const narrow = () => matchMedia("(max-width:760px)").matches;
+        const el = (tag, cls, text) => {
+          const n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text != null) n.textContent = text;
+          return n;
+        };
+        const checkIconSvg = () => {
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("width", "13");
+          svg.setAttribute("height", "13");
+          svg.setAttribute("viewBox", "0 0 16 16");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("aria-hidden", "true");
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M3.2 8.4L6.5 11.6L12.8 4.8");
+          path.setAttribute("stroke", "currentColor");
+          path.setAttribute("stroke-width", "1.6");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+          svg.append(path);
+          return svg;
+        };
 
-  function step(delta) {
-    const i = C.findIndex((c) => c.id === st.current);
-    const next = C[i + delta];
-    if (next) go(next.id);
-  }
+        let st = {
+          layout: "compare",
+          viewport: "desktop",
+          shellMode: prefersDark.matches ? "dark" : "light",
+          current: C[0].id,
+          chosen: null,
+        };
+        let stored = true;
+        let zoomActual = false;
+        let compareScroll = 0;
+        let gridKey = "";
+        let loupeKey = "";
+        let toastTimer = 0;
+        let vtSeq = 0;
 
-  function copyTextFor(id) {
-    const c = byId[id];
-    if (c?.toneMetrics?.copyCommand) {
-      return c.toneMetrics.copyCommand;
-    }
-    return t("copyChoice", {
-      round: DATA.round ? t("copyRound", { round: DATA.round }) : "",
-      number: no(c),
-      name: c.name,
-      id: c.id,
-    });
-  }
+        try {
+          const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+          if (saved && typeof saved === "object") {
+            for (const k of Object.keys(st)) if (k in saved) st[k] = saved[k];
+            if (!byId[st.chosen]) st.chosen = null;
+            if (!byId[st.current]) st.current = C[0].id;
+            if (!["compare", "loupe"].includes(st.layout)) st.layout = "compare";
+            if (!SIZES[st.viewport]) st.viewport = "desktop";
+            if (!["light", "dark"].includes(st.shellMode)) st.shellMode = "light";
+          }
+        } catch {
+          stored = false;
+        }
+        function save() {
+          if (!stored) return;
+          try {
+            localStorage.setItem(KEY, JSON.stringify(st));
+          } catch {
+            stored = false;
+          }
+        }
+        function applyShellMode() {
+          const isDark = st.shellMode === "dark";
+          root.classList.toggle("dark", isDark);
+          root.setAttribute("data-tone-mode", st.shellMode);
+          $$("[data-shell-mode]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.shellMode === st.shellMode))
+          );
+        }
 
-  async function copy(text) {
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      const a = el("textarea");
-      a.value = text;
-      a.setAttribute("readonly", "");
-      a.style.cssText = "position:fixed;opacity:0";
-      document.body.append(a);
-      a.select();
-      try { ok = document.execCommand("copy"); } catch {}
-      a.remove();
-    }
-    const n = $("#toast");
-    n.toggleAttribute("data-fail", !ok);
-    n.querySelector("b").textContent = ok ? t("copied") : t("copyFailed");
-    n.querySelector("code").textContent = text;
-    n.classList.remove("show");
-    void n.offsetWidth;
-    n.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => n.classList.remove("show"), ok ? 2600 : 7000);
-  }
+        function morph(update, kind) {
+          if (
+            calm.matches ||
+            root.dataset.toneMotion === "instant" ||
+            !document.startViewTransition ||
+            document.hidden
+          ) {
+            update();
+            return;
+          }
+          const n = ++vtSeq;
+          root.dataset.vt = kind || "";
+          try {
+            document.startViewTransition(update).finished.finally(() => {
+              if (n === vtSeq) delete root.dataset.vt;
+            });
+          } catch {
+            update();
+          }
+        }
 
-  function choose(id) {
-    st.chosen = id;
-    save();
-    paintChoice();
-    void copy(copyTextFor(id));
-  }
+        const services = new Map(
+          C.filter((c) => c.kind === "url").map((c) => [c.content, { ready: null, pending: false }])
+        );
+        const startCommand = DATA.serve
+          ? DATA.serve.cwd
+            ? `cd "${DATA.serve.cwd.replace(/[\\"$`]/g, "\\$&")}" && ${DATA.serve.command}`
+            : DATA.serve.command
+          : "";
 
-  $$("button[data-layout]").forEach((b) => b.addEventListener("click", () => setLayout(b.dataset.layout)));
-  $$("button[data-viewport]").forEach((b) =>
-    b.addEventListener("click", () => {
-      if (st.viewport === b.dataset.viewport) return;
-      st.viewport = b.dataset.viewport;
-      save();
-      morph(render, "reshape");
-    })
-  );
-  $$("button[data-shell-mode]").forEach((b) =>
-    b.addEventListener("click", () => {
-      if (st.shellMode === b.dataset.shellMode) return;
-      st.shellMode = b.dataset.shellMode;
-      save();
-      applyShellMode();
-    })
-  );
-  if (C.every((c) => c.nativeViewport || c.kind === "image")) {
-    $("#viewport-seg").style.display = "none";
-  }
-  $("#prev").addEventListener("click", () => step(-1));
-  $("#next").addEventListener("click", () => step(1));
-  document.addEventListener("keydown", (e) => {
-    if (e.target.closest?.("textarea,input,summary") || e.metaKey || e.ctrlKey || e.altKey || st.layout !== "loupe") return;
-    if (e.key === "ArrowLeft") step(-1);
-    else if (e.key === "ArrowRight") step(1);
-    else if (e.key === "Escape") setLayout("compare");
-    else if (e.key.toLowerCase() === "p") choose(st.current);
-  });
+        function serviceNotice() {
+          const note = el("div", "service-note");
+          note.hidden = true;
+          note.setAttribute("role", "status");
+          const msg = el("div", "service-message");
+          msg.append(el("h3", null, t("serviceUnavailable")), el("p", null, t("serviceHelp")));
+          if (startCommand) {
+            const row = el("div", "service-command");
+            const btn = el("button", "tool", t("copyCommand"));
+            btn.type = "button";
+            btn.addEventListener("click", () => copy(startCommand));
+            row.append(el("code", null, startCommand), btn);
+            msg.append(row);
+          }
+          note.append(msg);
+          return note;
+        }
 
-  function syncBars() {
-    root.style.setProperty("--bar-h", `${$("#bar").offsetHeight}px`);
-    requestAnimationFrame(fitAll);
-  }
-  window.addEventListener("resize", syncBars, { passive: true });
-  $("#bar").hidden = false;
-  render();
-  syncBars();
-  if (services.size) {
-    checkServices();
-    setInterval(() => { if (!document.hidden) checkServices(); }, 5000);
-    window.addEventListener("focus", checkServices);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkServices(); });
-  }
-})();
-</script>
-</body>
+        function syncService(stageEl, cand) {
+          const ready = services.get(cand.content).ready;
+          const frame = stageEl.querySelector("iframe");
+          stageEl.classList.toggle("offline", ready === false);
+          stageEl.querySelector(".service-note").hidden = ready !== false;
+          frame.hidden = ready !== true;
+          if (ready === true) {
+            if (frame.getAttribute("src") !== cand.content) {
+              stageEl.classList.remove("ready");
+              frame.src = cand.content;
+            }
+          } else {
+            stageEl.classList.remove("ready");
+            if (frame.hasAttribute("src")) frame.removeAttribute("src");
+          }
+        }
+
+        async function checkService(url) {
+          const state = services.get(url);
+          if (state.pending) return;
+          state.pending = true;
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2500);
+          const target = new URL(url);
+          if (target.hostname === "[::1]") target.hostname = "localhost";
+          try {
+            await fetch(target.href, {
+              mode: "no-cors",
+              cache: "no-store",
+              credentials: "omit",
+              signal: ctrl.signal,
+            });
+            state.ready = true;
+          } catch {
+            state.ready = false;
+          } finally {
+            clearTimeout(timer);
+            state.pending = false;
+          }
+          $$(".stage").forEach((s) => {
+            const c = byId[s.dataset.id];
+            if (c.kind === "url" && c.content === url) syncService(s, c);
+          });
+        }
+        const checkServices = () => services.forEach((_, url) => checkService(url));
+
+        $("#project").textContent = DATA.project || t("pageTitle");
+        if (DATA.brief) {
+          $("#brief").textContent = DATA.brief;
+          $("#intro-wrap").hidden = false;
+        }
+
+        function stripMini(c) {
+          if (!c.palette?.length) return null;
+          const s = el("span", "strip-mini");
+          c.palette.slice(0, 5).forEach((hex) => {
+            const i = el("i");
+            i.style.background = hex;
+            s.append(i);
+          });
+          return s;
+        }
+
+        function stage(c, interactive) {
+          const s = el("div", "stage");
+          s.dataset.id = c.id;
+          const m = document.createElement(c.kind === "image" ? "img" : "iframe");
+          if (c.kind === "image") {
+            m.alt = c.name;
+            m.draggable = false;
+          } else {
+            m.title = c.name;
+            m.setAttribute(
+              "sandbox",
+              c.kind === "url"
+                ? "allow-scripts allow-same-origin allow-forms"
+                : c.interactive
+                  ? "allow-scripts allow-forms"
+                  : ""
+            );
+            m.referrerPolicy = "no-referrer";
+            if (!interactive) m.tabIndex = -1;
+          }
+          m.addEventListener("load", () => {
+            if (c.kind === "url" && services.get(c.content).ready !== true) return;
+            s.classList.add("ready");
+            fit(s);
+          });
+          if (c.kind === "image") {
+            m.src = c.content;
+            if (m.complete && m.naturalWidth > 0) s.classList.add("ready");
+          } else if (c.kind !== "url") {
+            m.srcdoc = c.content;
+          }
+          s.append(m);
+          if (c.kind === "url") {
+            s.append(serviceNotice());
+            syncService(s, c);
+          }
+          if (c.kind !== "html" || c.interactive) {
+            s.append(
+              el(
+                "span",
+                "badge-kind",
+                c.kind === "url" ? t("live") : c.kind === "image" ? t("image") : t("interactive")
+              )
+            );
+          }
+          return s;
+        }
+
+        function fit(s) {
+          if (!s.isConnected) return;
+          const c = byId[s.dataset.id];
+          const m = s.querySelector("iframe,img");
+          const native = c.nativeViewport;
+          const imgSize =
+            !native && c.kind === "image" && m.naturalWidth > 0 && m.naturalHeight > 0
+              ? { w: m.naturalWidth, h: m.naturalHeight }
+              : null;
+          const size = native
+            ? { w: native.width, h: native.height }
+            : imgSize || SIZES[st.viewport];
+          const box = s.parentElement;
+          let r;
+          if (c.kind === "image" && m.complete && m.naturalWidth > 0) s.classList.add("ready");
+          if (box.classList.contains("slide")) {
+            const cs = getComputedStyle(box);
+            const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const h = narrow()
+              ? native || imgSize
+                ? innerHeight -
+                  $("#bar").offsetHeight -
+                  parseFloat(cs.paddingTop) -
+                  parseFloat(cs.paddingBottom)
+                : Infinity
+              : box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            r = box.dataset.zoom === "actual" ? 1 : Math.min(w / size.w, h / size.h, 1);
+          } else {
+            r = Math.min(box.clientWidth / size.w, 1);
+          }
+          if (!(r > 0)) return;
+          s.style.width = `${size.w * r}px`;
+          s.style.height = `${size.h * r}px`;
+          m.style.width = `${size.w}px`;
+          m.style.height = `${size.h}px`;
+          m.style.transform = `scale(${r})`;
+        }
+        const fitAll = () => $$(".stage").forEach(fit);
+
+        function pickButton(c) {
+          const b = el("button", "pick");
+          b.type = "button";
+          b.dataset.pick = c.id;
+          b.addEventListener("click", () => choose(c.id));
+          return b;
+        }
+
+        function scoreBadge(c) {
+          const score = c.toneMetrics?.score;
+          if (typeof score !== "number") return null;
+          const badge = el("span", "score-pill", `${score}/100`);
+          if (c.toneMetrics.grade) badge.dataset.grade = c.toneMetrics.grade;
+          return badge;
+        }
+
+        function card(c) {
+          const a = el("article", "card");
+          a.dataset.id = c.id;
+          const frame = el("div", "frame");
+          frame.style.viewTransitionName = vtName(c);
+          const s = stage(c, false);
+          const hit = el("button", "hit");
+          hit.type = "button";
+          hit.setAttribute("aria-label", t("viewCandidate", { name: c.name }));
+          hit.addEventListener("click", () => setLayout("loupe", c.id));
+          s.append(hit);
+          const mark = el("span", "pick-mark");
+          mark.append(checkIconSvg(), document.createTextNode(t("selected")));
+          frame.append(s, mark, el("span", "peek", t("peek")));
+
+          const cap = el("div", "cap");
+          cap.append(el("span", c.baseline ? "no base" : "no", no(c)));
+          const title = el("h2", "name", c.name);
+          title.title = c.name;
+          cap.append(title);
+          const sb = scoreBadge(c);
+          if (sb) cap.append(sb);
+          const mini = stripMini(c);
+          if (mini) cap.append(mini);
+          cap.append(pickButton(c));
+          a.append(frame, cap);
+          if (c.concept) {
+            const lede = el("p", "lede", c.concept);
+            lede.title = c.concept;
+            a.append(lede);
+          }
+          return a;
+        }
+
+        function syncCompare() {
+          const key = C.map((c) => c.id).join();
+          if (key !== gridKey) {
+            gridKey = key;
+            $("#grid").replaceChildren(...C.map(card));
+          }
+          $("#grid").style.setProperty(
+            "--cols",
+            String(Math.min(Math.max(C.length, 1), st.viewport === "mobile" ? 4 : 3))
+          );
+          $$(".card .frame").forEach((f) => {
+            const c = byId[f.parentElement.dataset.id];
+            f.dataset.viewport = c.nativeViewport || c.kind === "image" ? "native" : st.viewport;
+          });
+        }
+
+        function syncLoupe(dir) {
+          const key = C.map((c) => c.id).join();
+          if (key !== loupeKey) {
+            loupeKey = key;
+            dir = 0;
+            $("#track").replaceChildren(
+              ...C.map((c) => {
+                const sl = el("div", "slide");
+                sl.dataset.id = c.id;
+                sl.append(stage(c, true));
+                return sl;
+              })
+            );
+            $("#film").replaceChildren(
+              ...C.map((c) => {
+                const b = el("button");
+                b.type = "button";
+                b.dataset.id = c.id;
+                const ft = el("span", "ft", c.name);
+                ft.title = c.name;
+                b.append(el("span", "fn", no(c)), ft);
+                const sb = scoreBadge(c);
+                if (sb) b.append(sb);
+                b.addEventListener("click", () => go(c.id));
+                return b;
+              })
+            );
+          }
+          if (!byId[st.current]) st.current = C[0].id;
+          const i = C.findIndex((c) => c.id === st.current);
+          const track = $("#track");
+          if (!dir) track.style.transition = "none";
+          track.style.transform = `translateX(${-i * 100}%)`;
+          if (!dir) {
+            void track.offsetWidth;
+            track.style.transition = "";
+          }
+          $$(".slide").forEach((sl) => {
+            const on = sl.dataset.id === st.current;
+            sl.classList.toggle("is-current", on);
+            sl.inert = !on;
+            sl.dataset.zoom = on && zoomActual ? "actual" : "fit";
+            sl.firstElementChild.style.viewTransitionName = on
+              ? vtName(byId[sl.dataset.id])
+              : "none";
+          });
+          $("#prev").disabled = i <= 0;
+          $("#next").disabled = i >= C.length - 1;
+          $$("#film button").forEach((b) =>
+            b.setAttribute("aria-current", String(b.dataset.id === st.current))
+          );
+          renderInfo();
+        }
+
+        function renderInfo() {
+          const c = byId[st.current];
+          const body = $("#info-body");
+          const blocks = [el("span", "idx", no(c)), el("h2", "name", c.name)];
+          if (c.concept) blocks.push(el("p", "north", c.concept));
+
+          if (
+            c.toneMetrics &&
+            (typeof c.toneMetrics.score === "number" || typeof c.toneMetrics.mustCount === "number")
+          ) {
+            const box = el("div", "metrics-box");
+            if (typeof c.toneMetrics.score === "number") {
+              const row = el("div", "metrics-row");
+              row.append(
+                el("span", null, t("score")),
+                el("strong", null, `${c.toneMetrics.score}/100`)
+              );
+              box.append(row);
+              if (
+                !c.baseline &&
+                baselineCand &&
+                typeof baselineCand.toneMetrics?.score === "number"
+              ) {
+                const diff = c.toneMetrics.score - baselineCand.toneMetrics.score;
+                const dRow = el("div", "metrics-row");
+                dRow.append(
+                  el("span", null, t("delta")),
+                  el("strong", null, `${diff >= 0 ? "+" : ""}${diff}`)
+                );
+                box.append(dRow);
+              }
+            }
+            if (typeof c.toneMetrics.mustCount === "number") {
+              const mRow = el("div", "metrics-row");
+              mRow.append(
+                el("span", null, t("mustViolations")),
+                el("strong", null, String(c.toneMetrics.mustCount))
+              );
+              box.append(mRow);
+            }
+            blocks.push(box);
+          }
+
+          if (c.palette?.length) {
+            const sw = el("div", "big-sw");
+            c.palette.forEach((hex) => {
+              const row = el("div");
+              const chip = el("i");
+              chip.style.background = hex;
+              row.append(chip, document.createTextNode(hex.toUpperCase()));
+              sw.append(row);
+            });
+            blocks.push(sw);
+          }
+
+          const dl = el("dl", "spec");
+          if (c.typography) dl.append(el("dt", null, t("fonts")), el("dd", null, c.typography));
+          if (c.traits?.length)
+            dl.append(el("dt", null, t("traits")), el("dd", null, c.traits.join(" · ")));
+          if (dl.children.length) blocks.push(dl);
+
+          const tools = el("div", "tools");
+          const z = el("button", "tool", zoomActual ? t("fit") : t("actual"));
+          z.id = "zoom";
+          z.type = "button";
+          z.setAttribute("aria-pressed", String(zoomActual));
+          z.addEventListener("click", () => {
+            morph(() => {
+              zoomActual = !zoomActual;
+              const sl = $(".slide.is-current");
+              sl.dataset.zoom = zoomActual ? "actual" : "fit";
+              fitAll();
+              sl.scrollTo(0, 0);
+              z.textContent = zoomActual ? t("fit") : t("actual");
+              z.setAttribute("aria-pressed", String(zoomActual));
+            }, "reshape");
+          });
+          tools.append(z);
+
+          const hint = el("p", "hint");
+          hint.innerHTML = t("keyboardHint");
+          blocks.push(pickButton(c), tools, hint);
+          body.replaceChildren(...blocks);
+          paintChoice();
+        }
+
+        function paintChoice() {
+          $$(".card").forEach((a) => a.classList.toggle("is-chosen", a.dataset.id === st.chosen));
+          $$("[data-pick]").forEach((b) => {
+            const on = b.dataset.pick === st.chosen;
+            const short = Boolean(b.closest(".cap"));
+            b.replaceChildren();
+            if (on) b.append(checkIconSvg());
+            b.append(
+              document.createTextNode(
+                on
+                  ? short
+                    ? t("selected")
+                    : t("selectedCopy")
+                  : short
+                    ? t("select")
+                    : t("selectCandidate")
+              )
+            );
+            if (!short) b.append(el("kbd", null, "P"));
+            b.toggleAttribute("data-on", on);
+          });
+        }
+
+        function render() {
+          const loupe = st.layout === "loupe";
+          $("#compare-view").hidden = loupe;
+          $("#loupe").hidden = !loupe;
+          syncCompare();
+          syncLoupe(0);
+          $$("[data-layout]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.layout === st.layout))
+          );
+          $$("[data-viewport]").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.dataset.viewport === st.viewport))
+          );
+          applyShellMode();
+          paintChoice();
+          fitAll();
+        }
+
+        function setLayout(layout, id) {
+          if (layout === st.layout && !(id && id !== st.current)) return;
+          if (layout === "loupe" && st.layout === "compare") compareScroll = scrollY;
+          if (id) st.current = id;
+          st.layout = layout;
+          zoomActual = false;
+          save();
+          morph(() => {
+            render();
+            if (layout === "loupe") {
+              window.scrollTo(0, 0);
+              return;
+            }
+            window.scrollTo(0, compareScroll);
+            const cardEl = $(`.card[data-id="${CSS.escape(st.current)}"]`);
+            const r = cardEl?.getBoundingClientRect();
+            if (r && (r.top < 60 || r.bottom > innerHeight))
+              cardEl.scrollIntoView({ block: "center" });
+          });
+        }
+
+        function go(id) {
+          const from = C.findIndex((c) => c.id === st.current);
+          const to = C.findIndex((c) => c.id === id);
+          if (to < 0 || to === from) return;
+          st.current = id;
+          zoomActual = false;
+          save();
+          syncLoupe(Math.sign(to - from));
+          fitAll();
+        }
+
+        function step(delta) {
+          const i = C.findIndex((c) => c.id === st.current);
+          const next = C[i + delta];
+          if (next) go(next.id);
+        }
+
+        function copyTextFor(id) {
+          const c = byId[id];
+          if (c?.toneMetrics?.copyCommand) {
+            return c.toneMetrics.copyCommand;
+          }
+          return t("copyChoice", {
+            round: DATA.round ? t("copyRound", { round: DATA.round }) : "",
+            number: no(c),
+            name: c.name,
+            id: c.id,
+          });
+        }
+
+        async function copy(text) {
+          let ok = false;
+          try {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          } catch {
+            const a = el("textarea");
+            a.value = text;
+            a.setAttribute("readonly", "");
+            a.style.cssText = "position:fixed;opacity:0";
+            document.body.append(a);
+            a.select();
+            try {
+              ok = document.execCommand("copy");
+            } catch {}
+            a.remove();
+          }
+          const n = $("#toast");
+          n.toggleAttribute("data-fail", !ok);
+          n.querySelector("b").textContent = ok ? t("copied") : t("copyFailed");
+          n.querySelector("code").textContent = text;
+          n.classList.remove("show");
+          void n.offsetWidth;
+          n.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => n.classList.remove("show"), ok ? 2600 : 7000);
+        }
+
+        function choose(id) {
+          st.chosen = id;
+          save();
+          paintChoice();
+          void copy(copyTextFor(id));
+        }
+
+        $$("button[data-layout]").forEach((b) =>
+          b.addEventListener("click", () => setLayout(b.dataset.layout))
+        );
+        $$("button[data-viewport]").forEach((b) =>
+          b.addEventListener("click", () => {
+            if (st.viewport === b.dataset.viewport) return;
+            st.viewport = b.dataset.viewport;
+            save();
+            morph(render, "reshape");
+          })
+        );
+        $$("button[data-shell-mode]").forEach((b) =>
+          b.addEventListener("click", () => {
+            if (st.shellMode === b.dataset.shellMode) return;
+            st.shellMode = b.dataset.shellMode;
+            save();
+            applyShellMode();
+          })
+        );
+        if (C.every((c) => c.nativeViewport || c.kind === "image")) {
+          $("#viewport-seg").style.display = "none";
+        }
+        $("#prev").addEventListener("click", () => step(-1));
+        $("#next").addEventListener("click", () => step(1));
+        document.addEventListener("keydown", (e) => {
+          if (
+            e.target.closest?.("textarea,input,summary") ||
+            e.metaKey ||
+            e.ctrlKey ||
+            e.altKey ||
+            st.layout !== "loupe"
+          )
+            return;
+          if (e.key === "ArrowLeft") step(-1);
+          else if (e.key === "ArrowRight") step(1);
+          else if (e.key === "Escape") setLayout("compare");
+          else if (e.key.toLowerCase() === "p") choose(st.current);
+        });
+
+        function syncBars() {
+          root.style.setProperty("--bar-h", `${$("#bar").offsetHeight}px`);
+          requestAnimationFrame(fitAll);
+        }
+        window.addEventListener("resize", syncBars, { passive: true });
+        $("#bar").hidden = false;
+        render();
+        syncBars();
+        if (services.size) {
+          checkServices();
+          setInterval(() => {
+            if (!document.hidden) checkServices();
+          }, 5000);
+          window.addEventListener("focus", checkServices);
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) checkServices();
+          });
+        }
+      })();
+    </script>
+  </body>
 </html>

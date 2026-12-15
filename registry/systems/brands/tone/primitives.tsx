@@ -574,9 +574,13 @@ export interface ToneTransition {
 }
 
 export const TONE_EASE_OUT = [0.23, 1, 0.32, 1] as const;
+/** Accelerating exit curve for dialogs, popovers, collapses & page exits (matches `--tone-ease-exit`). */
+export const TONE_EASE_EXIT = [0.4, 0, 1, 1] as const;
+/** Crisp spatial exit curve for sliding drawers, sheets & dismissed toasts (matches `--tone-ease-exit-spatial`). */
+export const TONE_EASE_EXIT_SPATIAL = [0.55, 0, 1, 0.45] as const;
 export const TONE_EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
 
-/** Unified motion durations (seconds) — 1:1 parity with CSS `--tone-dur-*` ladder. */
+/** Unified motion durations (seconds) — 1:1 parity with CSS `--tone-dur-*` ladder (schema/motion.ts). */
 export const TONE_DURATIONS = {
   instant: 0.075,
   micro: 0.11,
@@ -584,7 +588,11 @@ export const TONE_DURATIONS = {
   surface: 0.22,
   panel: 0.22,
   sheet: 0.3,
-  spring: 0.36,
+  spring: 0.26,
+  springSnappy: 0.24,
+  springTactile: 0.29,
+  springFluid: 0.26,
+  springGentle: 0.37,
   roll: 0.44,
   pageExit: 0.12,
   pageEnter: 0.18,
@@ -626,7 +634,10 @@ export const TONE_ERROR_SHAKE: {
   },
 };
 
-/** Snappy spring (k=520, c=38, m=0.9, zeta=0.878) — exact match for CSS `--tone-ease-spring-snappy`. */
+/**
+ * Snappy spring (k=520, c=38, m=0.9, zeta=0.878, resp=0.261s, settle=240ms) — exact match for CSS `--tone-ease-spring-snappy`.
+ * NOTE: Always specify explicit `{ stiffness, damping, mass }`; never use Motion `visualDuration` (1.2x internal period trap).
+ */
 export const TONE_SPRING_SNAPPY: ToneTransition = {
   type: "spring",
   stiffness: 520,
@@ -664,10 +675,10 @@ export const TONE_ENTER_TRANSITION: ToneTransition = {
   ease: TONE_EASE_OUT,
 };
 
-/** Standard exit transition (110ms = `--tone-dur-micro`; exit faster than enter). */
+/** Standard exit transition (110ms = `--tone-dur-micro`; accelerates cleanly via `TONE_EASE_EXIT`). */
 export const TONE_EXIT_TRANSITION: ToneTransition = {
   duration: TONE_DURATIONS.micro,
-  ease: TONE_EASE_OUT,
+  ease: TONE_EASE_EXIT,
 };
 
 /** Standard page enter transition (180ms = `--tone-dur-page-enter`; always <= 250ms). */
@@ -676,10 +687,10 @@ export const TONE_PAGE_ENTER_TRANSITION: ToneTransition = {
   ease: TONE_EASE_OUT,
 };
 
-/** Standard page exit transition (120ms = `--tone-dur-page-exit`; exit faster than enter). */
+/** Standard page exit transition (120ms = `--tone-dur-page-exit`; accelerates cleanly via `TONE_EASE_EXIT`). */
 export const TONE_PAGE_EXIT_TRANSITION: ToneTransition = {
   duration: TONE_DURATIONS.pageExit,
-  ease: TONE_EASE_OUT,
+  ease: TONE_EASE_EXIT,
 };
 
 /** Architectural spatial travel distance (px) for hierarchical drill-in/back transitions. */
@@ -6115,10 +6126,13 @@ export type TonePresenceState = "entering" | "open" | "exiting";
 
 /**
  * Interruptible bidirectional mount/exit state machine for overlays.
+ * Optionally attaches to `elementRef` to finish on `transitionend` / active Web Animations
+ * instead of cutting off early under slow-motion or dropped frames.
  */
 export function usePresence(
   open: boolean,
-  exitMs = 180
+  exitMs = 180,
+  elementRef?: React.RefObject<HTMLElement | null>
 ): { present: boolean; state: TonePresenceState } {
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
@@ -6139,6 +6153,9 @@ export function usePresence(
       rafRef.current = null;
     }
 
+    let cancelled = false;
+    let cleanupNode: (() => void) | null = null;
+
     if (open) {
       setPresent(true);
       presentRef.current = true;
@@ -6154,23 +6171,66 @@ export function usePresence(
       });
     } else if (presentRef.current) {
       setState("exiting");
-      const delay = reduced ? 0 : exitMs;
+      const delay = mode === "instant" ? 0 : reduced ? 120 : exitMs;
       if (delay <= 0) {
         presentRef.current = false;
         setPresent(false);
       } else {
-        timerRef.current = window.setTimeout(() => {
+        const el = elementRef?.current ?? null;
+        const finishExit = () => {
+          if (cancelled) return;
+          cancelled = true;
+          cleanupNode?.();
+          cleanupNode = null;
+          if (timerRef.current !== null) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
           presentRef.current = false;
           setPresent(false);
-        }, delay);
+        };
+
+        const onTransitionEnd = (e: Event) => {
+          if (el && e.target !== el) return;
+          finishExit();
+        };
+
+        if (el) {
+          el.addEventListener("transitionend", onTransitionEnd);
+          el.addEventListener("transitioncancel", onTransitionEnd);
+          cleanupNode = () => {
+            el.removeEventListener("transitionend", onTransitionEnd);
+            el.removeEventListener("transitioncancel", onTransitionEnd);
+          };
+        }
+
+        const slowRaw = (window as unknown as { __toneSlow?: number }).__toneSlow;
+        const slowScale =
+          typeof slowRaw === "number" && Number.isFinite(slowRaw) && slowRaw > 1 ? slowRaw : 1;
+        timerRef.current = window.setTimeout(
+          () => {
+            const running =
+              el && typeof el.getAnimations === "function"
+                ? el.getAnimations().filter((a) => a.playState === "running")
+                : [];
+            if (running.length > 0) {
+              void Promise.allSettled(running.map((a) => a.finished)).then(finishExit);
+            } else {
+              finishExit();
+            }
+          },
+          delay * slowScale + (el ? 60 : 0)
+        );
       }
     }
 
     return () => {
+      cancelled = true;
+      cleanupNode?.();
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
-  }, [open, exitMs, reduced]);
+  }, [open, exitMs, mode, reduced, elementRef]);
 
   return { present, state };
 }
@@ -6264,6 +6324,7 @@ export function ToneCollapse({
   ...rest
 }: ToneCollapseProps) {
   const mode = useToneMotionMode();
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = React.useState(open);
   const [visualOpen, setVisualOpen] = React.useState(open);
   const onDoneRef = React.useRef(onTransitionDone);
@@ -6335,13 +6396,33 @@ export function ToneCollapse({
       reportDone(false);
       return clearExitTimer;
     }
-    exitTimerRef.current = window.setTimeout(() => {
+    const slowRaw = (window as unknown as { __toneSlow?: number }).__toneSlow;
+    const slowScale =
+      typeof slowRaw === "number" && Number.isFinite(slowRaw) && slowRaw > 1 ? slowRaw : 1;
+    let cancelled = false;
+    const finishUnmount = () => {
+      if (cancelled) return;
       exitTimerRef.current = null;
       mountedRef.current = false;
       setMounted(false);
       reportDone(false);
-    }, 220);
-    return clearExitTimer;
+    };
+    exitTimerRef.current = window.setTimeout(() => {
+      const node = rootRef.current;
+      const running =
+        node && typeof node.getAnimations === "function"
+          ? node.getAnimations().filter((a) => a.playState === "running")
+          : [];
+      if (running.length > 0) {
+        void Promise.allSettled(running.map((a) => a.finished)).then(finishUnmount);
+      } else {
+        finishUnmount();
+      }
+    }, 220 * slowScale);
+    return () => {
+      cancelled = true;
+      clearExitTimer();
+    };
   }, [open, unmountOnExit, mode, clearExitTimer, reportDone]);
 
   if (unmountOnExit && !mounted && !open) {
@@ -6352,6 +6433,7 @@ export function ToneCollapse({
 
   return (
     <div
+      ref={rootRef}
       data-open={effectiveOpen ? "true" : "false"}
       aria-hidden={!open}
       inert={!open}
@@ -13924,13 +14006,13 @@ let toneScaleBgSaved: {
   overflow: string;
 } | null = null;
 
-let toneScaleBgCleanupTimer: number | null = null;
+let toneScaleBgCleanupCancel: (() => void) | null = null;
 
 function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean {
   if (typeof document === "undefined") return false;
-  if (toneScaleBgCleanupTimer !== null && typeof window !== "undefined") {
-    window.clearTimeout(toneScaleBgCleanupTimer);
-    toneScaleBgCleanupTimer = null;
+  if (toneScaleBgCleanupCancel) {
+    toneScaleBgCleanupCancel();
+    toneScaleBgCleanupCancel = null;
   }
   if (toneScaleBgCount === 0) {
     const candidate =
@@ -13984,8 +14066,21 @@ function releaseToneScaleBackground() {
   if (toneScaleBgCount === 0 && toneScaleBgTarget && toneScaleBgSaved) {
     const el = toneScaleBgTarget;
     const saved = toneScaleBgSaved;
+    let settled = false;
+    let timerId: number | null = null;
+    const clearListeners = () => {
+      if (timerId !== null && typeof window !== "undefined") {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+      el.removeEventListener("transitionend", onTransitionEnd);
+      el.removeEventListener("transitioncancel", onTransitionEnd);
+    };
     const finalize = () => {
-      toneScaleBgCleanupTimer = null;
+      if (settled) return;
+      settled = true;
+      clearListeners();
+      toneScaleBgCleanupCancel = null;
       if (toneScaleBgCount > 0) return;
       el.style.overflow = saved.overflow;
       el.style.transformOrigin = saved.transformOrigin;
@@ -13993,12 +14088,37 @@ function releaseToneScaleBackground() {
       toneScaleBgTarget = null;
       toneScaleBgSaved = null;
     };
+    const onTransitionEnd = (e: Event) => {
+      if (e.target !== el) return;
+      finalize();
+    };
     el.style.transition =
-      "transform var(--tone-dur-surface, 220ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), border-radius var(--tone-dur-surface, 220ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))";
+      "transform var(--tone-dur-surface, 220ms) var(--tone-ease-exit-spatial, var(--tone-ease-exit, cubic-bezier(0.55, 0, 1, 0.45))), border-radius var(--tone-dur-surface, 220ms) var(--tone-ease-exit-spatial, var(--tone-ease-exit, cubic-bezier(0.55, 0, 1, 0.45)))";
     el.style.transform = saved.transform;
     el.style.borderRadius = saved.borderRadius;
     if (typeof window !== "undefined") {
-      toneScaleBgCleanupTimer = window.setTimeout(finalize, 260);
+      const slow = (window as unknown as { __toneSlow?: number }).__toneSlow;
+      const slowScale = typeof slow === "number" && Number.isFinite(slow) && slow > 1 ? slow : 1;
+      el.addEventListener("transitionend", onTransitionEnd);
+      el.addEventListener("transitioncancel", onTransitionEnd);
+      toneScaleBgCleanupCancel = () => {
+        settled = true;
+        clearListeners();
+      };
+      timerId = window.setTimeout(
+        () => {
+          const running =
+            typeof el.getAnimations === "function"
+              ? el.getAnimations().filter((a) => a.playState === "running")
+              : [];
+          if (running.length > 0) {
+            void Promise.allSettled(running.map((a) => a.finished)).then(finalize);
+          } else {
+            finalize();
+          }
+        },
+        260 * slowScale + 60
+      );
     } else {
       finalize();
     }
@@ -14077,17 +14197,14 @@ export function ToneSheet({
     onOpenChange?.(false);
   }, [onClose, onOpenChange]);
 
-  // For contained mode, keep full local dialog a11y; for BaseDrawer mode, coordinate dynamic modal stack z-index & top-only Escape.
-  const { zIndex: stackZIndex, isTop } = useModalStack(
-    open && useBaseDrawer,
-    closeOnEscape && !closeDisabled ? handleClose : undefined,
-    "modal"
-  );
-  const { zIndex: inlineZIndex } = useDialogA11y(open && !useBaseDrawer, panelRef, handleClose, {
+  // Unified dialog a11y across BaseDrawer & inline/contained modes: enforces body scroll lock,
+  // focus entry/trap/restore, and LIFO modal stack z-index & top-only Escape without conflicting
+  // with Base UI's nested `aria-hidden` inert pass when layered over a BaseDialog.
+  const { zIndex, isTop } = useDialogA11y(open, panelRef, handleClose, {
     closeOnEscape: closeOnEscape && !closeDisabled,
-    lockScroll: !contained && !useBaseDrawer,
+    lockScroll: !contained,
+    inertBackground: !contained && !useBaseDrawer,
   });
-  const zIndex = useBaseDrawer ? stackZIndex : inlineZIndex;
 
   const isBottom = side === "bottom";
   useToneVisualViewport({ enabled: open && !contained });
@@ -14358,9 +14475,17 @@ export function ToneSheet({
     </div>
   );
 
-  // Client viewport drawer powered by `@base-ui/react/drawer` with native swipe, snap points & focus management
+  // Client viewport drawer powered by `@base-ui/react/drawer` with native swipe, snap points, modal scroll-lock & focus management
   if (useBaseDrawer) {
     const swipeDirection = side === "left" ? "left" : side === "right" ? "right" : "down";
+    const resolveInitialFocus = (): HTMLElement | null => {
+      const panel = panelRef.current;
+      if (!panel) return null;
+      const target = panel.querySelector<HTMLElement>(
+        "[autofocus], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not(.tone-overlay-close)"
+      );
+      return target ?? panel;
+    };
     return (
       <>
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
@@ -14368,7 +14493,7 @@ export function ToneSheet({
           open={open}
           modal={false}
           swipeDirection={swipeDirection}
-          disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
+          disablePointerDismissal={!closeOnBackdropClick || closeDisabled || !isTop}
           snapPoints={sortedSnaps.length > 0 ? sortedSnaps : undefined}
           snapPoint={activeSnapFraction}
           onSnapPointChange={(nextSnap) => {
@@ -14405,6 +14530,7 @@ export function ToneSheet({
               >
                 <BaseDrawer.Popup
                   ref={panelRef}
+                  initialFocus={resolveInitialFocus}
                   role={role}
                   aria-modal="true"
                   aria-labelledby={titleId}
@@ -14470,7 +14596,7 @@ export function ToneSheet({
       : { x: 0 };
 
   const exitTx = resolveToneTransition(
-    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_EXIT_SPATIAL },
     motionMode
   );
   const backdropEnterTx = resolveToneTransition(
@@ -14478,7 +14604,7 @@ export function ToneSheet({
     motionMode
   );
   const backdropExitTx = resolveToneTransition(
-    { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    { duration: TONE_DURATIONS.micro, ease: TONE_EASE_EXIT },
     motionMode
   );
   const panelEnterTx = resolveToneTransition(
@@ -25501,7 +25627,7 @@ export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleP
     { open: controlledOpen, defaultOpen = false, onOpenChange, trigger, children, className = "" },
     ref
   ) {
-    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
+    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY, TONE_INSTANT_TRANSITION);
     const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
     const isOpen = controlledOpen ?? internalOpen;
 
@@ -25574,7 +25700,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
     },
     ref
   ) {
-    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
+    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY, TONE_INSTANT_TRANSITION);
     const [uncontrolledIds, setUncontrolledIds] = React.useState<string[]>(() => [...defaultValue]);
     const isControlled = controlledValue !== undefined;
     const openIds = isControlled ? [...controlledValue] : uncontrolledIds;
@@ -38676,11 +38802,23 @@ export function ToneModelSwitcher({
 
 export const ModelSwitcher = ToneModelSwitcher;
 
+const MORPH_DIALOG_WIDTH_PX = {
+  sm: 384,
+  md: 448,
+  lg: 512,
+  xl: 576,
+} as const;
+
+const MORPH_MAX_ASPECT_DELTA = 1.25;
+
 /**
- * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern).
- * Uses a scoped `<LayoutGroup>`, renders a layout placeholder while open to avoid dual `layoutId` mounts,
- * applies inline numeric `borderRadius` + `layout="position"` on text for scale-corrected morphs,
- * and portals its modal layer with unified `useDialogA11y` (focus trap, scroll lock, stack Escape).
+ * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern) with automatic
+ * anti-distortion guardrail:
+ * - When source card & target dialog have similar proportions (`aspectRatioDelta <= 1.25`),
+ *   uses scoped `<LayoutGroup>` shared `layoutId` morphing.
+ * - When aspect ratios diverge beyond `1.25x` (e.g. wide strip card -> tall modal), switches
+ *   automatically to uniform `scale(0.96 -> 1)` + `clip-path` inset morphing so text/media
+ *   never squash or stretch (`non-uniform-scale` safe).
  */
 export function ToneMorphCard({
   id,
@@ -38728,6 +38866,29 @@ export function ToneMorphCard({
   }
   const triggerRef = React.useRef<HTMLDivElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const [useClipMorph, setUseClipMorph] = React.useState(false);
+
+  const openWithAspectGuard = React.useCallback(() => {
+    const node = triggerRef.current;
+    if (node && typeof window !== "undefined") {
+      const rect = node.getBoundingClientRect();
+      if (rect.width >= 80 && rect.height >= 40) {
+        const vw = Math.max(320, window.innerWidth - 32);
+        const targetW = Math.min(vw, MORPH_DIALOG_WIDTH_PX[maxWidth]);
+        // Estimate expanded dialog height (header + summary/detail body) bounded by viewport
+        const targetH = Math.min(window.innerHeight * 0.72, Math.max(rect.height * 1.45, 320));
+        const srcRatio = rect.width / Math.max(1, rect.height);
+        const dstRatio = targetW / Math.max(1, targetH);
+        const delta = Math.max(srcRatio / dstRatio, dstRatio / srcRatio);
+        setUseClipMorph(delta > MORPH_MAX_ASPECT_DELTA);
+      } else {
+        setUseClipMorph(false);
+      }
+    }
+    setOpen(true);
+  }, [maxWidth, setOpen]);
+
+  const allowSharedLayout = !reduced && !useClipMorph;
   const handleClose = React.useCallback(() => setOpen(false), [setOpen]);
   const { zIndex } = useDialogA11y(open, panelRef, handleClose);
   const maxWidthClass = {
@@ -38808,18 +38969,19 @@ export function ToneMorphCard({
           </div>
         ) : (
           <motion.div
-            layoutId={reduced ? undefined : `${scope}-${id}-card`}
+            layoutId={allowSharedLayout ? `${scope}-${id}-card` : undefined}
             data-slot="card"
+            data-tone-morph-mode={useClipMorph ? "clip" : "layout"}
             role="button"
             tabIndex={0}
             aria-haspopup="dialog"
             aria-expanded={false}
-            onClick={() => setOpen(true)}
+            onClick={openWithAspectGuard}
             onKeyDown={(e) => {
               if (isImeComposing(e)) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                setOpen(true);
+                openWithAspectGuard();
               }
             }}
             whileTap={reduced ? undefined : { scale: TONE_PRESS.card }}
@@ -38830,7 +38992,7 @@ export function ToneMorphCard({
               className
             )}
           >
-            {cardInner(!reduced)}
+            {cardInner(allowSharedLayout)}
           </motion.div>
         )}
       </div>
@@ -38861,9 +39023,51 @@ export function ToneMorphCard({
                   tabIndex={-1}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  layoutId={reduced ? undefined : `${scope}-${id}-card`}
+                  data-tone-morph-mode={useClipMorph ? "clip" : "layout"}
+                  layoutId={allowSharedLayout ? `${scope}-${id}-card` : undefined}
+                  initial={
+                    !allowSharedLayout && mode === "normal"
+                      ? {
+                          opacity: 0,
+                          scale: 0.96,
+                          clipPath: "inset(6% 4% 6% 4% round 22px)",
+                        }
+                      : !allowSharedLayout && mode === "reduced"
+                        ? { opacity: 0 }
+                        : undefined
+                  }
+                  animate={
+                    !allowSharedLayout && mode === "normal"
+                      ? {
+                          opacity: 1,
+                          scale: 1,
+                          clipPath: "inset(0% 0% 0% 0% round 22px)",
+                        }
+                      : !allowSharedLayout && mode === "reduced"
+                        ? { opacity: 1 }
+                        : undefined
+                  }
+                  exit={
+                    !allowSharedLayout && mode === "normal"
+                      ? {
+                          opacity: 0,
+                          scale: 0.97,
+                          clipPath: "inset(4% 3% 4% 3% round 22px)",
+                          transition: detailExitTransition,
+                        }
+                      : !allowSharedLayout && mode === "reduced"
+                        ? { opacity: 0, transition: detailExitTransition }
+                        : undefined
+                  }
                   onClick={(e) => e.stopPropagation()}
-                  transition={cardTransition}
+                  transition={
+                    allowSharedLayout
+                      ? cardTransition
+                      : resolveToneTransition(
+                          { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+                          mode
+                        )
+                  }
                   style={{ borderRadius: 22 }}
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none`}
                 >
@@ -38872,8 +39076,8 @@ export function ToneMorphCard({
                       <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-6 pt-5 pb-4">
                         <div className="min-w-0">
                           <motion.div
-                            layout="position"
-                            layoutId={reduced ? undefined : `${scope}-${id}-title`}
+                            layout={allowSharedLayout ? "position" : undefined}
+                            layoutId={allowSharedLayout ? `${scope}-${id}-title` : undefined}
                             transition={cardTransition}
                             className="text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)]"
                           >
@@ -38881,8 +39085,8 @@ export function ToneMorphCard({
                           </motion.div>
                           {meta && (
                             <motion.div
-                              layout="position"
-                              layoutId={reduced ? undefined : `${scope}-${id}-meta`}
+                              layout={allowSharedLayout ? "position" : undefined}
+                              layoutId={allowSharedLayout ? `${scope}-${id}-meta` : undefined}
                               transition={cardTransition}
                               style={{ fontFamily: "var(--tone-font-mono)" }}
                               className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
@@ -40146,7 +40350,11 @@ export function ToneToolTrace({
         </span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
-          transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+          transition={resolveToneTransition(
+            TONE_SPRING_SNAPPY,
+            motionMode,
+            TONE_INSTANT_TRANSITION
+          )}
           className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]"
         >
           <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

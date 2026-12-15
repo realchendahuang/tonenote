@@ -477,6 +477,7 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       ...process.env,
       TONE_UI_CACHE_DIR: cacheDir,
       TONE_UI_ORIGIN: mockOrigin,
+      TONE_CLI_DISABLE_CDP: "1",
       TONE_CLI_DISABLE_PLAYWRIGHT: "1",
     };
 
@@ -629,7 +630,7 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
       expect(init2.status).toBe(0);
       expect(readFileSync(existingHook, "utf-8")).toBe(hookContent);
 
-      // 4. verify graceful fallback when Playwright is unavailable
+      // 4. verify graceful fallback when both native CDP browser and Playwright are unavailable
       const verifyFallback = spawnSync(
         process.execPath,
         [
@@ -648,7 +649,7 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
         inspectorUrl: string;
         consoleSnippet: string;
       };
-      expect(verifyJson.status).toBe("playwright-unavailable");
+      expect(verifyJson.status).toBe("browser-unavailable");
       expect(verifyJson.inspectorUrl).toBe(
         "https://tonenote.chendahuang.com/packs/tone/tone-inspector.js"
       );

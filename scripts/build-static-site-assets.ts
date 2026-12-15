@@ -583,14 +583,16 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   const inspectorCoreBuild = esbuild.buildSync({
     stdin: {
       contents: `
-        import { inspectToneDocument } from "./packages/vanilla/src/inspector.ts";
-        globalThis.__toneVerifyInspect = (opts) => {
-          const report = inspectToneDocument(opts);
-          return {
-            ...report,
-            issues: report.issues.map(({ element: _el, ...rest }) => rest),
-          };
-        };
+        import {
+          inspectToneDocument,
+          serializeInspectorReport,
+          TONE_INSPECTOR_RULE_IDS,
+        } from "./packages/vanilla/src/inspector.ts";
+        globalThis.__toneVerifyInspect = (opts) =>
+          serializeInspectorReport(
+            inspectToneDocument({ ...(opts ?? {}), includeElementRefs: false })
+          );
+        globalThis.__toneVerifyRuleIds = TONE_INSPECTOR_RULE_IDS;
       `,
       resolveDir: rootDir,
       loader: "ts",

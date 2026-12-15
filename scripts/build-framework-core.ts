@@ -332,6 +332,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
       "@tonenote/core/format": join(rootDir, "packages/core/src/web/format.ts"),
       "@tonenote/core/sound": join(rootDir, "packages/core/src/web/sound.ts"),
       "@tonenote/core/motion": join(rootDir, "packages/core/src/web/motion.ts"),
+      "@tonenote/core/motion-kit": join(rootDir, "packages/core/src/web/motion-kit.ts"),
       "@tonenote/core/navigation": join(rootDir, "packages/core/src/web/navigation.ts"),
       "@tonenote/core/web": join(rootDir, "packages/core/src/web/index.ts"),
       "@tonenote/core": join(rootDir, "packages/core/src/index.ts"),
@@ -390,6 +391,9 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): voi
     readFileSync(join(rootDir, "packages/core/src/web/format.ts"), "utf-8").trim(),
     readFileSync(join(rootDir, "packages/core/src/web/sound.ts"), "utf-8").trim(),
     readFileSync(join(rootDir, "packages/core/src/web/motion.ts"), "utf-8").trim(),
+    readFileSync(join(rootDir, "packages/core/src/web/motion-kit.ts"), "utf-8")
+      .replace(/^import\s*\{[\s\S]*?\}\s*from\s*["']\.\/motion(?:\.ts)?["'];?\r?\n?/m, "")
+      .trim(),
     readFileSync(join(rootDir, "packages/core/src/web/navigation.ts"), "utf-8").trim(),
     readFileSync(join(rootDir, "packages/core/src/web/viewport.ts"), "utf-8").trim(),
   ].join("\n\n");

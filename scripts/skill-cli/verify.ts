@@ -465,7 +465,7 @@ async function runInlinedInspector(
       ${inspectorCoreSource}
     }
     if (typeof globalThis.__toneVerifyInspect === "function") {
-      return globalThis.__toneVerifyInspect({ maxElements: 1500 });
+      return globalThis.__toneVerifyInspect({ maxElements: 1500, includeElementRefs: false });
     }
     return null;
   })()`);

@@ -489,6 +489,14 @@
 }
 
 /* Framework-Free Sliding Active Indicator Consumer (`--tone-indicator-{x,y,w,h,opacity}`) */
+:root {
+  --tone-indicator-x: 0px;
+  --tone-indicator-y: 0px;
+  --tone-indicator-w: 0px;
+  --tone-indicator-h: 0px;
+  --tone-indicator-opacity: 0;
+}
+
 .tone-indicator {
   position: absolute;
   top: 0;
