@@ -712,12 +712,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
 
   return (
-    <div
-      className={`flex flex-col bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)] ${
-        home ? "h-dvh overflow-hidden" : "min-h-dvh overflow-x-clip"
-      }`}
-    >
-      {/* Sticky Header — Completely borderless on the full-viewport homepage */}
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)]">
+      {/* Sticky Header — Borderless at scroll top on homepage, glass backdrop fades in on scroll */}
       <header
         className={`tone-vt-persist-header tone-no-print tone-pt-safe tone-px-safe sticky top-0 z-[var(--tone-z-header)] w-full ${
           solidHeader ? "border-b border-[var(--tone-border-subtle)]" : ""
@@ -860,94 +856,92 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </motion.div>
       </div>
 
-      {/* Editorial 4-Column Footer (omitted on full-viewport homepage so scene scrolling stays sealed) */}
-      {!home ? (
-        <footer className="tone-no-print tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--tone-border-subtle)]">
-          <div
-            className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
+      {/* Editorial 4-Column Footer */}
+      <footer className="tone-no-print tone-px-safe tone-pb-safe mt-auto w-full border-t border-[var(--tone-border-subtle)]">
+        <div
+          className={`${column} grid grid-cols-2 gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]`}
+        >
+          {/* Brand Column */}
+          <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
+            <Link
+              to={getLocalizedHomeRoute(locale)}
+              aria-label={TONE_BRAND_HOUSE.systemName}
+              className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+            >
+              <ToneNoteMark size={28} />
+              <ToneNoteWordmark className="text-[1.15rem]" />
+            </Link>
+          </div>
+
+          {/* Navigation Column */}
+          <nav aria-label={isZh ? "导航" : "Navigation"} className="flex flex-col gap-2">
+            <p className={footHead}>{isZh ? "导航" : "Navigation"}</p>
+            <Link to={getLocalizedHomeRoute(locale)} className={footLink}>
+              {isZh ? "首页" : "Home"}
+            </Link>
+            <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
+              {isZh ? "组件" : "Components"}
+            </Link>
+            <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
+              {isZh ? "系统" : "System"}
+            </Link>
+            <Link to={getLocalizedAiRoute(locale)} className={footLink}>
+              AI
+            </Link>
+            <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
+              {isZh ? "关于" : "About"}
+            </Link>
+          </nav>
+
+          {/* Resources Column */}
+          <nav
+            aria-label={isZh ? "资源" : "Resources"}
+            className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1"
           >
-            {/* Brand Column */}
-            <div className="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
+            <p className={footHead}>{isZh ? "资源" : "Resources"}</p>
+            <a href="/packs/tone/SKILL.md" className={footLink}>
+              SKILL.md
+            </a>
+            <a href="/r/tone/llms.txt" className={footLink}>
+              llms.txt
+            </a>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
+              GitHub
+            </a>
+          </nav>
+
+          {/* Components Column */}
+          <nav
+            aria-label={isZh ? "组件" : "Components"}
+            className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1"
+          >
+            <p className={footHead}>{isZh ? "组件" : "Components"}</p>
+            {LIQUID_GLASS_SHOWCASE.slice(0, 10).map((item) => (
               <Link
-                to={getLocalizedHomeRoute(locale)}
-                aria-label={TONE_BRAND_HOUSE.systemName}
-                className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+                key={item.slug}
+                to={getLocalizedComponentDetailRoute(locale)}
+                params={{ name: item.slug }}
+                className={footLink}
               >
-                <ToneNoteMark size={28} />
-                <ToneNoteWordmark className="text-[1.15rem]" />
+                {item.title[locale]}
               </Link>
-            </div>
+            ))}
+          </nav>
+        </div>
 
-            {/* Navigation Column */}
-            <nav aria-label={isZh ? "导航" : "Navigation"} className="flex flex-col gap-2">
-              <p className={footHead}>{isZh ? "导航" : "Navigation"}</p>
-              <Link to={getLocalizedHomeRoute(locale)} className={footLink}>
-                {isZh ? "首页" : "Home"}
-              </Link>
-              <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
-                {isZh ? "组件" : "Components"}
-              </Link>
-              <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
-                {isZh ? "系统" : "System"}
-              </Link>
-              <Link to={getLocalizedAiRoute(locale)} className={footLink}>
-                AI
-              </Link>
-              <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
-                {isZh ? "关于" : "About"}
-              </Link>
-            </nav>
-
-            {/* Resources Column */}
-            <nav
-              aria-label={isZh ? "资源" : "Resources"}
-              className="flex flex-col gap-2 lg:col-start-4 lg:row-start-1"
-            >
-              <p className={footHead}>{isZh ? "资源" : "Resources"}</p>
-              <a href="/packs/tone/SKILL.md" className={footLink}>
-                SKILL.md
-              </a>
-              <a href="/r/tone/llms.txt" className={footLink}>
-                llms.txt
-              </a>
-              <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
-                GitHub
-              </a>
-            </nav>
-
-            {/* Components Column */}
-            <nav
-              aria-label={isZh ? "组件" : "Components"}
-              className="flex flex-col gap-2 lg:col-start-3 lg:row-start-1"
-            >
-              <p className={footHead}>{isZh ? "组件" : "Components"}</p>
-              {LIQUID_GLASS_SHOWCASE.slice(0, 10).map((item) => (
-                <Link
-                  key={item.slug}
-                  to={getLocalizedComponentDetailRoute(locale)}
-                  params={{ name: item.slug }}
-                  className={footLink}
-                >
-                  {item.title[locale]}
-                </Link>
-              ))}
-            </nav>
+        {/* Bottom Bar */}
+        <div className="border-t border-[var(--tone-border-subtle)]">
+          <div
+            className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
+          >
+            <p>
+              {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license} · MiSans / HarmonyOS Sans /
+              OPPO Sans
+            </p>
+            <FooterLangSwitch />
           </div>
-
-          {/* Bottom Bar */}
-          <div className="border-t border-[var(--tone-border-subtle)]">
-            <div
-              className={`${column} flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)] sm:px-10`}
-            >
-              <p>
-                {TONE_BRAND_HOUSE.systemName} · {TONE_BRAND_HOUSE.license} · MiSans / HarmonyOS Sans
-                / OPPO Sans
-              </p>
-              <FooterLangSwitch />
-            </div>
-          </div>
-        </footer>
-      ) : null}
+        </div>
+      </footer>
 
       {commandMounted ? (
         <React.Suspense fallback={null}>

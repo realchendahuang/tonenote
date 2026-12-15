@@ -224,8 +224,8 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   }, [r1, tangentP]);
 
   return (
-    <div className="flex w-full flex-col gap-5 sm:gap-9">
-      <div className="tone-precision-grid relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
+    <div className="flex w-full flex-col gap-4 sm:gap-6">
+      <div className="tone-precision-grid relative overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
         <svg
           viewBox={`0 0 ${viewW} ${viewH}`}
           role="img"
@@ -234,7 +234,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               ? `连续超椭圆同心几何，外层 ${outerRadius}px，中层 ${midRadius}px，内层 ${innerRadius}px`
               : `Continuous concentric squircle geometry, ${outerRadius}px, ${midRadius}px, ${innerRadius}px`
           }
-          className="block h-[300px] w-full select-none sm:h-[400px] lg:h-[440px]"
+          className="block h-[240px] w-full select-none sm:h-[360px] lg:h-[404px]"
           preserveAspectRatio="xMinYMin slice"
         >
           <defs>
