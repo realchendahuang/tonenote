@@ -71,8 +71,8 @@
     )
     scale(0.96);
   transition:
-    transform var(--tone-dur-control) var(--tone-ease-out),
-    opacity var(--tone-dur-control) var(--tone-ease-out);
+    transform var(--tone-dur-micro) var(--tone-ease-exit-spatial, var(--tone-ease-exit)),
+    opacity var(--tone-dur-micro) var(--tone-ease-exit);
 }
 
 .tone-toast[data-removing="true"][data-swipe-direction="left"],
@@ -219,7 +219,7 @@
 .tone-scrim-motion[data-ending-style],
 .tone-scrim-motion[data-state="closed"] {
   opacity: 0;
-  transition: opacity var(--tone-dur-micro) var(--tone-ease-out);
+  transition: opacity var(--tone-dur-micro) var(--tone-ease-exit);
 }
 
 .tone-scrim-motion[data-swiping] {
@@ -247,7 +247,7 @@
 .tone-drawer-scrim-motion[data-state="closed"] {
   opacity: 0;
   transition: opacity calc(var(--tone-dur-surface) * var(--drawer-swipe-strength, 1))
-    var(--tone-ease-drawer);
+    var(--tone-ease-exit);
 }
 
 .tone-drawer-scrim-motion[data-swiping] {
@@ -321,7 +321,7 @@
 .tone-drawer-motion[data-ending-style],
 .tone-drawer-motion[data-state="closed"] {
   transition: transform calc(var(--tone-dur-surface) * var(--drawer-swipe-strength, 1))
-    var(--tone-ease-drawer);
+    var(--tone-ease-exit-spatial, var(--tone-ease-exit));
 }
 
 .tone-drawer-motion[data-swiping] {
@@ -336,7 +336,7 @@
   transform-origin: var(--transform-origin, var(--tone-popup-origin, center top));
   transition:
     opacity var(--tone-dur-control) var(--tone-ease-out),
-    transform var(--tone-dur-surface) var(--tone-ease-spring-snappy);
+    transform var(--tone-dur-surface) var(--tone-ease-out);
 
   @starting-style {
     opacity: 0;
@@ -366,8 +366,8 @@
 .tone-popup-motion[data-ending-style],
 .tone-popup-motion[data-state="closed"] {
   transition:
-    opacity var(--tone-dur-micro) var(--tone-ease-out),
-    transform var(--tone-dur-micro) var(--tone-ease-out);
+    opacity var(--tone-dur-micro) var(--tone-ease-exit),
+    transform var(--tone-dur-micro) var(--tone-ease-exit);
 }
 
 .tone-popup-motion[data-side="top"][data-starting-style],
@@ -456,20 +456,20 @@
   opacity: 0;
   transform: translate3d(0, 2px, 0) scale(0.985);
   transition:
-    transform var(--tone-dur-page-exit) var(--tone-ease-out),
-    opacity var(--tone-dur-page-exit) var(--tone-ease-out);
+    transform var(--tone-dur-page-exit) var(--tone-ease-exit),
+    opacity var(--tone-dur-page-exit) var(--tone-ease-exit);
 }
 
-/* Zero-Reflow CSS Grid-Rows Collapse Primitive (.tone-collapse / ToneCollapse) */
+/* Zero-Reflow CSS Grid-Rows Collapse Primitive (.tone-collapse / ToneCollapse: 180ms Enter / 120ms Accelerating Exit) */
 .tone-collapse {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows var(--tone-dur-control) var(--tone-ease-out),
-    opacity var(--tone-dur-control) var(--tone-ease-out),
-    visibility 0s linear var(--tone-dur-control);
+    grid-template-rows var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit),
+    opacity var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit),
+    visibility 0s linear var(--tone-dur-page-exit, 120ms);
 }
 
 .tone-collapse[data-open="true"],
@@ -478,14 +478,41 @@
   opacity: 1;
   visibility: visible;
   transition:
-    grid-template-rows var(--tone-dur-control) var(--tone-ease-out),
-    opacity var(--tone-dur-control) var(--tone-ease-out),
+    grid-template-rows var(--tone-dur-page-enter, 180ms) var(--tone-ease-out),
+    opacity var(--tone-dur-page-enter, 180ms) var(--tone-ease-out),
     visibility 0s linear 0s;
 }
 
 .tone-collapse-inner {
   min-height: 0;
   overflow: hidden;
+}
+
+/* Framework-Free Sliding Active Indicator Consumer (`--tone-indicator-{x,y,w,h,opacity}`) */
+.tone-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  width: var(--tone-indicator-w, 0px);
+  height: var(--tone-indicator-h, 0px);
+  opacity: var(--tone-indicator-opacity, 0);
+  border-radius: var(--tone-radius-pill);
+  corner-shape: round;
+  border: 1px solid var(--tone-border-strong);
+  background-color: var(--tone-bg-surface);
+  box-shadow: var(--tone-shadow-xs);
+  transform: translate3d(var(--tone-indicator-x, 0px), var(--tone-indicator-y, 0px), 0);
+}
+
+[data-tone-indicator-animated="true"] > .tone-indicator,
+.tone-indicator[data-tone-indicator-animated="true"] {
+  transition:
+    transform var(--tone-dur-control) var(--tone-ease-out),
+    width var(--tone-dur-control) var(--tone-ease-out),
+    height var(--tone-dur-control) var(--tone-ease-out),
+    opacity var(--tone-dur-micro) var(--tone-ease-out);
 }
 
 /* ==========================================================================
@@ -586,7 +613,7 @@
   }
 
   :root:active-view-transition-type(forward)::view-transition-old(tone-main) {
-    animation: tone-vt-forward-out var(--tone-dur-page-exit) var(--tone-ease-out) both;
+    animation: tone-vt-forward-out var(--tone-dur-page-exit) var(--tone-ease-exit) both;
   }
 
   :root:active-view-transition-type(forward)::view-transition-new(tone-main) {
@@ -594,7 +621,7 @@
   }
 
   :root:active-view-transition-type(back)::view-transition-old(tone-main) {
-    animation: tone-vt-back-out var(--tone-dur-page-exit) var(--tone-ease-out) both;
+    animation: tone-vt-back-out var(--tone-dur-page-exit) var(--tone-ease-exit) both;
   }
 
   :root:active-view-transition-type(back)::view-transition-new(tone-main) {
@@ -627,7 +654,7 @@
 }
 
 ::view-transition-old(tone-main) {
-  animation: tone-vt-fade-out var(--tone-dur-page-exit) var(--tone-ease-out) both;
+  animation: tone-vt-fade-out var(--tone-dur-page-exit) var(--tone-ease-exit) both;
 }
 
 ::view-transition-new(tone-main) {
@@ -635,7 +662,7 @@
 }
 
 :root[data-tone-nav-dir="forward"]::view-transition-old(tone-main) {
-  animation: tone-vt-forward-out var(--tone-dur-page-exit) var(--tone-ease-out) both;
+  animation: tone-vt-forward-out var(--tone-dur-page-exit) var(--tone-ease-exit) both;
 }
 
 :root[data-tone-nav-dir="forward"]::view-transition-new(tone-main) {
@@ -643,7 +670,7 @@
 }
 
 :root[data-tone-nav-dir="back"]::view-transition-old(tone-main) {
-  animation: tone-vt-back-out var(--tone-dur-page-exit) var(--tone-ease-out) both;
+  animation: tone-vt-back-out var(--tone-dur-page-exit) var(--tone-ease-exit) both;
 }
 
 :root[data-tone-nav-dir="back"]::view-transition-new(tone-main) {

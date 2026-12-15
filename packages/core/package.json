@@ -9,6 +9,7 @@
     "./format": "./src/web/format.ts",
     "./sound": "./src/web/sound.ts",
     "./motion": "./src/web/motion.ts",
+    "./motion-kit": "./src/web/motion-kit.ts",
     "./navigation": "./src/web/navigation.ts",
     "./viewport": "./src/web/viewport.ts",
     "./theme": "./src/web/theme-controller.ts",

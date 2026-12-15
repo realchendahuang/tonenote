@@ -35,9 +35,51 @@ interface GlassFallbackPolarity {
   pillSaturate: string;
 }
 
+interface MotionSpringNativeMetrics {
+  readonly stiffness: number;
+  readonly damping: number;
+  readonly mass: number;
+  readonly roundedSettleMs: number;
+  readonly swiftui: { readonly response: number; readonly dampingFraction: number };
+  readonly compose: { readonly dampingRatio: number; readonly stiffness: number };
+}
+
+interface MotionFallbackPayload {
+  readonly durationsMs: {
+    readonly instant: number;
+    readonly micro: number;
+    readonly control: number;
+    readonly surface: number;
+    readonly sheet: number;
+    readonly spring: number;
+    readonly springSnappy: number;
+    readonly springTactile: number;
+    readonly springFluid: number;
+    readonly springGentle: number;
+    readonly pageExit: number;
+    readonly pageEnter: number;
+  };
+  readonly easings: {
+    readonly out: readonly [number, number, number, number];
+    readonly exit: readonly [number, number, number, number];
+    readonly exitSpatial: readonly [number, number, number, number];
+    readonly inOut: readonly [number, number, number, number];
+    readonly drawer: readonly [number, number, number, number];
+    readonly dialogSpring: readonly [number, number, number, number];
+  };
+  readonly springs: {
+    readonly default: MotionSpringNativeMetrics;
+    readonly snappy: MotionSpringNativeMetrics;
+    readonly tactile: MotionSpringNativeMetrics;
+    readonly fluid: MotionSpringNativeMetrics;
+    readonly gentle: MotionSpringNativeMetrics;
+  };
+}
+
 interface ExtendedNativeFallbacks {
   status?: { light: StatusFallbackPolarity; dark: StatusFallbackPolarity };
   glass?: { light: GlassFallbackPolarity; dark: GlassFallbackPolarity };
+  motion?: MotionFallbackPayload;
 }
 
 const FALLBACKS_EXT = TONE_NATIVE_FALLBACKS as typeof TONE_NATIVE_FALLBACKS &
@@ -169,8 +211,76 @@ const DEFAULT_GLASS_FALLBACKS: { light: GlassFallbackPolarity; dark: GlassFallba
   },
 };
 
+const DEFAULT_MOTION_FALLBACKS: MotionFallbackPayload = {
+  durationsMs: {
+    instant: 75,
+    micro: 110,
+    control: 160,
+    surface: 220,
+    sheet: 300,
+    spring: 260,
+    springSnappy: 240,
+    springTactile: 290,
+    springFluid: 260,
+    springGentle: 370,
+    pageExit: 120,
+    pageEnter: 180,
+  },
+  easings: {
+    out: [0.23, 1, 0.32, 1],
+    exit: [0.4, 0, 1, 1],
+    exitSpatial: [0.55, 0, 1, 0.45],
+    inOut: [0.77, 0, 0.175, 1],
+    drawer: [0.32, 0.72, 0, 1],
+    dialogSpring: [0.16, 1, 0.3, 1],
+  },
+  springs: {
+    default: {
+      stiffness: 420,
+      damping: 34,
+      mass: 0.85,
+      roundedSettleMs: 260,
+      swiftui: { response: 0.283, dampingFraction: 0.9 },
+      compose: { dampingRatio: 0.9, stiffness: 494.1 },
+    },
+    snappy: {
+      stiffness: 520,
+      damping: 38,
+      mass: 0.9,
+      roundedSettleMs: 240,
+      swiftui: { response: 0.261, dampingFraction: 0.878 },
+      compose: { dampingRatio: 0.878, stiffness: 577.8 },
+    },
+    tactile: {
+      stiffness: 500,
+      damping: 30,
+      mass: 0.8,
+      roundedSettleMs: 290,
+      swiftui: { response: 0.251, dampingFraction: 0.75 },
+      compose: { dampingRatio: 0.75, stiffness: 625 },
+    },
+    fluid: {
+      stiffness: 420,
+      damping: 34,
+      mass: 0.85,
+      roundedSettleMs: 260,
+      swiftui: { response: 0.283, dampingFraction: 0.9 },
+      compose: { dampingRatio: 0.9, stiffness: 494.1 },
+    },
+    gentle: {
+      stiffness: 320,
+      damping: 34,
+      mass: 1,
+      roundedSettleMs: 370,
+      swiftui: { response: 0.351, dampingFraction: 0.95 },
+      compose: { dampingRatio: 0.95, stiffness: 320 },
+    },
+  },
+};
+
 const STATUS_FALLBACKS = FALLBACKS_EXT.status ?? DEFAULT_STATUS_FALLBACKS;
 const GLASS_FALLBACKS = FALLBACKS_EXT.glass ?? DEFAULT_GLASS_FALLBACKS;
+const MOTION_FALLBACKS = FALLBACKS_EXT.motion ?? DEFAULT_MOTION_FALLBACKS;
 
 export interface NativeTokenExportMeta {
   name?: string;
@@ -262,9 +372,24 @@ export interface NativeTokenModel {
   icons: Record<"xs" | "sm" | "md" | "lg" | "xl" | "stroke", number>;
   opacityDisabled: number;
   motionMs: Record<
-    "durInstant" | "durMicro" | "durControl" | "durSurface" | "durSheet" | "durSpring",
+    | "durInstant"
+    | "durMicro"
+    | "durControl"
+    | "durSurface"
+    | "durSheet"
+    | "durSpring"
+    | "durSpringSnappy"
+    | "durSpringTactile"
+    | "durSpringFluid"
+    | "durSpringGentle"
+    | "durPageExit"
+    | "durPageEnter",
     number
   >;
+  motion: {
+    easings: MotionFallbackPayload["easings"];
+    springs: MotionFallbackPayload["springs"];
+  };
   lightVars: Map<string, string>;
   darkOnlyVars: Map<string, string>;
 }
@@ -1424,12 +1549,18 @@ export function extractNativeTokenModel(
   const opacityDisabled = pickNum("opacity-disabled", 0.45);
 
   const motionMs = {
-    durInstant: pickMs("dur-instant", 75),
-    durMicro: pickMs("dur-micro", 110),
-    durControl: pickMs("dur-control", 160),
-    durSurface: pickMs("dur-surface", 220),
-    durSheet: pickMs("dur-sheet", 300),
-    durSpring: pickMs("dur-spring", 360),
+    durInstant: pickMs("dur-instant", MOTION_FALLBACKS.durationsMs.instant),
+    durMicro: pickMs("dur-micro", MOTION_FALLBACKS.durationsMs.micro),
+    durControl: pickMs("dur-control", MOTION_FALLBACKS.durationsMs.control),
+    durSurface: pickMs("dur-surface", MOTION_FALLBACKS.durationsMs.surface),
+    durSheet: pickMs("dur-sheet", MOTION_FALLBACKS.durationsMs.sheet),
+    durSpring: pickMs("dur-spring", MOTION_FALLBACKS.durationsMs.spring),
+    durSpringSnappy: pickMs("dur-spring-snappy", MOTION_FALLBACKS.durationsMs.springSnappy),
+    durSpringTactile: pickMs("dur-spring-tactile", MOTION_FALLBACKS.durationsMs.springTactile),
+    durSpringFluid: pickMs("dur-spring-fluid", MOTION_FALLBACKS.durationsMs.springFluid),
+    durSpringGentle: pickMs("dur-spring-gentle", MOTION_FALLBACKS.durationsMs.springGentle),
+    durPageExit: pickMs("dur-page-exit", MOTION_FALLBACKS.durationsMs.pageExit),
+    durPageEnter: pickMs("dur-page-enter", MOTION_FALLBACKS.durationsMs.pageEnter),
   };
 
   return {
@@ -1450,6 +1581,10 @@ export function extractNativeTokenModel(
     icons,
     opacityDisabled,
     motionMs,
+    motion: {
+      easings: MOTION_FALLBACKS.easings,
+      springs: MOTION_FALLBACKS.springs,
+    },
     lightVars: lightMap,
     darkOnlyVars: darkOnlyMap,
   };

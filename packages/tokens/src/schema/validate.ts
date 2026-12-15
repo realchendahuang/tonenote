@@ -9,6 +9,7 @@
 import { TONE_ELEVATION_SCHEMA } from "./elevation.ts";
 import { TONE_GEOMETRY_SCHEMA } from "./geometry.ts";
 import { TONE_GLASS_SCHEMA } from "./glass.ts";
+import { evaluateCubicBezier, TONE_MOTION_RESOLVED, TONE_MOTION_SCHEMA } from "./motion.ts";
 import {
   TONE_CANVAS_PRESETS_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
@@ -372,6 +373,37 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     errors.push(
       `Switch geometry mismatch: ${sw.width} - 2*${sw.pad} - ${sw.thumb} !== ${sw.travel}`
     );
+  }
+
+  // 7. Single-source motion physics invariants (restraint overshoot ceiling, exit acceleration & speed hierarchy)
+  const durs = TONE_MOTION_SCHEMA.durationsMs;
+  if (!(durs.micro < durs.control && durs.pageExit < durs.pageEnter && durs.surface < durs.sheet)) {
+    errors.push(
+      `Motion exit durations must be strictly shorter than paired entrances (micro=${durs.micro} < control=${durs.control}, pageExit=${durs.pageExit} < pageEnter=${durs.pageEnter}, surface=${durs.surface} < sheet=${durs.sheet})`
+    );
+  }
+  const exitMid = evaluateCubicBezier(TONE_MOTION_SCHEMA.easings.exit, 0.5);
+  const exitSpatialMid = evaluateCubicBezier(TONE_MOTION_SCHEMA.easings.exitSpatial, 0.5);
+  const enterMid = evaluateCubicBezier(TONE_MOTION_SCHEMA.easings.out, 0.5);
+  if (!(exitMid < 0.5 && exitSpatialMid < 0.5 && enterMid > 0.75)) {
+    errors.push(
+      `Motion easing polarity mismatch: exit curves must accelerate (midpoint < 0.5, got exit=${exitMid.toFixed(3)}, exitSpatial=${exitSpatialMid.toFixed(3)}) while entrance curve must decelerate rapidly (out midpoint > 0.75, got ${enterMid.toFixed(3)})`
+    );
+  }
+  for (const [presetName, metrics] of Object.entries(TONE_MOTION_RESOLVED.metrics)) {
+    if (metrics.stiffness <= 0 || metrics.damping <= 0 || metrics.mass <= 0) {
+      errors.push(`Motion spring "${presetName}" must have strictly positive k/c/m`);
+    }
+    if (metrics.overshootPct > 4.0) {
+      errors.push(
+        `Motion spring "${presetName}" overshoot (${metrics.overshootPct}%) exceeds Tone UI 4% restraint ceiling`
+      );
+    }
+    if (metrics.roundedSettleMs < 100 || metrics.roundedSettleMs > 450) {
+      errors.push(
+        `Motion spring "${presetName}" roundedSettleMs (${metrics.roundedSettleMs}ms) outside [100, 450]ms budget`
+      );
+    }
   }
 
   if (errors.length > 0) {

@@ -18,10 +18,13 @@ export type TonePresenceState = "entering" | "open" | "exiting";
 
 /**
  * Interruptible bidirectional mount/exit state machine for overlays.
+ * Optionally attaches to `elementRef` to finish on `transitionend` / active Web Animations
+ * instead of cutting off early under slow-motion or dropped frames.
  */
 export function usePresence(
   open: boolean,
-  exitMs = 180
+  exitMs = 180,
+  elementRef?: React.RefObject<HTMLElement | null>
 ): { present: boolean; state: TonePresenceState } {
   const mode = useToneMotionMode();
   const reduced = mode !== "normal";
@@ -42,6 +45,9 @@ export function usePresence(
       rafRef.current = null;
     }
 
+    let cancelled = false;
+    let cleanupNode: (() => void) | null = null;
+
     if (open) {
       setPresent(true);
       presentRef.current = true;
@@ -57,23 +63,66 @@ export function usePresence(
       });
     } else if (presentRef.current) {
       setState("exiting");
-      const delay = reduced ? 0 : exitMs;
+      const delay = mode === "instant" ? 0 : reduced ? 120 : exitMs;
       if (delay <= 0) {
         presentRef.current = false;
         setPresent(false);
       } else {
-        timerRef.current = window.setTimeout(() => {
+        const el = elementRef?.current ?? null;
+        const finishExit = () => {
+          if (cancelled) return;
+          cancelled = true;
+          cleanupNode?.();
+          cleanupNode = null;
+          if (timerRef.current !== null) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
           presentRef.current = false;
           setPresent(false);
-        }, delay);
+        };
+
+        const onTransitionEnd = (e: Event) => {
+          if (el && e.target !== el) return;
+          finishExit();
+        };
+
+        if (el) {
+          el.addEventListener("transitionend", onTransitionEnd);
+          el.addEventListener("transitioncancel", onTransitionEnd);
+          cleanupNode = () => {
+            el.removeEventListener("transitionend", onTransitionEnd);
+            el.removeEventListener("transitioncancel", onTransitionEnd);
+          };
+        }
+
+        const slowRaw = (window as unknown as { __toneSlow?: number }).__toneSlow;
+        const slowScale =
+          typeof slowRaw === "number" && Number.isFinite(slowRaw) && slowRaw > 1 ? slowRaw : 1;
+        timerRef.current = window.setTimeout(
+          () => {
+            const running =
+              el && typeof el.getAnimations === "function"
+                ? el.getAnimations().filter((a) => a.playState === "running")
+                : [];
+            if (running.length > 0) {
+              void Promise.allSettled(running.map((a) => a.finished)).then(finishExit);
+            } else {
+              finishExit();
+            }
+          },
+          delay * slowScale + (el ? 60 : 0)
+        );
       }
     }
 
     return () => {
+      cancelled = true;
+      cleanupNode?.();
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     };
-  }, [open, exitMs, reduced]);
+  }, [open, exitMs, mode, reduced, elementRef]);
 
   return { present, state };
 }
@@ -167,6 +216,7 @@ export function ToneCollapse({
   ...rest
 }: ToneCollapseProps) {
   const mode = useToneMotionMode();
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
   const [mounted, setMounted] = React.useState(open);
   const [visualOpen, setVisualOpen] = React.useState(open);
   const onDoneRef = React.useRef(onTransitionDone);
@@ -238,13 +288,33 @@ export function ToneCollapse({
       reportDone(false);
       return clearExitTimer;
     }
-    exitTimerRef.current = window.setTimeout(() => {
+    const slowRaw = (window as unknown as { __toneSlow?: number }).__toneSlow;
+    const slowScale =
+      typeof slowRaw === "number" && Number.isFinite(slowRaw) && slowRaw > 1 ? slowRaw : 1;
+    let cancelled = false;
+    const finishUnmount = () => {
+      if (cancelled) return;
       exitTimerRef.current = null;
       mountedRef.current = false;
       setMounted(false);
       reportDone(false);
-    }, 220);
-    return clearExitTimer;
+    };
+    exitTimerRef.current = window.setTimeout(() => {
+      const node = rootRef.current;
+      const running =
+        node && typeof node.getAnimations === "function"
+          ? node.getAnimations().filter((a) => a.playState === "running")
+          : [];
+      if (running.length > 0) {
+        void Promise.allSettled(running.map((a) => a.finished)).then(finishUnmount);
+      } else {
+        finishUnmount();
+      }
+    }, 220 * slowScale);
+    return () => {
+      cancelled = true;
+      clearExitTimer();
+    };
   }, [open, unmountOnExit, mode, clearExitTimer, reportDone]);
 
   if (unmountOnExit && !mounted && !open) {
@@ -255,6 +325,7 @@ export function ToneCollapse({
 
   return (
     <div
+      ref={rootRef}
       data-open={effectiveOpen ? "true" : "false"}
       aria-hidden={!open}
       inert={!open}

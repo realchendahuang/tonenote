@@ -21,12 +21,14 @@
 .tone-dialog-backdrop[data-state="closed"] {
   opacity: 0;
   pointer-events: none;
+  transition: opacity var(--tone-dur-micro, 110ms) var(--tone-ease-exit, cubic-bezier(0.4, 0, 1, 1));
 }
 
 .tone-dialog-content {
   position: fixed;
   top: 50%;
   left: 50%;
+  translate: -50% -50%;
   z-index: var(--tone-z-modal, 50);
   width: min(calc(100vw - 2rem), 32rem);
   max-height: calc(100dvh - 3rem);
@@ -38,27 +40,31 @@
   background-color: var(--tone-bg-popover, var(--tone-bg-surface));
   color: var(--tone-ink);
   box-shadow: var(--tone-shadow-popover);
-  transform: translate3d(-50%, -50%, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
     opacity var(--tone-dur-control) var(--tone-ease-out),
-    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-out);
+    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-dialog-spring, var(--tone-ease-out));
 
   @starting-style {
     opacity: 0;
-    transform: translate3d(-50%, calc(-50% + 4px), 0) scale(0.97);
+    transform: translate3d(0, 4px, 0) scale(0.97);
   }
 }
 
 .tone-dialog-content[data-state="closed"] {
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(-50%, calc(-50% + 2px), 0) scale(0.985);
+  transform: translate3d(0, 2px, 0) scale(0.985);
+  transition:
+    opacity var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit, cubic-bezier(0.4, 0, 1, 1)),
+    transform var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit, cubic-bezier(0.4, 0, 1, 1));
 }
 
 /* Native HTML <dialog class="tone-dialog-content"> support */
 dialog.tone-dialog-content {
   margin: auto;
   inset: 0;
+  translate: none;
   transform: none;
 }
 
@@ -209,6 +215,10 @@ dialog.tone-dialog-content::backdrop {
 .tone-toast-item[data-state="closed"] {
   opacity: 0;
   transform: translateY(6px);
+  transition:
+    opacity var(--tone-dur-micro, 110ms) var(--tone-ease-exit, cubic-bezier(0.4, 0, 1, 1)),
+    transform var(--tone-dur-micro, 110ms)
+      var(--tone-ease-exit-spatial, cubic-bezier(0.55, 0, 1, 0.45));
 }
 
 .tone-toast-item[data-variant="destructive"],

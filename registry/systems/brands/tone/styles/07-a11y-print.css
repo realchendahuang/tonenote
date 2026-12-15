@@ -7,23 +7,25 @@
  * ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --tone-dur-instant: 1ms;
-    --tone-dur-press-in: 1ms;
-    --tone-dur-micro: 1ms;
-    --tone-dur-control: 1ms;
-    --tone-dur-press-out: 1ms;
+    --tone-dur-instant: 0ms;
+    --tone-dur-press-in: 0ms;
+    --tone-dur-micro: 0ms;
+    --tone-dur-control: 0ms;
+    --tone-dur-press-out: 0ms;
     --tone-dur-surface: 120ms;
     --tone-dur-panel: 120ms;
     --tone-dur-sheet: 120ms;
-    --tone-dur-spring: 1ms;
-    --tone-dur-spring-snappy: 1ms;
-    --tone-dur-spring-tactile: 1ms;
-    --tone-dur-spring-fluid: 1ms;
-    --tone-dur-spring-gentle: 1ms;
-    --tone-dur-roll: 1ms;
+    --tone-dur-spring: 0ms;
+    --tone-dur-spring-snappy: 0ms;
+    --tone-dur-spring-tactile: 0ms;
+    --tone-dur-spring-fluid: 0ms;
+    --tone-dur-spring-gentle: 0ms;
+    --tone-dur-roll: 0ms;
     --tone-dur-page-exit: 100ms;
     --tone-dur-page-enter: 120ms;
     --tone-page-travel: 0px;
+    --tone-ease-exit: ease;
+    --tone-ease-exit-spatial: ease;
     --tone-ease-press-release: ease;
     --tone-ease-spring: ease;
     --tone-ease-spring-snappy: ease;
@@ -43,6 +45,8 @@
     animation: tone-vt-fade-in 120ms ease-out both !important;
   }
 
+  .tone-btn:active:not(:disabled),
+  .tone-overlay-close:active:not(:disabled),
   .tone-press:active:not(:disabled),
   .tone-pressable:active:not(:disabled),
   .tone-glass-interactive:active:not(:disabled),
@@ -50,6 +54,13 @@
   .tone-tactile-bevel[data-pressed="true"]:not(:disabled),
   .tone-tactile-bevel[data-pressed=""]:not(:disabled) {
     transform: none !important;
+    scale: none !important;
+  }
+
+  .tone-accordion-chevron,
+  .tone-select-chevron,
+  .tone-switch-thumb {
+    transition: none !important;
   }
 
   /* Clear slider thumb scale without wiping ArcSlider's inline translate/rotate positioning transform */
@@ -73,11 +84,19 @@
 
   .tone-popup-motion,
   .tone-dialog-motion,
+  .tone-dialog-content,
+  .tone-toast-item,
   .tone-nav-popup,
   .tone-nav-content {
     transform: none !important;
+    scale: none !important;
     transition: opacity 120ms ease !important;
     animation: none !important;
+  }
+
+  .tone-indicator,
+  .tone-tabs-list[data-tone-indicator="ready"]::before {
+    transition: opacity 120ms ease !important;
   }
 
   /* Preserve snap-point offset & live swipe tracking while replacing 100% slide travel with 120ms opacity */
@@ -179,6 +198,8 @@
   --tone-dur-page-exit: 0ms;
   --tone-dur-page-enter: 0ms;
   --tone-page-travel: 0px;
+  --tone-ease-exit: linear;
+  --tone-ease-exit-spatial: linear;
   --tone-ease-press-release: linear;
   --tone-ease-spring: linear;
   --tone-ease-spring-snappy: linear;
@@ -198,6 +219,8 @@
   scroll-behavior: auto !important;
 }
 
+[data-tone-motion="instant"] .tone-btn:active:not(:disabled),
+[data-tone-motion="instant"] .tone-overlay-close:active:not(:disabled),
 [data-tone-motion="instant"] .tone-press:active:not(:disabled),
 [data-tone-motion="instant"] .tone-pressable:active:not(:disabled),
 [data-tone-motion="instant"] .tone-glass-interactive:active:not(:disabled),
@@ -206,9 +229,12 @@
 [data-tone-motion="instant"] .tone-tactile-bevel[data-pressed=""]:not(:disabled),
 [data-tone-motion="instant"] .tone-popup-motion,
 [data-tone-motion="instant"] .tone-dialog-motion,
+[data-tone-motion="instant"] .tone-dialog-content,
+[data-tone-motion="instant"] .tone-toast-item,
 [data-tone-motion="instant"] .tone-nav-popup,
 [data-tone-motion="instant"] .tone-nav-content {
   transform: none !important;
+  scale: none !important;
   animation: none !important;
 }
 

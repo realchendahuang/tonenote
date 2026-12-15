@@ -10,6 +10,7 @@ import {
   resolveToneTransition,
   TONE_DURATIONS,
   TONE_EASE_OUT,
+  TONE_INSTANT_TRANSITION,
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
   TONE_STAGGER,
@@ -97,7 +98,11 @@ export function ToneToolTrace({
         </span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
-          transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+          transition={resolveToneTransition(
+            TONE_SPRING_SNAPPY,
+            motionMode,
+            TONE_INSTANT_TRANSITION
+          )}
           className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]"
         >
           <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />

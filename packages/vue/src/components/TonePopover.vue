@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useId, watch } from "vue";
+import { toneExit, type ToneExitHandle } from "@tonenote/core/web";
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 
 interface VueOverlayLayer {
   close: () => void;
@@ -101,10 +102,14 @@ const props = withDefaults(
 );
 
 const open = ref(false);
+const rendered = ref(false);
+const visualState = ref<"open" | "closed">("closed");
 const rootRef = ref<HTMLElement | null>(null);
 const triggerWrapRef = ref<HTMLElement | null>(null);
+const contentRef = ref<HTMLElement | null>(null);
 const hasFocusableChild = ref(true);
 const contentId = useId();
+let exitHandle: ToneExitHandle | null = null;
 
 const positionStyle = computed<Record<string, string>>(() => {
   switch (props.side) {
@@ -177,11 +182,35 @@ const overlayLayer: VueOverlayLayer = {
 };
 
 watch(open, (next) => {
-  if (typeof document === "undefined") return;
+  exitHandle?.cancel();
+  exitHandle = null;
   if (next) {
-    registerOverlayLayer(document, overlayLayer);
+    rendered.value = true;
+    visualState.value = "open";
+    if (typeof document !== "undefined") {
+      registerOverlayLayer(document, overlayLayer);
+    }
   } else {
-    unregisterOverlayLayer(document, overlayLayer);
+    if (typeof document !== "undefined") {
+      unregisterOverlayLayer(document, overlayLayer);
+    }
+    if (!rendered.value) return;
+    visualState.value = "closed";
+    void nextTick(() => {
+      if (open.value) return;
+      const el = contentRef.value;
+      if (!el) {
+        rendered.value = false;
+        return;
+      }
+      exitHandle = toneExit(el, {
+        cssDriven: true,
+        onComplete: () => {
+          exitHandle = null;
+          if (!open.value) rendered.value = false;
+        },
+      });
+    });
   }
 });
 
@@ -195,6 +224,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  exitHandle?.cancel();
+  exitHandle = null;
   if (typeof document !== "undefined") {
     document.removeEventListener("click", handleOutside);
     unregisterOverlayLayer(document, overlayLayer);
@@ -220,11 +251,12 @@ onUnmounted(() => {
         </button>
       </slot>
     </span>
-    <div v-if="open" :style="positionStyle">
+    <div v-if="rendered" :style="positionStyle">
       <div
         :id="contentId"
+        ref="contentRef"
         class="tone-popover-content tone-popup-motion"
-        data-state="open"
+        :data-state="visualState"
         :data-side="side"
         data-tone-glass="floating"
       >

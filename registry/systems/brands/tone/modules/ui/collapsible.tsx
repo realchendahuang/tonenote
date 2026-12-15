@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { TONE_ICON_STROKE } from "../icons";
-import { TONE_SPRING_SNAPPY } from "../motion-tokens";
+import { TONE_INSTANT_TRANSITION, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneMotionTransition } from "../runtime";
 
 export interface ToneCollapsibleProps {
@@ -23,7 +23,7 @@ export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleP
     { open: controlledOpen, defaultOpen = false, onOpenChange, trigger, children, className = "" },
     ref
   ) {
-    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
+    const chevronTx = useToneMotionTransition(TONE_SPRING_SNAPPY, TONE_INSTANT_TRANSITION);
     const [internalOpen, setInternalOpen] = React.useState(defaultOpen);
     const isOpen = controlledOpen ?? internalOpen;
 

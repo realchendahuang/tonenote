@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { initToneDom, ToneTheme, toneToast } from "../index.ts";
+import { initToneDom, ToneMotion, ToneTheme, toneToast, ToneUI } from "../index.ts";
 
 describe("@tone-ui/vanilla progressive enhancement runtime", () => {
   afterEach(() => {
@@ -200,6 +200,86 @@ describe("@tone-ui/vanilla progressive enhancement runtime", () => {
     expect(customDlg.getAttribute("data-state")).toBe("closed");
     expect(customDlg.hidden).toBe(true);
     expect(document.activeElement).toBe(customBtn);
+
+    handle.destroy();
+  });
+
+  it("enforces modal scroll-lock/focus, interruptible CSS exit transitions on Dialog/Popover/Toast, and Tabs indicator variables", () => {
+    document.body.innerHTML = `
+      <div class="tone-tabs" data-tone-tabs>
+        <div class="tone-tabs-list" role="tablist">
+          <button class="tone-tabs-trigger" role="tab" data-value="t1">Tab 1</button>
+          <button class="tone-tabs-trigger" role="tab" data-value="t2">Tab 2</button>
+        </div>
+      </div>
+      <button id="v-open" data-tone-dialog-open="v-dlg" type="button">Open</button>
+      <div id="v-dlg" class="tone-dialog-content" role="dialog" hidden>
+        <button id="v-close" data-tone-dialog-close type="button">Close</button>
+      </div>
+      <button id="v-pop-btn" data-tone-popover-trigger="v-pop" type="button">Pop</button>
+      <div id="v-pop" class="tone-popover-content" hidden>Popover</div>
+    `;
+    const handle = initToneDom(document);
+
+    // 1. Tabs list exposes sliding indicator CSS vars & ready attribute
+    const tabsList = document.querySelector<HTMLElement>(".tone-tabs-list")!;
+    expect(tabsList.getAttribute("data-tone-indicator")).toBe("ready");
+    expect(tabsList.style.getPropertyValue("--tone-indicator-opacity")).toBe("1");
+
+    // 2. Non-native dialog locks body scroll, moves focus inside, waits for CSS transitionend before hidden=true, and supports rapid reopen
+    const openBtn = document.getElementById("v-open")!;
+    const dlg = document.getElementById("v-dlg")!;
+    const closeBtn = document.getElementById("v-close")!;
+    dlg.style.transitionDuration = "120ms";
+
+    openBtn.click();
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.activeElement).toBe(closeBtn);
+    expect(dlg.hidden).toBe(false);
+
+    closeBtn.click();
+    expect(dlg.getAttribute("data-state")).toBe("closed");
+    expect(document.body.style.overflow).toBe("");
+    expect(dlg.hidden).toBe(false); // stays visible while CSS exit runs
+
+    // Rapid reopen mid-exit cancels pending hide
+    openBtn.click();
+    dlg.dispatchEvent(new Event("transitionend"));
+    expect(dlg.getAttribute("data-state")).toBe("open");
+    expect(dlg.hidden).toBe(false);
+
+    // Final close completes cleanly on transitionend
+    closeBtn.click();
+    dlg.dispatchEvent(new Event("transitionend"));
+    expect(dlg.hidden).toBe(true);
+    expect(document.activeElement).toBe(openBtn);
+
+    // 3. Popover waits for CSS transitionend before hidden=true
+    const popBtn = document.getElementById("v-pop-btn")!;
+    const pop = document.getElementById("v-pop")!;
+    pop.style.transitionDuration = "110ms";
+    popBtn.click();
+    expect(pop.hidden).toBe(false);
+    popBtn.click();
+    expect(pop.getAttribute("data-state")).toBe("closed");
+    expect(pop.hidden).toBe(false);
+    pop.dispatchEvent(new Event("transitionend"));
+    expect(pop.hidden).toBe(true);
+
+    // 4. Toast uses transitionend instead of naked setTimeout cutoff
+    const dismiss = toneToast("Deploying...", { duration: 0 });
+    const toastEl = document.querySelector<HTMLElement>(".tone-toast-item")!;
+    toastEl.style.transitionDuration = "110ms";
+    dismiss();
+    expect(toastEl.getAttribute("data-state")).toBe("closed");
+    expect(document.body.contains(toastEl)).toBe(true);
+    toastEl.dispatchEvent(new Event("transitionend"));
+    expect(document.body.contains(toastEl)).toBe(false);
+
+    // 5. ToneUI.motion exposes zero-dependency primitives
+    expect(typeof ToneUI.motion.play).toBe("function");
+    expect(typeof ToneMotion.flip).toBe("function");
+    expect(typeof ToneMotion.drag).toBe("function");
 
     handle.destroy();
   });

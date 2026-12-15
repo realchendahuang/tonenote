@@ -438,4 +438,97 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     );
     tip.unmount();
   });
+
+  it("preserves interruptible CSS exit transitions on Vue overlays, swipe direction attrs, and Tabs indicator tracker", async () => {
+    // 1. ToneDialog keeps DOM mounted during CSS exit transition and supports rapid reopen interruption
+    const dlg = mount(ToneDialog, {
+      props: { open: true, title: "Animated Dialog" },
+      slots: { default: "Body" },
+      attachTo: document.body,
+    });
+    const dlgEl = document.body.querySelector<HTMLElement>(".tone-dialog-content")!;
+    expect(dlgEl).not.toBeNull();
+    dlgEl.style.transitionDuration = "120ms";
+
+    await dlg.setProps({ open: false });
+    await nextTick();
+    // Still mounted in closed state while CSS exit transition runs (no overlay-no-exit flash)
+    expect(document.body.querySelector(".tone-dialog-content")?.getAttribute("data-state")).toBe(
+      "closed"
+    );
+
+    // Rapid reopen mid-exit cancels pending unmount (no overlay-rapid-stuck)
+    await dlg.setProps({ open: true });
+    await nextTick();
+    dlgEl.dispatchEvent(new Event("transitionend"));
+    await nextTick();
+    expect(document.body.querySelector(".tone-dialog-content")?.getAttribute("data-state")).toBe(
+      "open"
+    );
+
+    // Clean close finishes on transitionend
+    await dlg.setProps({ open: false });
+    await nextTick();
+    dlgEl.dispatchEvent(new Event("transitionend"));
+    await nextTick();
+    expect(document.body.querySelector(".tone-dialog-content")).toBeNull();
+    dlg.unmount();
+
+    // 2. ToneSheet & ToneDrawer carry directional data-swipe-direction & CSS exit lifecycle
+    const sheet = mount(ToneSheet, {
+      props: { open: true, side: "left", title: "Left Sheet" },
+      attachTo: document.body,
+    });
+    const sheetEl = document.body.querySelector<HTMLElement>(".tone-sheet-content")!;
+    expect(sheetEl.getAttribute("data-swipe-direction")).toBe("left");
+    sheetEl.style.transitionDuration = "160ms";
+    await sheet.setProps({ open: false });
+    await nextTick();
+    expect(document.body.querySelector(".tone-sheet-content")?.getAttribute("data-state")).toBe(
+      "closed"
+    );
+    sheetEl.dispatchEvent(new Event("transitionend"));
+    await nextTick();
+    expect(document.body.querySelector(".tone-sheet-content")).toBeNull();
+    sheet.unmount();
+
+    const drawer = mount(ToneDrawer, {
+      props: { open: true, title: "Bottom Drawer" },
+      attachTo: document.body,
+    });
+    const drawerEl = document.body.querySelector<HTMLElement>(".tone-drawer-content")!;
+    expect(drawerEl.getAttribute("data-swipe-direction")).toBe("down");
+    drawer.unmount();
+
+    // 3. TonePopover waits for CSS transitionend before unmounting
+    const pop = mount(TonePopover, {
+      slots: { trigger: "<button type='button'>Open</button>", default: "Pop body" },
+    });
+    await pop.find("button").trigger("click");
+    const popEl = pop.find(".tone-popover-content").element as HTMLElement;
+    popEl.style.transitionDuration = "110ms";
+    await pop.find("button").trigger("click");
+    await nextTick();
+    expect(pop.find(".tone-popover-content").exists()).toBe(true);
+    expect(pop.find(".tone-popover-content").attributes("data-state")).toBe("closed");
+    popEl.dispatchEvent(new Event("transitionend"));
+    await nextTick();
+    expect(pop.find(".tone-popover-content").exists()).toBe(false);
+    pop.unmount();
+
+    // 4. ToneTabs attaches sliding indicator CSS vars
+    const tabs = mount(ToneTabs, {
+      props: {
+        modelValue: "a",
+        items: [
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta" },
+        ],
+      },
+    });
+    const listEl = tabs.find(".tone-tabs-list").element as HTMLElement;
+    expect(listEl.getAttribute("data-tone-indicator")).toBe("ready");
+    expect(listEl.style.getPropertyValue("--tone-indicator-opacity")).toBe("1");
+    tabs.unmount();
+  });
 });

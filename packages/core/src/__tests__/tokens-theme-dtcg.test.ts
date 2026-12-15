@@ -313,6 +313,22 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     expect(swift).toContain("public static let dialogCornerRadius: CGFloat = 22");
     expect(swift).toContain("public static let blurFrosted: CGFloat = 20");
     expect(swift).toContain("public static let blurTinted: CGFloat = 26");
+    expect(swift).toContain("public static let easeExit: Animation");
+    expect(swift).toContain("public static let easeExitSpatial: Animation");
+    expect(swift).toContain(
+      "public static let springDefault: Animation = .spring(response: 0.283, dampingFraction: 0.9)"
+    );
+    expect(swift).toContain(
+      "public static let springSnappy: Animation = .spring(response: 0.261, dampingFraction: 0.878)"
+    );
+    expect(swift).toContain(
+      "public static let springTactile: Animation = .spring(response: 0.251, dampingFraction: 0.75)"
+    );
+    expect(swift).toContain(
+      "public static let springGentle: Animation = .spring(response: 0.351, dampingFraction: 0.95)"
+    );
+    expect(swift).not.toContain("response: 0.34, dampingFraction: 0.88");
+    expect(swift).not.toContain("response: 0.26, dampingFraction: 0.78");
     expect(swift).toContain("case bar");
     expect(swift).toContain("case floating");
     expect(swift).toContain("public var darkSaturation: Double");
@@ -324,7 +340,35 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     expect(compose).toContain("val dialogCornerRadius = 22.dp");
     expect(compose).toContain("val blurFrosted = 20.dp");
     expect(compose).toContain("val blurTinted = 26.dp");
+    expect(compose).toContain("val easeExit = CubicBezierEasing(0.4f, 0f, 1f, 1f)");
+    expect(compose).toContain("val easeExitSpatial = CubicBezierEasing(0.55f, 0f, 1f, 0.45f)");
+    expect(compose).toContain(
+      "val springSnappy: SpringSpec<Float> = spring(dampingRatio = 0.878f, stiffness = 577.8f)"
+    );
+    expect(compose).toContain(
+      "val springDefault: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 494.1f)"
+    );
     expect(compose).toContain("Bar(ToneTokens.Glass.blurBar");
+
+    // Verify zero 1ms reduced-motion leftovers & complete reduced-motion selector coverage in assembled CSS
+    const reducedBlockStart = freshTokensCss.indexOf("@media (prefers-reduced-motion: reduce)");
+    const instantBlockStart = freshTokensCss.indexOf(
+      "/* Explicit Zero-Latency Instant Motion Mode",
+      reducedBlockStart
+    );
+    const reducedBlock = freshTokensCss.slice(reducedBlockStart, instantBlockStart);
+    expect(reducedBlock).not.toContain(": 1ms;");
+    expect(reducedBlock).toContain("--tone-dur-control: 0ms;");
+    expect(reducedBlock).toContain(".tone-btn:active:not(:disabled)");
+    expect(reducedBlock).toContain(".tone-overlay-close:active:not(:disabled)");
+    expect(reducedBlock).toContain(".tone-accordion-chevron");
+    expect(reducedBlock).toContain(".tone-select-chevron");
+    expect(reducedBlock).toContain(".tone-switch-thumb");
+    expect(reducedBlock).toContain(".tone-dialog-content");
+    expect(reducedBlock).toContain(".tone-toast-item");
+    expect(freshTokensCss).toContain("--tone-ease-exit: cubic-bezier(0.4, 0, 1, 1);");
+    expect(freshTokensCss).toContain("--tone-ease-exit-spatial: cubic-bezier(0.55, 0, 1, 0.45);");
+    expect(freshTokensCss).toContain(".tone-indicator");
     expect(compose).toContain("val darkSaturation: Float");
     expect(compose).not.toContain("Card(ToneTokens.Glass.blurCard");
     expect(compose).not.toContain("Vessel(");

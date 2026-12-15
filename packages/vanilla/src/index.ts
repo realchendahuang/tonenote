@@ -19,6 +19,20 @@ import {
   startToneViewTransition,
 } from "@tonenote/core/navigation";
 import { isToneSoundEnabled, setToneSoundEnabled, triggerToneSound } from "@tonenote/core/sound";
+import {
+  computeAspectRatioDelta,
+  toneDrag,
+  toneEnter,
+  toneExit,
+  toneFlip,
+  toneMorphClip,
+  tonePlay,
+  tonePress,
+  toneRubberBand,
+  toneSpring,
+  toneStagger,
+  type ToneExitHandle,
+} from "@tonenote/core/web";
 import { mountToneSpec } from "./genui.ts";
 
 export interface ToneToastOptions {
@@ -57,16 +71,19 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   item.appendChild(textSpan);
 
   let closed = false;
+  let exitHandle: ToneExitHandle | null = null;
   const close = () => {
     if (closed) return;
     closed = true;
+    exitHandle?.cancel();
     item.setAttribute("data-state", "closed");
-    const delay = resolveToneMotionMode() === "instant" ? 0 : 160;
-    if (delay === 0) {
-      item.remove();
-    } else {
-      window.setTimeout(() => item.remove(), delay);
-    }
+    exitHandle = toneExit(item, {
+      cssDriven: true,
+      onComplete: () => {
+        exitHandle = null;
+        item.remove();
+      },
+    });
   };
 
   const dismissBtn = document.createElement("button");
@@ -115,6 +132,32 @@ interface VanillaDismissEntry {
 
 const dismissStacksByDoc = new WeakMap<Document, VanillaDismissEntry[]>();
 const boundDismissDocs = new WeakSet<Document>();
+const scrollLocksByDoc = new WeakMap<Document, { count: number; prevOverflow: string }>();
+const VANILLA_FOCUSABLE_SEL =
+  'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+
+function lockVanillaScroll(doc: Document): void {
+  let state = scrollLocksByDoc.get(doc);
+  if (!state) {
+    state = { count: 0, prevOverflow: "" };
+    scrollLocksByDoc.set(doc, state);
+  }
+  if (state.count === 0 && doc.body) {
+    state.prevOverflow = doc.body.style.overflow;
+    doc.body.style.overflow = "hidden";
+  }
+  state.count += 1;
+}
+
+function unlockVanillaScroll(doc: Document): void {
+  const state = scrollLocksByDoc.get(doc);
+  if (!state || state.count <= 0) return;
+  state.count -= 1;
+  if (state.count === 0) {
+    if (doc.body) doc.body.style.overflow = state.prevOverflow;
+    scrollLocksByDoc.delete(doc);
+  }
+}
 
 function getVanillaDismissStack(doc: Document): VanillaDismissEntry[] {
   let stack = dismissStacksByDoc.get(doc);
@@ -354,29 +397,63 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     const doc = dialog.ownerDocument ?? document;
     const isNativeDialog =
       typeof HTMLDialogElement !== "undefined" && dialog instanceof HTMLDialogElement;
+    let activeExit: ToneExitHandle | null = null;
+    let scrollLocked = false;
 
     const dismissEntry: VanillaDismissEntry = {
       close: () => closeDialog(),
     };
 
-    const syncClosedState = () => {
-      dialog.setAttribute("data-state", "closed");
+    const finishClosedState = (restoreFocus: boolean) => {
+      activeExit = null;
+      if (dialog.getAttribute("data-state") !== "closed") return;
       if (!isNativeDialog) {
         dialog.hidden = true;
       }
+      if (restoreFocus && btn.isConnected) {
+        btn.focus();
+      }
+    };
+
+    const syncClosedState = () => {
+      activeExit?.cancel();
+      dialog.setAttribute("data-state", "closed");
       popVanillaDismiss(doc, dismissEntry);
-      if (btn.isConnected) {
+      if (scrollLocked) {
+        scrollLocked = false;
+        unlockVanillaScroll(doc);
+      }
+      if (isNativeDialog) {
+        if (btn.isConnected) btn.focus();
+        return;
+      }
+      activeExit = toneExit(dialog, {
+        cssDriven: true,
+        onComplete: () => finishClosedState(true),
+      });
+      if (!activeExit.sync && btn.isConnected) {
         btn.focus();
       }
     };
 
     const openDialog = () => {
-      dialog.setAttribute("data-state", "open");
+      activeExit?.cancel();
+      activeExit = null;
       dialog.hidden = false;
+      dialog.setAttribute("data-state", "open");
       if (isNativeDialog && typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
         pushVanillaDismiss(doc, dismissEntry);
+        if (!scrollLocked) {
+          scrollLocked = true;
+          lockVanillaScroll(doc);
+        }
+        if (!dialog.hasAttribute("tabindex")) {
+          dialog.setAttribute("tabindex", "-1");
+        }
+        const firstFocusable = dialog.querySelector<HTMLElement>(VANILLA_FOCUSABLE_SEL);
+        (firstFocusable ?? dialog).focus();
       }
       triggerToneSound("pop");
     };
@@ -410,6 +487,12 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     }
 
     cleanups.push(() => {
+      activeExit?.cancel();
+      activeExit = null;
+      if (scrollLocked) {
+        scrollLocked = false;
+        unlockVanillaScroll(doc);
+      }
       boundDialogTriggers.delete(btn);
       popVanillaDismiss(doc, dismissEntry);
       btn.removeEventListener("click", openDialog);
@@ -431,6 +514,7 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     boundPopoverTriggers.add(trigger);
 
     const doc = content.ownerDocument ?? document;
+    let activeExit: ToneExitHandle | null = null;
     const dismissEntry: VanillaDismissEntry = {
       close: () => {
         setOpen(false);
@@ -438,19 +522,34 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
       },
     };
 
-    const setOpen = (open: boolean) => {
+    const setOpen = (open: boolean, initial = false) => {
+      activeExit?.cancel();
+      activeExit = null;
       const state = open ? "open" : "closed";
       trigger.setAttribute("aria-expanded", open ? "true" : "false");
       trigger.setAttribute("data-state", state);
       content.setAttribute("data-state", state);
-      content.hidden = !open;
       if (open) {
+        content.hidden = false;
         pushVanillaDismiss(doc, dismissEntry);
       } else {
         popVanillaDismiss(doc, dismissEntry);
+        if (initial) {
+          content.hidden = true;
+        } else {
+          activeExit = toneExit(content, {
+            cssDriven: true,
+            onComplete: () => {
+              activeExit = null;
+              if (content.getAttribute("data-state") === "closed") {
+                content.hidden = true;
+              }
+            },
+          });
+        }
       }
     };
-    setOpen(content.getAttribute("data-state") === "open");
+    setOpen(content.getAttribute("data-state") === "open", true);
 
     const onClick = (e: Event) => {
       e.stopPropagation();
@@ -470,6 +569,8 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     trigger.addEventListener("click", onClick);
     doc.addEventListener("click", onDocClick);
     cleanups.push(() => {
+      activeExit?.cancel();
+      activeExit = null;
       boundPopoverTriggers.delete(trigger);
       popVanillaDismiss(doc, dismissEntry);
       trigger.removeEventListener("click", onClick);
@@ -529,6 +630,20 @@ export const ToneViewTransition = {
   start: startToneViewTransition,
 };
 
+export const ToneMotion = {
+  spring: toneSpring,
+  play: tonePlay,
+  press: tonePress,
+  enter: toneEnter,
+  exit: toneExit,
+  stagger: toneStagger,
+  flip: toneFlip,
+  morphClip: toneMorphClip,
+  drag: toneDrag,
+  rubberBand: toneRubberBand,
+  aspectDelta: computeAspectRatioDelta,
+};
+
 export const ToneUI = {
   version: "1.0.1",
   init: initToneDom,
@@ -537,12 +652,14 @@ export const ToneUI = {
   formatNumber: formatToneNumber,
   theme: ToneTheme,
   sound: ToneSound,
+  motion: ToneMotion,
   viewTransition: ToneViewTransition,
 };
 
 export * from "./genui.ts";
 
 export {
+  computeAspectRatioDelta,
   formatToneNumber,
   getToneDensity,
   getToneMode,
@@ -555,6 +672,16 @@ export {
   setToneSoundEnabled,
   setToneSurfaceMode,
   startToneViewTransition,
+  toneDrag,
+  toneEnter,
+  toneExit,
+  toneFlip,
+  toneMorphClip,
+  tonePlay,
+  tonePress,
+  toneRubberBand,
+  toneSpring,
+  toneStagger,
   triggerToneSound,
 };
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toneExit, type ToneExitHandle } from "@tonenote/core/web";
 import { nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 
 interface VueOverlayLayer {
@@ -127,6 +128,9 @@ const emit = defineEmits<{
 
 const titleId = useId();
 const contentRef = ref<HTMLElement | null>(null);
+const rendered = ref(props.open);
+const visualState = ref<"open" | "closed">(props.open ? "open" : "closed");
+let exitHandle: ToneExitHandle | null = null;
 let previousActiveEl: HTMLElement | null = null;
 let layerActive = false;
 
@@ -177,26 +181,56 @@ function deactivateOverlay() {
 watch(
   () => props.open,
   (next) => {
-    if (next) activateOverlay();
-    else deactivateOverlay();
+    exitHandle?.cancel();
+    exitHandle = null;
+    if (next) {
+      rendered.value = true;
+      visualState.value = "open";
+      activateOverlay();
+    } else {
+      deactivateOverlay();
+      if (!rendered.value) return;
+      visualState.value = "closed";
+      void nextTick(() => {
+        if (props.open) return;
+        const el = contentRef.value;
+        if (!el) {
+          rendered.value = false;
+          return;
+        }
+        exitHandle = toneExit(el, {
+          cssDriven: true,
+          onComplete: () => {
+            exitHandle = null;
+            if (!props.open) rendered.value = false;
+          },
+        });
+      });
+    }
   }
 );
 
 onMounted(() => {
-  if (props.open) activateOverlay();
+  if (props.open) {
+    rendered.value = true;
+    visualState.value = "open";
+    activateOverlay();
+  }
 });
 
 onUnmounted(() => {
+  exitHandle?.cancel();
+  exitHandle = null;
   deactivateOverlay();
 });
 </script>
 
 <template>
   <Teleport to="body">
-    <template v-if="open">
+    <template v-if="rendered">
       <div
         class="tone-dialog-backdrop tone-scrim-motion"
-        data-state="open"
+        :data-state="visualState"
         @click="closeOnBackdrop && close()"
       />
       <div
@@ -206,7 +240,8 @@ onUnmounted(() => {
         aria-modal="true"
         tabindex="-1"
         :aria-labelledby="title ? titleId : undefined"
-        data-state="open"
+        data-swipe-direction="down"
+        :data-state="visualState"
         data-tone-glass="floating"
       >
         <div class="tone-drawer-handle" aria-hidden="true" />

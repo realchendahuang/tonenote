@@ -313,9 +313,26 @@ ${darkColorLines.join("\n")}
         public static let durSurface: Double = ${(model.motionMs.durSurface / 1000).toFixed(3)}
         public static let durSheet: Double = ${(model.motionMs.durSheet / 1000).toFixed(3)}
         public static let durSpring: Double = ${(model.motionMs.durSpring / 1000).toFixed(3)}
+        public static let durSpringSnappy: Double = ${(model.motionMs.durSpringSnappy / 1000).toFixed(3)}
+        public static let durSpringTactile: Double = ${(model.motionMs.durSpringTactile / 1000).toFixed(3)}
+        public static let durSpringFluid: Double = ${(model.motionMs.durSpringFluid / 1000).toFixed(3)}
+        public static let durSpringGentle: Double = ${(model.motionMs.durSpringGentle / 1000).toFixed(3)}
+        public static let durPageExit: Double = ${(model.motionMs.durPageExit / 1000).toFixed(3)}
+        public static let durPageEnter: Double = ${(model.motionMs.durPageEnter / 1000).toFixed(3)}
 
-        public static let springDefault: Animation = .spring(response: 0.34, dampingFraction: 0.88)
-        public static let springSnappy: Animation = .spring(response: 0.26, dampingFraction: 0.78)
+        /// Fast-out deceleration curve for entrances & state switches (matches CSS \`--tone-ease-out\`).
+        public static let easeOut: Animation = .timingCurve(${model.motion.easings.out.join(", ")}, duration: durControl)
+        /// Accelerating exit curve for dialogs, popovers, collapses & page exits (matches CSS \`--tone-ease-exit\`).
+        public static let easeExit: Animation = .timingCurve(${model.motion.easings.exit.join(", ")}, duration: durPageExit)
+        /// Crisp accelerating exit curve for sliding drawers, sheets & toasts (matches CSS \`--tone-ease-exit-spatial\`).
+        public static let easeExitSpatial: Animation = .timingCurve(${model.motion.easings.exitSpatial.join(", ")}, duration: durSurface)
+
+        /// Single-source analytical springs matching Web \`schema/motion.ts\` (zero drift).
+        public static let springDefault: Animation = .spring(response: ${model.motion.springs.default.swiftui.response}, dampingFraction: ${model.motion.springs.default.swiftui.dampingFraction})
+        public static let springSnappy: Animation = .spring(response: ${model.motion.springs.snappy.swiftui.response}, dampingFraction: ${model.motion.springs.snappy.swiftui.dampingFraction})
+        public static let springTactile: Animation = .spring(response: ${model.motion.springs.tactile.swiftui.response}, dampingFraction: ${model.motion.springs.tactile.swiftui.dampingFraction})
+        public static let springFluid: Animation = .spring(response: ${model.motion.springs.fluid.swiftui.response}, dampingFraction: ${model.motion.springs.fluid.swiftui.dampingFraction})
+        public static let springGentle: Animation = .spring(response: ${model.motion.springs.gentle.swiftui.response}, dampingFraction: ${model.motion.springs.gentle.swiftui.dampingFraction})
     }
 
     /// Monochrome Architectural Studio Ground, Stage, Optical Grid & Apple-Calibrated Control Tokens.

@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   apcaContrast,
+  computeSpringMetrics,
   contrastRatio,
+  evaluateCubicBezier,
+  fromResponseBounce,
+  sampleSpringLinear,
+  solveSpringAt,
   TONE_CANVAS_PRESETS_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
   TONE_ELEVATION_SCHEMA,
   TONE_GEOMETRY_SCHEMA,
   TONE_GLASS_SCHEMA,
+  TONE_MOTION_RESOLVED,
+  TONE_MOTION_SCHEMA,
   TONE_SAND_CANVAS_SCHEMA,
   TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
@@ -76,5 +83,51 @@ describe("@tone-ui/tokens single-source schema", () => {
         expect(contrastRatio(group.base, sand.subtle)).toBeGreaterThanOrEqual(3.0);
       }
     }
+  });
+
+  it("solves single-source motion physics accurately with zero dead tails, accelerating exits, and SwiftUI/Compose parity", () => {
+    const snappy = TONE_MOTION_RESOLVED.metrics.snappy;
+    const tactile = TONE_MOTION_RESOLVED.metrics.tactile;
+    const fluid = TONE_MOTION_RESOLVED.metrics.fluid;
+    const gentle = TONE_MOTION_RESOLVED.metrics.gentle;
+
+    // Exact analytical SwiftUI (response, dampingFraction) & mass-normalized Compose stiffness
+    expect(snappy.swiftui).toEqual({ response: 0.261, dampingFraction: 0.878 });
+    expect(snappy.compose).toEqual({ dampingRatio: 0.878, stiffness: 577.8 });
+    expect(tactile.swiftui).toEqual({ response: 0.251, dampingFraction: 0.75 });
+    expect(tactile.compose).toEqual({ dampingRatio: 0.75, stiffness: 625 });
+    expect(fluid.swiftui).toEqual({ response: 0.283, dampingFraction: 0.9 });
+    expect(gentle.swiftui).toEqual({ response: 0.351, dampingFraction: 0.95 });
+
+    // Overshoot ceiling <= 4% & calibrated settle durations (no bloated 340ms/440ms dead tails)
+    for (const metrics of [snappy, tactile, fluid, gentle]) {
+      expect(metrics.overshootPct).toBeLessThanOrEqual(4.0);
+      expect(metrics.roundedSettleMs).toBeGreaterThanOrEqual(160);
+      expect(metrics.roundedSettleMs).toBeLessThanOrEqual(380);
+    }
+    expect(snappy.roundedSettleMs).toBeLessThanOrEqual(250);
+
+    // Round-trip fromResponseBounce <-> computeSpringMetrics
+    const reconstructed = fromResponseBounce(0.28, 0.15, 0.9);
+    const reMetrics = computeSpringMetrics(reconstructed);
+    expect(reMetrics.response).toBeCloseTo(0.28, 2);
+    expect(reMetrics.bounce).toBeCloseTo(0.15, 2);
+
+    // Underdamped, critically damped, overdamped & initial-velocity analytical solver checks
+    expect(solveSpringAt(TONE_MOTION_SCHEMA.springs.snappy, 0).value).toBe(0);
+    expect(solveSpringAt(TONE_MOTION_SCHEMA.springs.snappy, 0.5).value).toBeCloseTo(1, 2);
+    expect(solveSpringAt({ stiffness: 400, damping: 40, mass: 1 }, 0.5).value).toBeCloseTo(1, 2);
+    expect(solveSpringAt({ stiffness: 400, damping: 55, mass: 1 }, 0.9).value).toBeCloseTo(1, 2);
+    const fastStart = solveSpringAt(TONE_MOTION_SCHEMA.springs.fluid, 0.016, 12).value;
+    const zeroStart = solveSpringAt(TONE_MOTION_SCHEMA.springs.fluid, 0.016, 0).value;
+    expect(fastStart).toBeGreaterThan(zeroStart * 2);
+
+    // CSS linear() generator output & accelerating exit curve math
+    const lin = sampleSpringLinear(TONE_MOTION_SCHEMA.springs.snappy, 24);
+    expect(lin.startsWith("linear(0,")).toBe(true);
+    expect(lin.endsWith(", 1)")).toBe(true);
+    expect(evaluateCubicBezier(TONE_MOTION_SCHEMA.easings.out, 16 / 160)).toBeGreaterThan(0.35);
+    expect(evaluateCubicBezier(TONE_MOTION_SCHEMA.easings.exit, 0.5)).toBeLessThan(0.45);
+    expect(evaluateCubicBezier(TONE_MOTION_SCHEMA.easings.exitSpatial, 0.5)).toBeLessThan(0.25);
   });
 });

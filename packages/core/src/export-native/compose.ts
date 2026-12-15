@@ -79,6 +79,9 @@ package com.tone.ui.tokens
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -262,6 +265,23 @@ ${darkLines.join("\n")}
         const val durSurfaceMs = ${model.motionMs.durSurface}
         const val durSheetMs = ${model.motionMs.durSheet}
         const val durSpringMs = ${model.motionMs.durSpring}
+        const val durSpringSnappyMs = ${model.motionMs.durSpringSnappy}
+        const val durSpringTactileMs = ${model.motionMs.durSpringTactile}
+        const val durSpringFluidMs = ${model.motionMs.durSpringFluid}
+        const val durSpringGentleMs = ${model.motionMs.durSpringGentle}
+        const val durPageExitMs = ${model.motionMs.durPageExit}
+        const val durPageEnterMs = ${model.motionMs.durPageEnter}
+
+        val easeOut = CubicBezierEasing(${model.motion.easings.out.map((n) => `${n}f`).join(", ")})
+        val easeExit = CubicBezierEasing(${model.motion.easings.exit.map((n) => `${n}f`).join(", ")})
+        val easeExitSpatial = CubicBezierEasing(${model.motion.easings.exitSpatial.map((n) => `${n}f`).join(", ")})
+
+        /** Single-source analytical springs (mass-normalized \`k / m\` for Compose \`mass = 1f\`). */
+        val springDefault: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.default.compose.dampingRatio}f, stiffness = ${model.motion.springs.default.compose.stiffness}f)
+        val springSnappy: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.snappy.compose.dampingRatio}f, stiffness = ${model.motion.springs.snappy.compose.stiffness}f)
+        val springTactile: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.tactile.compose.dampingRatio}f, stiffness = ${model.motion.springs.tactile.compose.stiffness}f)
+        val springFluid: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.fluid.compose.dampingRatio}f, stiffness = ${model.motion.springs.fluid.compose.stiffness}f)
+        val springGentle: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.gentle.compose.dampingRatio}f, stiffness = ${model.motion.springs.gentle.compose.stiffness}f)
     }
 
     object Canvas {

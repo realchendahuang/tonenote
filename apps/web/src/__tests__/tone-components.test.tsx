@@ -65,6 +65,13 @@ import {
   type ToneVirtualGridColumn,
 } from "../../../../registry/systems/brands/tone/modules/data-grid.tsx";
 import {
+  TONE_EASE_EXIT,
+  TONE_EASE_EXIT_SPATIAL,
+  TONE_EXIT_TRANSITION,
+  TONE_PAGE_EXIT_TRANSITION,
+} from "../../../../registry/systems/brands/tone/modules/motion-tokens.ts";
+import { ToneMorphCard } from "../../../../registry/systems/brands/tone/modules/ui/morph-card.tsx";
+import {
   TONE_BREAKPOINTS,
   TONE_INSTANT_TRANSITION,
   TONE_REDUCED_TRANSITION,
@@ -3146,5 +3153,22 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(html).toContain("overflow-x-auto p-1.5");
     expect(html).toContain("ring-[3px]");
     expect(html).toContain('aria-current="step"');
+  });
+
+  it("uses accelerating exit curves for TONE_EXIT_TRANSITION / TONE_PAGE_EXIT_TRANSITION and exposes morph-mode guard on ToneMorphCard", () => {
+    expect(TONE_EASE_EXIT).toEqual([0.4, 0, 1, 1]);
+    expect(TONE_EASE_EXIT_SPATIAL).toEqual([0.55, 0, 1, 0.45]);
+    expect(TONE_EXIT_TRANSITION.ease).toEqual(TONE_EASE_EXIT);
+    expect(TONE_PAGE_EXIT_TRANSITION.ease).toEqual(TONE_EASE_EXIT);
+
+    const morphHtml = renderToStaticMarkup(
+      <ToneMorphCard
+        id="ratio-check"
+        title="Token Spec"
+        summary="Short summary"
+        detail="Full details"
+      />
+    );
+    expect(morphHtml).toContain('data-tone-morph-mode="layout"');
   });
 });

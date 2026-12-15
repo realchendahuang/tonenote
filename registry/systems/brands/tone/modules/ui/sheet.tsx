@@ -11,16 +11,12 @@ import {
   resolveToneTransition,
   TONE_DURATIONS,
   TONE_EASE_DRAWER,
+  TONE_EASE_EXIT,
+  TONE_EASE_EXIT_SPATIAL,
   TONE_EASE_OUT,
   TONE_SPRING_FLUID,
 } from "../motion-tokens";
-import {
-  TonePortal,
-  TonePortalContext,
-  useDialogA11y,
-  useModalStack,
-  useToneBasePortal,
-} from "../portal";
+import { TonePortal, TonePortalContext, useDialogA11y, useToneBasePortal } from "../portal";
 import {
   ToneGlassSurfaceProvider,
   triggerToneHaptic,
@@ -42,13 +38,13 @@ let toneScaleBgSaved: {
   overflow: string;
 } | null = null;
 
-let toneScaleBgCleanupTimer: number | null = null;
+let toneScaleBgCleanupCancel: (() => void) | null = null;
 
 function acquireToneScaleBackground(protectedNode?: HTMLElement | null): boolean {
   if (typeof document === "undefined") return false;
-  if (toneScaleBgCleanupTimer !== null && typeof window !== "undefined") {
-    window.clearTimeout(toneScaleBgCleanupTimer);
-    toneScaleBgCleanupTimer = null;
+  if (toneScaleBgCleanupCancel) {
+    toneScaleBgCleanupCancel();
+    toneScaleBgCleanupCancel = null;
   }
   if (toneScaleBgCount === 0) {
     const candidate =
@@ -102,8 +98,21 @@ function releaseToneScaleBackground() {
   if (toneScaleBgCount === 0 && toneScaleBgTarget && toneScaleBgSaved) {
     const el = toneScaleBgTarget;
     const saved = toneScaleBgSaved;
+    let settled = false;
+    let timerId: number | null = null;
+    const clearListeners = () => {
+      if (timerId !== null && typeof window !== "undefined") {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+      el.removeEventListener("transitionend", onTransitionEnd);
+      el.removeEventListener("transitioncancel", onTransitionEnd);
+    };
     const finalize = () => {
-      toneScaleBgCleanupTimer = null;
+      if (settled) return;
+      settled = true;
+      clearListeners();
+      toneScaleBgCleanupCancel = null;
       if (toneScaleBgCount > 0) return;
       el.style.overflow = saved.overflow;
       el.style.transformOrigin = saved.transformOrigin;
@@ -111,12 +120,37 @@ function releaseToneScaleBackground() {
       toneScaleBgTarget = null;
       toneScaleBgSaved = null;
     };
+    const onTransitionEnd = (e: Event) => {
+      if (e.target !== el) return;
+      finalize();
+    };
     el.style.transition =
-      "transform var(--tone-dur-surface, 220ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), border-radius var(--tone-dur-surface, 220ms) var(--tone-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))";
+      "transform var(--tone-dur-surface, 220ms) var(--tone-ease-exit-spatial, var(--tone-ease-exit, cubic-bezier(0.55, 0, 1, 0.45))), border-radius var(--tone-dur-surface, 220ms) var(--tone-ease-exit-spatial, var(--tone-ease-exit, cubic-bezier(0.55, 0, 1, 0.45)))";
     el.style.transform = saved.transform;
     el.style.borderRadius = saved.borderRadius;
     if (typeof window !== "undefined") {
-      toneScaleBgCleanupTimer = window.setTimeout(finalize, 260);
+      const slow = (window as unknown as { __toneSlow?: number }).__toneSlow;
+      const slowScale = typeof slow === "number" && Number.isFinite(slow) && slow > 1 ? slow : 1;
+      el.addEventListener("transitionend", onTransitionEnd);
+      el.addEventListener("transitioncancel", onTransitionEnd);
+      toneScaleBgCleanupCancel = () => {
+        settled = true;
+        clearListeners();
+      };
+      timerId = window.setTimeout(
+        () => {
+          const running =
+            typeof el.getAnimations === "function"
+              ? el.getAnimations().filter((a) => a.playState === "running")
+              : [];
+          if (running.length > 0) {
+            void Promise.allSettled(running.map((a) => a.finished)).then(finalize);
+          } else {
+            finalize();
+          }
+        },
+        260 * slowScale + 60
+      );
     } else {
       finalize();
     }
@@ -195,17 +229,14 @@ export function ToneSheet({
     onOpenChange?.(false);
   }, [onClose, onOpenChange]);
 
-  // For contained mode, keep full local dialog a11y; for BaseDrawer mode, coordinate dynamic modal stack z-index & top-only Escape.
-  const { zIndex: stackZIndex, isTop } = useModalStack(
-    open && useBaseDrawer,
-    closeOnEscape && !closeDisabled ? handleClose : undefined,
-    "modal"
-  );
-  const { zIndex: inlineZIndex } = useDialogA11y(open && !useBaseDrawer, panelRef, handleClose, {
+  // Unified dialog a11y across BaseDrawer & inline/contained modes: enforces body scroll lock,
+  // focus entry/trap/restore, and LIFO modal stack z-index & top-only Escape without conflicting
+  // with Base UI's nested `aria-hidden` inert pass when layered over a BaseDialog.
+  const { zIndex, isTop } = useDialogA11y(open, panelRef, handleClose, {
     closeOnEscape: closeOnEscape && !closeDisabled,
-    lockScroll: !contained && !useBaseDrawer,
+    lockScroll: !contained,
+    inertBackground: !contained && !useBaseDrawer,
   });
-  const zIndex = useBaseDrawer ? stackZIndex : inlineZIndex;
 
   const isBottom = side === "bottom";
   useToneVisualViewport({ enabled: open && !contained });
@@ -476,9 +507,17 @@ export function ToneSheet({
     </div>
   );
 
-  // Client viewport drawer powered by `@base-ui/react/drawer` with native swipe, snap points & focus management
+  // Client viewport drawer powered by `@base-ui/react/drawer` with native swipe, snap points, modal scroll-lock & focus management
   if (useBaseDrawer) {
     const swipeDirection = side === "left" ? "left" : side === "right" ? "right" : "down";
+    const resolveInitialFocus = (): HTMLElement | null => {
+      const panel = panelRef.current;
+      if (!panel) return null;
+      const target = panel.querySelector<HTMLElement>(
+        "[autofocus], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not(.tone-overlay-close)"
+      );
+      return target ?? panel;
+    };
     return (
       <>
         <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
@@ -486,7 +525,7 @@ export function ToneSheet({
           open={open}
           modal={false}
           swipeDirection={swipeDirection}
-          disablePointerDismissal={!closeOnBackdropClick || closeDisabled}
+          disablePointerDismissal={!closeOnBackdropClick || closeDisabled || !isTop}
           snapPoints={sortedSnaps.length > 0 ? sortedSnaps : undefined}
           snapPoint={activeSnapFraction}
           onSnapPointChange={(nextSnap) => {
@@ -523,6 +562,7 @@ export function ToneSheet({
               >
                 <BaseDrawer.Popup
                   ref={panelRef}
+                  initialFocus={resolveInitialFocus}
                   role={role}
                   aria-modal="true"
                   aria-labelledby={titleId}
@@ -588,7 +628,7 @@ export function ToneSheet({
       : { x: 0 };
 
   const exitTx = resolveToneTransition(
-    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
+    { duration: TONE_DURATIONS.surface, ease: TONE_EASE_EXIT_SPATIAL },
     motionMode
   );
   const backdropEnterTx = resolveToneTransition(
@@ -596,7 +636,7 @@ export function ToneSheet({
     motionMode
   );
   const backdropExitTx = resolveToneTransition(
-    { duration: TONE_DURATIONS.control, ease: TONE_EASE_OUT },
+    { duration: TONE_DURATIONS.micro, ease: TONE_EASE_EXIT },
     motionMode
   );
   const panelEnterTx = resolveToneTransition(

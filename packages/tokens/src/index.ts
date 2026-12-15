@@ -1,19 +1,35 @@
-export { TONE_ELEVATION_SCHEMA, type ToneElevationTokens } from "./schema/elevation.ts";
-export { TONE_GEOMETRY_SCHEMA } from "./schema/geometry.ts";
-export { type ToneGlassClarityPreset, TONE_GLASS_SCHEMA } from "./schema/glass.ts";
 export {
+  apcaContrast,
+  computeSpringMetrics,
+  contrastRatio,
+  evaluateCubicBezier,
+  formatCubicBezier,
+  fromResponseBounce,
+  sampleSpringLinear,
+  solveSpringAt,
   TONE_CANVAS_PRESETS_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
+  TONE_ELEVATION_SCHEMA,
+  TONE_GEOMETRY_SCHEMA,
+  TONE_GLASS_SCHEMA,
+  TONE_MOTION_RESOLVED,
+  TONE_MOTION_SCHEMA,
   TONE_NEUTRAL_LADDER,
   TONE_SAND_CANVAS_SCHEMA,
   TONE_STATUS_SCHEMA,
+  type ToneCubicBezier,
+  type ToneElevationTokens,
+  type ToneGlassClarityPreset,
   type ToneSchemaCanvasId,
   type ToneSchemaCanvasPolarity,
   type ToneSchemaCanvasPreset,
+  type ToneSpringMetrics,
+  type ToneSpringPresetId,
+  type ToneSpringSpec,
   type ToneStatusGroupTokens,
   type ToneStatusPolaritySchema,
-} from "./schema/palettes.ts";
-export { apcaContrast, contrastRatio, validateToneTokenSchema } from "./schema/validate.ts";
+  validateToneTokenSchema,
+} from "./schema/index.ts";
 
 export const TONE_TOKENS_VERSION = "1.0.1";
 

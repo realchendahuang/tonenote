@@ -11,9 +11,13 @@ export interface ToneTransition {
 }
 
 export const TONE_EASE_OUT = [0.23, 1, 0.32, 1] as const;
+/** Accelerating exit curve for dialogs, popovers, collapses & page exits (matches `--tone-ease-exit`). */
+export const TONE_EASE_EXIT = [0.4, 0, 1, 1] as const;
+/** Crisp spatial exit curve for sliding drawers, sheets & dismissed toasts (matches `--tone-ease-exit-spatial`). */
+export const TONE_EASE_EXIT_SPATIAL = [0.55, 0, 1, 0.45] as const;
 export const TONE_EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
 
-/** Unified motion durations (seconds) — 1:1 parity with CSS `--tone-dur-*` ladder. */
+/** Unified motion durations (seconds) — 1:1 parity with CSS `--tone-dur-*` ladder (schema/motion.ts). */
 export const TONE_DURATIONS = {
   instant: 0.075,
   micro: 0.11,
@@ -21,7 +25,11 @@ export const TONE_DURATIONS = {
   surface: 0.22,
   panel: 0.22,
   sheet: 0.3,
-  spring: 0.36,
+  spring: 0.26,
+  springSnappy: 0.24,
+  springTactile: 0.29,
+  springFluid: 0.26,
+  springGentle: 0.37,
   roll: 0.44,
   pageExit: 0.12,
   pageEnter: 0.18,
@@ -63,7 +71,10 @@ export const TONE_ERROR_SHAKE: {
   },
 };
 
-/** Snappy spring (k=520, c=38, m=0.9, zeta=0.878) — exact match for CSS `--tone-ease-spring-snappy`. */
+/**
+ * Snappy spring (k=520, c=38, m=0.9, zeta=0.878, resp=0.261s, settle=240ms) — exact match for CSS `--tone-ease-spring-snappy`.
+ * NOTE: Always specify explicit `{ stiffness, damping, mass }`; never use Motion `visualDuration` (1.2x internal period trap).
+ */
 export const TONE_SPRING_SNAPPY: ToneTransition = {
   type: "spring",
   stiffness: 520,
@@ -101,10 +112,10 @@ export const TONE_ENTER_TRANSITION: ToneTransition = {
   ease: TONE_EASE_OUT,
 };
 
-/** Standard exit transition (110ms = `--tone-dur-micro`; exit faster than enter). */
+/** Standard exit transition (110ms = `--tone-dur-micro`; accelerates cleanly via `TONE_EASE_EXIT`). */
 export const TONE_EXIT_TRANSITION: ToneTransition = {
   duration: TONE_DURATIONS.micro,
-  ease: TONE_EASE_OUT,
+  ease: TONE_EASE_EXIT,
 };
 
 /** Standard page enter transition (180ms = `--tone-dur-page-enter`; always <= 250ms). */
@@ -113,10 +124,10 @@ export const TONE_PAGE_ENTER_TRANSITION: ToneTransition = {
   ease: TONE_EASE_OUT,
 };
 
-/** Standard page exit transition (120ms = `--tone-dur-page-exit`; exit faster than enter). */
+/** Standard page exit transition (120ms = `--tone-dur-page-exit`; accelerates cleanly via `TONE_EASE_EXIT`). */
 export const TONE_PAGE_EXIT_TRANSITION: ToneTransition = {
   duration: TONE_DURATIONS.pageExit,
-  ease: TONE_EASE_OUT,
+  ease: TONE_EASE_EXIT,
 };
 
 /** Architectural spatial travel distance (px) for hierarchical drill-in/back transitions. */

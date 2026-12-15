@@ -14,9 +14,13 @@ export interface ToneTransitionSpec {
 }
 
 export const TONE_EASE_OUT = [0.23, 1, 0.32, 1] as const;
+/** Accelerating exit curve for dialogs, popovers, collapses & page exits (matches `--tone-ease-exit`). */
+export const TONE_EASE_EXIT = [0.4, 0, 1, 1] as const;
+/** Crisp spatial exit curve for sliding drawers, sheets & dismissed toasts (matches `--tone-ease-exit-spatial`). */
+export const TONE_EASE_EXIT_SPATIAL = [0.55, 0, 1, 0.45] as const;
 export const TONE_EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
 
-/** Unified motion durations (seconds) — 1:1 parity with CSS `--tone-dur-*` ladder. */
+/** Unified motion durations (seconds) — 1:1 parity with CSS `--tone-dur-*` ladder (schema/motion.ts). */
 export const TONE_DURATIONS = {
   instant: 0.075,
   micro: 0.11,
@@ -24,7 +28,11 @@ export const TONE_DURATIONS = {
   surface: 0.22,
   panel: 0.22,
   sheet: 0.3,
-  spring: 0.36,
+  spring: 0.26,
+  springSnappy: 0.24,
+  springTactile: 0.29,
+  springFluid: 0.26,
+  springGentle: 0.37,
   roll: 0.44,
   pageExit: 0.12,
   pageEnter: 0.18,
@@ -101,7 +109,7 @@ export const TONE_ENTER_TRANSITION: ToneTransitionSpec = {
 
 export const TONE_EXIT_TRANSITION: ToneTransitionSpec = {
   duration: TONE_DURATIONS.micro,
-  ease: TONE_EASE_OUT,
+  ease: TONE_EASE_EXIT,
 };
 
 export const TONE_PAGE_ENTER_TRANSITION: ToneTransitionSpec = {
@@ -111,7 +119,7 @@ export const TONE_PAGE_ENTER_TRANSITION: ToneTransitionSpec = {
 
 export const TONE_PAGE_EXIT_TRANSITION: ToneTransitionSpec = {
   duration: TONE_DURATIONS.pageExit,
-  ease: TONE_EASE_OUT,
+  ease: TONE_EASE_EXIT,
 };
 
 export const TONE_PAGE_TRAVEL = 14;
@@ -201,6 +209,8 @@ export function createToneIndicatorTracker(
   container: HTMLElement,
   activeSelector = '[data-state="active"], [aria-selected="true"]'
 ): { sync: () => void; destroy: () => void } {
+  let primed = false;
+  let rafId: number | null = null;
   const sync = () => {
     const active = container.querySelector<HTMLElement>(activeSelector);
     if (!active) {
@@ -209,17 +219,27 @@ export function createToneIndicatorTracker(
     }
     const cRect = container.getBoundingClientRect();
     const aRect = active.getBoundingClientRect();
-    container.style.setProperty(
-      "--tone-indicator-x",
-      `${Math.round((aRect.left - cRect.left) * 100) / 100}px`
-    );
-    container.style.setProperty(
-      "--tone-indicator-y",
-      `${Math.round((aRect.top - cRect.top) * 100) / 100}px`
-    );
-    container.style.setProperty("--tone-indicator-w", `${Math.round(aRect.width * 100) / 100}px`);
-    container.style.setProperty("--tone-indicator-h", `${Math.round(aRect.height * 100) / 100}px`);
+    const left = active.offsetLeft || Math.round((aRect.left - cRect.left) * 100) / 100;
+    const top = active.offsetTop || Math.round((aRect.top - cRect.top) * 100) / 100;
+    const width = active.offsetWidth || Math.round(aRect.width * 100) / 100;
+    const height = active.offsetHeight || Math.round(aRect.height * 100) / 100;
+    container.style.setProperty("--tone-indicator-x", `${left}px`);
+    container.style.setProperty("--tone-indicator-y", `${top}px`);
+    container.style.setProperty("--tone-indicator-w", `${width}px`);
+    container.style.setProperty("--tone-indicator-h", `${height}px`);
     container.style.setProperty("--tone-indicator-opacity", "1");
+    container.setAttribute("data-tone-indicator", "ready");
+    if (!primed) {
+      primed = true;
+      if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          container.setAttribute("data-tone-indicator-animated", "true");
+        });
+      } else {
+        container.setAttribute("data-tone-indicator-animated", "true");
+      }
+    }
   };
 
   sync();
@@ -237,8 +257,14 @@ export function createToneIndicatorTracker(
   return {
     sync,
     destroy: () => {
+      if (rafId !== null && typeof window !== "undefined") {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       ro?.disconnect();
       mo?.disconnect();
+      container.removeAttribute("data-tone-indicator");
+      container.removeAttribute("data-tone-indicator-animated");
     },
   };
 }

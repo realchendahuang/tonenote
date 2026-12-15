@@ -25,11 +25,23 @@ import {
 } from "../runtime";
 import { ToneButton } from "./button";
 
+const MORPH_DIALOG_WIDTH_PX = {
+  sm: 384,
+  md: 448,
+  lg: 512,
+  xl: 576,
+} as const;
+
+const MORPH_MAX_ASPECT_DELTA = 1.25;
+
 /**
- * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern).
- * Uses a scoped `<LayoutGroup>`, renders a layout placeholder while open to avoid dual `layoutId` mounts,
- * applies inline numeric `borderRadius` + `layout="position"` on text for scale-corrected morphs,
- * and portals its modal layer with unified `useDialogA11y` (focus trap, scroll lock, stack Escape).
+ * Shared-element Morphing Card (Motion Primitives MorphingDialog pattern) with automatic
+ * anti-distortion guardrail:
+ * - When source card & target dialog have similar proportions (`aspectRatioDelta <= 1.25`),
+ *   uses scoped `<LayoutGroup>` shared `layoutId` morphing.
+ * - When aspect ratios diverge beyond `1.25x` (e.g. wide strip card -> tall modal), switches
+ *   automatically to uniform `scale(0.96 -> 1)` + `clip-path` inset morphing so text/media
+ *   never squash or stretch (`non-uniform-scale` safe).
  */
 export function ToneMorphCard({
   id,
@@ -77,6 +89,29 @@ export function ToneMorphCard({
   }
   const triggerRef = React.useRef<HTMLDivElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const [useClipMorph, setUseClipMorph] = React.useState(false);
+
+  const openWithAspectGuard = React.useCallback(() => {
+    const node = triggerRef.current;
+    if (node && typeof window !== "undefined") {
+      const rect = node.getBoundingClientRect();
+      if (rect.width >= 80 && rect.height >= 40) {
+        const vw = Math.max(320, window.innerWidth - 32);
+        const targetW = Math.min(vw, MORPH_DIALOG_WIDTH_PX[maxWidth]);
+        // Estimate expanded dialog height (header + summary/detail body) bounded by viewport
+        const targetH = Math.min(window.innerHeight * 0.72, Math.max(rect.height * 1.45, 320));
+        const srcRatio = rect.width / Math.max(1, rect.height);
+        const dstRatio = targetW / Math.max(1, targetH);
+        const delta = Math.max(srcRatio / dstRatio, dstRatio / srcRatio);
+        setUseClipMorph(delta > MORPH_MAX_ASPECT_DELTA);
+      } else {
+        setUseClipMorph(false);
+      }
+    }
+    setOpen(true);
+  }, [maxWidth, setOpen]);
+
+  const allowSharedLayout = !reduced && !useClipMorph;
   const handleClose = React.useCallback(() => setOpen(false), [setOpen]);
   const { zIndex } = useDialogA11y(open, panelRef, handleClose);
   const maxWidthClass = {
@@ -157,18 +192,19 @@ export function ToneMorphCard({
           </div>
         ) : (
           <motion.div
-            layoutId={reduced ? undefined : `${scope}-${id}-card`}
+            layoutId={allowSharedLayout ? `${scope}-${id}-card` : undefined}
             data-slot="card"
+            data-tone-morph-mode={useClipMorph ? "clip" : "layout"}
             role="button"
             tabIndex={0}
             aria-haspopup="dialog"
             aria-expanded={false}
-            onClick={() => setOpen(true)}
+            onClick={openWithAspectGuard}
             onKeyDown={(e) => {
               if (isImeComposing(e)) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                setOpen(true);
+                openWithAspectGuard();
               }
             }}
             whileTap={reduced ? undefined : { scale: TONE_PRESS.card }}
@@ -179,7 +215,7 @@ export function ToneMorphCard({
               className
             )}
           >
-            {cardInner(!reduced)}
+            {cardInner(allowSharedLayout)}
           </motion.div>
         )}
       </div>
@@ -210,9 +246,51 @@ export function ToneMorphCard({
                   tabIndex={-1}
                   data-tone-glass-host=""
                   data-tone-glass-surface="true"
-                  layoutId={reduced ? undefined : `${scope}-${id}-card`}
+                  data-tone-morph-mode={useClipMorph ? "clip" : "layout"}
+                  layoutId={allowSharedLayout ? `${scope}-${id}-card` : undefined}
+                  initial={
+                    !allowSharedLayout && mode === "normal"
+                      ? {
+                          opacity: 0,
+                          scale: 0.96,
+                          clipPath: "inset(6% 4% 6% 4% round 22px)",
+                        }
+                      : !allowSharedLayout && mode === "reduced"
+                        ? { opacity: 0 }
+                        : undefined
+                  }
+                  animate={
+                    !allowSharedLayout && mode === "normal"
+                      ? {
+                          opacity: 1,
+                          scale: 1,
+                          clipPath: "inset(0% 0% 0% 0% round 22px)",
+                        }
+                      : !allowSharedLayout && mode === "reduced"
+                        ? { opacity: 1 }
+                        : undefined
+                  }
+                  exit={
+                    !allowSharedLayout && mode === "normal"
+                      ? {
+                          opacity: 0,
+                          scale: 0.97,
+                          clipPath: "inset(4% 3% 4% 3% round 22px)",
+                          transition: detailExitTransition,
+                        }
+                      : !allowSharedLayout && mode === "reduced"
+                        ? { opacity: 0, transition: detailExitTransition }
+                        : undefined
+                  }
                   onClick={(e) => e.stopPropagation()}
-                  transition={cardTransition}
+                  transition={
+                    allowSharedLayout
+                      ? cardTransition
+                      : resolveToneTransition(
+                          { duration: TONE_DURATIONS.surface, ease: TONE_EASE_OUT },
+                          mode
+                        )
+                  }
                   style={{ borderRadius: 22 }}
                   className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none`}
                 >
@@ -221,8 +299,8 @@ export function ToneMorphCard({
                       <div className="flex items-start justify-between gap-3 border-b border-[var(--tone-border)] px-6 pt-5 pb-4">
                         <div className="min-w-0">
                           <motion.div
-                            layout="position"
-                            layoutId={reduced ? undefined : `${scope}-${id}-title`}
+                            layout={allowSharedLayout ? "position" : undefined}
+                            layoutId={allowSharedLayout ? `${scope}-${id}-title` : undefined}
                             transition={cardTransition}
                             className="text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)]"
                           >
@@ -230,8 +308,8 @@ export function ToneMorphCard({
                           </motion.div>
                           {meta && (
                             <motion.div
-                              layout="position"
-                              layoutId={reduced ? undefined : `${scope}-${id}-meta`}
+                              layout={allowSharedLayout ? "position" : undefined}
+                              layoutId={allowSharedLayout ? `${scope}-${id}-meta` : undefined}
                               transition={cardTransition}
                               style={{ fontFamily: "var(--tone-font-mono)" }}
                               className="tone-tabular mt-0.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { createToneIndicatorTracker } from "@tonenote/core/motion";
 import { triggerToneSound } from "@tonenote/core/sound";
-import { ref, useId } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 
 export interface ToneTabItem {
   value: string;
@@ -18,7 +19,27 @@ const emit = defineEmits<{
 }>();
 
 const baseId = useId();
+const listRef = ref<HTMLElement | null>(null);
 const triggerRefs = ref<HTMLButtonElement[]>([]);
+let indicatorTracker: { sync: () => void; destroy: () => void } | null = null;
+
+onMounted(() => {
+  if (listRef.value) {
+    indicatorTracker = createToneIndicatorTracker(listRef.value);
+  }
+});
+
+onUnmounted(() => {
+  indicatorTracker?.destroy();
+  indicatorTracker = null;
+});
+
+watch(
+  () => [props.modelValue, props.items.length],
+  () => {
+    void nextTick(() => indicatorTracker?.sync());
+  }
+);
 
 function selectTab(value: string, focusIndex?: number) {
   emit("update:modelValue", value);
@@ -55,7 +76,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
 
 <template>
   <div class="tone-tabs" data-orientation="horizontal">
-    <div class="tone-tabs-list" role="tablist">
+    <div ref="listRef" class="tone-tabs-list" role="tablist">
       <button
         v-for="(item, idx) in items"
         :key="item.value"
