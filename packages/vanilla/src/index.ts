@@ -645,7 +645,7 @@ export const ToneMotion = {
 };
 
 export const ToneUI = {
-  version: "1.0.1",
+  version: "1.1.0",
   init: initToneDom,
   mountSpec: mountToneSpec,
   toast: toneToast,

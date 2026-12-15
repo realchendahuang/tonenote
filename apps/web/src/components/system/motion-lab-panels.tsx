@@ -351,7 +351,7 @@ export function MotionFirstFrameLab({
                 ? "进 160ms ease-out · 出 120ms ease-exit"
                 : "In 160ms ease-out · Out 120ms exit"}
             </span>
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} mode="wait">
               {exitPreviewOpen ? (
                 <motion.div
                   key="exit-pill"
@@ -662,7 +662,7 @@ export function MotionGuardrailsLab({
             ) : active.id === "exit" ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-h-[36px] items-center gap-2.5">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence initial={false} mode="wait">
                     {exitOpen ? (
                       <motion.div
                         key="interrupt-card"

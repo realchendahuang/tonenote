@@ -211,14 +211,11 @@ function subscribeToneInstantMotion(listener: (instant: boolean) => void): () =>
  * SSR-safe observer for `<html data-tone-motion="instant">`.
  */
 export function useToneInstantMotion(): boolean {
-  const [instant, setInstant] = React.useState(false);
-
-  React.useEffect(() => {
-    setInstant(isToneInstantMotion());
-    return subscribeToneInstantMotion(setInstant);
-  }, []);
-
-  return instant;
+  return React.useSyncExternalStore(
+    (onStoreChange) => subscribeToneInstantMotion(() => onStoreChange()),
+    isToneInstantMotion,
+    () => false
+  );
 }
 
 /**

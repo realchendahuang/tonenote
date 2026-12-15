@@ -168,7 +168,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 >
                   {label}
                   {effectiveRequired && (
-                    <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                    <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger-ink)]">
                       *
                     </span>
                   )}
@@ -192,7 +192,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
               >
                 {label}
                 {effectiveRequired && (
-                  <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                  <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger-ink)]">
                     *
                   </span>
                 )}

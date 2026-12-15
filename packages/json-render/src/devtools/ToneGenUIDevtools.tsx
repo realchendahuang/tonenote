@@ -542,7 +542,6 @@ const STYLES = {
     backgroundColor: "var(--tone-bg-input)",
     color: "var(--tone-ink)",
     fontFamily: "var(--tone-font-mono)",
-    fontSize: "var(--tone-text-xs)",
     lineHeight: "var(--tone-leading-normal)",
     boxSizing: "border-box" as const,
   },
@@ -630,7 +629,6 @@ const STYLES = {
     border: "1px solid var(--tone-border-strong)",
     backgroundColor: "var(--tone-bg-input)",
     color: "var(--tone-ink)",
-    fontSize: "var(--tone-text-xs)",
     fontFamily: "var(--tone-font-sans)",
   },
   table: {
@@ -1149,6 +1147,7 @@ function BuiltinToneNodePreview({ node }: { readonly node: ToneResolvedNode }): 
           <input
             id={`devtools-input-${node.instanceKey}`}
             type={typeof props.type === "string" ? props.type : "text"}
+            className="tone-mobile-no-zoom"
             value={val}
             placeholder={typeof props.placeholder === "string" ? props.placeholder : undefined}
             disabled={Boolean(props.disabled)}
@@ -1195,6 +1194,7 @@ function BuiltinToneNodePreview({ node }: { readonly node: ToneResolvedNode }): 
           <textarea
             id={`devtools-textarea-${node.instanceKey}`}
             rows={typeof props.rows === "number" ? props.rows : 3}
+            className="tone-mobile-no-zoom"
             value={val}
             placeholder={typeof props.placeholder === "string" ? props.placeholder : undefined}
             disabled={Boolean(props.disabled)}
@@ -1263,6 +1263,7 @@ function BuiltinToneNodePreview({ node }: { readonly node: ToneResolvedNode }): 
           <select
             id={`devtools-select-${node.instanceKey}`}
             value={val}
+            className="tone-mobile-no-zoom"
             disabled={Boolean(props.disabled)}
             onChange={(e) => {
               node.bindings.value?.(e.target.value);
@@ -1973,6 +1974,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
           <textarea
             aria-label="Spec or JSONL Source"
             data-tone-devtools-editor="source"
+            className="tone-mobile-no-zoom"
             value={source}
             onChange={(e) => setSource(e.target.value)}
             spellCheck={false}
@@ -2187,6 +2189,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       Destructive Gate:
                       <select
                         aria-label="Destructive Approval Mode"
+                        className="tone-mobile-no-zoom"
                         value={approvalMode}
                         onChange={(e) =>
                           setApprovalMode(e.target.value as ToneDevtoolsApprovalMode)
@@ -2210,6 +2213,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       Delay:
                       <select
                         aria-label="Mock Action Delay"
+                        className="tone-mobile-no-zoom"
                         value={String(mockDelayMs)}
                         onChange={(e) => setMockDelayMs(Number(e.target.value))}
                         style={STYLES.inputControl}
@@ -2355,6 +2359,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     <select
                       aria-label="Chunk Strategy"
                       data-tone-devtools-strategy="select"
+                      className="tone-mobile-no-zoom"
                       value={strategy}
                       onChange={(e) => setStrategy(e.target.value as ToneChunkStrategy)}
                       style={STYLES.inputControl}
@@ -2381,6 +2386,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                       aria-label="PRNG Seed"
                       data-tone-devtools-seed="input"
                       type="number"
+                      className="tone-mobile-no-zoom"
                       value={seed}
                       onChange={(e) => setSeed(Number(e.target.value) || 0)}
                       style={{ ...STYLES.inputControl, width: "76px" }}
@@ -2399,6 +2405,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     Speed:
                     <select
                       aria-label="Replay Speed"
+                      className="tone-mobile-no-zoom"
                       value={String(speedFactor)}
                       onChange={(e) => setSpeedFactor(Number(e.target.value))}
                       style={STYLES.inputControl}
@@ -2737,6 +2744,7 @@ export function ToneGenUIDevtools(props: ToneGenUIDevtoolsProps): React.ReactEle
                     </button>
                     <select
                       aria-label="Prompt Mode"
+                      className="tone-mobile-no-zoom"
                       value={promptMode}
                       onChange={(e) => setPromptMode(e.target.value as "standalone" | "chat")}
                       style={STYLES.inputControl}

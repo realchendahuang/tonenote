@@ -2501,6 +2501,17 @@ html::-webkit-scrollbar-thumb:hover {
   border-color: var(--tone-danger-border);
 }
 
+/* 8. Mobile Anti-Zoom Input Floor (prevents iOS Safari auto-zoom on compact inputs/selects/textareas) */
+.tone-mobile-no-zoom {
+  font-size: max(16px, var(--tone-text-base));
+}
+
+@media (min-width: 640px) {
+  .tone-mobile-no-zoom {
+    font-size: var(--tone-text-xs);
+  }
+}
+
 /* 8. Sole Borderless Empty & Status Breathing Well (.tone-empty-well — Zero Dashed Borders) */
 .tone-empty-well {
   border: 0;
@@ -2900,7 +2911,10 @@ html::-webkit-scrollbar-thumb:hover {
   transform: translate3d(-4px, 0, 0) scale(0.96);
 }
 
-.tone-popup-motion[data-instant] {
+.tone-popup-motion[data-instant="delay"],
+.tone-popup-motion[data-instant="group"],
+.tone-popup-motion[data-instant="tracking-cursor"],
+.tone-popup-motion[data-instant="trigger-change"] {
   transition-duration: 0ms !important;
 }
 

@@ -388,7 +388,10 @@
   transform: translate3d(-4px, 0, 0) scale(0.96);
 }
 
-.tone-popup-motion[data-instant] {
+.tone-popup-motion[data-instant="delay"],
+.tone-popup-motion[data-instant="group"],
+.tone-popup-motion[data-instant="tracking-cursor"],
+.tone-popup-motion[data-instant="trigger-change"] {
   transition-duration: 0ms !important;
 }
 

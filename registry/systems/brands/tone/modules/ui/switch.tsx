@@ -235,6 +235,8 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   return (
     <label
       htmlFor={switchId}
+      aria-disabled={effectiveDisabled || undefined}
+      data-disabled={effectiveDisabled ? "true" : undefined}
       data-multiline={description ? "true" : undefined}
       style={{ "--tone-control-size": "var(--tone-switch-h, 22px)" } as React.CSSProperties}
       className={toneCn(

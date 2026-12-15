@@ -19,6 +19,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
   return (
     <label
       ref={ref}
+      aria-disabled={disabled || undefined}
       data-disabled={disabled ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
@@ -30,7 +31,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
     >
       <span>{children}</span>
       {required && (
-        <span aria-hidden="true" className="text-[var(--tone-danger)]">
+        <span aria-hidden="true" className="text-[var(--tone-danger-ink)]">
           *
         </span>
       )}

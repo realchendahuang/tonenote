@@ -31,7 +31,7 @@ export {
   validateToneTokenSchema,
 } from "./schema/index.ts";
 
-export const TONE_TOKENS_VERSION = "1.0.1";
+export const TONE_TOKENS_VERSION = "1.1.0";
 
 /** Canonical Tone UI default accent single source of truth (Radix Sand 12 · Pure Ink Monochrome). */
 export const TONE_DEFAULT_ACCENT = {

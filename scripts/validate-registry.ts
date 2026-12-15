@@ -2241,6 +2241,19 @@ function main() {
         } catch (err) {
           fail(`Static "tone.mjs": syntax check failed (${String(err)})`);
         }
+        const toneCliSrc = readFileSync(toneCliPath, "utf-8");
+        for (const requiredMarker of [
+          "__toneVerifyInspect",
+          "TONE-MOT-001",
+          "check-update",
+          "compare",
+        ]) {
+          if (!toneCliSrc.includes(requiredMarker)) {
+            fail(
+              `Static "tone.mjs": missing Wave 1/2 bundled capability marker "${requiredMarker}"`
+            );
+          }
+        }
       }
       const installShPath = join(ROOT, "apps/web/public/skill/install.sh");
       if (existsSync(installShPath)) {

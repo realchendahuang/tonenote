@@ -381,6 +381,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, [locale, themeConfig.font]);
 
   useIsomorphicLayoutEffect(() => {
+    modeRef.current = mode;
     applyModeToDocument(
       mode,
       hasExplicitMode,
@@ -388,6 +389,29 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     );
     applyThemeToDocument(derivedTheme, mode, isThemeCustomized);
   }, [derivedTheme, hasExplicitMode, isThemeCustomized, mode]);
+
+  React.useEffect(() => {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
+    const root = document.documentElement;
+    const syncFromDom = () => {
+      const domMode: SiteColorMode =
+        root.classList.contains("dark") ||
+        root.getAttribute("data-tone-mode") === "dark" ||
+        root.getAttribute("data-theme") === "dark"
+          ? "dark"
+          : "light";
+      if (domMode !== modeRef.current) {
+        modeRef.current = domMode;
+        setModeState(domMode);
+      }
+    };
+    const observer = new MutationObserver(syncFromDom);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme", "data-tone-mode"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   React.useEffect(() => {
     if (hasExplicitMode || typeof window === "undefined" || !window.matchMedia) return;

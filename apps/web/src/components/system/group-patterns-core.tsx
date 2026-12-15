@@ -470,9 +470,11 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                           <span
                             className={[
                               "tone-tabular text-[13px] font-medium",
-                              level >= 4
-                                ? "text-[var(--tone-ink-on-accent)]"
-                                : "text-[var(--tone-ink)]",
+                              level === 5
+                                ? "text-[var(--tone-ink-on-accent)] dark:text-[var(--tone-ink-on-primary)]"
+                                : level === 4
+                                  ? "text-[var(--tone-ink)] dark:text-[var(--tone-ink-on-primary)]"
+                                  : "text-[var(--tone-ink)]",
                             ].join(" ")}
                           >
                             {level}

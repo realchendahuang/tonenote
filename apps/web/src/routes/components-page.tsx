@@ -1400,7 +1400,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                             <code className="font-mono text-[14px] font-medium text-[var(--tone-ink)]">
                               {prop.name}
                               {prop.required ? (
-                                <span className="ml-0.5 text-[var(--tone-danger)]">*</span>
+                                <span className="ml-0.5 text-[var(--tone-danger-ink)]">*</span>
                               ) : null}
                             </code>
                             {desc ? (

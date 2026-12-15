@@ -762,7 +762,10 @@ function StatesTopic({ locale }: { locale: Locale }) {
                   />
                 </td>
                 <td className="px-3 py-2.5">
-                  <div className="cursor-not-allowed rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink-disabled)]">
+                  <div
+                    aria-disabled="true"
+                    className="cursor-not-allowed rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[13.5px] text-[var(--tone-ink-disabled)]"
+                  >
                     {isZh ? "无权限查看" : "Restricted item"}
                   </div>
                 </td>
@@ -2030,6 +2033,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       label={isZh ? "开关" : "Switch"}
                     />
                     <motion.span
+                      initial={false}
                       animate={
                         isReducedOrInstant
                           ? { opacity: tactileOn ? 1 : 0.45, scale: 1 }
@@ -2073,6 +2077,7 @@ function MotionTopic({ locale }: { locale: Locale }) {
                       {fluidOpen ? (isZh ? "收起" : "Collapse") : isZh ? "展开" : "Expand"}
                     </span>
                     <motion.span
+                      initial={false}
                       animate={{ rotate: fluidOpen ? 180 : 0 }}
                       transition={isReducedOrInstant ? TONE_INSTANT_TRANSITION : TONE_SPRING_FLUID}
                       className="inline-flex"

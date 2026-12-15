@@ -239,6 +239,8 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     return (
       <label
         htmlFor={id}
+        aria-disabled={effectiveDisabled || undefined}
+        data-disabled={effectiveDisabled ? "true" : undefined}
         data-multiline={description ? "true" : undefined}
         style={{ "--tone-control-size": `${boxSize}px` } as React.CSSProperties}
         className={toneCn(

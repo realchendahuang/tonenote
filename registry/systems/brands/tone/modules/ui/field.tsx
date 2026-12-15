@@ -85,7 +85,7 @@ export const ToneFieldLabel = React.forwardRef<HTMLLabelElement, ToneFieldLabelP
       >
         <span>{children}</span>
         {isRequired && (
-          <span aria-hidden="true" className="text-[var(--tone-danger)]">
+          <span aria-hidden="true" className="text-[var(--tone-danger-ink)]">
             *
           </span>
         )}

@@ -299,6 +299,7 @@ function computeGeneratorHash(): string {
     join(ROOT, "scripts/build-static-site-assets.ts"),
     join(ROOT, "scripts/site-meta.ts"),
     ...collectSourceFilesRecursive(join(ROOT, "scripts/skill-cli"), new Set(["__tests__"])),
+    ...collectSourceFilesRecursive(join(ROOT, "scripts/motion-audit-core"), new Set(["__tests__"])),
     join(ROOT, "scripts/tone-bundler.ts"),
     join(ROOT, "apps/web/src/components/docs/catalog-index.ts"),
     ...collectSourceFilesRecursive(join(ROOT, "apps/web/src/components/docs/catalog"), new Set()),

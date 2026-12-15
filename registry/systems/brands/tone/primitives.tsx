@@ -1025,14 +1025,11 @@ function subscribeToneInstantMotion(listener: (instant: boolean) => void): () =>
  * SSR-safe observer for `<html data-tone-motion="instant">`.
  */
 export function useToneInstantMotion(): boolean {
-  const [instant, setInstant] = React.useState(false);
-
-  React.useEffect(() => {
-    setInstant(isToneInstantMotion());
-    return subscribeToneInstantMotion(setInstant);
-  }, []);
-
-  return instant;
+  return React.useSyncExternalStore(
+    (onStoreChange) => subscribeToneInstantMotion(() => onStoreChange()),
+    isToneInstantMotion,
+    () => false
+  );
 }
 
 /**
@@ -6808,7 +6805,7 @@ export const ToneFieldLabel = React.forwardRef<HTMLLabelElement, ToneFieldLabelP
       >
         <span>{children}</span>
         {isRequired && (
-          <span aria-hidden="true" className="text-[var(--tone-danger)]">
+          <span aria-hidden="true" className="text-[var(--tone-danger-ink)]">
             *
           </span>
         )}
@@ -8572,6 +8569,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
   return (
     <label
       ref={ref}
+      aria-disabled={disabled || undefined}
       data-disabled={disabled ? "true" : undefined}
       style={{ fontFamily: "var(--tone-font-sans)", ...style }}
       className={toneCn(
@@ -8583,7 +8581,7 @@ export const ToneLabel = React.forwardRef<HTMLLabelElement, ToneLabelProps>(func
     >
       <span>{children}</span>
       {required && (
-        <span aria-hidden="true" className="text-[var(--tone-danger)]">
+        <span aria-hidden="true" className="text-[var(--tone-danger-ink)]">
           *
         </span>
       )}
@@ -10896,6 +10894,8 @@ export const ToneCheckbox = React.forwardRef<HTMLButtonElement, ToneCheckboxProp
     return (
       <label
         htmlFor={id}
+        aria-disabled={effectiveDisabled || undefined}
+        data-disabled={effectiveDisabled ? "true" : undefined}
         data-multiline={description ? "true" : undefined}
         style={{ "--tone-control-size": `${boxSize}px` } as React.CSSProperties}
         className={toneCn(
@@ -11730,6 +11730,8 @@ export const ToneSwitch = React.forwardRef<HTMLButtonElement, ToneSwitchProps>(f
   return (
     <label
       htmlFor={switchId}
+      aria-disabled={effectiveDisabled || undefined}
+      data-disabled={effectiveDisabled ? "true" : undefined}
       data-multiline={description ? "true" : undefined}
       style={{ "--tone-control-size": "var(--tone-switch-h, 22px)" } as React.CSSProperties}
       className={toneCn(
@@ -21104,7 +21106,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
                 >
                   {label}
                   {effectiveRequired && (
-                    <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                    <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger-ink)]">
                       *
                     </span>
                   )}
@@ -21128,7 +21130,7 @@ export const ToneNumberField = React.forwardRef<HTMLInputElement, ToneNumberFiel
               >
                 {label}
                 {effectiveRequired && (
-                  <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger)]">
+                  <span aria-hidden="true" className="ml-0.5 text-[var(--tone-danger-ink)]">
                     *
                   </span>
                 )}

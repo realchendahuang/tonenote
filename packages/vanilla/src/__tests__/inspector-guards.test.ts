@@ -888,4 +888,41 @@ globalThis.__toneInspectorCore = { inspectToneDocument, serializeInspectorReport
     expect(code).toContain("TONE-VIS-DIALOG-ACTIONS");
     expect(code).toContain("TONE-VIS-BILINGUAL-LEAK");
   });
+
+  it("25. TONE-VIS-DARK-ELEVATION exempts dark-mode control parts & properly inked --tone-primary blocks while catching unmigrated white cards", () => {
+    applyCleanDarkTheme();
+    document.documentElement.style.setProperty("--tone-primary", "#f0f0ec");
+    document.documentElement.style.setProperty("--tone-primary-hover", "#ddddd8");
+    setViewport(1280, 800);
+
+    document.body.innerHTML = `
+      <main id="root-main" style="background: #111110;">
+        <div id="slider-thumb" role="slider" style="background: #fdfdfc; width: 18px; height: 18px;"></div>
+        <div id="progress-wrap" role="progressbar" style="background: #222220; width: 200px; height: 8px;">
+          <div id="progress-fill" style="background: #eeeeec; width: 140px; height: 8px;"></div>
+        </div>
+        <div id="swatch" data-tone-swatch="true" style="background: #f0f0ec; width: 32px; height: 32px;"></div>
+        <div id="primary-card" style="background: #f0f0ec; color: #111110; width: 160px; height: 180px;">9%</div>
+        <div id="unmigrated-white-card" style="background: #ffffff; color: #f0f0ec; width: 240px; height: 120px;">Broken card</div>
+      </main>
+    `;
+
+    mockElementRect(document.getElementById("root-main")!, 0, 0, 1280, 600);
+    mockElementRect(document.getElementById("slider-thumb")!, 10, 10, 18, 18);
+    mockElementRect(document.getElementById("progress-wrap")!, 10, 40, 200, 8);
+    mockElementRect(document.getElementById("progress-fill")!, 10, 40, 140, 8);
+    mockElementRect(document.getElementById("swatch")!, 10, 60, 32, 32);
+    mockElementRect(document.getElementById("primary-card")!, 10, 110, 160, 180);
+    mockElementRect(document.getElementById("unmigrated-white-card")!, 200, 110, 240, 120);
+
+    const report = inspectToneDocument({ includeElementRefs: false });
+    const darkElevationIssues = report.issues.filter((i) => i.ruleId === "TONE-VIS-DARK-ELEVATION");
+    const selectors = darkElevationIssues.map((i) => i.selector);
+
+    expect(selectors).toContain("div#unmigrated-white-card");
+    expect(selectors).not.toContain("div#slider-thumb");
+    expect(selectors).not.toContain("div#progress-fill");
+    expect(selectors).not.toContain("div#swatch");
+    expect(selectors).not.toContain("div#primary-card");
+  });
 });

@@ -139,6 +139,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
   const surfaceBg = activeVars["--tone-bg-surface"] ?? "var(--tone-bg-surface)";
   const primaryBg = activeVars["--tone-primary"] ?? "var(--tone-primary)";
   const accentBg = activeVars["--tone-accent"] ?? activeDerived.accentHex;
+  const accentOnInk = activeVars["--tone-ink-on-accent"] ?? "var(--tone-ink-on-accent)";
   const accentSoftBg = activeVars["--tone-accent-soft"] ?? "var(--tone-accent-soft)";
   const accentInk = activeVars["--tone-accent-ink"] ?? "var(--tone-accent-ink)";
   const activeCanvas = (effectivePatch?.canvas ?? themeConfig.canvas) as ToneCanvasId;
@@ -153,6 +154,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
     <div className="flex w-full flex-col gap-4 sm:gap-6">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[90fr_9fr_minmax(56px,4fr)] sm:gap-3">
         <motion.div
+          initial={false}
           animate={{ backgroundColor: surfaceBg }}
           transition={colorTx}
           className="flex min-h-[168px] flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:min-h-[340px] sm:p-10 lg:min-h-[380px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
@@ -173,6 +175,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
                 />
               </span>
               <motion.span
+                initial={false}
                 animate={{ backgroundColor: accentSoftBg, color: accentInk }}
                 transition={colorTx}
                 className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-1 font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]"
@@ -187,6 +190,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         </motion.div>
 
         <motion.div
+          initial={false}
           animate={{ backgroundColor: primaryBg }}
           transition={colorTx}
           className="flex min-h-[58px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] px-5 py-3 text-[var(--tone-ink-on-primary)] sm:min-h-[340px] sm:flex-col sm:items-start sm:justify-between sm:p-6 lg:min-h-[380px]"
@@ -197,14 +201,15 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         </motion.div>
 
         <motion.div
-          animate={{ backgroundColor: accentBg }}
+          initial={false}
+          animate={{ backgroundColor: accentBg, color: accentOnInk }}
           transition={colorTx}
           className="flex min-h-[54px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] px-5 py-3 text-[var(--tone-ink-on-accent)] sm:min-h-[340px] sm:flex-col sm:items-center sm:justify-between sm:px-2 sm:py-6 lg:min-h-[380px]"
         >
           <span className="tone-tabular font-display text-[18px] leading-none font-semibold">
             1%
           </span>
-          <span className="size-2.5 rounded-full bg-[var(--tone-ink-on-accent)]" />
+          <span className="size-2.5 rounded-full bg-current" />
         </motion.div>
       </div>
 

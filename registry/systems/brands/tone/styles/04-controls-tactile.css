@@ -418,6 +418,17 @@
   border-color: var(--tone-danger-border);
 }
 
+/* 8. Mobile Anti-Zoom Input Floor (prevents iOS Safari auto-zoom on compact inputs/selects/textareas) */
+.tone-mobile-no-zoom {
+  font-size: max(16px, var(--tone-text-base));
+}
+
+@media (min-width: 640px) {
+  .tone-mobile-no-zoom {
+    font-size: var(--tone-text-xs);
+  }
+}
+
 /* 8. Sole Borderless Empty & Status Breathing Well (.tone-empty-well — Zero Dashed Borders) */
 .tone-empty-well {
   border: 0;

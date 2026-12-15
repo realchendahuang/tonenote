@@ -1700,6 +1700,10 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
   const tokenBg = rootStyle.getPropertyValue("--tone-bg").trim();
   const tokenSurface = rootStyle.getPropertyValue("--tone-bg-surface").trim();
   const tokenInk = rootStyle.getPropertyValue("--tone-ink").trim();
+  const tokenPrimaryColor = parseCssColor(rootStyle.getPropertyValue("--tone-primary").trim());
+  const tokenPrimaryHoverColor = parseCssColor(
+    rootStyle.getPropertyValue("--tone-primary-hover").trim()
+  );
   const missingTokens: string[] = [];
   if (!tokenBg) missingTokens.push("--tone-bg");
   if (!tokenSurface) missingTokens.push("--tone-bg-surface");
@@ -2076,16 +2080,45 @@ export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneIns
       ) {
         const bg = parseCssColor(cs.backgroundColor);
         if (bg && bg.a >= 0.9 && computeRelativeLuminance(bg) > 0.85) {
-          pushIssue({
-            ruleId: "TONE-VIS-DARK-ELEVATION",
-            severity: "error",
-            message: `Unmigrated glaring light surface (${rgbaToHex(bg)}) inside dark mode`,
-            measured: rgbaToHex(bg),
-            expected: "var(--tone-bg-surface) / var(--tone-bg-card) in dark mode",
-            suggestion: "Replace hardcoded bg-white / #ffffff with bg-[var(--tone-bg-surface)].",
-            selector,
-            element: el,
-          });
+          const isControlOrSwatchPart =
+            matchesSafe(
+              el,
+              '[role="slider"],[role="progressbar"],[role="meter"],[role="switch"],[role="checkbox"],[role="radio"],[data-tone-swatch],.tone-slider-thumb,.tone-progress-fill,.tone-meter-fill,.tone-switch-thumb,.tone-indicator'
+            ) || closestSafe(el, '[role="slider"],[role="progressbar"],[role="meter"]') !== null;
+          const hasLayoutSize = box.width > 0 || box.height > 0;
+          const isSmallControlPart = hasLayoutSize && (box.width < 64 || box.height < 40);
+          const matchesColorClose = (a: RgbaColor, b: RgbaColor | null): boolean =>
+            b !== null &&
+            Math.abs(a.r - b.r) <= 4 &&
+            Math.abs(a.g - b.g) <= 4 &&
+            Math.abs(a.b - b.b) <= 4;
+          const isPureWhite = bg.r >= 253 && bg.g >= 253 && bg.b >= 253;
+          const isInvertedPrimaryToken =
+            !isPureWhite &&
+            (matchesColorClose(bg, tokenPrimaryColor) ||
+              matchesColorClose(bg, tokenPrimaryHoverColor));
+          let isProperlyInkedPrimary = false;
+          if (isInvertedPrimaryToken) {
+            const ownText = getElementText(el);
+            if (!ownText) {
+              isProperlyInkedPrimary = true;
+            } else {
+              const fg = parseCssColor(cs.color);
+              isProperlyInkedPrimary = fg !== null && computeContrastRatio(fg, bg) >= 4.5;
+            }
+          }
+          if (!isControlOrSwatchPart && !isSmallControlPart && !isProperlyInkedPrimary) {
+            pushIssue({
+              ruleId: "TONE-VIS-DARK-ELEVATION",
+              severity: "error",
+              message: `Unmigrated glaring light surface (${rgbaToHex(bg)}) inside dark mode`,
+              measured: rgbaToHex(bg),
+              expected: "var(--tone-bg-surface) / var(--tone-bg-card) in dark mode",
+              suggestion: "Replace hardcoded bg-white / #ffffff with bg-[var(--tone-bg-surface)].",
+              selector,
+              element: el,
+            });
+          }
         }
       }
     }
