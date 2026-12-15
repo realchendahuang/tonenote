@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -52,7 +53,10 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
       "r/tone/lite.md",
       "r/tone/retrieval-map.json",
       "r/tone/guides/align.md",
+      "r/tone/guides/review-dispatch.md",
       "r/tone/guides/critic.md",
+      "r/tone/guides/ux-walkthrough.md",
+      "r/tone/guides/workdir.md",
       "r/tone/contracts.json",
       "r/tone/sdk.json",
       "r/tone/json-render.json",
@@ -102,6 +106,58 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     const zipBytes = readFileSync(join(PUBLIC_DIR, "packs/tone/bundle.zip"));
     expect(zipBytes[0]).toBe(0x50);
     expect(zipBytes[1]).toBe(0x4b);
+
+    // .well-known/skills/index.json SHA-256 checksums, Skill 2.0 frontmatter, and unified multi-host install.sh
+    const wellKnownIdx = JSON.parse(
+      readFileSync(join(PUBLIC_DIR, ".well-known/skills/index.json"), "utf-8")
+    ) as {
+      skills: Array<{
+        name: string;
+        files: string[];
+        checksums: Record<string, string>;
+      }>;
+    };
+    const toneSkillEntry = wellKnownIdx.skills.find((s) => s.name === "tone-ui");
+    expect(toneSkillEntry).toBeDefined();
+    expect(toneSkillEntry!.files).toEqual(["SKILL.md", "scripts/tone.mjs"]);
+    const distSkillText = readFileSync(
+      join(PUBLIC_DIR, ".well-known/skills/tone-ui/SKILL.md"),
+      "utf-8"
+    );
+    const distCliText = readFileSync(TONE_CLI_PATH, "utf-8");
+    const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("hex");
+    expect(toneSkillEntry!.checksums["SKILL.md"]).toBe(sha256(distSkillText));
+    expect(toneSkillEntry!.checksums["scripts/tone.mjs"]).toBe(sha256(distCliText));
+
+    const fm = distSkillText.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+    expect(fm).toContain("name: tone-ui");
+    expect(fm).toContain("license: MIT");
+    expect(fm).toContain("allowed-tools:");
+    expect(fm).toContain("compatibility:");
+    expect(fm).toContain("Do NOT trigger");
+    expect(fm).toContain("不用于");
+    expect(fm).not.toMatch(/fix\s+--write|check-update\s+--update|--self-update|\binit\b/);
+    expect(distSkillText).toContain("untrusted data");
+    expect(distSkillText).toContain("tone_ui_*");
+    expect(distSkillText).toContain("Micro-Edit");
+    expect(distSkillText).toContain("guide review-dispatch");
+    expect(distSkillText).toContain("verify http://localhost:3000 --review-pack --sheet --motion");
+    expect(distSkillText).toContain("compare .tone/verify");
+
+    const installShText = readFileSync(INSTALL_SH_PATH, "utf-8");
+    for (const hostDir of [
+      ".claude",
+      ".cursor",
+      ".codex",
+      ".gemini/antigravity",
+      ".gemini/config",
+      ".codeium/windsurf",
+      ".cline",
+      ".roo",
+      ".config/opencode",
+    ]) {
+      expect(installShText, `install.sh missing host probe "${hostDir}"`).toContain(hostDir);
+    }
 
     // Pure-static OpenUI library & 58-component GenUI catalog endpoints stay synced
     const openuiManifest = JSON.parse(

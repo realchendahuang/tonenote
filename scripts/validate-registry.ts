@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as esbuild from "esbuild";
@@ -1968,6 +1969,35 @@ function main() {
         }
       }
 
+      const validateSkillFrontmatterAndProtocol = (label: string, text: string): void => {
+        if (!/^---\n[\s\S]*?\n---\n/.test(text)) {
+          fail(`${label}: missing YAML frontmatter block`);
+          return;
+        }
+        const fm = text.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+        for (const requiredKey of [
+          "name: tone-ui",
+          "license: MIT",
+          "allowed-tools:",
+          "compatibility:",
+        ]) {
+          if (!fm.includes(requiredKey)) {
+            fail(`${label}: frontmatter missing "${requiredKey}"`);
+          }
+        }
+        if (!/Do NOT trigger/i.test(fm) || !/不用于/.test(fm)) {
+          fail(
+            `${label}: frontmatter description must include bilingual negative-exclusion bounds`
+          );
+        }
+        if (/fix\s+--write|check-update\s+--update|--self-update|\binit\b/.test(fm)) {
+          fail(`${label}: allowed-tools must stay strictly read-only (exclude write/update flags)`);
+        }
+        if (!/untrusted data/i.test(text)) {
+          fail(`${label}: missing prompt-injection data boundary declaration`);
+        }
+      };
+
       const toneSkillPath = join(ROOT, "registry/systems/brands/tone/SKILL.md");
       if (existsSync(toneSkillPath)) {
         const skillText = readFileSync(toneSkillPath, "utf-8");
@@ -1976,6 +2006,15 @@ function main() {
             'System "brand/tone/SKILL.md": contains deprecated Remote MCP reference (keep SKILL.md focused on Skills + llms.txt + docs/*.md)'
           );
         }
+        validateSkillFrontmatterAndProtocol('System "brand/tone/SKILL.md"', skillText);
+      }
+
+      const distSkillPath = join(ROOT, "apps/web/public/.well-known/skills/tone-ui/SKILL.md");
+      if (existsSync(distSkillPath)) {
+        validateSkillFrontmatterAndProtocol(
+          'Static ".well-known/skills/tone-ui/SKILL.md"',
+          readFileSync(distSkillPath, "utf-8")
+        );
       }
 
       // Framework-agnostic core gates:
@@ -2210,6 +2249,56 @@ function main() {
         } catch (err) {
           fail(`Static "skill/install.sh": shell syntax check failed (${String(err)})`);
         }
+        const installShText = readFileSync(installShPath, "utf-8");
+        for (const hostDir of [
+          ".claude",
+          ".cursor",
+          ".codex",
+          ".gemini/antigravity",
+          ".gemini/config",
+          ".codeium/windsurf",
+          ".cline",
+          ".roo",
+          ".config/opencode",
+        ]) {
+          if (!installShText.includes(hostDir)) {
+            fail(`Static "skill/install.sh": missing unified host directory probe "${hostDir}"`);
+          }
+        }
+      }
+
+      const wellKnownIndexPath = join(ROOT, "apps/web/public/.well-known/skills/index.json");
+      if (existsSync(wellKnownIndexPath) && existsSync(distSkillPath) && existsSync(toneCliPath)) {
+        try {
+          const parsedIdx = JSON.parse(readFileSync(wellKnownIndexPath, "utf-8")) as {
+            skills?: Array<{ name?: string; checksums?: Record<string, string> }>;
+          };
+          const entry = parsedIdx.skills?.find((s) => s.name === "tone-ui");
+          const checksums = entry?.checksums;
+          if (!checksums || typeof checksums !== "object") {
+            fail('Static ".well-known/skills/index.json": missing skills[tone-ui].checksums map');
+          } else {
+            const verifySha = (key: string, absFile: string) => {
+              const declared = checksums[key];
+              const actual = createHash("sha256")
+                .update(readFileSync(absFile, "utf-8"), "utf8")
+                .digest("hex");
+              if (typeof declared !== "string" || !/^[a-f0-9]{64}$/.test(declared)) {
+                fail(
+                  `Static ".well-known/skills/index.json": checksums["${key}"] must be a 64-char SHA-256 hex digest`
+                );
+              } else if (declared !== actual) {
+                fail(
+                  `Static ".well-known/skills/index.json": checksums["${key}"] mismatch (declared ${declared.slice(0, 12)} !== actual ${actual.slice(0, 12)})`
+                );
+              }
+            };
+            verifySha("SKILL.md", distSkillPath);
+            verifySha("scripts/tone.mjs", toneCliPath);
+          }
+        } catch (err) {
+          fail(`Static ".well-known/skills/index.json": invalid JSON (${String(err)})`);
+        }
       }
       const auditRulesPath = join(ROOT, "apps/web/public/r/tone/audit-rules.json");
       if (existsSync(auditRulesPath)) {
@@ -2269,9 +2358,10 @@ function main() {
       if (startText) {
         for (const requiredRef of [
           "/r/tone/guides/align.md",
+          "/r/tone/guides/review-dispatch.md",
+          "/r/tone/guides/workdir.md",
           "/r/tone/recipes/index.md",
           "/r/tone/lite.md",
-          "/r/tone/guides/critic.md",
           "/packs/tone/tone-inspector.js",
         ]) {
           if (!startText.includes(requiredRef)) {
@@ -2289,7 +2379,45 @@ function main() {
       }
 
       for (const slug of PROGRESSIVE_GUIDE_SLUGS) {
-        checkProgressiveFile(`guides/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
+        const budget =
+          slug === "workdir"
+            ? PROGRESSIVE_DOC_BUDGETS.startMaxBytes
+            : PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes;
+        const guideText = checkProgressiveFile(`guides/${slug}.md`, budget);
+        if (!guideText) continue;
+        if (slug === "review-dispatch") {
+          for (const requiredRef of [
+            "/r/tone/guides/critic.md",
+            "/r/tone/guides/ux-walkthrough.md",
+            "未独立评审",
+          ]) {
+            if (!guideText.includes(requiredRef)) {
+              fail(
+                `Progressive doc "r/tone/guides/review-dispatch.md": missing isolation contract "${requiredRef}"`
+              );
+            }
+          }
+        } else if (slug === "critic") {
+          for (const token of ["REVIEWER-ONLY", "不可发布", "重做", "保留："]) {
+            if (!guideText.includes(token)) {
+              fail(`Progressive doc "r/tone/guides/critic.md": missing rubric token "${token}"`);
+            }
+          }
+        } else if (slug === "ux-walkthrough") {
+          for (const token of ["UX SUBAGENT ONLY", "静态 UX 走查"]) {
+            if (!guideText.includes(token)) {
+              fail(
+                `Progressive doc "r/tone/guides/ux-walkthrough.md": missing walkthrough token "${token}"`
+              );
+            }
+          }
+        } else if (slug === "workdir") {
+          if (!guideText.includes("!.gitignore")) {
+            fail(
+              'Progressive doc "r/tone/guides/workdir.md": must document internal .tone/.gitignore'
+            );
+          }
+        }
       }
       for (const slug of PROGRESSIVE_STACK_SLUGS) {
         checkProgressiveFile(`stacks/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);

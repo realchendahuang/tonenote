@@ -44,9 +44,11 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(start.bytes).toBeGreaterThan(400);
     expect(start.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.startMaxBytes);
     expect(start.text).toContain("/r/tone/guides/align.md");
+    expect(start.text).toContain("/r/tone/guides/review-dispatch.md");
+    expect(start.text).toContain("/r/tone/guides/workdir.md");
     expect(start.text).toContain("/r/tone/recipes/index.md");
     expect(start.text).toContain("/r/tone/lite.md");
-    expect(start.text).toContain("/r/tone/guides/critic.md");
+    expect(start.text).toContain("Micro-edit");
     expect(start.text).toContain("/r/tone/index/intents.md");
     expect(start.text).toContain("/r/tone/tokens/{core,typography,elevation,motion}.md");
     expect(start.text).toContain("https://tonenote.chendahuang.com/packs/tone/tone-inspector.js");
@@ -58,6 +60,8 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(lite.text).toContain(".tone-app");
     expect(lite.text).toContain("@tone-ui/json-render");
     expect(lite.text).toContain("/r/tone/catalog.json");
+    expect(lite.text).not.toContain("$48,200");
+    expect(lite.text).not.toContain("Acme");
 
     // Verify Golden 15 links all resolve to real manifest items
     const liteApiLinks = [...lite.text.matchAll(/\]\(\/r\/tone\/api\/([a-z0-9-]+)\.md\)/g)].map(
@@ -73,10 +77,24 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
   });
 
   it("emits all L1 guides, stacks, tokens, rules, and recipes index within compact budgets", () => {
+    expect([...PROGRESSIVE_GUIDE_SLUGS]).toEqual([
+      "align",
+      "review-dispatch",
+      "critic",
+      "ux-walkthrough",
+      "workdir",
+    ]);
+    const inspectorRequiredGuides = new Set(["align", "review-dispatch", "critic"]);
     for (const slug of PROGRESSIVE_GUIDE_SLUGS) {
       const doc = readToneFile(`guides/${slug}.md`);
-      expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
-      expect(doc.text).toContain("https://tonenote.chendahuang.com/packs/tone/tone-inspector.js");
+      const maxBytes =
+        slug === "workdir"
+          ? PROGRESSIVE_DOC_BUDGETS.startMaxBytes
+          : PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes;
+      expect(doc.bytes).toBeLessThanOrEqual(maxBytes);
+      if (inspectorRequiredGuides.has(slug)) {
+        expect(doc.text).toContain("https://tonenote.chendahuang.com/packs/tone/tone-inspector.js");
+      }
     }
     const align = readToneFile("guides/align.md").text;
     expect(align).toContain("Phase 1");
@@ -84,10 +102,34 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(align).toContain("Phase 3");
     expect(align).toContain("Phase 4");
     expect(align).toContain("1–3");
+    expect(align).toContain("Functional Reality Check");
+    expect(align).toContain("/r/tone/guides/review-dispatch.md");
+
+    const dispatch = readToneFile("guides/review-dispatch.md").text;
+    expect(dispatch).toContain("/r/tone/guides/critic.md");
+    expect(dispatch).toContain("/r/tone/guides/ux-walkthrough.md");
+    expect(dispatch).toContain("MUST NOT Give");
+    expect(dispatch).toContain("未独立评审");
 
     const critic = readToneFile("guides/critic.md").text;
+    expect(critic).toContain("REVIEWER-ONLY");
     expect(critic).toContain("Generator != Critic");
+    expect(critic).toContain("不可发布");
+    expect(critic).toContain("重做");
+    expect(critic).toContain("保留：");
     expect(critic).toContain("| **8** |");
+
+    const ux = readToneFile("guides/ux-walkthrough.md").text;
+    expect(ux).toContain("UX SUBAGENT ONLY");
+    expect(ux).toContain("静态 UX 走查");
+    expect(ux).toContain("卡住");
+    expect(ux).toContain("走错");
+    expect(ux).toContain("犹豫");
+
+    const workdir = readToneFile("guides/workdir.md").text;
+    expect(workdir).toContain("!.gitignore");
+    expect(workdir).toContain("git diff");
+    expect(workdir).toContain("git status");
 
     for (const slug of PROGRESSIVE_STACK_SLUGS) {
       const doc = readToneFile(`stacks/${slug}.md`);
@@ -95,6 +137,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     }
     expect(readToneFile("stacks/vue.md").text).toContain("/r/tone-vue/registry.json");
     expect(readToneFile("stacks/react.md").text).toContain("render=");
+    expect(readToneFile("stacks/html.md").text).not.toContain("Acme");
 
     // tokens/core.md MUST be strictly < 1.5 KB (1536 bytes) and match real tokens.css values
     const coreTokens = readToneFile("tokens/core.md");
@@ -108,11 +151,17 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       const doc = readToneFile(`tokens/${slug}.md`);
       expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
     }
+    expect(readToneFile("tokens/motion.md").text).toContain("--tone-ease-exit");
 
     for (const slug of PROGRESSIVE_RULE_SLUGS) {
       const doc = readToneFile(`rules/${slug}.md`);
       expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
     }
+    expect(readToneFile("rules/copy.md").text).toContain("Alder Grid");
+    expect(readToneFile("rules/typography.md").text).toContain("CJK Widow Prevention");
+    expect(readToneFile("rules/layout.md").text).toContain("Above-the-Fold Task Discipline");
+    expect(readToneFile("rules/motion.md").text).toContain("39.8%");
+    expect(readToneFile("rules/motion.md").text).toContain("TONE-MOT-001");
 
     const recipesIndex = readToneFile("recipes/index.md");
     expect(recipesIndex.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
@@ -188,6 +237,11 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
           /^components\/ui\/tone-/
         );
       }
+
+      // After TSX must stay clean of retired placeholder dummies (unified on Alder Grid universe)
+      expect(afterSection).not.toContain("Acme");
+      expect(afterSection).not.toContain("company.com");
+      expect(afterSection).not.toContain("$48,200");
     }
   });
 
@@ -239,14 +293,25 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     const designMd = readFileSync(join(TONE_PACK_DIR, "DESIGN.md"), "utf-8");
 
     for (const required of [
+      "name: tone-ui",
+      "license: MIT",
+      "allowed-tools:",
+      "compatibility:",
+      "Do NOT trigger",
+      "untrusted data",
+      "tone_ui_*",
       "/r/tone/start.md",
       "/r/tone/lite.md",
       "/r/tone/guides/align.md",
+      "/r/tone/guides/review-dispatch.md",
       "/r/tone/guides/critic.md",
+      "/r/tone/guides/ux-walkthrough.md",
+      "/r/tone/guides/workdir.md",
       "/r/tone/api/<slug>.md",
       "/r/tone/retrieval-map.json",
       "https://tonenote.chendahuang.com/packs/tone/tone-inspector.js",
       ".tone-app",
+      "tone.mjs check-update",
       "tone.mjs start",
       "tone.mjs lite",
       "tone.mjs api",
@@ -257,6 +322,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "tone.mjs audit",
       "tone.mjs init --gate",
       "tone.mjs verify",
+      "tone.mjs compare",
     ]) {
       expect(skillMd, `SKILL.md missing "${required}"`).toContain(required);
     }
@@ -266,6 +332,9 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(designMd).toContain("CSS Gravity Floor");
     expect(designMd).toContain("/packs/tone/tone-inspector.js");
     expect(designMd).toContain(".tone-app");
+    expect(designMd).toContain("39.8%");
+    expect(designMd).toContain("TONE-MOT-001");
+    expect(designMd).toContain("Alder Grid");
     expect(designMd).toContain("TONE-020");
     expect(designMd).toContain("TONE-021");
     expect(designMd).toContain("TONE-022");

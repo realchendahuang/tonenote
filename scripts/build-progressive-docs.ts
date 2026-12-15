@@ -5,8 +5,8 @@
  * directly from the real built manifest, AST-extracted component specs, and
  * single-source `tokens.css` (zero hardcoded inventories, zero drift):
  *   - L0 Entrypoints: `start.md` (<= 2.5 KB), `lite.md` (<= 4.5 KB)
- *   - L1 Lightweight Cards (~1–3.5 KB):
- *       `guides/{align,critic}.md`
+ *   - L1 Lightweight Cards (~1–4 KB):
+ *       `guides/{align,review-dispatch,critic,ux-walkthrough,workdir}.md`
  *       `stacks/{react,vue,svelte,html,native}.md`
  *       `index/{intents,layout,forms,data,feedback,navigation,ai,blocks}.md`
  *       `tokens/{core,typography,elevation,motion}.md` (`core.md` < 1.5 KB)
@@ -20,7 +20,6 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { TONE_UI_DISPLAY_VERSION } from "../packages/core/src/types.ts";
 
 export const PROGRESSIVE_DOC_BUDGETS = {
   /** STRICT <= 2.5 KB (2560 B; target <= 2400 B) */
@@ -51,7 +50,13 @@ export const PROGRESSIVE_INDEX_CATEGORIES = [
 
 export type ProgressiveIndexCategory = (typeof PROGRESSIVE_INDEX_CATEGORIES)[number];
 
-export const PROGRESSIVE_GUIDE_SLUGS = ["align", "critic"] as const;
+export const PROGRESSIVE_GUIDE_SLUGS = [
+  "align",
+  "review-dispatch",
+  "critic",
+  "ux-walkthrough",
+  "workdir",
+] as const;
 export const PROGRESSIVE_STACK_SLUGS = ["react", "vue", "svelte", "html", "native"] as const;
 export const PROGRESSIVE_TOKEN_SLUGS = ["core", "typography", "elevation", "motion"] as const;
 export const PROGRESSIVE_RULE_SLUGS = [
@@ -328,37 +333,36 @@ function buildStartMd(origin: string, version: string): string {
   const displayVer = `v${version.split(".").slice(0, 2).join(".")}`;
   return `# Tone UI (${displayVer}) — L0 Start Router
 
-> Pure-static, framework-agnostic Brand House Design System · Base: \`${origin}\`
+> Pure-static Brand House Design System · Base: \`${origin}\`
 
-## Anti-Bloat Rule (Read First)
-**NEVER** load 170 KB \`tokens.css\` or 20–90 KB \`docs/<slug>.md\` into context.
-Pull **only** slim L1/L2 cards (\`tokens/core.md\`, \`api/<slug>.md\`, \`recipes/*.md\`) on demand.
+## Anti-Bloat Rule
+**NEVER** load 170 KB \`tokens.css\` or 20–90 KB \`docs/<slug>.md\` into context. Pull only slim L1/L2 cards (\`tokens/core.md\`, \`api/<slug>.md\`, \`recipes/*.md\`) on demand.
 
-## 5 Immutable Visual Redlines
-1. **90/9/1 Radix Sand × Pure Ink**: \`--tone-bg\` ground, \`--tone-bg-surface\` cards, 9% monochrome ink, max 1% accent. Zero Tailwind default palettes (\`bg-white\`, \`text-gray-*\`) or hardcoded \`#hex\`.
-2. **Typography & Copy Diet**: \`>= 12px\` floor; \`400/500/600\` weights only; zero ALL-CAPS tracked eyebrows, \`01 ·\` prefixes, \`<p className="text-xs">\`, or filler subtitles ("Manage your...").
-3. **Space Over Nested Borders**: No border-in-border cards; \`ToneGlass\` strictly on floating overlays; Apple G² squircle radii (\`--tone-radius-*\`).
-4. **Semantic Tokens & Real Controls**: Use \`Tone*\` components or \`.tone-app\` / \`.tone-*\` classes; React uses \`@base-ui/react\` \`render\` prop (zero \`@radix-ui/*\` / \`asChild\`).
-5. **Tactile Physics & A11y**: Double-ring \`:focus-visible\` (\`.tone-focus\`), zero \`transition-all\`, IME \`isComposing\`, WCAG AA contrast & polarity (\`--tone-ink-on-accent\` on colored fills).
+## 5 Immutable Redlines
+1. **90/9/1 Radix Sand**: \`--tone-bg\` ground, \`--tone-bg-surface\` cards, <=1% accent; zero Tailwind default palettes or \`#hex\`.
+2. **Typography & Copy**: \`>=12px\` floor, \`400/500/600\` weights; zero ALL-CAPS eyebrows, \`01 ·\`, \`<p className="text-xs">\`, or filler subtitles.
+3. **Space Over Borders**: Zero nested card borders; 3-primitive \`ToneGlass\` strictly on overlays; Apple G² squircles (\`--tone-radius-*\`).
+4. **Real Controls**: Use \`Tone*\` or \`.tone-app\` / \`.tone-*\`; React uses Base UI \`render\` (zero \`@radix-ui/*\` / \`asChild\`).
+5. **Physics & A11y**: \`.tone-focus\`, zero \`transition-all\`, accelerating \`--tone-ease-exit\`, IME \`isComposing\`, WCAG AA & \`--tone-ink-on-accent\`.
 
-## Task Triage Router (Pick 1 Next)
-- **Align existing app**: \`/r/tone/guides/align.md\`
-- **Build new screen**: \`/r/tone/recipes/index.md\`
-- **Weak / small AI fast floor (Golden 15 + CSS floor)**: \`/r/tone/lite.md\`
-- **Critique UI (Generator != Critic)**: \`/r/tone/guides/critic.md\`
+## Task Triage Router (Pick 1 Path)
+- **Micro-edit** (named copy/count/spacing/variant tweak): edit directly, eyeball adjacent UI, optional single-file \`audit\` — skip 4-Phase & blind review.
+- **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` -> \`/r/tone/guides/review-dispatch.md\` (small models: \`/r/tone/lite.md\`).
+- **Align existing app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\`.
+- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(report only; zero edits; never pre-read \`critic.md\` / \`ux-walkthrough.md\`)*.
+- **Component internals**: L3 \`/r/tone/docs/<slug>.md\` + \`/packs/tone/DESIGN.md\`.
 
 ## L1 Lookup Cards
 - **Stacks**: \`/r/tone/stacks/{react,vue,svelte,html,native}.md\`
-- **Intent → Slug (ZH/EN)**: \`/r/tone/index/intents.md\`
-- **Categories**: \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
+- **Intents**: \`/r/tone/index/intents.md\` · **Categories**: \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
 - **Tokens**: \`/r/tone/tokens/{core,typography,elevation,motion}.md\` (start: \`core.md\`)
 - **Rules**: \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
-- **Slim Component API (L2)**: \`/r/tone/api/<slug>.md\` (~1.8 KB; L3 source: \`/r/tone/docs/<slug>.md\`)
+- **Slim API (L2)**: \`/r/tone/api/<slug>.md\` (~1.8 KB; L3: \`/r/tone/docs/<slug>.md\`)
 
-## Self-Install & Verify
-- **Skill (if shell available)**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
-- **CLI**: \`node ~/.agents/skills/tone-ui/scripts/tone.mjs start|scan|fix|api|audit --align --receipt|verify\`
-- **Browser Inspector (zero-dep)**: \`${origin}/packs/tone/tone-inspector.js\`
+## CLI & Inspector
+- **Install**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
+- **CLI**: \`tone.mjs check-update|start|scan|fix|api|audit --align --receipt|verify --motion|compare\`
+- **Inspector**: \`${origin}/packs/tone/tone-inspector.js\`
 `;
 }
 
@@ -418,8 +422,8 @@ Fetch exact props on demand at \`/r/tone/api/<slug>.md\`. Never invent props or 
 10. **[\`dialog\`](/r/tone/api/dialog.md)**: \`<ToneDialog open={open} onClose={close} title="Invite member" footer={<ToneButton>Send</ToneButton>}>{form}</ToneDialog>\`
 11. **[\`dropdown-menu\`](/r/tone/api/dropdown-menu.md)**: \`<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={[{ id: "edit", label: "Edit", onSelect }]} />\`
 12. **[\`table\`](/r/tone/api/table.md)**: \`<ToneTable><ToneTableHeader>...</ToneTableHeader><ToneTableBody>...</ToneTableBody></ToneTable>\`
-13. **[\`kpi-card\`](/r/tone/api/kpi-card.md)**: \`<ToneKpiCard label="Monthly revenue" value="$48,200" delta="+12.4%" />\`
-14. **[\`empty-state\`](/r/tone/api/empty-state.md)**: \`<ToneEmptyState title="No items yet" action={<ToneButton>Create item</ToneButton>} />\`
+13. **[\`kpi-card\`](/r/tone/api/kpi-card.md)**: \`<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" />\`
+14. **[\`empty-state\`](/r/tone/api/empty-state.md)**: \`<ToneEmptyState title="No sites matched" action={<ToneButton>Add site</ToneButton>} />\`
 15. **[\`toaster\`](/r/tone/api/toaster.md)**: \`<ToneToaster />\` + \`toneToast.success("Saved")\`
 
 ## 4. Constrained JSON Option (\`@tone-ui/json-render\`)
@@ -432,82 +436,178 @@ Skip hand-written JSX altogether: output a validated JSON Spec against \`${origi
 }
 
 function buildAlignGuideMd(origin: string): string {
-  return `# Tone UI — Universal 4-Phase Anti-Laziness Alignment Protocol
+  return `# Tone UI — 4-Phase Anti-Laziness Alignment Protocol (Path C)
 
-> Works in **any** environment (IDE agent, terminal CLI, or pure web chat with zero shell). Never restyle 1–2 files and claim an app is aligned.
-
-## Self-Install Skill (If Shell Available)
-Run \`curl -fsSL ${origin}/skill/install.sh | sh\` once to install the offline Tone CLI at \`~/.agents/skills/tone-ui/scripts/tone.mjs\`.
+> For migrating existing apps or multi-page repos. Skip this guide for named micro-edits (Path A). Process artifacts stay in \`.tone/\` (see [workdir.md](/r/tone/guides/workdir.md)).
 
 ## Phase 1 — Foundation + Full File Inventory (Before Any Page Edit)
 1. **Load Base CSS & Self-Hosted Fonts**:
-   - Load \`${origin}/packs/tone/tone.css\` (tokens + \`@layer\` recipes + \`.tone-app\` semantic floor + nested-card self-healing) and, for Tailwind CSS v4, \`${origin}/packs/tone/tailwind-v4.css\`.
-   - Install self-hosted fonts via \`npx shadcn@latest add ${origin}/r/tone/fonts.json\` (or offline \`fonts-v1\` release archives; never hotlink \`tonenote.chendahuang.com/fonts/*\`).
-   - Add class \`tone-app\` to the app root so bare HTML elements immediately inherit Tone UI surfaces, \`>=12px\` floor, \`400/500/600\` weights, focus rings, and Light/Dark parity.
+   - Load \`${origin}/packs/tone/tone.css\` + \`tailwind-v4.css\`, install self-hosted fonts via \`npx shadcn@latest add ${origin}/r/tone/fonts.json\` (never hotlink \`tonenote.chendahuang.com/fonts/*\`), and add \`tone-app\` to the root element.
 2. **Enumerate EVERY UI/Style File in Scope**:
-   - **With CLI**: run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs scan src/ --write-plan\` then mechanically clean Tailwind default classes with \`tone.mjs fix src/ --write\`.
-   - **Without shell**: list every route, page, layout, shared component, and CSS file in a numbered checklist \`[ ]\` before editing a single line. Never report completion while any row remains unchecked.
+   - **CLI**: run \`tone.mjs scan src/ --write-plan\` (auto-creates \`.tone/.gitignore\`) then \`tone.mjs fix src/ --write\` for mechanical Tailwind-to-Tone cleanup.
+   - **Zero-shell**: write a numbered \`[ ]\` checklist of every route, layout, component, and stylesheet before editing.
 
-## Phase 2 — Anchor Page (Prove the Quality Bar Once)
-Pick the primary screen (e.g. main workspace, dashboard, or settings) and migrate it **100% end-to-end**:
-- Pull only the exact slim L2 cards you need: \`${origin}/r/tone/api/<slug>.md\` (never load 20–90 KB \`docs/<slug>.md\`).
-- Replace raw hand-styled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, and modal divs with real \`Tone*\` components or \`.tone-*\` DOM Contract classes.
-- Eliminate every Tailwind default palette (\`bg-white\`, \`bg-gray-*\`, \`text-slate-*\`, \`border-zinc-*\`), default radius/shadow (\`rounded-lg\`, \`shadow-sm\`), and hardcoded \`#hex\`/\`rgb()\`.
-- Verify both **Light and Dark** modes across Desktop and Mobile before touching batch files.
+## Phase 2 — Anchor Page (Prove the Standard Once)
+Migrate 1 primary screen 100% end-to-end:
+- Pull only slim L2 \`${origin}/r/tone/api/<slug>.md\` cards (never L3 \`docs/<slug>.md\`).
+- Replace raw hand-styled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, and modal divs with \`Tone*\` components or \`.tone-*\` DOM Contract classes.
+- Remove every Tailwind default palette (\`bg-white\`, \`bg-gray-*\`, \`text-slate-*\`), default radius/shadow (\`rounded-lg\`, \`shadow-sm\`), and hardcoded \`#hex\`/\`rgb()\`.
+- Verify Light + Dark across Desktop and Mobile before starting batch rollout.
 
 ## Phase 3 — Scoped Batch Rollout (1–3 Files Per Turn)
-Work strictly in order: **Shared UI primitives -> App shell & nav -> Feature pages -> Modals & secondary states**.
-- Limit each turn to **1–3 files** so attention never degrades and zero files get skimmed.
-- Keep context lean: fetch \`/r/tone/index/intents.md\` when unsure of a component name, then pull only \`/r/tone/api/<slug>.md\`.
-- Mark each inventoried file \`[x]\` only after all raw controls, colors, radii, shadows, and typography in that file match Tone UI.
+Proceed strictly in order: **Shared UI -> App shell & nav -> Feature pages -> Overlays**.
+- Limit each turn to **1–3 files** so attention never degrades and zero files stay half-migrated.
+- Look up unknown slugs in [intents.md](/r/tone/index/intents.md); mark each file \`[x]\` only when 100% aligned.
 
-## Phase 4 — Copy Diet + Independent Critic + Verification Gate
-1. **Dedicated Copy Diet Pass (Subtraction Only)**:
-   - Delete ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`), decorative \`01 ·\` prefixes, \`<p className="text-xs">\`, and filler subtitles ("Manage your settings here", "在这里管理…").
-2. **Independent Design Critic**:
-   - Switch to an adversarial review using \`${origin}/r/tone/guides/critic.md\` (assume shortcuts were taken until every rubric item passes).
-3. **Runtime & Static Verification**:
-   - **Zero-Dependency Browser Inspector (any browser / zero Node)**: load \`${origin}/packs/tone/tone-inspector.js\` via DevTools console or \`<script>\` and copy the Markdown critique report.
-   - **Optional CLI Gate**: run \`tone.mjs audit src/ --align --receipt\` until \`MUST: 0\` and zero-migration UI files = \`0\`, plus \`tone.mjs verify <url>\`. Optionally lock CI/hooks with \`tone.mjs init --gate --git-hook\`.
+## Phase 4 — Copy Diet, Functional Reality Check & Independent Verification
+1. **Copy Diet Pass (Subtraction Only)**: Delete ALL-CAPS tracked eyebrows, \`01 ·\` prefixes, \`<p className="text-xs">\`, filler subtitles, and fake \`Acme\`/\`1,000\`/\`2h ago\` placeholders.
+2. **Functional Reality Check (4 Mandatory Checks on Interactive UI)**:
+   - **Save & Reload**: After "Saved/Exported", reload or reopen to verify persistence (otherwise visibly label local simulation).
+   - **Toast Clearance**: Trigger \`ToneToaster\`, then click the bottom-most/corner action to ensure the toast never blocks it.
+   - **Edit Pre-fill & Sync**: Open an existing record from its primary entry, verify real fields pre-fill, and confirm edits sync across list/summary/detail.
+   - **Failure & Retry**: Force one submit/sync failure, verify inline error + preserved input + duplicate-free retry. *(No live browser? State \`交互未经浏览器验证\`.)*
+3. **Static & Runtime Gate**:
+   - Run \`tone.mjs audit src/ --align --receipt\` until \`MUST: 0\` and zero-migration files = \`0\`, plus \`tone.mjs verify <url> --review-pack --motion\` (or zero-dep \`${origin}/packs/tone/tone-inspector.js\`).
+4. **Blind Review Dispatch**: Follow [review-dispatch.md](/r/tone/guides/review-dispatch.md) (unscored existing-UI alignment mode; **do not pre-read \`critic.md\`**). Confirm \`.tone/\` zero-leak checklist before finishing.
+5. **Delivery (5 Items + <= 3 Next Steps)**: Summarize (1) key decisions, (2) changed files & explicit non-goals, (3) functional/motion verification status, (4) static receipt + blind review verdict (with subagent ID or \`未独立评审\`), (5) evidence paths. End with at most **3 numbered plain-language next steps** (item 1 marked \`推荐\`, stating value and rough cost/files; omit if user already specified next steps or unattended).
+`;
+}
+
+function buildReviewDispatchGuideMd(origin: string): string {
+  return `# Tone UI — Blind Review & UX Dispatch (Author-Only)
+
+> **Role Isolation (\`MUST\`)**: Author reads **this file only**. **NEVER** pre-read [critic.md](/r/tone/guides/critic.md) or [ux-walkthrough.md](/r/tone/guides/ux-walkthrough.md) — those manuals belong strictly to isolated subagents.
+
+## 1. Dispatch Matrix
+| Scope | Visual Blind Review | UX Walkthrough |
+| :--- | :--- | :--- |
+| **New screen / redesign (Path B)** | Isolated reviewer, **New/Redesign Scored** (1–10 + vetoes + 8-item gate) | Parallel if core interactive flows exist |
+| **Existing alignment (Path C)** | Isolated reviewer, **Existing-UI Unscored** (respects locked brand) | Optional if workflows changed |
+| **Read-only audit (Path D)** | Scored or unscored per user request; deliver & **STOP (zero edits)** | Only if requested |
+| **Micro-edit (Path A) / static** | **Skip** — eyeball target + neighbors | **Skip** |
+
+## 2. Handoff Manifest (Give vs. Strictly Withhold)
+- **Visual Critic — MUST Give**: Current Light + Dark screenshots (prefer \`tone.mjs verify --review-pack\` WebP \`<=1600px\` with viewport labels), \`tone.mjs audit\` / \`${origin}/packs/tone/tone-inspector.js\` summary (with exception notes), original user task, hard constraints, and 1-line anchor goal.
+- **Visual Critic — MUST NOT Give**: **Source code, self-justification/defense prose, or prior review scores.**
+- **UX Walkthrough — MUST Give**: Live runnable URL, primary viewport, required test credentials/fixtures, and safety bounds.
+- **UX Walkthrough — MUST NOT Give**: **Source code, raw \`TASK.md\`, user scenarios, expected click paths, design rationale, or known bug lists.**
+
+## 3. Dispatch Prompt Templates
+- **Visual**: \`Read ${origin}/r/tone/guides/critic.md (or cached critic.md). Run [New/Redesign Scored | Existing-UI Unscored] review on the attached screenshots and static summary. Do not edit files; do not demand exhaustive page × language × state matrices when current evidence suffices.\`
+- **UX**: \`Read ${origin}/r/tone/guides/ux-walkthrough.md. Understand the product purely from the live page, pick one core task yourself, execute it end-to-end, and report <= 3 usability blockers.\`
+
+## 4. Isolation Proof & Honest Degradation (\`MUST\`)
+- Record the **isolated executor ID** (subagent/session ID or run dir + evidence paths) in delivery notes.
+- **No isolated executor ID -> MUST state \`未独立评审\` / \`未完成独立 UX 走查\`** (never claim Independent Critic via self-review).
+- **No vision access** -> state \`未验证实际视觉\` and **forbid visual scores**.
+- **No live browser** -> downgrade UX to \`静态 UX 走查\` and **never claim flows passed**.
+
+## 5. Feedback Processing & Anti-Loop Clauses
+- **First item is \`重做：…\`**: Return to the 5-line anchor and rebuild the flagged block's skeleton instead of micro-patching.
+- **Preservation Contract**: Fix defects by impact while preserving every \`保留：…\` choice so edits never flatten strong hierarchy.
+- **UX Triage**: Split findings into reproducible product bugs vs. fixture/tool limits vs. guesses; never rebut observed friction with design intent.
+- **Incremental Evidence & Refuse Screenshot Creep**: Re-shoot only changed regions/states and note reused shots; **reject** reviewer requests for wider matrices that cite no missing judgment evidence.
+- **Stop Infinite Loops**: If feedback oscillates with no visible gain, keep the strongest version, log trade-offs, and stop. After UX fixes, author runs the 4-item functional reality check directly (no mandatory second UX round).
 `;
 }
 
 function buildCriticGuideMd(origin: string): string {
-  return `# Tone UI — Universal Independent Design Critic (Generator != Critic)
+  return `# Tone UI — Independent Critic Manual (Reviewer-Only)
 
-> Run this in a **fresh review pass or separate model/turn** after building or aligning UI. Do not reuse the author's optimism.
+> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author session **MUST NOT** pre-read this file. **Report findings only — never edit files or spawn more reviewers.** Separate visible defects from taste; if clean, say so without inventing nitpicks.
 
-## Copy-Paste Adversarial Critic Prompt
-\`\`\`text
-Act as an uncompromising Tone UI Design System Critic (Generator != Critic).
-Assume by default that the implementation cut corners: left half-migrated Tailwind colors,
-hand-styled raw <button>/<input> elements instead of Tone components, nested bordered cards,
-padded AI-slop filler subtitles, or broke Dark mode elevation/contrast.
+## 1. Hard Vetoes (BEFORE Scoring & 8-Item Gate)
+If **ANY** item holds, list it as Defect #1, append \`不可发布\`, and cap score at \`<= 7\` (static \`MUST: 0\` cannot override):
+1. **Unreadable Text**: Real copy at 100% size on target viewport is blurred, clipped, overlapped, or low-contrast (esp. Dark).
+2. **3-Second Thumbnail Test**: Shrink hero to \`480px\` desktop (\`180px\` mobile) for 3s, then text-masked 3s — cannot spot focal subject or primary action. *(Workspaces using clean sidebars/headers/tables are not penalized; judge surface order and anomaly focus.)*
+3. **Skin-Swap Test**: Swapping product name for an unrelated product leaves the hero equally valid (workspaces: domain focus; persuasion pages: real product slice).
+4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholder blocks, or fake "Saved" claims.
 
-Inspect the provided code and/or Light + Dark screenshots against the 8 Binary Rubric items
-below (every item must be strictly YES or NO). If ANY item is NO, output VERDICT: FAIL,
-list each defect with exact file:line or DOM element, and provide the smallest concrete fix.
-Only output VERDICT: PASS when all 8 items are YES with cited evidence.
-Reference: ${origin}/r/tone/start.md
-\`\`\`
-
-## 8-Item Binary Visual & Code Rubric (All 8 = YES to PASS)
-
-| # | Gate | Binary Check (Strictly YES / NO) |
+## 2. Tone UI 8-Item Binary Rubric (Strictly YES / NO)
+| # | Gate | Binary Check |
 | :--- | :--- | :--- |
-| **1** | **Foundation & Tokens** | Are \`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-ink\` loaded with distinct Light/Dark polarity, **zero** Tailwind default colors (\`bg-white\`, \`text-gray-*\`, \`border-slate-*\`), and **zero** hardcoded \`#hex\`/\`rgb()\`? |
-| **2** | **Typography & Weights** | Are Tone sans/CJK fonts (or explicit \`system\`) active with hard \`>= 12px\` floor, \`400/500/600\` weights only (no \`700–900\` body bloat), \`font-sans tone-tabular\` for UI numbers, and zero serif/Songti? |
-| **3** | **Copy Diet (Zero AI Slop)** | Are ALL-CAPS tracked eyebrows (\`uppercase tracking-wider\`), \`01 ·\` prefixes, \`<p className="text-xs">\`, and filler subtitles ("Manage your…", "在这里…") completely absent? |
-| **4** | **Real Component Adoption** | Do interactive controls (\`button\`, \`input\`, \`select\`, \`textarea\`, \`dialog\`, \`tabs\`) use \`Tone*\` components, \`.tone-*\` DOM Contract classes, or \`.tone-app\` floor rather than hand-styled raw HTML? |
-| **5** | **Geometry & Space** | Do surfaces use Tone radii/shadows (\`--tone-radius-*\` / \`--tone-shadow-*\`, no \`rounded-lg\`/\`shadow-sm\` leaks), zero border-in-border nested cards, and \`ToneGlass\` strictly on overlays? |
-| **6** | **Contrast & Polarity** | Does all text meet WCAG AA (\`>= 4.5:1\`, controls \`>= 3:1\`) with zero double-dimmed \`opacity-*\` on muted ink and \`--tone-ink-on-accent\` (never \`--tone-ink-on-primary\`) on colored fills? |
-| **7** | **Focus, Motion & Touch** | Do controls keep double-ring \`:focus-visible\` (\`.tone-focus\`), zero \`transition-all\`, width-locked loading, CJK IME \`isComposing\` guards, and \`>= 44px\` coarse touch targets? |
-| **8** | **Full Scope & Proof** | Are **0** unmigrated UI files left in scope, with runtime proof from \`${origin}/packs/tone/tone-inspector.js\` (or \`tone.mjs audit --align --receipt\` + \`tone.mjs verify\`) in Light & Dark? |
+| **1** | **Tokens** | \`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-ink\` loaded with Light/Dark polarity; zero Tailwind default palettes or \`#hex\`/\`rgb()\`? |
+| **2** | **Typography** | Tone sans/CJK fonts active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` for UI numbers, zero serif/Songti? |
+| **3** | **Copy Diet** | Zero ALL-CAPS eyebrows, \`01 ·\`, \`<p className="text-xs">\`, filler subtitles, or empty poetic filler? |
+| **4** | **Components** | Controls use \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than hand-styled raw HTML? |
+| **5** | **Geometry** | Tone radii/shadows (\`16px\` card vs \`22px\` overlay), zero nested borders, 3-primitive \`ToneGlass\` strictly on overlays? |
+| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` double-dimming, \`--tone-ink-on-accent\` on colored fills? |
+| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` touch targets, accelerating exits? |
+| **8** | **Proof** | Zero unmigrated files in scope; Light & Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
 
-## Required Output Format
-- **Verdict**: \`PASS\` (8/8 YES) or \`FAIL\` (any NO)
-- **Scorecard**: 8-line \`1. YES/NO — evidence\` checklist
-- **Blocking Fixes**: Exact \`file:line\` (or selector) -> exact replacement
+## 3. Beyond-Machine Craft Check
+- **Craft**: CJK widow breaks, CJK-Latin baselines, \`1.5px\` optical alignment, 2–3 shared vertical anchor lines.
+- **Order**: Whitespace grouping, zero card-wall clutter, workspace first row above the fold (no banner slogans).
+- **Motion**: Primary feedback & state continuity from live run/sequences; static shots only -> write \`未验证动效\`.
+
+## 4. Dual Modes & Output Format
+- **Mode A (New / Redesign — 1–10 Anchored)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp hierarchy, flows work, 480px order clear; \`7\`: compliant but 1 blocker/template feel; \`5–6\`: template skeleton or broken flow (**start with \`重做：<block + reason>\`** instead of micro-patches); \`1–4\`: task blocked or overlap/clip/unreadable. Add \`离下一档还差什么\`.
+- **Mode B (Existing Alignment — Unscored)**: Audit strictly against Tone UI & locked brand assets; list top 3 layout/subtraction fixes; **do not score or suggest rebranding**.
+- **Output** (concise high-impact list, max 5 defects, no essays):
+  1. Top 3–5 items: \`[N] Location: observation -> verifiable target\` (or \`重做：…\` first).
+  2. Penultimate line: \`保留：<1–2 strong choices edits must not flatten>\`.
+  3. Final line: \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` scorecard + (Mode A) \`Score: X/10\` (or \`不可发布\`).
+`;
+}
+
+function buildUxWalkthroughGuideMd(): string {
+  return `# Tone UI — Lightweight Black-Box UX Walkthrough (UX Subagent Only)
+
+> **UX SUBAGENT ONLY**: The author session **MUST NOT** pre-read this file. Observe and operate the live page (or interactive prototype) strictly as a first-time user. **NEVER** inspect source code, DevTools, raw \`TASK.md\`, or design rationale. If no runnable browser is available, immediately downgrade and label the report \`静态 UX 走查\` without claiming any flow passed.
+
+## 1. Four-Step Walkthrough Protocol
+1. **Blind Product Comprehension**: Before clicking around, look at the visible screen and state in your own words:
+   - What product this appears to be,
+   - Who would use it,
+   - What primary job they most likely came here to finish.
+   *(Do not wait for scripted tasks, and do not mechanically test every menu link as a checklist.)*
+2. **Self-Selected Core Path**: Pick the single most important user task visible on screen and walk it from the real entry point to an observable outcome. For each step log: \`Saw -> Why I acted -> What actually happened\`. Act naturally on current understanding — neither act artificially lost nor rationalize away confusing UI.
+3. **Friction & Feedback Logging**: Tag every real obstacle using three exact categories:
+   - **卡住 (Blocked)**: Cannot proceed or dead-end state.
+   - **走错 (Misled)**: Action outcome contradicts expectation and forces backtracking.
+   - **犹豫 (Hesitated)**: Had to pause, guess, or compare ambiguous labels/controls.
+   Check whether loading, completion, and failure states are clearly communicated near the action without blocking subsequent controls.
+4. **High-Impact Cap (Max 3 Issues)**: Report at most **3** blockers that meaningfully impair the main task. Separate every item strictly into:
+   - **Observed fact**: location, action, actual result, and screenshot/state evidence.
+   - **Likely cause**: concise hypothesis.
+   - **Target outcome**: observable behavior once fixed.
+   *(If unsure whether an issue is a product defect or test-environment/fixture limit, mark \`待复现\` instead of asserting a bug.)*
+
+## 2. Required Output & Boundaries
+- **Output Order**: (1) Product comprehension; (2) Self-selected task, outcome (\`Completed | Partial | Failed\`), and step trace; (3) Up to 3 structured blockers; (4) Unverified areas (e.g. mobile touch, sound, haptics, offline recovery).
+- **Hard Boundaries**: Do **not** assign aesthetic scores, do **not** infer human efficiency from agent timing, and do **not** claim findings represent real-user success rates or satisfaction.
+`;
+}
+
+function buildWorkdirGuideMd(): string {
+  return `# Tone UI — \`.tone/\` Process Workspace & Zero-Leak Hygiene
+
+> Keep temporary process artifacts strictly separated from production deliverables. \`.tone/\` is a local working directory — never a deliverable folder or an alternate design spec.
+
+## 1. Priority & Directory Rules
+- **Respect Host Conventions**: User-specified \`--out\` paths and existing project scratch conventions (e.g. \`_work/\`) take precedence. Do **not** pre-create \`.tone/\` for Path A micro-edits or direct code edits that emit no process files.
+- **Conflict & Symlink Safety**: If \`.tone\` already exists as a regular file or a symlink pointing elsewhere, **abort writing immediately** and report the conflict to the user — never overwrite or follow foreign symlinks.
+- **Auto-Isolated Internal \`.gitignore\`**: When \`.tone/\` is created (by \`tone.mjs scan --write-plan\`, \`verify\`, or \`compare\`), automatically write \`.tone/.gitignore\` if missing:
+  \`\`\`gitignore
+  *
+  !.gitignore
+  \`\`\`
+  - **NEVER** modify the repository's root \`.gitignore\`.
+  - If \`.tone/.gitignore\` already exists with custom rules, keep it untouched and warn that process files may appear in \`git status\`.
+- **Create Subdirectories Only On Demand** (zero empty placeholder dirs):
+  - \`.tone/alignment.json\` — batched file inventory & alignment plan
+  - \`.tone/verify/\` — Light/Dark screenshots, \`--review-pack\` WebPs, \`report.json\`
+  - \`.tone/review/\` — isolated blind-review & UX-walkthrough logs
+  - \`.tone/compare/\` — offline single-file Tone comparator HTML
+- **Secrets & History Hygiene**: Never write API keys, tokens, cookies, or unredacted user PII into \`.tone/\`. Never auto-delete prior task records without user approval.
+
+## 2. Pre-Delivery Zero-Leak Verification (5 Mandatory Checks)
+Run before declaring any Path B / C task done (do not rely solely on exit code 0):
+1. **\`git diff\`**: Contains only production code, requested docs, and intentional project updates.
+2. **\`git status\`**: Contains zero untracked screenshots, logs, or temp JSON leaking outside \`.tone/\` (\`.tone/.gitignore\` itself is safe to keep).
+3. **Zero \`.tone/\` Code Imports**: Production source, CSS, HTML, and build configs contain **zero** references to \`.tone/\`.
+4. **Clean Repo Root**: No stray screenshots, diff sheets, or cache files dropped in the repository root.
+5. **Clear Delivery Split**: Delivery summary lists formal changed files separately from \`.tone/\` evidence paths.
 `;
 }
 
@@ -599,13 +699,13 @@ Pair headless behavior with \`bits-ui\` and Svelte \`transition:\` honoring \`--
 <body class="tone-app">
   <main class="tone-page tone-stack">
     <header class="tone-section-header">
-      <h1>Workspace settings</h1>
+      <h1>Site configuration</h1>
       <button class="tone-btn" data-variant="primary">Save changes</button>
     </header>
     <section class="tone-settings-group">
       <div class="tone-settings-row">
-        <label for="org">Organization</label>
-        <input id="org" value="Acme Studio" />
+        <label for="site">Microgrid site</label>
+        <input id="site" value="Alder Grid · Qinghai B3" />
       </div>
     </section>
   </main>
@@ -961,28 +1061,34 @@ Reserve \`ToneGlass\` strictly for overlays: \`bar\` (sticky chrome bar) and \`f
     "--tone-dur-press-out",
     "--tone-dur-surface",
     "--tone-dur-sheet",
+    "--tone-dur-spring-snappy",
+    "--tone-dur-spring-fluid",
+    "--tone-dur-spring-tactile",
+    "--tone-dur-spring-gentle",
     "--tone-dur-page-enter",
     "--tone-dur-page-exit",
     "--tone-page-travel",
   ];
   const easeTokens = [
     "--tone-ease-out",
+    "--tone-ease-exit",
+    "--tone-ease-exit-spatial",
+    "--tone-ease-dialog-spring",
     "--tone-ease-drawer",
     "--tone-ease-press-release",
-    "--tone-ease-dialog-spring",
     "--tone-press-scale",
     "--tone-press-scale-icon",
     "--tone-press-scale-card",
   ];
 
-  const motion = `# Tone UI — Motion, Press Physics & Density Tokens
+  const motion = `# Tone UI — Motion, Physics & Density Tokens
 
-> Auto-extracted from \`tokens.css\`. UI transitions \`<= 250ms\`; exit faster than enter; zero \`transition-all\`.
+> Auto-extracted from \`tokens.css\` (compiled from \`packages/tokens/src/schema/motion.ts\`). UI transitions \`<= 250ms\`; exits accelerate 30–40% faster via \`--tone-ease-exit\`; zero \`transition-all\`.
 
-## Duration & Spatial Navigation Ladder
+## Duration, Calibrated Springs & Spatial Navigation
 | Token | Value | Usage |
 | :--- | :--- | :--- |
-${durTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` | ${t.includes("page") ? "Spatial route transition" : t.includes("press") ? "Asymmetric press feedback" : "Micro/overlay transition"} |`).join("\n")}
+${durTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` | ${t.includes("page") ? "Spatial route transition" : t.includes("spring") ? "Analytical 0.5% spring settle" : t.includes("press") ? "Asymmetric press feedback" : "Micro/overlay transition"} |`).join("\n")}
 
 ## Easing & Tactile Press Scales
 | Token | Value |
@@ -990,7 +1096,7 @@ ${durTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` | ${t.includes("p
 ${easeTokens.map((t) => `| \`${t}\` | \`${tokenVal(light, t)}\` |`).join("\n")}
 
 ## Three-State Motion & Density
-- **Motion modes**: \`normal\` (full physics) · \`reduced\` (\`prefers-reduced-motion: reduce\` -> \`120ms\` opacity only) · \`instant\` (\`data-tone-motion="instant"\` -> \`0ms\`).
+- **Motion modes**: \`normal\` (full physics) · \`reduced\` (\`prefers-reduced-motion: reduce\` -> \`0ms\` transform + \`120ms\` opacity only) · \`instant\` (\`data-tone-motion="instant"\` -> \`0ms\`).
 - **Density (\`[data-tone-density]\`)**: \`compact\` (\`--tone-control-h: 30px\`) · \`default\` (\`36px\`) · \`spacious\` (\`44px\`). Set at most one tier per view.
 `;
 
@@ -1036,76 +1142,88 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 - \`400\` (\`font-normal\`): All body copy, **single-line Switch / Checkbox / Radio options**, list rows, and table cells.
 - **NEVER** use \`font-bold\` / \`font-extrabold\` / \`font-black\` (\`700–900\`) for body UI bloat.
 
-## Mono vs Tabular & Bilingual Discipline
+## Mono vs Tabular, CJK Line-Breaking & Fonts
 - Reserve \`--tone-font-mono\` (\`IBM Plex Mono\`) strictly for code, CLI commands, paths, hex, versions, \`<kbd>\`, OTP, and logs.
 - Ordinary UI numbers (metrics, percentages, counters, table amounts) **MUST** use \`font-sans tone-tabular\`.
 - Use \`--tone-tracking-display\` / \`--tone-tracking-heading\` / \`--tone-tracking-body\` so \`:lang(zh)\` stays at \`0em\` tracking without crowding CJK glyphs.
+- **CJK Widow Prevention**: \`text-wrap: pretty/balance\` mitigates but does not eliminate Chinese orphan characters. Wrap numbers + units (\`37 ms\`, \`38 秒\`, \`418.6 MWh\`) and indivisible short Chinese terms (\`不会\`, \`已保存\`, \`未通过\`) in \`whitespace-nowrap\`; shape short headlines, empty states, and dialog copy by semantic clauses so 1–2 trailing orphan chars or split two-char words never occur; keep multiline Chinese headings at \`1.2–1.35\` leading.
 - Self-host fonts via \`/r/tone/fonts.json\` (or GitHub \`fonts-v1\` tarballs) — **NEVER** hotlink \`tonenote.chendahuang.com/fonts/*\`, and never use serif/Songti UI or \`Cal Sans\`.
 `,
 
-    layout: `# Tone UI Rules — Layout, Geometry, Glass & Scrollbars
+    layout: `# Tone UI Rules — Layout, Geometry, Glass & Above-the-Fold Discipline
 
 > Rules: \`TONE-007\`, \`TONE-018\`, \`TONE-020\`, \`TONE-021\`, \`TONE-022\`, \`TONE-023\`, \`TONE-024\`. Token values at \`${origin}/r/tone/tokens/elevation.md\`.
+
+## Above-the-Fold Task Discipline
+- **Product Workspaces (Tools / Admin / Lists)**: The first viewport (\`1440×900\`) **MUST** show the first row of real content or workspace directly. Compress title, scope, status, and global filters into a compact header bar; **never** burn first-screen space on marketing slogans or paragraphs explaining what the page does. Show each metric once so summary totals reconcile with line items; place secondary record details in a \`ToneSheet\` or detail pane instead of stacking mini-cards.
+- **Brand / Persuasion Pages**: Pick the hero skeleton before writing copy (avoid reflexive 50/50 left-text / right-box splits); keep title, real product slice (\`input -> artifact\`), and single primary CTA interlocked above the fold.
 
 ## Space Over Nested Borders (\`MUST NOT\` Wireframe Nesting)
 - Separate sections with whitespace, typographic weight, and soft tonal fills (\`--tone-bg-subtle\` vs \`--tone-bg-surface\`).
 - **NEVER** stack bordered cards inside bordered frames inside bordered toolbars. Inside \`.tone-app\`, nested \`.tone-card .tone-card\` auto-heals to borderless \`--tone-bg-subtle\`.
 
-## Concentric Apple G² Squircle Geometry
-- Rectangular cards, inputs, controls, and overlays use \`--tone-radius-sm/md/lg/xl\` (\`6 / 10 / 16 / 22px\`) with \`--tone-corner-shape: superellipse(1.75)\` — avoid default Tailwind \`rounded-lg\` / \`shadow-sm\` leaks.
-- Nested radii obey \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
-
-## Overlay-Only Pure CSS Glass
-- Keep layout cards, sidebars, tables, and forms opaque neutral (\`--tone-bg-surface\`).
-- Reserve \`ToneGlass\` strictly for floating overlays (sticky bars, dialogs, popovers, command palettes, docks) with \`data-tone-surface="solid"\` degradation.
+## Concentric Apple G² Squircle Geometry & Overlay-Only Glass
+- Rectangular cards (\`16px\` \`--tone-radius-lg\`), inputs (\`10px\` \`--tone-radius-md\`), and overlays (\`22px\` \`--tone-radius-xl\`) use \`--tone-corner-shape: superellipse(1.75)\`; nested radii obey \`R_inner = max(2px, R_outer - pad)\`; pills/avatars stay true \`round\`.
+- Keep layout cards, sidebars, tables, and forms opaque neutral (\`--tone-bg-surface\`); reserve 3-primitive \`ToneGlass\` strictly for overlays (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`).
 
 ## Density, Z-Index, Scrollbars & CSS Floor
-- At most one \`[data-tone-density="compact"|"default"|"spacious"]\` per view.
-- Use \`--tone-z-base..tooltip\` (\`0..80\`); never \`z-[999]\` / \`z-[9999]\`.
+- At most one \`[data-tone-density="compact"|"default"|"spacious"]\` per view; use \`--tone-z-base..tooltip\` (\`0..80\`, never \`z-[9999]\`).
 - Hide navigation rail scrollbars with \`.tone-no-scrollbar\`; style content scroll wells with \`.tone-scrollbar\` or \`<ToneScrollArea>\`.
 - For rapid floor alignment, wrap root in \`.tone-app\` with \`.tone-page\`, \`.tone-stack\`, \`.tone-settings-group\`, \`.tone-metric-grid\`.
 `,
 
-    copy: `# Tone UI Rules — Copy Diet & Bilingual UX Writing
+    copy: `# Tone UI Rules — Copy Diet, Adjective Translation & Realistic Data
 
 > Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
 
-## Delete AI-Slop Copy (\`MUST NOT\`)
-- **NEVER** stack ALL-CAPS wide-tracked micro eyebrows (\`uppercase tracking-wider/widest\`, \`01 · OVERVIEW\`) above headings.
-- **NEVER** use \`<p className="text-xs">\` or pad faint explanatory filler subtitles under headings, cards, or settings rows:
-  - ❌ *"Manage your workspace preferences, members, and billing here."*
-  - ❌ *"在这里管理您的团队设置与通知偏好。"*
-  - ❌ *"Click below to explore options."*
-- Show, don't tell: let whitespace, concise headings, and concrete controls speak.
+## 1. Delete AI-Slop Copy (\`MUST NOT\`)
+- **NEVER** stack ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`, \`01 · OVERVIEW\`), \`<p className="text-xs">\`, or faint explanatory filler subtitles (*"Manage your workspace preferences here"*, *"在这里管理您的…"*).
+- **Actions & Errors**: Use concrete \`<Verb> <Object>\` (\`Save changes\`, \`Delete site\`, \`保存变更\`) — never vague \`OK\`/\`Submit\`. Errors state **what happened + why + how to fix**. Empty states pair 1 factual line + 1 primary action. Format numbers via \`formatToneNumber\` (\`−\`, \`—\`).
 
-## Direct, Precise, Calm Voice
-- **Actions**: Concrete \`<Verb> <Object>\` (\`Save changes\`, \`Delete project\`, \`保存变更\`, \`删除项目\`) — never vague \`OK\` / \`Submit\`.
-- **Distinctions**: \`Delete\` (irreversible) vs \`Remove\` (unlink); \`Cancel\` (abort flow) vs \`Close\` (dismiss read-only).
-- **Errors**: State **what happened + why + how to fix**.
-- **Empty states**: One factual line + one primary action.
-- **Numbers**: Format via \`formatToneNumber\` (true minus \`−\`, em-dash \`—\` for missing values, \`万/亿\` in zh, \`K/M/B\` in en).
+## 2. Ambiguous Adjective Translation (\`MUST\`)
+Never justify a design choice with vague adjectives — translate to observable Tone decisions or delete from rationale:
+| Vague Term | Concrete Tone UI Decision |
+| :--- | :--- |
+| **高级 / Premium** | Radix Sand luminance ladder (\`--tone-bg\` -> \`--tone-bg-surface\` + \`--tone-shadow-card\` / Dark \`--tone-specular-top\`), \`400/500/600\` weights, \`90/9/1\` space |
+| **简洁 / Clean** | Lock 1 \`[data-tone-density]\` tier and list the exact panels, eyebrows, badges, or duplicate fields deleted |
+| **精致 / Refined** | 2–3 shared vertical anchor lines, concentric Apple G² radii, \`1.5px\` optical icon alignment, widow-free CJK line breaks |
+| **克制 / Restrained** | \`90/9/1\` budget (\`<=1%\` accent), zero pastel status boxes/dots, UI motion \`<=250ms\` |
+| **丝滑 / Smooth** | Name exact transition (\`sibling 180ms/0px\`, \`forward 180ms/14px\`, \`ToneCollapse\`, \`90ms/230ms\` press) — never generic \`transition\` |
+| **科技感 / AI** | De-Purpled Engineering Calm: monochrome Radix Sand + \`Cpu\`/\`Terminal\` \`1.5px\` icons + inspectable traces & \`ToneApprovalCard\` |
+
+## 3. Realistic Data & Single Coherent Scenario
+- **Ban**: round dummies (\`1,000\`, \`+10%\`, \`$50,000\`), clichés (\`Acme\`, \`Lorem\`, \`张三/李四\`, \`name@company.com\`), uniform \`2h ago\` timestamps, generic \`Learn more\`, or self-referential UI-library demos.
+- **Prefer**: non-round metrics (\`1,482\`, \`+1.83%\`, \`37 ms\`), mixed timestamps (\`Just now\`, \`Yesterday 16:42\`, \`Nov 28\`), short + long names to stress truncation, and one coherent fictional universe across the page (reference: \`Alder Grid\` / \`桤木电网\`, \`aldergrid.org\`).
 `,
 
-    motion: `# Tone UI Rules — Motion, Micro-Physics & Spatial Navigation
+    motion: `# Tone UI Rules — Single-Source Physics, 6 Redlines & Motion Audit
 
-> Rule: \`TONE-001\`. Token values at \`${origin}/r/tone/tokens/motion.md\`.
+> Rules: \`TONE-001\`, \`TONE-MOT-001\`–\`TONE-MOT-012\`. Token values at \`${origin}/r/tone/tokens/motion.md\`.
 
-## Core Motion Redlines
-- **Zero \`transition-all\` (\`MUST NOT\`)**: Always declare explicit properties (\`transition-colors\`, \`transition-transform\`, \`transition-opacity\`).
-- **Duration Budget**: Conventional UI \`<= 250ms\` with exit faster than enter (\`160ms\` enter / \`110ms\` exit); \`0ms\` for high-frequency keyboard list highlights and filter updates.
-- **Asymmetric Tactile Press**: \`90ms\` press-in / \`200ms\` damped release (\`--tone-press-scale: 0.98\`, icon \`0.95\`, card \`0.99\`).
-- **Width-Locked Loading**: Keep button width stable when \`loading={true}\` (zero layout shift).
+## 1. Exponential Ease-Out vs. Zero-Velocity Spring (Frame-1 Math)
+Compiled from \`packages/tokens/src/schema/motion.ts\`. **Never** use Motion \`visualDuration\` (1.2× period drift vs CSS/SwiftUI/Compose):
+| Preset | Frame 1 (16ms) | Frame 2 (33ms) | Overshoot | Use |
+| :--- | ---: | ---: | ---: | :--- |
+| \`--tone-ease-out\` @ \`160ms\` | **39.8%** | **69.5%** | \`0%\` | **Default**: clicks, switches, tabs, collapses |
+| \`--tone-ease-dialog-spring\` @ \`200ms\` | **41.7%** | **68.2%** | \`0%\` | **Default**: dialog & popover entrances |
+| \`snappy\` (\`240ms\`) / \`fluid\` (\`260ms\`) | **5.9% / 5.1%** | **19.8% / 17.4%** | \`<=0.3%\` | Shared-element & interruptible state relays |
+| \`tactile\` (\`290ms\`) | **6.5%** | **22.3%** | \`2.84%\` | Velocity-carrying drag/switch/press releases |
+| \`gentle\` (\`370ms\`) | **3.4%** | **12.1%** | \`0.01%\` | Calm large stages only — never micro-UI or exits |
 
-## Three-State Motion & Primitives
-- Respect \`normal\`, \`reduced\` (\`prefers-reduced-motion: reduce\` -> \`120ms\` opacity only), and \`instant\` (\`data-tone-motion="instant"\` -> \`0ms\`) via \`ToneMotionRoot\`.
-- Use \`ToneCollapse\` (\`grid-template-rows: 0fr -> 1fr\`) for collapsible panels — never JS \`height\` reflow animations.
-- Scope shared-element \`layoutId\` inside \`<LayoutGroup>\` with numeric inline \`borderRadius\` and \`layout="position"\` across font sizes.
+- **Exits**: 30–40% faster via accelerating \`--tone-ease-exit\` (Dialog/Popover/Collapse/Page Exit \`120ms\`) or \`--tone-ease-exit-spatial\` (Drawer/Sheet/Toast).
+- **Choreography**: Tangible feedback, spatial origin (\`<=48px\` anchor gap), live-state interruptibility, and cohesive direction per state switch.
 
-## Spatial Page & Route Transitions
-- Anchor persistent chrome (\`.tone-vt-persist-header\`, \`.tone-vt-persist-sidebar\`) and transition **only** \`.tone-vt-main\`.
-- \`sibling\` (peer tabs/top-level routes): \`180ms\` / \`0px\` travel.
-- \`forward\` / \`back\` (drill-in/pop): \`180ms\` enter / \`120ms\` exit, \`14px\` (\`--tone-page-travel\`).
-- \`none\` (filters/sorts/search): \`0ms\`. Never run 400ms+ 100vw full-page desktop slides.
+## 2. Six Anti-Accident Motion Redlines (\`MUST\`)
+1. **Cross-aspect morph guard (\`TONE-MOT-002\`)**: Aspect delta \`> 25%\` -> use \`clip-path\` (\`toneMorphClip\`) or uniform scale, never stretchy FLIP.
+2. **Zero layout reflow (\`TONE-MOT-009\`)**: Use \`ToneCollapse\` (\`grid-template-rows: 0fr -> 1fr\`), never \`height\`/\`width\`/\`top\`/\`left\` transitions or \`transition-all\`.
+3. **Zero bare \`setTimeout\` unmount (\`TONE-MOT-005/006/008\`)**: End exits on \`transitionend\` / WAAPI \`finished\` (\`toneExit\`) with abort support so 60ms rapid toggle never sticks.
+4. **Modal a11y loop (\`TONE-MOT-010\`)**: \`aria-modal\` + \`Esc\` + focus entry + scroll lock + focus return.
+5. **True \`reduced\` & \`instant\` (\`TONE-MOT-004/007\`)**: True \`0ms\` transform + \`scale: none\` + \`120ms\` opacity under \`prefers-reduced-motion: reduce\` (zero \`1ms\` hacks); true \`0ms\` under \`data-tone-motion="instant"\`.
+6. **Scroll reveals & marquee (\`TONE-MOT-003\`)**: Pre-hide offscreen reveals before first paint (never flash visible content back to transparent).
+
+## 3. Spatial Navigation & Runtime Verification
+- Anchor \`.tone-vt-persist-header\` / \`.tone-vt-persist-sidebar\`; transition only \`.tone-vt-main\` (\`sibling\`: \`180ms/0px\`; \`forward\`/\`back\`: \`180ms/120ms/14px\`; \`none\`: \`0ms\`).
+- Verify real motion via \`tone.mjs verify <url> --motion\` (checks \`TONE-MOT-001\`–\`012\` across \`normal\` / \`reduced\` / \`instant\`).
 `,
 
     a11y: `# Tone UI Rules — Accessibility, Keyboard, IME & Resilience
@@ -1192,14 +1310,14 @@ import { ToneSwitch } from "${imp("switch")}";
 import { toneToast } from "${imp("toaster")}";
 
 const REGION_OPTIONS = [
-  { value: "us-west", label: "US West (San Jose)" },
-  { value: "ap-east", label: "Asia Pacific (Tokyo)" },
-  { value: "eu-central", label: "Europe (Frankfurt)" },
+  { value: "qinghai-b3", label: "Qinghai Golmud B3 Storage" },
+  { value: "hokkaido-e09", label: "Hokkaido East 09 Wind" },
+  { value: "rotterdam-p4", label: "Rotterdam Port Microgrid" },
 ];
 
-export function WorkspaceSettingsPage() {
-  const [name, setName] = React.useState("Acme Studio");
-  const [region, setRegion] = React.useState("ap-east");
+export function SiteSettingsPage() {
+  const [name, setName] = React.useState("Alder Grid · Qinghai B3");
+  const [region, setRegion] = React.useState("qinghai-b3");
   const [digest, setDigest] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
 
@@ -1208,13 +1326,13 @@ export function WorkspaceSettingsPage() {
     setSaving(true);
     await new Promise((r) => setTimeout(r, 300));
     setSaving(false);
-    toneToast.success("Workspace updated");
+    toneToast.success("Site configuration saved");
   }
 
   return (
     <form onSubmit={handleSave} className="mx-auto max-w-[780px] space-y-6 px-4 py-8">
       <TonePageHeader
-        title="Workspace settings"
+        title="Site settings"
         actions={
           <ToneButton type="submit" variant="primary" loading={saving}>
             Save changes
@@ -1224,20 +1342,20 @@ export function WorkspaceSettingsPage() {
 
       <ToneSettingsSection title="General">
         <div className="grid gap-4 sm:grid-cols-2">
-          <ToneField label="Workspace name" required>
+          <ToneField label="Microgrid site" required>
             <ToneInput value={name} onChange={(e) => setName(e.target.value)} />
           </ToneField>
-          <ToneField label="Data region">
+          <ToneField label="Telemetry cluster">
             <ToneSelect value={region} onValueChange={setRegion} options={REGION_OPTIONS} />
           </ToneField>
         </div>
       </ToneSettingsSection>
 
-      <ToneSettingsSection title="Notifications">
+      <ToneSettingsSection title="Dispatch alerts">
         <ToneSwitch
           checked={digest}
           onCheckedChange={setDigest}
-          label="Weekly usage summary"
+          label="Daily peak-shaving dispatch brief"
         />
       </ToneSettingsSection>
     </form>
@@ -1272,28 +1390,28 @@ import { ToneKpiCard } from "${imp("kpi-card")}";
 import { TonePageHeader } from "${imp("page-header")}";
 import { ToneTabs } from "${imp("tabs")}";
 
-interface DeploymentRow {
+interface SiteTelemetryRow {
   id: string;
-  service: string;
+  site: string;
   region: string;
-  status: "healthy" | "degraded";
+  status: "online" | "degraded";
   latencyMs: number;
 }
 
-const ROWS: DeploymentRow[] = [
-  { id: "1", service: "api-edge", region: "Tokyo", status: "healthy", latencyMs: 28 },
-  { id: "2", service: "billing-sync", region: "Frankfurt", status: "degraded", latencyMs: 142 },
+const ROWS: SiteTelemetryRow[] = [
+  { id: "qinghai-b3", site: "Qinghai B3 Storage", region: "Golmud", status: "online", latencyMs: 37 },
+  { id: "rotterdam-p4", site: "Rotterdam Port Microgrid", region: "Rotterdam", status: "degraded", latencyMs: 142 },
 ];
 
-const COLUMNS: ToneDataTableColumn<DeploymentRow>[] = [
-  { id: "service", header: "Service", sortable: true, cell: (r) => r.service },
+const COLUMNS: ToneDataTableColumn<SiteTelemetryRow>[] = [
+  { id: "site", header: "Site", sortable: true, cell: (r) => r.site },
   { id: "region", header: "Region", cell: (r) => r.region },
   {
     id: "status",
     header: "Status",
     cell: (r) => (
-      <ToneBadge tone={r.status === "healthy" ? "success" : "warning"}>
-        {r.status === "healthy" ? "Healthy" : "Degraded"}
+      <ToneBadge tone={r.status === "online" ? "success" : "warning"}>
+        {r.status === "online" ? "Online" : "Degraded"}
       </ToneBadge>
     ),
   },
@@ -1307,13 +1425,13 @@ const COLUMNS: ToneDataTableColumn<DeploymentRow>[] = [
   },
 ];
 
-export function AnalyticsDashboardPage() {
+export function GridTelemetryDashboardPage() {
   const [range, setRange] = React.useState<"7d" | "30d">("7d");
 
   return (
     <main className="mx-auto max-w-[1120px] space-y-6 px-4 py-8">
       <TonePageHeader
-        title="Overview"
+        title="Grid telemetry"
         actions={
           <div className="flex items-center gap-2">
             <ToneTabs
@@ -1330,17 +1448,17 @@ export function AnalyticsDashboardPage() {
       />
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <ToneKpiCard label="Monthly revenue" value="$48,200" delta="+12.4%" deltaTone="success" />
-        <ToneKpiCard label="Active teams" value={1284} delta="+3.1%" deltaTone="success" />
-        <ToneKpiCard label="Error rate" value="0.14%" delta="−0.05%" deltaTone="success" />
+        <ToneKpiCard label="Online inverters" value={1482} delta="+1.83%" deltaTone="success" />
+        <ToneKpiCard label="Grid dispatch" value="418.6 MWh" delta="+6.42%" deltaTone="success" />
+        <ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" deltaTone="success" />
       </section>
 
       <ToneDataTable
         data={ROWS}
         columns={COLUMNS}
         getRowId={(r) => r.id}
-        searchKeys={["service", "region"]}
-        searchPlaceholder="Filter services"
+        searchKeys={["site", "region"]}
+        searchPlaceholder="Filter microgrid sites"
       />
     </main>
   );
@@ -1376,12 +1494,12 @@ import { ToneInput } from "${imp("input")}";
 import { ToneSidebarNav } from "${imp("sidebar-nav")}";
 
 const ITEMS = [
-  { id: "iss-1", title: "Fix dark contrast on table header", owner: "Lin", state: "Open" },
-  { id: "iss-2", title: "Self-host MiSans font subset", owner: "Maya", state: "Done" },
+  { id: "AG-214", title: "Calibrate Qinghai B3 cold-weather charge rate", owner: "Shen Zhiyao", state: "Open" },
+  { id: "AG-219", title: "Add 90s inverter offline debounce guard", owner: "Alexandrina Kowalski", state: "Done" },
 ];
 
-export function IssuesWorkspacePage() {
-  const [nav, setNav] = React.useState("issues");
+export function DispatchTicketsWorkspacePage() {
+  const [nav, setNav] = React.useState("tickets");
   const [query, setQuery] = React.useState("");
   const [selectedId, setSelectedId] = React.useState(ITEMS[0]!.id);
   const visible = ITEMS.filter((i) => i.title.toLowerCase().includes(query.toLowerCase()));
@@ -1393,13 +1511,13 @@ export function IssuesWorkspacePage() {
         <ToneSidebarNav
           activeId={nav}
           onSelect={setNav}
-          groups={[{ label: "Workspace", items: [{ id: "issues", label: "Issues", badge: ITEMS.length }, { id: "releases", label: "Releases" }] }]}
+          groups={[{ label: "Alder Grid", items: [{ id: "tickets", label: "Tickets", badge: ITEMS.length }, { id: "reports", label: "Quarterly reports" }] }]}
         />
       }
     >
       <div className="grid gap-6 p-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <div className="space-y-3">
-          <ToneInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search issues" clearable onClear={() => setQuery("")} />
+          <ToneInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tickets" clearable onClear={() => setQuery("")} />
           <ul className="space-y-1">
             {visible.map((item) => (
               <li key={item.id}>
@@ -1420,14 +1538,14 @@ export function IssuesWorkspacePage() {
           <ToneCard>
             <ToneCardHeader className="flex items-center justify-between">
               <ToneCardTitle>{active.title}</ToneCardTitle>
-              <ToneButton variant="secondary" size="sm">Close issue</ToneButton>
+              <ToneButton variant="secondary" size="sm">Close ticket</ToneButton>
             </ToneCardHeader>
             <ToneCardContent>
-              <ToneDescriptions items={[{ label: "ID", value: <span className="tone-mono">{active.id}</span> }, { label: "Assignee", value: active.owner }, { label: "Status", value: active.state }]} />
+              <ToneDescriptions items={[{ label: "Ticket", value: <span className="tone-mono">{active.id}</span> }, { label: "Owner", value: active.owner }, { label: "Status", value: active.state }]} />
             </ToneCardContent>
           </ToneCard>
         ) : (
-          <ToneEmptyState title="No matching issues" action={<ToneButton onClick={() => setQuery("")}>Reset filter</ToneButton>} />
+          <ToneEmptyState title="No matching tickets" action={<ToneButton onClick={() => setQuery("")}>Reset filter</ToneButton>} />
         )}
       </div>
     </ToneAppShell>
@@ -1486,7 +1604,7 @@ export function SignInPage() {
       <ToneCard className="w-full max-w-[400px]" radius="xl">
         <ToneCardHeader>
           <ToneCardTitle className="text-[20px] font-semibold text-[var(--tone-ink)]">
-            Sign in to Acme
+            Sign in to Alder Grid
           </ToneCardTitle>
         </ToneCardHeader>
         <ToneCardContent>
@@ -1497,7 +1615,7 @@ export function SignInPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
+                placeholder="zhiyao@aldergrid.org"
               />
             </ToneField>
             <ToneField label="Password" required>
@@ -1561,7 +1679,7 @@ const ROLES = [
   { value: "admin", label: "Admin" },
 ];
 
-export function TeamActionsModals() {
+export function SiteOperatorModals() {
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -1571,16 +1689,16 @@ export function TeamActionsModals() {
   return (
     <div className="flex items-center gap-2">
       <ToneButton variant="primary" onClick={() => setInviteOpen(true)}>
-        Invite member
+        Invite operator
       </ToneButton>
       <ToneButton variant="destructive" onClick={() => setDeleteOpen(true)}>
-        Delete project
+        Delete site
       </ToneButton>
 
       <ToneDialog
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Invite team member"
+        title="Invite site operator"
         footer={
           <div className="flex justify-end gap-2">
             <ToneButton variant="ghost" onClick={() => setInviteOpen(false)}>
@@ -1598,7 +1716,7 @@ export function TeamActionsModals() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex@company.com"
+              placeholder="mina@aldergrid.org"
             />
           </ToneField>
           <ToneField label="Role">
@@ -1609,7 +1727,7 @@ export function TeamActionsModals() {
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional welcome message"
+              placeholder="Assign to Qinghai B3 shift"
             />
           </ToneField>
         </div>
@@ -1619,9 +1737,9 @@ export function TeamActionsModals() {
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => setDeleteOpen(false)}
-        title="Delete project?"
-        message="This permanently removes all deployments and logs and cannot be undone."
-        confirmLabel="Delete project"
+        title="Delete site profile?"
+        message="This permanently removes telemetry streams and dispatch history for qinghai-b3 and cannot be undone."
+        confirmLabel="Delete site"
         destructive
       />
     </div>
@@ -1652,28 +1770,28 @@ import { ToneCard, ToneCardContent, ToneCardHeader, ToneCardTitle } from "${imp(
 import { ToneSeparator } from "${imp("separator")}";
 
 const PILLARS = [
-  { title: "Single-source tokens", detail: "Light, Dark, and native bridges compile from one schema." },
-  { title: "Zero runtime lock-in", detail: "Pure CSS layers pair cleanly with React, Vue, Svelte, or HTML." },
-  { title: "Offline compliance gate", detail: "Catch contrast, typography, and token drift in 20 ms." },
+  { title: "Sub-second telemetry", detail: "Ingest 1,482 field inverters across 14 regional microgrids at 37 ms p95." },
+  { title: "Automated peak shaving", detail: "Balance charge thresholds against day-ahead tariff windows without manual scripts." },
+  { title: "Auditable quarterly reports", detail: "Export verified dispatch ledgers for grid regulators in a single pass." },
 ];
 
-export function CalmEditorialHero() {
+export function AlderGridLandingHero() {
   return (
     <main className="mx-auto max-w-[960px] space-y-12 bg-[var(--tone-bg)] px-4 py-16 text-[var(--tone-ink)]">
       <section className="max-w-[680px] space-y-5">
-        <ToneBadge tone="neutral">${TONE_UI_DISPLAY_VERSION} · Pure Static</ToneBadge>
+        <ToneBadge tone="neutral">Alder Grid · Q3 Dispatch</ToneBadge>
         <h1 className="tone-display-heading text-[length:var(--tone-text-display-md)] font-semibold text-[var(--tone-ink)]">
-          Calm interfaces built from one verifiable token source
+          Calm dispatch operations for distributed microgrids
         </h1>
         <p className="text-[16px] leading-relaxed text-[var(--tone-ink-secondary)]">
-          Warm-neutral surfaces, WCAG-verified ink tiers, and atomic components that keep every screen coherent.
+          Monitor inverter health, coordinate cold-weather charge schedules, and publish auditable energy ledgers from one shared console.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <ToneButton variant="primary" size="lg" render={<a href="/docs" />}>
-            Read documentation
+          <ToneButton variant="primary" size="lg" render={<a href="/console" />}>
+            Open live console
           </ToneButton>
-          <ToneButton variant="secondary" size="lg" render={<a href="/components" />}>
-            Browse components
+          <ToneButton variant="secondary" size="lg" render={<a href="/reports/q3" />}>
+            Read Q3 dispatch brief
           </ToneButton>
         </div>
       </section>
@@ -1719,9 +1837,9 @@ const CURATED_USAGE_SNIPPETS: Readonly<Record<string, string>> = {
   dialog: `<ToneDialog open={open} onClose={() => setOpen(false)} title="Invite member" footer={<ToneButton>Send</ToneButton>}>\n  {form}\n</ToneDialog>`,
   "confirm-dialog": `<ToneConfirmDialog open={open} onClose={close} onConfirm={remove} title="Delete project?" confirmLabel="Delete project" destructive />`,
   "dropdown-menu": `<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={[{ id: "edit", label: "Edit", onSelect }]} />`,
-  table: `<ToneTable>\n  <ToneTableHeader><ToneTableRow><ToneTableHead>Name</ToneTableHead></ToneTableRow></ToneTableHeader>\n  <ToneTableBody><ToneTableRow><ToneTableCell>Acme</ToneTableCell></ToneTableRow></ToneTableBody>\n</ToneTable>`,
-  "data-table": `<ToneDataTable data={rows} columns={columns} getRowId={(r) => r.id} searchKeys={["name"]} />`,
-  "kpi-card": `<ToneKpiCard label="Monthly revenue" value="$48,200" delta="+12.4%" deltaTone="success" />`,
+  table: `<ToneTable>\n  <ToneTableHeader><ToneTableRow><ToneTableHead>Site</ToneTableHead></ToneTableRow></ToneTableHeader>\n  <ToneTableBody><ToneTableRow><ToneTableCell>Qinghai B3</ToneTableCell></ToneTableRow></ToneTableBody>\n</ToneTable>`,
+  "data-table": `<ToneDataTable data={rows} columns={columns} getRowId={(r) => r.id} searchKeys={["site"]} />`,
+  "kpi-card": `<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" deltaTone="success" />`,
   "empty-state": `<ToneEmptyState title="No items yet" action={<ToneButton>Create item</ToneButton>} />`,
   toaster: `<ToneToaster />\n// Trigger anywhere:\ntoneToast.success("Saved");`,
   "app-shell": `<ToneAppShell sidebar={<ToneSidebarNav groups={groups} activeId={id} onSelect={setId} />}>{children}</ToneAppShell>`,
@@ -2129,10 +2247,13 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
   const startEntry = emit("start.md", buildStartMd(origin, version));
   const liteEntry = emit("lite.md", buildLiteMd(origin, light, dark));
 
-  // L1 Guides
+  // L1 Guides (5 guides: align + 3-file blind review isolation + .tone/ workdir hygiene)
   const guideEntries: RetrievalFileEntry[] = [
     emit("guides/align.md", buildAlignGuideMd(origin), { category: "guides" }),
+    emit("guides/review-dispatch.md", buildReviewDispatchGuideMd(origin), { category: "guides" }),
     emit("guides/critic.md", buildCriticGuideMd(origin), { category: "guides" }),
+    emit("guides/ux-walkthrough.md", buildUxWalkthroughGuideMd(), { category: "guides" }),
+    emit("guides/workdir.md", buildWorkdirGuideMd(), { category: "guides" }),
   ];
 
   // L1 Stacks
