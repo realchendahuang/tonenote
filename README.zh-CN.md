@@ -29,7 +29,7 @@ _简约不简单，克制不放肆 —— Radix Sand · 纯墨单色与 OKLCH ·
     <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
   <a href="./CHANGELOG.md">
-    <img src="https://img.shields.io/badge/Version-v12.0-1a1a17?style=flat-square" alt="Version v12.0" />
+    <img src="https://img.shields.io/badge/Version-v1.0.0-1a1a17?style=flat-square" alt="Version v1.0.0" />
   </a>
   <a href="https://tonenote.chendahuang.com/zh">
     <img src="https://img.shields.io/badge/Docs-tonenote.chendahuang.com-cc3a1d?style=flat-square" alt="在线文档" />
@@ -63,7 +63,7 @@ _简约不简单，克制不放肆 —— Radix Sand · 纯墨单色与 OKLCH ·
 
 ---
 
-**Tone UI（`TN-BRAND-111`, v12.0）** 是 MIT 开源、**100% 纯静态**（零 Cloudflare Worker 运行时、零 SSR）的品牌设计系统，由单一零漂移 Token 真源（`packages/tokens/src/schema/`）确定性编译驱动。
+**Tone UI（`TN-BRAND-111`, v1.0）** 是 MIT 开源、**100% 纯静态**（零 Cloudflare Worker 运行时、零 SSR）的品牌设计系统，由单一零漂移 Token 真源（`packages/tokens/src/schema/`）确定性编译驱动。
 
 体系以框架无关 Web Core（`@tone-ui/tokens`、`@tone-ui/css`、`@tonenote/core`、`@tone-ui/sdk`、`@tone-ui/json-render`）为底座，提供 **`React 19 + Tailwind CSS v4 + @base-ui/react + motion/react`** 完整层（零 Radix UI、零 WebGL2）、**Vue 3** 核心层、**原生移动端 Token 桥接**，以及内置 **24 条规则离线审计器**的 ETag 实时同步 Agent Skill。
 

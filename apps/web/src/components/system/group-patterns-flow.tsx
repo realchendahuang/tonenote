@@ -713,7 +713,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
         ? [
             {
               id: "spec-1",
-              name: "tokens-v12.md",
+              name: "tokens-v1.md",
               statusZh: "草稿",
               statusEn: "Draft",
               updatedZh: "刚刚创建",
@@ -723,7 +723,7 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
         : [
             {
               id: "spec-1",
-              name: "tokens-v12.md",
+              name: "tokens-v1.md",
               statusZh: "已发布",
               statusEn: "Published",
               updatedZh: "2 分钟前",
@@ -1044,7 +1044,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
     setFilePct(100);
   };
 
-  const shareUrl = `https://tonenote.dev/s/v12-tokens?access=${linkAccess}`;
+  const shareUrl = `https://tonenote.dev/s/v1-tokens?access=${linkAccess}`;
 
   const tokens: readonly SystemTokenItem[] = [
     {
@@ -1110,7 +1110,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                  tone-v12-tokens.fig
+                  tone-v1-tokens.fig
                 </span>
                 <ToneBadge tone="success">{isZh ? "实时同步" : "Live"}</ToneBadge>
               </div>
@@ -1284,7 +1284,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                   ) : (
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
                       <FileIcon
-                        fileName="tone-brand-kit-v12.zip"
+                        fileName="tone-brand-kit-v1.zip"
                         autoAssign
                         aria-hidden="true"
                         className="h-4 w-4 shrink-0"

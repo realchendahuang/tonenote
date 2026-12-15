@@ -55,7 +55,7 @@ function sanitizeStreamSafeHref(raw?: string): string | undefined {
 }
 
 /* ==========================================================================
- * Tone UI v12.0 — AI Streaming Markdown & Inline Review Ecosystem Slice
+ * Tone UI v1.0 — AI Streaming Markdown & Inline Review Ecosystem Slice
  *   ToneStreamMarkdown (Streamdown wrapper), ToneInlineReview
  * ========================================================================== */
 

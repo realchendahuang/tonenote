@@ -616,7 +616,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             size={isCompact ? "lg" : "hero"}
             label={isZh ? "滑动确认部署" : "Slide to confirm"}
             pendingLabel={isZh ? "确认中…" : "Confirming…"}
-            successLabel={isZh ? "已确认 · v12.0" : "Confirmed · v12.0"}
+            successLabel={isZh ? "已确认 · v1.0" : "Confirmed · v1.0"}
             locale={locale}
             onConfirm={handleSlideConfirm}
             className="max-w-[360px]"
@@ -692,7 +692,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             size="md"
             locale={locale}
             status={buttonStatus}
-            idleLabel="v12.0"
+            idleLabel="v1.0"
             loadingLabel="···"
             successLabel="OK"
             onClick={handleButtonAction}

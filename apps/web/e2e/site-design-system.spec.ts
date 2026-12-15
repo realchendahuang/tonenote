@@ -775,4 +775,117 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await preHydrationPage.close();
     }
   });
+
+  test("Home Scene 03 (Typography) switches real specimen typeface visibly across all 4 presets in EN and ZH", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+
+    // 1. English homepage Scene 03 (Hamburgefonstiv — 1.0 + Aa tiers)
+    await page.goto("/#typography", { waitUntil: "networkidle" });
+    const card = page.locator('[data-scene-card="typography"]');
+    await card.scrollIntoViewIfNeeded();
+    const headline = card.locator("[data-typography-specimen-headline]");
+    await expect(headline).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const enExpectations: Array<{
+      id: string;
+      button: RegExp;
+      familyIncludes: string;
+      loadedFace: string | null;
+    }> = [
+      {
+        id: "misans",
+        button: /MiSans VF/i,
+        familyIncludes: "Tone Specimen MiSans",
+        loadedFace: "Tone Specimen MiSans",
+      },
+      {
+        id: "harmony",
+        button: /HarmonyOS/i,
+        familyIncludes: "Tone Specimen Harmony",
+        loadedFace: "Tone Specimen Harmony",
+      },
+      {
+        id: "oppo",
+        button: /OPPO Sans/i,
+        familyIncludes: "Tone Specimen OPPO",
+        loadedFace: "Tone Specimen OPPO",
+      },
+      {
+        id: "system",
+        button: /System Native/i,
+        familyIncludes: "PingFang SC",
+        loadedFace: null,
+      },
+    ];
+
+    const enShots = new Map<string, Buffer>();
+    for (const item of enExpectations) {
+      await card.getByRole("radio", { name: item.button }).click();
+      await expect(headline).toHaveAttribute("data-font-preset", item.id);
+      await page.evaluate(async (face) => {
+        if (face) {
+          await document.fonts.load(`600 48px "${face}"`, "Hamburgefonstiv 1.0 Aa");
+        }
+        await document.fonts.ready;
+      }, item.loadedFace);
+
+      const audit = await card.evaluate((el) => {
+        const h = el.querySelector<HTMLElement>("[data-typography-specimen-headline]")!;
+        const tier = el.querySelector<HTMLElement>('[data-typography-specimen-tier="400"]')!;
+        const loadedFaces = Array.from(document.fonts)
+          .filter((f) => f.status === "loaded")
+          .map((f) => f.family.replace(/^["']|["']$/g, ""));
+        return {
+          headlineFamily: getComputedStyle(h).fontFamily,
+          tierFamily: getComputedStyle(tier).fontFamily,
+          scrollWidth: h.scrollWidth,
+          clientWidth: h.clientWidth,
+          loadedFaces,
+        };
+      });
+
+      expect(audit.headlineFamily).toContain(item.familyIncludes);
+      expect(audit.tierFamily).toContain(item.familyIncludes);
+      if (item.loadedFace) {
+        expect(audit.loadedFaces).toContain(item.loadedFace);
+      } else {
+        expect(audit.headlineFamily).not.toContain("Tone Specimen");
+      }
+      expect(audit.scrollWidth).toBeLessThanOrEqual(audit.clientWidth + 2);
+      enShots.set(item.id, await headline.screenshot());
+    }
+
+    // Confirm real pixel-level glyph changes between presets (not frozen on Instrument Sans)
+    expect(Buffer.compare(enShots.get("misans")!, enShots.get("harmony")!)).not.toBe(0);
+    expect(Buffer.compare(enShots.get("harmony")!, enShots.get("oppo")!)).not.toBe(0);
+    expect(Buffer.compare(enShots.get("oppo")!, enShots.get("system")!)).not.toBe(0);
+
+    // 2. Chinese homepage Scene 03 (永和九年 —— 1.0 + 永 tiers)
+    await page.goto("/zh#typography", { waitUntil: "networkidle" });
+    const zhCard = page.locator('[data-scene-card="typography"]');
+    await zhCard.scrollIntoViewIfNeeded();
+    const zhHeadline = zhCard.locator("[data-typography-specimen-headline]");
+    await expect(zhHeadline).toBeVisible();
+
+    await zhCard.getByRole("radio", { name: /小米 MiSans/i }).click();
+    await page.evaluate(() => document.fonts.ready);
+    const zhMisansShot = await zhHeadline.screenshot();
+
+    await zhCard.getByRole("radio", { name: /华为鸿蒙/i }).click();
+    await expect(zhHeadline).toHaveAttribute("data-font-preset", "harmony");
+    await page.evaluate(async () => {
+      await document.fonts.load('600 48px "Tone CJK Harmony"', "永和九年");
+      await document.fonts.load('600 48px "Tone Specimen Harmony"', "1.0");
+      await document.fonts.ready;
+    });
+    const zhHarmonyFamily = await zhHeadline.evaluate((el) => getComputedStyle(el).fontFamily);
+    expect(zhHarmonyFamily).toContain("Tone CJK Punct Harmony");
+    expect(zhHarmonyFamily).toContain("Tone CJK Harmony");
+    expect(zhHarmonyFamily).toContain("Tone Specimen Harmony");
+    const zhHarmonyShot = await zhHeadline.screenshot();
+    expect(Buffer.compare(zhMisansShot, zhHarmonyShot)).not.toBe(0);
+  });
 });

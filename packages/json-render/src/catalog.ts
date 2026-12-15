@@ -1112,7 +1112,7 @@ export function defineToneCatalog<
  */
 export const toneCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "12.0.0",
+  version: "1.0.0",
   description:
     "Tone UI (TN-BRAND-111) production constrained catalog backed by real Tone React components and semantic --tone-* tokens.",
   rules: [

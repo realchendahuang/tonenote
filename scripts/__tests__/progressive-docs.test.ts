@@ -332,7 +332,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
           },
         ],
         contentHash: "deadbeef12345678",
-        version: "12.0.0",
+        version: "1.0.0",
         origin: "https://tonenote.chendahuang.com",
         githubRepoBase: "https://github.com/realchendahuang/tonenote/blob/main",
       });

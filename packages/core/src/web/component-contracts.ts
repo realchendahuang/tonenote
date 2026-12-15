@@ -1,3 +1,4 @@
+import { TONE_UI_VERSION } from "../types.ts";
 import type { ToneComponentContract, ToneContractsBundle } from "./contracts.ts";
 
 /**
@@ -668,7 +669,7 @@ export const TONE_COMPONENT_CONTRACTS: Record<string, ToneComponentContract> = {
   },
 };
 
-export function buildToneContractsBundle(version = "12.0.0"): ToneContractsBundle {
+export function buildToneContractsBundle(version: string = TONE_UI_VERSION): ToneContractsBundle {
   const keys = Object.keys(TONE_COMPONENT_CONTRACTS).sort();
   const ordered: Record<string, ToneComponentContract> = {};
   for (const key of keys) {

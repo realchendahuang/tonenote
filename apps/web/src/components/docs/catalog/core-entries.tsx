@@ -1040,7 +1040,7 @@ export function Example() {
       <div className="flex flex-wrap items-center justify-center gap-2">
         <ToneBadge tone="success">{locale === "zh" ? "正常" : "Active"}</ToneBadge>
         <ToneBadge tone="warning">{locale === "zh" ? "待处理" : "Pending"}</ToneBadge>
-        <ToneBadge tone="neutral">v12</ToneBadge>
+        <ToneBadge tone="neutral">v1.0</ToneBadge>
       </div>
     ),
   },
@@ -1679,7 +1679,7 @@ export function Example() {
   return (
     <ToneScrollArea className="h-44 w-full max-w-xs rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3">
       {Array.from({ length: 10 }, (_, i) => (
-        <div key={i} className="py-1.5 text-sm">Release v12.{10 - i}.0</div>
+        <div key={i} className="py-1.5 text-sm">Release v1.{10 - i}.0</div>
       ))}
     </ToneScrollArea>
   );
@@ -1703,27 +1703,27 @@ export function Example() {
     renderDemo: (locale) => {
       const releases = [
         {
-          ver: "v12.0.4",
+          ver: "v1.0.4",
           note: locale === "zh" ? "优化玻璃边缘细节" : "Refined glass surface edges",
           tag: "latest",
         },
         {
-          ver: "v12.0.3",
+          ver: "v1.0.3",
           note: locale === "zh" ? "新增表单字段组件" : "Added form field helper",
           tag: "2d",
         },
         {
-          ver: "v12.0.2",
+          ver: "v1.0.2",
           note: locale === "zh" ? "修复移动端底部弹窗滚动" : "Fixed mobile sheet scroll",
           tag: "4d",
         },
         {
-          ver: "v12.0.1",
+          ver: "v1.0.1",
           note: locale === "zh" ? "统一卡片与按钮圆角" : "Unified card & button radii",
           tag: "6d",
         },
         {
-          ver: "v12.0.0",
+          ver: "v1.0.0",
           note: locale === "zh" ? "全新升级组件交互与键盘导航" : "Upgraded keyboard navigation",
           tag: "1w",
         },
@@ -1776,17 +1776,17 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="relative h-[88px] w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 font-mono text-[13px] leading-snug">
         <div className="flex justify-between py-0.5 text-[var(--tone-ink)]">
-          <span>v12.0.4</span>
+          <span>v1.0.4</span>
           <span className="text-[var(--tone-accent-ink)]">
             {locale === "zh" ? "最新" : "latest"}
           </span>
         </div>
         <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
-          <span>v12.0.3</span>
+          <span>v1.0.3</span>
           <span>{locale === "zh" ? "2天前" : "2d"}</span>
         </div>
         <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
-          <span>v12.0.2</span>
+          <span>v1.0.2</span>
           <span>{locale === "zh" ? "4天前" : "4d"}</span>
         </div>
         <span className="absolute top-2 right-1 h-8 w-1 rounded-full bg-[var(--tone-border-strong)]" />

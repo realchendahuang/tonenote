@@ -1047,7 +1047,7 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
         id: "deploy-dialog",
         label: "Deploy Approval",
         title: "Confirm production deploy",
-        description: "Deploy v12.0.0 to edge workers?",
+        description: "Deploy v1.0.0 to edge workers?",
         onApprove,
         onReject,
       },

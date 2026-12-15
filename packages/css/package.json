@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/css",
-  "version": "12.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Framework-agnostic pure CSS @layer component recipes implementing Tone DOM Contract v1 (zero JS runtime).",
   "license": "MIT",

@@ -49,15 +49,15 @@ export const TONE_GLASS_SCHEMA = {
     glint: "rgba(255, 255, 255, 0.56)",
     pressGlow: "rgba(255, 255, 255, 0.72)",
     edgeOuter: "rgba(26, 26, 23, 0.06)",
-    pillBg: "rgba(255, 255, 255, 0.44)",
+    pillBg: "rgba(255, 255, 255, 0.56)",
     pillFill:
-      "linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.1) 44%, rgba(255, 255, 255, 0.02) 72%, rgba(26, 26, 23, 0.038) 100%)",
-    pillBorder: "rgba(26, 26, 23, 0.088)",
+      "linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0.06) 76%, rgba(255, 255, 255, 0.34) 100%)",
+    pillBorder: "rgba(26, 26, 23, 0.055)",
     pillShadow:
-      "0 5px 16px -4px rgba(26, 26, 23, 0.11), 0 1px 2.5px rgba(26, 26, 23, 0.06), inset 0 1.5px 2px rgba(255, 255, 255, 0.96), inset 0 -1.5px 2px rgba(26, 26, 23, 0.06)",
-    pillActiveBg: "rgba(255, 255, 255, 0.24)",
+      "0 3px 10px -2px rgba(26, 26, 23, 0.048), 0 1px 2px rgba(26, 26, 23, 0.028), inset 0 1px 1.5px rgba(255, 255, 255, 0.96), inset 0 -1px 1.5px rgba(255, 255, 255, 0.52)",
+    pillActiveBg: "rgba(255, 255, 255, 0.34)",
     pillActiveShadow:
-      "0 10px 24px -5px rgba(26, 26, 23, 0.17), 0 2px 5px rgba(26, 26, 23, 0.08), inset 0 2px 2px rgba(255, 255, 255, 0.98), inset 0 -1.5px 2.5px rgba(26, 26, 23, 0.075)",
+      "0 6px 18px -4px rgba(26, 26, 23, 0.078), 0 1.5px 3.5px rgba(26, 26, 23, 0.038), inset 0 1.5px 2px rgba(255, 255, 255, 0.98), inset 0 -1px 2px rgba(255, 255, 255, 0.62)",
     pillBlur: "6px",
     pillSaturate: "178%",
     dialogShadow: "0 20px 48px rgba(26, 26, 23, 0.105), 0 3px 10px rgba(26, 26, 23, 0.045)",

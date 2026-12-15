@@ -115,7 +115,7 @@ import { ToneTransitionPanel } from "./ui/transition-panel";
 import { ToneTreeView, type ToneTreeNode } from "./ui/tree-view";
 
 /* ==========================================================================
- * Tone UI v12.0 — 10 Production Business Blocks (blocks.json)
+ * Tone UI v1.0 — 10 Production Business Blocks (blocks.json)
  *   1. ToneAuthGlassBlock         (Email ↔ OTP ↔ Passkey Verified Overlay Glass Flow)
  *   2. ToneSettingsWorkspaceBlock (AppShell + Appearance / Security & Credentials)
  *   3. ToneAiWorkspaceBlock       (Multi-Thread Sessions + DynamicPill + Reasoning + Streamdown)
@@ -1607,7 +1607,7 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     titleEn: "Core Tokens",
     descZh: "中性色阶、字号与边框变量。",
     descEn: "Neutral scale, type scale, and border tokens.",
-    version: "v12.0.4",
+    version: "v1.0.4",
     downloads: 48200,
   },
   {
@@ -1617,7 +1617,7 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     titleEn: "Editorial Slice",
     descZh: "章节、索引列表、目录条与卡片。",
     descEn: "Sections, indexed lists, directory bar, and cards.",
-    version: "v12.0.4",
+    version: "v1.0.4",
     downloads: 29600,
   },
   {
@@ -1627,7 +1627,7 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     titleEn: "SwiftUI Export",
     descZh: "Color 资产、圆角与玻璃修饰器。",
     descEn: "Color assets, radii, and glass modifiers.",
-    version: "v12.0.2",
+    version: "v1.0.2",
     downloads: 18900,
   },
   {
@@ -1637,7 +1637,7 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     titleEn: "Compose Theme",
     descZh: "LocalToneColors 与 Material 3 映射。",
     descEn: "LocalToneColors and Material 3 mapping.",
-    version: "v12.0.2",
+    version: "v1.0.2",
     downloads: 15400,
   },
   {
@@ -1647,7 +1647,7 @@ const PORTAL_DIRECTORY_ENTRIES: ReadonlyArray<TonePortalDirectoryEntry> = [
     titleEn: "MCP Server",
     descZh: "按需查询组件与 Token 定义。",
     descEn: "On-demand component and token queries.",
-    version: "v12.0.1",
+    version: "v1.0.1",
     downloads: 34100,
   },
 ];
@@ -1755,7 +1755,7 @@ export function ToneEditorialPortalBlock({
             </div>
             <ToneBreakdownBar
               locale={activeLocale}
-              title={isZh ? "v12.0 季度里程碑完成度" : "v12.0 Milestone Coverage"}
+              title={isZh ? "v1.0 季度里程碑完成度" : "v1.0 Milestone Coverage"}
               total={240}
               segments={[
                 {
@@ -1859,7 +1859,7 @@ export function ToneEditorialPortalBlock({
                 style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                 className="tone-tabular text-[var(--tone-ink-faint)]"
               >
-                v12.0.4 · 100%
+                v1.0.0 · 100%
               </span>
             </div>
           </div>

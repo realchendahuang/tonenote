@@ -418,7 +418,7 @@ describe("Tone UI Anti-Hodgepodge Compliance Locks (TONE-007 MUST, TONE-021..023
               <ToneBadge tone="warning">Queued</ToneBadge>
               <ToneBadge tone="destructive">Failed</ToneBadge>
               <ToneBadge tone="ai" icon={<Cpu size={13} strokeWidth={1.5} />}>AI Ready</ToneBadge>
-              <ToneBadge tone="neutral">v12.0</ToneBadge>
+              <ToneBadge tone="neutral">v1.0</ToneBadge>
               <ToneSpinner size="sm" />
             </div>
           );

@@ -1043,7 +1043,7 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
       label: "overlay-glass",
       trigger: "#",
       group: isZh ? "频道" : "Channels",
-      meta: "v12",
+      meta: "v1.0",
     },
     {
       id: "assign",

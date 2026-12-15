@@ -529,7 +529,7 @@ export const ToneViewTransition = {
 };
 
 export const ToneUI = {
-  version: "12.0.0",
+  version: "1.0.0",
   init: initToneDom,
   toast: toneToast,
   formatNumber: formatToneNumber,

@@ -67,7 +67,7 @@ import { ToneCollapse } from "./ui/presence";
 import { ToneSkeleton } from "./ui/skeleton";
 
 /* ==========================================================================
- * Tone UI v12.0 — Virtualized Data Grid Ecosystem Slice (v2)
+ * Tone UI v1.0 — Virtualized Data Grid Ecosystem Slice (v2)
  *   ToneVirtualDataGrid (@tanstack/react-table v9 + @tanstack/react-virtual)
  *   2,000+ rows · Sort · Global & Column Filter · Visibility · Selection + FloatingBar
  *   Expandable Sub-Rows · Sticky Summary Footer · Resize · Sticky Pin · Skeleton · Mobile Cards

@@ -760,7 +760,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                       <ToneAvatar name="Tone UI" size="sm" status="online" />
                       <div className="min-w-0">
                         <div className="truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                          {isZh ? "设计系统 v12.0" : "Design System v12.0"}
+                          {isZh ? "设计系统 v1.0" : "Design System v1.0"}
                         </div>
                         <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
                           {isZh ? "林晨 · 2 小时前更新" : "Lin Chen · updated 2h ago"}

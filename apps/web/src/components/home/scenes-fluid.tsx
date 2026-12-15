@@ -72,7 +72,7 @@ const FLUID_PILL_META: Record<
     metrics: readonly [string, string, string];
   }
 > = {
-  home: { status: "idle", label: "01 · Tone 12.0", detail: "G²", metrics: ["90%", "9%", "1%"] },
+  home: { status: "idle", label: "01 · Tone 1.0", detail: "G²", metrics: ["90%", "9%", "1%"] },
   explore: {
     status: "loading",
     label: "02 · OKLCH",
@@ -237,7 +237,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
   return (
     <div className="w-full">
-      <div className="relative h-[440px] w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-card)] sm:h-[540px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
+      <div className="relative h-[400px] w-full overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] shadow-[var(--tone-shadow-card)] sm:h-[480px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         {/* Live Full-Bleed Architectural Backdrop (Directly Refracted Behind Pill & Liquid Dock) */}
         <AnimatePresence initial={false} custom={viewState.dir}>
           <motion.div
@@ -563,7 +563,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
   return (
     <div className="flex w-full flex-col items-center gap-4 sm:gap-6">
       {/* Precision-Grid Architectural Stage Holding the Single Height-Morphing Surface */}
-      <div className="tone-precision-grid relative flex min-h-[410px] w-full items-center justify-center rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-4 shadow-[var(--tone-shadow-card)] sm:min-h-[468px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
+      <div className="tone-precision-grid relative flex min-h-[400px] w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg)] p-4 shadow-[var(--tone-shadow-xs)] sm:min-h-[456px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
         <div className="w-full max-w-[440px]">
           <ToneFluidTray
             open
@@ -883,7 +883,7 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
         <ToneMorphCard
           id="home-morph-specimen"
           title="TN-BRAND-111"
-          meta="v12.0"
+          meta="v1.0"
           locale={locale}
           badge={
             <ToneBadge tone="neutral" size="sm">
@@ -943,7 +943,7 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
  * ========================================================================== */
 
 const GESTURE_ROWS = [
-  { id: "a", code: "tokens.css", tag: "v12.0" },
+  { id: "a", code: "tokens.css", tag: "v1.0" },
   { id: "b", code: "squircle.ts", tag: "G²" },
   { id: "c", code: "audit-rules.json", tag: "17" },
 ] as const;

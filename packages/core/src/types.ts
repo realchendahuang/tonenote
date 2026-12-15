@@ -1,6 +1,8 @@
 import type { ThemeClusterId } from "./clusters.ts";
 
-export const TONE_UI_VERSION = "12.0.0" as const;
+export const TONE_UI_VERSION = "1.0.0" as const;
+export const TONE_UI_DISPLAY_VERSION =
+  `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}` as const;
 
 export type Locale = "zh" | "en";
 export type ColorMode = "light" | "dark";

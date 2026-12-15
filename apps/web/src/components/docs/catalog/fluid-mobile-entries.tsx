@@ -1073,7 +1073,7 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
             {[
               { id: "home", title: "Edge Overview", accent: true },
               { id: "explore", title: "Latency Budget", accent: false },
-              { id: "inbox", title: "Release 12.0", accent: false },
+              { id: "inbox", title: "Release 1.0", accent: false },
             ].map((card) => (
               <div
                 key={card.id}
@@ -1197,7 +1197,7 @@ function ActionSheetDemo({ locale }: { locale: Locale }) {
       <div className="p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="text-[14px] font-semibold text-[var(--tone-ink)]">tokens-v12.json</div>
+            <div className="text-[14px] font-semibold text-[var(--tone-ink)]">tokens-v1.json</div>
             <div className="text-[14px] text-[var(--tone-ink-muted)]">18.4 KB · 2m ago</div>
           </div>
           <ToneButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
@@ -1217,7 +1217,7 @@ function ActionSheetDemo({ locale }: { locale: Locale }) {
         contained
         onClose={() => setOpen(false)}
         title={isZh ? "文件操作" : "File actions"}
-        description="tokens-v12.json"
+        description="tokens-v1.json"
         locale={locale}
         actions={[
           {
@@ -1259,7 +1259,7 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
   const initial = [
     {
       id: "1",
-      title: "Release v12.0",
+      title: "Release v1.0",
       desc: isZh ? "12 项资源已同步至边缘" : "12 assets synced to edge",
       time: "2m",
     },
@@ -2899,7 +2899,7 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex h-11 w-44 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] text-[14px] shadow-[var(--tone-shadow-xs)]">
         <div className="flex flex-1 items-center truncate bg-[var(--tone-bg-surface)] px-2.5 font-medium text-[var(--tone-ink)]">
-          v12.0
+          v1.0
         </div>
         <div className="flex items-center bg-[var(--tone-accent)] px-2 font-medium text-[var(--tone-ink-on-accent)]">
           Arc

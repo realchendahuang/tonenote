@@ -25,6 +25,8 @@ import {
   deriveToneOklchTheme,
   resolveToneFontPreset,
   TONE_AUDIT_RULES_CATALOG,
+  TONE_UI_DISPLAY_VERSION,
+  TONE_UI_VERSION,
   type AlignmentCompletionReceipt,
   type AlignmentInputFile,
   type ToneCanvasId,
@@ -200,7 +202,7 @@ async function fetchWithEtag(opts: {
   const { url, cacheFile, state, key, timeoutMs = FETCH_TIMEOUT_MS } = opts;
   const entry = state.entries[key] || {};
   const cachedText = cacheFile ? await readTextIfExists(cacheFile) : null;
-  const headers: Record<string, string> = { "User-Agent": "tone-ui-skill/12.0" };
+  const headers: Record<string, string> = { "User-Agent": `tone-ui-skill/${TONE_UI_VERSION}` };
   if (entry.etag && cachedText !== null) {
     headers["If-None-Match"] = entry.etag;
   }
@@ -1455,7 +1457,7 @@ function buildProjectGuardrailBlock(origin: string, scriptRef: string): string {
     "<!-- tone-ui:start -->",
     `## Tone UI Design System Guardrails (SSOT: ${origin})`,
     "",
-    "When creating, styling, or refactoring ANY UI in this repository, you MUST obey Tone UI v12.0 completely:",
+    `When creating, styling, or refactoring ANY UI in this repository, you MUST obey Tone UI ${TONE_UI_DISPLAY_VERSION} completely:`,
     `1. **Progressive Disclosure First**: Start with \`node ${scriptRef} start\` (L0) or \`lite\` (Golden-15), then pull only the exact slim L2 cards you need via \`node ${scriptRef} api <slug...>\` / \`recipe [name]\` / \`guide align\`. Never dump full source docs into context.`,
     `2. **Zero Half-Migrations**: Enumerate every UI/style file via \`node ${scriptRef} scan src/ --write-plan\` and run \`node ${scriptRef} fix src/ --write\` before hand-tuning. Eliminate ALL Tailwind default colors/radii/shadows, hardcoded \`#hex\`/\`rgb()\`, hand-styled raw controls (\`TONE-019\`), nested bordered cards (\`TONE-020\`), hallucinated \`--tone-*\` names, and \`@radix-ui/*\` / \`asChild\`.`,
     '3. **Mandatory Copy Diet Pass (Zero AI-Slop Microcopy)**: Run a dedicated subtraction pass before finishing. Delete ALL redundant explanatory subtitles, card/settings helper sentences (*"Manage your ... here"*, *"在这里管理您的…"*), `01 ·` numbered prefixes, ALL-CAPS wide-tracked eyebrows (`uppercase tracking-wider/widest`), and `<p className="text-xs">`. Keep `12px` strictly for compact badges, `<kbd>`, and chart ticks.',
@@ -1572,7 +1574,7 @@ async function cmdInit(positional: string[], flags: CliFlags): Promise<number> {
     const dest = path.join(projectRoot, ".cursor", "rules", "tone-ui.mdc");
     const frontmatter = [
       "---",
-      'description: "Enforce Tone UI v12.0 semantic tokens, zero AI-slop microcopy, and RFC 2119 compliance audit"',
+      `description: "Enforce Tone UI ${TONE_UI_DISPLAY_VERSION} semantic tokens, zero AI-slop microcopy, and RFC 2119 compliance audit"`,
       'globs: ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.svelte", "**/*.html", "**/*.css"]',
       "alwaysApply: true",
       "---",

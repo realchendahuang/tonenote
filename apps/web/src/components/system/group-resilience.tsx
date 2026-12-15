@@ -1956,7 +1956,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
 
   const composedCodeSnippet = `<ToneCard data-slot="card">
   <ToneCardHeader data-slot="card-header">
-    <ToneCardTitle data-slot="card-title">Release v12</ToneCardTitle>${
+    <ToneCardTitle data-slot="card-title">Release v1.0</ToneCardTitle>${
       showActionSlot
         ? `\n    <ToneCardAction data-slot="card-action">${
             showBadgeSlot ? `\n      <ToneBadge tone="success">Ready</ToneBadge>` : ""
@@ -2079,7 +2079,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
                 <ToneCardHeader data-slot="card-header">
                   <div className="min-w-0 space-y-1">
                     <ToneCardTitle data-slot="card-title">
-                      {isZh ? "版本发布 · v12" : "Release · v12"}
+                      {isZh ? "版本发布 · v1.0" : "Release · v1.0"}
                     </ToneCardTitle>
                     <span className="inline-block font-mono text-[12px] text-[var(--tone-ink-muted)]">
                       data-slot=&quot;card-header&quot;

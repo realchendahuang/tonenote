@@ -1623,7 +1623,7 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     }
   }
 
-  // TONE-008 (MUST, Tone UI): Ban deprecated WebGL2 liquid glass APIs & attributes removed in v12.0
+  // TONE-008 (MUST, Tone UI): Ban deprecated WebGL2 liquid glass APIs & attributes retired in v1.0
   const webgl2Re =
     /\b(?:ToneLiquidLayer|ToneLiquidPopup|ToneLiquidSurface|ToneLiquidLens|ToneLiquidCheckbox|ToneLiquidSlider|ToneLiquidSwitch|toneSweepPage|toneGatherPage|toneLeanPage|tonePullPage|getToneLiquidEngine)\b|\bdata-tone-glass-(?:skip|pick|item|preset|shadow)\b/;
   if (isTone && webgl2Re.test(combined)) {

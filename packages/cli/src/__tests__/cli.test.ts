@@ -1213,7 +1213,7 @@ describe("@tonenote/cli", () => {
         return respond(
           "index",
           JSON.stringify({
-            version: "12.0.0",
+            version: "1.0.0",
             contentHash: remoteHash,
             skills: [{ name: "tone-ui", files: ["SKILL.md", "scripts/tone.mjs"] }],
           }),
@@ -1243,7 +1243,7 @@ describe("@tonenote/cli", () => {
       if (url.endsWith("/r/tone/manifest.json")) {
         return respond(
           "manifest",
-          JSON.stringify({ version: "12.0.0", contentHash: remoteHash, items: {}, components: [] }),
+          JSON.stringify({ version: "1.0.0", contentHash: remoteHash, items: {}, components: [] }),
           "application/json"
         );
       }

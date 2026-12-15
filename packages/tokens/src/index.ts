@@ -15,7 +15,7 @@ export {
 } from "./schema/palettes.ts";
 export { apcaContrast, contrastRatio, validateToneTokenSchema } from "./schema/validate.ts";
 
-export const TONE_TOKENS_VERSION = "12.0.0";
+export const TONE_TOKENS_VERSION = "1.0.0";
 
 /** Canonical Tone UI default accent single source of truth (Radix Sand 12 · Pure Ink Monochrome). */
 export const TONE_DEFAULT_ACCENT = {

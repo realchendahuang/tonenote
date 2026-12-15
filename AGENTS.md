@@ -1,6 +1,6 @@
 # ToneNote / Tone UI — Project Agent Instructions
 
-This repository hosts **Tone UI (`TN-BRAND-111`, v12.0)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
+This repository hosts **Tone UI (`TN-BRAND-111`, v1.0)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
 
 ## 1. Source-of-Truth Boundaries (Zero-Drift Architecture)
 
@@ -49,3 +49,4 @@ Update all four places together — missing `scripts/site-meta.ts` prevents SSG 
 - Golden visual screenshot regression: `pnpm run verify:snapshots` (refresh intentional UI diffs with `pnpm run verify:snapshots:update`)
 - Build, gate & deploy to Cloudflare: `pnpm deploy` (runs `build && validate:registry && verify:visual && wrangler deploy`)
 - After deploying, verify HTTP `200` on newly added routes, `/r/tone/*.json`, `/r/tone/docs/*.md`, and `/packs/tone/SKILL.md`.
+- **Versioning & Release Scope**: Only design-system deliverable changes (tokens, CSS/components, SDK/json-render, native exports, `SKILL.md`/`DESIGN.md`, `tone.mjs` audit rules) bump SemVer (`TONE_UI_VERSION`) and cut a GitHub Release (`v1.x.y`, marked `Latest`). Documentation-site-only updates deploy continuously without bumping version. Offline binary font packs use independent `fonts-v*` tags (`--latest=false`).

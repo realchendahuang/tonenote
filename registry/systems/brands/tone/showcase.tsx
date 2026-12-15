@@ -310,7 +310,7 @@ type SectionId =
   | "ai"
   | "omni"
   | "editorial"
-  | "v12";
+  | "craft";
 
 interface SectionDef {
   id: SectionId;
@@ -326,7 +326,7 @@ const SECTIONS: ReadonlyArray<SectionDef> = [
   { id: "ai", labelZh: "AI", labelEn: "AI" },
   { id: "omni", labelZh: "全端", labelEn: "Cross-Platform" },
   { id: "editorial", labelZh: "门户", labelEn: "Editorial" },
-  { id: "v12", labelZh: "精修", labelEn: "Craft" },
+  { id: "craft", labelZh: "精修", labelEn: "Craft" },
 ];
 
 interface DeployRow {
@@ -1512,7 +1512,7 @@ function buildV12VirtualRows(count: number): V12GridRow[] {
       status: degraded ? "degraded" : "healthy",
       p95Ms: degraded ? 76 + (i % 38) : 22 + (i % 28),
       rps: 380 + ((i * 113) % 2400),
-      version: `v12.0.${i % 4}`,
+      version: `v1.0.${i % 4}`,
     };
   }
   return rows;
@@ -1651,27 +1651,27 @@ function V12CraftSection({
               trigger={<ToneButton variant="secondary">{isZh ? "级联菜单" : "Submenu"}</ToneButton>}
               items={[
                 {
-                  id: "v12-copy",
+                  id: "craft-copy",
                   label: isZh ? "复制节点地址" : "Copy endpoint",
                   shortcut: "⌘C",
                   onSelect: () => onToast("info"),
                 },
                 {
-                  id: "v12-export",
+                  id: "craft-export",
                   label: isZh ? "导出产物" : "Export bundle",
                   children: [
                     {
-                      id: "v12-exp-swift",
+                      id: "craft-exp-swift",
                       label: "SwiftUI · ToneTokens.swift",
                       onSelect: () => onToast("success"),
                     },
                     {
-                      id: "v12-exp-kt",
+                      id: "craft-exp-kt",
                       label: "Compose · ToneTheme.kt",
                       onSelect: () => onToast("success"),
                     },
                     {
-                      id: "v12-exp-wxss",
+                      id: "craft-exp-wxss",
                       label: "WeChat · tone.wxss",
                       onSelect: () => onToast("success"),
                     },
@@ -1679,7 +1679,7 @@ function V12CraftSection({
                 },
                 { type: "separator" },
                 {
-                  id: "v12-rm",
+                  id: "craft-rm",
                   label: isZh ? "重置缓存" : "Purge cache",
                   destructive: true,
                   onSelect: () => onToast("destructive"),
@@ -1708,7 +1708,7 @@ function V12CraftSection({
 
             <div className="w-[176px]">
               <ToneSelect
-                name="v12-region"
+                name="craft-region"
                 value={v12Select}
                 onValueChange={setV12Select}
                 options={[
@@ -1960,7 +1960,7 @@ function V12CraftSection({
               }
               subtitle={
                 trayStep === "overview"
-                  ? "v12.0.0 · 3 steps"
+                  ? "v1.0.0 · 3 steps"
                   : trayStep === "policy"
                     ? isZh
                       ? "错误率 > 0.5% 自动回滚"
@@ -2111,7 +2111,7 @@ function V12CraftSection({
                         {isZh ? "快照" : "Snapshot"}
                       </span>
                       <span className="tone-tabular font-mono text-[var(--tone-ink)]">
-                        v12.0 · d4ced36f
+                        v1.0 · d4ced36f
                       </span>
                     </div>
                   }
@@ -2411,7 +2411,7 @@ function V12CraftSection({
         surface="glass"
         viewKey={trayStep}
         title={isZh ? "浮空托盘" : "Floating Tray"}
-        subtitle="v12.0 · HKG"
+        subtitle="v1.0 · HKG"
         onBack={trayStep !== "overview" ? () => setTrayStep("overview") : undefined}
         locale={locale}
       >
@@ -2939,7 +2939,7 @@ function EditorialShowcaseSection({
               }
               url="https://tonenote.chendahuang.com/foundations"
               domain="tonenote.chendahuang.com"
-              meta="v12.0 · DTCG"
+              meta="v1.0 · DTCG"
               onClick={() => onToast("info")}
             />
             <ToneBookmarkCard
@@ -3023,7 +3023,7 @@ function FoundationsExtendedExhibits({
         id: "toc-optics",
         title: isZh ? "纯 CSS 浮层玻璃光学" : "Pure CSS Overlay Glass",
         depth: 1,
-        badge: "v12",
+        badge: "v1.0",
       },
       { id: "toc-cjk", title: isZh ? "CJK 排印微调" : "CJK Micro-Typography", depth: 1 },
       { id: "toc-native", title: isZh ? "原生平台桥接" : "Native Bridges", depth: 0 },
@@ -3405,7 +3405,7 @@ function FoundationsExtendedExhibits({
                     : "Concentric radius card with action & footer slots."}
                 </ToneCardDescription>
                 <ToneCardAction>
-                  <ToneBadge tone="accent">v12</ToneBadge>
+                  <ToneBadge tone="accent">v1.0</ToneBadge>
                 </ToneCardAction>
               </ToneCardHeader>
               <ToneCardContent>
@@ -4308,8 +4308,8 @@ function OverlaysExtendedExhibits({
               tone="info"
               title={
                 isZh
-                  ? "Tone UI v12.0 空间工艺规范已就绪"
-                  : "Tone UI v12.0 Spatial Craft Standard is live"
+                  ? "Tone UI v1.0 空间工艺规范已就绪"
+                  : "Tone UI v1.0 Spatial Craft Standard is live"
               }
               dismissible
               onDismiss={() => setBannerVisible(false)}
@@ -4393,7 +4393,7 @@ function OverlaysExtendedExhibits({
                 onChange={setVerticalTab}
                 items={[
                   { value: "tokens", label: isZh ? "令牌系统" : "Tokens", badge: "L0" },
-                  { value: "glass", label: isZh ? "浮层玻璃" : "Overlay Glass", badge: "v12" },
+                  { value: "glass", label: isZh ? "浮层玻璃" : "Overlay Glass", badge: "v1.0" },
                   { value: "a11y", label: isZh ? "无障碍" : "A11y" },
                 ]}
               >
@@ -6410,7 +6410,7 @@ function ToneShowcaseInner({
               />
               <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                 <ToneBreadcrumb
-                  items={[{ label: "ToneNote" }, { label: "tone" }, { label: "v12" }]}
+                  items={[{ label: "ToneNote" }, { label: "tone" }, { label: "v1.0" }]}
                 />
                 <TonePagination page={pageIdx} pageCount={6} onPageChange={setPageIdx} />
               </div>
@@ -6834,7 +6834,7 @@ function ToneShowcaseInner({
       return <EditorialShowcaseSection locale={locale} onToast={fireToast} />;
     }
 
-    if (section === "v12") {
+    if (section === "craft") {
       return <V12CraftSection locale={locale} onToast={fireToast} />;
     }
 

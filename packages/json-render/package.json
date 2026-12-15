@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/json-render",
-  "version": "12.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Constrained Generative UI catalog, RFC 6902 spec engine, Google A2UI 1.0 exporter, and real Tone UI React renderer.",
   "license": "MIT",

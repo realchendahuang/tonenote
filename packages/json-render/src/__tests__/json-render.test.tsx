@@ -148,7 +148,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(toneCatalog.getActionRisk("nonExistent")).toBeUndefined();
 
       const prompt = toneCatalog.prompt();
-      expect(prompt).toContain("Tone UI Generative Catalog (v12.0.0)");
+      expect(prompt).toContain("Tone UI Generative Catalog (v1.0.0)");
       expect(prompt).toContain("### Card");
       expect(prompt).toContain("### Textarea");
       expect(prompt).toContain("### Checkbox");
@@ -176,13 +176,13 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
     it("exports synchronized toJsonSchema() and Google A2UI 1.0 Draft 2020-12 toA2UICatalog() from one Zod source of truth", () => {
       const jsonSchema = toneCatalog.toJsonSchema();
       const a2ui = toneCatalog.toA2UICatalog({
-        catalogId: "urn:tone-ui:a2ui:catalog:tone-v12",
+        catalogId: "urn:tone-ui:a2ui:catalog:tone-v1",
       });
 
       expect(a2ui.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
       expect(a2ui.a2uiVersion).toBe("1.0");
-      expect(a2ui.catalogId).toBe("urn:tone-ui:a2ui:catalog:tone-v12");
-      expect(a2ui.version).toBe("12.0.0");
+      expect(a2ui.catalogId).toBe("urn:tone-ui:a2ui:catalog:tone-v1");
+      expect(a2ui.version).toBe("1.0.0");
 
       // Exact 1:1 component and action parity between both exports
       expect(Object.keys(a2ui.components)).toEqual(Object.keys(jsonSchema.components));
@@ -411,7 +411,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
               items: [
                 { label: "Workspaces" },
                 { label: "Tone UI", href: "/workspaces/tone" },
-                { label: "Release v12" },
+                { label: "Release v1" },
               ],
             },
           },
@@ -627,7 +627,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       expect(
         container.querySelector('[data-spec-key="nav-breadcrumb"] [aria-current="page"]')
           ?.textContent
-      ).toContain("Release v12");
+      ).toContain("Release v1");
       expect(container.querySelector('[data-spec-key="top-banner"]')?.getAttribute("role")).toBe(
         "region"
       );
@@ -728,7 +728,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         root: "release-card",
         state: {
           release: {
-            name: "tone-v12",
+            name: "tone-v1",
             notes: "Initial notes",
             autoRollout: false,
             verified: false,
@@ -974,12 +974,12 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       const inputEl = container.querySelector<HTMLInputElement>(
         '[data-spec-key="name-input"] input'
       );
-      expect(inputEl?.value).toBe("tone-v12");
+      expect(inputEl?.value).toBe("tone-v1");
       act(() => {
-        setNativeInputValue(inputEl!, "tone-v12.5");
+        setNativeInputValue(inputEl!, "tone-v1.1");
       });
       expect(container.querySelector('[data-spec-key="name-badge"]')?.textContent).toBe(
-        "tone-v12.5"
+        "tone-v1.1"
       );
 
       // 2. ToneTextarea ($bindState)
@@ -1083,7 +1083,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         {
           formId: "release-form",
           payload: {
-            name: "tone-v12.5",
+            name: "tone-v1.1",
             notes: "Added A2UI 1.0 schema export",
             autoRollout: true,
             verified: true,
@@ -1095,7 +1095,7 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         },
       ]);
       expect(container.querySelector('[data-spec-key="submitted-alert"]')?.textContent).toContain(
-        "Dispatched tone-v12.5 to ap-tokyo."
+        "Dispatched tone-v1.1 to ap-tokyo."
       );
     });
 

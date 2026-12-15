@@ -968,7 +968,7 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
     },
     {
       id: "n-3",
-      title: isZh ? "v12.0 已通过全部检查" : "v12.0 passed every check",
+      title: isZh ? "v1.0 已通过全部检查" : "v1.0 passed every check",
       body: isZh
         ? "81 个组件在亮色与暗色下都已验收。"
         : "All 81 components verified in light and dark.",
@@ -1517,7 +1517,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
             <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
               <div className="min-w-0">
                 <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                  tokens-v12-spec.md
+                  tokens-v1-spec.md
                 </div>
                 <div
                   aria-live="polite"
@@ -1822,7 +1822,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                    {isZh ? "Tone UI v12 发布检查单" : "Tone UI v12 Release Checklist"}
+                    {isZh ? "Tone UI v1.0 发布检查单" : "Tone UI v1.0 Release Checklist"}
                   </span>
                   <ToneBadge tone={statusMeta[status].tone}>
                     {isZh ? statusMeta[status].labelZh : statusMeta[status].labelEn}
@@ -1989,7 +1989,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
         }}
         locale={locale}
         maxWidth="sm"
-        title={isZh ? "标记 v12 为可发布？" : "Mark v12 ready to ship?"}
+        title={isZh ? "标记 v1.0 为可发布？" : "Mark v1.0 ready to ship?"}
         description={isZh ? "确认后这张卡片会标为可发布。" : "This card will be marked ready."}
         footer={
           <>
@@ -2045,7 +2045,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
             <div className="flex min-w-0 items-center gap-2.5">
               <ToneBadge tone="accent">{isZh ? "全屏专注" : "Focus mode"}</ToneBadge>
               <span className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "Tone UI v12 发布检查单" : "Tone UI v12 Release Checklist"}
+                {isZh ? "Tone UI v1.0 发布检查单" : "Tone UI v1.0 Release Checklist"}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">

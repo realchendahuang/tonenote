@@ -490,7 +490,7 @@ function buildNeutralLightboxPlates(): readonly [string, string, string] {
     <rect x="544" y="0" width="116" height="170" rx="12" fill="${accent}"/>
   </g>
   <text x="150" y="408" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Monochrome-First Token System</text>
-  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">TN-BRAND-111 v12</text>
+  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">TN-BRAND-111 v1.0</text>
 </svg>`);
 
   return [gridPlate, elevationPlate, tokensPlate] as const;
@@ -1172,7 +1172,7 @@ export function Example() {
 export function Example() {
   return (
     <ToneHoverCard trigger={<span className="underline">@tonenote/ui</span>}>
-      <div className="text-sm">Tone UI · v12.0</div>
+      <div className="text-sm">Tone UI · v1.0</div>
     </ToneHoverCard>
   );
 }`,
@@ -1208,7 +1208,7 @@ export function Example() {
             <div className="w-60 space-y-1.5 p-1">
               <div className="flex items-center justify-between">
                 <span className="text-[14px] font-semibold text-[var(--tone-ink)]">Tone UI</span>
-                <ToneBadge tone="accent">v12.0</ToneBadge>
+                <ToneBadge tone="accent">v1.0</ToneBadge>
               </div>
               <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
                 React 19 · MIT
@@ -1224,7 +1224,7 @@ export function Example() {
         <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left">
           <div className="flex items-center justify-between text-[14px] font-semibold">
             <span>Tone UI</span>
-            <span className="text-[14px] text-[var(--tone-accent-ink)]">v12</span>
+            <span className="text-[14px] text-[var(--tone-accent-ink)]">v1.0</span>
           </div>
           <div className="mt-1.5 h-2 w-24 rounded-sm bg-[var(--tone-border)]" />
         </div>

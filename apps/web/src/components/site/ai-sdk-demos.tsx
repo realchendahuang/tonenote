@@ -204,14 +204,14 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
   }>({
     count: 0,
     field: "idle",
-    value: "v12.0-rc1",
+    value: "v1.0-rc1",
   });
 
   const demoSpec = React.useMemo<ToneSpec>(
     () => ({
       root: "release-stack",
       state: {
-        releaseName: "v12.0-rc1",
+        releaseName: "v1.0-rc1",
         canaryEnabled: false,
       },
       elements: {
@@ -261,7 +261,7 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
           props: {
             label: isZh ? "版本标识" : "Release tag",
             name: "releaseName",
-            placeholder: "v12.0-rc1",
+            placeholder: "v1.0-rc1",
             value: { $bindState: "/releaseName" },
           },
           watch: {

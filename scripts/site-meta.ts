@@ -17,6 +17,7 @@ import {
   pickReadableForeground,
   THEME_CLUSTER_IDS,
   TONE_AUDIT_RULES_CATALOG,
+  TONE_UI_DISPLAY_VERSION,
   type SystemManifestIndexEntry,
   type ThemeClusterId,
   type ToneNoteManifestIndex,
@@ -694,7 +695,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
   const catalogCount = COMPONENT_CATALOG_INDEX.length;
   return `# Tone UI
 
-> Pure-static Brand House design system (\`TN-BRAND-111\`, v12.0). Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (37 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint. Radix Sand warm-neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
+> Pure-static Brand House design system (\`TN-BRAND-111\`, ${TONE_UI_DISPLAY_VERSION}). Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (37 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint. Radix Sand warm-neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 
 ## Progressive Disclosure (L0 → L2 · Start Here to Minimize Context Cost)
 - **L0 Agent Entrypoint (~2.3 KB — Read First)**: ${origin}/r/tone/start.md
@@ -774,7 +775,7 @@ ${examples}`;
 
   return `# Tone UI (Full Static Index)
 
-> Pure-static Brand House design system (\`TN-BRAND-111\`, v12.0) with Radix Sand warm-neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
+> Pure-static Brand House design system (\`TN-BRAND-111\`, ${TONE_UI_DISPLAY_VERSION}) with Radix Sand warm-neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 > Compact Index: ${origin}/llms.txt
 > Tone Component Guide: ${origin}/r/tone/llms.txt
 > Offline Skill CLI (${ruleCount}-Rule Audit TONE-001–${lastRuleId} + Align + Theme + Verify): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs

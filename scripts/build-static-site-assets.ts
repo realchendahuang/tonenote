@@ -24,6 +24,7 @@ import {
   resolveToneFontPreset,
   TONE_AUDIT_RULES_CATALOG,
   TONE_FONT_PRESETS,
+  TONE_UI_DISPLAY_VERSION,
   TONE_UI_VERSION,
   type SystemPack,
   type ToneNoteManifestIndex,
@@ -58,7 +59,7 @@ const LAST_AUDIT_RULE_ID =
   TONE_AUDIT_RULES_CATALOG[AUDIT_RULE_COUNT - 1]?.id ??
   `TONE-${String(AUDIT_RULE_COUNT).padStart(3, "0")}`;
 
-const SKILL_DESCRIPTION = `Tone UI (TN-BRAND-111 v12.0) pure-static, progressive-disclosure-first AI-Native Brand House Design System — React 19 Full (@base-ui/react + Tailwind CSS v4 + motion/react, zero Radix UI, zero WebGL2), Vue 3 Core (37 SFCs), Vanilla Core Runtime, and Svelte 5 CSS & Contract Blueprint: Radix Sand warm-neutral surfaces, Pure Ink Monochrome & OKLCH 90/9/1 accents, Apple G² continuous squircle geometry, 3-primitive pure CSS overlay-only glass, @tone-ui/sdk headless runtime, @tone-ui/json-render constrained Generative UI, atomic shadcn v3 registry, native SwiftUI/Compose/MiniProgram token bridges, and built-in offline ${AUDIT_RULE_COUNT}-rule compliance audit (TONE-001–${LAST_AUDIT_RULE_ID}). Always syncs with https://tonenote.chendahuang.com via ETag. Use whenever the user asks to build, style, refactor, or audit UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI").`;
+const SKILL_DESCRIPTION = `Tone UI (TN-BRAND-111 ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure-first AI-Native Brand House Design System — React 19 Full (@base-ui/react + Tailwind CSS v4 + motion/react, zero Radix UI, zero WebGL2), Vue 3 Core (37 SFCs), Vanilla Core Runtime, and Svelte 5 CSS & Contract Blueprint: Radix Sand warm-neutral surfaces, Pure Ink Monochrome & OKLCH 90/9/1 accents, Apple G² continuous squircle geometry, 3-primitive pure CSS overlay-only glass, @tone-ui/sdk headless runtime, @tone-ui/json-render constrained Generative UI, atomic shadcn v3 registry, native SwiftUI/Compose/MiniProgram token bridges, and built-in offline ${AUDIT_RULE_COUNT}-rule compliance audit (TONE-001–${LAST_AUDIT_RULE_ID}). Always syncs with https://tonenote.chendahuang.com via ETag. Use whenever the user asks to build, style, refactor, or audit UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI").`;
 
 function writeTextIfChanged(filePath: string, content: string): void {
   if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {

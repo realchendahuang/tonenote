@@ -20,6 +20,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { TONE_UI_DISPLAY_VERSION } from "../packages/core/src/types.ts";
 
 export const PROGRESSIVE_DOC_BUDGETS = {
   /** STRICT <= 2.5 KB (2560 B; target <= 2400 B) */
@@ -1660,7 +1661,7 @@ export function CalmEditorialHero() {
   return (
     <main className="mx-auto max-w-[960px] space-y-12 bg-[var(--tone-bg)] px-4 py-16 text-[var(--tone-ink)]">
       <section className="max-w-[680px] space-y-5">
-        <ToneBadge tone="neutral">v12.0 · Pure Static</ToneBadge>
+        <ToneBadge tone="neutral">${TONE_UI_DISPLAY_VERSION} · Pure Static</ToneBadge>
         <h1 className="tone-display-heading text-[length:var(--tone-text-display-md)] font-semibold text-[var(--tone-ink)]">
           Calm interfaces built from one verifiable token source
         </h1>

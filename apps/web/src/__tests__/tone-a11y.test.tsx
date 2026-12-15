@@ -282,7 +282,7 @@ describe("Tone UI automated WCAG accessibility gate (axe-core)", () => {
           />
           <ToneDescriptions
             items={[
-              { label: "Version", value: "12.0.0" },
+              { label: "Version", value: "1.0.0" },
               { label: "Status", value: "Live" },
             ]}
           />

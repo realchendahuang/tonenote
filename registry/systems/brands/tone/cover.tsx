@@ -12,7 +12,7 @@ export default function Cover({
   const isDark = mode === "dark";
 
   // Self-contained Radix Sand monochrome architectural palette + pure CSS refined overlay glass
-  // (covers render outside `[data-tn-brand="tone"]` scope, so styles are pure v12 literals — no CSS custom properties)
+  // (covers render outside `[data-tn-brand="tone"]` scope, so styles are pure literals — no CSS custom properties)
   const groundBg = isDark ? "#111110" : "#fdfdfc";
   const stageBg = isDark ? "#1c1c1a" : "#f3f3f2";
   const railColor = isDark ? "rgba(240, 240, 236, 0.09)" : "rgba(26, 26, 23, 0.085)";
@@ -24,7 +24,7 @@ export default function Cover({
   const primaryBg = isDark ? "#f0f0ec" : "#1a1a17";
   const primaryFg = isDark ? "#111110" : "#fdfdfc";
 
-  // Radix Sand neutral control track + v12 Radix Tomato 9 functional accent
+  // Radix Sand neutral control track + Radix Tomato 9 functional accent
   const trackBg = isDark ? "#2e2d2a" : "#d0cfc9";
   const accent = "#e54d2e";
 
@@ -191,7 +191,7 @@ export default function Cover({
         className="relative z-10 flex items-center justify-between border-t pt-2.5 font-mono text-[13px]"
       >
         <span>Tone UI</span>
-        <span style={{ color: faint }}>v12.0</span>
+        <span style={{ color: faint }}>v1.0</span>
       </div>
     </div>
   );

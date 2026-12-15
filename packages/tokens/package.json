@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/tokens",
-  "version": "12.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Framework-agnostic design tokens for Tone UI (CSS custom properties, Tailwind CSS v4, shadcn theme, W3C DTCG JSON, Figma Variables, and native bridges).",
   "license": "MIT",

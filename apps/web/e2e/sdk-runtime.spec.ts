@@ -132,24 +132,24 @@ test.describe("Tone UI Runtime SDK & Generative UI Live E2E (/en/ai)", () => {
     const canaryAlert = demo.getByText("Canary guard active");
 
     // 1. Initial declarative state
-    await expect(releaseInput).toHaveValue("v12.0-rc1");
-    await expect(demo).toContainText("Release: v12.0-rc1");
+    await expect(releaseInput).toHaveValue("v1.0-rc1");
+    await expect(demo).toContainText("Release: v1.0-rc1");
     await expect(demo).toContainText("Standard");
     await expect(canarySwitch).toHaveAttribute("aria-checked", "false");
     await expect(canaryAlert).toHaveCount(0);
     await expect(watchBadge).toContainText("watch: idle");
 
     // 2. Edit $bindState ToneInput -> updates live $template summary & watch indicator
-    await releaseInput.fill("v12.1-prod");
-    await expect(demo).toContainText("Release: v12.1-prod");
-    await expect(watchBadge).toContainText("releaseName=v12.1-prod");
+    await releaseInput.fill("v1.1-prod");
+    await expect(demo).toContainText("Release: v1.1-prod");
+    await expect(watchBadge).toContainText("releaseName=v1.1-prod");
 
     // 3. Toggle $bindState ToneSwitch ON -> dynamic visible ToneAlert mounts & watch fires
     await canarySwitch.click();
     await expect(canarySwitch).toHaveAttribute("aria-checked", "true");
     await expect(demo).toContainText("Canary live");
     await expect(canaryAlert).toBeVisible();
-    await expect(demo).toContainText("Release v12.1-prod routes 10% traffic first.");
+    await expect(demo).toContainText("Release v1.1-prod routes 10% traffic first.");
     await expect(watchBadge).toContainText("canaryEnabled=true");
 
     // Optional Light + Dark verification screenshots when requested

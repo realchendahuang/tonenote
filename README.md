@@ -29,7 +29,7 @@
     <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
   <a href="./CHANGELOG.md">
-    <img src="https://img.shields.io/badge/Version-v12.0-1a1a17?style=flat-square" alt="Version v12.0" />
+    <img src="https://img.shields.io/badge/Version-v1.0.0-1a1a17?style=flat-square" alt="Version v1.0.0" />
   </a>
   <a href="https://tonenote.chendahuang.com/en">
     <img src="https://img.shields.io/badge/Docs-tonenote.chendahuang.com-cc3a1d?style=flat-square" alt="Live Documentation" />
@@ -63,7 +63,7 @@
 
 ---
 
-**Tone UI (`TN-BRAND-111`, v12.0)** is an MIT-licensed, **100% pure-static** (zero Cloudflare Worker runtime, zero SSR) Brand House Design System compiled from a single zero-drift token schema (`packages/tokens/src/schema/`).
+**Tone UI (`TN-BRAND-111`, v1.0)** is an MIT-licensed, **100% pure-static** (zero Cloudflare Worker runtime, zero SSR) Brand House Design System compiled from a single zero-drift token schema (`packages/tokens/src/schema/`).
 
 It ships a framework-agnostic Web Core (`@tone-ui/tokens`, `@tone-ui/css`, `@tonenote/core`, `@tone-ui/sdk`, `@tone-ui/json-render`) alongside a **React 19 + Tailwind CSS v4 + `@base-ui/react` + `motion/react`** Full Tier (zero Radix UI, zero WebGL2), a **Vue 3** Core Tier, **native mobile token bridges**, and an **ETag-synced Agent Skill** backed by a **24-rule offline compliance auditor**.
 

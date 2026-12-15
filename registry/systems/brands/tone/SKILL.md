@@ -1,4 +1,4 @@
-# Tone UI (`tone`, v12.0)
+# Tone UI (`tone`, v1.0)
 
 **Progressive-Disclosure-First, Framework-Agnostic Brand House Design System**: a pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `@layer` recipes & `.tone-app` CSS gravity floor + zero-framework `@tonenote/core` + `Tone DOM Contract v1`) paired with tiered framework delivery — **React 19 Full Tier** (`@base-ui/react` + `motion/react`), **Vue 3 / Nuxt Core Tier** (`@tone-ui/vue` 37 SFCs + `@tone-ui/sdk` Vue adapter), **Vanilla HTML / JS Core Runtime** (`tone.css` + `tone-vanilla.js` + `tone-sdk.js`), and **Svelte 5 CSS & Contract Blueprint** (`tone.css` + `Tone DOM Contract v1`), plus native bridges for **iOS SwiftUI**, **Android Jetpack Compose**, and **WeChat Mini Program**.
 

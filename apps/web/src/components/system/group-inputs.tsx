@@ -914,7 +914,7 @@ const SELECTABLE_DOCS = [
     id: "doc-1",
     zh: "Q4 设计变量改动记录",
     en: "Q4 Token Changelog",
-    tag: "v12.0",
+    tag: "v1.0",
   },
   {
     id: "doc-2",

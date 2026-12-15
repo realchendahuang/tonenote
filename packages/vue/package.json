@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/vue",
-  "version": "12.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Thin Vue 3 / Nuxt adapter components & composables powered by @tone-ui/css and @tonenote/core (Tone DOM Contract v1).",
   "license": "MIT",

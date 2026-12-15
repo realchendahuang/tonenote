@@ -110,7 +110,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
     <text x="66" y="33" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.024em">Tone UI</text>
     <rect x="862" y="8" width="146" height="32" rx="16" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
     <circle cx="884" cy="24" r="4" fill="#bc5215" />
-    <text x="898" y="29" fill="#4e4d49" font-family="IBM Plex Mono, Menlo, monospace" font-size="13.5" font-weight="500">v12.0 · MIT</text>
+    <text x="898" y="29" fill="#4e4d49" font-family="IBM Plex Mono, Menlo, monospace" font-size="13.5" font-weight="500">v1.0 · MIT</text>
   </g>
 
   <!-- Center Architectural Headline (Pure Modern Sans — Zero Serif) -->

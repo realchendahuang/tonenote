@@ -488,7 +488,7 @@ Examples:
   tonenote status
   tonenote update
 
-Live-Sync Skill CLI (v12 Offline Audit & Progressive Disclosure):
+Live-Sync Skill CLI (Offline Audit & Progressive Disclosure):
   Offline compliance audit (audit, scan, fix, verify, theme) and progressive
   disclosure (start, lite, api, recipe, docs) live in the Live-Sync Skill CLI
   tone.mjs installed by "tonenote skill install --global":
@@ -528,7 +528,7 @@ Examples:
 
 Install, live-sync (via HTTP ETag), or inspect the global Tone UI Agent Skill whose
 single source of truth lives on ${DEFAULT_ORIGIN}.
-After install, run the synced scripts/tone.mjs CLI for v12 offline compliance audit
+After install, run the synced scripts/tone.mjs CLI for offline compliance audit
 (audit, scan, fix, verify, theme) and progressive disclosure (start, lite, api, recipe).
 
 Subcommands:

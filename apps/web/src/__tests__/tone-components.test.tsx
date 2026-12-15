@@ -852,7 +852,7 @@ describe("ToneDesktopTitlebar, TonePullRefresh, and ToneSwipeRow shells", () => 
   });
 });
 
-describe("Tone UI v12.0 Base UI primitives, progressive blur, micro-acoustics, and upgraded controls", () => {
+describe("Tone UI v1.0 Base UI primitives, progressive blur, micro-acoustics, and upgraded controls", () => {
   it("renders Base UI form & navigation primitives (ToneDropdownMenu, ToneSlider marks, ToneTabs, ToneSwitch, ToneCheckbox, ToneRadioGroup, ToneAccordion, ToneCollapsible)", () => {
     const html = renderToStaticMarkup(
       <ToneLocaleProvider locale="zh">
@@ -932,11 +932,11 @@ describe("Tone UI v12.0 Base UI primitives, progressive blur, micro-acoustics, a
 
     const headerHtml = renderToStaticMarkup(
       <ToneScrollHeader sticky={false} progressiveBlur>
-        <span>Tone UI v12</span>
+        <span>Tone UI v1.0</span>
       </ToneScrollHeader>
     );
     expect(headerHtml).toContain("tone-scroll-header");
-    expect(headerHtml).toContain("Tone UI v12");
+    expect(headerHtml).toContain("Tone UI v1.0");
     expect(headerHtml).toContain('data-scrolled="false"');
     // At scroll top (scrolled=false), header stays flush without progressive blur until scrolled
     expect(headerHtml).toContain("relative");
@@ -1000,7 +1000,7 @@ describe("Tone UI v12.0 Base UI primitives, progressive blur, micro-acoustics, a
   });
 });
 
-describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4 Business Blocks", () => {
+describe("Tone UI v1.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4 Business Blocks", () => {
   it("renders ToneFluidTray, ToneDynamicPill, and ToneSelectionToolbar cleanly in SSR", () => {
     const html = renderToStaticMarkup(
       <ToneLocaleProvider locale="zh">
@@ -1165,7 +1165,7 @@ describe("Tone UI v12.0 Fluid interactions, AI streaming, VirtualDataGrid, and 4
         <ToneEditorialSection index={1} eyebrow="INDEX" title="核心架构">
           <ToneIndexedList
             items={[
-              { id: "r1", title: "纯白与深黑画布", description: "高对比内容承载面", meta: "v12.0" },
+              { id: "r1", title: "纯白与深黑画布", description: "高对比内容承载面", meta: "v1.0" },
               {
                 id: "r2",
                 title: "零配置液态玻璃",
@@ -1508,7 +1508,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           columns={2}
           items={[
             { label: "区域", value: "ap-east-1", mono: true },
-            { label: "版本", value: "v12.0.0", mono: true },
+            { label: "版本", value: "v1.0.0", mono: true },
           ]}
         />
       </ToneLocaleProvider>
@@ -1558,7 +1558,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
           ]}
         />
         <ToneTimeline
-          items={[{ id: "t1", title: "发布 v12", time: "10:00", detail: "全量单文件拆包" }]}
+          items={[{ id: "t1", title: "发布 v1.0", time: "10:00", detail: "全量单文件拆包" }]}
         />
         <ToneFileDropzone files={[]} onAddFiles={() => {}} onRemoveFile={() => {}} />
         <ToneTreeView
@@ -1611,7 +1611,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(html).toContain("组件");
     expect(html).toContain("活跃节点");
     expect(html).toContain("安装令牌");
-    expect(html).toContain("发布 v12");
+    expect(html).toContain("发布 v1.0");
     expect(html).toContain("modules");
     expect(html.replace(/<[^>]+>/g, "")).toContain("npx shadcn@latest add tone");
     expect(html).toContain("面板一");
@@ -1769,7 +1769,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
               time: "22:00",
               tone: "success",
               icon: <span>✓</span>,
-              badge: <ToneBadge tone="success">v12</ToneBadge>,
+              badge: <ToneBadge tone="success">v1.0</ToneBadge>,
             },
           ]}
         />
@@ -2401,7 +2401,7 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
             mainId="workspace-main"
             sidebar={<div>{locale === "zh" ? "侧边导航" : "Sidebar Nav"}</div>}
             sidebarHeader={<div>Tone UI</div>}
-            sidebarFooter={<div>v12.0</div>}
+            sidebarFooter={<div>v1.0</div>}
             header={<div>{locale === "zh" ? "顶栏标题" : "Top Bar"}</div>}
             inspector={<div>{locale === "zh" ? "属性检查" : "Inspector Body"}</div>}
             inspectorTitle={locale === "zh" ? "属性面板" : "Properties"}
@@ -3090,7 +3090,7 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     // 2. ToneRollingNumber parses formatted numeric strings and safely falls back on non-scalar strings
     const currencyHtml = renderToStaticMarkup(<ToneRollingNumber value="$48,290" locale="en" />);
     const percentHtml = renderToStaticMarkup(<ToneRollingNumber value="+14.2%" locale="en" />);
-    const versionHtml = renderToStaticMarkup(<ToneRollingNumber value="v12.0.1" locale="en" />);
+    const versionHtml = renderToStaticMarkup(<ToneRollingNumber value="v1.0.1" locale="en" />);
 
     expect(currencyHtml).toContain("sr-only");
     expect(currencyHtml).toContain("$48,290");
@@ -3103,7 +3103,7 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(percentHtml).toContain(">+</span");
     expect(percentHtml).toContain(">%</span");
 
-    expect(versionHtml).toContain("v12.0.1");
+    expect(versionHtml).toContain("v1.0.1");
     expect(versionHtml).not.toContain("number-flow-react");
     expect(versionHtml).not.toContain("sr-only");
 

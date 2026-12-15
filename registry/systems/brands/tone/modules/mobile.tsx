@@ -33,7 +33,7 @@ import { ToneSpinner } from "./ui/spinner";
 import { ToneTooltip, ToneTooltipProvider } from "./ui/tooltip";
 
 /* ==========================================================================
- * 5. Mobile, Desktop & Overlay Glass Shell Suite (v12.0)
+ * 5. Mobile, Desktop & Overlay Glass Shell Suite (v1.0)
  *    ToneMobileHeader, ToneBottomTabBar, ToneActionSheet,
  *    ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar, ToneFloatingDock
  * ========================================================================== */

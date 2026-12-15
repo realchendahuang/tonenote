@@ -2431,7 +2431,7 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
     }
   }
 
-  // Tone UI v12 natively embeds CJK typography in SKILL.md, DESIGN.md, and tokens.css;
+  // Tone UI natively embeds CJK typography in SKILL.md, DESIGN.md, and tokens.css;
   // omit legacy `?cjk=1` query params and `.tn-prose-cjk` appends on the pure-static site.
   const appendLegacyCjk = slug !== "tone";
 

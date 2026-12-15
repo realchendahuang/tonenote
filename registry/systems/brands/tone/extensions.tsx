@@ -14432,7 +14432,7 @@ export function ToneAgentGraph({
 }
 
 /* ==========================================================================
- * 5. Mobile, Desktop & Overlay Glass Shell Suite (v12.0)
+ * 5. Mobile, Desktop & Overlay Glass Shell Suite (v1.0)
  *    ToneMobileHeader, ToneBottomTabBar, ToneActionSheet,
  *    ToneSwipeRow, TonePullRefresh, ToneDesktopTitlebar, ToneFloatingDock
  * ========================================================================== */
@@ -16713,7 +16713,7 @@ export function ToneSettingsSection({
 }
 
 /* ==========================================================================
- * Tone UI v12.0 — Fluid Single-Surface Interactions
+ * Tone UI v1.0 — Fluid Single-Surface Interactions
  *   ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar
  * ========================================================================== */
 

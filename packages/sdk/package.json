@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/sdk",
-  "version": "12.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Framework-agnostic headless behaviors, primitive compiler, React/Vue/Vanilla adapters, and Runtime Agent + W3C WebMCP bridge for Tone UI.",
   "license": "MIT",

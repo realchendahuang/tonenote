@@ -42,7 +42,7 @@ import { ToneCollapse } from "./ui/presence";
 import { ToneSpinner } from "./ui/spinner";
 
 /* ==========================================================================
- * Tone UI v12.0 — Fluid Single-Surface Interactions
+ * Tone UI v1.0 — Fluid Single-Surface Interactions
  *   ToneFluidTray, ToneDynamicPill, ToneSelectionToolbar
  * ========================================================================== */
 

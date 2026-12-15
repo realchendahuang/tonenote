@@ -10,7 +10,11 @@ import {
   normalizeHexOrNull,
 } from "../packages/core/src/exporters.ts";
 import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
-import type { SystemKind, SystemManifest } from "../packages/core/src/types.ts";
+import {
+  TONE_UI_DISPLAY_VERSION,
+  type SystemKind,
+  type SystemManifest,
+} from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
 import { validateToneTokenSchema } from "../packages/tokens/src/index.ts";
 import {
@@ -2565,7 +2569,7 @@ function main() {
         for (const term of retiredDocTerms) {
           if (term.pattern.test(docText)) {
             fail(
-              `Top-level doc "${docRel}": contains retired term "${term.label}" (keep top-level docs synced with v12.0 pure-static architecture)`
+              `Top-level doc "${docRel}": contains retired term "${term.label}" (keep top-level docs synced with ${TONE_UI_DISPLAY_VERSION} pure-static architecture)`
             );
           }
         }

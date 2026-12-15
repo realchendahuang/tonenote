@@ -1,10 +1,10 @@
 /* ==========================================================================
- * Tone UI v12.0 — Zero-Dependency Browser Runtime Visual Inspector
+ * Tone UI v1.0 — Zero-Dependency Browser Runtime Visual Inspector
  * Inspects live DOM + computed styles across any stack (React, Vue, Svelte,
  * plain HTML, Django, Rails, Laravel, PHP) with zero Node/CLI required.
  * ========================================================================== */
 
-export const TONE_INSPECTOR_VERSION = "12.0.0";
+export const TONE_INSPECTOR_VERSION = "1.0.0";
 export const INSPECTOR_ROOT_ATTR = "data-tone-inspector-root";
 
 export type ToneInspectorSeverity = "error" | "warning";
@@ -1255,7 +1255,7 @@ export function formatInspectorMarkdownReport(report: ToneInspectorReport): stri
   ];
 
   if (report.issues.length === 0) {
-    lines.push("Zero visual alignment issues detected. Page conforms to Tone UI v12.0.");
+    lines.push("Zero visual alignment issues detected. Page conforms to Tone UI v1.0.");
     return lines.join("\n");
   }
 

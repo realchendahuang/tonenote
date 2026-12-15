@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { TONE_UI_VERSION } from "@tonenote/core";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -268,7 +269,7 @@ function getTsxContent(itemName: (typeof TSX_REGISTRY_ITEMS)[number]): string {
   return tsxFile?.content ?? "";
 }
 
-describe("Tone UI v12 shadcn registry artifacts", () => {
+describe("Tone UI shadcn registry artifacts", () => {
   it("emits all expected JSON, llms.txt, and native export files under apps/web/public/r/tone/", () => {
     for (const fileName of EXPECTED_JSON_FILES) {
       const raw = readRegistryText(fileName);
@@ -529,7 +530,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
       ["ToneCarousel", "carousel.json"],
     ];
 
-    expect(manifest.version).toBe("12.0.0");
+    expect(manifest.version).toBe(TONE_UI_VERSION);
     expect(manifest.components.length).toBeGreaterThanOrEqual(400);
     // Retired duplicate ToneActionButton / liquid-action-button must stay removed
     expect(byName.get("ToneActionButton")).toBeUndefined();
@@ -601,7 +602,7 @@ describe("Tone UI v12 shadcn registry artifacts", () => {
     }
   });
 
-  it("exports upgraded v12.0 SwiftUI, Jetpack Compose, and WeChat Mini Program native tokens", () => {
+  it("exports upgraded v1.0 SwiftUI, Jetpack Compose, and WeChat Mini Program native tokens", () => {
     const swift = readRegistryText("native/ToneTokens.swift");
     expect(swift).toContain("accessibilityReduceTransparency");
     expect(swift).toContain(".glassEffect");

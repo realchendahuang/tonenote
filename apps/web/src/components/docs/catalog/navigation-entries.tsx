@@ -141,7 +141,7 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
               links: [
                 {
                   title: "Overlay Glass",
-                  badge: "v12",
+                  badge: "v1.0",
                   onSelect: () => setActiveTarget("Overlay Glass"),
                 },
                 {
@@ -175,7 +175,7 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
                 },
               ],
             },
-            { id: "releases", label: "v12.0", onSelect: () => setActiveTarget("Changelog v12.0") },
+            { id: "releases", label: "v1.0", onSelect: () => setActiveTarget("Changelog v1.0") },
           ]}
         />
       </div>
@@ -274,7 +274,7 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
           {isZh ? "恢复路径" : "Restore"}
         </ToneButton>
       ) : (
-        <ToneBadge tone="neutral">v12.0</ToneBadge>
+        <ToneBadge tone="neutral">v1.0</ToneBadge>
       )}
     </div>
   );
@@ -343,11 +343,11 @@ function AppShellDemo({ locale }: { locale: Locale }) {
         ) : nav === "deploys" ? (
           <div className="space-y-2 p-4 font-mono text-[13px]">
             <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-              <span>v12.0.4 · main</span>
+              <span>v1.0.4 · main</span>
               <span className="text-[var(--tone-success-ink)]">live</span>
             </div>
             <div className="flex justify-between rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-3 py-2">
-              <span>v12.0.3 · canary</span>
+              <span>v1.0.3 · canary</span>
               <span className="text-[var(--tone-ink-muted)]">2h ago</span>
             </div>
           </div>

@@ -20,6 +20,7 @@ import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneTabs } from "@registry/systems/brands/tone/modules/ui/tabs";
 import {
   deriveToneOklchTheme,
+  resolveToneFontPreset,
   TONE_ACCENT_PRESETS,
   TONE_CANVAS_PRESETS,
   TONE_FONT_PRESETS,
@@ -103,9 +104,11 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
     return previewPatch;
   }, [hoveredAccent, previewPatch]);
 
+  // Only preview onto the global site shell when the user actively hovers a swatch;
+  // local card presets (beats) stay scoped to this specimen card so scrolling never hijacks global theme.
   React.useEffect(() => {
-    previewThemeConfig(effectivePatch);
-  }, [effectivePatch, previewThemeConfig]);
+    previewThemeConfig(hoveredAccent ? { accent: hoveredAccent } : null);
+  }, [hoveredAccent, previewThemeConfig]);
 
   const activeDerived = React.useMemo(() => {
     if (!effectivePatch) return derivedTheme;
@@ -147,12 +150,12 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
   const colorTx = reduced ? TONE_INSTANT_TRANSITION : { duration: 0.72, ease: SILKY_EASE };
 
   return (
-    <div className="flex w-full flex-col gap-5 sm:gap-9">
+    <div className="flex w-full flex-col gap-4 sm:gap-6">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[90fr_9fr_minmax(56px,4fr)] sm:gap-3">
         <motion.div
           animate={{ backgroundColor: surfaceBg }}
           transition={colorTx}
-          className="flex min-h-[190px] flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:min-h-[400px] sm:p-12 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
+          className="flex min-h-[176px] flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:min-h-[340px] sm:p-10 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
         >
           <span className="tone-display-heading tone-tabular text-[52px] leading-none text-[var(--tone-ink)] sm:text-[84px]">
             90%
@@ -186,7 +189,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         <motion.div
           animate={{ backgroundColor: primaryBg }}
           transition={colorTx}
-          className="flex min-h-[58px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] px-5 py-3 text-[var(--tone-ink-on-primary)] sm:min-h-[400px] sm:flex-col sm:items-start sm:justify-between sm:p-6"
+          className="flex min-h-[58px] flex-row items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] px-5 py-3 text-[var(--tone-ink-on-primary)] sm:min-h-[340px] sm:flex-col sm:items-start sm:justify-between sm:p-6"
         >
           <span className="tone-tabular font-display text-[22px] leading-none font-semibold sm:text-[30px]">
             9%
@@ -196,7 +199,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         <motion.div
           animate={{ backgroundColor: accentBg }}
           transition={colorTx}
-          className="flex min-h-[54px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] px-5 py-3 text-[var(--tone-ink-on-accent)] sm:min-h-[400px] sm:flex-col sm:items-center sm:justify-between sm:px-2 sm:py-6"
+          className="flex min-h-[54px] flex-row items-center justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-accent)] px-5 py-3 text-[var(--tone-ink-on-accent)] sm:min-h-[340px] sm:flex-col sm:items-center sm:justify-between sm:px-2 sm:py-6"
         >
           <span className="tone-tabular font-display text-[18px] leading-none font-semibold">
             1%
@@ -242,7 +245,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
                   <span
                     className={`size-6.5 rounded-full transition-shadow duration-[var(--tone-dur-control)] ${
                       active
-                        ? "ring-2 ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg)]"
+                        ? "ring-2 ring-[var(--tone-ink)] ring-offset-2 ring-offset-[var(--tone-bg-subtle)]"
                         : "ring-1 ring-[var(--tone-border-strong)]"
                     }`}
                     style={{ backgroundColor: swatchColor }}
@@ -305,6 +308,23 @@ const COMPACT_FONT_LABELS: Record<ToneFontPresetId, { zh: string; en: string }> 
   system: { zh: "系统", en: "System" },
 };
 
+const SPECIMEN_CJK_PUNCT_FAMILY: Record<Exclude<ToneFontPresetId, "system">, string> = {
+  misans: '"Tone CJK Punct Web", "Tone CJK Punct"',
+  harmony: '"Tone CJK Punct Harmony", "Tone CJK Punct"',
+  oppo: '"Tone CJK Punct OPPO", "Tone CJK Punct"',
+};
+
+function resolveTypographySpecimenStack(fontId: ToneFontPresetId, isZh: boolean): string {
+  const preset = resolveToneFontPreset(fontId);
+  if (preset.id === "system") {
+    return preset.previewStack;
+  }
+  if (isZh) {
+    return `${SPECIMEN_CJK_PUNCT_FAMILY[preset.id]}, ${preset.previewStack}`;
+  }
+  return preset.previewStack.replace(/,\s*sans-serif$/, ', "Tone Display", sans-serif');
+}
+
 export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   const isZh = locale === "zh";
   const { themeConfig, updateThemeConfig } = useGallery();
@@ -355,9 +375,18 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
     setWghtSmooth(targetWght);
   }, [beat, reduced, cancelEntry, setWghtImmediate, setWghtSmooth]);
 
+  React.useEffect(() => {
+    preloadFontPresetStylesheets();
+  }, []);
+
   const animWght = Math.round(wght.animated);
   const closestTier = animWght <= 450 ? 400 : animWght < 550 ? 500 : 600;
   const trackingEm = -0.025 - ((animWght - 400) / 200) * 0.015;
+  const activeFontPreset = resolveToneFontPreset(themeConfig.font);
+  const specimenFontFamily = React.useMemo(
+    () => resolveTypographySpecimenStack(activeFontPreset.id, isZh),
+    [activeFontPreset.id, isZh]
+  );
 
   const handleFontChange = (font: ToneFontPresetId) => {
     preloadFontPresetStylesheets();
@@ -382,7 +411,11 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
             />
 
             <div
+              data-typography-specimen-headline=""
+              data-font-preset={activeFontPreset.id}
               style={{
+                fontFamily: specimenFontFamily,
+                fontFeatureSettings: "normal",
                 fontWeight: animWght,
                 fontVariationSettings: `"wght" ${animWght}`,
                 letterSpacing: `${trackingEm.toFixed(4)}em`,
@@ -397,7 +430,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                   <span className="mx-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2 text-[var(--tone-accent-ink)]">
                     ——
                   </span>
-                  <span>12.0</span>
+                  <span>1.0</span>
                 </>
               ) : (
                 <>
@@ -405,7 +438,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                   <span className="mx-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1.5 text-[var(--tone-accent-ink)] sm:mx-2.5 sm:px-2">
                     —
                   </span>
-                  <span>12.0</span>
+                  <span>1.0</span>
                 </>
               )}
             </div>
@@ -439,6 +472,12 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                     />
                   )}
                   <span
+                    data-typography-specimen-tier={tier.weight}
+                    style={{
+                      fontFamily: specimenFontFamily,
+                      fontFeatureSettings: "normal",
+                      fontVariationSettings: `"wght" ${tier.weight}`,
+                    }}
                     className={`tone-tabular text-[26px] tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[34px] ${tier.cls}`}
                   >
                     {isZh ? "永" : "Aa"}
