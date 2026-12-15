@@ -14,6 +14,7 @@
  *   - `/_redirects` (including legacy `/packs/tone/native/*` -> `/r/tone/native/*` 301 aliases)
  * ========================================================================== */
 
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { deflateRawSync } from "node:zlib";
@@ -576,7 +577,38 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     : tonePack.tokensCss;
   const declaredToneVars = [
     ...new Set([...builtTokensCss.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]!)),
-  ].sort();
+  ].sort((a, b) => a.localeCompare(b));
+
+  // 6a. Build pure headless (no-HUD) inspector core IIFE for offline CDP injection in `tone.mjs verify`
+  const inspectorCoreBuild = esbuild.buildSync({
+    stdin: {
+      contents: `
+        import { inspectToneDocument } from "./packages/vanilla/src/inspector.ts";
+        globalThis.__toneVerifyInspect = (opts) => {
+          const report = inspectToneDocument(opts);
+          return {
+            ...report,
+            issues: report.issues.map(({ element: _el, ...rest }) => rest),
+          };
+        };
+      `,
+      resolveDir: rootDir,
+      loader: "ts",
+    },
+    bundle: true,
+    minify: true,
+    format: "iife",
+    platform: "browser",
+    target: ["es2020"],
+    write: false,
+  });
+  const inspectorCoreCode = inspectorCoreBuild.outputFiles[0]?.text ?? "";
+
+  // 6b. Read offline single-file comparator template for `tone.mjs compare`
+  const compareTemplatePath = join(rootDir, "scripts/skill-cli/compare-template.html");
+  const compareTemplateHtml = existsSync(compareTemplatePath)
+    ? readFileSync(compareTemplatePath, "utf-8")
+    : "";
 
   const skillCliEntry = join(rootDir, "scripts/skill-cli/entry.ts");
   const builtCli = esbuild.buildSync({
@@ -597,12 +629,16 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
       __TONE_ORIGIN__: JSON.stringify(origin),
       __TONE_BUILD_HASH__: JSON.stringify(contentHash),
       __TONE_DECLARED_VARS__: JSON.stringify(declaredToneVars),
+      __TONE_INSPECTOR_CORE__: JSON.stringify(inspectorCoreCode),
+      __TONE_COMPARE_TEMPLATE__: JSON.stringify(compareTemplateHtml),
     },
   });
   const toneMjsCode = builtCli.outputFiles[0]?.text ?? "";
 
   const bootstrapSkillMd = renderBootstrapSkillMd(origin, contentHash);
   const installSh = renderInstallScript(origin, contentHash);
+  const skillSha256 = createHash("sha256").update(bootstrapSkillMd, "utf8").digest("hex");
+  const cliSha256 = createHash("sha256").update(toneMjsCode, "utf8").digest("hex");
   const wellKnownIndex = {
     schemaVersion: 1,
     version: TONE_UI_VERSION,
@@ -617,6 +653,10 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
         version: TONE_UI_VERSION,
         contentHash,
         files: ["SKILL.md", "scripts/tone.mjs"],
+        checksums: {
+          "SKILL.md": skillSha256,
+          "scripts/tone.mjs": cliSha256,
+        },
       },
     ],
   };

@@ -282,7 +282,7 @@ function collectSourceFilesRecursive(dir: string, skipDirNames: ReadonlySet<stri
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectSourceFilesRecursive(full, skipDirNames));
-    } else if (entry.isFile() && /\.(?:tsx?|mts|cts|css|vue)$/.test(entry.name)) {
+    } else if (entry.isFile() && /\.(?:tsx?|mts|cts|css|vue|html)$/.test(entry.name)) {
       results.push(full);
     }
   }
@@ -298,7 +298,7 @@ function computeGeneratorHash(): string {
     join(ROOT, "scripts/build-progressive-docs.ts"),
     join(ROOT, "scripts/build-static-site-assets.ts"),
     join(ROOT, "scripts/site-meta.ts"),
-    join(ROOT, "scripts/skill-cli/entry.ts"),
+    ...collectSourceFilesRecursive(join(ROOT, "scripts/skill-cli"), new Set(["__tests__"])),
     join(ROOT, "scripts/tone-bundler.ts"),
     join(ROOT, "apps/web/src/components/docs/catalog-index.ts"),
     ...collectSourceFilesRecursive(join(ROOT, "apps/web/src/components/docs/catalog"), new Set()),

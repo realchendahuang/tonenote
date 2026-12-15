@@ -11,12 +11,11 @@
  * ========================================================================== */
 
 import { createHash } from "node:crypto";
-import { chmod, mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
+import { chmod, readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import {
   analyzeProjectAlignment,
   applyToneCodemod,
@@ -32,6 +31,20 @@ import {
   type ToneCanvasId,
   type ToneCodemodReplacement,
 } from "../../packages/core/src/index.ts";
+import { buildComparePage } from "./compare-builder.ts";
+import { checkHtmlInlineScripts } from "./inline-js-check.ts";
+import { runCheckUpdate } from "./update-check.ts";
+import { runVerify, type VerifyEngineChoice } from "./verify.ts";
+import {
+  atomicWriteFile,
+  ensureToneWorkdirForPath,
+  findClosestChoice,
+  isDirectExecution,
+  pathExists,
+  readTextIfExists,
+  realpathOrResolve,
+  resolveCacheDir,
+} from "./workspace.ts";
 
 declare const __TONE_ORIGIN__: string;
 declare const __TONE_BUILD_HASH__: string;
@@ -71,7 +84,7 @@ const STATIC_THEME_PRESETS = new Set([
   "crimson",
 ]);
 
-const SCRIPT_PATH = fileURLToPath(import.meta.url);
+const SCRIPT_PATH = realpathOrResolve(fileURLToPath(import.meta.url));
 const SKILL_DIR = path.resolve(path.dirname(SCRIPT_PATH), "..");
 
 interface CacheEntry {
@@ -97,6 +110,9 @@ interface CliFlags {
   raw: boolean;
   offline: boolean;
   noSelfUpdate: boolean;
+  selfUpdate: boolean;
+  update: boolean;
+  force: boolean;
   check: boolean;
   script: boolean;
   writePlan: boolean;
@@ -105,6 +121,12 @@ interface CliFlags {
   receipt: boolean;
   gate: boolean;
   gitHook: boolean;
+  full: boolean;
+  reviewPack: boolean;
+  sheet: boolean;
+  mask: boolean;
+  strict: boolean;
+  dryRun: boolean;
   origin: string;
   target: string;
   layer: string;
@@ -113,18 +135,27 @@ interface CliFlags {
   font: string;
   pm: string;
   out: string;
+  root: string;
+  modes: string;
+  size: string;
+  compare: string;
+  selector: string;
+  mark: string;
+  engine: string;
+  baseline: string;
+  themes: string;
+  mode: string;
+  project: string;
+  brief: string;
+  round: string;
+  lang: string;
+  steps: string[];
+  zoom?: number;
+  fontWaitMs?: number;
+  waitMs?: number;
+  concurrency?: number;
+  timeoutScale?: number;
   limit: number;
-}
-
-function resolveCacheDir(): string {
-  if (process.env.TONE_UI_CACHE_DIR && process.env.TONE_UI_CACHE_DIR.trim()) {
-    return path.resolve(process.env.TONE_UI_CACHE_DIR.trim());
-  }
-  const base =
-    process.env.XDG_CACHE_HOME && process.env.XDG_CACHE_HOME.trim()
-      ? process.env.XDG_CACHE_HOME.trim()
-      : path.join(os.homedir(), ".cache");
-  return path.join(base, "tone-ui");
 }
 
 function normalizeOrigin(raw: string): string {
@@ -134,21 +165,6 @@ function normalizeOrigin(raw: string): string {
     throw new Error(`Unsupported origin protocol: ${parsed.protocol}`);
   }
   return parsed.origin;
-}
-
-async function atomicWriteFile(filePath: string, content: string): Promise<void> {
-  await mkdir(path.dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
-  await writeFile(tmpPath, content, "utf8");
-  await rename(tmpPath, filePath);
-}
-
-async function readTextIfExists(filePath: string): Promise<string | null> {
-  try {
-    return await readFile(filePath, "utf8");
-  } catch {
-    return null;
-  }
 }
 
 async function loadState(cacheDir: string): Promise<CacheState> {
@@ -253,6 +269,14 @@ async function fetchWithEtag(opts: {
   }
 }
 
+function parseOptionalNumber(raw: string, flagName: string): number {
+  const value = Number(raw);
+  if (!Number.isFinite(value)) {
+    throw new Error(`Invalid numeric value "${raw}" for ${flagName}`);
+  }
+  return value;
+}
+
 function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
   const positional: string[] = [];
   const flags: CliFlags = {
@@ -262,6 +286,9 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     raw: false,
     offline: false,
     noSelfUpdate: false,
+    selfUpdate: false,
+    update: false,
+    force: false,
     check: false,
     script: false,
     writePlan: false,
@@ -270,6 +297,12 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     receipt: false,
     gate: false,
     gitHook: false,
+    full: false,
+    reviewPack: false,
+    sheet: false,
+    mask: false,
+    strict: false,
+    dryRun: false,
     origin: "",
     target: "agents",
     layer: "",
@@ -278,17 +311,42 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     font: "",
     pm: "pnpm",
     out: "",
+    root: "",
+    modes: "",
+    size: "",
+    compare: "",
+    selector: "",
+    mark: "",
+    engine: "",
+    baseline: "",
+    themes: "",
+    mode: "",
+    project: "",
+    brief: "",
+    round: "",
+    lang: "",
+    steps: [],
     limit: 20,
   };
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
+    const takeValue = (name: string): string => {
+      if (i + 1 >= argv.length) {
+        throw new Error(`Missing value for ${name}`);
+      }
+      return argv[++i]!;
+    };
+
     if (arg === "--cjk") flags.cjk = true;
     else if (arg === "--quiet" || arg === "-q") flags.quiet = true;
     else if (arg === "--json") flags.json = true;
     else if (arg === "--raw") flags.raw = true;
     else if (arg === "--offline") flags.offline = true;
     else if (arg === "--no-self-update") flags.noSelfUpdate = true;
+    else if (arg === "--self-update") flags.selfUpdate = true;
+    else if (arg === "--update") flags.update = true;
+    else if (arg === "--force" || arg === "-f") flags.force = true;
     else if (arg === "--check") flags.check = true;
     else if (arg === "--script") flags.script = true;
     else if (arg === "--write-plan") flags.writePlan = true;
@@ -297,23 +355,81 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     else if (arg === "--receipt") flags.receipt = true;
     else if (arg === "--gate") flags.gate = true;
     else if (arg === "--git-hook") flags.gitHook = true;
-    else if (arg === "--origin" && argv[i + 1]) flags.origin = argv[++i]!;
+    else if (arg === "--full") flags.full = true;
+    else if (arg === "--review-pack") flags.reviewPack = true;
+    else if (arg === "--sheet") flags.sheet = true;
+    else if (arg === "--mask") flags.mask = true;
+    else if (arg === "--strict") flags.strict = true;
+    else if (arg === "--dry-run") flags.dryRun = true;
+    else if (arg === "--origin") flags.origin = takeValue("--origin");
     else if (arg.startsWith("--origin=")) flags.origin = arg.slice("--origin=".length);
-    else if (arg === "--target" && argv[i + 1]) flags.target = argv[++i]!;
+    else if (arg === "--target") flags.target = takeValue("--target");
     else if (arg.startsWith("--target=")) flags.target = arg.slice("--target=".length);
-    else if (arg === "--layer" && argv[i + 1]) flags.layer = argv[++i]!;
+    else if (arg === "--layer") flags.layer = takeValue("--layer");
     else if (arg.startsWith("--layer=")) flags.layer = arg.slice("--layer=".length);
-    else if (arg === "--accent" && argv[i + 1]) flags.accent = argv[++i]!;
+    else if (arg === "--accent") flags.accent = takeValue("--accent");
     else if (arg.startsWith("--accent=")) flags.accent = arg.slice("--accent=".length);
-    else if (arg === "--canvas" && argv[i + 1]) flags.canvas = argv[++i]!;
+    else if (arg === "--canvas") flags.canvas = takeValue("--canvas");
     else if (arg.startsWith("--canvas=")) flags.canvas = arg.slice("--canvas=".length);
-    else if (arg === "--font" && argv[i + 1]) flags.font = argv[++i]!;
+    else if (arg === "--font") flags.font = takeValue("--font");
     else if (arg.startsWith("--font=")) flags.font = arg.slice("--font=".length);
-    else if (arg === "--pm" && argv[i + 1]) flags.pm = argv[++i]!;
+    else if (arg === "--pm") flags.pm = takeValue("--pm");
     else if (arg.startsWith("--pm=")) flags.pm = arg.slice("--pm=".length);
-    else if (arg === "--out" && argv[i + 1]) flags.out = argv[++i]!;
+    else if (arg === "--out" || arg === "-o") flags.out = takeValue(arg);
     else if (arg.startsWith("--out=")) flags.out = arg.slice("--out=".length);
-    else if (arg === "--limit" && argv[i + 1]) flags.limit = Number(argv[++i]) || 20;
+    else if (arg === "--root") flags.root = takeValue("--root");
+    else if (arg.startsWith("--root=")) flags.root = arg.slice("--root=".length);
+    else if (arg === "--modes") flags.modes = takeValue("--modes");
+    else if (arg.startsWith("--modes=")) flags.modes = arg.slice("--modes=".length);
+    else if (arg === "--size") flags.size = takeValue("--size");
+    else if (arg.startsWith("--size=")) flags.size = arg.slice("--size=".length);
+    else if (arg === "--compare") flags.compare = takeValue("--compare");
+    else if (arg.startsWith("--compare=")) flags.compare = arg.slice("--compare=".length);
+    else if (arg === "--selector") flags.selector = takeValue("--selector");
+    else if (arg.startsWith("--selector=")) flags.selector = arg.slice("--selector=".length);
+    else if (arg === "--mark") flags.mark = takeValue("--mark");
+    else if (arg.startsWith("--mark=")) flags.mark = arg.slice("--mark=".length);
+    else if (arg === "--engine") flags.engine = takeValue("--engine");
+    else if (arg.startsWith("--engine=")) flags.engine = arg.slice("--engine=".length);
+    else if (arg === "--steps") flags.steps.push(takeValue("--steps"));
+    else if (arg.startsWith("--steps=")) flags.steps.push(arg.slice("--steps=".length));
+    else if (arg === "--zoom") flags.zoom = parseOptionalNumber(takeValue("--zoom"), "--zoom");
+    else if (arg.startsWith("--zoom=")) {
+      flags.zoom = parseOptionalNumber(arg.slice("--zoom=".length), "--zoom");
+    } else if (arg === "--font-wait") {
+      flags.fontWaitMs = parseOptionalNumber(takeValue("--font-wait"), "--font-wait");
+    } else if (arg.startsWith("--font-wait=")) {
+      flags.fontWaitMs = parseOptionalNumber(arg.slice("--font-wait=".length), "--font-wait");
+    } else if (arg === "--wait") {
+      flags.waitMs = parseOptionalNumber(takeValue("--wait"), "--wait");
+    } else if (arg.startsWith("--wait=")) {
+      flags.waitMs = parseOptionalNumber(arg.slice("--wait=".length), "--wait");
+    } else if (arg === "--concurrency") {
+      flags.concurrency = parseOptionalNumber(takeValue("--concurrency"), "--concurrency");
+    } else if (arg.startsWith("--concurrency=")) {
+      flags.concurrency = parseOptionalNumber(arg.slice("--concurrency=".length), "--concurrency");
+    } else if (arg === "--timeout-scale") {
+      flags.timeoutScale = parseOptionalNumber(takeValue("--timeout-scale"), "--timeout-scale");
+    } else if (arg.startsWith("--timeout-scale=")) {
+      flags.timeoutScale = parseOptionalNumber(
+        arg.slice("--timeout-scale=".length),
+        "--timeout-scale"
+      );
+    } else if (arg === "--baseline") flags.baseline = takeValue("--baseline");
+    else if (arg.startsWith("--baseline=")) flags.baseline = arg.slice("--baseline=".length);
+    else if (arg === "--themes") flags.themes = takeValue("--themes");
+    else if (arg.startsWith("--themes=")) flags.themes = arg.slice("--themes=".length);
+    else if (arg === "--mode") flags.mode = takeValue("--mode");
+    else if (arg.startsWith("--mode=")) flags.mode = arg.slice("--mode=".length);
+    else if (arg === "--project") flags.project = takeValue("--project");
+    else if (arg.startsWith("--project=")) flags.project = arg.slice("--project=".length);
+    else if (arg === "--brief") flags.brief = takeValue("--brief");
+    else if (arg.startsWith("--brief=")) flags.brief = arg.slice("--brief=".length);
+    else if (arg === "--round") flags.round = takeValue("--round");
+    else if (arg.startsWith("--round=")) flags.round = arg.slice("--round=".length);
+    else if (arg === "--lang") flags.lang = takeValue("--lang");
+    else if (arg.startsWith("--lang=")) flags.lang = arg.slice("--lang=".length);
+    else if (arg === "--limit") flags.limit = Number(takeValue("--limit")) || 20;
     else if (arg.startsWith("--limit=")) flags.limit = Number(arg.slice("--limit=".length)) || 20;
     else positional.push(arg);
   }
@@ -359,34 +475,27 @@ async function cmdSync(flags: CliFlags): Promise<number> {
     });
   }
 
+  // Read-only by default: never silently overwrite local SKILL.md or tone.mjs.
+  // Self-updating requires explicit `--self-update` (which enforces SHA-256 + `node --check`).
   const selfUpdated: string[] = [];
-  if (!flags.noSelfUpdate) {
-    const bootstrapTargets = [
-      {
-        key: "bootstrap-skill",
-        url: `${origin}/.well-known/skills/tone-ui/SKILL.md`,
-        target: path.join(SKILL_DIR, "SKILL.md"),
-      },
-      {
-        key: "bootstrap-script",
-        url: `${origin}/.well-known/skills/tone-ui/scripts/tone.mjs`,
-        target: SCRIPT_PATH,
-      },
-    ];
-    for (const item of bootstrapTargets) {
-      try {
-        const res = await fetchWithEtag({
-          url: item.url,
-          cacheFile: item.target,
-          state,
-          key: item.key,
-        });
-        if (res.status === "updated") {
-          selfUpdated.push(path.basename(item.target));
-        }
-      } catch {
-        // Non-fatal: keep existing local bootstrap files if offline or read-only.
-      }
+  if (flags.selfUpdate && !flags.noSelfUpdate) {
+    const updateRes = await runCheckUpdate({
+      origin,
+      explicitOrigin: Boolean(flags.origin),
+      currentVersion: TONE_UI_VERSION,
+      currentHash: BUILD_HASH,
+      skillDir: SKILL_DIR,
+      scriptPath: SCRIPT_PATH,
+      cacheDir,
+      update: true,
+      force: true,
+      json: flags.json,
+    });
+    if (updateRes.exitCode !== 0) {
+      throw new Error(updateRes.message || "Self-update verification failed.");
+    }
+    if (updateRes.updatedFiles && updateRes.updatedFiles.length > 0) {
+      selfUpdated.push(...updateRes.updatedFiles);
     }
   }
 
@@ -430,6 +539,10 @@ async function cmdSync(flags: CliFlags): Promise<number> {
   }
   await saveState(cacheDir, state);
 
+  const updateAvailable = Boolean(
+    manifestSummary.hash && BUILD_HASH !== "dev" && manifestSummary.hash !== BUILD_HASH
+  );
+
   const summary = {
     origin,
     cacheDir,
@@ -437,6 +550,7 @@ async function cmdSync(flags: CliFlags): Promise<number> {
     contentHash: state.contentHash,
     changed: Boolean(previousHash && state.contentHash && previousHash !== state.contentHash),
     offline: startRes.offline || indexRes.offline,
+    updateAvailable,
     statuses: {
       start: startRes.status,
       slugIndex: indexRes.status,
@@ -465,11 +579,42 @@ async function cmdSync(flags: CliFlags): Promise<number> {
   process.stdout.write(
     `[tone-ui] Items: ${manifestSummary.items} · Exports: ${manifestSummary.components} · Offline Audit Rules: ${TONE_AUDIT_RULES_CATALOG.length} · Cache: ${cacheDir}${selfUpdated.length ? ` · Self-updated: ${selfUpdated.join(", ")}` : ""}\n`
   );
+  if (updateAvailable && selfUpdated.length === 0) {
+    process.stdout.write(
+      `[tone-ui] Skill update available (${BUILD_HASH} -> ${manifestSummary.hash}). Review & verify with: node ${SCRIPT_PATH} check-update --update\n`
+    );
+  }
 
   if (!flags.quiet) {
     process.stdout.write(`\n${startRes.text.trimEnd()}\n`);
   }
   return 0;
+}
+
+async function cmdCheckUpdate(flags: CliFlags): Promise<number> {
+  const origin = normalizeOrigin(flags.origin);
+  const res = await runCheckUpdate({
+    origin,
+    explicitOrigin: Boolean(flags.origin),
+    currentVersion: TONE_UI_VERSION,
+    currentHash: BUILD_HASH,
+    skillDir: SKILL_DIR,
+    scriptPath: SCRIPT_PATH,
+    update: flags.update,
+    force: flags.force,
+    json: flags.json,
+  });
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+    return res.exitCode;
+  }
+
+  if (res.message) {
+    const stream = res.exitCode !== 0 ? process.stderr : process.stdout;
+    stream.write(`${res.message}\n`);
+  }
+  return res.exitCode;
 }
 
 interface ManifestDoc {
@@ -1098,6 +1243,10 @@ async function cmdScan(positional: string[], flags: CliFlags): Promise<number> {
   if (flags.writePlan) {
     const defaultPlanPath = path.join(baseDir, ".tone", "alignment.json");
     const targetPlanPath = flags.out ? path.resolve(process.cwd(), flags.out) : defaultPlanPath;
+    const workdirStatus = await ensureToneWorkdirForPath(targetPlanPath);
+    if (workdirStatus?.warning) {
+      process.stderr.write(`[tone-ui] ${workdirStatus.warning}\n`);
+    }
     const planPayload = {
       schemaVersion: 1,
       generatedAt: new Date().toISOString(),
@@ -1295,6 +1444,27 @@ async function cmdFix(positional: string[], flags: CliFlags): Promise<number> {
   return 0;
 }
 
+function extractLineSnippet(content: string, line: number): string | undefined {
+  const lines = content.split(/\r?\n/);
+  const raw = lines[line - 1]?.trim();
+  if (!raw) return undefined;
+  return raw.length > 120 ? `${raw.slice(0, 117)}...` : raw;
+}
+
+function checkHtmlInlineScriptViolations(content: string, filePath: string) {
+  if (!filePath.toLowerCase().endsWith(".html")) return [];
+  const { errors } = checkHtmlInlineScripts(content, filePath);
+  return errors.map((err) => ({
+    ruleId: "TONE-HTML-SCRIPT-SYNTAX",
+    level: "MUST" as const,
+    pattern: `inline-script:${err.kind}`,
+    message: `Inline <script> syntax error: ${err.message}`,
+    line: err.line,
+    snippet: extractLineSnippet(content, err.line),
+    matches: [err.kind],
+  }));
+}
+
 async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> {
   const targets = positional.length > 0 ? positional : ["."];
   const files = await collectAuditFiles(targets);
@@ -1314,6 +1484,24 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
       declaredVars: DECLARED_TONE_VARS.size > 0 ? DECLARED_TONE_VARS : undefined,
       foundationContextFiles,
     });
+    const inputByPath = new Map(inputs.map((item) => [item.path, item.content]));
+    let extraMustCount = 0;
+    for (const fileResult of alignment.files) {
+      const htmlContent = inputByPath.get(fileResult.path);
+      if (htmlContent === undefined) continue;
+      const scriptViolations = checkHtmlInlineScriptViolations(htmlContent, fileResult.path);
+      if (scriptViolations.length > 0) {
+        fileResult.violations.push(...scriptViolations);
+        fileResult.mustCount += scriptViolations.length;
+        fileResult.score = Math.max(0, fileResult.score - scriptViolations.length * 10);
+        extraMustCount += scriptViolations.length;
+      }
+    }
+    if (extraMustCount > 0) {
+      alignment.totalMust += extraMustCount;
+      alignment.passed = false;
+    }
+
     const fingerprintSha256 = computeFilesSha256(inputs);
     const receipt = flags.receipt ? buildAlignmentReceipt(alignment, fingerprintSha256) : undefined;
     const findings = alignment.files.filter((f) => f.violations.length > 0 || f.zeroMigration);
@@ -1398,7 +1586,20 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
       code: isCss ? undefined : content,
       declaredVars: DECLARED_TONE_VARS.size > 0 ? DECLARED_TONE_VARS : undefined,
     });
-    results.push({ path: rel, ...res });
+    const scriptViolations = checkHtmlInlineScriptViolations(content, rel);
+    if (scriptViolations.length > 0) {
+      const violations = [...res.violations, ...scriptViolations];
+      const mustCount = res.mustCount + scriptViolations.length;
+      results.push({
+        path: rel,
+        ...res,
+        violations,
+        mustCount,
+        passed: mustCount === 0,
+      });
+    } else {
+      results.push({ path: rel, ...res });
+    }
   }
 
   const totalMust = results.reduce((sum, r) => sum + r.mustCount, 0);
@@ -1551,26 +1752,140 @@ async function upsertManagedBlock(
   return "appended";
 }
 
+const INIT_HOST_TARGETS = [
+  "agents",
+  "claude",
+  "cursor",
+  "codex",
+  "antigravity",
+  "windsurf",
+  "cline",
+  "roo",
+  "opencode",
+  "auto",
+  "all",
+] as const;
+
+type InitRuleDestination = "agents" | "cursor" | "claude" | "windsurf";
+
+async function detectAutoInitDestinations(projectRoot: string): Promise<InitRuleDestination[]> {
+  const detected = new Set<InitRuleDestination>();
+  const home = os.homedir();
+
+  const checks: Array<{ dest: InitRuleDestination; paths: string[] }> = [
+    {
+      dest: "cursor",
+      paths: [path.join(projectRoot, ".cursor"), path.join(home, ".cursor")],
+    },
+    {
+      dest: "claude",
+      paths: [
+        path.join(projectRoot, ".claude"),
+        path.join(projectRoot, "CLAUDE.md"),
+        path.join(home, ".claude"),
+      ],
+    },
+    {
+      dest: "windsurf",
+      paths: [path.join(projectRoot, ".windsurf"), path.join(home, ".codeium", "windsurf")],
+    },
+    {
+      dest: "agents",
+      paths: [
+        path.join(projectRoot, "AGENTS.md"),
+        path.join(projectRoot, ".agents"),
+        path.join(projectRoot, ".codex"),
+        path.join(projectRoot, ".cline"),
+        path.join(projectRoot, ".roo"),
+        path.join(projectRoot, ".opencode"),
+        path.join(home, ".agents"),
+        path.join(home, ".codex"),
+        path.join(home, ".gemini", "antigravity"),
+      ],
+    },
+  ];
+
+  for (const item of checks) {
+    for (const candidate of item.paths) {
+      if (await pathExists(candidate)) {
+        detected.add(item.dest);
+        break;
+      }
+    }
+  }
+
+  if (detected.size === 0) {
+    detected.add("agents");
+  }
+  const order: InitRuleDestination[] = ["agents", "cursor", "claude", "windsurf"];
+  return order.filter((d) => detected.has(d));
+}
+
+async function resolveInitDestinations(
+  rawTarget: string,
+  projectRoot: string
+): Promise<InitRuleDestination[]> {
+  const tokens = rawTarget
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) {
+    return ["agents"];
+  }
+
+  const allowed = new Set<string>(INIT_HOST_TARGETS);
+  const destinations = new Set<InitRuleDestination>();
+
+  for (const token of tokens) {
+    if (!allowed.has(token)) {
+      const suggestion = findClosestChoice(token, INIT_HOST_TARGETS);
+      const hint = suggestion ? ` Did you mean "${suggestion}"?` : "";
+      throw new Error(
+        `Unsupported --target "${token}".${hint} Valid: ${INIT_HOST_TARGETS.join(", ")}`
+      );
+    }
+    if (token === "all") {
+      destinations.add("agents");
+      destinations.add("cursor");
+      destinations.add("claude");
+      destinations.add("windsurf");
+    } else if (token === "auto") {
+      for (const d of await detectAutoInitDestinations(projectRoot)) {
+        destinations.add(d);
+      }
+    } else if (token === "cursor") {
+      destinations.add("cursor");
+    } else if (token === "claude") {
+      destinations.add("claude");
+    } else if (token === "windsurf") {
+      destinations.add("windsurf");
+    } else {
+      // agents, codex, antigravity, cline, roo, opencode -> standardized AGENTS.md
+      destinations.add("agents");
+    }
+  }
+
+  const order: InitRuleDestination[] = ["agents", "cursor", "claude", "windsurf"];
+  return order.filter((d) => destinations.has(d));
+}
+
 async function cmdInit(positional: string[], flags: CliFlags): Promise<number> {
   const origin = normalizeOrigin(flags.origin);
   const projectRoot = path.resolve(process.cwd(), positional[0] || ".");
   const target = (flags.target || "agents").trim().toLowerCase();
-  const allowedTargets = new Set(["agents", "cursor", "claude", "all"]);
-  if (!allowedTargets.has(target)) {
-    throw new Error(`Unsupported --target "${target}". Valid: agents, cursor, claude, all`);
-  }
+  const destinations = await resolveInitDestinations(target, projectRoot);
 
   const scriptRef = "~/.agents/skills/tone-ui/scripts/tone.mjs";
   const block = buildProjectGuardrailBlock(origin, scriptRef);
   const actions: Array<{ file: string; status: string }> = [];
 
-  if (target === "agents" || target === "all") {
+  if (destinations.includes("agents")) {
     const dest = path.join(projectRoot, "AGENTS.md");
     const status = await upsertManagedBlock(dest, block);
     actions.push({ file: path.relative(process.cwd(), dest) || "AGENTS.md", status });
   }
 
-  if (target === "cursor" || target === "all") {
+  if (destinations.includes("cursor")) {
     const dest = path.join(projectRoot, ".cursor", "rules", "tone-ui.mdc");
     const frontmatter = [
       "---",
@@ -1586,11 +1901,20 @@ async function cmdInit(positional: string[], flags: CliFlags): Promise<number> {
     });
   }
 
-  if (target === "claude" || target === "all") {
+  if (destinations.includes("claude")) {
     const dest = path.join(projectRoot, ".claude", "rules", "tone-ui.md");
     const status = await upsertManagedBlock(dest, block);
     actions.push({
       file: path.relative(process.cwd(), dest) || ".claude/rules/tone-ui.md",
+      status,
+    });
+  }
+
+  if (destinations.includes("windsurf")) {
+    const dest = path.join(projectRoot, ".windsurf", "rules", "tone-ui.md");
+    const status = await upsertManagedBlock(dest, block);
+    actions.push({
+      file: path.relative(process.cwd(), dest) || ".windsurf/rules/tone-ui.md",
       status,
     });
   }
@@ -1661,346 +1985,165 @@ async function cmdInit(positional: string[], flags: CliFlags): Promise<number> {
   return 0;
 }
 
-interface PlaywrightPageLike {
-  goto(url: string, opts?: { waitUntil?: string; timeout?: number }): Promise<unknown>;
-  evaluate<T, A = void>(fn: (arg: A) => T | Promise<T>, arg?: A): Promise<T>;
-  screenshot(opts: { path: string; fullPage?: boolean }): Promise<unknown>;
-}
-
-interface PlaywrightContextLike {
-  newPage(): Promise<PlaywrightPageLike>;
-  close(): Promise<void>;
-}
-
-interface PlaywrightBrowserLike {
-  newContext(opts: {
-    viewport: { width: number; height: number };
-    colorScheme: "light" | "dark";
-  }): Promise<PlaywrightContextLike>;
-  close(): Promise<void>;
-}
-
-interface PlaywrightModuleLike {
-  chromium: {
-    launch(opts?: { headless?: boolean }): Promise<PlaywrightBrowserLike>;
-  };
-}
-
-async function tryLoadPlaywright(): Promise<PlaywrightModuleLike | null> {
-  if (process.env.TONE_CLI_DISABLE_PLAYWRIGHT === "1") {
-    return null;
-  }
-  const candidates = ["playwright", "playwright-core", "@playwright/test"];
-  const cwdPkg = path.join(process.cwd(), "package.json");
-
-  for (const pkgName of candidates) {
-    try {
-      const req = createRequire(cwdPkg);
-      const resolved = req.resolve(pkgName);
-      const fileUrl: string = pathToFileURL(resolved).href;
-      const mod = (await import(fileUrl)) as Record<string, unknown>;
-      const pw = (mod.default as Record<string, unknown> | undefined) ?? mod;
-      if (
-        pw &&
-        typeof (pw as { chromium?: { launch?: unknown } }).chromium?.launch === "function"
-      ) {
-        return pw as unknown as PlaywrightModuleLike;
-      }
-    } catch {
-      // Try default ESM resolution below
-    }
-    try {
-      const runtimeSpec: string = pkgName;
-      const mod = (await import(runtimeSpec)) as Record<string, unknown>;
-      const pw = (mod.default as Record<string, unknown> | undefined) ?? mod;
-      if (
-        pw &&
-        typeof (pw as { chromium?: { launch?: unknown } }).chromium?.launch === "function"
-      ) {
-        return pw as unknown as PlaywrightModuleLike;
-      }
-    } catch {
-      // Optional dependency not installed
-    }
-  }
-  return null;
-}
-
-interface VerifyViewportCheck {
-  name: string;
-  mode: "light" | "dark";
-  viewport: { width: number; height: number };
-  screenshot: string;
-  passed: boolean;
-  toneBg: string;
-  toneBgSurface: string;
-  toneBgElevated: string;
-  toneInk: string;
-  fontFamily: string;
-  hasSerifFallback: boolean;
-  contrastRatio: number | null;
-  contrastPassed: boolean;
-  darkElevationPassed: boolean;
-  horizontalOverflowPx: number;
-  overflowPassed: boolean;
-  issues: string[];
-}
-
 async function cmdVerify(positional: string[], flags: CliFlags): Promise<number> {
-  const rawUrl = positional[0]?.trim();
-  if (!rawUrl) {
-    throw new Error("Usage: tone.mjs verify <url> [--out .tone/verify] [--json]");
+  const target = positional[0]?.trim();
+  if (!target) {
+    throw new Error(
+      "Usage: tone.mjs verify <url-or-local-html-or-dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--engine auto|cdp|playwright] [--json]"
+    );
   }
-  const parsedUrl = new URL(rawUrl);
-  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-    throw new Error(`Unsupported URL protocol "${parsedUrl.protocol}". Use http:// or https://.`);
+
+  const rawEngine = (flags.engine || "auto").trim().toLowerCase();
+  if (rawEngine !== "auto" && rawEngine !== "cdp" && rawEngine !== "playwright") {
+    const suggestion = findClosestChoice(rawEngine, ["auto", "cdp", "playwright"]);
+    throw new Error(
+      `Unsupported --engine "${rawEngine}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: auto, cdp, playwright`
+    );
   }
 
   const origin = normalizeOrigin(flags.origin);
-  const inspectorUrl = `${origin}/packs/tone/tone-inspector.js`;
-  const consoleSnippet = `(() => { const s = document.createElement("script"); s.src = "${inspectorUrl}"; document.head.appendChild(s); })();`;
-
-  const playwright = await tryLoadPlaywright();
-  if (!playwright) {
-    const fallbackPayload = {
-      status: "playwright-unavailable",
-      url: parsedUrl.href,
-      inspectorUrl,
-      consoleSnippet,
-      message:
-        "Local Playwright is not installed. Run the 1-line Tone UI browser inspector in DevTools Console on the target page (zero Node/Playwright required).",
-    };
-    if (flags.json) {
-      process.stdout.write(`${JSON.stringify(fallbackPayload, null, 2)}\n`);
-      return 0;
-    }
-    process.stdout.write(
-      [
-        "[tone-ui verify] Local Playwright not found — falling back to zero-dependency Browser Inspector.",
-        `  Target URL: ${parsedUrl.href}`,
-        "  Paste this 1-line snippet in your browser DevTools Console:",
-        "",
-        `  ${consoleSnippet}`,
-        "",
-      ].join("\n")
-    );
-    return 0;
-  }
-
-  const outDir = path.resolve(process.cwd(), flags.out || ".tone/verify");
-  await mkdir(outDir, { recursive: true });
-
-  const matrix: Array<{
-    name: string;
-    mode: "light" | "dark";
-    viewport: { width: number; height: number };
-  }> = [
-    { name: "light-desktop", mode: "light", viewport: { width: 1440, height: 900 } },
-    { name: "light-mobile", mode: "light", viewport: { width: 390, height: 844 } },
-    { name: "dark-desktop", mode: "dark", viewport: { width: 1440, height: 900 } },
-    { name: "dark-mobile", mode: "dark", viewport: { width: 390, height: 844 } },
-  ];
-
-  const browser = await playwright.chromium.launch({ headless: true });
-  const checks: VerifyViewportCheck[] = [];
-
-  try {
-    for (const item of matrix) {
-      const context = await browser.newContext({
-        viewport: item.viewport,
-        colorScheme: item.mode,
-      });
-      try {
-        const page = await context.newPage();
-        try {
-          await page.goto(parsedUrl.href, { waitUntil: "networkidle", timeout: 25_000 });
-        } catch {
-          await page.goto(parsedUrl.href, { waitUntil: "load", timeout: 25_000 });
-        }
-
-        const metrics = await page.evaluate(async (modeArg: "light" | "dark") => {
-          const root = document.documentElement;
-          const isDark = modeArg === "dark";
-          root.classList.toggle("dark", isDark);
-          root.setAttribute("data-tone-mode", modeArg);
-
-          if (document.fonts && document.fonts.ready) {
-            try {
-              await document.fonts.ready;
-            } catch {
-              // Ignore font readiness timeout
-            }
-          }
-
-          // Allow style recalculation after theme switch
-          await new Promise<void>((r) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => r()))
-          );
-
-          const rootStyle = getComputedStyle(root);
-          const bodyStyle = getComputedStyle(document.body);
-          const toneBg = rootStyle.getPropertyValue("--tone-bg").trim();
-          const toneBgSurface = rootStyle.getPropertyValue("--tone-bg-surface").trim();
-          const toneBgElevated = rootStyle.getPropertyValue("--tone-bg-elevated").trim();
-          const toneInk = rootStyle.getPropertyValue("--tone-ink").trim();
-          const fontFamily = bodyStyle.fontFamily || rootStyle.fontFamily || "";
-
-          const probe = document.createElement("span");
-          probe.style.display = "none";
-          document.body.appendChild(probe);
-          const colorInputs = [
-            toneBg || bodyStyle.backgroundColor,
-            toneInk || bodyStyle.color,
-            toneBgSurface,
-            toneBgElevated,
-          ];
-          const luminances: Array<number | null> = [];
-          for (const cssColor of colorInputs) {
-            if (!cssColor) {
-              luminances.push(null);
-              continue;
-            }
-            probe.style.color = "";
-            probe.style.color = cssColor;
-            const computed = getComputedStyle(probe).color;
-            const m = /rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/.exec(
-              computed
-            );
-            if (!m) {
-              luminances.push(null);
-              continue;
-            }
-            const channels = [Number(m[1]), Number(m[2]), Number(m[3])].map((v) => {
-              const s = v / 255;
-              return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-            });
-            luminances.push(0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!);
-          }
-          probe.remove();
-
-          const [bgLum, inkLum, surfLum, elevLum] = luminances;
-
-          let contrastRatio: number | null = null;
-          if (bgLum !== null && bgLum !== undefined && inkLum !== null && inkLum !== undefined) {
-            const lighter = Math.max(bgLum, inkLum);
-            const darker = Math.min(bgLum, inkLum);
-            contrastRatio = Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100;
-          }
-
-          let darkElevationPassed = true;
-          if (
-            isDark &&
-            bgLum !== null &&
-            bgLum !== undefined &&
-            surfLum !== null &&
-            surfLum !== undefined
-          ) {
-            const effectiveElevLum = elevLum !== null && elevLum !== undefined ? elevLum : surfLum;
-            // Dark cards must never drop darker than canvas, and elevated must stay >= surface
-            darkElevationPassed = surfLum + 1e-4 >= bgLum && effectiveElevLum + 1e-4 >= surfLum;
-          }
-
-          const hasSerifFallback =
-            /\b(?:times new roman|times|georgia|simsun|songti|serif)\b/i.test(
-              fontFamily.split(",")[0] ?? ""
-            );
-          const horizontalOverflowPx = Math.max(
-            0,
-            Math.round(document.documentElement.scrollWidth - window.innerWidth)
-          );
-
-          return {
-            toneBg,
-            toneBgSurface,
-            toneBgElevated,
-            toneInk,
-            fontFamily,
-            hasSerifFallback,
-            contrastRatio,
-            darkElevationPassed,
-            horizontalOverflowPx,
-          };
-        }, item.mode);
-
-        const screenshotPath = path.join(outDir, `${item.name}.png`);
-        await page.screenshot({ path: screenshotPath, fullPage: true });
-
-        const issues: string[] = [];
-        if (!metrics.toneBg || !metrics.toneInk) {
-          issues.push("Missing computed --tone-bg or --tone-ink CSS custom properties");
-        }
-        if (metrics.hasSerifFallback) {
-          issues.push(`Primary font stack fell back to serif (${metrics.fontFamily})`);
-        }
-        const contrastPassed = metrics.contrastRatio !== null && metrics.contrastRatio >= 4.5;
-        if (!contrastPassed) {
-          issues.push(
-            `WCAG AA contrast failure between --tone-ink and --tone-bg (ratio=${metrics.contrastRatio ?? "unknown"})`
-          );
-        }
-        if (item.mode === "dark" && !metrics.darkElevationPassed) {
-          issues.push(
-            "Dark elevation ladder is not monotonic (--tone-bg <= --tone-bg-surface <= --tone-bg-elevated)"
-          );
-        }
-        const overflowPassed = metrics.horizontalOverflowPx <= 1;
-        if (!overflowPassed) {
-          issues.push(`Horizontal overflow detected (+${metrics.horizontalOverflowPx}px)`);
-        }
-
-        checks.push({
-          name: item.name,
-          mode: item.mode,
-          viewport: item.viewport,
-          screenshot: path.relative(process.cwd(), screenshotPath) || screenshotPath,
-          passed: issues.length === 0,
-          toneBg: metrics.toneBg,
-          toneBgSurface: metrics.toneBgSurface,
-          toneBgElevated: metrics.toneBgElevated,
-          toneInk: metrics.toneInk,
-          fontFamily: metrics.fontFamily,
-          hasSerifFallback: metrics.hasSerifFallback,
-          contrastRatio: metrics.contrastRatio,
-          contrastPassed,
-          darkElevationPassed: metrics.darkElevationPassed,
-          horizontalOverflowPx: metrics.horizontalOverflowPx,
-          overflowPassed,
-          issues,
-        });
-      } finally {
-        await context.close();
-      }
-    }
-  } finally {
-    await browser.close();
-  }
-
-  const passed = checks.every((c) => c.passed);
-  const report = {
-    status: "verified",
-    url: parsedUrl.href,
-    outDir: path.relative(process.cwd(), outDir) || outDir,
-    passed,
-    checks,
-  };
+  const { report, exitCode } = await runVerify({
+    target,
+    origin,
+    out: flags.out || undefined,
+    root: flags.root || undefined,
+    modes: flags.modes || undefined,
+    size: flags.size || undefined,
+    full: flags.full,
+    zoom: flags.zoom,
+    reviewPack: flags.reviewPack,
+    sheet: flags.sheet,
+    compare: flags.compare || undefined,
+    steps: flags.steps.length > 0 ? flags.steps : undefined,
+    selector: flags.selector || undefined,
+    mark: flags.mark || undefined,
+    mask: flags.mask,
+    fontWaitMs: flags.fontWaitMs,
+    waitMs: flags.waitMs,
+    concurrency: flags.concurrency,
+    timeoutScale: flags.timeoutScale,
+    engine: rawEngine as VerifyEngineChoice,
+    strict: flags.strict,
+    dryRun: flags.dryRun,
+    json: flags.json,
+  });
 
   if (flags.json) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-    return passed ? 0 : 1;
+    return exitCode;
+  }
+
+  if (report.status === "browser-unavailable") {
+    process.stdout.write(
+      [
+        `[tone-ui verify] ${report.message || "Local Chromium/Chrome and Playwright are unavailable."}`,
+        `  Target: ${report.url}`,
+        "  Paste this 1-line snippet in your browser DevTools Console:",
+        "",
+        `  ${report.consoleSnippet || ""}`,
+        "",
+      ].join("\n")
+    );
+    return exitCode;
+  }
+
+  if (report.status === "dry-run") {
+    process.stdout.write(
+      `[tone-ui verify] DRY-RUN · engine=${report.engine} · target=${report.url} · out=${report.outDir} · planned=${report.checks.length} shot(s)\n`
+    );
+    for (const c of report.checks) {
+      process.stdout.write(
+        `  - ${c.name} (${c.mode} · ${c.viewport.width}x${c.viewport.height}${c.full ? ":full" : ""}) -> ${c.screenshot}\n`
+      );
+    }
+    return exitCode;
   }
 
   process.stdout.write(
-    `[tone-ui verify] ${passed ? "PASS" : "FAIL"} · ${parsedUrl.href} · Screenshots -> ${report.outDir}\n`
+    `[tone-ui verify] ${report.passed ? "PASS" : "FAIL"} · engine=${report.engine} · ${report.url} · Out -> ${report.outDir}\n`
   );
-  for (const c of checks) {
+  if (report.notices && report.notices.length > 0) {
+    for (const notice of report.notices) {
+      process.stderr.write(`  [notice] ${notice}\n`);
+    }
+  }
+  for (const c of report.checks) {
+    const inspectorBit = c.inspector
+      ? ` · inspector=${c.inspector.score}/100 (${c.inspector.errorCount}E/${c.inspector.warningCount}W)`
+      : "";
+    const reviewBit = c.reviewPack ? ` · review=${c.reviewPack.file}` : "";
     process.stdout.write(
-      `  [${c.passed ? "PASS" : "FAIL"}] ${c.name} (${c.viewport.width}x${c.viewport.height}) · contrast=${c.contrastRatio ?? "?"}:1 · overflow=${c.horizontalOverflowPx}px · ${c.screenshot}\n`
+      `  [${c.passed ? "PASS" : "FAIL"}] ${c.name} (${c.viewport.width}x${c.viewport.height}${c.full ? ":full" : ""}) · contrast=${c.contrastRatio ?? "?"}:1 · overflow=${c.horizontalOverflowPx}px${inspectorBit} · ${c.screenshot}${reviewBit}\n`
     );
+    if (c.compare) {
+      process.stdout.write(`    [compare] ${c.compare.message} -> ${c.compare.file}\n`);
+    }
     for (const issue of c.issues) {
       process.stdout.write(`    - ${issue}\n`);
     }
   }
-  return passed ? 0 : 1;
+  if (report.sheet) {
+    process.stdout.write(
+      `  Sheet: ${report.sheet}${report.sheetReview ? ` (review: ${report.sheetReview.file})` : ""}\n`
+    );
+  }
+  return exitCode;
+}
+
+async function cmdCompare(positional: string[], flags: CliFlags): Promise<number> {
+  if (positional.length === 0) {
+    throw new Error(
+      "Usage: tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/index.html] [--force] [--json]"
+    );
+  }
+
+  let mode: "light" | "dark" | "both" | undefined;
+  if (flags.mode) {
+    const lower = flags.mode.trim().toLowerCase();
+    if (lower !== "light" && lower !== "dark" && lower !== "both") {
+      const suggestion = findClosestChoice(lower, ["light", "dark", "both"]);
+      throw new Error(
+        `Unsupported --mode "${flags.mode}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: light, dark, both`
+      );
+    }
+    mode = lower;
+  }
+
+  let lang: "zh" | "en" | undefined;
+  if (flags.lang) {
+    const lower = flags.lang.trim().toLowerCase();
+    if (lower !== "zh" && lower !== "en") {
+      throw new Error(`Unsupported --lang "${flags.lang}". Valid: zh, en`);
+    }
+    lang = lower;
+  }
+
+  const result = await buildComparePage({
+    inputs: positional,
+    output: flags.out || undefined,
+    baseline: flags.baseline || undefined,
+    themes: flags.themes || undefined,
+    canvas: flags.canvas || undefined,
+    mode,
+    project: flags.project || undefined,
+    brief: flags.brief || undefined,
+    round: flags.round || undefined,
+    lang,
+    force: flags.force,
+  });
+
+  if (flags.json) {
+    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    return 0;
+  }
+
+  process.stdout.write(
+    `[tone-ui compare] Built offline comparator (${result.candidates} candidate(s) · ${result.bytes} B · #${result.fingerprint}) -> ${result.output}\n`
+  );
+  for (const warn of result.warnings) {
+    process.stderr.write(`  [warn] ${warn}\n`);
+  }
+  return 0;
 }
 
 async function cmdStatus(flags: CliFlags): Promise<number> {
@@ -2075,15 +2218,17 @@ function printHelp(): void {
       "  node tone.mjs recipe [name...] [--raw] [--json]",
       "  node tone.mjs guide <align|critic> [--raw] [--json]",
       "",
-      "Anti-Laziness Alignment & Verification:",
+      "Anti-Laziness Alignment, Visual Verification & Comparator:",
       "  node tone.mjs scan [dir] [--write-plan] [--out <file>] [--json]",
       "  node tone.mjs fix [dir] [--write] [--json]",
       "  node tone.mjs audit <file-or-dir...> [--align] [--receipt] [--json]",
-      "  node tone.mjs init [dir] [--target agents|cursor|claude|all] [--script] [--gate] [--git-hook] [--json]",
-      "  node tone.mjs verify <url> [--out .tone/verify] [--json]",
+      "  node tone.mjs init [dir] [--target agents|claude|cursor|codex|antigravity|windsurf|cline|roo|opencode|auto|all] [--script] [--gate] [--git-hook] [--json]",
+      "  node tone.mjs verify <url|html|dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--engine auto|cdp|playwright] [--json]",
+      "  node tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/index.html] [--force] [--json]",
       "",
       "Registry, Tokens & Sync:",
-      "  node tone.mjs sync [--quiet] [--no-self-update] [--json]",
+      "  node tone.mjs sync [--quiet] [--self-update] [--json]",
+      "  node tone.mjs check-update [--update] [--force] [--json]",
       "  node tone.mjs search [query] [--layer L0|L1|L2|L3|L4] [--limit 20] [--json]",
       "  node tone.mjs doc <name...> [--raw]",
       "  node tone.mjs add <name...> [--accent terracotta] [--canvas sand] [--pm pnpm|npm|bun]",
@@ -2094,6 +2239,29 @@ function printHelp(): void {
     ].join("\n")
   );
 }
+
+const KNOWN_COMMANDS = [
+  "start",
+  "lite",
+  "api",
+  "recipe",
+  "guide",
+  "scan",
+  "fix",
+  "verify",
+  "compare",
+  "sync",
+  "check-update",
+  "search",
+  "doc",
+  "add",
+  "tokens",
+  "theme",
+  "audit",
+  "init",
+  "status",
+  "help",
+] as const;
 
 async function main(): Promise<number> {
   const [command, ...rest] = process.argv.slice(2);
@@ -2110,7 +2278,9 @@ async function main(): Promise<number> {
   if (command === "scan") return await cmdScan(positional, flags);
   if (command === "fix") return await cmdFix(positional, flags);
   if (command === "verify") return await cmdVerify(positional, flags);
+  if (command === "compare") return await cmdCompare(positional, flags);
   if (command === "sync") return await cmdSync(flags);
+  if (command === "check-update") return await cmdCheckUpdate(flags);
   if (command === "search") return await cmdSearch(positional, flags);
   if (command === "doc") return await cmdDoc(positional, flags);
   if (command === "add") return await cmdAdd(positional, flags);
@@ -2119,16 +2289,20 @@ async function main(): Promise<number> {
   if (command === "audit") return await cmdAudit(positional, flags);
   if (command === "init") return await cmdInit(positional, flags);
   if (command === "status") return await cmdStatus(flags);
-  throw new Error(`Unknown command "${command}". Run with --help for usage.`);
+  const suggestion = findClosestChoice(command, KNOWN_COMMANDS);
+  const hint = suggestion ? ` Did you mean "${suggestion}"?` : "";
+  throw new Error(`Unknown command "${command}".${hint} Run with --help for usage.`);
 }
 
-main()
-  .then((code) => {
-    process.exitCode = code;
-  })
-  .catch((error) => {
-    process.stderr.write(
-      `[tone-ui] Error: ${error instanceof Error ? error.message : String(error)}\n`
-    );
-    process.exitCode = 1;
-  });
+if (isDirectExecution(import.meta.url)) {
+  main()
+    .then((code) => {
+      process.exitCode = code;
+    })
+    .catch((error) => {
+      process.stderr.write(
+        `[tone-ui] Error: ${error instanceof Error ? error.message : String(error)}\n`
+      );
+      process.exitCode = 1;
+    });
+}
