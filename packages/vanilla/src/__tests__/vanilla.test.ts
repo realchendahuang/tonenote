@@ -1,6 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
-import { initToneDom, ToneMotion, ToneTheme, toneToast, ToneUI } from "../index.ts";
+import {
+  autoInitToneDom,
+  initToneDom,
+  ToneMotion,
+  ToneTheme,
+  toneToast,
+  ToneUI,
+} from "../index.ts";
 
 describe("@tone-ui/vanilla progressive enhancement runtime", () => {
   afterEach(() => {
@@ -282,5 +289,53 @@ describe("@tone-ui/vanilla progressive enhancement runtime", () => {
     expect(typeof ToneMotion.drag).toBe("function");
 
     handle.destroy();
+  });
+
+  it("auto-rebinds newly swapped DOM subtrees across HTMX, Turbo, Astro, LiveView, and Livewire lifecycle events", () => {
+    const auto = autoInitToneDom({ root: document });
+    expect(typeof ToneUI.autoInit).toBe("function");
+
+    // Simulate HTMX swapping in a new Tabs fragment after boot
+    const fragment = document.createElement("div");
+    fragment.innerHTML = `
+      <div class="tone-tabs" data-tone-tabs>
+        <div class="tone-tabs-list" role="tablist">
+          <button class="tone-tabs-trigger" role="tab" data-value="one">One</button>
+          <button class="tone-tabs-trigger" role="tab" data-value="two">Two</button>
+        </div>
+        <div class="tone-tabs-panel" role="tabpanel" data-value="one">Panel One</div>
+        <div class="tone-tabs-panel" role="tabpanel" data-value="two">Panel Two</div>
+      </div>
+    `;
+    document.body.appendChild(fragment);
+    fragment.dispatchEvent(new CustomEvent("htmx:afterSwap", { bubbles: true }));
+
+    const triggers = fragment.querySelectorAll<HTMLButtonElement>(".tone-tabs-trigger");
+    const panels = fragment.querySelectorAll<HTMLElement>(".tone-tabs-panel");
+    expect(triggers[0]!.getAttribute("data-state")).toBe("active");
+    expect(panels[0]!.hidden).toBe(false);
+    expect(panels[1]!.hidden).toBe(true);
+
+    triggers[1]!.click();
+    expect(triggers[1]!.getAttribute("data-state")).toBe("active");
+    expect(panels[1]!.hidden).toBe(false);
+
+    // Simulate Astro View Transitions injecting a new Switch
+    const astroRegion = document.createElement("section");
+    astroRegion.innerHTML = `<button class="tone-switch" data-tone-switch aria-checked="false"></button>`;
+    document.body.appendChild(astroRegion);
+    document.dispatchEvent(new Event("astro:page-load"));
+
+    const sw = astroRegion.querySelector<HTMLButtonElement>(".tone-switch")!;
+    sw.click();
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(sw.getAttribute("data-state")).toBe("checked");
+
+    // Re-firing turbo:load on already bound elements stays idempotent (no double-toggle)
+    document.dispatchEvent(new Event("turbo:load"));
+    sw.click();
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+
+    auto.destroy();
   });
 });

@@ -1,8 +1,8 @@
 "use client";
-
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { useModalStack, useToneBasePortal } from "../portal";
 import {
   ToneGlassSurfaceProvider,
@@ -36,7 +36,7 @@ export function ToneContextMenu({
   mobileSheet?: boolean;
   mobileTitle?: string;
   forceMobileSheet?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }) {
   const portal = useToneBasePortal();

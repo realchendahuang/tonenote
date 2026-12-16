@@ -14,7 +14,7 @@ import {
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { type ToneLocale, triggerToneSound } from "../format";
+import { sanitizeToneSafeHref, type ToneLocale, triggerToneSound } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -96,7 +96,7 @@ export function ToneLightbox({
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const panelRef = React.useRef<HTMLDivElement | null>(null);
-  const { zIndex } = useDialogA11y(open, panelRef, onClose, {
+  const { zIndex, isTop } = useDialogA11y(open, panelRef, onClose, {
     closeOnEscape: true,
     lockScroll: true,
     restoreFocus: true,
@@ -272,8 +272,12 @@ export function ToneLightbox({
       return;
     }
     if (typeof document === "undefined") return;
+    const safeUrl = sanitizeToneSafeHref(currentItem.downloadUrl ?? currentItem.src, {
+      forDownload: true,
+    });
+    if (!safeUrl) return;
     const link = document.createElement("a");
-    link.href = currentItem.downloadUrl ?? currentItem.src;
+    link.href = safeUrl;
     link.download = currentItem.downloadName ?? currentItem.title ?? `image-${safeIdx + 1}`;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
@@ -283,10 +287,20 @@ export function ToneLightbox({
   }, [currentItem, onDownload, safeIdx]);
 
   React.useEffect(() => {
-    if (!open) return;
+    if (!open || !isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      // Never hijack browser shortcuts such as Cmd/Ctrl+R (reload), Cmd/Ctrl+0/+/- (zoom), or Alt+Arrow.
+      // Never hijack browser shortcuts or editable targets (e.g. inputs inside nested overlays).
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         goTo(safeIdx - 1);
@@ -309,7 +323,7 @@ export function ToneLightbox({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, goTo, safeIdx, stepZoom, resetTransform, rotateRight]);
+  }, [open, isTop, goTo, safeIdx, stepZoom, resetTransform, rotateRight]);
 
   return (
     <TonePortal viewport>
@@ -338,7 +352,7 @@ export function ToneLightbox({
               fontFamily: "var(--tone-font-sans)",
             }}
             className={toneCn(
-              "dark fixed inset-0 flex flex-col justify-between outline-none select-none",
+              "dark fixed inset-0 flex flex-col justify-between outline-none select-none focus-visible:shadow-[var(--tone-shadow-focus)]",
               className
             )}
           >

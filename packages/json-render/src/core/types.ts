@@ -6,6 +6,7 @@
 export const MAX_SPEC_DEPTH = 32;
 export const MAX_RENDER_NODES = 500;
 export const MAX_WATCH_CASCADE_DEPTH = 10;
+export const MAX_ARRAY_INDEX = 10_000;
 
 export const FORBIDDEN_OBJECT_KEYS: ReadonlySet<string> = new Set([
   "__proto__",

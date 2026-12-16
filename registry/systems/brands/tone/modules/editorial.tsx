@@ -20,7 +20,12 @@ import * as React from "react";
 import { ToneAvatar, ToneAvatarGroup } from "./avatar";
 import { toneCn } from "./cn";
 import { ToneEmptyState } from "./empty-state";
-import { formatToneNumber, triggerToneSound } from "./format";
+import {
+  formatToneNumber,
+  sanitizeToneSafeHref,
+  triggerToneSound,
+  type ToneLocale,
+} from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE, ToneIcon } from "./icons";
 import {
@@ -60,39 +65,6 @@ function formatOrdinal(index: number): string {
   return String(index).padStart(2, "0");
 }
 
-function sanitizeEditorialSafeHref(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  let trimmed = "";
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code >= 0x20 && code !== 0x7f) trimmed += raw[i];
-  }
-  trimmed = trimmed.trim();
-  if (!trimmed) return undefined;
-  if (
-    (trimmed.startsWith("/") && !trimmed.startsWith("//")) ||
-    trimmed.startsWith("./") ||
-    trimmed.startsWith("../") ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("?")
-  ) {
-    return trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
-    ) {
-      return trimmed;
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /* --- 1. ToneEditorialHero --- */
 
 export interface ToneEditorialHeroProps {
@@ -120,7 +92,7 @@ export interface ToneEditorialHeroProps {
   gridBackground?: boolean;
   /** Container width ceiling (`"editorial"` 1440px default, or `"xl"` 1280px) */
   maxWidth?: "xl" | "editorial";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -263,7 +235,7 @@ export interface ToneEditorialSectionProps {
   maxWidth?: "xl" | "editorial" | "full";
   /** Pin left metadata rail on tall desktop sections (default `false`) */
   stickyRail?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   contentClassName?: string;
   children: React.ReactNode;
@@ -466,7 +438,7 @@ export interface ToneIndexedListProps {
   /** Optional shared row selection handler */
   onSelect?: (item: ToneIndexedListItem, index: number) => void;
   emptyLabel?: React.ReactNode;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -589,7 +561,7 @@ export function ToneIndexedList({
           item.disabled && "opacity-[var(--tone-opacity-disabled)]"
         );
 
-        const safeHref = sanitizeEditorialSafeHref(item.href);
+        const safeHref = sanitizeToneSafeHref(item.href);
 
         if (safeHref && !item.onClick && !onSelect && !hasDedicatedAction && !item.disabled) {
           return (
@@ -660,7 +632,7 @@ export interface ToneFeatureStageProps {
   /** Optional header strip above the stage canvas */
   canvasTitle?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   stageClassName?: string;
 }
@@ -910,7 +882,7 @@ export interface ToneDirectoryHeaderProps {
   stats?: ReadonlyArray<ToneDirectoryStat>;
   actions?: React.ReactNode;
   bordered?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1058,7 +1030,7 @@ export interface ToneDirectoryBarProps {
   resultCount?: number;
   trailing?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1173,7 +1145,7 @@ export interface ToneShowcaseCardProps {
   footer?: React.ReactNode;
   href?: string;
   onClick?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1266,7 +1238,7 @@ export function ToneShowcaseCard({
     className
   );
 
-  const safeHref = sanitizeEditorialSafeHref(href);
+  const safeHref = sanitizeToneSafeHref(href);
 
   if (safeHref && !onClick) {
     return (
@@ -1315,7 +1287,7 @@ export interface ToneActionTileProps {
   href?: string;
   onClick?: () => void;
   disabled?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1334,7 +1306,7 @@ export function ToneActionTile({
 }: ToneActionTileProps) {
   const activeLocale = useToneLocale(locale);
   const isPrimary = tone === "primary";
-  const safeHref = sanitizeEditorialSafeHref(href);
+  const safeHref = sanitizeToneSafeHref(href);
   const interactive = !disabled && Boolean(safeHref || onClick);
 
   const surfaceClass = isPrimary
@@ -1485,6 +1457,23 @@ export function ToneMarquee({
 }: ToneMarqueeProps) {
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const [offscreen, setOffscreen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (reduced || staticFallback || items.length === 0) return;
+    const node = rootRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setOffscreen(!entry.isIntersecting);
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [reduced, staticFallback, items.length]);
 
   if (items.length === 0) return null;
 
@@ -1511,9 +1500,11 @@ export function ToneMarquee({
 
   return (
     <div
+      ref={rootRef}
       role="region"
       aria-label={ariaLabel}
       data-pause-on-hover={pauseOnHover ? "true" : "false"}
+      data-offscreen={offscreen ? "true" : undefined}
       className={toneCn("tone-marquee", fadeEdges && "tone-marquee-fade", className)}
     >
       <div style={trackStyle} className="tone-marquee-track">
@@ -1577,13 +1568,13 @@ export interface ToneSlashMenuProps {
   showPreview?: boolean;
   placeholder?: string;
   emptyLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
 export function ToneSlashMenu({
   items,
-  open = true,
+  open: openProp,
   onOpenChange,
   query: controlledQuery,
   onQueryChange,
@@ -1600,6 +1591,18 @@ export function ToneSlashMenu({
   const isZh = activeLocale === "zh";
   const menuId = React.useId();
   const listboxId = `${menuId}-listbox`;
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+  const listboxRef = React.useRef<HTMLDivElement | null>(null);
+  const [internalOpen, setInternalOpen] = React.useState(openProp ?? true);
+  const isOpenControlled = openProp !== undefined && onOpenChange !== undefined;
+  const open = isOpenControlled ? openProp : openProp === false ? false : internalOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isOpenControlled) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [isOpenControlled, onOpenChange]
+  );
   const [internalQuery, setInternalQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
 
@@ -1619,10 +1622,6 @@ export function ToneSlashMenu({
     });
   }, [items, query]);
 
-  React.useEffect(() => {
-    setActiveIndex(0);
-  }, [query, filtered.length]);
-
   const grouped = React.useMemo(() => {
     const map = new Map<string, ToneSlashCommandItem[]>();
     for (const item of filtered) {
@@ -1635,13 +1634,46 @@ export function ToneSlashMenu({
   }, [filtered, isZh]);
 
   const flatSelectable = React.useMemo(() => grouped.flatMap(([, list]) => list), [grouped]);
+  const firstEnabledIdx = React.useMemo(
+    () => flatSelectable.findIndex((item) => !item.disabled),
+    [flatSelectable]
+  );
+
+  React.useEffect(() => {
+    setActiveIndex(firstEnabledIdx >= 0 ? firstEnabledIdx : 0);
+  }, [query, firstEnabledIdx]);
+
+  React.useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const target = showSearch ? searchInputRef.current : listboxRef.current;
+    if (!target) return;
+    const active = document.activeElement;
+    if (active && (target === active || target.contains(active))) return;
+    if (active === document.body || active === null) {
+      target.focus({ preventScroll: true });
+    }
+  }, [open, showSearch]);
+
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
   const clampedActiveIndex =
-    flatSelectable.length > 0 ? Math.min(activeIndex, flatSelectable.length - 1) : -1;
+    flatSelectable.length > 0 &&
+    !flatSelectable[Math.min(activeIndex, flatSelectable.length - 1)]?.disabled
+      ? Math.min(activeIndex, flatSelectable.length - 1)
+      : firstEnabledIdx;
   const activeItem = clampedActiveIndex >= 0 ? (flatSelectable[clampedActiveIndex] ?? null) : null;
   const activeOptionId = activeItem ? `${menuId}-opt-${clampedActiveIndex}` : undefined;
+
+  const stepEnabledIndex = (from: number, delta: 1 | -1): number => {
+    const len = flatSelectable.length;
+    if (len === 0) return -1;
+    for (let step = 1; step <= len; step += 1) {
+      const candidate = (from + delta * step + len * 2) % len;
+      if (!flatSelectable[candidate]?.disabled) return candidate;
+    }
+    return -1;
+  };
 
   const triggerSelect = (item: ToneSlashCommandItem) => {
     if (item.disabled) return;
@@ -1649,50 +1681,54 @@ export function ToneSlashMenu({
     triggerToneSound("tick");
     item.onSelect?.();
     onSelect?.(item);
-    onOpenChange?.(false);
+    setOpen(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (isImeComposing(e)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (flatSelectable.length > 0) {
-        setActiveIndex((prev) => (prev + 1) % flatSelectable.length);
-      }
+      const next = stepEnabledIndex(clampedActiveIndex < 0 ? -1 : clampedActiveIndex, 1);
+      if (next >= 0) setActiveIndex(next);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (flatSelectable.length > 0) {
-        setActiveIndex((prev) => (prev - 1 + flatSelectable.length) % flatSelectable.length);
-      }
+      const next = stepEnabledIndex(clampedActiveIndex < 0 ? 0 : clampedActiveIndex, -1);
+      if (next >= 0) setActiveIndex(next);
     } else if (e.key === "Home") {
-      if (flatSelectable.length > 0 && !showSearch) {
+      if (flatSelectable.length > 0 && !showSearch && firstEnabledIdx >= 0) {
         e.preventDefault();
-        setActiveIndex(0);
+        setActiveIndex(firstEnabledIdx);
       }
     } else if (e.key === "End") {
       if (flatSelectable.length > 0 && !showSearch) {
         e.preventDefault();
-        setActiveIndex(flatSelectable.length - 1);
+        for (let i = flatSelectable.length - 1; i >= 0; i -= 1) {
+          if (!flatSelectable[i]?.disabled) {
+            setActiveIndex(i);
+            break;
+          }
+        }
       }
     } else if (e.key === "Enter") {
-      if (activeItem) {
+      if (activeItem && !activeItem.disabled) {
         e.preventDefault();
         triggerSelect(activeItem);
       }
     } else if (e.key === "Escape") {
       e.preventDefault();
-      onOpenChange?.(false);
+      setOpen(false);
     }
   };
 
   const body = (
     <div onKeyDown={handleKeyDown} className="flex flex-col">
       {showSearch && (
-        <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
+        <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2 focus-within:border-[var(--tone-control-accent)]">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
             <Slash size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </span>
           <input
+            ref={searchInputRef}
             type="text"
             role="combobox"
             aria-expanded={open}
@@ -1705,7 +1741,7 @@ export function ToneSlashMenu({
             placeholder={
               placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
             }
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+            className="tone-input-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
             <button
@@ -1730,12 +1766,13 @@ export function ToneSlashMenu({
         )}
       >
         <div
+          ref={listboxRef}
           id={listboxId}
           role="listbox"
           aria-label={isZh ? "斜杠块级指令" : "Slash block commands"}
           tabIndex={showSearch ? undefined : 0}
           aria-activedescendant={showSearch ? undefined : activeOptionId}
-          className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5 outline-none"
+          className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
         >
           {flatSelectable.length === 0 ? (
             <div
@@ -1773,8 +1810,10 @@ export function ToneSlashMenu({
                         aria-selected={isActive}
                         aria-disabled={item.disabled || undefined}
                         disabled={item.disabled}
-                        tabIndex={showSearch ? -1 : isActive ? 0 : -1}
-                        onMouseEnter={() => setActiveIndex(flatIdx)}
+                        tabIndex={-1}
+                        onMouseEnter={() => {
+                          if (!item.disabled) setActiveIndex(flatIdx);
+                        }}
                         onClick={() => triggerSelect(item)}
                         className={toneCn(
                           "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors",
@@ -1934,7 +1973,7 @@ export interface ToneAnnotationThreadProps {
   onReply?: (threadId: string, text: string) => void;
   onToggleResolve?: (threadId: string, nextStatus: "open" | "resolved") => void;
   onApplySuggestion?: (threadId: string, suggestion: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2231,7 +2270,7 @@ export interface ToneDocumentHeaderProps {
   readingMinutes?: number;
   tags?: ReadonlyArray<string>;
   actions?: React.ReactNode;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2274,9 +2313,8 @@ export function ToneDocumentHeader({
     const trimmed = draft.trim();
     if (trimmed && trimmed !== title) {
       onTitleChange?.(trimmed);
-    } else {
-      setDraft(title);
     }
+    setDraft(title);
     setEditing(false);
   };
 
@@ -2335,25 +2373,29 @@ export function ToneDocumentHeader({
                   className="tone-display-heading tone-focus w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 py-0.5 text-[var(--tone-ink)] outline-none"
                 />
               ) : onTitleChange ? (
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-left"
+                <h1
+                  lang={activeLocale}
+                  style={{ fontSize: "var(--tone-text-2xl)" }}
+                  className="tone-display-heading text-[var(--tone-ink)]"
                 >
-                  <h1
-                    lang={activeLocale}
-                    style={{ fontSize: "var(--tone-text-2xl)" }}
-                    className="tone-display-heading text-[var(--tone-ink)]"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(title);
+                      setEditing(true);
+                    }}
+                    className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-left"
                   >
-                    {title}
-                  </h1>
-                  <Pencil
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
-                  />
-                </button>
+                    <span>{title}</span>
+                    <Pencil
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
+                    />
+                  </button>
+                </h1>
               ) : (
                 <h1
                   lang={activeLocale}
@@ -2550,7 +2592,7 @@ export function ToneBookmarkCard({
     className
   );
 
-  const safeUrl = sanitizeEditorialSafeHref(url);
+  const safeUrl = sanitizeToneSafeHref(url);
 
   if (onClick) {
     return (

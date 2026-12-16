@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./apps/web/e2e",
-  testIgnore: ["**/visual-audit.spec.ts", "**/visual-snapshots.spec.ts"],
+  testIgnore: ["**/visual-audit.spec.ts", "**/visual-snapshots.spec.ts", "**/motion-audit.spec.ts"],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

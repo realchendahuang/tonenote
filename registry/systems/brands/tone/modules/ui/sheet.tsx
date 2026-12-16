@@ -235,7 +235,7 @@ export function ToneSheet({
   const { zIndex, isTop } = useDialogA11y(open, panelRef, handleClose, {
     closeOnEscape: closeOnEscape && !closeDisabled,
     lockScroll: !contained,
-    inertBackground: !contained && !useBaseDrawer,
+    inertBackground: !contained,
   });
 
   const isBottom = side === "bottom";
@@ -546,7 +546,6 @@ export function ToneSheet({
               }}
             >
               <BaseDrawer.Backdrop
-                onClick={closeOnBackdropClick && !closeDisabled ? handleClose : undefined}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
                   zIndex,

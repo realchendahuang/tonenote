@@ -8,21 +8,35 @@
  *   and relative paths (`/`, `#`, `./`, `../`).
  */
 
+import { isForbiddenObjectKey, normalizeActionTrigger, parseJsonPointer } from "./spec-engine.ts";
 import {
   FORBIDDEN_OBJECT_KEYS,
   FORBIDDEN_PROP_KEYS,
+  MAX_RENDER_NODES,
   MAX_SPEC_DEPTH,
   type FieldValidationRule,
+  type ToneCatalogLike,
   type ToneFieldValidationResult,
   type ToneFormFieldError,
   type ToneFormValidationResult,
   type ToneRegisteredFormField,
+  type ToneSpec,
+  type ToneValidationCode,
+  type ToneValidationResult,
 } from "./types.ts";
 
-const EVENT_HANDLER_PROP_RE = /^on[A-Z]/;
+const EVENT_HANDLER_PROP_RE = /^on[a-z]/i;
 const URL_PROP_KEYS = new Set(["href", "src", "action", "formAction", "to", "url"]);
 const ALLOWED_URL_SCHEME_RE = /^(?:https?|mailto|tel):/i;
-const SAFE_RELATIVE_URL_RE = /^(?:\/(?!\/)|#|\.\.?\/)/;
+const SAFE_RELATIVE_URL_RE = /^(?:\/(?![/\\])|#|\.\.?\/)/;
+
+/**
+ * Returns true if a prop key represents an inline DOM/React/Vue event handler
+ * (`onClick`, `onclick`, `onerror`, `onmouseover`, `onanimationstart`, etc.).
+ */
+export function isInlineEventHandlerProp(key: string): boolean {
+  return EVENT_HANDLER_PROP_RE.test(key);
+}
 
 const ALLOWED_VALIDATION_RULE_KEYS: ReadonlySet<string> = new Set([
   "required",
@@ -416,4 +430,276 @@ export function validateForm(
     errors,
     fields: failedFields,
   };
+}
+
+/**
+ * Framework-agnostic structural, security, and graph validator for `ToneSpec` documents
+ * (used by zero-Zod Vue 3 and Vanilla GenUI catalogs so all frameworks enforce identical
+ * component allowlists, forbidden props, pointers, cycles, depth, and node budgets).
+ */
+export function validateToneSpecDocument(
+  rawSpec: unknown,
+  catalog: Pick<ToneCatalogLike, "hasAction" | "validateProps">
+): ToneValidationResult<ToneSpec> {
+  if (!isPlainRecord(rawSpec)) {
+    return {
+      ok: false,
+      code: "INVALID_SPEC",
+      message: "ToneSpec must be a plain object with `root` and `elements`.",
+      issues: ["ToneSpec must be a plain object."],
+    };
+  }
+  if (typeof rawSpec.root !== "string") {
+    return {
+      ok: false,
+      code: "INVALID_SPEC",
+      message: "ToneSpec `root` must be a string.",
+      issues: ["ToneSpec `root` must be a string."],
+    };
+  }
+  if (!isPlainRecord(rawSpec.elements)) {
+    return {
+      ok: false,
+      code: "INVALID_SPEC",
+      message: "ToneSpec `elements` must be a plain object.",
+      issues: ["ToneSpec `elements` must be a plain object."],
+    };
+  }
+
+  const spec = rawSpec as unknown as ToneSpec;
+  const issues: string[] = [];
+  let firstCode: ToneValidationCode = "INVALID_SPEC";
+  const recordIssue = (code: ToneValidationCode, msg: string) => {
+    if (issues.length === 0) firstCode = code;
+    issues.push(msg);
+  };
+
+  if (spec.root.length > 0 && !Object.hasOwn(spec.elements, spec.root)) {
+    recordIssue("MISSING_ELEMENT", `Root element "${spec.root}" does not exist in spec.elements.`);
+  }
+
+  if (spec.state !== undefined) {
+    if (!isPlainRecord(spec.state)) {
+      recordIssue("INVALID_SPEC", "ToneSpec `state` must be a plain object when provided.");
+    } else {
+      const forbiddenState = findForbiddenPropViolation(spec.state, "state");
+      if (forbiddenState) {
+        recordIssue("FORBIDDEN_PROP", forbiddenState);
+      }
+    }
+  }
+
+  for (const [key, element] of Object.entries(spec.elements)) {
+    if (isForbiddenObjectKey(key)) {
+      recordIssue("FORBIDDEN_PROP", `[${key}] element key is a forbidden prototype key.`);
+      continue;
+    }
+    if (!isPlainRecord(element) || typeof element.type !== "string" || element.type.length === 0) {
+      recordIssue(
+        "INVALID_SPEC",
+        `[${key}] element must be a plain object with a non-empty string "type".`
+      );
+      continue;
+    }
+
+    const propCheck = catalog.validateProps(element.type, element.props ?? {});
+    if (!propCheck.ok) {
+      recordIssue(propCheck.code, `[${key}] ${propCheck.message}`);
+    }
+
+    if (element.repeat !== undefined) {
+      if (!isPlainRecord(element.repeat) || typeof element.repeat.statePath !== "string") {
+        recordIssue("INVALID_SPEC", `[${key}].repeat must specify a JSON Pointer statePath.`);
+      } else {
+        try {
+          parseJsonPointer(element.repeat.statePath);
+        } catch (err) {
+          recordIssue(
+            "FORBIDDEN_PROP",
+            `[${key}].repeat.statePath ${err instanceof Error ? err.message : "is invalid."}`
+          );
+        }
+        if (
+          element.repeat.key !== undefined &&
+          (typeof element.repeat.key !== "string" || isForbiddenObjectKey(element.repeat.key))
+        ) {
+          const repeatKeyLabel =
+            typeof element.repeat.key === "string" ? element.repeat.key : typeof element.repeat.key;
+          recordIssue(
+            "FORBIDDEN_PROP",
+            `[${key}].repeat.key "${repeatKeyLabel}" is forbidden or invalid.`
+          );
+        }
+      }
+    }
+
+    if (element.validate !== undefined) {
+      const ruleError = validateFieldValidationRule(element.validate);
+      if (ruleError) {
+        recordIssue("INVALID_VALIDATION_RULE", `[${key}].validate: ${ruleError}`);
+      }
+    }
+
+    if (element.slot !== undefined) {
+      if (typeof element.slot !== "string") {
+        recordIssue("INVALID_SPEC", `[${key}].slot must be a string.`);
+      } else if (isForbiddenObjectKey(element.slot)) {
+        recordIssue(
+          "FORBIDDEN_PROP",
+          `[${key}].slot "${element.slot}" is a forbidden prototype key.`
+        );
+      }
+    }
+
+    if (element.children !== undefined) {
+      if (!Array.isArray(element.children)) {
+        recordIssue("INVALID_SPEC", `[${key}].children must be an array of element keys.`);
+      } else {
+        for (const childId of element.children) {
+          if (typeof childId !== "string") {
+            recordIssue("INVALID_SPEC", `[${key}].children entries must be element key strings.`);
+            continue;
+          }
+          if (!Object.hasOwn(spec.elements, childId)) {
+            recordIssue(
+              "MISSING_ELEMENT",
+              `[${key}] references missing child element "${childId}".`
+            );
+          }
+        }
+      }
+    }
+
+    if (element.on !== undefined) {
+      if (!isPlainRecord(element.on)) {
+        recordIssue("INVALID_SPEC", `[${key}].on must be a plain object.`);
+      } else {
+        for (const [eventName, trigger] of Object.entries(element.on)) {
+          for (const binding of normalizeActionTrigger(trigger)) {
+            if (!catalog.hasAction(binding.action)) {
+              recordIssue(
+                "UNKNOWN_ACTION",
+                `[${key}].on.${eventName} references undeclared action "${binding.action}".`
+              );
+            } else if (binding.params) {
+              const forbiddenParam = findForbiddenPropViolation(binding.params);
+              if (forbiddenParam) {
+                recordIssue("FORBIDDEN_PROP", `[${key}].on.${eventName} ${forbiddenParam}`);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (element.watch !== undefined) {
+      if (!isPlainRecord(element.watch)) {
+        recordIssue("INVALID_SPEC", `[${key}].watch must be a plain object.`);
+      } else {
+        for (const [watchPath, trigger] of Object.entries(element.watch)) {
+          if (!watchPath.startsWith("/")) {
+            recordIssue(
+              "INVALID_SPEC",
+              `[${key}].watch key "${watchPath}" must be a JSON Pointer starting with "/".`
+            );
+          } else {
+            try {
+              parseJsonPointer(watchPath);
+            } catch (err) {
+              recordIssue(
+                "FORBIDDEN_PROP",
+                `[${key}].watch key "${watchPath}" ${err instanceof Error ? err.message : "is invalid."}`
+              );
+            }
+          }
+          for (const binding of normalizeActionTrigger(trigger)) {
+            if (!catalog.hasAction(binding.action)) {
+              recordIssue(
+                "UNKNOWN_ACTION",
+                `[${key}].watch["${watchPath}"] references undeclared action "${binding.action}".`
+              );
+            } else if (binding.params) {
+              const forbiddenParam = findForbiddenPropViolation(binding.params);
+              if (forbiddenParam) {
+                recordIssue("FORBIDDEN_PROP", `[${key}].watch["${watchPath}"] ${forbiddenParam}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Graph cycle, depth, and expanded node budget validation
+  const visiting = new Set<string>();
+  const memoStats = new Map<string, { expandedNodes: number; maxHeight: number }>();
+  let depthViolationRecorded = false;
+
+  const inspectGraph = (
+    nodeId: string,
+    depth: number
+  ): { expandedNodes: number; maxHeight: number } => {
+    if (visiting.has(nodeId)) {
+      recordIssue("CYCLE_DETECTED", `Circular element reference detected at "${nodeId}".`);
+      return { expandedNodes: 1, maxHeight: 0 };
+    }
+    const cached = memoStats.get(nodeId);
+    if (cached) {
+      if (!depthViolationRecorded && depth + cached.maxHeight > MAX_SPEC_DEPTH) {
+        depthViolationRecorded = true;
+        recordIssue(
+          "INVALID_SPEC",
+          `Maximum spec nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${nodeId}".`
+        );
+      }
+      return cached;
+    }
+    if (!depthViolationRecorded && depth > MAX_SPEC_DEPTH) {
+      depthViolationRecorded = true;
+      recordIssue(
+        "INVALID_SPEC",
+        `Maximum spec nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${nodeId}".`
+      );
+      return { expandedNodes: 1, maxHeight: 0 };
+    }
+
+    visiting.add(nodeId);
+    const el = spec.elements[nodeId];
+    let expandedNodes = 1;
+    let maxHeight = 0;
+    if (isPlainRecord(el) && Array.isArray(el.children)) {
+      for (const childId of el.children) {
+        if (typeof childId === "string" && Object.hasOwn(spec.elements, childId)) {
+          const childStats = inspectGraph(childId, depth + 1);
+          expandedNodes = Math.min(MAX_RENDER_NODES + 1, expandedNodes + childStats.expandedNodes);
+          maxHeight = Math.max(maxHeight, childStats.maxHeight + 1);
+        }
+      }
+    }
+    visiting.delete(nodeId);
+    const stats = { expandedNodes, maxHeight };
+    memoStats.set(nodeId, stats);
+    return stats;
+  };
+
+  if (spec.root.length > 0 && Object.hasOwn(spec.elements, spec.root)) {
+    const rootStats = inspectGraph(spec.root, 0);
+    if (rootStats.expandedNodes > MAX_RENDER_NODES) {
+      recordIssue(
+        "INVALID_SPEC",
+        `Spec exceeds maximum rendered node budget (${MAX_RENDER_NODES}).`
+      );
+    }
+  }
+
+  if (issues.length > 0) {
+    return {
+      ok: false,
+      code: firstCode,
+      message: issues[0]!,
+      issues,
+    };
+  }
+
+  return { ok: true, data: spec };
 }

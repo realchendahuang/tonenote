@@ -6,9 +6,13 @@ import { router } from "./router";
 import { preloadInitialRoute } from "./routes/route-loaders";
 
 async function mount() {
-  const rootEl = document.getElementById("root")!;
-  // Keep prerendered static HTML visibly painted until the active route chunk finishes loading.
-  await Promise.all([preloadInitialRoute(window.location.pathname), router.load()]);
+  const rootEl = document.getElementById("root");
+  if (!rootEl) return;
+  // Keep prerendered static HTML visibly painted until the active route chunk & locale catalog load.
+  await Promise.all([
+    preloadInitialRoute(window.location.pathname, window.location.search),
+    router.load(),
+  ]);
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <RouterProvider router={router} />

@@ -1,27 +1,73 @@
 (function () {
+  function safeStorageGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeMatchDark() {
+    try {
+      return typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)").matches
+        : false;
+    } catch {
+      return false;
+    }
+  }
+
+  function activateAsyncStylesheets() {
+    const links = document.querySelectorAll('link[data-tone-async-stylesheet="true"]');
+    for (const link of links) {
+      if (link.media === "all") continue;
+      if (link.sheet) {
+        link.media = "all";
+      } else {
+        link.addEventListener(
+          "load",
+          function () {
+            this.media = "all";
+          },
+          { once: true }
+        );
+      }
+    }
+  }
+
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function createNullMap(entries) {
+    const map = Object.create(null);
+    for (const [k, v] of Object.entries(entries)) {
+      map[k] = v;
+    }
+    return map;
+  }
+
   try {
-    var params = null;
+    let params = null;
     try {
       params = new URLSearchParams(window.location.search);
     } catch {
       params = null;
     }
 
-    var urlMode = params ? params.get("mode") : null;
+    let urlMode = params ? params.get("mode") : null;
     if (urlMode !== "dark" && urlMode !== "light") urlMode = null;
 
-    var storedMode =
-      urlMode ||
-      window.localStorage.getItem("tone-ui-color-mode") ||
-      window.localStorage.getItem("tonenote-color-mode");
-    var mode =
+    const storedMode =
+      urlMode || safeStorageGet("tone-ui-color-mode") || safeStorageGet("tonenote-color-mode");
+    const mode =
       storedMode === "dark" || storedMode === "light"
         ? storedMode
-        : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        : safeMatchDark()
           ? "dark"
           : "light";
 
-    var root = document.documentElement;
+    const root = document.documentElement;
     if (mode === "dark") {
       root.classList.add("dark");
       root.setAttribute("data-theme", "dark");
@@ -32,16 +78,16 @@
       root.removeAttribute("data-tone-mode");
     }
 
-    // Early zero-FOUC theme hydration for persisted or URL-shared canvas/accent/font
+    // Early zero-FOUC theme hydration for persisted or URL-shared canvas/accent/font.
     // Injected via <style id="tone-dynamic-theme"> (never root.style) so inline styles stay 0
     // and print/high-contrast media queries remain intact until full OKLCH derivation mounts.
-    var accent = "obsidian";
-    var canvas = "sand";
-    var font = "misans";
+    let accent = "obsidian";
+    let canvas = "sand";
+    let font = "misans";
     try {
-      var rawCfg = window.localStorage.getItem("tone-ui-theme-config");
+      const rawCfg = safeStorageGet("tone-ui-theme-config");
       if (rawCfg) {
-        var parsed = JSON.parse(rawCfg);
+        const parsed = JSON.parse(rawCfg);
         if (parsed && typeof parsed.accent === "string") accent = parsed.accent;
         if (
           parsed &&
@@ -67,15 +113,16 @@
     }
 
     if (params) {
-      var ua = params.get("accent");
-      var uc = params.get("canvas");
-      var uf = params.get("font");
+      const ua = params.get("accent");
+      const uc = params.get("canvas");
+      const uf = params.get("font");
       if (ua) accent = ua;
       if (uc === "sand" || uc === "neutral" || uc === "slate" || uc === "paper") canvas = uc;
       if (uf === "misans" || uf === "harmony" || uf === "oppo" || uf === "system") font = uf;
     }
 
-    var CANVASES = {
+    // Synced with packages/tokens/src/schema/palettes.ts (verified by theme-init.test.ts).
+    const CANVASES = createNullMap({
       sand: {
         light: {
           bg: "#f7f7f5",
@@ -140,86 +187,170 @@
           bar: "rgba(255, 252, 240, 0.86)",
         },
         dark: {
-          bg: "#161412",
-          subtle: "#1a1815",
-          surface: "#201d19",
-          stage: "#2b2721",
-          ink: "#f2f0e5",
-          bar: "rgba(22, 20, 18, 0.82)",
+          bg: "#100f0f",
+          subtle: "#141312",
+          surface: "#191716",
+          stage: "#22201e",
+          ink: "#e6e4da",
+          bar: "rgba(16, 15, 15, 0.82)",
         },
       },
-    };
+    });
 
-    var ACCENT_HINTS = {
-      terracotta: { light: "#e54d2e", dark: "#ec6142" },
-      cobalt: { light: "#3e63dd", dark: "#70b8ff" },
-      forest: { light: "#29a383", dark: "#3dd68c" },
-      indigo: { light: "#5b5bd6", dark: "#9eb1ff" },
-      crimson: { light: "#e5484d", dark: "#ff9592" },
-    };
+    // AA-calibrated accent hints synced with packages/core/src/theme-engine.ts (verified by theme-init.test.ts).
+    const ACCENT_HINTS = createNullMap({
+      terracotta: {
+        light: { accent: "#cc3a1d", ink: "#b92c11", onAccent: "#ffffff" },
+        dark: { accent: "#c43519", ink: "#ff977d", onAccent: "#ffffff" },
+      },
+      cobalt: {
+        light: { accent: "#006fca", ink: "#1d5796", onAccent: "#ffffff" },
+        dark: { accent: "#0068c0", ink: "#70b8ff", onAccent: "#ffffff" },
+      },
+      forest: {
+        light: { accent: "#1a7e64", ink: "#156f57", onAccent: "#ffffff" },
+        dark: { accent: "#17785e", ink: "#1fd8a4", onAccent: "#ffffff" },
+      },
+      indigo: {
+        light: { accent: "#5b5bd6", ink: "#5753c6", onAccent: "#ffffff" },
+        dark: { accent: "#5b5bd6", ink: "#b1a9ff", onAccent: "#ffffff" },
+      },
+      crimson: {
+        light: { accent: "#ce2d32", ink: "#bf2328", onAccent: "#ffffff" },
+        dark: { accent: "#c6292e", ink: "#ff9592", onAccent: "#ffffff" },
+      },
+    });
 
-    var activeCanvas = CANVASES[canvas] || CANVASES.sand;
-    var themeColor = mode === "dark" ? activeCanvas.dark.bg : activeCanvas.light.bg;
+    // Font preset stacks synced with TONE_FONT_PRESETS in packages/core/src/theme-engine.ts.
+    const LATIN_SANS_CORE = '"Tone Sans", "InterVariable", "Inter Variable", "Inter"';
+    const LATIN_DISPLAY_CORE =
+      '"Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable", "Inter Variable", "Inter"';
+    const OS_CJK_FALLBACK =
+      '-apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif';
+    const FONT_PRESETS = createNullMap({
+      harmony: {
+        cssHref: "/fonts/tone-fonts-cjk-harmony.css",
+        zhSans: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+        zhDisplay: `"Tone CJK Punct Harmony", "Tone CJK Punct", "Tone CJK Harmony", ${LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+        enSans: `"Tone CJK Harmony", ${LATIN_SANS_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+        enDisplay: `"Tone CJK Harmony", ${LATIN_DISPLAY_CORE}, "HarmonyOS Sans", "HarmonyOS Sans SC", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+      },
+      oppo: {
+        cssHref: "/fonts/tone-fonts-cjk-oppo.css",
+        zhSans: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+        zhDisplay: `"Tone CJK Punct OPPO", "Tone CJK Punct", "Tone CJK OPPO", ${LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+        enSans: `"Tone CJK OPPO", ${LATIN_SANS_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+        enDisplay: `"Tone CJK OPPO", ${LATIN_DISPLAY_CORE}, "OPPO Sans 4.0", "OPPO Sans", "Tone CJK Local", "Tone CJK Fallback", ${OS_CJK_FALLBACK}`,
+      },
+      system: {
+        cssHref: null,
+        zhSans: `${LATIN_SANS_CORE}, ${OS_CJK_FALLBACK}`,
+        zhDisplay: `${LATIN_DISPLAY_CORE}, ${OS_CJK_FALLBACK}`,
+        enSans: `${LATIN_SANS_CORE}, ${OS_CJK_FALLBACK}`,
+        enDisplay: `${LATIN_DISPLAY_CORE}, ${OS_CJK_FALLBACK}`,
+      },
+    });
 
-    var isCustom = accent !== "obsidian" || canvas !== "sand" || font !== "misans";
+    const activeCanvas = hasOwn(CANVASES, canvas) ? CANVASES[canvas] : CANVASES.sand;
+    const themeColor = mode === "dark" ? activeCanvas.dark.bg : activeCanvas.light.bg;
+
+    const isCustom = accent !== "obsidian" || canvas !== "sand" || font !== "misans";
     if (isCustom) {
-      var lightDecls = [];
-      var darkDecls = [];
+      const lightDecls = [];
+      const darkDecls = [];
+      let fontCss = "";
 
       if (canvas !== "sand") {
         lightDecls.push(
-          "--tone-bg:" + activeCanvas.light.bg + ";",
-          "--tone-canvas-base:" + activeCanvas.light.bg + ";",
-          "--tone-bg-subtle:" + activeCanvas.light.subtle + ";",
-          "--tone-bg-surface:" + activeCanvas.light.surface + ";",
-          "--tone-bg-card:" + activeCanvas.light.surface + ";",
-          "--tone-bg-stage:" + activeCanvas.light.stage + ";",
-          "--tone-glass-bar-bg:" + activeCanvas.light.bar + ";",
-          "--tone-ink:" + activeCanvas.light.ink + ";"
+          `--tone-bg:${activeCanvas.light.bg};`,
+          `--tone-canvas-base:${activeCanvas.light.bg};`,
+          `--tone-bg-subtle:${activeCanvas.light.subtle};`,
+          `--tone-bg-surface:${activeCanvas.light.surface};`,
+          `--tone-bg-card:${activeCanvas.light.surface};`,
+          `--tone-bg-stage:${activeCanvas.light.stage};`,
+          `--tone-glass-bar-bg:${activeCanvas.light.bar};`,
+          `--tone-ink:${activeCanvas.light.ink};`
         );
         darkDecls.push(
-          "--tone-bg:" + activeCanvas.dark.bg + ";",
-          "--tone-canvas-base:" + activeCanvas.dark.bg + ";",
-          "--tone-bg-subtle:" + activeCanvas.dark.subtle + ";",
-          "--tone-bg-surface:" + activeCanvas.dark.surface + ";",
-          "--tone-bg-card:" + activeCanvas.dark.surface + ";",
-          "--tone-bg-stage:" + activeCanvas.dark.stage + ";",
-          "--tone-glass-bar-bg:" + activeCanvas.dark.bar + ";",
-          "--tone-ink:" + activeCanvas.dark.ink + ";"
+          `--tone-bg:${activeCanvas.dark.bg};`,
+          `--tone-canvas-base:${activeCanvas.dark.bg};`,
+          `--tone-bg-subtle:${activeCanvas.dark.subtle};`,
+          `--tone-bg-surface:${activeCanvas.dark.surface};`,
+          `--tone-bg-card:${activeCanvas.dark.surface};`,
+          `--tone-bg-stage:${activeCanvas.dark.stage};`,
+          `--tone-glass-bar-bg:${activeCanvas.dark.bar};`,
+          `--tone-ink:${activeCanvas.dark.ink};`
         );
       }
 
-      var lowerAccent = (accent || "").trim().toLowerCase();
-      if (ACCENT_HINTS[lowerAccent]) {
-        lightDecls.push("--tone-accent:" + ACCENT_HINTS[lowerAccent].light + ";");
-        darkDecls.push("--tone-accent:" + ACCENT_HINTS[lowerAccent].dark + ";");
+      const lowerAccent = (accent || "").trim().toLowerCase();
+      if (hasOwn(ACCENT_HINTS, lowerAccent)) {
+        const hint = ACCENT_HINTS[lowerAccent];
+        lightDecls.push(
+          `--tone-accent:${hint.light.accent};`,
+          `--tone-accent-solid:${hint.light.accent};`,
+          `--tone-accent-ink:${hint.light.ink};`,
+          `--tone-ink-on-accent:${hint.light.onAccent};`
+        );
+        darkDecls.push(
+          `--tone-accent:${hint.dark.accent};`,
+          `--tone-accent-solid:${hint.dark.accent};`,
+          `--tone-accent-ink:${hint.dark.ink};`,
+          `--tone-ink-on-accent:${hint.dark.onAccent};`
+        );
       } else if (/^#[0-9a-f]{6}$/i.test(lowerAccent)) {
-        lightDecls.push("--tone-accent:" + lowerAccent + ";");
-        darkDecls.push("--tone-accent:" + lowerAccent + ";");
+        lightDecls.push(`--tone-accent:${lowerAccent};`, `--tone-accent-solid:${lowerAccent};`);
+        darkDecls.push(`--tone-accent:${lowerAccent};`, `--tone-accent-solid:${lowerAccent};`);
       }
 
-      if (lightDecls.length > 0 || darkDecls.length > 0) {
-        var style = document.getElementById("tone-dynamic-theme");
+      if (font !== "misans" && hasOwn(FONT_PRESETS, font)) {
+        const fontPreset = FONT_PRESETS[font];
+        fontCss =
+          `:root,:root:lang(zh),[lang^="zh"]{--tone-font-sans:${fontPreset.zhSans};--tone-font-display:${fontPreset.zhDisplay};}` +
+          `[lang^="en"]{--tone-font-sans:${fontPreset.enSans};--tone-font-display:${fontPreset.enDisplay};}`;
+        if (fontPreset.cssHref && document.head) {
+          const fontLinkId = `tone-cjk-webfont-${font}`;
+          if (!document.getElementById(fontLinkId)) {
+            const fontLink = document.createElement("link");
+            fontLink.id = fontLinkId;
+            fontLink.rel = "stylesheet";
+            fontLink.href = fontPreset.cssHref;
+            document.head.appendChild(fontLink);
+          }
+        }
+      }
+
+      if (lightDecls.length > 0 || darkDecls.length > 0 || fontCss) {
+        let style = document.getElementById("tone-dynamic-theme");
         if (!style) {
           style = document.createElement("style");
           style.id = "tone-dynamic-theme";
           style.setAttribute("data-tone-dynamic-theme", "true");
           document.head.appendChild(style);
         }
-        style.textContent =
-          "@layer components{@media screen{:root{" +
-          lightDecls.join("") +
-          '}.dark,[data-theme="dark"],[data-tn-mode="dark"],[data-tone-mode="dark"]{' +
-          darkDecls.join("") +
-          "}}}";
+        const tokenRules =
+          lightDecls.length > 0 || darkDecls.length > 0
+            ? `:root{${lightDecls.join("")}}.dark,[data-theme="dark"],[data-tn-mode="dark"],[data-tone-mode="dark"]{${darkDecls.join("")}}`
+            : "";
+        style.textContent = `@layer components{@media screen{${tokenRules}${fontCss}}}`;
       }
     }
 
-    var meta = document.querySelector('meta[name="theme-color"]');
+    const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute("content", themeColor);
     }
   } catch {
-    // Ignore storage or matchMedia access errors.
+    // Ignore storage, URL, or matchMedia access errors during theme bootstrap.
+  }
+
+  // Activate non-blocking prerendered async stylesheets independently of theme bootstrap (strict CSP safe).
+  try {
+    activateAsyncStylesheets();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", activateAsyncStylesheets, { once: true });
+    }
+  } catch {
+    // Ignore stylesheet activation errors in non-DOM environments.
   }
 })();

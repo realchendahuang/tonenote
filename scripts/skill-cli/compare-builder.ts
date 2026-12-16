@@ -23,7 +23,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { deriveToneOklchTheme, type ToneCanvasId } from "../../packages/core/src/index.ts";
+import { deriveToneOklchTheme, type ToneCanvasId } from "../../packages/core/src/theme-engine.ts";
 import {
   atomicWriteFile,
   ensureToneWorkdirForPath,
@@ -187,18 +187,25 @@ function readTextAsset(filePath: string, used: Set<string>): string {
     .replace(/\r/g, "\n");
 }
 
-function resolveLocalRef(ref: string, baseDir: string): string | null {
+function isPathInsideBoundary(boundaryRoot: string, targetPath: string): boolean {
+  const rel = path.relative(path.resolve(boundaryRoot), path.resolve(targetPath));
+  return !rel.startsWith("..") && !path.isAbsolute(rel);
+}
+
+function resolveLocalRef(
+  ref: string,
+  baseDir: string,
+  boundaryRoot: string = baseDir
+): string | null {
   const trimmed = ref.trim();
   if (!trimmed || trimmed.startsWith("#") || trimmed.toLowerCase().startsWith("data:")) {
     return null;
   }
   if (trimmed.startsWith("//") || /^[a-z][a-z\d+.-]*:/i.test(trimmed)) {
     if (/^file:\/\//i.test(trimmed)) {
-      const filePath = path.resolve(fileURLToPath(new URL(trimmed)));
-      if (!existsSync(filePath) || !statSync(filePath).isFile()) {
-        throw new Error(`Local resource not found: ${trimmed}`);
-      }
-      return filePath;
+      throw new Error(
+        `file:// URLs are not allowed in offline candidates ("${trimmed}"); use a relative path inside the candidate directory.`
+      );
     }
     // Windows drive letter like C:\...
     if (!/^[a-zA-Z]:[\\/]/.test(trimmed)) {
@@ -215,18 +222,33 @@ function resolveLocalRef(ref: string, baseDir: string): string | null {
     // Keep literal filename if it contains raw `%`
   }
   const candidate = path.resolve(baseDir, decoded);
-  if (!existsSync(candidate) || !statSync(candidate).isFile()) {
+  let chosen: string | null = null;
+  if (existsSync(candidate) && statSync(candidate).isFile()) {
+    chosen = candidate;
+  } else {
     const literal = path.resolve(baseDir, cleanPath);
     if (existsSync(literal) && statSync(literal).isFile()) {
-      return literal;
+      chosen = literal;
     }
+  }
+  if (!chosen) {
     throw new Error(`Local resource not found: "${ref}" (resolved to ${candidate})`);
   }
-  return candidate;
+  if (!isPathInsideBoundary(boundaryRoot, chosen)) {
+    throw new Error(
+      `Local resource "${ref}" escapes candidate root "${path.resolve(boundaryRoot)}"`
+    );
+  }
+  return chosen;
 }
 
-function toDataUrl(ref: string, baseDir: string, used: Set<string>): string {
-  const local = resolveLocalRef(ref, baseDir);
+function toDataUrl(
+  ref: string,
+  baseDir: string,
+  used: Set<string>,
+  boundaryRoot: string = baseDir
+): string {
+  const local = resolveLocalRef(ref, baseDir, boundaryRoot);
   if (!local) return ref;
   const ext = path.extname(local).toLowerCase();
   const mime = EMBEDDABLE_MIME[ext] ?? "application/octet-stream";
@@ -308,7 +330,8 @@ export function embedCssAssets(
   css: string,
   baseDir: string,
   used: Set<string>,
-  stack: readonly string[] = []
+  stack: readonly string[] = [],
+  boundaryRoot: string = baseDir
 ): string {
   const tokens = tokenizeCss(css).filter((tok) => tok.kind !== "comment" && tok.kind !== "space");
   const edits: Array<{ start: number; end: number; replacement: string }> = [];
@@ -376,7 +399,7 @@ export function embedCssAssets(
       let condition = css
         .slice(tokens[last]!.end, end < tokens.length ? tokens[end]!.start : css.length)
         .trim();
-      const target = resolveLocalRef(ref, baseDir);
+      const target = resolveLocalRef(ref, baseDir, boundaryRoot);
       let imported = "";
       if (!target) {
         if (!ref.toLowerCase().startsWith("data:text/css")) {
@@ -388,14 +411,17 @@ export function embedCssAssets(
         const decoded = header.includes(";base64")
           ? Buffer.from(payload, "base64").toString("utf8")
           : decodeURIComponent(payload);
-        imported = embedCssAssets(decoded, baseDir, used, stack);
+        imported = embedCssAssets(decoded, baseDir, used, stack, boundaryRoot);
       } else if (stack.includes(target)) {
         imported = "";
       } else {
-        imported = embedCssAssets(readTextAsset(target, used), path.dirname(target), used, [
-          ...stack,
-          target,
-        ]);
+        imported = embedCssAssets(
+          readTextAsset(target, used),
+          path.dirname(target),
+          used,
+          [...stack, target],
+          boundaryRoot
+        );
       }
 
       const wrappers: string[] = [];
@@ -446,7 +472,7 @@ export function embedCssAssets(
       const closeIdx = findClosing(i + 1);
       if (identName === "url") {
         const ref = extractRawValue(tokens[i + 1]!.end, tokens[closeIdx]!.start);
-        const embedded = toDataUrl(ref, baseDir, used);
+        const embedded = toDataUrl(ref, baseDir, used, boundaryRoot);
         if (embedded !== ref) {
           edits.push({
             start: tok.start,
@@ -466,7 +492,7 @@ export function embedCssAssets(
         }
         if (depth === 0 && inner.kind === "string") {
           const ref = extractRawValue(inner.start, inner.end);
-          const embedded = toDataUrl(ref, baseDir, used);
+          const embedded = toDataUrl(ref, baseDir, used, boundaryRoot);
           if (embedded !== ref) {
             edits.push({ start: inner.start, end: inner.end, replacement: `"${embedded}"` });
           }
@@ -643,7 +669,8 @@ export function inlineHtmlAssets(
   content: string,
   baseDir: string,
   used: Set<string>,
-  interactive: boolean
+  interactive: boolean,
+  boundaryRoot: string = baseDir
 ): string {
   const edits: Array<{ start: number; end: number; replacement: string }> = [];
   const deferredScripts: string[] = [];
@@ -693,9 +720,15 @@ export function inlineHtmlAssets(
       (attrs.rel ?? "").toLowerCase().split(/\s+/).includes("stylesheet") &&
       attrs.href
     ) {
-      const target = resolveLocalRef(attrs.href, baseDir);
+      const target = resolveLocalRef(attrs.href, baseDir, boundaryRoot);
       if (target) {
-        let css = embedCssAssets(readTextAsset(target, used), path.dirname(target), used, [target]);
+        let css = embedCssAssets(
+          readTextAsset(target, used),
+          path.dirname(target),
+          used,
+          [target],
+          boundaryRoot
+        );
         if (attrs.media) css = `@media ${attrs.media}{${css}}`;
         const safeCss = css.replace(/<\/style/gi, "<\\/style");
         edits.push({ start: lt, end: gt + 1, replacement: `<style>${safeCss}</style>` });
@@ -711,7 +744,7 @@ export function inlineHtmlAssets(
       const scriptEnd = cm ? cm.index + cm[0].length : content.length;
 
       if (attrs.src) {
-        const target = resolveLocalRef(attrs.src, baseDir);
+        const target = resolveLocalRef(attrs.src, baseDir, boundaryRoot);
         if (target) {
           let code = "";
           if (interactive) {
@@ -742,7 +775,10 @@ export function inlineHtmlAssets(
       const bodyEnd = cm ? cm.index : content.length;
       const styleEnd = cm ? cm.index + cm[0].length : content.length;
       const styleBody = content.slice(gt + 1, bodyEnd);
-      const replacedCss = embedCssAssets(styleBody, baseDir, used);
+      const replacedCss = embedCssAssets(styleBody, baseDir, used, [], boundaryRoot).replace(
+        /<\/style/gi,
+        "<\\/style"
+      );
       if (replacedCss !== styleBody) {
         edits.push({ start: gt + 1, end: bodyEnd, replacement: replacedCss });
       }
@@ -767,11 +803,11 @@ export function inlineHtmlAssets(
         if (name === "srcset" && tag === "img") {
           const widest = widestSrcsetCandidate(ref);
           if (hasSrc || !widest) return "";
-          const dataUrl = toDataUrl(widest, baseDir, used);
+          const dataUrl = toDataUrl(widest, baseDir, used, boundaryRoot);
           return `${lead.replace(rawName, "src")}"${escapeAttrValue(dataUrl)}"`;
         }
         if (name === "style") {
-          const embedded = embedCssAssets(ref, baseDir, used);
+          const embedded = embedCssAssets(ref, baseDir, used, [], boundaryRoot);
           return embedded === ref ? full : `${lead}"${escapeAttrValue(embedded)}"`;
         }
         if (
@@ -782,7 +818,7 @@ export function inlineHtmlAssets(
           name === "xlink:href"
         ) {
           if (tag === "a" && name === "href") return full;
-          const embedded = toDataUrl(ref, baseDir, used);
+          const embedded = toDataUrl(ref, baseDir, used, boundaryRoot);
           return embedded === ref ? full : `${lead}"${escapeAttrValue(embedded)}"`;
         }
         return full;
@@ -1059,7 +1095,7 @@ function buildThemesOrModeCandidates(
       if (accent) {
         const derived = deriveToneOklchTheme({ accent, canvas, font: "misans" });
         const vars = mode === "dark" ? derived.darkVars : derived.lightVars;
-        injectHeadHtml = `<style data-tone-compare-theme="${accent}">${derived.css.replace(/<\/style/gi, "<\\/style")}</style>`;
+        injectHeadHtml = `<style data-tone-compare-theme="${escapeAttrValue(accent)}">${derived.css.replace(/<\/style/gi, "<\\/style")}</style>`;
         palette = [
           vars["--tone-bg"],
           vars["--tone-bg-surface"],
@@ -1381,13 +1417,20 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
           throw new Error(`No HTML or image candidates found in directory: ${single}`);
         }
         const baselineAbs = options.baseline ? path.resolve(process.cwd(), options.baseline) : null;
+        if (baselineAbs && !existsSync(baselineAbs)) {
+          throw new Error(`Baseline file not found: ${options.baseline}`);
+        }
+        const candidateFiles =
+          baselineAbs && !files.some((f) => path.resolve(f) === baselineAbs)
+            ? [baselineAbs, ...files]
+            : files;
         const raw: ToneCompareManifest = {
           schemaVersion: 1,
           project: options.project || path.basename(single),
           brief: options.brief,
           round: options.round,
           lang: options.lang,
-          candidates: files.map((file) => ({
+          candidates: candidateFiles.map((file) => ({
             source: file,
             kind: /\.html?$/i.test(file) ? "html" : "image",
             baseline: baselineAbs !== null && path.resolve(file) === baselineAbs,
@@ -1415,18 +1458,23 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
       warnings.push(...loaded.warnings);
     } else {
       defaultOutputDir = path.dirname(single);
+      const baselineAbs = options.baseline ? path.resolve(process.cwd(), options.baseline) : null;
+      if (baselineAbs && !existsSync(baselineAbs)) {
+        throw new Error(`Baseline file not found: ${options.baseline}`);
+      }
+      const singleList =
+        baselineAbs && path.resolve(single) !== baselineAbs ? [baselineAbs, single] : [single];
       const raw: ToneCompareManifest = {
         schemaVersion: 1,
         project: options.project,
         brief: options.brief,
         round: options.round,
         lang: options.lang,
-        candidates: [
-          {
-            source: single,
-            kind: /\.html?$/i.test(single) ? "html" : "image",
-          },
-        ],
+        candidates: singleList.map((file) => ({
+          source: file,
+          kind: /\.html?$/i.test(file) ? "html" : "image",
+          baseline: baselineAbs !== null && path.resolve(file) === baselineAbs,
+        })),
       };
       const loaded = loadAndValidateManifest(raw, path.dirname(single), []);
       data = loaded.data;
@@ -1436,13 +1484,20 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
   } else {
     defaultOutputDir = path.resolve(process.cwd(), ".tone/compare");
     const baselineAbs = options.baseline ? path.resolve(process.cwd(), options.baseline) : null;
+    if (baselineAbs && !existsSync(baselineAbs)) {
+      throw new Error(`Baseline file not found: ${options.baseline}`);
+    }
+    const multiFiles =
+      baselineAbs && !resolvedInputs.some((f) => path.resolve(f) === baselineAbs)
+        ? [baselineAbs, ...resolvedInputs]
+        : resolvedInputs;
     const raw: ToneCompareManifest = {
       schemaVersion: 1,
       project: options.project || "Tone UI Comparison",
       brief: options.brief,
       round: options.round,
       lang: options.lang,
-      candidates: resolvedInputs.map((file) => ({
+      candidates: multiFiles.map((file) => ({
         source: file,
         kind: /\.html?$/i.test(file) ? "html" : "image",
         baseline: baselineAbs !== null && path.resolve(file) === baselineAbs,
@@ -1493,21 +1548,27 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 
-  const finalHtml = template.replace(CONNECT_CSP, connectCsp).replace(DATA_MARKER, payload);
+  const finalHtml = template
+    .replace(CONNECT_CSP, () => connectCsp)
+    .replace(DATA_MARKER, () => payload);
 
   const workdirInfo = await ensureToneWorkdirForPath(outputPath);
   if (workdirInfo?.warning) {
     warnings.push(workdirInfo.warning);
   }
 
+  let writtenPath = outputPath;
   if (options.force) {
     await atomicWriteFile(outputPath, finalHtml);
   } else {
-    await writeUniqueFile(outputPath, finalHtml, { explicit: true, force: false });
+    writtenPath = await writeUniqueFile(outputPath, finalHtml, {
+      explicit: Boolean(options.output),
+      force: false,
+    });
   }
 
   return {
-    output: outputPath,
+    output: writtenPath,
     candidates: cands.length,
     fingerprint: typeof data.fingerprint === "string" ? data.fingerprint : "",
     bytes: Buffer.byteLength(finalHtml, "utf8"),

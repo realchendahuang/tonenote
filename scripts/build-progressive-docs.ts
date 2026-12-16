@@ -6,8 +6,8 @@
  * single-source `tokens.css` (zero hardcoded inventories, zero drift):
  *   - L0 Entrypoints: `start.md` (<= 2.5 KB), `lite.md` (<= 4.5 KB)
  *   - L1 Lightweight Cards (~1–4 KB):
- *       `guides/{align,review-dispatch,critic,ux-walkthrough,workdir}.md`
- *       `stacks/{react,vue,svelte,html,native}.md`
+ *       `guides/{align,genui,review-dispatch,critic,ux-walkthrough,workdir}.md`
+ *       `stacks/{react,vue,svelte,html,docs,desktop,native}.md`
  *       `index/{intents,layout,forms,data,feedback,navigation,ai,blocks}.md`
  *       `tokens/{core,typography,elevation,motion}.md` (`core.md` < 1.5 KB)
  *       `rules/{color,typography,layout,copy,motion,a11y}.md`
@@ -18,8 +18,11 @@
  *       `retrieval-map.json` (compact machine-readable paths, categories, byte sizes)
  * ========================================================================== */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { extractCssRootAndDarkVars, stripCssComments } from "./_shared/css.ts";
+import { pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
+import { escapeMdCell } from "./_shared/markdown.ts";
 
 export const PROGRESSIVE_DOC_BUDGETS = {
   /** STRICT <= 2.5 KB (2560 B; target <= 2400 B) */
@@ -52,12 +55,21 @@ export type ProgressiveIndexCategory = (typeof PROGRESSIVE_INDEX_CATEGORIES)[num
 
 export const PROGRESSIVE_GUIDE_SLUGS = [
   "align",
+  "genui",
   "review-dispatch",
   "critic",
   "ux-walkthrough",
   "workdir",
 ] as const;
-export const PROGRESSIVE_STACK_SLUGS = ["react", "vue", "svelte", "html", "native"] as const;
+export const PROGRESSIVE_STACK_SLUGS = [
+  "react",
+  "vue",
+  "svelte",
+  "html",
+  "docs",
+  "desktop",
+  "native",
+] as const;
 export const PROGRESSIVE_TOKEN_SLUGS = ["core", "typography", "elevation", "motion"] as const;
 export const PROGRESSIVE_RULE_SLUGS = [
   "color",
@@ -166,20 +178,8 @@ export interface ProgressiveRetrievalMap {
   };
 }
 
-function writeTextIfChanged(filePath: string, content: string): void {
-  mkdirSync(dirname(filePath), { recursive: true });
-  if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {
-    return;
-  }
-  writeFileSync(filePath, content, "utf-8");
-}
-
 function byteSize(text: string): number {
   return Buffer.byteLength(text, "utf-8");
-}
-
-function escapeMdCell(raw: string): string {
-  return raw.replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
 }
 
 function compactSummary(raw: string, maxLen = 78): string {
@@ -193,37 +193,18 @@ function compactSummary(raw: string, maxLen = 78): string {
   return `${candidate.slice(0, maxLen - 1).trimEnd()}…`;
 }
 
-function parseTokensByMode(tokensCss: string): {
+export function parseTokensByMode(tokensCss: string): {
   light: Map<string, string>;
   dark: Map<string, string>;
 } {
-  const light = new Map<string, string>();
-  const dark = new Map<string, string>();
+  const { light, dark } = extractCssRootAndDarkVars(tokensCss);
 
-  // Extract primary :root block from 01-tokens.generated.css portion
-  const rootMatch = tokensCss.match(/:root\s*\{([\s\S]*?)\n\}/);
-  if (rootMatch?.[1]) {
-    for (const m of rootMatch[1].matchAll(/^\s*(--tone-[a-z0-9-]+)\s*:\s*([^;]+);/gm)) {
-      light.set(m[1]!, m[2]!.replace(/\s+/g, " ").trim());
-    }
-  }
-
-  // Match dark polarity block (`.dark, ... { ... }`)
-  const darkBlockRe =
-    /(?:^|\n)(?:\.dark\b|[^{}\n]*\[data-tone-mode="dark"\])[^{]*\{([\s\S]*?)\n\}/g;
-  for (const block of tokensCss.matchAll(darkBlockRe)) {
-    const body = block[1] ?? "";
-    if (!body.includes("--tone-bg:")) continue;
-    for (const m of body.matchAll(/^\s*(--tone-[a-z0-9-]+)\s*:\s*([^;]+);/gm)) {
-      dark.set(m[1]!, m[2]!.replace(/\s+/g, " ").trim());
-    }
-    break;
-  }
-
-  // Fallback fill from whole file for any var not found in first :root block
-  for (const m of tokensCss.matchAll(/^\s*(--tone-[a-z0-9-]+)\s*:\s*([^;]+);/gm)) {
-    if (!light.has(m[1]!)) {
-      light.set(m[1]!, m[2]!.replace(/\s+/g, " ").trim());
+  // Fallback fill from comment-stripped stylesheet for any `--tone-*` var outside `:root`
+  const stripped = stripCssComments(tokensCss);
+  for (const m of stripped.matchAll(/(--tone-[a-z0-9-]+)\s*:\s*([^;{}]+);/g)) {
+    const name = m[1]!;
+    if (!light.has(name)) {
+      light.set(name, m[2]!.replace(/\s+/g, " ").trim());
     }
   }
 
@@ -336,7 +317,7 @@ function buildStartMd(origin: string, version: string): string {
 > Pure-static Brand House Design System · Base: \`${origin}\`
 
 ## Anti-Bloat Rule
-**NEVER** load 170 KB \`tokens.css\` or 20–90 KB \`docs/<slug>.md\` into context. Pull only slim L1/L2 cards (\`tokens/core.md\`, \`api/<slug>.md\`, \`recipes/*.md\`) on demand.
+**NEVER** load 170 KB \`tokens.css\` or 20–90 KB \`docs/<slug>.md\`. Pull slim L1/L2 cards (\`tokens/core.md\`, \`api/<slug>.md\`, \`recipes/*.md\`) on demand.
 
 ## 5 Immutable Redlines
 1. **90/9/1 Radix Sand**: \`--tone-bg\` ground, \`--tone-bg-surface\` cards, <=1% accent; zero Tailwind default palettes or \`#hex\`.
@@ -346,18 +327,19 @@ function buildStartMd(origin: string, version: string): string {
 5. **Physics & A11y**: \`.tone-focus\`, zero \`transition-all\`, accelerating \`--tone-ease-exit\`, IME \`isComposing\`, WCAG AA & \`--tone-ink-on-accent\`.
 
 ## Task Triage Router (Pick 1 Path)
-- **Micro-edit** (named copy/count/spacing/variant tweak): edit directly, eyeball adjacent UI, optional single-file \`audit\` — skip 4-Phase & blind review.
+- **Micro-edit** (named copy/count/spacing/variant): edit directly, eyeball neighbors, optional \`audit\` — skip 4-Phase & critic.
 - **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` -> \`/r/tone/guides/review-dispatch.md\` (small models: \`/r/tone/lite.md\`).
 - **Align existing app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\`.
-- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(report only; zero edits; never pre-read \`critic.md\` / \`ux-walkthrough.md\`)*.
+- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(report only; zero edits; never pre-read \`critic\`/\`ux-walkthrough\`)*.
 - **Component internals**: L3 \`/r/tone/docs/<slug>.md\` + \`/packs/tone/DESIGN.md\`.
 
 ## L1 Lookup Cards
-- **Stacks**: \`/r/tone/stacks/{react,vue,svelte,html,native}.md\`
-- **Intents**: \`/r/tone/index/intents.md\` · **Categories**: \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
+- **GenUI**: \`/r/tone/guides/genui.md\` (58-comp JSON render, OpenUI/AG-UI/A2UI)
+- **Stacks**: \`/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md\`
+- **Intents**: \`/r/tone/index/intents.md\` · **Index**: \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
 - **Tokens**: \`/r/tone/tokens/{core,typography,elevation,motion}.md\` (start: \`core.md\`)
 - **Rules**: \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
-- **Slim API (L2)**: \`/r/tone/api/<slug>.md\` (~1.8 KB; L3: \`/r/tone/docs/<slug>.md\`)
+- **L2 API**: \`/r/tone/api/<slug>.md\` (~1.8 KB; L3: \`/r/tone/docs/<slug>.md\`)
 
 ## CLI & Inspector
 - **Install**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
@@ -473,6 +455,41 @@ Proceed strictly in order: **Shared UI -> App shell & nav -> Feature pages -> Ov
 `;
 }
 
+function buildGenUiGuideMd(origin: string): string {
+  return `# Tone UI — Constrained Generative UI (\`@tone-ui/json-render\`)
+
+> 58-component zero-drift GenUI runtime · Base: \`${origin}\` · Catalogs: \`/r/tone/{catalog,a2ui-catalog,openui-library}.json\`
+
+## 1. 58-Component Catalog & Compact Prompt
+- **8 Groups**: \`layout\` (6), \`feedback\` (10), \`input\` (9), \`navigation\` (3), \`data\` (6), \`charts\` (11), \`overlay\` (4), \`ai\` (9).
+- **Compact Prompt**: \`catalog.prompt({ includeGroups, includeComponents })\` outputs single-line TS signatures with feature-gated pruning; \`toneCoreCatalog\` (26 core components) fits in ~2.2K tokens.
+
+## 2. Streaming, Fault Isolation & User-Edit Shield
+- **Flat Element Map + RFC 6902 JSONL**: \`{ root, elements, state }\` streamed via \`add\`/\`replace\`/\`remove\` patches or Markdown \`tone-ui\` fences; unarrived children skip silently.
+- **Per-Node Last-Valid-Frame**: \`ToneElementErrorBoundary\` retains \`lastValidChildren\` on malformed streaming frames (zero white-screen) and recovers on the next valid patch.
+- **\`dirtyPaths\` Shield**: \`createToneRendererRuntime\` protects user-edited state paths from late streaming \`spec.state\` patches (\`resetDirtyPaths()\` clears on explicit reset).
+- **Repair & Safety**: \`createToneRepairStream\` (Web \`TransformStream\`), \`$repeat\` (\`$item\`/\`$index\`), 18 pure \`$fn\` helpers, zero-RegExp form validation, allowlisted URLs, fail-closed \`destructive\` approval.
+
+## 3. Chat HITL, W3C WebMCP & Offline DevTools
+- **Chat HITL**: \`ToneGenUIMessage\` + \`createToneGenUITools\` (\`present\` for read-only cards; \`prompt\` for blocking HITL form collection + \`serializeToneMessageState\`).
+- **W3C WebMCP**: Opt-in via \`<ToneSpecRenderer agent={toneAgent} />\` or \`attachToneSpecToAgent\` — exposes surface snapshots, bound-field-only \`setField\`, and fail-closed risk-mapped actions.
+- **Offline DevTools**: \`ToneGenUIDevtools\` ships \`mulberry32\` chunk replay, convergence verification, Proxy mock action sandbox, and local \`ToneGenUIEventBus\` (zero CDN/telemetry).
+
+## 4. Modular Install (\`shadcn\` v3 -> \`@/lib/tone-json-render/*\`)
+Install full \`/r/tone/json-render.json\` or modular slices via \`npx shadcn@latest add ${origin}/r/tone/<item>\`:
+- \`json-render-core.json\` — Core runtime, 58 catalog/registry, renderer, chat/HITL, WebMCP (\`@/lib/tone-json-render/{core,renderer,chat,webmcp}\`)
+- \`json-render-openui.json\` — OpenUI + AG-UI bridges, \`zod\` only (\`@/lib/tone-json-render/{openui,ag-ui}\`)
+- \`json-render-protocols.json\` — Google A2UI 1.0 + AG-UI SSE (\`@/lib/tone-json-render/{a2ui,ag-ui}\`)
+- \`json-render-channels.json\` — 8 IM/Email compilers, zero React deps (\`@/lib/tone-json-render/channels\`)
+- \`json-render-devtools.json\` — Offline \`ToneGenUIDevtools\` (\`@/lib/tone-json-render/devtools\`)
+
+## 5. Multi-Protocol, Channels & Cross-Platform
+- **OpenUI (4-Layer Zero Hard Dep)**: \`createToneOpenUILibrary\` DI factory (React 58 + Vue 37+ with real \`.ref\` slot unions) + zero-prompt-change \`fromOpenUIParseResult\` + \`examples/openui-tone-ui/\`.
+- **AG-UI & A2UI 1.0**: Zero-dep \`createToneAgUiAdapter\` (SSE + \`STATE_DELTA\` + \`argsEmittedSoFar\` dedup) and bidirectional multi-surface \`createToneA2UIAdapter\`.
+- **8 IM/Email Channels & Native**: Feishu 2.0, DingTalk, WeCom, Slack, Discord V2, Teams 1.5, Telegram (64B codec), Radix Sand Email; plus \`@tone-ui/vue/genui\`, Vanilla \`mountToneSpec\`, and 58-comp \`packages/native-{swift,kotlin,miniprogram}/\`.
+`;
+}
+
 function buildReviewDispatchGuideMd(origin: string): string {
   return `# Tone UI — Blind Review & UX Dispatch (Author-Only)
 
@@ -514,39 +531,46 @@ function buildReviewDispatchGuideMd(origin: string): string {
 function buildCriticGuideMd(origin: string): string {
   return `# Tone UI — Independent Critic Manual (Reviewer-Only)
 
-> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author session **MUST NOT** pre-read this file. **Report findings only — never edit files or spawn more reviewers.** Separate visible defects from taste; if clean, say so without inventing nitpicks.
+> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author **MUST NOT** pre-read this file. **Report findings only — never edit files.** Separate visible defects from taste; if clean, say so.
+
+## 0. Read Intent First
+State in 1 sentence who the screen serves and its main job before judging (never judge a workspace like a landing page).
 
 ## 1. Hard Vetoes (BEFORE Scoring & 8-Item Gate)
-If **ANY** item holds, list it as Defect #1, append \`不可发布\`, and cap score at \`<= 7\` (static \`MUST: 0\` cannot override):
-1. **Unreadable Text**: Real copy at 100% size on target viewport is blurred, clipped, overlapped, or low-contrast (esp. Dark).
-2. **3-Second Thumbnail Test**: Shrink hero to \`480px\` desktop (\`180px\` mobile) for 3s, then text-masked 3s — cannot spot focal subject or primary action. *(Workspaces using clean sidebars/headers/tables are not penalized; judge surface order and anomaly focus.)*
-3. **Skin-Swap Test**: Swapping product name for an unrelated product leaves the hero equally valid (workspaces: domain focus; persuasion pages: real product slice).
-4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholder blocks, or fake "Saved" claims.
+If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\` (static \`MUST: 0\` cannot override):
+1. **Unreadable Text**: Real copy at 100% size blurred, clipped, overlapped, or low-contrast (esp. Dark).
+2. **3-Second Thumbnail**: Shrink hero to \`480px\` desktop (\`180px\` mobile) 3s + text-masked 3s — focal subject or primary action unclear. *(Workspaces: judge surface order & anomaly focus.)*
+3. **Skin-Swap**: Swapping product name leaves hero equally valid (workspaces: domain focus; persuasion: real product slice).
+4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholders, or fake "Saved" claims.
 
-## 2. Tone UI 8-Item Binary Rubric (Strictly YES / NO)
+## 2. Tone UI 8-Item Binary Rubric (YES / NO)
 | # | Gate | Binary Check |
 | :--- | :--- | :--- |
-| **1** | **Tokens** | \`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-ink\` loaded with Light/Dark polarity; zero Tailwind default palettes or \`#hex\`/\`rgb()\`? |
-| **2** | **Typography** | Tone sans/CJK fonts active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` for UI numbers, zero serif/Songti? |
-| **3** | **Copy Diet** | Zero ALL-CAPS eyebrows, \`01 ·\`, \`<p className="text-xs">\`, filler subtitles, or empty poetic filler? |
-| **4** | **Components** | Controls use \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than hand-styled raw HTML? |
-| **5** | **Geometry** | Tone radii/shadows (\`16px\` card vs \`22px\` overlay), zero nested borders, 3-primitive \`ToneGlass\` strictly on overlays? |
-| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` double-dimming, \`--tone-ink-on-accent\` on colored fills? |
-| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` touch targets, accelerating exits? |
-| **8** | **Proof** | Zero unmigrated files in scope; Light & Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
+| **1** | **Tokens** | \`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-ink\` w/ Light/Dark polarity; zero Tailwind palettes or \`#hex\`/\`rgb()\`? |
+| **2** | **Typography** | Tone sans/CJK fonts active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` for UI numbers, zero serif? |
+| **3** | **Copy Diet** | Zero ALL-CAPS eyebrows, \`01 ·\`, \`<p className="text-xs">\`, filler subtitles, or empty filler? |
+| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than hand-styled raw HTML? |
+| **5** | **Geometry** | Tone radii/shadows (\`16px\` card vs \`22px\` overlay), zero nested borders, 3-primitive \`ToneGlass\` on overlays only? |
+| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` double-dimming, \`--tone-ink-on-accent\` on fills? |
+| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` tap targets, faster exits? |
+| **8** | **Proof** | Zero unmigrated files; Light & Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
 
-## 3. Beyond-Machine Craft Check
-- **Craft**: CJK widow breaks, CJK-Latin baselines, \`1.5px\` optical alignment, 2–3 shared vertical anchor lines.
-- **Order**: Whitespace grouping, zero card-wall clutter, workspace first row above the fold (no banner slogans).
-- **Motion**: Primary feedback & state continuity from live run/sequences; static shots only -> write \`未验证动效\`.
+## 3. Beyond-Machine Craft Habits
+- **Subtract First**: When a block feels off, ask what can be removed before adding borders, badges, or copy.
+- **Math Then Eye**: Align on 2–3 vertical lines, then verify CJK widow breaks, baselines, and \`1.5px\` optical balance at real size.
+- **Stage-Matched Polish**: First real data row above the fold; keep drafts lean and save micro-polish for key screens.
+- **Human Final Call**: Surface facts, user cost, and 1 small test; leave trade-offs to the human. Static shots only -> \`未验证动效\`.
 
-## 4. Dual Modes & Output Format
-- **Mode A (New / Redesign — 1–10 Anchored)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp hierarchy, flows work, 480px order clear; \`7\`: compliant but 1 blocker/template feel; \`5–6\`: template skeleton or broken flow (**start with \`重做：<block + reason>\`** instead of micro-patches); \`1–4\`: task blocked or overlap/clip/unreadable. Add \`离下一档还差什么\`.
-- **Mode B (Existing Alignment — Unscored)**: Audit strictly against Tone UI & locked brand assets; list top 3 layout/subtraction fixes; **do not score or suggest rebranding**.
-- **Output** (concise high-impact list, max 5 defects, no essays):
-  1. Top 3–5 items: \`[N] Location: observation -> verifiable target\` (or \`重做：…\` first).
-  2. Penultimate line: \`保留：<1–2 strong choices edits must not flatten>\`.
-  3. Final line: \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` scorecard + (Mode A) \`Score: X/10\` (or \`不可发布\`).
+## 4. Modes & Output Format
+- **Mode A (New / Redesign · 1–10)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp hierarchy & working flows; \`7\`: compliant w/ 1 blocker; \`5–6\`: template feel or broken flow (**start with \`重做：<block + reason>\`**); \`1–4\`: blocked/unreadable. Add \`离下一档还差什么\`.
+- **Mode B (Existing Alignment / Any-Stack Review · Unscored)**: Respect locked brand/stack; list top 3 subtraction/clarity fixes; **never score or suggest rebranding**.
+- **Output** (concise, max 5 defects, plain words):
+  1. \`意图：<1 sentence confirming who it serves and its core job>\`.
+  2. Top 3–5 items: \`[N] 位置：事实 → 用户代价 → 目标（原则）\` (or \`重做：…\` first).
+  3. \`值得追问：\` 1–2 questions *(Mode B / Path D)*.
+  4. \`10 分钟实验：\` 1 concrete test small enough to try in ten minutes.
+  5. \`保留：<1–2 strong choices edits must not flatten>\`.
+  6. \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` scorecard + (Mode A) \`Score: X/10\` (or \`不可发布\`).
 `;
 }
 
@@ -639,31 +663,60 @@ Wrap your root layout in \`<ToneMotionRoot>\` (from \`/r/tone/motion-root.json\`
 ## 3. React Stack Redlines
 - **Polymorphism**: Use Base UI \`render={<a href="..." />}\` — **NEVER** Radix \`asChild\` or \`@radix-ui/*\`.
 - **Single-component imports**: Import atomic L1 primitives from \`@/components/ui/<slug>\` (e.g. \`@/components/ui/button\`) and L2–L4 extracted components from \`@/components/tone/<slug>\` (e.g. \`@/components/tone/page-header\`).
-- **Headless / Generative UI**: Optional \`/r/tone/sdk.json\` (\`@tone-ui/sdk\`) and \`/r/tone/json-render.json\` (\`@tone-ui/json-render\`).
+- **Headless / Generative UI**: Optional \`/r/tone/sdk.json\` (\`@tone-ui/sdk\`) and modular \`/r/tone/json-render-{core,openui,protocols,channels,devtools}.json\` (full: \`/r/tone/json-render.json\`, guide: \`${origin}/r/tone/guides/genui.md\`).
+- **Next.js OG Image (\`next/og\` · Satori)**: Install \`npx shadcn@latest add ${origin}/r/tone/og-image.json\` -> \`components/tone/og-card.tsx\` (Server/Edge only, zero \`"use client"\`). Render with \`new ImageResponse(<ToneOgCard title="..." theme="dark" />, { ...TONE_OG_DIMENSIONS, fonts })\`; pass a local \`.ttf\`/\`.otf\` CJK font subset buffer via \`fonts\` for CJK glyphs.
 - **Verify**: \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit src/ --align --receipt\`.
 `,
 
     vue: `# Tone UI — Vue 3 / Nuxt Stack Setup (Core Tier · 37 SFCs)
 
-> Pure Web Core (**\`tone.css\` + \`tailwind-v4.css\` + \`@tonenote/core\`**) + **37 zero-dependency Vue 3 SFC adapters** + **\`@tone-ui/sdk\` Vue adapter** (\`useTonePrimitive\`).
+> Pure Web Core (**\`tone.css\` + \`tailwind-v4.css\` + \`@tonenote/core\`**) + **37 zero-dependency Vue 3 SFC adapters** + **\`@tone-ui/sdk\` Vue adapter** + **Vue GenUI** + **Nuxt OG Image (Takumi)**.
 
 ## 1. Load Pure CSS Core & Tailwind v4 Bridge
 \`\`\`bash
-curl -fsSL ${origin}/packs/tone/tone.css -o src/styles/tone.css
-curl -fsSL ${origin}/packs/tone/tailwind-v4.css -o src/styles/tone-tailwind.css
+npx shadcn-vue@latest add ${origin}/r/tone-vue/base.json
 \`\`\`
-Import in \`src/main.ts\` or Nuxt \`css: []\`, install self-hosted fonts from \`${origin}/r/tone/fonts.json\`, and add \`class="tone-app"\` on your root shell.
+In **Tailwind CSS v4** (Vue / Nuxt), import inside your main Tailwind CSS file right after \`@import "tailwindcss";\` (never put \`tone.css\` in a separate \`nuxt.config.ts\` \`css: []\` entry under Tailwind v4, or \`tone.*\` layers will override \`@layer utilities\`):
+\`\`\`css
+@import "tailwindcss";
+@import "./styles/tone.css" layer(components);
+@import "./styles/tone-tailwind.css";
+\`\`\`
+Install self-hosted fonts from \`${origin}/r/tone/fonts.json\` and add \`class="tone-app"\` on your root shell. (Non-Tailwind apps can load \`tone.css\` directly in \`main.ts\` or \`nuxt.config.ts\`.)
 
-## 2. Install Vue 3 SFCs, Composables & Headless SDK (\`shadcn-vue\` Registry)
+## 2. Install Vue 3 SFCs, Composables, SDK & GenUI (\`shadcn-vue\` Registry)
 - **Registry Index**: \`${origin}/r/tone-vue/registry.json\`
-- **Base + Composables + SDK + Components**: \`/r/tone-vue/base.json\`, \`/r/tone-vue/composables.json\`, \`/r/tone-vue/sdk.json\`, \`/r/tone-vue/button.json\`, etc.
+- **Core Items**: \`/r/tone-vue/base.json\`, \`/r/tone-vue/composables.json\`, \`/r/tone-vue/sdk.json\`, \`/r/tone-vue/genui.json\`, \`/r/tone-vue/og-image.json\`, plus 37 SFCs (\`button.json\`, \`dialog.json\`, etc.).
+- **Vue GenUI & OpenUI**: Use \`@tone-ui/vue/genui\` (37 SFCs) or zero-hard-dep DI into \`@openuidev/vue-lang\` via \`createToneOpenUILibrary\` (guide: \`${origin}/r/tone/guides/genui.md\`).
 \`\`\`bash
 npx shadcn-vue@latest add ${origin}/r/tone-vue/base.json ${origin}/r/tone-vue/composables.json ${origin}/r/tone-vue/button.json
 \`\`\`
 
-## 3. Vue Stack Redlines
+## 3. Nuxt OG Image (Takumi) & CJK Fonts
+Install the official Radix Sand (Dark & Light) Takumi card template:
+\`\`\`bash
+npx shadcn-vue@latest add ${origin}/r/tone-vue/og-image.json
+\`\`\`
+Register CJK fonts with \`global: true\` via \`@nuxt/fonts\` (use \`nuxt-og-image >= 6.3.3\` for multi-\`unicode-range\` CJK fallback; Takumi Wasm accepts \`.woff2\`/\`.ttf\`/\`.otf\`, never legacy \`.woff\`):
+\`\`\`ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ["@nuxt/fonts", "nuxt-og-image"],
+  fonts: {
+    families: [
+      { name: "Instrument Sans", weights: [500, 600], global: true },
+      { name: "Inter", weights: [400, 500, 600], global: true },
+      // Zero-asset remote CJK (or point src: "/fonts/og/noto-sans-sc-subset.woff2" for self-hosted OFL subset)
+      { name: "Noto Sans SC", weights: [400, 600], global: true },
+    ],
+  },
+});
+\`\`\`
+Render in pages via \`defineOgImageComponent("ToneOgCard", { title, description, theme: "dark" })\`.
+
+## 4. Vue Stack Redlines
 - **NEVER** copy \`@base-ui/react\` or JSX into \`.vue\` files.
-- Use the official \`Tone*\` Vue SFCs + \`@tone-ui/sdk\` Vue adapter (\`/r/tone-vue/sdk.json\`) + \`lucide-vue-next\` (\`stroke-width="1.5"\`) for interactive primitives.
+- Use official \`Tone*\` Vue SFCs + \`@tone-ui/sdk\` Vue adapter (\`/r/tone-vue/sdk.json\`) + \`lucide-vue-next\` (\`stroke-width="1.5"\`).
 - Follow \`Tone DOM Contract v1\` (\`${origin}/r/tone/contracts.json\`) for \`.tone-*\` classes, \`data-slot\`, and \`data-state\`.
 - **Verify**: \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit src/ --align\`.
 `,
@@ -677,7 +730,13 @@ npx shadcn-vue@latest add ${origin}/r/tone-vue/base.json ${origin}/r/tone-vue/co
 curl -fsSL ${origin}/packs/tone/tone.css -o src/styles/tone.css
 curl -fsSL ${origin}/packs/tone/tailwind-v4.css -o src/styles/tone-tailwind.css
 \`\`\`
-Import in \`src/app.css\` after \`@import "tailwindcss";\`, bundle fonts via \`@fontsource-variable/instrument-sans\`, \`inter-ui\`, \`@luzixu/mi-sans\`, \`@ibm/plex-mono\`, and put \`class="tone-app"\` on \`<body>\` or your layout root.
+In \`src/app.css\` (Tailwind CSS v4), wrap \`tone.css\` into \`layer(components)\` right after \`@import "tailwindcss";\` so Tailwind utilities always override Tone recipes:
+\`\`\`css
+@import "tailwindcss";
+@import "./styles/tone.css" layer(components);
+@import "./styles/tone-tailwind.css";
+\`\`\`
+Bundle self-hosted fonts via \`@fontsource-variable/instrument-sans\`, \`inter-ui\`, \`@luzixu/mi-sans\`, \`@ibm/plex-mono\`, and put \`class="tone-app"\` on \`<body>\` or your layout root.
 
 ## 2. Follow Tone DOM Contract v1
 Fetch \`${origin}/r/tone/contracts.json\` for exact class names (\`.tone-btn\`, \`.tone-card\`, \`.tone-dialog-content\`, \`.tone-tabs-trigger\`) and \`data-*\` hooks (\`data-variant\`, \`data-size\`, \`data-state\`, \`data-disabled\`, \`data-invalid\`).
@@ -713,36 +772,107 @@ Pair headless behavior with \`bits-ui\` and Svelte \`transition:\` honoring \`--
 \`\`\`
 Because \`tone.css\` wraps rules in \`@layer tone.tokens, tone.base, tone.components, tone.utilities\`, bare semantic HTML tags and slot helpers (\`.tone-page\`, \`.tone-metric-grid\`, \`.tone-toolbar\`, \`.tone-empty-state\`) render at official Tone UI fidelity and nested cards auto-heal.
 
-## 2. Progressive JS & Offline Fonts (Optional)
+## 2. Progressive JS, Hypermedia Auto-Rebind & Offline Fonts (Optional)
 - **Interactive DOM behaviors** (dialog, tabs, dropdown, toast): \`<script type="module" src="${origin}/packs/tone/tone-vanilla.js"></script>\`
+- **HTMX / Turbo / Astro View Transitions / LiveView / Livewire**: Call \`ToneUI.autoInit()\` (or \`import { autoInitToneDom } from "@tone-ui/vanilla"\`) once on boot — it binds \`initToneDom()\` immediately and safely re-binds newly swapped subtrees on \`htmx:afterSwap\`, \`htmx:load\`, \`turbo:load\`, \`turbo:frame-load\`, \`turbo:render\`, \`astro:page-load\`, \`astro:after-swap\`, \`phx:update\`, \`phx:page-loading-stop\`, and \`livewire:navigated\` (idempotent per element, returns \`destroy()\`).
 - **Zero-build Headless SDK + Agent bridge**: \`${origin}/packs/tone/tone-sdk.js\`
+- **Vanilla DOM GenUI**: \`mountToneSpec\` renders validated Tone GenUI specs in plain DOM with zero framework runtime (guide: \`${origin}/r/tone/guides/genui.md\`).
 - **Offline Fonts**: Download \`fonts-v1\` tarballs from GitHub Releases into \`public/fonts/\` (never hotlink \`tonenote.chendahuang.com/fonts/*\`).
 
 ## 3. Live Visual Audit
 Paste or load \`${origin}/packs/tone/tone-inspector.js\` to inspect contrast, typography, borders, and Light/Dark parity live in DevTools.
 `,
 
-    native: `# Tone UI — Native Bridges (SwiftUI · Jetpack Compose · WeChat Mini Program)
+    docs: `# Tone UI — Docs Sites (VitePress · Starlight · Fumadocs) & SolidJS
+
+> Pure semantic CSS theme bridges (zero hardcoded hex/rgb, zero dark glare) + zero-dep SolidJS headless SDK adapter.
+
+## 1. Docs-Site CSS Theme Bridges
+Fetch via CLI (\`tone.mjs tokens vitepress|starlight|fumadocs --out ...\`) or direct static URL, and load alongside \`tone.css\` (or \`tokens.css\`):
+
+- **VitePress** (\`${origin}/packs/tone/bridges/vitepress.css\`): Maps \`--vp-c-*\`, \`--vp-font-family-*\`, \`--vp-code-*\`, \`--vp-button-*\`, \`--vp-shadow-*\`, and callouts to \`--tone-*\` across \`:root\` and \`.dark\`.
+  \`\`\`ts
+  // .vitepress/theme/index.ts
+  import DefaultTheme from "vitepress/theme";
+  import "./styles/tone.css";
+  import "./styles/vitepress.css";
+  export default DefaultTheme;
+  \`\`\`
+- **Astro Starlight** (\`${origin}/packs/tone/bridges/starlight.css\`): Maps \`--sl-color-*\`, \`--sl-font*\`, hairlines, and asides across \`:root\`, \`[data-theme="light"]\`, and \`[data-theme="dark"]\`.
+  \`\`\`js
+  // astro.config.mjs
+  starlight({ customCss: ["./src/styles/tone.css", "./src/styles/starlight.css"] });
+  \`\`\`
+- **Fumadocs** (\`${origin}/packs/tone/bridges/fumadocs.css\`): Maps \`--color-fd-*\` (keeping dark hover \`--color-fd-accent\` on subtle \`--tone-secondary\`).
+  \`\`\`css
+  @import "tailwindcss";
+  @import "fumadocs-ui/css/neutral.css";
+  @import "fumadocs-ui/css/preset.css";
+  @import "./styles/tone.css" layer(components);
+  @import "./styles/fumadocs.css";
+  \`\`\`
+
+## 2. SolidJS / SolidStart Headless Adapter
+Zero extra dependencies — combine \`tone.css\` with \`@tone-ui/sdk/solid\` (or \`/packs/tone/tone-sdk.js\` / \`/r/tone/sdk.json\`):
+\`\`\`ts
+import { createSignal, onCleanup } from "solid-js";
+import { createSolidPrimitiveFactory, ToneDialogPrimitive } from "@tone-ui/sdk";
+
+const useTonePrimitive = createSolidPrimitiveFactory({ createSignal, onCleanup });
+const dialog = useTonePrimitive(ToneDialogPrimitive, { options: { defaultOpen: false } });
+// Read reactive state via dialog.state().open; spread dialog.getSlotProps("trigger") onto DOM elements.
+\`\`\`
+
+## 3. Guardrails
+- Keep \`tone.css\` inside \`layer(components)\` whenever Tailwind CSS v4 is active.
+- Never hardcode hex/rgb overrides inside docs bridge CSS; customize brand accent once via \`tone.mjs theme --accent <hex>\`.
+`,
+
+    desktop: `# Tone UI — Desktop & Browser Extensions (Electron · Tauri · Chrome MV3)
+
+> 100% pure-static, zero-CDN, strict-CSP ready. Bundle \`tone.css\` + \`tone-vanilla.js\` / \`tone-sdk.js\` locally with offline fonts.
+
+## 1. Strict CSP & Zero-CDN Packaging
+- Download \`${origin}/packs/tone/bundle.zip\` (or install via \`/r/tone/base.json\` + \`/r/tone/fonts.json\`) into local assets so \`script-src 'self'; style-src 'self'; font-src 'self'\` passes with zero external network requests.
+- Never hotlink \`${origin}/fonts/*\` or external Google Fonts inside Electron, Tauri, or Chrome MV3 manifests.
+
+## 2. Electron & Tauri Window Chrome
+- Apply \`-webkit-app-region: drag\` (\`data-tauri-drag-region\` in Tauri) **only** to empty titlebar rails; mark every button, tab, search field, and menu trigger inside the titlebar with \`-webkit-app-region: no-drag\`.
+- Reserve native traffic-light / window-control insets (\`padding-inline-start: 78px\` on macOS frameless windows) and keep persistent chrome anchored (\`.tone-vt-persist-header\`, \`.tone-vt-persist-sidebar\`).
+- Use \`tone-scrollbar\` utility styling and \`100dvh\` / \`min-h-0\` flex containers so split panes never trigger double scrollbars.
+- Sync OS dark mode (\`prefers-color-scheme: dark\`) by toggling \`.dark\` or \`data-theme="dark"\` on \`<html>\` before first paint.
+
+## 3. Chrome MV3 Extensions (Popup · Side Panel · Content Script)
+- **Popup / Side Panel**: Load local \`tone.css\` and add \`class="tone-app"\` on \`<body>\`; keep density compact (\`data-tone-density="compact"\`) for 360–420px panels.
+- **Content Scripts (Shadow DOM isolation)**: Mount your overlay inside \`attachShadow({ mode: "open" })\`, adopt \`tone.css\` via \`shadowRoot.adoptedStyleSheets\`, and wrap the shadow root container in \`<div class="tone-app" data-theme="light|dark">\` (note: copy \`:root\` token rules to \`:host\` or set \`class="dark"\` on the inner root wrapper so host page styles never bleed in or out).
+- **Overlay Glass Only**: Restrict \`.tone-glass-floating\` / \`.tone-glass-bar\` to floating toolbars or command palettes — never blur full side-panel surfaces.
+`,
+
+    native: `# Tone UI — Native Bridges (SwiftUI · Compose · Flutter · React Native · ArkUI · Mini Program)
 
 > Single-source tokens exported directly from \`packages/tokens/src/schema/*\` — zero drift from Web.
 
 ## 1. Direct Token Exports
 - **iOS SwiftUI**: \`${origin}/r/tone/native/ToneTokens.swift\`
 - **Android Jetpack Compose**: \`${origin}/r/tone/native/ToneTheme.kt\`
-- **WeChat Mini Program (WXSS)**: \`${origin}/r/tone/native/tone.wxss\`
-- **CLI Export**: \`tone.mjs tokens swiftui|compose|miniprogram --out <file>\`
+- **Flutter (Material 3 / Dart)**: \`${origin}/r/tone/native/ToneTokens.dart\`
+- **React Native / Expo (+ NativeWind)**: \`${origin}/r/tone/native/ToneTokens.rn.ts\`
+- **HarmonyOS ArkUI (ArkTS)**: \`${origin}/r/tone/native/ToneTokens.ets\`
+- **WeChat / UniApp / Taro (WXSS)**: \`${origin}/r/tone/native/tone.wxss\`
+- **CLI Export**: \`tone.mjs tokens swiftui|compose|flutter|react-native|arkui|miniprogram --out <file>\`
+- **Native 58-Component GenUI Packages**: \`packages/native-swift/\`, \`packages/native-kotlin/\`, \`packages/native-miniprogram/\` (guide: \`${origin}/r/tone/guides/genui.md\`).
 
 ## 2. Platform Parity Mapping
-| Concept | iOS SwiftUI | Jetpack Compose | Mini Program |
+| Concept | SwiftUI / Compose | Flutter / React Native | HarmonyOS ArkUI / WXSS |
 | :--- | :--- | :--- | :--- |
-| **Squircle Corners** | \`.clipShape(.rect(cornerRadius:, style: .continuous))\` | \`RoundedCornerShape\` (6/10/16/22dp) | \`var(--tone-radius-md/lg/xl)\` |
-| **Icons (\`1.5px\`)** | SF Symbols (\`TONE_NATIVE_ICON_MAP\`) | Material Symbols (\`TONE_NATIVE_ICON_MAP\`) | 24×24 SVG (\`1.5px\` stroke) |
-| **Spatial Nav** | \`NavigationStack\` / \`TabView\` | \`NavHost\` \`fadeIn\` / \`slideInHorizontally\` | \`wx.navigateTo\` / \`wx.switchTab\` |
-| **Haptics** | \`UIImpactFeedbackGenerator\` (opt-in) | \`HapticFeedbackType\` (opt-in) | \`wx.vibrateShort\` (opt-in) |
+| **Theme Tokens** | \`ToneTokens\` / \`ToneTheme\` | \`ToneTheme.light()/dark()\` / \`getToneTheme()\` | \`ToneLightColors\` / \`var(--tone-*)\` |
+| **Squircle Corners** | \`.continuous\` / \`RoundedCornerShape\` | \`ContinuousRectangleBorder\` / \`borderCurve: 'continuous'\` | \`borderRadius(ToneRadii.*)\` / \`--tone-radius-*\` |
+| **Icons (\`1.5px\`)** | SF / Material Symbols | \`lucide_icons\` / \`lucide-react-native\` | \`SymbolGlyph\` / 24×24 SVG (\`1.5px\`) |
+| **Haptics** | \`UIImpactFeedbackGenerator\` / \`HapticFeedbackType\` | \`HapticFeedback\` / \`expo-haptics\` | \`vibrator\` / \`wx.vibrateShort\` |
 
 ## 3. Native Redlines
 - Maintain Radix Sand Light (\`#f7f7f5\` / \`#ffffff\`) & Dark (\`#111110\` / \`#191918\`) luminance separation and \`>= 4.5:1\` WCAG AA contrast.
-- Respect system Dynamic Type / font scaling, \`44pt\` / \`48dp\` minimum touch targets, and reduced-motion settings.
+- Respect system Dynamic Type / font scaling, \`44pt\` / \`48dp\` / \`48vp\` minimum touch targets, and reduced-motion settings.
 `,
   };
 }
@@ -1990,7 +2120,7 @@ function dedupeAliasSpecs(specs: ReadonlyArray<ProgressiveDocComponentSpec>): {
   return { canonical, aliasMap };
 }
 
-function buildSlimApiCardMd(
+export function buildSlimApiCardMd(
   item: ProgressiveDocItemSpec,
   matchedSpecs: ReadonlyArray<ProgressiveDocComponentSpec>,
   category: ProgressiveIndexCategory,
@@ -2109,61 +2239,79 @@ function buildSlimApiCardMd(
 
   let md = `${lines.join("\n").trimEnd()}\n`;
 
-  // Defensive ceiling check: if a complex multi-export card ever exceeds budget, tighten prop rows deterministically
+  // Defensive ceiling check: if a complex multi-export card ever exceeds budget, tighten deterministically
+  // until strictly within `PROGRESSIVE_DOC_BUDGETS.apiMaxBytes`.
   if (byteSize(md) > PROGRESSIVE_DOC_BUDGETS.apiMaxBytes) {
-    const primary = canonical[0];
-    const exportNames = canonical
-      .slice(0, 16)
-      .map((s) => `\`${s.name}\``)
-      .join(", ");
-    const fallbackLines: string[] = [
-      `# ${item.title} (\`${item.name}\`)`,
-      "",
-      `> ${compactSummary(item.description, 130)}`,
-      "",
-      `- **Install**: \`${installCmd}\``,
-      ...(importPath && primaryExport
-        ? [`- **Import**: \`import { ${primaryExport.name} } from "${importPath}"\``]
-        : importPath
-          ? [`- **Import**: \`${importPath}\``]
+    const primary = primaryExport ?? canonical[0];
+    const snippet = synthesizeUsageSnippet(item, canonical, importPath);
+    const buildTightCard = (maxExports: number, maxProps: number, includeSnippet: boolean) => {
+      const exportNames =
+        maxExports > 0
+          ? canonical
+              .slice(0, maxExports)
+              .map((s) => `\`${s.name}\``)
+              .join(", ")
+          : "";
+      const fallbackLines: string[] = [
+        `# ${item.title} (\`${item.name}\`)`,
+        "",
+        `> ${compactSummary(item.description, 130)}`,
+        "",
+        `- **Install**: \`${installCmd}\``,
+        ...(importPath && primaryExport
+          ? [`- **Import**: \`import { ${primaryExport.name} } from "${importPath}"\``]
+          : importPath
+            ? [`- **Import**: \`${importPath}\``]
+            : []),
+        `- **Layer**: ${item.layer} · **Category**: \`${category}\` · **Hash**: \`${contentHash}\``,
+        ...(exportNames
+          ? [
+              "",
+              `## Exports`,
+              `${exportNames}${canonical.length > maxExports ? ` (+${canonical.length - maxExports} more)` : ""}`,
+            ]
           : []),
-      `- **Layer**: ${item.layer} · **Category**: \`${category}\` · **Hash**: \`${contentHash}\``,
-      ...(exportNames
-        ? [
-            "",
-            `## Exports`,
-            `${exportNames}${canonical.length > 16 ? ` (+${canonical.length - 16} more)` : ""}`,
-          ]
-        : []),
-      ...(primary && primary.props.length > 0
-        ? [
-            "",
-            `### \`${primary.name}\` Key Props`,
-            "| Prop | Type | Default |",
-            "| :--- | :--- | :--- |",
-            ...primary.props.slice(0, 10).map((p) => {
-              const pn = p.required ? `\`${p.name}*\`` : `\`${p.name}\``;
-              const pt = `\`${escapeMdCell(p.type.length > 44 ? `${p.type.slice(0, 43)}…` : p.type)}\``;
-              const pd = p.defaultValue ? `\`${escapeMdCell(p.defaultValue)}\`` : "—";
-              return `| ${pn} | ${pt} | ${pd} |`;
-            }),
-          ]
-        : []),
-      "",
-      "## Minimal Usage",
-      `\`\`\`${snippetLang}`,
-      synthesizeUsageSnippet(item, canonical, importPath),
-      "```",
-      "",
-      "## Guardrails",
-      `- ${guard1}`,
-      `- ${guard2}`,
-      "",
-      "## L3 Full Source",
-      `- **Full Doc & Source**: ${l3DocUrl}`,
-      `- **GitHub**: ${githubUrl}`,
+        ...(primary && primary.props.length > 0 && maxProps > 0
+          ? [
+              "",
+              `### \`${primary.name}\` Key Props`,
+              "| Prop | Type | Default |",
+              "| :--- | :--- | :--- |",
+              ...primary.props.slice(0, maxProps).map((p) => {
+                const pn = p.required ? `\`${p.name}*\`` : `\`${p.name}\``;
+                const pt = `\`${escapeMdCell(p.type.length > 44 ? `${p.type.slice(0, 43)}…` : p.type)}\``;
+                const pd = p.defaultValue ? `\`${escapeMdCell(p.defaultValue)}\`` : "—";
+                return `| ${pn} | ${pt} | ${pd} |`;
+              }),
+            ]
+          : []),
+        ...(includeSnippet ? ["", "## Minimal Usage", `\`\`\`${snippetLang}`, snippet, "```"] : []),
+        "",
+        "## Guardrails",
+        `- ${guard1}`,
+        `- ${guard2}`,
+        "",
+        "## L3 Full Source",
+        `- **Full Doc & Source**: ${l3DocUrl}`,
+        `- **GitHub**: ${githubUrl}`,
+      ];
+      return `${fallbackLines.join("\n").trimEnd()}\n`;
+    };
+
+    const tighteningSteps: ReadonlyArray<readonly [number, number, boolean]> = [
+      [16, 10, true],
+      [10, 6, true],
+      [6, 3, true],
+      [4, 0, true],
+      [0, 0, true],
+      [0, 0, false],
     ];
-    md = `${fallbackLines.join("\n").trimEnd()}\n`;
+    for (const [maxExports, maxProps, includeSnippet] of tighteningSteps) {
+      md = buildTightCard(maxExports, maxProps, includeSnippet);
+      if (byteSize(md) <= PROGRESSIVE_DOC_BUDGETS.apiMaxBytes) {
+        break;
+      }
+    }
   }
 
   return md;
@@ -2247,9 +2395,10 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
   const startEntry = emit("start.md", buildStartMd(origin, version));
   const liteEntry = emit("lite.md", buildLiteMd(origin, light, dark));
 
-  // L1 Guides (5 guides: align + 3-file blind review isolation + .tone/ workdir hygiene)
+  // L1 Guides (6 guides: align + genui + 3-file blind review isolation + .tone/ workdir hygiene)
   const guideEntries: RetrievalFileEntry[] = [
     emit("guides/align.md", buildAlignGuideMd(origin), { category: "guides" }),
+    emit("guides/genui.md", buildGenUiGuideMd(origin), { category: "guides" }),
     emit("guides/review-dispatch.md", buildReviewDispatchGuideMd(origin), { category: "guides" }),
     emit("guides/critic.md", buildCriticGuideMd(origin), { category: "guides" }),
     emit("guides/ux-walkthrough.md", buildUxWalkthroughGuideMd(), { category: "guides" }),
@@ -2318,6 +2467,11 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
       apiMaxObservedBytes = entry.bytes;
     }
   }
+  pruneStaleFiles(
+    join(toneRegistryDir, "api"),
+    new Set(sortedItems.map((i) => `${i.name}.md`)),
+    (name) => name.endsWith(".md")
+  );
 
   const retrievalMap: ProgressiveRetrievalMap = {
     schemaVersion: "1.0.0",

@@ -1,94 +1,22 @@
 <script setup lang="ts">
 import { toneExit, type ToneExitHandle } from "@tonenote/core/web";
-import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  useId,
+  watch,
+  type CSSProperties,
+} from "vue";
+import {
+  registerOverlayLayer,
+  unregisterOverlayLayer,
+  type VueOverlayLayer,
+} from "../composables/useToneOverlayStack.ts";
 
-interface VueOverlayLayer {
-  close: () => void;
-  getContainer?: () => HTMLElement | null;
-  trapFocus?: boolean;
-}
-
-interface ToneVueDocumentHost extends Document {
-  [key: symbol]: unknown;
-}
-
-const OVERLAY_STACK_KEY = Symbol.for("tone.vue.overlayStack");
-const OVERLAY_BOUND_KEY = Symbol.for("tone.vue.overlayBound");
 const FOCUSABLE_CHILD_SEL = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])';
-const FOCUSABLE_SEL =
-  'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable="true"]';
-
-function getOverlayStack(doc: Document): VueOverlayLayer[] {
-  const host = doc as ToneVueDocumentHost;
-  let stack = host[OVERLAY_STACK_KEY] as VueOverlayLayer[] | undefined;
-  if (!stack) {
-    stack = [];
-    host[OVERLAY_STACK_KEY] = stack;
-  }
-  return stack;
-}
-
-function registerOverlayLayer(doc: Document, layer: VueOverlayLayer): void {
-  const stack = getOverlayStack(doc);
-  const existing = stack.indexOf(layer);
-  if (existing !== -1) stack.splice(existing, 1);
-  stack.push(layer);
-  const host = doc as ToneVueDocumentHost;
-  if (!host[OVERLAY_BOUND_KEY]) {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      const top = getOverlayStack(doc)[getOverlayStack(doc).length - 1];
-      if (!top) return;
-      if (e.key === "Escape") {
-        e.preventDefault();
-        top.close();
-        return;
-      }
-      if (e.key === "Tab" && top.trapFocus && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        const container = top.getContainer?.();
-        if (!container || !container.isConnected) return;
-        const focusables = Array.from(
-          container.querySelectorAll<HTMLElement>(FOCUSABLE_SEL)
-        ).filter(
-          (el) =>
-            !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.hasAttribute("inert")
-        );
-        if (focusables.length === 0) {
-          e.preventDefault();
-          container.focus();
-          return;
-        }
-        const active = doc.activeElement as HTMLElement | null;
-        const idx = active ? focusables.indexOf(active) : -1;
-        e.preventDefault();
-        if (e.shiftKey) {
-          (idx <= 0 ? focusables[focusables.length - 1] : focusables[idx - 1])?.focus();
-        } else {
-          (idx === -1 || idx >= focusables.length - 1
-            ? focusables[0]
-            : focusables[idx + 1]
-          )?.focus();
-        }
-      }
-    };
-    doc.addEventListener("keydown", onKeyDown, true);
-    host[OVERLAY_BOUND_KEY] = onKeyDown;
-  }
-}
-
-function unregisterOverlayLayer(doc: Document, layer: VueOverlayLayer): void {
-  const stack = getOverlayStack(doc);
-  const idx = stack.indexOf(layer);
-  if (idx !== -1) stack.splice(idx, 1);
-  if (stack.length === 0) {
-    const host = doc as ToneVueDocumentHost;
-    const listener = host[OVERLAY_BOUND_KEY] as ((e: KeyboardEvent) => void) | undefined;
-    if (listener) {
-      doc.removeEventListener("keydown", listener, true);
-      delete host[OVERLAY_BOUND_KEY];
-    }
-  }
-}
 
 const props = withDefaults(
   defineProps<{
@@ -111,7 +39,7 @@ const hasFocusableChild = ref(true);
 const contentId = useId();
 let exitHandle: ToneExitHandle | null = null;
 
-const positionStyle = computed<Record<string, string>>(() => {
+const positionStyle = computed<CSSProperties>(() => {
   switch (props.side) {
     case "top":
       return {

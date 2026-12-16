@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Tone UI 作品展 / Showcase
+    url: https://tonenote.chendahuang.com/zh/showcase
+    about: 浏览已收录的使用或借鉴 Tone UI 设计风格的优秀作品
+  - name: 邮件投稿 / Submit via Email
+    url: mailto:realchendahuang@gmail.com
+    about: 不方便用 GitHub 时，可直接发送项目链接与截图至 realchendahuang@gmail.com

@@ -102,6 +102,7 @@ interface BoundNodeRecord {
   hasElementChildren: boolean;
   latestProps: SlotProps;
   managedDynamicAttrs: Set<string>;
+  managedStyleKeys: Set<string>;
   unbindEvents: () => void;
 }
 
@@ -153,9 +154,11 @@ function applySlotPropsToDom(
     el.className = mergedClass;
   }
 
+  const nextStyleKeys = new Set<string>();
   if (nextProps.style) {
     for (const [propName, propVal] of Object.entries(nextProps.style)) {
       if (propVal === undefined) continue;
+      nextStyleKeys.add(propName);
       if (propName.startsWith("--")) {
         el.style.setProperty(propName, String(propVal));
       } else {
@@ -163,6 +166,16 @@ function applySlotPropsToDom(
       }
     }
   }
+  for (const prevStyleKey of record.managedStyleKeys) {
+    if (!nextStyleKeys.has(prevStyleKey)) {
+      if (prevStyleKey.startsWith("--")) {
+        el.style.removeProperty(prevStyleKey);
+      } else {
+        (el.style as unknown as Record<string, string>)[prevStyleKey] = "";
+      }
+    }
+  }
+  record.managedStyleKeys = nextStyleKeys;
 
   if (nextProps.tabIndex !== undefined) {
     el.tabIndex = nextProps.tabIndex;
@@ -251,6 +264,7 @@ export function mountVanillaPrimitive<
       hasElementChildren: hasChildren,
       latestProps: {},
       managedDynamicAttrs: new Set<string>(),
+      managedStyleKeys: new Set<string>(),
       unbindEvents: () => {},
     };
     record.unbindEvents = bindStableDomEvents(record);
@@ -316,6 +330,7 @@ export function mountVanillaPrimitive<
             hasElementChildren: false,
             latestProps: slotProps,
             managedDynamicAttrs: new Set<string>(),
+            managedStyleKeys: new Set<string>(),
             unbindEvents: () => {},
           };
           record.unbindEvents = bindStableDomEvents(record);

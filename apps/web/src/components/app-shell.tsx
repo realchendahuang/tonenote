@@ -14,32 +14,53 @@ import {
 } from "@registry/systems/brands/tone/modules/portal";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { resolveToneFontPreset, TONE_ALL_ACCENT_PRESETS, TONE_BRAND_HOUSE } from "@tonenote/core";
+import {
+  resolveToneFontPreset,
+  TONE_ALL_ACCENT_PRESETS,
+  TONE_BRAND_HOUSE,
+  type Locale,
+} from "@tonenote/core";
 import {
   ArrowUpRight,
   ChevronRight,
   Globe,
   Info,
-  Languages,
   Menu,
   Moon,
+  Scale,
   Search,
   Sun,
   X,
 } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
+import {
+  CLOSE_LANG_SWITCHER_EVENT,
+  FooterLanguageSwitcher,
+  HeaderLanguageSwitcher,
+  LocaleFallbackNotice,
+  MobileLanguageRow,
+} from "@/components/language-switcher";
 import { column } from "@/components/site/frame";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
+import { getSiteMessages, hasFullPageLocalization, type SitePageBucket } from "@/lib/i18n";
 import {
   getLocalizedAboutRoute,
   getLocalizedAiRoute,
+  getLocalizedComparisonsRoute,
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
+  getLocalizedShowcaseRoute,
+  getLocalizedSkillRoute,
   getLocalizedSystemRoute,
-  stripLocalePrefix,
+  normalizePathname,
 } from "@/lib/locale-url";
-import { preloadRouteSection, schedulePrimaryRoutePreload } from "@/routes/route-loaders";
+import {
+  OPEN_COMMAND_EVENT,
+  OPEN_FONT_STUDIO_EVENT,
+  OPEN_THEME_STUDIO_EVENT,
+} from "@/lib/studio-events";
+import { preloadRouteSection, shouldSkipSpeculativePreload } from "@/routes/route-loaders";
 import {
   DEFAULT_TONE_THEME_CONFIG,
   preloadFontPresetStylesheets,
@@ -49,63 +70,66 @@ import {
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 const BLOG_URL = "https://chendahuang.com";
 
-type SectionId = "home" | "components" | "system" | "ai" | null;
-type PageBucket = "home" | "components" | "system" | "ai" | "about" | "other";
+type SectionId = "home" | "components" | "system" | "skill" | "ai" | "showcase" | null;
+type PageBucket = SitePageBucket;
 
 function resolveSection(pathname: string): SectionId {
-  const stripped = stripLocalePrefix(pathname);
-  if (stripped === "/" || stripped === "") return "home";
+  const stripped = normalizePathname(pathname);
+  if (stripped === "/") return "home";
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
+  if (stripped === "/skill") return "skill";
   if (stripped === "/ai") return "ai";
+  if (stripped === "/showcase") return "showcase";
   return null;
 }
 
 function resolvePageBucket(pathname: string): PageBucket {
-  const stripped = stripLocalePrefix(pathname);
-  if (stripped === "/" || stripped === "") return "home";
+  const stripped = normalizePathname(pathname);
+  if (stripped === "/") return "home";
   if (stripped === "/components" || stripped.startsWith("/components/")) return "components";
   if (stripped === "/system" || stripped.startsWith("/system/")) return "system";
   if (stripped === "/ai") return "ai";
+  if (stripped === "/skill") return "skill";
+  if (stripped === "/showcase") return "showcase";
+  if (stripped === "/comparisons") return "comparisons";
   if (stripped === "/about") return "about";
   return "other";
 }
 
 function isHomePath(pathname: string): boolean {
-  const stripped = stripLocalePrefix(pathname);
-  return stripped === "/" || stripped === "";
+  return normalizePathname(pathname) === "/";
 }
 
-const OPEN_COMMAND_EVENT = "tonenote:open-command";
-const OPEN_THEME_STUDIO_EVENT = "tonenote:open-theme-studio";
-const OPEN_FONT_STUDIO_EVENT = "tonenote:open-font-studio";
-
 const loadGlobalCommandMenu = () => import("@/components/global-command-menu");
-const loadGlobalThemeStudio = () => import("@/components/global-theme-studio");
+let resolvedGlobalThemeStudio: React.ComponentType<{
+  defaultOpen?: boolean;
+  initialPanel?: "color" | "font";
+  panelRequest?: { kind: "color" | "font"; seq: number };
+}> | null = null;
+const loadGlobalThemeStudio = () =>
+  import("@/components/global-theme-studio").then((m) => {
+    resolvedGlobalThemeStudio = m.GlobalThemeStudio;
+    return m;
+  });
 
 const GlobalCommandMenu = React.lazy(() =>
   loadGlobalCommandMenu().then((m) => ({ default: m.GlobalCommandMenu }))
 );
-const GlobalThemeStudio = React.lazy(() =>
+const LazyGlobalThemeStudio = React.lazy(() =>
   loadGlobalThemeStudio().then((m) => ({ default: m.GlobalThemeStudio }))
 );
 
-function dispatchOpenCommand() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(OPEN_COMMAND_EVENT));
+function SyncFirstGlobalThemeStudio(props: {
+  defaultOpen?: boolean;
+  initialPanel?: "color" | "font";
+  panelRequest?: { kind: "color" | "font"; seq: number };
+}) {
+  if (resolvedGlobalThemeStudio) {
+    const SyncStudio = resolvedGlobalThemeStudio;
+    return <SyncStudio {...props} />;
   }
-}
-
-function dispatchOpenThemeStudio() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(OPEN_THEME_STUDIO_EVENT));
-  }
-}
-
-function dispatchOpenFontStudio() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(OPEN_FONT_STUDIO_EVENT));
-  }
+  return <LazyGlobalThemeStudio {...props} />;
 }
 
 function FontStudioIcon({ className = "size-4" }: { className?: string }) {
@@ -165,23 +189,18 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 
 const NAV_ITEMS: ReadonlyArray<{
   id: Exclude<SectionId, null>;
-  labelEn: string;
-  labelZh: string;
-  to: (locale: "en" | "zh") => string;
+  to: (locale: Locale) => string;
 }> = [
-  { id: "home", labelEn: "Home", labelZh: "首页", to: getLocalizedHomeRoute },
-  {
-    id: "components",
-    labelEn: "Components",
-    labelZh: "组件",
-    to: getLocalizedComponentsRoute,
-  },
-  { id: "system", labelEn: "System", labelZh: "系统", to: getLocalizedSystemRoute },
-  { id: "ai", labelEn: "AI", labelZh: "AI", to: getLocalizedAiRoute },
+  { id: "home", to: getLocalizedHomeRoute },
+  { id: "components", to: getLocalizedComponentsRoute },
+  { id: "system", to: getLocalizedSystemRoute },
+  { id: "skill", to: getLocalizedSkillRoute },
+  { id: "ai", to: getLocalizedAiRoute },
+  { id: "showcase", to: getLocalizedShowcaseRoute },
 ];
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[370px]:px-2.5 sm:px-3.5 md:h-9 md:px-4 md:text-[length:var(--tone-text-caption)] ${
+  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:px-2.5 min-[430px]:text-[13px] sm:px-3.5 md:h-9 md:px-4 md:text-[length:var(--tone-text-caption)] ${
     active
       ? "text-[var(--tone-ink)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -190,7 +209,7 @@ function dockTriggerCls(active: boolean): string {
 
 function HeaderDock({ section }: { section: SectionId }) {
   const { locale } = useGallery();
-  const isZh = locale === "zh";
+  const messages = getSiteMessages(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -244,7 +263,7 @@ function HeaderDock({ section }: { section: SectionId }) {
 
   return (
     <LayoutGroup id={`header-dock-${groupId}`}>
-      <nav aria-label={isZh ? "主导航" : "Primary navigation"} className="flex h-full items-center">
+      <nav aria-label={messages.nav.primaryAria} className="flex h-full items-center">
         <ul
           ref={listRef}
           data-tone-glass-host=""
@@ -261,7 +280,7 @@ function HeaderDock({ section }: { section: SectionId }) {
           {NAV_ITEMS.map((item) => {
             const active = section === item.id;
             const hovered = hoveredId === item.id && !active;
-            const label = isZh ? item.labelZh : item.labelEn;
+            const label = messages.nav[item.id];
             return (
               <li key={item.id} className="flex items-center">
                 <Link
@@ -312,24 +331,6 @@ function HeaderDock({ section }: { section: SectionId }) {
   );
 }
 
-function HeaderLangSwitch() {
-  const { locale, setLocale } = useGallery();
-  const isZh = locale === "zh";
-
-  return (
-    <ToneSegmentedControl<"en" | "zh">
-      ariaLabel={isZh ? "语言切换" : "Language"}
-      size="sm"
-      value={locale}
-      onChange={setLocale}
-      options={[
-        { value: "en", label: <span lang="en">EN</span> },
-        { value: "zh", label: <span lang="zh-CN">中文</span> },
-      ]}
-    />
-  );
-}
-
 /* ==========================================================================
  * Mobile Menu — Full-Screen Architectural Sheet for Folded Utilities & Links
  * ========================================================================== */
@@ -341,8 +342,8 @@ function MobileMenu({
   onOpenCommand: () => void;
   onOpenThemeStudio: () => void;
 }) {
-  const { locale, setLocale, mode, setMode } = useGallery();
-  const isZh = locale === "zh";
+  const { locale, mode, setMode } = useGallery();
+  const messages = getSiteMessages(locale);
   const motionMode = useToneMotionMode();
   const [open, setOpen] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -355,7 +356,7 @@ function MobileMenu({
   });
 
   React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 48rem)");
+    const mq = window.matchMedia("(min-width: 64rem)");
     const close = () => mq.matches && setOpen(false);
     mq.addEventListener("change", close);
     return () => mq.removeEventListener("change", close);
@@ -390,8 +391,8 @@ function MobileMenu({
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
-        aria-label={isZh ? "打开菜单" : "Open menu"}
-        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] md:hidden"
+        aria-label={messages.header.openMenu}
+        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:hidden"
       >
         <Menu className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
       </button>
@@ -405,7 +406,7 @@ function MobileMenu({
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label={isZh ? "工具与更多" : "Tools and menu"}
+            aria-label={messages.header.toolsAndMenu}
             initial={motionMode === "normal" ? { opacity: 0, y: -8 } : { opacity: 0 }}
             animate={{ opacity: 1, y: 0, transition: drawerEnterTransition }}
             exit={
@@ -414,7 +415,7 @@ function MobileMenu({
                 : { opacity: 0, transition: drawerExitTransition }
             }
             style={{ zIndex: mobileMenuZIndex }}
-            className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] md:hidden"
+            className="tone-no-print tone-pt-safe tone-px-safe fixed inset-0 flex flex-col bg-[var(--tone-bg)] lg:hidden"
           >
             <div className="border-b border-[var(--tone-border-subtle)]">
               <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
@@ -426,11 +427,11 @@ function MobileMenu({
                   <ToneNoteMark size={24} />
                   <ToneNoteWordmark />
                 </Link>
-                <div className="ml-auto flex items-center">
+                <div className="ms-auto flex items-center">
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    aria-label={isZh ? "关闭菜单" : "Close menu"}
+                    aria-label={messages.header.closeMenu}
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -442,13 +443,10 @@ function MobileMenu({
             <div
               className={`${column} tone-no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6 pb-[max(2.5rem,var(--tone-safe-bottom))]`}
             >
-              <nav
-                aria-label={isZh ? "移动工具与菜单" : "Mobile tools and menu"}
-                className="flex flex-col gap-6"
-              >
+              <nav aria-label={messages.nav.mobileAria} className="flex flex-col gap-6">
                 {/* Group 1: Tools & Appearance */}
                 <div>
-                  <p className={groupCls}>{isZh ? "工具与外观" : "Tools & Appearance"}</p>
+                  <p className={groupCls}>{messages.mobileMenu.toolsAndAppearance}</p>
                   <div className={cardCls}>
                     <button
                       type="button"
@@ -464,11 +462,11 @@ function MobileMenu({
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
-                        <span className="truncate">{isZh ? "搜索" : "Search"}</span>
+                        <span className="truncate">{messages.mobileMenu.search}</span>
                       </span>
                       <ChevronRight
                         aria-hidden="true"
-                        className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
                         strokeWidth={1.5}
                         absoluteStrokeWidth
                       />
@@ -485,7 +483,7 @@ function MobileMenu({
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
                         <ColorStudioIcon className="size-4 shrink-0 text-[var(--tone-ink-secondary)]" />
-                        <span className="truncate">{isZh ? "配色与画布" : "Theme Studio"}</span>
+                        <span className="truncate">{messages.mobileMenu.themeStudio}</span>
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-2">
                         <span
@@ -494,7 +492,7 @@ function MobileMenu({
                         />
                         <ChevronRight
                           aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                          className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
@@ -521,48 +519,52 @@ function MobileMenu({
                             data-shown={mode !== "dark"}
                           />
                         </span>
-                        <span className="truncate">{isZh ? "外观" : "Appearance"}</span>
+                        <span className="truncate">{messages.mobileMenu.appearance}</span>
                       </span>
                       <ToneSegmentedControl<"light" | "dark">
-                        ariaLabel={isZh ? "外观模式" : "Appearance"}
+                        ariaLabel={messages.mobileMenu.appearanceAria}
                         size="sm"
                         value={mode}
                         onChange={setMode}
                         options={[
-                          { value: "light", label: isZh ? "浅色" : "Light" },
-                          { value: "dark", label: isZh ? "深色" : "Dark" },
+                          { value: "light", label: messages.mobileMenu.light },
+                          { value: "dark", label: messages.mobileMenu.dark },
                         ]}
                       />
                     </div>
 
-                    <div className={controlRowCls}>
-                      <span className="inline-flex min-w-0 items-center gap-3">
-                        <Languages
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
-                          strokeWidth={1.5}
-                          absoluteStrokeWidth
-                        />
-                        <span className="truncate">{isZh ? "语言" : "Language"}</span>
-                      </span>
-                      <ToneSegmentedControl<"en" | "zh">
-                        ariaLabel={isZh ? "语言切换" : "Language"}
-                        size="sm"
-                        value={locale}
-                        onChange={setLocale}
-                        options={[
-                          { value: "en", label: "English" },
-                          { value: "zh", label: "中文" },
-                        ]}
-                      />
-                    </div>
+                    <MobileLanguageRow onAfterSelect={() => setOpen(false)} />
                   </div>
                 </div>
 
                 {/* Group 2: More */}
                 <div>
-                  <p className={groupCls}>{isZh ? "更多" : "More"}</p>
+                  <p className={groupCls}>{messages.mobileMenu.more}</p>
                   <div className={cardCls}>
+                    <Link
+                      to={getLocalizedComparisonsRoute(locale)}
+                      onClick={() => setOpen(false)}
+                      onMouseEnter={() => preloadRouteSection("comparisons")}
+                      onFocus={() => preloadRouteSection("comparisons")}
+                      className={actionRowCls}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <Scale
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{messages.nav.comparisons}</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                    </Link>
+
                     <Link
                       to={getLocalizedAboutRoute(locale)}
                       onClick={() => setOpen(false)}
@@ -575,11 +577,11 @@ function MobileMenu({
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
-                        <span className="truncate">{isZh ? "关于" : "About"}</span>
+                        <span className="truncate">{messages.nav.about}</span>
                       </span>
                       <ChevronRight
                         aria-hidden="true"
-                        className="size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
                         strokeWidth={1.5}
                         absoluteStrokeWidth
                       />
@@ -618,7 +620,7 @@ function MobileMenu({
                           strokeWidth={1.5}
                           absoluteStrokeWidth
                         />
-                        <span className="truncate">{isZh ? "博客" : "Blog"}</span>
+                        <span className="truncate">{messages.nav.blog}</span>
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-1.5">
                         <span className="text-[13px] font-normal text-[var(--tone-ink-muted)]">
@@ -644,33 +646,13 @@ function MobileMenu({
 }
 
 /* ==========================================================================
- * Language Switch — Sits Quietly in Footer
- * ========================================================================== */
-
-function FooterLangSwitch() {
-  const { locale, setLocale } = useGallery();
-
-  return (
-    <ToneSegmentedControl<"en" | "zh">
-      ariaLabel={locale === "zh" ? "语言切换" : "Language"}
-      size="sm"
-      value={locale}
-      onChange={setLocale}
-      options={[
-        { value: "en", label: "English" },
-        { value: "zh", label: "中文" },
-      ]}
-    />
-  );
-}
-
-/* ==========================================================================
  * AppShell — One Continuous 1320px Architectural Frame (Header + Main + Footer)
  * ========================================================================== */
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, mode, toggleMode, themeConfig } = useGallery();
   const isZh = locale === "zh";
+  const messages = getSiteMessages(locale);
   const activeFontPreset = resolveToneFontPreset(themeConfig.font);
   const isFontCustomized = themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font;
   const motionMode = useToneMotionMode();
@@ -681,7 +663,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname, hash } = useRouterState({
     select: (state) => ({ pathname: state.location.pathname, hash: state.location.hash }),
   });
-  const strippedPath = stripLocalePrefix(pathname);
+  const strippedPath = normalizePathname(pathname);
   const section = resolveSection(pathname);
   const pageBucket = resolvePageBucket(pathname);
   const home = isHomePath(pathname);
@@ -691,7 +673,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     isFirstRenderRef.current = false;
-    schedulePrimaryRoutePreload();
+    // Warm GlobalThemeStudio silently after mount on desktop non-saveData sessions so the first
+    // click on Font/Color Studio opens synchronously with its spring animation.
+    if (shouldSkipSpeculativePreload()) return;
+    if (window.matchMedia?.("(max-width: 63.99rem)").matches) return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const idleId = win.requestIdleCallback(() => void loadGlobalThemeStudio(), { timeout: 200 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(() => void loadGlobalThemeStudio(), 50);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Reset scroll synchronously before paint on real route switches (preserve scroll on EN <-> 中文 switches and hash jumps).
@@ -708,8 +703,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [commandInitialSource, setCommandInitialSource] = React.useState<"keyboard" | "pointer">(
     "pointer"
   );
+  const [commandRequestSeq, setCommandRequestSeq] = React.useState(0);
   const [themeStudioMounted, setThemeStudioMounted] = React.useState(false);
-  const [studioInitialPanel, setStudioInitialPanel] = React.useState<"color" | "font">("color");
+  const [studioRequest, setStudioRequest] = React.useState<{
+    kind: "color" | "font";
+    seq: number;
+  }>({ kind: "color", seq: 0 });
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -725,11 +724,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.isComposing) {
         e.preventDefault();
         setCommandInitialSource("keyboard");
+        setCommandRequestSeq((s) => s + 1);
         setCommandMounted(true);
       }
     };
     const onOpenEvent = () => {
       setCommandInitialSource("pointer");
+      setCommandRequestSeq((s) => s + 1);
       setCommandMounted(true);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -746,17 +747,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t" && !e.isComposing) {
         e.preventDefault();
-        setStudioInitialPanel("color");
+        setStudioRequest((prev) => ({ kind: "color", seq: prev.seq + 1 }));
         setThemeStudioMounted(true);
       }
     };
     const onOpenColorEvent = () => {
-      setStudioInitialPanel("color");
+      setStudioRequest((prev) => ({ kind: "color", seq: prev.seq + 1 }));
       setThemeStudioMounted(true);
     };
     const onOpenFontEvent = () => {
       preloadFontPresetStylesheets();
-      setStudioInitialPanel("font");
+      setStudioRequest((prev) => ({ kind: "font", seq: prev.seq + 1 }));
       setThemeStudioMounted(true);
     };
     window.addEventListener("keydown", onKeyDown);
@@ -770,31 +771,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [themeStudioMounted]);
 
   const handleOpenCommand = React.useCallback(() => {
-    if (!commandMounted) {
-      setCommandMounted(true);
-    } else {
-      dispatchOpenCommand();
-    }
-  }, [commandMounted]);
+    setCommandInitialSource("pointer");
+    setCommandRequestSeq((s) => s + 1);
+    setCommandMounted(true);
+  }, []);
 
   const handleOpenThemeStudio = React.useCallback(() => {
-    if (!themeStudioMounted) {
-      setStudioInitialPanel("color");
-      setThemeStudioMounted(true);
-    } else {
-      dispatchOpenThemeStudio();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(CLOSE_LANG_SWITCHER_EVENT));
     }
-  }, [themeStudioMounted]);
+    setStudioRequest((prev) => ({ kind: "color", seq: prev.seq + 1 }));
+    setThemeStudioMounted(true);
+  }, []);
 
   const handleOpenFontStudio = React.useCallback(() => {
-    preloadFontPresetStylesheets();
-    if (!themeStudioMounted) {
-      setStudioInitialPanel("font");
-      setThemeStudioMounted(true);
-    } else {
-      dispatchOpenFontStudio();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(CLOSE_LANG_SWITCHER_EVENT));
     }
-  }, [themeStudioMounted]);
+    preloadFontPresetStylesheets();
+    setStudioRequest((prev) => ({ kind: "font", seq: prev.seq + 1 }));
+    setThemeStudioMounted(true);
+  }, []);
 
   const solidHeader = scrolled || !home;
   const footLink =
@@ -830,21 +827,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Center: Always-Visible 4-Page Navigation (Home · Components · System · AI) */}
-          <div className="flex min-w-0 flex-1 items-center justify-center md:absolute md:inset-y-0 md:left-1/2 md:w-max md:flex-none md:-translate-x-1/2 md:items-stretch">
+          {/* Center: Always-Visible Primary Navigation (Home · Components · System · Skill · AI · Showcase) */}
+          <div className="flex min-w-0 flex-1 items-center justify-center lg:absolute lg:inset-y-0 lg:left-1/2 lg:w-max lg:flex-none lg:-translate-x-1/2 lg:items-stretch">
             <HeaderDock section={section} />
           </div>
 
-          {/* Right: Desktop Utilities (Folded into MobileMenu on < md) */}
-          <div className="flex shrink-0 items-center gap-0.5 md:ml-auto md:gap-1.5">
-            <div className="hidden md:flex md:items-center md:gap-1.5">
+          {/* End: Desktop Utilities (Folded into MobileMenu on < lg so tablet 768-1023px stays 100% collision-free) */}
+          <div className="flex shrink-0 items-center gap-0.5 lg:ms-auto lg:gap-1.5">
+            <div className="hidden lg:flex lg:items-center lg:gap-1.5">
               <button
                 type="button"
                 onClick={handleOpenCommand}
                 onPointerEnter={() => void loadGlobalCommandMenu()}
                 onFocus={() => void loadGlobalCommandMenu()}
-                aria-label={isZh ? "快捷搜索 (⌘K)" : "Search (⌘K)"}
-                title={isZh ? "搜索 (⌘K)" : "Search (⌘K)"}
+                aria-label={messages.header.searchAria}
+                title={messages.header.searchTitle}
                 className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -856,12 +853,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={handleOpenFontStudio}
                 onPointerEnter={() => void loadGlobalThemeStudio()}
                 onFocus={() => void loadGlobalThemeStudio()}
-                aria-label={isZh ? "字体选择" : "Typography"}
-                title={
-                  isZh
-                    ? `字体 · ${activeFontPreset.labelZh}`
-                    : `Typography · ${activeFontPreset.labelEn}`
-                }
+                aria-label={messages.header.fontAria}
+                title={`${messages.header.fontTitlePrefix} · ${isZh ? activeFontPreset.labelZh : activeFontPreset.labelEn}`}
                 className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)] ${
                   isFontCustomized ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-secondary)]"
                 }`}
@@ -875,31 +868,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={handleOpenThemeStudio}
                 onPointerEnter={() => void loadGlobalThemeStudio()}
                 onFocus={() => void loadGlobalThemeStudio()}
-                aria-label={isZh ? "配色与画布 (⌘⇧T)" : "Theme Studio (⌘⇧T)"}
-                title={
-                  isZh
-                    ? `配色与画布 · ${TONE_ALL_ACCENT_PRESETS.length} 套配色 (⌘⇧T)`
-                    : `Theme Studio · ${TONE_ALL_ACCENT_PRESETS.length} Palettes (⌘⇧T)`
-                }
+                aria-label={messages.header.themeAria}
+                title={`${messages.header.themeTitlePrefix} · ${messages.header.themePalettesSuffix(TONE_ALL_ACCENT_PRESETS.length)}`}
                 className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
               >
                 <ColorStudioIcon />
               </button>
 
-              <HeaderLangSwitch />
+              <HeaderLanguageSwitcher />
 
               <button
                 ref={themeBtnRef}
                 type="button"
                 onClick={() => toggleMode(themeBtnRef.current)}
                 aria-label={
-                  mode === "dark"
-                    ? isZh
-                      ? "切换到浅色模式"
-                      : "Switch to light mode"
-                    : isZh
-                      ? "切换到深色模式"
-                      : "Switch to dark mode"
+                  mode === "dark" ? messages.header.switchToLight : messages.header.switchToDark
                 }
                 className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
@@ -941,6 +924,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main Content — Calm GPU opacity settle on top-level section change (zero bounding-box warp or sidebar flicker) */}
       <div id="content" className="flex flex-1 flex-col">
+        <LocaleFallbackNotice visible={!hasFullPageLocalization(locale, pageBucket)} />
         <motion.div
           key={pageBucket}
           initial={isFirstRenderRef.current || motionMode === "instant" ? false : { opacity: 0.4 }}
@@ -968,20 +952,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             <nav
-              aria-label={isZh ? "页脚导航" : "Footer navigation"}
+              aria-label={messages.nav.footerAria}
               className="flex flex-wrap items-center gap-x-5 gap-y-2.5"
             >
               <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
-                {isZh ? "组件" : "Components"}
+                {messages.nav.components}
               </Link>
               <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
-                {isZh ? "系统" : "System"}
+                {messages.nav.system}
               </Link>
               <Link to={getLocalizedAiRoute(locale)} className={footLink}>
-                AI
+                {messages.nav.ai}
+              </Link>
+              <Link
+                to={getLocalizedSkillRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("skill")}
+                onFocus={() => preloadRouteSection("skill")}
+                className={footLink}
+              >
+                Skill
+              </Link>
+              <Link
+                to={getLocalizedShowcaseRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("showcase")}
+                onFocus={() => preloadRouteSection("showcase")}
+                className={footLink}
+              >
+                {messages.nav.showcase}
+              </Link>
+              <Link
+                to={getLocalizedComparisonsRoute(locale)}
+                onMouseEnter={() => preloadRouteSection("comparisons")}
+                onFocus={() => preloadRouteSection("comparisons")}
+                className={footLink}
+              >
+                {messages.nav.comparisons}
               </Link>
               <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
-                {isZh ? "关于" : "About"}
+                {messages.nav.about}
               </Link>
               <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
                 GitHub
@@ -996,7 +1004,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="shrink-0">
-            <FooterLangSwitch />
+            <FooterLanguageSwitcher />
           </div>
         </div>
 
@@ -1027,13 +1035,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {commandMounted ? (
         <React.Suspense fallback={null}>
-          <GlobalCommandMenu defaultOpen initialTriggerSource={commandInitialSource} />
+          <GlobalCommandMenu
+            defaultOpen
+            initialTriggerSource={commandInitialSource}
+            openRequestSeq={commandRequestSeq}
+          />
         </React.Suspense>
       ) : null}
 
       {themeStudioMounted ? (
         <React.Suspense fallback={null}>
-          <GlobalThemeStudio defaultOpen initialPanel={studioInitialPanel} />
+          <SyncFirstGlobalThemeStudio
+            defaultOpen
+            initialPanel={studioRequest.kind}
+            panelRequest={studioRequest}
+          />
         </React.Suspense>
       ) : null}
     </div>

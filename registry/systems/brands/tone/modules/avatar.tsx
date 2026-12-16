@@ -1,8 +1,8 @@
 "use client";
-
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import * as React from "react";
 import { toneCn } from "./cn";
+import type { ToneLocale } from "./format";
 
 interface ToneAvatarOrbPalette {
   hue: string;
@@ -29,7 +29,7 @@ const TONE_AVATAR_ORBS: readonly ToneAvatarOrbPalette[] = [
 ] as const;
 
 const TONE_AVATAR_STATUS_LABELS: Record<
-  "zh" | "en",
+  string,
   Record<"online" | "busy" | "away" | "offline", string>
 > = {
   en: {
@@ -43,6 +43,54 @@ const TONE_AVATAR_STATUS_LABELS: Record<
     busy: "忙碌",
     away: "离开",
     offline: "离线",
+  },
+  ja: {
+    online: "オンライン",
+    busy: "取り込み中",
+    away: "離席中",
+    offline: "オフライン",
+  },
+  "zh-tw": {
+    online: "線上",
+    busy: "忙碌",
+    away: "離開",
+    offline: "離線",
+  },
+  ko: {
+    online: "온라인",
+    busy: "바쁨",
+    away: "자리 비움",
+    offline: "오프라인",
+  },
+  fr: {
+    online: "En ligne",
+    busy: "Occupé",
+    away: "Absent",
+    offline: "Hors ligne",
+  },
+  de: {
+    online: "Online",
+    busy: "Beschäftigt",
+    away: "Abwesend",
+    offline: "Offline",
+  },
+  es: {
+    online: "En línea",
+    busy: "Ocupado",
+    away: "Ausente",
+    offline: "Desconectado",
+  },
+  pt: {
+    online: "Online",
+    busy: "Ocupado",
+    away: "Ausente",
+    offline: "Offline",
+  },
+  ar: {
+    online: "متصل",
+    busy: "مشغول",
+    away: "غير متواجد",
+    offline: "غير متصل",
   },
 };
 
@@ -170,7 +218,7 @@ export function ToneAvatar({
   status?: "online" | "busy" | "away" | "offline";
   /** Accessible screen-reader text for the status indicator */
   statusLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   showInitials?: boolean;
   compactInitials?: boolean;
   className?: string;
@@ -280,7 +328,8 @@ export function ToneAvatar({
             className={`absolute rounded-full ring-[1.5px] ring-[var(--tone-bg-surface)] ${sizeConfig.dot}`}
           />
           <span className="sr-only">
-            {statusLabel ?? TONE_AVATAR_STATUS_LABELS[locale ?? "en"][status]}
+            {statusLabel ??
+              (TONE_AVATAR_STATUS_LABELS[locale ?? "en"] ?? TONE_AVATAR_STATUS_LABELS.en!)[status]}
           </span>
         </>
       )}

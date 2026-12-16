@@ -185,7 +185,7 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
               }}
               placeholder={resolvedPlaceholder}
               aria-label={resolvedPlaceholder}
-              className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+              className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
             />
             <AnimatePresence initial={false}>
               {query.length > 0 && !disabled && (

@@ -34,7 +34,7 @@ type ViewTransitionDocument = Document & {
  */
 function splitToneNavSegments(p: string): string[] {
   return p
-    .replace(/^\/(zh|en)(?=\/|$)/, "")
+    .replace(/^\/(zh-tw|zh|en|ja|ko|fr|de|es|pt|ar)(?=\/|$)/, "")
     .split("/")
     .filter(Boolean);
 }
@@ -51,6 +51,8 @@ export function resolveToneNavDirection(
   if (toSegs.length < fromSegs.length) return "back";
   return "sibling";
 }
+
+let toneViewTransitionToken = 0;
 
 /**
  * Trigger a browser View Transition with Tone spatial direction semantics.
@@ -72,7 +74,9 @@ export function startToneViewTransition(
 
   const root = document.documentElement;
   const reduced =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const instant = root.getAttribute("data-tone-motion") === "instant";
   const doc = document as ViewTransitionDocument;
 
@@ -81,9 +85,10 @@ export function startToneViewTransition(
     return null;
   }
 
+  const transitionToken = ++toneViewTransitionToken;
   root.dataset.toneNavDir = kind;
   const cleanup = () => {
-    if (root.dataset.toneNavDir === kind) {
+    if (toneViewTransitionToken === transitionToken && root.dataset.toneNavDir === kind) {
       delete root.dataset.toneNavDir;
     }
   };
@@ -167,10 +172,10 @@ export function TonePageTransition({
 }: TonePageTransitionProps) {
   const reduced = useReducedMotion();
   const instant = useToneInstantMotion();
-  const isFirstRender = React.useRef(true);
+  const [hasMounted, setHasMounted] = React.useState(false);
 
   React.useEffect(() => {
-    isFirstRender.current = false;
+    setHasMounted(true);
   }, []);
 
   if (kind === "none" || instant) {
@@ -222,7 +227,7 @@ export function TonePageTransition({
   return (
     <motion.div
       key={transitionKey}
-      initial={isFirstRender.current ? false : { opacity: 0, x: travelX }}
+      initial={hasMounted ? { opacity: 0, x: travelX } : false}
       animate={{ opacity: 1, x: 0 }}
       transition={enterTransition}
       className={toneCn("min-w-0", className)}

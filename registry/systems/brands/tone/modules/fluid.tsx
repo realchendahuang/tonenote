@@ -13,7 +13,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
-import { triggerToneSound } from "./format";
+import { triggerToneSound, type ToneLocale } from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import {
@@ -27,7 +27,7 @@ import {
   TONE_SPRING_GENTLE,
   TONE_SPRING_SNAPPY,
 } from "./motion-tokens";
-import { TonePortal, useDialogA11y } from "./portal";
+import { TonePortal, useDialogA11y, useModalStack } from "./portal";
 import {
   isImeComposing,
   ToneGlassSurfaceProvider,
@@ -81,7 +81,7 @@ export interface ToneFluidTrayProps {
   closeOnBackdrop?: boolean;
   /** Allow dismissing floating tray via swipe-down, Escape, backdrop, or close button (default `true`) */
   dismissible?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   contentClassName?: string;
   children: React.ReactNode;
@@ -122,6 +122,11 @@ export function ToneFluidTray({
 
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const measureRef = React.useRef<HTMLDivElement | null>(null);
+  const [measureEl, setMeasureEl] = React.useState<HTMLDivElement | null>(null);
+  const setMeasureNode = React.useCallback((node: HTMLDivElement | null) => {
+    measureRef.current = node;
+    setMeasureEl((prev) => (prev === node ? prev : node));
+  }, []);
   const [measuredHeight, setMeasuredHeight] = React.useState<number | null>(null);
   const hasMeasuredRef = React.useRef(false);
   const [portalActive, setPortalActive] = React.useState(open);
@@ -130,14 +135,19 @@ export function ToneFluidTray({
     setPortalActive(true);
   }
 
-  const directionRef = React.useRef<1 | -1>(1);
-  const [dirState, setDirState] = React.useState<{ key: string; dir: 1 | -1 }>({
+  const backSeqRef = React.useRef(0);
+  const [dirState, setDirState] = React.useState<{
+    key: string;
+    dir: 1 | -1;
+    consumedBackSeq: number;
+  }>({
     key: viewKey,
     dir: 1,
+    consumedBackSeq: 0,
   });
   if (dirState.key !== viewKey) {
-    setDirState({ key: viewKey, dir: directionRef.current });
-    directionRef.current = 1;
+    const nextDir: 1 | -1 = backSeqRef.current > dirState.consumedBackSeq ? -1 : 1;
+    setDirState({ key: viewKey, dir: nextDir, consumedBackSeq: backSeqRef.current });
   }
   const activeDir = dirState.dir;
 
@@ -158,7 +168,7 @@ export function ToneFluidTray({
       setMeasuredHeight(null);
       return;
     }
-    const el = measureRef.current;
+    const el = measureEl ?? measureRef.current;
     if (!el) return;
 
     const syncHeight = () => {
@@ -174,10 +184,10 @@ export function ToneFluidTray({
     const ro = new ResizeObserver(() => syncHeight());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [open, viewKey]);
+  }, [open, viewKey, measureEl]);
 
   const handleBack = React.useCallback(() => {
-    directionRef.current = -1;
+    backSeqRef.current += 1;
     triggerToneHaptic("selection");
     triggerToneSound("tick");
     onBack?.();
@@ -233,7 +243,7 @@ export function ToneFluidTray({
         className="overflow-hidden"
       >
         <div
-          ref={measureRef}
+          ref={setMeasureNode}
           className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}
         >
           {showDragHandle && (
@@ -445,7 +455,7 @@ export function ToneFluidTray({
                       }
               }
               transition={trayFluidTransition}
-              className="relative z-10 w-full outline-none"
+              className="relative z-10 w-full outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
             >
               {surfaceShell}
             </motion.div>
@@ -504,7 +514,7 @@ export interface ToneDynamicPillProps {
   action?: React.ReactNode;
   /** Anchoring mode: `"inline"` (default), viewport `"top"`, or viewport `"bottom"` */
   position?: ToneDynamicPillPosition;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -645,11 +655,13 @@ export function ToneDynamicPill({
     [queue, controlledQueueId, onActiveQueueChange]
   );
 
-  // Re-surface pill when state/task updates
-  const activeSignature = `${effectiveStatus}::${activeItem?.id ?? "single"}::${queueLength}`;
+  // Re-surface pill when state/task updates (avoid JSX ReactNode reference churn in deps)
+  const primitiveLabelKey =
+    typeof label === "string" || typeof label === "number" ? String(label) : "";
+  const activeSignature = `${effectiveStatus}::${activeItem?.id ?? "single"}::${queueLength}::${primitiveLabelKey}`;
   React.useEffect(() => {
     setDismissed(false);
-  }, [activeSignature, label, status]);
+  }, [activeSignature, status]);
 
   const prevStatusRef = React.useRef<ToneDynamicPillStatus>(effectiveStatus);
   React.useEffect(() => {
@@ -687,16 +699,11 @@ export function ToneDynamicPill({
     return () => window.clearTimeout(timer);
   }, [dismissed, autoDismissMs, effectiveStatus, isExpanded, isHovered]);
 
-  React.useEffect(() => {
-    if (!isExpanded) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setExpanded(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isExpanded, setExpanded]);
+  const collapseExpanded = React.useCallback(() => {
+    setExpanded(false);
+  }, [setExpanded]);
+
+  useModalStack(isExpanded && !dismissed, collapseExpanded, "floating");
 
   const statusGlyph = (
     <AnimatePresence mode="wait" initial={false}>
@@ -1097,7 +1104,7 @@ export interface ToneSelectionToolbarProps {
   disabled?: boolean;
   /** Clear DOM text selection after clicking an action (default `false`) */
   clearOnAction?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   children?: React.ReactNode;
 }
@@ -1242,6 +1249,18 @@ export function ToneSelectionToolbar({
     };
   }, [disabled, computeSelection]);
 
+  const handleToolbarEscape = React.useCallback(() => {
+    if (activeInputActionRef.current) {
+      triggerToneSound("tick");
+      setActiveInputAction(null);
+      setInputValue("");
+    } else {
+      setCoords(null);
+    }
+  }, []);
+
+  useModalStack(isToolbarOpen && !disabled, handleToolbarEscape, "floating");
+
   // Active viewport reposition & dismiss listeners (attached ONLY while toolbar is visible)
   React.useEffect(() => {
     if (disabled || !isToolbarOpen || typeof document === "undefined") return;
@@ -1251,20 +1270,6 @@ export function ToneSelectionToolbar({
       if (activeInputActionRef.current) return;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(computeSelection);
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (activeInputActionRef.current) {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerToneSound("tick");
-          setActiveInputAction(null);
-          setInputValue("");
-        } else {
-          setCoords(null);
-        }
-      }
     };
 
     const onPointerDownOutside = (e: Event) => {
@@ -1279,14 +1284,12 @@ export function ToneSelectionToolbar({
     document.addEventListener("pointerdown", onPointerDownOutside);
     window.addEventListener("resize", schedule, { passive: true });
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
-    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener("pointerdown", onPointerDownOutside);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("keydown", onKeyDown);
     };
   }, [disabled, isToolbarOpen, computeSelection]);
 
@@ -1441,7 +1444,7 @@ export function ToneSelectionToolbar({
                             ? `输入${activeInputAction.label}指令...`
                             : `${activeInputAction.label}...`)
                         }
-                        className="h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
+                        className="tone-input-focus h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
                       />
 
                       <ToneButton

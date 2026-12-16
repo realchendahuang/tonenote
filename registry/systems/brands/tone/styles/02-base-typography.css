@@ -98,7 +98,7 @@ textarea,
 
 /* Language-Aware Shared Punctuation Routing (Chinese gets unbroken ——, centered ……, and CJK quotes from the active CJK preset; nested English subtrees restore Latin punctuation) */
 :root:lang(zh),
-[lang^="zh"] {
+[lang^="zh" i] {
   --tone-tracking-display: -0.004em;
   --tone-tracking-heading: 0em;
   --tone-tracking-body: 0em;
@@ -115,7 +115,7 @@ textarea,
     "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 }
 
-[lang^="en"] {
+[lang^="en" i] {
   --tone-tracking-display: -0.024em;
   --tone-tracking-heading: -0.015em;
   --tone-tracking-body: -0.004em;
@@ -129,6 +129,67 @@ textarea,
     "InterVariable", "Inter Variable", "Inter", "MiSans VF", "MiSans", "HarmonyOS Sans",
     "HarmonyOS Sans SC", "OPPO Sans 4.0", "Tone CJK Local", "Tone CJK Fallback", -apple-system,
     BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+}
+
+/* Native script stacks for Japanese, Traditional Chinese, Korean & Arabic (prevents Han unification glyph drift) */
+:root:lang(ja),
+[lang^="ja" i] {
+  --tone-tracking-display: -0.006em;
+  --tone-tracking-heading: 0em;
+  --tone-tracking-body: 0em;
+  --tone-font-sans:
+    "Tone Sans", "InterVariable", "Inter Variable", "Inter", "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Meiryo",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --tone-font-display:
+    "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable",
+    "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
+    "Noto Sans JP", "Meiryo", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root:lang(zh-TW),
+:root:lang(zh-Hant),
+:root:lang(zh-HK),
+[lang^="zh-TW" i],
+[lang^="zh-Hant" i],
+[lang^="zh-HK" i] {
+  --tone-tracking-display: -0.004em;
+  --tone-tracking-heading: 0em;
+  --tone-tracking-body: 0em;
+  --tone-font-sans:
+    "Tone Sans", "InterVariable", "Inter Variable", "Inter", "PingFang TC", "Hiragino Sans CNS",
+    "Microsoft JhengHei", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  --tone-font-display:
+    "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable",
+    "Inter", "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", "Noto Sans TC",
+    -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root:lang(ko),
+[lang^="ko" i] {
+  --tone-tracking-display: -0.014em;
+  --tone-tracking-heading: -0.008em;
+  --tone-tracking-body: -0.004em;
+  --tone-font-sans:
+    "Tone Sans", "InterVariable", "Inter Variable", "Inter", "Apple SD Gothic Neo", "Pretendard",
+    "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  --tone-font-display:
+    "Tone Display", "Instrument Sans Variable", "Instrument Sans", "Tone Sans", "InterVariable",
+    "Inter", "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+}
+
+:root:lang(ar),
+[lang^="ar" i] {
+  --tone-tracking-display: 0em;
+  --tone-tracking-heading: 0em;
+  --tone-tracking-body: 0em;
+  --tone-font-sans:
+    "SF Arabic", "Geeza Pro", "Segoe UI", "Tahoma", "Noto Sans Arabic", "Tone Sans", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --tone-font-display:
+    "SF Arabic", "Geeza Pro", "Segoe UI", "Tahoma", "Noto Sans Arabic", "Tone Display",
+    -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* Razor-Clean Architectural Studio Canvas (Pure Neutral — Zero Pastel Orbs or Gradient Fog) */
@@ -447,9 +508,13 @@ textarea,
   animation: tone-marquee-scroll var(--tone-marquee-duration) linear infinite;
 }
 
+.tone-marquee[data-offscreen="true"] .tone-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .tone-marquee[data-pause-on-hover="true"]:hover .tone-marquee-track,
-  .tone-marquee[data-pause-on-hover="true"]:focus-within .tone-marquee-track {
+  .tone-marquee[data-pause-on-hover="true"]:has(:focus-visible) .tone-marquee-track {
     animation-play-state: paused;
   }
 }

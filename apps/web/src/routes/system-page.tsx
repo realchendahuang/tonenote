@@ -10,6 +10,7 @@ import {
   getSystemTopic,
   type SystemTopic,
 } from "@/components/system/system-topics";
+import { isChineseLocale } from "@/lib/i18n";
 import { getLocalizedComponentsRoute, getLocalizedSystemRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
@@ -140,7 +141,7 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
   }
 
   if (loadError) {
-    const isZh = locale === "zh";
+    const isZh = isChineseLocale(locale);
     return (
       <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-16 text-center">
         <p className="text-[14px] text-[var(--tone-ink-muted)]">
@@ -167,7 +168,7 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
 }
 
 function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   return (
     <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20 text-center">
       <p className="tone-tabular text-[14px] font-medium text-[var(--tone-ink-muted)]">404</p>
@@ -195,7 +196,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
 
 export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactElement {
   const { locale } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
   const topic = React.useMemo(

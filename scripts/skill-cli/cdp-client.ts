@@ -39,6 +39,22 @@ export interface CdpMessage {
   sessionId?: string;
 }
 
+/**
+ * Merges a CSS media feature override into a per-session feature map and returns
+ * the full deterministic `Emulation.setEmulatedMedia` feature array so setting
+ * `prefers-reduced-motion` never wipes out `prefers-color-scheme: dark` (and vice versa).
+ */
+export function mergeEmulatedMediaFeature(
+  features: Map<string, string>,
+  name: string,
+  value: string
+): Array<{ name: string; value: string }> {
+  features.set(name, value);
+  return [...features.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => ({ name: k, value: v }));
+}
+
 export type CdpEventListener = (msg: CdpMessage) => void;
 
 export interface CdpClientOptions {
@@ -451,6 +467,7 @@ export class CdpClient {
         });
       }
 
+      const emulatedMediaFeatures = new Map<string, string>();
       const session: CdpPageSession = {
         targetId,
         browserContextId,
@@ -476,14 +493,20 @@ export class CdpClient {
         },
         async setColorScheme(mode: "light" | "dark"): Promise<void> {
           await sendSession("Emulation.setEmulatedMedia", {
-            features: [{ name: "prefers-color-scheme", value: mode }],
+            features: mergeEmulatedMediaFeature(
+              emulatedMediaFeatures,
+              "prefers-color-scheme",
+              mode
+            ),
           });
         },
         async setReducedMotion(reduced: boolean): Promise<void> {
           await sendSession("Emulation.setEmulatedMedia", {
-            features: [
-              { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" },
-            ],
+            features: mergeEmulatedMediaFeature(
+              emulatedMediaFeatures,
+              "prefers-reduced-motion",
+              reduced ? "reduce" : "no-preference"
+            ),
           });
         },
         async open(url: string, openOpts: OpenPageOptions = {}): Promise<void> {

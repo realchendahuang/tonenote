@@ -124,7 +124,14 @@ const SPLIT_CORE_UI_ITEMS = [
   "tool-trace",
 ] as const;
 
-const NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
+const NATIVE_FILES = [
+  "ToneTokens.swift",
+  "ToneTheme.kt",
+  "ToneTokens.dart",
+  "ToneTokens.rn.ts",
+  "ToneTokens.ets",
+  "tone.wxss",
+] as const;
 
 interface RegistryItemFile {
   path: string;
@@ -657,8 +664,29 @@ describe("Tone UI shadcn registry artifacts", () => {
     expect(wxss).toContain(".tone-concentric-host");
     expect(wxss).toContain(".tone-radius-concentric");
     expect(wxss).toContain(".tone-precision-grid");
-    expect(wxss).toContain(".tone-progressive-blur-top");
-    expect(wxss).toContain(".tone-progressive-blur-bottom");
+    expect(wxss).toContain(".tone-edge-blur-top");
+    expect(wxss).toContain(".tone-edge-blur-bottom");
+    expect(wxss).not.toContain(".tone-progressive-blur-top");
+    expect(wxss).not.toContain(".tone-progressive-blur-bottom");
+
+    const flutter = readRegistryText("native/ToneTokens.dart");
+    expect(flutter).toContain("Color(0xFFF7F7F5)");
+    expect(flutter).toContain("Color(0xFF111110)");
+    expect(flutter).toContain("ToneColorsExtension");
+    expect(flutter).toContain("ContinuousRectangleBorder");
+
+    const rn = readRegistryText("native/ToneTokens.rn.ts");
+    expect(rn).toContain('bg: "#f7f7f5"');
+    expect(rn).toContain('bg: "#111110"');
+    expect(rn).toContain("toneNativeWindVars");
+    expect(rn).toContain("getToneTheme");
+    expect(rn).toContain('borderCurve: "continuous"');
+
+    const ark = readRegistryText("native/ToneTokens.ets");
+    expect(ark).toContain("bg: '#F7F7F5'");
+    expect(ark).toContain("bg: '#111110'");
+    expect(ark).toContain("ToneRadii");
+    expect(ark).toContain("HarmonyOS Sans");
   });
 
   it("strictly compiles all atomic registry items and modular slices with @/* mapping and verifies per-item transitive dependency closures", () => {
@@ -942,9 +970,15 @@ describe("Tone UI shadcn registry artifacts", () => {
       "apps/web/public/packs/tone/tone.min.css",
       "apps/web/public/packs/tone/tailwind-v4.css",
       "apps/web/public/packs/tone/shadcn-theme.css",
+      "apps/web/public/packs/tone/bridges/vitepress.css",
+      "apps/web/public/packs/tone/bridges/starlight.css",
+      "apps/web/public/packs/tone/bridges/fumadocs.css",
       "packages/css/dist/components.css",
       "packages/css/dist/tone.css",
       "packages/css/dist/tone.min.css",
+      "packages/css/dist/bridges/vitepress.css",
+      "packages/css/dist/bridges/starlight.css",
+      "packages/css/dist/bridges/fumadocs.css",
     ].map((rel) => ({
       label: rel,
       content: readFileSync(join(REPO_ROOT, rel), "utf-8"),
@@ -954,8 +988,29 @@ describe("Tone UI shadcn registry artifacts", () => {
       readFileSync(join(REPO_ROOT, "apps/web/public/r/tone-vue/base.json"), "utf-8")
     ) as { files: Array<{ path: string; content: string }> };
     const vueToneCss = vueBase.files.find((f) => f.path === "styles/tone.css")?.content ?? "";
+    const vueTwBridge =
+      vueBase.files.find((f) => f.path === "styles/tone-tailwind.css")?.content ?? "";
     expect(vueToneCss.length).toBeGreaterThan(0);
+    expect(vueTwBridge.length).toBeGreaterThan(0);
     cssTargets.push({ label: "r/tone-vue/base.json -> styles/tone.css", content: vueToneCss });
+    cssTargets.push({
+      label: "r/tone-vue/base.json -> styles/tone-tailwind.css",
+      content: vueTwBridge,
+    });
+
+    for (const rel of [
+      "apps/web/public/r/tone/fonts-harmony.json",
+      "apps/web/public/r/tone/fonts-oppo.json",
+      "apps/web/public/r/tone/fonts-system.json",
+      "apps/web/public/r/tone/themes/terracotta.json",
+    ]) {
+      const doc = JSON.parse(readFileSync(join(REPO_ROOT, rel), "utf-8")) as {
+        files: Array<{ path: string; content: string }>;
+      };
+      const css = doc.files.find((f) => f.path.endsWith(".css"))?.content ?? "";
+      expect(css.length).toBeGreaterThan(0);
+      cssTargets.push({ label: rel, content: css });
+    }
 
     for (const target of cssTargets) {
       await expect(
@@ -965,5 +1020,34 @@ describe("Tone UI shadcn registry artifacts", () => {
         `Tailwind CSS v4 failed to compile ${target.label}`
       ).resolves.toBeDefined();
     }
+
+    // Verify Tailwind CSS v4 layer(components) integration keeps tone.* strictly below @layer utilities
+    const twIndexPath = join(WEB_NODE_MODULES, "tailwindcss/index.css");
+    const layeredCompiled = await compileTailwindV4(
+      `@import "tailwindcss";\n@import "./tone.css" layer(components);\n@import "./tone-tailwind.css";`,
+      {
+        base: REPO_ROOT,
+        loadStylesheet: async (id, base) => {
+          if (id === "tailwindcss") {
+            return {
+              content: readFileSync(twIndexPath, "utf-8"),
+              base: dirname(twIndexPath),
+              path: "index.css",
+            };
+          }
+          if (id === "./tone.css") return { content: vueToneCss, base, path: id };
+          if (id === "./tone-tailwind.css") return { content: vueTwBridge, base, path: id };
+          const resolved = resolve(base, id);
+          return {
+            content: existsSync(resolved) ? readFileSync(resolved, "utf-8") : "",
+            base: dirname(resolved),
+            path: resolved,
+          };
+        },
+      }
+    );
+    const builtCss = layeredCompiled.build(["p-4", "rounded-lg", "bg-background"]);
+    expect(builtCss).toContain("@layer theme, base, components, utilities;");
+    expect(builtCss).toMatch(/@layer components\s*\{\s*@layer tone\.tokens,/);
   });
 });

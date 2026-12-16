@@ -125,6 +125,7 @@ import {
   formatToneNumber,
   isImeComposing,
   resolveToneTransition,
+  sanitizeToneSafeHref,
   TONE_BREAKPOINTS,
   TONE_DURATIONS,
   TONE_EASE_OUT,
@@ -177,6 +178,7 @@ import {
   triggerToneHaptic,
   triggerToneSound,
   useDialogA11y,
+  useModalStack,
   useToneGlassContext,
   useToneIsMobile,
   useToneLocale,
@@ -313,7 +315,7 @@ export interface ToneSplitPaneProps {
   firstLabel?: string;
   secondLabel?: string;
   thirdLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   firstClassName?: string;
   secondClassName?: string;
@@ -376,13 +378,23 @@ export function ToneSplitPane({
   React.useEffect(() => {
     const stored = readStoredSplitRatios(storageKey);
     if (!stored) return;
-    if (controlledRatio === undefined && typeof stored.r1 === "number") {
-      setInternalRatio(stored.r1);
+    const clampedR3 =
+      typeof stored.r3 === "number" && Number.isFinite(stored.r3)
+        ? Math.max(0.1, Math.min(0.45, stored.r3))
+        : null;
+    if (controlledThirdRatio === undefined && clampedR3 !== null) {
+      setInternalThirdRatio(clampedR3);
     }
-    if (controlledThirdRatio === undefined && typeof stored.r3 === "number") {
-      setInternalThirdRatio(stored.r3);
+    if (
+      controlledRatio === undefined &&
+      typeof stored.r1 === "number" &&
+      Number.isFinite(stored.r1)
+    ) {
+      const effectiveR3 = controlledThirdRatio ?? clampedR3 ?? defaultThirdRatio;
+      const maxR1 = hasThird ? Math.max(0.2, 0.85 - effectiveR3) : 0.9;
+      setInternalRatio(Math.max(0.1, Math.min(maxR1, stored.r1)));
     }
-  }, [storageKey, controlledRatio, controlledThirdRatio]);
+  }, [storageKey, controlledRatio, controlledThirdRatio, defaultThirdRatio, hasThird]);
 
   const ratio = controlledRatio ?? internalRatio;
   const thirdRatio = controlledThirdRatio ?? internalThirdRatio;
@@ -715,7 +727,7 @@ export interface ToneDateRangePickerProps {
   presets?: ReadonlyArray<ToneDateRangePreset>;
   /** Optional deterministic anchor date (`YYYY-MM-DD`) for SSR-safe default range & presets */
   referenceDate?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   align?: "start" | "center" | "end";
   placeholder?: string;
   /** Automatically render inside a bottom ToneSheet on mobile viewports (default true) */
@@ -809,6 +821,11 @@ export function ToneDateRangePicker({
     return dt ? { year: dt.getFullYear(), month: dt.getMonth() } : { year: 2026, month: 0 };
   });
 
+  const hasControlledValue = value !== undefined;
+  const hasDefaultValue = defaultValue !== undefined;
+  const controlledFrom = value?.from;
+  const defaultFrom = defaultValue?.from;
+
   // Hydrate client local date strictly after mount so SSR HTML matches first client render 100%.
   React.useEffect(() => {
     if (referenceDate) {
@@ -818,13 +835,13 @@ export function ToneDateRangePicker({
     const now = new Date();
     const todayIso = formatIsoDate(now);
     setClientTodayIso(todayIso);
-    if (!value && !defaultValue) {
+    if (!hasControlledValue && !hasDefaultValue) {
       setInternal((prev) => (prev.from || prev.to ? prev : createRangeFromAnchor(now)));
     }
-    if (!value?.from && !defaultValue?.from) {
+    if (!controlledFrom && !defaultFrom) {
       setView({ year: now.getFullYear(), month: now.getMonth() });
     }
-  }, [referenceDate, value, defaultValue]);
+  }, [referenceDate, hasControlledValue, hasDefaultValue, controlledFrom, defaultFrom]);
 
   React.useEffect(() => {
     const dt = parseIsoDate(range.from);
@@ -1335,6 +1352,49 @@ export interface ToneSavedView {
   deletable?: boolean;
 }
 
+function encodeFilterMulti(values: ReadonlyArray<string>): string {
+  if (values.some((v) => v.includes(",") || v.includes("\\") || v.startsWith("["))) {
+    return JSON.stringify(values);
+  }
+  return values.join(",");
+}
+
+function decodeFilterMulti(raw: string): string[] {
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
+    } catch {
+      // fall back to legacy comma split
+    }
+  }
+  return raw.split(",").filter(Boolean);
+}
+
+function encodeFilterBetween(lo: string, hi: string): string {
+  if (lo.includes("..") || hi.includes("..") || lo.startsWith("[")) {
+    return JSON.stringify([lo, hi]);
+  }
+  return `${lo}..${hi}`;
+}
+
+function decodeFilterBetween(raw: string): [string, string] {
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length >= 2) {
+        return [String(parsed[0] ?? ""), String(parsed[1] ?? "")];
+      }
+    } catch {
+      // fall back to legacy delimiter split
+    }
+  }
+  const idx = raw.indexOf("..");
+  if (idx < 0) return [raw, ""];
+  return [raw.slice(0, idx), raw.slice(idx + 2)];
+}
+
 export interface ToneFilterBarProps {
   fields: ReadonlyArray<ToneFilterFieldDef>;
   rules?: ReadonlyArray<ToneFilterRule>;
@@ -1350,7 +1410,7 @@ export interface ToneFilterBarProps {
   allowSaveView?: boolean;
   onCreateView?: (label: string, rules: ToneFilterRule[]) => void;
   onDeleteView?: (viewId: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1465,10 +1525,10 @@ export function ToneFilterBar({
       const a = draftVal.trim();
       const b = draftValMax.trim();
       if (!a || !b) return;
-      val = `${a}..${b}`;
+      val = encodeFilterBetween(a, b);
     } else if (draftOp === "in" && !explicitValue) {
       if (draftMulti.length === 0) return;
-      val = draftMulti.join(",");
+      val = encodeFilterMulti(draftMulti);
     } else {
       val = (explicitValue ?? draftVal).trim();
       if (!val) return;
@@ -1548,11 +1608,11 @@ export function ToneFilterBar({
   const formatRuleDisplayValue = (rule: ToneFilterRule, field?: ToneFilterFieldDef): string => {
     if (rule.operator === "is_empty") return "";
     if (rule.operator === "between") {
-      const [lo, hi] = rule.value.split("..");
-      return `${lo ?? ""} – ${hi ?? ""}`;
+      const [lo, hi] = decodeFilterBetween(rule.value);
+      return `${lo} – ${hi}`;
     }
     if (rule.operator === "in") {
-      const vals = rule.value.split(",").filter(Boolean);
+      const vals = decodeFilterMulti(rule.value);
       const labels = vals.map((v) => field?.options?.find((o) => o.value === v)?.label ?? v);
       return labels.length > 2
         ? `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`
@@ -1704,7 +1764,7 @@ export function ToneFilterBar({
             const opt = field?.options?.find((o) => o.value === rule.value);
             const isEditing = editingRuleId === rule.id;
             const displayVal = formatRuleDisplayValue(rule, field);
-            const selectedMultiSet = new Set(rule.value.split(",").filter(Boolean));
+            const selectedMultiSet = new Set(decodeFilterMulti(rule.value));
 
             return (
               <motion.div
@@ -1746,9 +1806,9 @@ export function ToneFilterBar({
                       if (nextOpen) {
                         setEditingRuleId(rule.id);
                         if (rule.operator === "between") {
-                          const [lo, hi] = rule.value.split("..");
-                          setEditDraft(lo ?? "");
-                          setEditDraftMax(hi ?? "");
+                          const [lo, hi] = decodeFilterBetween(rule.value);
+                          setEditDraft(lo);
+                          setEditDraftMax(hi);
                         } else {
                           setEditDraft(rule.value);
                           setEditDraftMax("");
@@ -1786,7 +1846,7 @@ export function ToneFilterBar({
                                 const next = new Set(selectedMultiSet);
                                 if (next.has(o.value)) next.delete(o.value);
                                 else next.add(o.value);
-                                const joined = [...next].join(",");
+                                const joined = encodeFilterMulti([...next]);
                                 if (joined) updateRuleValue(rule.id, joined);
                               }}
                               className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
@@ -1872,7 +1932,10 @@ export function ToneFilterBar({
                           className="w-full"
                           disabled={!editDraft.trim() || !editDraftMax.trim()}
                           onClick={() => {
-                            updateRuleValue(rule.id, `${editDraft.trim()}..${editDraftMax.trim()}`);
+                            updateRuleValue(
+                              rule.id,
+                              encodeFilterBetween(editDraft.trim(), editDraftMax.trim())
+                            );
                             setEditingRuleId(null);
                           }}
                         >
@@ -2293,23 +2356,58 @@ export function ToneShortcutProvider({
     setIsMac(/mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent));
   }, []);
 
+  const mountedRef = React.useRef(true);
+  const syncQueuedRef = React.useRef(false);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const syncMeta = React.useCallback(() => {
-    const list: RegisteredShortcutMeta[] = [];
-    bindingsRef.current.forEach((b) => {
-      list.push({
-        id: b.id,
-        keys: b.keys,
-        label: b.label,
-        group: b.group ?? "General",
-        enabled: b.enabled !== false,
+    if (syncQueuedRef.current) return;
+    syncQueuedRef.current = true;
+    const flush = () => {
+      syncQueuedRef.current = false;
+      if (!mountedRef.current) return;
+      const list: RegisteredShortcutMeta[] = [];
+      bindingsRef.current.forEach((b) => {
+        list.push({
+          id: b.id,
+          keys: b.keys,
+          label: b.label,
+          group: b.group ?? "General",
+          enabled: b.enabled !== false,
+        });
       });
-    });
-    setShortcuts(list);
+      setShortcuts(list);
+    };
+    if (typeof queueMicrotask === "function") queueMicrotask(flush);
+    else void Promise.resolve().then(flush);
   }, []);
 
   const register = React.useCallback(
     (binding: ToneShortcutBinding) => {
       const prev = bindingsRef.current.get(binding.id);
+      const isDevRuntime =
+        (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
+        "production";
+      if (binding.enabled !== false && typeof console !== "undefined" && isDevRuntime) {
+        const normalizedKey = binding.keys.trim().toLowerCase();
+        for (const existing of bindingsRef.current.values()) {
+          if (
+            existing.id !== binding.id &&
+            existing.enabled !== false &&
+            existing.keys.trim().toLowerCase() === normalizedKey
+          ) {
+            console.warn(
+              `[ToneShortcutProvider] Duplicate shortcut "${binding.keys}" registered by "${binding.id}" (already bound to "${existing.id}").`
+            );
+            break;
+          }
+        }
+      }
       bindingsRef.current.set(binding.id, binding);
       const metaChanged =
         !prev ||
@@ -2434,7 +2532,7 @@ export interface ToneShortcutSheetProps {
   open?: boolean;
   onClose?: () => void;
   extraShortcuts?: ReadonlyArray<{ id: string; keys: string; label: string; group?: string }>;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
 }
 
 export function ToneShortcutSheet({
@@ -2578,11 +2676,14 @@ export interface ToneShortcutRecorderProps {
   onConflict?: (keys: string) => void;
   disabled?: boolean;
   placeholder?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
 const MODIFIER_KEYS = new Set(["Meta", "Control", "Shift", "Alt", "OS", "AltGraph"]);
+
+const RESERVED_BARE_SHORTCUT_TOKENS = new Set(["tab", "enter", "space"]);
+const EMPTY_CONFLICT_KEYS: ReadonlyArray<string> = [];
 
 function normalizeRecordedKey(e: KeyboardEvent, isMac: boolean): string | null {
   if (MODIFIER_KEYS.has(e.key)) return null;
@@ -2595,6 +2696,7 @@ function normalizeRecordedKey(e: KeyboardEvent, isMac: boolean): string | null {
 
   const token = normalizeKeyToken(e.key);
   if (!token || token === "dead" || token === "process") return null;
+  if (parts.length === 0 && RESERVED_BARE_SHORTCUT_TOKENS.has(token)) return null;
   parts.push(token);
   return parts.join("+");
 }
@@ -2603,7 +2705,7 @@ export function ToneShortcutRecorder({
   value: controlledValue,
   defaultValue = "",
   onChange,
-  conflictKeys = [],
+  conflictKeys = EMPTY_CONFLICT_KEYS,
   onConflict,
   disabled = false,
   placeholder,
@@ -2631,6 +2733,12 @@ export function ToneShortcutRecorder({
     if (!recording || disabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.keyCode === 229) return;
+      // Allow Tab / Shift+Tab to exit recording and move focus naturally (WCAG 2.1.2 No Keyboard Trap).
+      if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        setRecording(false);
+        setConflict(null);
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       if (e.key === "Escape") {
@@ -2830,7 +2938,7 @@ export interface TonePropertyInspectorProps {
   dirty?: boolean;
   onSave?: () => void;
   onReset?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2869,8 +2977,11 @@ export function TonePropertyInspector({
 
   const commitInline = (field: TonePropertyField) => {
     if (field.kind === "number") {
-      const parsed = Number(draftText);
-      if (Number.isFinite(parsed)) onChange?.(field.id, parsed);
+      const trimmed = draftText.trim();
+      if (trimmed.length > 0) {
+        const parsed = Number(trimmed);
+        if (Number.isFinite(parsed)) onChange?.(field.id, parsed);
+      }
     } else {
       onChange?.(field.id, draftText);
     }
@@ -2947,7 +3058,7 @@ export function TonePropertyInspector({
                             typeof field.value === "number" ||
                             typeof field.value === "boolean"
                           ? String(field.value)
-                          : (JSON.stringify(field.value) ?? "");
+                          : safePatternJsonStringify(field.value);
                     const tags = Array.isArray(field.value) ? (field.value as string[]) : [];
 
                     return (
@@ -3243,7 +3354,7 @@ export interface ToneMasterDetailProps {
   defaultRatio?: number;
   storageKey?: string;
   enableKeyboardNav?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3380,7 +3491,7 @@ export interface ToneNotificationCenterProps {
   quietHours?: boolean;
   onQuietHoursChange?: (enabled: boolean) => void;
   align?: "start" | "center" | "end";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3523,26 +3634,8 @@ export function ToneNotificationCenter({
             return (
               <div
                 key={item.id}
-                role="button"
-                tabIndex={0}
-                onClick={handleActivate}
-                onKeyDown={(e) => {
-                  if (isImeComposing(e)) return;
-                  const target = e.target as HTMLElement | null;
-                  if (
-                    target &&
-                    target !== e.currentTarget &&
-                    target.closest("button, a, input, select, textarea, [contenteditable]")
-                  ) {
-                    return;
-                  }
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleActivate();
-                  }
-                }}
                 className={toneCn(
-                  "tone-focus flex cursor-pointer items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-[var(--tone-bg-hover)]",
+                  "flex items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-[var(--tone-bg-hover)]",
                   !item.read && "bg-[var(--tone-bg-subtle)]"
                 )}
               >
@@ -3563,33 +3656,39 @@ export function ToneNotificationCenter({
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className={toneCn(
-                        "truncate text-[var(--tone-ink)]",
-                        !item.read ? "font-semibold" : "font-medium"
-                      )}
-                    >
-                      {item.title}
-                    </span>
-                    <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
-                    >
-                      {item.timestamp}
-                    </span>
-                  </div>
-                  {item.body && (
-                    <p
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className="line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
-                    >
-                      {item.body}
-                    </p>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleActivate}
+                    className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] text-left"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        style={{ fontSize: "var(--tone-text-caption)" }}
+                        className={toneCn(
+                          "truncate text-[var(--tone-ink)]",
+                          !item.read ? "font-semibold" : "font-medium"
+                        )}
+                      >
+                        {item.title}
+                      </span>
+                      <span
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
+                      >
+                        {item.timestamp}
+                      </span>
+                    </div>
+                    {item.body && (
+                      <p
+                        style={{ fontSize: "var(--tone-text-caption)" }}
+                        className="mt-1 line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
+                      >
+                        {item.body}
+                      </p>
+                    )}
+                  </button>
                   {item.actionLabel && item.onAction && (
-                    <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                    <div className="pt-1">
                       <ToneButton
                         variant="secondary"
                         size="sm"
@@ -3666,7 +3765,7 @@ export interface ToneActivityFeedProps {
   items: ReadonlyArray<ToneActivityFeedItem>;
   searchable?: boolean;
   emptyLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3923,7 +4022,7 @@ export interface ToneKanbanBoardProps {
   onAddCard?: (columnId: string, title: string) => void;
   selectedCardId?: string | null;
   density?: "comfortable" | "compact";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4388,7 +4487,7 @@ export interface TonePermissionMatrixProps {
   onChange?: (next: TonePermissionMap) => void;
   /** When supplied, tracks dirty delta and reveals an overlay glass ToneFloatingBar */
   onSave?: (next: TonePermissionMap) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4404,10 +4503,31 @@ export function TonePermissionMatrix({
 }: TonePermissionMatrixProps) {
   const isZh = useToneLocale(localeProp) === "zh";
   const [draft, setDraft] = React.useState<TonePermissionMap>(value);
+  const lastValueSigRef = React.useRef<string>("");
+
+  const valueSignature = React.useMemo(() => {
+    const roleKeys = Object.keys(value).sort();
+    return roleKeys
+      .map((rk) => {
+        const resMap = value[rk] ?? {};
+        const resKeys = Object.keys(resMap)
+          .filter((k) => resMap[k])
+          .sort();
+        return `${rk}:${resKeys.join(",")}`;
+      })
+      .join("|");
+  }, [value]);
 
   React.useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    if (lastValueSigRef.current === "") {
+      lastValueSigRef.current = valueSignature;
+      return;
+    }
+    if (lastValueSigRef.current !== valueSignature) {
+      lastValueSigRef.current = valueSignature;
+      setDraft(value);
+    }
+  }, [valueSignature, value]);
 
   const activeMap = onSave ? draft : value;
 
@@ -4606,7 +4726,7 @@ export interface ToneApiKeyListProps {
   onCreate?: (payload: { name: string; scope: string }) => ToneApiKeyItem | void;
   onRotate?: (id: string) => void;
   onRevoke?: (id: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4899,7 +5019,7 @@ export interface TonePricingTableProps {
   currencyPrefix?: string;
   onSelectTier?: (tier: TonePricingTier, billing: "monthly" | "yearly") => void;
   comparisonRows?: ReadonlyArray<TonePricingComparisonRow>;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -5137,15 +5257,19 @@ function resolveHeatmapCellInk(
   fillOpacity: number
 ): string {
   // Default sequential palette (--tone-chart-seq-1..5):
-  // Steps 0..2 guarantee >=5.5:1 against --tone-ink in both light & dark modes;
-  // Step 4 guarantees >=5.5:1 against --tone-ink-on-primary in both light & dark modes.
+  // Steps 0..2 guarantee >=5.2:1 against --tone-ink in both light & dark modes;
+  // Step 3 (--tone-chart-seq-4, #e54d2e in both modes) uses dark ink (--tone-ink-on-warning:
+  // #1a1a17 Light 4.51:1 / #111110 Dark 4.89:1) so dark mode stays >=4.5:1 AA;
+  // Step 4 (--tone-chart-seq-5) pairs with --tone-ink-on-primary (Light 4.90:1 / Dark 8.97:1).
   if (!colorVar) {
-    return seqBucket >= 4 ? "var(--tone-ink-on-primary)" : "var(--tone-ink)";
+    if (seqBucket >= 4) return "var(--tone-ink-on-primary)";
+    if (seqBucket === 3) return "var(--tone-ink-on-warning)";
+    return "var(--tone-ink)";
   }
   if (fillOpacity < 0.56) return "var(--tone-ink)";
   // Fixed bright amber/yellow tokens stay bright in both modes -> dark ink always reads best
   if (colorVar.includes("--tone-chart-6") || colorVar.includes("--tone-warning")) {
-    return "var(--tone-ink)";
+    return "var(--tone-ink-on-warning)";
   }
   // Fixed mid/dark chromatic tokens stay saturated in both modes -> white ink (--tone-ink-on-accent)
   if (
@@ -5376,8 +5500,14 @@ function useToneChart<T extends ChartSeriesBase>(
   const isHoriz = Boolean(opts?.horiz);
   const isNormalized = Boolean(opts?.normalized);
   const isStacked = Boolean(opts?.stacked) || isNormalized;
-  const colored = series.map((s, idx) => ({ ...s, color: getChartColorVar(idx, s.colorVar) }));
-  const visible = colored.filter((s) => !hiddenIds.has(s.id));
+  const colored = React.useMemo(
+    () => series.map((s, idx) => ({ ...s, color: getChartColorVar(idx, s.colorVar) })),
+    [series]
+  );
+  const visible = React.useMemo(
+    () => colored.filter((s) => !hiddenIds.has(s.id)),
+    [colored, hiddenIds]
+  );
   const toggle = (id: string) =>
     setHiddenIds((prev) => {
       const next = new Set(prev);
@@ -5609,13 +5739,40 @@ function ChartFrame({
     }
   };
 
+  const hoverRafRef = React.useRef<number | null>(null);
+  const pendingHoverRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (hoverRafRef.current !== null && typeof window !== "undefined") {
+        window.cancelAnimationFrame(hoverRafRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleHoverIdx = React.useCallback(
+    (idx: number | null) => {
+      pendingHoverRef.current = idx;
+      if (typeof window === "undefined") {
+        c.setHoverIdx(idx);
+        return;
+      }
+      if (hoverRafRef.current !== null) return;
+      hoverRafRef.current = window.requestAnimationFrame(() => {
+        hoverRafRef.current = null;
+        c.setHoverIdx(pendingHoverRef.current);
+      });
+    },
+    [c]
+  );
+
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const idx = resolvePointerIndex(e);
     if (e.pointerType === "touch") {
-      if (idx !== null) c.setHoverIdx(idx);
+      if (idx !== null) scheduleHoverIdx(idx);
       return;
     }
-    c.setHoverIdx(idx);
+    scheduleHoverIdx(idx);
   };
 
   const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -5634,6 +5791,11 @@ function ChartFrame({
   const handlePointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
     pointerDownRef.current = false;
     if (e.pointerType === "touch") return;
+    if (hoverRafRef.current !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(hoverRafRef.current);
+      hoverRafRef.current = null;
+    }
+    pendingHoverRef.current = null;
     c.setHoverIdx(null);
   };
 
@@ -5924,10 +6086,30 @@ function resolveD3Curve(curve: ToneChartCurve) {
 function buildCurvePath(pts: ReadonlyArray<Point2D>, curve: ToneChartCurve): string {
   const n = pts.length;
   if (n === 0) return "";
-  if (n === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  if (n === 1) {
+    return Number.isFinite(pts[0].x) && Number.isFinite(pts[0].y)
+      ? `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`
+      : "";
+  }
   const generator = d3Line<Point2D>()
+    .defined((d) => Number.isFinite(d.x) && Number.isFinite(d.y))
     .x((d) => d.x)
     .y((d) => d.y)
+    .curve(resolveD3Curve(curve));
+  return generator(pts) ?? "";
+}
+
+function buildBaselineAreaPath(
+  pts: ReadonlyArray<Point2D>,
+  baseY: number,
+  curve: ToneChartCurve
+): string {
+  if (pts.length === 0 || !Number.isFinite(baseY)) return "";
+  const generator = d3Area<Point2D>()
+    .defined((d) => Number.isFinite(d.x) && Number.isFinite(d.y))
+    .x((d) => d.x)
+    .y0(baseY)
+    .y1((d) => d.y)
     .curve(resolveD3Curve(curve));
   return generator(pts) ?? "";
 }
@@ -5944,6 +6126,7 @@ function buildStackedAreaPath(
     y1: top.y,
   }));
   const generator = d3Area<{ x: number; y0: number; y1: number }>()
+    .defined((d) => Number.isFinite(d.x) && Number.isFinite(d.y0) && Number.isFinite(d.y1))
     .x((d) => d.x)
     .y0((d) => d.y0)
     .y1((d) => d.y1)
@@ -6151,18 +6334,27 @@ export function ToneLineAreaChart({
         const rawIdx = colored.indexOf(s);
         const stackEntry = stackedBounds?.[idx];
         const pts = stackEntry
-          ? stackEntry.tops.map((v, i) => ({ x: getX(i), y: getY(v) }))
-          : s.data.map((v, i) => ({ x: getX(i), y: getY(v) }));
+          ? stackEntry.tops.map((v, i) => ({
+              x: getX(i),
+              y: Number.isFinite(v) ? getY(v) : Number.NaN,
+            }))
+          : s.data.map((v, i) => ({
+              x: getX(i),
+              y: Number.isFinite(v) ? getY(v) : Number.NaN,
+            }));
         const linePath = buildCurvePath(pts, resolvedCurve);
         const baseY = padTop + plotH;
         const showArea = stacked ? s.area !== false : Boolean(s.area);
         const areaPath = stackEntry
           ? buildStackedAreaPath(
               pts,
-              stackEntry.bases.map((v, i) => ({ x: getX(i), y: getY(v) })),
+              stackEntry.bases.map((v, i) => ({
+                x: getX(i),
+                y: Number.isFinite(v) ? getY(v) : Number.NaN,
+              })),
               resolvedCurve
             )
-          : `${linePath} L ${pts[pts.length - 1].x.toFixed(2)} ${baseY} L ${pts[0].x.toFixed(2)} ${baseY} Z`;
+          : buildBaselineAreaPath(pts, baseY, resolvedCurve);
         return (
           <g key={s.id}>
             {showArea && (
@@ -6235,7 +6427,7 @@ export function ToneLineAreaChart({
             />
             {visible.map((s, idx) => {
               const val = stackedBounds ? stackedBounds[idx]?.tops[hoverIdx] : s.data[hoverIdx];
-              if (val === undefined) return null;
+              if (val === undefined || !Number.isFinite(val)) return null;
               const cy = getY(val);
               return (
                 <g key={s.id}>
@@ -6337,8 +6529,11 @@ export function ToneSparkline({
       ? getYForValue(referenceValue)
       : null;
 
-  const gap = 2;
-  const barW = Math.max(2, (innerW - gap * (safeData.length - 1)) / safeData.length);
+  const gap = safeData.length > 1 ? Math.min(2, Math.max(0.5, innerW / (safeData.length * 4))) : 0;
+  const barW = Math.max(
+    1,
+    (innerW - gap * Math.max(0, safeData.length - 1)) / Math.max(1, safeData.length)
+  );
   const pts = safeData.map((v, i) => ({
     x:
       variant === "bars"
@@ -6432,7 +6627,7 @@ export function ToneSparkline({
         )}
         {shouldRenderDot && (
           <g>
-            {!reduced && (
+            {!reduced && animate && (
               <motion.circle
                 cx={lastPt.x}
                 cy={lastPt.y}
@@ -6650,28 +6845,12 @@ export function ToneDonutChart({
     (acc, s) => acc + (Number.isFinite(s.value) ? Math.max(0, s.value) : 0),
     0
   );
-
-  if (segments.length === 0 || total <= 0) {
-    return (
-      <div
-        role="img"
-        aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
-        style={{ minHeight: Math.min(size, 140) }}
-        className={toneCn(
-          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
-          className
-        )}
-      >
-        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
-      </div>
-    );
-  }
-
   const r = (size - thickness - 6) / 2;
   const circ = 2 * Math.PI * r;
   const c = size / 2;
   const gap = segments.length > 1 ? 3 : 0;
   const arcs = React.useMemo(() => {
+    if (segments.length === 0 || total <= 0) return [];
     const list: Array<
       ToneDonutSegment & {
         share: number;
@@ -6699,6 +6878,22 @@ export function ToneDonutChart({
     }
     return list;
   }, [segments, total, circ, gap]);
+
+  if (segments.length === 0 || total <= 0) {
+    return (
+      <div
+        role="img"
+        aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
+        style={{ minHeight: Math.min(size, 140) }}
+        className={toneCn(
+          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
+      >
+        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
+      </div>
+    );
+  }
   const active = arcs.find((a) => a.id === hoveredId) ?? null;
 
   return (
@@ -6859,6 +7054,37 @@ export function ToneHeatmapGrid({
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
+  const weekGrid = React.useMemo(() => {
+    if (data.length === 0) return { rows: [], weekCount: 0, leadOffset: 0 };
+    // Align to real calendar weekdays (0=Sun..6=Sat) when the leading date is ISO YYYY-MM-DD
+    const firstDateMatch = data[0]?.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const leadOffset = firstDateMatch
+      ? new Date(
+          Date.UTC(
+            Number(firstDateMatch[1]),
+            Number(firstDateMatch[2]) - 1,
+            Number(firstDateMatch[3])
+          )
+        ).getUTCDay()
+      : 0;
+    const padded: Array<{ cell: ToneHeatmapCell; idx: number } | null> = [
+      ...Array.from<null>({ length: leadOffset }).fill(null),
+      ...data.map((cell, idx) => ({ cell, idx })),
+    ];
+    const weekCount = Math.max(1, Math.ceil(padded.length / 7));
+    const rows: Array<Array<{ cell: ToneHeatmapCell; idx: number } | null>> = Array.from(
+      { length: 7 },
+      (_row, rowIdx) =>
+        Array.from({ length: weekCount }, (_col, colIdx) => padded[colIdx * 7 + rowIdx] ?? null)
+    );
+    return { rows, weekCount, leadOffset };
+  }, [data]);
+  const cellBtnRefs = React.useRef<Map<number, HTMLButtonElement | null>>(new Map());
+  const [focusIdx, setFocusIdx] = React.useState(0);
+  const focusHeatmapCell = React.useCallback((nextIdx: number) => {
+    setFocusIdx(nextIdx);
+    cellBtnRefs.current.get(nextIdx)?.focus();
+  }, []);
 
   if (data.length === 0) {
     return (
@@ -6882,8 +7108,7 @@ export function ToneHeatmapGrid({
     if (cnt > maxCount) maxCount = cnt;
     totalCount += cnt;
   }
-  const cols: ToneHeatmapCell[][] = [];
-  for (let i = 0; i < data.length; i += 7) cols.push(data.slice(i, i + 7));
+  const clampedFocusIdx = data.length > 0 ? Math.max(0, Math.min(data.length - 1, focusIdx)) : -1;
   const unit = unitLabel ?? (isZh ? "次活动" : "events");
 
   return (
@@ -6933,29 +7158,62 @@ export function ToneHeatmapGrid({
       </div>
       <div className="tone-no-scrollbar overflow-x-auto pb-1">
         <div
-          className="inline-flex gap-1"
+          className="inline-flex flex-col gap-1"
           role="grid"
           aria-label={isZh ? "活动热力图" : "Activity heatmap"}
         >
-          {cols.map((week, wIdx) => (
-            <div key={wIdx} className="flex flex-col gap-1" role="row">
-              {week.map((cell, dIdx) => {
+          {weekGrid.rows.map((dayRow, rowIdx) => (
+            <div key={rowIdx} className="flex gap-1" role="row">
+              {dayRow.map((entry, colIdx) => {
+                if (!entry) {
+                  return (
+                    <span
+                      key={`pad-${rowIdx}-${colIdx}`}
+                      role="gridcell"
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0"
+                    />
+                  );
+                }
+                const { cell, idx: cellIdx } = entry;
                 const count = Number.isFinite(cell.count) ? Math.max(0, cell.count) : 0;
                 const r = count / maxCount;
                 const lvl = count <= 0 ? 0 : r <= 0.25 ? 1 : r <= 0.5 ? 2 : r <= 0.78 ? 3 : 4;
-                const cellIdx = wIdx * 7 + dIdx;
                 const active = hovered?.idx === cellIdx;
                 return (
                   <button
                     key={`${cell.date}-${cellIdx}`}
+                    ref={(el) => {
+                      if (el) cellBtnRefs.current.set(cellIdx, el);
+                      else cellBtnRefs.current.delete(cellIdx);
+                    }}
                     type="button"
                     role="gridcell"
+                    tabIndex={cellIdx === clampedFocusIdx ? 0 : -1}
                     aria-label={`${cell.date}: ${count} ${unit}`}
                     onMouseEnter={() => setHovered({ cell, idx: cellIdx })}
                     onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered({ cell, idx: cellIdx })}
+                    onFocus={() => {
+                      setFocusIdx(cellIdx);
+                      setHovered({ cell, idx: cellIdx });
+                    }}
                     onBlur={() => setHovered(null)}
-                    className={`tone-focus relative h-3 w-3 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
+                    onKeyDown={(e) => {
+                      if (data.length === 0) return;
+                      let targetIdx: number | null = null;
+                      if (e.key === "ArrowDown") targetIdx = Math.min(data.length - 1, cellIdx + 1);
+                      else if (e.key === "ArrowUp") targetIdx = Math.max(0, cellIdx - 1);
+                      else if (e.key === "ArrowRight")
+                        targetIdx = Math.min(data.length - 1, cellIdx + 7);
+                      else if (e.key === "ArrowLeft") targetIdx = Math.max(0, cellIdx - 7);
+                      else if (e.key === "Home") targetIdx = 0;
+                      else if (e.key === "End") targetIdx = data.length - 1;
+                      if (targetIdx !== null && targetIdx !== cellIdx) {
+                        e.preventDefault();
+                        focusHeatmapCell(targetIdx);
+                      }
+                    }}
+                    className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
                       reduced ? "" : "transition-transform duration-[var(--tone-dur-micro)]"
                     } ${active ? "z-10" : ""}`}
                     style={{
@@ -7331,7 +7589,7 @@ export function ToneBarChart({
             )}
             {visible.map((s, vIdx) => {
               const val = s.data[cIdx];
-              if (val === undefined) return null;
+              if (val === undefined || !Number.isFinite(val)) return null;
               const offset = groupStart + vIdx * (barSize + barGap);
               const endPos = valPos(val);
               const len = Math.max(2, Math.abs(endPos - zeroPos));
@@ -7885,17 +8143,26 @@ export function ToneComboChart({
       let pos = 0;
       let neg = 0;
       for (const s of visibleBars) {
-        const v = s.data[i] ?? 0;
+        const raw = s.data[i];
+        const v = raw !== undefined && Number.isFinite(raw) ? raw : 0;
         if (v >= 0) pos += v;
         else neg += v;
       }
       leftDomainVals.push(pos, neg);
     }
   } else {
-    for (const s of visibleBars) leftDomainVals.push(...s.data);
+    for (const s of visibleBars) {
+      for (const v of s.data) {
+        if (Number.isFinite(v)) leftDomainVals.push(v);
+      }
+    }
   }
   const rightDomainVals: number[] = [];
-  for (const s of visibleLines) rightDomainVals.push(...s.data);
+  for (const s of visibleLines) {
+    for (const v of s.data) {
+      if (Number.isFinite(v)) rightDomainVals.push(v);
+    }
+  }
 
   for (const rl of referenceLines ?? []) {
     if (rl.axis === "right") rightDomainVals.push(rl.value);
@@ -8120,54 +8387,63 @@ export function ToneComboChart({
             </text>
           )}
 
-          {/* Dual Axis Ticks & Horizontal Grid */}
-          {[0, 0.33, 0.66, 1].map((frac, idx) => {
-            const y = padTop + plotH - frac * plotH;
-            const leftTick = leftScale.ticks[idx] ?? 0;
-            const rightTick = rightScale.ticks[idx] ?? 0;
-            return (
-              <g key={idx}>
-                {showGrid && (
-                  <line
-                    x1={padLeft}
-                    y1={y}
-                    x2={padLeft + plotW}
-                    y2={y}
-                    stroke="var(--tone-border-subtle)"
-                    strokeWidth={1}
-                  />
-                )}
-                {visibleBars.length > 0 && (
-                  <text
-                    x={padLeft - 8}
-                    y={y + 3.5}
-                    textAnchor="end"
-                    fill="var(--tone-ink-faint)"
-                    fontSize="12"
-                    className="tone-tabular"
-                  >
-                    {leftTickFormatter
-                      ? leftTickFormatter(leftTick)
-                      : formatDefaultYTick(leftTick, leftScale.span)}
-                  </text>
-                )}
-                {visibleLines.length > 0 && (
-                  <text
-                    x={padLeft + plotW + 8}
-                    y={y + 3.5}
-                    textAnchor="start"
-                    fill="var(--tone-ink-faint)"
-                    fontSize="12"
-                    className="tone-tabular"
-                  >
-                    {rightTickFormatter
-                      ? rightTickFormatter(rightTick)
-                      : formatDefaultYTick(rightTick, rightScale.span)}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+          {/* Dual Axis Ticks & Horizontal Grid (each axis positioned strictly by its own scale) */}
+          {showGrid &&
+            (visibleBars.length > 0 ? leftScale.ticks : rightScale.ticks).map((tickVal, idx) => {
+              const y = visibleBars.length > 0 ? getLeftY(tickVal) : getRightY(tickVal);
+              if (!Number.isFinite(y)) return null;
+              return (
+                <line
+                  key={`grid-${idx}`}
+                  x1={padLeft}
+                  y1={y}
+                  x2={padLeft + plotW}
+                  y2={y}
+                  stroke="var(--tone-border-subtle)"
+                  strokeWidth={1}
+                />
+              );
+            })}
+          {visibleBars.length > 0 &&
+            leftScale.ticks.map((leftTick, idx) => {
+              const y = getLeftY(leftTick);
+              if (!Number.isFinite(y)) return null;
+              return (
+                <text
+                  key={`ltick-${idx}`}
+                  x={padLeft - 8}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  fill="var(--tone-ink-faint)"
+                  fontSize="12"
+                  className="tone-tabular"
+                >
+                  {leftTickFormatter
+                    ? leftTickFormatter(leftTick)
+                    : formatDefaultYTick(leftTick, leftScale.span)}
+                </text>
+              );
+            })}
+          {visibleLines.length > 0 &&
+            rightScale.ticks.map((rightTick, idx) => {
+              const y = getRightY(rightTick);
+              if (!Number.isFinite(y)) return null;
+              return (
+                <text
+                  key={`rtick-${idx}`}
+                  x={padLeft + plotW + 8}
+                  y={y + 3.5}
+                  textAnchor="start"
+                  fill="var(--tone-ink-faint)"
+                  fontSize="12"
+                  className="tone-tabular"
+                >
+                  {rightTickFormatter
+                    ? rightTickFormatter(rightTick)
+                    : formatDefaultYTick(rightTick, rightScale.span)}
+                </text>
+              );
+            })}
 
           {/* Hover Slot Band */}
           {hoverIdx !== null && (
@@ -8205,7 +8481,7 @@ export function ToneComboChart({
                 )}
                 {visibleBars.map((s, bIdx) => {
                   const val = s.data[cIdx];
-                  if (val === undefined) return null;
+                  if (val === undefined || !Number.isFinite(val)) return null;
                   if (stackedBars) {
                     const from = val >= 0 ? posAcc : negAcc;
                     const to = from + val;
@@ -8306,13 +8582,18 @@ export function ToneComboChart({
           {/* Right-Axis Line Series */}
           {visibleLines.map((s, idx) => {
             if (!s.data.length) return null;
-            const pts = s.data.map((v, i) => ({ x: getSlotCenterX(i), y: getRightY(v) }));
-            if (pts.length === 1) {
+            const pts = s.data.map((v, i) => ({
+              x: getSlotCenterX(i),
+              y: Number.isFinite(v) ? getRightY(v) : Number.NaN,
+            }));
+            const finitePts = pts.filter((p) => Number.isFinite(p.y));
+            if (finitePts.length === 0) return null;
+            if (finitePts.length === 1) {
               return (
                 <circle
                   key={s.id}
-                  cx={pts[0].x}
-                  cy={pts[0].y}
+                  cx={finitePts[0].x}
+                  cy={finitePts[0].y}
                   r={4}
                   fill={s.color}
                   stroke="var(--tone-bg-surface)"
@@ -8566,6 +8847,12 @@ export function ToneMatrixHeatmap({
     for (const c of cells) map.set(`${c.x}:${c.y}`, c);
     return map;
   }, [cells]);
+  const matrixCellRefs = React.useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const [focusCoord, setFocusCoord] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const focusMatrixCell = React.useCallback((nx: number, ny: number) => {
+    setFocusCoord({ x: nx, y: ny });
+    matrixCellRefs.current.get(`${nx}:${ny}`)?.focus();
+  }, []);
 
   if (!xLabels.length || !yLabels.length) {
     return (
@@ -8582,10 +8869,18 @@ export function ToneMatrixHeatmap({
     );
   }
 
-  const vals = cells.map((c) => c.value).filter((v) => Number.isFinite(v));
-  const lo = minValue ?? (vals.length ? Math.min(...vals) : 0);
-  const hi = maxValue ?? (vals.length ? Math.max(...vals) : 1);
+  let computedLo = Infinity;
+  let computedHi = -Infinity;
+  for (const c of cells) {
+    if (!Number.isFinite(c.value)) continue;
+    if (c.value < computedLo) computedLo = c.value;
+    if (c.value > computedHi) computedHi = c.value;
+  }
+  const lo = minValue ?? (computedLo !== Infinity ? computedLo : 0);
+  const hi = maxValue ?? (computedHi !== -Infinity ? computedHi : 1);
   const range = hi - lo || 1;
+  const clampedFocusX = xLabels.length > 0 ? Math.min(focusCoord.x, xLabels.length - 1) : 0;
+  const clampedFocusY = yLabels.length > 0 ? Math.min(focusCoord.y, yLabels.length - 1) : 0;
 
   const activeCell = hovered ? (cellMap.get(`${hovered.x}:${hovered.y}`) ?? null) : null;
   const activeXLabel = hovered ? xLabels[hovered.x] : undefined;
@@ -8717,13 +9012,37 @@ export function ToneMatrixHeatmap({
                   return (
                     <button
                       key={`cell-${xIdx}-${yIdx}`}
+                      ref={(el) => {
+                        const k = `${xIdx}:${yIdx}`;
+                        if (el) matrixCellRefs.current.set(k, el);
+                        else matrixCellRefs.current.delete(k);
+                      }}
                       type="button"
                       role="gridcell"
+                      tabIndex={xIdx === clampedFocusX && yIdx === clampedFocusY ? 0 : -1}
                       aria-label={`${yLbl} × ${xLbl}: ${hasVal ? fmt(cell.value) : "—"}${unitLabel ? ` ${unitLabel}` : ""}`}
                       onMouseEnter={() => setHovered({ x: xIdx, y: yIdx })}
                       onMouseLeave={() => setHovered(null)}
-                      onFocus={() => setHovered({ x: xIdx, y: yIdx })}
+                      onFocus={() => {
+                        setFocusCoord({ x: xIdx, y: yIdx });
+                        setHovered({ x: xIdx, y: yIdx });
+                      }}
                       onBlur={() => setHovered(null)}
+                      onKeyDown={(e) => {
+                        let nx = xIdx;
+                        let ny = yIdx;
+                        if (e.key === "ArrowRight") nx = Math.min(xLabels.length - 1, xIdx + 1);
+                        else if (e.key === "ArrowLeft") nx = Math.max(0, xIdx - 1);
+                        else if (e.key === "ArrowDown") ny = Math.min(yLabels.length - 1, yIdx + 1);
+                        else if (e.key === "ArrowUp") ny = Math.max(0, yIdx - 1);
+                        else if (e.key === "Home") nx = 0;
+                        else if (e.key === "End") nx = Math.max(0, xLabels.length - 1);
+                        else return;
+                        if (nx !== xIdx || ny !== yIdx) {
+                          e.preventDefault();
+                          focusMatrixCell(nx, ny);
+                        }
+                      }}
                       onClick={() => {
                         if (cell && onCellClick) {
                           onCellClick({ ...cell, xLabel: xLbl, yLabel: yLbl });
@@ -8844,11 +9163,19 @@ export function ToneFunnelChart({
   }
 
   const hasCompare = stages.some((s) => s.compareValue !== undefined);
-  const maxVal = Math.max(
-    1,
-    ...stages.flatMap((s) => [Math.max(0, s.value), Math.max(0, s.compareValue ?? 0)])
-  );
-  const firstVal = Math.max(0, stages[0]?.value ?? 0);
+  let maxVal = 1;
+  for (const s of stages) {
+    if (Number.isFinite(s.value) && s.value > maxVal) maxVal = s.value;
+    if (
+      s.compareValue !== undefined &&
+      Number.isFinite(s.compareValue) &&
+      s.compareValue > maxVal
+    ) {
+      maxVal = s.compareValue;
+    }
+  }
+  const firstRaw = stages[0]?.value;
+  const firstVal = firstRaw !== undefined && Number.isFinite(firstRaw) ? Math.max(0, firstRaw) : 0;
 
   return (
     <div
@@ -8887,7 +9214,13 @@ export function ToneFunnelChart({
             stage.compareValue !== undefined && Number.isFinite(stage.compareValue)
               ? Math.max(0, stage.compareValue)
               : null;
-          const prevVal = idx > 0 ? Math.max(0, stages[idx - 1]?.value ?? 0) : safeVal;
+          const prevRaw = idx > 0 ? stages[idx - 1]?.value : undefined;
+          const prevVal =
+            idx > 0
+              ? prevRaw !== undefined && Number.isFinite(prevRaw)
+                ? Math.max(0, prevRaw)
+                : 0
+              : safeVal;
           const stepRate = idx === 0 ? 1 : prevVal > 0 ? safeVal / prevVal : 0;
           const overallRate = firstVal > 0 ? safeVal / firstVal : 0;
           const widthPct = Math.max(safeVal > 0 ? 3 : 0, (safeVal / maxVal) * 100);
@@ -9550,39 +9883,6 @@ function normalizePct(value: number): number {
   return Math.max(0, Math.min(100, Math.round(pct)));
 }
 
-function sanitizeAiSafeHref(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  let cleaned = "";
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code >= 0x20 && code !== 0x7f) cleaned += raw[i];
-  }
-  cleaned = cleaned.trim();
-  if (!cleaned) return undefined;
-  if (
-    cleaned.startsWith("#") ||
-    cleaned.startsWith("?") ||
-    cleaned.startsWith("./") ||
-    cleaned.startsWith("../") ||
-    (cleaned.startsWith("/") && !cleaned.startsWith("//"))
-  ) {
-    return cleaned;
-  }
-  try {
-    const parsed = new URL(cleaned);
-    if (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
-    ) {
-      return cleaned;
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
-}
-
 function safeAiJsonStringify(value: unknown, maxChars = 64_000): string {
   const seen = new WeakSet();
   try {
@@ -9631,8 +9931,40 @@ export interface ToneReasoningPanelProps {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
+}
+
+function ToneReasoningElapsedLabel({
+  status,
+  durationSec,
+  isZh,
+}: {
+  status: ToneReasoningPanelProps["status"];
+  durationSec: number;
+  isZh: boolean;
+}) {
+  const [elapsed, setElapsed] = React.useState<number>(durationSec);
+
+  React.useEffect(() => {
+    setElapsed(durationSec);
+  }, [durationSec, status]);
+
+  React.useEffect(() => {
+    if (status !== "thinking") return;
+    const start = Date.now() - durationSec * 1000;
+    const timer = window.setInterval(() => {
+      setElapsed(Math.max(0.1, (Date.now() - start) / 1000));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [status, durationSec]);
+
+  if (status === "thinking") {
+    return (
+      <>{isZh ? `深度推理中 · ${elapsed.toFixed(1)}s` : `Reasoning · ${elapsed.toFixed(1)}s`}</>
+    );
+  }
+  return <>{isZh ? `已思考 ${elapsed.toFixed(1)} 秒` : `Thought for ${elapsed.toFixed(1)}s`}</>;
 }
 
 export function ToneReasoningPanel({
@@ -9652,7 +9984,6 @@ export function ToneReasoningPanel({
   const [internalOpen, setInternalOpen] = React.useState<boolean>(
     defaultOpen ?? status === "thinking"
   );
-  const [elapsed, setElapsed] = React.useState<number>(durationSec);
   const prevStatusRef = React.useRef(status);
 
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
@@ -9660,19 +9991,6 @@ export function ToneReasoningPanel({
     if (controlledOpen === undefined) setInternalOpen(next);
     onOpenChange?.(next);
   };
-
-  React.useEffect(() => {
-    setElapsed(durationSec);
-  }, [durationSec, status]);
-
-  React.useEffect(() => {
-    if (status !== "thinking") return;
-    const start = Date.now() - durationSec * 1000;
-    const timer = window.setInterval(() => {
-      setElapsed(Math.max(0.1, (Date.now() - start) / 1000));
-    }, 100);
-    return () => window.clearInterval(timer);
-  }, [status, durationSec]);
 
   React.useEffect(() => {
     const prev = prevStatusRef.current;
@@ -9687,14 +10005,11 @@ export function ToneReasoningPanel({
   }, [status, controlledOpen]);
 
   const headerLabel =
-    title ??
-    (status === "thinking"
-      ? isZh
-        ? `深度推理中 · ${elapsed.toFixed(1)}s`
-        : `Reasoning · ${elapsed.toFixed(1)}s`
-      : isZh
-        ? `已思考 ${elapsed.toFixed(1)} 秒`
-        : `Thought for ${elapsed.toFixed(1)}s`);
+    title !== undefined ? (
+      title
+    ) : (
+      <ToneReasoningElapsedLabel status={status} durationSec={durationSec} isZh={isZh} />
+    );
 
   return (
     <div
@@ -9791,7 +10106,7 @@ export interface ToneCitationChipProps {
   source: ToneCitationSource;
   showDomain?: boolean;
   onSelect?: (source: ToneCitationSource) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -9803,7 +10118,7 @@ export function ToneCitationChip({
   className = "",
 }: ToneCitationChipProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const safeUrl = sanitizeAiSafeHref(source.url);
+  const safeUrl = sanitizeToneSafeHref(source.url);
   return (
     <ToneHoverCard
       side="top"
@@ -9881,7 +10196,7 @@ export interface ToneSourcesBarProps {
   sources: ReadonlyArray<ToneCitationSource>;
   defaultExpanded?: boolean;
   onSelectSource?: (source: ToneCitationSource) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -10038,7 +10353,7 @@ export interface ToneDiffViewerProps {
   oldCode?: string;
   newCode?: string;
   onApplyAll?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -10138,10 +10453,10 @@ function computeInlineDiffMap(lines: ReadonlyArray<ToneDiffLine>): Map<number, W
     for (let k = 0; k < pairCount; k += 1) {
       const delIdx = delIndices[k]!;
       const addIdx = addIndices[k]!;
-      const { oldSegs, newSegs } = computeWordDiffPair(
-        lines[delIdx]!.content,
-        lines[addIdx]!.content
-      );
+      const oldLine = lines[delIdx]!.content;
+      const newLine = lines[addIdx]!.content;
+      if (oldLine.length + newLine.length > 2_000) continue;
+      const { oldSegs, newSegs } = computeWordDiffPair(oldLine, newLine);
       segMap.set(delIdx, oldSegs);
       segMap.set(addIdx, newSegs);
     }
@@ -10401,6 +10716,20 @@ export function ToneDiffViewer({
   };
 
   const stats = React.useMemo(() => countFileDiffStats(activeHunks), [activeHunks]);
+  const fileStatsById = React.useMemo(() => {
+    const map = new Map<string, { adds: number; dels: number }>();
+    if (files) {
+      for (const f of files) map.set(f.id, countFileDiffStats(f.hunks));
+    }
+    return map;
+  }, [files]);
+  const segMapsByHunkKey = React.useMemo(() => {
+    const map = new Map<string, Map<number, WordDiffSegment[]>>();
+    for (const hunk of activeHunks) {
+      map.set(`${activeFile.id}::${hunk.id}`, computeInlineDiffMap(hunk.lines));
+    }
+    return map;
+  }, [activeFile.id, activeHunks]);
   const pendingCount = activeHunks.filter((h) => getDecision(h) === "pending").length;
 
   return (
@@ -10415,7 +10744,7 @@ export function ToneDiffViewer({
             onChange={selectFile}
             locale={localeProp}
             options={files.map((file) => {
-              const fileStats = countFileDiffStats(file.hunks);
+              const fileStats = fileStatsById.get(file.id) ?? { adds: 0, dels: 0 };
               const shortName = file.filename.split("/").pop() ?? file.filename;
               return {
                 value: file.id,
@@ -10505,7 +10834,7 @@ export function ToneDiffViewer({
         {activeHunks.map((hunk) => {
           const decision = getDecision(hunk);
           const hunkKey = `${activeFile.id}::${hunk.id}`;
-          const segMap = computeInlineDiffMap(hunk.lines);
+          const segMap = segMapsByHunkKey.get(hunkKey) ?? new Map<number, WordDiffSegment[]>();
           const unifiedEntries =
             mode === "unified"
               ? buildUnifiedDisplayEntries(hunk.lines, hunkKey, collapseThreshold, expandedContexts)
@@ -10786,7 +11115,7 @@ export interface ToneAgentTreeProps {
   defaultExpandedIds?: ReadonlyArray<string>;
   selectedNodeId?: string | null;
   onSelectNode?: (node: ToneAgentTreeNode | null) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -10857,7 +11186,8 @@ export function ToneAgentTree({
   locale: localeProp,
   className = "",
 }: ToneAgentTreeProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [expanded, setExpanded] = React.useState<Set<string>>(
@@ -10947,7 +11277,7 @@ export function ToneAgentTree({
                   style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                   className="tone-tabular hidden shrink-0 text-[var(--tone-ink-faint)] md:inline"
                 >
-                  {node.tokens.toLocaleString()} tok
+                  {formatToneNumber(node.tokens, { locale: activeLocale })} tok
                 </span>
               )}
             </button>
@@ -10995,83 +11325,85 @@ export function ToneAgentTree({
           </button>
         </div>
 
-        {/* Inline Input / Output JSON Inspector */}
+        {/* Inline Input / Output JSON Inspector (lazily serialized only when expanded) */}
         <ToneCollapse open={isSelected && hasPayload} unmountOnExit>
-          <div style={{ paddingLeft: `${Math.min(48, depth * 18 + 24)}px` }}>
-            <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="font-semibold text-[var(--tone-ink-muted)]"
-                >
-                  {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
-                </span>
-                <ToneCopyButton
-                  value={safeAiJsonStringify({
-                    input: node.input,
-                    output: node.output,
-                    error: node.error,
-                  })}
-                  label={isZh ? "复制 JSON" : "Copy JSON"}
-                  copiedLabel={isZh ? "已复制" : "Copied"}
-                  size="sm"
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {node.input !== undefined && (
-                  <div className="space-y-1">
-                    <div
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="font-medium text-[var(--tone-ink-faint)]"
-                    >
-                      {isZh ? "输入" : "Input"}
-                    </div>
-                    <pre
-                      style={{
-                        fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-sm)",
-                      }}
-                      className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                    >
-                      {safeAiJsonStringify(node.input)}
-                    </pre>
-                  </div>
-                )}
-                {node.output !== undefined && (
-                  <div className="space-y-1">
-                    <div
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="font-medium text-[var(--tone-ink-faint)]"
-                    >
-                      {isZh ? "输出" : "Output"}
-                    </div>
-                    <pre
-                      style={{
-                        fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-sm)",
-                      }}
-                      className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                    >
-                      {safeAiJsonStringify(node.output)}
-                    </pre>
-                  </div>
-                )}
-              </div>
-              {node.error && (
-                <div
-                  style={{
-                    fontFamily: "var(--tone-font-mono)",
-                    fontSize: "var(--tone-text-sm)",
-                    color: "var(--tone-danger-ink)",
-                    backgroundColor: "var(--tone-danger-soft)",
-                  }}
-                  className="rounded-[var(--tone-radius-md)] px-2.5 py-1.5"
-                >
-                  {node.error}
+          {isSelected && hasPayload && (
+            <div style={{ paddingLeft: `${Math.min(48, depth * 18 + 24)}px` }}>
+              <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink-muted)]"
+                  >
+                    {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
+                  </span>
+                  <ToneCopyButton
+                    value={safeAiJsonStringify({
+                      input: node.input,
+                      output: node.output,
+                      error: node.error,
+                    })}
+                    label={isZh ? "复制 JSON" : "Copy JSON"}
+                    copiedLabel={isZh ? "已复制" : "Copied"}
+                    size="sm"
+                  />
                 </div>
-              )}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {node.input !== undefined && (
+                    <div className="space-y-1">
+                      <div
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="font-medium text-[var(--tone-ink-faint)]"
+                      >
+                        {isZh ? "输入" : "Input"}
+                      </div>
+                      <pre
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-sm)",
+                        }}
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                      >
+                        {safeAiJsonStringify(node.input)}
+                      </pre>
+                    </div>
+                  )}
+                  {node.output !== undefined && (
+                    <div className="space-y-1">
+                      <div
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="font-medium text-[var(--tone-ink-faint)]"
+                      >
+                        {isZh ? "输出" : "Output"}
+                      </div>
+                      <pre
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-sm)",
+                        }}
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                      >
+                        {safeAiJsonStringify(node.output)}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+                {node.error && (
+                  <div
+                    style={{
+                      fontFamily: "var(--tone-font-mono)",
+                      fontSize: "var(--tone-text-sm)",
+                      color: "var(--tone-danger-ink)",
+                      backgroundColor: "var(--tone-danger-soft)",
+                    }}
+                    className="rounded-[var(--tone-radius-md)] px-2.5 py-1.5"
+                  >
+                    {node.error}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </ToneCollapse>
 
         {/* Children */}
@@ -11132,7 +11464,7 @@ export interface ToneTokenMeterProps {
   align?: "start" | "center" | "end";
   /** Optional trigger inside the popover to open a full `ToneContextTray` */
   onOpenTray?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -11406,7 +11738,7 @@ export interface ToneAgentPlanCardProps {
   onAddStep?: (title: string) => void;
   onRemoveStep?: (id: string) => void;
   editable?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -11690,7 +12022,7 @@ export interface ToneArtifactCanvasProps {
   onFullscreenChange?: (fullscreen: boolean) => void;
   onDownload?: (content: string, filename: string) => void;
   onClose?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -11837,17 +12169,12 @@ export function ToneArtifactCanvas({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  React.useEffect(() => {
-    if (!isFullscreen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (controlledFullscreen === undefined) setInternalFullscreen(false);
-        onFullscreenChange?.(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isFullscreen, controlledFullscreen, onFullscreenChange]);
+  const exitFullscreen = React.useCallback(() => {
+    if (controlledFullscreen === undefined) setInternalFullscreen(false);
+    onFullscreenChange?.(false);
+  }, [controlledFullscreen, onFullscreenChange]);
+
+  useModalStack(isFullscreen, exitFullscreen, "modal");
 
   const modeOptions = React.useMemo(
     () =>
@@ -12285,7 +12612,7 @@ export interface ToneChatThreadProps {
   emptyState?: React.ReactNode;
   onFeedback?: (messageId: string, value: ToneChatFeedback) => void;
   onRegenerate?: (messageId: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   scrollClassName?: string;
 }
@@ -12311,6 +12638,7 @@ export function ToneChatThread({
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const pinnedRef = React.useRef(true);
   const lastScrollTopRef = React.useRef(0);
+  const programmaticScrollUntilRef = React.useRef(0);
   const touchStartYRef = React.useRef<number | null>(null);
   const [isPinned, setIsPinned] = React.useState(true);
   const [internalFeedback, setInternalFeedback] = React.useState<Record<string, ToneChatFeedback>>(
@@ -12318,6 +12646,7 @@ export function ToneChatThread({
   );
 
   const unpinImmediately = React.useCallback(() => {
+    programmaticScrollUntilRef.current = 0;
     if (pinnedRef.current) {
       pinnedRef.current = false;
       setIsPinned(false);
@@ -12328,11 +12657,17 @@ export function ToneChatThread({
     (smooth = false) => {
       const el = scrollRef.current;
       if (!el) return;
+      const useSmooth = smooth && !reduced;
+      if (useSmooth && typeof performance !== "undefined") {
+        programmaticScrollUntilRef.current = performance.now() + 700;
+      } else {
+        programmaticScrollUntilRef.current = 0;
+      }
       el.scrollTo({
         top: el.scrollHeight,
-        behavior: smooth && !reduced ? "smooth" : "auto",
+        behavior: useSmooth ? "smooth" : "auto",
       });
-      lastScrollTopRef.current = el.scrollHeight;
+      lastScrollTopRef.current = el.scrollTop;
       pinnedRef.current = true;
       setIsPinned(true);
     },
@@ -12345,6 +12680,27 @@ export function ToneChatThread({
     const prevTop = lastScrollTopRef.current;
     lastScrollTopRef.current = el.scrollTop;
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+
+    // During a programmatic smooth scroll-to-bottom animation, ignore intermediate distance frames
+    // until either the bottom is reached or the user explicitly wheels/touches upward.
+    if (programmaticScrollUntilRef.current > 0) {
+      if (distance <= stickThreshold) {
+        programmaticScrollUntilRef.current = 0;
+        if (!pinnedRef.current) {
+          pinnedRef.current = true;
+          setIsPinned(true);
+        }
+        return;
+      }
+      if (
+        typeof performance !== "undefined" &&
+        performance.now() < programmaticScrollUntilRef.current
+      ) {
+        return;
+      }
+      programmaticScrollUntilRef.current = 0;
+    }
+
     // Immediately unpin when user scrolls upward so high-frequency streaming never yanks them back
     if (el.scrollTop < prevTop - 2 && distance > 4) {
       unpinImmediately();
@@ -12873,7 +13229,7 @@ export interface ToneToolCallCardProps {
   defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -12933,7 +13289,7 @@ export function ToneToolCallCard({
 
   const hasStructuredIO = input !== undefined || output !== undefined;
   const formattedDuration = formatToolDuration(durationMs);
-  const safeScreenshotUrl = sanitizeAiSafeHref(url);
+  const safeScreenshotUrl = sanitizeToneSafeHref(url);
 
   const serializedIO = React.useMemo(() => {
     if (!ioOpen || !hasStructuredIO) return null;
@@ -13267,7 +13623,7 @@ export function ToneToolCallCard({
                 {searchResults && searchResults.length > 0 && (
                   <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
                     {searchResults.map((res, idx) => {
-                      const safeResUrl = sanitizeAiSafeHref(res.url);
+                      const safeResUrl = sanitizeToneSafeHref(res.url);
                       return (
                         <div
                           key={idx}
@@ -13549,7 +13905,7 @@ export interface ToneContextTrayProps {
   onCompact?: () => void;
   onPrune?: () => void;
   compacting?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -13938,7 +14294,7 @@ export interface ToneAgentGraphProps {
   draggable?: boolean;
   /** Show an opt-in Tone-themed React Flow minimap in the corner (default `false`). */
   showMiniMap?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -14617,7 +14973,7 @@ export interface ToneMobileHeaderProps {
   safeTop?: boolean;
   /** Anchor this header during View Transitions via `.tone-vt-persist-header` */
   persistViewTransition?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -14754,7 +15110,7 @@ export interface ToneBottomTabBarProps {
   /** Anchor bottom navigation bar during View Transitions */
   persistViewTransition?: boolean;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -14941,7 +15297,7 @@ export interface ToneActionSheetProps {
   cancelLabel?: string;
   /** Render inside the nearest `relative` ancestor instead of portaling to `document.body`. */
   contained?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -15054,7 +15410,10 @@ export function ToneSwipeRow({
 }: ToneSwipeRowProps) {
   const rowId = React.useId();
   const motionMode = useToneMotionMode();
-  const swipeSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const swipeSpringTx = React.useMemo(
+    () => resolveToneTransition(TONE_SPRING_SNAPPY, motionMode),
+    [motionMode]
+  );
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const rowRef = React.useRef<HTMLDivElement | null>(null);
   const thresholdHapticRef = React.useRef(false);
@@ -15091,9 +15450,14 @@ export function ToneSwipeRow({
     [disabled, rightWidth, leftWidth, rowId, setOpenedSide]
   );
 
+  const openedSideRef = React.useRef(openedSide);
+  openedSideRef.current = openedSide;
+
   React.useEffect(() => {
     const onSiblingOpen: ToneSwipeRowListener = (openedRowId) => {
-      if (openedRowId !== rowId) setOpenedSide(null);
+      if (openedRowId !== rowId && openedSideRef.current !== null) {
+        setOpenedSide(null);
+      }
     };
     toneSwipeRowBus.add(onSiblingOpen);
     return () => {
@@ -15366,7 +15730,7 @@ export interface TonePullRefreshProps {
   releaseLabel?: string;
   refreshingLabel?: string;
   refreshButtonLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   children: React.ReactNode;
 }
@@ -15668,7 +16032,7 @@ export interface ToneDesktopTitlebarProps {
   onMaximize?: () => void;
   onClose?: () => void;
   focused?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -15859,7 +16223,7 @@ export interface ToneFloatingDockProps {
   showLabels?: boolean;
   trailingAction?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -16198,7 +16562,7 @@ export function ToneFloatingDock({
                           }
                         }}
                         placeholder={resolvedSearchPlaceholder}
-                        className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+                        className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                       />
                       <button
                         type="button"
@@ -16303,7 +16667,7 @@ export interface ToneAppShellProps {
   contained?: boolean;
   /** Attach Spatial Navigation View Transition anchor classes (`.tone-vt-persist-header`, `.tone-vt-persist-sidebar`, `.tone-vt-main`); defaults to `!contained` */
   viewTransition?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   mainClassName?: string;
   children: React.ReactNode;
@@ -16565,7 +16929,7 @@ export function ToneAppShell({
             paddingTop: padded ? "var(--tone-space-6)" : undefined,
           }}
           className={[
-            "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none",
+            "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
             enableViewTransition ? "tone-vt-main" : "",
             padded
               ? showMobileBar
@@ -16897,7 +17261,7 @@ export interface ToneFluidTrayProps {
   closeOnBackdrop?: boolean;
   /** Allow dismissing floating tray via swipe-down, Escape, backdrop, or close button (default `true`) */
   dismissible?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   contentClassName?: string;
   children: React.ReactNode;
@@ -16938,6 +17302,11 @@ export function ToneFluidTray({
 
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const measureRef = React.useRef<HTMLDivElement | null>(null);
+  const [measureEl, setMeasureEl] = React.useState<HTMLDivElement | null>(null);
+  const setMeasureNode = React.useCallback((node: HTMLDivElement | null) => {
+    measureRef.current = node;
+    setMeasureEl((prev) => (prev === node ? prev : node));
+  }, []);
   const [measuredHeight, setMeasuredHeight] = React.useState<number | null>(null);
   const hasMeasuredRef = React.useRef(false);
   const [portalActive, setPortalActive] = React.useState(open);
@@ -16946,14 +17315,19 @@ export function ToneFluidTray({
     setPortalActive(true);
   }
 
-  const directionRef = React.useRef<1 | -1>(1);
-  const [dirState, setDirState] = React.useState<{ key: string; dir: 1 | -1 }>({
+  const backSeqRef = React.useRef(0);
+  const [dirState, setDirState] = React.useState<{
+    key: string;
+    dir: 1 | -1;
+    consumedBackSeq: number;
+  }>({
     key: viewKey,
     dir: 1,
+    consumedBackSeq: 0,
   });
   if (dirState.key !== viewKey) {
-    setDirState({ key: viewKey, dir: directionRef.current });
-    directionRef.current = 1;
+    const nextDir: 1 | -1 = backSeqRef.current > dirState.consumedBackSeq ? -1 : 1;
+    setDirState({ key: viewKey, dir: nextDir, consumedBackSeq: backSeqRef.current });
   }
   const activeDir = dirState.dir;
 
@@ -16974,7 +17348,7 @@ export function ToneFluidTray({
       setMeasuredHeight(null);
       return;
     }
-    const el = measureRef.current;
+    const el = measureEl ?? measureRef.current;
     if (!el) return;
 
     const syncHeight = () => {
@@ -16990,10 +17364,10 @@ export function ToneFluidTray({
     const ro = new ResizeObserver(() => syncHeight());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [open, viewKey]);
+  }, [open, viewKey, measureEl]);
 
   const handleBack = React.useCallback(() => {
-    directionRef.current = -1;
+    backSeqRef.current += 1;
     triggerToneHaptic("selection");
     triggerToneSound("tick");
     onBack?.();
@@ -17049,7 +17423,7 @@ export function ToneFluidTray({
         className="overflow-hidden"
       >
         <div
-          ref={measureRef}
+          ref={setMeasureNode}
           className={toneCn("p-5", showDragHandle && "pt-2.5", contentClassName)}
         >
           {showDragHandle && (
@@ -17261,7 +17635,7 @@ export function ToneFluidTray({
                       }
               }
               transition={trayFluidTransition}
-              className="relative z-10 w-full outline-none"
+              className="relative z-10 w-full outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
             >
               {surfaceShell}
             </motion.div>
@@ -17320,7 +17694,7 @@ export interface ToneDynamicPillProps {
   action?: React.ReactNode;
   /** Anchoring mode: `"inline"` (default), viewport `"top"`, or viewport `"bottom"` */
   position?: ToneDynamicPillPosition;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -17461,11 +17835,13 @@ export function ToneDynamicPill({
     [queue, controlledQueueId, onActiveQueueChange]
   );
 
-  // Re-surface pill when state/task updates
-  const activeSignature = `${effectiveStatus}::${activeItem?.id ?? "single"}::${queueLength}`;
+  // Re-surface pill when state/task updates (avoid JSX ReactNode reference churn in deps)
+  const primitiveLabelKey =
+    typeof label === "string" || typeof label === "number" ? String(label) : "";
+  const activeSignature = `${effectiveStatus}::${activeItem?.id ?? "single"}::${queueLength}::${primitiveLabelKey}`;
   React.useEffect(() => {
     setDismissed(false);
-  }, [activeSignature, label, status]);
+  }, [activeSignature, status]);
 
   const prevStatusRef = React.useRef<ToneDynamicPillStatus>(effectiveStatus);
   React.useEffect(() => {
@@ -17503,16 +17879,11 @@ export function ToneDynamicPill({
     return () => window.clearTimeout(timer);
   }, [dismissed, autoDismissMs, effectiveStatus, isExpanded, isHovered]);
 
-  React.useEffect(() => {
-    if (!isExpanded) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setExpanded(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isExpanded, setExpanded]);
+  const collapseExpanded = React.useCallback(() => {
+    setExpanded(false);
+  }, [setExpanded]);
+
+  useModalStack(isExpanded && !dismissed, collapseExpanded, "floating");
 
   const statusGlyph = (
     <AnimatePresence mode="wait" initial={false}>
@@ -17913,7 +18284,7 @@ export interface ToneSelectionToolbarProps {
   disabled?: boolean;
   /** Clear DOM text selection after clicking an action (default `false`) */
   clearOnAction?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   children?: React.ReactNode;
 }
@@ -18058,6 +18429,18 @@ export function ToneSelectionToolbar({
     };
   }, [disabled, computeSelection]);
 
+  const handleToolbarEscape = React.useCallback(() => {
+    if (activeInputActionRef.current) {
+      triggerToneSound("tick");
+      setActiveInputAction(null);
+      setInputValue("");
+    } else {
+      setCoords(null);
+    }
+  }, []);
+
+  useModalStack(isToolbarOpen && !disabled, handleToolbarEscape, "floating");
+
   // Active viewport reposition & dismiss listeners (attached ONLY while toolbar is visible)
   React.useEffect(() => {
     if (disabled || !isToolbarOpen || typeof document === "undefined") return;
@@ -18067,20 +18450,6 @@ export function ToneSelectionToolbar({
       if (activeInputActionRef.current) return;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(computeSelection);
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (activeInputActionRef.current) {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerToneSound("tick");
-          setActiveInputAction(null);
-          setInputValue("");
-        } else {
-          setCoords(null);
-        }
-      }
     };
 
     const onPointerDownOutside = (e: Event) => {
@@ -18095,14 +18464,12 @@ export function ToneSelectionToolbar({
     document.addEventListener("pointerdown", onPointerDownOutside);
     window.addEventListener("resize", schedule, { passive: true });
     window.addEventListener("scroll", schedule, { capture: true, passive: true });
-    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener("pointerdown", onPointerDownOutside);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("keydown", onKeyDown);
     };
   }, [disabled, isToolbarOpen, computeSelection]);
 
@@ -18257,7 +18624,7 @@ export function ToneSelectionToolbar({
                             ? `输入${activeInputAction.label}指令...`
                             : `${activeInputAction.label}...`)
                         }
-                        className="h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
+                        className="tone-input-focus h-7 w-[min(200px,calc(100vw-130px))] bg-transparent px-1 text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] focus:outline-none sm:w-[240px] sm:text-[length:var(--tone-text-sm)]"
                       />
 
                       <ToneButton
@@ -18385,39 +18752,6 @@ function formatOrdinal(index: number): string {
   return String(index).padStart(2, "0");
 }
 
-function sanitizeEditorialSafeHref(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  let trimmed = "";
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code >= 0x20 && code !== 0x7f) trimmed += raw[i];
-  }
-  trimmed = trimmed.trim();
-  if (!trimmed) return undefined;
-  if (
-    (trimmed.startsWith("/") && !trimmed.startsWith("//")) ||
-    trimmed.startsWith("./") ||
-    trimmed.startsWith("../") ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("?")
-  ) {
-    return trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
-    ) {
-      return trimmed;
-    }
-    return undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 /* --- 1. ToneEditorialHero --- */
 
 export interface ToneEditorialHeroProps {
@@ -18445,7 +18779,7 @@ export interface ToneEditorialHeroProps {
   gridBackground?: boolean;
   /** Container width ceiling (`"editorial"` 1440px default, or `"xl"` 1280px) */
   maxWidth?: "xl" | "editorial";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -18588,7 +18922,7 @@ export interface ToneEditorialSectionProps {
   maxWidth?: "xl" | "editorial" | "full";
   /** Pin left metadata rail on tall desktop sections (default `false`) */
   stickyRail?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   contentClassName?: string;
   children: React.ReactNode;
@@ -18791,7 +19125,7 @@ export interface ToneIndexedListProps {
   /** Optional shared row selection handler */
   onSelect?: (item: ToneIndexedListItem, index: number) => void;
   emptyLabel?: React.ReactNode;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -18914,7 +19248,7 @@ export function ToneIndexedList({
           item.disabled && "opacity-[var(--tone-opacity-disabled)]"
         );
 
-        const safeHref = sanitizeEditorialSafeHref(item.href);
+        const safeHref = sanitizeToneSafeHref(item.href);
 
         if (safeHref && !item.onClick && !onSelect && !hasDedicatedAction && !item.disabled) {
           return (
@@ -18985,7 +19319,7 @@ export interface ToneFeatureStageProps {
   /** Optional header strip above the stage canvas */
   canvasTitle?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   stageClassName?: string;
 }
@@ -19235,7 +19569,7 @@ export interface ToneDirectoryHeaderProps {
   stats?: ReadonlyArray<ToneDirectoryStat>;
   actions?: React.ReactNode;
   bordered?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -19383,7 +19717,7 @@ export interface ToneDirectoryBarProps {
   resultCount?: number;
   trailing?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -19498,7 +19832,7 @@ export interface ToneShowcaseCardProps {
   footer?: React.ReactNode;
   href?: string;
   onClick?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -19591,7 +19925,7 @@ export function ToneShowcaseCard({
     className
   );
 
-  const safeHref = sanitizeEditorialSafeHref(href);
+  const safeHref = sanitizeToneSafeHref(href);
 
   if (safeHref && !onClick) {
     return (
@@ -19640,7 +19974,7 @@ export interface ToneActionTileProps {
   href?: string;
   onClick?: () => void;
   disabled?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -19659,7 +19993,7 @@ export function ToneActionTile({
 }: ToneActionTileProps) {
   const activeLocale = useToneLocale(locale);
   const isPrimary = tone === "primary";
-  const safeHref = sanitizeEditorialSafeHref(href);
+  const safeHref = sanitizeToneSafeHref(href);
   const interactive = !disabled && Boolean(safeHref || onClick);
 
   const surfaceClass = isPrimary
@@ -19810,6 +20144,23 @@ export function ToneMarquee({
 }: ToneMarqueeProps) {
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const [offscreen, setOffscreen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (reduced || staticFallback || items.length === 0) return;
+    const node = rootRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setOffscreen(!entry.isIntersecting);
+      },
+      { rootMargin: "120px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [reduced, staticFallback, items.length]);
 
   if (items.length === 0) return null;
 
@@ -19836,9 +20187,11 @@ export function ToneMarquee({
 
   return (
     <div
+      ref={rootRef}
       role="region"
       aria-label={ariaLabel}
       data-pause-on-hover={pauseOnHover ? "true" : "false"}
+      data-offscreen={offscreen ? "true" : undefined}
       className={toneCn("tone-marquee", fadeEdges && "tone-marquee-fade", className)}
     >
       <div style={trackStyle} className="tone-marquee-track">
@@ -19902,13 +20255,13 @@ export interface ToneSlashMenuProps {
   showPreview?: boolean;
   placeholder?: string;
   emptyLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
 export function ToneSlashMenu({
   items,
-  open = true,
+  open: openProp,
   onOpenChange,
   query: controlledQuery,
   onQueryChange,
@@ -19925,6 +20278,18 @@ export function ToneSlashMenu({
   const isZh = activeLocale === "zh";
   const menuId = React.useId();
   const listboxId = `${menuId}-listbox`;
+  const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+  const listboxRef = React.useRef<HTMLDivElement | null>(null);
+  const [internalOpen, setInternalOpen] = React.useState(openProp ?? true);
+  const isOpenControlled = openProp !== undefined && onOpenChange !== undefined;
+  const open = isOpenControlled ? openProp : openProp === false ? false : internalOpen;
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (!isOpenControlled) setInternalOpen(next);
+      onOpenChange?.(next);
+    },
+    [isOpenControlled, onOpenChange]
+  );
   const [internalQuery, setInternalQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
 
@@ -19944,10 +20309,6 @@ export function ToneSlashMenu({
     });
   }, [items, query]);
 
-  React.useEffect(() => {
-    setActiveIndex(0);
-  }, [query, filtered.length]);
-
   const grouped = React.useMemo(() => {
     const map = new Map<string, ToneSlashCommandItem[]>();
     for (const item of filtered) {
@@ -19960,13 +20321,46 @@ export function ToneSlashMenu({
   }, [filtered, isZh]);
 
   const flatSelectable = React.useMemo(() => grouped.flatMap(([, list]) => list), [grouped]);
+  const firstEnabledIdx = React.useMemo(
+    () => flatSelectable.findIndex((item) => !item.disabled),
+    [flatSelectable]
+  );
+
+  React.useEffect(() => {
+    setActiveIndex(firstEnabledIdx >= 0 ? firstEnabledIdx : 0);
+  }, [query, firstEnabledIdx]);
+
+  React.useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const target = showSearch ? searchInputRef.current : listboxRef.current;
+    if (!target) return;
+    const active = document.activeElement;
+    if (active && (target === active || target.contains(active))) return;
+    if (active === document.body || active === null) {
+      target.focus({ preventScroll: true });
+    }
+  }, [open, showSearch]);
+
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
 
   const clampedActiveIndex =
-    flatSelectable.length > 0 ? Math.min(activeIndex, flatSelectable.length - 1) : -1;
+    flatSelectable.length > 0 &&
+    !flatSelectable[Math.min(activeIndex, flatSelectable.length - 1)]?.disabled
+      ? Math.min(activeIndex, flatSelectable.length - 1)
+      : firstEnabledIdx;
   const activeItem = clampedActiveIndex >= 0 ? (flatSelectable[clampedActiveIndex] ?? null) : null;
   const activeOptionId = activeItem ? `${menuId}-opt-${clampedActiveIndex}` : undefined;
+
+  const stepEnabledIndex = (from: number, delta: 1 | -1): number => {
+    const len = flatSelectable.length;
+    if (len === 0) return -1;
+    for (let step = 1; step <= len; step += 1) {
+      const candidate = (from + delta * step + len * 2) % len;
+      if (!flatSelectable[candidate]?.disabled) return candidate;
+    }
+    return -1;
+  };
 
   const triggerSelect = (item: ToneSlashCommandItem) => {
     if (item.disabled) return;
@@ -19974,50 +20368,54 @@ export function ToneSlashMenu({
     triggerToneSound("tick");
     item.onSelect?.();
     onSelect?.(item);
-    onOpenChange?.(false);
+    setOpen(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (isImeComposing(e)) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (flatSelectable.length > 0) {
-        setActiveIndex((prev) => (prev + 1) % flatSelectable.length);
-      }
+      const next = stepEnabledIndex(clampedActiveIndex < 0 ? -1 : clampedActiveIndex, 1);
+      if (next >= 0) setActiveIndex(next);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (flatSelectable.length > 0) {
-        setActiveIndex((prev) => (prev - 1 + flatSelectable.length) % flatSelectable.length);
-      }
+      const next = stepEnabledIndex(clampedActiveIndex < 0 ? 0 : clampedActiveIndex, -1);
+      if (next >= 0) setActiveIndex(next);
     } else if (e.key === "Home") {
-      if (flatSelectable.length > 0 && !showSearch) {
+      if (flatSelectable.length > 0 && !showSearch && firstEnabledIdx >= 0) {
         e.preventDefault();
-        setActiveIndex(0);
+        setActiveIndex(firstEnabledIdx);
       }
     } else if (e.key === "End") {
       if (flatSelectable.length > 0 && !showSearch) {
         e.preventDefault();
-        setActiveIndex(flatSelectable.length - 1);
+        for (let i = flatSelectable.length - 1; i >= 0; i -= 1) {
+          if (!flatSelectable[i]?.disabled) {
+            setActiveIndex(i);
+            break;
+          }
+        }
       }
     } else if (e.key === "Enter") {
-      if (activeItem) {
+      if (activeItem && !activeItem.disabled) {
         e.preventDefault();
         triggerSelect(activeItem);
       }
     } else if (e.key === "Escape") {
       e.preventDefault();
-      onOpenChange?.(false);
+      setOpen(false);
     }
   };
 
   const body = (
     <div onKeyDown={handleKeyDown} className="flex flex-col">
       {showSearch && (
-        <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2">
+        <div className="flex items-center gap-2 border-b border-[var(--tone-border-subtle)] px-3 py-2 focus-within:border-[var(--tone-control-accent)]">
           <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]">
             <Slash size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </span>
           <input
+            ref={searchInputRef}
             type="text"
             role="combobox"
             aria-expanded={open}
@@ -20030,7 +20428,7 @@ export function ToneSlashMenu({
             placeholder={
               placeholder ?? (isZh ? "筛选块类型或 AI 指令…" : "Filter blocks or AI actions…")
             }
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+            className="tone-input-focus min-w-0 flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
           {query && (
             <button
@@ -20055,12 +20453,13 @@ export function ToneSlashMenu({
         )}
       >
         <div
+          ref={listboxRef}
           id={listboxId}
           role="listbox"
           aria-label={isZh ? "斜杠块级指令" : "Slash block commands"}
           tabIndex={showSearch ? undefined : 0}
           aria-activedescendant={showSearch ? undefined : activeOptionId}
-          className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5 outline-none"
+          className="tone-scrollbar max-h-[280px] space-y-2 overflow-y-auto p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
         >
           {flatSelectable.length === 0 ? (
             <div
@@ -20098,8 +20497,10 @@ export function ToneSlashMenu({
                         aria-selected={isActive}
                         aria-disabled={item.disabled || undefined}
                         disabled={item.disabled}
-                        tabIndex={showSearch ? -1 : isActive ? 0 : -1}
-                        onMouseEnter={() => setActiveIndex(flatIdx)}
+                        tabIndex={-1}
+                        onMouseEnter={() => {
+                          if (!item.disabled) setActiveIndex(flatIdx);
+                        }}
                         onClick={() => triggerSelect(item)}
                         className={toneCn(
                           "tone-focus flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors",
@@ -20259,7 +20660,7 @@ export interface ToneAnnotationThreadProps {
   onReply?: (threadId: string, text: string) => void;
   onToggleResolve?: (threadId: string, nextStatus: "open" | "resolved") => void;
   onApplySuggestion?: (threadId: string, suggestion: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -20556,7 +20957,7 @@ export interface ToneDocumentHeaderProps {
   readingMinutes?: number;
   tags?: ReadonlyArray<string>;
   actions?: React.ReactNode;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -20599,9 +21000,8 @@ export function ToneDocumentHeader({
     const trimmed = draft.trim();
     if (trimmed && trimmed !== title) {
       onTitleChange?.(trimmed);
-    } else {
-      setDraft(title);
     }
+    setDraft(title);
     setEditing(false);
   };
 
@@ -20660,25 +21060,29 @@ export function ToneDocumentHeader({
                   className="tone-display-heading tone-focus w-full rounded-[var(--tone-radius-md)] border border-[var(--tone-accent)] bg-[var(--tone-bg-input)] px-2 py-0.5 text-[var(--tone-ink)] outline-none"
                 />
               ) : onTitleChange ? (
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-left"
+                <h1
+                  lang={activeLocale}
+                  style={{ fontSize: "var(--tone-text-2xl)" }}
+                  className="tone-display-heading text-[var(--tone-ink)]"
                 >
-                  <h1
-                    lang={activeLocale}
-                    style={{ fontSize: "var(--tone-text-2xl)" }}
-                    className="tone-display-heading text-[var(--tone-ink)]"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft(title);
+                      setEditing(true);
+                    }}
+                    className="group tone-focus inline-flex max-w-full cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] text-left"
                   >
-                    {title}
-                  </h1>
-                  <Pencil
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
-                  />
-                </button>
+                    <span>{title}</span>
+                    <Pencil
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="tone-hover-reveal shrink-0 text-[var(--tone-ink-faint)]"
+                    />
+                  </button>
+                </h1>
               ) : (
                 <h1
                   lang={activeLocale}
@@ -20875,7 +21279,7 @@ export function ToneBookmarkCard({
     className
   );
 
-  const safeUrl = sanitizeEditorialSafeHref(url);
+  const safeUrl = sanitizeToneSafeHref(url);
 
   if (onClick) {
     return (

@@ -1,7 +1,7 @@
 "use client";
-
 import { GitCompareArrows, Keyboard, Menu, PanelRight, X } from "lucide-react";
 import * as React from "react";
+import type { ToneLocale } from "./format";
 import { ToneScrollHeader } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import { ToneBottomTabBar, type ToneBottomTabItem, ToneMobileHeader } from "./mobile";
@@ -84,7 +84,7 @@ export interface ToneAppShellProps {
   contained?: boolean;
   /** Attach Spatial Navigation View Transition anchor classes (`.tone-vt-persist-header`, `.tone-vt-persist-sidebar`, `.tone-vt-main`); defaults to `!contained` */
   viewTransition?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   mainClassName?: string;
   children: React.ReactNode;
@@ -346,7 +346,7 @@ export function ToneAppShell({
             paddingTop: padded ? "var(--tone-space-6)" : undefined,
           }}
           className={[
-            "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none",
+            "tone-container @container mx-auto w-full min-w-0 flex-1 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]",
             enableViewTransition ? "tone-vt-main" : "",
             padded
               ? showMobileBar

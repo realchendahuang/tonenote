@@ -241,7 +241,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                     ? "添加..."
                     : "Add..."
             }
-            className="min-w-[88px] flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed sm:text-[length:var(--tone-text-caption)]"
+            className="tone-input-focus min-w-[88px] flex-1 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] disabled:cursor-not-allowed sm:text-[length:var(--tone-text-caption)]"
           />
         </div>
         <ToneCollapse open={showInlineError} unmountOnExit>

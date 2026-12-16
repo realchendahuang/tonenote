@@ -21,7 +21,7 @@ import {
   type ToneSchemaCanvasPolarity,
   type ToneStatusGroupTokens,
   type ToneStatusPolaritySchema,
-} from "../../../tokens/src/schema/palettes.ts";
+} from "@tone-ui/tokens";
 import { isPlainObject, type ToneResolvedNode, type ToneSpec } from "../core/index.ts";
 import {
   asNumber,

@@ -185,7 +185,9 @@ export const toneToast: ToneToastCallable = Object.assign(
         loading: true,
         duration: 0,
       });
-      const p = typeof promiseOrFactory === "function" ? promiseOrFactory() : promiseOrFactory;
+      const p = Promise.resolve().then(() =>
+        typeof promiseOrFactory === "function" ? promiseOrFactory() : promiseOrFactory
+      );
       p.then(
         (data) => {
           const title =

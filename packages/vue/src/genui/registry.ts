@@ -4,13 +4,13 @@
  * 58-component Tone GenUI Catalog (zero hardcoded `#hex`, `--tone-*` tokens only).
  */
 
-import { computed, defineComponent, h, ref, type Component, type PropType, type VNode } from "vue";
 import {
   isForbiddenObjectKey,
   isPlainObject,
   isSafeCatalogUrl,
   type ToneResolvedNode,
-} from "../../../json-render/src/core/index.ts";
+} from "@tone-ui/json-render/core";
+import { computed, defineComponent, h, ref, type Component, type PropType, type VNode } from "vue";
 import ToneAccordion from "../components/ToneAccordion.vue";
 import ToneAlert from "../components/ToneAlert.vue";
 import ToneBadge from "../components/ToneBadge.vue";
@@ -341,16 +341,78 @@ const STACK_JUSTIFY_MAP: Record<string, string> = {
   end: "flex-end",
 };
 
+function extractChartNumericValues(
+  type: string,
+  p: Readonly<Record<string, unknown>>
+): { readonly nums: number[]; readonly gauge?: { value: number; min: number; max: number } } {
+  if (type === "RadialGauge" && typeof p.value === "number" && Number.isFinite(p.value)) {
+    const min = asNumber(p.min, 0);
+    const max = asNumber(p.max, 100);
+    const span = Math.max(1e-6, max - min);
+    const ratio = Math.max(0, Math.min(1, (p.value - min) / span));
+    return { nums: [ratio * 100], gauge: { value: p.value, min, max } };
+  }
+
+  // Canonical series arrays (BarChart / LineAreaChart)
+  const series = asArray(p.series);
+  if (series.length > 0 && isPlainObject(series[0])) {
+    const firstData = asArray<unknown>(series[0].data);
+    if (firstData.length > 0) {
+      return {
+        nums: firstData.map((d) =>
+          typeof d === "number"
+            ? Number.isFinite(d)
+              ? d
+              : 0
+            : isPlainObject(d)
+              ? asNumber(d.value ?? d.y ?? d.count, 0)
+              : 0
+        ),
+      };
+    }
+  }
+
+  // Canonical ComboChart (barSeries + lineSeries)
+  const barSeries = asArray(p.barSeries);
+  const lineSeries = asArray(p.lineSeries);
+  const comboFirst = barSeries[0] ?? lineSeries[0];
+  if (isPlainObject(comboFirst)) {
+    const comboData = asArray<unknown>(comboFirst.data);
+    if (comboData.length > 0) {
+      return {
+        nums: comboData.map((d) => (typeof d === "number" && Number.isFinite(d) ? d : 0)),
+      };
+    }
+  }
+
+  // Canonical FunnelChart (`stages`), MatrixHeatmap (`cells`), DonutChart/BreakdownBar (`segments`), Sparkline/HeatmapGrid (`data`)
+  const rawList = asArray<Record<string, unknown> | number>(
+    p.stages ?? p.cells ?? p.segments ?? p.data ?? p.items ?? p.values
+  );
+  if (rawList.length > 0) {
+    return {
+      nums: rawList.map((d) =>
+        typeof d === "number"
+          ? Number.isFinite(d)
+            ? d
+            : 0
+          : asNumber(d.value ?? d.y ?? d.count, 0)
+      ),
+    };
+  }
+
+  if (typeof p.value === "number" && Number.isFinite(p.value)) {
+    return { nums: [p.value] };
+  }
+
+  return { nums: [] };
+}
+
 function renderChartFallback(node: ToneResolvedNode): VNode {
   const p = node.props;
-  const title = asString(p.title ?? p.label);
-  const data = asArray<Record<string, unknown> | number>(
-    p.data ?? p.items ?? p.segments ?? p.values
-  );
-  const nums = data.map((d) =>
-    typeof d === "number" ? d : asNumber(d.value ?? d.y ?? d.count, 0)
-  );
-  const maxVal = Math.max(1, ...nums);
+  const title = asString(p.title ?? p.label ?? p.ariaLabel);
+  const { nums, gauge } = extractChartNumericValues(node.type, p);
+  const maxVal = gauge ? 100 : Math.max(1, ...nums.map((v) => Math.abs(v)));
   const step = nums.length > 0 ? 220 / nums.length : 220;
 
   return h(
@@ -363,28 +425,57 @@ function renderChartFallback(node: ToneResolvedNode): VNode {
     {
       ...(title ? { header: () => h("span", { class: "tone-label" }, title) } : {}),
       default: () =>
-        h(
-          "svg",
-          {
-            viewBox: "0 0 240 80",
-            width: "100%",
-            height: "80",
-            role: "img",
-            "aria-label": title || node.type,
-          },
-          nums.map((v, i) => {
-            const barH = Math.max(2, (v / maxVal) * 64);
-            return h("rect", {
-              key: i,
-              x: 10 + i * step,
-              y: 72 - barH,
-              width: Math.max(4, step - 4),
-              height: barH,
-              rx: 2,
-              fill: "var(--tone-accent, currentColor)",
-            });
-          })
-        ),
+        gauge
+          ? h(
+              "svg",
+              {
+                viewBox: "0 0 240 80",
+                width: "100%",
+                height: "80",
+                role: "img",
+                "aria-label": title || `${node.type}: ${gauge.value}`,
+              },
+              [
+                h("rect", {
+                  x: 10,
+                  y: 32,
+                  width: 220,
+                  height: 16,
+                  rx: 8,
+                  fill: "var(--tone-bg-subtle, rgba(0,0,0,0.08))",
+                }),
+                h("rect", {
+                  x: 10,
+                  y: 32,
+                  width: Math.max(4, ((nums[0] ?? 0) / 100) * 220),
+                  height: 16,
+                  rx: 8,
+                  fill: "var(--tone-accent, currentColor)",
+                }),
+              ]
+            )
+          : h(
+              "svg",
+              {
+                viewBox: "0 0 240 80",
+                width: "100%",
+                height: "80",
+                role: "img",
+                "aria-label": title || node.type,
+              },
+              nums.map((v, i) => {
+                const barH = Math.max(2, (Math.max(0, v) / maxVal) * 64);
+                return h("rect", {
+                  key: i,
+                  x: 10 + i * step,
+                  y: 72 - barH,
+                  width: Math.max(4, step - 4),
+                  height: barH,
+                  rx: 2,
+                  fill: "var(--tone-accent, currentColor)",
+                });
+              })
+            ),
     }
   );
 }
@@ -1441,17 +1532,49 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
 
     ApprovalCard: ({ node }) => {
       const p = node.props;
+      const riskLevel = asString(p.riskLevel ?? p.risk, "medium").toLowerCase();
+      const isHighRisk =
+        riskLevel === "high" || riskLevel === "critical" || riskLevel === "destructive";
+      const badgeTone = isHighRisk ? "destructive" : riskLevel === "low" ? "neutral" : "warning";
+      const scope = asArray<string>(p.scope).filter((s) => typeof s === "string" && s.length > 0);
+      const parameters = asArray<{ key?: string; value?: string; description?: string }>(
+        p.parameters
+      ).filter((entry) => isPlainObject(entry) && typeof entry.key === "string");
+      const summaryText = asString(p.description ?? p.summary);
+
       return h(
         ToneCard,
-        { "data-spec-key": node.elementKey, "data-slot": "approval-card" },
+        {
+          "data-spec-key": node.elementKey,
+          "data-slot": "approval-card",
+          "data-risk-level": riskLevel,
+        },
         {
           header: () => [
             h("div", { class: "tone-card-title" }, asString(p.title, "Approval Required")),
-            h(ToneBadge, { tone: p.risk === "destructive" ? "destructive" : "warning" }, () =>
-              asString(p.risk, "confirm")
-            ),
+            h(ToneBadge, { tone: badgeTone }, () => riskLevel),
           ],
-          default: () => h("p", { class: "tone-text" }, asString(p.description ?? p.summary)),
+          default: () =>
+            [
+              summaryText ? h("p", { class: "tone-text" }, summaryText) : null,
+              scope.length > 0
+                ? h(
+                    "ul",
+                    { "data-slot": "approval-scope", class: "tone-list" },
+                    scope.map((line, i) => h("li", { key: i }, line))
+                  )
+                : null,
+              parameters.length > 0
+                ? h(
+                    "dl",
+                    { "data-slot": "approval-parameters", class: "tone-kv-list" },
+                    parameters.flatMap((param, i) => [
+                      h("dt", { key: `k-${i}`, class: "tone-label" }, asString(param.key)),
+                      h("dd", { key: `v-${i}`, class: "tone-text" }, asString(param.value)),
+                    ])
+                  )
+                : null,
+            ].filter((v): v is VNode => v !== null),
           footer: () => [
             h(ToneButton, { variant: "secondary", onClick: () => void node.emit("reject") }, () =>
               asString(p.rejectLabel, "Reject")
@@ -1459,7 +1582,7 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
             h(
               ToneButton,
               {
-                variant: p.risk === "destructive" ? "destructive" : "primary",
+                variant: isHighRisk ? "destructive" : "primary",
                 onClick: () => void node.emit("approve"),
               },
               () => asString(p.approveLabel, "Approve")

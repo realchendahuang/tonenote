@@ -13,9 +13,12 @@ import {
   SYSTEM_TOPICS,
   type SystemGroupId,
 } from "@/components/system/system-topics";
+import { getSiteMessages, pickLocalized } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
+  getLocalizedShowcaseRoute,
+  getLocalizedSkillRoute,
   getLocalizedSystemRoute,
   getLocalizedSystemTopicRoute,
 } from "@/lib/locale-url";
@@ -29,7 +32,22 @@ const ATLAS_SUPER_CORNER_STYLE = {
 
 export function SystemAtlasSection({ locale }: { locale: Locale }) {
   const isZh = locale === "zh";
+  const isCjk = locale === "zh" || locale === "zh-tw" || locale === "ja";
+  const messages = getSiteMessages(locale);
   const [activeGroup, setActiveGroup] = React.useState<AtlasFilterId>("all");
+
+  const allLabel = pickLocalized(locale, {
+    en: "All",
+    zh: "全部",
+    ja: "すべて",
+    "zh-tw": "全部",
+    ko: "전체",
+    fr: "Tout",
+    de: "Alle",
+    es: "Todo",
+    pt: "Tudo",
+    ar: "الكل",
+  });
 
   const filterOptions = React.useMemo(
     () => [
@@ -37,7 +55,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
         value: "all" as const,
         label: (
           <span>
-            {isZh ? "全部" : "All"}
+            {allLabel}
             <span className="hidden sm:inline"> {SYSTEM_TOPICS.length}</span>
           </span>
         ),
@@ -55,7 +73,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
         };
       }),
     ],
-    [isZh]
+    [allLabel, isZh]
   );
 
   const visibleTopics = React.useMemo(
@@ -63,29 +81,67 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
     [activeGroup]
   );
 
-  const lead = isZh ? "完整的设计规范都在这里，" : "Every part of the design system,";
-  const tail = isZh ? "按模块随查随用。" : "ready whenever you need it.";
+  const { lead, tail } = pickLocalized(locale, {
+    en: { lead: "Every part of the design system,", tail: "ready whenever you need it." },
+    zh: { lead: "完整的设计规范都在这里，", tail: "按模块随查随用。" },
+    ja: { lead: "デザインシステムの仕様をすべてここに、", tail: "モジュールごとにすぐ参照。" },
+    "zh-tw": { lead: "完整的設計規範都在這裡，", tail: "依模組隨查隨用。" },
+    ko: { lead: "디자인 시스템의 모든 규격을 한곳에,", tail: "필요할 때마다 바로 찾아보세요." },
+    fr: {
+      lead: "Chaque pièce du design system,",
+      tail: "prête dès que vous en avez besoin.",
+    },
+    de: {
+      lead: "Jeder Baustein des Designsystems,",
+      tail: "jederzeit griffbereit.",
+    },
+    es: {
+      lead: "Cada pieza del sistema de diseño,",
+      tail: "lista cuando la necesites.",
+    },
+    pt: {
+      lead: "Cada parte do design system,",
+      tail: "pronta sempre que você precisar.",
+    },
+    ar: {
+      lead: "كل أجزاء نظام التصميم هنا،",
+      tail: "جاهزة متى احتجت إليها.",
+    },
+  });
+
+  const atlasAriaLabel = pickLocalized(locale, {
+    en: "Design system atlas",
+    zh: "设计规范总览",
+    ja: "デザインシステム仕様一覧",
+    "zh-tw": "設計規範總覽",
+    ko: "디자인 시스템 아틀라스",
+    fr: "Atlas du design system",
+    de: "Designsystem-Atlas",
+    es: "Atlas del sistema de diseño",
+    pt: "Atlas do design system",
+    ar: "أطلس نظام التصميم",
+  });
 
   return (
     <article
       id="system-atlas"
-      aria-label={isZh ? "设计规范总览" : "Design system atlas"}
+      aria-label={atlasAriaLabel}
       style={ATLAS_SUPER_CORNER_STYLE}
       className="min-w-0 scroll-mt-20 rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 pt-5 pb-5 sm:rounded-[32px] sm:px-8 sm:pt-8 sm:pb-8 lg:rounded-[36px] lg:px-12 lg:pt-11 lg:pb-11 xl:px-14 xl:pt-12 xl:pb-12"
     >
       {/* Pure Editorial Two-Tone Headline Matching DesignSpecimenCard */}
       <h2
         className={`mb-5 max-w-[1040px] font-display font-medium sm:mb-7 lg:mb-9 ${
-          isZh
+          isCjk
             ? "text-[21px] leading-[1.36] tracking-[-0.02em] sm:text-[28px] sm:leading-[1.26] sm:text-balance lg:text-[34px] lg:leading-[1.22] xl:text-[38px] xl:leading-[1.18]"
             : "text-[20px] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[40px] xl:leading-[1.12]"
         }`}
       >
         <span className="text-[var(--tone-ink)]">{lead}</span>
-        {!isZh ? " " : null}
+        {!isCjk ? " " : null}
         <span
           className={
-            isZh
+            isCjk
               ? "mt-0.5 block text-[var(--tone-ink-muted)] sm:mt-0 sm:inline"
               : "text-[var(--tone-ink-muted)]"
           }
@@ -139,9 +195,18 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
       {/* Bottom Action Row with Real ToneButton Links */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-5 sm:mt-8 sm:pt-6">
         <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink-muted)]">
-          {isZh
-            ? `${SYSTEM_TOPICS.length} 份规范 · ${COMPONENT_CATALOG_INDEX.length} 个组件`
-            : `${SYSTEM_TOPICS.length} specs · ${COMPONENT_CATALOG_INDEX.length} components`}
+          {pickLocalized(locale, {
+            en: `${SYSTEM_TOPICS.length} specs · ${COMPONENT_CATALOG_INDEX.length} components`,
+            zh: `${SYSTEM_TOPICS.length} 份规范 · ${COMPONENT_CATALOG_INDEX.length} 个组件`,
+            ja: `${SYSTEM_TOPICS.length} 仕様 · ${COMPONENT_CATALOG_INDEX.length} コンポーネント`,
+            "zh-tw": `${SYSTEM_TOPICS.length} 份規範 · ${COMPONENT_CATALOG_INDEX.length} 個元件`,
+            ko: `${SYSTEM_TOPICS.length}개 규격 · ${COMPONENT_CATALOG_INDEX.length}개 컴포넌트`,
+            fr: `${SYSTEM_TOPICS.length} specs · ${COMPONENT_CATALOG_INDEX.length} composants`,
+            de: `${SYSTEM_TOPICS.length} Spezifikationen · ${COMPONENT_CATALOG_INDEX.length} Komponenten`,
+            es: `${SYSTEM_TOPICS.length} guías · ${COMPONENT_CATALOG_INDEX.length} componentes`,
+            pt: `${SYSTEM_TOPICS.length} specs · ${COMPONENT_CATALOG_INDEX.length} componentes`,
+            ar: `${SYSTEM_TOPICS.length} مواصفة · ${COMPONENT_CATALOG_INDEX.length} مكوّناً`,
+          })}
         </span>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -156,7 +221,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
               />
             }
           >
-            <span>{isZh ? "设计系统" : "Design System"}</span>
+            <span>{messages.nav.system}</span>
             <ArrowUpRight
               size={15}
               strokeWidth={TONE_ICON_STROKE}
@@ -177,10 +242,39 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
             }
           >
             <span className="tone-tabular">
-              {isZh
-                ? `${COMPONENT_CATALOG_INDEX.length} 个组件`
-                : `${COMPONENT_CATALOG_INDEX.length} Components`}
+              {pickLocalized(locale, {
+                en: `${COMPONENT_CATALOG_INDEX.length} Components`,
+                zh: `${COMPONENT_CATALOG_INDEX.length} 个组件`,
+                ja: `${COMPONENT_CATALOG_INDEX.length} コンポーネント`,
+                "zh-tw": `${COMPONENT_CATALOG_INDEX.length} 個元件`,
+                ko: `${COMPONENT_CATALOG_INDEX.length}개 컴포넌트`,
+                fr: `${COMPONENT_CATALOG_INDEX.length} composants`,
+                de: `${COMPONENT_CATALOG_INDEX.length} Komponenten`,
+                es: `${COMPONENT_CATALOG_INDEX.length} componentes`,
+                pt: `${COMPONENT_CATALOG_INDEX.length} componentes`,
+                ar: `${COMPONENT_CATALOG_INDEX.length} مكوّناً`,
+              })}
             </span>
+            <ArrowUpRight
+              size={15}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+          </ToneButton>
+
+          <ToneButton
+            variant="secondary"
+            size="md"
+            render={
+              <Link
+                to={getLocalizedSkillRoute(locale)}
+                onPointerEnter={() => preloadRouteSection("skill")}
+                onFocus={() => preloadRouteSection("skill")}
+              />
+            }
+          >
+            <span>{messages.nav.skill}</span>
             <ArrowUpRight
               size={15}
               strokeWidth={TONE_ICON_STROKE}
@@ -200,7 +294,27 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
               />
             }
           >
-            <span>{isZh ? "AI 接入" : "AI"}</span>
+            <span>{messages.nav.ai}</span>
+            <ArrowUpRight
+              size={15}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+            />
+          </ToneButton>
+
+          <ToneButton
+            variant="secondary"
+            size="md"
+            render={
+              <Link
+                to={getLocalizedShowcaseRoute(locale)}
+                onPointerEnter={() => preloadRouteSection("showcase")}
+                onFocus={() => preloadRouteSection("showcase")}
+              />
+            }
+          >
+            <span>{messages.nav.showcase}</span>
             <ArrowUpRight
               size={15}
               strokeWidth={TONE_ICON_STROKE}

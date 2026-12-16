@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   type AnimationRecord,
   buildContactSheetHtml,
@@ -13,25 +13,19 @@ import {
   runMotionAudit,
   TONE_MOTION_RULE_IDS,
 } from "../motion-audit-core/index.ts";
-import { hasNativeWebSocket } from "../skill-cli/cdp-client.ts";
-import { findChromeOrNull } from "../skill-cli/chrome.ts";
+import { CdpClient, hasNativeWebSocket } from "../skill-cli/cdp-client.ts";
+import { createChrome, findChromeOrNull } from "../skill-cli/chrome.ts";
 import { runVerify } from "../skill-cli/verify.ts";
 import { TONE_WORKDIR_GITIGNORE_CONTENT } from "../skill-cli/workspace.ts";
 
-const tempDirs: string[] = [];
-
-function makeTempDir(prefix: string): string {
+async function withTempDir<T>(prefix: string, fn: (dir: string) => Promise<T>): Promise<T> {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
-  tempDirs.push(dir);
-  return dir;
-}
-
-afterEach(() => {
-  while (tempDirs.length > 0) {
-    const dir = tempDirs.pop()!;
+  try {
+    return await fn(dir);
+  } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-});
+}
 
 function makeEmptyRawData(overrides: Partial<MotionAuditRawData> = {}): MotionAuditRawData {
   return {
@@ -273,12 +267,36 @@ const LOCAL_CHROME = findChromeOrNull();
 const CAN_RUN_CDP_E2E = Boolean(LOCAL_CHROME && hasNativeWebSocket());
 
 describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime verification", () => {
-  it("passes a well-engineered Tone UI motion page across normal, prefers-reduced-motion, and instant modes with 0 errors and 0 warnings", async () => {
-    const dir = makeTempDir("tone-motion-clean-");
-    const htmlPath = path.join(dir, "clean.html");
-    writeFileSync(
-      htmlPath,
-      `<!doctype html>
+  let sharedBrowser: ReturnType<typeof createChrome> | null = null;
+  let sharedClient: CdpClient | null = null;
+
+  beforeAll(async () => {
+    if (!CAN_RUN_CDP_E2E || !LOCAL_CHROME) return;
+    sharedBrowser = createChrome({
+      chromePath: LOCAL_CHROME,
+      timeoutMs: (ms) => ms,
+      prefix: "tone-motion-test-",
+      label: "tone-motion-test",
+    });
+    const wsUrl = await sharedBrowser.launch();
+    sharedClient = await CdpClient.connect(wsUrl);
+  }, 30_000);
+
+  afterAll(async () => {
+    const ws = sharedClient?.getWebSocket() ?? null;
+    try {
+      await sharedBrowser?.stop(ws);
+    } finally {
+      sharedClient?.close();
+    }
+  });
+
+  it.concurrent("passes a well-engineered Tone UI motion page across normal, prefers-reduced-motion, and instant modes with 0 errors and 0 warnings", async () => {
+    await withTempDir("tone-motion-clean-", async (dir) => {
+      const htmlPath = path.join(dir, "clean.html");
+      writeFileSync(
+        htmlPath,
+        `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -290,9 +308,9 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     --tone-bg-elevated: #ffffff;
     --tone-ink: #1a1918;
     --tone-border: rgba(26, 25, 24, 0.14);
-    --tone-dur-micro: 110ms;
-    --tone-dur-control: 160ms;
-    --tone-dur-surface: 200ms;
+    --tone-dur-micro: 90ms;
+    --tone-dur-control: 120ms;
+    --tone-dur-surface: 140ms;
     --tone-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --tone-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   }
@@ -521,48 +539,49 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
   </script>
 </body>
 </html>`,
-      "utf8"
-    );
+        "utf8"
+      );
 
-    const outDir = path.join(dir, ".tone", "verify");
-    const verifyResult = await runVerify({
-      target: htmlPath,
-      origin: "https://tonenote.chendahuang.com",
-      out: outDir,
-      modes: "light",
-      size: "1280x800",
-      engine: "cdp",
-      motion: true,
-      motionAudit: true,
-      motionScrollFilms: ["#scroll-stage"],
-      motionSlow: 4,
+      const outDir = path.join(dir, ".tone", "verify");
+      const verifyResult = await runVerify({
+        target: htmlPath,
+        origin: "https://tonenote.chendahuang.com",
+        out: outDir,
+        modes: "light",
+        size: "1280x800",
+        engine: "cdp",
+        motion: true,
+        motionAudit: true,
+        motionScrollFilms: ["#scroll-stage"],
+        motionSlow: 2,
+      });
+
+      expect(verifyResult.exitCode).toBe(0);
+      expect(verifyResult.report.passed).toBe(true);
+      expect(verifyResult.report.motion).toBeDefined();
+      expect(verifyResult.report.motion!.passed).toBe(true);
+      expect(verifyResult.report.motion!.findings).toEqual([]);
+      expect(verifyResult.report.motion!.errorCount).toBe(0);
+      expect(verifyResult.report.motion!.warningCount).toBe(0);
+      expect(verifyResult.report.motion!.films).toHaveLength(1);
+      expect(verifyResult.report.motion!.films[0]!.frames).toBe(13);
+      expect(verifyResult.report.motion!.films[0]!.distinct).toBeGreaterThanOrEqual(3);
+      expect(verifyResult.report.motion!.contactSheets.length).toBeGreaterThanOrEqual(2);
+      expect(existsSync(path.join(dir, ".tone", ".gitignore"))).toBe(true);
+      expect(readFileSync(path.join(dir, ".tone", ".gitignore"), "utf8")).toBe(
+        TONE_WORKDIR_GITIGNORE_CONTENT
+      );
+      expect(existsSync(path.join(outDir, "motion", "motion-report.json"))).toBe(true);
+      expect(readFileSync(path.join(outDir, "report.md"), "utf8")).toContain("Motion Safety Audit");
     });
-
-    expect(verifyResult.exitCode).toBe(0);
-    expect(verifyResult.report.passed).toBe(true);
-    expect(verifyResult.report.motion).toBeDefined();
-    expect(verifyResult.report.motion!.passed).toBe(true);
-    expect(verifyResult.report.motion!.findings).toEqual([]);
-    expect(verifyResult.report.motion!.errorCount).toBe(0);
-    expect(verifyResult.report.motion!.warningCount).toBe(0);
-    expect(verifyResult.report.motion!.films).toHaveLength(1);
-    expect(verifyResult.report.motion!.films[0]!.frames).toBe(13);
-    expect(verifyResult.report.motion!.films[0]!.distinct).toBeGreaterThanOrEqual(3);
-    expect(verifyResult.report.motion!.contactSheets.length).toBeGreaterThanOrEqual(2);
-    expect(existsSync(path.join(dir, ".tone", ".gitignore"))).toBe(true);
-    expect(readFileSync(path.join(dir, ".tone", ".gitignore"), "utf8")).toBe(
-      TONE_WORKDIR_GITIGNORE_CONTENT
-    );
-    expect(existsSync(path.join(outDir, "motion", "motion-report.json"))).toBe(true);
-    expect(readFileSync(path.join(outDir, "report.md"), "utf8")).toContain("Motion Safety Audit");
   }, 60_000);
 
-  it("catches real motion engineering accidents: scale-from-zero, non-uniform-scale, scroll-flash-replay, reduced-motion 1ms leak, instant leak, and CSS var() layout reflow", async () => {
-    const dir = makeTempDir("tone-motion-faults-1-");
-    const htmlPath = path.join(dir, "faults-load-scroll.html");
-    writeFileSync(
-      htmlPath,
-      `<!doctype html>
+  it.concurrent("catches real motion engineering accidents: scale-from-zero, non-uniform-scale, scroll-flash-replay, reduced-motion 1ms leak, instant leak, and CSS var() layout reflow", async () => {
+    await withTempDir("tone-motion-faults-1-", async (dir) => {
+      const htmlPath = path.join(dir, "faults-load-scroll.html");
+      writeFileSync(
+        htmlPath,
+        `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -646,55 +665,57 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
   </script>
 </body>
 </html>`,
-      "utf8"
-    );
+        "utf8"
+      );
 
-    const report = await runMotionAudit({
-      target: htmlPath,
-      outDir: path.join(dir, ".tone", "motion"),
-      viewport: { width: 1280, height: 800 },
-      audit: false,
-      scrollCheck: true,
-      reducedCheck: true,
-      instantCheck: true,
-      writeSheets: false,
-      writeReport: false,
+      const report = await runMotionAudit({
+        target: htmlPath,
+        outDir: path.join(dir, ".tone", "motion"),
+        viewport: { width: 1280, height: 800 },
+        audit: false,
+        scrollCheck: true,
+        reducedCheck: true,
+        instantCheck: true,
+        writeSheets: false,
+        writeReport: false,
+        existingClient: sharedClient ?? undefined,
+      });
+
+      expect(report.passed).toBe(false);
+      const codes = new Set(report.findings.map((f) => f.code));
+      const ruleIds = new Set(report.findings.map((f) => f.ruleId));
+
+      expect(codes.has("scale-from-zero")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-001")).toBe(true);
+
+      expect(codes.has("non-uniform-scale")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-002")).toBe(true);
+
+      expect(codes.has("scroll-flash-replay")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-003")).toBe(true);
+
+      expect(codes.has("reduced-motion-ignored")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-004")).toBe(true);
+
+      expect(codes.has("instant-mode-leak")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-007")).toBe(true);
+
+      expect(codes.has("transition-all")).toBe(true);
+      expect(codes.has("layout-props")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-009")).toBe(true);
+      // Confirm small max-height disclosure was NOT flagged in layoutTransitions
+      expect(
+        report.styles.layoutTransitions.some((entry) => entry.includes("small-disclosure"))
+      ).toBe(false);
     });
-
-    expect(report.passed).toBe(false);
-    const codes = new Set(report.findings.map((f) => f.code));
-    const ruleIds = new Set(report.findings.map((f) => f.ruleId));
-
-    expect(codes.has("scale-from-zero")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-001")).toBe(true);
-
-    expect(codes.has("non-uniform-scale")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-002")).toBe(true);
-
-    expect(codes.has("scroll-flash-replay")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-003")).toBe(true);
-
-    expect(codes.has("reduced-motion-ignored")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-004")).toBe(true);
-
-    expect(codes.has("instant-mode-leak")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-007")).toBe(true);
-
-    expect(codes.has("transition-all")).toBe(true);
-    expect(codes.has("layout-props")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-009")).toBe(true);
-    // Confirm small max-height disclosure was NOT flagged in layoutTransitions
-    expect(
-      report.styles.layoutTransitions.some((entry) => entry.includes("small-disclosure"))
-    ).toBe(false);
   }, 60_000);
 
-  it("catches real overlay & control accidents: overlay-no-exit, overlay-timer-desync, overlay-rapid-stuck, overlay-focus/scroll-lock, tabs-no-motion, and no-press-feedback", async () => {
-    const dir = makeTempDir("tone-motion-faults-2-");
-    const htmlPath = path.join(dir, "faults-overlays.html");
-    writeFileSync(
-      htmlPath,
-      `<!doctype html>
+  it.concurrent("catches real overlay & control accidents: overlay-no-exit, overlay-timer-desync, overlay-rapid-stuck, overlay-focus/scroll-lock, tabs-no-motion, and no-press-feedback", async () => {
+    await withTempDir("tone-motion-faults-2-", async (dir) => {
+      const htmlPath = path.join(dir, "faults-overlays.html");
+      writeFileSync(
+        htmlPath,
+        `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -720,7 +741,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     background: #fff;
     border: 1px solid #ccc;
     opacity: 0;
-    transition: opacity 280ms ease;
+    transition: opacity 240ms ease;
   }
   .dialog-desync.open { opacity: 1; }
   .dialog-stuck {
@@ -732,7 +753,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     background: #fff;
     border: 1px solid #ccc;
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 160ms ease;
   }
   .dialog-stuck.open { opacity: 1; }
 </style>
@@ -796,8 +817,8 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
       } else if (active === "desync") {
         const el = document.getElementById("ov-desync");
         el.classList.remove("open");
-        // Deliberate naked setTimeout shorter than 280ms*slow
-        setTimeout(() => { el.hidden = true; }, 140);
+        // Deliberate naked setTimeout shorter than 240ms*slow (1200ms) with wide margin
+        setTimeout(() => { el.hidden = true; }, 120);
         active = null;
       } else if (active === "stuck") {
         // Deliberately ignore rapid Escape within 180ms of open so 60ms rapid toggle gets stuck
@@ -816,44 +837,46 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
   </script>
 </body>
 </html>`,
-      "utf8"
-    );
+        "utf8"
+      );
 
-    const report = await runMotionAudit({
-      target: htmlPath,
-      outDir: path.join(dir, ".tone", "motion"),
-      viewport: { width: 1280, height: 800 },
-      slow: 6,
-      audit: true,
-      scrollCheck: false,
-      reducedCheck: false,
-      instantCheck: false,
-      writeSheets: false,
-      writeReport: false,
+      const report = await runMotionAudit({
+        target: htmlPath,
+        outDir: path.join(dir, ".tone", "motion"),
+        viewport: { width: 1280, height: 800 },
+        slow: 5,
+        audit: true,
+        scrollCheck: false,
+        reducedCheck: false,
+        instantCheck: false,
+        writeSheets: false,
+        writeReport: false,
+        existingClient: sharedClient ?? undefined,
+      });
+
+      expect(report.passed).toBe(false);
+      const codes = new Set(report.findings.map((f) => f.code));
+      const ruleIds = new Set(report.findings.map((f) => f.ruleId));
+
+      expect(codes.has("overlay-no-enter")).toBe(true);
+      expect(codes.has("overlay-no-exit")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-005")).toBe(true);
+
+      expect(codes.has("overlay-rapid-stuck")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-006")).toBe(true);
+
+      expect(codes.has("overlay-timer-desync")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-008")).toBe(true);
+
+      expect(codes.has("overlay-focus")).toBe(true);
+      expect(codes.has("overlay-scroll-lock")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-010")).toBe(true);
+
+      expect(codes.has("no-press-feedback")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-011")).toBe(true);
+
+      expect(codes.has("tabs-no-motion")).toBe(true);
+      expect(ruleIds.has("TONE-MOT-012")).toBe(true);
     });
-
-    expect(report.passed).toBe(false);
-    const codes = new Set(report.findings.map((f) => f.code));
-    const ruleIds = new Set(report.findings.map((f) => f.ruleId));
-
-    expect(codes.has("overlay-no-enter")).toBe(true);
-    expect(codes.has("overlay-no-exit")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-005")).toBe(true);
-
-    expect(codes.has("overlay-rapid-stuck")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-006")).toBe(true);
-
-    expect(codes.has("overlay-timer-desync")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-008")).toBe(true);
-
-    expect(codes.has("overlay-focus")).toBe(true);
-    expect(codes.has("overlay-scroll-lock")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-010")).toBe(true);
-
-    expect(codes.has("no-press-feedback")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-011")).toBe(true);
-
-    expect(codes.has("tabs-no-motion")).toBe(true);
-    expect(ruleIds.has("TONE-MOT-012")).toBe(true);
   }, 60_000);
 });

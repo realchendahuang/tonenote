@@ -1,5 +1,8 @@
 # 08 · Tone UI 零漂移架构与真浏览器视觉门禁方案（Zero-Drift Architecture）
 
+> [!NOTE]
+> **基线档案说明**：本文为早期 v1.0 零漂移架构与真浏览器视觉门禁基线档案；v1.1 GenUI 2.0 完整架构请参阅 [docs/09-generative-ui-architecture.md](./09-generative-ui-architecture.md)。
+
 > **文档状态**：正式架构方案（实施基线 v1.0）
 > **适用范围**：`ToneNote` / `Tone UI (TN-BRAND-111 v12.0)` 全仓（Tokens · Pure CSS · React 19 · Vue 3 · Vanilla JS · Native SwiftUI / Compose / MiniProgram · 官方站点）
 > **前置架构**：[07-framework-agnostic-architecture.md](./07-framework-agnostic-architecture.md)
@@ -168,9 +171,24 @@ flowchart TD
 
 ---
 
+### Phase 5（v1.2.0）：单源动效物理 Schema、52 条三层正交门禁与零 Playwright CDP 引擎
+
+在 Phase 1–4 奠定的视觉零漂移基础上，`v1.2.0` 进一步借鉴 [Oil UI](https://github.com/oil-oil/oil-ui)（MIT）的真机验收与动效事故安检工程思路，补齐动效物理真源与下游离线真机门禁：
+
+1. **单源动效物理真源（`packages/tokens/src/schema/motion.ts`）**：
+   - 将 5 档阻尼弹簧（`snappy`/`tactile`/`fluid`/`gentle`/`pressRelease`）与加速退场曲线（`--tone-ease-exit` / `--tone-ease-exit-spatial`）收口到单一解析二阶微分方程求解器，同步编译 CSS `linear()`、Web/React、SwiftUI `.spring(response:dampingFraction:)`、Jetpack Compose `spring(dampingRatio:stiffness:)` 以及 CLI `tone.mjs spring`，并通过 `validate.ts` 编译期断言超调 `<= 3.0%`。
+2. **52 条三层正交门禁体系（`/r/tone/audit-rules.json`）**：
+   - **静态层（24 条 `TONE-001`–`TONE-024`）**：源码静态规范 + HTML 内联 `<script>` 零执行语法校验；
+   - **运行时视觉层（16 条 `TONE-VIS-*`）**：`packages/vanilla/src/inspector.ts` 升级 `oklch()`/`color-mix()` 解析与 `Range + elementsFromPoint` 命中栈对比度，同时以无 HUD IIFE 零漂移内联进 `tone.mjs verify` 并融合进 `apps/web/e2e/visual-audit.spec.ts`；
+   - **运行时动效层（12 条 `TONE-MOT-001`–`TONE-MOT-012`）**：`scripts/motion-audit-core/` 统一驱动 `tone.mjs verify --motion` 与仓库 CI `pnpm run verify:motion`（已串联进 `pnpm run check:full` 与 `pnpm deploy`），覆盖 `normal` / `prefers-reduced-motion: reduce` / `data-tone-motion="instant"` 三态。
+3. **零 Playwright Node 22+ 原生 CDP & 根目录 `skills/tone-ui/` 零漂移镜像**：
+   - `scripts/skill-cli/{chrome,cdp-client,static-server,verify,compare-builder,update-check,spring-cmd}.ts` 打包为单文件离线 `tone.mjs`，并同步镜像到仓库根目录 `skills/tone-ui/` 与 `/.well-known/skills/tone-ui/`，由 `scripts/validate-registry.ts` 强制字节级 SHA-256 与宿主清单（`packages/core/src/hosts.ts`）1:1 一致。
+
+---
+
 ## 4. 长期维护红线（写入 `AGENTS.md`）
 
-1. **Token 变更唯一入口**：任何颜色、海拔、玻璃、几何数值修改只允许改 `packages/tokens/src/schema/*`，禁止手改 `tokens.css`、`theme-presets.generated.ts`、`native-fallbacks.generated.ts`。
+1. **Token 与动效物理变更唯一入口**：任何颜色、海拔、玻璃、几何、弹簧参数修改只允许改 `packages/tokens/src/schema/*`，禁止手改 `tokens.css`、`theme-presets.generated.ts`、`native-fallbacks.generated.ts`。
 2. **CSS 模块化维护**：非 Token 样式只允许改 `registry/systems/brands/tone/styles/02..07`，且同一组件的 Light 与 Dark 覆盖必须紧邻成对编写。
 3. **极性铁律**：反相 token（`--tone-primary` / `--tone-ink-on-primary` / `--tone-bevel-primary`）严禁与恒色饱和语义色混用。
-4. **上线前必过真浏览器门禁**：凡涉及样式、Token、布局或组件改动，部署前必须通过 `pnpm check && pnpm verify:visual`，严禁仅凭 `vitest` 绿灯部署上线。
+4. **上线前必过真浏览器双门禁**：凡涉及样式、Token、布局、动效或组件改动，部署前必须通过 `pnpm check && pnpm run validate:registry -- --strict && pnpm run verify:visual && pnpm run verify:motion`，严禁仅凭 `vitest` 绿灯部署上线。

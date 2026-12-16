@@ -108,6 +108,19 @@ const AUDIT_ROUTES = [
   "/zh/system/component-architecture",
   "/en/ai",
   "/zh/ai",
+  "/en/skill",
+  "/zh/skill",
+  "/en/showcase",
+  "/zh/showcase",
+  "/en/comparisons",
+  "/zh/comparisons",
+  "/ja",
+  "/ja/about",
+  "/zh-tw",
+  "/ko",
+  "/de",
+  "/ar",
+  "/ar/about",
 ] as const;
 
 const MOBILE_SPOT_ROUTES = [
@@ -125,6 +138,15 @@ const MOBILE_SPOT_ROUTES = [
   "/zh/system/component-architecture",
   "/en/ai",
   "/zh/ai",
+  "/en/skill",
+  "/zh/skill",
+  "/en/showcase",
+  "/zh/showcase",
+  "/en/comparisons",
+  "/zh/comparisons",
+  "/ja",
+  "/de",
+  "/ar",
 ] as const;
 
 async function applyThemeMode(page: Page, mode: "light" | "dark"): Promise<void> {
@@ -429,7 +451,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
                     `${currentRoute} [dark]: .site-header-backdrop has non-none backgroundImage (${hcs.backgroundImage.slice(0, 80)})`
                   );
                 }
-                const bf = hcs.backdropFilter || hcs.webkitBackdropFilter || "";
+                const bf =
+                  hcs.backdropFilter || hcs.getPropertyValue("-webkit-backdrop-filter") || "";
                 if (/brightness\(1\.[0-9]/.test(bf)) {
                   failures.push(
                     `${currentRoute} [dark]: .site-header-backdrop has brightness lift (${bf})`
@@ -442,7 +465,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
                 const rect = el.getBoundingClientRect();
                 if (rect.width < 12 || rect.height < 12) continue;
                 const cs = getComputedStyle(el);
-                const bf = cs.backdropFilter || cs.webkitBackdropFilter || "";
+                const bf =
+                  cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter") || "";
                 if (bf && bf !== "none" && /brightness\(1\.[0-9]/.test(bf)) {
                   // Ignore explicitly light-forced preview sub-stages
                   if (!el.closest('[data-tone-mode="light"], [data-theme="light"]')) {
@@ -674,7 +698,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               const cr = card.getBoundingClientRect();
               if (cr.width === 0 || cr.height === 0) continue;
               const ccs = getComputedStyle(card);
-              const bf = ccs.backdropFilter || ccs.webkitBackdropFilter || "none";
+              const bf =
+                ccs.backdropFilter || ccs.getPropertyValue("-webkit-backdrop-filter") || "none";
               if (bf !== "none") {
                 failures.push(
                   `${currentRoute} [${currentMode}]: layout [data-slot="card"] has forbidden backdrop-filter (${bf})`
@@ -846,8 +871,11 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       );
       const sysLink = document.querySelector<HTMLElement>('header [data-nav-section="system"]');
       const aiLink = document.querySelector<HTMLElement>('header [data-nav-section="ai"]');
+      const showcaseLink = document.querySelector<HTMLElement>(
+        'header [data-nav-section="showcase"]'
+      );
       const indicator = document.querySelector<HTMLElement>("header [data-nav-underline]");
-      if (!header || !homeLink || !compLink || !sysLink || !aiLink || !indicator) {
+      if (!header || !homeLink || !compLink || !sysLink || !aiLink || !showcaseLink || !indicator) {
         return { ok: false as const };
       }
       (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef = header;
@@ -857,6 +885,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
         compLeft: compLink.getBoundingClientRect().left,
         sysLeft: sysLink.getBoundingClientRect().left,
         aiLeft: aiLink.getBoundingClientRect().left,
+        showcaseLeft: showcaseLink.getBoundingClientRect().left,
         startX: indicator.getBoundingClientRect().left,
       };
     });
@@ -867,6 +896,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     await page.locator('header [data-nav-section="components"]').hover();
     await page.locator('header [data-nav-section="system"]').hover();
     await page.locator('header [data-nav-section="ai"]').hover();
+    await page.locator('header [data-nav-section="showcase"]').hover();
     await page.waitForTimeout(150);
 
     // Sample underline X positions across rAF frames while clicking Components -> System
@@ -921,6 +951,14 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       `underline should glide through intermediate frames to AI (got ${Array.from(uniqueAiX).join(", ")})`
     ).toBeGreaterThanOrEqual(3);
 
+    const toShowcase = await sampleGlide('header [data-nav-section="showcase"]');
+    expect(toShowcase.activeVtSeen).toBe(false);
+    const uniqueShowcaseX = new Set(toShowcase.samples);
+    expect(
+      uniqueShowcaseX.size,
+      `underline should glide through intermediate frames to Showcase (got ${Array.from(uniqueShowcaseX).join(", ")})`
+    ).toBeGreaterThanOrEqual(3);
+
     // Verify <header> stayed the exact same DOM node & nav links never shifted horizontally
     const after = await page.evaluate(() => {
       const header = document.querySelector("header");
@@ -933,12 +971,16 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
       );
       const sysLink = document.querySelector<HTMLElement>('header [data-nav-section="system"]');
       const aiLink = document.querySelector<HTMLElement>('header [data-nav-section="ai"]');
+      const showcaseLink = document.querySelector<HTMLElement>(
+        'header [data-nav-section="showcase"]'
+      );
       return {
         sameHeader,
         homeLeft: homeLink?.getBoundingClientRect().left ?? -1,
         compLeft: compLink?.getBoundingClientRect().left ?? -1,
         sysLeft: sysLink?.getBoundingClientRect().left ?? -1,
         aiLeft: aiLink?.getBoundingClientRect().left ?? -1,
+        showcaseLeft: showcaseLink?.getBoundingClientRect().left ?? -1,
       };
     });
     expect(after.sameHeader, "<header> must remain mounted across `/` -> `/en/*` transitions").toBe(
@@ -948,16 +990,60 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     expect(Math.abs(after.compLeft - setup.compLeft)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(after.sysLeft - setup.sysLeft)).toBeLessThanOrEqual(0.5);
     expect(Math.abs(after.aiLeft - setup.aiLeft)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(after.showcaseLeft - setup.showcaseLeft)).toBeLessThanOrEqual(0.5);
 
-    // Switch EN -> 中文 and confirm <header> STILL stays mounted (zero AppShell remount)
-    await page.locator('header [role="radio"]', { hasText: "中文" }).click();
+    // Switch EN -> 简体中文 -> 日本語 via the redesigned language switcher and confirm <header> STILL stays mounted (zero AppShell remount)
+    await page.locator('[data-lang-switcher-trigger="header"]').click();
+    await page.locator('[data-lang-switcher-panel="header"] [data-lang-option="zh"]').click();
     await page.waitForTimeout(150);
-    const sameAfterLang = await page.evaluate(
+    const sameAfterZh = await page.evaluate(
       () =>
         document.querySelector("header") ===
         (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef
     );
-    expect(sameAfterLang, "<header> must remain mounted across EN <-> 中文 switch").toBe(true);
+    expect(sameAfterZh, "<header> must remain mounted across EN <-> 中文 switch").toBe(true);
+
+    await page.locator('[data-lang-switcher-trigger="header"]').click();
+    await page.locator('[data-lang-switcher-panel="header"] [data-lang-option="ja"]').click();
+    await page.waitForTimeout(150);
+    const jaState = await page.evaluate(() => ({
+      sameHeader:
+        document.querySelector("header") ===
+        (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef,
+      lang: document.documentElement.lang,
+      pathname: window.location.pathname,
+    }));
+    expect(jaState.sameHeader, "<header> must remain mounted across 中文 <-> 日本語 switch").toBe(
+      true
+    );
+    expect(jaState.lang).toBe("ja");
+    expect(jaState.pathname).toMatch(/^\/ja(\/|$)/);
+
+    // Navigate to an English-fallback deep page (/ja/ai) and confirm the quiet fallback notice appears
+    await page.locator('header [data-nav-section="ai"]').click();
+    await page.waitForTimeout(150);
+    await expect(page.locator("[data-locale-fallback-notice]")).toBeVisible();
+
+    // Verify live search filter + switching to Arabic (RTL) without header remount
+    await page.locator('[data-lang-switcher-trigger="header"]').click();
+    await page.locator('[data-lang-switcher-panel="header"] input').fill("ar");
+    const arOption = page.locator('[data-lang-switcher-panel="header"] [data-lang-option="ar"]');
+    await expect(arOption).toBeVisible();
+    await arOption.click();
+    await page.waitForTimeout(150);
+    const arState = await page.evaluate(() => ({
+      sameHeader:
+        document.querySelector("header") ===
+        (window as unknown as { __toneHeaderRef?: Element }).__toneHeaderRef,
+      lang: document.documentElement.lang,
+      dir: document.documentElement.dir,
+      pathname: window.location.pathname,
+    }));
+    expect(arState.sameHeader, "<header> must remain mounted across LTR -> RTL switch").toBe(true);
+    expect(arState.lang).toBe("ar");
+    expect(arState.dir).toBe("rtl");
+    expect(arState.pathname).toMatch(/^\/ar(\/|$)/);
+    await expect(page.locator('[data-lang-switcher-panel="header"]')).toHaveCount(0);
   });
 
   test("Family Parity Matrix & Anti-Hodgepodge Invariants (Light + Dark)", async ({ page }) => {
@@ -1004,7 +1090,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             backgroundColor: cs.backgroundColor,
             borderTopColor: cs.borderTopColor,
             boxShadow: cs.boxShadow,
-            backdropFilter: cs.backdropFilter || cs.webkitBackdropFilter || "none",
+            backdropFilter:
+              cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter") || "none",
           };
         });
 
@@ -1032,7 +1119,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               borderTopColor: cs.borderTopColor,
               borderTopLeftRadius: cs.borderTopLeftRadius,
               boxShadow: cs.boxShadow,
-              backdropFilter: cs.backdropFilter || cs.webkitBackdropFilter || "none",
+              backdropFilter:
+                cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter") || "none",
             };
           })
           .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
@@ -1154,7 +1242,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
               const r = card.getBoundingClientRect();
               if (r.width === 0 || r.height === 0) continue;
               const cs = getComputedStyle(card);
-              const bf = cs.backdropFilter || cs.webkitBackdropFilter || "none";
+              const bf =
+                cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter") || "none";
               if (bf !== "none") {
                 issues.push(
                   `${currentRoute} [${currentMode}]: [data-slot="card"] has forbidden backdrop-filter="${bf}"`
@@ -1178,7 +1267,8 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
                 const r = combo.getBoundingClientRect();
                 if (r.width === 0 || r.height === 0) continue;
                 const cs = getComputedStyle(combo);
-                const bf = cs.backdropFilter || cs.webkitBackdropFilter || "none";
+                const bf =
+                  cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter") || "none";
                 if (bf !== "none") {
                   issues.push(
                     `${currentRoute} [${currentMode}]: Select [role="combobox"] has forbidden backdrop-filter="${bf}"`
@@ -1451,7 +1541,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
                 `${tag} [${currentMode}]: .tone-glass-floating background alpha ${gBg.a.toFixed(2)} < ${minAlpha} (risk of underlying text bleed-through)`
               );
             }
-            const gBf = gcs.backdropFilter || gcs.webkitBackdropFilter || "";
+            const gBf = gcs.backdropFilter || gcs.getPropertyValue("-webkit-backdrop-filter") || "";
             const blurMatch = gBf.match(/blur\(([\d.]+)px\)/);
             if (!blurMatch || Number(blurMatch[1]) < 20) {
               issues.push(
@@ -1480,7 +1570,7 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
           if (isDark) {
             for (const el of [root, ...Array.from(root.querySelectorAll("*"))]) {
               const cs = getComputedStyle(el);
-              const bf = cs.backdropFilter || cs.webkitBackdropFilter || "";
+              const bf = cs.backdropFilter || cs.getPropertyValue("-webkit-backdrop-filter") || "";
               if (bf && bf !== "none" && /brightness\(1\.[0-9]/.test(bf)) {
                 issues.push(
                   `${tag} [dark]: brightness(>1) backdrop-filter on <${el.tagName.toLowerCase()}> (${bf})`

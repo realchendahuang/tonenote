@@ -35,6 +35,9 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { CLOSE_STUDIO_PANELS_EVENT } from "@/components/language-switcher";
+import { getSiteMessages, isChineseLocale } from "@/lib/i18n";
+import { OPEN_FONT_STUDIO_EVENT, OPEN_THEME_STUDIO_EVENT } from "@/lib/studio-events";
 import {
   DEFAULT_TONE_THEME_CONFIG,
   preloadFontPresetStylesheets,
@@ -42,9 +45,7 @@ import {
 } from "@/state/gallery-store";
 
 export type StudioPanelKind = "color" | "font";
-
-export const OPEN_THEME_STUDIO_EVENT = "tonenote:open-theme-studio";
-export const OPEN_FONT_STUDIO_EVENT = "tonenote:open-font-studio";
+export { OPEN_FONT_STUDIO_EVENT, OPEN_THEME_STUDIO_EVENT };
 
 export function dispatchOpenThemeStudio() {
   if (typeof window !== "undefined") {
@@ -104,20 +105,23 @@ function computeAnchoredRight(panel: StudioPanelKind): number | null {
 export function GlobalThemeStudio({
   defaultOpen = false,
   initialPanel = "color",
+  panelRequest,
 }: {
   defaultOpen?: boolean;
   initialPanel?: StudioPanelKind;
+  panelRequest?: { kind: StudioPanelKind; seq: number };
 }) {
   const { locale, mode, themeConfig, derivedTheme, updateThemeConfig, previewThemeConfig } =
     useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
+  const messages = getSiteMessages(locale);
   const isDark = mode === "dark";
 
   const [activePanel, setActivePanel] = React.useState<StudioPanelKind | null>(() =>
-    defaultOpen ? initialPanel : null
+    defaultOpen ? (panelRequest?.kind ?? initialPanel) : null
   );
   const [anchoredRight, setAnchoredRight] = React.useState<number | null>(() =>
-    defaultOpen ? computeAnchoredRight(initialPanel) : null
+    defaultOpen ? computeAnchoredRight(panelRequest?.kind ?? initialPanel) : null
   );
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
     findPaletteFamilyForPreset(derivedTheme.presetId)
@@ -128,8 +132,14 @@ export function GlobalThemeStudio({
     null
   );
   const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
-  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const fontPanelRef = React.useRef<HTMLDivElement | null>(null);
+  const colorPanelRef = React.useRef<HTMLDivElement | null>(null);
   const hoverTimerRef = React.useRef<number | null>(null);
+  const copyTimerRef = React.useRef<number | null>(null);
+  const colorPickerRafRef = React.useRef<number | null>(null);
+  const colorCommitTimerRef = React.useRef<number | null>(null);
+  const pendingColorHexRef = React.useRef<string | null>(null);
+  const lastHandledSeqRef = React.useRef<number>(panelRequest?.seq ?? 0);
 
   const isColorCustomized =
     themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
@@ -210,17 +220,19 @@ export function GlobalThemeStudio({
     previewThemeConfig(null);
   }, [previewThemeConfig]);
 
-  const scheduleAccentPreview = React.useCallback(
-    (preset: ToneAccentPreset) => {
-      setHoveredPreset(preset);
-      if (hoverTimerRef.current !== null) {
-        window.clearTimeout(hoverTimerRef.current);
-      }
-      hoverTimerRef.current = window.setTimeout(() => {
-        previewThemeConfig({ accent: preset.id });
-      }, 45);
+  const scheduleAccentPreview = React.useCallback((preset: ToneAccentPreset) => {
+    setHoveredPreset(preset);
+  }, []);
+
+  React.useEffect(
+    () => () => {
+      if (hoverTimerRef.current !== null) window.clearTimeout(hoverTimerRef.current);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (colorPickerRafRef.current !== null)
+        window.cancelAnimationFrame(colorPickerRafRef.current);
+      if (colorCommitTimerRef.current !== null) window.clearTimeout(colorCommitTimerRef.current);
     },
-    [previewThemeConfig]
+    []
   );
 
   const handleRandomize = React.useCallback(() => {
@@ -234,9 +246,9 @@ export function GlobalThemeStudio({
 
   const closeStudio = React.useCallback(() => {
     const closingPanel = activePanel;
+    const closingEl = closingPanel === "font" ? fontPanelRef.current : colorPanelRef.current;
     const shouldRestoreFocus =
-      typeof document !== "undefined" &&
-      Boolean(panelRef.current?.contains(document.activeElement));
+      typeof document !== "undefined" && Boolean(closingEl?.contains(document.activeElement));
     clearHoverPreview();
     setActivePanel(null);
     if (shouldRestoreFocus && closingPanel) {
@@ -251,16 +263,37 @@ export function GlobalThemeStudio({
 
   const { zIndex: studioZIndex } = useModalStack(activePanel !== null, closeStudio, "floating");
 
+  const activePanelRef = React.useRef(activePanel);
+  activePanelRef.current = activePanel;
+  const clearHoverPreviewRef = React.useRef(clearHoverPreview);
+  clearHoverPreviewRef.current = clearHoverPreview;
+  const handleRandomizeRef = React.useRef(handleRandomize);
+  handleRandomizeRef.current = handleRandomize;
+
+  React.useEffect(() => {
+    if (!panelRequest || panelRequest.seq === lastHandledSeqRef.current) return;
+    lastHandledSeqRef.current = panelRequest.seq;
+    if (panelRequest.kind === "font") {
+      preloadFontPresetStylesheets();
+    }
+    clearHoverPreviewRef.current();
+    setActivePanel((prev) => (prev === panelRequest.kind ? null : panelRequest.kind));
+  }, [panelRequest]);
+
   React.useEffect(() => {
     const togglePanel = (kind: StudioPanelKind) => {
       if (kind === "font") {
         preloadFontPresetStylesheets();
       }
-      clearHoverPreview();
+      clearHoverPreviewRef.current();
       setActivePanel((prev) => (prev === kind ? null : kind));
     };
     const handleToggleColor = () => togglePanel("color");
     const handleToggleFont = () => togglePanel("font");
+    const handleCloseAll = () => {
+      clearHoverPreviewRef.current();
+      setActivePanel(null);
+    };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t") {
@@ -268,7 +301,7 @@ export function GlobalThemeStudio({
         togglePanel("color");
         return;
       }
-      if (activePanel !== "color") return;
+      if (activePanelRef.current !== "color") return;
       if (
         e.key.toLowerCase() === "r" &&
         !e.metaKey &&
@@ -277,18 +310,20 @@ export function GlobalThemeStudio({
         !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
       ) {
         e.preventDefault();
-        handleRandomize();
+        handleRandomizeRef.current();
       }
     };
     window.addEventListener(OPEN_THEME_STUDIO_EVENT, handleToggleColor);
     window.addEventListener(OPEN_FONT_STUDIO_EVENT, handleToggleFont);
+    window.addEventListener(CLOSE_STUDIO_PANELS_EVENT, handleCloseAll);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener(OPEN_THEME_STUDIO_EVENT, handleToggleColor);
       window.removeEventListener(OPEN_FONT_STUDIO_EVENT, handleToggleFont);
+      window.removeEventListener(CLOSE_STUDIO_PANELS_EVENT, handleCloseAll);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activePanel, clearHoverPreview, handleRandomize]);
+  }, []);
 
   // Close when clicking outside the floating popover (no full-screen dim overlay)
   React.useEffect(() => {
@@ -296,7 +331,13 @@ export function GlobalThemeStudio({
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
-      if (panelRef.current?.contains(target)) return;
+      if (
+        fontPanelRef.current?.contains(target) ||
+        colorPanelRef.current?.contains(target) ||
+        target.closest("[data-tone-studio-panel]")
+      ) {
+        return;
+      }
       if (target.closest("[data-theme-studio-trigger], [data-font-studio-trigger]")) return;
       clearHoverPreview();
       setActivePanel(null);
@@ -330,6 +371,23 @@ export function GlobalThemeStudio({
         : derivedTheme,
     [derivedTheme, hoveredPreset, themeConfig.canvas, themeConfig.font]
   );
+  React.useEffect(() => {
+    if (!hoveredPreset) return;
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+    }
+    const timer = window.setTimeout(() => {
+      hoverTimerRef.current = null;
+      previewThemeConfig({ accent: hoveredPreset.id }, displayDerived);
+    }, 45);
+    hoverTimerRef.current = timer;
+    return () => {
+      window.clearTimeout(timer);
+      if (hoverTimerRef.current === timer) {
+        hoverTimerRef.current = null;
+      }
+    };
+  }, [displayDerived, hoveredPreset, previewThemeConfig]);
   const displayInkWcag = isDark ? displayDerived.wcag.darkInk : displayDerived.wcag.lightInk;
   const displayInkLc = isDark ? displayDerived.apca.darkInkLc : displayDerived.apca.lightInkLc;
   const displayVars = isDark ? displayDerived.darkVars : displayDerived.lightVars;
@@ -348,6 +406,40 @@ export function GlobalThemeStudio({
             ? "品牌色和警示黄太接近，告警框建议加深边框"
             : "Near warning amber — reinforce warning contrast"
           : null;
+
+  const commitPendingColor = React.useCallback(() => {
+    if (colorCommitTimerRef.current !== null) {
+      window.clearTimeout(colorCommitTimerRef.current);
+      colorCommitTimerRef.current = null;
+    }
+    const pending = pendingColorHexRef.current;
+    if (pending && /^#[0-9a-f]{6}$/.test(pending)) {
+      pendingColorHexRef.current = null;
+      updateThemeConfig({ accent: pending });
+    }
+  }, [updateThemeConfig]);
+
+  const handleColorPickerInput = React.useCallback(
+    (raw: string) => {
+      const normalized = raw.trim().toLowerCase();
+      setCustomHex(raw);
+      if (!/^#[0-9a-f]{6}$/.test(normalized)) return;
+      pendingColorHexRef.current = normalized;
+      if (colorPickerRafRef.current === null) {
+        colorPickerRafRef.current = window.requestAnimationFrame(() => {
+          colorPickerRafRef.current = null;
+          if (pendingColorHexRef.current) {
+            previewThemeConfig({ accent: pendingColorHexRef.current });
+          }
+        });
+      }
+      if (colorCommitTimerRef.current !== null) {
+        window.clearTimeout(colorCommitTimerRef.current);
+      }
+      colorCommitTimerRef.current = window.setTimeout(commitPendingColor, 180);
+    },
+    [commitPendingColor, previewThemeConfig]
+  );
 
   const handleHexChange = (raw: string) => {
     setCustomHex(raw);
@@ -407,7 +499,13 @@ export function GlobalThemeStudio({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedType(kind);
-      window.setTimeout(() => setCopiedType(null), 1500);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopiedType(null);
+      }, 1500);
     } catch {
       // Ignore clipboard failures.
     }
@@ -431,13 +529,15 @@ export function GlobalThemeStudio({
       : { zIndex: studioZIndex };
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence>
       {activePanel === "font" ? (
         <motion.div
           key="font-studio"
-          ref={panelRef}
+          ref={fontPanelRef}
+          data-tone-studio-panel="font"
           role="dialog"
-          aria-label={isZh ? "字体选择" : "Typography"}
+          aria-modal="false"
+          aria-label={messages.themeStudio.fontPanelAria}
           data-tone-glass-host=""
           data-tone-glass-surface="true"
           initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
@@ -456,7 +556,7 @@ export function GlobalThemeStudio({
               {/* Header · Clean Typography Title + Quiet Reset / Close */}
               <div className="flex items-center justify-between gap-2 px-3.5 pt-3 pb-2 pointer-coarse:gap-1.5 pointer-coarse:px-2.5 pointer-coarse:pt-2 pointer-coarse:pb-1.5">
                 <span className="truncate text-[14px] leading-tight font-medium tracking-[-0.01em] text-[var(--tone-ink)]">
-                  {isZh ? "字体" : "Typography"}
+                  {messages.themeStudio.fontPanelTitle}
                 </span>
 
                 <div className="flex shrink-0 items-center gap-0.5 pointer-coarse:gap-0">
@@ -478,8 +578,8 @@ export function GlobalThemeStudio({
                           clearHoverPreview();
                           updateThemeConfig({ font: DEFAULT_TONE_THEME_CONFIG.font });
                         }}
-                        aria-label={isZh ? "恢复默认字体" : "Reset font"}
-                        title={isZh ? "恢复默认字体" : "Reset font"}
+                        aria-label={messages.themeStudio.resetFont}
+                        title={messages.themeStudio.resetFont}
                         className={iconBtnCls}
                       >
                         <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -489,7 +589,7 @@ export function GlobalThemeStudio({
                   <button
                     type="button"
                     onClick={closeStudio}
-                    aria-label={isZh ? "关闭" : "Close"}
+                    aria-label={messages.actions.close}
                     className={iconBtnCls}
                   >
                     <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -537,7 +637,7 @@ export function GlobalThemeStudio({
                               : "text-[var(--tone-ink-muted)]"
                           }`}
                         >
-                          {isZh ? "清风明月" : "Aa 清风"}
+                          {messages.themeStudio.fontSpecimenSample}
                         </span>
                         <span
                           aria-hidden="true"
@@ -563,11 +663,7 @@ export function GlobalThemeStudio({
                   variant="secondary"
                   size="sm"
                   onClick={() => void handleCopy("font-cli")}
-                  title={
-                    isZh
-                      ? `复制 /r/tone/fonts-${themeConfig.font}.json 安装命令`
-                      : `Copy /r/tone/fonts-${themeConfig.font}.json CLI command`
-                  }
+                  title={messages.themeStudio.copyFontCliTitle(themeConfig.font)}
                   className="w-full"
                 >
                   <span aria-hidden="true" className="icon-swap">
@@ -586,12 +682,8 @@ export function GlobalThemeStudio({
                   </span>
                   <span>
                     {copiedType === "font-cli"
-                      ? isZh
-                        ? "已复制"
-                        : "Copied"
-                      : isZh
-                        ? "复制字体 CLI"
-                        : "Copy Font CLI"}
+                      ? messages.actions.copied
+                      : messages.themeStudio.copyFontCli}
                   </span>
                 </ToneButton>
               </div>
@@ -601,9 +693,11 @@ export function GlobalThemeStudio({
       ) : activePanel === "color" ? (
         <motion.div
           key="color-studio"
-          ref={panelRef}
+          ref={colorPanelRef}
+          data-tone-studio-panel="color"
           role="dialog"
-          aria-label={isZh ? "配色与画布" : "Theme Studio"}
+          aria-modal="false"
+          aria-label={messages.themeStudio.colorPanelAria}
           data-tone-glass-host=""
           data-tone-glass-surface="true"
           initial={motionMode === "normal" ? { opacity: 0, y: -6, scale: 0.98 } : { opacity: 0 }}
@@ -632,9 +726,7 @@ export function GlobalThemeStudio({
                         ? isZh
                           ? displayPreset.labelZh
                           : displayPreset.labelEn
-                        : isZh
-                          ? "自定义色"
-                          : "Custom"}
+                        : messages.themeStudio.customColor}
                     </span>
                     {collisionHint ? (
                       <span
@@ -652,8 +744,8 @@ export function GlobalThemeStudio({
                   <button
                     type="button"
                     onClick={handleRandomize}
-                    aria-label={isZh ? "随机换色 (R)" : "Randomize (R)"}
-                    title={isZh ? "随机换色 (快捷键 R)" : "Randomize (Press R)"}
+                    aria-label={messages.themeStudio.randomizeAria}
+                    title={messages.themeStudio.randomizeTitle}
                     className={iconBtnCls}
                   >
                     <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -661,8 +753,8 @@ export function GlobalThemeStudio({
                   <button
                     type="button"
                     onClick={() => void handleCopy("link")}
-                    aria-label={isZh ? "复制分享链接" : "Copy shareable link"}
-                    title={isZh ? "复制当前配色分享链接" : "Copy shareable theme URL"}
+                    aria-label={messages.themeStudio.copyLinkAria}
+                    title={messages.themeStudio.copyLinkTitle}
                     className={iconBtnCls}
                   >
                     <span aria-hidden="true" className="icon-swap">
@@ -701,8 +793,8 @@ export function GlobalThemeStudio({
                             canvas: DEFAULT_TONE_THEME_CONFIG.canvas,
                           });
                         }}
-                        aria-label={isZh ? "恢复默认配色" : "Reset"}
-                        title={isZh ? "恢复默认配色" : "Reset"}
+                        aria-label={messages.themeStudio.resetColor}
+                        title={messages.themeStudio.resetColor}
                         className={iconBtnCls}
                       >
                         <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -712,7 +804,7 @@ export function GlobalThemeStudio({
                   <button
                     type="button"
                     onClick={closeStudio}
-                    aria-label={isZh ? "关闭" : "Close"}
+                    aria-label={messages.actions.close}
                     className={iconBtnCls}
                   >
                     <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -723,7 +815,7 @@ export function GlobalThemeStudio({
               {/* Section 1 · 90% Neutral Canvas (4 Paper Swatch Chips) */}
               <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
                 <div className="mb-2 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                  <span>{isZh ? "画布底色" : "Canvas"}</span>
+                  <span>{messages.themeStudio.canvasHeading}</span>
                   <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
                     90%
                   </span>
@@ -763,7 +855,7 @@ export function GlobalThemeStudio({
               {/* Section 2 · 1% Accent (Liquid Droplet Family Switcher + Fixed 3-Row G² Squircle Swatch Matrix) */}
               <div className="border-t border-[var(--tone-border-subtle)] px-3.5 pt-2.5 pb-3">
                 <ToneSegmentedControl<TonePaletteFamilyId>
-                  ariaLabel={isZh ? "配色来源" : "Color systems"}
+                  ariaLabel={messages.themeStudio.colorSystemsAria}
                   size="sm"
                   fullWidth
                   value={activeFamily.id}
@@ -796,6 +888,7 @@ export function GlobalThemeStudio({
                         }}
                         onMouseEnter={() => scheduleAccentPreview(preset)}
                         onFocus={() => scheduleAccentPreview(preset)}
+                        onBlur={clearHoverPreview}
                         aria-label={`${isZh ? preset.labelZh : preset.labelEn} ${tokens.accent}`}
                         aria-pressed={active}
                         title={`${isZh ? preset.labelZh : preset.labelEn} · ${tokens.accent.toUpperCase()}`}
@@ -825,14 +918,17 @@ export function GlobalThemeStudio({
                 {/* Integrated HEX + EyeDropper + Quiet Contrast Readout */}
                 <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] hover:border-[var(--tone-border-control)] pointer-coarse:h-11">
                   <label
-                    title={isZh ? "自定义 HEX" : "Custom HEX"}
+                    title={messages.themeStudio.customHex}
                     className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] ring-1 ring-[var(--tone-border-strong)] pointer-coarse:size-5"
                   >
                     <input
                       type="color"
-                      value={derivedTheme.accentHex}
-                      onChange={(e) => handleHexChange(e.target.value)}
-                      aria-label={isZh ? "取色器" : "Color picker"}
+                      value={
+                        /^#[0-9a-fA-F]{6}$/.test(customHex) ? customHex : derivedTheme.accentHex
+                      }
+                      onChange={(e) => handleColorPickerInput(e.target.value)}
+                      onBlur={commitPendingColor}
+                      aria-label={messages.themeStudio.colorPicker}
                       className="absolute -inset-2 size-8 cursor-pointer border-0 bg-transparent p-0"
                     />
                   </label>
@@ -848,8 +944,8 @@ export function GlobalThemeStudio({
                     <button
                       type="button"
                       onClick={() => void handlePickEyeDropper()}
-                      aria-label={isZh ? "从屏幕取色" : "Screen eyedropper"}
-                      title={isZh ? "从屏幕任意位置取色" : "Pick any color from screen"}
+                      aria-label={messages.themeStudio.screenEyedropper}
+                      title={messages.themeStudio.screenEyedropperTitle}
                       className="tone-focus inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)] pointer-coarse:size-9"
                     >
                       <Pipette className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -869,7 +965,7 @@ export function GlobalThemeStudio({
                     variant="secondary"
                     size="sm"
                     onClick={() => void handleCopy("css")}
-                    title={isZh ? "复制 CSS 变量" : "Copy CSS variables"}
+                    title={messages.themeStudio.copyCssTitle}
                     className="w-full"
                   >
                     <span aria-hidden="true" className="icon-swap">
@@ -888,12 +984,8 @@ export function GlobalThemeStudio({
                     </span>
                     <span>
                       {copiedType === "css"
-                        ? isZh
-                          ? "已复制"
-                          : "Copied"
-                        : isZh
-                          ? "复制 CSS"
-                          : "Copy CSS"}
+                        ? messages.actions.copied
+                        : messages.themeStudio.copyCss}
                     </span>
                   </ToneButton>
 
@@ -901,7 +993,7 @@ export function GlobalThemeStudio({
                     variant="primary"
                     size="sm"
                     onClick={() => void handleCopy("cli")}
-                    title={isZh ? "复制 shadcn CLI 命令" : "Copy shadcn CLI command"}
+                    title={messages.themeStudio.copyCliTitle}
                     className="w-full"
                   >
                     <span aria-hidden="true" className="icon-swap">
@@ -920,12 +1012,8 @@ export function GlobalThemeStudio({
                     </span>
                     <span>
                       {copiedType === "cli"
-                        ? isZh
-                          ? "已复制"
-                          : "Copied"
-                        : isZh
-                          ? "复制 CLI"
-                          : "Copy CLI"}
+                        ? messages.actions.copied
+                        : messages.themeStudio.copyCli}
                     </span>
                   </ToneButton>
                 </div>

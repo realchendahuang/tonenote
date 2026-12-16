@@ -102,7 +102,7 @@
   /* 6. Crisp Warm-Neutral Hairlines, Focus Rings & Top Specular Edge */
   --tone-border: #e6e6e1;
   --tone-border-subtle: rgba(26, 26, 23, 0.055);
-  --tone-border-control: #8f8d86;
+  --tone-border-control: #8a8881;
   --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
   --tone-border-strong: #d2d1cb;
   --tone-border-hover: #6f6d67;
@@ -569,7 +569,7 @@
   /* Dark Warm-Neutral Hairlines & Top Specular Catchlight */
   --tone-border: #252522;
   --tone-border-subtle: rgba(240, 240, 236, 0.06);
-  --tone-border-control: #696760;
+  --tone-border-control: #6e6c65;
   --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
   --tone-border-strong: #43423d;
   --tone-border-hover: #84827a;
@@ -578,7 +578,7 @@
   --tone-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.055);
 
   /* Dark Semantic Status Groups (Single-Source from palettes.ts) */
-  --tone-success: #17785e;
+  --tone-success: #237f66;
   --tone-success-solid: #17785e;
   --tone-success-solid-hover: #1e856a;
   --tone-success-ink: #1fd8a4;
@@ -594,7 +594,7 @@
   --tone-warning-border: rgba(255, 197, 61, 0.32);
   --tone-ink-on-warning: #111110;
 
-  --tone-danger: #c6292e;
+  --tone-danger: #cb3c41;
   --tone-danger-solid: #c6292e;
   --tone-danger-solid-hover: #d6353a;
   --tone-danger-ink: #ff9592;
@@ -602,7 +602,7 @@
   --tone-danger-border: rgba(229, 72, 77, 0.34);
   --tone-ink-on-danger: #ffffff;
 
-  --tone-info: #0068c0;
+  --tone-info: #1273c4;
   --tone-info-solid: #0068c0;
   --tone-info-solid-hover: #0b75d1;
   --tone-info-ink: #70b8ff;
@@ -610,7 +610,7 @@
   --tone-info-border: rgba(0, 144, 255, 0.34);
   --tone-ink-on-info: #ffffff;
 
-  --tone-ai: #5858d2;
+  --tone-ai: #6262d5;
   --tone-ai-solid: #5858d2;
   --tone-ai-solid-hover: #6561db;
   --tone-ai-ink: #b1a9ff;

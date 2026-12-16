@@ -258,6 +258,8 @@ export interface ParsedCliOptions {
   json: boolean;
   cjk: boolean;
   force: boolean;
+  allowInsecureHttp: boolean;
+  trustLockOrigin: boolean;
   help: boolean;
   version: boolean;
 }

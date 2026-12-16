@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "../index.ts";
+import { ACTIVE_LOCALE_PREFIX_REGEX } from "../locales.ts";
+import { formatFontImports } from "../token-extractor.ts";
+import { formatToneNumber } from "../web/format.ts";
+import { resolveToneNavDirection } from "../web/navigation.ts";
 
 describe("Tone UI Anti-Hodgepodge Compliance Locks (TONE-007 MUST, TONE-021..023)", () => {
   it("registers TONE-007 as MUST and exposes TONE-021..023 as MUST rules in TONE_AUDIT_RULES_CATALOG", () => {
@@ -427,6 +431,129 @@ describe("Tone UI Anti-Hodgepodge Compliance Locks (TONE-007 MUST, TONE-021..023
       const res = auditBrandComplianceRules({ slug: "tone", code: cleanCode });
       expect(res.violations.filter((v) => v.ruleId === "TONE-024")).toEqual([]);
       expect(res.passed).toBe(true);
+    });
+  });
+
+  describe("Core audit lexical/rule hardening & web helper regressions", () => {
+    it("handles JSX apostrophes without flipping stripComments state and catches TONE-003/004/007/015/017 bypasses", () => {
+      const apostropheCode = `
+        export function Copy() {
+          return (
+            <div>
+              <p>Don't break the parser's state</p>
+              {/* comment with font-bold should still be stripped */}
+              <span className="font-bold">Violation after apostrophe</span>
+            </div>
+          );
+        }
+      `;
+      const aposRes = auditBrandComplianceRules({ slug: "tone", code: apostropheCode });
+      expect(aposRes.violations.some((v) => v.ruleId === "TONE-003")).toBe(true);
+
+      expect(
+        auditBrandComplianceRules({
+          slug: "tone",
+          css: ".x { font-weight: 700; }",
+        }).violations.some((v) => v.ruleId === "TONE-003")
+      ).toBe(true);
+      expect(
+        auditBrandComplianceRules({
+          slug: "tone",
+          code: `<div style={{ fontWeight: 800 }} className="font-[700]">Hi</div>`,
+        }).violations.some((v) => v.ruleId === "TONE-003")
+      ).toBe(true);
+
+      const scopedOutline = auditBrandComplianceRules({
+        slug: "tone",
+        code: `
+          export function TwoBtns() {
+            return (
+              <div>
+                <button className="outline-none focus-visible:ring-2">Good</button>
+                <button className="outline-none">Bad unguarded</button>
+              </div>
+            );
+          }
+        `,
+      });
+      expect(scopedOutline.violations.some((v) => v.ruleId === "TONE-004")).toBe(true);
+
+      const inputFocusShadowOk = auditBrandComplianceRules({
+        slug: "tone",
+        code: `
+          export function InlineInput() {
+            return (
+              <div className="focus-within:border-[var(--tone-control-accent)]">
+                <input className="outline-none shadow-[var(--tone-shadow-input-focus)]" />
+                <input className="bg-transparent outline-none" />
+              </div>
+            );
+          }
+        `,
+      });
+      expect(inputFocusShadowOk.violations.some((v) => v.ruleId === "TONE-004")).toBe(false);
+
+      const scopedBlur = auditBrandComplianceRules({
+        slug: "tone",
+        code: `
+          const headers = { Accept: "application/json" };
+          export function Card() {
+            return <div className="backdrop-blur-md">Illegal card blur</div>;
+          }
+        `,
+      });
+      expect(scopedBlur.violations.some((v) => v.ruleId === "TONE-007")).toBe(true);
+
+      const zeroBlurOk = auditBrandComplianceRules({
+        slug: "tone",
+        code: `export function CodeBlock() { return <div className="backdrop-blur-none backdrop-blur-0 backdrop-blur-[0px]">Crisp</div>; }`,
+      });
+      expect(zeroBlurOk.violations.some((v) => v.ruleId === "TONE-007")).toBe(false);
+
+      expect(
+        auditBrandComplianceRules({
+          slug: "tone",
+          code: `<div className="bg-[oklch(0.6_0.2_250)]" :style="{ color: '#ff0000' }" style="background: #123456">X</div>`,
+        }).violations.some((v) => v.ruleId === "TONE-015")
+      ).toBe(true);
+
+      const fallbackVarRes = auditBrandComplianceRules({
+        slug: "tone",
+        css: `.x { color: var(--tone-ink, var(--tone-hallucinated-token)); }`,
+        declaredVars: new Set(["--tone-ink"]),
+      });
+      expect(fallbackVarRes.violations.some((v) => v.ruleId === "TONE-017")).toBe(true);
+
+      const dynamicTemplateVarRes = auditBrandComplianceRules({
+        slug: "tone",
+        code: "const bg = `var(--tone-chart-seq-${level})`;",
+        declaredVars: new Set(["--tone-ink", "--tone-chart-seq-1"]),
+      });
+      expect(dynamicTemplateVarRes.violations.some((v) => v.ruleId === "TONE-017")).toBe(false);
+    });
+
+    it("fixes Arabic minus sign, navigation query/hash direction, case-insensitive locale regex, and safe font @import URLs", () => {
+      const arNeg = formatToneNumber(-42, { locale: "ar-SA" });
+      expect(arNeg.startsWith("−") || arNeg.startsWith("-")).toBe(true);
+      expect(formatToneNumber(-0.0001, { locale: "en-US", decimals: 2 })).toBe("0.00");
+
+      expect(resolveToneNavDirection("/docs?tab=a", "/docs/button")).toBe("forward");
+      expect(resolveToneNavDirection("/zh-TW/docs/button#api", "/zh-TW/docs")).toBe("back");
+
+      expect(ACTIVE_LOCALE_PREFIX_REGEX.test("/zh-TW/system")).toBe(true);
+      expect(ACTIVE_LOCALE_PREFIX_REGEX.test("/EN/docs")).toBe(true);
+
+      const imports = formatFontImports(
+        [
+          "https://fonts.example.com/a.css",
+          'https://evil.com/x.css"); body { background: red } /*',
+          "javascript:alert(1)",
+          "//evil.com/x.css",
+          "/\\evil.com/x.css",
+        ],
+        true
+      );
+      expect(imports).toBe('@import url("https://fonts.example.com/a.css");\n\n');
     });
   });
 });

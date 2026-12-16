@@ -47,8 +47,10 @@ export const ToneCollapsible = React.forwardRef<HTMLDivElement, ToneCollapsibleP
             <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
           </motion.span>
         </BaseCollapsible.Trigger>
-        <BaseCollapsible.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden opacity-100 transition-[height,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-drawer)] data-[ending-style]:h-0 data-[ending-style]:opacity-0 data-[starting-style]:h-0 data-[starting-style]:opacity-0">
-          <div className="px-2.5 pt-1 pb-2.5">{children}</div>
+        <BaseCollapsible.Panel className="grid grid-rows-[1fr] overflow-hidden opacity-100 transition-[grid-template-rows,opacity] duration-[var(--tone-dur-panel)] ease-[var(--tone-ease-out)] data-[ending-style]:grid-rows-[0fr] data-[ending-style]:opacity-0 data-[ending-style]:duration-[var(--tone-dur-page-exit)] data-[ending-style]:ease-[var(--tone-ease-exit)] data-[starting-style]:grid-rows-[0fr] data-[starting-style]:opacity-0">
+          <div className="min-h-0 overflow-hidden">
+            <div className="px-2.5 pt-1 pb-2.5">{children}</div>
+          </div>
         </BaseCollapsible.Panel>
       </BaseCollapsible.Root>
     );

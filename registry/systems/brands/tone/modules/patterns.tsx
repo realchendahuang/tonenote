@@ -49,7 +49,7 @@ import {
 } from "react-resizable-panels";
 import { ToneAvatar } from "./avatar";
 import { toneCn } from "./cn";
-import { triggerToneSound } from "./format";
+import { triggerToneSound, type ToneLocale } from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import {
@@ -211,7 +211,7 @@ export interface ToneSplitPaneProps {
   firstLabel?: string;
   secondLabel?: string;
   thirdLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   firstClassName?: string;
   secondClassName?: string;
@@ -274,13 +274,23 @@ export function ToneSplitPane({
   React.useEffect(() => {
     const stored = readStoredSplitRatios(storageKey);
     if (!stored) return;
-    if (controlledRatio === undefined && typeof stored.r1 === "number") {
-      setInternalRatio(stored.r1);
+    const clampedR3 =
+      typeof stored.r3 === "number" && Number.isFinite(stored.r3)
+        ? Math.max(0.1, Math.min(0.45, stored.r3))
+        : null;
+    if (controlledThirdRatio === undefined && clampedR3 !== null) {
+      setInternalThirdRatio(clampedR3);
     }
-    if (controlledThirdRatio === undefined && typeof stored.r3 === "number") {
-      setInternalThirdRatio(stored.r3);
+    if (
+      controlledRatio === undefined &&
+      typeof stored.r1 === "number" &&
+      Number.isFinite(stored.r1)
+    ) {
+      const effectiveR3 = controlledThirdRatio ?? clampedR3 ?? defaultThirdRatio;
+      const maxR1 = hasThird ? Math.max(0.2, 0.85 - effectiveR3) : 0.9;
+      setInternalRatio(Math.max(0.1, Math.min(maxR1, stored.r1)));
     }
-  }, [storageKey, controlledRatio, controlledThirdRatio]);
+  }, [storageKey, controlledRatio, controlledThirdRatio, defaultThirdRatio, hasThird]);
 
   const ratio = controlledRatio ?? internalRatio;
   const thirdRatio = controlledThirdRatio ?? internalThirdRatio;
@@ -613,7 +623,7 @@ export interface ToneDateRangePickerProps {
   presets?: ReadonlyArray<ToneDateRangePreset>;
   /** Optional deterministic anchor date (`YYYY-MM-DD`) for SSR-safe default range & presets */
   referenceDate?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   align?: "start" | "center" | "end";
   placeholder?: string;
   /** Automatically render inside a bottom ToneSheet on mobile viewports (default true) */
@@ -707,6 +717,11 @@ export function ToneDateRangePicker({
     return dt ? { year: dt.getFullYear(), month: dt.getMonth() } : { year: 2026, month: 0 };
   });
 
+  const hasControlledValue = value !== undefined;
+  const hasDefaultValue = defaultValue !== undefined;
+  const controlledFrom = value?.from;
+  const defaultFrom = defaultValue?.from;
+
   // Hydrate client local date strictly after mount so SSR HTML matches first client render 100%.
   React.useEffect(() => {
     if (referenceDate) {
@@ -716,13 +731,13 @@ export function ToneDateRangePicker({
     const now = new Date();
     const todayIso = formatIsoDate(now);
     setClientTodayIso(todayIso);
-    if (!value && !defaultValue) {
+    if (!hasControlledValue && !hasDefaultValue) {
       setInternal((prev) => (prev.from || prev.to ? prev : createRangeFromAnchor(now)));
     }
-    if (!value?.from && !defaultValue?.from) {
+    if (!controlledFrom && !defaultFrom) {
       setView({ year: now.getFullYear(), month: now.getMonth() });
     }
-  }, [referenceDate, value, defaultValue]);
+  }, [referenceDate, hasControlledValue, hasDefaultValue, controlledFrom, defaultFrom]);
 
   React.useEffect(() => {
     const dt = parseIsoDate(range.from);
@@ -1233,6 +1248,49 @@ export interface ToneSavedView {
   deletable?: boolean;
 }
 
+function encodeFilterMulti(values: ReadonlyArray<string>): string {
+  if (values.some((v) => v.includes(",") || v.includes("\\") || v.startsWith("["))) {
+    return JSON.stringify(values);
+  }
+  return values.join(",");
+}
+
+function decodeFilterMulti(raw: string): string[] {
+  if (!raw) return [];
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean);
+    } catch {
+      // fall back to legacy comma split
+    }
+  }
+  return raw.split(",").filter(Boolean);
+}
+
+function encodeFilterBetween(lo: string, hi: string): string {
+  if (lo.includes("..") || hi.includes("..") || lo.startsWith("[")) {
+    return JSON.stringify([lo, hi]);
+  }
+  return `${lo}..${hi}`;
+}
+
+function decodeFilterBetween(raw: string): [string, string] {
+  if (raw.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length >= 2) {
+        return [String(parsed[0] ?? ""), String(parsed[1] ?? "")];
+      }
+    } catch {
+      // fall back to legacy delimiter split
+    }
+  }
+  const idx = raw.indexOf("..");
+  if (idx < 0) return [raw, ""];
+  return [raw.slice(0, idx), raw.slice(idx + 2)];
+}
+
 export interface ToneFilterBarProps {
   fields: ReadonlyArray<ToneFilterFieldDef>;
   rules?: ReadonlyArray<ToneFilterRule>;
@@ -1248,7 +1306,7 @@ export interface ToneFilterBarProps {
   allowSaveView?: boolean;
   onCreateView?: (label: string, rules: ToneFilterRule[]) => void;
   onDeleteView?: (viewId: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1363,10 +1421,10 @@ export function ToneFilterBar({
       const a = draftVal.trim();
       const b = draftValMax.trim();
       if (!a || !b) return;
-      val = `${a}..${b}`;
+      val = encodeFilterBetween(a, b);
     } else if (draftOp === "in" && !explicitValue) {
       if (draftMulti.length === 0) return;
-      val = draftMulti.join(",");
+      val = encodeFilterMulti(draftMulti);
     } else {
       val = (explicitValue ?? draftVal).trim();
       if (!val) return;
@@ -1446,11 +1504,11 @@ export function ToneFilterBar({
   const formatRuleDisplayValue = (rule: ToneFilterRule, field?: ToneFilterFieldDef): string => {
     if (rule.operator === "is_empty") return "";
     if (rule.operator === "between") {
-      const [lo, hi] = rule.value.split("..");
-      return `${lo ?? ""} – ${hi ?? ""}`;
+      const [lo, hi] = decodeFilterBetween(rule.value);
+      return `${lo} – ${hi}`;
     }
     if (rule.operator === "in") {
-      const vals = rule.value.split(",").filter(Boolean);
+      const vals = decodeFilterMulti(rule.value);
       const labels = vals.map((v) => field?.options?.find((o) => o.value === v)?.label ?? v);
       return labels.length > 2
         ? `${labels.slice(0, 2).join(", ")} +${labels.length - 2}`
@@ -1602,7 +1660,7 @@ export function ToneFilterBar({
             const opt = field?.options?.find((o) => o.value === rule.value);
             const isEditing = editingRuleId === rule.id;
             const displayVal = formatRuleDisplayValue(rule, field);
-            const selectedMultiSet = new Set(rule.value.split(",").filter(Boolean));
+            const selectedMultiSet = new Set(decodeFilterMulti(rule.value));
 
             return (
               <motion.div
@@ -1644,9 +1702,9 @@ export function ToneFilterBar({
                       if (nextOpen) {
                         setEditingRuleId(rule.id);
                         if (rule.operator === "between") {
-                          const [lo, hi] = rule.value.split("..");
-                          setEditDraft(lo ?? "");
-                          setEditDraftMax(hi ?? "");
+                          const [lo, hi] = decodeFilterBetween(rule.value);
+                          setEditDraft(lo);
+                          setEditDraftMax(hi);
                         } else {
                           setEditDraft(rule.value);
                           setEditDraftMax("");
@@ -1684,7 +1742,7 @@ export function ToneFilterBar({
                                 const next = new Set(selectedMultiSet);
                                 if (next.has(o.value)) next.delete(o.value);
                                 else next.add(o.value);
-                                const joined = [...next].join(",");
+                                const joined = encodeFilterMulti([...next]);
                                 if (joined) updateRuleValue(rule.id, joined);
                               }}
                               className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] px-2 py-1.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
@@ -1770,7 +1828,10 @@ export function ToneFilterBar({
                           className="w-full"
                           disabled={!editDraft.trim() || !editDraftMax.trim()}
                           onClick={() => {
-                            updateRuleValue(rule.id, `${editDraft.trim()}..${editDraftMax.trim()}`);
+                            updateRuleValue(
+                              rule.id,
+                              encodeFilterBetween(editDraft.trim(), editDraftMax.trim())
+                            );
                             setEditingRuleId(null);
                           }}
                         >
@@ -2191,23 +2252,58 @@ export function ToneShortcutProvider({
     setIsMac(/mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent));
   }, []);
 
+  const mountedRef = React.useRef(true);
+  const syncQueuedRef = React.useRef(false);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const syncMeta = React.useCallback(() => {
-    const list: RegisteredShortcutMeta[] = [];
-    bindingsRef.current.forEach((b) => {
-      list.push({
-        id: b.id,
-        keys: b.keys,
-        label: b.label,
-        group: b.group ?? "General",
-        enabled: b.enabled !== false,
+    if (syncQueuedRef.current) return;
+    syncQueuedRef.current = true;
+    const flush = () => {
+      syncQueuedRef.current = false;
+      if (!mountedRef.current) return;
+      const list: RegisteredShortcutMeta[] = [];
+      bindingsRef.current.forEach((b) => {
+        list.push({
+          id: b.id,
+          keys: b.keys,
+          label: b.label,
+          group: b.group ?? "General",
+          enabled: b.enabled !== false,
+        });
       });
-    });
-    setShortcuts(list);
+      setShortcuts(list);
+    };
+    if (typeof queueMicrotask === "function") queueMicrotask(flush);
+    else void Promise.resolve().then(flush);
   }, []);
 
   const register = React.useCallback(
     (binding: ToneShortcutBinding) => {
       const prev = bindingsRef.current.get(binding.id);
+      const isDevRuntime =
+        (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
+        "production";
+      if (binding.enabled !== false && typeof console !== "undefined" && isDevRuntime) {
+        const normalizedKey = binding.keys.trim().toLowerCase();
+        for (const existing of bindingsRef.current.values()) {
+          if (
+            existing.id !== binding.id &&
+            existing.enabled !== false &&
+            existing.keys.trim().toLowerCase() === normalizedKey
+          ) {
+            console.warn(
+              `[ToneShortcutProvider] Duplicate shortcut "${binding.keys}" registered by "${binding.id}" (already bound to "${existing.id}").`
+            );
+            break;
+          }
+        }
+      }
       bindingsRef.current.set(binding.id, binding);
       const metaChanged =
         !prev ||
@@ -2332,7 +2428,7 @@ export interface ToneShortcutSheetProps {
   open?: boolean;
   onClose?: () => void;
   extraShortcuts?: ReadonlyArray<{ id: string; keys: string; label: string; group?: string }>;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
 }
 
 export function ToneShortcutSheet({
@@ -2476,11 +2572,14 @@ export interface ToneShortcutRecorderProps {
   onConflict?: (keys: string) => void;
   disabled?: boolean;
   placeholder?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
 const MODIFIER_KEYS = new Set(["Meta", "Control", "Shift", "Alt", "OS", "AltGraph"]);
+
+const RESERVED_BARE_SHORTCUT_TOKENS = new Set(["tab", "enter", "space"]);
+const EMPTY_CONFLICT_KEYS: ReadonlyArray<string> = [];
 
 function normalizeRecordedKey(e: KeyboardEvent, isMac: boolean): string | null {
   if (MODIFIER_KEYS.has(e.key)) return null;
@@ -2493,6 +2592,7 @@ function normalizeRecordedKey(e: KeyboardEvent, isMac: boolean): string | null {
 
   const token = normalizeKeyToken(e.key);
   if (!token || token === "dead" || token === "process") return null;
+  if (parts.length === 0 && RESERVED_BARE_SHORTCUT_TOKENS.has(token)) return null;
   parts.push(token);
   return parts.join("+");
 }
@@ -2501,7 +2601,7 @@ export function ToneShortcutRecorder({
   value: controlledValue,
   defaultValue = "",
   onChange,
-  conflictKeys = [],
+  conflictKeys = EMPTY_CONFLICT_KEYS,
   onConflict,
   disabled = false,
   placeholder,
@@ -2529,6 +2629,12 @@ export function ToneShortcutRecorder({
     if (!recording || disabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing || e.keyCode === 229) return;
+      // Allow Tab / Shift+Tab to exit recording and move focus naturally (WCAG 2.1.2 No Keyboard Trap).
+      if (e.key === "Tab" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        setRecording(false);
+        setConflict(null);
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       if (e.key === "Escape") {
@@ -2728,7 +2834,7 @@ export interface TonePropertyInspectorProps {
   dirty?: boolean;
   onSave?: () => void;
   onReset?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2767,8 +2873,11 @@ export function TonePropertyInspector({
 
   const commitInline = (field: TonePropertyField) => {
     if (field.kind === "number") {
-      const parsed = Number(draftText);
-      if (Number.isFinite(parsed)) onChange?.(field.id, parsed);
+      const trimmed = draftText.trim();
+      if (trimmed.length > 0) {
+        const parsed = Number(trimmed);
+        if (Number.isFinite(parsed)) onChange?.(field.id, parsed);
+      }
     } else {
       onChange?.(field.id, draftText);
     }
@@ -2845,7 +2954,7 @@ export function TonePropertyInspector({
                             typeof field.value === "number" ||
                             typeof field.value === "boolean"
                           ? String(field.value)
-                          : (JSON.stringify(field.value) ?? "");
+                          : safePatternJsonStringify(field.value);
                     const tags = Array.isArray(field.value) ? (field.value as string[]) : [];
 
                     return (
@@ -3141,7 +3250,7 @@ export interface ToneMasterDetailProps {
   defaultRatio?: number;
   storageKey?: string;
   enableKeyboardNav?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3278,7 +3387,7 @@ export interface ToneNotificationCenterProps {
   quietHours?: boolean;
   onQuietHoursChange?: (enabled: boolean) => void;
   align?: "start" | "center" | "end";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3421,26 +3530,8 @@ export function ToneNotificationCenter({
             return (
               <div
                 key={item.id}
-                role="button"
-                tabIndex={0}
-                onClick={handleActivate}
-                onKeyDown={(e) => {
-                  if (isImeComposing(e)) return;
-                  const target = e.target as HTMLElement | null;
-                  if (
-                    target &&
-                    target !== e.currentTarget &&
-                    target.closest("button, a, input, select, textarea, [contenteditable]")
-                  ) {
-                    return;
-                  }
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleActivate();
-                  }
-                }}
                 className={toneCn(
-                  "tone-focus flex cursor-pointer items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-[var(--tone-bg-hover)]",
+                  "flex items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-[var(--tone-bg-hover)]",
                   !item.read && "bg-[var(--tone-bg-subtle)]"
                 )}
               >
@@ -3461,33 +3552,39 @@ export function ToneNotificationCenter({
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className={toneCn(
-                        "truncate text-[var(--tone-ink)]",
-                        !item.read ? "font-semibold" : "font-medium"
-                      )}
-                    >
-                      {item.title}
-                    </span>
-                    <span
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
-                    >
-                      {item.timestamp}
-                    </span>
-                  </div>
-                  {item.body && (
-                    <p
-                      style={{ fontSize: "var(--tone-text-caption)" }}
-                      className="line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
-                    >
-                      {item.body}
-                    </p>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleActivate}
+                    className="tone-focus block w-full cursor-pointer rounded-[var(--tone-radius-sm)] text-left"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        style={{ fontSize: "var(--tone-text-caption)" }}
+                        className={toneCn(
+                          "truncate text-[var(--tone-ink)]",
+                          !item.read ? "font-semibold" : "font-medium"
+                        )}
+                      >
+                        {item.title}
+                      </span>
+                      <span
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]"
+                      >
+                        {item.timestamp}
+                      </span>
+                    </div>
+                    {item.body && (
+                      <p
+                        style={{ fontSize: "var(--tone-text-caption)" }}
+                        className="mt-1 line-clamp-2 leading-relaxed text-[var(--tone-ink-muted)]"
+                      >
+                        {item.body}
+                      </p>
+                    )}
+                  </button>
                   {item.actionLabel && item.onAction && (
-                    <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                    <div className="pt-1">
                       <ToneButton
                         variant="secondary"
                         size="sm"
@@ -3564,7 +3661,7 @@ export interface ToneActivityFeedProps {
   items: ReadonlyArray<ToneActivityFeedItem>;
   searchable?: boolean;
   emptyLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3821,7 +3918,7 @@ export interface ToneKanbanBoardProps {
   onAddCard?: (columnId: string, title: string) => void;
   selectedCardId?: string | null;
   density?: "comfortable" | "compact";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4286,7 +4383,7 @@ export interface TonePermissionMatrixProps {
   onChange?: (next: TonePermissionMap) => void;
   /** When supplied, tracks dirty delta and reveals an overlay glass ToneFloatingBar */
   onSave?: (next: TonePermissionMap) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4302,10 +4399,31 @@ export function TonePermissionMatrix({
 }: TonePermissionMatrixProps) {
   const isZh = useToneLocale(localeProp) === "zh";
   const [draft, setDraft] = React.useState<TonePermissionMap>(value);
+  const lastValueSigRef = React.useRef<string>("");
+
+  const valueSignature = React.useMemo(() => {
+    const roleKeys = Object.keys(value).sort();
+    return roleKeys
+      .map((rk) => {
+        const resMap = value[rk] ?? {};
+        const resKeys = Object.keys(resMap)
+          .filter((k) => resMap[k])
+          .sort();
+        return `${rk}:${resKeys.join(",")}`;
+      })
+      .join("|");
+  }, [value]);
 
   React.useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    if (lastValueSigRef.current === "") {
+      lastValueSigRef.current = valueSignature;
+      return;
+    }
+    if (lastValueSigRef.current !== valueSignature) {
+      lastValueSigRef.current = valueSignature;
+      setDraft(value);
+    }
+  }, [valueSignature, value]);
 
   const activeMap = onSave ? draft : value;
 
@@ -4504,7 +4622,7 @@ export interface ToneApiKeyListProps {
   onCreate?: (payload: { name: string; scope: string }) => ToneApiKeyItem | void;
   onRotate?: (id: string) => void;
   onRevoke?: (id: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4797,7 +4915,7 @@ export interface TonePricingTableProps {
   currencyPrefix?: string;
   onSelectTier?: (tier: TonePricingTier, billing: "monthly" | "yearly") => void;
   comparisonRows?: ReadonlyArray<TonePricingComparisonRow>;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 

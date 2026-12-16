@@ -143,11 +143,15 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   const isControlled = controlledActiveId !== undefined;
   const [internalActiveId, setInternalActiveId] = React.useState<string>(() => items[0]?.id ?? "");
   const activeId = isControlled ? controlledActiveId : internalActiveId;
+  const lastActiveIdRef = React.useRef<string>(activeId);
+  lastActiveIdRef.current = activeId;
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const setActive = React.useCallback(
     (nextId: string) => {
       if (!nextId) return;
+      if (nextId === lastActiveIdRef.current) return;
+      lastActiveIdRef.current = nextId;
       if (!isControlled) {
         setInternalActiveId((prev) => (prev === nextId ? prev : nextId));
       }
@@ -160,18 +164,42 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   React.useEffect(() => {
     if (itemsProp !== undefined || typeof document === "undefined") return;
     const targetRoot = containerRef?.current ?? document;
+    let lastSignature = "";
+    let rafId: number | null = null;
+
     const refresh = () => {
       const found = scanTocHeadings(targetRoot, selector);
+      const signature = found
+        .map((item) => `${item.id}\u0000${item.level ?? ""}\u0000${item.title}`)
+        .join("\u0001");
+      if (signature === lastSignature) return;
+      lastSignature = signature;
       setScannedItems(found);
+    };
+    const scheduleRefresh = () => {
+      if (typeof window === "undefined") {
+        refresh();
+        return;
+      }
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        refresh();
+      });
     };
     refresh();
 
     if (typeof MutationObserver === "undefined") return;
-    const observeNode = containerRef?.current ?? document.body;
+    const observeNode = containerRef?.current ?? document.querySelector("main") ?? document.body;
     if (!observeNode) return;
-    const observer = new MutationObserver(refresh);
+    const observer = new MutationObserver(scheduleRefresh);
     observer.observe(observeNode, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (rafId !== null && typeof window !== "undefined") {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [itemsProp, containerRef, selector]);
 
   // Keep fallback activeId valid when items list changes

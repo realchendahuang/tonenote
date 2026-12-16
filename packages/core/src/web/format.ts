@@ -1,4 +1,62 @@
-export type ToneLocale = "zh" | "en";
+export type ToneLocale = "zh" | "en" | "ja" | (string & {});
+
+function resolveFormatIntlLocale(locale: ToneLocale): string {
+  const normalized = locale.trim().toLowerCase();
+  if (normalized === "zh" || normalized === "zh-cn" || normalized === "zh-hans") return "zh-CN";
+  if (normalized === "zh-tw" || normalized === "zh-hant" || normalized === "zh-hk") return "zh-TW";
+  if (normalized === "en") return "en-US";
+  if (normalized === "ja" || normalized === "jp") return "ja-JP";
+  if (normalized === "ko") return "ko-KR";
+  if (normalized === "fr") return "fr-FR";
+  if (normalized === "de") return "de-DE";
+  if (normalized === "es") return "es-ES";
+  if (normalized === "pt") return "pt-BR";
+  if (normalized === "ar") return "ar-SA";
+  return locale.trim() || "en-US";
+}
+
+function getCompactTiers(locale: ToneLocale): ReadonlyArray<{ threshold: number; suffix: string }> {
+  const normalized = locale.trim().toLowerCase();
+  if (normalized === "zh" || normalized === "zh-cn" || normalized === "zh-hans") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "万" },
+      { threshold: 1e8, suffix: "亿" },
+      { threshold: 1e12, suffix: "万亿" },
+    ];
+  }
+  if (normalized === "zh-tw" || normalized === "zh-hant" || normalized === "zh-hk") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "萬" },
+      { threshold: 1e8, suffix: "億" },
+      { threshold: 1e12, suffix: "兆" },
+    ];
+  }
+  if (normalized === "ja" || normalized === "ja-jp" || normalized === "jp") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "万" },
+      { threshold: 1e8, suffix: "億" },
+      { threshold: 1e12, suffix: "兆" },
+    ];
+  }
+  if (normalized === "ko" || normalized === "ko-kr") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "만" },
+      { threshold: 1e8, suffix: "억" },
+      { threshold: 1e12, suffix: "조" },
+    ];
+  }
+  return [
+    { threshold: 1, suffix: "" },
+    { threshold: 1e3, suffix: "K" },
+    { threshold: 1e6, suffix: "M" },
+    { threshold: 1e9, suffix: "B" },
+    { threshold: 1e12, suffix: "T" },
+  ];
+}
 
 export interface ToneNumberFormatOptions {
   locale?: ToneLocale;
@@ -80,7 +138,7 @@ export function formatToneNumber(
   };
 
   const locale = options?.locale ?? "zh";
-  const intlLocale = locale === "zh" ? "zh-CN" : "en-US";
+  const intlLocale = resolveFormatIntlLocale(locale);
   const isNegative = value < 0;
   const abs = Math.abs(value);
   const minus = options?.asciiMinus ? "-" : "\u2212";
@@ -96,21 +154,7 @@ export function formatToneNumber(
         : { style: "percent", maximumFractionDigits: 2 };
     formatted = getFormatter(intlLocale, pctOpts).format(abs);
   } else if (options?.compact) {
-    const tiers: ReadonlyArray<{ threshold: number; suffix: string }> =
-      locale === "zh"
-        ? [
-            { threshold: 1, suffix: "" },
-            { threshold: 1e4, suffix: "万" },
-            { threshold: 1e8, suffix: "亿" },
-            { threshold: 1e12, suffix: "万亿" },
-          ]
-        : [
-            { threshold: 1, suffix: "" },
-            { threshold: 1e3, suffix: "K" },
-            { threshold: 1e6, suffix: "M" },
-            { threshold: 1e9, suffix: "B" },
-            { threshold: 1e12, suffix: "T" },
-          ];
+    const tiers = getCompactTiers(locale);
 
     let tierIdx = 0;
     for (let i = tiers.length - 1; i > 0; i -= 1) {
@@ -172,7 +216,15 @@ export function formatToneNumber(
     formatted = getFormatter(intlLocale, numOpts).format(abs);
   }
 
-  const isNonZero = /[1-9]/.test(formatted);
+  // Detect non-zero formatted digits across all Unicode decimal numeral scripts
+  // (ASCII 0-9, Eastern Arabic ٠-٩, Extended Arabic-Indic ۰-۹, Devanagari, etc.)
+  // while still suppressing `-0.00` when rounding produces all-zero digits.
+  const formattedDigitsOnly = formatted.replace(/[^\p{Nd}]/gu, "");
+  const isNonZero =
+    formattedDigitsOnly.replace(
+      /[0\u0660\u06f0\u0966\u09e6\u0a66\u0ae6\u0b66\u0be6\u0c66\u0ce6\u0d66\u0e50\u0ed0\u0f20\u1040\u17e0\u1810]/g,
+      ""
+    ).length > 0;
   if (signDisplay === "never") return formatted;
   if (isNegative && isNonZero) return `${minus}${formatted}`;
   if (!isNegative && (signDisplay === "always" || (signDisplay === "exceptZero" && isNonZero))) {

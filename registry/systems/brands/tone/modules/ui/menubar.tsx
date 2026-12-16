@@ -111,7 +111,7 @@ export const ToneMenubar = React.forwardRef<HTMLDivElement, ToneMenubarProps>(fu
                         data-tone-glass-host=""
                         data-tone-glass-surface="true"
                         style={{ fontFamily: "var(--tone-font-sans)" }}
-                        className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none"
+                        className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] min-w-[192px] overflow-visible rounded-[var(--tone-radius-lg)] border p-1.5 outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                       >
                         <div className="relative z-10">
                           <ToneGlassSurfaceProvider tier="floating">

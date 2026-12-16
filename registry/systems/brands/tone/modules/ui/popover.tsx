@@ -1,9 +1,9 @@
 "use client";
-
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveBaseUiButtonTrigger, useModalStack, useToneBasePortal } from "../portal";
 import { ToneGlassSurfaceProvider, useToneLocale } from "../runtime";
@@ -84,7 +84,7 @@ export function TonePopover({
   align?: "start" | "center" | "end";
   sideOffset?: number;
   alignOffset?: number;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   wrapperClassName?: string;
 }) {

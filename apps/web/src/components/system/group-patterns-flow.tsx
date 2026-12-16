@@ -1360,6 +1360,7 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 type AiStreamPhase = "thinking" | "tool" | "streaming" | "approval";
+type GenUiSpecTab = "protocol" | "hitl-webmcp" | "ecosystem";
 
 const FULL_STREAM_ZH =
   "审计发现深色模式下 --tone-ai-ink 对比度为 4.2:1，略低于 WCAG AA (4.5:1)。建议仅将暗色墨迹微调至 #a699d6，保持零霓虹克制紫靛色相。";
@@ -1381,6 +1382,7 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
     "pending"
   );
   const [reasoningOpen, setReasoningOpen] = React.useState(false);
+  const [genUiTab, setGenUiTab] = React.useState<GenUiSpecTab>("protocol");
   const timersRef = React.useRef<number[]>([]);
 
   const fullText = isZh ? FULL_STREAM_ZH : FULL_STREAM_EN;
@@ -1477,7 +1479,137 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
       value: "Human-in-the-Loop",
       note: isZh ? "高风险改动前先做 Diff 确认" : "Structured Diff approval gate",
     },
+    {
+      token: "@tone-ui/json-render",
+      value: "58 Comps · GenUI 2.0",
+      note: isZh
+        ? "受约束 Flat Element Map + OpenUI / AG-UI / A2UI / 8 渠道"
+        : "Constrained Flat Element Map + OpenUI / AG-UI / A2UI / 8 channels",
+    },
+    {
+      token: "/r/tone/guides/genui.md",
+      value: "L2 GenUI Guide",
+      note: isZh
+        ? "紧凑目录 Prompt、模块化安装与安全护栏速查"
+        : "Compact prompt budget, modular registry & guardrails",
+    },
   ];
+
+  const genUiSpecPanels: Record<
+    GenUiSpecTab,
+    {
+      badge: string;
+      items: ReadonlyArray<{ title: string; spec: string; detail: string }>;
+      contractCmd: string;
+    }
+  > = {
+    protocol: {
+      badge: isZh ? "58 组件白名单 · RFC 6902 JSONL" : "58-Comp Allowlist · RFC 6902 JSONL",
+      items: [
+        {
+          title: isZh ? "紧凑目录与分组 Prompt" : "Compact Grouped Prompt",
+          spec: "toneCatalog.prompt({ includeGroups })",
+          detail: isZh
+            ? "8 大分组 58 组件单一真源；Core 26 组件仅 ~2.2K tokens，比完整 JSON Schema 省 ~68%。"
+            : "58 components across 8 groups from one source; Core-26 prompts take ~2.2K tokens (~68% smaller than full JSON Schema).",
+        },
+        {
+          title: isZh ? "流式防闪烁与自愈" : "Anti-Flicker & Self-Healing",
+          spec: "lastValidChildren · createToneRepairStream",
+          detail: isZh
+            ? "单节点错误边界隔离并保留最近合法子树，遇截断或非法字段自动增量修补，不闪白屏。"
+            : "Per-node error boundaries keep last valid children while repair streams patch malformed chunks without blank flashes.",
+        },
+        {
+          title: isZh ? "用户输入防覆写" : "User-Input Preservation",
+          spec: "dirtyPaths · resetDirtyPaths()",
+          detail: isZh
+            ? "用户已编辑的表单路径记入 dirtyPaths，后续流式状态补丁自动跳过该分支，直至显式重置。"
+            : "Paths modified by users are tracked in dirtyPaths so incoming stream state patches never clobber in-progress input.",
+        },
+        {
+          title: isZh ? "安全硬拦截" : "Zero-Trust Guardrails",
+          spec: "isForbiddenObjectKey · isSafeCatalogUrl",
+          detail: isZh
+            ? "统一阻断 __proto__/constructor、javascript:/data: URL、inline on* 与模型可控正则 ReDoS。"
+            : "Blocks __proto__/constructor pollution, javascript:/data: URLs, inline on* handlers, and model-authored ReDoS patterns.",
+        },
+      ],
+      contractCmd:
+        "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/json-render-core.json",
+    },
+    "hitl-webmcp": {
+      badge: isZh ? "Fail-Closed 审批 · 100% 离线 DevTools" : "Fail-Closed HITL · Offline DevTools",
+      items: [
+        {
+          title: isZh ? "对话内嵌 HITL 闭环" : "In-Chat HITL Loop",
+          spec: "ToneGenUIMessage · present / prompt",
+          detail: isZh
+            ? "支持展示型 present 与收集确认型 prompt 工具调用，序列化表单回执后无缝续跑下一轮。"
+            : "Supports present (display) and prompt (structured collection) tools with serialized receipts for multi-turn continuation.",
+        },
+        {
+          title: isZh ? "高危动作强制人工审批" : "Fail-Closed Destructive Gate",
+          spec: "risk: destructive · ticketOnlyApprovalGate",
+          detail: isZh
+            ? "高危动作按 action + 参数绑定一次性审批票据，并发调用绝不静默放行。"
+            : "Destructive actions require a single-use approval ticket bound to action and params — zero silent auto-approval.",
+        },
+        {
+          title: isZh ? "W3C WebMCP 表面桥接" : "W3C WebMCP Surface Bridge",
+          spec: "agent={toneAgent} · setField / validateForm",
+          detail: isZh
+            ? "向浏览器 Agent 暴露结构化绑定字段、表单校验与动作清单，与人类操作共享同一状态源。"
+            : "Exposes bound fields, form validation, and declared actions to browser agents on the same state store as humans.",
+        },
+        {
+          title: isZh ? "100% 离线零遥测 DevTools" : "100% Offline DevTools",
+          spec: "ToneGenUIDevtools · 0 CDN · 0 Telemetry",
+          detail: isZh
+            ? "实时回放流式补丁、审查状态树与事件总线，零外部 CDN 与零 postinstall 遥测。"
+            : "Inspects live specs, stream patches, state trees, and event bus fully offline with zero CDN or postinstall scripts.",
+        },
+      ],
+      contractCmd:
+        "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/json-render-devtools.json",
+    },
+    ecosystem: {
+      badge: isZh ? "多协议互通 · 8 渠道 · 三端原生" : "Multi-Protocol · 8 Channels · Native",
+      items: [
+        {
+          title: isZh ? "OpenUI 4 层零强依赖兼容" : "OpenUI 4-Layer Compatibility",
+          spec: "createToneOpenUILibrary · fromOpenUIParseResult",
+          detail: isZh
+            ? "3 行把 58 React 或 37+ Vue SFC 注入 @openuidev/{react,vue}-lang，或零改 Prompt 迁移存量 OpenUI 应用。"
+            : "Inject 58 React or 37+ Vue SFCs into @openuidev/{react,vue}-lang in 3 lines, or migrate ParseResult with zero prompt edits.",
+        },
+        {
+          title: isZh ? "AG-UI 零依赖 SSE 适配" : "AG-UI Zero-Dep SSE",
+          spec: "createToneAgUiAdapter · STATE_DELTA",
+          detail: isZh
+            ? "直连 LangGraph、CopilotKit、Mastra、ADK 事件流，内置工具参数前缀去重与断帧容错。"
+            : "Consumes LangGraph, CopilotKit, Mastra, and ADK SSE streams with tool-arg dedup and split-frame recovery.",
+        },
+        {
+          title: isZh ? "Google A2UI 1.0 双向桥" : "Google A2UI 1.0 Bridge",
+          spec: "createToneA2UIAdapter · a2ui-catalog.json",
+          detail: isZh
+            ? "支持多 Surface 隔离渲染（createSurface / updateComponents / updateDataModel）并回传标准 userAction。"
+            : "Multi-surface isolated rendering (createSurface / updateComponents / updateDataModel) with standard userAction output.",
+        },
+        {
+          title: isZh ? "8 路 IM/Email 与三端原生" : "8 IM/Email Channels & Native",
+          spec: "createToneChannelEngine · Swift / Kotlin / MP",
+          detail: isZh
+            ? "同一 ToneSpec 编译飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新卡片及三端 58 原生组件。"
+            : "Compiles one ToneSpec to 8 IM/Email channels (zero-LLM in-place updates) plus 58-comp SwiftUI, Compose & Mini Program.",
+        },
+      ],
+      contractCmd:
+        "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/json-render-openui.json",
+    },
+  };
+  const activeGenUiPanel = genUiSpecPanels[genUiTab];
 
   return (
     <div className="min-w-0 space-y-5">
@@ -1628,6 +1760,86 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
               />
             </div>
           )}
+        </div>
+      </SystemStageFrame>
+
+      <SystemStageFrame
+        id="generative-ai-constrained-ui"
+        tocLabel={isZh ? "受约束生成式 UI 规范" : "Constrained GenUI architecture"}
+        actions={
+          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+            <ToneSegmentedControl<GenUiSpecTab>
+              ariaLabel={
+                isZh ? "切换受约束生成式 UI 规范维度" : "Switch constrained GenUI spec view"
+              }
+              size="sm"
+              value={genUiTab}
+              onChange={setGenUiTab}
+              options={[
+                {
+                  value: "protocol",
+                  label: isZh ? "协议与容错" : "Protocol & Resilience",
+                },
+                {
+                  value: "hitl-webmcp",
+                  label: isZh ? "HITL 与 WebMCP" : "HITL & WebMCP",
+                },
+                {
+                  value: "ecosystem",
+                  label: isZh ? "OpenUI · AG-UI · A2UI · 渠道" : "OpenUI · AG-UI · A2UI · Channels",
+                },
+              ]}
+            />
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <ToneBadge tone="ai">{activeGenUiPanel.badge}</ToneBadge>
+            <a
+              href="/r/tone/guides/genui.md"
+              target="_blank"
+              rel="noreferrer"
+              className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            >
+              <span>/r/tone/guides/genui.md</span>
+            </a>
+          </div>
+
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+            {activeGenUiPanel.items.map((item) => (
+              <div
+                key={item.title}
+                className="flex min-w-0 flex-col justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]"
+              >
+                <div className="space-y-1.5">
+                  <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                    {item.title}
+                  </div>
+                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                    {item.detail}
+                  </p>
+                </div>
+                <code className="block truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+                  {item.spec}
+                </code>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-4 py-3 shadow-[var(--tone-shadow-xs)]">
+            <code className="tone-no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[13px] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:whitespace-nowrap">
+              {activeGenUiPanel.contractCmd}
+            </code>
+            <ToneCopyButton
+              value={activeGenUiPanel.contractCmd}
+              size="xs"
+              variant="secondary"
+              locale={locale}
+              label={isZh ? "复制命令" : "Copy"}
+              copiedLabel={isZh ? "已复制" : "Copied"}
+            />
+          </div>
         </div>
       </SystemStageFrame>
 

@@ -5,6 +5,8 @@ export * from "./clusters.ts";
 export * from "./codemod.ts";
 export * from "./dtcg.ts";
 export * from "./exporters.ts";
+export * from "./hosts.ts";
+export * from "./locales.ts";
 export * from "./pack.ts";
 export * from "./squircle.ts";
 export * from "./theme-engine.ts";

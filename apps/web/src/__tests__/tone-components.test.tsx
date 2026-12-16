@@ -2982,9 +2982,11 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(tokensCss).toContain('font-family: "Tone CJK Punct"');
     expect(tokensCss).toContain("unicode-range: U+2014, U+2018-2019, U+201C-201D, U+2026;");
     expect(tokensCss).toMatch(
-      /:root:lang\(zh\),\s*\[lang\^="zh"\]\s*\{[\s\S]*?"Tone CJK Punct Web",\s*"Tone CJK Punct"/
+      /:root:lang\(zh\),\s*\[lang\^="zh"(?:\s+i)?\]\s*\{[\s\S]*?"Tone CJK Punct Web",\s*"Tone CJK Punct"/
     );
-    expect(tokensCss).toMatch(/\[lang\^="en"\]\s*\{[\s\S]*?"Tone CJK Sans",\s*"Tone Sans"/);
+    expect(tokensCss).toMatch(
+      /\[lang\^="en"(?:\s+i)?\]\s*\{[\s\S]*?"Tone CJK Sans",\s*"Tone Sans"/
+    );
 
     // 3. Same-origin self-hosted @font-face in globals.css excludes CJK ranges and bridges Tailwind to --tone-font-*
     expect(globalsCss).toContain('src: url("/fonts/latin/inter-variable.woff2") format("woff2");');

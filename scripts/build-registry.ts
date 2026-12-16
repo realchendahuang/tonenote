@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import ts from "typescript";
 import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
 import { TONE_AUDIT_RULES_CATALOG } from "../packages/core/src/audit.ts";
@@ -12,8 +12,11 @@ import {
   buildShadcnCssVariables,
   buildTailwindV4ThemeCss,
   buildToneTailwindBridgeCss,
+  exportArkUI,
   exportCompose,
+  exportFlutter,
   exportMiniProgram,
+  exportReactNative,
   exportSwiftUI,
   extractBrandTokens,
   renderDesignMd,
@@ -28,6 +31,8 @@ import {
   type ToneNoteGalleryIndex,
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
+import { isDirectExecution, writeTextIfChanged } from "./_shared/fs.ts";
+import { escapeMdCell } from "./_shared/markdown.ts";
 import {
   buildFrameworkAgnosticCore,
   frameworkCoreOutputsComplete,
@@ -100,7 +105,14 @@ const TONE_REGISTRY_FILES = [
   "slug-index.json",
   "llms.txt",
 ] as const;
-const TONE_NATIVE_FILES = ["ToneTokens.swift", "ToneTheme.kt", "tone.wxss"] as const;
+const TONE_NATIVE_FILES = [
+  "ToneTokens.swift",
+  "ToneTheme.kt",
+  "tone.wxss",
+  "ToneTokens.dart",
+  "ToneTokens.rn.ts",
+  "ToneTokens.ets",
+] as const;
 const STALE_PACK_FILES = ["brand.json", "bundle-cjk.zip"] as const;
 
 interface SystemDirRef {
@@ -183,14 +195,6 @@ function resolveArchitectureLayer(
 function resolveThemeCluster(manifest: SystemManifest): ThemeClusterId | undefined {
   if (manifest.kind !== "theme") return undefined;
   return manifest.cluster ?? getThemeCluster(manifest.slug);
-}
-
-function writeTextIfChanged(filePath: string, content: string): void {
-  mkdirSync(dirname(filePath), { recursive: true });
-  if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {
-    return;
-  }
-  writeFileSync(filePath, content, "utf-8");
 }
 
 function syncToneAssembledEntrypoints(): void {
@@ -282,7 +286,10 @@ function collectSourceFilesRecursive(dir: string, skipDirNames: ReadonlySet<stri
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectSourceFilesRecursive(full, skipDirNames));
-    } else if (entry.isFile() && /\.(?:tsx?|mts|cts|css|vue|html)$/.test(entry.name)) {
+    } else if (
+      entry.isFile() &&
+      /\.(?:tsx?|mts|cts|mjs|cjs|js|css|vue|html|json|md)$/.test(entry.name)
+    ) {
       results.push(full);
     }
   }
@@ -298,9 +305,12 @@ function computeGeneratorHash(): string {
     join(ROOT, "scripts/build-progressive-docs.ts"),
     join(ROOT, "scripts/build-static-site-assets.ts"),
     join(ROOT, "scripts/site-meta.ts"),
+    join(ROOT, "scripts/sync-fonts.ts"),
+    ...collectSourceFilesRecursive(join(ROOT, "scripts/_shared"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(ROOT, "scripts/skill-cli"), new Set(["__tests__"])),
     ...collectSourceFilesRecursive(join(ROOT, "scripts/motion-audit-core"), new Set(["__tests__"])),
     join(ROOT, "scripts/tone-bundler.ts"),
+    ...collectSourceFilesRecursive(join(ROOT, "docs/comparisons"), new Set()),
     join(ROOT, "apps/web/src/components/docs/catalog-index.ts"),
     ...collectSourceFilesRecursive(join(ROOT, "apps/web/src/components/docs/catalog"), new Set()),
     ...collectSourceFilesRecursive(
@@ -415,10 +425,12 @@ function toneRegistryOutputsComplete(): boolean {
   }
   for (const libFile of [
     "utils.json",
+    "runtime.json",
     "portal.json",
     "format.json",
     "motion.json",
     "visual-viewport.json",
+    "slug-index.json",
   ]) {
     if (!existsSync(join(toneRegDir, libFile))) return false;
   }
@@ -434,17 +446,20 @@ function toneRegistryOutputsComplete(): boolean {
   }
   let manifestSlugs: string[] = listToneUiComponentNames(TONE_MODULES_DIR);
   const manifestPath = join(toneRegDir, "manifest.json");
-  if (existsSync(manifestPath)) {
-    try {
-      const parsed = JSON.parse(readFileSync(manifestPath, "utf-8")) as {
-        items?: Record<string, unknown>;
-      };
-      if (parsed.items && typeof parsed.items === "object") {
-        manifestSlugs = Object.keys(parsed.items);
+  if (!existsSync(manifestPath)) return false;
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, "utf-8")) as {
+      items?: Record<string, unknown>;
+    };
+    if (parsed.items && typeof parsed.items === "object") {
+      manifestSlugs = Object.keys(parsed.items);
+      for (const slug of manifestSlugs) {
+        if (!existsSync(join(toneRegDir, `${slug}.json`))) return false;
+        if (!existsSync(join(toneDocsDir, `${slug}.md`))) return false;
       }
-    } catch {
-      return false;
     }
+  } catch {
+    return false;
   }
   if (!progressiveDocsOutputsComplete(toneRegDir, manifestSlugs)) return false;
   return true;
@@ -470,6 +485,7 @@ function outputsComplete(loadedSystems: LoadedSystemPack[]): boolean {
         canonicalOrigin: CANONICAL_ORIGIN,
       }) ||
       !staticSiteAssetsComplete({
+        rootDir: ROOT,
         publicDir: PUBLIC_DIR,
         publicPacksDir: PUBLIC_PACKS_DIR,
         publicRegistryDir: PUBLIC_REGISTRY_DIR,
@@ -1492,10 +1508,6 @@ function resolveGitHubRepoRelPath(itemName: string, overrideRepoPath?: string): 
   return "registry/systems/brands/tone/primitives.tsx";
 }
 
-function escapeMdCell(raw: string): string {
-  return raw.replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
-}
-
 function buildComponentDocMarkdown(
   item: ToneDocItemInput & { repoPath?: string },
   matchedSpecs: ParsedComponentSpec[],
@@ -1736,7 +1748,15 @@ function buildToneShadcnRegistry(
   loaded: LoadedSystemPack,
   contentHash: string,
   generatedAt: string
-): void {
+): {
+  regDir: string;
+  registryIndex: {
+    $schema: string;
+    name: string;
+    homepage: string;
+    items: Array<Record<string, unknown>>;
+  };
+} {
   const { pack } = loaded;
   const regDir = join(PUBLIC_REGISTRY_DIR, "tone");
   mkdirSync(regDir, { recursive: true });
@@ -1780,9 +1800,11 @@ function buildToneShadcnRegistry(
         "secondary-foreground": extracted.light.secondaryForeground,
         muted: extracted.light.muted,
         "muted-foreground": extracted.light.mutedForeground,
-        accent: extracted.light.secondary,
-        "accent-foreground": extracted.light.foreground,
-        "brand-accent": extracted.light.accent,
+        accent: extracted.light.accent,
+        "accent-foreground": extracted.light.accentForeground,
+        "brand-accent": extracted.light.brandAccent ?? extracted.light.primary,
+        "brand-accent-foreground":
+          extracted.light.brandAccentForeground ?? extracted.light.primaryForeground,
         destructive: extracted.light.destructive,
         "destructive-foreground": extracted.light.destructiveForeground,
         border: extracted.light.border,
@@ -1803,9 +1825,11 @@ function buildToneShadcnRegistry(
         "secondary-foreground": extracted.dark.secondaryForeground,
         muted: extracted.dark.muted,
         "muted-foreground": extracted.dark.mutedForeground,
-        accent: extracted.dark.secondary,
-        "accent-foreground": extracted.dark.foreground,
-        "brand-accent": extracted.dark.accent,
+        accent: extracted.dark.accent,
+        "accent-foreground": extracted.dark.accentForeground,
+        "brand-accent": extracted.dark.brandAccent ?? extracted.dark.primary,
+        "brand-accent-foreground":
+          extracted.dark.brandAccentForeground ?? extracted.dark.primaryForeground,
         destructive: extracted.dark.destructive,
         "destructive-foreground": extracted.dark.destructiveForeground,
         border: extracted.dark.border,
@@ -2168,6 +2192,9 @@ function buildToneShadcnRegistry(
     swiftui: `${baseUrl}/native/ToneTokens.swift`,
     compose: `${baseUrl}/native/ToneTheme.kt`,
     miniprogram: `${baseUrl}/native/tone.wxss`,
+    flutter: `${baseUrl}/native/ToneTokens.dart`,
+    reactNative: `${baseUrl}/native/ToneTokens.rn.ts`,
+    arkui: `${baseUrl}/native/ToneTokens.ets`,
   };
 
   const docItemsList: Array<ToneDocItemInput & { repoPath?: string }> = [
@@ -2314,9 +2341,9 @@ function buildToneShadcnRegistry(
     );
   }
 
-  writeTextIfChanged(join(regDir, "registry.json"), `${JSON.stringify(registryIndex, null, 2)}\n`);
+  // `registry.json` is written once after `buildFrameworkAgnosticCore()` returns its `registry:lib` entries
+  // and `fonts.json` is written once by `buildStaticSiteAssets()` (zero double-writes or hidden order mutation).
   writeTextIfChanged(join(regDir, "base.json"), `${JSON.stringify(baseItem, null, 2)}\n`);
-  writeTextIfChanged(join(regDir, "fonts.json"), `${JSON.stringify(fontsItem, null, 2)}\n`);
   writeTextIfChanged(
     join(regDir, "primitives.json"),
     `${JSON.stringify(primitivesItem, null, 2)}\n`
@@ -2350,6 +2377,12 @@ function buildToneShadcnRegistry(
   );
   writeTextIfChanged(join(nativeDir, "ToneTheme.kt"), exportCompose(pack.tokensCss, nativeMeta));
   writeTextIfChanged(join(nativeDir, "tone.wxss"), exportMiniProgram(pack.tokensCss, nativeMeta));
+  writeTextIfChanged(join(nativeDir, "ToneTokens.dart"), exportFlutter(pack.tokensCss, nativeMeta));
+  writeTextIfChanged(
+    join(nativeDir, "ToneTokens.rn.ts"),
+    exportReactNative(pack.tokensCss, nativeMeta)
+  );
+  writeTextIfChanged(join(nativeDir, "ToneTokens.ets"), exportArkUI(pack.tokensCss, nativeMeta));
 
   const progressiveItems = docItemsList.map((docItem) => {
     const meta = manifestItems[docItem.name]!;
@@ -2417,6 +2450,7 @@ function buildToneShadcnRegistry(
   console.log(
     `[build-registry:tone] Progressive disclosure tree: start=${retrievalMap.levels.L0.start.bytes}B, lite=${retrievalMap.levels.L0.lite.bytes}B, api=${retrievalMap.levels.L2.apiCount} cards (max=${retrievalMap.levels.L2.apiMaxObservedBytes}B, avg=${Math.round(retrievalMap.levels.L2.apiTotalBytes / Math.max(1, retrievalMap.levels.L2.apiCount))}B)`
   );
+  return { regDir, registryIndex };
 }
 
 function writePublicPackFiles(loaded: LoadedSystemPack): void {
@@ -2631,13 +2665,28 @@ function main() {
   }
   const toneLoaded = loadedSystems.find((item) => item.pack.manifest.slug === "tone");
   if (toneLoaded) {
-    buildToneShadcnRegistry(toneLoaded, contentHash, generatedAt);
-    buildFrameworkAgnosticCore({
+    const { regDir, registryIndex } = buildToneShadcnRegistry(toneLoaded, contentHash, generatedAt);
+    const { frameworkRegistryEntries } = buildFrameworkAgnosticCore({
       rootDir: ROOT,
       publicPacksDir: PUBLIC_PACKS_DIR,
       publicRegistryDir: PUBLIC_REGISTRY_DIR,
       canonicalOrigin: CANONICAL_ORIGIN,
+      mergeIntoRegistryIndex: false,
     });
+    const frameworkLibNames = new Set(frameworkRegistryEntries.map((entry) => entry.name));
+    const mergedRegistryIndex = {
+      ...registryIndex,
+      items: [
+        ...registryIndex.items.filter(
+          (entry) => typeof entry.name !== "string" || !frameworkLibNames.has(entry.name)
+        ),
+        ...frameworkRegistryEntries,
+      ],
+    };
+    writeTextIfChanged(
+      join(regDir, "registry.json"),
+      `${JSON.stringify(mergedRegistryIndex, null, 2)}\n`
+    );
     buildStaticSiteAssets({
       rootDir: ROOT,
       publicDir: PUBLIC_DIR,
@@ -2659,4 +2708,6 @@ function main() {
   );
 }
 
-main();
+if (isDirectExecution(import.meta.url)) {
+  main();
+}

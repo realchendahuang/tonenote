@@ -219,32 +219,33 @@ export const AUDIT_STYLES_SCRIPT = String.raw`(() => {
       const activeTrans = trans.filter((t) => t.duration > 0 || t.duration === -1);
       const hasActiveAll = activeTrans.some((t) => t.prop === "all");
       const rawShort = resolveVars(s.transition || s.getPropertyValue("transition") || "");
-      const matchesPage = queryMatching(sel);
-      if (
+      const needsAllCheck =
         hasActiveAll ||
         (rawShort && /(^|[\s,])all([\s,]|$)/.test(rawShort) && !/\b0m?s\b/.test(rawShort)) ||
-        (props.includes("all") && activeTrans.length > 0)
-      ) {
-        if (matchesPage.length > 0 || !sel.startsWith(".")) {
+        (props.includes("all") && activeTrans.length > 0);
+      const layoutItems = activeTrans.filter((t) => layoutRe.test(t.prop));
+      // Defer DOM querySelectorAll until a rule actually defines transition:all or layout transitions
+      if (needsAllCheck || layoutItems.length > 0) {
+        const matchesPage = queryMatching(sel);
+        if (needsAllCheck && (matchesPage.length > 0 || !sel.startsWith("."))) {
           out.transitionAll.push(sel);
         }
-      }
-      const layoutItems = activeTrans.filter((t) => layoutRe.test(t.prop));
-      if (layoutItems.length > 0) {
-        const visibleBoxes = matchesPage
-          .map((el) => {
-            const r = el.getBoundingClientRect();
-            return { w: el.offsetWidth || r.width, h: el.offsetHeight || r.height };
-          })
-          .filter((b) => b.w > 0 && b.h > 0);
-        // Only flag stylesheets actually matched by large (> 5% viewport) visible elements on this page
-        const hasLargeVisible = visibleBoxes.some(
-          (b) => (b.w * b.h) / Math.max(1, innerWidth * innerHeight) > 0.05
-        );
-        if (hasLargeVisible) {
-          out.layoutTransitions.push(
-            sel + ": " + [...new Set(layoutItems.map((t) => t.prop))].join(", ")
+        if (layoutItems.length > 0) {
+          const visibleBoxes = matchesPage
+            .map((el) => {
+              const r = el.getBoundingClientRect();
+              return { w: el.offsetWidth || r.width, h: el.offsetHeight || r.height };
+            })
+            .filter((b) => b.w > 0 && b.h > 0);
+          // Only flag stylesheets actually matched by large (> 5% viewport) visible elements on this page
+          const hasLargeVisible = visibleBoxes.some(
+            (b) => (b.w * b.h) / Math.max(1, innerWidth * innerHeight) > 0.05
           );
+          if (hasLargeVisible) {
+            out.layoutTransitions.push(
+              sel + ": " + [...new Set(layoutItems.map((t) => t.prop))].join(", ")
+            );
+          }
         }
       }
       if (rule.cssRules) walk(rule.cssRules, inReduced);

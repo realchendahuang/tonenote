@@ -7,25 +7,34 @@ import {
   Outlet,
   redirect,
   type AnyRoute,
+  type ErrorComponentProps,
   type RouterHistory,
 } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { column } from "@/components/site/frame";
-import { getGalleryCopy } from "@/lib/i18n";
+import { getGalleryCopy, isChineseLocale } from "@/lib/i18n";
 import {
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
   getLocalizedSystemRoute,
-  isSupportedLocale,
+  getNonCanonicalLocalePrefix,
+  normalizeLocaleInput,
+  resolveLocaleFromLocation,
+  stripLocalePrefix,
 } from "@/lib/locale-url";
 import {
+  getResolvedRoutePage,
   loadAboutPage,
   loadAiPage,
+  loadComparisonsPage,
   loadComponentsPage,
   loadOverviewPage,
+  loadShowcasePage,
+  loadSkillPage,
   loadSystemPage,
+  type ResolvedRoutePageCache,
 } from "@/routes/route-loaders";
 import { GalleryProvider, useGallery } from "@/state/gallery-store";
 
@@ -34,6 +43,26 @@ const LazyComponentsPage = React.lazy(loadComponentsPage);
 const LazySystemPage = React.lazy(loadSystemPage);
 const LazyAboutPage = React.lazy(loadAboutPage);
 const LazyAiPage = React.lazy(loadAiPage);
+const LazySkillPage = React.lazy(loadSkillPage);
+const LazyShowcasePage = React.lazy(loadShowcasePage);
+const LazyComparisonsPage = React.lazy(loadComparisonsPage);
+
+/**
+ * Renders the already-preloaded page synchronously when `preloadInitialRoute()` (or hover preload)
+ * resolved the chunk ahead of mount, avoiding React 19's 1-frame `React.lazy` Suspense blank flash.
+ */
+function createSyncFirstPage<K extends keyof ResolvedRoutePageCache, P extends object>(
+  key: K,
+  LazyFallback: React.ComponentType<P>
+): React.ComponentType<P> {
+  return function SyncFirstRoutePage(props: P) {
+    const SyncComp = getResolvedRoutePage(key) as React.ComponentType<P> | undefined;
+    if (SyncComp) {
+      return <SyncComp {...props} />;
+    }
+    return <LazyFallback {...props} />;
+  };
+}
 
 export interface AppRoutePages {
   OverviewPage: React.ComponentType;
@@ -41,14 +70,20 @@ export interface AppRoutePages {
   SystemPage: React.ComponentType<{ topicSlug?: string }>;
   AboutPage: React.ComponentType;
   AiPage: React.ComponentType;
+  SkillPage: React.ComponentType;
+  ShowcasePage: React.ComponentType;
+  ComparisonsPage: React.ComponentType;
 }
 
 const DEFAULT_LAZY_PAGES: AppRoutePages = {
-  OverviewPage: LazyOverviewPage,
-  ComponentsPage: LazyComponentsPage,
-  SystemPage: LazySystemPage,
-  AboutPage: LazyAboutPage,
-  AiPage: LazyAiPage,
+  OverviewPage: createSyncFirstPage("OverviewPage", LazyOverviewPage),
+  ComponentsPage: createSyncFirstPage("ComponentsPage", LazyComponentsPage),
+  SystemPage: createSyncFirstPage("SystemPage", LazySystemPage),
+  AboutPage: createSyncFirstPage("AboutPage", LazyAboutPage),
+  AiPage: createSyncFirstPage("AiPage", LazyAiPage),
+  SkillPage: createSyncFirstPage("SkillPage", LazySkillPage),
+  ShowcasePage: createSyncFirstPage("ShowcasePage", LazyShowcasePage),
+  ComparisonsPage: createSyncFirstPage("ComparisonsPage", LazyComparisonsPage),
 };
 
 function SiteMotionRoot({ children }: { children: React.ReactNode }) {
@@ -74,10 +109,74 @@ function RouteLoadingFallback() {
   );
 }
 
+function isChunkLoadError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return /dynamically imported module|importing a module script|chunkloaderror|loading chunk|failed to fetch/i.test(
+    msg
+  );
+}
+
+function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
+  const locale: Locale =
+    typeof window !== "undefined"
+      ? resolveLocaleFromLocation(window.location.pathname, window.location.search)
+      : "en";
+  const isZh = isChineseLocale(locale);
+  const chunkError = isChunkLoadError(error);
+
+  return (
+    <main
+      role="alert"
+      className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
+    >
+      <p className="font-mono text-[length:var(--tone-text-caption)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
+        {chunkError ? "CHUNK_SYNC" : "RUNTIME_ERROR"}
+      </p>
+      <h1 className="tone-display-heading mt-3 text-[28px] leading-[1.15] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[36px]">
+        {chunkError
+          ? isZh
+            ? "页面资源已更新，请刷新重载"
+            : "Page assets updated — reload to continue"
+          : isZh
+            ? "页面渲染出现异常"
+            : "Something went wrong rendering this page"}
+      </h1>
+      <p className="mt-3 max-w-md text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+        {chunkError
+          ? isZh
+            ? "当前标签页引用的静态分包已过期或网络中断，刷新即可加载最新版本。"
+            : "A static chunk failed to load after a deploy or network drop. Reload to fetch the latest bundle."
+          : isZh
+            ? "你可以尝试重新加载当前视图，或刷新页面恢复。"
+            : "Try retrying the current view or reloading the page."}
+      </p>
+      <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window !== "undefined") {
+              window.location.reload();
+            }
+          }}
+          className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
+        >
+          {isZh ? "刷新页面" : "Reload page"}
+        </button>
+        <button
+          type="button"
+          onClick={() => reset()}
+          className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+        >
+          {isZh ? "重试视图" : "Retry view"}
+        </button>
+      </div>
+    </main>
+  );
+}
+
 function NotFoundPage() {
   const { locale } = useGallery();
   const copy = getGalleryCopy(locale);
-  const isZh = locale === "zh";
   return (
     <main
       className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
@@ -105,7 +204,7 @@ function NotFoundPage() {
           to={getLocalizedSystemRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
-          {isZh ? "设计系统" : "Design System"}
+          {copy.notFound.ctaSystem}
         </Link>
       </div>
     </main>
@@ -120,6 +219,7 @@ function asSearchParam(val: unknown): string | undefined {
 
 export interface HomeSearch {
   lang?: string;
+  [key: string]: unknown;
 }
 
 export interface SystemDetailSearch {
@@ -127,16 +227,19 @@ export interface SystemDetailSearch {
   scene?: string;
   mode?: string;
   lang?: string;
+  [key: string]: unknown;
 }
 
 function validateHomeSearch(search: Record<string, unknown>): HomeSearch {
   return {
+    ...search,
     lang: asSearchParam(search.lang),
   };
 }
 
 function validateSystemDetailSearch(search: Record<string, unknown>): SystemDetailSearch {
   return {
+    ...search,
     view: asSearchParam(search.view),
     scene: asSearchParam(search.scene),
     mode: asSearchParam(search.mode),
@@ -144,10 +247,40 @@ function validateSystemDetailSearch(search: Record<string, unknown>): SystemDeta
   };
 }
 
+function buildLocalizedRedirect(pathname: string, targetLocale: Locale, searchStr = "", hash = "") {
+  const rest = stripLocalePrefix(pathname);
+  const to = rest === "/" ? `/${targetLocale}` : `/${targetLocale}${rest}`;
+  const search: Record<string, string> = {};
+  if (searchStr) {
+    const params = new URLSearchParams(searchStr);
+    params.delete("lang");
+    for (const [k, v] of params.entries()) {
+      search[k] = v;
+    }
+  }
+  const cleanHash = hash ? hash.replace(/^#/, "") : undefined;
+  return redirect({
+    to,
+    search,
+    hash: cleanHash,
+    replace: true,
+  });
+}
+
+function redirectLegacyLang(
+  location: { pathname: string; searchStr: string; hash: string },
+  rawLang: string | undefined
+): void {
+  const targetLang = normalizeLocaleInput(rawLang);
+  if (targetLang) {
+    throw buildLocalizedRedirect(location.pathname, targetLang, location.searchStr, location.hash);
+  }
+}
+
 /**
- * Generates the complete route branch (bare default, /zh, or /en).
+ * Generates the complete route branch (bare default, /zh, /en, ...).
  * `<AppShell>` lives once at `rootRoute` so `<HeaderDock>` and `<HeaderLangSwitch>`
- * stay mounted across `/`, `/en/*`, and `/zh/*`, enabling unbroken shared-element
+ * stay mounted across all locale branches, enabling unbroken shared-element
  * spring animations on every navigation and language switch.
  */
 function createStorefrontBranch<TParent extends AnyRoute>(
@@ -156,19 +289,23 @@ function createStorefrontBranch<TParent extends AnyRoute>(
   fixedLang?: Locale
 ) {
   const defaultTargetLang: Locale = fixedLang ?? "en";
-  const { OverviewPage, ComponentsPage, SystemPage, AboutPage, AiPage } = pages;
+  const {
+    OverviewPage,
+    ComponentsPage,
+    SystemPage,
+    AboutPage,
+    AiPage,
+    SkillPage,
+    ShowcasePage,
+    ComparisonsPage,
+  } = pages;
 
   const indexRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => <OverviewPage />,
   });
@@ -177,13 +314,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/components",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/components`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => <ComponentsPage />,
   });
@@ -192,13 +324,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/components/$name",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ params, search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/components/${params.name}`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => {
       const { name } = componentDetailRoute.useParams() as { name: string };
@@ -210,13 +337,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/system",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/system`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => <SystemPage />,
   });
@@ -225,13 +347,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/system/$topic",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ params, search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/system/${params.topic}`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => {
       const { topic } = systemTopicRoute.useParams() as { topic: string };
@@ -243,13 +360,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/about",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/about`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => <AboutPage />,
   });
@@ -258,28 +370,57 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/ai",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      if (isSupportedLocale(search.lang)) {
-        throw redirect({
-          href: `/${search.lang}/ai`,
-          replace: true,
-        });
-      }
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
     },
     component: () => <AiPage />,
   });
+
+  const skillRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/skill",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
+    },
+    component: () => <SkillPage />,
+  });
+
+  const showcaseRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/showcase",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
+    },
+    component: () => <ShowcasePage />,
+  });
+
+  const comparisonsRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/comparisons",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
+    },
+    component: () => <ComparisonsPage />,
+  });
+
+  const redirectLegacyToSystem = (
+    location: { searchStr: string; hash: string },
+    rawLang: string | undefined
+  ) => {
+    const targetLang = normalizeLocaleInput(rawLang) ?? defaultTargetLang;
+    throw buildLocalizedRedirect("/system", targetLang, location.searchStr, location.hash);
+  };
 
   // Legacy multi-brand gallery routes redirect to localized /system (aligned with Worker 301)
   const brandsIndexRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/brands",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        href: `/${targetLang}/system`,
-        replace: true,
-      });
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyToSystem(location, search.lang);
     },
   });
 
@@ -287,12 +428,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/themes",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        href: `/${targetLang}/system`,
-        replace: true,
-      });
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyToSystem(location, search.lang);
     },
   });
 
@@ -300,12 +437,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/brands/$slug",
     validateSearch: validateSystemDetailSearch,
-    beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        href: `/${targetLang}/system`,
-        replace: true,
-      });
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyToSystem(location, search.lang);
     },
   });
 
@@ -313,12 +446,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/themes/$slug",
     validateSearch: validateSystemDetailSearch,
-    beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        href: `/${targetLang}/system`,
-        replace: true,
-      });
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyToSystem(location, search.lang);
     },
   });
 
@@ -326,12 +455,8 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     getParentRoute: () => parentRoute,
     path: "/themes/$slug/preview/$scene",
     validateSearch: validateHomeSearch,
-    beforeLoad: ({ search }) => {
-      const targetLang = isSupportedLocale(search.lang) ? search.lang : defaultTargetLang;
-      throw redirect({
-        href: `/${targetLang}/system`,
-        replace: true,
-      });
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyToSystem(location, search.lang);
     },
   });
 
@@ -343,6 +468,9 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     systemTopicRoute,
     aboutRoute,
     aiRoute,
+    skillRoute,
+    showcaseRoute,
+    comparisonsRoute,
     brandsIndexRoute,
     themesIndexRoute,
     brandDetailRoute,
@@ -353,6 +481,17 @@ function createStorefrontBranch<TParent extends AnyRoute>(
 
 function buildRouteTree(pages: AppRoutePages) {
   const root = createRootRoute({
+    beforeLoad: ({ location }) => {
+      const nonCanonical = getNonCanonicalLocalePrefix(location.pathname);
+      if (nonCanonical) {
+        throw buildLocalizedRedirect(
+          location.pathname,
+          nonCanonical.canonical,
+          location.searchStr,
+          location.hash
+        );
+      }
+    },
     component: () => (
       <SiteMotionRoot>
         <GalleryProvider>
@@ -364,6 +503,7 @@ function buildRouteTree(pages: AppRoutePages) {
         </GalleryProvider>
       </SiteMotionRoot>
     ),
+    errorComponent: RouteErrorFallback,
     notFoundComponent: NotFoundPage,
   });
 
@@ -379,18 +519,80 @@ function buildRouteTree(pages: AppRoutePages) {
     component: () => <Outlet />,
   });
 
+  const jaLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/ja",
+    component: () => <Outlet />,
+  });
+
+  const zhTwLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/zh-tw",
+    component: () => <Outlet />,
+  });
+
+  const koLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/ko",
+    component: () => <Outlet />,
+  });
+
+  const frLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/fr",
+    component: () => <Outlet />,
+  });
+
+  const deLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/de",
+    component: () => <Outlet />,
+  });
+
+  const esLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/es",
+    component: () => <Outlet />,
+  });
+
+  const ptLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/pt",
+    component: () => <Outlet />,
+  });
+
+  const arLocaleRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/ar",
+    component: () => <Outlet />,
+  });
+
   return root.addChildren([
     ...createStorefrontBranch(root, pages),
     zhLocaleRoute.addChildren(createStorefrontBranch(zhLocaleRoute, pages, "zh")),
     enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, pages, "en")),
+    jaLocaleRoute.addChildren(createStorefrontBranch(jaLocaleRoute, pages, "ja")),
+    zhTwLocaleRoute.addChildren(createStorefrontBranch(zhTwLocaleRoute, pages, "zh-tw")),
+    koLocaleRoute.addChildren(createStorefrontBranch(koLocaleRoute, pages, "ko")),
+    frLocaleRoute.addChildren(createStorefrontBranch(frLocaleRoute, pages, "fr")),
+    deLocaleRoute.addChildren(createStorefrontBranch(deLocaleRoute, pages, "de")),
+    esLocaleRoute.addChildren(createStorefrontBranch(esLocaleRoute, pages, "es")),
+    ptLocaleRoute.addChildren(createStorefrontBranch(ptLocaleRoute, pages, "pt")),
+    arLocaleRoute.addChildren(createStorefrontBranch(arLocaleRoute, pages, "ar")),
   ]);
 }
 
-export function createAppRouter(options?: { history?: RouterHistory; eagerPages?: AppRoutePages }) {
+export function createAppRouter(options?: {
+  history?: RouterHistory;
+  eagerPages?: AppRoutePages;
+  isServer?: boolean;
+}) {
   const tree = buildRouteTree(options?.eagerPages ?? DEFAULT_LAZY_PAGES);
   return createRouter({
     routeTree: tree,
     history: options?.history,
+    isServer: options?.isServer,
+    defaultErrorComponent: RouteErrorFallback,
     defaultNotFoundComponent: NotFoundPage,
     defaultViewTransition: false,
   });
@@ -405,9 +607,3 @@ export function createAppRouter(options?: { history?: RouterHistory; eagerPages?
  *   while section content resolves cleanly without layout jumping.
  */
 export const router = createAppRouter();
-
-declare module "@tanstack/react-router" {
-  interface Register {
-    router: typeof router;
-  }
-}

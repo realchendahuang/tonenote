@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import type {
   ToneActionHandler,
   ToneApprovalHandler,
@@ -10,7 +9,8 @@ import type {
   ToneStateChange,
   ToneStreamFormat,
   ToneValidationViolation,
-} from "../../../json-render/src/core/index.ts";
+} from "@tone-ui/json-render/core";
+import { computed, watch } from "vue";
 import { defaultToneVueRegistry, type ToneVueRegistry } from "./registry.ts";
 import ToneSpecNode from "./ToneSpecNode.vue";
 import { useToneSpecRuntime, type UseToneSpecRuntimeResult } from "./useToneSpecRuntime.ts";
@@ -63,6 +63,27 @@ const ownedRuntime = props.runtime
       onValidationError: props.onValidationError,
       eventBus: props.eventBus,
     });
+
+if (ownedRuntime) {
+  watch(
+    () => [
+      props.actionHandlers,
+      props.onStateChange,
+      props.onApprovalRequired,
+      props.allowDestructiveWithoutApproval,
+      props.onValidationError,
+    ],
+    () => {
+      ownedRuntime.runtime.updateOptions({
+        actionHandlers: props.actionHandlers,
+        onStateChange: props.onStateChange,
+        onApprovalRequired: props.onApprovalRequired,
+        allowDestructiveWithoutApproval: props.allowDestructiveWithoutApproval,
+        onValidationError: props.onValidationError,
+      });
+    }
+  );
+}
 
 const activeRuntime = computed<UseToneSpecRuntimeResult>(() => props.runtime ?? ownedRuntime!);
 const activeRegistry = computed<ToneVueRegistry>(() => props.registry ?? defaultToneVueRegistry);

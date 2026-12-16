@@ -1,8 +1,8 @@
 "use client";
-
 import { AlertCircle, AlertTriangle, CheckCircle2, Cpu, Info, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
@@ -17,7 +17,7 @@ export interface ToneAlertProps extends React.HTMLAttributes<HTMLDivElement> {
   action?: React.ReactNode;
   dismissible?: boolean;
   onDismiss?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
 }
 
 const ALERT_TONE_MAP: Record<

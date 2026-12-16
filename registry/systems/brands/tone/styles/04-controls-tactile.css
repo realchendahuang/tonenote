@@ -6,7 +6,7 @@
  * Zero-Reflow 60/120fps Component Micro-Interactions & Motion Primitives
  * ========================================================================== */
 
-/* 1. Asymmetric Tactile Button Press (90ms Zero-Lag Press-In / 200ms Short-Window Rebound) & Card Hover */
+/* 1. Asymmetric Tactile Button Press (90ms Zero-Lag Press-In / 230ms Short-Window Rebound) & Card Hover */
 .tone-press,
 .tone-pressable {
   transition:
@@ -121,10 +121,8 @@
     box-shadow var(--tone-dur-control) var(--tone-ease-out);
 }
 
-.dark .tone-switch-thumb,
-[data-theme="dark"] .tone-switch-thumb,
-[data-tn-mode="dark"] .tone-switch-thumb,
-[data-tone-mode="dark"] .tone-switch-thumb {
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-switch-thumb {
   background-color: var(--tone-neutral-50);
   box-shadow:
     0 1.5px 4px rgba(0, 0, 0, 0.5),
@@ -214,7 +212,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tone-slider-thumb:hover {
+  .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]) {
     border-color: rgba(26, 26, 23, 0.24);
     box-shadow:
       0 2px 6px rgba(26, 26, 23, 0.2),
@@ -223,10 +221,8 @@
   }
 }
 
-.dark .tone-slider-thumb,
-[data-theme="dark"] .tone-slider-thumb,
-[data-tn-mode="dark"] .tone-slider-thumb,
-[data-tone-mode="dark"] .tone-slider-thumb {
+:where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+  .tone-slider-thumb {
   background-color: var(--tone-neutral-50);
   border-color: rgba(255, 255, 255, 0.24);
   box-shadow:
@@ -236,10 +232,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .dark .tone-slider-thumb:hover,
-  [data-theme="dark"] .tone-slider-thumb:hover,
-  [data-tn-mode="dark"] .tone-slider-thumb:hover,
-  [data-tone-mode="dark"] .tone-slider-thumb:hover {
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]) {
     border-color: rgba(255, 255, 255, 0.38);
     box-shadow:
       0 3px 8px rgba(0, 0, 0, 0.6),

@@ -570,9 +570,17 @@ public fun ToneAvatarView(ctx: ToneRenderContext) {
     }
     val shape = if (shapeType == "squircle") RoundedCornerShape(ToneTokens.Radius.md) else CircleShape
     val initials = name.trim().split(Regex("\\s+")).take(2).mapNotNull { it.firstOrNull()?.uppercaseChar() }.joinToString("")
-    val paletteIdx = abs(seed.hashCode()) % colors.chartPalette.size
-    val bgColor = colors.chartPalette[paletteIdx]
-    val fgColor = if (paletteIdx == 0) colors.onPrimary else colors.onInfo
+    // Polarity-paired WCAG AA (>= 4.5:1) semantic avatar surfaces (never white text on bright chart yellow/gray)
+    val avatarPairs = listOf(
+        colors.primary to colors.onPrimary,
+        colors.successSolid to colors.onSuccess,
+        colors.infoSolid to colors.onInfo,
+        colors.aiSolid to colors.onAi,
+        colors.dangerSolid to colors.onDanger,
+        colors.warningSolid to colors.onWarning,
+        colors.secondary to colors.onSecondary,
+    )
+    val (bgColor, fgColor) = avatarPairs[abs(seed.hashCode()) % avatarPairs.size]
 
     Box(modifier = Modifier.size(dim)) {
         Box(

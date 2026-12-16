@@ -1,8 +1,8 @@
+import type { ToneSpec } from "@tone-ui/json-render/core";
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
-import type { ToneSpec } from "../../../json-render/src/core/index.ts";
 import {
   createToneVueCatalog,
   createToneVueRegistry,
@@ -662,6 +662,104 @@ describe("@tone-ui/vue GenUI runtime, 37 real SFCs registry & ToneSpecRenderer",
     });
 
     expect(wrapper.text()).toContain("FAQ 1");
+    wrapper.unmount();
+  });
+
+  it("enforces real validateSpec, renders canonical chart series/stages/gauge & ApprovalCard riskLevel/scope/parameters, and watches reactive actionHandlers", async () => {
+    const catalog = createToneVueCatalog();
+    expect(
+      catalog.validateSpec({
+        root: "x",
+        elements: { x: { type: "EvilWidget", props: {} } },
+      }).ok
+    ).toBe(false);
+    expect(
+      catalog.validateSpec({
+        root: "a",
+        elements: {
+          a: { type: "Stack", props: {}, children: ["b"] },
+          b: { type: "Stack", props: {}, children: ["a"] },
+        },
+      }).ok
+    ).toBe(false);
+    expect(
+      catalog.validateSpec({
+        root: "b",
+        elements: { b: { type: "Button", props: { label: "x", onclick: "alert(1)" } } },
+      }).ok
+    ).toBe(false);
+
+    const handlerV1 = vi.fn();
+    const handlerV2 = vi.fn();
+    const wrapper = mount(ToneSpecRenderer, {
+      props: {
+        actionHandlers: { notify: handlerV1 },
+        spec: {
+          root: "root",
+          elements: {
+            root: {
+              type: "Stack",
+              props: {},
+              children: ["bar", "funnel", "gauge", "approval", "btn"],
+            },
+            bar: {
+              type: "BarChart",
+              props: {
+                labels: ["Q1", "Q2", "Q3"],
+                series: [{ id: "rev", label: "Revenue", data: [10, 25, 40] }],
+              },
+            },
+            funnel: {
+              type: "FunnelChart",
+              props: {
+                stages: [
+                  { id: "s1", label: "Visits", value: 100 },
+                  { id: "s2", label: "Signups", value: 35 },
+                ],
+              },
+            },
+            gauge: {
+              type: "RadialGauge",
+              props: { value: 75, min: 0, max: 100, label: "CPU" },
+            },
+            approval: {
+              type: "ApprovalCard",
+              props: {
+                title: "Deploy prod",
+                riskLevel: "critical",
+                scope: ["cluster/us-east-1"],
+                parameters: [{ key: "tag", value: "v1.2.0" }],
+              },
+            },
+            btn: {
+              type: "Button",
+              props: { label: "Notify" },
+              on: { press: { action: "notify", params: { title: "ping" } } },
+            },
+          },
+        } satisfies ToneSpec,
+      },
+    });
+
+    // Canonical BarChart/FunnelChart/RadialGauge render real SVG rects (never empty SVGs)
+    expect(wrapper.findAll('[data-tone-chart="BarChart"] svg rect')).toHaveLength(3);
+    expect(wrapper.findAll('[data-tone-chart="FunnelChart"] svg rect')).toHaveLength(2);
+    expect(wrapper.findAll('[data-tone-chart="RadialGauge"] svg rect')).toHaveLength(2);
+
+    // ApprovalCard reflects canonical riskLevel, scope, and parameters
+    const approvalCard = wrapper.find('[data-slot="approval-card"]');
+    expect(approvalCard.attributes("data-risk-level")).toBe("critical");
+    expect(approvalCard.text()).toContain("cluster/us-east-1");
+    expect(approvalCard.text()).toContain("v1.2.0");
+
+    // Reactive actionHandlers prop update propagates to owned runtime
+    await wrapper.find('[data-spec-key="btn"]').trigger("click");
+    expect(handlerV1).toHaveBeenCalledTimes(1);
+
+    await wrapper.setProps({ actionHandlers: { notify: handlerV2 } });
+    await wrapper.find('[data-spec-key="btn"]').trigger("click");
+    expect(handlerV2).toHaveBeenCalledTimes(1);
+
     wrapper.unmount();
   });
 });

@@ -1,5 +1,4 @@
 "use client";
-
 import { ChevronLeft, Minus, RefreshCw, Search, Square, X } from "lucide-react";
 import {
   animate,
@@ -11,6 +10,7 @@ import {
 } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
+import type { ToneLocale } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   resolveToneTransition,
@@ -73,7 +73,7 @@ export interface ToneMobileHeaderProps {
   safeTop?: boolean;
   /** Anchor this header during View Transitions via `.tone-vt-persist-header` */
   persistViewTransition?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -210,7 +210,7 @@ export interface ToneBottomTabBarProps {
   /** Anchor bottom navigation bar during View Transitions */
   persistViewTransition?: boolean;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -397,7 +397,7 @@ export interface ToneActionSheetProps {
   cancelLabel?: string;
   /** Render inside the nearest `relative` ancestor instead of portaling to `document.body`. */
   contained?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -510,7 +510,10 @@ export function ToneSwipeRow({
 }: ToneSwipeRowProps) {
   const rowId = React.useId();
   const motionMode = useToneMotionMode();
-  const swipeSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
+  const swipeSpringTx = React.useMemo(
+    () => resolveToneTransition(TONE_SPRING_SNAPPY, motionMode),
+    [motionMode]
+  );
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const rowRef = React.useRef<HTMLDivElement | null>(null);
   const thresholdHapticRef = React.useRef(false);
@@ -547,9 +550,14 @@ export function ToneSwipeRow({
     [disabled, rightWidth, leftWidth, rowId, setOpenedSide]
   );
 
+  const openedSideRef = React.useRef(openedSide);
+  openedSideRef.current = openedSide;
+
   React.useEffect(() => {
     const onSiblingOpen: ToneSwipeRowListener = (openedRowId) => {
-      if (openedRowId !== rowId) setOpenedSide(null);
+      if (openedRowId !== rowId && openedSideRef.current !== null) {
+        setOpenedSide(null);
+      }
     };
     toneSwipeRowBus.add(onSiblingOpen);
     return () => {
@@ -822,7 +830,7 @@ export interface TonePullRefreshProps {
   releaseLabel?: string;
   refreshingLabel?: string;
   refreshButtonLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   children: React.ReactNode;
 }
@@ -1124,7 +1132,7 @@ export interface ToneDesktopTitlebarProps {
   onMaximize?: () => void;
   onClose?: () => void;
   focused?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1315,7 +1323,7 @@ export interface ToneFloatingDockProps {
   showLabels?: boolean;
   trailingAction?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1654,7 +1662,7 @@ export function ToneFloatingDock({
                           }
                         }}
                         placeholder={resolvedSearchPlaceholder}
-                        className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+                        className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                       />
                       <button
                         type="button"

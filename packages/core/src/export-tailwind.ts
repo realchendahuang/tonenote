@@ -2,6 +2,7 @@ import { extractCssVariablesByMode } from "./dtcg.ts";
 import {
   extractBrandTokens,
   formatFontImports,
+  resolveCssVarValue,
   type CssExportOptions,
   type ExtractedBrandTokens,
   type ThemeExportMeta,
@@ -15,6 +16,15 @@ export interface TailwindV4ThemeOptions extends CssExportOptions {
    * `@theme inline` runtime bridge defines those exact utilities against live `--tone-*` vars.
    */
   omitInlineOverriddenAliases?: boolean;
+  /**
+   * Optional explicit light/dark `--tone-bg-elevated` hex overrides so `--color-brand-surface-elevated`
+   * preserves true Layer-2 elevation (`#ffffff` light / `#222220` dark) instead of collapsing into
+   * Layer-1 `popover` (`#1e1e1c` dark).
+   */
+  surfaceElevatedOverride?: {
+    light?: string;
+    dark?: string;
+  };
 }
 
 const TONE_DARK_CUSTOM_VARIANT =
@@ -53,6 +63,9 @@ export function formatTailwindV4ThemeCss(
     lines.push(fontImports.trimEnd(), "");
   }
 
+  const lightElevated = options.surfaceElevatedOverride?.light ?? light.popover;
+  const darkElevated = options.surfaceElevatedOverride?.dark ?? dark.popover;
+
   lines.push(
     TONE_DARK_CUSTOM_VARIANT,
     "",
@@ -60,7 +73,7 @@ export function formatTailwindV4ThemeCss(
     "  /* Semantic Surface, Ink & Brand Colors (Light) */",
     `  --color-brand-bg: ${light.background};`,
     `  --color-brand-surface: ${light.card};`,
-    `  --color-brand-surface-elevated: ${light.popover};`,
+    `  --color-brand-surface-elevated: ${lightElevated};`,
     `  --color-brand-surface-muted: ${light.muted};`,
     `  --color-brand-ink: ${light.foreground};`,
     `  --color-brand-ink-muted: ${light.mutedForeground};`,
@@ -187,7 +200,7 @@ export function formatTailwindV4ThemeCss(
     "  color-scheme: dark;",
     `  --color-brand-bg: ${dark.background};`,
     `  --color-brand-surface: ${dark.card};`,
-    `  --color-brand-surface-elevated: ${dark.popover};`,
+    `  --color-brand-surface-elevated: ${darkElevated};`,
     `  --color-brand-surface-muted: ${dark.muted};`,
     `  --color-brand-ink: ${dark.foreground};`,
     `  --color-brand-ink-muted: ${dark.mutedForeground};`,
@@ -453,7 +466,9 @@ const TONE_TAILWIND_GRAVITY_SEMANTIC_COLORS: ReadonlyArray<
   ["--color-muted-foreground", "--tone-ink-muted", "--color-brand-ink-muted"],
   ["--color-accent", "--tone-secondary", "--color-brand-accent"],
   ["--color-accent-foreground", "--tone-ink", "--color-brand-accent-fg"],
-  ["--color-brand-accent-foreground", "--tone-ink-on-accent", "--color-brand-accent-fg"],
+  // `--color-brand-accent` in `@theme` is the soft neutral accent surface (`#f3f3f2` light / `#222220` dark),
+  // so its foreground must pair with `--tone-ink` rather than inverting `--tone-ink-on-accent` (1.09:1).
+  ["--color-brand-accent-foreground", "--tone-ink", "--color-brand-accent-fg"],
   ["--color-destructive", "--tone-danger-solid", "--color-brand-danger"],
   ["--color-destructive-foreground", "--tone-ink-on-danger", "--color-brand-danger-fg"],
   ["--color-border", "--tone-border", "--color-brand-border"],
@@ -679,9 +694,31 @@ export function buildTailwindV4ThemeCss(
 ): string {
   const tokens = extractBrandTokens(pack, options);
   const toneInlineBlock = buildToneTailwindInlineBlock(pack.tokensCss);
+  const { light: lightVars, dark: darkVars } = extractCssVariablesByMode(pack.tokensCss);
+  const mergedDarkVars = new Map(lightVars);
+  for (const [k, v] of darkVars) mergedDarkVars.set(k, v);
+  const rawLightElevated = lightVars.get("--tone-bg-elevated");
+  const rawDarkElevated = mergedDarkVars.get("--tone-bg-elevated");
+  const resolvedLightElevated = rawLightElevated
+    ? resolveCssVarValue(rawLightElevated, lightVars)
+    : undefined;
+  const resolvedDarkElevated = rawDarkElevated
+    ? resolveCssVarValue(rawDarkElevated, mergedDarkVars)
+    : undefined;
+  const surfaceElevatedOverride = {
+    light:
+      resolvedLightElevated && !resolvedLightElevated.includes("var(")
+        ? resolvedLightElevated
+        : undefined,
+    dark:
+      resolvedDarkElevated && !resolvedDarkElevated.includes("var(")
+        ? resolvedDarkElevated
+        : undefined,
+  };
   const baseCss = formatTailwindV4ThemeCss(pack.manifest, tokens, {
     ...options,
     omitInlineOverriddenAliases: Boolean(toneInlineBlock),
+    surfaceElevatedOverride,
   });
   if (!toneInlineBlock) {
     return baseCss;

@@ -5,7 +5,7 @@ import type {
 } from "./primitive.ts";
 import { createToneId } from "./store.ts";
 
-export type ToneAgentFramework = "react" | "vue" | "vanilla" | "headless";
+export type ToneAgentFramework = "react" | "vue" | "solid" | "vanilla" | "headless";
 export type ToneAgentActionSource = "agent" | "user";
 
 export interface ToneAgentAttachOptions {
@@ -111,6 +111,7 @@ export interface ToneAgentActResult {
 }
 
 export interface ToneAgentAuditEntry {
+  id: string;
   timestamp: string;
   source: ToneAgentActionSource;
   ref: string;
@@ -330,7 +331,10 @@ export function syncToWebMCP(
             properties: {
               ref: { type: "string" },
               primitive: { type: "string" },
-              framework: { type: "string", enum: ["react", "vue", "vanilla", "headless"] },
+              framework: {
+                type: "string",
+                enum: ["react", "vue", "solid", "vanilla", "headless"],
+              },
               status: { type: "string" },
               labelIncludes: { type: "string" },
               optionIncludes: { type: "string" },
@@ -348,7 +352,13 @@ export function syncToWebMCP(
         const refToken = sanitizeToolToken(node.ref);
         for (const action of node.actions) {
           const actionToken = sanitizeToolToken(action.name);
-          const toolName = `${prefix}_${refToken}_${actionToken}`;
+          const baseToolName = `${prefix}_${refToken}_${actionToken}`;
+          let toolName = baseToolName;
+          let collisionIdx = 2;
+          while (desired.has(toolName)) {
+            toolName = `${baseToolName}_${collisionIdx}`;
+            collisionIdx += 1;
+          }
           const signature = `${node.id}:${node.label}:${action.name}:${action.risk}:${action.description}`;
           desired.set(toolName, {
             signature,
@@ -357,7 +367,7 @@ export function syncToWebMCP(
               description: `[${node.label} (${node.framework})] ${action.description}`,
               inputSchema: action.inputSchema ?? { type: "object", properties: {} },
               annotations: {
-                readOnlyHint: false,
+                readOnlyHint: action.risk === "safe",
                 destructiveHint: action.risk === "destructive",
               },
               execute: (args) =>
@@ -428,6 +438,34 @@ export function syncToWebMCP(
  * or headless), exposing `snapshot()`, `query()`, `act({ steps, source })`, approval gating,
  * audit logging, and live `syncToWebMCP(modelContext)` registration.
  */
+const FORBIDDEN_AGENT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const MAX_AUDIT_LOG_ENTRIES = 500;
+const MAX_PENDING_APPROVALS = 200;
+
+function sanitizeAgentArgs(
+  raw: Record<string, unknown> | undefined,
+  depth = 0
+): Record<string, unknown> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || depth > 16) {
+    return {};
+  }
+  const clean: Record<string, unknown> = {};
+  for (const key of Object.keys(raw)) {
+    if (FORBIDDEN_AGENT_KEYS.has(key)) continue;
+    const val = raw[key];
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      const proto = Object.getPrototypeOf(val) as unknown;
+      clean[key] =
+        proto === Object.prototype || proto === null
+          ? sanitizeAgentArgs(val as Record<string, unknown>, depth + 1)
+          : val;
+    } else {
+      clean[key] = val;
+    }
+  }
+  return clean;
+}
+
 export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
   const entries = new Map<string, AttachedEntry>();
   const pendingApprovals = new Map<string, StoredPendingApproval>();
@@ -453,6 +491,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     reason?: string
   ): void {
     auditLog.push({
+      id: createToneId("audit"),
       timestamp: new Date().toISOString(),
       source,
       ref,
@@ -460,6 +499,9 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
       status,
       reason,
     });
+    if (auditLog.length > MAX_AUDIT_LOG_ENTRIES) {
+      auditLog.splice(0, auditLog.length - MAX_AUDIT_LOG_ENTRIES);
+    }
   }
 
   function attach(
@@ -541,7 +583,10 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     source: ToneAgentActionSource
   ): ToneAgentStepResult {
     const descriptor = entry.instance.getAgentDescriptor();
-    const handler = descriptor?.actions[step.action];
+    const handler =
+      descriptor && Object.hasOwn(descriptor.actions, step.action)
+        ? descriptor.actions[step.action]
+        : undefined;
     if (!handler) {
       const error = `Unknown action "${step.action}" on ref "${step.ref}".`;
       recordAudit(source, step.ref, step.action, "error", error);
@@ -550,7 +595,8 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     }
 
     try {
-      const output = handler.execute(step.args ?? {}, { source });
+      const safeArgs = sanitizeAgentArgs(step.args);
+      const output = handler.execute(safeArgs, { source });
       recordAudit(source, step.ref, step.action, "executed");
       emitChange();
       return {
@@ -611,7 +657,10 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
       }
 
       const descriptor = entry.instance.getAgentDescriptor();
-      const handler = descriptor?.actions[step.action];
+      const handler =
+        descriptor && Object.hasOwn(descriptor.actions, step.action)
+          ? descriptor.actions[step.action]
+          : undefined;
       if (!handler) {
         const error = `Unknown action "${step.action}" on ref "${step.ref}".`;
         recordAudit(source, step.ref, step.action, "error", error);
@@ -638,19 +687,28 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
 
       if (decision.decision === "require_approval") {
         const approvalId = createToneId("approval");
+        const safeArgs = sanitizeAgentArgs(step.args);
         const approval: ToneAgentPendingApproval = {
           approvalId,
           ref: step.ref,
           primitive: entry.instance.name,
           label: entry.labelOverride ?? descriptor?.label ?? entry.instance.name,
           action: step.action,
-          args: { ...step.args },
+          args: safeArgs,
           risk: handler.risk,
           reason:
             decision.reason ?? `Action "${step.action}" on "${step.ref}" requires human approval.`,
           status: "pending",
         };
-        pendingApprovals.set(approvalId, { record: approval, step, source });
+        if (pendingApprovals.size >= MAX_PENDING_APPROVALS) {
+          const oldestKey = pendingApprovals.keys().next().value;
+          if (oldestKey !== undefined) pendingApprovals.delete(oldestKey);
+        }
+        pendingApprovals.set(approvalId, {
+          record: approval,
+          step: { ...step, args: safeArgs },
+          source,
+        });
         recordAudit(source, step.ref, step.action, "awaiting_approval", approval.reason);
         results.push({
           ref: step.ref,
@@ -700,6 +758,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     }
 
     stored.record.status = "approved";
+    pendingApprovals.delete(approvalId);
     recordAudit(stored.source, stored.step.ref, stored.step.action, "approved");
     return executeDirect(entry, stored.step, stored.source);
   }
@@ -708,6 +767,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
     const stored = pendingApprovals.get(approvalId);
     if (!stored || stored.record.status !== "pending") return null;
     stored.record.status = "rejected";
+    pendingApprovals.delete(approvalId);
     recordAudit(stored.source, stored.step.ref, stored.step.action, "rejected");
     emitChange();
     return stored.record;

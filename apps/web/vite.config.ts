@@ -75,11 +75,6 @@ export default defineConfig(({ isSsrBuild }) => ({
                   test: /node_modules\/(?:@tiptap|prosemirror)/,
                   priority: 24,
                 },
-                {
-                  name: "gallery-index",
-                  test: /packages\/core\/src\/generated\/gallery-index/,
-                  priority: 20,
-                },
               ],
             },
           },

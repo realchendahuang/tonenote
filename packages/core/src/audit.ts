@@ -184,6 +184,254 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
   },
 ] as const;
 
+export interface RuntimeAuditRuleCatalogEntry {
+  readonly id: string;
+  readonly layer: "visual" | "motion";
+  readonly severity: "error" | "warn";
+  readonly pattern: string;
+  readonly summary: string;
+}
+
+/**
+ * Layer 2 — 16 Real-Browser Runtime Visual DOM/CSS Guards (`TONE-VIS-*`).
+ * Mirrors `TONE_INSPECTOR_RULE_IDS` in `packages/vanilla/src/inspector.ts` 1:1.
+ */
+export const TONE_VISUAL_AUDIT_RULES_CATALOG: readonly RuntimeAuditRuleCatalogEntry[] = [
+  {
+    id: "TONE-VIS-TOKENS",
+    layer: "visual",
+    severity: "error",
+    pattern: "missing-root-tokens",
+    summary:
+      "Require :root to resolve --tone-bg, --tone-bg-surface, and --tone-ink semantic variables",
+  },
+  {
+    id: "TONE-VIS-FONT",
+    layer: "visual",
+    severity: "error",
+    pattern: "computed-banned-font",
+    summary: "Reject computed serif, Songti, Arial, or Cal Sans UI font stacks",
+  },
+  {
+    id: "TONE-VIS-CONTRAST",
+    layer: "visual",
+    severity: "error",
+    pattern: "hit-stack-wcag-contrast",
+    summary:
+      "Enforce real WCAG 2.1 AA contrast (4.5:1 normal / 3.0:1 large) via Range + elementsFromPoint hit-stack backdrop, oklch() parsing, and ::placeholder checks",
+  },
+  {
+    id: "TONE-VIS-TYPOGRAPHY",
+    layer: "visual",
+    severity: "error",
+    pattern: "computed-typography-floor",
+    summary:
+      "Enforce computed >= 12px floor, 400/500/600 weights only, and zero micro ALL-CAPS eyebrows (exempting zero-size & scaled-down elements)",
+  },
+  {
+    id: "TONE-VIS-NESTED-CARD",
+    layer: "visual",
+    severity: "error",
+    pattern: "nested-bordered-surfaces",
+    summary:
+      "Detect nested visible bordered/shadowed cards (exempting single-side inset seams & Dark --tone-specular-top) and excessive unframed card walls",
+  },
+  {
+    id: "TONE-VIS-RAW-CONTROL",
+    layer: "visual",
+    severity: "warn",
+    pattern: "unmigrated-native-control",
+    summary: "Detect native unstyled form controls that bypass Tone UI tokens or .tone-app floor",
+  },
+  {
+    id: "TONE-VIS-OVERFLOW",
+    layer: "visual",
+    severity: "error",
+    pattern: "horizontal-viewport-overflow",
+    summary:
+      "Reject horizontal page overflow (> viewportWidth + 2px) and report top-3 widest offending selectors",
+  },
+  {
+    id: "TONE-VIS-DARK-ELEVATION",
+    layer: "visual",
+    severity: "error",
+    pattern: "dark-elevation-monotonicity",
+    summary:
+      "Verify Dark Mode warm-obsidian elevation rises monotonically from ground to elevated layers with zero white-card glare",
+  },
+  {
+    id: "TONE-VIS-STATUS-SLOP",
+    layer: "visual",
+    severity: "error",
+    pattern: "runtime-status-dots-and-pastel-pills",
+    summary:
+      "Catch rendered status dots, pulsing indicators, pastel colored status capsules, and repeated icon-badge circles",
+  },
+  {
+    id: "TONE-VIS-WEIGHT-BALANCE",
+    layer: "visual",
+    severity: "warn",
+    pattern: "heavy-weight-overuse",
+    summary:
+      "Flag pages where >= 35% of copy is >= 600 weight, >= 75% is >= 500 weight, or >= 3 oversized heavy display numbers compete on screen",
+  },
+  {
+    id: "TONE-VIS-STUCK",
+    layer: "visual",
+    severity: "error",
+    pattern: "stuck-opacity-or-broken-image",
+    summary:
+      "Catch above-the-fold visible content stuck at alpha < 0.05 (orphaned reveals) and broken images with naturalWidth === 0",
+  },
+  {
+    id: "TONE-VIS-MOBILE-ERGONOMICS",
+    layer: "visual",
+    severity: "error",
+    pattern: "mobile-input-zoom-and-nav-density",
+    summary:
+      "On mobile viewports (<= 480px), reject < 16px text inputs (iOS auto-zoom) and overcrowded fixed bottom navigation bars",
+  },
+  {
+    id: "TONE-VIS-DIALOG-ACTIONS",
+    layer: "visual",
+    severity: "error",
+    pattern: "clipped-dialog-submit-actions",
+    summary:
+      "Verify open form dialogs keep primary submit/footer actions visible inside the viewport and unclipped by inner scroll containers",
+  },
+  {
+    id: "TONE-VIS-TRACK-PROPORTION",
+    layer: "visual",
+    severity: "warn",
+    pattern: "chunky-slider-or-progress-track",
+    summary:
+      "Flag overly thick slider (> 6.5px) and progress/meter (> 10.5px) inner tracks that break Tone UI hairline proportion",
+  },
+  {
+    id: "TONE-VIS-TIGHT-LEADING",
+    layer: "visual",
+    severity: "warn",
+    pattern: "cramped-multiline-leading",
+    summary:
+      "Flag multiline prose with tight line-height (< 1.4 CJK or < 1.3 Latin) that degrades reading comfort",
+  },
+  {
+    id: "TONE-VIS-BILINGUAL-LEAK",
+    layer: "visual",
+    severity: "warn",
+    pattern: "untranslated-prose-leak",
+    summary:
+      "Detect untranslated English sentences leaked inside zh-CN prose outside code blocks and explicit [lang] subtrees",
+  },
+] as const;
+
+/**
+ * Layer 3 — 12 Real-Browser Runtime Motion Accident Guards (`TONE-MOT-001`..`012`).
+ * Mirrors `TONE_MOTION_RULE_IDS` in `scripts/motion-audit-core/rules.ts` 1:1.
+ */
+export const TONE_MOTION_AUDIT_RULES_CATALOG: readonly RuntimeAuditRuleCatalogEntry[] = [
+  {
+    id: "TONE-MOT-001",
+    layer: "motion",
+    severity: "error",
+    pattern: "scale-from-zero",
+    summary: "Reject scale(0) or near-zero pop-in entrances on UI panels and overlays",
+  },
+  {
+    id: "TONE-MOT-002",
+    layer: "motion",
+    severity: "error",
+    pattern: "non-uniform-scale",
+    summary:
+      "Reject aspect-distorting non-uniform scale transforms (>= 1.35x ratio) on content containers",
+  },
+  {
+    id: "TONE-MOT-003",
+    layer: "motion",
+    severity: "error",
+    pattern: "scroll-flash-replay",
+    summary:
+      "Reject scroll reveals that flash visible before hiding and replaying entrance animations",
+  },
+  {
+    id: "TONE-MOT-004",
+    layer: "motion",
+    severity: "error",
+    pattern: "reduced-motion-ignored",
+    summary:
+      "Enforce prefers-reduced-motion: reduce eliminates spatial transform/scale motion across page load, overlays, and actions",
+  },
+  {
+    id: "TONE-MOT-005",
+    layer: "motion",
+    severity: "error",
+    pattern: "overlay-missing-enter-or-exit",
+    summary:
+      "Verify dialogs, popovers, sheets, and drawers cleanly transition both entry and exit without abrupt unmount snaps",
+  },
+  {
+    id: "TONE-MOT-006",
+    layer: "motion",
+    severity: "error",
+    pattern: "overlay-rapid-toggle-stuck",
+    summary:
+      "Verify rapid open/close toggling (60ms cadence) never leaves overlays stuck visible or orphaned",
+  },
+  {
+    id: "TONE-MOT-007",
+    layer: "motion",
+    severity: "error",
+    pattern: "instant-mode-motion-leak",
+    summary:
+      'Verify data-tone-motion="instant" collapses all non-infinite UI transitions and animations to true 0ms',
+  },
+  {
+    id: "TONE-MOT-008",
+    layer: "motion",
+    severity: "warn",
+    pattern: "overlay-timer-desync",
+    summary:
+      "Flag hardcoded setTimeout unmounts that cut off CSS/WAAPI exit animations > 30ms early",
+  },
+  {
+    id: "TONE-MOT-009",
+    layer: "motion",
+    severity: "warn",
+    pattern: "runtime-transition-all-or-layout-props",
+    summary:
+      "Flag live stylesheets or animations transitioning all or layout-reflow properties (width, height, top, left, right, bottom, inset)",
+  },
+  {
+    id: "TONE-MOT-010",
+    layer: "motion",
+    severity: "warn",
+    pattern: "overlay-a11y-focus-scroll-esc-anchor",
+    summary:
+      "Verify modal focus trap/return, body scroll lock, Escape dismissal, and anchored popover positioning",
+  },
+  {
+    id: "TONE-MOT-011",
+    layer: "motion",
+    severity: "warn",
+    pattern: "motion-feel-accidents",
+    summary:
+      "Flag slower-than-enter exits, uninterruptible loops, missing press feedback, or main-thread script-driven motion",
+  },
+  {
+    id: "TONE-MOT-012",
+    layer: "motion",
+    severity: "warn",
+    pattern: "interactive-motion-jank-and-reduced-rules",
+    summary:
+      "Flag missing @media (prefers-reduced-motion) rules, Long Animation Frames (LoAF) jank, static motion films, or runtime errors",
+  },
+] as const;
+
+export const TONE_TOTAL_AUDIT_RULE_COUNT =
+  TONE_AUDIT_RULES_CATALOG.length +
+  TONE_VISUAL_AUDIT_RULES_CATALOG.length +
+  TONE_MOTION_AUDIT_RULES_CATALOG.length;
+
 export type AuditComplianceMode = "standard" | "align";
 
 export interface AuditBrandRulesInput {
@@ -259,13 +507,33 @@ function stripComments(input: string): string {
     const ch = input[i]!;
     const next = i + 1 < len ? input[i + 1] : "";
 
-    // Preserve string literals verbatim (with backslash escape handling)
+    // Preserve string literals verbatim (with backslash escape handling),
+    // while guarding against English prose apostrophes (e.g. `Don't` / `users'`)
+    // in JSX/HTML text flipping string state across the rest of the file.
     if (ch === '"' || ch === "'" || ch === "`") {
+      if (
+        ch === "'" &&
+        i > 0 &&
+        /[A-Za-z0-9]/.test(input[i - 1]!) &&
+        i + 1 < len &&
+        /[A-Za-z]/.test(input[i + 1]!)
+      ) {
+        out += ch;
+        i++;
+        continue;
+      }
       const quote = ch;
       out += ch;
       i++;
       while (i < len) {
         const c = input[i]!;
+        // Single/double-quoted JS & CSS string literals cannot span unescaped newlines;
+        // terminating on unescaped LF prevents an unmatched prose apostrophe from swallowing the file.
+        if (quote !== "`" && c === "\n") {
+          out += c;
+          i++;
+          break;
+        }
         out += c;
         if (c === "\\" && i + 1 < len) {
           i++;
@@ -326,18 +594,57 @@ function stripComments(input: string): string {
   return out;
 }
 
-function lineNumberAt(source: string, index: number): number {
-  let line = 1;
-  const limit = Math.min(Math.max(0, index), source.length);
-  for (let i = 0; i < limit; i++) {
-    if (source[i] === "\n") line++;
+interface LineOffsetIndex {
+  readonly starts: number[];
+}
+
+const LINE_INDEX_CACHE = new Map<string, LineOffsetIndex>();
+const MAX_LINE_INDEX_CACHE = 32;
+
+function getLineOffsetIndex(source: string): LineOffsetIndex {
+  const cached = LINE_INDEX_CACHE.get(source);
+  if (cached) return cached;
+  const starts: number[] = [0];
+  for (let i = 0; i < source.length; i++) {
+    if (source.charCodeAt(i) === 10) {
+      starts.push(i + 1);
+    }
   }
-  return line;
+  const entry: LineOffsetIndex = { starts };
+  if (LINE_INDEX_CACHE.size >= MAX_LINE_INDEX_CACHE) {
+    const oldest = LINE_INDEX_CACHE.keys().next().value;
+    if (oldest !== undefined) LINE_INDEX_CACHE.delete(oldest);
+  }
+  LINE_INDEX_CACHE.set(source, entry);
+  return entry;
+}
+
+function lineNumberAt(source: string, index: number): number {
+  const { starts } = getLineOffsetIndex(source);
+  const clamped = Math.min(Math.max(0, index), source.length);
+  let lo = 0;
+  let hi = starts.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    if (starts[mid]! <= clamped) {
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return Math.max(1, hi + 1);
 }
 
 function lineSnippetAt(source: string, lineNumber: number): string {
-  const lines = source.split(/\r?\n/);
-  const raw = (lines[lineNumber - 1] ?? "").trim();
+  const { starts } = getLineOffsetIndex(source);
+  const idx = lineNumber - 1;
+  if (idx < 0 || idx >= starts.length) return "";
+  const start = starts[idx]!;
+  let end = idx + 1 < starts.length ? starts[idx + 1]! - 1 : source.length;
+  if (end > start && source.charCodeAt(end - 1) === 13) {
+    end -= 1;
+  }
+  const raw = source.slice(start, end).trim();
   return raw.length > 140 ? `${raw.slice(0, 137)}...` : raw;
 }
 
@@ -435,6 +742,10 @@ function findClassNameExpressions(source: string): LocatedSpan[] {
   return results;
 }
 
+const JSX_ATTR_NAME_STICKY_RE = /[A-Za-z_:@#][A-Za-z0-9_.:-]*/y;
+const TAG_STYLE_ATTR_STICKY_RE =
+  /(?:v-bind:class|:class|v-bind:style|:style|className|class|style|fontSize|font-size)\s*=\s*/y;
+
 interface JsTagStylingBlock {
   tagName: string;
   text: string;
@@ -528,7 +839,8 @@ function extractJsxOpeningTags(source: string): JsOpeningTag[] {
         continue;
       }
 
-      const nameMatch = /^[A-Za-z_:@#][A-Za-z0-9_.:-]*/.exec(source.slice(i));
+      JSX_ATTR_NAME_STICKY_RE.lastIndex = i;
+      const nameMatch = JSX_ATTR_NAME_STICKY_RE.exec(source);
       if (!nameMatch) {
         aborted = true;
         break;
@@ -895,11 +1207,8 @@ function extractJsxTagStylingBlocks(source: string): JsTagStylingBlock[] {
       if (braceDepth === 0) {
         const prev = i > 0 ? source[i - 1]! : "";
         if (/[\s/]/.test(prev)) {
-          const rest = source.slice(i);
-          const attrMatch =
-            /^(?:v-bind:class|:class|v-bind:style|:style|className|class|style|fontSize|font-size)\s*=\s*/.exec(
-              rest
-            );
+          TAG_STYLE_ATTR_STICKY_RE.lastIndex = i;
+          const attrMatch = TAG_STYLE_ATTR_STICKY_RE.exec(source);
           if (attrMatch) {
             const attrStart = i;
             let j = i + attrMatch[0].length;
@@ -1457,32 +1766,96 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
   }
 
   // TONE-003 (MUST, Tone UI): Ban heavy 700-900 font-weight bloat
-  const heavyWeightRe = /\bfont-(?:bold|extrabold|black)\b|\bfont-weight\s*:\s*(?:800|900)\b/i;
+  const heavyWeightRe =
+    /\bfont-(?:bold|extrabold|black)\b|\bfont-\[\s*(?:700|800|900)\s*\]|\bfont-weight\s*:\s*(?:700|800|900|bold)\b|\bfontWeight\s*:\s*(?:["']?(?:700|800|900|bold)["']?)\b/i;
   if (isTone && heavyWeightRe.test(combined)) {
     pushViolation(
       "TONE-003",
       "MUST",
       "heavy-font-weight",
-      "MUST keep Tone UI weights disciplined at `400 / 500 / 600`; avoid `font-bold`, `font-extrabold`, `font-black`, or `font-weight: 800/900`.",
+      "MUST keep Tone UI weights disciplined at `400 / 500 / 600`; avoid `font-bold`, `font-extrabold`, `font-black`, `font-[700..900]`, or `font-weight: 700/800/900/bold`.",
       locateRegexInSources(sources, heavyWeightRe)
     );
   }
 
-  // TONE-004 (MUST): Ban raw outline-none without focus-visible recovery
-  const rawOutlineNoneRe = /\boutline-none\b|\boutline\s*:\s*(?:none|0)\b/i;
-  const hasRawOutlineNone = rawOutlineNoneRe.test(combined);
-  const hasFocusVisibleRecovery =
-    /focus-visible:|focus-visible\b|\btone-focus\b|\btone-input-focus\b|--tone-shadow-focus/i.test(
-      combined
-    );
-  if (hasRawOutlineNone && !hasFocusVisibleRecovery) {
-    pushViolation(
-      "TONE-004",
-      "MUST",
-      "unguarded-outline-none",
-      "MUST NOT strip keyboard focus with `outline-none` without `:focus-visible` recovery; apply `.tone-focus` or `var(--tone-shadow-focus)`.",
-      locateRegexInSources(sources, rawOutlineNoneRe)
-    );
+  // TONE-004 (MUST): Ban raw outline-none without scoped focus-visible recovery
+  {
+    const focusRecoveryRe =
+      /focus-visible:|focus-visible\b|focus-within:|\btone-focus\b|\btone-input-focus\b|--tone-shadow-(?:focus|input-focus|danger-focus)/i;
+    const outlineNoneTokenRe = /\boutline-none\b/i;
+    const embeddedInputTagRe = /(?:^|\.)(?:input|textarea)$/i;
+    const hasCompositeFocusHost = /focus-within:|\btone-input-focus\b/i.test(codeClean);
+    let unguardedLine: number | undefined;
+    let unguardedSnippet: string | undefined;
+    const unguardedMatches: string[] = [];
+
+    const recordUnguarded = (src: string, index: number, match = "outline-none") => {
+      if (unguardedLine === undefined) {
+        unguardedLine = lineNumberAt(src, index);
+        unguardedSnippet = lineSnippetAt(src, unguardedLine);
+      }
+      if (unguardedMatches.length < 5) unguardedMatches.push(match);
+    };
+
+    // 1. Check each JSX/Vue/Svelte element class attribute individually (prevents file-wide bypass
+    //    while allowing borderless transparent `<input>`/`<textarea>` nested inside a composite
+    //    `focus-within:` / `tone-input-focus` / overlay search container).
+    if (codeClean) {
+      if (jsxOpeningTags.length > 0) {
+        for (const tag of jsxOpeningTags) {
+          const isEmbeddedInput = embeddedInputTagRe.test(tag.tagName);
+          for (const attr of tag.attrs) {
+            if (attr.normalizedName !== "className" && attr.normalizedName !== "class") continue;
+            if (!outlineNoneTokenRe.test(attr.rawValue)) continue;
+            if (focusRecoveryRe.test(attr.rawValue)) continue;
+            if (
+              isEmbeddedInput &&
+              hasCompositeFocusHost &&
+              /\bbg-transparent\b/.test(attr.rawValue)
+            ) {
+              continue;
+            }
+            recordUnguarded(codeClean, attr.index);
+          }
+        }
+      } else if (classExprs.length > 0) {
+        for (const expr of classExprs) {
+          if (outlineNoneTokenRe.test(expr.text) && !focusRecoveryRe.test(expr.text)) {
+            recordUnguarded(codeClean, expr.index);
+          }
+        }
+      } else if (outlineNoneTokenRe.test(codeClean) && !focusRecoveryRe.test(codeClean)) {
+        const loc = locateRegexInSources([codeClean], outlineNoneTokenRe);
+        unguardedLine = loc.line;
+        unguardedSnippet = loc.snippet;
+        if (loc.matches) unguardedMatches.push(...loc.matches);
+      }
+    }
+
+    // 2. Check CSS `outline: none` / `outline: 0` when stylesheet lacks focus-visible recovery
+    const cssOutlineNoneRe = /\boutline\s*:\s*(?:none|0)\b/i;
+    if (cssClean && cssOutlineNoneRe.test(cssClean) && !focusRecoveryRe.test(cssClean)) {
+      const loc = locateRegexInSources([cssClean], cssOutlineNoneRe);
+      if (unguardedLine === undefined) {
+        unguardedLine = loc.line;
+        unguardedSnippet = loc.snippet;
+      }
+      if (loc.matches) unguardedMatches.push(...loc.matches);
+    }
+
+    if (unguardedMatches.length > 0) {
+      pushViolation(
+        "TONE-004",
+        "MUST",
+        "unguarded-outline-none",
+        "MUST NOT strip keyboard focus with `outline-none` without `:focus-visible` recovery; apply `.tone-focus` or `var(--tone-shadow-focus)`.",
+        {
+          ...(unguardedLine !== undefined ? { line: unguardedLine } : {}),
+          ...(unguardedSnippet ? { snippet: unguardedSnippet } : {}),
+          matches: Array.from(new Set(unguardedMatches)).slice(0, 5),
+        }
+      );
+    }
   }
 
   // TONE-005 (MUST, Tone UI): Ban arbitrary giant z-index values instead of --tone-z-*
@@ -1585,24 +1958,52 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       }
     }
 
-    // 4. Raw `backdrop-blur*` outside legitimate overlay chrome
+    // 4. Raw `backdrop-blur*` outside legitimate overlay chrome (scoped per element/classExpr
+    //    so unrelated identifiers like `const headers = ...` elsewhere in the file cannot bypass;
+    //    explicit blur-removal utilities like `backdrop-blur-none` / `backdrop-blur-0` are allowed)
     if (codeClean) {
-      const rawBackdropBlurRe = /\bbackdrop-blur(?:-[a-z0-9[\]]+)?\b/i;
-      const hasRawBackdropBlur = rawBackdropBlurRe.test(codeClean);
-      const hasLegitOverlayGlassContext =
-        /\bToneGlass\b|\btone-glass-(?:bar|floating|pill-active)\b|dialog|popover|sheet|drawer|command|header|dock|tooltip|toast/i.test(
-          codeClean
-        );
-      if (hasRawBackdropBlur && !hasLegitOverlayGlassContext) {
-        const loc = locateRegexInSources([codeClean], rawBackdropBlurRe);
-        if (firstGlassLine === undefined && loc.line !== undefined) {
-          firstGlassLine = loc.line;
-          firstGlassSnippet = loc.snippet;
+      const rawBackdropBlurRe = /\bbackdrop-blur(?:-(?:[a-z0-9_.-]+|\[[^\]]+\]))?(?![a-z0-9_-])/gi;
+      const zeroBackdropBlurRe = /^backdrop-blur-(?:none|0|\[0(?:px|rem|em)?\])$/i;
+      const scopedGlassClassRe =
+        /\btone-glass-(?:bar|floating|pill-active)\b|\btone-modal-scrim\b/i;
+      const legitOverlayTagRe =
+        /^(?:header|nav|dialog|ToneGlass|ToneDialog|ToneConfirmDialog|ToneSheet|ToneDrawer|TonePopover|ToneTooltip|ToneToast|ToneCommand|ToneFloatingDock)$/i;
+      const legitOverlaySlotRe =
+        /dialog|popover|sheet|drawer|command|header|dock|tooltip|toast|scrim|overlay/i;
+
+      if (jsxOpeningTags.length > 0) {
+        for (const tag of jsxOpeningTags) {
+          const isLegitTag =
+            legitOverlayTagRe.test(tag.tagName) ||
+            tag.attrs.some(
+              (a) =>
+                (a.normalizedName === "role" &&
+                  /^(?:dialog|alertdialog|tooltip|menu|status)$/i.test(
+                    a.rawValue.replace(/^["']|["']$/g, "")
+                  )) ||
+                (a.normalizedName === "data-slot" && legitOverlaySlotRe.test(a.rawValue))
+            );
+          if (isLegitTag) continue;
+          for (const attr of tag.attrs) {
+            if (attr.normalizedName !== "className" && attr.normalizedName !== "class") continue;
+            if (scopedGlassClassRe.test(attr.rawValue)) continue;
+            rawBackdropBlurRe.lastIndex = 0;
+            let m: RegExpExecArray | null;
+            while ((m = rawBackdropBlurRe.exec(attr.rawValue)) !== null) {
+              if (zeroBackdropBlurRe.test(m[0])) continue;
+              recordGlassSpam(codeClean, attr.index + m.index, m[0]);
+            }
+          }
         }
-        for (const tok of loc.matches ?? []) {
-          if (!seenGlassSpam.has(tok) && glassSpamMatches.length < 6) {
-            seenGlassSpam.add(tok);
-            glassSpamMatches.push(tok);
+      } else {
+        rawBackdropBlurRe.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = rawBackdropBlurRe.exec(codeClean)) !== null) {
+          if (zeroBackdropBlurRe.test(m[0])) continue;
+          const line = lineNumberAt(codeClean, m.index);
+          const snippet = lineSnippetAt(codeClean, line);
+          if (!scopedGlassClassRe.test(snippet)) {
+            recordGlassSpam(codeClean, m.index, m[0]);
           }
         }
       }
@@ -1920,15 +2321,22 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     }
   }
 
-  // TONE-015 (MUST, Tone UI): Ban hardcoded #hex / rgb() / hsl() colors in Tailwind arbitrary classes,
-  // JSX inline style objects, and non-token CSS declarations
+  // TONE-015 (MUST, Tone UI): Ban hardcoded #hex / rgb() / hsl() / oklch() / oklab() colors in
+  // Tailwind arbitrary classes, JSX/Vue/Svelte inline styles, and non-token CSS declarations
   if (isTone) {
-    const twArbitraryColorRe =
-      /(?:^|[\s"'`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled):)*(?:bg|text|border|ring|outline|fill|stroke|from|via|to|placeholder|decoration|accent|caret)-\[\s*(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?)\([^)\]]+\))\s*\])(?=$|[\s"'`,;)])/gi;
+    const colorLiteralAtom = "(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\\([^)\\]]+\\))";
+    const twArbitraryColorRe = new RegExp(
+      `(?:^|[\\s"'\`:!(])((?:(?:sm|md|lg|xl|2xl|dark|hover|focus|focus-visible|active|disabled):)*(?:bg|text|border|ring|outline|fill|stroke|from|via|to|placeholder|decoration|accent|caret)-\\[\\s*${colorLiteralAtom}\\s*\\])(?=$|[\\s"'\`,;)])`,
+      "gi"
+    );
     const cssPropColorRe =
-      /(?:^|[;{\s])(?:background(?:-color)?|color|border(?:-(?:top|right|bottom|left))?-color|outline-color|fill|stroke)\s*:\s*[^;{}]*(#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*[^)]+\)|\bhsla?\(\s*[^)]+\))/gi;
-    const inlineStyleColorRe =
-      /style\s*=\s*\{\{[^}]*?(?:backgroundColor|background|color|borderColor|fill|stroke)\s*:\s*["'](#[0-9a-fA-F]{3,8}|rgba?\([^"']+\)|hsla?\([^"']+\))["']/gi;
+      /(?:^|[;{\s])(?:background(?:-color)?|color|border(?:-(?:top|right|bottom|left))?-color|outline-color|fill|stroke)\s*:\s*[^;{}]*(#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*[^)]+\)|\bhsla?\(\s*[^)]+\)|\boklch\(\s*[^)]+\)|\boklab\(\s*[^)]+\))/gi;
+    // Matches React `style={{ color: '#fff' }}` and Vue `:style="{ color: '#fff' }"`
+    const inlineStyleObjColorRe =
+      /(?::style|v-bind:style|style)\s*=\s*(?:\{\{|["']\{)[^}]*?(?:backgroundColor|background|color|borderColor|fill|stroke)\s*:\s*["'](#[0-9a-fA-F]{3,8}|rgba?\([^"']+\)|hsla?\([^"']+\)|oklch\([^"']+\)|oklab\([^"']+\))["']/gi;
+    // Matches HTML / Svelte `style="color: #fff; background: oklch(...)"`
+    const inlineStyleAttrColorRe =
+      /(?<![A-Za-z0-9_:-])style\s*=\s*["'][^"']*?(?:background(?:-color)?|color|border(?:-(?:top|right|bottom|left))?-color|fill|stroke)\s*:\s*[^;"']*?(#[0-9a-fA-F]{3,8}\b|\brgba?\(\s*[^)]+\)|\bhsla?\(\s*[^)]+\)|\boklch\(\s*[^)]+\)|\boklab\(\s*[^)]+\))/gi;
 
     const hardcodedMatches: string[] = [];
     const seenHardcoded = new Set<string>();
@@ -1962,9 +2370,13 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     }
 
     if (codeClean) {
-      inlineStyleColorRe.lastIndex = 0;
+      inlineStyleObjColorRe.lastIndex = 0;
       let m: RegExpExecArray | null;
-      while ((m = inlineStyleColorRe.exec(codeClean)) !== null) {
+      while ((m = inlineStyleObjColorRe.exec(codeClean)) !== null) {
+        recordHardcoded(codeClean, m.index, m[1]!);
+      }
+      inlineStyleAttrColorRe.lastIndex = 0;
+      while ((m = inlineStyleAttrColorRe.exec(codeClean)) !== null) {
         recordHardcoded(codeClean, m.index, m[1]!);
       }
     }
@@ -2147,12 +2559,16 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
     const suggestionParts: string[] = [];
     let firstUnknownLine: number | undefined;
     let firstUnknownSnippet: string | undefined;
-    const toneVarRefRe = /var\(\s*(--tone-[a-zA-Z0-9_-]+)(?:\s*,[^)]*)?\)/g;
+    // Match every `var(--tone-...)` occurrence (including nested fallback vars like `var(--tone-bg, var(--tone-fake))`)
+    const toneVarRefRe = /var\(\s*(--tone-[a-zA-Z0-9_-]+)/g;
 
     for (const src of sources) {
       toneVarRefRe.lastIndex = 0;
       let m: RegExpExecArray | null;
       while ((m = toneVarRefRe.exec(src)) !== null) {
+        // Skip dynamic template/SCSS interpolations such as `var(--tone-chart-seq-${level})`
+        const tailIdx = m.index + m[0].length;
+        if (src.startsWith("${", tailIdx) || src.startsWith("#{", tailIdx)) continue;
         const varName = m[1]!;
         if (localDeclared.has(varName) || RUNTIME_CSS_VARS_ALLOWLIST.has(varName)) continue;
         if (firstUnknownLine === undefined) {

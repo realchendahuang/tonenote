@@ -1,27 +1,12 @@
 import * as React from "react";
+import { type ToneCatalog } from "./catalog.ts";
 import {
-  findForbiddenPropViolation,
-  type ToneActionRisk,
-  type ToneCatalog,
-  type ToneValidationCode,
-} from "./catalog.ts";
-import {
-  applySpecPatch,
-  applySpecPatches,
-  createToneFunctionRegistry,
   createToneRendererRuntime,
   createToneStreamParser,
   deepEqual,
-  defaultToneFunctionRegistry,
-  escapePointerSegment,
   getByPointer,
   isForbiddenObjectKey,
-  isPlainObject,
-  mapToneActionRiskToPrimitiveRisk,
-  MAX_SPEC_DEPTH,
   normalizeActionTrigger,
-  resolveDynamicValueWithContext,
-  type ActionBinding,
   type RepeatItemScope,
   type ToneActionContext,
   type ToneActionHandler,
@@ -29,7 +14,6 @@ import {
   type ToneApprovalHandler,
   type ToneApprovalRequest,
   type ToneFunctionMap,
-  type ToneFunctionRegistry,
   type ToneGenUIEventBus,
   type ToneRendererRuntime,
   type ToneResolvedNode,
@@ -100,62 +84,6 @@ export interface ToneSpecRendererProps<TCatalog extends ToneCatalog = ToneCatalo
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
-
-function clonePlainValue(value: unknown, depth = 0): unknown {
-  if (depth > MAX_SPEC_DEPTH) return undefined;
-  if (Array.isArray(value)) {
-    return value.map((item) => clonePlainValue(item, depth + 1));
-  }
-  if (isPlainObject(value)) {
-    const out: Record<string, unknown> = {};
-    for (const k of Object.keys(value)) {
-      if (isForbiddenObjectKey(k)) continue;
-      out[k] = clonePlainValue(value[k], depth + 1);
-    }
-    return out;
-  }
-  return value;
-}
-
-function collectResetPaths(
-  current: Readonly<Record<string, unknown>>,
-  target: Readonly<Record<string, unknown>>,
-  prefix = "",
-  depth = 0
-): Array<{ readonly path: string; readonly value: unknown }> {
-  if (depth > MAX_SPEC_DEPTH) return [];
-  const ops: Array<{ readonly path: string; readonly value: unknown }> = [];
-  for (const key of Object.keys(target)) {
-    if (isForbiddenObjectKey(key)) continue;
-    const path = `${prefix}/${escapePointerSegment(key)}`;
-    const prevVal = current[key];
-    const nextVal = target[key];
-    if (deepEqual(prevVal, nextVal)) continue;
-    if (isPlainObject(prevVal) && isPlainObject(nextVal)) {
-      ops.push(...collectResetPaths(prevVal, nextVal, path, depth + 1));
-    } else {
-      ops.push({ path, value: clonePlainValue(nextVal, depth + 1) });
-    }
-  }
-  for (const key of Object.keys(current)) {
-    if (isForbiddenObjectKey(key)) continue;
-    if (!Object.hasOwn(target, key)) {
-      ops.push({ path: `${prefix}/${escapePointerSegment(key)}`, value: undefined });
-    }
-  }
-  return ops;
-}
-
-function buildRendererFunctionRegistry(
-  catalog: ToneCatalog,
-  custom?: ToneFunctionMap
-): ToneFunctionRegistry {
-  const base = catalog.functions
-    ? createToneFunctionRegistry(catalog.functions)
-    : defaultToneFunctionRegistry;
-  if (!custom) return base;
-  return base.extend({ add: custom });
-}
 
 // ── Per-node ElementErrorBoundary (retains lastValidChildren — zero white-screen) ──
 
@@ -287,8 +215,6 @@ function areResolvedNodesStructurallyEqual(a: ToneResolvedNode, b: ToneResolvedN
 interface NodeRenderBridge {
   readonly getRuntime: () => ToneRendererRuntime;
   readonly getSpec: () => ToneSpec;
-  readonly getInitialStateSnapshot: () => Record<string, unknown>;
-  readonly getActionHandlers: () => Readonly<Record<string, ToneActionHandler>> | undefined;
   readonly getOnValidationError: () => ((violation: ToneValidationViolation) => void) | undefined;
   readonly getRenderBlocked: () =>
     | ((violation: ToneValidationViolation) => React.ReactNode)
@@ -296,7 +222,6 @@ interface NodeRenderBridge {
   readonly getRenderNodeError: () =>
     | ((error: Error, elementKey: string) => React.ReactNode)
     | undefined;
-  readonly getFunctionRegistry: () => ToneFunctionRegistry;
   readonly dispatchNodeEvent: (
     node: ToneResolvedNode,
     eventName: string,
@@ -495,17 +420,8 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   const specRef = React.useRef(spec);
   specRef.current = spec;
 
-  const actionHandlersRef = React.useRef(actionHandlers);
-  actionHandlersRef.current = actionHandlers;
-
-  const onStateChangeRef = React.useRef(onStateChange);
-  onStateChangeRef.current = onStateChange;
-
   const onApprovalRequiredRef = React.useRef(onApprovalRequired);
   onApprovalRequiredRef.current = onApprovalRequired;
-
-  const allowDestructiveRef = React.useRef(allowDestructiveWithoutApproval);
-  allowDestructiveRef.current = allowDestructiveWithoutApproval;
 
   const onValidationErrorRef = React.useRef(onValidationError);
   onValidationErrorRef.current = onValidationError;
@@ -516,28 +432,23 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   const renderNodeErrorRef = React.useRef(renderNodeError);
   renderNodeErrorRef.current = renderNodeError;
 
-  const functionRegistry = React.useMemo(
-    () => buildRendererFunctionRegistry(registry.catalog, functions),
-    [registry.catalog, functions]
-  );
-  const functionRegistryRef = React.useRef(functionRegistry);
-  functionRegistryRef.current = functionRegistry;
+  const [, forceRuntimeRecreate] = React.useState(0);
 
   const runtimeStateRef = React.useRef<{
     runtime: ToneRendererRuntime;
     catalog: ToneCatalog;
     eventBus: ToneGenUIEventBus | undefined;
     functions: ToneFunctionMap | undefined;
-    initialStateSnapshot: Record<string, unknown>;
   } | null>(null);
 
   if (
     runtimeStateRef.current === null ||
+    runtimeStateRef.current.runtime.isDisposed() ||
     runtimeStateRef.current.catalog !== registry.catalog ||
     runtimeStateRef.current.eventBus !== eventBus ||
     runtimeStateRef.current.functions !== functions
   ) {
-    if (runtimeStateRef.current) {
+    if (runtimeStateRef.current && !runtimeStateRef.current.runtime.isDisposed()) {
       runtimeStateRef.current.runtime.dispose();
     }
     const created = createToneRendererRuntime({
@@ -553,13 +464,11 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
       onValidationError,
       eventBus,
     });
-    const initialSnap = clonePlainValue(created.getState()) as Record<string, unknown>;
     runtimeStateRef.current = {
       runtime: created,
       catalog: registry.catalog,
       eventBus,
       functions,
-      initialStateSnapshot: initialSnap,
     };
   }
 
@@ -579,6 +488,7 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   const lastSyncedStreamingRef = React.useRef(isStreaming);
 
   useIsomorphicLayoutEffect(() => {
+    if (runtime.isDisposed()) return;
     const specChanged = lastSyncedSpecRef.current !== spec;
     const streamChanged = lastSyncedStreamingRef.current !== isStreaming;
     if (specChanged || streamChanged) {
@@ -593,12 +503,13 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   }, [runtime, spec, isStreaming]);
 
   React.useEffect(() => {
+    if (runtime.isDisposed()) return;
     onRuntimeReady?.(runtime);
   }, [onRuntimeReady, runtime]);
 
   const hasApprovalHandler = typeof onApprovalRequired === "function";
   React.useEffect(() => {
-    if (!agent) return;
+    if (!agent || runtime.isDisposed()) return;
     const attachment = attachToneSpecToAgent(runtime, agent, {
       ref: agentRef,
       label: agentLabel,
@@ -614,273 +525,33 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
   }, [agent, agentRef, agentLabel, runtime, registry.catalog, hasApprovalHandler]);
 
   React.useEffect(() => {
+    // Under React 19 <StrictMode>, effects run setup -> cleanup (disposing runtime) ->
+    // remount WITHOUT re-running render. Detect a disposed runtime on remount, recreate a
+    // fresh live instance, and re-sync subscriptions/callbacks cleanly.
+    if (runtimeStateRef.current === null || runtimeStateRef.current.runtime.isDisposed()) {
+      runtimeStateRef.current = null;
+      forceRuntimeRecreate((n) => n + 1);
+      return;
+    }
+    const liveRuntime = runtimeStateRef.current.runtime;
     return () => {
-      runtime.dispose();
+      liveRuntime.dispose();
     };
   }, [runtime]);
 
-  const inFlightAsyncRef = React.useRef<Promise<void> | null>(null);
-
-  // Stable bridge for memoized child nodes so action handlers & runtime updates
-  // never break structural memoization during streaming.
+  // Stable bridge per live runtime instance for memoized child nodes, delegating
+  // 100% of action execution, form validation, resetState/resetForm, and approval
+  // gating to Core Runtime. Keyed by `[runtime]` so StrictMode remounts or runtime
+  // recreation always invalidate `MemoSpecNode` and rebind `$bindState` closures.
   const bridge = React.useMemo<NodeRenderBridge>(() => {
-    const reportSyncViolation = (violation: ToneValidationViolation) => {
-      const rt = runtimeStateRef.current!.runtime;
-      rt.events.emit("render:error", { timestamp: Date.now(), violation });
-      onValidationErrorRef.current?.(violation);
-    };
-
-    const executeSyncBinding = (
-      binding: ActionBinding,
-      eventPayload: Record<string, unknown> | undefined,
-      node: ToneResolvedNode,
-      eventName: string,
-      frozenRepeat: RepeatItemScope | undefined
-    ): void => {
-      const rt = runtimeStateRef.current!.runtime;
-      const catalog = runtimeStateRef.current!.catalog;
-      const startTs = Date.now();
-
-      if (!catalog.hasAction(binding.action)) {
-        reportSyncViolation({
-          code: "UNKNOWN_ACTION",
-          actionName: binding.action,
-          elementKey: node.elementKey,
-          message: `Action "${binding.action}" is not declared in catalog "${catalog.name}".`,
-        });
-        return;
-      }
-
-      const risk: ToneActionRisk = catalog.getActionRisk(binding.action) ?? "write";
-      const primitiveRisk = mapToneActionRiskToPrimitiveRisk(risk);
-
-      // Destructive actions or queued async actions always execute via Core Runtime's
-      // serialized queue & fail-closed human approval gate.
-      if (risk === "destructive" || inFlightAsyncRef.current !== null) {
-        const task = rt.dispatchAction(binding, eventPayload, {
-          elementKey: node.elementKey,
-          instanceKey: node.instanceKey,
-          eventName,
-          formScopeKey: node.formScopeKey,
-          repeat: frozenRepeat,
-        });
-        inFlightAsyncRef.current = task.finally(() => {
-          if (inFlightAsyncRef.current === task) {
-            inFlightAsyncRef.current = null;
-          }
-        });
-        return;
-      }
-
-      // Form submit validation gate before executing submitForm or Form on.submit
-      const shouldValidateForm = binding.action === "submitForm" || eventName === "submit";
-      if (shouldValidateForm) {
-        const scope = node.type === "Form" ? node.elementKey : node.formScopeKey;
-        const snap = rt.getSnapshot();
-        const relevantFields = snap.registeredFields.filter(
-          (f) => !scope || !f.formScopeKey || f.formScopeKey === scope
-        );
-        if (relevantFields.length > 0) {
-          const validation = rt.validateForm(scope);
-          if (!validation.valid) {
-            const issues = validation.fields.map((f) => `${f.fieldKey}: ${f.message}`);
-            reportSyncViolation({
-              code: "FORM_VALIDATION_FAILED",
-              actionName: binding.action,
-              elementKey: node.elementKey,
-              message: `Form validation failed (${issues.length} field error(s)): ${issues.join("; ")}`,
-              issues,
-            });
-            rt.events.emit("action:dispatch", {
-              timestamp: Date.now(),
-              action: binding.action,
-              risk,
-              primitiveRisk,
-              elementKey: node.elementKey,
-              eventName,
-              params: binding.params ?? {},
-              status: "blocked",
-              durationMs: Math.max(0, Date.now() - startTs),
-              error: "Form validation failed",
-            });
-            return;
-          }
-        }
-      }
-
-      const rawParams = binding.params ?? {};
-      const forbidden = findForbiddenPropViolation(rawParams);
-      if (forbidden) {
-        reportSyncViolation({
-          code: "FORBIDDEN_PROP",
-          actionName: binding.action,
-          elementKey: node.elementKey,
-          message: forbidden,
-        });
-        return;
-      }
-
-      let resolvedParams: unknown;
-      try {
-        resolvedParams = resolveDynamicValueWithContext(
-          rawParams,
-          rt.getState() as Readonly<Record<string, unknown>>,
-          {
-            eventPayload,
-            repeat: frozenRepeat,
-            functions: functionRegistryRef.current,
-          }
-        );
-      } catch (err) {
-        reportSyncViolation({
-          code: "FORBIDDEN_PROP",
-          actionName: binding.action,
-          elementKey: node.elementKey,
-          message: err instanceof Error ? err.message : "Failed to resolve action params.",
-        });
-        return;
-      }
-
-      const validated = catalog.validateActionParams(binding.action, resolvedParams);
-      if (!validated.ok) {
-        reportSyncViolation({
-          code: validated.code as ToneValidationCode,
-          actionName: binding.action,
-          elementKey: node.elementKey,
-          message: validated.message,
-          issues: validated.issues,
-        });
-        return;
-      }
-
-      rt.events.emit("action:dispatch", {
-        timestamp: startTs,
-        action: binding.action,
-        risk,
-        primitiveRisk,
-        elementKey: node.elementKey,
-        eventName,
-        params: validated.data,
-        status: "started",
-      });
-
-      const actionContext: ToneActionContext = {
-        get state() {
-          return rt.getState() as Readonly<Record<string, unknown>>;
-        },
-        getState(pointer?: string) {
-          return rt.getState(pointer);
-        },
-        setState(statePath: string, value: unknown) {
-          rt.setState(statePath, value);
-        },
-        dispatch(nextBinding: ActionBinding, nextEventPayload?: Record<string, unknown>) {
-          return rt.dispatchAction(nextBinding, nextEventPayload, {
-            elementKey: node.elementKey,
-            instanceKey: node.instanceKey,
-            eventName,
-            formScopeKey: node.formScopeKey,
-            repeat: frozenRepeat,
-          });
-        },
-        validateForm(scopeElementKey?: string) {
-          return rt.validateForm(scopeElementKey ?? node.formScopeKey);
-        },
-      };
-
-      const finishDispatch = (status: "completed" | "error", error?: string) => {
-        rt.events.emit("action:dispatch", {
-          timestamp: Date.now(),
-          action: binding.action,
-          risk,
-          primitiveRisk,
-          elementKey: node.elementKey,
-          eventName,
-          params: validated.data,
-          status,
-          durationMs: Math.max(0, Date.now() - startTs),
-          ...(error ? { error } : {}),
-        });
-      };
-
-      try {
-        const customHandler = actionHandlersRef.current?.[binding.action];
-        if (customHandler) {
-          const maybePromise = customHandler(validated.data, actionContext);
-          if (maybePromise && typeof (maybePromise as Promise<void>).then === "function") {
-            const p = (maybePromise as Promise<void>).then(
-              () => finishDispatch("completed"),
-              (err) => {
-                finishDispatch(
-                  "error",
-                  err instanceof Error ? err.message : "Action handler threw an error."
-                );
-              }
-            );
-            inFlightAsyncRef.current = p.finally(() => {
-              if (inFlightAsyncRef.current === p) {
-                inFlightAsyncRef.current = null;
-              }
-            });
-            return;
-          }
-          finishDispatch("completed");
-          return;
-        }
-
-        if (binding.action === "setState") {
-          rt.setState(validated.data.statePath as string, validated.data.value);
-          finishDispatch("completed");
-          return;
-        }
-
-        if (binding.action === "toggleState") {
-          const statePath = validated.data.statePath as string;
-          const current = Boolean(rt.getState(statePath));
-          rt.setState(statePath, !current);
-          finishDispatch("completed");
-          return;
-        }
-
-        if (binding.action === "resetState") {
-          const statePath = validated.data.statePath as string | undefined;
-          const snapshot = runtimeStateRef.current!.initialStateSnapshot;
-          if (statePath) {
-            const resetVal =
-              validated.data.value !== undefined
-                ? validated.data.value
-                : clonePlainValue(getByPointer(snapshot, statePath));
-            rt.setState(statePath, resetVal);
-          } else {
-            const currentState = rt.getState() as Readonly<Record<string, unknown>>;
-            const ops = collectResetPaths(currentState, snapshot);
-            for (const op of ops) {
-              rt.setState(op.path, op.value);
-            }
-          }
-          finishDispatch("completed");
-          return;
-        }
-
-        finishDispatch("completed");
-      } catch (err) {
-        finishDispatch(
-          "error",
-          err instanceof Error ? err.message : "Action handler threw an error."
-        );
-      }
-    };
-
     return {
-      getRuntime: () => runtimeStateRef.current!.runtime,
+      getRuntime: () => runtime,
       getSpec: () => specRef.current,
-      getInitialStateSnapshot: () => runtimeStateRef.current!.initialStateSnapshot,
-      getActionHandlers: () => actionHandlersRef.current,
       getOnValidationError: () => onValidationErrorRef.current,
       getRenderBlocked: () => renderBlockedRef.current,
       getRenderNodeError: () => renderNodeErrorRef.current,
-      getFunctionRegistry: () => functionRegistryRef.current,
       dispatchNodeEvent(node, eventName, eventPayload, frozenRepeat) {
+        if (runtime.isDisposed()) return;
         const currentSpec = specRef.current;
         const element = Object.hasOwn(currentSpec.elements, node.elementKey)
           ? currentSpec.elements[node.elementKey]
@@ -888,11 +559,19 @@ export function ToneSpecRenderer<TCatalog extends ToneCatalog = ToneCatalog>({
         const trigger = element?.on?.[eventName];
         const bindings = normalizeActionTrigger(trigger);
         for (const binding of bindings) {
-          executeSyncBinding(binding, eventPayload, node, eventName, frozenRepeat);
+          void runtime
+            .dispatchAction(binding, eventPayload, {
+              elementKey: node.elementKey,
+              instanceKey: node.instanceKey,
+              eventName,
+              formScopeKey: node.formScopeKey,
+              repeat: frozenRepeat,
+            })
+            .catch(() => {});
         }
       },
     };
-  }, []);
+  }, [runtime]);
 
   const subscribeRuntime = React.useCallback(
     (listener: () => void) => runtime.subscribe(listener),
@@ -976,27 +655,13 @@ export function useToneSpecStream(
   );
 
   const applyPatch = React.useCallback((patch: ToneSpecPatch) => {
-    setSnapshot((prev) => {
-      const nextSpec = applySpecPatch(prev.spec, patch);
-      return {
-        ...prev,
-        spec: nextSpec,
-        patches: [...prev.patches, patch],
-        hasSpec: Boolean(nextSpec.root || Object.keys(nextSpec.elements).length > 0),
-      };
-    });
+    const next = parserRef.current!.applyPatch(patch);
+    setSnapshot(next);
   }, []);
 
   const applyPatches = React.useCallback((patches: readonly ToneSpecPatch[]) => {
-    setSnapshot((prev) => {
-      const nextSpec = applySpecPatches(prev.spec, patches);
-      return {
-        ...prev,
-        spec: nextSpec,
-        patches: [...prev.patches, ...patches],
-        hasSpec: Boolean(nextSpec.root || Object.keys(nextSpec.elements).length > 0),
-      };
-    });
+    const next = parserRef.current!.applyPatches(patches);
+    setSnapshot(next);
   }, []);
 
   const pushChunk = React.useCallback((chunk: string): ToneStreamSnapshot => {

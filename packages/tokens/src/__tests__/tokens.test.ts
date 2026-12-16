@@ -14,7 +14,6 @@ import {
   TONE_GLASS_SCHEMA,
   TONE_MOTION_RESOLVED,
   TONE_MOTION_SCHEMA,
-  TONE_SAND_CANVAS_SCHEMA,
   TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../index.ts";
@@ -35,15 +34,16 @@ describe("@tone-ui/tokens single-source schema", () => {
     expect(lightOnDark).toBeLessThan(-95);
   });
 
-  it("enforces WCAG 1.4.11 >= 3.0:1 control borders and monotonic 4-tier ink on every canvas", () => {
+  it("enforces WCAG 1.4.11 >= 3.0:1 control borders across all 6 grounds and monotonic 4-tier ink on every canvas", () => {
     for (const canvas of TONE_CANVAS_PRESETS_SCHEMA) {
       for (const polarity of ["light", "dark"] as const) {
         const p = canvas[polarity];
-        expect(contrastRatio(p.borderControl, p.surface)).toBeGreaterThanOrEqual(3.0);
-        expect(contrastRatio(p.borderControl, p.input)).toBeGreaterThanOrEqual(3.0);
-        expect(contrastRatio(p.borderHover, p.surface)).toBeGreaterThan(
-          contrastRatio(p.borderControl, p.surface)
-        );
+        for (const groundKey of ["bg", "surface", "subtle", "input", "popover", "stage"] as const) {
+          expect(contrastRatio(p.borderControl, p[groundKey])).toBeGreaterThanOrEqual(3.0);
+          expect(contrastRatio(p.borderHover, p[groundKey])).toBeGreaterThan(
+            contrastRatio(p.borderControl, p[groundKey])
+          );
+        }
         expect(contrastRatio(p.ink, p.bg)).toBeGreaterThan(contrastRatio(p.inkSecondary, p.bg));
         expect(contrastRatio(p.inkSecondary, p.bg)).toBeGreaterThan(
           contrastRatio(p.inkMuted, p.bg)
@@ -71,16 +71,18 @@ describe("@tone-ui/tokens single-source schema", () => {
     expect(sw.width - 2 * sw.pad - sw.thumb).toBe(sw.travel);
   });
 
-  it("enforces WCAG AA >= 4.5:1 solid/ink & 1.4.11 >= 3.0:1 non-text icon contrast for all 5 status groups", () => {
+  it("enforces WCAG AA >= 4.5:1 solid/solidHover/ink & 1.4.11 >= 3.0:1 non-text icon contrast across all 4 canvases × 5 surfaces", () => {
     for (const polarity of ["light", "dark"] as const) {
-      const sand = TONE_SAND_CANVAS_SCHEMA[polarity];
       for (const group of Object.values(TONE_STATUS_SCHEMA[polarity])) {
         expect(contrastRatio(group.onSolid, group.solid)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(group.ink, sand.bg)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(group.ink, sand.surface)).toBeGreaterThanOrEqual(4.5);
-        expect(contrastRatio(group.base, sand.bg)).toBeGreaterThanOrEqual(3.0);
-        expect(contrastRatio(group.base, sand.surface)).toBeGreaterThanOrEqual(3.0);
-        expect(contrastRatio(group.base, sand.subtle)).toBeGreaterThanOrEqual(3.0);
+        expect(contrastRatio(group.onSolid, group.solidHover)).toBeGreaterThanOrEqual(4.5);
+        for (const canvas of TONE_CANVAS_PRESETS_SCHEMA) {
+          const p = canvas[polarity];
+          for (const groundKey of ["bg", "surface", "subtle", "popover", "stage"] as const) {
+            expect(contrastRatio(group.ink, p[groundKey])).toBeGreaterThanOrEqual(4.5);
+            expect(contrastRatio(group.base, p[groundKey])).toBeGreaterThanOrEqual(3.0);
+          }
+        }
       }
     }
   });

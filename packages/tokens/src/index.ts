@@ -1,3 +1,5 @@
+import { TONE_DEFAULT_ACCENT_SCHEMA } from "./schema/palettes.ts";
+
 export {
   apcaContrast,
   computeSpringMetrics,
@@ -31,16 +33,16 @@ export {
   validateToneTokenSchema,
 } from "./schema/index.ts";
 
-export const TONE_TOKENS_VERSION = "1.1.0";
+export const TONE_TOKENS_VERSION = "1.2.0";
 
-/** Canonical Tone UI default accent single source of truth (Radix Sand 12 · Pure Ink Monochrome). */
+/** Canonical Tone UI default accent single source of truth (derived directly from TONE_DEFAULT_ACCENT_SCHEMA). */
 export const TONE_DEFAULT_ACCENT = {
-  id: "obsidian",
-  source: "Radix Sand 12 · Pure Ink Monochrome (AAA >= 16:1)",
-  light: "#1a1a17",
-  lightInk: "#1a1a17",
-  dark: "#eeeeec",
-  darkInk: "#eeeeec",
+  id: TONE_DEFAULT_ACCENT_SCHEMA.id,
+  source: TONE_DEFAULT_ACCENT_SCHEMA.source,
+  light: TONE_DEFAULT_ACCENT_SCHEMA.light.accent,
+  lightInk: TONE_DEFAULT_ACCENT_SCHEMA.light.ink,
+  dark: TONE_DEFAULT_ACCENT_SCHEMA.dark.accent,
+  darkInk: TONE_DEFAULT_ACCENT_SCHEMA.dark.ink,
 } as const;
 
 export const TONE_TOKEN_FILES = [

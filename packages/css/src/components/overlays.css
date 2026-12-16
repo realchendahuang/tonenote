@@ -43,7 +43,7 @@
   transform: translate3d(0, 0, 0) scale(1);
   transition:
     opacity var(--tone-dur-control) var(--tone-ease-out),
-    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-dialog-spring, var(--tone-ease-out));
+    transform var(--tone-dur-press-out, 230ms) var(--tone-ease-dialog-spring, var(--tone-ease-out));
 
   @starting-style {
     opacity: 0;
@@ -122,7 +122,7 @@ dialog.tone-dialog-content::backdrop {
   transition:
     background-color var(--tone-dur-micro) var(--tone-ease-out),
     color var(--tone-dur-micro) var(--tone-ease-out),
-    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-press-release, var(--tone-ease-out));
+    transform var(--tone-dur-press-out, 230ms) var(--tone-ease-press-release, var(--tone-ease-out));
 }
 
 .tone-overlay-close > svg {
@@ -250,7 +250,8 @@ dialog.tone-dialog-content::backdrop {
   }
 }
 
-/* Sole Opaque Overlay Degradation Path ([data-tone-surface="solid"], Self & Descendant) */
+/* Sole Opaque Overlay Degradation Path ([data-tone-surface="solid"], Self & Descendant)
+ * Avoids !important inside @layer tone.components so forced-colors/print in @layer tone.utilities never invert. */
 [data-tone-surface="solid"]:is(
   .tone-dialog-content,
   .tone-popover-content,
@@ -272,12 +273,12 @@ dialog.tone-dialog-content::backdrop {
     .tone-menu-content,
     .tone-select-content
   ) {
-  background-color: var(--tone-bg-popover, var(--tone-bg-surface)) !important;
-  background-image: none !important;
-  border-color: var(--tone-border-strong) !important;
-  box-shadow: var(--tone-shadow-popover) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+  background-image: none;
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -285,12 +286,12 @@ dialog.tone-dialog-content::backdrop {
   .tone-popover-content,
   .tone-tooltip-content,
   .tone-toast-item {
-    background-color: var(--tone-bg-popover, var(--tone-bg-surface)) !important;
-    background-image: none !important;
-    border-color: var(--tone-border-strong) !important;
-    box-shadow: var(--tone-shadow-popover) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+    background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+    background-image: none;
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

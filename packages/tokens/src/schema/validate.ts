@@ -13,7 +13,6 @@ import { evaluateCubicBezier, TONE_MOTION_RESOLVED, TONE_MOTION_SCHEMA } from ".
 import {
   TONE_CANVAS_PRESETS_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
-  TONE_SAND_CANVAS_SCHEMA,
   TONE_STATUS_SCHEMA,
 } from "./palettes.ts";
 
@@ -203,8 +202,8 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
         );
       }
 
-      // WCAG 2.1 SC 1.4.11 Non-text Contrast: interactive control borders >= 3.0:1 on bg, surface & input
-      for (const groundKey of ["bg", "surface", "input"] as const) {
+      // WCAG 2.1 SC 1.4.11 Non-text Contrast: interactive control borders >= 3.0:1 on all 6 grounds
+      for (const groundKey of ["bg", "surface", "subtle", "input", "popover", "stage"] as const) {
         const ground = p[groundKey];
         const ctrlRatio = contrastRatio(p.borderControl, ground);
         if (ctrlRatio < 3.0) {
@@ -231,9 +230,8 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
     }
   }
 
-  // 2b. Five semantic status groups (WCAG 2.1 AA >= 4.5:1 onSolid & ink; WCAG 1.4.11 >= 3.0:1 non-text base icon)
+  // 2b. Five semantic status groups across all 4 canvases × 5 surfaces + solidHover (WCAG 2.1 AA >= 4.5:1 & 1.4.11 >= 3.0:1)
   for (const polarity of ["light", "dark"] as const) {
-    const sand = TONE_SAND_CANVAS_SCHEMA[polarity];
     for (const [statusName, group] of Object.entries(TONE_STATUS_SCHEMA[polarity])) {
       const solidRatio = contrastRatio(group.onSolid, group.solid);
       if (solidRatio < 4.5) {
@@ -241,42 +239,59 @@ export function validateToneTokenSchema(): { ok: true; checkedCanvases: number }
           `Status "${statusName}" (${polarity}) onSolid (${group.onSolid}) on solid (${group.solid}) < 4.5:1 (${solidRatio.toFixed(2)}:1)`
         );
       }
-      const softComposited = compositeOverHex(group.soft, sand.bg);
-      for (const [groundName, groundHex] of [
-        ["bg", sand.bg],
-        ["surface", sand.surface],
-        ["soft", softComposited],
-      ] as const) {
-        const inkRatio = contrastRatio(group.ink, groundHex);
-        if (inkRatio < 4.5) {
-          errors.push(
-            `Status "${statusName}" (${polarity}) ink (${group.ink}) on ${groundName} (${groundHex}) < 4.5:1 (${inkRatio.toFixed(2)}:1)`
-          );
-        }
+      const solidHoverRatio = contrastRatio(group.onSolid, group.solidHover);
+      if (solidHoverRatio < 4.5) {
+        errors.push(
+          `Status "${statusName}" (${polarity}) onSolid (${group.onSolid}) on solidHover (${group.solidHover}) < 4.5:1 (${solidHoverRatio.toFixed(2)}:1)`
+        );
       }
-      for (const [groundName, groundHex] of [
-        ["bg", sand.bg],
-        ["surface", sand.surface],
-        ["subtle", sand.subtle],
-      ] as const) {
-        const iconRatio = contrastRatio(group.base, groundHex);
-        if (iconRatio < 3.0) {
-          errors.push(
-            `Status "${statusName}" (${polarity}) base icon (${group.base}) WCAG 1.4.11 contrast on ${groundName} (${groundHex}) < 3.0:1 (${iconRatio.toFixed(2)}:1)`
-          );
+
+      for (const canvas of TONE_CANVAS_PRESETS_SCHEMA) {
+        const p = canvas[polarity];
+        const softOnBg = compositeOverHex(group.soft, p.bg);
+        const softOnSurface = compositeOverHex(group.soft, p.surface);
+        for (const [groundName, groundHex] of [
+          ["bg", p.bg],
+          ["surface", p.surface],
+          ["subtle", p.subtle],
+          ["popover", p.popover],
+          ["stage", p.stage],
+          ["soft@bg", softOnBg],
+          ["soft@surface", softOnSurface],
+        ] as const) {
+          const inkRatio = contrastRatio(group.ink, groundHex);
+          if (inkRatio < 4.5) {
+            errors.push(
+              `Canvas "${canvas.id}" status "${statusName}" (${polarity}) ink (${group.ink}) on ${groundName} (${groundHex}) < 4.5:1 (${inkRatio.toFixed(2)}:1)`
+            );
+          }
+        }
+        for (const [groundName, groundHex] of [
+          ["bg", p.bg],
+          ["surface", p.surface],
+          ["subtle", p.subtle],
+          ["popover", p.popover],
+          ["stage", p.stage],
+        ] as const) {
+          const iconRatio = contrastRatio(group.base, groundHex);
+          if (iconRatio < 3.0) {
+            errors.push(
+              `Canvas "${canvas.id}" status "${statusName}" (${polarity}) base icon (${group.base}) WCAG 1.4.11 contrast on ${groundName} (${groundHex}) < 3.0:1 (${iconRatio.toFixed(2)}:1)`
+            );
+          }
         }
       }
     }
   }
 
-  // 3. Matte button discipline: zero glossy top sheen & zero shiny white inset top bevel (Light & Dark)
+  // 3. Matte button discipline: zero glossy top sheen & zero shiny white inset top bevel (Light & Dark, 3- or 4-length syntax)
   for (const polarity of ["light", "dark"] as const) {
     const el = TONE_ELEVATION_SCHEMA[polarity];
     if (el.bevelSheen !== "none") {
       errors.push(`${polarity} --tone-bevel-sheen must be "none" (got "${el.bevelSheen}")`);
     }
     for (const key of ["bevelPrimary", "bevelSolid"] as const) {
-      if (/inset\s+0\s+1px\s+0\s+0\s+rgba\(255,\s*255,\s*255/.test(el[key])) {
+      if (/inset\s+0\s+1px\s+0(?:\s+0)?\s+rgba\(\s*255\s*,\s*255\s*,\s*255/i.test(el[key])) {
         errors.push(
           `${polarity} elevation.${key} must stay matte without shiny white top inset bevel`
         );

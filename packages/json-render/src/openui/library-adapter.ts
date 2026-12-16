@@ -3,15 +3,18 @@
  *
  * Bridges all 58 standard Tone UI React components and 37+ Vue 3 SFCs into any
  * `@openuidev/react-lang` or `@openuidev/vue-lang` library via dependency injection,
- * with zero `@openuidev/*` runtime dependencies and strict output security hardening.
+ * with zero `@openuidev/*` runtime dependencies, zero-drift schemas sourced directly
+ * from `toneCatalog`, real topological `.ref` unions for container slots, and
+ * strict output security hardening.
  */
 
 import { z } from "zod";
-import type { ToneCatalog } from "../catalog.ts";
+import { toneCatalog, type ToneCatalog, type ToneComponentDefinition } from "../catalog.ts";
 import {
   FORBIDDEN_OBJECT_KEYS,
   FORBIDDEN_PROP_KEYS,
   MAX_SPEC_DEPTH,
+  isInlineEventHandlerProp,
   isPlainObject,
   isSafeCatalogUrl,
   type ToneComponentCategory,
@@ -28,20 +31,22 @@ import type {
   OpenUILibrarySpec,
   OpenUIPromptOptions,
   OpenUISecurityBlockEvent,
+  OpenUIStateFieldLike,
+  OpenUITriggerActionFn,
   ToneOpenUILibraryManifest,
   ToneOpenUIManifestComponent,
   ToneOpenUIPositionalParam,
 } from "./types.ts";
 
-// ── Canonical 58-Component Groups & Rules (Blueprint Section 2 & 5) ──────────
+// ── Canonical 58-Component Groups & Rules (Zero-Drift with toneCatalog) ─────
 
 export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
   {
     name: "Layout",
     components: ["Card", "Stack", "Text", "Label", "Separator", "Collapsible"],
     notes: [
-      "- Use Card(children, title?, description?) as the primary structured container; never apply glass blur to ordinary layout Cards.",
-      "- Use Stack(children, direction?, gap?, align?, justify?, wrap?) for horizontal/vertical rhythm instead of deeply nesting Cards.",
+      "- Use Card(children?, title?, description?) as the primary structured container; never apply glass blur to ordinary layout Cards.",
+      "- Use Stack(children?, direction?, gap?, align?, justify?, wrap?) for horizontal/vertical rhythm instead of deeply nesting Cards.",
       "- Use Collapsible for a single disclosure section; use Accordion for multi-section FAQs.",
     ],
   },
@@ -79,7 +84,7 @@ export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
       "SegmentedControl",
     ],
     notes: [
-      "- Place interactive inputs inside Form(children, title?, submitLabel?) when collecting structured user input.",
+      "- Place interactive inputs inside Form(children?, formId?, title?, description?, submitLabel?) when collecting structured user input.",
       "- Use SegmentedControl for 2-5 short mutually exclusive modes; use Select for 5+ predefined choices.",
       "- Use Switch for immediate binary toggles and Checkbox for form consent or checklists.",
     ],
@@ -88,7 +93,7 @@ export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
     name: "Navigation",
     components: ["Tabs", "Accordion", "Breadcrumb"],
     notes: [
-      "- Use Tabs(items, value?, defaultValue?, children?) to organize sibling detail panels.",
+      "- Use Tabs(children?, items, value?, defaultValue?) to organize sibling detail panels.",
       "- Use Breadcrumb(items) exclusively with safe relative or https URLs.",
     ],
   },
@@ -116,7 +121,7 @@ export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
       "RadialGauge",
     ],
     notes: [
-      "- All charts accept inline numeric data arrays; wrap charts with ChartCard(children, title?, description?) for titled analytics blocks.",
+      "- All charts accept inline numeric data arrays; wrap charts with ChartCard(children?, title, subtitle?) for titled analytics blocks.",
       "- Use BreakdownBar for compact 1D proportional splits and RadialGauge for single-KPI completion rings.",
     ],
   },
@@ -151,6 +156,8 @@ export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
 export const TONE_OPENUI_COMPONENT_NAMES: readonly string[] = TONE_OPENUI_GROUPS.flatMap(
   (group) => group.components
 );
+
+const CANONICAL_NAME_SET: ReadonlySet<string> = new Set(TONE_OPENUI_COMPONENT_NAMES);
 
 /**
  * Core 37+ components backed directly by Vue 3 SFCs in `@tone-ui/vue`
@@ -209,8 +216,8 @@ export const TONE_OPENUI_RULES: readonly string[] = [
   "Tone UI (TN-BRAND-111) aesthetic: Radix Sand warm-neutral surfaces, Pure Ink Monochrome hierarchy, and 90/9/1 color restraint.",
   "Never place glass blur surfaces on ordinary layout Cards; use Card variant 'default' or 'subtle'.",
   "Never emit raw HTML tags, inline event handlers (onClick/onChange), dangerouslySetInnerHTML, or unsafe URL schemes (javascript:, data:, vbscript:).",
-  "Every data table, timeline, and chart must pass inline array props (columns/rows/data/series/items) rather than fragmented per-cell nodes.",
-  "Follow each component's positional parameter order strictly (containers take children first; leaf controls take primary label/content first).",
+  "Every data table, timeline, and chart must pass inline array props (columns/rows/labels/series/segments/items) rather than fragmented per-cell nodes.",
+  "Follow each component's positional parameter order strictly (containers take children first; leaf controls follow canonical toneCatalog prop order).",
   "Use ConfirmDialog or ApprovalCard before triggering destructive operations.",
 ];
 
@@ -218,24 +225,24 @@ export const TONE_OPENUI_EXAMPLES: readonly string[] = [
   `Example 1 — Analytics Overview Card:
 root = Card([kpis, chartCard], "Release Health", "Last 7 days production summary")
 kpis = Stack([kpi1, kpi2], "horizontal", "md")
-kpi1 = KpiCard("Requests", "1.42M", "+8.4%", "up")
-kpi2 = KpiCard("P95 Latency", "118ms", "-12ms", "down")
+kpi1 = KpiCard("Requests", "1.42M", null, null, null, "+8.4%", "success")
+kpi2 = KpiCard("P95 Latency", "118ms", null, null, null, "-12ms", "success")
 chartCard = ChartCard([bar], "Daily Throughput", "Successful requests (K)")
-bar = BarChart([{ label: "Mon", value: 180 }, { label: "Tue", value: 210 }, { label: "Wed", value: 245 }])`,
+bar = BarChart(["Mon", "Tue", "Wed"], [{ id: "req", label: "Requests", data: [180, 210, 245] }])`,
 
   `Example 2 — Interactive Form with Controls:
 root = Card([form], "Deployment Settings", "Configure rollout parameters")
-form = Form([envSelect, trafficSlider, canarySwitch, submitBtn], "Rollout Form")
-envSelect = Select([{ value: "staging", label: "Staging" }, { value: "prod", label: "Production" }], "Environment", "staging")
+form = Form([envSelect, trafficSlider, canarySwitch, submitBtn], "rollout-form", "Rollout Form")
+envSelect = Select("Environment", "staging", [{ value: "staging", label: "Staging" }, { value: "prod", label: "Production" }])
 trafficSlider = Slider(25, 0, 100, 5, "Canary Traffic %")
 canarySwitch = Switch(true, "Auto-rollback on 5xx spike")
 submitBtn = Button("Start Rollout", "primary")`,
 
   `Example 3 — AI Agent Trace with Approval Gate:
 root = Stack([plan, approval, sources], "vertical", "md")
-plan = AgentPlanCard("Database Migration Plan", [{ id: "1", title: "Snapshot primary", status: "done" }, { id: "2", title: "Apply schema diff", status: "running" }])
-approval = ApprovalCard("Approve production migration", "Requires maintainer sign-off before executing DDL.", "destructive")
-sources = SourcesBar([{ title: "Migration Runbook", url: "https://docs.example.com/runbook", sourceName: "Docs" }])`,
+plan = AgentPlanCard("Database Migration Plan", [{ id: "1", title: "Snapshot primary", status: "done" }, { id: "2", title: "Apply schema diff", status: "in_progress" }])
+approval = ApprovalCard("Approve production migration", ["db:primary DDL alter table"], "high")
+sources = SourcesBar([{ id: "s1", index: 1, title: "Migration Runbook", domain: "docs.example.com", url: "https://docs.example.com/runbook", excerpt: "Standard zero-downtime DDL rollout checklist." }])`,
 ];
 
 export const TONE_OPENUI_PROMPT_OPTIONS: OpenUIPromptOptions = {
@@ -246,8 +253,6 @@ export const TONE_OPENUI_PROMPT_OPTIONS: OpenUIPromptOptions = {
 };
 
 // ── Security Helpers (URL & Prop Sanitization) ───────────────────────────────
-
-const INLINE_EVENT_PROP_RE = /^on[A-Z]/;
 
 const URL_LIKE_PROP_KEYS: ReadonlySet<string> = new Set([
   "href",
@@ -324,9 +329,23 @@ export function sanitizeOpenUIAction(
         sanitizeOpenUIValue(step, componentName, `action.steps[${i}]`, 1, onSecurityBlock)
       );
     }
-    return safeSteps.length > 0
-      ? { ...sanitizePlainShallow(actionValue), steps: safeSteps }
-      : undefined;
+    if (safeSteps.length === 0) return undefined;
+    const siblingActionFields: Record<string, unknown> = {};
+    for (const key of Object.keys(actionValue)) {
+      if (key === "steps") continue;
+      siblingActionFields[key] = actionValue[key];
+    }
+    const sanitizedSiblings = sanitizeOpenUIValue(
+      siblingActionFields,
+      componentName,
+      "action",
+      1,
+      onSecurityBlock
+    );
+    return {
+      ...(isPlainObject(sanitizedSiblings) ? sanitizedSiblings : {}),
+      steps: safeSteps,
+    };
   }
 
   // Case 2: Single action object { type: "open_url" | "OpenUrl", url?, params?: { url? } }
@@ -352,15 +371,6 @@ export function sanitizeOpenUIAction(
   return sanitizeOpenUIValue(actionValue, componentName, "action", 1, onSecurityBlock);
 }
 
-function sanitizePlainShallow(obj: Record<string, unknown>): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const key of Object.keys(obj)) {
-    if (FORBIDDEN_OBJECT_KEYS.has(key) || FORBIDDEN_PROP_KEYS.has(key)) continue;
-    out[key] = obj[key];
-  }
-  return out;
-}
-
 function sanitizeOpenUIValue(
   value: unknown,
   componentName: string,
@@ -379,7 +389,6 @@ function sanitizeOpenUIValue(
 
   if (!isPlainObject(value)) return value;
 
-  // Preserve parsed ElementNode objects untouched at child slots except recursive prop cleaning
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(value)) {
     const keyPath = path ? `${path}.${key}` : key;
@@ -403,7 +412,7 @@ function sanitizeOpenUIValue(
       });
       continue;
     }
-    if (INLINE_EVENT_PROP_RE.test(key)) {
+    if (isInlineEventHandlerProp(key)) {
       onSecurityBlock?.({
         source: "library-adapter",
         component: componentName,
@@ -460,52 +469,48 @@ export function sanitizeOpenUIRenderProps(
   return isPlainObject(cleaned) ? cleaned : {};
 }
 
-// ── Full 58-Component OpenUI Schema Blueprint (Positional Zod v4 Key Order) ──
+// ── Zero-Drift Topological Schema Builder (100% from toneCatalog) ────────────
 
-interface ToneOpenUIComponentSpec {
-  readonly name: string;
-  readonly category: ToneComponentCategory;
-  readonly description: string;
-  readonly whenToUse: string;
-  readonly slots: readonly string[];
-  readonly bindableProps: readonly string[];
-  readonly events: readonly string[];
-  readonly supportsAction?: boolean;
-  readonly buildProps: (helpers: {
-    readonly reactive: <T extends z.ZodTypeAny>(schema: T) => T;
-    readonly actionSchema: () => z.ZodTypeAny;
-  }) => z.ZodObject<z.ZodRawShape>;
+const ACTION_SUPPORTED_COMPONENTS: ReadonlySet<string> = new Set([
+  "Button",
+  "ConfirmDialog",
+  "ApprovalCard",
+]);
+
+/**
+ * Acyclic topological container tiers so every container's `children` slot
+ * holds a real Zod v4 `z.union([...childRefs])` built from prior `defineComponent().ref`
+ * schemas — ensuring `@openuidev/lang-core`'s `signature.ts` prints real component
+ * names and `extend.ts`'s `slotUnion()` detects every container slot for `library.extend()`.
+ */
+const CONTAINER_TIER_MAP: Readonly<Record<string, number>> = {
+  // Tier 1: Leaf-hosting content containers
+  Alert: 1,
+  Callout: 1,
+  Banner: 1,
+  Collapsible: 1,
+  ChartCard: 1,
+  // Tier 2: Layout container (hosts leaves + Tier 1 containers)
+  Stack: 2,
+  // Tier 3: Form container (hosts leaves + Tier 1 + Stack)
+  Form: 3,
+  // Tier 4: Tab container (hosts leaves + Tier 1..3)
+  Tabs: 4,
+  // Tier 5: Primary Card & custom slot containers (hosts leaves + Tier 1..4)
+  Card: 5,
+  // Tier 6: Overlays (hosts leaves + Tier 1..5 including Card)
+  Dialog: 6,
+  Sheet: 6,
+  Drawer: 6,
+};
+
+function getComponentTier(name: string, hasChildrenSlot: boolean): number {
+  if (!hasChildrenSlot) return 0;
+  return CONTAINER_TIER_MAP[name] ?? 5;
 }
 
-const semanticToneEnum = z.enum(["neutral", "info", "success", "warning", "destructive", "ai"]);
-const badgeToneEnum = z.enum([
-  "neutral",
-  "accent",
-  "info",
-  "success",
-  "warning",
-  "destructive",
-  "ai",
-]);
-const childrenField = () =>
-  z.array(z.unknown()).optional().describe("Child OpenUI component nodes");
-
-const chartPointSchema = z.object({
-  label: z.string(),
-  value: z.number(),
-  series: z.string().optional(),
-  color: z.string().optional(),
-});
-
-const chartSeriesSchema = z.object({
-  key: z.string(),
-  label: z.string(),
-  values: z.array(z.number()).optional(),
-  tone: z.string().optional(),
-});
-
-const defaultActionFallbackSchema = () =>
-  z.union([
+function defaultActionFallbackSchema(): z.ZodTypeAny {
+  return z.union([
     z.string(),
     z.object({
       type: z.string(),
@@ -515,1206 +520,74 @@ const defaultActionFallbackSchema = () =>
       steps: z.array(z.record(z.string(), z.unknown())).optional(),
     }),
   ]);
+}
 
-const TONE_OPENUI_58_SPECS: readonly ToneOpenUIComponentSpec[] = [
-  // ── 1. Layout (6) ────────────────────────────────────────────────────────
-  {
-    name: "Card",
-    category: "layout",
-    description:
-      "Structured ToneCard surface container. Positional: Card(children?, title?, description?, variant?, radius?, interactive?).",
-    whenToUse: "Group cohesive form sections, KPI summaries, charts, or interactive panels.",
-    slots: ["default"],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        children: childrenField(),
-        title: z.string().optional().describe("Card heading"),
-        description: z.string().optional().describe("Supporting description"),
-        variant: z.enum(["default", "subtle"]).optional().describe("Opaque Tone surface hierarchy"),
-        radius: z.enum(["md", "lg"]).optional().describe("Concentric outer radius"),
-        interactive: z.boolean().optional().describe("Interactive hover elevation"),
-      }),
-  },
-  {
-    name: "Stack",
-    category: "layout",
-    description:
-      "Flex layout container for vertical/horizontal rhythm. Positional: Stack(children?, direction?, gap?, align?, justify?, wrap?).",
-    whenToUse: "Arrange sibling items horizontally or vertically with semantic Tone spacing.",
-    slots: ["default"],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        children: childrenField(),
-        direction: z.enum(["vertical", "horizontal"]).optional().describe("Flex axis"),
-        gap: z.enum(["xs", "sm", "md", "lg"]).optional().describe("Semantic spacing step"),
-        align: z.enum(["start", "center", "end", "stretch"]).optional(),
-        justify: z.enum(["start", "between", "end"]).optional(),
-        wrap: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Text",
-    category: "layout",
-    description: "Semantic Tone typography element. Positional: Text(content, variant?, as?).",
-    whenToUse: "Display body prose, section headings, captions, muted metadata, or mono readouts.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        content: z.string().describe("Plain text content"),
-        variant: z.enum(["body", "caption", "heading", "muted", "mono"]).optional(),
-        as: z.enum(["p", "span", "h2", "h3"]).optional(),
-      }),
-  },
-  {
-    name: "Label",
-    category: "layout",
-    description:
-      "Accessible form label. Positional: Label(text, htmlFor?, required?, optionalLabel?, disabled?).",
-    whenToUse: "Label standalone control groups or read-only property clusters.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        text: z.string().min(1).describe("Accessible label text"),
-        htmlFor: z.string().optional(),
-        required: z.boolean().optional(),
-        optionalLabel: z.string().optional(),
-        disabled: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Separator",
-    category: "layout",
-    description:
-      "Hairline section divider. Positional: Separator(orientation?, label?, decorative?).",
-    whenToUse: "Separate distinct subsections inside a Card or Stack.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        orientation: z.enum(["horizontal", "vertical"]).optional(),
-        label: z.string().optional(),
-        decorative: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Collapsible",
-    category: "layout",
-    description:
-      "Single expandable disclosure panel. Positional: Collapsible(trigger, children?, open?, defaultOpen?).",
-    whenToUse: "Hide secondary configuration or diagnostic details behind one toggle.",
-    slots: ["default"],
-    bindableProps: ["open"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        trigger: z.string().min(1).describe("Disclosure heading"),
-        children: childrenField(),
-        open: reactive(z.boolean().optional()),
-        defaultOpen: z.boolean().optional(),
-      }),
-  },
+function cloneZodFieldSchema(schema: z.ZodTypeAny): z.ZodTypeAny {
+  const cloneable = schema as { clone?: () => z.ZodTypeAny };
+  if (typeof cloneable.clone === "function") {
+    return cloneable.clone();
+  }
+  return schema;
+}
 
-  // ── 2. Feedback (10) ─────────────────────────────────────────────────────
-  {
-    name: "Alert",
-    category: "feedback",
-    description:
-      "Inline semantic feedback alert. Positional: Alert(title?, message?, tone?, dismissible?, children?).",
-    whenToUse: "Surface validation warnings, errors, confirmations, or AI notes.",
-    slots: ["default"],
-    bindableProps: [],
-    events: ["dismiss"],
-    buildProps: () =>
-      z.object({
-        title: z.string().optional(),
-        message: z.string().optional(),
-        tone: semanticToneEnum.optional(),
-        dismissible: z.boolean().optional(),
-        children: childrenField(),
-      }),
-  },
-  {
-    name: "Callout",
-    category: "feedback",
-    description:
-      "Editorial notice or cited callout block. Positional: Callout(title?, message?, tone?, cite?, collapsible?, open?, defaultOpen?, children?).",
-    whenToUse: "Highlight tips, caveats, AI rationale notes, or cited quotes.",
-    slots: ["default"],
-    bindableProps: ["open"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        title: z.string().optional(),
-        message: z.string().optional(),
-        tone: semanticToneEnum.optional(),
-        cite: z.string().optional(),
-        collapsible: z.boolean().optional(),
-        open: reactive(z.boolean().optional()),
-        defaultOpen: z.boolean().optional(),
-        children: childrenField(),
-      }),
-  },
-  {
-    name: "Banner",
-    category: "feedback",
-    description:
-      "Full-width announcement strip. Positional: Banner(title?, message?, tone?, dismissible?, sticky?, children?).",
-    whenToUse: "Communicate workspace-wide notices or maintenance status.",
-    slots: ["default"],
-    bindableProps: [],
-    events: ["dismiss"],
-    buildProps: () =>
-      z.object({
-        title: z.string().optional(),
-        message: z.string().optional(),
-        tone: semanticToneEnum.optional(),
-        dismissible: z.boolean().optional(),
-        sticky: z.boolean().optional(),
-        children: childrenField(),
-      }),
-  },
-  {
-    name: "Badge",
-    category: "feedback",
-    description:
-      "Chromeless 1.5px iconic status indicator or neutral chip. Positional: Badge(label, tone?, icon?).",
-    whenToUse: "Show compact status indicators or neutral metadata tags.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        label: z.string().describe("Compact status or metadata label"),
-        tone: badgeToneEnum.optional(),
-        icon: z
-          .enum([
-            "check",
-            "link",
-            "pause",
-            "clock",
-            "info",
-            "cpu",
-            "shield",
-            "sliders",
-            "warning",
-            "error",
-            "up",
-            "down",
-            "none",
-          ])
-          .optional(),
-      }),
-  },
-  {
-    name: "Progress",
-    category: "feedback",
-    description:
-      "Determinate or indeterminate progress bar. Positional: Progress(value?, max?, label?, tone?, showValue?, indeterminate?, size?).",
-    whenToUse: "Track uploads, builds, or multi-step completion.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        value: z.number().min(0).optional(),
-        max: z.number().positive().optional(),
-        label: z.string().optional(),
-        tone: badgeToneEnum.optional(),
-        showValue: z.boolean().optional(),
-        indeterminate: z.boolean().optional(),
-        size: z.enum(["sm", "md"]).optional(),
-      }),
-  },
-  {
-    name: "Meter",
-    category: "feedback",
-    description:
-      "Scalar quota & capacity gauge. Positional: Meter(value, min?, max?, label?, tone?, showValue?, segments?).",
-    whenToUse: "Visualize storage, token budget, or resource utilization.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        value: z.number(),
-        min: z.number().optional(),
-        max: z.number().optional(),
-        label: z.string().optional(),
-        tone: z
-          .enum([
-            "neutral",
-            "accent",
-            "info",
-            "success",
-            "warning",
-            "destructive",
-            "ai",
-            "usage",
-            "completion",
-          ])
-          .optional(),
-        showValue: z.boolean().optional(),
-        segments: z.number().int().min(2).max(24).optional(),
-      }),
-  },
-  {
-    name: "Skeleton",
-    category: "feedback",
-    description: "Loading placeholder shimmer. Positional: Skeleton(variant?, lines?, rounded?).",
-    whenToUse: "Reserve geometry while async content is streaming.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        variant: z.enum(["default", "text", "circle"]).optional(),
-        lines: z.number().int().min(1).max(8).optional(),
-        rounded: z.enum(["sm", "md", "lg", "full"]).optional(),
-      }),
-  },
-  {
-    name: "Kbd",
-    category: "feedback",
-    description: "Keyboard shortcut keycap. Positional: Kbd(keys, inverted?).",
-    whenToUse: "Document keyboard shortcuts alongside hints or actions.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        keys: z.string().min(1),
-        inverted: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Avatar",
-    category: "feedback",
-    description:
-      "Identity & presence avatar. Positional: Avatar(name, src?, size?, shape?, status?).",
-    whenToUse: "Represent users, reviewers, agents, or workspaces.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        name: z.string().min(1),
-        src: z.string().optional(),
-        size: z.enum(["xs", "sm", "md", "lg", "xl"]).optional(),
-        shape: z.enum(["circle", "squircle"]).optional(),
-        status: z.enum(["online", "busy", "away", "offline"]).optional(),
-      }),
-  },
-  {
-    name: "StatusView",
-    category: "feedback",
-    description:
-      "Empty, error, or completion status block. Positional: StatusView(title, description?, tone?, actionLabel?, children?).",
-    whenToUse: "Display structured empty states, access notices, or completion confirmations.",
-    slots: ["default"],
-    bindableProps: [],
-    events: ["action"],
-    buildProps: () =>
-      z.object({
-        title: z.string().min(1),
-        description: z.string().optional(),
-        tone: semanticToneEnum.optional(),
-        actionLabel: z.string().optional(),
-        children: childrenField(),
-      }),
-  },
+function buildChildrenSlotField(childRefs: readonly z.ZodTypeAny[]): z.ZodTypeAny {
+  if (childRefs.length >= 1) {
+    // Zod v4 z.union supports 1+ members and exposes `_zod.def.type === "union"` + `options`,
+    // matching `@openuidev/lang-core`'s `extend.ts` `slotUnion()` contract even on minimal subsets.
+    const childUnion = z.union(
+      childRefs as unknown as readonly [z.ZodTypeAny, z.ZodTypeAny, ...z.ZodTypeAny[]]
+    );
+    return z.array(childUnion).optional().describe("Child OpenUI component nodes");
+  }
+  // Degenerate subset with zero lower-tier components (e.g. includeComponents: ["Card"])
+  return z
+    .array(z.record(z.string(), z.unknown()))
+    .optional()
+    .describe("Child OpenUI component nodes");
+}
 
-  // ── 3. Inputs (9) ────────────────────────────────────────────────────────
-  {
-    name: "Form",
-    category: "input",
-    description:
-      "Validated form container. Positional: Form(children?, title?, description?, submitLabel?, name?).",
-    whenToUse: "Collect multi-field user input with declarative validation and submit handling.",
-    slots: ["default"],
-    bindableProps: [],
-    events: ["submit", "reset"],
-    buildProps: () =>
-      z.object({
-        children: childrenField(),
-        title: z.string().optional(),
-        description: z.string().optional(),
-        submitLabel: z.string().optional(),
-        name: z.string().optional(),
-      }),
-  },
-  {
-    name: "Button",
-    category: "input",
-    description:
-      "Interactive ToneButton with tactile bevel. Positional: Button(label, variant?, size?, action?, disabled?, loading?, type?).",
-    whenToUse: "Trigger state updates, form submissions, or declared host actions.",
-    slots: [],
-    bindableProps: [],
-    events: ["press"],
-    supportsAction: true,
-    buildProps: ({ actionSchema }) =>
-      z.object({
-        label: z.string().min(1),
-        variant: z
-          .enum(["primary", "secondary", "ghost", "destructive", "link", "accent"])
-          .optional(),
-        size: z.enum(["xs", "sm", "md", "lg"]).optional(),
-        action: actionSchema().optional(),
-        disabled: z.boolean().optional(),
-        loading: z.boolean().optional(),
-        type: z.enum(["button", "submit", "reset"]).optional(),
-      }),
-  },
-  {
-    name: "Input",
-    category: "input",
-    description:
-      "Single-line text input. Positional: Input(label?, value?, placeholder?, type?, name?, disabled?, error?).",
-    whenToUse: "Collect free-form text, emails, search queries, or URLs.",
-    slots: [],
-    bindableProps: ["value"],
-    events: ["change", "clear"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        label: z.string().optional(),
-        value: reactive(z.string().optional()),
-        placeholder: z.string().optional(),
-        type: z.enum(["text", "email", "number", "password", "search", "url"]).optional(),
-        name: z.string().optional(),
-        disabled: z.boolean().optional(),
-        error: z.union([z.string(), z.boolean()]).optional(),
-      }),
-  },
-  {
-    name: "Textarea",
-    category: "input",
-    description:
-      "Multi-line text area. Positional: Textarea(label?, value?, placeholder?, rows?, name?, maxLength?, disabled?).",
-    whenToUse: "Collect release notes, prompts, or multi-sentence feedback.",
-    slots: [],
-    bindableProps: ["value"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        label: z.string().optional(),
-        value: reactive(z.string().optional()),
-        placeholder: z.string().optional(),
-        rows: z.number().int().min(1).max(24).optional(),
-        name: z.string().optional(),
-        maxLength: z.number().int().min(1).optional(),
-        disabled: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Switch",
-    category: "input",
-    description:
-      "Immediate boolean toggle. Positional: Switch(checked?, label?, description?, tone?, disabled?, name?).",
-    whenToUse: "Toggle binary preferences or feature flags that apply immediately.",
-    slots: [],
-    bindableProps: ["checked"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        checked: reactive(z.boolean().optional()),
-        label: z.string().optional(),
-        description: z.string().optional(),
-        tone: z.enum(["primary", "accent"]).optional(),
-        disabled: z.boolean().optional(),
-        name: z.string().optional(),
-      }),
-  },
-  {
-    name: "Checkbox",
-    category: "input",
-    description:
-      "Boolean or tri-state checkbox. Positional: Checkbox(checked?, label?, description?, disabled?, required?, name?).",
-    whenToUse: "Confirm checklists, prerequisites, or multi-select form options.",
-    slots: [],
-    bindableProps: ["checked"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        checked: reactive(z.union([z.boolean(), z.literal("indeterminate")]).optional()),
-        label: z.string().optional(),
-        description: z.string().optional(),
-        disabled: z.boolean().optional(),
-        required: z.boolean().optional(),
-        name: z.string().optional(),
-      }),
-  },
-  {
-    name: "Slider",
-    category: "input",
-    description:
-      "Continuous or stepped range slider. Positional: Slider(value?, min?, max?, step?, label?, showValue?, disabled?).",
-    whenToUse: "Adjust bounded numeric parameters such as traffic %, temperature, or budgets.",
-    slots: [],
-    bindableProps: ["value"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        value: reactive(z.union([z.number(), z.tuple([z.number(), z.number()])]).optional()),
-        min: z.number().optional(),
-        max: z.number().optional(),
-        step: z.number().positive().optional(),
-        label: z.string().optional(),
-        showValue: z.boolean().optional(),
-        disabled: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Select",
-    category: "input",
-    description:
-      "Single-choice dropdown menu. Positional: Select(options, label?, value?, placeholder?, disabled?, name?).",
-    whenToUse: "Choose one value from 3+ predefined options.",
-    slots: [],
-    bindableProps: ["value"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        options: z
-          .array(
-            z.object({
-              value: z.string(),
-              label: z.string(),
-              description: z.string().optional(),
-              disabled: z.boolean().optional(),
-            })
-          )
-          .min(1),
-        label: z.string().optional(),
-        value: reactive(z.string().optional()),
-        placeholder: z.string().optional(),
-        disabled: z.boolean().optional(),
-        name: z.string().optional(),
-      }),
-  },
-  {
-    name: "SegmentedControl",
-    category: "input",
-    description:
-      "Compact mutually exclusive mode switch. Positional: SegmentedControl(options, value?, defaultValue?, size?, fullWidth?).",
-    whenToUse: "Switch between 2-5 short sibling modes (e.g., Day/Week/Month).",
-    slots: [],
-    bindableProps: ["value"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        options: z
-          .array(
-            z.object({
-              value: z.string(),
-              label: z.string(),
-              disabled: z.boolean().optional(),
-            })
-          )
-          .min(1),
-        value: reactive(z.string().optional()),
-        defaultValue: z.string().optional(),
-        size: z.enum(["sm", "md"]).optional(),
-        fullWidth: z.boolean().optional(),
-      }),
-  },
+function buildComponentSchemaFromCatalog(
+  name: string,
+  compDef: ToneComponentDefinition,
+  options: {
+    readonly childRefs: readonly z.ZodTypeAny[];
+    readonly reactive?: <T extends z.ZodTypeAny>(schema: T) => z.ZodTypeAny;
+    readonly actionSchema?: () => z.ZodTypeAny;
+  }
+): z.ZodObject<z.ZodRawShape> {
+  const baseShape = compDef.props.shape as Record<string, z.ZodTypeAny>;
+  const bindableSet = new Set(compDef.bindableProps ?? []);
+  const hasChildrenSlot = (compDef.slots?.length ?? 0) > 0;
+  const supportsAction = ACTION_SUPPORTED_COMPONENTS.has(name);
 
-  // ── 4. Navigation (3) ────────────────────────────────────────────────────
-  {
-    name: "Tabs",
-    category: "navigation",
-    description:
-      "Accessible tabbed view container. Positional: Tabs(items, value?, defaultValue?, children?, orientation?).",
-    whenToUse: "Organize sibling views or detail panes within one workspace.",
-    slots: ["default"],
-    bindableProps: ["value"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        items: z
-          .array(
-            z.object({
-              value: z.string(),
-              label: z.string(),
-              badge: z.union([z.string(), z.number()]).optional(),
-              disabled: z.boolean().optional(),
-              content: z.string().optional(),
-            })
-          )
-          .min(1),
-        value: reactive(z.string().optional()),
-        defaultValue: z.string().optional(),
-        children: childrenField(),
-        orientation: z.enum(["horizontal", "vertical"]).optional(),
-      }),
-  },
-  {
-    name: "Accordion",
-    category: "navigation",
-    description:
-      "Multi-section progressive disclosure list. Positional: Accordion(items, type?, value?, defaultValue?).",
-    whenToUse: "Present FAQs, grouped diagnostics, or collapsible policy sections.",
-    slots: [],
-    bindableProps: ["value"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        items: z
-          .array(
-            z.object({
-              id: z.string().min(1),
-              title: z.string().min(1),
-              meta: z.string().optional(),
-              content: z.string(),
-              disabled: z.boolean().optional(),
-            })
-          )
-          .min(1),
-        type: z.enum(["single", "multiple"]).optional(),
-        value: reactive(z.array(z.string()).optional()),
-        defaultValue: z.array(z.string()).optional(),
-      }),
-  },
-  {
-    name: "Breadcrumb",
-    category: "navigation",
-    description: "Hierarchical location trail. Positional: Breadcrumb(items, maxItems?).",
-    whenToUse: "Show parent/child drill-in paths.",
-    slots: [],
-    bindableProps: [],
-    events: ["navigate"],
-    buildProps: () =>
-      z.object({
-        items: z
-          .array(
-            z.object({
-              label: z.string().min(1),
-              href: z.string().optional(),
-            })
-          )
-          .min(1),
-        maxItems: z.number().int().min(3).optional(),
-      }),
-  },
+  const nextShape: Record<string, z.ZodTypeAny> = {};
 
-  // ── 5. Data (6) ──────────────────────────────────────────────────────────
-  {
-    name: "KpiCard",
-    category: "data",
-    description:
-      "Key performance indicator card with optional delta & sparkline. Positional: KpiCard(title, value, delta?, trend?, subtitle?, sparkline?).",
-    whenToUse: "Highlight a headline metric with directional delta and optional trend.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        title: z.string().min(1),
-        value: z.union([z.string(), z.number()]),
-        delta: z.string().optional(),
-        trend: z.enum(["up", "down", "neutral"]).optional(),
-        subtitle: z.string().optional(),
-        sparkline: z.array(z.number()).optional(),
-      }),
-  },
-  {
-    name: "DataTable",
-    category: "data",
-    description:
-      "Structured sortable/filterable table with inline columns & rows. Positional: DataTable(columns, rows, caption?, searchable?, dense?).",
-    whenToUse: "Present structured tabular datasets cleanly.",
-    slots: [],
-    bindableProps: [],
-    events: ["rowClick", "sort"],
-    buildProps: () =>
-      z.object({
-        columns: z
-          .array(
-            z.object({
-              key: z.string().min(1),
-              label: z.string().min(1),
-              align: z.enum(["left", "center", "right"]).optional(),
-              type: z.enum(["string", "number", "badge", "date", "url"]).optional(),
-            })
-          )
-          .min(1),
-        rows: z.array(z.record(z.string(), z.unknown())),
-        caption: z.string().optional(),
-        searchable: z.boolean().optional(),
-        dense: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "VirtualDataGrid",
-    category: "data",
-    description:
-      "Virtualized high-row-count data grid. Positional: VirtualDataGrid(columns, rows, height?, rowHeight?).",
-    whenToUse: "Display large datasets (>100 rows) with smooth scroll performance.",
-    slots: [],
-    bindableProps: [],
-    events: ["rowClick"],
-    buildProps: () =>
-      z.object({
-        columns: z
-          .array(
-            z.object({
-              key: z.string().min(1),
-              label: z.string().min(1),
-              width: z.number().optional(),
-              align: z.enum(["left", "center", "right"]).optional(),
-            })
-          )
-          .min(1),
-        rows: z.array(z.record(z.string(), z.unknown())),
-        height: z.number().positive().optional(),
-        rowHeight: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "CodeBlock",
-    category: "data",
-    description:
-      "Syntax-aware monospace code block. Positional: CodeBlock(code, language?, title?, showLineNumbers?).",
-    whenToUse: "Present source code, CLI snippets, JSON configs, or SQL queries.",
-    slots: [],
-    bindableProps: [],
-    events: ["copy"],
-    buildProps: () =>
-      z.object({
-        code: z.string(),
-        language: z.string().optional(),
-        title: z.string().optional(),
-        showLineNumbers: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Markdown",
-    category: "data",
-    description: "Sanitized Markdown prose block. Positional: Markdown(content, dense?).",
-    whenToUse: "Render rich formatted text with headings, lists, links, and inline code.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        content: z.string(),
-        dense: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "Timeline",
-    category: "data",
-    description: "Chronological activity or step timeline. Positional: Timeline(items, compact?).",
-    whenToUse: "Show deployment events, audit history, or sequential steps.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        items: z
-          .array(
-            z.object({
-              title: z.string().min(1),
-              description: z.string().optional(),
-              timestamp: z.string().optional(),
-              tone: semanticToneEnum.optional(),
-            })
-          )
-          .min(1),
-        compact: z.boolean().optional(),
-      }),
-  },
+  if (hasChildrenSlot && !Object.hasOwn(baseShape, "children")) {
+    nextShape.children = buildChildrenSlotField(options.childRefs);
+  }
 
-  // ── 6. Charts (11) ───────────────────────────────────────────────────────
-  {
-    name: "ChartCard",
-    category: "charts",
-    description:
-      "Titled frame wrapping one or more Tone chart visualizations. Positional: ChartCard(children?, title?, description?, footer?).",
-    whenToUse: "Give any chart a consistent header, subtitle, and optional footnote.",
-    slots: ["default"],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        children: childrenField(),
-        title: z.string().optional(),
-        description: z.string().optional(),
-        footer: z.string().optional(),
-      }),
-  },
-  {
-    name: "BarChart",
-    category: "charts",
-    description:
-      "Categorical bar chart (grouped/stacked/horizontal). Positional: BarChart(data, series?, variant?, orientation?, xLabel?, yLabel?, height?).",
-    whenToUse: "Compare categorical magnitudes across periods or segments.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        data: z.array(z.record(z.string(), z.unknown())),
-        series: z.array(chartSeriesSchema).optional(),
-        variant: z.enum(["grouped", "stacked"]).optional(),
-        orientation: z.enum(["vertical", "horizontal"]).optional(),
-        xLabel: z.string().optional(),
-        yLabel: z.string().optional(),
-        height: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "LineAreaChart",
-    category: "charts",
-    description:
-      "Time-series line or area chart. Positional: LineAreaChart(data, series?, area?, smooth?, xLabel?, yLabel?, height?).",
-    whenToUse: "Visualize continuous trends over time.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        data: z.array(z.record(z.string(), z.unknown())),
-        series: z.array(chartSeriesSchema).optional(),
-        area: z.boolean().optional(),
-        smooth: z.boolean().optional(),
-        xLabel: z.string().optional(),
-        yLabel: z.string().optional(),
-        height: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "DonutChart",
-    category: "charts",
-    description:
-      "Proportional donut/pie chart. Positional: DonutChart(data, centerLabel?, centerValue?, showLegend?, height?).",
-    whenToUse: "Show part-to-whole distribution across 2-7 slices.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        data: z.array(chartPointSchema),
-        centerLabel: z.string().optional(),
-        centerValue: z.union([z.string(), z.number()]).optional(),
-        showLegend: z.boolean().optional(),
-        height: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "Sparkline",
-    category: "charts",
-    description: "Compact inline trend sparkline. Positional: Sparkline(data, tone?, height?).",
-    whenToUse: "Embed minimal trend lines inside compact tables or metric rows.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        data: z.array(z.number()),
-        tone: badgeToneEnum.optional(),
-        height: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "BreakdownBar",
-    category: "charts",
-    description:
-      "Single horizontal stacked proportional breakdown bar. Positional: BreakdownBar(items, showLegend?, unit?).",
-    whenToUse: "Show compact percentage/storage splits across categories.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        items: z.array(
-          z.object({
-            label: z.string(),
-            value: z.number(),
-            tone: z.string().optional(),
-          })
-        ),
-        showLegend: z.boolean().optional(),
-        unit: z.string().optional(),
-      }),
-  },
-  {
-    name: "ComboChart",
-    category: "charts",
-    description:
-      "Combined bar + line dual-metric chart. Positional: ComboChart(data, barKey, lineKey, xKey?, height?).",
-    whenToUse: "Correlate volume bars with a rate/percentage overlay line.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        data: z.array(z.record(z.string(), z.unknown())),
-        barKey: z.string(),
-        lineKey: z.string(),
-        xKey: z.string().optional(),
-        height: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "HeatmapGrid",
-    category: "charts",
-    description:
-      "Calendar/activity intensity heatmap grid. Positional: HeatmapGrid(data, title?, max?).",
-    whenToUse: "Visualize daily activity density or commit streaks.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        data: z.array(
-          z.object({
-            date: z.string(),
-            value: z.number(),
-            label: z.string().optional(),
-          })
-        ),
-        title: z.string().optional(),
-        max: z.number().positive().optional(),
-      }),
-  },
-  {
-    name: "MatrixHeatmap",
-    category: "charts",
-    description:
-      "2D row × column correlation/latency matrix heatmap. Positional: MatrixHeatmap(rows, columns, values, unit?).",
-    whenToUse: "Compare intensity across two categorical axes.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        rows: z.array(z.string()),
-        columns: z.array(z.string()),
-        values: z.array(z.array(z.number())),
-        unit: z.string().optional(),
-      }),
-  },
-  {
-    name: "FunnelChart",
-    category: "charts",
-    description:
-      "Stage-by-stage conversion funnel chart. Positional: FunnelChart(stages, showConversion?).",
-    whenToUse: "Visualize conversion drop-off across ordered pipeline stages.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        stages: z.array(
-          z.object({
-            label: z.string(),
-            value: z.number(),
-          })
-        ),
-        showConversion: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "RadialGauge",
-    category: "charts",
-    description:
-      "Circular radial gauge / ring indicator. Positional: RadialGauge(value, max?, label?, unit?, tone?).",
-    whenToUse: "Highlight a single bounded score, SLA attainment, or quota ratio.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        value: z.number(),
-        max: z.number().positive().optional(),
-        label: z.string().optional(),
-        unit: z.string().optional(),
-        tone: badgeToneEnum.optional(),
-      }),
-  },
+  for (const [key, fieldSchema] of Object.entries(baseShape)) {
+    if (bindableSet.has(key) && options.reactive) {
+      // Clone field schema before marking reactive so toneCatalog's base schema is never mutated.
+      nextShape[key] = options.reactive(cloneZodFieldSchema(fieldSchema));
+    } else {
+      nextShape[key] = fieldSchema;
+    }
+  }
 
-  // ── 7. Overlays (4) ──────────────────────────────────────────────────────
-  {
-    name: "Dialog",
-    category: "overlay",
-    description:
-      "Modal dialog overlay. Positional: Dialog(title, children?, description?, open?, triggerLabel?).",
-    whenToUse: "Present focused detail inspection or secondary workflows in a modal.",
-    slots: ["default"],
-    bindableProps: ["open"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        title: z.string().min(1),
-        children: childrenField(),
-        description: z.string().optional(),
-        open: reactive(z.boolean().optional()),
-        triggerLabel: z.string().optional(),
-      }),
-  },
-  {
-    name: "Sheet",
-    category: "overlay",
-    description:
-      "Slide-over side sheet panel. Positional: Sheet(title, children?, side?, description?, open?, triggerLabel?).",
-    whenToUse: "Inspect rich detail or edit settings without leaving the main canvas.",
-    slots: ["default"],
-    bindableProps: ["open"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        title: z.string().min(1),
-        children: childrenField(),
-        side: z.enum(["right", "left", "top", "bottom"]).optional(),
-        description: z.string().optional(),
-        open: reactive(z.boolean().optional()),
-        triggerLabel: z.string().optional(),
-      }),
-  },
-  {
-    name: "Drawer",
-    category: "overlay",
-    description:
-      "Bottom drawer tray. Positional: Drawer(title, children?, description?, open?, triggerLabel?).",
-    whenToUse: "Surface secondary details or mobile-friendly sheet panels from the bottom edge.",
-    slots: ["default"],
-    bindableProps: ["open"],
-    events: ["change"],
-    buildProps: ({ reactive }) =>
-      z.object({
-        title: z.string().min(1),
-        children: childrenField(),
-        description: z.string().optional(),
-        open: reactive(z.boolean().optional()),
-        triggerLabel: z.string().optional(),
-      }),
-  },
-  {
-    name: "ConfirmDialog",
-    category: "overlay",
-    description:
-      "Explicit confirmation dialog for impactful actions. Positional: ConfirmDialog(title, description?, confirmLabel?, cancelLabel?, tone?, open?, action?).",
-    whenToUse: "Gate irreversible or high-risk actions with explicit user confirmation.",
-    slots: [],
-    bindableProps: ["open"],
-    events: ["confirm", "cancel"],
-    supportsAction: true,
-    buildProps: ({ reactive, actionSchema }) =>
-      z.object({
-        title: z.string().min(1),
-        description: z.string().optional(),
-        confirmLabel: z.string().optional(),
-        cancelLabel: z.string().optional(),
-        tone: z.enum(["neutral", "warning", "destructive"]).optional(),
-        open: reactive(z.boolean().optional()),
-        action: actionSchema().optional(),
-      }),
-  },
+  if (supportsAction && !Object.hasOwn(baseShape, "action")) {
+    const buildAction = options.actionSchema ?? defaultActionFallbackSchema;
+    nextShape.action = buildAction().optional().describe("Optional OpenUI Action() trigger");
+  }
 
-  // ── 8. AI (9) ────────────────────────────────────────────────────────────
-  {
-    name: "ReasoningPanel",
-    category: "ai",
-    description:
-      "Collapsible AI chain-of-thought / reasoning trace. Positional: ReasoningPanel(content, title?, durationMs?, defaultOpen?).",
-    whenToUse: "Present model reasoning transparently without cluttering the primary answer.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        content: z.string(),
-        title: z.string().optional(),
-        durationMs: z.number().nonnegative().optional(),
-        defaultOpen: z.boolean().optional(),
-      }),
-  },
-  {
-    name: "SourcesBar",
-    category: "ai",
-    description:
-      "Inline citation strip for verified external/internal references. Positional: SourcesBar(items, label?).",
-    whenToUse: "Attach clickable citations backed by safe http/https URLs.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        items: z.array(
-          z.object({
-            title: z.string().min(1),
-            url: z.string().optional(),
-            sourceName: z.string().optional(),
-          })
-        ),
-        label: z.string().optional(),
-      }),
-  },
-  {
-    name: "DiffViewer",
-    category: "ai",
-    description:
-      "Structured code or config diff preview. Positional: DiffViewer(before, after, filename?, language?).",
-    whenToUse: "Review proposed file edits or configuration changes before applying.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        before: z.string(),
-        after: z.string(),
-        filename: z.string().optional(),
-        language: z.string().optional(),
-      }),
-  },
-  {
-    name: "ToolTrace",
-    category: "ai",
-    description: "Multi-step tool execution timeline. Positional: ToolTrace(steps, title?).",
-    whenToUse: "Show an ordered trace of agent tool invocations and timings.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        steps: z.array(
-          z.object({
-            id: z.string(),
-            name: z.string(),
-            status: z.enum(["pending", "running", "completed", "error"]),
-            durationMs: z.number().optional(),
-            summary: z.string().optional(),
-          })
-        ),
-        title: z.string().optional(),
-      }),
-  },
-  {
-    name: "ToolCallCard",
-    category: "ai",
-    description:
-      "Single tool call argument & result inspector. Positional: ToolCallCard(name, status?, args?, result?, error?).",
-    whenToUse: "Inspect the input arguments and returned payload of one tool invocation.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        name: z.string().min(1),
-        status: z.enum(["pending", "running", "completed", "error"]).optional(),
-        args: z.record(z.string(), z.unknown()).optional(),
-        result: z.unknown().optional(),
-        error: z.string().optional(),
-      }),
-  },
-  {
-    name: "AgentPlanCard",
-    category: "ai",
-    description:
-      "Structured agent execution checklist. Positional: AgentPlanCard(title, steps, status?).",
-    whenToUse: "Display multi-step agent plans with live step completion status.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        title: z.string().min(1),
-        steps: z.array(
-          z.object({
-            id: z.string(),
-            title: z.string(),
-            status: z.enum(["pending", "running", "done", "failed", "skipped"]),
-            detail: z.string().optional(),
-          })
-        ),
-        status: z.enum(["planning", "running", "completed", "failed"]).optional(),
-      }),
-  },
-  {
-    name: "TokenMeter",
-    category: "ai",
-    description:
-      "Context window & token consumption gauge. Positional: TokenMeter(used, limit, label?, breakdown?).",
-    whenToUse: "Surface prompt/completion token budgets cleanly.",
-    slots: [],
-    bindableProps: [],
-    events: [],
-    buildProps: () =>
-      z.object({
-        used: z.number().nonnegative(),
-        limit: z.number().positive(),
-        label: z.string().optional(),
-        breakdown: z
-          .array(
-            z.object({
-              label: z.string(),
-              tokens: z.number().nonnegative(),
-            })
-          )
-          .optional(),
-      }),
-  },
-  {
-    name: "ApprovalCard",
-    category: "ai",
-    description:
-      "Human-in-the-loop (HITL) approval gate card. Positional: ApprovalCard(title, description?, risk?, approveLabel?, rejectLabel?, action?).",
-    whenToUse: "Request explicit user approval prior to write or destructive agent actions.",
-    slots: [],
-    bindableProps: [],
-    events: ["approve", "reject"],
-    supportsAction: true,
-    buildProps: ({ actionSchema }) =>
-      z.object({
-        title: z.string().min(1),
-        description: z.string().optional(),
-        risk: z.enum(["safe", "confirm", "destructive"]).optional(),
-        approveLabel: z.string().optional(),
-        rejectLabel: z.string().optional(),
-        action: actionSchema().optional(),
-      }),
-  },
-  {
-    name: "ContextTray",
-    category: "ai",
-    description:
-      "Attached context files, records, or memories tray. Positional: ContextTray(items, title?).",
-    whenToUse: "Display active context attachments included in the agent prompt.",
-    slots: [],
-    bindableProps: [],
-    events: ["remove"],
-    buildProps: () =>
-      z.object({
-        items: z.array(
-          z.object({
-            id: z.string(),
-            label: z.string(),
-            kind: z.enum(["file", "url", "snippet", "tool", "memory"]).optional(),
-            url: z.string().optional(),
-            meta: z.string().optional(),
-          })
-        ),
-        title: z.string().optional(),
-      }),
-  },
-];
-
-const SPEC_BY_NAME: ReadonlyMap<string, ToneOpenUIComponentSpec> = new Map(
-  TONE_OPENUI_58_SPECS.map((spec) => [spec.name, spec])
-);
+  return z.object(nextShape);
+}
 
 // ── Framework Bridges (React 58 + Vue 37+) ───────────────────────────────────
 
 export type ToneOpenUIFramework = "react" | "vue";
+
+export type ToneOpenUIComponentTargetMode = "auto" | "raw" | "registry";
 
 export type ToneReactCreateElement = (
   component: unknown,
@@ -1728,10 +601,33 @@ export type ToneVueH = (
   children?: unknown
 ) => unknown;
 
+export interface ToneOpenUIComponentAdapterContext {
+  readonly componentName: string;
+  readonly framework: ToneOpenUIFramework;
+  readonly props: Record<string, unknown>;
+  readonly rawProps: Record<string, unknown>;
+  readonly children: unknown;
+  readonly hasChildrenSlot: boolean;
+  readonly statementId?: string;
+  readonly bindableProps: readonly string[];
+  readonly triggerAction?: () => void;
+  readonly stateField?: OpenUIStateFieldLike;
+  readonly targetComponent: unknown;
+}
+
+export interface ToneOpenUIComponentAdapterResult {
+  readonly props: Record<string, unknown>;
+  readonly children?: unknown;
+}
+
+export type ToneOpenUIComponentAdapter = (
+  ctx: ToneOpenUIComponentAdapterContext
+) => ToneOpenUIComponentAdapterResult;
+
 export interface CreateToneOpenUILibraryOptions {
   /** Target UI framework bridge (`"react"` default for 58 components, `"vue"` for 37+ SFCs). */
   readonly framework?: ToneOpenUIFramework;
-  /** Optional ToneCatalog to inherit/merge custom Zod schemas and actions from. */
+  /** Optional ToneCatalog to inherit/merge custom Zod schemas and actions from (defaults to `toneCatalog`). */
   readonly catalog?: ToneCatalog;
   /** Library root component name (default `"Card"`). */
   readonly root?: string;
@@ -1745,6 +641,14 @@ export interface CreateToneOpenUILibraryOptions {
   readonly vueCoreOnly?: boolean;
   /** When true, only register components present in `componentsMap`. */
   readonly onlyProvidedComponents?: boolean;
+  /**
+   * Controls whether entries in `componentsMap` are invoked as `toneRegistry` adapters
+   * (`{ props, children, bindings, emit, elementKey }`) or raw `Tone*` components.
+   * Defaults to `"auto"` (detects `Tone*Adapter` functions automatically).
+   */
+  readonly targetMode?: ToneOpenUIComponentTargetMode;
+  /** Optional custom adapter transforming sanitized props & children before invoking `targetComponent`. */
+  readonly componentAdapter?: ToneOpenUIComponentAdapter;
   /** Optional `React.createElement` function for React bridge rendering. */
   readonly createElement?: ToneReactCreateElement;
   /** Optional Vue `h` hyperscript function for Vue 3 bridge rendering. */
@@ -1764,17 +668,259 @@ const DEFAULT_VUE_COMPONENT_RENDER_PROPS = {
   statementId: { required: false },
 } as const;
 
-const identityReactive = <T extends z.ZodTypeAny>(s: T): T => s;
+const REACT_FORWARD_REF_SYMBOL = Symbol.for("react.forward_ref");
+const REGISTRY_ADAPTER_NAME_RE = /^Tone[A-Z]\w*Adapter$/;
+const ACTION_EMIT_EVENTS: ReadonlySet<string> = new Set([
+  "press",
+  "confirm",
+  "approve",
+  "approveAlways",
+  "submit",
+]);
+
+function isToneRegistryAdapterTarget(
+  targetComponent: unknown,
+  targetMode: ToneOpenUIComponentTargetMode
+): boolean {
+  if (targetMode === "registry") return true;
+  if (targetMode === "raw") return false;
+  if (typeof targetComponent !== "function") return false;
+  const tagged = (targetComponent as { __toneRegistryAdapter?: boolean }).__toneRegistryAdapter;
+  if (tagged === true) return true;
+  return REGISTRY_ADAPTER_NAME_RE.test(targetComponent.name);
+}
+
+function isReactForwardRefComponent(targetComponent: unknown): boolean {
+  return (
+    typeof targetComponent === "object" &&
+    targetComponent !== null &&
+    (targetComponent as { $$typeof?: unknown }).$$typeof === REACT_FORWARD_REF_SYMBOL
+  );
+}
+
+function resolveActionUserMessage(
+  componentName: string,
+  safeProps: Record<string, unknown>
+): string {
+  const candidates = [
+    safeProps.label,
+    safeProps.confirmLabel,
+    safeProps.approveLabel,
+    safeProps.title,
+    safeProps.text,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim().length > 0) {
+      return candidate;
+    }
+  }
+  return componentName;
+}
+
+function unwrapFormName(raw: unknown): string | undefined {
+  if (typeof raw === "string") return raw;
+  if (isPlainObject(raw) && typeof raw.value === "string") return raw.value;
+  return undefined;
+}
+
+function createSafeActionHandler(params: {
+  readonly componentName: string;
+  readonly safeProps: Record<string, unknown>;
+  readonly statementId?: string;
+  readonly boundAction: unknown;
+  readonly triggerAction?: OpenUITriggerActionFn;
+  readonly formName?: unknown;
+  readonly onAction?: CreateToneOpenUILibraryOptions["onAction"];
+}): (() => void) | undefined {
+  const { componentName, safeProps, statementId, boundAction, triggerAction, formName, onAction } =
+    params;
+  if (boundAction === undefined) return undefined;
+  if (!triggerAction && !onAction) return undefined;
+
+  return () => {
+    if (triggerAction) {
+      const userMessage = resolveActionUserMessage(componentName, safeProps);
+      const resolvedFormName = unwrapFormName(formName);
+      const actionPayload = isPlainObject(boundAction)
+        ? (boundAction as { readonly type?: string; readonly params?: Record<string, unknown> })
+        : typeof boundAction === "string"
+          ? { type: "open_url", params: { url: boundAction } }
+          : undefined;
+      void triggerAction(userMessage, resolvedFormName, actionPayload);
+    }
+    onAction?.(boundAction, { component: componentName, statementId });
+  };
+}
+
+function wireRawStateFieldCallback(
+  componentName: string,
+  props: Record<string, unknown>,
+  primaryProp: string,
+  stateField: OpenUIStateFieldLike
+): void {
+  if (stateField.value !== undefined) {
+    props[primaryProp] = stateField.value;
+  }
+
+  if (componentName === "Input" || componentName === "Textarea") {
+    props.onChange = (ev: unknown) => {
+      const next =
+        ev && typeof ev === "object" && "target" in ev
+          ? (ev as { target?: { value?: unknown } }).target?.value
+          : ev;
+      stateField.setValue(next);
+    };
+  } else if (componentName === "Switch" || componentName === "Checkbox") {
+    props.onCheckedChange = (next: unknown) => stateField.setValue(next);
+  } else if (
+    componentName === "Slider" ||
+    componentName === "Select" ||
+    componentName === "Accordion"
+  ) {
+    props.onValueChange = (next: unknown) => stateField.setValue(next);
+  } else if (componentName === "SegmentedControl" || componentName === "Tabs") {
+    props.onChange = (next: unknown) => stateField.setValue(next);
+  } else if (
+    componentName === "Collapsible" ||
+    componentName === "Dialog" ||
+    componentName === "Sheet" ||
+    componentName === "Drawer" ||
+    componentName === "ConfirmDialog" ||
+    componentName === "Callout" ||
+    componentName === "ReasoningPanel"
+  ) {
+    props.onOpenChange = (next: unknown) => stateField.setValue(next);
+  } else if (componentName === "ToolCallCard") {
+    props.onExpandedChange = (next: unknown) => stateField.setValue(next);
+  } else if (componentName === "BreakdownBar") {
+    props.onActiveChange = (next: unknown) => stateField.setValue(next);
+  }
+}
+
+function defaultRawComponentAdapter(
+  ctx: ToneOpenUIComponentAdapterContext
+): ToneOpenUIComponentAdapterResult {
+  const nextProps: Record<string, unknown> = { ...ctx.props };
+  let nextChildren = ctx.children;
+  const isDomForwardRef = isReactForwardRefComponent(ctx.targetComponent);
+
+  // Map canonical leaf text/label props into children for direct Tone* component rendering
+  if (nextChildren === undefined) {
+    if (
+      (ctx.componentName === "Button" || ctx.componentName === "Badge") &&
+      typeof nextProps.label === "string"
+    ) {
+      nextChildren = nextProps.label;
+      if (isDomForwardRef) {
+        delete nextProps.label;
+      }
+    } else if (ctx.componentName === "Label" && typeof nextProps.text === "string") {
+      nextChildren = nextProps.text;
+      if (isDomForwardRef) {
+        delete nextProps.text;
+      }
+    } else if (ctx.componentName === "Kbd" && typeof nextProps.keys === "string") {
+      nextChildren = nextProps.keys;
+      if (isDomForwardRef) {
+        delete nextProps.keys;
+      }
+    } else if (ctx.componentName === "Text" && typeof nextProps.content === "string") {
+      nextChildren = nextProps.content;
+      if (isDomForwardRef) {
+        delete nextProps.content;
+      }
+    } else if (
+      (ctx.componentName === "Alert" ||
+        ctx.componentName === "Callout" ||
+        ctx.componentName === "Banner") &&
+      typeof nextProps.message === "string"
+    ) {
+      nextChildren = nextProps.message;
+      if (isDomForwardRef) {
+        delete nextProps.message;
+      }
+    }
+  }
+
+  // Wire sanitized OpenUI actions into native click/confirm/approve & onAction handlers
+  if (ctx.triggerAction) {
+    if (!isDomForwardRef) {
+      nextProps.onAction = ctx.triggerAction;
+    }
+    if (ctx.componentName === "Button") {
+      nextProps.onClick = ctx.triggerAction;
+    } else if (ctx.componentName === "ConfirmDialog") {
+      nextProps.onConfirm = ctx.triggerAction;
+    } else if (ctx.componentName === "ApprovalCard") {
+      nextProps.onApprove = ctx.triggerAction;
+    }
+    if (isDomForwardRef && "action" in nextProps) {
+      delete nextProps.action;
+    }
+  }
+
+  // Wire optional factory.useStateField binding onto the primary bindable prop
+  if (ctx.stateField && ctx.bindableProps.length > 0) {
+    wireRawStateFieldCallback(ctx.componentName, nextProps, ctx.bindableProps[0]!, ctx.stateField);
+  }
+
+  return { props: nextProps, children: nextChildren };
+}
 
 function buildReactComponentWrapper(
   componentName: string,
-  hasChildrenSlot: boolean,
+  meta: {
+    readonly hasChildrenSlot: boolean;
+    readonly bindableProps: readonly string[];
+  },
   targetComponent: unknown,
+  factory: OpenUIFactory,
   options: CreateToneOpenUILibraryOptions
 ): (renderProps: OpenUIComponentRenderProps) => unknown {
-  const { createElement, onSecurityBlock, onAction } = options;
+  const {
+    createElement,
+    onSecurityBlock,
+    onAction,
+    componentAdapter,
+    targetMode = "auto",
+  } = options;
+  const isRegistryAdapter = isToneRegistryAdapterTarget(targetComponent, targetMode);
+  const primaryBindProp = meta.bindableProps[0];
 
   return function ToneOpenUIReactBridge({ props, renderNode, statementId }) {
+    // Call injected OpenUI hooks unconditionally in consistent order (guarded against non-Renderer test calls).
+    let triggerActionFn: OpenUITriggerActionFn | undefined;
+    if (factory.useTriggerAction) {
+      try {
+        triggerActionFn = factory.useTriggerAction();
+      } catch {
+        triggerActionFn = undefined;
+      }
+    }
+
+    let formName: unknown;
+    if (factory.useFormName) {
+      try {
+        formName = factory.useFormName();
+      } catch {
+        formName = undefined;
+      }
+    }
+
+    const rawPropsRecord = isPlainObject(props) ? props : {};
+    let stateField: OpenUIStateFieldLike | undefined;
+    if (factory.useStateField && primaryBindProp) {
+      const fieldName =
+        typeof rawPropsRecord.name === "string" && rawPropsRecord.name.length > 0
+          ? rawPropsRecord.name
+          : (statementId ?? componentName);
+      try {
+        stateField = factory.useStateField(fieldName, rawPropsRecord[primaryBindProp]);
+      } catch {
+        stateField = undefined;
+      }
+    }
+
     const safeProps = sanitizeOpenUIRenderProps(props, componentName, onSecurityBlock);
     const rawChildren = safeProps.children;
     if ("children" in safeProps) {
@@ -1782,14 +928,23 @@ function buildReactComponentWrapper(
     }
 
     const renderedChildren =
-      hasChildrenSlot && rawChildren !== undefined ? renderNode(rawChildren) : undefined;
+      meta.hasChildrenSlot && rawChildren !== undefined ? renderNode(rawChildren) : undefined;
 
-    if (onAction && safeProps.action !== undefined) {
-      const boundAction = safeProps.action;
-      safeProps.onAction = () => onAction(boundAction, { component: componentName, statementId });
-    }
+    const boundAction = safeProps.action;
+    const actionHandler = createSafeActionHandler({
+      componentName,
+      safeProps,
+      statementId,
+      boundAction,
+      triggerAction: triggerActionFn,
+      formName,
+      onAction,
+    });
 
     if (targetComponent === undefined || targetComponent === null) {
+      if (actionHandler) {
+        safeProps.onAction = actionHandler;
+      }
       return {
         $$toneFallback: true,
         component: componentName,
@@ -1799,42 +954,148 @@ function buildReactComponentWrapper(
       };
     }
 
+    // Mode A: ToneRegistry adapter (`Tone*Adapter` receiving `ToneComponentRenderContext`)
+    if (isRegistryAdapter) {
+      const canonicalProps: Record<string, unknown> = { ...safeProps };
+      if ("action" in canonicalProps) {
+        delete canonicalProps.action;
+      }
+
+      const bindings: Record<string, (nextValue: unknown) => void> = {};
+      if (stateField && primaryBindProp) {
+        if (stateField.value !== undefined) {
+          canonicalProps[primaryBindProp] = stateField.value;
+        }
+        bindings[primaryBindProp] = (nextValue: unknown) => {
+          stateField!.setValue(nextValue);
+        };
+      }
+
+      const renderContext: Record<string, unknown> = {
+        props: canonicalProps,
+        children: renderedChildren,
+        bindings,
+        emit: (eventName: string) => {
+          if (actionHandler && ACTION_EMIT_EVENTS.has(eventName)) {
+            actionHandler();
+          }
+        },
+        elementKey: statementId ?? `openui-${componentName}`,
+      };
+
+      if (createElement) {
+        return createElement(targetComponent, renderContext);
+      }
+      if (typeof targetComponent === "function") {
+        return (targetComponent as (ctx: Record<string, unknown>) => unknown)(renderContext);
+      }
+      return {
+        component: targetComponent,
+        props: renderContext,
+      };
+    }
+
+    // Mode B: Raw Tone* component (or user-provided component / test mock)
+    const adapterCtx: ToneOpenUIComponentAdapterContext = {
+      componentName,
+      framework: "react",
+      props: safeProps,
+      rawProps: rawPropsRecord,
+      children: renderedChildren,
+      hasChildrenSlot: meta.hasChildrenSlot,
+      statementId,
+      bindableProps: meta.bindableProps,
+      triggerAction: actionHandler,
+      stateField,
+      targetComponent,
+    };
+    const defaultAdapted = defaultRawComponentAdapter(adapterCtx);
+    const adapted = componentAdapter
+      ? componentAdapter({
+          ...adapterCtx,
+          props: defaultAdapted.props,
+          children: defaultAdapted.children,
+        })
+      : defaultAdapted;
+
     if (createElement) {
-      return renderedChildren !== undefined
-        ? createElement(targetComponent, safeProps, renderedChildren)
-        : createElement(targetComponent, safeProps);
+      return adapted.children !== undefined
+        ? createElement(targetComponent, adapted.props, adapted.children)
+        : createElement(targetComponent, adapted.props);
     }
 
     if (typeof targetComponent === "function") {
       const invoke = targetComponent as (p: Record<string, unknown>) => unknown;
       return invoke(
-        renderedChildren !== undefined ? { ...safeProps, children: renderedChildren } : safeProps
+        adapted.children !== undefined
+          ? { ...adapted.props, children: adapted.children }
+          : adapted.props
       );
     }
 
     return {
       component: targetComponent,
-      props: safeProps,
-      children: renderedChildren,
+      props: adapted.props,
+      children: adapted.children,
     };
   };
 }
 
 function buildVueComponentWrapper(
   componentName: string,
-  hasChildrenSlot: boolean,
+  meta: {
+    readonly hasChildrenSlot: boolean;
+    readonly bindableProps: readonly string[];
+  },
   targetComponent: unknown,
   factory: OpenUIFactory,
   options: CreateToneOpenUILibraryOptions
 ): Record<string, unknown> {
-  const { h, onSecurityBlock, onAction } = options;
+  const { h, onSecurityBlock, onAction, componentAdapter } = options;
   const renderPropDecl = factory.componentRenderProps ?? DEFAULT_VUE_COMPONENT_RENDER_PROPS;
+  const primaryBindProp = meta.bindableProps[0];
 
   return {
     name: `ToneOpenUI${componentName}`,
     props: renderPropDecl,
     setup(renderProps: OpenUIComponentRenderProps) {
+      let triggerActionFn: OpenUITriggerActionFn | undefined;
+      if (factory.useTriggerAction) {
+        try {
+          triggerActionFn = factory.useTriggerAction();
+        } catch {
+          triggerActionFn = undefined;
+        }
+      }
+
+      let formName: unknown;
+      if (factory.useFormName) {
+        try {
+          formName = factory.useFormName();
+        } catch {
+          formName = undefined;
+        }
+      }
+
+      let stateField: OpenUIStateFieldLike | undefined;
+      if (factory.useStateField && primaryBindProp) {
+        try {
+          stateField = factory.useStateField(
+            () => {
+              const p = renderProps.props;
+              return typeof p?.name === "string" && p.name.length > 0
+                ? p.name
+                : (renderProps.statementId ?? componentName);
+            },
+            () => renderProps.props?.[primaryBindProp]
+          );
+        } catch {
+          stateField = undefined;
+        }
+      }
+
       return () => {
+        const rawPropsRecord = isPlainObject(renderProps.props) ? renderProps.props : {};
         const safeProps = sanitizeOpenUIRenderProps(
           renderProps.props,
           componentName,
@@ -1846,20 +1107,24 @@ function buildVueComponentWrapper(
         }
 
         const renderedChildren =
-          hasChildrenSlot && rawChildren !== undefined
+          meta.hasChildrenSlot && rawChildren !== undefined
             ? renderProps.renderNode(rawChildren)
             : undefined;
 
-        if (onAction && safeProps.action !== undefined) {
-          const boundAction = safeProps.action;
-          safeProps.onAction = () =>
-            onAction(boundAction, {
-              component: componentName,
-              statementId: renderProps.statementId,
-            });
-        }
+        const actionHandler = createSafeActionHandler({
+          componentName,
+          safeProps,
+          statementId: renderProps.statementId,
+          boundAction: safeProps.action,
+          triggerAction: triggerActionFn,
+          formName,
+          onAction,
+        });
 
         if (targetComponent === undefined || targetComponent === null) {
+          if (actionHandler) {
+            safeProps.onAction = actionHandler;
+          }
           return {
             $$toneVueFallback: true,
             component: componentName,
@@ -1869,10 +1134,32 @@ function buildVueComponentWrapper(
           };
         }
 
+        const adapterCtx: ToneOpenUIComponentAdapterContext = {
+          componentName,
+          framework: "vue",
+          props: safeProps,
+          rawProps: rawPropsRecord,
+          children: renderedChildren,
+          hasChildrenSlot: meta.hasChildrenSlot,
+          statementId: renderProps.statementId,
+          bindableProps: meta.bindableProps,
+          triggerAction: actionHandler,
+          stateField,
+          targetComponent,
+        };
+        const defaultAdapted = defaultRawComponentAdapter(adapterCtx);
+        const adapted = componentAdapter
+          ? componentAdapter({
+              ...adapterCtx,
+              props: defaultAdapted.props,
+              children: defaultAdapted.children,
+            })
+          : defaultAdapted;
+
         if (h) {
-          return renderedChildren !== undefined
-            ? h(targetComponent, safeProps, { default: () => renderedChildren })
-            : h(targetComponent, safeProps);
+          return adapted.children !== undefined
+            ? h(targetComponent, adapted.props, { default: () => adapted.children })
+            : h(targetComponent, adapted.props);
         }
 
         if (typeof targetComponent === "function") {
@@ -1881,71 +1168,50 @@ function buildVueComponentWrapper(
             ctx?: { slots?: { default?: () => unknown } }
           ) => unknown;
           return invoke(
-            safeProps,
-            renderedChildren !== undefined
-              ? { slots: { default: () => renderedChildren } }
+            adapted.props,
+            adapted.children !== undefined
+              ? { slots: { default: () => adapted.children } }
               : undefined
           );
         }
 
         return {
           component: targetComponent,
-          props: safeProps,
-          slots: renderedChildren !== undefined ? { default: renderedChildren } : undefined,
+          props: adapted.props,
+          slots: adapted.children !== undefined ? { default: adapted.children } : undefined,
         };
       };
     },
   };
 }
 
-function buildComponentPropsSchema(
-  spec: ToneOpenUIComponentSpec,
-  factory: OpenUIFactory,
-  catalog?: ToneCatalog
-): z.ZodObject<z.ZodRawShape> {
-  const reactiveHelper = factory.reactive ?? (<T extends z.ZodTypeAny>(schema: T): T => schema);
-  const actionHelper = factory.action ?? defaultActionFallbackSchema;
+// ── Public Library Registration Entry Point ──────────────────────────────────
 
-  // Use custom catalog override if present AND not one of the 58 built-in definitions
-  // (or augment catalog's schema with a leading `children` slot for positional ergonomics).
-  if (catalog && catalog.hasComponent(spec.name)) {
-    const built = spec.buildProps({ reactive: reactiveHelper, actionSchema: actionHelper });
-    return built;
-  }
-
-  return spec.buildProps({ reactive: reactiveHelper, actionSchema: actionHelper });
-}
-
-function buildCustomCatalogComponentSchema(
+function resolveComponentDef(
   name: string,
-  catalog: ToneCatalog
-): z.ZodObject<z.ZodRawShape> {
-  const def = catalog.components[name]!;
-  const hasSlot = (def.slots?.length ?? 0) > 0;
-  if (!hasSlot) return def.props;
-  const shape = def.props.shape as z.ZodRawShape;
-  if ("children" in shape) return def.props;
-  return z.object({
-    children: childrenField(),
-    ...shape,
-  });
+  sourceCatalog: ToneCatalog
+): ToneComponentDefinition | undefined {
+  if (Object.hasOwn(sourceCatalog.components, name)) {
+    return sourceCatalog.components[name];
+  }
+  if (Object.hasOwn(toneCatalog.components, name)) {
+    return toneCatalog.components[name as keyof typeof toneCatalog.components];
+  }
+  return undefined;
 }
 
-/**
- * Registers Tone UI's 58 standard components (React) or 37+ Vue 3 SFCs into an
- * OpenUI `Library` using dependency injection (`@openuidev/react-lang` or `@openuidev/vue-lang`).
- *
- * Zero `@openuidev/*` runtime dependency: pass the factory imported by the host app.
- */
-export function createToneOpenUILibrary<C = unknown>(
-  factory: OpenUIFactory<C>,
-  componentsMap: Readonly<Record<string, unknown>> = {},
-  options: CreateToneOpenUILibraryOptions = {}
-): OpenUILibrary<C> {
-  const framework: ToneOpenUIFramework = options.framework ?? "react";
-  const catalog = options.catalog;
-
-  // Determine candidate component names in canonical order
+function collectCandidateNames(
+  sourceCatalog: ToneCatalog,
+  options: {
+    readonly framework?: ToneOpenUIFramework;
+    readonly vueCoreOnly?: boolean;
+    readonly includeGroups?: readonly ToneComponentCategory[];
+    readonly includeComponents?: readonly string[];
+    readonly onlyProvidedComponents?: boolean;
+    readonly componentsMap?: Readonly<Record<string, unknown>>;
+  }
+): string[] {
+  const framework = options.framework ?? "react";
   const baseNames: string[] =
     framework === "vue" &&
     options.vueCoreOnly &&
@@ -1955,13 +1221,14 @@ export function createToneOpenUILibrary<C = unknown>(
       : [...TONE_OPENUI_COMPONENT_NAMES];
 
   // Append any extra custom components from an extended ToneCatalog
-  if (catalog) {
-    for (const name of Object.keys(catalog.components)) {
-      if (!SPEC_BY_NAME.has(name) && !baseNames.includes(name)) {
-        baseNames.push(name);
-      }
+  for (const name of Object.keys(sourceCatalog.components)) {
+    if (!CANONICAL_NAME_SET.has(name) && !baseNames.includes(name)) {
+      baseNames.push(name);
     }
   }
+
+  // Filter out components removed in a custom catalog (if sourceCatalog !== toneCatalog)
+  const availableNames = baseNames.filter((name) => Object.hasOwn(sourceCatalog.components, name));
 
   const groupFilter =
     options.includeGroups && options.includeGroups.length > 0
@@ -1972,12 +1239,16 @@ export function createToneOpenUILibrary<C = unknown>(
       ? new Set<string>(options.includeComponents)
       : null;
 
-  const selectedNames = baseNames.filter((name) => {
-    if (options.onlyProvidedComponents && !Object.hasOwn(componentsMap, name)) {
+  return availableNames.filter((name) => {
+    if (
+      options.onlyProvidedComponents &&
+      options.componentsMap &&
+      !Object.hasOwn(options.componentsMap, name)
+    ) {
       return false;
     }
-    const spec = SPEC_BY_NAME.get(name);
-    const category = spec?.category ?? catalog?.components[name]?.category;
+    const compDef = sourceCatalog.components[name];
+    const category = compDef?.category;
     const inGroup = groupFilter ? Boolean(category && groupFilter.has(category)) : false;
     const inName = nameFilter ? nameFilter.has(name) : false;
     if (groupFilter && nameFilter) return inGroup || inName;
@@ -1985,42 +1256,107 @@ export function createToneOpenUILibrary<C = unknown>(
     if (nameFilter) return inName;
     return true;
   });
+}
 
-  const definedComponents: OpenUIDefinedComponent<z.ZodObject<z.ZodRawShape>, C>[] = [];
+/**
+ * Registers Tone UI's 58 standard components (React) or 37+ Vue 3 SFCs into an
+ * OpenUI `Library` using dependency injection (`@openuidev/react-lang` or `@openuidev/vue-lang`).
+ *
+ * Uses `toneCatalog` as the single source of truth (zero schema drift) and builds
+ * components in topological order so every container's `children` prop receives a
+ * real Zod v4 `z.union([...childRefs])` recognized by `@openuidev/lang-core`'s
+ * `signature.ts` and `extend.ts`.
+ *
+ * Zero `@openuidev/*` runtime dependency: pass the factory imported by the host app.
+ */
+export function createToneOpenUILibrary<C = unknown>(
+  factory: OpenUIFactory<C>,
+  componentsMap: Readonly<Record<string, unknown>> = {},
+  options: CreateToneOpenUILibraryOptions = {}
+): OpenUILibrary<C> {
+  const framework: ToneOpenUIFramework = options.framework ?? "react";
+  const sourceCatalog: ToneCatalog = options.catalog ?? toneCatalog;
 
+  const selectedNames = collectCandidateNames(sourceCatalog, {
+    framework,
+    vueCoreOnly: options.vueCoreOnly,
+    includeGroups: options.includeGroups,
+    includeComponents: options.includeComponents,
+    onlyProvidedComponents: options.onlyProvidedComponents,
+    componentsMap,
+  });
+
+  // Group selected components by acyclic topological tier (Tier 0 = leaves, Tiers 1..6 = containers)
+  const namesByTier = new Map<number, string[]>();
   for (const name of selectedNames) {
-    const spec = SPEC_BY_NAME.get(name);
-    const catalogComp = catalog?.components[name];
-    const propsSchema = spec
-      ? buildComponentPropsSchema(spec, factory as OpenUIFactory, catalog)
-      : buildCustomCatalogComponentSchema(name, catalog!);
-    const hasChildrenSlot = spec ? spec.slots.length > 0 : (catalogComp?.slots?.length ?? 0) > 0;
-    const description =
-      spec?.description ?? catalogComp?.description ?? `Tone UI ${name} component.`;
-
-    const targetComponent = Object.hasOwn(componentsMap, name) ? componentsMap[name] : undefined;
-
-    const wrapped =
-      framework === "vue"
-        ? buildVueComponentWrapper(
-            name,
-            hasChildrenSlot,
-            targetComponent,
-            factory as OpenUIFactory,
-            options
-          )
-        : buildReactComponentWrapper(name, hasChildrenSlot, targetComponent, options);
-
-    const defined = factory.defineComponent({
-      name,
-      props: propsSchema,
-      description,
-      component: wrapped as C,
-    });
-    definedComponents.push(defined);
+    const compDef = resolveComponentDef(name, sourceCatalog);
+    if (!compDef) continue;
+    const hasChildrenSlot = (compDef.slots?.length ?? 0) > 0;
+    const tier = getComponentTier(name, hasChildrenSlot);
+    const list = namesByTier.get(tier) ?? [];
+    list.push(name);
+    namesByTier.set(tier, list);
   }
 
-  const selectedSet = new Set(selectedNames);
+  const sortedTiers = Array.from(namesByTier.keys()).sort((a, b) => a - b);
+  const definedByName = new Map<string, OpenUIDefinedComponent<z.ZodObject<z.ZodRawShape>, C>>();
+  const accumulatedRefs: z.ZodTypeAny[] = [];
+
+  for (const tier of sortedTiers) {
+    const tierNames = namesByTier.get(tier) ?? [];
+    // Snapshot refs from all strictly lower tiers for this tier's container unions
+    const lowerTierRefs = [...accumulatedRefs];
+    const currentTierRefs: z.ZodTypeAny[] = [];
+
+    for (const name of tierNames) {
+      const compDef = resolveComponentDef(name, sourceCatalog)!;
+      const hasChildrenSlot = (compDef.slots?.length ?? 0) > 0;
+      const bindableProps = compDef.bindableProps ?? [];
+
+      const propsSchema = buildComponentSchemaFromCatalog(name, compDef, {
+        childRefs: lowerTierRefs,
+        reactive: factory.reactive,
+        actionSchema: factory.action,
+      });
+
+      const targetComponent = Object.hasOwn(componentsMap, name) ? componentsMap[name] : undefined;
+      const wrapped =
+        framework === "vue"
+          ? buildVueComponentWrapper(
+              name,
+              { hasChildrenSlot, bindableProps },
+              targetComponent,
+              factory as OpenUIFactory,
+              options
+            )
+          : buildReactComponentWrapper(
+              name,
+              { hasChildrenSlot, bindableProps },
+              targetComponent,
+              factory as OpenUIFactory,
+              options
+            );
+
+      const defined = factory.defineComponent({
+        name,
+        props: propsSchema,
+        description: compDef.description,
+        component: wrapped as C,
+      });
+
+      definedByName.set(name, defined);
+      currentTierRefs.push(defined.ref as unknown as z.ZodTypeAny);
+    }
+
+    accumulatedRefs.push(...currentTierRefs);
+  }
+
+  // Preserve original canonical selectedNames order in `library.components`
+  const definedComponents = selectedNames
+    .map((name) => definedByName.get(name))
+    .filter((c): c is OpenUIDefinedComponent<z.ZodObject<z.ZodRawShape>, C> => c !== undefined);
+
+  const selectedSet = new Set(definedComponents.map((c) => c.name));
   const filteredGroups: OpenUIComponentGroup[] = [];
   for (const group of TONE_OPENUI_GROUPS) {
     const members = group.components.filter((c) => selectedSet.has(c));
@@ -2034,7 +1370,9 @@ export function createToneOpenUILibrary<C = unknown>(
   }
 
   // Put any extra custom catalog components in a "Custom" group
-  const customMembers = selectedNames.filter((n) => !SPEC_BY_NAME.has(n));
+  const customMembers = selectedNames.filter(
+    (n) => selectedSet.has(n) && !CANONICAL_NAME_SET.has(n)
+  );
   if (customMembers.length > 0) {
     filteredGroups.push({
       name: "Custom",
@@ -2043,7 +1381,7 @@ export function createToneOpenUILibrary<C = unknown>(
   }
 
   const requestedRoot = options.root ?? "Card";
-  const resolvedRoot = selectedSet.has(requestedRoot) ? requestedRoot : selectedNames[0];
+  const resolvedRoot = selectedSet.has(requestedRoot) ? requestedRoot : definedComponents[0]?.name;
 
   const libDef: OpenUILibraryDefinition<C> = {
     id: options.id ?? (framework === "vue" ? "tone-ui-vue" : "tone-ui"),
@@ -2058,6 +1396,10 @@ export function createToneOpenUILibrary<C = unknown>(
 // ── Static OpenUI Library Manifest Export (for openui-library.json / CLI) ────
 
 function formatSimpleJsonSchemaType(schema: Record<string, unknown>): string {
+  if (typeof schema.$ref === "string") {
+    const defsPrefix = "#/$defs/";
+    return schema.$ref.startsWith(defsPrefix) ? schema.$ref.slice(defsPrefix.length) : schema.$ref;
+  }
   if (Array.isArray(schema.enum)) {
     return schema.enum.map((v) => JSON.stringify(v)).join(" | ");
   }
@@ -2073,10 +1415,19 @@ function formatSimpleJsonSchemaType(schema: Record<string, unknown>): string {
       .join(" | ");
   }
   if (schema.type === "array") {
+    if (Array.isArray(schema.prefixItems)) {
+      const tupleItems = schema.prefixItems.map((sub) =>
+        isPlainObject(sub) ? formatSimpleJsonSchemaType(sub) : "unknown"
+      );
+      return `[${tupleItems.join(", ")}]`;
+    }
     const items = isPlainObject(schema.items)
       ? formatSimpleJsonSchemaType(schema.items)
       : "unknown";
-    return `${items}[]`;
+    const isUnion =
+      isPlainObject(schema.items) &&
+      (Array.isArray(schema.items.anyOf) || Array.isArray(schema.items.oneOf));
+    return isUnion ? `(${items})[]` : `${items}[]`;
   }
   if (schema.type === "object") return "object";
   if (typeof schema.type === "string") return schema.type;
@@ -2114,6 +1465,53 @@ function formatOpenUISignature(name: string, params: readonly ToneOpenUIPosition
   return `${name}(${args.join(", ")})`;
 }
 
+function buildLibraryDefsJsonSchema(
+  componentsRecord: Readonly<Record<string, OpenUIDefinedComponent>>
+): OpenUILibraryJSONSchema {
+  const entries = Object.entries(componentsRecord);
+  if (entries.length === 0) {
+    return { $defs: {}, properties: {} };
+  }
+
+  const reg = z.registry<{ id: string }>();
+  const combinedShape: Record<string, z.ZodTypeAny> = {};
+  for (const [name, comp] of entries) {
+    reg.add(comp.props, { id: name });
+    combinedShape[name] = comp.props;
+  }
+
+  const combinedSchema = z.object(combinedShape);
+  const raw = z.toJSONSchema(combinedSchema, {
+    target: "draft-2020-12",
+    metadata: reg,
+    unrepresentable: "any",
+  }) as Record<string, unknown>;
+
+  const rawDefs = isPlainObject(raw.$defs) ? (raw.$defs as Record<string, unknown>) : {};
+  const $defs: Record<string, Record<string, unknown>> = {};
+  const properties: Record<string, unknown> = {};
+
+  for (const [name, comp] of entries) {
+    const rawDef = isPlainObject(rawDefs[name])
+      ? (rawDefs[name] as Record<string, unknown>)
+      : (z.toJSONSchema(comp.props, {
+          target: "draft-2020-12",
+          metadata: reg,
+          unrepresentable: "any",
+        }) as Record<string, unknown>);
+    const cleaned: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(rawDef)) {
+      if (k === "$schema") continue;
+      cleaned[k] = v;
+    }
+    if (comp.description) cleaned.description = comp.description;
+    $defs[name] = cleaned;
+    properties[name] = { $ref: `#/$defs/${name}` };
+  }
+
+  return { $defs, properties };
+}
+
 export interface ExportToneOpenUIManifestOptions {
   readonly id?: string;
   readonly name?: string;
@@ -2125,92 +1523,52 @@ export interface ExportToneOpenUIManifestOptions {
 
 /**
  * Generates a pure-static, JSON-serializable `openui-library.json` manifest
- * covering all 58 Tone UI components (plus any custom components/actions from `catalog`).
+ * covering all 58 Tone UI components (plus any custom components/actions from `catalog`)
+ * with 0/58 drift against `toneCatalog`.
  */
 export function exportToneOpenUILibraryManifest(
   catalog?: ToneCatalog,
   options: ExportToneOpenUIManifestOptions = {}
 ): ToneOpenUILibraryManifest {
-  const groupFilter =
-    options.includeGroups && options.includeGroups.length > 0
-      ? new Set<ToneComponentCategory>(options.includeGroups)
-      : null;
-  const nameFilter =
-    options.includeComponents && options.includeComponents.length > 0
-      ? new Set<string>(options.includeComponents)
-      : null;
+  const sourceCatalog: ToneCatalog = catalog ?? toneCatalog;
+  const standalone = createStandaloneOpenUIFactory();
 
+  const lib = createToneOpenUILibrary(
+    standalone,
+    {},
+    {
+      catalog: sourceCatalog,
+      id: options.id ?? "tone-ui",
+      root: options.root ?? "Card",
+      includeGroups: options.includeGroups,
+      includeComponents: options.includeComponents,
+    }
+  );
+
+  const libraryJsonSchema = lib.toJSONSchema();
+  const defs = libraryJsonSchema.$defs ?? {};
   const components: Record<string, ToneOpenUIManifestComponent> = {};
-  const allNames: string[] = [...TONE_OPENUI_COMPONENT_NAMES];
-  if (catalog) {
-    for (const name of Object.keys(catalog.components)) {
-      if (!SPEC_BY_NAME.has(name) && !allNames.includes(name)) {
-        allNames.push(name);
-      }
-    }
-  }
 
-  for (const name of allNames) {
-    const spec = SPEC_BY_NAME.get(name);
-    const catalogComp = catalog?.components[name];
-    const category: ToneComponentCategory = spec?.category ?? catalogComp?.category ?? "layout";
+  for (const [name, definedComp] of Object.entries(lib.components)) {
+    const compDef = resolveComponentDef(name, sourceCatalog);
+    const category: ToneComponentCategory = compDef?.category ?? "layout";
+    const jsonSchema = isPlainObject(defs[name]) ? (defs[name] as Record<string, unknown>) : {};
 
-    const inGroup = groupFilter ? groupFilter.has(category) : false;
-    const inName = nameFilter ? nameFilter.has(name) : false;
-    if (groupFilter && nameFilter) {
-      if (!inGroup && !inName) continue;
-    } else if (groupFilter && !inGroup) {
-      continue;
-    } else if (nameFilter && !inName) {
-      continue;
-    }
-
-    const zodSchema = spec
-      ? spec.buildProps({ reactive: identityReactive, actionSchema: defaultActionFallbackSchema })
-      : buildCustomCatalogComponentSchema(name, catalog!);
-
-    const rawJsonSchema = z.toJSONSchema(zodSchema, { target: "draft-2020-12" }) as Record<
-      string,
-      unknown
-    >;
-    const jsonSchema: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(rawJsonSchema)) {
-      if (k === "$schema") continue;
-      jsonSchema[k] = v;
-    }
-
-    const positionalParams = extractPositionalParams(zodSchema, jsonSchema);
+    const positionalParams = extractPositionalParams(definedComp.props, jsonSchema);
     const signature = formatOpenUISignature(name, positionalParams);
 
     components[name] = {
       name,
       category,
-      description: spec?.description ?? catalogComp?.description ?? `Tone UI ${name}`,
-      whenToUse: spec?.whenToUse ?? catalogComp?.whenToUse ?? "",
-      slots: spec?.slots ?? catalogComp?.slots ?? [],
-      bindableProps: spec?.bindableProps ?? catalogComp?.bindableProps ?? [],
-      events: spec?.events ?? catalogComp?.events ?? [],
+      description: compDef?.description ?? definedComp.description,
+      whenToUse: compDef?.whenToUse ?? "",
+      slots: compDef?.slots ? [...compDef.slots] : [],
+      bindableProps: compDef?.bindableProps ? [...compDef.bindableProps] : [],
+      events: compDef?.events ? [...compDef.events] : [],
       signature,
       positionalParams,
       jsonSchema,
     };
-  }
-
-  const includedSet = new Set(Object.keys(components));
-  const componentGroups: OpenUIComponentGroup[] = [];
-  for (const group of TONE_OPENUI_GROUPS) {
-    const members = group.components.filter((c) => includedSet.has(c));
-    if (members.length > 0) {
-      componentGroups.push({
-        name: group.name,
-        components: members,
-        ...(group.notes ? { notes: [...group.notes] } : {}),
-      });
-    }
-  }
-  const extraCustom = Object.keys(components).filter((n) => !SPEC_BY_NAME.has(n));
-  if (extraCustom.length > 0) {
-    componentGroups.push({ name: "Custom", components: extraCustom });
   }
 
   const actions: Record<
@@ -2221,39 +1579,32 @@ export function exportToneOpenUILibraryManifest(
       readonly paramsSchema: Record<string, unknown>;
     }
   > = {};
-  if (catalog) {
-    for (const [actName, actDef] of Object.entries(catalog.actions)) {
-      const rawParams = z.toJSONSchema(actDef.params, { target: "draft-2020-12" }) as Record<
-        string,
-        unknown
-      >;
-      const paramsSchema: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(rawParams)) {
-        if (k === "$schema") continue;
-        paramsSchema[k] = v;
-      }
-      actions[actName] = {
-        description: actDef.description,
-        risk: actDef.risk ?? "write",
-        paramsSchema,
-      };
+  for (const [actName, actDef] of Object.entries(sourceCatalog.actions)) {
+    const rawParams = z.toJSONSchema(actDef.params, {
+      target: "draft-2020-12",
+      unrepresentable: "any",
+    }) as Record<string, unknown>;
+    const paramsSchema: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(rawParams)) {
+      if (k === "$schema") continue;
+      paramsSchema[k] = v;
     }
+    actions[actName] = {
+      description: actDef.description,
+      risk: actDef.risk ?? "write",
+      paramsSchema,
+    };
   }
-
-  const requestedRoot = options.root ?? "Card";
-  const resolvedRoot = includedSet.has(requestedRoot)
-    ? requestedRoot
-    : (Object.keys(components)[0] ?? "Card");
 
   return {
     schemaVersion: "1.0",
     id: options.id ?? "tone-ui",
-    name: options.name ?? catalog?.name ?? "Tone UI OpenUI Library",
-    version: options.version ?? catalog?.version ?? "1.1.0",
-    root: resolvedRoot,
+    name: options.name ?? sourceCatalog.name ?? "Tone UI OpenUI Library",
+    version: options.version ?? sourceCatalog.version ?? "1.2.0",
+    root: lib.root ?? Object.keys(components)[0] ?? "Card",
     generatedBy: "@tone-ui/json-render/openui",
     componentCount: Object.keys(components).length,
-    componentGroups,
+    componentGroups: lib.componentGroups ?? [],
     rules: [...TONE_OPENUI_RULES],
     components,
     actions,
@@ -2300,34 +1651,18 @@ export function createStandaloneOpenUIFactory<C = unknown>(): OpenUIFactory<C> {
         );
       }
 
-      const buildJSONSchema = (): OpenUILibraryJSONSchema => {
-        const $defs: Record<string, Record<string, unknown>> = {};
-        const properties: Record<string, unknown> = {};
-        for (const [name, comp] of Object.entries(componentsRecord)) {
-          const raw = z.toJSONSchema(comp.props, { target: "draft-2020-12" }) as Record<
-            string,
-            unknown
-          >;
-          const cleaned: Record<string, unknown> = {};
-          for (const [k, v] of Object.entries(raw)) {
-            if (k === "$schema") continue;
-            cleaned[k] = v;
-          }
-          if (comp.description) cleaned.description = comp.description;
-          $defs[name] = cleaned;
-          properties[name] = { $ref: `#/$defs/${name}` };
-        }
-        return { $defs, properties };
-      };
+      const buildJSONSchema = (): OpenUILibraryJSONSchema =>
+        buildLibraryDefsJsonSchema(componentsRecord);
 
       const buildPromptSpecs = (): Record<string, OpenUIComponentPromptSpec> => {
+        const schema = buildJSONSchema();
+        const defs = schema.$defs ?? {};
         const specs: Record<string, OpenUIComponentPromptSpec> = {};
         for (const [name, comp] of Object.entries(componentsRecord)) {
-          const raw = z.toJSONSchema(comp.props, { target: "draft-2020-12" }) as Record<
-            string,
-            unknown
-          >;
-          const params = extractPositionalParams(comp.props, raw);
+          const defSchema = isPlainObject(defs[name])
+            ? (defs[name] as Record<string, unknown>)
+            : {};
+          const params = extractPositionalParams(comp.props, defSchema);
           specs[name] = {
             signature: formatOpenUISignature(name, params),
             description: comp.description,

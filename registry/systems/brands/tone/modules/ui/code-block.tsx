@@ -413,7 +413,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
       const isHighlighted = !isAdded && !isRemoved && highlightedSet.has(lineNo);
       const lineTokens = shikiLines?.[lineIdx];
       return (
-        <div
+        <span
           key={lineIdx}
           className={toneCn(
             "flex px-3.5",
@@ -468,7 +468,7 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
                 ))
               : line || " "}
           </span>
-        </div>
+        </span>
       );
     };
 
@@ -583,22 +583,26 @@ export const ToneCodeBlock = React.forwardRef<HTMLDivElement, ToneCodeBlockProps
             aria-labelledby={hasMultipleTabs ? activeTabDomId : undefined}
             className="relative"
           >
-            <pre
+            <div
               style={{ fontFamily: "var(--tone-font-mono)", ...TONE_SHIKI_CSS_VARS }}
               className={toneCn(
                 "tone-scrollbar py-3 text-[length:var(--tone-text-sm)] leading-[1.68] text-[var(--tone-ink)]",
                 wrapped ? "overflow-x-hidden" : "overflow-x-auto"
               )}
             >
-              <code>
-                {headLines.map((line, i) => renderCodeLine(line, i))}
-                {canCollapse && overflowLines.length > 0 && (
-                  <ToneCollapse open={expanded}>
-                    {overflowLines.map((line, i) => renderCodeLine(line, collapseLimit + i))}
-                  </ToneCollapse>
-                )}
-              </code>
-            </pre>
+              <pre className="m-0">
+                <code className="block">{headLines.map((line, i) => renderCodeLine(line, i))}</code>
+              </pre>
+              {canCollapse && overflowLines.length > 0 && (
+                <ToneCollapse open={expanded}>
+                  <pre className="m-0">
+                    <code className="block">
+                      {overflowLines.map((line, i) => renderCodeLine(line, collapseLimit + i))}
+                    </code>
+                  </pre>
+                </ToneCollapse>
+              )}
+            </div>
             {canCollapse && (
               <div
                 aria-hidden="true"

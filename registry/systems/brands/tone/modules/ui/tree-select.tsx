@@ -479,7 +479,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               if (e.target === e.currentTarget) setFocusedVal(node.value);
             }}
             onKeyDown={(e) => handleTreeKeyDown(e, node, parentValue)}
-            className="outline-none"
+            className="tone-focus rounded-[var(--tone-radius-sm)] outline-none"
           >
             <div
               style={{ paddingLeft: `${depth * (touch ? 18 : 14) + 6}px` }}
@@ -578,7 +578,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
               "flex items-center gap-2",
               touch
                 ? "tone-field-surface rounded-[var(--tone-radius-md)] px-3 py-2"
-                : "border-b border-[var(--tone-glass-border)] px-2.5 py-2"
+                : "border-b border-[var(--tone-glass-border)] px-2.5 py-2 focus-within:border-[var(--tone-control-accent)]"
             )}
           >
             <Search
@@ -605,7 +605,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                 }
               }}
               placeholder={resolvedSearchPlaceholder}
-              className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+              className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
             />
             {query && (
               <button

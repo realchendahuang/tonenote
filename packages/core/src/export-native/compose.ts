@@ -260,8 +260,10 @@ ${darkLines.join("\n")}
 
     object Motion {
         const val durInstantMs = ${model.motionMs.durInstant}
+        const val durPressInMs = ${model.motionMs.durPressIn}
         const val durMicroMs = ${model.motionMs.durMicro}
         const val durControlMs = ${model.motionMs.durControl}
+        const val durPressOutMs = ${model.motionMs.durPressOut}
         const val durSurfaceMs = ${model.motionMs.durSurface}
         const val durSheetMs = ${model.motionMs.durSheet}
         const val durSpringMs = ${model.motionMs.durSpring}
@@ -282,6 +284,7 @@ ${darkLines.join("\n")}
         val springTactile: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.tactile.compose.dampingRatio}f, stiffness = ${model.motion.springs.tactile.compose.stiffness}f)
         val springFluid: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.fluid.compose.dampingRatio}f, stiffness = ${model.motion.springs.fluid.compose.stiffness}f)
         val springGentle: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.gentle.compose.dampingRatio}f, stiffness = ${model.motion.springs.gentle.compose.stiffness}f)
+        val springPressRelease: SpringSpec<Float> = spring(dampingRatio = ${model.motion.springs.pressRelease.compose.dampingRatio}f, stiffness = ${model.motion.springs.pressRelease.compose.stiffness}f)
     }
 
     object Canvas {
@@ -315,6 +318,9 @@ ${darkLines.join("\n")}
         const val saturateBar = ${model.glassTiers.bar.saturate}f
         const val saturateFloating = ${model.glassTiers.floating.saturate}f
         const val saturatePill = ${model.glassTiers.pill.saturate}f
+        const val darkSaturateBar = ${model.glassTiers.bar.darkSaturate}f
+        const val darkSaturateFloating = ${model.glassTiers.floating.darkSaturate}f
+        const val darkSaturatePill = ${model.glassTiers.pill.darkSaturate}f
         val blurEdgeSm = ${model.blurEdge.sm}.dp
         val blurEdgeMd = ${model.blurEdge.md}.dp
         val blurEdgeLg = ${model.blurEdge.lg}.dp
@@ -423,7 +429,7 @@ enum class ToneGlassClarity(
     val glassStyle: ToneGlassStyle,
 ) {
     Clear(0, ToneTokens.Glass.blurClear, 10.dp, 1.79f, 1.30f, 0.22f, ToneGlassStyle.Clear),
-    Regular(33, ToneTokens.Glass.blurRegular, 18.dp, 1.70f, 1.45f, 0.44f, ToneGlassStyle.Regular),
+    Regular(33, ToneTokens.Glass.blurRegular, 18.dp, 1.65f, 1.45f, 0.44f, ToneGlassStyle.Regular),
     Frosted(67, ToneTokens.Glass.blurFrosted, 24.dp, 2.03f, 1.45f, 0.68f, ToneGlassStyle.Elevated),
     Tinted(100, ToneTokens.Glass.blurTinted, 30.dp, 1.76f, 1.35f, 0.86f, ToneGlassStyle.Elevated);
 

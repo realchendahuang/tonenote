@@ -7,6 +7,7 @@
 import { defaultToneFunctionRegistry, type ToneFunctionRegistry } from "./functions.ts";
 import {
   FORBIDDEN_OBJECT_KEYS,
+  MAX_ARRAY_INDEX,
   MAX_SPEC_DEPTH,
   type ActionBinding,
   type ActionTrigger,
@@ -160,9 +161,23 @@ function unescapePointerSegment(segment: string): string {
   return segment.replace(/~1/g, "/").replace(/~0/g, "~");
 }
 
+const STRICT_ARRAY_INDEX_RE = /^(?:0|[1-9]\d*)$/;
+
+function parseStrictArrayIndex(segment: string): number {
+  if (!STRICT_ARRAY_INDEX_RE.test(segment)) {
+    return -1;
+  }
+  const idx = Number(segment);
+  if (!Number.isSafeInteger(idx) || idx < 0 || idx > MAX_ARRAY_INDEX) {
+    return -1;
+  }
+  return idx;
+}
+
 /**
  * Parses an RFC 6901 JSON Pointer (e.g. `"/form/user/name"`) into unescaped path segments.
- * Rejects prototype-pollution segments (`__proto__`, `constructor`, `prototype`).
+ * Rejects prototype-pollution segments (`__proto__`, `constructor`, `prototype`)
+ * and excessive nesting depth (`> MAX_SPEC_DEPTH`).
  */
 export function parseJsonPointer(pointer: string): string[] {
   if (pointer === "") return [];
@@ -170,6 +185,9 @@ export function parseJsonPointer(pointer: string): string[] {
     throw new Error(`Invalid JSON Pointer "${pointer}": must start with "/".`);
   }
   const segments = pointer.slice(1).split("/").map(unescapePointerSegment);
+  if (segments.length > MAX_SPEC_DEPTH) {
+    throw new Error(`JSON Pointer "${pointer}" exceeds maximum depth limit (${MAX_SPEC_DEPTH}).`);
+  }
   for (const segment of segments) {
     if (FORBIDDEN_OBJECT_KEYS.has(segment)) {
       throw new Error(`Forbidden JSON Pointer segment "${segment}" in "${pointer}".`);
@@ -186,8 +204,8 @@ export function getByPointer(root: unknown, pointer: string): unknown {
       return undefined;
     }
     if (Array.isArray(current)) {
-      const idx = Number(segment);
-      if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+      const idx = parseStrictArrayIndex(segment);
+      if (idx < 0 || idx >= current.length) {
         return undefined;
       }
       current = current[idx];
@@ -218,12 +236,15 @@ function setAtSegments(
       if (index !== segments.length - 1) {
         throw new Error(`Array append token "-" is only valid as the final path segment.`);
       }
+      if (nextArr.length >= MAX_ARRAY_INDEX) {
+        throw new Error(`Array length exceeds maximum limit (${MAX_ARRAY_INDEX}).`);
+      }
       nextArr.push(value);
       return nextArr;
     }
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0) {
-      throw new Error(`Invalid array index "${segment}".`);
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx > nextArr.length || idx >= MAX_ARRAY_INDEX) {
+      throw new Error(`Invalid or out-of-bounds array index "${segment}".`);
     }
     nextArr[idx] = setAtSegments(nextArr[idx], segments, index + 1, value);
     return nextArr;
@@ -261,8 +282,8 @@ function removeAtSegments(current: unknown, segments: readonly string[], index: 
   const isLast = index === segments.length - 1;
 
   if (Array.isArray(current)) {
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx >= current.length) {
       throw new Error(`Array index "${segment}" out of bounds for remove.`);
     }
     const nextArr = [...current];
@@ -295,13 +316,30 @@ export function removeByPointer<T extends Record<string, unknown>>(root: T, poin
   return removeAtSegments(root, segments, 0) as T;
 }
 
-export function deepEqual(a: unknown, b: unknown): boolean {
+export function deepEqual(
+  a: unknown,
+  b: unknown,
+  depth = 0,
+  seen: WeakMap<object, WeakSet<object>> = new WeakMap()
+): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a !== typeof b || a === null || b === null) return false;
+  if (depth > MAX_SPEC_DEPTH) return false;
+
+  if (typeof a === "object" && typeof b === "object") {
+    let compared = seen.get(a);
+    if (compared?.has(b)) return true;
+    if (!compared) {
+      compared = new WeakSet();
+      seen.set(a, compared);
+    }
+    compared.add(b);
+  }
+
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;
     for (let i = 0; i < a.length; i += 1) {
-      if (!deepEqual(a[i], b[i])) return false;
+      if (!deepEqual(a[i], b[i], depth + 1, seen)) return false;
     }
     return true;
   }
@@ -311,7 +349,7 @@ export function deepEqual(a: unknown, b: unknown): boolean {
     if (keysA.length !== keysB.length) return false;
     for (const key of keysA) {
       if (!Object.hasOwn(b, key)) return false;
-      if (!deepEqual(a[key], b[key])) return false;
+      if (!deepEqual(a[key], b[key], depth + 1, seen)) return false;
     }
     return true;
   }
@@ -622,11 +660,14 @@ function addAtSegments(
       if (!isLast) {
         throw new Error(`Array append token "-" must be the final segment.`);
       }
+      if (nextArr.length >= MAX_ARRAY_INDEX) {
+        throw new Error(`Array length exceeds maximum limit (${MAX_ARRAY_INDEX}).`);
+      }
       nextArr.push(value);
       return nextArr;
     }
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx > nextArr.length) {
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx > nextArr.length || idx >= MAX_ARRAY_INDEX) {
       throw new Error(`Array index "${segment}" out of bounds for add.`);
     }
     if (isLast) {
@@ -659,8 +700,8 @@ function replaceAtSegments(
   const isLast = index === segments.length - 1;
 
   if (Array.isArray(current)) {
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx >= current.length) {
       throw new Error(`Array index "${segment}" out of bounds for replace.`);
     }
     const nextArr = [...current];
@@ -679,6 +720,19 @@ function replaceAtSegments(
   return nextObj;
 }
 
+function assertValidSpecTopLevel(candidate: unknown): ToneSpec {
+  if (!isPlainObject(candidate)) {
+    throw new Error("ToneSpec document must be a plain object.");
+  }
+  if (typeof candidate.root !== "string") {
+    throw new Error("ToneSpec document must preserve a string `root` field.");
+  }
+  if (!isPlainObject(candidate.elements)) {
+    throw new Error("ToneSpec document must preserve a plain object `elements` map.");
+  }
+  return candidate as unknown as ToneSpec;
+}
+
 /**
  * Applies a single RFC 6902-style JSON Patch (`add`, `replace`, `remove`) immutably
  * to a `ToneSpec` so streamed LLM UI patches update mounted trees incrementally.
@@ -692,19 +746,19 @@ export function applySpecPatch(spec: ToneSpec, patch: ToneSpecPatch): ToneSpec {
     if (!isPlainObject(patch.value)) {
       throw new Error("Root spec patch value must be an object.");
     }
-    return sanitizePlainValue(patch.value) as ToneSpec;
+    return assertValidSpecTopLevel(sanitizePlainValue(patch.value));
   }
 
   if (patch.op === "add") {
     const safeValue = sanitizePlainValue(patch.value);
-    return addAtSegments(spec, segments, 0, safeValue) as ToneSpec;
+    return assertValidSpecTopLevel(addAtSegments(spec, segments, 0, safeValue));
   }
   if (patch.op === "replace") {
     const safeValue = sanitizePlainValue(patch.value);
-    return replaceAtSegments(spec, segments, 0, safeValue) as ToneSpec;
+    return assertValidSpecTopLevel(replaceAtSegments(spec, segments, 0, safeValue));
   }
   if (patch.op === "remove") {
-    return removeAtSegments(spec, segments, 0) as ToneSpec;
+    return assertValidSpecTopLevel(removeAtSegments(spec, segments, 0));
   }
   throw new Error(`Unsupported JSON Patch op: ${String((patch as { op?: unknown }).op)}`);
 }

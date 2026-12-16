@@ -708,7 +708,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   }}
                   placeholder={resolvedSearchPlaceholder}
                   aria-controls={listboxId}
-                  className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+                  className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                 />
                 {loading && (
                   <ToneSpinner
@@ -889,7 +889,6 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                 sideOffset={6}
                 collisionPadding={8}
                 style={{ zIndex }}
-                className="outline-none"
               >
                 <BaseCombobox.Popup
                   finalFocus={triggerBtnRef}
@@ -901,11 +900,11 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       ? "max(var(--anchor-width, 228px), 228px)"
                       : "228px",
                   }}
-                  className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none"
+                  className="tone-glass-floating tone-popup-motion relative max-w-[calc(100vw-16px)] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
                     <ToneGlassSurfaceProvider tier="floating">
-                      <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2">
+                      <div className="flex items-center gap-2 border-b border-[var(--tone-border)] px-2.5 py-2 focus-within:border-[var(--tone-control-accent)]">
                         <Search
                           size={13}
                           strokeWidth={TONE_ICON_STROKE}
@@ -928,7 +927,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                               handleCreate();
                             }
                           }}
-                          className="w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
+                          className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                         />
                         {loading && (
                           <ToneSpinner

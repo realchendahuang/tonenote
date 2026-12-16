@@ -1,10 +1,15 @@
 "use client";
-
 import { Crosshair } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "./cn";
+import type { ToneLocale } from "./format";
 import { TONE_ICON_STROKE } from "./icons";
-import { isImeComposing, ToneGlassSurfaceProvider, type ToneGlassTier } from "./runtime";
+import {
+  isImeComposing,
+  ToneGlassSurfaceProvider,
+  useToneLocale,
+  type ToneGlassTier,
+} from "./runtime";
 
 export {
   ToneGlassSurfaceContext,
@@ -671,7 +676,7 @@ export interface ToneSlideToConfirmProps {
   pendingLabel?: React.ReactNode;
   successLabel?: React.ReactNode;
   ariaLabel?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   size?: "md" | "lg" | "xl" | "hero";
   fill?: boolean;
   disabled?: boolean;
@@ -691,7 +696,7 @@ export function ToneSlideToConfirm({
   disabled = false,
   className = "",
 }: ToneSlideToConfirmProps) {
-  const isZh = locale === "zh";
+  const isZh = useToneLocale(locale) === "zh";
   const resolvedPendingLabel = pendingLabel ?? (isZh ? "确认中…" : "Confirming…");
   const resolvedSuccessLabel = successLabel ?? (isZh ? "已确认" : "Confirmed");
   const resolvedAriaLabel =
@@ -1028,9 +1033,27 @@ export function ToneSlideToConfirm({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (disabled || statusRef.current !== "idle" || isImeComposing(e)) return;
-    if (e.key === "Enter" || e.key === " ") {
+    if (e.key === "Enter" || e.key === " " || e.key === "End") {
       e.preventDefault();
       void triggerConfirm();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const maxTravel = maxTravelRef.current || measureMaxTravel();
+      const nextX = Math.min(maxTravel, xRef.current + Math.max(12, maxTravel * 0.25));
+      xRef.current = nextX;
+      if (nextX >= maxTravel * 0.82) {
+        void triggerConfirm();
+      } else {
+        applyFrame(nextX, true);
+        setAriaValueNow(Math.round((nextX / Math.max(1, maxTravel)) * 100));
+      }
+    } else if (e.key === "ArrowLeft" || e.key === "Home") {
+      e.preventDefault();
+      xRef.current = 0;
+      armedRef.current = false;
+      setArmed(false);
+      setAriaValueNow(0);
+      applyFrame(0, false);
     }
   };
 

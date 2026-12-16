@@ -384,7 +384,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     }
                   }}
                   className={toneCn(
-                    "col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                    "tone-input-focus col-start-1 row-start-1 h-full w-full min-w-0 resize-none overflow-hidden rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
                     errorMessage
                       ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                       : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",
@@ -430,7 +430,7 @@ export const ToneInlineEdit = React.forwardRef<HTMLDivElement, ToneInlineEditPro
                     }
                   }}
                   className={toneCn(
-                    "col-start-1 row-start-1 w-full min-w-[4ch] rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
+                    "tone-input-focus col-start-1 row-start-1 w-full min-w-[4ch] rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-input)] text-[var(--tone-ink)] outline-none transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] placeholder:text-[var(--tone-ink-faint)]",
                     errorMessage
                       ? "border-[var(--tone-danger)] shadow-[var(--tone-shadow-danger-focus)]"
                       : "border-[var(--tone-control-accent)] shadow-[var(--tone-shadow-input-focus)]",

@@ -1824,7 +1824,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                    {isZh ? "Tone UI v1.0 发布检查单" : "Tone UI v1.0 Release Checklist"}
+                    {isZh ? "桤木电网 v2.4 发布检查单" : "Alder Grid v2.4 Release Checklist"}
                   </span>
                   <ToneBadge tone={statusMeta[status].tone}>
                     {isZh ? statusMeta[status].labelZh : statusMeta[status].labelEn}
@@ -1991,7 +1991,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
         }}
         locale={locale}
         maxWidth="sm"
-        title={isZh ? "标记 v1.0 为可发布？" : "Mark v1.0 ready to ship?"}
+        title={isZh ? "标记 v2.4 为可发布？" : "Mark v2.4 ready to ship?"}
         description={isZh ? "确认后这张卡片会标为可发布。" : "This card will be marked ready."}
         footer={
           <>

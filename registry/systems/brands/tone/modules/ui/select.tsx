@@ -1,9 +1,9 @@
 "use client";
-
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { AlertCircle, Check, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { useModalStack, useToneBasePortal } from "../portal";
 import {
   isImeComposing,
@@ -42,7 +42,7 @@ export interface ToneSelectProps {
   name?: string;
   required?: boolean;
   error?: string | boolean | null;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -368,7 +368,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
         <>
           <span ref={portal.probeRef} style={{ display: "none" }} aria-hidden="true" />
           <BaseSelect.Root
-            value={value || null}
+            value={value ?? null}
             onValueChange={(next) => {
               if (typeof next === "string") handleSelectValue(next);
             }}
@@ -419,7 +419,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
                       fontFamily: "var(--tone-font-sans)",
                       minWidth: "var(--anchor-width, 168px)",
                     }}
-                    className="tone-glass-floating tone-popup-motion relative min-w-[168px] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none"
+                    className="tone-glass-floating tone-popup-motion relative min-w-[168px] overflow-visible rounded-[var(--tone-radius-lg)] border outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                   >
                     <div className="tone-scrollbar relative z-10 max-h-60 overflow-y-auto rounded-[inherit] p-1.5">
                       <ToneGlassSurfaceProvider tier="floating">

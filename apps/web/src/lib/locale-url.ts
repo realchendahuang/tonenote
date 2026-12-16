@@ -1,63 +1,87 @@
-import type { Locale, SystemKind } from "@tonenote/core";
+import {
+  ACTIVE_LOCALE_PREFIX_REGEX,
+  ACTIVE_SITE_LOCALES,
+  isActiveSiteLocale,
+  stripToneLocalePrefix,
+  type Locale,
+  type SystemKind,
+} from "@tonenote/core";
 
-export const SUPPORTED_LOCALES: readonly Locale[] = ["en", "zh"] as const;
+export const SUPPORTED_LOCALES = ACTIVE_SITE_LOCALES;
 export const DEFAULT_LOCALE: Locale = "en";
 
-export type LocalizedHomeRoute = "/zh" | "/en";
-export type LocalizedComponentsRoute = "/zh/components" | "/en/components";
-export type LocalizedComponentDetailRoute = "/zh/components/$name" | "/en/components/$name";
-export type LocalizedSystemRoute = "/zh/system" | "/en/system";
-export type LocalizedSystemTopicRoute = "/zh/system/$topic" | "/en/system/$topic";
-export type LocalizedThemesRoute = "/zh/themes" | "/en/themes";
-export type LocalizedAboutRoute = "/zh/about" | "/en/about";
-export type LocalizedAiRoute = "/zh/ai" | "/en/ai";
+export type LocalizedHomeRoute = `/${Locale}`;
+export type LocalizedComponentsRoute = `/${Locale}/components`;
+export type LocalizedComponentDetailRoute = `/${Locale}/components/$name`;
+export type LocalizedSystemRoute = `/${Locale}/system`;
+export type LocalizedSystemTopicRoute = `/${Locale}/system/$topic`;
+export type LocalizedAboutRoute = `/${Locale}/about`;
+export type LocalizedAiRoute = `/${Locale}/ai`;
+export type LocalizedSkillRoute = `/${Locale}/skill`;
+export type LocalizedShowcaseRoute = `/${Locale}/showcase`;
+export type LocalizedComparisonsRoute = `/${Locale}/comparisons`;
+export type LocalizedThemesRoute = `/${Locale}/themes`;
 export type LocalizedGalleryRoute = LocalizedHomeRoute | LocalizedThemesRoute;
-export type LocalizedNavRoute =
-  | LocalizedHomeRoute
-  | LocalizedComponentsRoute
-  | LocalizedSystemRoute
-  | LocalizedAboutRoute
-  | LocalizedAiRoute;
-export type LocalizedDetailRoute =
-  | "/zh/brands/$slug"
-  | "/en/brands/$slug"
-  | "/zh/themes/$slug"
-  | "/en/themes/$slug";
+export type LocalizedDetailRoute = `/${Locale}/brands/$slug` | `/${Locale}/themes/$slug`;
 
-export function isSupportedLocale(value: unknown): value is Locale {
-  return value === "zh" || value === "en";
+const CASE_INSENSITIVE_LOCALE_PREFIX_REGEX = new RegExp(ACTIVE_LOCALE_PREFIX_REGEX.source, "i");
+
+export function isSupportedLocale(value: string | null | undefined): value is Locale {
+  return isActiveSiteLocale(value);
+}
+
+/**
+ * Normalizes mixed-case BCP-47 locale input (e.g. `"ZH"`, `"zh-TW"`, `"EN"`)
+ * into a canonical lowercase supported `Locale`, or `undefined` if unsupported.
+ */
+export function normalizeLocaleInput(value: string | null | undefined): Locale | undefined {
+  if (!value) return undefined;
+  const lowered = value.trim().toLowerCase();
+  return isSupportedLocale(lowered) ? lowered : undefined;
 }
 
 export function getLocalizedHomeRoute(locale: Locale): LocalizedHomeRoute {
-  return locale === "en" ? "/en" : "/zh";
-}
-
-export function getLocalizedComponentsRoute(locale: Locale): LocalizedComponentsRoute {
-  return locale === "en" ? "/en/components" : "/zh/components";
-}
-
-export function getLocalizedComponentDetailRoute(locale: Locale): LocalizedComponentDetailRoute {
-  return locale === "en" ? "/en/components/$name" : "/zh/components/$name";
-}
-
-export function getLocalizedSystemRoute(locale: Locale): LocalizedSystemRoute {
-  return locale === "en" ? "/en/system" : "/zh/system";
-}
-
-export function getLocalizedSystemTopicRoute(locale: Locale): LocalizedSystemTopicRoute {
-  return locale === "en" ? "/en/system/$topic" : "/zh/system/$topic";
+  return `/${locale}`;
 }
 
 export function getLocalizedThemesRoute(locale: Locale): LocalizedThemesRoute {
-  return locale === "en" ? "/en/themes" : "/zh/themes";
+  return `/${locale}/themes`;
+}
+
+export function getLocalizedComponentsRoute(locale: Locale): LocalizedComponentsRoute {
+  return `/${locale}/components`;
+}
+
+export function getLocalizedComponentDetailRoute(locale: Locale): LocalizedComponentDetailRoute {
+  return `/${locale}/components/$name`;
+}
+
+export function getLocalizedSystemRoute(locale: Locale): LocalizedSystemRoute {
+  return `/${locale}/system`;
+}
+
+export function getLocalizedSystemTopicRoute(locale: Locale): LocalizedSystemTopicRoute {
+  return `/${locale}/system/$topic`;
 }
 
 export function getLocalizedAboutRoute(locale: Locale): LocalizedAboutRoute {
-  return locale === "en" ? "/en/about" : "/zh/about";
+  return `/${locale}/about`;
 }
 
 export function getLocalizedAiRoute(locale: Locale): LocalizedAiRoute {
-  return locale === "en" ? "/en/ai" : "/zh/ai";
+  return `/${locale}/ai`;
+}
+
+export function getLocalizedSkillRoute(locale: Locale): LocalizedSkillRoute {
+  return `/${locale}/skill`;
+}
+
+export function getLocalizedShowcaseRoute(locale: Locale): LocalizedShowcaseRoute {
+  return `/${locale}/showcase`;
+}
+
+export function getLocalizedComparisonsRoute(locale: Locale): LocalizedComparisonsRoute {
+  return `/${locale}/comparisons`;
 }
 
 export function getLocalizedGalleryRoute(locale: Locale, kind: SystemKind): LocalizedGalleryRoute {
@@ -66,36 +90,65 @@ export function getLocalizedGalleryRoute(locale: Locale, kind: SystemKind): Loca
 
 export function getLocalizedDetailRoute(locale: Locale, kind: SystemKind): LocalizedDetailRoute {
   if (kind === "theme") {
-    return locale === "en" ? "/en/themes/$slug" : "/zh/themes/$slug";
+    return `/${locale}/themes/$slug`;
   }
-  return locale === "en" ? "/en/brands/$slug" : "/zh/brands/$slug";
+  return `/${locale}/brands/$slug`;
 }
 
 /**
- * Extracts a leading /zh or /en path segment if present.
+ * Extracts a leading active locale path segment (`/en`, `/zh`, `/zh-TW`, `/ja`, ...) case-insensitively.
  */
 export function getLocaleFromPathname(pathname: string): Locale | undefined {
-  const match = pathname.match(/^\/(zh|en)(?:\/|$)/);
-  return match && isSupportedLocale(match[1]) ? match[1] : undefined;
+  const match = pathname.match(CASE_INSENSITIVE_LOCALE_PREFIX_REGEX);
+  return normalizeLocaleInput(match?.[1]);
 }
 
 /**
- * Removes a leading /zh or /en prefix, always returning a pathname starting with "/".
+ * Returns the raw leading locale path segment if its casing differs from canonical lowercase
+ * (e.g. `"/zh-TW/about"` -> `{ raw: "zh-TW", canonical: "zh-tw" }`), enabling clean redirect.
+ */
+export function getNonCanonicalLocalePrefix(
+  pathname: string
+): { raw: string; canonical: Locale } | null {
+  const match = pathname.match(CASE_INSENSITIVE_LOCALE_PREFIX_REGEX);
+  const raw = match?.[1];
+  if (!raw) return null;
+  const canonical = normalizeLocaleInput(raw);
+  if (!canonical || raw === canonical) return null;
+  return { raw, canonical };
+}
+
+/**
+ * Removes any leading catalog locale prefix (`/en`, `/zh`, `/zh-TW`, `/ja`, `/ko`, `/ar`, ...),
+ * always returning a pathname starting with "/".
  */
 export function stripLocalePrefix(pathname: string): string {
-  const stripped = pathname.replace(/^\/(zh|en)(?=\/|$)/, "");
-  return stripped.startsWith("/") ? stripped : `/${stripped}`;
+  const caseStripped = pathname.replace(CASE_INSENSITIVE_LOCALE_PREFIX_REGEX, "");
+  if (caseStripped !== pathname) {
+    if (!caseStripped) return "/";
+    return caseStripped.startsWith("/") ? caseStripped : `/${caseStripped}`;
+  }
+  return stripToneLocalePrefix(pathname);
 }
 
 /**
- * Resolves the active locale from a URL's query string (?lang=zh|en) and pathname (/zh|en/...).
- * Query parameter takes precedence when valid so legacy ?lang= links always work.
+ * Strips any locale prefix AND trailing slashes (preserving `"/"` for root),
+ * ensuring `/en/ai/` and `/en/ai` match identically in navigation & bucket resolvers.
+ */
+export function normalizePathname(pathname: string): string {
+  const stripped = stripLocalePrefix(pathname).replace(/\/+$/, "");
+  return stripped || "/";
+}
+
+/**
+ * Resolves the active locale from a URL's query string (`?lang=...`) and pathname (`/<locale>/...`).
+ * Query parameter takes precedence when valid (case-insensitive) so legacy `?lang=` links always work.
  */
 export function resolveLocaleFromLocation(pathname: string, searchStr = ""): Locale {
   if (searchStr) {
     const params = new URLSearchParams(searchStr);
-    const queryLang = params.get("lang");
-    if (isSupportedLocale(queryLang)) {
+    const queryLang = normalizeLocaleInput(params.get("lang"));
+    if (queryLang) {
       return queryLang;
     }
   }
@@ -103,19 +156,33 @@ export function resolveLocaleFromLocation(pathname: string, searchStr = ""): Loc
 }
 
 /**
- * Rewrites any app pathname + search string to use the canonical /zh or /en prefix,
- * preserving other query parameters (scene, mode, view, cjk, embed) while stripping redundant ?lang=.
+ * Rewrites any app pathname + search string + optional hash to use the canonical `/<locale>` prefix,
+ * preserving other query parameters (`scene`, `mode`, `view`, `accent`, `canvas`, `font`) and `#hash`
+ * while stripping redundant `?lang=`.
  */
-export function buildLocalizedHref(pathname: string, nextLocale: Locale, searchStr = ""): string {
+export function buildLocalizedHref(
+  pathname: string,
+  nextLocale: Locale,
+  searchStr = "",
+  hash = ""
+): string {
   const rest = stripLocalePrefix(pathname);
   const localizedPath = rest === "/" ? `/${nextLocale}` : `/${nextLocale}${rest}`;
 
-  if (!searchStr) {
-    return localizedPath;
+  let queryPart = "";
+  if (searchStr) {
+    const params = new URLSearchParams(searchStr);
+    params.delete("lang");
+    const nextQuery = params.toString();
+    if (nextQuery) {
+      queryPart = `?${nextQuery}`;
+    }
   }
 
-  const params = new URLSearchParams(searchStr);
-  params.delete("lang");
-  const nextQuery = params.toString();
-  return nextQuery ? `${localizedPath}?${nextQuery}` : localizedPath;
+  let hashPart = "";
+  if (hash) {
+    hashPart = hash.startsWith("#") ? hash : `#${hash}`;
+  }
+
+  return `${localizedPath}${queryPart}${hashPart}`;
 }

@@ -73,6 +73,8 @@ export interface ToneActionOrigin {
   readonly eventName?: string;
   readonly formScopeKey?: string;
   readonly repeat?: RepeatItemScope;
+  /** Optional per-dispatch approval gate override (`null` forces fail-closed APPROVAL_REQUIRED without mutating runtime options). */
+  readonly approvalHandler?: ToneApprovalHandler | null;
 }
 
 export interface ToneResolvedNode {
@@ -133,6 +135,16 @@ export interface ToneRendererRuntime {
   setStreaming(isStreaming: boolean): void;
   getState(pointer?: string): unknown;
   setState(statePath: string, value: unknown): void;
+  /**
+   * Synchronizes state pushed by an external protocol (e.g. AG-UI `STATE_SNAPSHOT` / `STATE_DELTA`)
+   * without marking paths as user-dirty, preserving full key removal semantics.
+   */
+  syncExternalState(
+    nextState: Readonly<Record<string, unknown>>,
+    changes?: readonly ToneStateChange[]
+  ): void;
+  resetDirtyPaths(statePath?: string): void;
+  getDirtyPaths(): ReadonlySet<string>;
   dispatchAction(
     binding: ActionBinding,
     eventPayload?: Record<string, unknown>,
@@ -142,6 +154,7 @@ export interface ToneRendererRuntime {
   validateField(fieldKey: string): ToneFieldValidationResult;
   validateForm(scopeElementKey?: string): ToneFormValidationResult;
   clearFieldErrors(fieldKey?: string): void;
+  getApprovalHandler(): ToneApprovalHandler | undefined;
   updateOptions(
     partial: Partial<
       Pick<
@@ -154,6 +167,7 @@ export interface ToneRendererRuntime {
       >
     >
   ): void;
+  isDisposed(): boolean;
   dispose(): void;
 }
 
@@ -305,6 +319,23 @@ function violationSignature(v: ToneValidationViolation): string {
   return `${v.code}:${v.elementKey ?? ""}:${v.componentType ?? ""}:${v.actionName ?? ""}:${v.message}`;
 }
 
+function normalizeDirtyPointer(pointer: string): string {
+  if (pointer === "" || pointer === "/") return "";
+  return pointer.endsWith("/") ? pointer.slice(0, -1) : pointer;
+}
+
+function isPathCoveredByDirty(path: string, dirty: ReadonlySet<string>): boolean {
+  if (dirty.size === 0) return false;
+  const normalized = normalizeDirtyPointer(path);
+  if (dirty.has("") || dirty.has(normalized)) return true;
+  for (const dirtyPath of dirty) {
+    if (normalized.startsWith(`${dirtyPath}/`) || dirtyPath.startsWith(`${normalized}/`)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function createToneRendererRuntime(
   options: ToneRendererRuntimeOptions
 ): ToneRendererRuntime {
@@ -336,14 +367,71 @@ export function createToneRendererRuntime(
   const manualFields = new Map<string, ToneRegisteredFormField>();
   let discoveredFields: ToneRegisteredFormField[] = [];
   let emittedRenderViolations = new Set<string>();
+  const dirtyPaths = new Set<string>();
+
+  const markPathDirty = (statePath: string): void => {
+    dirtyPaths.add(normalizeDirtyPointer(statePath));
+  };
+
+  const resetDirtyPaths = (statePath?: string): void => {
+    if (statePath === undefined) {
+      dirtyPaths.clear();
+      return;
+    }
+    const normalized = normalizeDirtyPointer(statePath);
+    if (normalized === "") {
+      dirtyPaths.clear();
+      return;
+    }
+    dirtyPaths.delete(normalized);
+    for (const p of Array.from(dirtyPaths)) {
+      if (p.startsWith(`${normalized}/`)) {
+        dirtyPaths.delete(p);
+      }
+    }
+  };
+
+  const getDirtyPaths = (): ReadonlySet<string> => new Set(dirtyPaths);
 
   let version = 0;
   let disposed = false;
   const listeners = new Set<() => void>();
   let cachedSnapshot: ToneRendererRuntimeSnapshot | null = null;
 
-  // Serialized top-level action queue (nested/watch dispatches run in-band to avoid deadlock)
-  let actionQueue: Promise<void> = Promise.resolve();
+  // Serialized action queue tail (null when idle so sync actions complete immediately in-band)
+  let activeQueueTail: Promise<void> | null = null;
+
+  const enqueueActionTask = (fn: () => void | Promise<void>): Promise<void> => {
+    if (activeQueueTail !== null) {
+      const task = activeQueueTail.then(() => fn());
+      const settled = task.catch(() => {});
+      activeQueueTail = settled;
+      void settled.finally(() => {
+        if (activeQueueTail === settled) {
+          activeQueueTail = null;
+        }
+      });
+      return task;
+    }
+
+    try {
+      const result = fn();
+      if (result !== undefined && typeof (result as Promise<void>).then === "function") {
+        const task = Promise.resolve(result);
+        const settled = task.catch(() => {});
+        activeQueueTail = settled;
+        void settled.finally(() => {
+          if (activeQueueTail === settled) {
+            activeQueueTail = null;
+          }
+        });
+        return task;
+      }
+      return Promise.resolve();
+    } catch (err) {
+      return Promise.reject(err);
+    }
+  };
 
   const reportViolation = (violation: ToneValidationViolation, deduplicate = false): void => {
     if (deduplicate) {
@@ -406,7 +494,7 @@ export function createToneRendererRuntime(
       if (ancestors.includes(elementKey)) return;
       if (!Object.hasOwn(spec.elements, elementKey)) return;
       const element = spec.elements[elementKey];
-      if (!element) return;
+      if (!isPlainObject(element) || typeof element.type !== "string") return;
 
       if (element.repeat && !repeat) {
         let items: unknown;
@@ -452,12 +540,16 @@ export function createToneRendererRuntime(
     ): void => {
       visitedNodes += 1;
       if (visitedNodes > MAX_RENDER_NODES) return;
-      if (
-        !evaluateVisibility(element.visible, state, {
+      let isVisible = false;
+      try {
+        isVisible = evaluateVisibility(element.visible, state, {
           repeat,
           functions: functionRegistry,
-        })
-      ) {
+        });
+      } catch {
+        return;
+      }
+      if (!isVisible) {
         return;
       }
 
@@ -492,7 +584,7 @@ export function createToneRendererRuntime(
     changes: readonly ToneStateChange[],
     cascadeDepth: number
   ): void => {
-    if (changes.length === 0) return;
+    if (disposed || changes.length === 0) return;
     const prevState = liveState;
     liveState = nextState;
 
@@ -508,7 +600,12 @@ export function createToneRendererRuntime(
           (p) => field.statePath!.startsWith(`${p}/`) || p.startsWith(`${field.statePath!}/`)
         );
       if (!affected) continue;
-      const val = field.getValue ? field.getValue() : getByPointer(liveState, field.statePath);
+      let val: unknown;
+      try {
+        val = field.getValue ? field.getValue() : getByPointer(liveState, field.statePath);
+      } catch {
+        val = undefined;
+      }
       const check = validateFieldValue(val, field.rule);
       if (check.valid) {
         delete nextErrors[field.fieldKey];
@@ -558,20 +655,32 @@ export function createToneRendererRuntime(
         previousValue: prevVal,
       };
       for (const binding of watcher.bindings) {
-        void executeActionInternal(binding, watchPayload, cascadeDepth + 1, {
-          elementKey: watcher.elementKey,
-          eventName: `watch:${watcher.watchPath}`,
-          repeat: watcher.repeat,
-        });
+        void enqueueActionTask(() =>
+          executeActionInternal(binding, watchPayload, cascadeDepth + 1, {
+            elementKey: watcher.elementKey,
+            eventName: `watch:${watcher.watchPath}`,
+            repeat: watcher.repeat,
+          })
+        ).catch(() => {});
       }
     }
   };
 
-  const updateStatePath = (statePath: string, nextValue: unknown, cascadeDepth = 0): void => {
+  const updateStatePath = (
+    statePath: string,
+    nextValue: unknown,
+    cascadeDepth = 0,
+    markDirty = false
+  ): void => {
+    if (disposed) return;
     let prevValue: unknown;
     let nextState: Record<string, unknown>;
     try {
+      parseJsonPointer(statePath);
       prevValue = getByPointer(liveState, statePath);
+      if (markDirty) {
+        markPathDirty(statePath);
+      }
       if (deepEqual(prevValue, nextValue)) return;
       nextState = setByPointer(liveState, statePath, nextValue);
     } catch (err) {
@@ -633,11 +742,16 @@ export function createToneRendererRuntime(
       (f) => f.fieldKey === fieldKey || f.elementKey === fieldKey
     );
     if (!field) return { valid: true };
-    const value = field.getValue
-      ? field.getValue()
-      : field.statePath
-        ? getByPointer(liveState, field.statePath)
-        : undefined;
+    let value: unknown;
+    try {
+      value = field.getValue
+        ? field.getValue()
+        : field.statePath
+          ? getByPointer(liveState, field.statePath)
+          : undefined;
+    } catch {
+      value = undefined;
+    }
     const result = validateFieldValue(value, field.rule);
     const nextErrors = { ...fieldErrors };
     if (result.valid) {
@@ -652,12 +766,13 @@ export function createToneRendererRuntime(
     return result;
   };
 
-  const executeActionInternal = async (
+  const executeActionInternal = (
     binding: ActionBinding,
     eventPayload?: Record<string, unknown>,
     cascadeDepth = 0,
     origin?: ToneActionOrigin
-  ): Promise<void> => {
+  ): void | Promise<void> => {
+    if (disposed) return;
     const startTs = now();
 
     if (!catalog.hasAction(binding.action)) {
@@ -679,7 +794,10 @@ export function createToneRendererRuntime(
       buildSnapshot();
       const scope =
         origin?.formScopeKey ??
-        (origin?.elementKey && currentSpec.elements[origin.elementKey]?.type === "Form"
+        (origin?.elementKey &&
+        Object.hasOwn(currentSpec.elements, origin.elementKey) &&
+        isPlainObject(currentSpec.elements[origin.elementKey]) &&
+        currentSpec.elements[origin.elementKey]?.type === "Form"
           ? origin.elementKey
           : undefined);
       const relevantFields = getAllRegisteredFields().filter(
@@ -765,8 +883,127 @@ export function createToneRendererRuntime(
       status: "started",
     });
 
+    const emitCompleted = (): void => {
+      eventBus.emit("action:dispatch", {
+        timestamp: now(),
+        action: binding.action,
+        risk,
+        primitiveRisk,
+        elementKey: origin?.elementKey,
+        eventName: origin?.eventName,
+        params: validated.data,
+        status: "completed",
+        durationMs: Math.max(0, now() - startTs),
+      });
+    };
+
+    const emitError = (err: unknown): void => {
+      const message = err instanceof Error ? err.message : "Action handler threw an error.";
+      eventBus.emit("action:dispatch", {
+        timestamp: now(),
+        action: binding.action,
+        risk,
+        primitiveRisk,
+        elementKey: origin?.elementKey,
+        eventName: origin?.eventName,
+        params: validated.data,
+        status: "error",
+        durationMs: Math.max(0, now() - startTs),
+        error: message,
+      });
+    };
+
+    const runActionBody = (): void | Promise<void> => {
+      const context: ToneActionContext = {
+        get state() {
+          return liveState;
+        },
+        getState(pointer?: string) {
+          if (!pointer) return liveState;
+          return getByPointer(liveState, pointer);
+        },
+        setState(statePath: string, value: unknown) {
+          updateStatePath(statePath, value, cascadeDepth, true);
+        },
+        dispatch(nextBinding: ActionBinding, nextEventPayload?: Record<string, unknown>) {
+          return Promise.resolve(
+            executeActionInternal(nextBinding, nextEventPayload, cascadeDepth + 1, origin)
+          );
+        },
+        validateForm(scopeElementKey?: string) {
+          return runValidateForm(scopeElementKey ?? origin?.formScopeKey);
+        },
+      };
+
+      try {
+        const isResetAction =
+          binding.action === "resetState" ||
+          binding.action === "resetForm" ||
+          origin?.eventName === "reset";
+        const resetScopePath =
+          typeof validated.data.statePath === "string" ? validated.data.statePath : undefined;
+
+        const customHandler = actionHandlers?.[binding.action];
+        if (customHandler) {
+          if (isResetAction) {
+            resetDirtyPaths(resetScopePath);
+          }
+          const maybePromise = customHandler(validated.data, context);
+          if (maybePromise && typeof (maybePromise as Promise<void>).then === "function") {
+            return Promise.resolve(maybePromise).then(
+              () => {
+                emitCompleted();
+              },
+              (err) => {
+                emitError(err);
+                throw err;
+              }
+            );
+          }
+        } else if (binding.action === "setState") {
+          const statePath = validated.data.statePath as string;
+          updateStatePath(statePath, validated.data.value, cascadeDepth, true);
+        } else if (binding.action === "toggleState") {
+          const statePath = validated.data.statePath as string;
+          const current = Boolean(getByPointer(liveState, statePath));
+          updateStatePath(statePath, !current, cascadeDepth, true);
+        } else if (binding.action === "resetState" || binding.action === "resetForm") {
+          const statePath = resetScopePath;
+          if (statePath) {
+            resetDirtyPaths(statePath);
+            const resetVal =
+              validated.data.value !== undefined
+                ? validated.data.value
+                : clonePlainValue(getByPointer(initialStateSnapshot, statePath));
+            updateStatePath(statePath, resetVal, cascadeDepth, false);
+          } else {
+            resetDirtyPaths();
+            const nextState = clonePlainValue(initialStateSnapshot) as Record<string, unknown>;
+            const diffs = collectStateDiffs(liveState, nextState);
+            const changes: ToneStateChange[] = diffs.map((d) => ({
+              path: d.path,
+              previousValue: getByPointer(liveState, d.path),
+              value: d.kind === "set" ? d.value : undefined,
+            }));
+            commitStateTransition(nextState, changes, cascadeDepth);
+          }
+        } else if (isResetAction) {
+          resetDirtyPaths(resetScopePath);
+        }
+
+        emitCompleted();
+      } catch (err) {
+        emitError(err);
+        throw err;
+      }
+    };
+
     if (risk === "destructive") {
-      if (!onApprovalRequired) {
+      const effectiveApprovalHandler =
+        origin && "approvalHandler" in origin
+          ? (origin.approvalHandler ?? undefined)
+          : onApprovalRequired;
+      if (!effectiveApprovalHandler) {
         if (!allowDestructiveWithoutApproval) {
           reportViolation({
             code: "APPROVAL_REQUIRED",
@@ -788,14 +1025,19 @@ export function createToneRendererRuntime(
           });
           return;
         }
-      } else {
+        return runActionBody();
+      }
+
+      return (async () => {
         const approvalStart = now();
         const approvalRequest: ToneApprovalRequest = {
           action: binding.action,
           risk,
           primitiveRisk,
           params: validated.data,
-          description: catalog.actions[binding.action]?.description ?? "",
+          description: Object.hasOwn(catalog.actions, binding.action)
+            ? (catalog.actions[binding.action]?.description ?? "")
+            : "",
           elementKey: origin?.elementKey,
           eventName: origin?.eventName,
           state: liveState,
@@ -813,7 +1055,7 @@ export function createToneRendererRuntime(
 
         let decision: { readonly approved: boolean; readonly reason?: string };
         try {
-          const rawDecision = await onApprovalRequired(approvalRequest);
+          const rawDecision = await effectiveApprovalHandler(approvalRequest);
           decision = normalizeApprovalDecision(rawDecision);
         } catch (err) {
           const reason =
@@ -884,86 +1126,15 @@ export function createToneRendererRuntime(
           });
           return;
         }
-      }
-    }
 
-    const context: ToneActionContext = {
-      get state() {
-        return liveState;
-      },
-      getState(pointer?: string) {
-        if (!pointer) return liveState;
-        return getByPointer(liveState, pointer);
-      },
-      setState(statePath: string, value: unknown) {
-        updateStatePath(statePath, value, cascadeDepth);
-      },
-      dispatch(nextBinding: ActionBinding, nextEventPayload?: Record<string, unknown>) {
-        return executeActionInternal(nextBinding, nextEventPayload, cascadeDepth + 1, origin);
-      },
-      validateForm(scopeElementKey?: string) {
-        return runValidateForm(scopeElementKey ?? origin?.formScopeKey);
-      },
-    };
-
-    try {
-      const customHandler = actionHandlers?.[binding.action];
-      if (customHandler) {
-        await customHandler(validated.data, context);
-      } else if (binding.action === "setState") {
-        const statePath = validated.data.statePath as string;
-        updateStatePath(statePath, validated.data.value, cascadeDepth);
-      } else if (binding.action === "toggleState") {
-        const statePath = validated.data.statePath as string;
-        const current = Boolean(getByPointer(liveState, statePath));
-        updateStatePath(statePath, !current, cascadeDepth);
-      } else if (binding.action === "resetState") {
-        const statePath = validated.data.statePath as string | undefined;
-        if (statePath) {
-          const resetVal =
-            validated.data.value !== undefined
-              ? validated.data.value
-              : clonePlainValue(getByPointer(initialStateSnapshot, statePath));
-          updateStatePath(statePath, resetVal, cascadeDepth);
-        } else {
-          const nextState = clonePlainValue(initialStateSnapshot) as Record<string, unknown>;
-          const diffs = collectStateDiffs(liveState, nextState);
-          const changes: ToneStateChange[] = diffs.map((d) => ({
-            path: d.path,
-            previousValue: getByPointer(liveState, d.path),
-            value: d.kind === "set" ? d.value : undefined,
-          }));
-          commitStateTransition(nextState, changes, cascadeDepth);
+        if (disposed) {
+          return;
         }
-      }
-
-      eventBus.emit("action:dispatch", {
-        timestamp: now(),
-        action: binding.action,
-        risk,
-        primitiveRisk,
-        elementKey: origin?.elementKey,
-        eventName: origin?.eventName,
-        params: validated.data,
-        status: "completed",
-        durationMs: Math.max(0, now() - startTs),
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Action handler threw an error.";
-      eventBus.emit("action:dispatch", {
-        timestamp: now(),
-        action: binding.action,
-        risk,
-        primitiveRisk,
-        elementKey: origin?.elementKey,
-        eventName: origin?.eventName,
-        params: validated.data,
-        status: "error",
-        durationMs: Math.max(0, now() - startTs),
-        error: message,
-      });
-      throw err;
+        await runActionBody();
+      })();
     }
+
+    return runActionBody();
   };
 
   const dispatchAction = (
@@ -971,10 +1142,8 @@ export function createToneRendererRuntime(
     eventPayload?: Record<string, unknown>,
     origin?: ToneActionOrigin
   ): Promise<void> => {
-    const task = actionQueue.then(() => executeActionInternal(binding, eventPayload, 0, origin));
-    // Keep queue alive even if an individual custom handler rejects
-    actionQueue = task.catch(() => {});
-    return task;
+    if (disposed) return Promise.resolve();
+    return enqueueActionTask(() => executeActionInternal(binding, eventPayload, 0, origin));
   };
 
   const makeBlockedNode = (
@@ -1094,12 +1263,30 @@ export function createToneRendererRuntime(
         return null;
       }
 
-      if (
-        !evaluateVisibility(element.visible, liveState, {
+      let visible = false;
+      try {
+        visible = evaluateVisibility(element.visible, liveState, {
           repeat: repeatScope,
           functions: functionRegistry,
-        })
-      ) {
+        });
+      } catch (err) {
+        return makeBlockedNode(
+          instanceKey,
+          elementKey,
+          element.type,
+          {
+            code: "FORBIDDEN_PROP",
+            elementKey,
+            componentType: element.type,
+            message:
+              err instanceof Error
+                ? err.message
+                : `Invalid visibility expression on element "${elementKey}".`,
+          },
+          violationsOut
+        );
+      }
+      if (!visible) {
         return null;
       }
 
@@ -1195,7 +1382,7 @@ export function createToneRendererRuntime(
           bindPaths[propKey] = pointer;
           if (!primaryBindPath) primaryBindPath = pointer;
           bindings[propKey] = (nextValue: unknown) => {
-            updateStatePath(pointer, nextValue, 0);
+            updateStatePath(pointer, nextValue, 0, true);
           };
           resolvedProps[propKey] = getByPointer(liveState, pointer);
         } else {
@@ -1383,7 +1570,27 @@ export function createToneRendererRuntime(
         ];
       }
 
-      const element = currentSpec.elements[elementKey]!;
+      const rawElement = currentSpec.elements[elementKey];
+      if (
+        !isPlainObject(rawElement) ||
+        typeof rawElement.type !== "string" ||
+        rawElement.type.length === 0
+      ) {
+        return [
+          makeBlockedNode(
+            baseInstanceKey,
+            elementKey,
+            "unknown",
+            {
+              code: "INVALID_SPEC",
+              elementKey,
+              message: `Element "${elementKey}" must be a plain object with a valid string "type".`,
+            },
+            violationsOut
+          ),
+        ];
+      }
+      const element = rawElement as ToneSpecElement;
 
       if (element.repeat) {
         const repeatSpec = element.repeat;
@@ -1534,6 +1741,9 @@ export function createToneRendererRuntime(
     let nextLive = liveState;
     const changes: ToneStateChange[] = [];
     for (const diff of diffs) {
+      if (isPathCoveredByDirty(diff.path, dirtyPaths)) {
+        continue;
+      }
       try {
         const previousValue = getByPointer(nextLive, diff.path);
         if (diff.kind === "set") {
@@ -1564,6 +1774,7 @@ export function createToneRendererRuntime(
   };
 
   const setSpec = (nextSpec: ToneSpec, opts?: { readonly isStreaming?: boolean }): void => {
+    if (disposed) return;
     const prevStreaming = isStreaming;
     if (opts?.isStreaming !== undefined) {
       isStreaming = opts.isStreaming;
@@ -1590,7 +1801,7 @@ export function createToneRendererRuntime(
   };
 
   const setStreaming = (nextStreaming: boolean): void => {
-    if (isStreaming === nextStreaming) return;
+    if (disposed || isStreaming === nextStreaming) return;
     isStreaming = nextStreaming;
     emittedRenderViolations = new Set();
     notify();
@@ -1602,10 +1813,40 @@ export function createToneRendererRuntime(
   };
 
   const setState = (statePath: string, value: unknown): void => {
-    updateStatePath(statePath, value, 0);
+    updateStatePath(statePath, value, 0, true);
+  };
+
+  const syncExternalState = (
+    nextState: Readonly<Record<string, unknown>>,
+    explicitChanges?: readonly ToneStateChange[]
+  ): void => {
+    if (disposed) return;
+    const sanitized = (clonePlainValue(nextState) ?? {}) as Record<string, unknown>;
+    if (deepEqual(liveState, sanitized)) return;
+    let changes: ToneStateChange[];
+    if (explicitChanges && explicitChanges.length > 0) {
+      changes = [...explicitChanges];
+    } else {
+      const diffs = collectStateDiffs(liveState, sanitized);
+      changes = diffs.map((d) => {
+        let prevVal: unknown;
+        try {
+          prevVal = getByPointer(liveState, d.path);
+        } catch {
+          prevVal = undefined;
+        }
+        return {
+          path: d.path,
+          previousValue: prevVal,
+          value: d.kind === "set" ? d.value : undefined,
+        };
+      });
+    }
+    commitStateTransition(sanitized, changes, 0);
   };
 
   const registerField = (field: ToneRegisteredFormField): (() => void) => {
+    if (disposed) return () => {};
     manualFields.set(field.fieldKey, field);
     notify();
     return () => {
@@ -1620,6 +1861,7 @@ export function createToneRendererRuntime(
   };
 
   const clearFieldErrors = (fieldKey?: string): void => {
+    if (disposed) return;
     if (fieldKey) {
       if (!Object.hasOwn(fieldErrors, fieldKey)) return;
       const next = { ...fieldErrors };
@@ -1632,6 +1874,8 @@ export function createToneRendererRuntime(
     fieldErrors = {};
     notify();
   };
+
+  const getApprovalHandler = (): ToneApprovalHandler | undefined => onApprovalRequired;
 
   const updateOptions: ToneRendererRuntime["updateOptions"] = (partial) => {
     if ("actionHandlers" in partial) actionHandlers = partial.actionHandlers;
@@ -1653,10 +1897,13 @@ export function createToneRendererRuntime(
     };
   };
 
+  const isDisposed = (): boolean => disposed;
+
   const dispose = (): void => {
     disposed = true;
     listeners.clear();
     manualFields.clear();
+    dirtyPaths.clear();
   };
 
   return {
@@ -1669,12 +1916,17 @@ export function createToneRendererRuntime(
     setStreaming,
     getState,
     setState,
+    syncExternalState,
+    resetDirtyPaths,
+    getDirtyPaths,
     dispatchAction,
     registerField,
     validateField: runValidateField,
     validateForm: runValidateForm,
     clearFieldErrors,
+    getApprovalHandler,
     updateOptions,
+    isDisposed,
     dispose,
   };
 }

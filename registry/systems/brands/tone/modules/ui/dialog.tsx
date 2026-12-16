@@ -1,10 +1,10 @@
 "use client";
-
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TonePortal, useModalStack, useToneBasePortal } from "../portal";
 import { ToneGlassSurfaceProvider, useToneIsMobile, useToneLocale } from "../runtime";
@@ -67,7 +67,7 @@ export interface ToneDialogProps {
   closeDisabled?: boolean;
   ariaDescribedby?: string;
   "aria-describedby"?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -425,7 +425,7 @@ export function ToneDialog({
               }}
             >
               <AlertDialog.Backdrop
-                onClick={closeOnBackdropClick && !closeDisabled ? handleClose : undefined}
+                onClick={closeOnBackdropClick && !closeDisabled && isTop ? handleClose : undefined}
                 style={{
                   backgroundColor: "var(--tone-scrim)",
                   zIndex,

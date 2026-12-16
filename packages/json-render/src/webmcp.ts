@@ -34,7 +34,7 @@ import {
 
 // ── Structural Duck-Typed `@tone-ui/sdk` Contracts (Zero Hard Coupling) ─────
 
-export type ToneAgentFrameworkLike = "react" | "vue" | "vanilla" | "headless";
+export type ToneAgentFrameworkLike = "react" | "vue" | "solid" | "vanilla" | "headless";
 export type ToneAgentActionSourceLike = "agent" | "user";
 
 export interface ToneStoreLike<TState extends Record<string, unknown>> {
@@ -87,6 +87,7 @@ export interface ToneAgentAttachOptionsLike {
 }
 
 export interface ToneAgentAuditEntryLike {
+  id?: string;
   timestamp: string;
   source: ToneAgentActionSourceLike;
   ref: string;
@@ -471,8 +472,6 @@ function createToneSpecPrimitiveAdapterInternal(
 
   // One-time approval ticket map (strictly scoped to exact `{action}:{params}` pairs)
   const approvedTickets = new Map<string, number>();
-  // Ref-counted active ticket-only dispatches when no `options.onApprovalRequired` was passed
-  let activeAgentApprovedDispatches = 0;
 
   const consumeApprovedTicket = (request: ToneApprovalRequest): boolean => {
     const ticketKey = `${request.action}:${stableSerialize(request.params)}`;
@@ -495,14 +494,21 @@ function createToneSpecPrimitiveAdapterInternal(
     };
   };
 
-  if (options.onApprovalRequired) {
-    const userApprovalHandler = options.onApprovalRequired;
-    const unifiedApprovalGate: ToneApprovalHandler = async (request: ToneApprovalRequest) => {
-      if (consumeApprovedTicket(request)) {
-        return { approved: true, reason: "Approved via ToneAgent.approve()." };
+  // If caller explicitly provided `options.onApprovalRequired`, install a shared
+  // unified gate on runtime (preserving & restoring the prior runtime handler on destroy).
+  const userApprovalHandler = options.onApprovalRequired;
+  const previousRuntimeApprovalHandler = userApprovalHandler
+    ? runtime.getApprovalHandler()
+    : undefined;
+  const unifiedApprovalGate: ToneApprovalHandler | undefined = userApprovalHandler
+    ? async (request: ToneApprovalRequest) => {
+        if (consumeApprovedTicket(request)) {
+          return { approved: true, reason: "Approved via ToneAgent.approve()." };
+        }
+        return userApprovalHandler(request);
       }
-      return userApprovalHandler(request);
-    };
+    : undefined;
+  if (unifiedApprovalGate) {
     runtime.updateOptions({ onApprovalRequired: unifiedApprovalGate });
   }
 
@@ -628,21 +634,24 @@ function createToneSpecPrimitiveAdapterInternal(
 
     // ── Fail-Closed Unified Destructive Approval Gate ───────────────────────
     if (risk === "destructive" && !approvedByAgent) {
-      if (!options.onApprovalRequired) {
-        // Trigger runtime's fail-closed check (emits render:error + action:dispatch blocked)
+      if (!unifiedApprovalGate) {
+        // Trigger runtime's fail-closed check using `approvalHandler: null`
+        // (emits render:error APPROVAL_REQUIRED + action:dispatch blocked without mutating runtime options)
         // AND throw synchronously so ToneAgent / WebMCP never reports status: "executed".
         void runtime.dispatchAction({ action: actionName, params: validatedParams }, undefined, {
           eventName: source === "agent" ? "webmcp" : "user",
+          approvalHandler: null,
         });
         throw new Error(
           `APPROVAL_REQUIRED: Destructive action "${actionName}" was blocked by fail-closed approval gate. Configure ToneAgent({ requireApprovalForRisks: ["destructive"] }) and call agent.approve(approvalId), or provide onApprovalRequired.`
         );
       }
-      // When `options.onApprovalRequired` IS configured, delegate to the unified runtime gate
+      // When `options.onApprovalRequired` IS configured, delegate to the per-dispatch unified gate
       // (still strictly fail-closed: only executes if `onApprovalRequired` explicitly approves).
       const binding: ActionBinding = { action: actionName, params: validatedParams };
       const promise = runtime.dispatchAction(binding, undefined, {
         eventName: source === "agent" ? "webmcp" : "user",
+        approvalHandler: unifiedApprovalGate,
       });
       return {
         ok: true,
@@ -661,31 +670,12 @@ function createToneSpecPrimitiveAdapterInternal(
       const ticketKey = `${actionName}:${stableSerialize(validatedParams)}`;
       approvedTickets.set(ticketKey, (approvedTickets.get(ticketKey) ?? 0) + 1);
 
-      if (options.onApprovalRequired) {
-        const promise = runtime.dispatchAction(binding, undefined, { eventName: "webmcp" });
-        return {
-          ok: true,
-          action: actionName,
-          risk,
-          primitiveRisk,
-          params: validatedParams,
-          promise,
-        };
-      }
-
-      // No separate `options.onApprovalRequired` was supplied to the bridge:
-      // Use the scoped one-time ticket gate instead of `allowDestructiveWithoutApproval: true`
-      // so concurrent unapproved destructive dispatches still fail closed with zero window.
-      activeAgentApprovedDispatches += 1;
-      runtime.updateOptions({ onApprovalRequired: ticketOnlyApprovalGate });
-      const promise = runtime
-        .dispatchAction(binding, undefined, { eventName: "webmcp" })
-        .finally(() => {
-          activeAgentApprovedDispatches = Math.max(0, activeAgentApprovedDispatches - 1);
-          if (activeAgentApprovedDispatches === 0) {
-            runtime.updateOptions({ onApprovalRequired: undefined });
-          }
-        });
+      // Use per-dispatch approvalHandler (unified gate or scoped one-time ticket gate)
+      // so runtime.updateOptions is never mutated and concurrent UI dispatches stay isolated.
+      const promise = runtime.dispatchAction(binding, undefined, {
+        eventName: "webmcp",
+        approvalHandler: unifiedApprovalGate ?? ticketOnlyApprovalGate,
+      });
       return {
         ok: true,
         action: actionName,
@@ -895,9 +885,8 @@ function createToneSpecPrimitiveAdapterInternal(
       storeListeners.clear();
       slotElements.clear();
       approvedTickets.clear();
-      if (activeAgentApprovedDispatches > 0) {
-        activeAgentApprovedDispatches = 0;
-        runtime.updateOptions({ allowDestructiveWithoutApproval: false });
+      if (unifiedApprovalGate && runtime.getApprovalHandler() === unifiedApprovalGate) {
+        runtime.updateOptions({ onApprovalRequired: previousRuntimeApprovalHandler });
       }
     },
   };
@@ -929,23 +918,30 @@ export function attachToneSpecToAgent(
   options: AttachToneSpecToAgentOptions = {}
 ): ToneSpecAgentAttachment {
   const ref = options.ref && options.ref.trim().length > 0 ? options.ref : "genui";
-  const consumedApprovedAuditIndices = new Set<number>();
+  const consumedApprovedEntries = new WeakSet<ToneAgentAuditEntryLike>();
+  const consumedApprovedIds = new Set<string>();
 
   const verifyFreshAgentApproval = (actionName: string): boolean => {
     if (typeof agent.getAuditLog !== "function") return false;
     const log = agent.getAuditLog();
-    // `ToneAgent.approve()` records `{ ref, action, status: "approved" }` immediately
-    // before synchronously calling `handler.execute()`. Inspect the trailing entry!
+    // `ToneAgent.approve()` records `{ id, ref, action, status: "approved" }` immediately
+    // before synchronously calling `handler.execute()`. Inspect the trailing entry using
+    // object identity / unique id (immune to bounded auditLog truncation).
     const lastIdx = log.length - 1;
-    if (lastIdx < 0 || consumedApprovedAuditIndices.has(lastIdx)) return false;
+    if (lastIdx < 0) return false;
     const latest = log[lastIdx];
-    if (
-      latest &&
-      latest.status === "approved" &&
-      latest.ref === ref &&
-      latest.action === actionName
-    ) {
-      consumedApprovedAuditIndices.add(lastIdx);
+    if (!latest) return false;
+    if (consumedApprovedEntries.has(latest)) return false;
+    if (latest.id && consumedApprovedIds.has(latest.id)) return false;
+    if (latest.status === "approved" && latest.ref === ref && latest.action === actionName) {
+      consumedApprovedEntries.add(latest);
+      if (latest.id) {
+        consumedApprovedIds.add(latest.id);
+        if (consumedApprovedIds.size > 512) {
+          const oldest = consumedApprovedIds.values().next().value;
+          if (oldest !== undefined) consumedApprovedIds.delete(oldest);
+        }
+      }
       return true;
     }
     return false;

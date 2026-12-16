@@ -130,7 +130,7 @@ const VUE_EVENT_MAP: readonly {
 
 const MAPPED_VUE_EVENT_PROPS = new Set(VUE_EVENT_MAP.map((item) => item.vueProp));
 
-function buildMergedVueProps(
+export function buildMergedVueProps(
   slotProps: SlotProps,
   userAttrs: Record<string, unknown>
 ): Record<string, unknown> {
@@ -159,7 +159,7 @@ function buildMergedVueProps(
   }
 
   for (const [key, value] of Object.entries(userAttrs)) {
-    if (key === "class" || key === "style" || MAPPED_VUE_EVENT_PROPS.has(key)) {
+    if (key === "class" || key === "style" || key === "ref" || MAPPED_VUE_EVENT_PROPS.has(key)) {
       continue;
     }
     merged[key] = value;
@@ -185,10 +185,21 @@ function buildMergedVueProps(
     }
   }
 
-  if (slotProps.ref) {
-    const bindRef = slotProps.ref;
-    merged.ref = (el: unknown) => {
-      bindRef(el instanceof HTMLElement ? el : null);
+  const userRef = userAttrs.ref;
+  if (slotProps.ref || userRef !== undefined) {
+    const bindSlotRef = slotProps.ref;
+    merged.ref = (el: unknown, refs?: Record<string, unknown>) => {
+      bindSlotRef?.(el instanceof HTMLElement ? el : null);
+      if (typeof userRef === "function") {
+        const fn = userRef as (value: unknown, allRefs?: Record<string, unknown>) => void;
+        if (refs !== undefined) {
+          fn(el, refs);
+        } else {
+          fn(el);
+        }
+      } else if (isRef(userRef)) {
+        userRef.value = el;
+      }
     };
   }
 

@@ -60,7 +60,12 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
 import { ToneEmptyState } from "./empty-state";
-import { triggerToneSound } from "./format";
+import {
+  formatToneNumber,
+  sanitizeToneSafeHref,
+  triggerToneSound,
+  type ToneLocale,
+} from "./format";
 import { ToneGlass } from "./glass";
 import { TONE_ICON_STROKE } from "./icons";
 import {
@@ -73,6 +78,7 @@ import {
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "./motion-tokens";
+import { useModalStack } from "./portal";
 import { isImeComposing, triggerToneHaptic, useToneLocale, useToneMotionMode } from "./runtime";
 import { ToneAlert } from "./ui/alert";
 import { ToneApprovalCard } from "./ui/approval-card";
@@ -94,39 +100,6 @@ function normalizePct(value: number): number {
   if (!Number.isFinite(value)) return 0;
   const pct = value > 0 && value <= 1 ? value * 100 : value;
   return Math.max(0, Math.min(100, Math.round(pct)));
-}
-
-function sanitizeAiSafeHref(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  let cleaned = "";
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code >= 0x20 && code !== 0x7f) cleaned += raw[i];
-  }
-  cleaned = cleaned.trim();
-  if (!cleaned) return undefined;
-  if (
-    cleaned.startsWith("#") ||
-    cleaned.startsWith("?") ||
-    cleaned.startsWith("./") ||
-    cleaned.startsWith("../") ||
-    (cleaned.startsWith("/") && !cleaned.startsWith("//"))
-  ) {
-    return cleaned;
-  }
-  try {
-    const parsed = new URL(cleaned);
-    if (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
-    ) {
-      return cleaned;
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
 }
 
 function safeAiJsonStringify(value: unknown, maxChars = 64_000): string {
@@ -177,8 +150,40 @@ export interface ToneReasoningPanelProps {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
+}
+
+function ToneReasoningElapsedLabel({
+  status,
+  durationSec,
+  isZh,
+}: {
+  status: ToneReasoningPanelProps["status"];
+  durationSec: number;
+  isZh: boolean;
+}) {
+  const [elapsed, setElapsed] = React.useState<number>(durationSec);
+
+  React.useEffect(() => {
+    setElapsed(durationSec);
+  }, [durationSec, status]);
+
+  React.useEffect(() => {
+    if (status !== "thinking") return;
+    const start = Date.now() - durationSec * 1000;
+    const timer = window.setInterval(() => {
+      setElapsed(Math.max(0.1, (Date.now() - start) / 1000));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [status, durationSec]);
+
+  if (status === "thinking") {
+    return (
+      <>{isZh ? `深度推理中 · ${elapsed.toFixed(1)}s` : `Reasoning · ${elapsed.toFixed(1)}s`}</>
+    );
+  }
+  return <>{isZh ? `已思考 ${elapsed.toFixed(1)} 秒` : `Thought for ${elapsed.toFixed(1)}s`}</>;
 }
 
 export function ToneReasoningPanel({
@@ -198,7 +203,6 @@ export function ToneReasoningPanel({
   const [internalOpen, setInternalOpen] = React.useState<boolean>(
     defaultOpen ?? status === "thinking"
   );
-  const [elapsed, setElapsed] = React.useState<number>(durationSec);
   const prevStatusRef = React.useRef(status);
 
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
@@ -206,19 +210,6 @@ export function ToneReasoningPanel({
     if (controlledOpen === undefined) setInternalOpen(next);
     onOpenChange?.(next);
   };
-
-  React.useEffect(() => {
-    setElapsed(durationSec);
-  }, [durationSec, status]);
-
-  React.useEffect(() => {
-    if (status !== "thinking") return;
-    const start = Date.now() - durationSec * 1000;
-    const timer = window.setInterval(() => {
-      setElapsed(Math.max(0.1, (Date.now() - start) / 1000));
-    }, 100);
-    return () => window.clearInterval(timer);
-  }, [status, durationSec]);
 
   React.useEffect(() => {
     const prev = prevStatusRef.current;
@@ -233,14 +224,11 @@ export function ToneReasoningPanel({
   }, [status, controlledOpen]);
 
   const headerLabel =
-    title ??
-    (status === "thinking"
-      ? isZh
-        ? `深度推理中 · ${elapsed.toFixed(1)}s`
-        : `Reasoning · ${elapsed.toFixed(1)}s`
-      : isZh
-        ? `已思考 ${elapsed.toFixed(1)} 秒`
-        : `Thought for ${elapsed.toFixed(1)}s`);
+    title !== undefined ? (
+      title
+    ) : (
+      <ToneReasoningElapsedLabel status={status} durationSec={durationSec} isZh={isZh} />
+    );
 
   return (
     <div
@@ -337,7 +325,7 @@ export interface ToneCitationChipProps {
   source: ToneCitationSource;
   showDomain?: boolean;
   onSelect?: (source: ToneCitationSource) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -349,7 +337,7 @@ export function ToneCitationChip({
   className = "",
 }: ToneCitationChipProps) {
   const isZh = useToneLocale(localeProp) === "zh";
-  const safeUrl = sanitizeAiSafeHref(source.url);
+  const safeUrl = sanitizeToneSafeHref(source.url);
   return (
     <ToneHoverCard
       side="top"
@@ -427,7 +415,7 @@ export interface ToneSourcesBarProps {
   sources: ReadonlyArray<ToneCitationSource>;
   defaultExpanded?: boolean;
   onSelectSource?: (source: ToneCitationSource) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -584,7 +572,7 @@ export interface ToneDiffViewerProps {
   oldCode?: string;
   newCode?: string;
   onApplyAll?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -684,10 +672,10 @@ function computeInlineDiffMap(lines: ReadonlyArray<ToneDiffLine>): Map<number, W
     for (let k = 0; k < pairCount; k += 1) {
       const delIdx = delIndices[k]!;
       const addIdx = addIndices[k]!;
-      const { oldSegs, newSegs } = computeWordDiffPair(
-        lines[delIdx]!.content,
-        lines[addIdx]!.content
-      );
+      const oldLine = lines[delIdx]!.content;
+      const newLine = lines[addIdx]!.content;
+      if (oldLine.length + newLine.length > 2_000) continue;
+      const { oldSegs, newSegs } = computeWordDiffPair(oldLine, newLine);
       segMap.set(delIdx, oldSegs);
       segMap.set(addIdx, newSegs);
     }
@@ -947,6 +935,20 @@ export function ToneDiffViewer({
   };
 
   const stats = React.useMemo(() => countFileDiffStats(activeHunks), [activeHunks]);
+  const fileStatsById = React.useMemo(() => {
+    const map = new Map<string, { adds: number; dels: number }>();
+    if (files) {
+      for (const f of files) map.set(f.id, countFileDiffStats(f.hunks));
+    }
+    return map;
+  }, [files]);
+  const segMapsByHunkKey = React.useMemo(() => {
+    const map = new Map<string, Map<number, WordDiffSegment[]>>();
+    for (const hunk of activeHunks) {
+      map.set(`${activeFile.id}::${hunk.id}`, computeInlineDiffMap(hunk.lines));
+    }
+    return map;
+  }, [activeFile.id, activeHunks]);
   const pendingCount = activeHunks.filter((h) => getDecision(h) === "pending").length;
 
   return (
@@ -961,7 +963,7 @@ export function ToneDiffViewer({
             onChange={selectFile}
             locale={localeProp}
             options={files.map((file) => {
-              const fileStats = countFileDiffStats(file.hunks);
+              const fileStats = fileStatsById.get(file.id) ?? { adds: 0, dels: 0 };
               const shortName = file.filename.split("/").pop() ?? file.filename;
               return {
                 value: file.id,
@@ -1051,7 +1053,7 @@ export function ToneDiffViewer({
         {activeHunks.map((hunk) => {
           const decision = getDecision(hunk);
           const hunkKey = `${activeFile.id}::${hunk.id}`;
-          const segMap = computeInlineDiffMap(hunk.lines);
+          const segMap = segMapsByHunkKey.get(hunkKey) ?? new Map<number, WordDiffSegment[]>();
           const unifiedEntries =
             mode === "unified"
               ? buildUnifiedDisplayEntries(hunk.lines, hunkKey, collapseThreshold, expandedContexts)
@@ -1332,7 +1334,7 @@ export interface ToneAgentTreeProps {
   defaultExpandedIds?: ReadonlyArray<string>;
   selectedNodeId?: string | null;
   onSelectNode?: (node: ToneAgentTreeNode | null) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1403,7 +1405,8 @@ export function ToneAgentTree({
   locale: localeProp,
   className = "",
 }: ToneAgentTreeProps) {
-  const isZh = useToneLocale(localeProp) === "zh";
+  const activeLocale = useToneLocale(localeProp);
+  const isZh = activeLocale === "zh";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [expanded, setExpanded] = React.useState<Set<string>>(
@@ -1493,7 +1496,7 @@ export function ToneAgentTree({
                   style={{ fontFamily: "var(--tone-font-mono)", fontSize: "var(--tone-text-sm)" }}
                   className="tone-tabular hidden shrink-0 text-[var(--tone-ink-faint)] md:inline"
                 >
-                  {node.tokens.toLocaleString()} tok
+                  {formatToneNumber(node.tokens, { locale: activeLocale })} tok
                 </span>
               )}
             </button>
@@ -1541,83 +1544,85 @@ export function ToneAgentTree({
           </button>
         </div>
 
-        {/* Inline Input / Output JSON Inspector */}
+        {/* Inline Input / Output JSON Inspector (lazily serialized only when expanded) */}
         <ToneCollapse open={isSelected && hasPayload} unmountOnExit>
-          <div style={{ paddingLeft: `${Math.min(48, depth * 18 + 24)}px` }}>
-            <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  style={{ fontSize: "var(--tone-text-sm)" }}
-                  className="font-semibold text-[var(--tone-ink-muted)]"
-                >
-                  {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
-                </span>
-                <ToneCopyButton
-                  value={safeAiJsonStringify({
-                    input: node.input,
-                    output: node.output,
-                    error: node.error,
-                  })}
-                  label={isZh ? "复制 JSON" : "Copy JSON"}
-                  copiedLabel={isZh ? "已复制" : "Copied"}
-                  size="sm"
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {node.input !== undefined && (
-                  <div className="space-y-1">
-                    <div
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="font-medium text-[var(--tone-ink-faint)]"
-                    >
-                      {isZh ? "输入" : "Input"}
-                    </div>
-                    <pre
-                      style={{
-                        fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-sm)",
-                      }}
-                      className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                    >
-                      {safeAiJsonStringify(node.input)}
-                    </pre>
-                  </div>
-                )}
-                {node.output !== undefined && (
-                  <div className="space-y-1">
-                    <div
-                      style={{ fontSize: "var(--tone-text-sm)" }}
-                      className="font-medium text-[var(--tone-ink-faint)]"
-                    >
-                      {isZh ? "输出" : "Output"}
-                    </div>
-                    <pre
-                      style={{
-                        fontFamily: "var(--tone-font-mono)",
-                        fontSize: "var(--tone-text-sm)",
-                      }}
-                      className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
-                    >
-                      {safeAiJsonStringify(node.output)}
-                    </pre>
-                  </div>
-                )}
-              </div>
-              {node.error && (
-                <div
-                  style={{
-                    fontFamily: "var(--tone-font-mono)",
-                    fontSize: "var(--tone-text-sm)",
-                    color: "var(--tone-danger-ink)",
-                    backgroundColor: "var(--tone-danger-soft)",
-                  }}
-                  className="rounded-[var(--tone-radius-md)] px-2.5 py-1.5"
-                >
-                  {node.error}
+          {isSelected && hasPayload && (
+            <div style={{ paddingLeft: `${Math.min(48, depth * 18 + 24)}px` }}>
+              <div className="my-1 space-y-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    style={{ fontSize: "var(--tone-text-sm)" }}
+                    className="font-semibold text-[var(--tone-ink-muted)]"
+                  >
+                    {isZh ? "输入 / 输出检查器" : "Input / Output Inspector"}
+                  </span>
+                  <ToneCopyButton
+                    value={safeAiJsonStringify({
+                      input: node.input,
+                      output: node.output,
+                      error: node.error,
+                    })}
+                    label={isZh ? "复制 JSON" : "Copy JSON"}
+                    copiedLabel={isZh ? "已复制" : "Copied"}
+                    size="sm"
+                  />
                 </div>
-              )}
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {node.input !== undefined && (
+                    <div className="space-y-1">
+                      <div
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="font-medium text-[var(--tone-ink-faint)]"
+                      >
+                        {isZh ? "输入" : "Input"}
+                      </div>
+                      <pre
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-sm)",
+                        }}
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                      >
+                        {safeAiJsonStringify(node.input)}
+                      </pre>
+                    </div>
+                  )}
+                  {node.output !== undefined && (
+                    <div className="space-y-1">
+                      <div
+                        style={{ fontSize: "var(--tone-text-sm)" }}
+                        className="font-medium text-[var(--tone-ink-faint)]"
+                      >
+                        {isZh ? "输出" : "Output"}
+                      </div>
+                      <pre
+                        style={{
+                          fontFamily: "var(--tone-font-mono)",
+                          fontSize: "var(--tone-text-sm)",
+                        }}
+                        className="tone-scrollbar max-h-36 overflow-auto rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-[var(--tone-ink-secondary)]"
+                      >
+                        {safeAiJsonStringify(node.output)}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+                {node.error && (
+                  <div
+                    style={{
+                      fontFamily: "var(--tone-font-mono)",
+                      fontSize: "var(--tone-text-sm)",
+                      color: "var(--tone-danger-ink)",
+                      backgroundColor: "var(--tone-danger-soft)",
+                    }}
+                    className="rounded-[var(--tone-radius-md)] px-2.5 py-1.5"
+                  >
+                    {node.error}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </ToneCollapse>
 
         {/* Children */}
@@ -1678,7 +1683,7 @@ export interface ToneTokenMeterProps {
   align?: "start" | "center" | "end";
   /** Optional trigger inside the popover to open a full `ToneContextTray` */
   onOpenTray?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1952,7 +1957,7 @@ export interface ToneAgentPlanCardProps {
   onAddStep?: (title: string) => void;
   onRemoveStep?: (id: string) => void;
   editable?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2236,7 +2241,7 @@ export interface ToneArtifactCanvasProps {
   onFullscreenChange?: (fullscreen: boolean) => void;
   onDownload?: (content: string, filename: string) => void;
   onClose?: () => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2383,17 +2388,12 @@ export function ToneArtifactCanvas({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  React.useEffect(() => {
-    if (!isFullscreen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (controlledFullscreen === undefined) setInternalFullscreen(false);
-        onFullscreenChange?.(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isFullscreen, controlledFullscreen, onFullscreenChange]);
+  const exitFullscreen = React.useCallback(() => {
+    if (controlledFullscreen === undefined) setInternalFullscreen(false);
+    onFullscreenChange?.(false);
+  }, [controlledFullscreen, onFullscreenChange]);
+
+  useModalStack(isFullscreen, exitFullscreen, "modal");
 
   const modeOptions = React.useMemo(
     () =>
@@ -2831,7 +2831,7 @@ export interface ToneChatThreadProps {
   emptyState?: React.ReactNode;
   onFeedback?: (messageId: string, value: ToneChatFeedback) => void;
   onRegenerate?: (messageId: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
   scrollClassName?: string;
 }
@@ -2857,6 +2857,7 @@ export function ToneChatThread({
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const pinnedRef = React.useRef(true);
   const lastScrollTopRef = React.useRef(0);
+  const programmaticScrollUntilRef = React.useRef(0);
   const touchStartYRef = React.useRef<number | null>(null);
   const [isPinned, setIsPinned] = React.useState(true);
   const [internalFeedback, setInternalFeedback] = React.useState<Record<string, ToneChatFeedback>>(
@@ -2864,6 +2865,7 @@ export function ToneChatThread({
   );
 
   const unpinImmediately = React.useCallback(() => {
+    programmaticScrollUntilRef.current = 0;
     if (pinnedRef.current) {
       pinnedRef.current = false;
       setIsPinned(false);
@@ -2874,11 +2876,17 @@ export function ToneChatThread({
     (smooth = false) => {
       const el = scrollRef.current;
       if (!el) return;
+      const useSmooth = smooth && !reduced;
+      if (useSmooth && typeof performance !== "undefined") {
+        programmaticScrollUntilRef.current = performance.now() + 700;
+      } else {
+        programmaticScrollUntilRef.current = 0;
+      }
       el.scrollTo({
         top: el.scrollHeight,
-        behavior: smooth && !reduced ? "smooth" : "auto",
+        behavior: useSmooth ? "smooth" : "auto",
       });
-      lastScrollTopRef.current = el.scrollHeight;
+      lastScrollTopRef.current = el.scrollTop;
       pinnedRef.current = true;
       setIsPinned(true);
     },
@@ -2891,6 +2899,27 @@ export function ToneChatThread({
     const prevTop = lastScrollTopRef.current;
     lastScrollTopRef.current = el.scrollTop;
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+
+    // During a programmatic smooth scroll-to-bottom animation, ignore intermediate distance frames
+    // until either the bottom is reached or the user explicitly wheels/touches upward.
+    if (programmaticScrollUntilRef.current > 0) {
+      if (distance <= stickThreshold) {
+        programmaticScrollUntilRef.current = 0;
+        if (!pinnedRef.current) {
+          pinnedRef.current = true;
+          setIsPinned(true);
+        }
+        return;
+      }
+      if (
+        typeof performance !== "undefined" &&
+        performance.now() < programmaticScrollUntilRef.current
+      ) {
+        return;
+      }
+      programmaticScrollUntilRef.current = 0;
+    }
+
     // Immediately unpin when user scrolls upward so high-frequency streaming never yanks them back
     if (el.scrollTop < prevTop - 2 && distance > 4) {
       unpinImmediately();
@@ -3419,7 +3448,7 @@ export interface ToneToolCallCardProps {
   defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3479,7 +3508,7 @@ export function ToneToolCallCard({
 
   const hasStructuredIO = input !== undefined || output !== undefined;
   const formattedDuration = formatToolDuration(durationMs);
-  const safeScreenshotUrl = sanitizeAiSafeHref(url);
+  const safeScreenshotUrl = sanitizeToneSafeHref(url);
 
   const serializedIO = React.useMemo(() => {
     if (!ioOpen || !hasStructuredIO) return null;
@@ -3813,7 +3842,7 @@ export function ToneToolCallCard({
                 {searchResults && searchResults.length > 0 && (
                   <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)]">
                     {searchResults.map((res, idx) => {
-                      const safeResUrl = sanitizeAiSafeHref(res.url);
+                      const safeResUrl = sanitizeToneSafeHref(res.url);
                       return (
                         <div
                           key={idx}
@@ -4095,7 +4124,7 @@ export interface ToneContextTrayProps {
   onCompact?: () => void;
   onPrune?: () => void;
   compacting?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -4484,7 +4513,7 @@ export interface ToneAgentGraphProps {
   draggable?: boolean;
   /** Show an opt-in Tone-themed React Flow minimap in the corner (default `false`). */
   showMiniMap?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 

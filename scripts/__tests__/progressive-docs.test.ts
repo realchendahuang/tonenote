@@ -79,6 +79,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
   it("emits all L1 guides, stacks, tokens, rules, and recipes index within compact budgets", () => {
     expect([...PROGRESSIVE_GUIDE_SLUGS]).toEqual([
       "align",
+      "genui",
       "review-dispatch",
       "critic",
       "ux-walkthrough",
@@ -131,13 +132,26 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(workdir).toContain("git diff");
     expect(workdir).toContain("git status");
 
+    const genui = readToneFile("guides/genui.md").text;
+    expect(genui).toContain("json-render-openui.json");
+    expect(genui).toContain("dirtyPaths");
+    expect(genui).toContain("fromOpenUIParseResult");
+
     for (const slug of PROGRESSIVE_STACK_SLUGS) {
       const doc = readToneFile(`stacks/${slug}.md`);
       expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
     }
     expect(readToneFile("stacks/vue.md").text).toContain("/r/tone-vue/registry.json");
     expect(readToneFile("stacks/react.md").text).toContain("render=");
+    expect(readToneFile("stacks/react.md").text).toContain("/r/tone/og-image.json");
     expect(readToneFile("stacks/html.md").text).not.toContain("Acme");
+    expect(readToneFile("stacks/html.md").text).toContain("ToneUI.autoInit()");
+    expect(readToneFile("stacks/docs.md").text).toContain("/packs/tone/bridges/vitepress.css");
+    expect(readToneFile("stacks/docs.md").text).toContain("createSolidPrimitiveFactory");
+    expect(readToneFile("stacks/desktop.md").text).toContain("attachShadow");
+    expect(readToneFile("stacks/native.md").text).toContain("ToneTokens.dart");
+    expect(readToneFile("stacks/native.md").text).toContain("ToneTokens.rn.ts");
+    expect(readToneFile("stacks/native.md").text).toContain("ToneTokens.ets");
 
     // tokens/core.md MUST be strictly < 1.5 KB (1536 bytes) and match real tokens.css values
     const coreTokens = readToneFile("tokens/core.md");

@@ -1,5 +1,8 @@
 package com.tone.ui.genui.compose
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -28,7 +31,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
- * Tone UI (TN-BRAND-111 v1.1.0) Jetpack Compose Native Design Tokens.
+ * Tone UI (TN-BRAND-111 v1.2.0) Jetpack Compose Native Design Tokens.
  *
  * 100% aligned with `packages/core/src/export-native/compose.ts` and
  * `packages/tokens/src/schema/palettes.ts` (Radix Sand Light & Dark warm-neutral surfaces,
@@ -45,28 +48,28 @@ public object ToneTokens {
         public val subtle: Color = Color(0xFFF2F2EF)
         public val input: Color = Color(0xFFFFFFFF)
         public val recessed: Color = Color(0xFFEEEE_EAL)
-        public val muted: Color = Color(0x0E1A1A17)
+        public val muted: Color = Color(0x0D1A1A17)
         public val elevated: Color = Color(0xFFFFFFFF)
         public val popover: Color = Color(0xFFFFFFFF)
         public val bgHover: Color = Color(0x0B1A1A17)
-        public val bgSelected: Color = Color(0x121A1A17)
-        public val switchTrack: Color = Color(0xFFC8C7C1)
+        public val bgSelected: Color = Color(0x0F1A1A17)
+        public val switchTrack: Color = Color(0xFFC9C8C2)
         public val controlAccent: Color = Color(0xFF1A1A17)
-        public val rail: Color = Color(0x141A1A17)
-        public val rivet: Color = Color(0x2E1A1A17)
+        public val rail: Color = Color(0x111A1A17)
+        public val rivet: Color = Color(0x241A1A17)
         public val opticalGridLine: Color = Color(0x171A1A17)
 
         public val ink: Color = Color(0xFF1A1A17)
         public val inkSecondary: Color = Color(0xFF383733)
         public val inkMuted: Color = Color(0xFF504F4A)
         public val inkFaint: Color = Color(0xFF63625D)
-        public val inkDisabled: Color = Color(0xFF9D9B94)
-        public val bgDisabled: Color = Color(0xFFEFEFEB)
+        public val inkDisabled: Color = Color(0xFFA9A8A2)
+        public val bgDisabled: Color = Color(0x0B1A1A17)
 
         public val primary: Color = Color(0xFF1A1A17)
         public val primaryHover: Color = Color(0xFF2E2E2A)
         public val onPrimary: Color = Color(0xFFFDFDFC)
-        public val secondary: Color = Color(0xFFEEEE_EAL)
+        public val secondary: Color = Color(0xFFF3F3F2)
         public val onSecondary: Color = Color(0xFF1A1A17)
 
         public val accent: Color = Color(0xFF1A1A17)
@@ -78,7 +81,7 @@ public object ToneTokens {
 
         public val border: Color = Color(0xFFE6E6E1)
         public val borderSubtle: Color = Color(0x0E1A1A17)
-        public val borderControl: Color = Color(0xFF8F8D86)
+        public val borderControl: Color = Color(0xFF8A8881)
         public val borderControlSoft: Color = Color(0xFFB6B5AE)
         public val borderStrong: Color = Color(0xFFD2D1CB)
         public val borderHover: Color = Color(0xFF6F6D67)
@@ -146,7 +149,7 @@ public object ToneTokens {
 
         // Overlay-only Glass
         public val glassBarBg: Color = Color(0xDBF7F7F5)
-        public val glassFloatingBg: Color = Color(0xBDFFFFFF)
+        public val glassFloatingBg: Color = Color(0xE0FFFFFF)
         public val glassPillBg: Color = Color(0x8FFFFFFF)
         public val glassBorder: Color = Color(0x141A1A17)
         public val glassSpecular: Color = Color(0xEBFFFFFF)
@@ -164,28 +167,28 @@ public object ToneTokens {
         public val subtle: Color = Color(0xFF141413)
         public val input: Color = Color(0xFF141413)
         public val recessed: Color = Color(0xFF131312)
-        public val muted: Color = Color(0x12F0F0EC)
+        public val muted: Color = Color(0x14F0F0EC)
         public val elevated: Color = Color(0xFF222220)
         public val popover: Color = Color(0xFF1E1E1C)
         public val bgHover: Color = Color(0x11F0F0EC)
-        public val bgSelected: Color = Color(0x1AF0F0EC)
-        public val switchTrack: Color = Color(0xFF383834)
+        public val bgSelected: Color = Color(0x1AEEEEEC)
+        public val switchTrack: Color = Color(0xFF3D3C37)
         public val controlAccent: Color = Color(0xFFEEEEEC)
-        public val rail: Color = Color(0x14F0F0EC)
-        public val rivet: Color = Color(0x38F0F0EC)
+        public val rail: Color = Color(0x13F0F0EC)
+        public val rivet: Color = Color(0x29F0F0EC)
         public val opticalGridLine: Color = Color(0x17F0F0EC)
 
         public val ink: Color = Color(0xFFF0F0EC)
         public val inkSecondary: Color = Color(0xFFD2D0C9)
         public val inkMuted: Color = Color(0xFFB3B1A9)
         public val inkFaint: Color = Color(0xFF929088)
-        public val inkDisabled: Color = Color(0xFF5C5A54)
-        public val bgDisabled: Color = Color(0xFF161615)
+        public val inkDisabled: Color = Color(0xFF5C5B55)
+        public val bgDisabled: Color = Color(0x0BF0F0EC)
 
         public val primary: Color = Color(0xFFF0F0EC)
         public val primaryHover: Color = Color(0xFFDDDDD8)
         public val onPrimary: Color = Color(0xFF111110)
-        public val secondary: Color = Color(0xFF252522)
+        public val secondary: Color = Color(0xFF222220)
         public val onSecondary: Color = Color(0xFFF0F0EC)
 
         public val accent: Color = Color(0xFFEEEEEC)
@@ -197,14 +200,14 @@ public object ToneTokens {
 
         public val border: Color = Color(0xFF252522)
         public val borderSubtle: Color = Color(0x0FF0F0EC)
-        public val borderControl: Color = Color(0xFF696760)
+        public val borderControl: Color = Color(0xFF6E6C65)
         public val borderControlSoft: Color = Color(0xFF4F4E48)
         public val borderStrong: Color = Color(0xFF43423D)
         public val borderHover: Color = Color(0xFF84827A)
         public val ring: Color = Color(0x47EEEEEC)
 
         // Status: Success
-        public val success: Color = Color(0xFF17785E)
+        public val success: Color = Color(0xFF237F66)
         public val successSolid: Color = Color(0xFF17785E)
         public val successInk: Color = Color(0xFF1FD8A4)
         public val successSoft: Color = Color(0x291B7F65)
@@ -220,7 +223,7 @@ public object ToneTokens {
         public val onWarning: Color = Color(0xFF111110)
 
         // Status: Danger / Destructive
-        public val danger: Color = Color(0xFFC6292E)
+        public val danger: Color = Color(0xFFCB3C41)
         public val dangerSolid: Color = Color(0xFFC6292E)
         public val dangerInk: Color = Color(0xFFFF9592)
         public val dangerSoft: Color = Color(0x29CF2E33)
@@ -228,7 +231,7 @@ public object ToneTokens {
         public val onDanger: Color = Color(0xFFFFFFFF)
 
         // Status: Info
-        public val info: Color = Color(0xFF0068C0)
+        public val info: Color = Color(0xFF1273C4)
         public val infoSolid: Color = Color(0xFF0068C0)
         public val infoInk: Color = Color(0xFF70B8FF)
         public val infoSoft: Color = Color(0x290070CC)
@@ -236,7 +239,7 @@ public object ToneTokens {
         public val onInfo: Color = Color(0xFFFFFFFF)
 
         // Status: AI
-        public val ai: Color = Color(0xFF5858D2)
+        public val ai: Color = Color(0xFF6262D5)
         public val aiSolid: Color = Color(0xFF5858D2)
         public val aiInk: Color = Color(0xFFB1A9FF)
         public val aiSoft: Color = Color(0x295B5BD6)
@@ -265,7 +268,7 @@ public object ToneTokens {
 
         // Overlay-only Glass
         public val glassBarBg: Color = Color(0xD1111110)
-        public val glassFloatingBg: Color = Color(0xBD151514)
+        public val glassFloatingBg: Color = Color(0xE61C1C1A)
         public val glassPillBg: Color = Color(0x7A262623)
         public val glassBorder: Color = Color(0x24F0F0EC)
         public val glassSpecular: Color = Color(0x3DFFFFFF)
@@ -323,22 +326,38 @@ public object ToneTokens {
         public val sizeSm = 13.sp
         public val sizeCaption = 14.sp
         public val sizeBase = 15.sp
-        public val sizeLg = 16.sp
-        public val sizeXl = 18.sp
-        public val sizeXlPlus = 20.sp
-        public val size2xl = 24.sp
-        public val size3xl = 30.sp
-        public val trackingTight = (-0.02).em
+        public val sizeLg = 17.sp
+        public val sizeXl = 19.sp
+        public val sizeXlPlus = 21.sp
+        public val size2xl = 25.sp
+        public val size3xl = 31.sp
+        public val trackingTight = (-0.018).em
         public val trackingNormal = 0.em
         public val trackingWide = 0.02.em
     }
 
     public object Motion {
         public const val durInstantMs: Int = 75
+        public const val durPressInMs: Int = 90
         public const val durMicroMs: Int = 110
         public const val durControlMs: Int = 160
+        public const val durPressOutMs: Int = 230
         public const val durSurfaceMs: Int = 220
         public const val durSheetMs: Int = 300
+        public const val durPageExitMs: Int = 120
+        public const val durPageEnterMs: Int = 180
+
+        public val easeOut: CubicBezierEasing = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
+        public val easeExit: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
+        public val easeExitSpatial: CubicBezierEasing = CubicBezierEasing(0.55f, 0f, 1f, 0.45f)
+
+        /** Single-source analytical springs (mass-normalized `k / m` for Compose `mass = 1f`). */
+        public val springDefault: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 494.1f)
+        public val springSnappy: SpringSpec<Float> = spring(dampingRatio = 0.878f, stiffness = 577.8f)
+        public val springTactile: SpringSpec<Float> = spring(dampingRatio = 0.75f, stiffness = 625f)
+        public val springFluid: SpringSpec<Float> = spring(dampingRatio = 0.9f, stiffness = 494.1f)
+        public val springGentle: SpringSpec<Float> = spring(dampingRatio = 0.95f, stiffness = 320f)
+        public val springPressRelease: SpringSpec<Float> = spring(dampingRatio = 0.802f, stiffness = 1028.6f)
     }
 }
 

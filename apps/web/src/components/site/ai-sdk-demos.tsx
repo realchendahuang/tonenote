@@ -1,5 +1,6 @@
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
   createToneGenUIEventBus,
@@ -42,7 +43,8 @@ const PICKER_OPTIONS: readonly TonePickerOption[] = [
   { value: "forest", label: "Forest" },
 ];
 
-type PackageTab = "sdk" | "json-render";
+type PackageTab = "sdk" | "json-render" | "openui";
+type EcosystemBridgeTab = "openui" | "ag-ui" | "a2ui" | "channels";
 
 function SdkPickerInner() {
   const { state } = SdkPicker.usePrimitive();
@@ -665,6 +667,188 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
   );
 }
 
+function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origin: string }) {
+  const isZh = locale === "zh";
+  const [bridgeTab, setBridgeTab] = React.useState<EcosystemBridgeTab>("openui");
+
+  const bridgeTabs: Record<
+    EcosystemBridgeTab,
+    {
+      label: string;
+      badge: string;
+      summary: string;
+      installCmd: string;
+      importHint: string;
+      code: string;
+    }
+  > = {
+    openui: {
+      label: "OpenUI",
+      badge: isZh ? "React 58 + Vue 37+ · 零强依赖" : "React 58 + Vue 37+ · Zero Hard Dep",
+      summary: isZh
+        ? "3 行把 Tone UI 注入 @openuidev/{react,vue}-lang，或零改 Prompt 将存量 OpenUI ParseResult 转为安全加固的 ToneSpec。"
+        : "Wire 58 React or 37+ Vue Tone components into @openuidev/{react,vue}-lang in 3 lines, or convert existing OpenUI ParseResult trees with zero prompt edits.",
+      installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-openui.json`,
+      importHint: "@/lib/tone-json-render/openui",
+      code: [
+        'import * as openuiReact from "@openuidev/react-lang";',
+        'import { createElement } from "react";',
+        "import {",
+        "  createToneOpenUILibrary,",
+        "  fromOpenUIParseResult,",
+        "  TONE_OPENUI_PROMPT_OPTIONS,",
+        '} from "@/lib/tone-json-render/openui";',
+        "",
+        "// 1. React 58 (or Vue 37+ with { framework: 'vue', vueCoreOnly: true, h })",
+        "export const toneLibrary = createToneOpenUILibrary(openuiReact, toneComponents, {",
+        "  createElement,",
+        '  root: "Card",',
+        "});",
+        "const prompt = toneLibrary.prompt(TONE_OPENUI_PROMPT_OPTIONS);",
+        "",
+        "// 2. Zero-prompt-change migration from OpenUI ParseResult -> hardened ToneSpec",
+        "const toneSpec = fromOpenUIParseResult(openuiParseResult);",
+      ].join("\n"),
+    },
+    "ag-ui": {
+      label: "AG-UI",
+      badge: isZh ? "零依赖 SSE 适配器" : "Zero-Dep SSE Adapter",
+      summary: isZh
+        ? "直连 LangGraph、CopilotKit、Mastra 与 ADK 的 SSE 流，内置 RFC 6902 STATE_DELTA 与工具参数前缀去重。"
+        : "Connect LangGraph, CopilotKit, Mastra, or ADK SSE streams directly with built-in RFC 6902 STATE_DELTA and tool-arg prefix deduplication.",
+      installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-protocols.json`,
+      importHint: "@/lib/tone-json-render/ag-ui",
+      code: [
+        'import { createToneAgUiAdapter } from "@/lib/tone-json-render/ag-ui";',
+        'import { createToneRendererRuntime } from "@/lib/tone-json-render/spec";',
+        "",
+        "const runtime = createToneRendererRuntime({ spec: initialSpec });",
+        "const adapter = createToneAgUiAdapter({",
+        "  runtime,",
+        "  onToolCall: (tc) => console.log(tc.name, tc.status, tc.parsedArgs),",
+        "  onError: (err) => console.error(err.code, err.message),",
+        "});",
+        "",
+        'const res = await fetch("/api/agent", { method: "POST", body: JSON.stringify({ prompt }) });',
+        "await adapter.consumeStream(res.body!);",
+      ].join("\n"),
+    },
+    a2ui: {
+      label: "A2UI 1.0",
+      badge: isZh ? "Google A2UI 双向桥" : "Bidirectional Google A2UI",
+      summary: isZh
+        ? "支持 createSurface / updateComponents / updateDataModel 多 Surface 隔离渲染，并回传标准 userAction 载荷。"
+        : "Consumes createSurface / updateComponents / updateDataModel with multi-surface isolation and emits standard userAction payloads.",
+      installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-protocols.json`,
+      importHint: "@/lib/tone-json-render/a2ui",
+      code: [
+        'import { createToneA2UIAdapter } from "@/lib/tone-json-render/a2ui";',
+        "",
+        "const a2ui = createToneA2UIAdapter({",
+        '  onClientMessage: (msg) => fetch("/api/a2ui", { method: "POST", body: JSON.stringify(msg) }),',
+        "});",
+        "",
+        "a2ui.processJsonl(serverJsonlStream);",
+        'const spec = a2ui.getSurfaceSpec("ops-panel");',
+        'const actionHandlers = a2ui.createSurfaceActionHandlers("ops-panel");',
+      ].join("\n"),
+    },
+    channels: {
+      label: isZh ? "Channels (8)" : "Channels (8)",
+      badge: isZh
+        ? "飞书 · 钉钉 · 企微 · Slack · Discord · Teams · TG · Email"
+        : "8 IM & Email Channels",
+      summary: isZh
+        ? "同一份 ToneSpec 编译为 8 大 IM/邮件原生卡片，交互回调零 LLM 原地更新（Feishu / DingTalk / WeCom / Slack / Discord / Teams / Telegram / Email）。"
+        : "Compile one ToneSpec to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email cards with zero-LLM in-place interaction updates.",
+      installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-channels.json`,
+      importHint: "@/lib/tone-json-render/channels",
+      code: [
+        "import {",
+        "  createToneChannelEngine,",
+        "  feishuChannelCompiler,",
+        '} from "@/lib/tone-json-render/channels";',
+        "",
+        "// 8 compilers: feishu / dingtalk / wecom / slack / discord / teams / telegram / email",
+        "const engine = createToneChannelEngine({ compiler: feishuChannelCompiler });",
+        'const published = await engine.publish("release-42", toneSpec);',
+        "",
+        "// In-place card update on user interaction (llmCalls: 0)",
+        "const updated = await engine.handleInteraction(webhookEvent);",
+      ].join("\n"),
+    },
+  };
+
+  const active = bridgeTabs[bridgeTab];
+
+  return (
+    <div
+      id="genui-ecosystem-bridge"
+      data-testid="genui-ecosystem-bridge"
+      className="flex min-w-0 scroll-mt-20 flex-col gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {isZh ? "协议与全渠道桥接" : "Protocol & Ecosystem Bridge"}
+          </h3>
+          <ToneBadge tone="neutral">{active.badge}</ToneBadge>
+        </div>
+
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <ToneSegmentedControl<EcosystemBridgeTab>
+            ariaLabel={isZh ? "选择 GenUI 协议或渠道" : "Select GenUI protocol or channel"}
+            size="sm"
+            value={bridgeTab}
+            onChange={setBridgeTab}
+            options={(["openui", "ag-ui", "a2ui", "channels"] as const).map((tab) => ({
+              value: tab,
+              label: bridgeTabs[tab].label,
+            }))}
+          />
+        </div>
+      </div>
+
+      <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">{active.summary}</p>
+
+      {/* Install Command Well (borderless inset — zero nested bordered cards) */}
+      <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2">
+          <code className="min-w-0 truncate font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+            {active.importHint}
+          </code>
+          <SiteCopyButton text={active.installCmd} locale={locale} />
+        </div>
+        <div className="flex min-w-0 items-baseline gap-2.5 px-3.5 py-2.5">
+          <span
+            aria-hidden="true"
+            className="font-mono text-[13px] text-[var(--tone-ink-faint)] select-none"
+          >
+            $
+          </span>
+          <code className="tone-no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[13px] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:whitespace-nowrap">
+            {active.installCmd}
+          </code>
+        </div>
+      </div>
+
+      {/* Code Snippet Well */}
+      <div className="relative overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
+        <ToneCopyButton
+          value={active.code}
+          variant="ghost"
+          size="icon-sm"
+          locale={locale}
+          className="absolute top-2 right-2 z-10 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+        />
+        <pre className="tone-scrollbar overflow-x-auto p-4 pr-12 font-mono text-[12.5px] leading-[1.65] text-[var(--tone-ink)]">
+          <code>{active.code}</code>
+        </pre>
+      </div>
+    </div>
+  );
+}
+
 export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string }) {
   const isZh = locale === "zh";
   const [pkgTab, setPkgTab] = React.useState<PackageTab>("sdk");
@@ -689,6 +873,16 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
         { label: "a2ui-catalog.json", url: `${origin}/r/tone/a2ui-catalog.json` },
         { label: "openui-library.json", url: `${origin}/r/tone/openui-library.json` },
         { label: "json-render.json", url: `${origin}/r/tone/json-render.json` },
+        { label: "json-render-core.json", url: `${origin}/r/tone/json-render-core.json` },
+      ],
+    },
+    openui: {
+      label: "OpenUI / AG-UI",
+      cmd: `npx shadcn@latest add ${origin}/r/tone/json-render-openui.json`,
+      links: [
+        { label: "openui-library.json", url: `${origin}/r/tone/openui-library.json` },
+        { label: "json-render-openui.json", url: `${origin}/r/tone/json-render-openui.json` },
+        { label: "guides/genui.md", url: `${origin}/r/tone/guides/genui.md` },
       ],
     },
   };
@@ -701,16 +895,18 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
           {isZh ? "Runtime SDK 与生成式界面" : "Runtime SDK & Generative UI"}
         </h2>
 
-        <ToneSegmentedControl<PackageTab>
-          ariaLabel={isZh ? "SDK 安装包" : "SDK package"}
-          size="sm"
-          value={pkgTab}
-          onChange={setPkgTab}
-          options={(["sdk", "json-render"] as const).map((tabId) => ({
-            value: tabId,
-            label: <span className="font-mono">{packageTabs[tabId].label}</span>,
-          }))}
-        />
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+          <ToneSegmentedControl<PackageTab>
+            ariaLabel={isZh ? "SDK 安装包" : "SDK package"}
+            size="sm"
+            value={pkgTab}
+            onChange={setPkgTab}
+            options={(["sdk", "json-render", "openui"] as const).map((tabId) => ({
+              value: tabId,
+              label: <span className="font-mono">{packageTabs[tabId].label}</span>,
+            }))}
+          />
+        </div>
       </div>
 
       {/* Install Command + Artifact Links */}
@@ -751,6 +947,7 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
         <LiveSdkDemoCard isZh={isZh} />
         <LiveJsonRenderDemoCard isZh={isZh} />
         <LiveGenUIDevtoolsSection isZh={isZh} />
+        <ProtocolEcosystemBridgeCard locale={locale} origin={origin} />
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import AppKit
 #endif
 
 // ============================================================================
-// Tone UI (TN-BRAND-111 v1.1.0) — SwiftUI Native Design Tokens & Overlay Glass
+// Tone UI (TN-BRAND-111 v1.2.0) — SwiftUI Native Design Tokens & Overlay Glass
 // Aligned 1:1 with `packages/core/src/export-native/swiftui.ts` & `ToneTokens.swift`
 // Warm-Neutral Radix Sand Light & Dark Adaptive sRGB Palette + Concentric Radii
 // ============================================================================
@@ -95,15 +95,16 @@ public enum ToneDesignTokens {
         public static let border: Color = adaptive(light: (0.9020, 0.9020, 0.8824, 1), dark: (0.1451, 0.1451, 0.1333, 1))
         /// Light: rgba(26, 26, 23, 0.055) · Dark: rgba(240, 240, 236, 0.06)
         public static let borderSubtle: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.055), dark: (0.9412, 0.9412, 0.9255, 0.06))
-        /// Light: #8f8d86 · Dark: #696760
-        public static let borderControl: Color = adaptive(light: (0.5608, 0.5529, 0.5255, 1), dark: (0.4118, 0.4039, 0.3765, 1))
+        /// Light: #8a8881 · Dark: #6e6c65 (WCAG 1.4.11 >= 3.0:1 across all 6 grounds)
+        public static let borderControl: Color = adaptive(light: (0.5412, 0.5333, 0.5059, 1), dark: (0.4314, 0.4235, 0.3961, 1))
         /// Light: #d2d1cb · Dark: #43423d
         public static let borderStrong: Color = adaptive(light: (0.8235, 0.8196, 0.7961, 1), dark: (0.2627, 0.2588, 0.2392, 1))
         /// Light: rgba(26, 26, 23, 0.22) · Dark: rgba(238, 238, 236, 0.28)
         public static let ring: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.22), dark: (0.9333, 0.9333, 0.9255, 0.28))
 
         // ── Five Semantic Status Groups (WCAG 2.1 AA, Non-Inverting onSolid) ─
-        public static let success: Color = adaptive(light: (0.1020, 0.4941, 0.3922, 1), dark: (0.0902, 0.4706, 0.3686, 1))
+        public static let success: Color = adaptive(light: (0.1020, 0.4941, 0.3922, 1), dark: (0.1373, 0.4980, 0.4000, 1))
+        public static let successSolid: Color = adaptive(light: (0.1020, 0.4941, 0.3922, 1), dark: (0.0902, 0.4706, 0.3686, 1))
         public static let successInk: Color = adaptive(light: (0.0824, 0.4353, 0.3412, 1), dark: (0.1216, 0.8471, 0.6431, 1))
         public static let successSoft: Color = adaptive(light: (0.9333, 0.9725, 0.9529, 1), dark: (0.1059, 0.4980, 0.3961, 0.16))
         public static let successBorder: Color = adaptive(light: (0.8039, 0.9098, 0.8588, 1), dark: (0.1608, 0.6392, 0.5137, 0.34))
@@ -116,20 +117,22 @@ public enum ToneDesignTokens {
         public static let warningBorder: Color = adaptive(light: (0.9333, 0.8745, 0.6431, 1), dark: (1.0000, 0.7725, 0.2392, 0.32))
         public static let onWarning: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 1), dark: (0.0667, 0.0667, 0.0627, 1))
 
-        public static let danger: Color = adaptive(light: (0.8078, 0.1765, 0.1961, 1), dark: (0.7765, 0.1608, 0.1804, 1))
+        public static let danger: Color = adaptive(light: (0.8078, 0.1765, 0.1961, 1), dark: (0.7961, 0.2353, 0.2549, 1))
+        public static let dangerSolid: Color = adaptive(light: (0.8078, 0.1765, 0.1961, 1), dark: (0.7765, 0.1608, 0.1804, 1))
         public static let dangerInk: Color = adaptive(light: (0.7490, 0.1373, 0.1569, 1), dark: (1.0000, 0.5843, 0.5725, 1))
         public static let dangerSoft: Color = adaptive(light: (0.9922, 0.9451, 0.9490, 1), dark: (0.8118, 0.1804, 0.2000, 0.16))
         public static let dangerBorder: Color = adaptive(light: (0.9569, 0.8196, 0.8235, 1), dark: (0.8980, 0.2824, 0.3020, 0.34))
         public static let onDanger: Color = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 1)
 
-        public static let info: Color = adaptive(light: (0.1451, 0.3882, 0.6588, 1), dark: (0.0000, 0.4078, 0.7529, 1))
+        public static let info: Color = adaptive(light: (0.1451, 0.3882, 0.6588, 1), dark: (0.0706, 0.4510, 0.7686, 1))
         public static let infoSolid: Color = adaptive(light: (0.0000, 0.4353, 0.7922, 1), dark: (0.0000, 0.4078, 0.7529, 1))
         public static let infoInk: Color = adaptive(light: (0.1137, 0.3412, 0.5882, 1), dark: (0.4392, 0.7216, 1.0000, 1))
         public static let infoSoft: Color = adaptive(light: (0.9490, 0.9647, 0.9843, 1), dark: (0.0000, 0.4392, 0.8000, 0.16))
         public static let infoBorder: Color = adaptive(light: (0.8431, 0.8941, 0.9490, 1), dark: (0.0000, 0.5647, 1.0000, 0.34))
         public static let onInfo: Color = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 1)
 
-        public static let ai: Color = adaptive(light: (0.3569, 0.3569, 0.8392, 1), dark: (0.3451, 0.3451, 0.8235, 1))
+        public static let ai: Color = adaptive(light: (0.3569, 0.3569, 0.8392, 1), dark: (0.3843, 0.3843, 0.8353, 1))
+        public static let aiSolid: Color = adaptive(light: (0.3569, 0.3569, 0.8392, 1), dark: (0.3451, 0.3451, 0.8235, 1))
         public static let aiInk: Color = adaptive(light: (0.3216, 0.3059, 0.7608, 1), dark: (0.6941, 0.6627, 1.0000, 1))
         public static let aiSoft: Color = adaptive(light: (0.9569, 0.9569, 0.9922, 1), dark: (0.3569, 0.3569, 0.8392, 0.16))
         public static let aiBorder: Color = adaptive(light: (0.8627, 0.8706, 0.9765, 1), dark: (0.3569, 0.3569, 0.8392, 0.34))
@@ -156,12 +159,12 @@ public enum ToneDesignTokens {
         // ── 3-Primitive Overlay Glass Tokens ───────────────────────────────
         public static let glassBarBg: Color = adaptive(light: (0.9686, 0.9686, 0.9608, 0.86), dark: (0.0667, 0.0667, 0.0627, 0.82))
         public static let glassBarBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.068), dark: (0.9412, 0.9412, 0.9255, 0.075))
-        public static let glassFloatingBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.74), dark: (0.0824, 0.0824, 0.0784, 0.74))
+        public static let glassFloatingBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.88), dark: (0.1098, 0.1098, 0.1020, 0.90))
         public static let glassFloatingBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.08), dark: (0.9412, 0.9412, 0.9255, 0.14))
         public static let glassPillBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.56), dark: (0.1490, 0.1490, 0.1373, 0.48))
         public static let glassPillBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.055), dark: (0.9412, 0.9412, 0.9255, 0.15))
         public static let glassSpecular: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.92), dark: (1.0000, 1.0000, 1.0000, 0.24))
-        public static let gridLine: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.06), dark: (0.9412, 0.9412, 0.9255, 0.08))
+        public static let gridLine: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.045), dark: (0.9412, 0.9412, 0.9255, 0.055))
     }
 
     public enum Radius {
@@ -186,18 +189,18 @@ public enum ToneDesignTokens {
         public static let space6: CGFloat = 24
         public static let gapInline: CGFloat = 6
         public static let gapField: CGFloat = 12
-        public static let gapSection: CGFloat = 20
-        public static let cardPadding: CGFloat = 18
+        public static let gapSection: CGFloat = 24
+        public static let cardPadding: CGFloat = 20
         public static let controlHeight: CGFloat = 36
     }
 
     public enum Typography {
-        public static let sizeXs: CGFloat = 11.5
+        public static let sizeXs: CGFloat = 12
         public static let sizeSm: CGFloat = 13
-        public static let sizeCaption: CGFloat = 13.5
-        public static let sizeBase: CGFloat = 14.5
+        public static let sizeCaption: CGFloat = 14
+        public static let sizeBase: CGFloat = 15
         public static let sizeLg: CGFloat = 17
-        public static let sizeXl: CGFloat = 20
+        public static let sizeXl: CGFloat = 19
         public static let size2xl: CGFloat = 25
 
         public static func sans(_ size: CGFloat = sizeBase, weight: Font.Weight = .regular) -> Font {
@@ -210,11 +213,27 @@ public enum ToneDesignTokens {
     }
 
     public enum Motion {
-        public static let durMicro: Double = 0.11
-        public static let durControl: Double = 0.16
-        public static let durSurface: Double = 0.22
-        public static let springDefault: Animation = .spring(response: 0.34, dampingFraction: 0.88)
-        public static let springSnappy: Animation = .spring(response: 0.26, dampingFraction: 0.78)
+        public static let durInstant: Double = 0.075
+        public static let durPressIn: Double = 0.090
+        public static let durMicro: Double = 0.110
+        public static let durControl: Double = 0.160
+        public static let durPressOut: Double = 0.230
+        public static let durSurface: Double = 0.220
+        public static let durSheet: Double = 0.300
+        public static let durPageExit: Double = 0.120
+        public static let durPageEnter: Double = 0.180
+
+        public static let easeOut: Animation = .timingCurve(0.23, 1, 0.32, 1, duration: durControl)
+        public static let easeExit: Animation = .timingCurve(0.4, 0, 1, 1, duration: durPageExit)
+        public static let easeExitSpatial: Animation = .timingCurve(0.55, 0, 1, 0.45, duration: durSurface)
+
+        /// Single-source analytical springs aligned with `packages/tokens/src/schema/motion.ts`.
+        public static let springDefault: Animation = .spring(response: 0.283, dampingFraction: 0.9)
+        public static let springSnappy: Animation = .spring(response: 0.261, dampingFraction: 0.878)
+        public static let springTactile: Animation = .spring(response: 0.251, dampingFraction: 0.75)
+        public static let springFluid: Animation = .spring(response: 0.283, dampingFraction: 0.9)
+        public static let springGentle: Animation = .spring(response: 0.351, dampingFraction: 0.95)
+        public static let springPressRelease: Animation = .spring(response: 0.196, dampingFraction: 0.802)
     }
 }
 
@@ -234,7 +253,7 @@ public struct ToneSemanticStyle: Sendable {
         case "success":
             return ToneSemanticStyle(
                 tint: ToneDesignTokens.Colors.success,
-                solid: ToneDesignTokens.Colors.success,
+                solid: ToneDesignTokens.Colors.successSolid,
                 ink: ToneDesignTokens.Colors.successInk,
                 soft: ToneDesignTokens.Colors.successSoft,
                 border: ToneDesignTokens.Colors.successBorder,
@@ -254,7 +273,7 @@ public struct ToneSemanticStyle: Sendable {
         case "destructive", "danger", "error":
             return ToneSemanticStyle(
                 tint: ToneDesignTokens.Colors.danger,
-                solid: ToneDesignTokens.Colors.danger,
+                solid: ToneDesignTokens.Colors.dangerSolid,
                 ink: ToneDesignTokens.Colors.dangerInk,
                 soft: ToneDesignTokens.Colors.dangerSoft,
                 border: ToneDesignTokens.Colors.dangerBorder,
@@ -274,7 +293,7 @@ public struct ToneSemanticStyle: Sendable {
         case "ai":
             return ToneSemanticStyle(
                 tint: ToneDesignTokens.Colors.ai,
-                solid: ToneDesignTokens.Colors.ai,
+                solid: ToneDesignTokens.Colors.aiSolid,
                 ink: ToneDesignTokens.Colors.aiInk,
                 soft: ToneDesignTokens.Colors.aiSoft,
                 border: ToneDesignTokens.Colors.aiBorder,

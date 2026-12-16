@@ -4,7 +4,7 @@
  * plain HTML, Django, Rails, Laravel, PHP) with zero Node/CLI required.
  * ========================================================================== */
 
-export const TONE_INSPECTOR_VERSION = "1.1.0";
+export const TONE_INSPECTOR_VERSION = "1.2.0";
 export const INSPECTOR_ROOT_ATTR = "data-tone-inspector-root";
 
 export type ToneInspectorSeverity = "error" | "warning";
@@ -3294,7 +3294,9 @@ export function formatInspectorMarkdownReport(report: ToneInspectorReport): stri
   ];
 
   if (report.issues.length === 0) {
-    lines.push("Zero visual alignment issues detected. Page conforms to Tone UI v1.0.");
+    lines.push("Zero visual alignment issues detected. Page conforms to Tone UI.");
+    lines.push("");
+    lines.push("> Audited with Tone UI Skill · https://tonenote.chendahuang.com/skill");
     return lines.join("\n");
   }
 
@@ -3323,6 +3325,7 @@ export function formatInspectorMarkdownReport(report: ToneInspectorReport): stri
     lines.push("");
   }
 
+  lines.push("> Audited with Tone UI Skill · https://tonenote.chendahuang.com/skill");
   return lines.join("\n").trimEnd();
 }
 

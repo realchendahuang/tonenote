@@ -61,15 +61,19 @@ function resolveHeatmapCellInk(
   fillOpacity: number
 ): string {
   // Default sequential palette (--tone-chart-seq-1..5):
-  // Steps 0..2 guarantee >=5.5:1 against --tone-ink in both light & dark modes;
-  // Step 4 guarantees >=5.5:1 against --tone-ink-on-primary in both light & dark modes.
+  // Steps 0..2 guarantee >=5.2:1 against --tone-ink in both light & dark modes;
+  // Step 3 (--tone-chart-seq-4, #e54d2e in both modes) uses dark ink (--tone-ink-on-warning:
+  // #1a1a17 Light 4.51:1 / #111110 Dark 4.89:1) so dark mode stays >=4.5:1 AA;
+  // Step 4 (--tone-chart-seq-5) pairs with --tone-ink-on-primary (Light 4.90:1 / Dark 8.97:1).
   if (!colorVar) {
-    return seqBucket >= 4 ? "var(--tone-ink-on-primary)" : "var(--tone-ink)";
+    if (seqBucket >= 4) return "var(--tone-ink-on-primary)";
+    if (seqBucket === 3) return "var(--tone-ink-on-warning)";
+    return "var(--tone-ink)";
   }
   if (fillOpacity < 0.56) return "var(--tone-ink)";
   // Fixed bright amber/yellow tokens stay bright in both modes -> dark ink always reads best
   if (colorVar.includes("--tone-chart-6") || colorVar.includes("--tone-warning")) {
-    return "var(--tone-ink)";
+    return "var(--tone-ink-on-warning)";
   }
   // Fixed mid/dark chromatic tokens stay saturated in both modes -> white ink (--tone-ink-on-accent)
   if (
@@ -300,8 +304,14 @@ function useToneChart<T extends ChartSeriesBase>(
   const isHoriz = Boolean(opts?.horiz);
   const isNormalized = Boolean(opts?.normalized);
   const isStacked = Boolean(opts?.stacked) || isNormalized;
-  const colored = series.map((s, idx) => ({ ...s, color: getChartColorVar(idx, s.colorVar) }));
-  const visible = colored.filter((s) => !hiddenIds.has(s.id));
+  const colored = React.useMemo(
+    () => series.map((s, idx) => ({ ...s, color: getChartColorVar(idx, s.colorVar) })),
+    [series]
+  );
+  const visible = React.useMemo(
+    () => colored.filter((s) => !hiddenIds.has(s.id)),
+    [colored, hiddenIds]
+  );
   const toggle = (id: string) =>
     setHiddenIds((prev) => {
       const next = new Set(prev);
@@ -533,13 +543,40 @@ function ChartFrame({
     }
   };
 
+  const hoverRafRef = React.useRef<number | null>(null);
+  const pendingHoverRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (hoverRafRef.current !== null && typeof window !== "undefined") {
+        window.cancelAnimationFrame(hoverRafRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleHoverIdx = React.useCallback(
+    (idx: number | null) => {
+      pendingHoverRef.current = idx;
+      if (typeof window === "undefined") {
+        c.setHoverIdx(idx);
+        return;
+      }
+      if (hoverRafRef.current !== null) return;
+      hoverRafRef.current = window.requestAnimationFrame(() => {
+        hoverRafRef.current = null;
+        c.setHoverIdx(pendingHoverRef.current);
+      });
+    },
+    [c]
+  );
+
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const idx = resolvePointerIndex(e);
     if (e.pointerType === "touch") {
-      if (idx !== null) c.setHoverIdx(idx);
+      if (idx !== null) scheduleHoverIdx(idx);
       return;
     }
-    c.setHoverIdx(idx);
+    scheduleHoverIdx(idx);
   };
 
   const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -558,6 +595,11 @@ function ChartFrame({
   const handlePointerLeave = (e: React.PointerEvent<SVGSVGElement>) => {
     pointerDownRef.current = false;
     if (e.pointerType === "touch") return;
+    if (hoverRafRef.current !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(hoverRafRef.current);
+      hoverRafRef.current = null;
+    }
+    pendingHoverRef.current = null;
     c.setHoverIdx(null);
   };
 
@@ -848,10 +890,30 @@ function resolveD3Curve(curve: ToneChartCurve) {
 function buildCurvePath(pts: ReadonlyArray<Point2D>, curve: ToneChartCurve): string {
   const n = pts.length;
   if (n === 0) return "";
-  if (n === 1) return `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  if (n === 1) {
+    return Number.isFinite(pts[0].x) && Number.isFinite(pts[0].y)
+      ? `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`
+      : "";
+  }
   const generator = d3Line<Point2D>()
+    .defined((d) => Number.isFinite(d.x) && Number.isFinite(d.y))
     .x((d) => d.x)
     .y((d) => d.y)
+    .curve(resolveD3Curve(curve));
+  return generator(pts) ?? "";
+}
+
+function buildBaselineAreaPath(
+  pts: ReadonlyArray<Point2D>,
+  baseY: number,
+  curve: ToneChartCurve
+): string {
+  if (pts.length === 0 || !Number.isFinite(baseY)) return "";
+  const generator = d3Area<Point2D>()
+    .defined((d) => Number.isFinite(d.x) && Number.isFinite(d.y))
+    .x((d) => d.x)
+    .y0(baseY)
+    .y1((d) => d.y)
     .curve(resolveD3Curve(curve));
   return generator(pts) ?? "";
 }
@@ -868,6 +930,7 @@ function buildStackedAreaPath(
     y1: top.y,
   }));
   const generator = d3Area<{ x: number; y0: number; y1: number }>()
+    .defined((d) => Number.isFinite(d.x) && Number.isFinite(d.y0) && Number.isFinite(d.y1))
     .x((d) => d.x)
     .y0((d) => d.y0)
     .y1((d) => d.y1)
@@ -1075,18 +1138,27 @@ export function ToneLineAreaChart({
         const rawIdx = colored.indexOf(s);
         const stackEntry = stackedBounds?.[idx];
         const pts = stackEntry
-          ? stackEntry.tops.map((v, i) => ({ x: getX(i), y: getY(v) }))
-          : s.data.map((v, i) => ({ x: getX(i), y: getY(v) }));
+          ? stackEntry.tops.map((v, i) => ({
+              x: getX(i),
+              y: Number.isFinite(v) ? getY(v) : Number.NaN,
+            }))
+          : s.data.map((v, i) => ({
+              x: getX(i),
+              y: Number.isFinite(v) ? getY(v) : Number.NaN,
+            }));
         const linePath = buildCurvePath(pts, resolvedCurve);
         const baseY = padTop + plotH;
         const showArea = stacked ? s.area !== false : Boolean(s.area);
         const areaPath = stackEntry
           ? buildStackedAreaPath(
               pts,
-              stackEntry.bases.map((v, i) => ({ x: getX(i), y: getY(v) })),
+              stackEntry.bases.map((v, i) => ({
+                x: getX(i),
+                y: Number.isFinite(v) ? getY(v) : Number.NaN,
+              })),
               resolvedCurve
             )
-          : `${linePath} L ${pts[pts.length - 1].x.toFixed(2)} ${baseY} L ${pts[0].x.toFixed(2)} ${baseY} Z`;
+          : buildBaselineAreaPath(pts, baseY, resolvedCurve);
         return (
           <g key={s.id}>
             {showArea && (
@@ -1159,7 +1231,7 @@ export function ToneLineAreaChart({
             />
             {visible.map((s, idx) => {
               const val = stackedBounds ? stackedBounds[idx]?.tops[hoverIdx] : s.data[hoverIdx];
-              if (val === undefined) return null;
+              if (val === undefined || !Number.isFinite(val)) return null;
               const cy = getY(val);
               return (
                 <g key={s.id}>
@@ -1261,8 +1333,11 @@ export function ToneSparkline({
       ? getYForValue(referenceValue)
       : null;
 
-  const gap = 2;
-  const barW = Math.max(2, (innerW - gap * (safeData.length - 1)) / safeData.length);
+  const gap = safeData.length > 1 ? Math.min(2, Math.max(0.5, innerW / (safeData.length * 4))) : 0;
+  const barW = Math.max(
+    1,
+    (innerW - gap * Math.max(0, safeData.length - 1)) / Math.max(1, safeData.length)
+  );
   const pts = safeData.map((v, i) => ({
     x:
       variant === "bars"
@@ -1356,7 +1431,7 @@ export function ToneSparkline({
         )}
         {shouldRenderDot && (
           <g>
-            {!reduced && (
+            {!reduced && animate && (
               <motion.circle
                 cx={lastPt.x}
                 cy={lastPt.y}
@@ -1574,28 +1649,12 @@ export function ToneDonutChart({
     (acc, s) => acc + (Number.isFinite(s.value) ? Math.max(0, s.value) : 0),
     0
   );
-
-  if (segments.length === 0 || total <= 0) {
-    return (
-      <div
-        role="img"
-        aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
-        style={{ minHeight: Math.min(size, 140) }}
-        className={toneCn(
-          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
-          className
-        )}
-      >
-        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
-      </div>
-    );
-  }
-
   const r = (size - thickness - 6) / 2;
   const circ = 2 * Math.PI * r;
   const c = size / 2;
   const gap = segments.length > 1 ? 3 : 0;
   const arcs = React.useMemo(() => {
+    if (segments.length === 0 || total <= 0) return [];
     const list: Array<
       ToneDonutSegment & {
         share: number;
@@ -1623,6 +1682,22 @@ export function ToneDonutChart({
     }
     return list;
   }, [segments, total, circ, gap]);
+
+  if (segments.length === 0 || total <= 0) {
+    return (
+      <div
+        role="img"
+        aria-label={isZh ? "环形占比图" : "Donut breakdown chart"}
+        style={{ minHeight: Math.min(size, 140) }}
+        className={toneCn(
+          "flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]",
+          className
+        )}
+      >
+        {emptyLabel ?? (isZh ? "暂无数据" : "No data")}
+      </div>
+    );
+  }
   const active = arcs.find((a) => a.id === hoveredId) ?? null;
 
   return (
@@ -1783,6 +1858,37 @@ export function ToneHeatmapGrid({
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hovered, setHovered] = React.useState<{ cell: ToneHeatmapCell; idx: number } | null>(null);
+  const weekGrid = React.useMemo(() => {
+    if (data.length === 0) return { rows: [], weekCount: 0, leadOffset: 0 };
+    // Align to real calendar weekdays (0=Sun..6=Sat) when the leading date is ISO YYYY-MM-DD
+    const firstDateMatch = data[0]?.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    const leadOffset = firstDateMatch
+      ? new Date(
+          Date.UTC(
+            Number(firstDateMatch[1]),
+            Number(firstDateMatch[2]) - 1,
+            Number(firstDateMatch[3])
+          )
+        ).getUTCDay()
+      : 0;
+    const padded: Array<{ cell: ToneHeatmapCell; idx: number } | null> = [
+      ...Array.from<null>({ length: leadOffset }).fill(null),
+      ...data.map((cell, idx) => ({ cell, idx })),
+    ];
+    const weekCount = Math.max(1, Math.ceil(padded.length / 7));
+    const rows: Array<Array<{ cell: ToneHeatmapCell; idx: number } | null>> = Array.from(
+      { length: 7 },
+      (_row, rowIdx) =>
+        Array.from({ length: weekCount }, (_col, colIdx) => padded[colIdx * 7 + rowIdx] ?? null)
+    );
+    return { rows, weekCount, leadOffset };
+  }, [data]);
+  const cellBtnRefs = React.useRef<Map<number, HTMLButtonElement | null>>(new Map());
+  const [focusIdx, setFocusIdx] = React.useState(0);
+  const focusHeatmapCell = React.useCallback((nextIdx: number) => {
+    setFocusIdx(nextIdx);
+    cellBtnRefs.current.get(nextIdx)?.focus();
+  }, []);
 
   if (data.length === 0) {
     return (
@@ -1806,8 +1912,7 @@ export function ToneHeatmapGrid({
     if (cnt > maxCount) maxCount = cnt;
     totalCount += cnt;
   }
-  const cols: ToneHeatmapCell[][] = [];
-  for (let i = 0; i < data.length; i += 7) cols.push(data.slice(i, i + 7));
+  const clampedFocusIdx = data.length > 0 ? Math.max(0, Math.min(data.length - 1, focusIdx)) : -1;
   const unit = unitLabel ?? (isZh ? "次活动" : "events");
 
   return (
@@ -1857,29 +1962,62 @@ export function ToneHeatmapGrid({
       </div>
       <div className="tone-no-scrollbar overflow-x-auto pb-1">
         <div
-          className="inline-flex gap-1"
+          className="inline-flex flex-col gap-1"
           role="grid"
           aria-label={isZh ? "活动热力图" : "Activity heatmap"}
         >
-          {cols.map((week, wIdx) => (
-            <div key={wIdx} className="flex flex-col gap-1" role="row">
-              {week.map((cell, dIdx) => {
+          {weekGrid.rows.map((dayRow, rowIdx) => (
+            <div key={rowIdx} className="flex gap-1" role="row">
+              {dayRow.map((entry, colIdx) => {
+                if (!entry) {
+                  return (
+                    <span
+                      key={`pad-${rowIdx}-${colIdx}`}
+                      role="gridcell"
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0"
+                    />
+                  );
+                }
+                const { cell, idx: cellIdx } = entry;
                 const count = Number.isFinite(cell.count) ? Math.max(0, cell.count) : 0;
                 const r = count / maxCount;
                 const lvl = count <= 0 ? 0 : r <= 0.25 ? 1 : r <= 0.5 ? 2 : r <= 0.78 ? 3 : 4;
-                const cellIdx = wIdx * 7 + dIdx;
                 const active = hovered?.idx === cellIdx;
                 return (
                   <button
                     key={`${cell.date}-${cellIdx}`}
+                    ref={(el) => {
+                      if (el) cellBtnRefs.current.set(cellIdx, el);
+                      else cellBtnRefs.current.delete(cellIdx);
+                    }}
                     type="button"
                     role="gridcell"
+                    tabIndex={cellIdx === clampedFocusIdx ? 0 : -1}
                     aria-label={`${cell.date}: ${count} ${unit}`}
                     onMouseEnter={() => setHovered({ cell, idx: cellIdx })}
                     onMouseLeave={() => setHovered(null)}
-                    onFocus={() => setHovered({ cell, idx: cellIdx })}
+                    onFocus={() => {
+                      setFocusIdx(cellIdx);
+                      setHovered({ cell, idx: cellIdx });
+                    }}
                     onBlur={() => setHovered(null)}
-                    className={`tone-focus relative h-3 w-3 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
+                    onKeyDown={(e) => {
+                      if (data.length === 0) return;
+                      let targetIdx: number | null = null;
+                      if (e.key === "ArrowDown") targetIdx = Math.min(data.length - 1, cellIdx + 1);
+                      else if (e.key === "ArrowUp") targetIdx = Math.max(0, cellIdx - 1);
+                      else if (e.key === "ArrowRight")
+                        targetIdx = Math.min(data.length - 1, cellIdx + 7);
+                      else if (e.key === "ArrowLeft") targetIdx = Math.max(0, cellIdx - 7);
+                      else if (e.key === "Home") targetIdx = 0;
+                      else if (e.key === "End") targetIdx = data.length - 1;
+                      if (targetIdx !== null && targetIdx !== cellIdx) {
+                        e.preventDefault();
+                        focusHeatmapCell(targetIdx);
+                      }
+                    }}
+                    className={`tone-focus relative h-3 w-3 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border bg-[var(--tone-bg-muted)] ${
                       reduced ? "" : "transition-transform duration-[var(--tone-dur-micro)]"
                     } ${active ? "z-10" : ""}`}
                     style={{
@@ -2255,7 +2393,7 @@ export function ToneBarChart({
             )}
             {visible.map((s, vIdx) => {
               const val = s.data[cIdx];
-              if (val === undefined) return null;
+              if (val === undefined || !Number.isFinite(val)) return null;
               const offset = groupStart + vIdx * (barSize + barGap);
               const endPos = valPos(val);
               const len = Math.max(2, Math.abs(endPos - zeroPos));
@@ -2809,17 +2947,26 @@ export function ToneComboChart({
       let pos = 0;
       let neg = 0;
       for (const s of visibleBars) {
-        const v = s.data[i] ?? 0;
+        const raw = s.data[i];
+        const v = raw !== undefined && Number.isFinite(raw) ? raw : 0;
         if (v >= 0) pos += v;
         else neg += v;
       }
       leftDomainVals.push(pos, neg);
     }
   } else {
-    for (const s of visibleBars) leftDomainVals.push(...s.data);
+    for (const s of visibleBars) {
+      for (const v of s.data) {
+        if (Number.isFinite(v)) leftDomainVals.push(v);
+      }
+    }
   }
   const rightDomainVals: number[] = [];
-  for (const s of visibleLines) rightDomainVals.push(...s.data);
+  for (const s of visibleLines) {
+    for (const v of s.data) {
+      if (Number.isFinite(v)) rightDomainVals.push(v);
+    }
+  }
 
   for (const rl of referenceLines ?? []) {
     if (rl.axis === "right") rightDomainVals.push(rl.value);
@@ -3044,54 +3191,63 @@ export function ToneComboChart({
             </text>
           )}
 
-          {/* Dual Axis Ticks & Horizontal Grid */}
-          {[0, 0.33, 0.66, 1].map((frac, idx) => {
-            const y = padTop + plotH - frac * plotH;
-            const leftTick = leftScale.ticks[idx] ?? 0;
-            const rightTick = rightScale.ticks[idx] ?? 0;
-            return (
-              <g key={idx}>
-                {showGrid && (
-                  <line
-                    x1={padLeft}
-                    y1={y}
-                    x2={padLeft + plotW}
-                    y2={y}
-                    stroke="var(--tone-border-subtle)"
-                    strokeWidth={1}
-                  />
-                )}
-                {visibleBars.length > 0 && (
-                  <text
-                    x={padLeft - 8}
-                    y={y + 3.5}
-                    textAnchor="end"
-                    fill="var(--tone-ink-faint)"
-                    fontSize="12"
-                    className="tone-tabular"
-                  >
-                    {leftTickFormatter
-                      ? leftTickFormatter(leftTick)
-                      : formatDefaultYTick(leftTick, leftScale.span)}
-                  </text>
-                )}
-                {visibleLines.length > 0 && (
-                  <text
-                    x={padLeft + plotW + 8}
-                    y={y + 3.5}
-                    textAnchor="start"
-                    fill="var(--tone-ink-faint)"
-                    fontSize="12"
-                    className="tone-tabular"
-                  >
-                    {rightTickFormatter
-                      ? rightTickFormatter(rightTick)
-                      : formatDefaultYTick(rightTick, rightScale.span)}
-                  </text>
-                )}
-              </g>
-            );
-          })}
+          {/* Dual Axis Ticks & Horizontal Grid (each axis positioned strictly by its own scale) */}
+          {showGrid &&
+            (visibleBars.length > 0 ? leftScale.ticks : rightScale.ticks).map((tickVal, idx) => {
+              const y = visibleBars.length > 0 ? getLeftY(tickVal) : getRightY(tickVal);
+              if (!Number.isFinite(y)) return null;
+              return (
+                <line
+                  key={`grid-${idx}`}
+                  x1={padLeft}
+                  y1={y}
+                  x2={padLeft + plotW}
+                  y2={y}
+                  stroke="var(--tone-border-subtle)"
+                  strokeWidth={1}
+                />
+              );
+            })}
+          {visibleBars.length > 0 &&
+            leftScale.ticks.map((leftTick, idx) => {
+              const y = getLeftY(leftTick);
+              if (!Number.isFinite(y)) return null;
+              return (
+                <text
+                  key={`ltick-${idx}`}
+                  x={padLeft - 8}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  fill="var(--tone-ink-faint)"
+                  fontSize="12"
+                  className="tone-tabular"
+                >
+                  {leftTickFormatter
+                    ? leftTickFormatter(leftTick)
+                    : formatDefaultYTick(leftTick, leftScale.span)}
+                </text>
+              );
+            })}
+          {visibleLines.length > 0 &&
+            rightScale.ticks.map((rightTick, idx) => {
+              const y = getRightY(rightTick);
+              if (!Number.isFinite(y)) return null;
+              return (
+                <text
+                  key={`rtick-${idx}`}
+                  x={padLeft + plotW + 8}
+                  y={y + 3.5}
+                  textAnchor="start"
+                  fill="var(--tone-ink-faint)"
+                  fontSize="12"
+                  className="tone-tabular"
+                >
+                  {rightTickFormatter
+                    ? rightTickFormatter(rightTick)
+                    : formatDefaultYTick(rightTick, rightScale.span)}
+                </text>
+              );
+            })}
 
           {/* Hover Slot Band */}
           {hoverIdx !== null && (
@@ -3129,7 +3285,7 @@ export function ToneComboChart({
                 )}
                 {visibleBars.map((s, bIdx) => {
                   const val = s.data[cIdx];
-                  if (val === undefined) return null;
+                  if (val === undefined || !Number.isFinite(val)) return null;
                   if (stackedBars) {
                     const from = val >= 0 ? posAcc : negAcc;
                     const to = from + val;
@@ -3230,13 +3386,18 @@ export function ToneComboChart({
           {/* Right-Axis Line Series */}
           {visibleLines.map((s, idx) => {
             if (!s.data.length) return null;
-            const pts = s.data.map((v, i) => ({ x: getSlotCenterX(i), y: getRightY(v) }));
-            if (pts.length === 1) {
+            const pts = s.data.map((v, i) => ({
+              x: getSlotCenterX(i),
+              y: Number.isFinite(v) ? getRightY(v) : Number.NaN,
+            }));
+            const finitePts = pts.filter((p) => Number.isFinite(p.y));
+            if (finitePts.length === 0) return null;
+            if (finitePts.length === 1) {
               return (
                 <circle
                   key={s.id}
-                  cx={pts[0].x}
-                  cy={pts[0].y}
+                  cx={finitePts[0].x}
+                  cy={finitePts[0].y}
                   r={4}
                   fill={s.color}
                   stroke="var(--tone-bg-surface)"
@@ -3490,6 +3651,12 @@ export function ToneMatrixHeatmap({
     for (const c of cells) map.set(`${c.x}:${c.y}`, c);
     return map;
   }, [cells]);
+  const matrixCellRefs = React.useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const [focusCoord, setFocusCoord] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const focusMatrixCell = React.useCallback((nx: number, ny: number) => {
+    setFocusCoord({ x: nx, y: ny });
+    matrixCellRefs.current.get(`${nx}:${ny}`)?.focus();
+  }, []);
 
   if (!xLabels.length || !yLabels.length) {
     return (
@@ -3506,10 +3673,18 @@ export function ToneMatrixHeatmap({
     );
   }
 
-  const vals = cells.map((c) => c.value).filter((v) => Number.isFinite(v));
-  const lo = minValue ?? (vals.length ? Math.min(...vals) : 0);
-  const hi = maxValue ?? (vals.length ? Math.max(...vals) : 1);
+  let computedLo = Infinity;
+  let computedHi = -Infinity;
+  for (const c of cells) {
+    if (!Number.isFinite(c.value)) continue;
+    if (c.value < computedLo) computedLo = c.value;
+    if (c.value > computedHi) computedHi = c.value;
+  }
+  const lo = minValue ?? (computedLo !== Infinity ? computedLo : 0);
+  const hi = maxValue ?? (computedHi !== -Infinity ? computedHi : 1);
   const range = hi - lo || 1;
+  const clampedFocusX = xLabels.length > 0 ? Math.min(focusCoord.x, xLabels.length - 1) : 0;
+  const clampedFocusY = yLabels.length > 0 ? Math.min(focusCoord.y, yLabels.length - 1) : 0;
 
   const activeCell = hovered ? (cellMap.get(`${hovered.x}:${hovered.y}`) ?? null) : null;
   const activeXLabel = hovered ? xLabels[hovered.x] : undefined;
@@ -3641,13 +3816,37 @@ export function ToneMatrixHeatmap({
                   return (
                     <button
                       key={`cell-${xIdx}-${yIdx}`}
+                      ref={(el) => {
+                        const k = `${xIdx}:${yIdx}`;
+                        if (el) matrixCellRefs.current.set(k, el);
+                        else matrixCellRefs.current.delete(k);
+                      }}
                       type="button"
                       role="gridcell"
+                      tabIndex={xIdx === clampedFocusX && yIdx === clampedFocusY ? 0 : -1}
                       aria-label={`${yLbl} × ${xLbl}: ${hasVal ? fmt(cell.value) : "—"}${unitLabel ? ` ${unitLabel}` : ""}`}
                       onMouseEnter={() => setHovered({ x: xIdx, y: yIdx })}
                       onMouseLeave={() => setHovered(null)}
-                      onFocus={() => setHovered({ x: xIdx, y: yIdx })}
+                      onFocus={() => {
+                        setFocusCoord({ x: xIdx, y: yIdx });
+                        setHovered({ x: xIdx, y: yIdx });
+                      }}
                       onBlur={() => setHovered(null)}
+                      onKeyDown={(e) => {
+                        let nx = xIdx;
+                        let ny = yIdx;
+                        if (e.key === "ArrowRight") nx = Math.min(xLabels.length - 1, xIdx + 1);
+                        else if (e.key === "ArrowLeft") nx = Math.max(0, xIdx - 1);
+                        else if (e.key === "ArrowDown") ny = Math.min(yLabels.length - 1, yIdx + 1);
+                        else if (e.key === "ArrowUp") ny = Math.max(0, yIdx - 1);
+                        else if (e.key === "Home") nx = 0;
+                        else if (e.key === "End") nx = Math.max(0, xLabels.length - 1);
+                        else return;
+                        if (nx !== xIdx || ny !== yIdx) {
+                          e.preventDefault();
+                          focusMatrixCell(nx, ny);
+                        }
+                      }}
                       onClick={() => {
                         if (cell && onCellClick) {
                           onCellClick({ ...cell, xLabel: xLbl, yLabel: yLbl });
@@ -3768,11 +3967,19 @@ export function ToneFunnelChart({
   }
 
   const hasCompare = stages.some((s) => s.compareValue !== undefined);
-  const maxVal = Math.max(
-    1,
-    ...stages.flatMap((s) => [Math.max(0, s.value), Math.max(0, s.compareValue ?? 0)])
-  );
-  const firstVal = Math.max(0, stages[0]?.value ?? 0);
+  let maxVal = 1;
+  for (const s of stages) {
+    if (Number.isFinite(s.value) && s.value > maxVal) maxVal = s.value;
+    if (
+      s.compareValue !== undefined &&
+      Number.isFinite(s.compareValue) &&
+      s.compareValue > maxVal
+    ) {
+      maxVal = s.compareValue;
+    }
+  }
+  const firstRaw = stages[0]?.value;
+  const firstVal = firstRaw !== undefined && Number.isFinite(firstRaw) ? Math.max(0, firstRaw) : 0;
 
   return (
     <div
@@ -3811,7 +4018,13 @@ export function ToneFunnelChart({
             stage.compareValue !== undefined && Number.isFinite(stage.compareValue)
               ? Math.max(0, stage.compareValue)
               : null;
-          const prevVal = idx > 0 ? Math.max(0, stages[idx - 1]?.value ?? 0) : safeVal;
+          const prevRaw = idx > 0 ? stages[idx - 1]?.value : undefined;
+          const prevVal =
+            idx > 0
+              ? prevRaw !== undefined && Number.isFinite(prevRaw)
+                ? Math.max(0, prevRaw)
+                : 0
+              : safeVal;
           const stepRate = idx === 0 ? 1 : prevVal > 0 ? safeVal / prevVal : 0;
           const overallRate = firstVal > 0 ? safeVal / firstVal : 0;
           const widthPct = Math.max(safeVal > 0 ? 3 : 0, (safeVal / maxVal) * 100);

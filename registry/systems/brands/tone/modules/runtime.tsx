@@ -1,24 +1,219 @@
 "use client";
 
 import * as React from "react";
+import type { ToneLocale } from "./format";
 import { resolveToneTransition, type ToneMotionMode, type ToneTransition } from "./motion-tokens";
 
+export interface ToneUiMessages {
+  readonly close: string;
+  readonly cancel: string;
+  readonly confirm: string;
+  readonly search: string;
+  readonly clear: string;
+  readonly copy: string;
+  readonly copied: string;
+  readonly loading: string;
+  readonly reset: string;
+  readonly previous: string;
+  readonly next: string;
+  readonly selectPlaceholder: string;
+  readonly noResults: string;
+}
+
+const TONE_BUILTIN_MESSAGES: Record<string, ToneUiMessages> = {
+  en: {
+    close: "Close",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    search: "Search",
+    clear: "Clear",
+    copy: "Copy",
+    copied: "Copied",
+    loading: "Loading",
+    reset: "Reset",
+    previous: "Previous",
+    next: "Next",
+    selectPlaceholder: "Select…",
+    noResults: "No matching results",
+  },
+  zh: {
+    close: "关闭",
+    cancel: "取消",
+    confirm: "确认",
+    search: "搜索",
+    clear: "清空",
+    copy: "复制",
+    copied: "已复制",
+    loading: "加载中",
+    reset: "重置",
+    previous: "上一页",
+    next: "下一页",
+    selectPlaceholder: "请选择…",
+    noResults: "暂无匹配结果",
+  },
+  ja: {
+    close: "閉じる",
+    cancel: "キャンセル",
+    confirm: "確認",
+    search: "検索",
+    clear: "クリア",
+    copy: "コピー",
+    copied: "コピーしました",
+    loading: "読み込み中",
+    reset: "リセット",
+    previous: "前へ",
+    next: "次へ",
+    selectPlaceholder: "選択してください…",
+    noResults: "一致する項目がありません",
+  },
+  "zh-tw": {
+    close: "關閉",
+    cancel: "取消",
+    confirm: "確認",
+    search: "搜尋",
+    clear: "清除",
+    copy: "複製",
+    copied: "已複製",
+    loading: "載入中",
+    reset: "重設",
+    previous: "上一頁",
+    next: "下一頁",
+    selectPlaceholder: "請選擇…",
+    noResults: "找不到符合項目",
+  },
+  ko: {
+    close: "닫기",
+    cancel: "취소",
+    confirm: "확인",
+    search: "검색",
+    clear: "지우기",
+    copy: "복사",
+    copied: "복사됨",
+    loading: "불러오는 중",
+    reset: "초기화",
+    previous: "이전",
+    next: "다음",
+    selectPlaceholder: "선택…",
+    noResults: "일치하는 결과가 없습니다",
+  },
+  fr: {
+    close: "Fermer",
+    cancel: "Annuler",
+    confirm: "Confirmer",
+    search: "Rechercher",
+    clear: "Effacer",
+    copy: "Copier",
+    copied: "Copié",
+    loading: "Chargement",
+    reset: "Réinitialiser",
+    previous: "Précédent",
+    next: "Suivant",
+    selectPlaceholder: "Sélectionner…",
+    noResults: "Aucun résultat",
+  },
+  de: {
+    close: "Schließen",
+    cancel: "Abbrechen",
+    confirm: "Bestätigen",
+    search: "Suchen",
+    clear: "Leeren",
+    copy: "Kopieren",
+    copied: "Kopiert",
+    loading: "Wird geladen",
+    reset: "Zurücksetzen",
+    previous: "Zurück",
+    next: "Weiter",
+    selectPlaceholder: "Auswählen…",
+    noResults: "Keine Treffer",
+  },
+  es: {
+    close: "Cerrar",
+    cancel: "Cancelar",
+    confirm: "Confirmar",
+    search: "Buscar",
+    clear: "Limpiar",
+    copy: "Copiar",
+    copied: "Copiado",
+    loading: "Cargando",
+    reset: "Restablecer",
+    previous: "Anterior",
+    next: "Siguiente",
+    selectPlaceholder: "Seleccionar…",
+    noResults: "Sin resultados",
+  },
+  pt: {
+    close: "Fechar",
+    cancel: "Cancelar",
+    confirm: "Confirmar",
+    search: "Buscar",
+    clear: "Limpar",
+    copy: "Copiar",
+    copied: "Copiado",
+    loading: "Carregando",
+    reset: "Redefinir",
+    previous: "Anterior",
+    next: "Próximo",
+    selectPlaceholder: "Selecionar…",
+    noResults: "Nenhum resultado",
+  },
+  ar: {
+    close: "إغلاق",
+    cancel: "إلغاء",
+    confirm: "تأكيد",
+    search: "بحث",
+    clear: "مسح",
+    copy: "نسخ",
+    copied: "تم النسخ",
+    loading: "جارٍ التحميل",
+    reset: "إعادة تعيين",
+    previous: "السابق",
+    next: "التالي",
+    selectPlaceholder: "اختر…",
+    noResults: "لا توجد نتائج مطابقة",
+  },
+};
+
 const TONE_LOCALE_CONTEXT_KEY = Symbol.for("tone-ui.locale-context");
-export const ToneLocaleContext: React.Context<"zh" | "en"> =
+export const ToneLocaleContext: React.Context<ToneLocale> =
   ((globalThis as Record<PropertyKey, unknown>)[TONE_LOCALE_CONTEXT_KEY] as
-    | React.Context<"zh" | "en">
+    | React.Context<ToneLocale>
     | undefined) ??
-  (((globalThis as Record<PropertyKey, unknown>)[TONE_LOCALE_CONTEXT_KEY] = React.createContext<
-    "zh" | "en"
-  >("zh")) as React.Context<"zh" | "en">);
+  (((globalThis as Record<PropertyKey, unknown>)[TONE_LOCALE_CONTEXT_KEY] =
+    React.createContext<ToneLocale>("zh")) as React.Context<ToneLocale>);
+
+const TONE_MESSAGES_CONTEXT_KEY = Symbol.for("tone-ui.messages-context");
+export const ToneMessagesContext: React.Context<Partial<ToneUiMessages> | undefined> =
+  ((globalThis as Record<PropertyKey, unknown>)[TONE_MESSAGES_CONTEXT_KEY] as
+    | React.Context<Partial<ToneUiMessages> | undefined>
+    | undefined) ??
+  (((globalThis as Record<PropertyKey, unknown>)[TONE_MESSAGES_CONTEXT_KEY] = React.createContext<
+    Partial<ToneUiMessages> | undefined
+  >(undefined)) as React.Context<Partial<ToneUiMessages> | undefined>);
 
 /**
  * Reads the active Tone UI locale from `ToneLocaleProvider` (defaults to `"zh"`),
- * with optional explicit prop override.
+ * with optional explicit prop override. Accepts any BCP-47 locale tag.
  */
-export function useToneLocale(override?: "zh" | "en"): "zh" | "en" {
+export function useToneLocale(override?: ToneLocale): ToneLocale {
   const ctx = React.useContext(ToneLocaleContext);
   return override ?? ctx;
+}
+
+/**
+ * Resolves built-in UI microcopy for the active locale (with `"en"` fallback and
+ * optional `ToneLocaleProvider` custom `messages` overrides).
+ */
+export function useToneMessages(overrideLocale?: ToneLocale): ToneUiMessages {
+  const locale = useToneLocale(overrideLocale);
+  const overrides = React.useContext(ToneMessagesContext);
+  return React.useMemo(() => {
+    const normalized = locale.trim().toLowerCase();
+    const base =
+      TONE_BUILTIN_MESSAGES[normalized] ??
+      TONE_BUILTIN_MESSAGES[normalized.split(/[-_]/)[0] ?? ""] ??
+      TONE_BUILTIN_MESSAGES.en!;
+    return overrides ? { ...base, ...overrides } : base;
+  }, [locale, overrides]);
 }
 
 /**
@@ -218,6 +413,24 @@ export function useToneInstantMotion(): boolean {
   );
 }
 
+function subscribePrefersReducedMotion(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (typeof mq.addEventListener === "function") {
+    mq.addEventListener("change", onStoreChange);
+    return () => mq.removeEventListener("change", onStoreChange);
+  }
+  mq.addListener(onStoreChange);
+  return () => mq.removeListener(onStoreChange);
+}
+
+function getPrefersReducedMotionSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 /**
  * Three-state SSR-safe motion mode observer:
  * - `"instant"` when `<html data-tone-motion="instant">` is active (true 0ms)
@@ -225,21 +438,12 @@ export function useToneInstantMotion(): boolean {
  * - `"normal"` otherwise
  */
 export function useToneMotionMode(): ToneMotionMode {
-  const [prefersReduced, setPrefersReduced] = React.useState(false);
+  const prefersReduced = React.useSyncExternalStore(
+    subscribePrefersReducedMotion,
+    getPrefersReducedMotionSnapshot,
+    () => false
+  );
   const instant = useToneInstantMotion();
-
-  React.useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPrefersReduced(mq.matches);
-    update();
-    if (typeof mq.addEventListener === "function") {
-      mq.addEventListener("change", update);
-      return () => mq.removeEventListener("change", update);
-    }
-    mq.addListener(update);
-    return () => mq.removeListener(update);
-  }, []);
 
   if (instant) return "instant";
   if (prefersReduced) return "reduced";

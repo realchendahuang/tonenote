@@ -135,13 +135,15 @@ export async function isDevCheckout(skillDir: string): Promise<boolean> {
   if (await pathExists(path.join(skillDir, ".git"))) {
     return true;
   }
-  // Direct execution from repo's apps/web/public/.well-known/skills/tone-ui
-  const repoRootGuess = path.resolve(skillDir, "../../../../..");
-  if (
-    (await pathExists(path.join(repoRootGuess, ".git"))) &&
-    (await pathExists(path.join(repoRootGuess, "scripts/skill-cli/entry.ts")))
-  ) {
-    return true;
+  // Direct execution from repo-root `skills/tone-ui` or `apps/web/public/.well-known/skills/tone-ui`
+  for (const relUp of ["../..", "../../../../.."]) {
+    const repoRootGuess = path.resolve(skillDir, relUp);
+    if (
+      (await pathExists(path.join(repoRootGuess, ".git"))) &&
+      (await pathExists(path.join(repoRootGuess, "scripts/skill-cli/entry.ts")))
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -237,8 +239,13 @@ function parseValidatedRemoteIndex(raw: unknown): {
   return { version, contentHash, ...(checksums ? { checksums } : {}) };
 }
 
-function isAllowedUpdateOrigin(origin: string, explicitOrigin: boolean): boolean {
-  const parsed = new URL(origin);
+export function isAllowedUpdateOrigin(origin: string, explicitOrigin: boolean): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
   if (parsed.protocol === "https:") return true;
   if (
     parsed.protocol === "http:" &&
@@ -330,6 +337,17 @@ export async function runCheckUpdate(opts: CheckUpdateOptions): Promise<CheckUpd
     ts - meta.checkedAt < UPDATE_CHECK_INTERVAL_MS &&
     typeof remoteVersion === "string" &&
     typeof remoteHash === "string";
+
+  if (!isAllowedUpdateOrigin(opts.origin, Boolean(opts.explicitOrigin))) {
+    return {
+      status: "error",
+      exitCode: 1,
+      errorCode: "insecure_origin",
+      message: "Update check requires https:// (or explicit local loopback --origin).",
+      currentVersion: opts.currentVersion,
+      currentHash: opts.currentHash,
+    };
+  }
 
   if (!withinThrottle) {
     try {

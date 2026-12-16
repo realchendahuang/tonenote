@@ -105,38 +105,42 @@ export function deserializeToneMessageState(raw: string): TonePersistedMessageSt
   if (typeof parsed.messageId !== "string" || parsed.messageId.length === 0) return null;
   if (!isPlainObject(parsed.statesBySegment)) return null;
 
-  const statesBySegment: Record<string, Readonly<Record<string, unknown>>> = {};
-  for (const [segId, segState] of Object.entries(parsed.statesBySegment)) {
-    if (isForbiddenObjectKey(segId)) continue;
-    if (isPlainObject(segState)) {
-      statesBySegment[segId] = sanitizePlainValue(segState) as Record<string, unknown>;
+  try {
+    const statesBySegment: Record<string, Readonly<Record<string, unknown>>> = {};
+    for (const [segId, segState] of Object.entries(parsed.statesBySegment)) {
+      if (isForbiddenObjectKey(segId)) continue;
+      if (isPlainObject(segState)) {
+        statesBySegment[segId] = sanitizePlainValue(segState) as Record<string, unknown>;
+      }
     }
-  }
 
-  let promptSubmissions: Record<string, TonePromptSubmissionRecord> | undefined;
-  if (isPlainObject(parsed.promptSubmissions)) {
-    promptSubmissions = {};
-    for (const [key, entry] of Object.entries(parsed.promptSubmissions)) {
-      if (isForbiddenObjectKey(key)) continue;
-      if (!isPlainObject(entry)) continue;
-      promptSubmissions[key] = {
-        promptId: typeof entry.promptId === "string" ? entry.promptId : key,
-        status: entry.status === "cancelled" ? "cancelled" : "submitted",
-        formState: isPlainObject(entry.formState)
-          ? (sanitizePlainValue(entry.formState) as Record<string, unknown>)
-          : {},
-        submittedAt: typeof entry.submittedAt === "number" ? entry.submittedAt : 0,
-      };
+    let promptSubmissions: Record<string, TonePromptSubmissionRecord> | undefined;
+    if (isPlainObject(parsed.promptSubmissions)) {
+      promptSubmissions = {};
+      for (const [key, entry] of Object.entries(parsed.promptSubmissions)) {
+        if (isForbiddenObjectKey(key)) continue;
+        if (!isPlainObject(entry)) continue;
+        promptSubmissions[key] = {
+          promptId: typeof entry.promptId === "string" ? entry.promptId : key,
+          status: entry.status === "cancelled" ? "cancelled" : "submitted",
+          formState: isPlainObject(entry.formState)
+            ? (sanitizePlainValue(entry.formState) as Record<string, unknown>)
+            : {},
+          submittedAt: typeof entry.submittedAt === "number" ? entry.submittedAt : 0,
+        };
+      }
     }
-  }
 
-  return {
-    version: 1,
-    messageId: parsed.messageId,
-    statesBySegment,
-    ...(promptSubmissions ? { promptSubmissions } : {}),
-    updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0,
-  };
+    return {
+      version: 1,
+      messageId: parsed.messageId,
+      statesBySegment,
+      ...(promptSubmissions ? { promptSubmissions } : {}),
+      updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0,
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ── Vercel AI SDK Tool Adapters: `present` (Non-Blocking) vs `prompt` (HITL Blocking) ──

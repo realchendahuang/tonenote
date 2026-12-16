@@ -16,6 +16,39 @@ All notable changes to **Tone UI** (`tonenote`) are documented in this file.
 
 ---
 
+## [1.2.0] — 2026-12-16 — Three-Layer 52-Rule CDP Verification, Single-Source Physics Motion, 3-File Blind Review, 10-Locale Site & 6 Native Bridges
+
+### Added
+
+- **Zero-Playwright Node 22+ Native CDP Engine, Offline Comparator & Cross-Platform Spring CLI (`tone.mjs`)**:
+  - Added native WebSocket CDP browser runner (`scripts/skill-cli/{chrome,cdp-client,static-server,steps-engine,verify,workspace}.ts`) powering `tone.mjs verify [--review-pack] [--sheet] [--steps] [--compare] [--motion]` with automatic Playwright fallback, exit-code `75` timeout retry, dual-pass Chrome profile cleanup, WebP review-pack compression (`<= 1600px`), and automatic `.tone/.gitignore` workspace isolation (never mutating project root `.gitignore`).
+  - Added pure-TypeScript offline single-file HTML comparator (`tone.mjs compare`) supporting migration Before/After diffs, Light/Dark side-by-side comparison, 6 official OKLCH presets, and `.tone/verify` evidence packs with CSP sandboxing and `data-vt="reshape"` anti-ghosting.
+  - Added `tone.mjs spring [snappy|tactile|fluid|gentle|pressRelease|all|<k,d[,m]>|r:<sec>,b:<bounce>]` to emit single-source CSS `linear()`, Motion React, SwiftUI, and Jetpack Compose spring parameters with Tone UI restraint checks.
+  - Added safe, non-blocking `tone.mjs check-update` (`2s` timeout, `10m` throttle, `1h` backoff, `.git` checkout silence, read-only by default; explicit `--update` verifies SHA-256 checksums in `/.well-known/skills/index.json` and runs `node --check` under an allowlisted env before atomic replacement) and tightened `tone.mjs sync` to read-only for local scripts unless `--self-update` is passed.
+  - Added zero-execution HTML inline `<script>` syntax checking (`scripts/skill-cli/inline-js-check.ts`) inside `tone.mjs audit`.
+  - Mirrored canonical `SKILL.md` and `scripts/tone.mjs` to repo-root `skills/tone-ui/` (byte-for-byte verified by `validate:registry`) to enable cross-platform `npx skills add realchendahuang/tonenote` alongside `npx skills add https://tonenote.chendahuang.com`.
+- **52 Orthogonal Three-Layer Checks (`/r/tone/audit-rules.json`)**:
+  - Upgraded `packages/vanilla/src/inspector.ts` (`v1.2.0`, headless IIFE inlined into `tone.mjs verify`) from 8 to **16 runtime visual DOM/CSS guards** (`TONE-VIS-*`) with `oklch()`/`color-mix()` color parsing + cache, `Range.getClientRects()` + `elementsFromPoint` hit-stack backdrop contrast, `::placeholder` & Dark `--tone-bg` fallback, and calibrated Tone UI guards for status-dot/pastel slop, weight balance, stuck hero elements, mobile input ergonomics, clipped dialog actions, track proportion, tight leading, and bilingual prose leaks.
+  - Added shared **12-rule pure-accident runtime motion gate** (`scripts/motion-audit-core/`, `TONE-MOT-001`–`TONE-MOT-012`, `pnpm run verify:motion`, and `tone.mjs verify --motion`) testing `normal`, `prefers-reduced-motion: reduce`, and `data-tone-motion="instant"` with `RAF_CLOCK`, `LOAF_OBSERVER`, `10×` slow-mo contact sheets, rapid-toggle checks, and `30ms` timer-desync detection.
+  - Exported all **52 orthogonal rules** (`24` static RFC 2119 + `16` runtime visual + `12` runtime motion) into `/r/tone/audit-rules.json`, fused `inspectToneDocument` into `apps/web/e2e/visual-audit.spec.ts`, and wired `verify:motion` into `pnpm run check:full` and `pnpm deploy`.
+- **Single-Source Motion Physics Schema & Zero-Dependency WAAPI `motion-kit`**:
+  - Created `packages/tokens/src/schema/motion.ts` (enforced by compile-time invariants in `validate.ts`) driving calibrated `linear()` CSS spring curves, `--tone-ease-exit` / `--tone-ease-exit-spatial` accelerating exits, and synchronized SwiftUI & Jetpack Compose `SpringSpec` exports.
+  - Shipped `< 3.5 KB` zero-dependency WAAPI primitives (`packages/core/src/web/motion-kit.ts`: `toneSpring`, `tonePlay`, `tonePress`, `toneEnter`, `toneExit`, `toneStagger`, `toneFlip`, `toneMorphClip`, `toneDrag`).
+- **Skill 2.0 Protocol, 3-File Blind Review Isolation & Single-Source Host Matrix**:
+  - Upgraded `SKILL.md` / `DESIGN.md` and `scripts/build-progressive-docs.ts` with 5-path task intent triage (`start.md <= 2.5 KB`), read-only `allowed-tools` + prompt-injection data boundaries, and physical 3-file review separation (`guides/review-dispatch.md` for authors vs. `guides/critic.md` and `guides/ux-walkthrough.md` for isolated reviewers) plus `guides/workdir.md`.
+  - Extracted canonical coding-agent host targets into `packages/core/src/hosts.ts` with automated 1:1 parity enforcement across `install.sh`, `tone.mjs init`, and `@tonenote/cli`.
+- **Multi-Locale Site (10 Languages), 6 Native Token Bridges, New Website Hubs & Acknowledgments**:
+  - Expanded website localization to 10 locales (`en`, `zh`, `ja`, `zh-tw`, `ko`, `fr`, `de`, `es`, `pt`, `ar`) and added interactive `/comparisons` (dual-track 5-way Design System + 5-way GenUI Runtime comparisons), `/skill`, and `/showcase` routes alongside `docs/09-generative-ui-architecture.md` and `docs/comparisons/tone-ui-vs-{shadcn-base-ui-oil-ui-impeccable,openui-json-render-a2ui-ag-ui}.md`.
+  - Expanded single-source native token exports to **6 platforms** (adding Flutter `ToneTokens.dart`, React Native `ToneTokens.rn.ts`, and HarmonyOS ArkUI `ToneTokens.ets`), added modular GenUI registries (`json-render-{core,openui,protocols,channels,devtools}.json`), Next.js Satori & Nuxt Takumi OG cards, Vue GenUI (`/r/tone-vue/genui.json`), and VitePress/Starlight/Fumadocs CSS bridges.
+  - Added dedicated **Acknowledgments** sections in `README.md`, `README.zh-CN.md`, and `/about#acknowledgments` crediting Oil UI (`oil-oil/oil-ui`), Base UI, shadcn/ui & shadcn-vue, components.build, Radix Colors, Apple HIG, Emil Kowalski & Rauno Freiberg, Vercel `json-render` / `skills.sh`, Impeccable, open standards, and open-source typography/icon ecosystems.
+
+### Fixed & Calibrated
+
+- **Motion & A11y Hardening**: Fixed `07-a11y-print.css` (`1ms -> 0ms` + 7 missing reduced-motion selectors), Vue 3 overlay exit transitions & `ToneDialog.vue` transform centering collision, Vanilla overlay/toast exit & focus/scroll locks + `--tone-indicator-*` CSS wiring, React `ToneSheet` modal scroll-lock/focus trap, `ToneMorphCard` aspect-ratio clip guard, `ToneAccordion`/`ToneCollapsible` zero-reflow CSS Grid `grid-template-rows` transitions, `.tone-nav-popup` compositor-only transitions, and `ToneMarquee` `:has(:focus-visible)` + offscreen `IntersectionObserver` pause.
+- **Website, Demo Data & Bundle Craft**: Unified all component catalog demos and recipes onto the realistic `Alder Grid` (`桤木电网`) domain universe (clearing self-referential placeholders and stray `v1.0` strings), upgraded `/system/motion` with interactive First-Frame & 6-Guardrail labs, cleared remaining `TONE-024` decorative dots on `/about` & `/system/platforms`, synced `/ai` and Home scenes to the 52-rule CLI/CDP workflow, and minified embedded HTML/JS probes inside `tone.mjs` (`495.7 KB` → `442 KB`).
+
+---
+
 ## [1.1.0] — 2026-12-15 — Tone GenUI 2.0: Full-Stack Multi-Framework, Protocol, Channel & Native Generative UI
 
 ### Added

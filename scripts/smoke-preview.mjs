@@ -41,8 +41,22 @@ const DEFAULT_SITE_ROUTES = [
   "/zh/system/accessibility",
   "/zh/system/platforms",
   "/zh/components",
+  "/zh/showcase",
+  "/zh/ai",
+  "/zh/skill",
+  "/zh/comparisons",
   "/zh/about",
 ];
+
+const SLUG_PATTERN = /^[a-z0-9-]+$/;
+
+const SCENE_ROUTE_MAP = {
+  primitives: "/zh/components",
+  landing: "/zh/",
+  workspace: "/zh/system",
+  "content-or-chat": "/zh/ai",
+  "auth-and-settings": "/zh/showcase",
+};
 
 const REMOVED_404_ROUTES = ["/zh/foundations", "/zh/showcases"];
 
@@ -96,12 +110,16 @@ function parseArgs(argv) {
     } else if (arg === "--slug") {
       const next = argv[++i];
       if (!next) throw new Error("--slug requires a value");
-      opts.slugs.push(
-        ...next
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      );
+      const parsedSlugs = next
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      for (const s of parsedSlugs) {
+        if (!SLUG_PATTERN.test(s)) {
+          throw new Error(`Invalid --slug "${s}" (expected lowercase alphanumeric/hyphen slug)`);
+        }
+      }
+      opts.slugs.push(...parsedSlugs);
     } else if (arg === "--base") {
       const next = argv[++i];
       if (!next) throw new Error("--base requires a git ref");
@@ -182,6 +200,9 @@ function detectChangedSlugs(baseRef) {
 }
 
 function resolvePackTarget(slug, requestedScenes) {
+  if (!SLUG_PATTERN.test(slug)) {
+    throw new Error(`Invalid system pack slug "${slug}"`);
+  }
   for (const kindDir of ["brands", "themes"]) {
     const manifestPath = join(SYSTEMS_ROOT, kindDir, slug, "pack.json");
     if (!existsSync(manifestPath)) continue;
@@ -243,7 +264,8 @@ async function startVitePreview(port, timeoutMs) {
     ],
     {
       cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
+      // Drain stdout via ignore so Vite preview output can never block on a full 64KB OS pipe buffer.
+      stdio: ["ignore", "ignore", "pipe"],
       env: process.env,
     }
   );
@@ -292,7 +314,8 @@ async function loadPlaywright() {
 }
 
 async function runSceneCheck(browser, origin, target, scene, mode, viewport, timeoutMs) {
-  const url = `${origin}/zh/${target.kindDir}/${target.slug}/preview/${scene}?embed=1&mode=${mode}`;
+  const mappedPath = SCENE_ROUTE_MAP[scene] ?? `/zh/system/${encodeURIComponent(scene)}`;
+  const url = `${origin}${mappedPath}?mode=${encodeURIComponent(mode)}`;
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
   });

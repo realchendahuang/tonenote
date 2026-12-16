@@ -3,7 +3,7 @@
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { sanitizeToneSafeHref, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { useToneLocale } from "../runtime";
 import { ToneDropdownMenu } from "./dropdown-menu";
@@ -40,10 +40,11 @@ function renderToneBreadcrumbItem(item: ToneBreadcrumbItem, isLast: boolean) {
       </span>
     );
   }
-  if (item.href) {
+  const safeHref = sanitizeToneSafeHref(item.href);
+  if (safeHref) {
     return (
       <a
-        href={item.href}
+        href={safeHref}
         onClick={item.onClick}
         className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] px-1 py-0.5 text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
       >
@@ -136,9 +137,13 @@ export const ToneBreadcrumb = React.forwardRef<HTMLElement, ToneBreadcrumbProps>
                 label: hidden.label,
                 icon: hidden.icon,
                 onSelect: () => {
-                  if (hidden.onClick) hidden.onClick();
-                  else if (hidden.href && typeof window !== "undefined") {
-                    window.location.assign(hidden.href);
+                  if (hidden.onClick) {
+                    hidden.onClick();
+                  } else {
+                    const safeHref = sanitizeToneSafeHref(hidden.href);
+                    if (safeHref && typeof window !== "undefined") {
+                      window.location.assign(safeHref);
+                    }
                   }
                 },
               }))}

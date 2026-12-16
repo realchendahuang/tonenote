@@ -308,8 +308,10 @@ ${darkColorLines.join("\n")}
 
     public enum Motion {
         public static let durInstant: Double = ${(model.motionMs.durInstant / 1000).toFixed(3)}
+        public static let durPressIn: Double = ${(model.motionMs.durPressIn / 1000).toFixed(3)}
         public static let durMicro: Double = ${(model.motionMs.durMicro / 1000).toFixed(3)}
         public static let durControl: Double = ${(model.motionMs.durControl / 1000).toFixed(3)}
+        public static let durPressOut: Double = ${(model.motionMs.durPressOut / 1000).toFixed(3)}
         public static let durSurface: Double = ${(model.motionMs.durSurface / 1000).toFixed(3)}
         public static let durSheet: Double = ${(model.motionMs.durSheet / 1000).toFixed(3)}
         public static let durSpring: Double = ${(model.motionMs.durSpring / 1000).toFixed(3)}
@@ -333,6 +335,7 @@ ${darkColorLines.join("\n")}
         public static let springTactile: Animation = .spring(response: ${model.motion.springs.tactile.swiftui.response}, dampingFraction: ${model.motion.springs.tactile.swiftui.dampingFraction})
         public static let springFluid: Animation = .spring(response: ${model.motion.springs.fluid.swiftui.response}, dampingFraction: ${model.motion.springs.fluid.swiftui.dampingFraction})
         public static let springGentle: Animation = .spring(response: ${model.motion.springs.gentle.swiftui.response}, dampingFraction: ${model.motion.springs.gentle.swiftui.dampingFraction})
+        public static let springPressRelease: Animation = .spring(response: ${model.motion.springs.pressRelease.swiftui.response}, dampingFraction: ${model.motion.springs.pressRelease.swiftui.dampingFraction})
     }
 
     /// Monochrome Architectural Studio Ground, Stage, Optical Grid & Apple-Calibrated Control Tokens.
@@ -364,6 +367,9 @@ ${darkColorLines.join("\n")}
         public static let saturateBar: Double = ${model.glassTiers.bar.saturate}
         public static let saturateFloating: Double = ${model.glassTiers.floating.saturate}
         public static let saturatePill: Double = ${model.glassTiers.pill.saturate}
+        public static let darkSaturateBar: Double = ${model.glassTiers.bar.darkSaturate}
+        public static let darkSaturateFloating: Double = ${model.glassTiers.floating.darkSaturate}
+        public static let darkSaturatePill: Double = ${model.glassTiers.pill.darkSaturate}
         public static let blurEdgeSm: CGFloat = ${model.blurEdge.sm}
         public static let blurEdgeMd: CGFloat = ${model.blurEdge.md}
         public static let blurEdgeLg: CGFloat = ${model.blurEdge.lg}
@@ -620,7 +626,7 @@ public enum ToneGlassClarity: String, CaseIterable, Sendable {
     public var saturation: Double {
         switch self {
         case .clear: return 1.79
-        case .regular: return 1.7
+        case .regular: return 1.65
         case .frosted: return 2.03
         case .tinted: return 1.76
         }

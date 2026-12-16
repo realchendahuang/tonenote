@@ -176,7 +176,7 @@
       border-color var(--tone-dur-micro, 110ms) var(--tone-ease-out, ease-out),
       color var(--tone-dur-micro, 110ms) var(--tone-ease-out, ease-out),
       box-shadow var(--tone-dur-micro, 110ms) var(--tone-ease-out, ease-out),
-      transform var(--tone-dur-press-out, 200ms)
+      transform var(--tone-dur-press-out, 230ms)
         var(--tone-ease-press-release, var(--tone-ease-out, ease-out));
   }
 
@@ -738,11 +738,15 @@
 /* ==========================================================================
  * 3. Self-Healing Typography Floor & Motion Safety (@layer tone.utilities)
  * Softly clamps sub-12px micro text and >=700 heavy weight utilities inside
- * `.tone-app` while allowing explicit component overrides or opt-out attrs.
+ * `.tone-app` in standalone CSS builds while allowing explicit opt-out attrs.
+ * Note: Under Tailwind CSS v4 (`@import "./tone.css" layer(components)`),
+ * Tailwind `@layer utilities` has higher priority than `components.tone.utilities`,
+ * so heavy-weight / sub-12px guardrails are additionally enforced by `tone.mjs audit`
+ * (`TONE-009`) and `@theme` gravity aliases.
  * ========================================================================== */
 @layer tone.utilities {
   .tone-app :where(small, figcaption, caption):not([data-tone-preserve-size]) {
-    font-size: max(1em, var(--tone-text-xs, 0.75rem));
+    font-size: var(--tone-text-xs, 0.75rem);
   }
 
   .tone-app :where(b, strong):not([data-tone-preserve-weight]) {

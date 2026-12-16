@@ -13,10 +13,13 @@ import {
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { tinykeys, type KeybindingsMap } from "tinykeys";
+import { resolveToneLocaleDirection, type ToneLocale } from "./format";
 import {
   isImeComposing,
   isToneMotionReduced,
   ToneLocaleContext,
+  ToneMessagesContext,
+  type ToneUiMessages,
   useIsomorphicLayoutEffect,
 } from "./runtime";
 
@@ -28,6 +31,7 @@ export {
   TONE_BREAKPOINTS,
   ToneGlassSurfaceProvider,
   ToneLocaleContext,
+  ToneMessagesContext,
   triggerToneHaptic,
   useIsomorphicLayoutEffect,
   useReducedMotion,
@@ -36,6 +40,7 @@ export {
   useToneIsMobile,
   useToneLocale,
   useToneMediaQuery,
+  useToneMessages,
   useToneMotionMode,
   useToneMotionTransition,
   useTonePillScrub,
@@ -45,25 +50,32 @@ export {
   type TonePillScrubOptions,
   type TonePillScrubResult,
   type ToneHapticKind,
+  type ToneUiMessages,
 } from "./runtime";
 
 /**
- * Provides default UI locale (`"zh"` or `"en"`) and optional Base UI writing direction
- * (`"ltr"` | `"rtl"`) to all Tone UI primitives.
+ * Provides default UI locale (any BCP-47 tag such as `"zh"`, `"en"`, `"ja"`, `"ar"`),
+ * optional custom UI microcopy overrides (`messages`), and Base UI writing direction
+ * (`"ltr"` | `"rtl"`, auto-derived from `locale` when omitted) to all Tone UI primitives.
  * Explicit component `locale` props always take precedence over this provider.
  */
 export function ToneLocaleProvider({
   locale = "zh",
-  dir = "ltr",
+  dir,
+  messages,
   children,
 }: {
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   dir?: "ltr" | "rtl";
+  messages?: Partial<ToneUiMessages>;
   children: React.ReactNode;
 }) {
+  const resolvedDir = dir ?? resolveToneLocaleDirection(locale);
   return (
-    <BaseDirectionProvider direction={dir}>
-      <ToneLocaleContext.Provider value={locale}>{children}</ToneLocaleContext.Provider>
+    <BaseDirectionProvider direction={resolvedDir}>
+      <ToneLocaleContext.Provider value={locale}>
+        <ToneMessagesContext.Provider value={messages}>{children}</ToneMessagesContext.Provider>
+      </ToneLocaleContext.Provider>
     </BaseDirectionProvider>
   );
 }
@@ -315,6 +327,10 @@ export function TonePortalProvider({
   );
 }
 
+const noopSubscribe = () => () => {};
+const getClientFalse = () => false;
+const getServerTrue = () => true;
+
 /**
  * Resolves Base UI portal container (`TonePortalProvider ?? closest('[data-tone-portal-root]') ?? closest('[data-tn-brand]') ?? document.body`)
  * and captures inherited Tone theme attributes/variables for scoped previews.
@@ -322,6 +338,7 @@ export function TonePortalProvider({
 export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null>) {
   const ctxContainer = React.useContext(TonePortalContext);
   const inlineCtx = React.useContext(TonePortalInlineContext);
+  const isServer = React.useSyncExternalStore(noopSubscribe, getClientFalse, getServerTrue);
   const probeRef = React.useRef<HTMLSpanElement | null>(null);
   const [resolved, setResolved] = React.useState<{
     container: HTMLElement | null;
@@ -363,7 +380,7 @@ export function useToneBasePortal(anchorRef?: React.RefObject<HTMLElement | null
     attrs: resolved.attrs,
     inlineVars: resolved.inlineVars,
     className: resolved.className,
-    isInline: typeof document === "undefined" || inlineCtx,
+    isInline: inlineCtx || isServer,
   };
 }
 
@@ -410,6 +427,8 @@ export function TonePortal({
   viewport?: boolean;
 }) {
   const ctxContainer = React.useContext(TonePortalContext);
+  const inlineCtx = React.useContext(TonePortalInlineContext);
+  const isInline = inlineCtx && !container;
   const probeRef = React.useRef<HTMLSpanElement | null>(null);
   const originProbeRef = React.useRef<HTMLSpanElement | null>(null);
   const [resolved, setResolved] = React.useState<{
@@ -421,6 +440,7 @@ export function TonePortal({
   }>({ target: null, attrs: {}, inlineVars: {}, scopeAttrs: {}, scopeClassName: "" });
 
   useIsomorphicLayoutEffect(() => {
+    if (isInline) return;
     const source = anchorRef?.current ?? probeRef.current;
     const sync = () => {
       const target = resolvePortalContainer(container, ctxContainer, source, viewport);
@@ -443,7 +463,7 @@ export function TonePortal({
     };
     sync();
     return subscribeToneThemeScope(source, sync);
-  }, [container, ctxContainer, anchorRef, viewport]);
+  }, [isInline, container, ctxContainer, anchorRef, viewport]);
 
   const hasScopeMirror =
     Object.keys(resolved.scopeAttrs).length > 0 || resolved.scopeClassName.length > 0;
@@ -452,10 +472,10 @@ export function TonePortal({
     <TonePortalOriginContext.Provider value={originProbeRef}>
       <div
         data-tone-portal-layer="true"
-        {...resolved.attrs}
+        {...(isInline ? {} : resolved.attrs)}
         style={{
           display: "contents",
-          ...(resolved.inlineVars as React.CSSProperties),
+          ...(isInline ? {} : (resolved.inlineVars as React.CSSProperties)),
         }}
       >
         <span
@@ -475,6 +495,10 @@ export function TonePortal({
       </div>
     </TonePortalOriginContext.Provider>
   );
+
+  if (isInline) {
+    return layerNode;
+  }
 
   return (
     <>
@@ -574,11 +598,30 @@ function removeOverlayStack(id: string) {
   }
 }
 
-function getStackPosition(id: string): { isTop: boolean; index: number } {
+function getStackPosition(
+  id: string,
+  modalBase: number,
+  popoverBase: number,
+  fallbackKind: "modal" | "floating"
+): { isTop: boolean; index: number; zIndex: number } {
   const idx = toneOverlayStack.findIndex((item) => item.id === id);
+  if (idx < 0) {
+    return {
+      isTop: false,
+      index: -1,
+      zIndex: fallbackKind === "floating" ? popoverBase : modalBase,
+    };
+  }
+  let z = 0;
+  for (let i = 0; i <= idx; i += 1) {
+    const entry = toneOverlayStack[i]!;
+    const floor = entry.kind === "floating" ? popoverBase : modalBase;
+    z = i === 0 ? floor : Math.max(floor, z + 2);
+  }
   return {
-    isTop: idx >= 0 && idx === toneOverlayStack.length - 1,
+    isTop: idx === toneOverlayStack.length - 1,
     index: idx,
+    zIndex: z,
   };
 }
 
@@ -655,29 +698,48 @@ export function useModalStack(
   const onEscapeRef = React.useRef(onEscape);
   onEscapeRef.current = onEscape;
 
-  const [, forceTick] = React.useState(0);
-
-  useIsomorphicLayoutEffect(() => {
-    const sub = () => forceTick((n) => n + 1);
-    toneStackListeners.add(sub);
-    return () => {
-      toneStackListeners.delete(sub);
-    };
-  }, []);
+  const fallbackBaseZ = kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE;
+  const [stackState, setStackState] = React.useState<{ isTop: boolean; zIndex: number }>({
+    isTop: false,
+    zIndex: fallbackBaseZ,
+  });
 
   const hasEscapeHandler = typeof onEscape === "function";
 
   useIsomorphicLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setStackState((prev) =>
+        !prev.isTop && prev.zIndex === fallbackBaseZ
+          ? prev
+          : { isTop: false, zIndex: fallbackBaseZ }
+      );
+      return;
+    }
+
+    const modalBase = resolveToneStackBaseZ("modal");
+    const popoverBase = resolveToneStackBaseZ("floating");
+    const syncSnapshot = () => {
+      const next = getStackPosition(id, modalBase, popoverBase, kind);
+      setStackState((prev) =>
+        prev.isTop === next.isTop && prev.zIndex === next.zIndex
+          ? prev
+          : { isTop: next.isTop, zIndex: next.zIndex }
+      );
+    };
+
+    toneStackListeners.add(syncSnapshot);
     pushOverlayStack({
       id,
       kind,
       onEscape: hasEscapeHandler ? () => onEscapeRef.current?.() : undefined,
     });
+    syncSnapshot();
+
     return () => {
+      toneStackListeners.delete(syncSnapshot);
       removeOverlayStack(id);
     };
-  }, [open, id, kind, hasEscapeHandler]);
+  }, [open, id, kind, hasEscapeHandler, fallbackBaseZ]);
 
   React.useEffect(() => {
     if (open) {
@@ -685,21 +747,11 @@ export function useModalStack(
     }
   }, [open, id, hasEscapeHandler]);
 
-  const pos = getStackPosition(id);
-  const fallbackBaseZ = kind === "floating" ? TONE_Z_POPOVER_BASE : TONE_Z_MODAL_BASE;
-  const [baseZ, setBaseZ] = React.useState<number>(fallbackBaseZ);
-
-  useIsomorphicLayoutEffect(() => {
-    if (!open) {
-      setBaseZ(fallbackBaseZ);
-      return;
-    }
-    setBaseZ(resolveToneStackBaseZ(kind));
-  }, [open, kind, fallbackBaseZ]);
-
-  const zIndex = pos.index >= 0 ? baseZ + pos.index * 2 : baseZ;
-
-  return { id, isTop: pos.isTop, zIndex };
+  return {
+    id,
+    isTop: open ? stackState.isTop : false,
+    zIndex: open ? stackState.zIndex : fallbackBaseZ,
+  };
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -738,6 +790,7 @@ interface BackgroundInertRecord {
   count: number;
   prevInert: boolean;
   prevAriaHidden: string | null;
+  changedAriaHidden: boolean;
 }
 
 const toneBackgroundInertMap = new WeakMap<Element, BackgroundInertRecord>();
@@ -760,6 +813,7 @@ function acquireBackgroundInert(panel: HTMLElement): () => void {
     if (INERT_SKIP_TAGS.has(child.tagName)) continue;
     if (
       child.getAttribute("data-tone-portal-layer") === "true" ||
+      child.getAttribute("data-tone-portal-scope") === "true" ||
       child.hasAttribute("data-base-ui-portal")
     ) {
       continue;
@@ -768,13 +822,18 @@ function acquireBackgroundInert(panel: HTMLElement): () => void {
     if (existing) {
       existing.count += 1;
     } else {
+      const prevAriaHidden = child.getAttribute("aria-hidden");
+      const changedAriaHidden = prevAriaHidden !== "true";
       toneBackgroundInertMap.set(child, {
         count: 1,
         prevInert: child.inert,
-        prevAriaHidden: child.getAttribute("aria-hidden"),
+        prevAriaHidden,
+        changedAriaHidden,
       });
       child.inert = true;
-      child.setAttribute("aria-hidden", "true");
+      if (changedAriaHidden) {
+        child.setAttribute("aria-hidden", "true");
+      }
     }
     locked.push(child);
   }
@@ -790,10 +849,12 @@ function acquireBackgroundInert(panel: HTMLElement): () => void {
       if (rec.count <= 0) {
         toneBackgroundInertMap.delete(el);
         el.inert = rec.prevInert;
-        if (rec.prevAriaHidden === null) {
-          el.removeAttribute("aria-hidden");
-        } else {
-          el.setAttribute("aria-hidden", rec.prevAriaHidden);
+        if (rec.changedAriaHidden) {
+          if (rec.prevAriaHidden === null) {
+            el.removeAttribute("aria-hidden");
+          } else {
+            el.setAttribute("aria-hidden", rec.prevAriaHidden);
+          }
         }
       }
     }
@@ -906,8 +967,10 @@ export function useDialogA11y(
       const target = e.target as HTMLElement | null;
       if (!panel || !target) return;
       if (panel.contains(target)) return;
-      // Permit focus inside nested portals (e.g. ToneSelect / TonePopover opened inside a Dialog)
-      if (target.closest('[data-tone-portal-layer="true"]')) return;
+      // Permit focus inside nested portals (e.g. ToneSelect / TonePopover / ToneToaster)
+      if (target.closest('[data-tone-portal-layer="true"], [data-tone-portal-scope="true"]')) {
+        return;
+      }
       const focusables = getFocusableElements(panel);
       if (focusables.length > 0) {
         focusables[0]?.focus({ preventScroll: true });
@@ -990,12 +1053,40 @@ function getOriginCalibration(
  * flip, shift clamping, scroll/resize `autoUpdate`, and fixed-origin calibration for
  * `contain: layout paint` preview frames.
  */
+export type ToneFloatingRef = React.RefCallback<HTMLDivElement> &
+  React.RefObject<HTMLDivElement | null>;
+
+function useReactiveFloatingRef(): {
+  floatingRef: ToneFloatingRef;
+  floatingEl: HTMLDivElement | null;
+} {
+  const elRef = React.useRef<HTMLDivElement | null>(null);
+  const [floatingEl, setFloatingEl] = React.useState<HTMLDivElement | null>(null);
+  const floatingRef = React.useMemo(() => {
+    const cb = ((node: HTMLDivElement | null) => {
+      elRef.current = node;
+      setFloatingEl((prev) => (prev === node ? prev : node));
+    }) as ToneFloatingRef;
+    Object.defineProperty(cb, "current", {
+      get: () => elRef.current,
+      set: (node: HTMLDivElement | null) => {
+        elRef.current = node;
+        setFloatingEl((prev) => (prev === node ? prev : node));
+      },
+      enumerable: true,
+      configurable: true,
+    });
+    return cb;
+  }, []);
+  return { floatingRef, floatingEl };
+}
+
 export function useFloatingPosition(
   triggerRef: React.RefObject<HTMLElement | null>,
   open: boolean,
   options?: ToneFloatingOptions
 ): {
-  floatingRef: React.RefObject<HTMLDivElement | null>;
+  floatingRef: ToneFloatingRef;
   style: React.CSSProperties;
   actualPlacement: "top" | "bottom" | "left" | "right";
   ready: boolean;
@@ -1007,7 +1098,7 @@ export function useFloatingPosition(
   const matchWidth = options?.matchWidth ?? false;
   const padding = options?.padding ?? 8;
 
-  const floatingRef = React.useRef<HTMLDivElement | null>(null);
+  const { floatingRef, floatingEl } = useReactiveFloatingRef();
   const originProbeRef = React.useContext(TonePortalOriginContext);
   const [pos, setPos] = React.useState<{
     left: number;
@@ -1070,7 +1161,7 @@ export function useFloatingPosition(
             }
       );
     });
-  }, [triggerRef, originProbeRef, placement, align, offset, matchWidth, padding]);
+  }, [triggerRef, floatingRef, originProbeRef, placement, align, offset, matchWidth, padding]);
 
   useIsomorphicLayoutEffect(() => {
     if (!open) {
@@ -1078,13 +1169,25 @@ export function useFloatingPosition(
       return;
     }
     const trigger = triggerRef.current;
-    const floating = floatingRef.current;
+    const floating = floatingEl ?? floatingRef.current;
     if (!trigger || !floating) {
-      const rafId = window.requestAnimationFrame(update);
-      return () => window.cancelAnimationFrame(rafId);
+      let cleanupAutoUpdate: (() => void) | null = null;
+      const rafId = window.requestAnimationFrame(() => {
+        const nextTrigger = triggerRef.current;
+        const nextFloating = floatingRef.current;
+        if (nextTrigger && nextFloating) {
+          cleanupAutoUpdate = autoUpdate(nextTrigger, nextFloating, update);
+        } else {
+          update();
+        }
+      });
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        cleanupAutoUpdate?.();
+      };
     }
     return autoUpdate(trigger, floating, update);
-  }, [open, update, triggerRef]);
+  }, [open, update, triggerRef, floatingEl, floatingRef]);
 
   const style: React.CSSProperties = {
     position: "fixed",
@@ -1118,7 +1221,7 @@ export function useToneVirtualFloating(
   open: boolean,
   options?: ToneFloatingOptions
 ): {
-  floatingRef: React.RefObject<HTMLDivElement | null>;
+  floatingRef: ToneFloatingRef;
   style: React.CSSProperties;
   actualPlacement: "top" | "bottom" | "left" | "right";
   ready: boolean;
@@ -1129,7 +1232,7 @@ export function useToneVirtualFloating(
   const offset = options?.offset ?? 6;
   const padding = options?.padding ?? 8;
 
-  const floatingRef = React.useRef<HTMLDivElement | null>(null);
+  const { floatingRef, floatingEl } = useReactiveFloatingRef();
   const originProbeRef = React.useContext(TonePortalOriginContext);
   const [pos, setPos] = React.useState<{
     left: number;
@@ -1166,20 +1269,31 @@ export function useToneVirtualFloating(
           : { left: nextLeft, top: nextTop, actualPlacement: side, ready: true }
       );
     });
-  }, [virtualElement, originProbeRef, placement, align, offset, padding]);
+  }, [virtualElement, floatingRef, originProbeRef, placement, align, offset, padding]);
 
   useIsomorphicLayoutEffect(() => {
     if (!open || !virtualElement) {
       // Preserve last measured coordinates & visibility while closing so AnimatePresence exits never clip.
       return;
     }
-    const floating = floatingRef.current;
+    const floating = floatingEl ?? floatingRef.current;
     if (!floating) {
-      const rafId = window.requestAnimationFrame(update);
-      return () => window.cancelAnimationFrame(rafId);
+      let cleanupAutoUpdate: (() => void) | null = null;
+      const rafId = window.requestAnimationFrame(() => {
+        const nextFloating = floatingRef.current;
+        if (nextFloating) {
+          cleanupAutoUpdate = autoUpdate(virtualElement, nextFloating, update);
+        } else {
+          update();
+        }
+      });
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        cleanupAutoUpdate?.();
+      };
     }
     return autoUpdate(virtualElement, floating, update);
-  }, [open, virtualElement, update]);
+  }, [open, virtualElement, update, floatingEl, floatingRef]);
 
   return {
     floatingRef,

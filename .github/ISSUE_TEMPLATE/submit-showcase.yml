@@ -1,0 +1,116 @@
+name: 提交作品到 Tone UI 作品展 / Submit to Showcase
+description: 使用或借鉴 Tone UI 设计风格的优秀产品与网站均可投稿，通过后将上线展示并提供外链推广。
+title: "[Showcase] "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎把你的项目提交到 **Tone UI 作品展（`tonenote.chendahuang.com/zh/showcase`）**！
+
+        - **不限技术栈**：无论是否安装 Tone UI 组件包，只要借鉴了这套暖中性画布、克制排版与秩序感设计风格，都欢迎投稿。
+        - **免费曝光导流**：通过审核后将长期展示在官网作品展，所有外链自动附带 `?ref=tonenote`，优秀作品还会获得博客与社媒精选推荐。
+        - **也支持直接 PR**：开发者可直接编辑 `apps/web/src/data/showcase.ts` 提交 Pull Request。
+        - **无 GitHub 账号也可邮件投稿**：`realchendahuang@gmail.com`
+
+  - type: input
+    id: name
+    attributes:
+      label: 项目名称 / Project Name
+      placeholder: 例如：FlareMo 笔记 / Your Product
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: 在线访问地址 / Live URL
+      placeholder: https://example.com
+    validations:
+      required: true
+
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub 仓库地址（可选）/ GitHub Repository (Optional)
+      placeholder: https://github.com/your-name/your-project
+    validations:
+      required: false
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 作品分类 / Category
+      options:
+        - 产品应用 / Product
+        - AI 应用 / AI App
+        - 效率工具 / Tool
+        - 个人主页 / Portfolio
+        - 博客与出版 / Editorial
+        - 开源项目 / Open Source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: adoption
+    attributes:
+      label: 风格采用方式 / Adoption
+      options:
+        - 借鉴 Tone 设计风格 / Tone-Inspired
+        - 直接使用 Tone UI 组件或 Skill / Built with Tone UI
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 一句话介绍 / One-line Summary
+      description: 简明说明你的项目是什么、解决了什么问题（支持中英文）。
+      placeholder: 一句话介绍你的项目亮点…
+    validations:
+      required: true
+
+  - type: textarea
+    id: design_note
+    attributes:
+      label: 设计亮点说明 / How it uses or draws from Tone style
+      description: 分享你在色彩、圆角、排版、深色模式或交互质感上的实践（可选）。
+      placeholder: 例如：采用暖灰中性画布、纯墨主按钮与明暗双模式层次…
+    validations:
+      required: false
+
+  - type: input
+    id: stack
+    attributes:
+      label: 技术栈 / Tech Stack
+      placeholder: 例如：React, Tailwind CSS / Nuxt, Vue 3 / SwiftUI / HTML
+    validations:
+      required: false
+
+  - type: input
+    id: author
+    attributes:
+      label: 作者署名与主页链接 / Maker Name & Link
+      description: 方便我们为你署名并导流到你的个人主页 / GitHub / X / 即刻。
+      placeholder: 例如：你的名字 (https://github.com/your-handle)
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 预览截图 / Preview Screenshot(s)
+      description: 请直接拖拽上传 1 张桌面端 16:10（推荐 1280×800 或 1600×1000）截图；如果支持深色模式，欢迎同时上传浅色与深色两张！
+      placeholder: 在此粘贴或拖入截图…
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: promo
+    attributes:
+      label: 互惠推广选项（可选）/ Optional Promotion Opt-in
+      options:
+        - label: 允许在 ToneNote 官网、chendahuang.com 博客及社媒渠道展示与推荐本项目
+          required: true
+        - label: 我已在或愿意在页脚放置克制的 "Styled with Tone UI" 徽章（非强制，优先置顶推荐）
+          required: false

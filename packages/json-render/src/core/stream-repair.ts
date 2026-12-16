@@ -189,6 +189,23 @@ export function createToneRepairStream(
     const trimmed = lineWithNewline.trim();
 
     if (fenceClosed) {
+      // Multi-spec mixed stream: if a new spec fence opens later in the same stream,
+      // flush the previously held closing fence + trailing markdown and track the latest block.
+      const nextFenceMatch = FENCE_OPEN_RE.exec(trimmed);
+      if (nextFenceMatch) {
+        const nextTag = (nextFenceMatch[1] ?? "").toLowerCase();
+        if (fenceTagSet.has(nextTag)) {
+          if (heldTail.length > 0) {
+            forwardText(controller, heldTail);
+            heldTail = "";
+          }
+          fenceClosed = false;
+          inSpecFence = true;
+          sawAnyFence = true;
+          forwardText(controller, lineWithNewline);
+          return;
+        }
+      }
       heldTail += lineWithNewline;
       return;
     }
@@ -308,17 +325,34 @@ export function createToneRepairStream(
           const jsonl = normalizeRepairOutputToJsonl(repairOutput);
           if (!jsonl) break;
 
-          const prefix = lastForwardedEndsWithNewline ? "" : "\n";
-          forwardText(controller, `${prefix}${jsonl}\n`);
-          repaired = true;
-
-          // Validate updated spec locally to track remaining diagnostics / multi-attempt loops
+          // Validate repair output locally BEFORE forwarding downstream so broken
+          // repair strings never corrupt the downstream parser stream.
           const verifyParser = createToneStreamParser({
             initialSpec: currentSpec,
             format: "jsonl",
           });
           verifyParser.push(jsonl);
           const nextSnap = verifyParser.end();
+          const validJsonl =
+            nextSnap.patches.length > 0
+              ? nextSnap.patches.map((p) => JSON.stringify(p)).join("\n")
+              : nextSnap.diagnostics.length === 0
+                ? jsonl
+                : "";
+          if (!validJsonl) {
+            diagnostics = collectValidationDiagnostics(
+              nextSnap.diagnostics,
+              nextSnap.spec,
+              true,
+              catalog
+            );
+            continue;
+          }
+
+          const prefix = lastForwardedEndsWithNewline ? "" : "\n";
+          forwardText(controller, `${prefix}${validJsonl}\n`);
+          repaired = true;
+
           currentSpec = nextSnap.spec;
           diagnostics = collectValidationDiagnostics(
             nextSnap.diagnostics,

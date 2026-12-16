@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import type { ToneLocale } from "../format";
+import { sanitizeToneSafeHref, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneBasePortal } from "../portal";
@@ -70,16 +70,15 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                 const hasPanel = Boolean((item.links && item.links.length > 0) || item.content);
                 const isHovered = hoveredId === item.id;
                 if (!hasPanel) {
+                  const safeItemHref = sanitizeToneSafeHref(item.href);
                   return (
                     <BaseNavigationMenu.Item key={item.id}>
                       <BaseNavigationMenu.Link
-                        href={item.href ?? "#"}
+                        href={safeItemHref ?? "#"}
                         onMouseEnter={() => setHoveredId(item.id)}
                         onClick={(e) => {
-                          if (item.onSelect) {
-                            if (!item.href || item.href === "#") e.preventDefault();
-                            item.onSelect();
-                          }
+                          if (!safeItemHref || safeItemHref === "#") e.preventDefault();
+                          item.onSelect?.();
                         }}
                         className="tone-pressable tone-focus relative inline-flex h-[var(--tone-control-h-sm)] items-center rounded-[var(--tone-radius-md)] px-3 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                       >
@@ -128,41 +127,42 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                               : "w-[min(280px,calc(100vw-32px))] grid-cols-1"
                           )}
                         >
-                          {item.links?.map((link) => (
-                            <li key={link.title}>
-                              <BaseNavigationMenu.Link
-                                href={link.href ?? "#"}
-                                onClick={(e) => {
-                                  if (link.onSelect) {
-                                    if (!link.href || link.href === "#") e.preventDefault();
-                                    link.onSelect();
-                                  }
-                                }}
-                                className="tone-focus flex items-start gap-2.5 rounded-[var(--tone-radius-md)] p-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
-                              >
-                                {link.icon && (
-                                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
-                                    {link.icon}
-                                  </span>
-                                )}
-                                <span className="min-w-0 flex-1 space-y-0.5">
-                                  <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
-                                    <span className="truncate">{link.title}</span>
-                                    {link.badge && (
-                                      <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
-                                        {link.badge}
+                          {item.links?.map((link) => {
+                            const safeLinkHref = sanitizeToneSafeHref(link.href);
+                            return (
+                              <li key={link.title}>
+                                <BaseNavigationMenu.Link
+                                  href={safeLinkHref ?? "#"}
+                                  onClick={(e) => {
+                                    if (!safeLinkHref || safeLinkHref === "#") e.preventDefault();
+                                    link.onSelect?.();
+                                  }}
+                                  className="tone-focus flex items-start gap-2.5 rounded-[var(--tone-radius-md)] p-2.5 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+                                >
+                                  {link.icon && (
+                                    <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+                                      {link.icon}
+                                    </span>
+                                  )}
+                                  <span className="min-w-0 flex-1 space-y-0.5">
+                                    <span className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+                                      <span className="truncate">{link.title}</span>
+                                      {link.badge && (
+                                        <span className="inline-flex items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+                                          {link.badge}
+                                        </span>
+                                      )}
+                                    </span>
+                                    {link.description && (
+                                      <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
+                                        {link.description}
                                       </span>
                                     )}
                                   </span>
-                                  {link.description && (
-                                    <span className="block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
-                                      {link.description}
-                                    </span>
-                                  )}
-                                </span>
-                              </BaseNavigationMenu.Link>
-                            </li>
-                          ))}
+                                </BaseNavigationMenu.Link>
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </BaseNavigationMenu.Content>
@@ -193,7 +193,7 @@ export const ToneNavigationMenu = React.forwardRef<HTMLDivElement, ToneNavigatio
                     data-tone-glass-host=""
                     data-tone-glass-surface="true"
                     style={{ fontFamily: "var(--tone-font-sans)" }}
-                    className="tone-glass-floating tone-popup-motion tone-nav-popup relative overflow-visible rounded-[var(--tone-radius-lg)] border text-[var(--tone-ink)] outline-none"
+                    className="tone-glass-floating tone-popup-motion tone-nav-popup relative overflow-visible rounded-[var(--tone-radius-lg)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]"
                   >
                     <ToneGlassSurfaceProvider tier="floating">
                       <BaseNavigationMenu.Viewport className="relative z-10 overflow-hidden rounded-[inherit]" />

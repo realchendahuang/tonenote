@@ -264,35 +264,26 @@
   z-index: var(--tone-z-sticky);
 }
 
-.tone-genui-tone--info {
-  background-color: var(--tone-info-soft);
-  border-color: var(--tone-info-border);
-  color: var(--tone-info-ink);
-}
-
-.tone-genui-tone--success {
-  background-color: var(--tone-success-soft);
-  border-color: var(--tone-success-border);
-  color: var(--tone-success-ink);
+/* Notices unify on calm warm-sand neutral paper (exception-only hue on destructive/warning) */
+.tone-genui-tone--info,
+.tone-genui-tone--success,
+.tone-genui-tone--ai {
+  background-color: var(--tone-bg-subtle);
+  border-color: var(--tone-border);
+  color: var(--tone-ink);
 }
 
 .tone-genui-tone--warning {
-  background-color: var(--tone-warning-soft);
-  border-color: var(--tone-warning-border);
+  background-color: var(--tone-bg-subtle);
+  border-color: var(--tone-border);
   color: var(--tone-warning-ink);
 }
 
 .tone-genui-tone--destructive,
 .tone-genui-tone--danger {
-  background-color: var(--tone-danger-soft);
+  background-color: var(--tone-bg-subtle);
   border-color: var(--tone-danger-border);
   color: var(--tone-danger-ink);
-}
-
-.tone-genui-tone--ai {
-  background-color: var(--tone-ai-soft);
-  border-color: var(--tone-ai-border);
-  color: var(--tone-ai-ink);
 }
 
 .tone-genui-notice-head {
@@ -335,40 +326,32 @@
   line-height: 1.4;
 }
 
-.tone-genui-badge--accent {
-  border-color: var(--tone-accent-border);
-  background-color: var(--tone-accent-soft);
-  color: var(--tone-accent-ink);
-}
-
-.tone-genui-badge--success {
-  border-color: var(--tone-success-border);
-  background-color: var(--tone-success-soft);
-  color: var(--tone-success-ink);
+/* Chromeless semantic badges (zero pastel fills; exception-only hue for warning/destructive) */
+.tone-genui-badge--accent,
+.tone-genui-badge--success,
+.tone-genui-badge--info,
+.tone-genui-badge--ai {
+  border-color: transparent;
+  background-color: transparent;
+  padding-left: 0;
+  padding-right: 0;
+  color: var(--tone-ink-secondary);
 }
 
 .tone-genui-badge--warning {
-  border-color: var(--tone-warning-border);
-  background-color: var(--tone-warning-soft);
+  border-color: transparent;
+  background-color: transparent;
+  padding-left: 0;
+  padding-right: 0;
   color: var(--tone-warning-ink);
 }
 
 .tone-genui-badge--destructive {
-  border-color: var(--tone-danger-border);
-  background-color: var(--tone-danger-soft);
+  border-color: transparent;
+  background-color: transparent;
+  padding-left: 0;
+  padding-right: 0;
   color: var(--tone-danger-ink);
-}
-
-.tone-genui-badge--info {
-  border-color: var(--tone-info-border);
-  background-color: var(--tone-info-soft);
-  color: var(--tone-info-ink);
-}
-
-.tone-genui-badge--ai {
-  border-color: var(--tone-ai-border);
-  background-color: var(--tone-ai-soft);
-  color: var(--tone-ai-ink);
 }
 
 .tone-genui-progress-head,
@@ -485,7 +468,7 @@
 .tone-genui-avatar--xs {
   width: 24px;
   height: 24px;
-  font-size: 10px;
+  font-size: var(--tone-text-xs);
 }
 
 .tone-genui-avatar--sm {
@@ -555,7 +538,7 @@
   align-items: center;
   text-align: center;
   padding: var(--tone-space-6) var(--tone-space-4);
-  border: 1px dashed var(--tone-border-strong);
+  border: 0;
   border-radius: var(--tone-radius-lg);
   background-color: var(--tone-bg-subtle);
 }
@@ -867,7 +850,7 @@
   display: block;
   margin-top: var(--tone-space-1);
   font-size: var(--tone-text-2xl);
-  font-weight: var(--tone-weight-bold);
+  font-weight: var(--tone-weight-semibold);
   color: var(--tone-ink);
   font-variant-numeric: tabular-nums;
 }

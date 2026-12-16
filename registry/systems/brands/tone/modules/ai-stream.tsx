@@ -8,7 +8,12 @@ import * as React from "react";
 import { Streamdown, type StreamdownProps } from "streamdown";
 import { ToneCitationChip } from "./ai";
 import { toneCn } from "./cn";
-import { formatToneNumber, triggerToneSound } from "./format";
+import {
+  formatToneNumber,
+  sanitizeToneSafeHref,
+  triggerToneSound,
+  type ToneLocale,
+} from "./format";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   resolveToneTransition,
@@ -20,39 +25,6 @@ import {
 import { triggerToneHaptic, useToneLocale, useToneMotionMode } from "./runtime";
 import { ToneBadge } from "./ui/badge";
 import { ToneButton } from "./ui/button";
-
-function sanitizeStreamSafeHref(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  let cleaned = "";
-  for (let i = 0; i < raw.length; i++) {
-    const code = raw.charCodeAt(i);
-    if (code >= 0x20 && code !== 0x7f) cleaned += raw[i];
-  }
-  cleaned = cleaned.trim();
-  if (!cleaned) return undefined;
-  if (
-    cleaned.startsWith("#") ||
-    cleaned.startsWith("?") ||
-    cleaned.startsWith("./") ||
-    cleaned.startsWith("../") ||
-    (cleaned.startsWith("/") && !cleaned.startsWith("//"))
-  ) {
-    return cleaned;
-  }
-  try {
-    const parsed = new URL(cleaned);
-    if (
-      parsed.protocol === "http:" ||
-      parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
-    ) {
-      return cleaned;
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
-}
 
 /* ==========================================================================
  * Tone UI v1.0 — AI Streaming Markdown & Inline Review Ecosystem Slice
@@ -83,7 +55,7 @@ export interface ToneStreamMarkdownProps extends Omit<StreamdownProps, "children
   citations?: ReadonlyArray<ToneStreamCitation>;
   /** Called when the user clicks an inline citation chip */
   onSelectCitation?: (source: ToneStreamCitation) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -423,7 +395,7 @@ export interface ToneInlineReviewProps {
   rationale?: React.ReactNode;
   /** Compact inline strip density */
   compact?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -581,7 +553,7 @@ export function ToneInlineReview({
 
           {(() => {
             if (!source) return null;
-            const safeSourceHref = sanitizeStreamSafeHref(source.href);
+            const safeSourceHref = sanitizeToneSafeHref(source.href);
             return safeSourceHref ? (
               <a
                 href={safeSourceHref}

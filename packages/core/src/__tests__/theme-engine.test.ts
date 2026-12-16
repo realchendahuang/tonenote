@@ -106,7 +106,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(sandTheme.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sandTheme.lightVars["--tone-bg-input"]).toBe("#ffffff");
     expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f2f2ef");
-    expect(sandTheme.lightVars["--tone-border-control"]).toBe("#8f8d86");
+    expect(sandTheme.lightVars["--tone-border-control"]).toBe("#8a8881");
     expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(247, 247, 245, 0.86)");
     expect(sandTheme.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sandTheme.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
@@ -114,13 +114,13 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(sandTheme.darkVars["--tone-bg-recessed"]).toBe("#131312");
     expect(sandTheme.darkVars["--tone-bg-sidebar"]).toBe("#141413");
     expect(sandTheme.darkVars["--tone-bg-elevated"]).toBe("#222220");
-    expect(sandTheme.darkVars["--tone-border-control"]).toBe("#696760");
+    expect(sandTheme.darkVars["--tone-border-control"]).toBe("#6e6c65");
     expect(sandTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(17, 17, 16, 0.82)");
     const slateTheme = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slateTheme.darkVars["--tone-bg-surface"]).toBe("#161c28");
     expect(slateTheme.darkVars["--tone-bg-popover"]).toBe("#1b2230");
     expect(slateTheme.darkVars["--tone-bg-input"]).toBe("#111620");
-    expect(slateTheme.darkVars["--tone-border-control"]).toBe("#606f85");
+    expect(slateTheme.darkVars["--tone-border-control"]).toBe("#627187");
     expect(slateTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(13, 17, 23, 0.82)");
     expect(deriveToneOklchTheme({ accent: "apple-red" }).semanticCollision).toBe("danger");
     expect(deriveToneOklchTheme({ accent: "apple-blue" }).lightVars["--tone-danger"]).toBe(

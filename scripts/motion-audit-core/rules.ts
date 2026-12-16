@@ -413,6 +413,14 @@ export function judgeMotionReport(raw: MotionAuditRawData): MotionAuditReport {
       "Large element scaled in from near-zero without origin travel; start around 0.95-0.97 with opacity.",
       scaleZeroItems
     );
+  } else if (raw.styles.scaleFromZero.length > 0) {
+    push(
+      "TONE-MOT-001",
+      "warn",
+      "keyframes-scale-from-zero",
+      "Stylesheet declares @keyframes scaling below 0.5x; ensure it is never applied to large content containers.",
+      raw.styles.scaleFromZero
+    );
   }
 
   // TONE-MOT-002 (error): non-uniform-scale (>= 1.35x aspect distortion on >= 80px content containers)
@@ -780,6 +788,16 @@ export function judgeMotionReport(raw: MotionAuditRawData): MotionAuditReport {
       "film-static",
       "Film recording captured zero visual change across frames.",
       staticFilms.map((f) => `${f.type} ${f.target || "viewport"}`)
+    );
+  }
+
+  if (raw.styles.unreadableSheets > 0) {
+    push(
+      "TONE-MOT-012",
+      "warn",
+      "unreadable-stylesheets",
+      `Skipped ${raw.styles.unreadableSheets} cross-origin/unreadable stylesheet(s) during CSS motion scan (CORS restricted).`,
+      [`${raw.styles.unreadableSheets} unreadable stylesheet(s)`]
     );
   }
 

@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { assertPathInsideDir, isDirectExecution } from "./_shared/fs.ts";
 import {
   buildWebSiteJsonLd,
   CANONICAL_PRODUCTION_ORIGIN,
@@ -41,14 +42,19 @@ interface PrerenderModule {
   renderStaticRoute: (pathname: string) => Promise<string>;
 }
 
-function replaceTagAttr(html: string, pattern: RegExp, replacement: string): string {
+export function replaceTagAttr(html: string, pattern: RegExp, replacement: string): string {
   if (!pattern.test(html)) {
     throw new Error(`Template missing expected meta pattern: ${pattern}`);
   }
-  return html.replace(pattern, replacement);
+  // Functional replacement prevents `$&`, `$$`, `$'`, `` $` `` in rendered HTML/JSON from being interpolated
+  return html.replace(pattern, () => replacement);
 }
 
-function injectPageMetaAndHtml(templateHtml: string, meta: PageMeta, appHtml: string): string {
+export function injectPageMetaAndHtml(
+  templateHtml: string,
+  meta: PageMeta,
+  appHtml: string
+): string {
   const safeTitle = escapeXml(meta.title);
   const safeDesc = escapeXml(meta.description);
   const safeCanonical = escapeXml(meta.canonicalUrl);
@@ -60,19 +66,25 @@ function injectPageMetaAndHtml(templateHtml: string, meta: PageMeta, appHtml: st
   const hreflangTags =
     meta.status === 200
       ? [
-          `    <link rel="alternate" hreflang="en" href="${escapeXml(meta.enAlternateUrl)}" />`,
-          `    <link rel="alternate" hreflang="zh-CN" href="${escapeXml(meta.zhAlternateUrl)}" />`,
-          `    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.enAlternateUrl)}" />`,
+          ...meta.alternates.map(
+            (alt) =>
+              `    <link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`
+          ),
+          `    <link rel="alternate" hreflang="x-default" href="${escapeXml(meta.defaultAlternateUrl)}" />`,
         ].join("\n")
       : "";
 
   const cjkStylesheetTag =
     meta.htmlLang === "zh-CN"
-      ? `    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" media="print" onload="this.media='all'" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk.css" /></noscript>`
+      ? `    <link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk.css" media="print" data-tone-async-stylesheet="true" />\n    <noscript><link rel="stylesheet" href="/fonts/tone-fonts-cjk.css" /></noscript>`
       : "";
 
   let html = templateHtml;
-  html = replaceTagAttr(html, /<html\s+lang="[^"]*"/, `<html lang="${meta.htmlLang}"`);
+  html = replaceTagAttr(
+    html,
+    /<html\s+lang="[^"]*"(?:\s+dir="[^"]*")?/,
+    `<html lang="${meta.htmlLang}" dir="${meta.dir}"`
+  );
   html = replaceTagAttr(html, /<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`);
   html = replaceTagAttr(
     html,
@@ -184,10 +196,13 @@ async function main() {
     const mod = (await import(pathToFileURL(entryJsPath).href)) as PrerenderModule;
 
     // 2. Seed manifest.json synchronously so every component page prerenders full AST Props tables
-    if (existsSync(PUBLIC_MANIFEST_PATH)) {
-      const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
-      mod.seedPrerenderManifest(manifestJson);
+    if (!existsSync(PUBLIC_MANIFEST_PATH)) {
+      throw new Error(
+        `Missing required manifest "${PUBLIC_MANIFEST_PATH}". Run "pnpm run build:registry" before prerendering.`
+      );
     }
+    const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
+    mod.seedPrerenderManifest(manifestJson);
 
     // 3. Prerender all static routes
     const routes = listAllStaticRoutes();
@@ -217,7 +232,7 @@ async function main() {
           CANONICAL_PRODUCTION_ORIGIN
         );
         const finalHtml = injectPageMetaAndHtml(templateHtml, meta, appHtml);
-        const outPath = join(CLIENT_DIST, entry.outputRelPath);
+        const outPath = assertPathInsideDir(CLIENT_DIST, entry.outputRelPath, "prerender output");
         mkdirSync(dirname(outPath), { recursive: true });
         writeFileSync(outPath, finalHtml, "utf-8");
       } catch (err) {
@@ -231,14 +246,16 @@ async function main() {
       console.error(
         `[prerender-static] ${renderFailures.length} route(s) threw during prerender:\n${renderFailures.slice(0, 10).join("\n\n")}`
       );
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
 
     if (skeletonFailures.length > 0) {
       console.error(
         `[prerender-static] ${skeletonFailures.length} route(s) leaked loading skeletons:\n${skeletonFailures.slice(0, 15).join("\n")}`
       );
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
 
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
@@ -251,4 +268,6 @@ async function main() {
   }
 }
 
-void main();
+if (isDirectExecution(import.meta.url)) {
+  void main();
+}

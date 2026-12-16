@@ -1,19 +1,10 @@
 import {
-  computed,
-  onScopeDispose,
-  shallowRef,
-  toValue,
-  watch,
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  type ShallowRef,
-} from "vue";
-import {
   createToneRendererRuntime,
   createToneStreamParser,
   findForbiddenPropViolation,
   isForbiddenObjectKey,
   isPlainObject,
+  validateToneSpecDocument,
   type ActionBinding,
   type ToneActionHandler,
   type ToneActionRisk,
@@ -32,7 +23,17 @@ import {
   type ToneStreamFormat,
   type ToneStreamSnapshot,
   type ToneValidationViolation,
-} from "../../../json-render/src/core/index.ts";
+} from "@tone-ui/json-render/core";
+import {
+  computed,
+  onScopeDispose,
+  shallowRef,
+  toValue,
+  watch,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type ShallowRef,
+} from "vue";
 
 export const TONE_VUE_BUILTIN_COMPONENTS: readonly string[] = [
   // Blueprint 58 standard components
@@ -143,13 +144,13 @@ export function createToneVueCatalog(options?: {
     }
   }
 
-  return {
+  const catalog: ToneCatalogLike = {
     name: "Tone Vue 3 GenUI Catalog",
-    version: "1.1.0",
+    version: "1.2.0",
     actions,
     hasComponent: (name) => allowed.has(name),
     hasAction: (name) => Object.hasOwn(actions, name),
-    getActionRisk: (name) => actions[name]?.risk,
+    getActionRisk: (name) => (Object.hasOwn(actions, name) ? actions[name]?.risk : undefined),
     validateProps: (componentType, props) => {
       if (!allowed.has(componentType)) {
         return {
@@ -196,8 +197,10 @@ export function createToneVueCatalog(options?: {
       }
       return { ok: true, data: params };
     },
-    validateSpec: (spec) => ({ ok: true, data: spec }),
+    validateSpec: (spec) => validateToneSpecDocument(spec, catalog),
   };
+
+  return catalog;
 }
 
 export interface UseToneSpecRuntimeOptions {

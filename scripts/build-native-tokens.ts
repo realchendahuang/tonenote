@@ -1,12 +1,15 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import StyleDictionary from "style-dictionary";
+import { parseColor } from "../packages/core/src/color.ts";
 import {
   extractCssVariablesByMode,
   resolveColorMixExpressions,
 } from "../packages/core/src/dtcg.ts";
 import { parsePxOrCalc } from "../packages/core/src/export-native/shared.ts";
+import { oklchToHex } from "../packages/core/src/theme-engine.ts";
 import { resolveCssVarValue } from "../packages/core/src/token-extractor.ts";
+import { isDirectExecution } from "./_shared/fs.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const TOKENS_CSS_PATH = resolve(ROOT, "registry/systems/brands/tone/tokens.css");
@@ -34,8 +37,40 @@ function inferTokenType(name: string, value: string): string {
   return "other";
 }
 
-function resolveTokenValue(
-  rawName: string,
+/**
+ * Converts CSS `oklch(L C H [/ A])` colors to sRGB `#rrggbb` or `rgba(r, g, b, a)`
+ * so Style Dictionary's `ios-swift` and `compose` color transforms never emit invalid color calls.
+ */
+export function normalizeStyleDictionaryColor(value: string): string {
+  const trimmed = value.trim();
+  const m =
+    /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?(?:\s*\/\s*([\d.]+)(%?))?\s*\)$/i.exec(
+      trimmed
+    );
+  if (!m) return trimmed;
+  const lRaw = Number.parseFloat(m[1]!);
+  const l = m[2] === "%" ? lRaw / 100 : lRaw;
+  const c = Number.parseFloat(m[3]!);
+  const h = Number.parseFloat(m[4]!);
+  if (!Number.isFinite(l) || !Number.isFinite(c) || !Number.isFinite(h)) {
+    return trimmed;
+  }
+  const hex = oklchToHex(l, c, h);
+  if (m[5] !== undefined) {
+    const aRaw = Number.parseFloat(m[5]);
+    const alpha = Math.max(0, Math.min(1, m[6] === "%" ? aRaw / 100 : aRaw));
+    if (Number.isFinite(alpha) && alpha < 0.999) {
+      const rgb = parseColor(hex);
+      if (rgb) {
+        return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Number(alpha.toFixed(4))})`;
+      }
+    }
+  }
+  return hex;
+}
+
+export function resolveTokenValue(
+  _rawName: string,
   rawValue: string,
   map: Map<string, string>
 ): string | null {
@@ -49,7 +84,29 @@ function resolveTokenValue(
       return `${px}px`;
     }
   }
-  return expanded;
+  return normalizeStyleDictionaryColor(expanded);
+}
+
+/**
+ * Computes every `--tone-*` token whose resolved value differs in dark mode —
+ * including alias tokens defined only in `:root` whose referenced `--tone-*` target changed in `.dark`.
+ */
+export function buildDarkDeltaMap(
+  lightMap: Map<string, string>,
+  darkMap: Map<string, string>
+): Map<string, string> {
+  const darkDeltaMap = new Map<string, string>();
+  for (const [cssVar, rawDark] of darkMap.entries()) {
+    if (!cssVar.startsWith("--tone-")) continue;
+    const rawName = cssVar.slice("--tone-".length);
+    const resolvedDark = resolveTokenValue(rawName, rawDark, darkMap);
+    const rawLight = lightMap.get(cssVar);
+    const resolvedLight = rawLight ? resolveTokenValue(rawName, rawLight, lightMap) : null;
+    if (resolvedDark && resolvedDark !== resolvedLight) {
+      darkDeltaMap.set(cssVar, resolvedDark);
+    }
+  }
+  return darkDeltaMap;
 }
 
 function buildTokenTree(entries: Map<string, string>, lookup: Map<string, string>): TokenGroupTree {
@@ -85,17 +142,7 @@ async function main() {
   }
 
   const lightTree = buildTokenTree(lightMap, lightMap);
-  const darkDeltaMap = new Map<string, string>();
-  for (const [cssVar, rawDark] of darkOverrides.entries()) {
-    if (!cssVar.startsWith("--tone-")) continue;
-    const rawName = cssVar.slice("--tone-".length);
-    const resolvedDark = resolveTokenValue(rawName, rawDark, darkMap);
-    const rawLight = lightMap.get(cssVar);
-    const resolvedLight = rawLight ? resolveTokenValue(rawName, rawLight, lightMap) : null;
-    if (resolvedDark && resolvedDark !== resolvedLight) {
-      darkDeltaMap.set(cssVar, resolvedDark);
-    }
-  }
+  const darkDeltaMap = buildDarkDeltaMap(lightMap, darkMap);
   const darkTree = buildTokenTree(darkDeltaMap, darkMap);
 
   mkdirSync(OUT_DIR, { recursive: true });
@@ -156,4 +203,6 @@ async function main() {
   );
 }
 
-await main();
+if (isDirectExecution(import.meta.url)) {
+  await main();
+}

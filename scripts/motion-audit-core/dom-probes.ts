@@ -554,10 +554,13 @@ export const OVERLAY_INFO_SCRIPT = String.raw`((triggerSel, phase) => {
   const r = ov.getBoundingClientRect();
   const tr = trigger ? trigger.getBoundingClientRect() : null;
   const s = getComputedStyle(ov);
+  const explicitNonModal = ov.getAttribute("aria-modal") === "false";
   const modal =
-    ov.matches(
+    !explicitNonModal &&
+    (ov.matches(
       "dialog:modal, [aria-modal=true], [role=dialog], [role=alertdialog], [data-slot=dialog-content], [data-slot=sheet-content], [data-slot=drawer-content], [class*=modal], [class*=Modal], [class*=drawer], [class*=Drawer], [class*=sheet], [class*=Sheet]"
-    ) || r.width * r.height > innerWidth * innerHeight * 0.25;
+    ) ||
+      r.width * r.height > innerWidth * innerHeight * 0.25);
   const gap = tr
     ? Math.max(
         0,

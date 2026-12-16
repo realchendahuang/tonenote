@@ -2526,7 +2526,7 @@ function createMiniProgramCatalog(definition) {
 
 const toneMiniProgramCatalog = createMiniProgramCatalog({
   name: "Tone UI MiniProgram GenUI Catalog",
-  version: "1.1.0",
+  version: "1.2.0",
   components: STANDARD_COMPONENTS,
   actions: STANDARD_ACTIONS,
 });

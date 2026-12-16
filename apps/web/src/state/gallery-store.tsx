@@ -2,6 +2,7 @@ import { ToneLocaleProvider } from "@registry/systems/brands/tone/modules/portal
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import {
   deriveToneOklchTheme,
+  getToneLocaleMeta,
   resolveToneFontPreset,
   TONE_FONT_PRESETS,
   TONE_SPECIMEN_LATIN_CSS_HREF,
@@ -10,10 +11,12 @@ import {
   type SystemSceneId,
   type ToneCanvasId,
   type ToneFontPresetId,
+  type ToneLocaleDescriptor,
   type ToneThemeConfig,
 } from "@tonenote/core";
 import * as React from "react";
 import { flushSync } from "react-dom";
+import { ensureSiteMessages, isChineseLocale, subscribeSiteMessages } from "@/lib/i18n";
 import {
   buildLocalizedHref,
   getLocalizedAiRoute,
@@ -25,6 +28,7 @@ export type SiteColorMode = "light" | "dark";
 const MODE_STORAGE_KEY = "tone-ui-color-mode";
 const LEGACY_MODE_STORAGE_KEY = "tonenote-color-mode";
 const THEME_STORAGE_KEY = "tone-ui-theme-config";
+const LOCALE_STORAGE_KEY = "tonenote-locale";
 
 export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   accent: "obsidian",
@@ -46,6 +50,9 @@ function ensureStylesheetLink(linkId: string, href: string) {
   if (existing) {
     if (existing.rel !== "stylesheet") {
       existing.rel = "stylesheet";
+    }
+    if (existing.media && existing.media !== "all") {
+      existing.media = "all";
     }
     return;
   }
@@ -306,6 +313,7 @@ function transitionModeCleanly(commit: () => void) {
 
 interface GalleryContextValue {
   locale: Locale;
+  localeMeta: ToneLocaleDescriptor;
   setLocale: (locale: Locale) => void;
   mode: SiteColorMode;
   setMode: (mode: SiteColorMode) => void;
@@ -314,33 +322,31 @@ interface GalleryContextValue {
   derivedTheme: DerivedToneTheme;
   isThemeCustomized: boolean;
   updateThemeConfig: (patch: Partial<ToneThemeConfig>) => void;
-  previewThemeConfig: (patch: Partial<ToneThemeConfig> | null) => void;
+  previewThemeConfig: (
+    patch: Partial<ToneThemeConfig> | null,
+    precomputed?: DerivedToneTheme
+  ) => void;
   resetThemeConfig: () => void;
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
-  deliverySystemSlug: string | null;
-  deliveryInitialScene: SystemSceneId | null;
   openDeliveryFor: (slug: string, sceneId?: SystemSceneId) => void;
-  closeDelivery: () => void;
-  galleryToolbarHost: HTMLElement | null;
-  setGalleryToolbarHost: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
 }
 
 const GalleryContext = React.createContext<GalleryContextValue | null>(null);
 
 export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const location = useRouterState({
-    select: (state) => ({
-      pathname: state.location.pathname,
-      searchStr: state.location.searchStr,
-    }),
+  const locale = useRouterState({
+    select: (state) => resolveLocaleFromLocation(state.location.pathname, state.location.searchStr),
   });
+  const localeMeta = React.useMemo<ToneLocaleDescriptor>(() => getToneLocaleMeta(locale), [locale]);
+  const [, setMessagesVersion] = React.useState(0);
 
-  const locale = React.useMemo<Locale>(
-    () => resolveLocaleFromLocation(location.pathname, location.searchStr),
-    [location.pathname, location.searchStr]
-  );
+  React.useEffect(() => {
+    const unsubscribe = subscribeSiteMessages(() => setMessagesVersion((v) => v + 1));
+    void ensureSiteMessages(locale);
+    return unsubscribe;
+  }, [locale]);
 
   const [mode, setModeState] = React.useState<SiteColorMode>(readInitialMode);
   const modeRef = React.useRef<SiteColorMode>(mode);
@@ -350,12 +356,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   );
   const [themeConfig, setThemeConfig] =
     React.useState<Required<ToneThemeConfig>>(readInitialThemeConfig);
-  const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(() => locale === "zh");
-  const [deliverySystemSlug, setDeliverySystemSlug] = React.useState<string | null>(null);
-  const [deliveryInitialScene, setDeliveryInitialScene] = React.useState<SystemSceneId | null>(
-    null
-  );
-  const [galleryToolbarHost, setGalleryToolbarHost] = React.useState<HTMLElement | null>(null);
+  const [cjkEnabled, setCjkEnabled] = React.useState<boolean>(() => isChineseLocale(locale));
 
   const derivedTheme = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
   const isThemeCustomized = React.useMemo(
@@ -371,14 +372,17 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   isThemeCustomizedRef.current = isThemeCustomized;
 
   React.useEffect(() => {
-    document.documentElement.lang = locale === "zh" ? "zh-CN" : "en";
-    setCjkEnabled(locale === "zh");
+    document.documentElement.lang = localeMeta.htmlLang;
+    document.documentElement.dir = localeMeta.dir;
+    const isSimplifiedChinese = localeMeta.scriptGroup === "cjk-sc";
+    setCjkEnabled(isSimplifiedChinese);
 
-    // Load only the active CJK font stylesheet on /zh/* (0 KB on English or System Native preset)
-    if (locale === "zh") {
+    // Load only the active Simplified Chinese CJK font stylesheet on /zh/*
+    // (0 KB on English, Japanese, or System Native preset; avoids Han unification drift on /ja/*).
+    if (isSimplifiedChinese) {
       ensureCjkFontStylesheet(themeConfig.font);
     }
-  }, [locale, themeConfig.font]);
+  }, [localeMeta.dir, localeMeta.htmlLang, localeMeta.scriptGroup, themeConfig.font]);
 
   useIsomorphicLayoutEffect(() => {
     modeRef.current = mode;
@@ -454,7 +458,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const previewThemeConfig = React.useCallback(
-    (patch: Partial<ToneThemeConfig> | null) => {
+    (patch: Partial<ToneThemeConfig> | null, precomputed?: DerivedToneTheme) => {
       if (!patch) {
         applyThemeToDocument(derivedTheme, modeRef.current, isThemeCustomized);
         return;
@@ -467,7 +471,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       if (patch.font && patch.font !== "system") {
         ensureCjkFontStylesheet(patch.font);
       }
-      const previewDerived = deriveToneOklchTheme(next);
+      const previewDerived = precomputed ?? deriveToneOklchTheme(next);
       const previewCustomized =
         next.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
         next.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas ||
@@ -514,10 +518,18 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const setLocale = React.useCallback(
     (nextLocale: Locale) => {
-      const targetHref = buildLocalizedHref(location.pathname, nextLocale, location.searchStr);
-      void router.navigate({ href: targetHref });
+      try {
+        window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+      } catch {
+        // Ignore storage write failures.
+      }
+      const { pathname, searchStr, hash } = router.state.location;
+      const targetHref = buildLocalizedHref(pathname, nextLocale, searchStr, hash);
+      void ensureSiteMessages(nextLocale).then(() => {
+        void router.navigate({ href: targetHref });
+      });
     },
-    [location.pathname, location.searchStr, router]
+    [router]
   );
 
   const openDeliveryFor = React.useCallback(
@@ -527,14 +539,10 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [locale, router]
   );
 
-  const closeDelivery = React.useCallback(() => {
-    setDeliverySystemSlug(null);
-    setDeliveryInitialScene(null);
-  }, []);
-
   const value = React.useMemo<GalleryContextValue>(
     () => ({
       locale,
+      localeMeta,
       setLocale,
       mode,
       setMode,
@@ -547,22 +555,14 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       resetThemeConfig,
       cjkEnabled,
       setCjkEnabled,
-      deliverySystemSlug,
-      deliveryInitialScene,
       openDeliveryFor,
-      closeDelivery,
-      galleryToolbarHost,
-      setGalleryToolbarHost,
     }),
     [
       cjkEnabled,
-      closeDelivery,
-      deliveryInitialScene,
-      deliverySystemSlug,
       derivedTheme,
-      galleryToolbarHost,
       isThemeCustomized,
       locale,
+      localeMeta,
       mode,
       openDeliveryFor,
       previewThemeConfig,
@@ -577,7 +577,9 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <GalleryContext.Provider value={value}>
-      <ToneLocaleProvider locale={locale}>{children}</ToneLocaleProvider>
+      <ToneLocaleProvider locale={locale} dir={localeMeta.dir}>
+        {children}
+      </ToneLocaleProvider>
     </GalleryContext.Provider>
   );
 }

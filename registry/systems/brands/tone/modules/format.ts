@@ -1,4 +1,165 @@
-export type ToneLocale = "zh" | "en";
+export interface ToneSafeHrefOptions {
+  /** Restrict downloads to `http:`, `https:`, `blob:`, or safe relative paths. */
+  forDownload?: boolean;
+}
+
+/**
+ * Validates and sanitizes an untrusted URL for safe link navigation or download:
+ * - Strips ASCII control characters (`0x00–0x1F`, `0x7F`) before protocol inspection
+ * - Blocks protocol-relative (`//evil.com`) and backslash-relative (`/\evil.com`) open redirects
+ * - Allows safe relative paths (`#`, `?`, `./`, `../`, `/...`) and whitelisted protocols only
+ */
+export function sanitizeToneSafeHref(
+  raw?: string | null,
+  options?: ToneSafeHrefOptions
+): string | undefined {
+  if (!raw) return undefined;
+  let cleaned = "";
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code >= 0x20 && code !== 0x7f) cleaned += raw[i];
+  }
+  cleaned = cleaned.trim();
+  if (!cleaned) return undefined;
+
+  if (
+    cleaned.startsWith("#") ||
+    cleaned.startsWith("?") ||
+    cleaned.startsWith("./") ||
+    cleaned.startsWith("../") ||
+    (cleaned.startsWith("/") && !cleaned.startsWith("//") && !cleaned.startsWith("/\\"))
+  ) {
+    return cleaned;
+  }
+
+  try {
+    const parsed = new URL(cleaned);
+    if (options?.forDownload) {
+      if (
+        parsed.protocol === "http:" ||
+        parsed.protocol === "https:" ||
+        parsed.protocol === "blob:"
+      ) {
+        return cleaned;
+      }
+      return undefined;
+    }
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "mailto:" ||
+      parsed.protocol === "tel:"
+    ) {
+      return cleaned;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Circular-reference & BigInt-safe JSON serializer for data grids, inspectors, and AI traces.
+ */
+export function safeToneJsonStringify(
+  value: unknown,
+  options?: { space?: number; maxChars?: number }
+): string {
+  const seen = new WeakSet();
+  const space = options?.space;
+  const maxChars = options?.maxChars;
+  try {
+    const result = JSON.stringify(
+      value,
+      (_key, val) => {
+        if (typeof val === "bigint") return `${val.toString()}n`;
+        if (typeof val === "object" && val !== null) {
+          if (seen.has(val)) return "[Circular]";
+          seen.add(val);
+        }
+        return val;
+      },
+      space
+    );
+    if (result === undefined) return "";
+    if (maxChars !== undefined && result.length > maxChars) {
+      return `${result.slice(0, maxChars)}\n… (truncated)`;
+    }
+    return result;
+  } catch {
+    return String(value);
+  }
+}
+
+export type ToneLocale = "zh" | "en" | "ja" | (string & {});
+
+const TONE_RTL_PREFIXES = new Set(["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi"]);
+
+export function resolveToneLocaleDirection(locale?: ToneLocale | null): "ltr" | "rtl" {
+  if (!locale) return "ltr";
+  const base = locale.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return TONE_RTL_PREFIXES.has(base) ? "rtl" : "ltr";
+}
+
+function resolveToneFormatIntlLocale(locale: ToneLocale): string {
+  const normalized = locale.trim().toLowerCase();
+  if (normalized === "zh" || normalized === "zh-cn" || normalized === "zh-hans") return "zh-CN";
+  if (normalized === "zh-tw" || normalized === "zh-hant" || normalized === "zh-hk") return "zh-TW";
+  if (normalized === "en") return "en-US";
+  if (normalized === "ja" || normalized === "jp") return "ja-JP";
+  if (normalized === "ko") return "ko-KR";
+  if (normalized === "fr") return "fr-FR";
+  if (normalized === "de") return "de-DE";
+  if (normalized === "es") return "es-ES";
+  if (normalized === "pt") return "pt-BR";
+  if (normalized === "ar") return "ar-SA";
+  return locale.trim() || "en-US";
+}
+
+function resolveToneCompactTiers(
+  locale: ToneLocale
+): ReadonlyArray<{ threshold: number; suffix: string }> {
+  const normalized = locale.trim().toLowerCase();
+  if (normalized === "zh" || normalized === "zh-cn" || normalized === "zh-hans") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "万" },
+      { threshold: 1e8, suffix: "亿" },
+      { threshold: 1e12, suffix: "万亿" },
+    ];
+  }
+  if (normalized === "zh-tw" || normalized === "zh-hant" || normalized === "zh-hk") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "萬" },
+      { threshold: 1e8, suffix: "億" },
+      { threshold: 1e12, suffix: "兆" },
+    ];
+  }
+  if (normalized === "ja" || normalized === "ja-jp" || normalized === "jp") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "万" },
+      { threshold: 1e8, suffix: "億" },
+      { threshold: 1e12, suffix: "兆" },
+    ];
+  }
+  if (normalized === "ko" || normalized === "ko-kr") {
+    return [
+      { threshold: 1, suffix: "" },
+      { threshold: 1e4, suffix: "만" },
+      { threshold: 1e8, suffix: "억" },
+      { threshold: 1e12, suffix: "조" },
+    ];
+  }
+  return [
+    { threshold: 1, suffix: "" },
+    { threshold: 1e3, suffix: "K" },
+    { threshold: 1e6, suffix: "M" },
+    { threshold: 1e9, suffix: "B" },
+    { threshold: 1e12, suffix: "T" },
+  ];
+}
 
 export interface ToneNumberFormatOptions {
   locale?: ToneLocale;
@@ -22,13 +183,21 @@ function resolveCurrencySymbol(intlLocale: string, currency: string): string {
 
   let symbol: string;
   try {
-    const part = new Intl.NumberFormat(intlLocale, {
-      style: "currency",
-      currency,
-      currencyDisplay: "narrowSymbol",
-    })
-      .formatToParts(0)
-      .find((p) => p.type === "currency");
+    let nf: Intl.NumberFormat;
+    try {
+      nf = new Intl.NumberFormat(intlLocale, {
+        style: "currency",
+        currency,
+        currencyDisplay: "narrowSymbol",
+      });
+    } catch {
+      nf = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+        currencyDisplay: "narrowSymbol",
+      });
+    }
+    const part = nf.formatToParts(0).find((p) => p.type === "currency");
     symbol = part?.value ?? currency;
   } catch {
     symbol = `${currency} `;
@@ -71,7 +240,12 @@ export function formatToneNumber(
     const key = `${intlLocale}|${opts.style ?? "decimal"}|${opts.currency ?? ""}|${opts.currencyDisplay ?? ""}|${opts.minimumFractionDigits ?? ""}|${opts.maximumFractionDigits ?? ""}`;
     const hit = nfCache.get(key);
     if (hit) return hit;
-    const fmt = new Intl.NumberFormat(intlLocale, opts);
+    let fmt: Intl.NumberFormat;
+    try {
+      fmt = new Intl.NumberFormat(intlLocale, opts);
+    } catch {
+      fmt = new Intl.NumberFormat("en-US", opts);
+    }
     if (nfCache.size >= 128) {
       const oldest = nfCache.keys().next().value;
       if (oldest !== undefined) nfCache.delete(oldest);
@@ -81,37 +255,29 @@ export function formatToneNumber(
   };
 
   const locale = options?.locale ?? "zh";
-  const intlLocale = locale === "zh" ? "zh-CN" : "en-US";
+  const intlLocale = resolveToneFormatIntlLocale(locale);
   const isNegative = value < 0;
   const abs = Math.abs(value);
   const minus = options?.asciiMinus ? "-" : "\u2212";
-  const decimals = options?.decimals;
+  const decimals =
+    options?.decimals !== undefined && Number.isFinite(options.decimals)
+      ? Math.max(0, Math.min(20, Math.trunc(options.decimals)))
+      : undefined;
   const signDisplay = options?.signDisplay ?? "auto";
 
   let formatted: string;
+  let isNonZero = false;
 
   if (options?.percent) {
     const pctOpts: Intl.NumberFormatOptions =
       decimals !== undefined
         ? { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }
         : { style: "percent", maximumFractionDigits: 2 };
-    formatted = getFormatter(intlLocale, pctOpts).format(abs);
+    const formatter = getFormatter(intlLocale, pctOpts);
+    formatted = formatter.format(abs);
+    isNonZero = formatted !== formatter.format(0);
   } else if (options?.compact) {
-    const tiers: ReadonlyArray<{ threshold: number; suffix: string }> =
-      locale === "zh"
-        ? [
-            { threshold: 1, suffix: "" },
-            { threshold: 1e4, suffix: "万" },
-            { threshold: 1e8, suffix: "亿" },
-            { threshold: 1e12, suffix: "万亿" },
-          ]
-        : [
-            { threshold: 1, suffix: "" },
-            { threshold: 1e3, suffix: "K" },
-            { threshold: 1e6, suffix: "M" },
-            { threshold: 1e9, suffix: "B" },
-            { threshold: 1e12, suffix: "T" },
-          ];
+    const tiers = resolveToneCompactTiers(locale);
 
     let tierIdx = 0;
     for (let i = tiers.length - 1; i > 0; i -= 1) {
@@ -144,7 +310,10 @@ export function formatToneNumber(
       decimals !== undefined
         ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
         : { maximumFractionDigits: maxFrac };
-    const body = `${getFormatter(intlLocale, numOpts).format(scaled)}${suffix}`;
+    const formatter = getFormatter(intlLocale, numOpts);
+    const numPart = formatter.format(scaled);
+    isNonZero = tierIdx > 0 || numPart !== formatter.format(0);
+    const body = `${numPart}${suffix}`;
     formatted = options.currency
       ? `${resolveCurrencySymbol(intlLocale, options.currency)}${body}`
       : body;
@@ -158,23 +327,29 @@ export function formatToneNumber(
           ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
           : {}),
       };
-      formatted = getFormatter(intlLocale, curOpts).format(abs);
+      const formatter = getFormatter(intlLocale, curOpts);
+      formatted = formatter.format(abs);
+      isNonZero = formatted !== formatter.format(0);
     } catch {
       const numOpts: Intl.NumberFormatOptions =
         decimals !== undefined
           ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
           : { maximumFractionDigits: 2 };
-      formatted = `${options.currency} ${getFormatter(intlLocale, numOpts).format(abs)}`;
+      const formatter = getFormatter(intlLocale, numOpts);
+      const numPart = formatter.format(abs);
+      isNonZero = numPart !== formatter.format(0);
+      formatted = `${options.currency} ${numPart}`;
     }
   } else {
     const numOpts: Intl.NumberFormatOptions =
       decimals !== undefined
         ? { minimumFractionDigits: decimals, maximumFractionDigits: decimals }
         : { maximumFractionDigits: 3 };
-    formatted = getFormatter(intlLocale, numOpts).format(abs);
+    const formatter = getFormatter(intlLocale, numOpts);
+    formatted = formatter.format(abs);
+    isNonZero = formatted !== formatter.format(0);
   }
 
-  const isNonZero = /[1-9]/.test(formatted);
   if (signDisplay === "never") return formatted;
   if (isNegative && isNonZero) return `${minus}${formatted}`;
   if (!isNegative && (signDisplay === "always" || (signDisplay === "exceptZero" && isNonZero))) {

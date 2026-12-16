@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from "node:crypto";
 import {
   access,
   chmod,
@@ -18,6 +19,8 @@ import { fileURLToPath } from "node:url";
 
 export const DEFAULT_ORIGIN = "https://tonenote.chendahuang.com";
 export const DEFAULT_FETCH_TIMEOUT_MS = 15_000;
+export const MAX_HTTP_RESPONSE_BYTES = 10 * 1024 * 1024;
+export const MAX_ARRAY_INDEX = 10_000;
 
 /**
  * @typedef {import("./cli.d.mts").PullFormat} PullFormat
@@ -133,6 +136,43 @@ export const GLOBAL_SKILL_HOST_ROOTS = [
   ".roo",
   ".config/opencode",
   ".opencode",
+];
+
+/**
+ * Single-source host detection table mirrored 1:1 with `packages/core/src/hosts.ts`
+ * so `init` and `init-agent` share identical project & global host probing rules.
+ * @type {ReadonlyArray<{ dest: InitAgentDestination; projectRelPaths: readonly string[]; homeRelPaths: readonly string[] }>}
+ */
+const HOST_DETECTION_SPECS = [
+  {
+    dest: "cursor",
+    projectRelPaths: [".cursor"],
+    homeRelPaths: [".cursor"],
+  },
+  {
+    dest: "claude",
+    projectRelPaths: [".claude", "CLAUDE.md"],
+    homeRelPaths: [".claude"],
+  },
+  {
+    dest: "windsurf",
+    projectRelPaths: [".windsurf", ".windsurfrules"],
+    homeRelPaths: [".codeium/windsurf", ".windsurf"],
+  },
+  {
+    dest: "agents",
+    projectRelPaths: ["AGENTS.md", ".agents", ".agent", ".codex", ".cline", ".roo", ".opencode"],
+    homeRelPaths: [
+      ".agents",
+      ".codex",
+      ".gemini/antigravity",
+      ".gemini/config",
+      ".cline",
+      ".roo",
+      ".config/opencode",
+      ".opencode",
+    ],
+  },
 ];
 
 /** @type {readonly AgentTarget[]} */
@@ -335,22 +375,69 @@ export async function detectHostFramework(cwd) {
 }
 
 /**
+ * @param {string} hostname
+ * @returns {boolean}
+ */
+function isLoopbackHostname(hostname) {
+  const lower = hostname.toLowerCase();
+  return lower === "localhost" || lower === "127.0.0.1" || lower === "::1" || lower === "[::1]";
+}
+
+/**
  * @param {string} rawOrigin
+ * @param {{ allowInsecureHttp?: boolean }} [opts]
  * @returns {string}
  */
-function normalizeOrigin(rawOrigin) {
+function normalizeOrigin(rawOrigin, opts = {}) {
   let parsed;
   try {
     parsed = new URL(rawOrigin);
   } catch {
-    throw new CliUsageError(`Invalid --origin URL: "${rawOrigin}". Expected an http(s) URL.`);
+    throw new CliUsageError(`Invalid --origin URL: "${rawOrigin}". Expected an https:// URL.`);
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new CliUsageError(
-      `Unsupported --origin protocol "${parsed.protocol}". Expected http: or https:.`
+      `Unsupported --origin protocol "${parsed.protocol}". Expected https: (or http: for localhost).`
+    );
+  }
+  if (
+    parsed.protocol === "http:" &&
+    !isLoopbackHostname(parsed.hostname) &&
+    !opts.allowInsecureHttp
+  ) {
+    throw new CliUsageError(
+      `Refusing insecure plain HTTP origin "${parsed.origin}". Use https:// or pass --allow-insecure-http explicitly.`
     );
   }
   return parsed.origin;
+}
+
+/**
+ * Resolves a lockfile-recorded origin safely, refusing untrusted third-party
+ * origins from cloned repositories unless explicitly authorized via `--origin`
+ * or `--trust-lock-origin`.
+ * @param {string | undefined} lockOrigin
+ * @param {ParsedCliOptions} options
+ * @returns {string}
+ */
+function resolveTrustedLockOrigin(lockOrigin, options) {
+  if (options.originExplicit) {
+    return normalizeOrigin(options.origin, { allowInsecureHttp: options.allowInsecureHttp });
+  }
+  const candidate = normalizeOrigin(lockOrigin || DEFAULT_ORIGIN, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
+  const parsed = new URL(candidate);
+  if (
+    candidate !== DEFAULT_ORIGIN &&
+    !isLoopbackHostname(parsed.hostname) &&
+    !options.trustLockOrigin
+  ) {
+    throw new CliUsageError(
+      `Refusing untrusted lockfile origin "${candidate}". Pass --trust-lock-origin or override with --origin <url>.`
+    );
+  }
+  return candidate;
 }
 
 /**
@@ -389,7 +476,7 @@ function validateCluster(cluster) {
 function validateFormat(format) {
   if (!VALID_FORMATS.has(format)) {
     throw new CliUsageError(
-      `Invalid --format "${format}". Expected one of: all, core, tailwind, shadcn, dtcg, figma, swiftui, compose, wxss, native.`
+      `Invalid --format "${format}". Expected one of: ${[...VALID_FORMATS].join(", ")}.`
     );
   }
 }
@@ -922,6 +1009,8 @@ const BOOLEAN_FLAGS = new Set([
   "--json",
   "--cjk",
   "--force",
+  "--allow-insecure-http",
+  "--trust-lock-origin",
   "--help",
   "-h",
   "--version",
@@ -967,6 +1056,8 @@ export function parseArgs(argv) {
     json: false,
     cjk: false,
     force: false,
+    allowInsecureHttp: false,
+    trustLockOrigin: false,
     help: false,
     version: false,
   };
@@ -1006,6 +1097,8 @@ export function parseArgs(argv) {
       else if (flag === "--json") options.json = true;
       else if (flag === "--cjk") options.cjk = true;
       else if (flag === "--force") options.force = true;
+      else if (flag === "--allow-insecure-http") options.allowInsecureHttp = true;
+      else if (flag === "--trust-lock-origin") options.trustLockOrigin = true;
       else if (flag === "--help" || flag === "-h") options.help = true;
       else if (flag === "--version" || flag === "-v") options.version = true;
       continue;
@@ -1164,6 +1257,42 @@ async function fetchOrThrow(fetchFn, url, label, timeoutMs = DEFAULT_FETCH_TIMEO
 }
 
 /**
+ * @param {Response} response
+ * @param {string} label
+ * @param {string} url
+ * @param {number} [maxBytes]
+ * @returns {Promise<string>}
+ */
+async function readResponseTextBounded(response, label, url, maxBytes = MAX_HTTP_RESPONSE_BYTES) {
+  const declaredLen = response.headers?.get?.("content-length");
+  if (declaredLen) {
+    const parsedLen = Number(declaredLen);
+    if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+      throw new CliRequestError(
+        `Response for ${label} (${url}) exceeds maximum allowed size (${maxBytes} bytes).`,
+        response.status
+      );
+    }
+  }
+  const text = await response.text();
+  if (Buffer.byteLength(text, "utf8") > maxBytes) {
+    throw new CliRequestError(
+      `Response for ${label} (${url}) exceeds maximum allowed size (${maxBytes} bytes).`,
+      response.status
+    );
+  }
+  return text;
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function sha256Hex(text) {
+  return createHash("sha256").update(text, "utf8").digest("hex");
+}
+
+/**
  * @param {typeof globalThis.fetch} fetchFn
  * @param {string} url
  * @param {string} label
@@ -1172,8 +1301,9 @@ async function fetchOrThrow(fetchFn, url, label, timeoutMs = DEFAULT_FETCH_TIMEO
  */
 async function fetchJson(fetchFn, url, label, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) {
   const response = await fetchOrThrow(fetchFn, url, label, timeoutMs);
+  const text = await readResponseTextBounded(response, label, url);
   try {
-    return await response.json();
+    return JSON.parse(text);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new CliRequestError(`Invalid JSON received from ${url}: ${detail}`, response.status);
@@ -1273,7 +1403,9 @@ async function handleList({ options, fetchFn, stdout, timeoutMs }) {
   }
   validateCluster(options.cluster);
 
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const url = buildSystemsQueryUrl(origin, {
     kind: options.kind,
     category: options.category,
@@ -1327,7 +1459,9 @@ async function handleSearch({ args, options, fetchFn, stdout, timeoutMs }) {
   }
   validateCluster(options.cluster);
 
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const url = buildSystemsQueryUrl(origin, {
     q: query,
     kind: options.kind,
@@ -1363,7 +1497,9 @@ async function handleInfo({ args, options, fetchFn, stdout, timeoutMs }) {
     throw new CliUsageError("Missing required <slug>. Usage: tonenote info <slug>");
   }
   const slug = validateSlug(args[0]);
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const url = `${origin}/packs/${slug}/pack.json`;
 
   /** @type {PackManifest} */
@@ -1480,7 +1616,9 @@ async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
     );
   }
 
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const detectedFramework =
     options.frameworkExplicit && options.framework && options.framework !== "auto"
       ? options.framework
@@ -1807,7 +1945,7 @@ async function writeFileAtomically(targetDir, relPath, content) {
   const baseName = path.basename(finalPath);
   await mkdir(parentDir, { recursive: true });
 
-  const rand = Math.random().toString(36).slice(2, 10);
+  const rand = randomBytes(8).toString("hex");
   const tempPath = path.join(parentDir, `.${baseName}.tmp-${process.pid}-${rand}`);
 
   try {
@@ -2298,7 +2436,9 @@ async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   validateFormat(format);
   const scenesSpec = parseScenesSpec(options.scenes, format, options.scenesExplicit);
 
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const displayDir = options.dir ?? path.join(".tonenote", slug);
   const targetDir = path.resolve(cwd, displayDir);
 
@@ -2410,40 +2550,35 @@ export function upsertMarkerBlock(existingContent, innerBlock, options = {}) {
 async function detectProjectAgentTargets(cwd) {
   /** @type {AgentTarget[]} */
   const detected = [];
-  if (await pathExists(path.join(cwd, ".cursor"))) {
-    detected.push("cursor");
-  }
-  if (
-    (await pathExists(path.join(cwd, "CLAUDE.md"))) ||
-    (await pathExists(path.join(cwd, ".claude")))
-  ) {
-    detected.push("claude");
-  }
-  if (
-    (await pathExists(path.join(cwd, ".agents"))) ||
-    (await pathExists(path.join(cwd, ".agent")))
-  ) {
-    detected.push("antigravity");
-  }
-  if (
-    (await pathExists(path.join(cwd, ".windsurfrules"))) ||
-    (await pathExists(path.join(cwd, ".windsurf")))
-  ) {
-    detected.push("windsurf");
-  }
-  if (
-    (await pathExists(path.join(cwd, "AGENTS.md"))) ||
-    (await pathExists(path.join(cwd, ".codex"))) ||
-    (await pathExists(path.join(cwd, ".cline"))) ||
-    (await pathExists(path.join(cwd, ".roo"))) ||
-    (await pathExists(path.join(cwd, ".opencode")))
-  ) {
-    detected.push("agents");
+  for (const spec of HOST_DETECTION_SPECS) {
+    if (spec.dest === "agents") {
+      if (
+        (await pathExists(path.join(cwd, ".agents"))) ||
+        (await pathExists(path.join(cwd, ".agent")))
+      ) {
+        detected.push("antigravity");
+      }
+      const genericAgentPaths = spec.projectRelPaths.filter(
+        (rel) => rel !== ".agents" && rel !== ".agent"
+      );
+      for (const rel of genericAgentPaths) {
+        if (await pathExists(path.join(cwd, rel))) {
+          detected.push("agents");
+          break;
+        }
+      }
+      continue;
+    }
+    for (const rel of spec.projectRelPaths) {
+      if (await pathExists(path.join(cwd, rel))) {
+        detected.push(spec.dest);
+        break;
+      }
+    }
   }
 
-  return detected.length > 0
-    ? detected
-    : /** @type {AgentTarget[]} */ ([...DEFAULT_AGENT_FALLBACK]);
+  const ordered = ALL_AGENT_TARGETS.filter((t) => detected.includes(t));
+  return ordered.length > 0 ? ordered : /** @type {AgentTarget[]} */ ([...DEFAULT_AGENT_FALLBACK]);
 }
 
 /**
@@ -2713,7 +2848,9 @@ async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutMs }) {
   const scenesSpec = parseScenesSpec(options.scenes, format, options.scenesExplicit);
   const agents = await resolveAgentTargets(cwd, options.agent, options.agentExplicit);
 
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const displayDir = options.dir ?? path.join(".tonenote", slug);
   const targetDir = path.resolve(cwd, displayDir);
 
@@ -2943,10 +3080,12 @@ async function handleStatus({ args, options, fetchFn, cwd, stdout, timeoutMs }) 
     return 0;
   }
 
-  const originOverride = options.originExplicit ? normalizeOrigin(options.origin) : null;
+  const originOverride = options.originExplicit
+    ? normalizeOrigin(options.origin, { allowInsecureHttp: options.allowInsecureHttp })
+    : null;
   const uniqueOrigins = [
     ...new Set(
-      targets.map((t) => originOverride ?? normalizeOrigin(t.lock.origin || DEFAULT_ORIGIN))
+      targets.map((t) => originOverride ?? resolveTrustedLockOrigin(t.lock.origin, options))
     ),
   ];
 
@@ -2978,7 +3117,7 @@ async function handleStatus({ args, options, fetchFn, cwd, stdout, timeoutMs }) 
 
   const packs = targets.map((entry) => {
     const slug = entry.lock.slug ?? "";
-    const origin = originOverride ?? normalizeOrigin(entry.lock.origin || DEFAULT_ORIGIN);
+    const origin = originOverride ?? resolveTrustedLockOrigin(entry.lock.origin, options);
     const live = liveByOrigin.get(origin) ?? { remoteHash: null, slugs: null };
     const localHash =
       typeof entry.lock.contentHash === "string" && entry.lock.contentHash.trim()
@@ -3072,9 +3211,7 @@ async function handleUpdate({ args, options, fetchFn, cwd, stdout, timeoutMs }) 
   const updated = [];
   for (const entry of targets) {
     const slug = validateSlug(entry.lock.slug ?? "");
-    const origin = options.originExplicit
-      ? normalizeOrigin(options.origin)
-      : normalizeOrigin(entry.lock.origin || DEFAULT_ORIGIN);
+    const origin = resolveTrustedLockOrigin(entry.lock.origin, options);
     const format = options.formatExplicit ? options.format : entry.lock.format || "all";
     validateFormat(format);
     const cjk = options.cjk ? true : Boolean(entry.lock.cjk);
@@ -3164,10 +3301,18 @@ const LIVE_SKILL_NAME = "tone-ui";
  * @returns {Promise<void>}
  */
 async function atomicWriteUtf8(filePath, content) {
-  await mkdir(path.dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.tmp-${process.pid}-${Date.now()}`;
-  await writeFile(tmpPath, content, "utf8");
-  await rename(tmpPath, filePath);
+  const parentDir = path.dirname(filePath);
+  const baseName = path.basename(filePath);
+  await mkdir(parentDir, { recursive: true });
+  const rand = randomBytes(8).toString("hex");
+  const tmpPath = path.join(parentDir, `.${baseName}.tmp-${process.pid}-${rand}`);
+  try {
+    await writeFile(tmpPath, content, "utf8");
+    await rename(tmpPath, filePath);
+  } catch (error) {
+    await rm(tmpPath, { force: true }).catch(() => {});
+    throw error;
+  }
 }
 
 /**
@@ -3260,6 +3405,8 @@ async function loadSkillCacheState(cacheDir) {
  *   key: string;
  *   timeoutMs: number;
  *   executable?: boolean;
+ *   expectedSha256?: string;
+ *   requireSha256?: boolean;
  * }} params
  * @returns {Promise<{ status: "updated" | "not-modified"; text: string; etag: string | null }>}
  */
@@ -3272,7 +3419,15 @@ async function syncSkillArtifact({
   key,
   timeoutMs,
   executable = false,
+  expectedSha256,
+  requireSha256 = false,
 }) {
+  if (requireSha256 && (!expectedSha256 || !/^[a-f0-9]{64}$/i.test(expectedSha256))) {
+    throw new CliRequestError(
+      `Refusing to install executable ${label} (${url}): missing valid 64-char SHA-256 checksum in /.well-known/skills/index.json.`
+    );
+  }
+  const normalizedExpected = expectedSha256 ? expectedSha256.toLowerCase() : null;
   const prev = state.entries[key] ?? {};
   const existing = await readUtf8IfExists(destPath);
   /** @type {Record<string, string>} */
@@ -3286,6 +3441,14 @@ async function syncSkillArtifact({
 
   const response = await fetchWithTimeout(fetchFn, url, label, headers, timeoutMs);
   if (response.status === 304 && existing !== null) {
+    if (normalizedExpected) {
+      const existingSha = sha256Hex(existing);
+      if (existingSha !== normalizedExpected) {
+        throw new CliRequestError(
+          `Integrity check failed for cached ${label} (${url}): expected SHA-256 ${normalizedExpected.slice(0, 12)}…, got ${existingSha.slice(0, 12)}….`
+        );
+      }
+    }
     state.entries[key] = {
       ...prev,
       url,
@@ -3299,7 +3462,16 @@ async function syncSkillArtifact({
       response.status
     );
   }
-  const text = await response.text();
+  const text = await readResponseTextBounded(response, label, url);
+  if (normalizedExpected) {
+    const actualSha = sha256Hex(text);
+    if (actualSha !== normalizedExpected) {
+      throw new CliRequestError(
+        `SHA-256 integrity mismatch for ${label} (${url}): expected ${normalizedExpected.slice(0, 12)}…, got ${actualSha.slice(0, 12)}…. Refusing to write artifact.`,
+        response.status
+      );
+    }
+  }
   const etag = response.headers.get("etag");
   await atomicWriteUtf8(destPath, text);
   if (executable) {
@@ -3383,7 +3555,9 @@ async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, std
     );
   }
 
-  const origin = normalizeOrigin(options.origin);
+  const origin = normalizeOrigin(options.origin, {
+    allowInsecureHttp: options.allowInsecureHttp,
+  });
   const resolvedHome = path.resolve(homeDir);
   const isCustomDir = Boolean(options.dir && !options.global);
   const skillDir = isCustomDir
@@ -3457,6 +3631,29 @@ async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, std
   const cachedManifestFile = path.join(resolvedCacheDir, "manifest.json");
 
   const previousHash = state.contentHash;
+  // Fetch /.well-known/skills/index.json first to enforce SHA-256 verification on executable scripts/tone.mjs
+  const skillIndexJson = await fetchJson(
+    fetchFn,
+    `${origin}/.well-known/skills/index.json`,
+    "skill discovery index",
+    timeoutMs
+  );
+  const toneSkillEntry = Array.isArray(skillIndexJson?.skills)
+    ? skillIndexJson.skills.find(
+        (/** @type {any} */ s) => s && typeof s === "object" && s.name === LIVE_SKILL_NAME
+      )
+    : null;
+  const skillChecksums =
+    toneSkillEntry && typeof toneSkillEntry.checksums === "object" && toneSkillEntry.checksums
+      ? /** @type {Record<string, unknown>} */ (toneSkillEntry.checksums)
+      : {};
+  const expectedScriptSha256 =
+    typeof skillChecksums["scripts/tone.mjs"] === "string"
+      ? skillChecksums["scripts/tone.mjs"]
+      : undefined;
+  const expectedSkillMdSha256 =
+    typeof skillChecksums["SKILL.md"] === "string" ? skillChecksums["SKILL.md"] : undefined;
+
   const [bootstrapSkill, bootstrapScript, packSkill, llmsRes, manifestRes] = await Promise.all([
     syncSkillArtifact({
       fetchFn,
@@ -3466,6 +3663,7 @@ async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, std
       state,
       key: "bootstrap-skill",
       timeoutMs,
+      expectedSha256: expectedSkillMdSha256,
     }),
     syncSkillArtifact({
       fetchFn,
@@ -3476,6 +3674,8 @@ async function handleSkill({ args, options, fetchFn, cwd, homeDir, cacheDir, std
       key: "bootstrap-script",
       timeoutMs,
       executable: true,
+      expectedSha256: expectedScriptSha256,
+      requireSha256: true,
     }),
     syncSkillArtifact({
       fetchFn,
@@ -3620,54 +3820,14 @@ async function detectAutoInitAgentDestinations(cwd, homeDir) {
   /** @type {Set<InitAgentDestination>} */
   const detected = new Set();
 
-  /** @type {Array<{ dest: InitAgentDestination; paths: string[] }>} */
-  const checks = [
-    {
-      dest: "cursor",
-      paths: [path.join(cwd, ".cursor"), path.join(homeDir, ".cursor")],
-    },
-    {
-      dest: "claude",
-      paths: [
-        path.join(cwd, ".claude"),
-        path.join(cwd, "CLAUDE.md"),
-        path.join(homeDir, ".claude"),
-      ],
-    },
-    {
-      dest: "windsurf",
-      paths: [
-        path.join(cwd, ".windsurf"),
-        path.join(cwd, ".windsurfrules"),
-        path.join(homeDir, ".codeium", "windsurf"),
-        path.join(homeDir, ".windsurf"),
-      ],
-    },
-    {
-      dest: "agents",
-      paths: [
-        path.join(cwd, "AGENTS.md"),
-        path.join(cwd, ".agents"),
-        path.join(cwd, ".codex"),
-        path.join(cwd, ".cline"),
-        path.join(cwd, ".roo"),
-        path.join(cwd, ".opencode"),
-        path.join(homeDir, ".agents"),
-        path.join(homeDir, ".codex"),
-        path.join(homeDir, ".gemini", "antigravity"),
-        path.join(homeDir, ".gemini", "config"),
-        path.join(homeDir, ".cline"),
-        path.join(homeDir, ".roo"),
-        path.join(homeDir, ".config", "opencode"),
-        path.join(homeDir, ".opencode"),
-      ],
-    },
-  ];
-
-  for (const item of checks) {
-    for (const candidate of item.paths) {
+  for (const spec of HOST_DETECTION_SPECS) {
+    const candidates = [
+      ...spec.projectRelPaths.map((rel) => path.join(cwd, rel)),
+      ...spec.homeRelPaths.map((rel) => path.join(homeDir, rel)),
+    ];
+    for (const candidate of candidates) {
       if (await pathExists(candidate)) {
-        detected.add(item.dest);
+        detected.add(spec.dest);
         break;
       }
     }
@@ -4097,7 +4257,7 @@ function createBuiltinGenUiCatalog() {
   }
   return {
     name: "Tone UI Built-in Offline Catalog",
-    version: "1.1.0",
+    version: "1.2.0",
     description: "Standard 58-component Tone GenUI built-in offline catalog.",
     components,
     actions: BUILTIN_GENUI_ACTIONS,
@@ -4119,39 +4279,10 @@ const FORBIDDEN_PROP_KEYS = new Set([
   "render",
   "asChild",
 ]);
-const EVENT_HANDLER_PROP_RE = /^on[A-Z]/;
-const LOWERCASE_EVENT_HANDLER_KEYS = new Set([
-  "onclick",
-  "ondblclick",
-  "onmousedown",
-  "onmouseup",
-  "onmouseover",
-  "onmouseout",
-  "onmousemove",
-  "onkeydown",
-  "onkeyup",
-  "onkeypress",
-  "onchange",
-  "oninput",
-  "onsubmit",
-  "onfocus",
-  "onblur",
-  "onload",
-  "onerror",
-  "onscroll",
-  "onresize",
-  "onwheel",
-  "ontouchstart",
-  "ontouchend",
-  "onpointerdown",
-  "onpointerup",
-  "oncontextmenu",
-  "ondrag",
-  "ondrop",
-]);
+const EVENT_HANDLER_PROP_RE = /^on[a-z]/i;
 const URL_PROP_KEYS = new Set(["href", "src", "action", "formAction", "to", "url"]);
 const ALLOWED_URL_SCHEME_RE = /^(?:https?|mailto|tel):/i;
-const SAFE_RELATIVE_URL_RE = /^(?:\/(?!\/)|#|\.\.?\/)/;
+const SAFE_RELATIVE_URL_RE = /^(?:\/(?![/\\])|#|\.\.?\/)/;
 const DANGEROUS_INLINE_SCHEME_RE =
   /^(?:javascript|vbscript):|^data:(?:text\/html|image\/svg\+xml|application\/)/i;
 const FORBIDDEN_REGEX_VALIDATION_KEYS = new Set(["pattern", "regex", "regexp"]);
@@ -4827,6 +4958,19 @@ export function compileGenUiPrompt(catalogInput, options = {}) {
   };
 }
 
+const STRICT_CLI_ARRAY_INDEX_RE = /^(?:0|[1-9]\d*)$/;
+
+/**
+ * @param {string} segment
+ * @returns {number}
+ */
+function parseStrictCliArrayIndex(segment) {
+  if (!STRICT_CLI_ARRAY_INDEX_RE.test(segment)) return -1;
+  const idx = Number(segment);
+  if (!Number.isSafeInteger(idx) || idx < 0 || idx > MAX_ARRAY_INDEX) return -1;
+  return idx;
+}
+
 /**
  * @param {string} pointer
  * @returns {string[]}
@@ -4840,6 +4984,9 @@ function parseSafeJsonPointer(pointer) {
     .slice(1)
     .split("/")
     .map((seg) => seg.replace(/~1/g, "/").replace(/~0/g, "~"));
+  if (segments.length > MAX_SPEC_DEPTH) {
+    throw new Error(`JSON Pointer "${pointer}" exceeds maximum depth limit (${MAX_SPEC_DEPTH}).`);
+  }
   for (const segment of segments) {
     if (FORBIDDEN_OBJECT_KEYS.has(segment)) {
       throw new Error(`Forbidden JSON Pointer segment "${segment}" in "${pointer}".`);
@@ -4990,7 +5137,7 @@ function scanPropsSecurity(value, basePath, issues, elementId, depth = 0) {
       });
       continue;
     }
-    if (EVENT_HANDLER_PROP_RE.test(key) || LOWERCASE_EVENT_HANDLER_KEYS.has(key.toLowerCase())) {
+    if (EVENT_HANDLER_PROP_RE.test(key)) {
       issues.push({
         code: "FORBIDDEN_PROP",
         severity: "error",
@@ -5256,14 +5403,17 @@ function patchAddAtSegments(current, segments, index, value) {
     if (!arr) {
       throw new Error(`Cannot append "-" to non-array container.`);
     }
+    if (arr.length >= MAX_ARRAY_INDEX) {
+      throw new Error(`Array length exceeds maximum limit (${MAX_ARRAY_INDEX}).`);
+    }
     arr.push(value);
     return arr;
   }
 
   if (Array.isArray(current)) {
     const nextArr = [...current];
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx > nextArr.length) {
+    const idx = parseStrictCliArrayIndex(segment);
+    if (idx < 0 || idx > nextArr.length || idx >= MAX_ARRAY_INDEX) {
       throw new Error(`Array index "${segment}" out of bounds for add.`);
     }
     if (isLast) {
@@ -5297,8 +5447,8 @@ function patchReplaceAtSegments(current, segments, index, value) {
   const isLast = index === segments.length - 1;
 
   if (Array.isArray(current)) {
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+    const idx = parseStrictCliArrayIndex(segment);
+    if (idx < 0 || idx >= current.length) {
       throw new Error(`Array index "${segment}" out of bounds for replace.`);
     }
     const nextArr = [...current];
@@ -5333,8 +5483,8 @@ function patchRemoveAtSegments(current, segments, index) {
   const isLast = index === segments.length - 1;
 
   if (Array.isArray(current)) {
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+    const idx = parseStrictCliArrayIndex(segment);
+    if (idx < 0 || idx >= current.length) {
       throw new Error(`Array index "${segment}" out of bounds for remove.`);
     }
     const nextArr = [...current];
@@ -6335,7 +6485,9 @@ async function handleGenUi({
   }
 
   if (subcommand === "prompt") {
-    const origin = normalizeOrigin(options.origin);
+    const origin = normalizeOrigin(options.origin, {
+      allowInsecureHttp: options.allowInsecureHttp,
+    });
     const loaded = await loadGenUiCatalog({
       catalogPath: options.catalog,
       cwd,
@@ -6400,7 +6552,9 @@ async function handleGenUi({
       );
     }
 
-    const origin = normalizeOrigin(options.origin);
+    const origin = normalizeOrigin(options.origin, {
+      allowInsecureHttp: options.allowInsecureHttp,
+    });
     const loaded = await loadGenUiCatalog({
       catalogPath: options.catalog,
       cwd,

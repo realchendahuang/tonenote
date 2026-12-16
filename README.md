@@ -48,12 +48,12 @@
 <br />
 
 <a href="https://tonenote.chendahuang.com/en">
-  <img src="./docs/assets/demo-walkthrough.webp" alt="Tone UI 18-Scene Interactive Walkthrough" width="100%" />
+  <img src="./docs/assets/demo-walkthrough.webp" alt="Tone UI 23-Scene Interactive Walkthrough" width="100%" />
 </a>
 
 <p>
   <sub>
-    18-scene interactive exhibition — Apple G² squircles, OKLCH contrast, bilingual typography, overlay glass, tactile controls, SVG charts & AI Agent Studio ·
+    23-scene interactive exhibition — Apple G² squircles, OKLCH contrast, bilingual typography, overlay glass, tactile controls, SVG charts & AI Agent Studio ·
     <a href="https://tonenote.chendahuang.com/en">Explore live ↗</a> ·
     <a href="./docs/assets/demo-walkthrough.mp4">Full 1080p MP4 (2.3 MB)</a>
   </sub>
@@ -63,7 +63,7 @@
 
 ---
 
-**Tone UI (`TN-BRAND-111`, v1.1)** is a 100% MIT open-source, **pure-static** Brand House design system compiled from one TypeScript schema (`packages/tokens/src/schema/`). It stops AI-generated UI from drifting into default Tailwind slop — delivering consistent, calm product interfaces for both human teams and coding agents across Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, and DeepSeek Harness.
+**Tone UI (`TN-BRAND-111`, v1.2)** is a 100% MIT open-source, **pure-static** Brand House design system compiled from one TypeScript schema (`packages/tokens/src/schema/`). It stops AI-generated UI from drifting into default Tailwind slop — delivering consistent, calm product interfaces for both human teams and coding agents across Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, and DeepSeek Harness.
 
 ---
 
@@ -71,11 +71,11 @@
 
 | Workflow | What you get | Primary Entry |
 | :--- | :--- | :--- |
-| **AI Agent UI design & full-repo alignment** | Progressive `L0`–`L3` context cards, 5-path task routing, 3-file blind critic isolation, deterministic Tailwind→Tone codemod, offline 24-rule audit, zero-Playwright CDP `verify [--motion]`, and offline `compare` | `npx skills add https://tonenote.chendahuang.com` |
-| **React 19 + Tailwind CSS v4 apps** | **220 shadcn v3 registry items** (**110** atomic L1 primitives, **14** L2–L4 slices, **10** L4 production blocks) on `@base-ui/react` + `motion/react` (zero Radix UI) | `pnpm dlx shadcn@latest add .../r/tone/base.json` |
-| **Vue 3 / Nuxt, Vanilla HTML & Svelte 5** | **37 official Vue 3 SFCs** + OKLCH composables, zero-build `tone.min.css` / `tone-vanilla.js` / `tone-sdk.js`, and `Tone DOM Contract v1` | `npx shadcn-vue@latest add .../r/tone-vue/base.json` |
-| **Constrained Generative UI (`@tone-ui/json-render`)** | **58 allowlisted components**, compact TS-signature prompt compiler, streaming self-healing repair, HITL approval, W3C WebMCP, Google A2UI 1.0, AG-UI, OpenUI, and IM/Email card compilers | `pnpm dlx shadcn@latest add .../r/tone/json-render.json` |
-| **iOS, Android & WeChat Mini Program** | Single-schema SwiftUI (`ToneTokens.swift`), Jetpack Compose (`ToneTheme.kt`), WeChat WXSS (`tone.wxss`), and native GenUI packages (`packages/native-*`) | `/r/tone/native/{ToneTokens.swift,ToneTheme.kt,tone.wxss}` |
+| **AI Agent UI design & full-repo alignment** | Progressive `L0`–`L3` context cards, 5-path task routing, 3-file blind critic isolation, deterministic Tailwind→Tone codemod, **52-rule** 3-layer gate (`24` static + `16` visual + `12` motion), zero-Playwright CDP `verify [--motion]`, `spring`, and offline `compare` | `npx skills add realchendahuang/tonenote` |
+| **React 19 + Tailwind CSS v4 apps** | **221 shadcn v3 registry items** (**110** atomic L1 primitives, **14** L2–L4 slices, **10** L4 production blocks + Next.js Satori OG `/r/tone/og-image.json`) on `@base-ui/react` + `motion/react` (zero Radix UI) | `pnpm dlx shadcn@latest add .../r/tone/base.json` |
+| **Vue 3 / Nuxt, Vanilla/HTMX, SolidJS & Docs** | **37 official Vue 3 SFCs** + OKLCH composables + Vue GenUI + Nuxt Takumi OG (`/r/tone-vue/og-image.json`), `tone.min.css` / `tone-vanilla.js` (`autoInit()`) / `tone-sdk.js` (`@tone-ui/sdk/solid`), VitePress/Starlight/Fumadocs CSS bridges, and `Tone DOM Contract v1` | `npx shadcn-vue@latest add .../r/tone-vue/base.json` |
+| **Constrained Generative UI (`@tone-ui/json-render`)** | **58 allowlisted components**, compact TS-signature prompt compiler, streaming self-healing (`lastValidChildren` + `dirtyPaths`), HITL approval, W3C WebMCP, Google A2UI 1.0, AG-UI, OpenUI ([example](./examples/openui-tone-ui/README.md)), and 8 IM/Email card compilers ([guide](https://tonenote.chendahuang.com/r/tone/guides/genui.md)) | `pnpm dlx shadcn@latest add .../r/tone/json-render-core.json` *(or `json-render-openui.json`)* |
+| **iOS, Android, Flutter, RN, HarmonyOS & Mini Program** | Single-schema SwiftUI (`ToneTokens.swift`), Jetpack Compose (`ToneTheme.kt`), Flutter (`ToneTokens.dart`), React Native (`ToneTokens.rn.ts`), HarmonyOS ArkUI (`ToneTokens.ets`), WeChat WXSS (`tone.wxss`), and native GenUI packages (`packages/native-*`) | `/r/tone/native/{ToneTokens.swift,ToneTheme.kt,ToneTokens.dart,ToneTokens.rn.ts,ToneTokens.ets,tone.wxss}` |
 
 ---
 
@@ -90,17 +90,22 @@
 #### 1. Install the live-sync Agent Skill (cross-platform: macOS / Linux / Windows)
 
 ```bash
-npx skills add https://tonenote.chendahuang.com
+npx skills add realchendahuang/tonenote
 ```
 
 Or paste this directly into an agent that installs skills:
 
 ```text
-Install the Tone UI skill for me by running: npx skills add https://tonenote.chendahuang.com
+Install the Tone UI skill for me by running: npx skills add realchendahuang/tonenote
 ```
 
 <details>
-<summary>Alternative installers (POSIX curl, @tonenote/cli, multi-host rule sync, or manual)</summary>
+<summary>Alternative installers (origin URL, POSIX curl, @tonenote/cli, multi-host rule sync, or manual)</summary>
+
+- **Direct origin URL (`/.well-known/skills/index.json`)**:
+  ```bash
+  npx skills add https://tonenote.chendahuang.com
+  ```
 
 - **POSIX one-liner** (auto-links detected Claude Code / Cursor / Codex / Antigravity / Windsurf / Cline / Roo / OpenCode roots):
   ```bash
@@ -155,6 +160,9 @@ node ~/.agents/skills/tone-ui/scripts/tone.mjs verify http://localhost:3000 --re
 # Offline single-file comparator (Before/After, Light/Dark, or 6 official OKLCH presets)
 node ~/.agents/skills/tone-ui/scripts/tone.mjs compare .tone/verify
 node ~/.agents/skills/tone-ui/scripts/tone.mjs compare index.html --themes obsidian,terracotta,cobalt
+
+# Single-source cross-platform spring physics (CSS linear(), Motion React, SwiftUI, Jetpack Compose)
+node ~/.agents/skills/tone-ui/scripts/tone.mjs spring snappy
 ```
 
 ### Track B · React 19 + Tailwind CSS v4 (`shadcn` v3 Registry)
@@ -184,19 +192,27 @@ Register the `@tone` namespace in `components.json` to install via `@tone/<name>
 <summary>Fonts, OKLCH presets, L2–L4 slices, Vue 3, Vanilla HTML & Native bridges</summary>
 
 ```bash
-# Optional React L0 fonts, static OKLCH accent preset, SDK, 58-component GenUI, and L4 blocks
+# Optional React L0 fonts, static OKLCH accent preset, SDK, modular GenUI slices, and L4 blocks
 pnpm dlx shadcn@latest add \
   https://tonenote.chendahuang.com/r/tone/fonts.json \
   https://tonenote.chendahuang.com/r/tone/themes/terracotta.json \
   https://tonenote.chendahuang.com/r/tone/sdk.json \
-  https://tonenote.chendahuang.com/r/tone/json-render.json \
+  https://tonenote.chendahuang.com/r/tone/json-render-core.json \
   https://tonenote.chendahuang.com/r/tone/blocks.json
 
-# Vue 3 / Nuxt Core Tier (shadcn-vue: base + OKLCH composables + SDK adapter + 37 SFCs)
+# Modular GenUI slices (writes to @/lib/tone-json-render/*; full bundle: /r/tone/json-render.json)
+pnpm dlx shadcn@latest add \
+  https://tonenote.chendahuang.com/r/tone/json-render-openui.json \
+  https://tonenote.chendahuang.com/r/tone/json-render-protocols.json \
+  https://tonenote.chendahuang.com/r/tone/json-render-channels.json \
+  https://tonenote.chendahuang.com/r/tone/json-render-devtools.json
+
+# Vue 3 / Nuxt Core Tier (shadcn-vue: base + Tailwind v4 bridge + OKLCH composables + SDK + GenUI + Takumi OG + 37 SFCs)
 npx shadcn-vue@latest add \
   https://tonenote.chendahuang.com/r/tone-vue/base.json \
   https://tonenote.chendahuang.com/r/tone-vue/composables.json \
   https://tonenote.chendahuang.com/r/tone-vue/sdk.json \
+  https://tonenote.chendahuang.com/r/tone-vue/og-image.json \
   https://tonenote.chendahuang.com/r/tone-vue/button.json
 
 # Native Token Bridges (SwiftUI / Jetpack Compose / WeChat Mini Program)
@@ -205,7 +221,7 @@ curl -fsSL https://tonenote.chendahuang.com/r/tone/native/ToneTheme.kt -o ToneTh
 curl -fsSL https://tonenote.chendahuang.com/r/tone/native/tone.wxss -o tone.wxss
 ```
 
-For zero-build Vanilla HTML/JS, load [`/packs/tone/tone.min.css`](https://tonenote.chendahuang.com/packs/tone/tone.min.css) and [`/packs/tone/tone-vanilla.js`](https://tonenote.chendahuang.com/packs/tone/tone-vanilla.js) (or [`/packs/tone/tone-sdk.js`](https://tonenote.chendahuang.com/packs/tone/tone-sdk.js)) and add `.tone-app` to your root container.
+For zero-build Vanilla HTML/JS, load [`/packs/tone/tone.min.css`](https://tonenote.chendahuang.com/packs/tone/tone.min.css) and [`/packs/tone/tone-vanilla.js`](https://tonenote.chendahuang.com/packs/tone/tone-vanilla.js) (or [`/packs/tone/tone-sdk.js`](https://tonenote.chendahuang.com/packs/tone/tone-sdk.js)) and add `.tone-app` to your root container. For a runnable OpenUI × AG-UI demo app, see [`examples/openui-tone-ui/README.md`](./examples/openui-tone-ui/README.md) and [`/r/tone/guides/genui.md`](https://tonenote.chendahuang.com/r/tone/guides/genui.md).
 
 </details>
 
@@ -213,7 +229,7 @@ For zero-build Vanilla HTML/JS, load [`/packs/tone/tone.min.css`](https://toneno
 
 ## Why Tone UI
 
-- **Zero-Drift Single Token & Physics Schema** — One TypeScript schema (`packages/tokens/src/schema/`, including single-source spring physics & exit curves) deterministically compiles CSS layers, Tailwind CSS v4 bindings, shadcn theme variables, W3C DTCG 2025.10 (`tokens.json`), Figma Variables, SwiftUI, Jetpack Compose, and WeChat WXSS.
+- **Zero-Drift Single Token & Physics Schema** — One TypeScript schema (`packages/tokens/src/schema/`, including single-source spring physics & exit curves) deterministically compiles CSS layers, Tailwind CSS v4 bindings, shadcn theme variables, docs-site bridges (VitePress / Starlight / Fumadocs), W3C DTCG 2025.10 (`tokens.json`), Figma Variables, SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, and WeChat WXSS.
 - **90 / 9 / 1 Radix Sand × Pure Ink & OKLCH** — Warm alabaster Light (`#F7F7F5` lifting `#FFFFFF` paper) and warm obsidian Dark (`#111110` lifting `#191918` / `#222220` with a `1px` top specular rim), Pure Ink Monochrome default (`obsidian`, AAA `>= 16:1`), 5 curated OKLCH presets (`terracotta`, `cobalt`, `forest`, `indigo`, `crimson`), Apple G² continuous squircles, and **3-primitive overlay-only CSS glass** with automatic accessibility fallback.
 - **Flagship Self-Hosted Bilingual Typography** — `Instrument Sans` + `Inter v4.1 opsz` + self-hosted CJK presets (**MiSans VF** default, switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, or **System Native**) + `IBM Plex Mono`, locked `400 / 500 / 600` weights, hard `>= 12px` floor, and 3-tier container density (`compact | default | spacious`).
 - **52 Orthogonal Checks (Static + Real-Browser Visual & Motion)** — **24** offline static RFC 2119 rules (`TONE-001`–`TONE-024`), **16** runtime visual DOM guards (`TONE-VIS-*`, hit-stack contrast, nested cards, status-dot/pastel slop, mobile ergonomics, dialog action visibility), and **12** runtime motion accident guards (`TONE-MOT-001`–`TONE-MOT-012`) via zero-Playwright Node 22+ CDP `tone.mjs verify [--motion]`.
@@ -227,19 +243,20 @@ For zero-build Vanilla HTML/JS, load [`/packs/tone/tone.min.css`](https://toneno
 | Light Mode (`#F7F7F5` Radix Sand) | Dark Mode (`#111110` Warm Obsidian) |
 | :---: | :---: |
 | ![Tone UI Overview Light](./docs/assets/preview-overview-light.png) | ![Tone UI Overview Dark](./docs/assets/preview-overview-dark.png) |
-| *Interactive Overview (`/en`) · 18-Scene Kinetic Deck & G² Squircle Blueprint* | *Warm Dark Ground + 1px Top Specular Catchlight* |
+| *Interactive Overview (`/en`) · 23-Scene Kinetic Deck & G² Squircle Blueprint* | *Warm Dark Ground + 1px Top Specular Catchlight* |
 | ![Components Workbench Light](./docs/assets/preview-components-light.png) | ![Components Workbench Dark](./docs/assets/preview-components-dark.png) |
 | *Component Workbench (`/en/components`) · 188 Live Demos Bento Showcase* | *110 Atomic Primitives · 14 Modular Slices · 10 Production Blocks* |
 | ![Design System Spec Light](./docs/assets/preview-system-light.png) | ![Design System Spec Dark](./docs/assets/preview-system-dark.png) |
 | *Design System (`/en/system/tokens`) · 5 Groups, 40 Single-Topic Specs* | *Live OKLCH Token Chain & 6 Calibrated Open-Source Palettes* |
 | ![For AI Hub Light](./docs/assets/preview-ai-light.png) | ![For AI Hub Dark](./docs/assets/preview-ai-dark.png) |
-| *For AI Hub (`/en/ai`) · L0–L3 Progressive Disclosure & Offline GenUI DevTools* | *Zero-Playwright CDP Verify & Offline 24-Rule Auditor* |
+| *For AI Hub (`/en/ai`) · L0–L3 Progressive Disclosure & Offline GenUI DevTools* | *Zero-Playwright CDP Verify & 52-Rule Three-Layer Gate* |
 
 ---
 
 ## Honest Comparison & Choosing the Right Tool
 
-- **[Tone UI vs. shadcn/ui vs. Base UI vs. Oil UI vs. Impeccable](./docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md)** — An objective 5-way table with licenses, dependencies, install commands, a **`Stronger here`** column crediting where competitors genuinely lead (`Base UI` on unstyled freedom, `shadcn/ui` on ecosystem scale, `Oil UI` on 0→1 divergent art-direction comparison, `Impeccable` on style-agnostic refinement & SARIF CI), and a clear list of **where Tone UI is the wrong pick**. Written by the Tone UI maintainers; verified `2026-12-15`.
+- **[Tone UI vs. shadcn/ui vs. Base UI vs. Oil UI vs. Impeccable](./docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md)** ([Live web page ↗](https://tonenote.chendahuang.com/en/comparisons)) — An objective 5-way table with licenses, dependencies, install commands, a **`Stronger here`** column crediting where competitors genuinely lead (`Base UI` on unstyled freedom, `shadcn/ui` on ecosystem scale, `Oil UI` on 0→1 divergent art-direction comparison, `Impeccable` on style-agnostic refinement & SARIF CI), and a clear list of **where Tone UI is the wrong pick**. Written by the Tone UI maintainers; verified `2026-12-16`.
+- **[Generative UI Runtimes: Tone UI (`@tone-ui/json-render`) vs. OpenUI vs. Vercel `json-render` vs. Google A2UI vs. AG-UI](./docs/comparisons/tone-ui-vs-openui-json-render-a2ui-ag-ui.md)** — An objective 5-way comparison separating transport (`AG-UI`) from payload/rendering layers, crediting `OpenUI` on raw output token compactness (~20–35% shorter), `Vercel json-render` on JSON-render npm adoption, `Google A2UI v1.0` on cross-trust-boundary multi-agent standardization, and `AG-UI` on transport ubiquity — plus when **not** to pick `@tone-ui/json-render` and how they compose together. Verified `2026-12-16`.
 
 ---
 
@@ -247,11 +264,11 @@ For zero-build Vanilla HTML/JS, load [`/packs/tone/tone.min.css`](https://toneno
 
 | Platform / Stack | Support Tier | Primary Artifacts & Endpoints |
 | :--- | :--- | :--- |
-| **React 19 + Tailwind CSS v4** | **Full Tier** | **220 registry items** (**110** atomic L1 UI primitives + **14** L2–L4 slices + **10** blocks + presets), `@tone-ui/sdk`, **58-component** `@tone-ui/json-render`, `@base-ui/react` + `motion/react` + `lucide-react` |
-| **Vue 3 / Nuxt** | **Core Tier** | **37 official Vue SFCs** (`40` registry items in `/r/tone-vue/registry.json`), live OKLCH `applyTheme` composables, `@tone-ui/sdk` Vue adapter, and `@tone-ui/vue/genui` renderer |
-| **Vanilla HTML / JS** | **Core Runtime** | Layered pure CSS (`/packs/tone/tone.css`, `/packs/tone/tone.min.css`), zero-build ESM runtimes (`tone-vanilla.js`, `tone-sdk.js`, `mountToneSpec`), 16-rule browser inspector (`tone-inspector.js`), `Tone DOM Contract v1` |
-| **Svelte 5** | **CSS & Contract Blueprint** | Uses `tone.css` / `tone.min.css` + `tone-sdk.js` + `Tone DOM Contract v1` (`/r/tone/stacks/svelte.md`, `/r/tone/contracts.json`; no official `.svelte` package yet) |
-| **iOS / Android / Mini Program** | **Native Token Bridges & GenUI** | SwiftUI (`/r/tone/native/ToneTokens.swift`, `packages/native-swift/`), Jetpack Compose (`/r/tone/native/ToneTheme.kt`, `packages/native-kotlin/`), WeChat WXSS (`/r/tone/native/tone.wxss`, `packages/native-miniprogram/`) |
+| **React 19 + Tailwind CSS v4** | **Full Tier** | **221 registry items** (**110** atomic L1 UI primitives + **14** L2–L4 slices + **10** blocks + Next.js Satori OG `/r/tone/og-image.json` + presets), `@tone-ui/sdk`, **58-component** `@tone-ui/json-render`, `@base-ui/react` + `motion/react` + `lucide-react` |
+| **Vue 3 / Nuxt** | **Core Tier** | **37 official Vue SFCs** (`42` registry items in `/r/tone-vue/registry.json`), Tailwind v4 `layer(components)` bridge, live OKLCH `applyTheme` composables, `@tone-ui/sdk` Vue adapter, `/r/tone-vue/genui.json`, and Nuxt OG Image Takumi card (`/r/tone-vue/og-image.json`) |
+| **Vanilla / HTMX / Turbo / Astro / SolidJS** | **Core Runtime** | Layered pure CSS (`tone.css`, `tone.min.css`), docs-site CSS bridges (`/packs/tone/bridges/{vitepress,starlight,fumadocs}.css`), `tone-vanilla.js` (`autoInit()` hypermedia re-bind), `tone-sdk.js` (incl. `@tone-ui/sdk/solid`), `tone-inspector.js`, `Tone DOM Contract v1` |
+| **Svelte 5 & Desktop / MV3** | **CSS & Contract Blueprint** | Svelte 5 (`tone.css` + `tone-sdk.js` + `/r/tone/contracts.json`, `/r/tone/stacks/svelte.md`); Electron / Tauri / Chrome MV3 strict-CSP & Shadow DOM guide (`/r/tone/stacks/desktop.md`) |
+| **iOS / Android / Flutter / RN / HarmonyOS / Mini Program** | **6 Native Token Bridges & GenUI** | SwiftUI (`ToneTokens.swift`, `packages/native-swift/`), Jetpack Compose (`ToneTheme.kt`, `packages/native-kotlin/`), Flutter (`ToneTokens.dart`), React Native (`ToneTokens.rn.ts`), HarmonyOS ArkUI (`ToneTokens.ets`), WeChat WXSS (`tone.wxss`, `packages/native-miniprogram/`) |
 
 <details>
 <summary>L0–L4 React Architecture, AI-Native Endpoints & Repository Structure</summary>
@@ -270,10 +287,10 @@ For zero-build Vanilla HTML/JS, load [`/packs/tone/tone.min.css`](https://toneno
 
 | Surface | Canonical Endpoints (`https://tonenote.chendahuang.com`) |
 | :--- | :--- |
-| **Progressive Disclosure (`L0` → `L2`)** | `/r/tone/start.md` · `/r/tone/lite.md` · `/r/tone/guides/{align,review-dispatch,critic,ux-walkthrough,workdir}.md` · `/r/tone/slug-index.json` · `/r/tone/recipes/index.md` · `/r/tone/api/<slug>.md` |
-| **Full Indexes & Constitution (`L3`)** | `/llms.txt` · `/r/tone/llms.txt` · `/packs/tone/SKILL.md` · `/packs/tone/DESIGN.md` |
+| **Progressive Disclosure (`L0` → `L2`)** | `/r/tone/start.md` · `/r/tone/lite.md` · `/r/tone/guides/{align,genui,review-dispatch,critic,ux-walkthrough,workdir}.md` · `/r/tone/slug-index.json` · `/r/tone/recipes/index.md` · `/r/tone/api/<slug>.md` |
+| **Full Indexes & Constitution (`L3`)** | `/llms.txt` · `/r/tone/llms.txt` · `/packs/tone/SKILL.md` · `/packs/tone/DESIGN.md` · `/r/tone/comparisons.md` · `/r/tone/comparisons-genui.md` |
 | **Compliance & Runtime Inspector** | `/r/tone/audit-rules.json` · `/packs/tone/tone-inspector.js` · `/.well-known/skills/index.json` |
-| **Headless SDK & Generative UI** | `/packs/tone/tone-sdk.js` · `/r/tone/catalog.json` (`58` components) · `/r/tone/a2ui-catalog.json` · `/r/tone/openui-library.json` · `/r/tone/contracts.json` |
+| **Headless SDK & Generative UI** | `/packs/tone/tone-sdk.js` · `/r/tone/json-render-{core,openui,protocols,channels,devtools}.json` · `/r/tone/catalog.json` (`58` components) · `/r/tone/a2ui-catalog.json` · `/r/tone/openui-library.json` · `/r/tone/contracts.json` |
 | **Design Tool Exchange** | `/packs/tone/tokens.json` (W3C DTCG 2025.10) · `/packs/tone/figma-variables.json` |
 
 ### Repository Structure
@@ -293,7 +310,8 @@ tonenote/
 │   ├── native-kotlin/      # Jetpack Compose native tokens & GenUI runtime
 │   └── native-miniprogram/ # WeChat Mini Program WXSS tokens & GenUI runtime
 ├── registry/systems/brands/tone/  # Modular CSS source, React L0–L4 source, DESIGN.md & SKILL.md
-├── apps/web/               # 468-route pure-static docs site, 40 system specs, 188 demos & Playwright E2E
+├── skills/tone-ui/         # Auto-synced mirror of /.well-known/skills/tone-ui/ (`npx skills add realchendahuang/tonenote`)
+├── apps/web/               # Multi-locale pure-static docs site, 40 system specs, 188 demos & Playwright E2E
 ├── scripts/                # Deterministic token, registry, CDP skill-cli, motion-audit & SSG pipelines
 └── docs/                   # Architecture blueprints, honest 5-way comparison & README assets
 ```
@@ -321,10 +339,11 @@ pnpm run dev                            # Build registry & start local docs work
 pnpm run build:registry                 # Compile token schema, CSS layers, registries, tone.mjs & AI docs
 pnpm run validate:registry -- --strict  # Enforce zero-drift, schema, checksums & RFC 2119 compliance
 pnpm run check                          # Typecheck (tsrs + tsc) + oxlint + oxfmt + Vitest
-pnpm run build                          # Production bundle + 468-route pure-static SSG prerender
+pnpm run build                          # Production bundle + pure-static multi-locale SSG prerender
 pnpm run verify:visual                  # Real-browser visual gate (Light/Dark × Desktop/Mobile)
+pnpm run verify:motion                  # Real-browser motion safety gate (12 TONE-MOT-* rules)
 pnpm run verify:snapshots               # Golden visual screenshot regression gate
-pnpm run deploy                         # Full build + strict validation + visual gate + Cloudflare deploy
+pnpm run deploy                         # Full build + strict validation + visual & motion gates + Cloudflare deploy
 ```
 
 ---
@@ -332,10 +351,25 @@ pnpm run deploy                         # Full build + strict validation + visua
 ## Documentation & Contributing
 
 - **Live Documentation**: [tonenote.chendahuang.com/en](https://tonenote.chendahuang.com/en) ([中文版](https://tonenote.chendahuang.com/zh))
-- **Honest 5-Way Comparison**: [docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md](./docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md)
-- **Design Constitution**: [registry/systems/brands/tone/DESIGN.md](./registry/systems/brands/tone/DESIGN.md)
-- **Zero-Drift Architecture**: [docs/08-zero-drift-architecture.md](./docs/08-zero-drift-architecture.md) · **Framework-Agnostic Architecture**: [docs/07-framework-agnostic-architecture.md](./docs/07-framework-agnostic-architecture.md)
+- **Honest Comparisons**: [Design Systems & AI Skills (5-Way)](./docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md) · [Generative UI Runtimes (5-Way)](./docs/comparisons/tone-ui-vs-openui-json-render-a2ui-ag-ui.md)
+- **Design Constitution & AI Guides**: [registry/systems/brands/tone/DESIGN.md](./registry/systems/brands/tone/DESIGN.md) · [Generative UI Guide (`/r/tone/guides/genui.md`)](https://tonenote.chendahuang.com/r/tone/guides/genui.md) · [OpenUI × AG-UI Example](./examples/openui-tone-ui/README.md)
+- **Architecture Blueprints**: [GenUI 2.0 Architecture (`docs/09`)](./docs/09-generative-ui-architecture.md) · [Zero-Drift Architecture (`docs/08`)](./docs/08-zero-drift-architecture.md) · [Framework-Agnostic Architecture (`docs/07`)](./docs/07-framework-agnostic-architecture.md)
 - **Changelog & Versioning Policy**: [CHANGELOG.md](./CHANGELOG.md) · **Contributing**: [CONTRIBUTING.md](./CONTRIBUTING.md) ([简体中文](./CONTRIBUTING.zh-CN.md))
+
+---
+
+## Acknowledgments
+
+Tone UI stands on the shoulders of generous open-source communities and design-engineering pioneers ([full web credits ↗](https://tonenote.chendahuang.com/en/about#acknowledgments)):
+
+- **[Oil UI](https://github.com/oil-oil/oil-ui)** *(MIT)* — Deeply inspired our zero-Playwright Node 22+ native CDP browser engine (`tone.mjs verify`), hit-stack contrast & runtime visual DOM guards, accident-only motion audit (`oil-motion-effect` -> `TONE-MOT-001..012`), analytical spring physics & zero-dependency WAAPI primitives, offline single-file HTML comparator (`tone.mjs compare`), 3-file physically isolated blind review protocol (`review-dispatch` / `critic` / `ux-walkthrough`), `.tone/.gitignore` workspace hygiene, non-blocking SHA-256 update checks (`check-update`), single-universe realistic demo data (`Alder Grid`), and the honest competitor comparison & 90-second onboarding format.
+- **[Base UI](https://base-ui.com)** *(MIT)* — Accessible, unstyled React 19 interaction primitives (`@base-ui/react`), `render` polymorphism, and `data-state` state machines powering Tone UI's React Full Tier.
+- **[shadcn/ui](https://ui.shadcn.com)** & **[shadcn-vue](https://www.shadcn-vue.com)** *(MIT)* — Open copy-paste component ownership model, Registry v3 protocol, and `@tone` namespace distribution.
+- **[components.build](https://www.components.build)** — Modern component engineering specification (compound composition, `data-slot`/`data-state` contracts, controllable state, styling precedence, and TypeScript prop forwarding) localized in `/system/component-architecture`.
+- **[Radix Colors](https://www.radix-ui.com/colors)** *(MIT)* — Perceptually calibrated Radix Sand warm-neutral foundation behind Tone UI's 90/9/1 Light (`#F7F7F5`) and Warm Obsidian Dark (`#111110`) elevation ramps.
+- **[Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines)**, **[Emil Kowalski](https://emilkowal.ski)** & **[Rauno Freiberg](https://rauno.me)** — Architectural inspiration for the 40-topic spec taxonomy, Apple G² continuous squircles, concentric radii, overlay glass optics, and calm speed-first (`<= 250ms`) tactile motion craft.
+- **[Vercel `json-render`](https://github.com/vercel-labs/json-render)**, **[`skills.sh`](https://skills.sh)** & **[Impeccable](https://github.com/pbakaus/impeccable)** *(Apache-2.0)* — Flat Element Map + RFC 6902 streaming Generative UI paradigm, cross-host `skills/` & `/.well-known/skills` discovery, and style-agnostic anti-slop review benchmarks.
+- **Open Standards & Ecosystem** — [W3C DTCG 2025.10](https://www.designtokens.org), [W3C WebMCP](https://github.com/webmachinelearning/webmcp), [Google A2UI v1.0](https://github.com/google/A2UI), [AG-UI](https://github.com/ag-ui-protocol/ag-ui), [OpenUI](https://github.com/thesysdev/openui), [Tailwind CSS v4](https://tailwindcss.com), [Motion](https://motion.dev), [TanStack](https://tanstack.com), [Lucide](https://lucide.dev), and the authors of **Instrument Sans**, **Inter**, **IBM Plex Mono**, **MiSans VF**, **HarmonyOS Sans**, and **OPPO Sans 4.0**.
 
 ---
 

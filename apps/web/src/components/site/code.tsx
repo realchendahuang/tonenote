@@ -296,7 +296,7 @@ export function SiteInstallCommand({
           "shadcn-vue@latest"
         );
       }
-      return `/* Load Tone UI pure CSS core + Reka UI */\n@import "${origin}/packs/tone/tone.css";`;
+      return `/* Load Tone UI pure CSS core inside Tailwind v4 components layer */\n@import "${origin}/packs/tone/tone.css" layer(components);`;
     }
     if (effectiveFw === "html") {
       const rootClass = contract?.rootClass.replace(/^\./, "") ?? "tone-surface";

@@ -1,10 +1,11 @@
 import type { ThemeClusterId } from "./clusters.ts";
+import type { ToneSiteLocale } from "./locales.ts";
 
-export const TONE_UI_VERSION = "1.1.0" as const;
+export const TONE_UI_VERSION = "1.2.0" as const;
 export const TONE_UI_DISPLAY_VERSION =
   `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}` as const;
 
-export type Locale = "zh" | "en";
+export type Locale = ToneSiteLocale;
 export type ColorMode = "light" | "dark";
 
 export type SystemSceneId =
@@ -44,6 +45,8 @@ export type SystemCategory =
 export interface LocalizedText {
   zh: string;
   en: string;
+  ja?: string;
+  [locale: string]: string | undefined;
 }
 
 export interface FontStrategyEntry {

@@ -14,11 +14,12 @@ import { COMPONENT_CATALOG_INDEX, COMPONENT_CATEGORIES } from "@/components/docs
 import { SiteCodeBlock } from "@/components/site/code";
 import { Stage, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
+import { isChineseLocale } from "@/lib/i18n";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
   getLocalizedSystemRoute,
-  stripLocalePrefix,
+  normalizePathname,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
@@ -43,11 +44,11 @@ export function DocsSidebar({
   onPreloadSlug?: (slug: string) => void;
 }) {
   const { locale, openDeliveryFor } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const stripped = stripLocalePrefix(pathname);
+  const stripped = normalizePathname(pathname);
   const onIndex = !activeSlug && stripped === "/components";
-  const onSystem = stripped.startsWith("/system");
+  const onSystem = stripped === "/system" || stripped.startsWith("/system/");
 
   const systemGroups = React.useMemo(
     () =>
@@ -278,7 +279,7 @@ export function DocsToc({
   return (
     <aside className="tone-no-scrollbar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] -mx-1 hidden h-fit max-h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
       <div className="pb-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-        {locale === "zh" ? "本页导航" : "On this page"}
+        {isChineseLocale(locale) ? "本页导航" : "On this page"}
       </div>
       <ul
         ref={listRef}
@@ -313,7 +314,7 @@ export function DocsToc({
         className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
       >
         <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-        <span>{locale === "zh" ? "返回顶部" : "Back to top"}</span>
+        <span>{isChineseLocale(locale) ? "返回顶部" : "Back to top"}</span>
       </a>
       {after}
     </aside>
@@ -333,7 +334,7 @@ export function DocPreviewFrame({
   children: React.ReactNode;
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const fadeTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.micro,

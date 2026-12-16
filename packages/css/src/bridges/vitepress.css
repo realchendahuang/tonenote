@@ -1,0 +1,125 @@
+/* ==========================================================================
+ * Tone UI — VitePress Theme Bridge (Pure Semantic Token Mapping)
+ * Usage in `.vitepress/theme/index.ts`:
+ *   import DefaultTheme from "vitepress/theme";
+ *   import "./styles/tone.css"; // or @tone-ui/css/tone.css (or tokens.css)
+ *   import "./styles/vitepress.css"; // or @tone-ui/css/bridges/vitepress.css
+ *   export default DefaultTheme;
+ * Zero hardcoded hex/rgb values — inherits Light/Dark Radix Sand & live OKLCH accents.
+ * ========================================================================== */
+
+:root,
+.dark {
+  /* Typography */
+  --vp-font-family-base: var(--tone-font-sans);
+  --vp-font-family-mono: var(--tone-font-mono);
+
+  /* Brand Accent (1% Restrained Touchpoint) */
+  --vp-c-brand-1: var(--tone-accent-ink);
+  --vp-c-brand-2: var(--tone-accent-hover);
+  --vp-c-brand-3: var(--tone-accent-solid);
+  --vp-c-brand-soft: var(--tone-accent-soft);
+
+  /* Surfaces (90% Radix Sand Ground + Monotonic Dark Elevation) */
+  --vp-c-bg: var(--tone-bg);
+  --vp-c-bg-alt: var(--tone-bg-sidebar);
+  --vp-c-bg-elv: var(--tone-bg-elevated);
+  --vp-c-bg-soft: var(--tone-bg-subtle);
+
+  /* Content Inks */
+  --vp-c-text-1: var(--tone-ink);
+  --vp-c-text-2: var(--tone-ink-muted);
+  --vp-c-text-3: var(--tone-ink-faint);
+
+  /* Borders & Dividers */
+  --vp-c-border: var(--tone-border);
+  --vp-c-divider: var(--tone-border);
+  --vp-c-gutter: var(--tone-border-subtle);
+
+  /* Semantic Status Scales */
+  --vp-c-default-1: var(--tone-ink);
+  --vp-c-default-2: var(--tone-ink-muted);
+  --vp-c-default-3: var(--tone-border-strong);
+  --vp-c-default-soft: var(--tone-secondary);
+
+  --vp-c-tip-1: var(--tone-success-ink);
+  --vp-c-tip-2: var(--tone-success-solid);
+  --vp-c-tip-3: var(--tone-success-solid-hover);
+  --vp-c-tip-soft: var(--tone-success-soft);
+
+  --vp-c-note-1: var(--tone-info-ink);
+  --vp-c-note-2: var(--tone-info-solid);
+  --vp-c-note-3: var(--tone-info-solid-hover);
+  --vp-c-note-soft: var(--tone-info-soft);
+
+  --vp-c-important-1: var(--tone-ai-ink);
+  --vp-c-important-2: var(--tone-ai-solid);
+  --vp-c-important-3: var(--tone-ai-solid-hover);
+  --vp-c-important-soft: var(--tone-ai-soft);
+
+  --vp-c-warning-1: var(--tone-warning-ink);
+  --vp-c-warning-2: var(--tone-warning);
+  --vp-c-warning-3: var(--tone-warning-solid-hover);
+  --vp-c-warning-soft: var(--tone-warning-soft);
+
+  --vp-c-danger-1: var(--tone-danger-ink);
+  --vp-c-danger-2: var(--tone-danger-solid);
+  --vp-c-danger-3: var(--tone-danger-solid-hover);
+  --vp-c-danger-soft: var(--tone-danger-soft);
+
+  /* Buttons (Polarity-Safe Accent & Neutral Controls) */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: var(--tone-ink-on-accent);
+  --vp-button-brand-bg: var(--tone-accent-solid);
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: var(--tone-ink-on-accent);
+  --vp-button-brand-hover-bg: var(--tone-accent-solid-hover);
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: var(--tone-ink-on-accent);
+  --vp-button-brand-active-bg: var(--tone-accent-active);
+
+  --vp-button-alt-border: var(--tone-border);
+  --vp-button-alt-text: var(--tone-ink-on-secondary);
+  --vp-button-alt-bg: var(--tone-secondary);
+  --vp-button-alt-hover-border: var(--tone-border-strong);
+  --vp-button-alt-hover-text: var(--tone-ink);
+  --vp-button-alt-hover-bg: var(--tone-secondary-hover);
+  --vp-button-alt-active-border: var(--tone-border-strong);
+  --vp-button-alt-active-text: var(--tone-ink);
+  --vp-button-alt-active-bg: var(--tone-bg-active);
+
+  /* Chrome & Code Surfaces */
+  --vp-nav-bg-color: var(--tone-bg);
+  --vp-sidebar-bg-color: var(--tone-bg-sidebar);
+  --vp-code-color: var(--tone-ink);
+  --vp-code-bg: var(--tone-bg-recessed);
+  --vp-code-block-bg: var(--tone-bg-surface);
+  --vp-code-tab-bg: var(--tone-bg-subtle);
+  --vp-code-tab-divider: var(--tone-border);
+  --vp-code-copy-code-bg: var(--tone-bg-subtle);
+  --vp-code-copy-code-hover-bg: var(--tone-bg-surface);
+  --vp-code-copy-code-border-color: var(--tone-border);
+
+  /* Search Overlay & Custom Callout Blocks */
+  --vp-local-search-bg: var(--tone-bg-popover);
+  --vp-local-search-result-bg: var(--tone-bg-surface);
+  --vp-local-search-result-border: var(--tone-border);
+  --vp-local-search-result-selected-bg: var(--tone-bg-selected);
+  --vp-local-search-result-selected-border: var(--tone-border-strong);
+
+  --vp-custom-block-info-bg: var(--tone-info-soft);
+  --vp-custom-block-info-border: var(--tone-info-border);
+  --vp-custom-block-tip-bg: var(--tone-success-soft);
+  --vp-custom-block-tip-border: var(--tone-success-border);
+  --vp-custom-block-warning-bg: var(--tone-warning-soft);
+  --vp-custom-block-warning-border: var(--tone-warning-border);
+  --vp-custom-block-danger-bg: var(--tone-danger-soft);
+  --vp-custom-block-danger-border: var(--tone-danger-border);
+
+  /* Elevation Shadows */
+  --vp-shadow-1: var(--tone-shadow-xs);
+  --vp-shadow-2: var(--tone-shadow-sm);
+  --vp-shadow-3: var(--tone-shadow-md);
+  --vp-shadow-4: var(--tone-shadow-lg);
+  --vp-shadow-5: var(--tone-shadow-popover);
+}

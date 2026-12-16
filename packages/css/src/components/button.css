@@ -33,7 +33,7 @@
     color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-micro) var(--tone-ease-out),
     opacity var(--tone-dur-micro) var(--tone-ease-out),
-    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-press-release, var(--tone-ease-out));
+    transform var(--tone-dur-press-out, 230ms) var(--tone-ease-press-release, var(--tone-ease-out));
 }
 
 .tone-btn > svg {
@@ -296,8 +296,16 @@
 }
 
 @media (pointer: coarse) {
+  .tone-btn:not([data-size]):not([data-variant="link"]),
+  .tone-btn[data-size="xs"],
   .tone-btn[data-size="sm"],
   .tone-btn[data-size="md"] {
+    min-height: 2.75rem;
+  }
+
+  .tone-btn[data-size="icon"],
+  .tone-btn[data-size="icon-sm"] {
+    min-width: 2.75rem;
     min-height: 2.75rem;
   }
 }

@@ -38,9 +38,9 @@
   border-bottom: 1px solid transparent;
   box-shadow: none;
   transition:
-    background-color 220ms var(--tone-ease-out),
-    border-color 220ms var(--tone-ease-out),
-    box-shadow 240ms var(--tone-ease-out);
+    background-color var(--tone-dur-surface) var(--tone-ease-out),
+    border-color var(--tone-dur-surface) var(--tone-ease-out),
+    box-shadow var(--tone-dur-surface) var(--tone-ease-out);
 }
 
 .tone-scroll-header[data-scrolled="true"] {
@@ -468,238 +468,18 @@
   backdrop-filter: none;
 }
 
-/* Crystalline Nested Glass GPU Compositor Backdrop-Filter Deduplication:
- * Strictly scoped to overlay glass ancestors (.tone-glass-bar, .tone-glass-floating,
- * scrolled header, [data-tone-glass-surface="true"], and @tone-ui/css floating overlay recipes).
- * Opaque layout surfaces (.tone-card, .tone-code-surface, .tone-dropzone) are never glass ancestors. */
-:is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-bar,
-    :where(.tone-scroll-header[data-scrolled="true"]),
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  )
-  :is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-bar,
-    .tone-glass-pill-active,
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content,
-    .tone-tabs-trigger:is(
-      [data-state="active"],
-      [aria-selected="true"],
-      [data-selected=""],
-      [data-selected="true"],
-      [data-active=""],
-      [data-active="true"]
-    ),
-    .tone-pagination-item:is(
-      [aria-current="page"],
-      [data-state="active"],
-      [data-active=""],
-      [data-active="true"]
-    ),
-    .tone-segmented-item:is(
-      [aria-checked="true"],
-      [data-state="active"],
-      [data-pressed=""],
-      [data-pressed="true"],
-      [data-active=""],
-      [data-active="true"]
-    )
-  ):where(:not(.tone-scroll-header):not([data-tone-glass-overlay="true"])) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
+/* Nested Glass Deduplication & Overlay [data-tone-surface="solid"] Overrides live in
+ * 07-a11y-print.css (@layer tone.utilities) so they cleanly override both @layer tone.base
+ * and @layer tone.components without !important cascade inversion against forced-colors/print. */
 
-:is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-bar,
-    :where(.tone-scroll-header[data-scrolled="true"]),
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  )
-  :is(
-    .tone-glass-floating,
-    .tone-glass-bar,
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  ):where(:not([data-tone-glass-overlay="true"])) {
-  background-color: var(--tone-glass-nested-bg);
-  background-image: var(--tone-glass-nested-fill);
-  border-color: var(--tone-glass-nested-border);
-  box-shadow: var(--tone-glass-nested-shadow);
-}
-
-:is(
-    [data-tone-glass-surface="true"],
-    .tone-glass-floating,
-    .tone-glass-bar,
-    :where(.tone-scroll-header[data-scrolled="true"]),
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  )
-  .tone-glass-floating:where(:not([data-tone-glass-overlay="true"]))::before {
-  opacity: 0.72;
-}
-
-/* Explicit Opaque Opt-Out ([data-tone-surface="solid"]) — Strictly Overlay Glass Only */
-[data-tone-surface="solid"]:is(.tone-liquid-canvas, .tone-liquid-canvas-local),
-[data-tone-surface="solid"] :is(.tone-liquid-canvas, .tone-liquid-canvas-local) {
-  background-color: var(--tone-bg);
-  background-image: none;
-}
-
-[data-tone-surface="solid"]:is(
-  .tone-glass-floating,
-  .tone-dialog-content,
-  .tone-popover-content,
-  .tone-tooltip-content,
-  .tone-toast-item,
-  .tone-sheet-content,
-  .tone-drawer-content,
-  .tone-menu-content,
-  .tone-select-content
-),
-[data-tone-surface="solid"]
-  :is(
-    .tone-glass-floating,
-    .tone-dialog-content,
-    .tone-popover-content,
-    .tone-tooltip-content,
-    .tone-toast-item,
-    .tone-sheet-content,
-    .tone-drawer-content,
-    .tone-menu-content,
-    .tone-select-content
-  ) {
-  background-color: var(--tone-bg-popover) !important;
-  background-image: none !important;
-  border-color: var(--tone-border-strong) !important;
-  box-shadow: var(--tone-shadow-popover) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-[data-tone-surface="solid"]:is(.tone-glass-bar, .tone-scroll-header[data-scrolled="true"]),
-[data-tone-surface="solid"] :is(.tone-glass-bar, .tone-scroll-header[data-scrolled="true"]) {
-  background-color: var(--tone-bg-popover) !important;
-  background-image: none !important;
-  border-color: var(--tone-border-strong) !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-[data-tone-surface="solid"]:is(
-  .tone-glass-pill-active,
-  .tone-tabs-trigger:is(
-    [data-state="active"],
-    [aria-selected="true"],
-    [data-selected=""],
-    [data-selected="true"],
-    [data-active=""],
-    [data-active="true"]
-  ),
-  .tone-pagination-item:is(
-    [aria-current="page"],
-    [data-state="active"],
-    [data-active=""],
-    [data-active="true"]
-  ),
-  .tone-segmented-item:is(
-    [aria-checked="true"],
-    [data-state="active"],
-    [data-pressed=""],
-    [data-pressed="true"],
-    [data-active=""],
-    [data-active="true"]
-  )
-),
-[data-tone-surface="solid"]
-  :is(
-    .tone-glass-pill-active,
-    .tone-tabs-trigger:is(
-      [data-state="active"],
-      [aria-selected="true"],
-      [data-selected=""],
-      [data-selected="true"],
-      [data-active=""],
-      [data-active="true"]
-    ),
-    .tone-pagination-item:is(
-      [aria-current="page"],
-      [data-state="active"],
-      [data-active=""],
-      [data-active="true"]
-    ),
-    .tone-segmented-item:is(
-      [aria-checked="true"],
-      [data-state="active"],
-      [data-pressed=""],
-      [data-pressed="true"],
-      [data-active=""],
-      [data-active="true"]
-    )
-  ) {
-  background-color: var(--tone-bg-surface) !important;
-  background-image: none !important;
-  border-color: var(--tone-border-strong) !important;
-  box-shadow: var(--tone-shadow-xs) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
-[data-tone-surface="solid"]:is(.tone-glass-floating, .tone-glass-pill-active)::before,
-[data-tone-surface="solid"] :is(.tone-glass-floating, .tone-glass-pill-active)::before,
-[data-tone-surface="solid"].tone-glass-pill-active::after,
-[data-tone-surface="solid"] .tone-glass-pill-active::after,
-[data-tone-surface="solid"].tone-glass-interactive:not(.tone-touch-target)::after,
-[data-tone-surface="solid"] .tone-glass-interactive:not(.tone-touch-target)::after {
-  display: none;
-}
-
-/* Disable droplet glass translucency under explicit opaque opt-out */
+/* Disable droplet glass translucency under explicit opaque opt-out (non-!important so forced-colors in tone.utilities wins) */
 [data-tone-surface="solid"] .tone-switch:active:not(:disabled) .tone-switch-thumb,
 [data-tone-surface="solid"] .tone-slider-thumb[data-dragging="true"],
 [data-tone-surface="solid"] .tone-slider-thumb[data-dragging=""] {
   background-color: var(--tone-neutral-0);
   border-color: var(--tone-border-control);
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :where(
@@ -748,16 +528,4 @@
   ):active:not(:disabled)
   .tone-switch-thumb {
   background-color: var(--tone-neutral-0);
-}
-
-/* Edge Blur Explicit Opaque Opt-Out Overrides */
-[data-tone-surface="solid"]
-  :is(
-    .tone-edge-blur-slice,
-    .tone-edge-blur-top::before,
-    .tone-edge-blur-top::after,
-    .tone-edge-blur-bottom::before,
-    .tone-edge-blur-bottom::after
-  ) {
-  display: none !important;
 }

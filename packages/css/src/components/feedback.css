@@ -56,7 +56,22 @@
   height: 100%;
   border-radius: inherit;
   background-color: var(--tone-primary);
-  transition: width var(--tone-dur-surface) var(--tone-ease-out);
+  transform-origin: left center;
+  transition:
+    transform var(--tone-dur-surface) var(--tone-ease-out),
+    width var(--tone-dur-surface) var(--tone-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tone-progress-bar,
+  .tone-meter-bar {
+    transition: none;
+  }
+}
+
+[data-tone-motion="instant"] .tone-progress-bar,
+[data-tone-motion="instant"] .tone-meter-bar {
+  transition: none;
 }
 
 :is(.tone-progress, .tone-meter):is([data-tone="accent"], [data-variant="accent"])

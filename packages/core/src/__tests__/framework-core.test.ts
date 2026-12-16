@@ -3,9 +3,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as esbuild from "esbuild";
 import { describe, expect, it } from "vitest";
+import { parse as parseVueSfc } from "vue/compiler-sfc";
 import {
   auditBrandComplianceRules,
   buildToneContractsBundle,
+  exportArkUI,
+  exportFlutter,
+  exportReactNative,
   formatToneNumber,
   getToneDensity,
   getToneMode,
@@ -104,7 +108,33 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
       "utf-8"
     );
     expect(shadcnCss).toContain(`--primary: ${TONE_DEFAULT_ACCENT.light};`);
-    expect(shadcnCss).toContain(`--accent: ${TONE_DEFAULT_ACCENT.dark};`);
+    const shadcnDarkBlock = shadcnCss.match(/\.dark\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(shadcnDarkBlock).toContain("--accent: #222220;");
+    expect(shadcnDarkBlock).toContain("--sidebar-accent: #222220;");
+    expect(shadcnDarkBlock).not.toContain(`--accent: ${TONE_DEFAULT_ACCENT.dark};`);
+
+    const tailwindCss = readFileSync(
+      join(ROOT, "apps/web/public/packs/tone/tailwind-v4.css"),
+      "utf-8"
+    );
+    expect(tailwindCss).toContain("--color-brand-accent: #f3f3f2;");
+    expect(tailwindCss).toContain("--color-brand-accent: #222220;");
+    expect(tailwindCss).not.toContain("--color-brand-accent: #eeeeec;");
+
+    const terracottaTheme = JSON.parse(
+      readFileSync(join(ROOT, "apps/web/public/r/tone/themes/terracotta.json"), "utf-8")
+    ) as {
+      cssVars: {
+        light: Record<string, string>;
+        dark: Record<string, string>;
+      };
+      docs: string;
+    };
+    expect(terracottaTheme.cssVars.light.accent).toBe("#f2f2ef");
+    expect(terracottaTheme.cssVars.dark.accent).toBe("#222220");
+    expect(terracottaTheme.cssVars.light["brand-accent"]).toBe("#cc3a1d");
+    expect(terracottaTheme.cssVars.dark["brand-accent"]).toBe("#c43519");
+    expect(terracottaTheme.docs).toContain("layer(components)");
 
     const packJson = JSON.parse(
       readFileSync(join(ROOT, "apps/web/public/packs/tone/pack.json"), "utf-8")
@@ -126,11 +156,60 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
 
     const vueBase = JSON.parse(
       readFileSync(join(ROOT, "apps/web/public/r/tone-vue/base.json"), "utf-8")
-    ) as { files: Array<{ path: string; content: string }> };
+    ) as { docs: string; files: Array<{ path: string; content: string }> };
     const vueToneCss = vueBase.files.find((f) => f.path === "styles/tone.css")?.content ?? "";
+    const vueTwBridge =
+      vueBase.files.find((f) => f.path === "styles/tone-tailwind.css")?.content ?? "";
     expect(vueToneCss).toMatch(/@layer\s+tone\.tokens\s*\{/);
     expect(vueToneCss).toMatch(/:root\s*\{\s*color-scheme:\s*light;/);
     expect(esbuild.transformSync(vueToneCss, { loader: "css" }).warnings).toEqual([]);
+    expect(vueTwBridge).toContain("@theme inline");
+    expect(esbuild.transformSync(vueTwBridge, { loader: "css" }).warnings).toEqual([]);
+    expect(vueBase.docs).toContain("layer(components)");
+
+    // Official Nuxt OG Image (Takumi) & Vue GenUI registry items parse cleanly
+    const vueOg = JSON.parse(
+      readFileSync(join(ROOT, "apps/web/public/r/tone-vue/og-image.json"), "utf-8")
+    ) as { files: Array<{ path: string; content: string }> };
+    const ogSfc =
+      vueOg.files.find((f) => f.path === "components/OgImage/ToneOgCard.takumi.vue")?.content ?? "";
+    const parsedOg = parseVueSfc(ogSfc, { filename: "ToneOgCard.takumi.vue" });
+    expect(parsedOg.errors).toEqual([]);
+    expect(ogSfc).toContain("#111110");
+    expect(ogSfc).toContain("#f7f7f5");
+    expect(ogSfc).toContain("Noto Sans SC");
+
+    const vueGenui = JSON.parse(
+      readFileSync(join(ROOT, "apps/web/public/r/tone-vue/genui.json"), "utf-8")
+    ) as { registryDependencies: string[]; files: Array<{ path: string; content: string }> };
+    expect(vueGenui.files.length).toBeGreaterThanOrEqual(14);
+    expect(vueGenui.registryDependencies.length).toBeGreaterThanOrEqual(38);
+    for (const f of vueGenui.files) {
+      expect(f.content).not.toContain("../../../json-render/");
+      if (f.path.endsWith(".vue")) {
+        expect(parseVueSfc(f.content, { filename: f.path }).errors).toEqual([]);
+      }
+    }
+
+    // TonePopover.vue uses CSSProperties instead of strict-incompatible Record<string, string>
+    const popoverSfc = readFileSync(
+      join(ROOT, "packages/vue/src/components/TonePopover.vue"),
+      "utf-8"
+    );
+    expect(popoverSfc).toContain("computed<CSSProperties>");
+
+    // Non-default CJK font presets pin --tone-font-sans / --tone-font-display ahead of MiSans
+    for (const presetFile of ["fonts-harmony.json", "fonts-oppo.json", "fonts-system.json"]) {
+      const doc = JSON.parse(
+        readFileSync(join(ROOT, "apps/web/public/r/tone", presetFile), "utf-8")
+      ) as { files: Array<{ path: string; content: string }> };
+      const css = doc.files[0]?.content ?? "";
+      expect(css, `${presetFile} must override --tone-font-sans`).toContain("--tone-font-sans:");
+      expect(css, `${presetFile} must override --tone-font-display`).toContain(
+        "--tone-font-display:"
+      );
+      expect(esbuild.transformSync(css, { loader: "css" }).warnings).toEqual([]);
+    }
 
     const bundle = buildToneContractsBundle();
     expect(bundle.count).toBeGreaterThanOrEqual(30);
@@ -174,5 +253,56 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
         expect(forbidden.test(src), `framework import leaked into ${file}`).toBe(false);
       }
     }
+  });
+
+  it("exports zero-drift Flutter, React Native, HarmonyOS ArkUI tokens, docs CSS bridges, and Next.js Satori OG card", () => {
+    const tokensCss = readFileSync(join(ROOT, "apps/web/public/packs/tone/tokens.css"), "utf-8");
+
+    const dart = exportFlutter(tokensCss, { name: "Tone UI" });
+    expect(dart).toContain("abstract final class ToneLightColors");
+    expect(dart).toContain("abstract final class ToneDarkColors");
+    expect(dart).toContain("class ToneColorsExtension extends ThemeExtension<ToneColorsExtension>");
+    expect(dart).toContain("Color(0xFFF7F7F5)");
+    expect(dart).toContain("Color(0xFF111110)");
+    expect(dart).toContain("ContinuousRectangleBorder");
+    expect(dart).not.toContain("undefined");
+    expect(dart).not.toContain("NaN");
+
+    const rn = exportReactNative(tokensCss, { name: "Tone UI" });
+    expect(rn).toContain('bg: "#f7f7f5"');
+    expect(rn).toContain('bg: "#111110"');
+    expect(rn).toContain("toneNativeWindVars");
+    expect(rn).toContain("getToneTheme");
+    expect(rn).toContain('borderCurve: "continuous"');
+    expect(rn).not.toContain("undefined");
+    expect(rn).not.toContain("NaN");
+    expect(esbuild.transformSync(rn, { loader: "ts" }).warnings).toEqual([]);
+
+    const ark = exportArkUI(tokensCss, { name: "Tone UI" });
+    expect(ark).toContain("export interface ToneArkColorPalette");
+    expect(ark).toContain("bg: '#F7F7F5'");
+    expect(ark).toContain("bg: '#111110'");
+    expect(ark).toContain("HarmonyOS Sans");
+    expect(ark).not.toContain("undefined");
+    expect(ark).not.toContain("NaN");
+
+    for (const bridge of ["vitepress.css", "starlight.css", "fumadocs.css"] as const) {
+      const css = readFileSync(join(ROOT, "apps/web/public/packs/tone/bridges", bridge), "utf-8");
+      expect(esbuild.transformSync(css, { loader: "css" }).warnings).toEqual([]);
+      expect(css, `${bridge} must not hardcode hex or rgb values`).not.toMatch(
+        /#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(/i
+      );
+      expect(css, `${bridge} must consume semantic --tone-* tokens`).toContain("var(--tone-");
+    }
+
+    const nextOg = JSON.parse(
+      readFileSync(join(ROOT, "apps/web/public/r/tone/og-image.json"), "utf-8")
+    ) as { files: Array<{ path: string; content: string }> };
+    const ogTsx = nextOg.files.find((f) => f.path === "components/tone/og-card.tsx")?.content ?? "";
+    expect(ogTsx).not.toMatch(/^["']use client["'];/);
+    expect(ogTsx).toContain("TONE_OG_DIMENSIONS");
+    expect(ogTsx).toContain("#111110");
+    expect(ogTsx).toContain("#f7f7f5");
+    expect(esbuild.transformSync(ogTsx, { loader: "tsx", jsx: "automatic" }).warnings).toEqual([]);
   });
 });

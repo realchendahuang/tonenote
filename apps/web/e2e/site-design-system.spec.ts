@@ -9,6 +9,10 @@ const CORE_ROUTES = [
   "/zh/system/tokens",
   "/zh/system/principles",
   "/en/ai",
+  "/en/showcase",
+  "/zh/showcase",
+  "/en/comparisons",
+  "/zh/comparisons",
   "/en/about",
 ] as const;
 
@@ -243,7 +247,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(slateTokens.bg).toBe("#0d1117");
     expect(slateTokens.popover).toBe("#1b2230");
     expect(slateTokens.input).toBe("#111620");
-    expect(slateTokens.borderControl).toBe("#606f85");
+    expect(slateTokens.borderControl).toBe("#627187");
     expect(slateTokens.glassBarBg).toBe("rgba(13, 17, 23, 0.82)");
     expect(slateTokens.inlineStyles).toBe(0);
     expect(slateTokens.themeColor).toBe("#0d1117");
@@ -326,24 +330,44 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/en/components", { waitUntil: "networkidle" });
+    const mobileMenuBtn = page.locator(
+      'header.tone-vt-persist-header button[aria-controls="mobile-nav-drawer"]'
+    );
+    await expect(mobileMenuBtn).toBeVisible();
     const mobileAudit = await page.evaluate(() => {
-      const headerBtns = [
-        "Search (⌘K)",
-        "Typography",
-        "Theme Studio (⌘⇧T)",
-        "Switch to dark mode",
-      ].map((label) => {
-        const btn = document.querySelector<HTMLElement>(`header button[aria-label='${label}']`);
-        return Boolean(btn?.classList.contains("tone-touch-target"));
+      const visibleHeaderButtons = Array.from(
+        document.querySelectorAll<HTMLElement>("header.tone-vt-persist-header button")
+      ).filter((btn) => {
+        const cs = getComputedStyle(btn);
+        const rect = btn.getBoundingClientRect();
+        return (
+          cs.display !== "none" && cs.visibility !== "hidden" && rect.width > 0 && rect.height > 0
+        );
+      });
+      const visibleTouchTargets = visibleHeaderButtons.map((btn) => {
+        const rect = btn.getBoundingClientRect();
+        return {
+          label: btn.getAttribute("aria-label") ?? "",
+          hasTouchTargetClass: btn.classList.contains("tone-touch-target"),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        };
       });
       const catStrip = document.querySelector<HTMLElement>("article .tone-no-scrollbar");
       const cs = catStrip ? getComputedStyle(catStrip) : null;
       return {
-        headerTouchTargets: headerBtns,
+        visibleTouchTargets,
         catPadY: cs ? [parseFloat(cs.paddingTop), parseFloat(cs.paddingBottom)] : [0, 0],
       };
     });
-    expect(mobileAudit.headerTouchTargets).toEqual([true, true, true, true]);
+    expect(mobileAudit.visibleTouchTargets.length).toBeGreaterThanOrEqual(1);
+    for (const target of mobileAudit.visibleTouchTargets) {
+      expect(target.hasTouchTargetClass, `${target.label} must carry .tone-touch-target`).toBe(
+        true
+      );
+      expect(target.width, `${target.label} visible width`).toBeGreaterThanOrEqual(32);
+      expect(target.height, `${target.label} visible height`).toBeGreaterThanOrEqual(32);
+    }
     expect(mobileAudit.catPadY[0]).toBeGreaterThanOrEqual(4);
     expect(mobileAudit.catPadY[1]).toBeGreaterThanOrEqual(4);
   });
@@ -586,7 +610,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       const copiedCss = await page.evaluate(() => navigator.clipboard.readText());
       expect(copiedCss).toContain("--tone-bg-popover: #1b2230;");
       expect(copiedCss).toContain("--tone-bg-input: #111620;");
-      expect(copiedCss).toContain("--tone-border-control: #606f85;");
+      expect(copiedCss).toContain("--tone-border-control: #627187;");
       expect(copiedCss).toContain("--tone-glass-bar-bg: rgba(13, 17, 23, 0.82);");
 
       // Custom canvas/accent Copy CLI must emit offline tone.mjs command (never ignored static query params)
@@ -665,7 +689,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         bg: "#0d1117",
         popover: "#1b2230",
         input: "#111620",
-        borderControl: "#606f85",
+        borderControl: "#627187",
         glassBarBg: "rgba(13, 17, 23, 0.82)",
       });
 
@@ -758,7 +782,11 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await page.evaluate(() => window.localStorage.setItem("tone-ui-color-mode", "light"));
     const preHydrationPage = await context.newPage();
     try {
-      await preHydrationPage.route("**/src/main.tsx*", (route) => route.abort());
+      // Abort entry script across both vite dev (`/src/main.tsx`) and production preview (`/assets/index-*.js`)
+      await preHydrationPage.route(
+        (url) => /\/src\/main\.tsx(?:\?|$)|\/assets\/index-[^/]+\.js(?:\?|$)/.test(url.pathname),
+        (route) => route.abort()
+      );
       await preHydrationPage.goto("/en?accent=cobalt&canvas=slate&mode=dark", {
         waitUntil: "domcontentloaded",
       });
@@ -766,12 +794,19 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         hasDarkClass: document.documentElement.classList.contains("dark"),
         dataToneMode: document.documentElement.getAttribute("data-tone-mode"),
         inlineStyleCount: document.documentElement.style.length,
+        dynamicStyleText: document.getElementById("tone-dynamic-theme")?.textContent ?? "",
       }));
-      expect(preState).toEqual({
+      expect({
+        hasDarkClass: preState.hasDarkClass,
+        dataToneMode: preState.dataToneMode,
+        inlineStyleCount: preState.inlineStyleCount,
+      }).toEqual({
         hasDarkClass: true,
         dataToneMode: "dark",
         inlineStyleCount: 0,
       });
+      expect(preState.dynamicStyleText).toContain("--tone-accent:#0068c0;");
+      expect(preState.dynamicStyleText).toContain("--tone-bg:#0d1117;");
     } finally {
       await preHydrationPage.close();
     }

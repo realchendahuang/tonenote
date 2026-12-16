@@ -13,7 +13,7 @@
   transition:
     border-color var(--tone-dur-micro) var(--tone-ease-out),
     box-shadow var(--tone-dur-control) var(--tone-ease-out),
-    transform var(--tone-dur-press-out, 200ms) var(--tone-ease-press-release, var(--tone-ease-out));
+    transform var(--tone-dur-press-out, 230ms) var(--tone-ease-press-release, var(--tone-ease-out));
 }
 
 .tone-card[data-radius="md"] {

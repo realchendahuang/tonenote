@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_SPEC_DEPTH, type ToneResolvedNode } from "@tone-ui/json-render/core";
 import {
   computed,
   defineComponent,
@@ -14,7 +15,6 @@ import {
   type PropType,
   type VNode,
 } from "vue";
-import { MAX_SPEC_DEPTH, type ToneResolvedNode } from "../../../json-render/src/core/index.ts";
 import { defaultToneVueRegistry, type ToneVueRegistry } from "./registry.ts";
 
 defineOptions({ name: "ToneSpecNode" });

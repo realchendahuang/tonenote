@@ -1,0 +1,70 @@
+/* ==========================================================================
+ * Tone UI — Astro Starlight Theme Bridge (Pure Semantic Token Mapping)
+ * Usage in `astro.config.mjs`:
+ *   starlight({
+ *     customCss: ["./src/styles/tone.css", "./src/styles/starlight.css"],
+ *   })
+ * Zero hardcoded hex/rgb values — works across Starlight Light & Dark themes
+ * via Tone UI's native `[data-theme="dark"]` & `:root` Radix Sand polarity.
+ * ========================================================================== */
+
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  /* Typography */
+  --sl-font: var(--tone-font-sans);
+  --sl-font-mono: var(--tone-font-mono);
+
+  /* Starlight Neutral Ladder (white = primary ink, black = page ground) */
+  --sl-color-white: var(--tone-ink);
+  --sl-color-gray-1: var(--tone-ink);
+  --sl-color-gray-2: var(--tone-ink-secondary);
+  --sl-color-gray-3: var(--tone-ink-muted);
+  --sl-color-gray-4: var(--tone-ink-faint);
+  --sl-color-gray-5: var(--tone-border);
+  --sl-color-gray-6: var(--tone-bg-sidebar);
+  --sl-color-gray-7: var(--tone-bg-subtle);
+  --sl-color-black: var(--tone-bg);
+
+  /* Accent Touchpoint (Polarity-Safe) */
+  --sl-color-accent-low: var(--tone-accent-soft);
+  --sl-color-accent: var(--tone-accent-solid);
+  --sl-color-accent-high: var(--tone-accent-ink);
+  --sl-color-text-accent: var(--tone-accent-ink);
+  --sl-color-text-invert: var(--tone-ink-on-accent);
+
+  /* Semantic Surfaces & Hairlines */
+  --sl-color-bg: var(--tone-bg);
+  --sl-color-bg-nav: var(--tone-bg-sidebar);
+  --sl-color-bg-sidebar: var(--tone-bg-sidebar);
+  --sl-color-bg-inline-code: var(--tone-bg-recessed);
+  --sl-color-hairline-light: var(--tone-border-subtle);
+  --sl-color-hairline: var(--tone-border);
+  --sl-color-hairline-shade: var(--tone-border-strong);
+
+  /* Callout / Aside Semantic Scales */
+  --sl-color-blue-low: var(--tone-info-soft);
+  --sl-color-blue: var(--tone-info-solid);
+  --sl-color-blue-high: var(--tone-info-ink);
+
+  --sl-color-green-low: var(--tone-success-soft);
+  --sl-color-green: var(--tone-success-solid);
+  --sl-color-green-high: var(--tone-success-ink);
+
+  --sl-color-orange-low: var(--tone-warning-soft);
+  --sl-color-orange: var(--tone-warning);
+  --sl-color-orange-high: var(--tone-warning-ink);
+
+  --sl-color-red-low: var(--tone-danger-soft);
+  --sl-color-red: var(--tone-danger-solid);
+  --sl-color-red-high: var(--tone-danger-ink);
+
+  --sl-color-purple-low: var(--tone-ai-soft);
+  --sl-color-purple: var(--tone-ai-solid);
+  --sl-color-purple-high: var(--tone-ai-ink);
+
+  /* Elevation Shadows */
+  --sl-shadow-sm: var(--tone-shadow-xs);
+  --sl-shadow-md: var(--tone-shadow-sm);
+  --sl-shadow-lg: var(--tone-shadow-md);
+}

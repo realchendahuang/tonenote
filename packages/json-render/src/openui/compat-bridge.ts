@@ -1,10 +1,12 @@
 /**
  * Layer 2 — Zero-prompt-change OpenUI compatibility mapping & AST-to-ToneSpec bridge.
  *
- * Maps 55+ built-in OpenUI component names and props losslessly onto Tone UI's
- * 58-component catalog and flattens arbitrary OpenUI `ParseResult` / `ElementNode`
- * trees into hardened `ToneSpec` documents (unlocking W3C WebMCP, 8 IM/Email
- * channels, and Swift/Kotlin/MiniProgram native renderers).
+ * Maps 65+ built-in OpenUI component names and props losslessly onto Tone UI's
+ * 58-component canonical `toneCatalog` schema and flattens arbitrary OpenUI
+ * `ParseResult` / `ElementNode` trees into hardened `ToneSpec` documents that
+ * pass `toneCatalog.validateSpec()` 100% and render cleanly in `ToneSpecRenderer`
+ * + `toneRegistry` (unlocking W3C WebMCP, 8 IM/Email channels, and Swift/Kotlin/
+ * MiniProgram native renderers).
  */
 
 import {
@@ -13,6 +15,8 @@ import {
   MAX_RENDER_NODES,
   MAX_SPEC_DEPTH,
   escapePointerSegment,
+  isDynamicExpression,
+  isInlineEventHandlerProp,
   isPlainObject,
   isSafeCatalogUrl,
   parseJsonPointer,
@@ -40,8 +44,6 @@ export interface OpenUIComponentCompatEntry {
   readonly mapProps?: (rawProps: Record<string, unknown>) => Record<string, unknown>;
 }
 
-const INLINE_EVENT_PROP_RE = /^on[A-Z]/;
-
 const URL_PROP_KEYS: ReadonlySet<string> = new Set([
   "href",
   "src",
@@ -53,6 +55,64 @@ const URL_PROP_KEYS: ReadonlySet<string> = new Set([
   "imageUrl",
   "link",
 ]);
+
+const CODE_LANGUAGES_SET: ReadonlySet<string> = new Set([
+  "tsx",
+  "ts",
+  "jsx",
+  "js",
+  "css",
+  "html",
+  "yaml",
+  "markdown",
+  "md",
+  "bash",
+  "sh",
+  "json",
+  "python",
+  "py",
+  "sql",
+  "go",
+  "rust",
+  "rs",
+  "swift",
+  "kotlin",
+  "kt",
+  "diff",
+  "text",
+]);
+
+const CODE_LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
+  typescript: "ts",
+  javascript: "js",
+  mjs: "js",
+  cjs: "js",
+  shell: "bash",
+  zsh: "bash",
+  console: "bash",
+  shellscript: "bash",
+  yml: "yaml",
+  plaintext: "text",
+  plain: "text",
+  txt: "text",
+  "": "text",
+  py3: "py",
+  golang: "go",
+  mdown: "md",
+  htm: "html",
+  scss: "css",
+  less: "css",
+};
+
+function normalizeCodeLanguage(raw: unknown): string {
+  if (typeof raw !== "string") return "text";
+  const lower = raw.trim().toLowerCase();
+  if (CODE_LANGUAGES_SET.has(lower)) return lower;
+  if (Object.hasOwn(CODE_LANGUAGE_ALIASES, lower)) {
+    return CODE_LANGUAGE_ALIASES[lower]!;
+  }
+  return "text";
+}
 
 function normalizeTone(
   raw: unknown
@@ -69,11 +129,85 @@ function normalizeTone(
   return "neutral";
 }
 
+function normalizeTimelineTone(
+  raw: unknown
+): "neutral" | "success" | "info" | "warning" | "danger" | undefined {
+  if (typeof raw !== "string") return undefined;
+  const lower = raw.trim().toLowerCase();
+  if (lower === "error" || lower === "danger" || lower === "destructive" || lower === "critical") {
+    return "danger";
+  }
+  if (lower === "warn" || lower === "warning" || lower === "caution") return "warning";
+  if (lower === "success" || lower === "ok" || lower === "positive") return "success";
+  if (lower === "info" || lower === "informational") return "info";
+  if (lower === "neutral") return "neutral";
+  return undefined;
+}
+
 function normalizeBadgeTone(
   raw: unknown
 ): "neutral" | "accent" | "info" | "success" | "warning" | "destructive" | "ai" {
   if (typeof raw === "string" && raw.trim().toLowerCase() === "accent") return "accent";
   return normalizeTone(raw);
+}
+
+function normalizeKpiDeltaTone(raw: unknown): "success" | "danger" | "neutral" | undefined {
+  if (typeof raw !== "string") return undefined;
+  const lower = raw.trim().toLowerCase();
+  if (lower === "up" || lower === "positive" || lower === "success" || lower === "increase") {
+    return "success";
+  }
+  if (
+    lower === "down" ||
+    lower === "negative" ||
+    lower === "danger" ||
+    lower === "destructive" ||
+    lower === "error" ||
+    lower === "decrease"
+  ) {
+    return "danger";
+  }
+  if (lower === "neutral" || lower === "flat") return "neutral";
+  return undefined;
+}
+
+function normalizeStatusKind(
+  raw: unknown
+): "empty" | "404" | "403" | "500" | "offline" | "rate-limited" {
+  if (typeof raw === "number") {
+    if (raw === 404) return "404";
+    if (raw === 403 || raw === 401) return "403";
+    if (raw >= 500) return "500";
+    if (raw === 429) return "rate-limited";
+    return "empty";
+  }
+  if (typeof raw !== "string") return "empty";
+  const lower = raw.trim().toLowerCase();
+  if (
+    lower === "empty" ||
+    lower === "404" ||
+    lower === "403" ||
+    lower === "500" ||
+    lower === "offline" ||
+    lower === "rate-limited"
+  ) {
+    return lower;
+  }
+  if (lower === "not-found" || lower === "not_found") return "404";
+  if (lower === "forbidden" || lower === "unauthorized" || lower === "401") return "403";
+  if (
+    lower === "error" ||
+    lower === "destructive" ||
+    lower === "server-error" ||
+    lower === "failed"
+  ) {
+    return "500";
+  }
+  if (lower === "rate_limited" || lower === "ratelimited" || lower === "429") {
+    return "rate-limited";
+  }
+  if (lower === "disconnected") return "offline";
+  return "empty";
 }
 
 function normalizeButtonVariant(
@@ -168,6 +302,12 @@ function asString(value: unknown, fallback = ""): string {
   return fallback;
 }
 
+function asNonEmptyString(value: unknown, fallback: string): string {
+  if (typeof value === "string" && value.length > 0) return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return fallback;
+}
+
 function asOptionalString(value: unknown): string | undefined {
   if (typeof value === "string" && value.length > 0) return value;
   if (typeof value === "number") return String(value);
@@ -187,6 +327,29 @@ function asOptionalBoolean(value: unknown): boolean | undefined {
   return typeof value === "boolean" ? value : undefined;
 }
 
+function isOpenUIBindingObject(value: unknown): boolean {
+  if (!isPlainObject(value)) return false;
+  return (
+    isDynamicExpression(value) ||
+    typeof value.$var === "string" ||
+    (value.type === "reactive" && typeof value.name === "string")
+  );
+}
+
+function asOptionalStringOrBinding(value: unknown): unknown {
+  if (value === undefined || value === null) return undefined;
+  if (isOpenUIBindingObject(value)) return value;
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return undefined;
+}
+
+function asBooleanOrBinding(value: unknown, defaultValue: boolean): unknown {
+  if (isOpenUIBindingObject(value)) return value;
+  if (typeof value === "boolean") return value;
+  return defaultValue;
+}
+
 function slugifyColumnKey(label: string, idx: number): string {
   const slug = label
     .toLowerCase()
@@ -196,171 +359,592 @@ function slugifyColumnKey(label: string, idx: number): string {
   return slug;
 }
 
-/**
- * Normalizes OpenUI 2D chart payloads (both column-oriented `{ labels, series: [Series(category, values)] }`
- * and row-oriented `{ data, series }`) into Tone UI's inline array `{ data, series }` shape.
- */
-function normalize2DChartProps(
-  rawProps: Record<string, unknown>,
-  extra?: Record<string, unknown>
-): Record<string, unknown> {
-  const out: Record<string, unknown> = { ...extra };
-  const xLabel = asOptionalString(rawProps.xLabel);
-  const yLabel = asOptionalString(rawProps.yLabel);
-  const height = asOptionalNumber(rawProps.height);
-  if (xLabel) out.xLabel = xLabel;
-  if (yLabel) out.yLabel = yLabel;
-  if (height !== undefined && height > 0) out.height = height;
-
-  if (Array.isArray(rawProps.data)) {
-    out.data = rawProps.data;
-    if (Array.isArray(rawProps.series)) out.series = rawProps.series;
-    return out;
-  }
-
-  const labels = Array.isArray(rawProps.labels) ? rawProps.labels.map((l) => asString(l)) : [];
-  const rawSeries = Array.isArray(rawProps.series) ? rawProps.series : [];
-
-  const seriesMeta: Array<{ key: string; label: string; values: number[] }> = [];
-  for (let i = 0; i < rawSeries.length; i += 1) {
-    const entry = rawSeries[i];
-    const propsObj = isOpenUIElementNode(entry) ? entry.props : isPlainObject(entry) ? entry : null;
-    if (!propsObj) continue;
-    const label = asString(propsObj.category ?? propsObj.name ?? propsObj.label, `Series ${i + 1}`);
-    const key = slugifyColumnKey(label, i);
-    const values = Array.isArray(propsObj.values)
-      ? propsObj.values.map((v) => asOptionalNumber(v) ?? 0)
-      : [];
-    seriesMeta.push({ key, label, values });
-  }
-
-  const maxLen = Math.max(labels.length, ...seriesMeta.map((s) => s.values.length), 0);
-  const dataRows: Record<string, unknown>[] = [];
-  for (let i = 0; i < maxLen; i += 1) {
-    const row: Record<string, unknown> = {
-      label: labels[i] ?? String(i + 1),
-    };
-    for (const s of seriesMeta) {
-      row[s.key] = s.values[i] ?? 0;
+function extractSafeDomain(url: string | undefined, explicit: unknown): string {
+  const fromExplicit = asOptionalString(explicit);
+  if (fromExplicit) return fromExplicit;
+  if (url) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname) return parsed.hostname;
+    } catch {
+      return "local";
     }
-    if (seriesMeta.length === 1) {
-      row.value = seriesMeta[0]!.values[i] ?? 0;
-    }
-    dataRows.push(row);
   }
-
-  out.data = dataRows;
-  if (seriesMeta.length > 0) {
-    out.series = seriesMeta.map((s) => ({ key: s.key, label: s.label }));
-  }
-  return out;
+  return "source";
 }
 
-/**
- * Normalizes OpenUI 1D Pie/Donut chart payloads (`{ labels, values }`, `{ slices: [Slice] }`, or `{ data }`).
- */
-function normalizePieChartProps(rawProps: Record<string, unknown>): Record<string, unknown> {
-  const data: Array<{ label: string; value: number }> = [];
+function makeUniqueSeriesId(
+  preferred: unknown,
+  label: string,
+  idx: number,
+  used: Set<string>
+): string {
+  const raw = asOptionalString(preferred);
+  let base = raw && !FORBIDDEN_OBJECT_KEYS.has(raw) ? raw : slugifyColumnKey(label, idx);
+  if (!base) base = `series_${idx + 1}`;
+  if (!used.has(base)) {
+    used.add(base);
+    return base;
+  }
+  let suffix = 2;
+  while (used.has(`${base}_${suffix}`)) {
+    suffix += 1;
+  }
+  const unique = `${base}_${suffix}`;
+  used.add(unique);
+  return unique;
+}
 
-  if (Array.isArray(rawProps.data)) {
-    for (const entry of rawProps.data) {
-      if (!isPlainObject(entry)) continue;
-      data.push({
-        label: asString(entry.label ?? entry.category ?? entry.name, "Item"),
-        value: asOptionalNumber(entry.value) ?? 0,
+// ── Canonical Chart Normalizers (100% aligned with catalog-extended.ts) ──────
+
+interface CanonicalSeriesInput {
+  readonly id: string;
+  readonly label: string;
+  readonly data: number[];
+  readonly colorVar?: string;
+  readonly area?: boolean;
+  readonly dashed?: boolean;
+}
+
+function extractLabelsAndSeries(rawProps: Record<string, unknown>): {
+  readonly labels: string[];
+  readonly series: CanonicalSeriesInput[];
+} {
+  const usedIds = new Set<string>();
+
+  // Case 1: Scatter-style datasets [{ name, data: [{ x, y }] }] or series with { x, y } points
+  const rawDatasets = Array.isArray(rawProps.datasets)
+    ? rawProps.datasets
+    : Array.isArray(rawProps.series) &&
+        rawProps.series.some((s) => {
+          const p = isOpenUIElementNode(s) ? s.props : isPlainObject(s) ? s : null;
+          const pts = p?.data ?? p?.points;
+          return Array.isArray(pts) && pts.some((pt) => isPlainObject(pt) && "y" in pt);
+        })
+      ? rawProps.series
+      : null;
+
+  if (rawDatasets) {
+    const labelList: string[] = [];
+    const labelSet = new Set<string>();
+    const extracted: Array<{
+      label: string;
+      id?: string;
+      colorVar?: string;
+      points: Array<{ x: string; y: number }>;
+    }> = [];
+
+    for (let i = 0; i < rawDatasets.length; i += 1) {
+      const entry = rawDatasets[i];
+      const p = isOpenUIElementNode(entry) ? entry.props : isPlainObject(entry) ? entry : null;
+      if (!p) continue;
+      const sLabel = asNonEmptyString(p.label ?? p.name ?? p.category, `Series ${i + 1}`);
+      const rawPts = Array.isArray(p.data) ? p.data : Array.isArray(p.points) ? p.points : [];
+      const points: Array<{ x: string; y: number }> = [];
+      for (let j = 0; j < rawPts.length; j += 1) {
+        const pt = rawPts[j];
+        if (isPlainObject(pt)) {
+          const xLabel = asString(pt.x ?? pt.label ?? pt.category, String(j + 1));
+          const yVal = asOptionalNumber(pt.y ?? pt.value) ?? 0;
+          if (!labelSet.has(xLabel)) {
+            labelSet.add(xLabel);
+            labelList.push(xLabel);
+          }
+          points.push({ x: xLabel, y: yVal });
+        } else {
+          const xLabel = String(j + 1);
+          if (!labelSet.has(xLabel)) {
+            labelSet.add(xLabel);
+            labelList.push(xLabel);
+          }
+          points.push({ x: xLabel, y: asOptionalNumber(pt) ?? 0 });
+        }
+      }
+      extracted.push({
+        label: sLabel,
+        id: asOptionalString(p.id ?? p.key),
+        colorVar: asOptionalString(p.colorVar),
+        points,
       });
     }
-  } else if (Array.isArray(rawProps.slices)) {
-    for (const slice of rawProps.slices) {
-      const propsObj = isOpenUIElementNode(slice)
-        ? slice.props
-        : isPlainObject(slice)
-          ? slice
+
+    const labels =
+      Array.isArray(rawProps.labels) && rawProps.labels.length > 0
+        ? rawProps.labels.map((l) => asString(l))
+        : labelList;
+
+    const series: CanonicalSeriesInput[] = extracted.map((s, idx) => {
+      const byX = new Map(s.points.map((pt) => [pt.x, pt.y]));
+      return {
+        id: makeUniqueSeriesId(s.id, s.label, idx, usedIds),
+        label: s.label,
+        data: labels.map((lbl, j) => byX.get(lbl) ?? s.points[j]?.y ?? 0),
+        ...(s.colorVar ? { colorVar: s.colorVar } : {}),
+      };
+    });
+
+    if (series.length > 0) {
+      return { labels, series };
+    }
+  }
+
+  // Case 2: OpenUI / canonical column-oriented { labels / categories / axes, series: [...] }
+  const rawLabels = Array.isArray(rawProps.labels)
+    ? rawProps.labels
+    : Array.isArray(rawProps.categories)
+      ? rawProps.categories
+      : Array.isArray(rawProps.axes)
+        ? rawProps.axes
+        : null;
+
+  const rawSeries = Array.isArray(rawProps.series) ? rawProps.series : null;
+  if (rawSeries && rawSeries.length > 0 && !Array.isArray(rawProps.data)) {
+    const series: CanonicalSeriesInput[] = [];
+    for (let i = 0; i < rawSeries.length; i += 1) {
+      const entry = rawSeries[i];
+      const propsObj = isOpenUIElementNode(entry)
+        ? entry.props
+        : isPlainObject(entry)
+          ? entry
           : null;
       if (!propsObj) continue;
-      data.push({
-        label: asString(propsObj.category ?? propsObj.label ?? propsObj.name, "Slice"),
-        value: asOptionalNumber(propsObj.value) ?? 0,
+      const label = asNonEmptyString(
+        propsObj.label ?? propsObj.category ?? propsObj.name,
+        `Series ${i + 1}`
+      );
+      const id = makeUniqueSeriesId(propsObj.id ?? propsObj.key, label, i, usedIds);
+      const rawNums = Array.isArray(propsObj.data)
+        ? propsObj.data
+        : Array.isArray(propsObj.values)
+          ? propsObj.values
+          : [];
+      const data = rawNums.map((v) => asOptionalNumber(v) ?? 0);
+      series.push({
+        id,
+        label,
+        data,
+        ...(asOptionalString(propsObj.colorVar)
+          ? { colorVar: asOptionalString(propsObj.colorVar) }
+          : {}),
+        ...(typeof propsObj.area === "boolean" ? { area: propsObj.area } : {}),
+        ...(typeof propsObj.dashed === "boolean" ? { dashed: propsObj.dashed } : {}),
       });
+    }
+
+    const maxLen = Math.max(rawLabels?.length ?? 0, ...series.map((s) => s.data.length), 0);
+    const labels: string[] = [];
+    for (let i = 0; i < maxLen; i += 1) {
+      labels.push(rawLabels && rawLabels[i] !== undefined ? asString(rawLabels[i]) : String(i + 1));
+    }
+
+    if (series.length > 0) {
+      return { labels, series };
+    }
+  }
+
+  // Case 3: Row-oriented { data: [{ label/x/category, value, ... }], series?: [{ id/key, label }] }
+  if (Array.isArray(rawProps.data)) {
+    const rows = rawProps.data.filter((d): d is Record<string, unknown> => isPlainObject(d));
+    const labels = rows.map((row, idx) =>
+      asString(row.label ?? row.category ?? row.name ?? row.x, String(idx + 1))
+    );
+
+    if (rawSeries && rawSeries.length > 0) {
+      const series: CanonicalSeriesInput[] = [];
+      for (let i = 0; i < rawSeries.length; i += 1) {
+        const entry = rawSeries[i];
+        const propsObj = isOpenUIElementNode(entry)
+          ? entry.props
+          : isPlainObject(entry)
+            ? entry
+            : null;
+        if (!propsObj) continue;
+        const fieldKey = asOptionalString(propsObj.key ?? propsObj.id) ?? `series_${i + 1}`;
+        const label = asNonEmptyString(
+          propsObj.label ?? propsObj.name ?? propsObj.category,
+          fieldKey
+        );
+        const id = makeUniqueSeriesId(propsObj.id ?? propsObj.key, label, i, usedIds);
+        const data = rows.map((row) => asOptionalNumber(row[fieldKey] ?? row.value) ?? 0);
+        series.push({
+          id,
+          label,
+          data,
+          ...(asOptionalString(propsObj.colorVar)
+            ? { colorVar: asOptionalString(propsObj.colorVar) }
+            : {}),
+          ...(typeof propsObj.area === "boolean" ? { area: propsObj.area } : {}),
+          ...(typeof propsObj.dashed === "boolean" ? { dashed: propsObj.dashed } : {}),
+        });
+      }
+      if (series.length > 0) return { labels, series };
+    }
+
+    // Infer numeric keys from rows (or fallback to `value` / `y`)
+    const numericKeys: string[] = [];
+    const ignoredKeys = new Set(["label", "category", "name", "x", "color", "series"]);
+    for (const row of rows) {
+      for (const key of Object.keys(row)) {
+        if (ignoredKeys.has(key) || FORBIDDEN_OBJECT_KEYS.has(key)) continue;
+        if (asOptionalNumber(row[key]) !== undefined && !numericKeys.includes(key)) {
+          numericKeys.push(key);
+        }
+      }
+    }
+
+    if (numericKeys.length > 0) {
+      const series: CanonicalSeriesInput[] = numericKeys.map((key, idx) => ({
+        id: makeUniqueSeriesId(key, key, idx, usedIds),
+        label: key === "value" || key === "y" ? "Value" : key,
+        data: rows.map((row) => asOptionalNumber(row[key]) ?? 0),
+      }));
+      return { labels, series };
+    }
+  }
+
+  // Case 4: Simple { labels, values }
+  if (rawLabels || Array.isArray(rawProps.values)) {
+    const values = Array.isArray(rawProps.values)
+      ? rawProps.values.map((v) => asOptionalNumber(v) ?? 0)
+      : [];
+    const count = Math.max(rawLabels?.length ?? 0, values.length);
+    const labels = Array.from({ length: count }, (_, i) =>
+      rawLabels && rawLabels[i] !== undefined ? asString(rawLabels[i]) : String(i + 1)
+    );
+    return {
+      labels,
+      series: [
+        {
+          id: "series_1",
+          label: asNonEmptyString(rawProps.label ?? rawProps.name, "Value"),
+          data: labels.map((_, i) => values[i] ?? 0),
+        },
+      ],
+    };
+  }
+
+  // Safe non-empty fallback so `series.min(1)` always passes strict validation
+  return {
+    labels: [],
+    series: [{ id: "series_1", label: "Series 1", data: [] }],
+  };
+}
+
+function normalizeBarChartProps(
+  rawProps: Record<string, unknown>,
+  defaults?: {
+    readonly orientation?: "vertical" | "horizontal";
+    readonly stacked?: boolean;
+    readonly showLegend?: boolean;
+  }
+): Record<string, unknown> {
+  const { labels, series } = extractLabelsAndSeries(rawProps);
+  const canonicalSeries = series.map((s) => ({
+    id: s.id,
+    label: s.label,
+    data: s.data,
+    ...(s.colorVar ? { colorVar: s.colorVar } : {}),
+  }));
+
+  const height = asOptionalNumber(rawProps.height);
+  const barRadius = asOptionalNumber(rawProps.barRadius);
+  const orientation =
+    rawProps.orientation === "horizontal" || rawProps.orientation === "vertical"
+      ? rawProps.orientation
+      : defaults?.orientation;
+  const stacked =
+    typeof rawProps.stacked === "boolean"
+      ? rawProps.stacked
+      : rawProps.variant === "stacked"
+        ? true
+        : defaults?.stacked;
+  const showLegend =
+    typeof rawProps.showLegend === "boolean" ? rawProps.showLegend : defaults?.showLegend;
+
+  return {
+    labels,
+    series: canonicalSeries,
+    ...(height !== undefined && height > 0 ? { height } : {}),
+    ...(orientation ? { orientation } : {}),
+    ...(typeof rawProps.showGrid === "boolean" ? { showGrid: rawProps.showGrid } : {}),
+    ...(showLegend !== undefined ? { showLegend } : {}),
+    ...(barRadius !== undefined && barRadius >= 0 ? { barRadius } : {}),
+    ...(stacked !== undefined ? { stacked } : {}),
+    ...(typeof rawProps.normalized === "boolean" ? { normalized: rawProps.normalized } : {}),
+    ...(typeof rawProps.showValues === "boolean" ? { showValues: rawProps.showValues } : {}),
+    ...(asOptionalString(rawProps.ariaLabel)
+      ? { ariaLabel: asOptionalString(rawProps.ariaLabel) }
+      : {}),
+    ...(asOptionalString(rawProps.emptyLabel)
+      ? { emptyLabel: asOptionalString(rawProps.emptyLabel) }
+      : {}),
+  };
+}
+
+function normalizeLineAreaChartProps(
+  rawProps: Record<string, unknown>,
+  options: { readonly forceArea?: boolean; readonly showLegend?: boolean } = {}
+): Record<string, unknown> {
+  const { labels, series } = extractLabelsAndSeries(rawProps);
+  const canonicalSeries = series.map((s) => {
+    const resolvedArea = options.forceArea !== undefined ? options.forceArea : s.area;
+    return {
+      id: s.id,
+      label: s.label,
+      data: s.data,
+      ...(s.colorVar ? { colorVar: s.colorVar } : {}),
+      ...(resolvedArea !== undefined ? { area: resolvedArea } : {}),
+      ...(s.dashed !== undefined ? { dashed: s.dashed } : {}),
+    };
+  });
+
+  const height = asOptionalNumber(rawProps.height);
+  const curve =
+    rawProps.curve === "smooth" || rawProps.curve === "linear" || rawProps.curve === "step"
+      ? rawProps.curve
+      : undefined;
+  const showLegend =
+    typeof rawProps.showLegend === "boolean" ? rawProps.showLegend : options.showLegend;
+
+  return {
+    labels,
+    series: canonicalSeries,
+    ...(height !== undefined && height > 0 ? { height } : {}),
+    ...(typeof rawProps.showGrid === "boolean" ? { showGrid: rawProps.showGrid } : {}),
+    ...(showLegend !== undefined ? { showLegend } : {}),
+    ...(typeof rawProps.smooth === "boolean" ? { smooth: rawProps.smooth } : {}),
+    ...(curve ? { curve } : {}),
+    ...(typeof rawProps.stacked === "boolean" ? { stacked: rawProps.stacked } : {}),
+    ...(asOptionalString(rawProps.ariaLabel)
+      ? { ariaLabel: asOptionalString(rawProps.ariaLabel) }
+      : {}),
+    ...(asOptionalString(rawProps.emptyLabel)
+      ? { emptyLabel: asOptionalString(rawProps.emptyLabel) }
+      : {}),
+  };
+}
+
+function extractProportionalSegments(
+  rawProps: Record<string, unknown>,
+  includeDetail: boolean
+): Array<{
+  readonly id: string;
+  readonly label: string;
+  readonly value: number;
+  readonly colorVar?: string;
+  readonly detail?: string;
+}> {
+  const segments: Array<{
+    readonly id: string;
+    readonly label: string;
+    readonly value: number;
+    readonly colorVar?: string;
+    readonly detail?: string;
+  }> = [];
+  const usedIds = new Set<string>();
+
+  const pushEntry = (entry: Record<string, unknown>, idx: number) => {
+    const label = asNonEmptyString(
+      entry.label ?? entry.category ?? entry.name,
+      `Segment ${idx + 1}`
+    );
+    const id = makeUniqueSeriesId(entry.id ?? entry.key, label, idx, usedIds);
+    const value = asOptionalNumber(entry.value) ?? 0;
+    const colorVar = asOptionalString(entry.colorVar);
+    const detail = includeDetail ? asOptionalString(entry.detail ?? entry.description) : undefined;
+    segments.push({
+      id,
+      label,
+      value,
+      ...(colorVar ? { colorVar } : {}),
+      ...(detail ? { detail } : {}),
+    });
+  };
+
+  const listSource = Array.isArray(rawProps.segments)
+    ? rawProps.segments
+    : Array.isArray(rawProps.slices)
+      ? rawProps.slices
+      : Array.isArray(rawProps.items)
+        ? rawProps.items
+        : Array.isArray(rawProps.data)
+          ? rawProps.data
+          : null;
+
+  if (listSource) {
+    for (let i = 0; i < listSource.length; i += 1) {
+      const item = listSource[i];
+      const propsObj = isOpenUIElementNode(item) ? item.props : isPlainObject(item) ? item : null;
+      if (!propsObj) continue;
+      pushEntry(propsObj, i);
     }
   } else if (Array.isArray(rawProps.labels) || Array.isArray(rawProps.values)) {
     const labels = Array.isArray(rawProps.labels) ? rawProps.labels : [];
     const values = Array.isArray(rawProps.values) ? rawProps.values : [];
     const count = Math.max(labels.length, values.length);
     for (let i = 0; i < count; i += 1) {
-      data.push({
-        label: asString(labels[i], `Slice ${i + 1}`),
+      const label = asNonEmptyString(labels[i], `Segment ${i + 1}`);
+      const id = makeUniqueSeriesId(undefined, label, i, usedIds);
+      segments.push({
+        id,
+        label,
         value: asOptionalNumber(values[i]) ?? 0,
       });
     }
   }
 
-  const out: Record<string, unknown> = { data, showLegend: true };
+  if (segments.length === 0) {
+    segments.push({ id: "seg_1", label: "Total", value: 0 });
+  }
+  return segments;
+}
+
+/**
+ * Normalizes OpenUI 1D Pie/Donut/Radial chart payloads into canonical Tone `DonutChart`.
+ */
+function normalizeDonutChartProps(rawProps: Record<string, unknown>): Record<string, unknown> {
+  const segments = extractProportionalSegments(rawProps, false);
+  const size = asOptionalNumber(rawProps.size);
+  const thickness = asOptionalNumber(rawProps.thickness);
+  const out: Record<string, unknown> = {
+    segments,
+    showLegend: typeof rawProps.showLegend === "boolean" ? rawProps.showLegend : true,
+  };
+  if (size !== undefined && size > 0) out.size = size;
+  if (thickness !== undefined && thickness > 0) out.thickness = thickness;
   if (typeof rawProps.centerLabel === "string") out.centerLabel = rawProps.centerLabel;
   if (typeof rawProps.centerValue === "string" || typeof rawProps.centerValue === "number") {
     out.centerValue = rawProps.centerValue;
   }
+  if (asOptionalString(rawProps.emptyLabel)) out.emptyLabel = asOptionalString(rawProps.emptyLabel);
   return out;
 }
 
+function normalizeBreakdownBarProps(rawProps: Record<string, unknown>): Record<string, unknown> {
+  const segments = extractProportionalSegments(rawProps, true);
+  const total = asOptionalNumber(rawProps.total);
+  const height = asOptionalNumber(rawProps.height);
+  return {
+    segments,
+    ...(total !== undefined && total > 0 ? { total } : {}),
+    ...(asOptionalString(rawProps.title) ? { title: asOptionalString(rawProps.title) } : {}),
+    ...(typeof rawProps.showTotal === "boolean" ? { showTotal: rawProps.showTotal } : {}),
+    ...(height !== undefined && height > 0 ? { height } : {}),
+    showLegend: typeof rawProps.showLegend === "boolean" ? rawProps.showLegend : true,
+    ...(typeof rawProps.showPercent === "boolean" ? { showPercent: rawProps.showPercent } : {}),
+    ...(rawProps.activeId === null || typeof rawProps.activeId === "string"
+      ? { activeId: rawProps.activeId }
+      : {}),
+    ...(asOptionalString(rawProps.ariaLabel)
+      ? { ariaLabel: asOptionalString(rawProps.ariaLabel) }
+      : {}),
+    ...(asOptionalString(rawProps.emptyLabel)
+      ? { emptyLabel: asOptionalString(rawProps.emptyLabel) }
+      : {}),
+  };
+}
+
+// ── Canonical Table Normalizer ───────────────────────────────────────────────
+
+function extractPlainCellValue(cell: unknown): string | number | boolean | null {
+  if (cell === null) return null;
+  if (cell === undefined) return "";
+  if (typeof cell === "string" || typeof cell === "boolean") return cell;
+  if (typeof cell === "number") return Number.isFinite(cell) ? cell : "";
+  if (isOpenUIElementNode(cell)) {
+    const p = cell.props;
+    const text = p.text ?? p.label ?? p.title ?? p.value ?? p.content;
+    if (typeof text === "string" || typeof text === "number" || typeof text === "boolean") {
+      return text;
+    }
+    return cell.typeName;
+  }
+  try {
+    return JSON.stringify(cell) ?? "";
+  } catch {
+    return typeof cell === "symbol" || typeof cell === "bigint" ? cell.toString() : "";
+  }
+}
+
 /**
- * Normalizes OpenUI column-oriented `Table([Col(label, data, type)])` and
- * row-oriented `Table(cols, rows)` into Tone UI `DataTable({ columns, rows })`.
+ * Normalizes OpenUI column-oriented `Table([Col(label, data, type)])`,
+ * row-oriented `Table(cols, rows)`, and `EditableTable` into canonical
+ * Tone `DataTable({ columns: [{ id, header, accessorKey, align? }], rows })`.
  */
 function normalizeTableProps(rawProps: Record<string, unknown>): Record<string, unknown> {
   const rawCols = Array.isArray(rawProps.columns) ? rawProps.columns : [];
-  const columns: Array<{ key: string; label: string; type?: string }> = [];
+  const columns: Array<{
+    readonly id: string;
+    readonly header: string;
+    readonly accessorKey: string;
+    readonly align?: "left" | "right";
+    readonly sortable?: boolean;
+    readonly hideBelowMd?: boolean;
+  }> = [];
   const colDataArrays: Array<readonly unknown[] | null> = [];
+  const usedColIds = new Set<string>();
 
   for (let i = 0; i < rawCols.length; i += 1) {
     const col = rawCols[i];
     if (typeof col === "string") {
-      columns.push({ key: slugifyColumnKey(col, i), label: col });
+      const id = makeUniqueSeriesId(undefined, col, i, usedColIds);
+      columns.push({ id, header: col || `Column ${i + 1}`, accessorKey: id });
       colDataArrays.push(null);
       continue;
     }
     const propsObj = isOpenUIElementNode(col) ? col.props : isPlainObject(col) ? col : null;
     if (!propsObj) continue;
-    const label = asString(propsObj.label ?? propsObj.header ?? propsObj.key, `Column ${i + 1}`);
-    const key = asOptionalString(propsObj.key) ?? slugifyColumnKey(label, i);
-    const colType = asOptionalString(propsObj.type);
-    const normalizedType =
-      colType === "number" || colType === "string" || colType === "date" || colType === "url"
-        ? colType
-        : colType === "action"
-          ? "badge"
+    const header = asNonEmptyString(
+      propsObj.header ?? propsObj.label ?? propsObj.key ?? propsObj.id,
+      `Column ${i + 1}`
+    );
+    const rawKey = asOptionalString(propsObj.accessorKey ?? propsObj.key ?? propsObj.id);
+    const id = makeUniqueSeriesId(propsObj.id ?? rawKey, header, i, usedColIds);
+    const accessorKey = rawKey && !FORBIDDEN_OBJECT_KEYS.has(rawKey) ? rawKey : id;
+    const rawAlign = asOptionalString(propsObj.align)?.toLowerCase();
+    const align: "left" | "right" | undefined =
+      rawAlign === "left" || rawAlign === "right"
+        ? rawAlign
+        : propsObj.type === "number"
+          ? "right"
           : undefined;
     columns.push({
-      key: FORBIDDEN_OBJECT_KEYS.has(key) ? `col_${i}` : key,
-      label,
-      ...(normalizedType ? { type: normalizedType } : {}),
+      id,
+      header,
+      accessorKey,
+      ...(align ? { align } : {}),
+      ...(typeof propsObj.sortable === "boolean" ? { sortable: propsObj.sortable } : {}),
+      ...(typeof propsObj.hideBelowMd === "boolean" ? { hideBelowMd: propsObj.hideBelowMd } : {}),
     });
     colDataArrays.push(Array.isArray(propsObj.data) ? propsObj.data : null);
   }
 
-  const rows: Record<string, unknown>[] = [];
+  const finalCols =
+    columns.length > 0 ? columns : [{ id: "value", header: "Value", accessorKey: "value" }];
+
+  const rows: Record<string, string | number | boolean | null>[] = [];
   const hasColumnarData = colDataArrays.some((arr) => arr !== null && arr.length > 0);
 
   if (hasColumnarData) {
     const rowCount = Math.max(...colDataArrays.map((arr) => arr?.length ?? 0), 0);
     for (let r = 0; r < rowCount; r += 1) {
-      const row: Record<string, unknown> = {};
-      for (let c = 0; c < columns.length; c += 1) {
+      const row: Record<string, string | number | boolean | null> = {};
+      for (let c = 0; c < finalCols.length; c += 1) {
         const cell = colDataArrays[c]?.[r];
-        row[columns[c]!.key] = extractPlainCellValue(cell);
+        row[finalCols[c]!.accessorKey] = extractPlainCellValue(cell);
       }
       rows.push(row);
     }
   } else if (Array.isArray(rawProps.rows)) {
     for (const rawRow of rawProps.rows) {
       if (Array.isArray(rawRow)) {
-        const row: Record<string, unknown> = {};
-        for (let c = 0; c < columns.length; c += 1) {
-          row[columns[c]!.key] = extractPlainCellValue(rawRow[c]);
+        const row: Record<string, string | number | boolean | null> = {};
+        for (let c = 0; c < finalCols.length; c += 1) {
+          row[finalCols[c]!.accessorKey] = extractPlainCellValue(rawRow[c]);
         }
         rows.push(row);
       } else if (isPlainObject(rawRow)) {
-        const row: Record<string, unknown> = {};
+        const row: Record<string, string | number | boolean | null> = {};
         for (const k of Object.keys(rawRow)) {
           if (FORBIDDEN_OBJECT_KEYS.has(k)) continue;
           row[k] = extractPlainCellValue(rawRow[k]);
@@ -372,13 +956,13 @@ function normalizeTableProps(rawProps: Record<string, unknown>): Record<string, 
     // EditableTable style: data: [{ id, values: [...] }]
     for (const entry of rawProps.data) {
       if (!isPlainObject(entry)) continue;
-      const row: Record<string, unknown> = {};
+      const row: Record<string, string | number | boolean | null> = {};
       if (typeof entry.id === "string" || typeof entry.id === "number") {
         row.id = entry.id;
       }
       if (Array.isArray(entry.values)) {
-        for (let c = 0; c < columns.length; c += 1) {
-          row[columns[c]!.key] = extractPlainCellValue(entry.values[c]);
+        for (let c = 0; c < finalCols.length; c += 1) {
+          row[finalCols[c]!.accessorKey] = extractPlainCellValue(entry.values[c]);
         }
       } else {
         for (const k of Object.keys(entry)) {
@@ -390,29 +974,134 @@ function normalizeTableProps(rawProps: Record<string, unknown>): Record<string, 
     }
   }
 
+  const pageSize = asOptionalNumber(rawProps.pageSize);
+  const mobileView =
+    rawProps.mobileView === "cards" || rawProps.mobileView === "scroll"
+      ? rawProps.mobileView
+      : undefined;
+
   return {
-    columns: columns.length > 0 ? columns : [{ key: "value", label: "Value" }],
+    columns: finalCols,
     rows,
-    ...(typeof rawProps.caption === "string" ? { caption: rawProps.caption } : {}),
+    ...(asOptionalString(rawProps.rowIdKey)
+      ? { rowIdKey: asOptionalString(rawProps.rowIdKey) }
+      : {}),
+    ...(asOptionalString(rawProps.searchPlaceholder)
+      ? { searchPlaceholder: asOptionalString(rawProps.searchPlaceholder) }
+      : {}),
+    ...(asOptionalStringOrBinding(rawProps.searchValue) !== undefined
+      ? { searchValue: asOptionalStringOrBinding(rawProps.searchValue) }
+      : {}),
+    ...(typeof rawProps.selectable === "boolean" ? { selectable: rawProps.selectable } : {}),
+    ...(Array.isArray(rawProps.selectedIds)
+      ? { selectedIds: rawProps.selectedIds.filter((s): s is string => typeof s === "string") }
+      : {}),
+    ...(pageSize !== undefined && pageSize >= 1 && pageSize <= 100
+      ? { pageSize: Math.round(pageSize) }
+      : {}),
+    ...(asOptionalString(rawProps.emptyTitle)
+      ? { emptyTitle: asOptionalString(rawProps.emptyTitle) }
+      : {}),
+    ...(mobileView ? { mobileView } : {}),
+    ...(typeof rawProps.loading === "boolean" ? { loading: rawProps.loading } : {}),
+    ...(typeof rawProps.enableColumnVisibility === "boolean"
+      ? { enableColumnVisibility: rawProps.enableColumnVisibility }
+      : {}),
   };
 }
 
-function extractPlainCellValue(cell: unknown): unknown {
-  if (cell === null || cell === undefined) return "";
-  if (typeof cell === "string" || typeof cell === "number" || typeof cell === "boolean") {
-    return cell;
+// ── Canonical KPI / Timeline / AI Normalizers ────────────────────────────────
+
+function normalizeKpiCardProps(rawProps: Record<string, unknown>): Record<string, unknown> {
+  const trendObj = isPlainObject(rawProps.trend) ? rawProps.trend : undefined;
+  const label = asNonEmptyString(
+    rawProps.label ?? rawProps.title ?? rawProps.subtext ?? rawProps.name,
+    "Metric"
+  );
+  const value =
+    typeof rawProps.value === "number" && Number.isFinite(rawProps.value)
+      ? rawProps.value
+      : asString(rawProps.value, "0");
+  const delta = asOptionalString(rawProps.delta ?? trendObj?.value);
+  const deltaTone = normalizeKpiDeltaTone(
+    rawProps.deltaTone ?? rawProps.trend ?? trendObj?.direction
+  );
+  const comparison = asOptionalString(
+    rawProps.comparison ??
+      rawProps.subtitle ??
+      (rawProps.previousValue !== undefined ? `Was ${asString(rawProps.previousValue)}` : undefined)
+  );
+  const decimals = asOptionalNumber(rawProps.decimals);
+  const sparkline = Array.isArray(rawProps.sparkline)
+    ? rawProps.sparkline.map((n) => asOptionalNumber(n)).filter((n): n is number => n !== undefined)
+    : undefined;
+
+  return {
+    label,
+    value,
+    ...(asOptionalString(rawProps.prefix) ? { prefix: asOptionalString(rawProps.prefix) } : {}),
+    ...(asOptionalString(rawProps.suffix) ? { suffix: asOptionalString(rawProps.suffix) } : {}),
+    ...(decimals !== undefined && decimals >= 0 && decimals <= 6
+      ? { decimals: Math.round(decimals) }
+      : {}),
+    ...(delta ? { delta } : {}),
+    ...(deltaTone ? { deltaTone } : {}),
+    ...(comparison ? { comparison } : {}),
+    ...(sparkline && sparkline.length > 0 ? { sparkline } : {}),
+    ...(asOptionalString(rawProps.footer) ? { footer: asOptionalString(rawProps.footer) } : {}),
+    ...(asOptionalString(rawProps.href) ? { href: asOptionalString(rawProps.href) } : {}),
+    ...(rawProps.appearance === "default" || rawProps.appearance === "hero"
+      ? { appearance: rawProps.appearance }
+      : {}),
+    ...(rawProps.variant === "default" || rawProps.variant === "subtle"
+      ? { variant: rawProps.variant }
+      : {}),
+    ...(typeof rawProps.loading === "boolean" ? { loading: rawProps.loading } : {}),
+  };
+}
+
+function normalizeTimelineProps(rawProps: Record<string, unknown>): Record<string, unknown> {
+  const rawItems = Array.isArray(rawProps.items) ? rawProps.items : [];
+  const items = rawItems
+    .map((it) => (isOpenUIElementNode(it) ? it.props : isPlainObject(it) ? it : null))
+    .filter((it): it is Record<string, unknown> => it !== null)
+    .map((it, i) => {
+      const tone = normalizeTimelineTone(it.tone ?? it.variant ?? it.status);
+      const detail = asOptionalString(it.detail ?? it.details ?? it.description);
+      return {
+        id: asNonEmptyString(it.id, `item-${i}`),
+        title: asNonEmptyString(it.title ?? it.label, `Step ${i + 1}`),
+        time: asString(it.time ?? it.timestamp ?? it.date, ""),
+        ...(detail ? { detail } : {}),
+        ...(asOptionalString(it.badge) ? { badge: asOptionalString(it.badge) } : {}),
+        ...(asOptionalString(it.meta) ? { meta: asOptionalString(it.meta) } : {}),
+        ...(tone ? { tone } : {}),
+      };
+    });
+
+  return {
+    items: items.length > 0 ? items : [{ id: "item-0", title: "Step 1", time: "" }],
+    ...(typeof rawProps.animateOnMount === "boolean"
+      ? { animateOnMount: rawProps.animateOnMount }
+      : {}),
+  };
+}
+
+function normalizeSliderValue(rawVal: unknown): unknown {
+  if (rawVal === undefined || rawVal === null) return undefined;
+  if (isOpenUIBindingObject(rawVal)) return rawVal;
+  if (Array.isArray(rawVal)) {
+    const nums = rawVal.map((v) => asOptionalNumber(v)).filter((v): v is number => v !== undefined);
+    if (nums.length === 1) return nums[0]!;
+    if (nums.length >= 2) return [nums[0]!, nums[1]!];
+    return undefined;
   }
-  if (isOpenUIElementNode(cell)) {
-    const p = cell.props;
-    const text = p.text ?? p.label ?? p.title ?? p.value ?? p.content;
-    return typeof text === "string" || typeof text === "number" ? text : cell.typeName;
-  }
-  return cell;
+  return asOptionalNumber(rawVal);
 }
 
 /**
- * Exhaustive zero-prompt-change compatibility table mapping 55+ built-in OpenUI
- * component names onto Tone UI's 58-component catalog.
+ * Exhaustive zero-prompt-change compatibility table mapping 65+ built-in OpenUI
+ * component names onto Tone UI's 58-component canonical `toneCatalog`.
  */
 export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponentCompatEntry>> = {
   // ── Content & Typography ─────────────────────────────────────────────────
@@ -498,6 +1187,24 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     description:
       "OpenUI Card(children, sources?) → Tone Card (merges leading CardHeader, extracts SourcesBar)",
   },
+  ChartCard: {
+    targetType: "ChartCard",
+    description: "OpenUI ChartCard(children, title, subtitle/description) → Tone ChartCard",
+    mapProps: (p) => ({
+      title: asNonEmptyString(p.title, "Chart"),
+      ...(asOptionalString(p.subtitle ?? p.description)
+        ? { subtitle: asOptionalString(p.subtitle ?? p.description) }
+        : {}),
+      ...(typeof p.metric === "string" || typeof p.metric === "number" ? { metric: p.metric } : {}),
+      ...(asOptionalString(p.delta) ? { delta: asOptionalString(p.delta) } : {}),
+      ...(normalizeKpiDeltaTone(p.deltaTone)
+        ? { deltaTone: normalizeKpiDeltaTone(p.deltaTone) }
+        : {}),
+      ...(asOptionalString(p.footer) ? { footer: asOptionalString(p.footer) } : {}),
+      ...(typeof p.loading === "boolean" ? { loading: p.loading } : {}),
+      ...(typeof p.empty === "boolean" ? { empty: p.empty } : {}),
+    }),
+  },
   Stack: {
     targetType: "Stack",
     description: "OpenUI Stack(children, direction, gap, align, justify, wrap) → Tone Stack",
@@ -564,17 +1271,23 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
   // ── Tables & Lists ───────────────────────────────────────────────────────
   Table: {
     targetType: "DataTable",
-    description: "OpenUI Table(columns, rows?) → Tone DataTable(columns, rows)",
+    description: "OpenUI Table(columns, rows?) → canonical Tone DataTable(columns, rows)",
+    mapProps: normalizeTableProps,
+  },
+  DataTable: {
+    targetType: "DataTable",
+    description: "Tone/OpenUI DataTable → canonical Tone DataTable(columns, rows)",
     mapProps: normalizeTableProps,
   },
   EditableTable: {
     targetType: "DataTable",
-    description: "OpenUI EditableTable(name, columns, data) → Tone DataTable(columns, rows)",
+    description:
+      "OpenUI EditableTable(name, columns, data) → canonical Tone DataTable(columns, rows)",
     mapProps: normalizeTableProps,
   },
   EntityList: {
     targetType: "DataTable",
-    description: "OpenUI EntityList(rows) → Tone DataTable(key/value columns)",
+    description: "OpenUI EntityList(rows) → canonical Tone DataTable(Field/Value columns)",
     mapProps: (p) => {
       const rawRows = Array.isArray(p.rows) ? p.rows : Array.isArray(p.items) ? p.items : [];
       const rows = rawRows
@@ -586,8 +1299,8 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
         }));
       return {
         columns: [
-          { key: "label", label: "Field" },
-          { key: "value", label: "Value" },
+          { id: "label", header: "Field", accessorKey: "label" },
+          { id: "value", header: "Value", accessorKey: "value" },
         ],
         rows,
       };
@@ -610,34 +1323,18 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
   },
   Steps: {
     targetType: "Timeline",
-    description: "OpenUI Steps(items) → Tone Timeline(items)",
-    mapProps: (p) => {
-      const rawItems = Array.isArray(p.items) ? p.items : [];
-      const items = rawItems
-        .map((it) => (isOpenUIElementNode(it) ? it.props : isPlainObject(it) ? it : null))
-        .filter((it): it is Record<string, unknown> => it !== null)
-        .map((it) => ({
-          title: asString(it.title ?? it.label, "Step"),
-          ...(asOptionalString(it.details ?? it.description)
-            ? { description: asOptionalString(it.details ?? it.description) }
-            : {}),
-        }));
-      return { items: items.length > 0 ? items : [{ title: "Step 1" }] };
-    },
+    description: "OpenUI Steps(items) → canonical Tone Timeline(items)",
+    mapProps: normalizeTimelineProps,
+  },
+  Timeline: {
+    targetType: "Timeline",
+    description: "OpenUI/Tone Timeline(items) → canonical Tone Timeline(items)",
+    mapProps: normalizeTimelineProps,
   },
   StepsItem: {
     targetType: "Timeline",
-    description: "OpenUI StepsItem(title, details?) → Tone Timeline single entry",
-    mapProps: (p) => ({
-      items: [
-        {
-          title: asString(p.title ?? p.label, "Step"),
-          ...(asOptionalString(p.details ?? p.description)
-            ? { description: asOptionalString(p.details ?? p.description) }
-            : {}),
-        },
-      ],
-    }),
+    description: "OpenUI StepsItem(title, details?) → canonical Tone Timeline single entry",
+    mapProps: (p) => normalizeTimelineProps({ items: [p] }),
   },
 
   // ── Forms & Inputs ───────────────────────────────────────────────────────
@@ -657,15 +1354,18 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     mapProps: (p) => {
       const allowedTypes = new Set(["text", "email", "number", "password", "search", "url"]);
       const rawType = asOptionalString(p.type);
+      const val = asOptionalStringOrBinding(p.value);
       return {
         ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
-        ...(p.value !== undefined ? { value: p.value } : {}),
+        ...(val !== undefined ? { value: val } : {}),
         ...(asOptionalString(p.placeholder)
           ? { placeholder: asOptionalString(p.placeholder) }
           : {}),
         ...(rawType && allowedTypes.has(rawType) ? { type: rawType } : {}),
         ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
         ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        ...(asOptionalBoolean(p.clearable) !== undefined ? { clearable: p.clearable } : {}),
+        ...(asOptionalString(p.ariaLabel) ? { ariaLabel: asOptionalString(p.ariaLabel) } : {}),
       };
     },
   },
@@ -674,21 +1374,84 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     description: "OpenUI TextArea(name, placeholder, rows, rules, value) → Tone Textarea",
     mapProps: (p) => {
       const rows = asOptionalNumber(p.rows);
+      const val = asOptionalStringOrBinding(p.value);
       return {
         ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
-        ...(p.value !== undefined ? { value: p.value } : {}),
+        ...(val !== undefined ? { value: val } : {}),
         ...(asOptionalString(p.placeholder)
           ? { placeholder: asOptionalString(p.placeholder) }
           : {}),
         ...(rows !== undefined && rows >= 1 && rows <= 24 ? { rows: Math.round(rows) } : {}),
         ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
         ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        ...(asOptionalString(p.ariaLabel) ? { ariaLabel: asOptionalString(p.ariaLabel) } : {}),
       };
     },
   },
   Textarea: {
     targetType: "Textarea",
-    description: "Tone/OpenUI Textarea → Tone Textarea",
+    description: "Tone/OpenUI Textarea → canonical Tone Textarea",
+    mapProps: (p) => {
+      const rows = asOptionalNumber(p.rows);
+      const val = asOptionalStringOrBinding(p.value);
+      return {
+        ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
+        ...(val !== undefined ? { value: val } : {}),
+        ...(asOptionalString(p.placeholder)
+          ? { placeholder: asOptionalString(p.placeholder) }
+          : {}),
+        ...(rows !== undefined && rows >= 1 && rows <= 24 ? { rows: Math.round(rows) } : {}),
+        ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
+        ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        ...(asOptionalString(p.ariaLabel) ? { ariaLabel: asOptionalString(p.ariaLabel) } : {}),
+      };
+    },
+  },
+  Switch: {
+    targetType: "Switch",
+    description: "OpenUI/Tone Switch → canonical Tone Switch",
+    mapProps: (p) => {
+      const checkedVal = p.checked !== undefined ? p.checked : p.defaultChecked;
+      return {
+        ...(checkedVal !== undefined &&
+        (typeof checkedVal === "boolean" || isOpenUIBindingObject(checkedVal))
+          ? { checked: checkedVal }
+          : {}),
+        ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
+        ...(asOptionalString(p.description)
+          ? { description: asOptionalString(p.description) }
+          : {}),
+        ...(p.tone === "primary" || p.tone === "accent" ? { tone: p.tone } : {}),
+        ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
+        ...(asOptionalString(p.ariaLabel) ? { ariaLabel: asOptionalString(p.ariaLabel) } : {}),
+      };
+    },
+  },
+  Checkbox: {
+    targetType: "Checkbox",
+    description: "OpenUI/Tone Checkbox → canonical Tone Checkbox",
+    mapProps: (p) => {
+      const checkedVal = p.checked !== undefined ? p.checked : p.defaultChecked;
+      return {
+        ...(checkedVal !== undefined &&
+        (typeof checkedVal === "boolean" ||
+          checkedVal === "indeterminate" ||
+          isOpenUIBindingObject(checkedVal))
+          ? { checked: checkedVal }
+          : {}),
+        ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
+        ...(asOptionalString(p.description)
+          ? { description: asOptionalString(p.description) }
+          : {}),
+        ...(p.size === "sm" || p.size === "md" || p.size === "lg" ? { size: p.size } : {}),
+        ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        ...(asOptionalBoolean(p.required) !== undefined ? { required: p.required } : {}),
+        ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
+        ...(asOptionalString(p.value) ? { value: asOptionalString(p.value) } : {}),
+        ...(asOptionalString(p.ariaLabel) ? { ariaLabel: asOptionalString(p.ariaLabel) } : {}),
+      };
+    },
   },
   Select: {
     targetType: "Select",
@@ -709,10 +1472,11 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
             ...(asOptionalBoolean(it.disabled) !== undefined ? { disabled: it.disabled } : {}),
           };
         });
+      const val = asOptionalStringOrBinding(p.value);
       return {
         options: options.length > 0 ? options : [{ value: "default", label: "Default" }],
         ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
-        ...(p.value !== undefined ? { value: p.value } : {}),
+        ...(val !== undefined ? { value: val } : {}),
         ...(asOptionalString(p.placeholder)
           ? { placeholder: asOptionalString(p.placeholder) }
           : {}),
@@ -735,7 +1499,7 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
   },
   RadioGroup: {
     targetType: "SegmentedControl",
-    description: "OpenUI RadioGroup(name, items) → Tone SegmentedControl (or Select if >5 options)",
+    description: "OpenUI RadioGroup(name, items) → Tone SegmentedControl",
     mapProps: (p) => {
       const rawItems = Array.isArray(p.items) ? p.items : Array.isArray(p.options) ? p.options : [];
       const options = rawItems
@@ -745,9 +1509,10 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
           const val = asString(it.value ?? it.label, "option");
           return { value: val, label: asString(it.label ?? it.value, val) };
         });
+      const val = asOptionalStringOrBinding(p.value);
       return {
         options: options.length > 0 ? options : [{ value: "default", label: "Default" }],
-        ...(p.value !== undefined ? { value: p.value } : {}),
+        ...(val !== undefined ? { value: val } : {}),
         ...(asOptionalString(p.defaultValue)
           ? { defaultValue: asOptionalString(p.defaultValue) }
           : {}),
@@ -766,9 +1531,10 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
           const val = asString(it.value ?? it.label, "chip");
           return { value: val, label: asString(it.label ?? it.value, val) };
         });
+      const val = asOptionalStringOrBinding(p.value);
       return {
         options: options.length > 0 ? options : [{ value: "default", label: "Default" }],
-        ...(p.value !== undefined ? { value: p.value } : {}),
+        ...(val !== undefined ? { value: val } : {}),
         ...(asOptionalString(p.defaultValue)
           ? { defaultValue: asOptionalString(p.defaultValue) }
           : {}),
@@ -783,15 +1549,17 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
       const min = asOptionalNumber(p.min);
       const max = asOptionalNumber(p.max);
       const step = asOptionalNumber(p.step);
-      const rawVal = p.value ?? p.defaultValue;
+      const normalizedVal = normalizeSliderValue(p.value ?? p.defaultValue);
       return {
-        ...(rawVal !== undefined ? { value: rawVal } : {}),
+        ...(normalizedVal !== undefined ? { value: normalizedVal } : {}),
         ...(min !== undefined ? { min } : {}),
         ...(max !== undefined ? { max } : {}),
         ...(step !== undefined && step > 0 ? { step } : {}),
         ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
+        ...(p.tone === "primary" || p.tone === "accent" ? { tone: p.tone } : {}),
         ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
-        showValue: true,
+        ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        showValue: typeof p.showValue === "boolean" ? p.showValue : true,
       };
     },
   },
@@ -799,21 +1567,28 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     targetType: "Input",
     description:
       "OpenUI DatePicker(name, mode, value) → Tone Input(type='text', placeholder='YYYY-MM-DD')",
-    mapProps: (p) => ({
-      type: "text",
-      placeholder: asOptionalString(p.placeholder) ?? "YYYY-MM-DD",
-      ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
-      ...(p.value !== undefined ? { value: p.value } : {}),
-      ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
-    }),
+    mapProps: (p) => {
+      const val = asOptionalStringOrBinding(p.value);
+      return {
+        type: "text",
+        placeholder: asOptionalString(p.placeholder) ?? "YYYY-MM-DD",
+        ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
+        ...(val !== undefined ? { value: val } : {}),
+        ...(asOptionalString(p.name) ? { name: asOptionalString(p.name) } : {}),
+      };
+    },
   },
   Label: {
     targetType: "Label",
     description: "OpenUI Label(text) → Tone Label(text)",
     mapProps: (p) => ({
-      text: asString(p.text ?? p.label, "Label"),
+      text: asNonEmptyString(p.text ?? p.label, "Label"),
       ...(asOptionalString(p.htmlFor) ? { htmlFor: asOptionalString(p.htmlFor) } : {}),
       ...(asOptionalBoolean(p.required) !== undefined ? { required: p.required } : {}),
+      ...(asOptionalString(p.optionalLabel)
+        ? { optionalLabel: asOptionalString(p.optionalLabel) }
+        : {}),
+      ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
     }),
   },
 
@@ -827,11 +1602,12 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
       const btnType =
         p.type === "submit" || p.type === "reset" || p.type === "button" ? p.type : undefined;
       return {
-        label: asString(p.label ?? p.text, "Action"),
+        label: asNonEmptyString(p.label ?? p.text, "Action"),
         variant: normalizeButtonVariant(p.variant),
         ...(size ? { size } : {}),
         ...(btnType ? { type: btnType } : {}),
         ...(asOptionalBoolean(p.disabled) !== undefined ? { disabled: p.disabled } : {}),
+        ...(asOptionalBoolean(p.loading) !== undefined ? { loading: p.loading } : {}),
       };
     },
   },
@@ -844,7 +1620,7 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     targetType: "Button",
     description: "OpenUI IconButton(name, icon, action) → Tone Button(variant='ghost', size='sm')",
     mapProps: (p) => ({
-      label: asString(p.label ?? p.name ?? p.icon, "Action"),
+      label: asNonEmptyString(p.label ?? p.name ?? p.icon, "Action"),
       variant: normalizeButtonVariant(p.variant ?? "ghost"),
       size: normalizeButtonSize(p.size) ?? "sm",
     }),
@@ -861,6 +1637,8 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
         ? { message: asOptionalString(p.message ?? p.description) }
         : {}),
       ...(asOptionalString(p.cite) ? { cite: asOptionalString(p.cite) } : {}),
+      ...(asOptionalBoolean(p.collapsible) !== undefined ? { collapsible: p.collapsible } : {}),
+      ...(asOptionalBoolean(p.defaultOpen) !== undefined ? { defaultOpen: p.defaultOpen } : {}),
     }),
   },
   TextCallout: {
@@ -886,11 +1664,63 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
       ...(asOptionalBoolean(p.dismissible) !== undefined ? { dismissible: p.dismissible } : {}),
     }),
   },
+  Banner: {
+    targetType: "Banner",
+    description: "OpenUI Banner(title, description, variant) → Tone Banner(tone, title, message)",
+    mapProps: (p) => ({
+      tone: normalizeTone(p.tone ?? p.variant),
+      ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+      ...(asOptionalString(p.message ?? p.description)
+        ? { message: asOptionalString(p.message ?? p.description) }
+        : {}),
+      ...(asOptionalBoolean(p.dismissible) !== undefined ? { dismissible: p.dismissible } : {}),
+      ...(asOptionalBoolean(p.sticky) !== undefined ? { sticky: p.sticky } : {}),
+    }),
+  },
+  StatusView: {
+    targetType: "StatusView",
+    description: "OpenUI StatusView → canonical Tone StatusView(status, title?, description?)",
+    mapProps: (p) => {
+      const allowedIllustrations = new Set([
+        "empty",
+        "search",
+        "error",
+        "inbox",
+        "offline",
+        "forbidden",
+        "not-found",
+        "rate-limited",
+      ]);
+      const illustration =
+        p.illustration === false
+          ? false
+          : typeof p.illustration === "string" && allowedIllustrations.has(p.illustration)
+            ? p.illustration
+            : undefined;
+      return {
+        status: normalizeStatusKind(p.status ?? p.code ?? p.tone ?? p.variant),
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        ...(asOptionalString(p.description ?? p.message)
+          ? { description: asOptionalString(p.description ?? p.message) }
+          : {}),
+        ...(asOptionalString(p.code) ? { code: asOptionalString(p.code) } : {}),
+        ...(asOptionalString(p.traceId) ? { traceId: asOptionalString(p.traceId) } : {}),
+        ...(illustration !== undefined ? { illustration } : {}),
+        ...(asOptionalString(p.primaryActionLabel ?? p.actionLabel)
+          ? { primaryActionLabel: asOptionalString(p.primaryActionLabel ?? p.actionLabel) }
+          : {}),
+        ...(asOptionalString(p.secondaryActionLabel)
+          ? { secondaryActionLabel: asOptionalString(p.secondaryActionLabel) }
+          : {}),
+        ...(asOptionalBoolean(p.compact) !== undefined ? { compact: p.compact } : {}),
+      };
+    },
+  },
   Tag: {
     targetType: "Badge",
     description: "OpenUI Tag(text, icon?, size?, variant?) → Tone Badge(label, tone)",
     mapProps: (p) => ({
-      label: asString(p.text ?? p.label ?? p.value, "Tag"),
+      label: asNonEmptyString(p.text ?? p.label ?? p.value, "Tag"),
       tone: normalizeBadgeTone(p.tone ?? p.variant),
     }),
   },
@@ -902,7 +1732,7 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     targetType: "Badge",
     description: "OpenUI Badge(label/text, variant) → Tone Badge(label, tone)",
     mapProps: (p) => ({
-      label: asString(p.label ?? p.text ?? p.value, "Badge"),
+      label: asNonEmptyString(p.label ?? p.text ?? p.value, "Badge"),
       tone: normalizeBadgeTone(p.tone ?? p.variant),
     }),
   },
@@ -917,6 +1747,11 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
         ...(max !== undefined && max > 0 ? { max } : {}),
         ...(asOptionalString(p.label) ? { label: asOptionalString(p.label) } : {}),
         ...(p.tone || p.variant ? { tone: normalizeBadgeTone(p.tone ?? p.variant) } : {}),
+        ...(asOptionalBoolean(p.showValue) !== undefined ? { showValue: p.showValue } : {}),
+        ...(asOptionalBoolean(p.indeterminate) !== undefined
+          ? { indeterminate: p.indeterminate }
+          : {}),
+        ...(p.size === "sm" || p.size === "md" ? { size: p.size } : {}),
       };
     },
   },
@@ -924,8 +1759,22 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     targetType: "Avatar",
     description: "OpenUI Avatar(name/alt, src) → Tone Avatar with safe URL filtering",
     mapProps: (p) => ({
-      name: asString(p.name ?? p.alt ?? p.fallback, "User"),
+      name: asNonEmptyString(p.name ?? p.alt ?? p.fallback, "User"),
       ...(asOptionalString(p.src) ? { src: asOptionalString(p.src) } : {}),
+      ...(p.size === "xs" ||
+      p.size === "sm" ||
+      p.size === "md" ||
+      p.size === "lg" ||
+      p.size === "xl"
+        ? { size: p.size }
+        : {}),
+      ...(p.shape === "circle" || p.shape === "squircle" ? { shape: p.shape } : {}),
+      ...(p.status === "online" ||
+      p.status === "busy" ||
+      p.status === "away" ||
+      p.status === "offline"
+        ? { status: p.status }
+        : {}),
     }),
   },
 
@@ -948,7 +1797,7 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     targetType: "Button",
     description: "OpenUI FollowUpItem(text) → Tone Button(variant='secondary', size='sm')",
     mapProps: (p) => ({
-      label: asString(p.text ?? p.label, "Continue"),
+      label: asNonEmptyString(p.text ?? p.label, "Continue"),
       variant: "secondary",
       size: "sm",
     }),
@@ -959,188 +1808,365 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
       "OpenUI SectionBlock(sections, isFoldable?) → Tone Stack of Collapsible/Card panels",
   },
 
-  // ── Charts (OpenUI Standard + Compiled Aliases) ──────────────────────────
+  // ── Charts (OpenUI Standard + Compiled + Condensed Aliases) ──────────────
   BarChart: {
     targetType: "BarChart",
-    description: "OpenUI BarChart(labels, series, variant?, xLabel?, yLabel?) → Tone BarChart",
-    mapProps: (p) =>
-      normalize2DChartProps(
-        p,
-        p.variant === "stacked" || p.variant === "grouped" ? { variant: p.variant } : undefined
-      ),
+    description: "OpenUI BarChart → canonical Tone BarChart({ labels, series })",
+    mapProps: (p) => normalizeBarChartProps(p),
   },
   BarChartCompiled: {
     targetType: "BarChart",
-    description: "OpenUI BarChartCompiled → Tone BarChart",
-    mapProps: (p) =>
-      normalize2DChartProps(
-        p,
-        p.variant === "stacked" || p.variant === "grouped" ? { variant: p.variant } : undefined
-      ),
+    description: "OpenUI BarChartCompiled → canonical Tone BarChart({ labels, series })",
+    mapProps: (p) => normalizeBarChartProps(p),
   },
   BarChartCondensed: {
     targetType: "BarChart",
-    description: "OpenUI BarChartCondensed → Tone BarChart",
-    mapProps: (p) =>
-      normalize2DChartProps(
-        p,
-        p.variant === "stacked" || p.variant === "grouped" ? { variant: p.variant } : undefined
-      ),
+    description: "OpenUI BarChartCondensed → canonical Tone BarChart({ labels, series })",
+    mapProps: (p) => normalizeBarChartProps(p),
   },
   HorizontalBarChart: {
     targetType: "BarChart",
-    description: "OpenUI HorizontalBarChart → Tone BarChart(orientation='horizontal')",
-    mapProps: (p) => normalize2DChartProps(p, { orientation: "horizontal" }),
+    description:
+      "OpenUI HorizontalBarChart → canonical Tone BarChart({ labels, series, orientation: 'horizontal' })",
+    mapProps: (p) => normalizeBarChartProps(p, { orientation: "horizontal" }),
+  },
+  RadarChart: {
+    targetType: "BarChart",
+    description: "OpenUI RadarChart → canonical Tone BarChart({ labels, series })",
+    mapProps: (p) => normalizeBarChartProps(p, { showLegend: true }),
+  },
+  RadarChartCompiled: {
+    targetType: "BarChart",
+    description: "OpenUI RadarChartCompiled → canonical Tone BarChart({ labels, series })",
+    mapProps: (p) => normalizeBarChartProps(p, { showLegend: true }),
   },
   LineChart: {
     targetType: "LineAreaChart",
-    description: "OpenUI LineChart(labels, series) → Tone LineAreaChart(area=false)",
-    mapProps: (p) => normalize2DChartProps(p, { area: false }),
+    description:
+      "OpenUI LineChart(labels, series) → canonical Tone LineAreaChart({ labels, series: [{ ..., area: false }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: false }),
   },
   LineChartCompiled: {
     targetType: "LineAreaChart",
-    description: "OpenUI LineChartCompiled → Tone LineAreaChart(area=false)",
-    mapProps: (p) => normalize2DChartProps(p, { area: false }),
+    description:
+      "OpenUI LineChartCompiled → canonical Tone LineAreaChart({ labels, series: [{ ..., area: false }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: false }),
   },
   LineChartCondensed: {
     targetType: "LineAreaChart",
-    description: "OpenUI LineChartCondensed → Tone LineAreaChart(area=false)",
-    mapProps: (p) => normalize2DChartProps(p, { area: false }),
+    description:
+      "OpenUI LineChartCondensed → canonical Tone LineAreaChart({ labels, series: [{ ..., area: false }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: false }),
   },
   AreaChart: {
     targetType: "LineAreaChart",
-    description: "OpenUI AreaChart(labels, series) → Tone LineAreaChart(area=true)",
-    mapProps: (p) => normalize2DChartProps(p, { area: true }),
+    description:
+      "OpenUI AreaChart(labels, series) → canonical Tone LineAreaChart({ labels, series: [{ ..., area: true }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: true }),
   },
   AreaChartCompiled: {
     targetType: "LineAreaChart",
-    description: "OpenUI AreaChartCompiled → Tone LineAreaChart(area=true)",
-    mapProps: (p) => normalize2DChartProps(p, { area: true }),
+    description:
+      "OpenUI AreaChartCompiled → canonical Tone LineAreaChart({ labels, series: [{ ..., area: true }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: true }),
   },
   AreaChartCondensed: {
     targetType: "LineAreaChart",
-    description: "OpenUI AreaChartCondensed → Tone LineAreaChart(area=true)",
-    mapProps: (p) => normalize2DChartProps(p, { area: true }),
+    description:
+      "OpenUI AreaChartCondensed → canonical Tone LineAreaChart({ labels, series: [{ ..., area: true }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: true }),
+  },
+  LineAreaChart: {
+    targetType: "LineAreaChart",
+    description: "Tone/OpenUI LineAreaChart → canonical Tone LineAreaChart({ labels, series })",
+    mapProps: (p) => normalizeLineAreaChartProps(p),
+  },
+  ScatterChart: {
+    targetType: "LineAreaChart",
+    description:
+      "OpenUI ScatterChart → canonical Tone LineAreaChart({ labels, series: [{ ..., area: false }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: false, showLegend: true }),
+  },
+  ScatterChartCompiled: {
+    targetType: "LineAreaChart",
+    description:
+      "OpenUI ScatterChartCompiled → canonical Tone LineAreaChart({ labels, series: [{ ..., area: false }] })",
+    mapProps: (p) => normalizeLineAreaChartProps(p, { forceArea: false, showLegend: true }),
   },
   PieChart: {
     targetType: "DonutChart",
-    description: "OpenUI PieChart(labels/values or slices) → Tone DonutChart",
-    mapProps: normalizePieChartProps,
+    description:
+      "OpenUI PieChart(labels/values or slices) → canonical Tone DonutChart({ segments })",
+    mapProps: normalizeDonutChartProps,
   },
   PieChartCompiled: {
     targetType: "DonutChart",
-    description: "OpenUI PieChartCompiled → Tone DonutChart",
-    mapProps: normalizePieChartProps,
+    description: "OpenUI PieChartCompiled → canonical Tone DonutChart({ segments })",
+    mapProps: normalizeDonutChartProps,
+  },
+  DonutChart: {
+    targetType: "DonutChart",
+    description: "OpenUI/Tone DonutChart → canonical Tone DonutChart({ segments })",
+    mapProps: normalizeDonutChartProps,
   },
   RadialChart: {
-    targetType: "RadialGauge",
-    description: "OpenUI RadialChart(labels, values) → Tone RadialGauge",
-    mapProps: (p) => {
-      const values = Array.isArray(p.values) ? p.values : [];
-      const labels = Array.isArray(p.labels) ? p.labels : [];
-      const primaryValue = asOptionalNumber(p.value ?? values[0]) ?? 0;
-      const max = asOptionalNumber(p.max) ?? 100;
-      const label = asOptionalString(p.label ?? labels[0]);
-      return {
-        value: primaryValue,
-        max: max > 0 ? max : 100,
-        ...(label ? { label } : {}),
-      };
-    },
+    targetType: "DonutChart",
+    description: "OpenUI RadialChart(labels, values) → canonical Tone DonutChart({ segments })",
+    mapProps: normalizeDonutChartProps,
+  },
+  RadialChartCompiled: {
+    targetType: "DonutChart",
+    description: "OpenUI RadialChartCompiled → canonical Tone DonutChart({ segments })",
+    mapProps: normalizeDonutChartProps,
   },
   SingleStackedBarChart: {
     targetType: "BreakdownBar",
-    description: "OpenUI SingleStackedBarChart(labels, values) → Tone BreakdownBar",
-    mapProps: (p) => {
-      const labels = Array.isArray(p.labels) ? p.labels : [];
-      const values = Array.isArray(p.values) ? p.values : [];
-      const count = Math.max(labels.length, values.length);
-      const items = Array.from({ length: count }, (_, i) => ({
-        label: asString(labels[i], `Segment ${i + 1}`),
-        value: asOptionalNumber(values[i]) ?? 0,
-      }));
-      return { items, showLegend: true };
-    },
+    description:
+      "OpenUI SingleStackedBarChart(labels, values) → canonical Tone BreakdownBar({ segments })",
+    mapProps: normalizeBreakdownBarProps,
+  },
+  BreakdownBar: {
+    targetType: "BreakdownBar",
+    description: "OpenUI/Tone BreakdownBar → canonical Tone BreakdownBar({ segments })",
+    mapProps: normalizeBreakdownBarProps,
+  },
+
+  // ── KPI Cards & Metric Indicators ────────────────────────────────────────
+  KpiCard: {
+    targetType: "KpiCard",
+    description: "OpenUI/Tone KpiCard → canonical Tone KpiCard({ label, value, deltaTone? })",
+    mapProps: normalizeKpiCardProps,
+  },
+  MetricCard: {
+    targetType: "KpiCard",
+    description: "OpenUI MetricCard → canonical Tone KpiCard({ label, value, deltaTone? })",
+    mapProps: normalizeKpiCardProps,
+  },
+  StatCard: {
+    targetType: "KpiCard",
+    description: "OpenUI StatCard → canonical Tone KpiCard({ label, value, deltaTone? })",
+    mapProps: normalizeKpiCardProps,
   },
   MetricIndicatorInline: {
     targetType: "KpiCard",
-    description: "OpenUI MetricIndicatorInline(value, subtext, trend) → Tone KpiCard",
-    mapProps: (p) => {
-      const trendObj = isPlainObject(p.trend) ? p.trend : undefined;
-      const dir = asOptionalString(trendObj?.direction)?.toLowerCase();
-      return {
-        title: asString(p.subtext ?? p.label, "Metric"),
-        value: typeof p.value === "number" ? p.value : asString(p.value, "0"),
-        ...(asOptionalString(trendObj?.value) ? { delta: asOptionalString(trendObj?.value) } : {}),
-        ...(dir === "up" || dir === "down" ? { trend: dir } : {}),
-      };
-    },
+    description: "OpenUI MetricIndicatorInline(value, subtext, trend) → canonical Tone KpiCard",
+    mapProps: normalizeKpiCardProps,
   },
   MetricIndicatorWithStrikethrough: {
     targetType: "KpiCard",
-    description: "OpenUI MetricIndicatorWithStrikethrough → Tone KpiCard",
-    mapProps: (p) => ({
-      title: asString(p.subtext ?? p.label, "Metric"),
-      value: typeof p.value === "number" ? p.value : asString(p.value, "0"),
-      ...(asOptionalString(p.previousValue)
-        ? { subtitle: `Was ${asString(p.previousValue)}` }
-        : {}),
-    }),
+    description: "OpenUI MetricIndicatorWithStrikethrough → canonical Tone KpiCard",
+    mapProps: normalizeKpiCardProps,
   },
 
   // ── Overlays, Code & Media ───────────────────────────────────────────────
+  Dialog: {
+    targetType: "Dialog",
+    description: "OpenUI/Tone Dialog → canonical Tone Dialog({ open, title?, description? })",
+    mapProps: (p) => ({
+      open: asBooleanOrBinding(p.open, true),
+      ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+      ...(asOptionalString(p.description) ? { description: asOptionalString(p.description) } : {}),
+      ...(p.maxWidth === "sm" ||
+      p.maxWidth === "md" ||
+      p.maxWidth === "lg" ||
+      p.maxWidth === "xl" ||
+      p.maxWidth === "2xl" ||
+      p.maxWidth === "full"
+        ? { maxWidth: p.maxWidth }
+        : {}),
+      ...(p.role === "dialog" || p.role === "alertdialog" ? { role: p.role } : {}),
+      ...(asOptionalBoolean(p.closeOnBackdropClick) !== undefined
+        ? { closeOnBackdropClick: p.closeOnBackdropClick }
+        : {}),
+      ...(asOptionalBoolean(p.closeOnEscape) !== undefined
+        ? { closeOnEscape: p.closeOnEscape }
+        : {}),
+      ...(asOptionalBoolean(p.closeDisabled) !== undefined
+        ? { closeDisabled: p.closeDisabled }
+        : {}),
+    }),
+  },
   Modal: {
     targetType: "Dialog",
-    description: "OpenUI Modal(title, open, children) → Tone Dialog",
+    description: "OpenUI Modal(title, open, children) → canonical Tone Dialog({ open, title })",
     mapProps: (p) => ({
+      open: asBooleanOrBinding(p.open, true),
       title: asString(p.title, "Dialog"),
-      ...(p.open !== undefined ? { open: p.open } : {}),
       ...(asOptionalString(p.description) ? { description: asOptionalString(p.description) } : {}),
     }),
   },
   DialogBlock: {
     targetType: "Dialog",
-    description: "OpenUI DialogBlock(trigger, title, description, children) → Tone Dialog",
+    description:
+      "OpenUI DialogBlock(trigger, title, description, children) → canonical Tone Dialog",
     mapProps: (p) => ({
+      open: asBooleanOrBinding(p.open, true),
       title: asString(p.title ?? p.trigger, "Dialog"),
       ...(asOptionalString(p.description) ? { description: asOptionalString(p.description) } : {}),
-      ...(asOptionalString(p.trigger ?? p.triggerLabel)
-        ? { triggerLabel: asOptionalString(p.trigger ?? p.triggerLabel) }
-        : {}),
     }),
   },
-  AlertDialogBlock: {
-    targetType: "ConfirmDialog",
-    description: "OpenUI AlertDialogBlock → Tone ConfirmDialog",
+  Sheet: {
+    targetType: "Sheet",
+    description: "OpenUI/Tone Sheet → canonical Tone Sheet({ open, title?, side? })",
     mapProps: (p) => ({
-      title: asString(p.title, "Confirm"),
+      open: asBooleanOrBinding(p.open, true),
+      ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+      ...(asOptionalString(p.subtitle) ? { subtitle: asOptionalString(p.subtitle) } : {}),
       ...(asOptionalString(p.description) ? { description: asOptionalString(p.description) } : {}),
-      ...(asOptionalString(p.confirmLabel ?? p.actionLabel)
-        ? { confirmLabel: asOptionalString(p.confirmLabel ?? p.actionLabel) }
+      ...(p.side === "right" || p.side === "left" || p.side === "bottom" ? { side: p.side } : {}),
+      ...(asOptionalBoolean(p.closeOnBackdropClick) !== undefined
+        ? { closeOnBackdropClick: p.closeOnBackdropClick }
         : {}),
-      ...(asOptionalString(p.cancelLabel) ? { cancelLabel: asOptionalString(p.cancelLabel) } : {}),
-      tone: p.variant === "destructive" || p.tone === "destructive" ? "destructive" : "neutral",
+      ...(asOptionalBoolean(p.closeOnEscape) !== undefined
+        ? { closeOnEscape: p.closeOnEscape }
+        : {}),
+      ...(asOptionalBoolean(p.contained) !== undefined ? { contained: p.contained } : {}),
+    }),
+  },
+  Drawer: {
+    targetType: "Drawer",
+    description: "OpenUI/Tone Drawer → canonical Tone Drawer({ open, title?, description? })",
+    mapProps: (p) => ({
+      open: asBooleanOrBinding(p.open, true),
+      ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+      ...(asOptionalString(p.description) ? { description: asOptionalString(p.description) } : {}),
+      ...(Array.isArray(p.snapPoints)
+        ? {
+            snapPoints: p.snapPoints
+              .map((n) => asOptionalNumber(n))
+              .filter((n): n is number => n !== undefined && n > 0),
+          }
+        : {}),
+      ...(asOptionalBoolean(p.closeOnBackdropClick) !== undefined
+        ? { closeOnBackdropClick: p.closeOnBackdropClick }
+        : {}),
+      ...(asOptionalBoolean(p.closeOnEscape) !== undefined
+        ? { closeOnEscape: p.closeOnEscape }
+        : {}),
+      ...(asOptionalBoolean(p.contained) !== undefined ? { contained: p.contained } : {}),
     }),
   },
   DrawerBlock: {
     targetType: "Drawer",
-    description: "OpenUI DrawerBlock(trigger, title, description, children) → Tone Drawer",
+    description:
+      "OpenUI DrawerBlock(trigger, title, description, children) → canonical Tone Drawer",
     mapProps: (p) => ({
+      open: asBooleanOrBinding(p.open, true),
       title: asString(p.title ?? p.trigger, "Details"),
       ...(asOptionalString(p.description) ? { description: asOptionalString(p.description) } : {}),
-      ...(asOptionalString(p.trigger ?? p.triggerLabel)
-        ? { triggerLabel: asOptionalString(p.trigger ?? p.triggerLabel) }
-        : {}),
     }),
+  },
+  ConfirmDialog: {
+    targetType: "ConfirmDialog",
+    description:
+      "OpenUI/Tone ConfirmDialog → canonical Tone ConfirmDialog({ open, title, message? })",
+    mapProps: (p) => {
+      const destructive =
+        typeof p.destructive === "boolean"
+          ? p.destructive
+          : p.variant === "destructive" || p.tone === "destructive" || p.tone === "danger";
+      return {
+        open: asBooleanOrBinding(p.open, true),
+        title: asNonEmptyString(p.title, "Confirm"),
+        ...(asOptionalString(p.message ?? p.description)
+          ? { message: asOptionalString(p.message ?? p.description) }
+          : {}),
+        ...(asOptionalString(p.confirmLabel ?? p.actionLabel)
+          ? { confirmLabel: asOptionalString(p.confirmLabel ?? p.actionLabel) }
+          : {}),
+        ...(asOptionalString(p.cancelLabel)
+          ? { cancelLabel: asOptionalString(p.cancelLabel) }
+          : {}),
+        ...(destructive ? { destructive: true } : {}),
+        ...(asOptionalBoolean(p.loading) !== undefined ? { loading: p.loading } : {}),
+      };
+    },
+  },
+  AlertDialog: {
+    targetType: "ConfirmDialog",
+    description: "OpenUI AlertDialog → canonical Tone ConfirmDialog({ open, title, message? })",
+    mapProps: (p) => {
+      const destructive =
+        typeof p.destructive === "boolean"
+          ? p.destructive
+          : p.variant === "destructive" || p.tone === "destructive" || p.tone === "danger";
+      return {
+        open: asBooleanOrBinding(p.open, true),
+        title: asNonEmptyString(p.title, "Confirm"),
+        ...(asOptionalString(p.message ?? p.description)
+          ? { message: asOptionalString(p.message ?? p.description) }
+          : {}),
+        ...(asOptionalString(p.confirmLabel ?? p.actionLabel)
+          ? { confirmLabel: asOptionalString(p.confirmLabel ?? p.actionLabel) }
+          : {}),
+        ...(asOptionalString(p.cancelLabel)
+          ? { cancelLabel: asOptionalString(p.cancelLabel) }
+          : {}),
+        ...(destructive ? { destructive: true } : {}),
+        ...(asOptionalBoolean(p.loading) !== undefined ? { loading: p.loading } : {}),
+      };
+    },
+  },
+  AlertDialogBlock: {
+    targetType: "ConfirmDialog",
+    description:
+      "OpenUI AlertDialogBlock → canonical Tone ConfirmDialog({ open, title, message? })",
+    mapProps: (p) => {
+      const destructive =
+        typeof p.destructive === "boolean"
+          ? p.destructive
+          : p.variant === "destructive" || p.tone === "destructive" || p.tone === "danger";
+      return {
+        open: asBooleanOrBinding(p.open, true),
+        title: asNonEmptyString(p.title, "Confirm"),
+        ...(asOptionalString(p.message ?? p.description)
+          ? { message: asOptionalString(p.message ?? p.description) }
+          : {}),
+        ...(asOptionalString(p.confirmLabel ?? p.actionLabel)
+          ? { confirmLabel: asOptionalString(p.confirmLabel ?? p.actionLabel) }
+          : {}),
+        ...(asOptionalString(p.cancelLabel)
+          ? { cancelLabel: asOptionalString(p.cancelLabel) }
+          : {}),
+        ...(destructive ? { destructive: true } : {}),
+        ...(asOptionalBoolean(p.loading) !== undefined ? { loading: p.loading } : {}),
+      };
+    },
   },
   CodeBlock: {
     targetType: "CodeBlock",
-    description: "OpenUI CodeBlock(language, codeString) → Tone CodeBlock(code, language)",
-    mapProps: (p) => ({
-      code: asString(p.codeString ?? p.code),
-      ...(asOptionalString(p.language) ? { language: asOptionalString(p.language) } : {}),
-      ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
-    }),
+    description:
+      "OpenUI CodeBlock(language, codeString) → canonical Tone CodeBlock(code, normalized language)",
+    mapProps: (p) => {
+      const hasLanguage = p.language !== undefined && p.language !== null;
+      const tabs = Array.isArray(p.tabs)
+        ? p.tabs
+            .filter((t): t is Record<string, unknown> => isPlainObject(t))
+            .map((t, idx) => ({
+              id: asNonEmptyString(t.id, `tab-${idx}`),
+              label: asNonEmptyString(t.label, `Tab ${idx + 1}`),
+              code: asString(t.code ?? t.codeString),
+              ...(t.language !== undefined ? { language: normalizeCodeLanguage(t.language) } : {}),
+            }))
+        : undefined;
+      return {
+        ...(p.codeString !== undefined || p.code !== undefined
+          ? { code: asString(p.codeString ?? p.code) }
+          : {}),
+        ...(hasLanguage ? { language: normalizeCodeLanguage(p.language) } : {}),
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        ...(tabs && tabs.length > 0 ? { tabs } : {}),
+        ...(asOptionalBoolean(p.showLineNumbers) !== undefined
+          ? { showLineNumbers: p.showLineNumbers }
+          : {}),
+        ...(asOptionalBoolean(p.defaultWrap) !== undefined ? { defaultWrap: p.defaultWrap } : {}),
+        ...(asOptionalBoolean(p.showWrapToggle) !== undefined
+          ? { showWrapToggle: p.showWrapToggle }
+          : {}),
+        ...(asOptionalBoolean(p.collapsible) !== undefined ? { collapsible: p.collapsible } : {}),
+        ...(asOptionalBoolean(p.highlight) !== undefined ? { highlight: p.highlight } : {}),
+      };
+    },
   },
   Image: {
     targetType: "Markdown",
@@ -1150,9 +2176,365 @@ export const OPENUI_COMPONENT_COMPAT_MAP: Readonly<Record<string, OpenUIComponen
     targetType: "Markdown",
     description: "OpenUI ImageBlock(src, alt) → sanitized Tone Markdown image (blocks unsafe URLs)",
   },
+
+  // ── AI-Native Components (all 9 aligned 1:1 with toneCatalog) ────────────
   Sources: {
     targetType: "SourcesBar",
-    description: "OpenUI Sources(sources) → Tone SourcesBar with safe URL filtering",
+    description: "OpenUI Sources(sources) → canonical Tone SourcesBar with safe URL filtering",
+  },
+  SourcesBar: {
+    targetType: "SourcesBar",
+    description: "OpenUI/Tone SourcesBar → canonical Tone SourcesBar({ sources })",
+  },
+  DiffViewer: {
+    targetType: "DiffViewer",
+    description:
+      "OpenUI/Tone DiffViewer(before/oldCode, after/newCode) → canonical Tone DiffViewer",
+    mapProps: (p) => ({
+      ...(asOptionalString(p.filename) ? { filename: asOptionalString(p.filename) } : {}),
+      ...(asOptionalString(p.language) ? { language: asOptionalString(p.language) } : {}),
+      ...(p.oldCode !== undefined || p.before !== undefined
+        ? { oldCode: asString(p.oldCode ?? p.before) }
+        : {}),
+      ...(p.newCode !== undefined || p.after !== undefined
+        ? { newCode: asString(p.newCode ?? p.after) }
+        : {}),
+      ...(Array.isArray(p.hunks) ? { hunks: p.hunks } : {}),
+      ...(Array.isArray(p.files) ? { files: p.files } : {}),
+      ...(asOptionalString(p.activeFileId)
+        ? { activeFileId: asOptionalString(p.activeFileId) }
+        : {}),
+      ...(p.viewMode === "unified" || p.viewMode === "split" ? { viewMode: p.viewMode } : {}),
+      ...(p.defaultViewMode === "unified" || p.defaultViewMode === "split"
+        ? { defaultViewMode: p.defaultViewMode }
+        : {}),
+      ...(asOptionalNumber(p.collapseThreshold) !== undefined &&
+      asOptionalNumber(p.collapseThreshold)! >= 0
+        ? { collapseThreshold: Math.round(asOptionalNumber(p.collapseThreshold)!) }
+        : {}),
+    }),
+  },
+  ReasoningPanel: {
+    targetType: "ReasoningPanel",
+    description:
+      "OpenUI/Tone ReasoningPanel → canonical Tone ReasoningPanel({ status, durationSec? })",
+    mapProps: (p) => {
+      const explicitSec = asOptionalNumber(p.durationSec);
+      const fromMs = asOptionalNumber(p.durationMs);
+      const durationSec =
+        explicitSec !== undefined && explicitSec >= 0
+          ? explicitSec
+          : fromMs !== undefined && fromMs >= 0
+            ? Number((fromMs / 1000).toFixed(2))
+            : undefined;
+      const steps = Array.isArray(p.steps)
+        ? p.steps.map((s) => asString(s)).filter((s) => s.length > 0)
+        : undefined;
+      return {
+        status: p.status === "thinking" ? "thinking" : "done",
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        ...(durationSec !== undefined ? { durationSec } : {}),
+        ...(steps && steps.length > 0 ? { steps } : {}),
+        ...(asOptionalString(p.content) ? { content: asOptionalString(p.content) } : {}),
+        ...(typeof p.open === "boolean" || isOpenUIBindingObject(p.open) ? { open: p.open } : {}),
+        ...(asOptionalBoolean(p.defaultOpen) !== undefined ? { defaultOpen: p.defaultOpen } : {}),
+      };
+    },
+  },
+  ToolTrace: {
+    targetType: "ToolTrace",
+    description:
+      "OpenUI/Tone ToolTrace → canonical Tone ToolTrace({ steps: [{ id, tool, label, status }] })",
+    mapProps: (p) => {
+      const rawSteps = Array.isArray(p.steps) ? p.steps : [];
+      const steps = rawSteps
+        .map((s) => (isOpenUIElementNode(s) ? s.props : isPlainObject(s) ? s : null))
+        .filter((s): s is Record<string, unknown> => s !== null)
+        .map((s, i) => {
+          const rawStatus = asOptionalString(s.status)?.toLowerCase() ?? "done";
+          const status: "running" | "done" | "error" =
+            rawStatus === "running" ||
+            rawStatus === "in_progress" ||
+            rawStatus === "pending" ||
+            rawStatus === "queued"
+              ? "running"
+              : rawStatus === "error" || rawStatus === "failed" || rawStatus === "cancelled"
+                ? "error"
+                : "done";
+          const durationMs = asOptionalNumber(s.durationMs);
+          return {
+            id: asNonEmptyString(s.id, `step-${i}`),
+            tool: asNonEmptyString(s.tool ?? s.toolName ?? s.name, "tool"),
+            label: asString(s.label ?? s.summary ?? s.title ?? s.tool ?? s.name, `Step ${i + 1}`),
+            status,
+            ...(durationMs !== undefined && durationMs >= 0 ? { durationMs } : {}),
+            ...(Array.isArray(s.diff) ? { diff: s.diff } : {}),
+          };
+        });
+      return {
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        ...(asOptionalBoolean(p.defaultOpen) !== undefined ? { defaultOpen: p.defaultOpen } : {}),
+        steps:
+          steps.length > 0
+            ? steps
+            : [{ id: "step-0", tool: "system", label: "Completed", status: "done" }],
+      };
+    },
+  },
+  ToolCallCard: {
+    targetType: "ToolCallCard",
+    description: "OpenUI/Tone ToolCallCard → canonical Tone ToolCallCard({ toolName, status })",
+    mapProps: (p) => {
+      const rawStatus = asOptionalString(p.status)?.toLowerCase() ?? "success";
+      const status: "queued" | "running" | "awaiting_approval" | "success" | "error" | "cancelled" =
+        rawStatus === "queued" || rawStatus === "pending"
+          ? "queued"
+          : rawStatus === "running" || rawStatus === "in_progress"
+            ? "running"
+            : rawStatus === "awaiting_approval"
+              ? "awaiting_approval"
+              : rawStatus === "error" || rawStatus === "failed"
+                ? "error"
+                : rawStatus === "cancelled" || rawStatus === "canceled"
+                  ? "cancelled"
+                  : "success";
+      const allowedKinds = new Set(["terminal", "sql", "search", "screenshot", "generic"]);
+      const kind = typeof p.kind === "string" && allowedKinds.has(p.kind) ? p.kind : undefined;
+      const durationMs = asOptionalNumber(p.durationMs);
+      const exitCode = asOptionalNumber(p.exitCode);
+      const inputVal = p.input !== undefined ? p.input : p.args;
+      const outputVal = p.output !== undefined ? p.output : p.result;
+
+      return {
+        ...(kind ? { kind } : {}),
+        toolName: asNonEmptyString(p.toolName ?? p.name ?? p.tool, "tool"),
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        status,
+        ...(durationMs !== undefined && durationMs >= 0 ? { durationMs } : {}),
+        ...(asOptionalString(p.command) ? { command: asOptionalString(p.command) } : {}),
+        ...(typeof p.logs === "string" || Array.isArray(p.logs) ? { logs: p.logs } : {}),
+        ...(exitCode !== undefined ? { exitCode: Math.round(exitCode) } : {}),
+        ...(asOptionalString(p.query) ? { query: asOptionalString(p.query) } : {}),
+        ...(isPlainObject(p.sqlResult) ? { sqlResult: p.sqlResult } : {}),
+        ...(asOptionalString(p.searchQuery)
+          ? { searchQuery: asOptionalString(p.searchQuery) }
+          : {}),
+        ...(Array.isArray(p.searchResults) ? { searchResults: p.searchResults } : {}),
+        ...(asOptionalString(p.url) ? { url: asOptionalString(p.url) } : {}),
+        ...(asOptionalString(p.src) ? { src: asOptionalString(p.src) } : {}),
+        ...(asOptionalString(p.imageAlt) ? { imageAlt: asOptionalString(p.imageAlt) } : {}),
+        ...(asOptionalString(p.viewportLabel)
+          ? { viewportLabel: asOptionalString(p.viewportLabel) }
+          : {}),
+        ...(inputVal !== undefined ? { input: inputVal } : {}),
+        ...(outputVal !== undefined ? { output: outputVal } : {}),
+        ...(asOptionalString(p.error) ? { error: asOptionalString(p.error) } : {}),
+        ...(asOptionalString(p.approvalReason)
+          ? { approvalReason: asOptionalString(p.approvalReason) }
+          : {}),
+        ...(asOptionalBoolean(p.defaultExpanded) !== undefined
+          ? { defaultExpanded: p.defaultExpanded }
+          : {}),
+        ...(typeof p.expanded === "boolean" || isOpenUIBindingObject(p.expanded)
+          ? { expanded: p.expanded }
+          : {}),
+      };
+    },
+  },
+  AgentPlanCard: {
+    targetType: "AgentPlanCard",
+    description:
+      "OpenUI/Tone AgentPlanCard → canonical Tone AgentPlanCard({ title?, steps: [{ id, title, status }] })",
+    mapProps: (p) => {
+      const rawSteps = Array.isArray(p.steps) ? p.steps : [];
+      const steps = rawSteps
+        .map((s) => (isOpenUIElementNode(s) ? s.props : isPlainObject(s) ? s : null))
+        .filter((s): s is Record<string, unknown> => s !== null)
+        .map((s, i) => {
+          const rawStatus = asOptionalString(s.status)?.toLowerCase() ?? "pending";
+          const status: "pending" | "in_progress" | "done" | "skipped" =
+            rawStatus === "in_progress" || rawStatus === "running"
+              ? "in_progress"
+              : rawStatus === "done" || rawStatus === "completed" || rawStatus === "success"
+                ? "done"
+                : rawStatus === "skipped" || rawStatus === "failed" || rawStatus === "cancelled"
+                  ? "skipped"
+                  : "pending";
+          return {
+            id: asNonEmptyString(s.id, `step-${i}`),
+            title: asNonEmptyString(s.title ?? s.label, `Step ${i + 1}`),
+            ...(asOptionalString(s.detail ?? s.description)
+              ? { detail: asOptionalString(s.detail ?? s.description) }
+              : {}),
+            status,
+          };
+        });
+      return {
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        steps:
+          steps.length > 0
+            ? steps
+            : [{ id: "step-0", title: "Initialize plan", status: "pending" }],
+        ...(asOptionalBoolean(p.editable) !== undefined ? { editable: p.editable } : {}),
+      };
+    },
+  },
+  TokenMeter: {
+    targetType: "TokenMeter",
+    description: "OpenUI/Tone TokenMeter → canonical Tone TokenMeter({ usedTokens, maxTokens })",
+    mapProps: (p) => {
+      const usedTokens = Math.max(0, asOptionalNumber(p.usedTokens ?? p.used) ?? 0);
+      const rawMax = asOptionalNumber(p.maxTokens ?? p.limit);
+      const maxTokens = rawMax !== undefined && rawMax > 0 ? rawMax : Math.max(usedTokens, 1000);
+      const cacheHitRate = asOptionalNumber(p.cacheHitRate);
+      const estimatedCostUsd = asOptionalNumber(p.estimatedCostUsd);
+      const tokensPerSec = asOptionalNumber(p.tokensPerSec);
+      const breakdown =
+        isPlainObject(p.breakdown) &&
+        asOptionalNumber(p.breakdown.system) !== undefined &&
+        asOptionalNumber(p.breakdown.history) !== undefined &&
+        asOptionalNumber(p.breakdown.files) !== undefined &&
+        asOptionalNumber(p.breakdown.output) !== undefined
+          ? {
+              system: Math.max(0, asOptionalNumber(p.breakdown.system)!),
+              history: Math.max(0, asOptionalNumber(p.breakdown.history)!),
+              files: Math.max(0, asOptionalNumber(p.breakdown.files)!),
+              output: Math.max(0, asOptionalNumber(p.breakdown.output)!),
+            }
+          : undefined;
+      return {
+        usedTokens,
+        maxTokens,
+        ...(breakdown ? { breakdown } : {}),
+        ...(cacheHitRate !== undefined && cacheHitRate >= 0 && cacheHitRate <= 100
+          ? { cacheHitRate }
+          : {}),
+        ...(estimatedCostUsd !== undefined && estimatedCostUsd >= 0 ? { estimatedCostUsd } : {}),
+        ...(tokensPerSec !== undefined && tokensPerSec >= 0 ? { tokensPerSec } : {}),
+        ...(asOptionalString(p.model ?? p.label)
+          ? { model: asOptionalString(p.model ?? p.label) }
+          : {}),
+        ...(p.align === "start" || p.align === "center" || p.align === "end"
+          ? { align: p.align }
+          : {}),
+      };
+    },
+  },
+  ApprovalCard: {
+    targetType: "ApprovalCard",
+    description:
+      "OpenUI/Tone ApprovalCard → canonical Tone ApprovalCard({ title, scope?, riskLevel? })",
+    mapProps: (p) => {
+      const rawRisk = asOptionalString(p.riskLevel ?? p.risk)?.toLowerCase();
+      const riskLevel: "low" | "medium" | "high" | "critical" | undefined =
+        rawRisk === "low" || rawRisk === "safe" || rawRisk === "read"
+          ? "low"
+          : rawRisk === "medium" || rawRisk === "confirm" || rawRisk === "write"
+            ? "medium"
+            : rawRisk === "high"
+              ? "high"
+              : rawRisk === "critical" || rawRisk === "destructive"
+                ? "critical"
+                : undefined;
+
+      const scope = Array.isArray(p.scope)
+        ? p.scope.map((s) => asString(s)).filter((s) => s.length > 0)
+        : asOptionalString(p.description)
+          ? [asOptionalString(p.description)!]
+          : undefined;
+
+      const parameters = Array.isArray(p.parameters)
+        ? p.parameters
+            .filter((param): param is Record<string, unknown> => isPlainObject(param))
+            .map((param, i) => ({
+              key: asNonEmptyString(param.key, `param_${i}`),
+              value: asString(param.value),
+              ...(asOptionalBoolean(param.editable) !== undefined
+                ? { editable: param.editable }
+                : {}),
+              ...(asOptionalString(param.description)
+                ? { description: asOptionalString(param.description) }
+                : {}),
+            }))
+        : undefined;
+
+      return {
+        title: asNonEmptyString(p.title, "Approval required"),
+        ...(scope && scope.length > 0 ? { scope } : {}),
+        ...(riskLevel ? { riskLevel } : {}),
+        ...(parameters && parameters.length > 0 ? { parameters } : {}),
+        ...(p.status === "pending" ||
+        p.status === "approved" ||
+        p.status === "rejected" ||
+        isOpenUIBindingObject(p.status)
+          ? { status: p.status }
+          : {}),
+        ...(asOptionalBoolean(p.allowSessionToggle) !== undefined
+          ? { allowSessionToggle: p.allowSessionToggle }
+          : {}),
+        ...(asOptionalString(p.alwaysApproveLabel)
+          ? { alwaysApproveLabel: asOptionalString(p.alwaysApproveLabel) }
+          : {}),
+        ...(asOptionalBoolean(p.requireRejectReason) !== undefined
+          ? { requireRejectReason: p.requireRejectReason }
+          : {}),
+        ...(asOptionalString(p.rejectReasonPlaceholder)
+          ? { rejectReasonPlaceholder: asOptionalString(p.rejectReasonPlaceholder) }
+          : {}),
+        ...(asOptionalString(p.approveLabel)
+          ? { approveLabel: asOptionalString(p.approveLabel) }
+          : {}),
+        ...(asOptionalString(p.rejectLabel)
+          ? { rejectLabel: asOptionalString(p.rejectLabel) }
+          : {}),
+      };
+    },
+  },
+  ContextTray: {
+    targetType: "ContextTray",
+    description:
+      "OpenUI/Tone ContextTray → canonical Tone ContextTray({ maxTokens, items: [{ id, category, label, tokens }] })",
+    mapProps: (p) => {
+      const rawItems = Array.isArray(p.items) ? p.items : [];
+      const items = rawItems
+        .map((it) => (isOpenUIElementNode(it) ? it.props : isPlainObject(it) ? it : null))
+        .filter((it): it is Record<string, unknown> => it !== null)
+        .map((it, i) => {
+          const rawCat = asOptionalString(it.category ?? it.kind)?.toLowerCase() ?? "system";
+          const category: "system" | "file" | "history" | "tool" =
+            rawCat === "file"
+              ? "file"
+              : rawCat === "tool"
+                ? "tool"
+                : rawCat === "history" || rawCat === "memory"
+                  ? "history"
+                  : "system";
+          const detail = asOptionalString(it.detail ?? it.meta);
+          const tokens = Math.max(0, asOptionalNumber(it.tokens) ?? 0);
+          return {
+            id: asNonEmptyString(it.id, `ctx-${i}`),
+            category,
+            label: asNonEmptyString(it.label ?? it.title, `Context ${i + 1}`),
+            ...(detail ? { detail } : {}),
+            tokens,
+            ...(asOptionalBoolean(it.enabled) !== undefined ? { enabled: it.enabled } : {}),
+            ...(asOptionalBoolean(it.pinned) !== undefined ? { pinned: it.pinned } : {}),
+            ...(it.priority === "high" || it.priority === "normal" || it.priority === "low"
+              ? { priority: it.priority }
+              : {}),
+          };
+        });
+      const totalItemTokens = items.reduce((acc, it) => acc + it.tokens, 0);
+      const rawMax = asOptionalNumber(p.maxTokens ?? p.limit);
+      const maxTokens =
+        rawMax !== undefined && rawMax > 0 ? rawMax : Math.max(totalItemTokens, 128000);
+      return {
+        ...(asOptionalString(p.title) ? { title: asOptionalString(p.title) } : {}),
+        maxTokens,
+        ...(asOptionalBoolean(p.compacting) !== undefined ? { compacting: p.compacting } : {}),
+        items,
+      };
+    },
   },
 };
 
@@ -1360,7 +2742,7 @@ function convertOpenUIActionToTrigger(
     }
 
     if (rawType === "continue_conversation") {
-      const msg = asString(step.message ?? paramsObj.message ?? "Continue");
+      const msg = asNonEmptyString(step.message ?? paramsObj.message, "Continue");
       bindings.push({
         action: ctx.continueActionName,
         params: { title: msg, tone: "info" },
@@ -1516,7 +2898,7 @@ function sanitizeJsonValue(
         });
         continue;
       }
-      if (INLINE_EVENT_PROP_RE.test(key)) {
+      if (isInlineEventHandlerProp(key)) {
         recordBlock(ctx, {
           component: componentName,
           reason: "FORBIDDEN_PROP",
@@ -1555,6 +2937,67 @@ function sanitizeJsonValue(
   }
 }
 
+interface CanonicalCitationSource {
+  readonly id: string;
+  readonly index: number;
+  readonly title: string;
+  readonly domain: string;
+  readonly url?: string;
+  readonly excerpt: string;
+  readonly confidence?: number;
+  readonly publishedAt?: string;
+}
+
+function buildCanonicalSourcesList(
+  rawSources: readonly unknown[],
+  componentName: string,
+  pathPrefix: string,
+  ctx: ConversionContext
+): CanonicalCitationSource[] {
+  const safeSources: CanonicalCitationSource[] = [];
+  for (let i = 0; i < rawSources.length; i += 1) {
+    const rawItem = rawSources[i];
+    const item = isOpenUIElementNode(rawItem)
+      ? rawItem.props
+      : isPlainObject(rawItem)
+        ? rawItem
+        : null;
+    if (!item) continue;
+
+    const url = asOptionalString(item.url ?? item.href);
+    if (url && !isSafeCatalogUrl(url)) {
+      recordBlock(ctx, {
+        component: componentName,
+        reason: "UNSAFE_URL",
+        path: `${pathPrefix}[${i}].url`,
+        detail: `Blocked unsafe source URL "${url}".`,
+      });
+      continue;
+    }
+
+    const nextIdx = safeSources.length + 1;
+    const rawIndex = asOptionalNumber(item.index);
+    const index = rawIndex !== undefined && rawIndex >= 1 ? Math.round(rawIndex) : nextIdx;
+    const title = asNonEmptyString(item.title ?? item.label, `Source ${nextIdx}`);
+    const domain = extractSafeDomain(url, item.domain ?? item.sourceName);
+    const excerpt = asString(item.excerpt ?? item.snippet ?? item.description ?? title, "");
+    const confidence = asOptionalNumber(item.confidence);
+    const publishedAt = asOptionalString(item.publishedAt);
+
+    safeSources.push({
+      id: asNonEmptyString(item.id, `source-${nextIdx}`),
+      index,
+      title,
+      domain,
+      ...(url ? { url } : {}),
+      excerpt,
+      ...(confidence !== undefined ? { confidence } : {}),
+      ...(publishedAt ? { publishedAt } : {}),
+    });
+  }
+  return safeSources;
+}
+
 function registerElement(
   ctx: ConversionContext,
   id: string,
@@ -1569,7 +3012,10 @@ function registerElement(
     return null;
   }
   ctx.nodeCount += 1;
-  ctx.mappedComponents[element.type] = (ctx.mappedComponents[element.type] ?? 0) + 1;
+  const prevCount = Object.hasOwn(ctx.mappedComponents, element.type)
+    ? (ctx.mappedComponents[element.type] ?? 0)
+    : 0;
+  ctx.mappedComponents[element.type] = prevCount + 1;
   // Omit empty children array on leaf nodes per ToneSpec contract
   const normalizedElement: ToneSpecElement =
     element.children && element.children.length > 0
@@ -1588,7 +3034,12 @@ function registerElement(
   return id;
 }
 
-function extractNodeTextSummary(nodes: readonly unknown[]): string {
+function extractNodeTextSummary(
+  nodes: readonly unknown[],
+  depth = 0,
+  seen: WeakSet<object> = new WeakSet()
+): string {
+  if (depth > MAX_SPEC_DEPTH) return "";
   const parts: string[] = [];
   for (const item of nodes) {
     if (typeof item === "string") {
@@ -1596,6 +3047,8 @@ function extractNodeTextSummary(nodes: readonly unknown[]): string {
       continue;
     }
     if (!isOpenUIElementNode(item)) continue;
+    if (seen.has(item)) continue;
+    seen.add(item);
     const p = item.props;
     const text =
       p.text ?? p.textMarkdown ?? p.content ?? p.title ?? p.message ?? p.description ?? p.label;
@@ -1603,9 +3056,10 @@ function extractNodeTextSummary(nodes: readonly unknown[]): string {
       parts.push(text.trim());
     }
     if (Array.isArray(p.children)) {
-      const nested = extractNodeTextSummary(p.children);
+      const nested = extractNodeTextSummary(p.children, depth + 1, seen);
       if (nested) parts.push(nested);
     }
+    seen.delete(item);
   }
   return parts.join("\n\n").trim();
 }
@@ -1639,6 +3093,31 @@ function flattenChildArray(
   return childIds;
 }
 
+function hasControlOrWhitespaceChar(raw: string): boolean {
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+function sanitizeMarkdownImageUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || !isSafeCatalogUrl(trimmed)) return null;
+  // Reject whitespace/control chars that can break out of Markdown `![alt](url)` syntax
+  if (hasControlOrWhitespaceChar(trimmed)) return null;
+  // Percent-encode Markdown link delimiters so crafted URLs cannot inject `[Click](javascript:...)`
+  return trimmed
+    .replace(/\(/g, "%28")
+    .replace(/\)/g, "%29")
+    .replace(/\[/g, "%5B")
+    .replace(/\]/g, "%5D")
+    .replace(/</g, "%3C")
+    .replace(/>/g, "%3E")
+    .replace(/"/g, "%22")
+    .replace(/'/g, "%27");
+}
+
 function sanitizeImageNode(
   node: OpenUIElementNode,
   ctx: ConversionContext,
@@ -1654,7 +3133,16 @@ function sanitizeImageNode(
     .trim();
   const id = allocateElementId(ctx, node.statementId ?? node.componentId, "image");
 
-  if (!rawSrc || !isSafeCatalogUrl(rawSrc)) {
+  const safeMarkdownSrc = rawSrc ? sanitizeMarkdownImageUrl(rawSrc) : null;
+  if (!safeMarkdownSrc) {
+    if (rawSrc) {
+      recordBlock(ctx, {
+        component: node.typeName,
+        reason: "UNSAFE_URL",
+        path: "src",
+        detail: `Blocked unsafe or Markdown-breaking image URL "${rawSrc}".`,
+      });
+    }
     return registerElement(ctx, id, {
       type: "Text",
       props: {
@@ -1668,7 +3156,7 @@ function sanitizeImageNode(
   return registerElement(ctx, id, {
     type: "Markdown",
     props: {
-      content: `![${alt || "Image"}](${rawSrc})`,
+      content: `![${alt || "Image"}](${safeMarkdownSrc})`,
     },
     ...(slot ? { slot } : {}),
   });
@@ -1693,6 +3181,15 @@ function flattenNode(
       component: node.typeName,
       reason: "NODE_LIMIT",
       detail: `Exceeded maximum flattened node budget (${ctx.maxNodes}).`,
+    });
+    return null;
+  }
+
+  if (FORBIDDEN_OBJECT_KEYS.has(node.typeName)) {
+    recordBlock(ctx, {
+      component: node.typeName,
+      reason: "FORBIDDEN_KEY",
+      detail: `Blocked prototype-pollution component type "${node.typeName}".`,
     });
     return null;
   }
@@ -1740,35 +3237,14 @@ function flattenNode(
 
       const childIds = flattenChildArray(rawChildren, ctx, depth);
 
-      // Extract OpenUI Card `sources` into a trailing Tone SourcesBar child
+      // Extract OpenUI Card `sources` into a trailing canonical Tone SourcesBar child
       if (Array.isArray(rawProps.sources) && rawProps.sources.length > 0) {
-        const safeSources: Array<{ title: string; url?: string; sourceName?: string }> = [];
-        for (let i = 0; i < rawProps.sources.length; i += 1) {
-          const srcItem = rawProps.sources[i];
-          if (!isPlainObject(srcItem)) continue;
-          const url = asOptionalString(srcItem.url);
-          if (url && !isSafeCatalogUrl(url)) {
-            recordBlock(ctx, {
-              component: "Card",
-              reason: "UNSAFE_URL",
-              path: `sources[${i}].url`,
-              detail: `Blocked unsafe source URL "${url}".`,
-            });
-            continue;
-          }
-          safeSources.push({
-            title: asString(srcItem.title, `Source ${i + 1}`),
-            ...(url ? { url } : {}),
-            ...(asOptionalString(srcItem.sourceName)
-              ? { sourceName: asOptionalString(srcItem.sourceName) }
-              : {}),
-          });
-        }
+        const safeSources = buildCanonicalSourcesList(rawProps.sources, "Card", "sources", ctx);
         if (safeSources.length > 0) {
           const sourcesId = allocateElementId(ctx, `${cardId}-sources`, "sources");
           const reg = registerElement(ctx, sourcesId, {
             type: "SourcesBar",
-            props: { items: safeSources },
+            props: { sources: safeSources },
           });
           if (reg) childIds.push(reg);
         }
@@ -1788,6 +3264,10 @@ function flattenNode(
         ...(rawProps.variant === "subtle" || rawProps.variant === "default"
           ? { variant: rawProps.variant }
           : {}),
+        ...(rawProps.radius === "md" || rawProps.radius === "lg"
+          ? { radius: rawProps.radius }
+          : {}),
+        ...(typeof rawProps.interactive === "boolean" ? { interactive: rawProps.interactive } : {}),
       };
       return registerElement(ctx, cardId, {
         type: "Card",
@@ -1850,11 +3330,27 @@ function flattenNode(
       } else if (Array.isArray(rawProps.buttons)) {
         childIds.push(...flattenChildArray(rawProps.buttons, ctx, depth));
       }
+      const gap = normalizeStackGap(rawProps.gap);
+      const logicalFormId = asOptionalString(rawProps.formId ?? rawProps.name);
       return registerElement(ctx, formId, {
         type: "Form",
         props: {
-          ...(asOptionalString(rawProps.name) ? { name: asOptionalString(rawProps.name) } : {}),
+          ...(logicalFormId ? { formId: logicalFormId } : {}),
           ...(asOptionalString(rawProps.title) ? { title: asOptionalString(rawProps.title) } : {}),
+          ...(asOptionalString(rawProps.description)
+            ? { description: asOptionalString(rawProps.description) }
+            : {}),
+          ...(asOptionalString(rawProps.submitLabel)
+            ? { submitLabel: asOptionalString(rawProps.submitLabel) }
+            : {}),
+          ...(asOptionalString(rawProps.resetLabel)
+            ? { resetLabel: asOptionalString(rawProps.resetLabel) }
+            : {}),
+          ...(typeof rawProps.showActions === "boolean"
+            ? { showActions: rawProps.showActions }
+            : {}),
+          ...(typeof rawProps.disabled === "boolean" ? { disabled: rawProps.disabled } : {}),
+          ...(gap ? { gap } : {}),
         },
         ...(childIds.length > 0 ? { children: childIds } : {}),
         ...(slot ? { slot } : {}),
@@ -1866,6 +3362,14 @@ function flattenNode(
       const hint = asOptionalString(rawProps.hint);
       const innerInput = rawProps.input;
       if (isOpenUIElementNode(innerInput)) {
+        if (ctx.activeNodes.has(innerInput)) {
+          recordBlock(ctx, {
+            component: typeName,
+            reason: "CYCLE_DETECTED",
+            detail: `Cycle detected while flattening FormControl input "${innerInput.typeName}".`,
+          });
+          return null;
+        }
         const mergedInput: OpenUIElementNode = {
           ...innerInput,
           statementId: innerInput.statementId ?? preferredId,
@@ -1874,23 +3378,28 @@ function flattenNode(
             ...innerInput.props,
           },
         };
-        if (!hint) {
-          return flattenNode(mergedInput, ctx, depth + 1, slot);
+        ctx.activeNodes.add(innerInput);
+        try {
+          if (!hint) {
+            return flattenNode(mergedInput, ctx, depth + 1, slot);
+          }
+          const wrapId = allocateElementId(ctx, preferredId, "field");
+          const inputId = flattenNode(mergedInput, ctx, depth + 1);
+          const hintId = allocateElementId(ctx, `${wrapId}-hint`, "hint");
+          const regHint = registerElement(ctx, hintId, {
+            type: "Text",
+            props: { content: hint, variant: "caption" },
+          });
+          const children = [inputId, regHint].filter((x): x is string => Boolean(x));
+          return registerElement(ctx, wrapId, {
+            type: "Stack",
+            props: { direction: "vertical", gap: "xs" },
+            ...(children.length > 0 ? { children } : {}),
+            ...(slot ? { slot } : {}),
+          });
+        } finally {
+          ctx.activeNodes.delete(innerInput);
         }
-        const wrapId = allocateElementId(ctx, preferredId, "field");
-        const inputId = flattenNode(mergedInput, ctx, depth + 1);
-        const hintId = allocateElementId(ctx, `${wrapId}-hint`, "hint");
-        const regHint = registerElement(ctx, hintId, {
-          type: "Text",
-          props: { content: hint, variant: "caption" },
-        });
-        const children = [inputId, regHint].filter((x): x is string => Boolean(x));
-        return registerElement(ctx, wrapId, {
-          type: "Stack",
-          props: { direction: "vertical", gap: "xs" },
-          ...(children.length > 0 ? { children } : {}),
-          ...(slot ? { slot } : {}),
-        });
       }
       // Fallback when FormControl has partial/missing inner input
       const fallbackId = allocateElementId(ctx, preferredId, "field");
@@ -2015,7 +3524,7 @@ function flattenNode(
           const bId = allocateElementId(ctx, `${stackId}-tag-${i}`, "badge");
           const reg = registerElement(ctx, bId, {
             type: "Badge",
-            props: { label: tag, tone: "neutral" },
+            props: { label: tag || "Tag", tone: "neutral" },
           });
           if (reg) childIds.push(reg);
         } else if (isOpenUIElementNode(tag)) {
@@ -2077,8 +3586,17 @@ function flattenNode(
         const it = rawItems[i];
         const p = isOpenUIElementNode(it) ? it.props : isPlainObject(it) ? it : null;
         if (!p) continue;
-        const tabValue = asString(p.value, `tab-${i + 1}`);
-        const tabLabel = asString(p.trigger ?? p.label ?? p.title, tabValue);
+        const rawTabValue = asNonEmptyString(p.value, `tab-${i + 1}`);
+        const tabValue = FORBIDDEN_OBJECT_KEYS.has(rawTabValue) ? `tab-${i + 1}` : rawTabValue;
+        if (rawTabValue !== tabValue) {
+          recordBlock(ctx, {
+            component: "Tabs",
+            reason: "FORBIDDEN_KEY",
+            path: `items[${i}].value`,
+            detail: `Replaced forbidden prototype key "${rawTabValue}" in Tabs slot value.`,
+          });
+        }
+        const tabLabel = asNonEmptyString(p.trigger ?? p.label ?? p.title, tabValue);
         const inlineContent = typeof p.content === "string" ? p.content : undefined;
         tabItems.push({
           value: tabValue,
@@ -2091,16 +3609,39 @@ function flattenNode(
           childIds.push(...panelChildren);
         }
       }
+      if (Array.isArray(rawProps.children)) {
+        childIds.push(...flattenChildArray(rawProps.children, ctx, depth));
+      }
+
+      const rawValue = sanitizeJsonValue(
+        rawProps.value,
+        "Tabs",
+        "value",
+        0,
+        ctx,
+        new WeakSet(),
+        true
+      );
 
       return registerElement(ctx, tabsId, {
         type: "Tabs",
         props: {
           items: tabItems.length > 0 ? tabItems : [{ value: "tab-1", label: "Tab 1" }],
+          ...(rawValue !== undefined && (typeof rawValue === "string" || isPlainObject(rawValue))
+            ? { value: rawValue }
+            : {}),
           ...(asOptionalString(rawProps.defaultValue)
             ? { defaultValue: asOptionalString(rawProps.defaultValue) }
             : tabItems[0]
               ? { defaultValue: tabItems[0].value }
               : {}),
+          ...(rawProps.orientation === "horizontal" || rawProps.orientation === "vertical"
+            ? { orientation: rawProps.orientation }
+            : {}),
+          ...(rawProps.size === "sm" || rawProps.size === "md" ? { size: rawProps.size } : {}),
+          ...(asOptionalString(rawProps.ariaLabel)
+            ? { ariaLabel: asOptionalString(rawProps.ariaLabel) }
+            : {}),
         },
         ...(childIds.length > 0 ? { children: childIds } : {}),
         ...(slot ? { slot } : {}),
@@ -2115,8 +3656,8 @@ function flattenNode(
         const it = rawItems[i];
         const p = isOpenUIElementNode(it) ? it.props : isPlainObject(it) ? it : null;
         if (!p) continue;
-        const itemId = asString(p.value ?? p.id, `section-${i + 1}`);
-        const title = asString(p.trigger ?? p.title ?? p.label, `Section ${i + 1}`);
+        const itemId = asNonEmptyString(p.value ?? p.id, `section-${i + 1}`);
+        const title = asNonEmptyString(p.trigger ?? p.title ?? p.label, `Section ${i + 1}`);
         const content =
           typeof p.content === "string"
             ? p.content
@@ -2147,7 +3688,7 @@ function flattenNode(
         const sec = rawSections[i];
         const p = isOpenUIElementNode(sec) ? sec.props : isPlainObject(sec) ? sec : null;
         if (!p) continue;
-        const secTitle = asString(p.trigger ?? p.title, `Section ${i + 1}`);
+        const secTitle = asNonEmptyString(p.trigger ?? p.title, `Section ${i + 1}`);
         const secId = allocateElementId(
           ctx,
           asOptionalString(p.value) ?? `${blockId}-${i}`,
@@ -2241,42 +3782,39 @@ function flattenNode(
       });
     }
 
-    if (typeName === "Sources") {
+    if (typeName === "Sources" || typeName === "SourcesBar") {
       const sourcesId = allocateElementId(ctx, preferredId, "sources");
       const rawSources = Array.isArray(rawProps.sources)
         ? rawProps.sources
         : Array.isArray(rawProps.items)
           ? rawProps.items
           : [];
-      const safeItems: Array<{ title: string; url?: string; sourceName?: string }> = [];
-      for (let i = 0; i < rawSources.length; i += 1) {
-        const s = rawSources[i];
-        if (!isPlainObject(s)) continue;
-        const url = asOptionalString(s.url);
-        if (url && !isSafeCatalogUrl(url)) {
-          recordBlock(ctx, {
-            component: "Sources",
-            reason: "UNSAFE_URL",
-            path: `items[${i}].url`,
-            detail: `Blocked unsafe source URL "${url}".`,
-          });
-          continue;
-        }
-        safeItems.push({
-          title: asString(s.title, `Source ${i + 1}`),
-          ...(url ? { url } : {}),
-          ...(asOptionalString(s.sourceName) ? { sourceName: asOptionalString(s.sourceName) } : {}),
+      const safeSources = buildCanonicalSourcesList(rawSources, typeName, "sources", ctx);
+      if (safeSources.length === 0) {
+        return registerElement(ctx, sourcesId, {
+          type: "Text",
+          props: { content: "No verified sources", variant: "muted" },
+          ...(slot ? { slot } : {}),
         });
       }
       return registerElement(ctx, sourcesId, {
         type: "SourcesBar",
-        props: { items: safeItems },
+        props: {
+          sources: safeSources,
+          ...(typeof rawProps.defaultExpanded === "boolean"
+            ? { defaultExpanded: rawProps.defaultExpanded }
+            : {}),
+        },
         ...(slot ? { slot } : {}),
       });
     }
 
     // ── Standard mapped / pass-through component conversion ────────────────
-    const compatEntry = ctx.componentMap[typeName] ?? OPENUI_COMPONENT_COMPAT_MAP[typeName];
+    const compatEntry = Object.hasOwn(ctx.componentMap, typeName)
+      ? ctx.componentMap[typeName]
+      : Object.hasOwn(OPENUI_COMPONENT_COMPAT_MAP, typeName)
+        ? OPENUI_COMPONENT_COMPAT_MAP[typeName]
+        : undefined;
     const targetType = compatEntry?.targetType ?? typeName;
 
     // Extract children before running prop mapper
@@ -2309,12 +3847,10 @@ function flattenNode(
       targetType === "Checkbox" ||
       targetType === "SegmentedControl";
 
-    const sanitizedRaw = sanitizeJsonValue(propsWithoutChildren, typeName, "", 0, ctx) as Record<
-      string,
-      unknown
-    >;
+    const sanitizedRaw = (sanitizeJsonValue(propsWithoutChildren, typeName, "", 0, ctx) ??
+      {}) as Record<string, unknown>;
 
-    // Upgrade `$var` on value/checked props to `$bindState` for interactive inputs
+    // Upgrade `$var` on value/checked/open/status props to `$bindState` for interactive controls
     if (isBindableControl) {
       if (isPlainObject(rawProps.value) && typeof rawProps.value.$var === "string") {
         const ptr = toSafeStatePointer(rawProps.value.$var);
@@ -2325,21 +3861,46 @@ function flattenNode(
         if (ptr) sanitizedRaw.checked = { $bindState: ptr };
       }
     }
+    if (
+      (targetType === "Dialog" ||
+        targetType === "Sheet" ||
+        targetType === "Drawer" ||
+        targetType === "ConfirmDialog" ||
+        targetType === "Collapsible" ||
+        targetType === "Callout" ||
+        targetType === "ReasoningPanel") &&
+      isPlainObject(rawProps.open) &&
+      typeof rawProps.open.$var === "string"
+    ) {
+      const ptr = toSafeStatePointer(rawProps.open.$var);
+      if (ptr) sanitizedRaw.open = { $bindState: ptr };
+    }
 
-    // Run prop normalizer on sanitized props (or raw props for Table/Chart sub-nodes that contain ElementNodes)
+    // Run prop normalizer on sanitized props (or raw props for Table/Chart/Select sub-nodes containing ElementNodes)
     const needsRawElementNodes =
       typeName === "Table" ||
+      typeName === "DataTable" ||
       typeName === "EditableTable" ||
       typeName === "EntityList" ||
       typeName === "Steps" ||
+      typeName === "Timeline" ||
       typeName === "Select" ||
       typeName === "RadioGroup" ||
       typeName === "Chips" ||
+      typeName === "BreakdownBar" ||
+      typeName === "ToolTrace" ||
+      typeName === "AgentPlanCard" ||
+      typeName === "ContextTray" ||
       typeName.includes("Chart");
 
-    const mappedProps = compatEntry?.mapProps
-      ? compatEntry.mapProps(needsRawElementNodes ? rawProps : sanitizedRaw)
+    const mapInput = needsRawElementNodes
+      ? {
+          ...rawProps,
+          ...(sanitizedRaw.value !== undefined ? { value: sanitizedRaw.value } : {}),
+        }
       : sanitizedRaw;
+
+    const mappedProps = compatEntry?.mapProps ? compatEntry.mapProps(mapInput) : sanitizedRaw;
 
     // Final sanitization pass over mapped props to guarantee zero forbidden/unsafe output
     const finalProps = (sanitizeJsonValue(mappedProps, targetType, "", 0, ctx) ?? {}) as Record<

@@ -480,8 +480,9 @@ export function applyAgUiStateDelta(
         changedPaths.push(normalizeChangedPointer(op.path));
       } else if (op.op === "move") {
         const moved = sanitizePlainValue(getByPointer(state, op.from));
-        state = removeByPointer(state, op.from);
-        state = addValueAtPointer(state, op.path, moved);
+        const withoutSource = removeByPointer(state, op.from);
+        const withTarget = addValueAtPointer(withoutSource, op.path, moved);
+        state = withTarget;
         changedPaths.push(op.from, normalizeChangedPointer(op.path));
       } else if (op.op === "test") {
         const actual = getByPointer(state, op.path);
@@ -491,6 +492,8 @@ export function applyAgUiStateDelta(
             message: `RFC 6902 test op failed at "${op.path}".`,
             detail: op,
           });
+          // RFC 6902 §4.6: failed test op aborts the entire patch document atomically
+          return { state: currentState, changedPaths: [], errors };
         }
       } else {
         errors.push({
@@ -660,24 +663,11 @@ export function createToneAgUiAdapter(options: ToneAgUiAdapterOptions = {}): Ton
 
   const syncRuntimeStatePaths = (
     nextState: Record<string, unknown>,
-    paths: readonly string[]
+    _paths: readonly string[]
   ): void => {
     if (!runtime) return;
-    for (const path of paths) {
-      if (path === "") {
-        for (const key of Object.keys(nextState)) {
-          if (FORBIDDEN_OBJECT_KEYS.has(key)) continue;
-          runtime.setState(`/${escapePointerSegment(key)}`, nextState[key]);
-        }
-        continue;
-      }
-      try {
-        const val = getByPointer(nextState, path);
-        runtime.setState(path, val);
-      } catch {
-        // Already reported via applyAgUiStateDelta
-      }
-    }
+    // Sync full sanitized AG-UI state without marking paths user-dirty and preserving key removal
+    runtime.syncExternalState(nextState);
   };
 
   const ensureMessage = (id: string, role: AgUiMessage["role"] = "assistant"): AgUiMessage => {
@@ -1010,16 +1000,7 @@ export function createToneAgUiAdapter(options: ToneAgUiAdapterOptions = {}): Ton
         }
 
         if (runtime) {
-          for (const key of Object.keys(nextState)) {
-            if (FORBIDDEN_OBJECT_KEYS.has(key)) continue;
-            runtime.setState(`/${escapePointerSegment(key)}`, nextState[key]);
-          }
-          for (const oldKey of Object.keys(prevState)) {
-            if (FORBIDDEN_OBJECT_KEYS.has(oldKey)) continue;
-            if (!Object.hasOwn(nextState, oldKey)) {
-              runtime.setState(`/${escapePointerSegment(oldKey)}`, undefined);
-            }
-          }
+          runtime.syncExternalState(nextState);
         }
         options.onStateChange?.(state, changedPaths);
         break;

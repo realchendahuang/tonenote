@@ -40,7 +40,12 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "./cn";
 import { ToneEmptyState } from "./empty-state";
-import { formatToneNumber, triggerToneSound } from "./format";
+import {
+  formatToneNumber,
+  safeToneJsonStringify,
+  triggerToneSound,
+  type ToneLocale,
+} from "./format";
 import { TONE_ICON_STROKE } from "./icons";
 import {
   resolveToneTransition,
@@ -203,7 +208,7 @@ export interface ToneVirtualDataGridProps<TData extends Record<string, unknown>>
   toolbarRight?: React.ReactNode;
   emptyTitle?: string;
   emptyDescription?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -225,7 +230,7 @@ function stringifyGridValue(value: unknown, fallback = ""): string {
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
-  return JSON.stringify(value) ?? fallback;
+  return safeToneJsonStringify(value) || fallback;
 }
 
 export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
@@ -684,7 +689,11 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
     [columns]
   );
   const hiddenColumnCount = React.useMemo(
-    () => toggleableColumns.reduce((acc, col) => acc + (!columnVisibility[col.id] ? 1 : 0), 0),
+    () =>
+      toggleableColumns.reduce(
+        (acc, col) => acc + (((columnVisibility[col.id] as boolean | undefined) ?? true) ? 0 : 1),
+        0
+      ),
     [toggleableColumns, columnVisibility]
   );
 
@@ -917,7 +926,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                   </div>
                   <div className="max-h-60 space-y-0.5 overflow-y-auto">
                     {toggleableColumns.map((col) => {
-                      const isVisible = columnVisibility[col.id];
+                      const isVisible = (columnVisibility[col.id] as boolean | undefined) ?? true;
                       const isLastVisible = isVisible && visibleDataColumns.length <= 1;
                       return (
                         <div

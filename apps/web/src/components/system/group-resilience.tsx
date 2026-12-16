@@ -1417,18 +1417,18 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
     id: "ios",
     tabZh: "iOS 26 · SwiftUI",
     tabEn: "iOS 26 · SwiftUI",
-    fileName: "ToneTokens.swift",
+    fileName: "ToneTokens.swift · packages/native-swift",
     rulesZh: [
       "UIColor / NSColor 动态 trait 自动切换明暗 sRGB",
-      "容器圆角统一 .continuous 超椭圆曲率",
-      "浮层控件桥接 .glassEffect()，内容卡保持实色",
-      "微声反馈 1:1 映射 UIFeedbackGenerator",
+      "容器圆角统一 .continuous 超椭圆曲率，浮层桥接 .glassEffect()",
+      "独立 SwiftPM 原生 GenUI 包（packages/native-swift）内置 58 个 SwiftUI 组件与 Flat Element Map 渲染器",
+      "微声反馈 1:1 映射 UIFeedbackGenerator，明暗语义与 Web 零漂移",
     ],
     rulesEn: [
       "Dynamic UIColor/NSColor traits switch light/dark sRGB",
-      "Surfaces use .continuous corner style",
-      "Floating chrome bridges .glassEffect(); cards stay opaque",
-      "Acoustic cues map 1:1 to UIFeedbackGenerator",
+      "Surfaces use .continuous corners; floating chrome bridges .glassEffect()",
+      "Standalone SwiftPM GenUI package (packages/native-swift) ships 58 SwiftUI components & Flat Element Map renderer",
+      "Acoustic cues map 1:1 to UIFeedbackGenerator with zero-drift Web token parity",
     ],
     endpoints: [
       {
@@ -1436,15 +1436,20 @@ pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json`,
         labelEn: "SwiftUI Tokens",
         href: "/r/tone/native/ToneTokens.swift",
       },
+      {
+        labelZh: "58 组件 SwiftPM 包",
+        labelEn: "58-Comp SwiftPM Package",
+        href: "https://github.com/realchendahuang/tonenote/tree/main/packages/native-swift",
+      },
     ],
     snippet: `import SwiftUI
+import ToneGenUI // packages/native-swift (58 components)
 
-// ToneTokens.swift — Generated from tokens.css
+// ToneTokens.swift — Generated from packages/tokens schema
 VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     Text("Tone UI")
         .foregroundStyle(ToneTokens.Colors.ink)
-    Button("Save changes") { save() }
-        .tint(ToneTokens.Colors.accent)
+    ToneSpecView(spec: releaseSpec)
 }
 .padding(ToneTokens.Spacing.space4)
 .background(ToneTokens.Colors.bgSurface)
@@ -1454,17 +1459,17 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
     id: "android",
     tabZh: "Android · Compose",
     tabEn: "Android · Compose",
-    fileName: "ToneTheme.kt",
+    fileName: "ToneTheme.kt · packages/native-kotlin",
     rulesZh: [
-      "导出 Material 3 light/dark ColorScheme 与语义变量",
-      "ToneTokens.Radius.concentricRadius() 维持同心圆角",
+      "导出 Material 3 light/dark ColorScheme 与 ToneTokens.Radius.concentricRadius()",
       "API 31+ 启用 RenderEffect 浮层模糊，低版本退回实色",
-      "触觉反馈桥接 Compose HapticFeedbackType",
+      "独立 Gradle Compose GenUI 包（packages/native-kotlin）完整实现 58 组件并经 Skiko 浅暗渲染测试",
+      "触觉反馈桥接 Compose HapticFeedbackType，与 Web 语义状态保持一致",
     ],
     rulesEn: [
-      "Exports M3 light/dark ColorScheme & ToneTokens locals",
-      "concentricRadius() preserves nested corner geometry",
-      "RenderEffect blur on API 31+; solid fallback below",
+      "Exports M3 light/dark ColorScheme & concentricRadius() helper",
+      "RenderEffect blur on API 31+; solid opaque fallback below",
+      "Standalone Gradle Compose GenUI package (packages/native-kotlin) ships 58 components verified under Light/Dark Skiko rendering",
       "Tactile cues map directly to Compose HapticFeedbackType",
     ],
     endpoints: [
@@ -1473,17 +1478,24 @@ VStack(alignment: .leading, spacing: ToneTokens.Spacing.space3) {
         labelEn: "Compose Theme",
         href: "/r/tone/native/ToneTheme.kt",
       },
+      {
+        labelZh: "58 组件 Compose 包",
+        labelEn: "58-Comp Compose Package",
+        href: "https://github.com/realchendahuang/tonenote/tree/main/packages/native-kotlin",
+      },
     ],
     snippet: `package com.tone.ui.tokens
 
+import com.tone.ui.genui.compose.ToneSpecView // packages/native-kotlin (58 components)
+
 @Composable
-fun ToneActionCard(onSave: () -> Unit) {
+fun ToneActionCard(spec: ToneSpec) {
     Surface(
         color = ToneTokens.Colors.bgSurface,
         shape = RoundedCornerShape(ToneTokens.Radius.lg),
         border = BorderStroke(1.dp, ToneTokens.Colors.border),
     ) {
-        Button(onClick = onSave) { Text("Save changes") }
+        ToneSpecView(spec = spec)
     }
 }`,
   },
@@ -1491,25 +1503,32 @@ fun ToneActionCard(onSave: () -> Unit) {
     id: "miniprogram",
     tabZh: "微信小程序 · WXSS",
     tabEn: "WeChat Mini Program",
-    fileName: "tone.wxss",
+    fileName: "tone.wxss · packages/native-miniprogram",
     rulesZh: [
-      "page 节点注入 --tone-*，自动响应深色媒体查询",
-      "内置 .tone-dark 类名支持页面内手动切深色",
-      "提供 .tone-card、.tone-optical-grid 与安全区变量",
-      "app.wxss 首行 @import 即可生效，无需构建插件",
+      "page 节点注入 --tone-*，自动响应深色媒体查询并内置 .tone-dark 手动切换",
+      "提供 .tone-card、.tone-optical-grid 与安全区变量，app.wxss 首行 @import 生效",
+      "独立微信小程序 GenUI 包（packages/native-miniprogram）覆盖 58 个原生组件与双向数据绑定",
+      "零构建插件依赖，可直接消费同一份 ToneSpec JSON 驱动动态卡片",
     ],
     rulesEn: [
-      "Declares --tone-* on page with dark-mode media support",
-      "Includes .tone-dark override for manual theme toggles",
-      "Ships .tone-card, .tone-optical-grid & safe-area tokens",
-      "Single @import in app.wxss with zero build plugins",
+      "Declares --tone-* on page with dark-mode media & .tone-dark toggle",
+      "Ships .tone-card, .tone-optical-grid & safe-area tokens via single @import",
+      "Standalone Mini Program GenUI package (packages/native-miniprogram) covers 58 native components & state binding",
+      "Zero build plugin required; renders the same declarative ToneSpec JSON",
     ],
     endpoints: [
       { labelZh: "小程序样式表", labelEn: "WXSS Styles", href: "/r/tone/native/tone.wxss" },
+      {
+        labelZh: "58 组件小程序包",
+        labelEn: "58-Comp MiniProgram Package",
+        href: "https://github.com/realchendahuang/tonenote/tree/main/packages/native-miniprogram",
+      },
     ],
     snippet: `/* app.wxss */
 @import "./styles/tone.wxss";
 
+/* page.wxml — packages/native-miniprogram (58 components) */
+/* <tone-spec-renderer spec="{{spec}}" bind:action="onToneAction" /> */
 .summary-card {
   background-color: var(--tone-bg-card);
   color: var(--tone-ink);
@@ -1522,28 +1541,35 @@ fun ToneActionCard(onSave: () -> Unit) {
     id: "dtcg-mcp",
     tabZh: "DTCG · Figma + AI",
     tabEn: "DTCG · Figma + AI",
-    fileName: "tokens.json",
+    fileName: "tokens.json · GenUI Catalogs & Channels",
     rulesZh: [
-      "遵循 W3C DTCG 2025.10 规范，可直接接入 Style Dictionary",
-      "Figma 变量包内置浅/深双模式与 Web codeSyntax",
-      "纯静态 AI 索引与 Skill（llms.txt + docs/*.md），零后端直读",
-      "内置离线 24 条合规校验 CLI（tone.mjs audit）与 OKLCH 本地换肤",
+      "遵循 W3C DTCG 2025.10 与 Figma Variables 双模式导出，支持 Style Dictionary 流水线",
+      "纯静态导出 OpenUI 组件清单（openui-library.json）、Google A2UI 1.0 目录（a2ui-catalog.json）与 L2 GenUI 指南",
+      "内置 8 路 Anti-LCD IM/Email 渠道编译引擎（飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新）",
+      "零服务器直读 llms.txt + 52 条三层门禁（24 静态 + 16 视觉 + 12 动效）零 Playwright CDP CLI（tone.mjs verify --motion / compare / spring）+ W3C WebMCP 桥接",
     ],
     rulesEn: [
-      "Follows W3C DTCG 2025.10 for Style Dictionary pipelines",
-      "Figma variables bundle ships Light/Dark modes & codeSyntax",
-      "Pure-static AI index & Skill (llms.txt + docs/*.md) with zero server",
-      "Offline 24-rule compliance CLI (tone.mjs audit) & local OKLCH theming",
+      "Exports W3C DTCG 2025.10 & Light/Dark Figma Variables for Style Dictionary pipelines",
+      "Publishes pure-static OpenUI library (openui-library.json), Google A2UI 1.0 catalog (a2ui-catalog.json) & L2 GenUI guide",
+      "Includes 8-channel Anti-LCD IM/Email compiler engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)",
+      "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge",
     ],
     endpoints: [
+      { labelZh: "GenUI L2 指南", labelEn: "GenUI Guide", href: "/r/tone/guides/genui.md" },
+      { labelZh: "OpenUI 清单", labelEn: "OpenUI Library", href: "/r/tone/openui-library.json" },
+      { labelZh: "A2UI 1.0 目录", labelEn: "A2UI 1.0 Catalog", href: "/r/tone/a2ui-catalog.json" },
+      {
+        labelZh: "8 渠道编译包",
+        labelEn: "8 IM/Email Channels",
+        href: "/r/tone/json-render-channels.json",
+      },
       { labelZh: "W3C DTCG 变量", labelEn: "W3C DTCG JSON", href: "/packs/tone/tokens.json" },
       {
         labelZh: "Figma 变量文件",
         labelEn: "Figma Variables",
         href: "/packs/tone/figma-variables.json",
       },
-      { labelZh: "AI 索引文档", labelEn: "AI Index", href: "/r/tone/llms.txt" },
-      { labelZh: "24 条合规规则", labelEn: "Audit Rules (24)", href: "/r/tone/audit-rules.json" },
+      { labelZh: "52 条三层规则", labelEn: "52-Rule Catalog", href: "/r/tone/audit-rules.json" },
     ],
     snippet: `{
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
@@ -1552,9 +1578,10 @@ fun ToneActionCard(onSave: () -> Unit) {
     "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#1a1a17" } }
   },
   "ai": {
-    "skill": "https://tonenote.chendahuang.com/packs/tone/SKILL.md",
-    "catalog": "https://tonenote.chendahuang.com/r/tone/catalog.json",
-    "auditRules": "https://tonenote.chendahuang.com/r/tone/audit-rules.json"
+    "genuiGuide": "https://tonenote.chendahuang.com/r/tone/guides/genui.md",
+    "openuiLibrary": "https://tonenote.chendahuang.com/r/tone/openui-library.json",
+    "a2uiCatalog": "https://tonenote.chendahuang.com/r/tone/a2ui-catalog.json",
+    "channelsRegistry": "https://tonenote.chendahuang.com/r/tone/json-render-channels.json"
   }
 }`,
   },
@@ -1570,39 +1597,59 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
   const tokens: SystemTokenItem[] = [
     {
       token: "/r/tone/native/ToneTokens.swift",
-      value: "SwiftUI · iOS 26",
+      value: "SwiftUI · 58 GenUI Comps",
       note: isZh
-        ? "明暗自适应 sRGB + .continuous + .glassEffect"
-        : "Adaptive sRGB + .continuous + .glassEffect",
+        ? "packages/native-swift + 自适应 sRGB / .continuous / .glassEffect"
+        : "packages/native-swift + adaptive sRGB / .continuous / .glassEffect",
     },
     {
       token: "/r/tone/native/ToneTheme.kt",
-      value: "Jetpack Compose · M3",
+      value: "Compose · 58 GenUI Comps",
       note: isZh
-        ? "Material 3 ColorScheme + 同心圆角函数"
-        : "Material 3 ColorScheme + concentricRadius",
+        ? "packages/native-kotlin + M3 ColorScheme + 同心圆角"
+        : "packages/native-kotlin + M3 ColorScheme + concentricRadius",
+    },
+    {
+      token: "/r/tone/native/ToneTokens.dart · ToneTokens.rn.ts · ToneTokens.ets",
+      value: "Flutter · RN · ArkUI",
+      note: isZh
+        ? "Flutter M3、React Native / NativeWind 与鸿蒙 ArkTS 同源令牌桥接"
+        : "Single-source Flutter M3, React Native / NativeWind & HarmonyOS ArkTS bridges",
+    },
+    {
+      token: "/packs/tone/bridges/{vitepress,starlight,fumadocs}.css",
+      value: "Docs Theme Bridges",
+      note: isZh
+        ? "VitePress / Astro Starlight / Fumadocs 零硬编码语义主题桥接"
+        : "Zero-hex semantic CSS bridges for VitePress, Starlight & Fumadocs",
     },
     {
       token: "/r/tone/native/tone.wxss",
-      value: "WeChat Mini Program",
+      value: "Mini Program · 58 Comps",
       note: isZh
-        ? "page 变量 + prefers-color-scheme + .tone-dark"
-        : "page vars + dark media + .tone-dark",
+        ? "packages/native-miniprogram + page 变量与 .tone-dark"
+        : "packages/native-miniprogram + page vars & .tone-dark",
     },
     {
-      token: "/packs/tone/tokens.json",
-      value: "W3C DTCG 2025.10",
-      note: isZh ? "跨工具交换标准 JSON" : "Standard cross-tool exchange JSON",
+      token: "/r/tone/openui-library.json · a2ui-catalog.json",
+      value: "OpenUI & A2UI 1.0",
+      note: isZh
+        ? "58 组件单一真源静态清单，零强依赖互通"
+        : "Single-source 58-comp OpenUI & Google A2UI 1.0 manifests",
     },
     {
-      token: "/packs/tone/figma-variables.json",
-      value: "Figma Variables",
-      note: isZh ? "含 Light/Dark Mode 与 codeSyntax" : "Light/Dark modes & WEB codeSyntax",
+      token: "/r/tone/guides/genui.md · json-render-channels.json",
+      value: "GenUI Guide & 8 Channels",
+      note: isZh
+        ? "飞书/钉钉/企微/Slack/Discord/Teams/Telegram/Email 原地更新"
+        : "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email",
     },
     {
-      token: "/r/tone/llms.txt · audit-rules.json",
-      value: "Pure-Static AI Delivery",
-      note: isZh ? "组件索引 + 离线 24 规则校验" : "Compact index + offline 24-rule audit",
+      token: "/packs/tone/tokens.json · figma-variables.json",
+      value: "W3C DTCG & Figma",
+      note: isZh
+        ? "2025.10 交换标准 + Light/Dark Mode 与 codeSyntax"
+        : "2025.10 exchange standard + Light/Dark modes & codeSyntax",
     },
   ];
 
@@ -1635,9 +1682,12 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
                 <ul className="space-y-2 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
                   {(isZh ? current.rulesZh : current.rulesEn).map((rule) => (
                     <li key={rule} className="flex items-start gap-2">
-                      <span
+                      <Check
+                        size={14}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
                         aria-hidden="true"
-                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--tone-accent)]"
+                        className="mt-1 shrink-0 text-[var(--tone-ink-muted)]"
                       />
                       <span className="min-w-0">{rule}</span>
                     </li>
@@ -1790,13 +1840,16 @@ const ARCH_REGISTRY_SNIPPETS: Record<
     fileName: "/r/tone-vue/button.json",
     endpoint: "/r/tone-vue/button.json",
     code: `{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
   "name": "button",
   "type": "registry:ui",
-  "framework": "vue",
-  "dependencies": ["reka-ui", "lucide-vue-next"],
+  "dependencies": [],
+  "registryDependencies": [
+    "https://tonenote.chendahuang.com/r/tone-vue/base.json"
+  ],
   "files": [
     {
-      "path": "components/ui/ToneButton.vue",
+      "path": "components/tone/ToneButton.vue",
       "type": "registry:ui"
     }
   ]

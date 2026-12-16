@@ -1,9 +1,9 @@
 /* ==========================================================================
  * Tone UI Real-Browser Motion Engineering Safety Gate (`pnpm run verify:motion`)
  *
- * Audits live ToneNote component & system pages in REAL motion states
+ * Audits live ToneNote component, layout overlay & system pages in REAL motion states
  * (normal + prefers-reduced-motion: reduce + data-tone-motion="instant")
- * using the shared `scripts/motion-audit-core/` CDP engine.
+ * across Light + Dark × Desktop + Mobile using `scripts/motion-audit-core/`.
  *
  * Strictly enforces 0 hard motion accidents (TONE-MOT-001..007):
  *   - Zero scale-from-zero / non-uniform scale distortion (>= 1.35x)
@@ -16,57 +16,107 @@
 import { expect, test } from "@playwright/test";
 import {
   type MotionFinding,
+  type PlaywrightPageLike,
   runMotionAuditOnPlaywrightPage,
 } from "../../../scripts/motion-audit-core/index.ts";
 
 interface MotionRouteTarget {
   name: string;
   route: string;
+  viewport?: { width: number; height: number };
+  colorMode?: "light" | "dark";
   scopeSelector?: string;
   audit: boolean;
   scrollCheck: boolean;
   actions?: string[];
 }
 
+const DESKTOP_VIEWPORT = { width: 1440, height: 900 } as const;
+const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;
+
 const MOTION_AUDIT_TARGETS: readonly MotionRouteTarget[] = [
   {
-    name: "Dialog overlay choreography",
+    name: "Dialog overlay choreography (Light · Desktop)",
     route: "/en/components/dialog",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "light",
     scopeSelector: "#preview",
     audit: true,
     scrollCheck: false,
   },
   {
-    name: "Drawer overlay choreography",
+    name: "Dialog overlay choreography (Dark · Desktop)",
+    route: "/en/components/dialog",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "dark",
+    scopeSelector: "#preview",
+    audit: true,
+    scrollCheck: false,
+  },
+  {
+    name: "Drawer overlay choreography (Light · Mobile)",
     route: "/en/components/drawer",
+    viewport: MOBILE_VIEWPORT,
+    colorMode: "light",
     scopeSelector: "#preview",
     audit: true,
     scrollCheck: false,
   },
   {
-    name: "Popover overlay choreography",
+    name: "Popover overlay choreography (Light · Desktop)",
     route: "/en/components/popover",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "light",
     scopeSelector: "#preview",
     audit: true,
     scrollCheck: false,
   },
   {
-    name: "Tabs indicator choreography",
+    name: "Tabs indicator choreography (Light · Desktop)",
     route: "/en/components/tabs",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "light",
     scopeSelector: "#preview",
     audit: true,
     scrollCheck: false,
   },
   {
-    name: "Accordion disclosure choreography",
+    name: "Accordion disclosure choreography (Light · Desktop)",
     route: "/en/components/accordion",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "light",
     scopeSelector: "#preview",
     audit: true,
     scrollCheck: false,
   },
   {
-    name: "Motion system spec page (normal + scroll + reduced + instant)",
+    name: "GlobalThemeStudio popover choreography (Light · Desktop)",
+    route: "/en",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "light",
+    audit: false,
+    scrollCheck: false,
+    actions: ["click:[data-theme-studio-trigger]", "wait:260", "key:Escape", "wait:220"],
+  },
+  {
+    name: "Mobile navigation drawer choreography (Dark · Mobile)",
+    route: "/en/components",
+    viewport: MOBILE_VIEWPORT,
+    colorMode: "dark",
+    audit: false,
+    scrollCheck: false,
+    actions: [
+      'click:button[aria-controls="mobile-nav-drawer"]',
+      "wait:260",
+      "key:Escape",
+      "wait:220",
+    ],
+  },
+  {
+    name: "Motion system spec page (Dark · Desktop · normal + scroll + reduced + instant)",
     route: "/zh/system/motion",
+    viewport: DESKTOP_VIEWPORT,
+    colorMode: "dark",
     audit: false,
     scrollCheck: true,
   },
@@ -81,7 +131,7 @@ function formatHardErrors(findings: readonly MotionFinding[]): string[] {
     );
 }
 
-test.describe("Tone UI Real-Browser Motion Safety Gate (normal + reduced + instant)", () => {
+test.describe("Tone UI Real-Browser Motion Safety Gate (Light + Dark × Desktop + Mobile)", () => {
   for (const target of MOTION_AUDIT_TARGETS) {
     test(`${target.name} (${target.route}) passes TONE-MOT-001..007 with zero hard errors`, async ({
       page,
@@ -93,12 +143,24 @@ test.describe("Tone UI Real-Browser Motion Safety Gate (normal + reduced + insta
       const cdp = await page.context().newCDPSession(page);
 
       try {
+        const pageLike: PlaywrightPageLike = {
+          goto: (url, options) => page.goto(url, options),
+          setViewportSize: (size) => page.setViewportSize(size),
+          emulateMedia: (media) => page.emulateMedia(media),
+          evaluate: ((...args: Parameters<PlaywrightPageLike["evaluate"]>) =>
+            page.evaluate(
+              ...(args as Parameters<typeof page.evaluate>)
+            )) as PlaywrightPageLike["evaluate"],
+          addInitScript: async (script) => {
+            await page.addInitScript(script);
+          },
+        };
         const report = await runMotionAuditOnPlaywrightPage({
-          page,
+          page: pageLike,
           cdp,
           url: fullUrl,
-          viewport: { width: 1440, height: 900 },
-          colorMode: "light",
+          viewport: target.viewport ?? DESKTOP_VIEWPORT,
+          colorMode: target.colorMode ?? "light",
           slow: 4,
           audit: target.audit,
           actions: target.actions ?? [],

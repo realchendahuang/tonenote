@@ -53,7 +53,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   const sizeXlPlus = parsePxOrCalc(
     pickNativeVar(model.lightVars, "--tone-text-xl-plus"),
     model.lightVars,
-    20
+    21
   );
 
   // Spec-driven canonical color fallbacks (all 77+ NATIVE_COLOR_SPECS including 4-tier ink, on-accent, border-control & all semantic statuses)
@@ -213,10 +213,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-blur-edge-lg", `${model.blurEdge.lg}px`],
     ["--tone-bevel-primary", TONE_NATIVE_FALLBACKS.bevel.lightPrimaryCss],
     ["--tone-bevel-solid", TONE_NATIVE_FALLBACKS.bevel.lightSolidCss],
-    [
-      "--tone-bevel-pressed",
-      "inset 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 -0.5px 0 rgba(255, 255, 255, 0.12)",
-    ],
+    ["--tone-bevel-pressed", "inset 0 1px 2px rgba(26, 26, 23, 0.2)"],
     ["--tone-grid-line", model.colors.gridLine.lightRaw],
     ["--tone-keyboard-inset", `${model.keyboardInset}px`],
   ];
@@ -248,7 +245,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
   const requiredDarkFallbacks: ReadonlyArray<readonly [string, string]> = [
     ...specDarkFallbacks,
     ["--tone-glass-bar-bg", model.colors.glassBarBg.darkRaw],
-    ["--tone-glass-bar-saturate", "140%"],
+    ["--tone-glass-bar-saturate", `${Math.round(model.glassTiers.bar.darkSaturate * 100)}%`],
     ["--tone-glass-bar-border", model.colors.glassBarBorder.darkRaw],
     ["--tone-glass-bar-shadow", "0 1px 0 rgba(240, 240, 236, 0.05)"],
     ["--tone-glass-fill", TONE_NATIVE_FALLBACKS.darkGlass.fill],
@@ -264,7 +261,10 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ],
     ["--tone-glass-floating-bg", model.colors.glassFloatingBg.darkRaw],
     ["--tone-glass-floating-fill", "var(--tone-glass-fill)"],
-    ["--tone-glass-floating-saturate", "145%"],
+    [
+      "--tone-glass-floating-saturate",
+      `${Math.round(model.glassTiers.floating.darkSaturate * 100)}%`,
+    ],
     ["--tone-glass-floating-border", model.colors.glassFloatingBorder.darkRaw],
     [
       "--tone-glass-floating-shadow",
@@ -275,7 +275,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
       "--tone-glass-pill-fill",
       "linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.014) 46%, rgba(0, 0, 0, 0.12) 100%)",
     ],
-    ["--tone-glass-pill-saturate", "145%"],
+    ["--tone-glass-pill-saturate", `${Math.round(model.glassTiers.pill.darkSaturate * 100)}%`],
     ["--tone-glass-pill-border", model.colors.glassPillBorder.darkRaw],
     [
       "--tone-glass-pill-shadow",
@@ -298,10 +298,7 @@ export function exportMiniProgram(css: string, meta?: NativeTokenExportMeta): st
     ["--tone-chart-8", model.colors.chart8.darkRaw],
     ["--tone-bevel-primary", TONE_NATIVE_FALLBACKS.bevel.darkPrimaryCss],
     ["--tone-bevel-solid", TONE_NATIVE_FALLBACKS.bevel.darkSolidCss],
-    [
-      "--tone-bevel-pressed",
-      "inset 0 1px 2px rgba(9, 9, 11, 0.34), inset 0 -0.5px 0 rgba(255, 255, 255, 0.35)",
-    ],
+    ["--tone-bevel-pressed", "inset 0 1px 2px rgba(0, 0, 0, 0.28)"],
     ["--tone-grid-line", model.colors.gridLine.darkRaw],
   ];
   for (const [k, v] of requiredDarkFallbacks) {
@@ -449,8 +446,6 @@ ${darkClassLines.join("\n")}
 }
 
 /* Progressive Edge Blur (Clean Canvas-Fade Fallback + Backdrop Mask Upgrade) */
-.tone-progressive-blur-top,
-.tone-progressive-blur-bottom,
 .tone-edge-blur-top,
 .tone-edge-blur-bottom {
   --tone-blur-edge: var(--tone-blur-edge-md);
@@ -459,12 +454,10 @@ ${darkClassLines.join("\n")}
   isolation: isolate;
 }
 
-.tone-progressive-blur-top,
 .tone-edge-blur-top {
   background-image: linear-gradient(to bottom, var(--tone-bg) 0%, transparent 100%);
 }
 
-.tone-progressive-blur-bottom,
 .tone-edge-blur-bottom {
   background-image: linear-gradient(to top, var(--tone-bg) 0%, transparent 100%);
 }
@@ -554,7 +547,7 @@ ${darkClassLines.join("\n")}
 }
 
 .tone-prose a {
-  color: var(--tone-accent);
+  color: var(--tone-accent-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -581,9 +574,9 @@ ${darkClassLines.join("\n")}
   border-bottom: 1px solid transparent;
   box-shadow: none;
   transition:
-    background-color 220ms var(--tone-ease-out),
-    border-color 220ms var(--tone-ease-out),
-    box-shadow 240ms var(--tone-ease-out);
+    background-color var(--tone-dur-surface, 220ms) var(--tone-ease-out),
+    border-color var(--tone-dur-surface, 220ms) var(--tone-ease-out),
+    box-shadow var(--tone-dur-surface, 220ms) var(--tone-ease-out);
 }
 
 .tone-scroll-header[data-scrolled="true"] {
@@ -594,9 +587,6 @@ ${darkClassLines.join("\n")}
 }
 
 /* 3-Primitive Overlay Glass Utilities (Bar / Floating / Active Pill + Graceful Opaque Fallback) */
-.tone-glass,
-.tone-glass-clear,
-.tone-glass-elevated,
 .tone-glass-bar,
 .tone-glass-floating,
 .tone-glass-pill-active {
@@ -645,42 +635,6 @@ ${darkClassLines.join("\n")}
       saturate(var(--tone-glass-pill-saturate, 178%)) brightness(var(--tone-glass-brightness, 1));
   }
 
-  .tone-glass {
-    background-color: var(--tone-glass-bg);
-    background-image: var(--tone-glass-fill);
-    border-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-dialog-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-  }
-
-  .tone-glass-clear {
-    background-color: var(--tone-glass-bg-clear);
-    background-image: var(--tone-glass-fill-clear);
-    border-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-dialog-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-blur-clear)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-  }
-
-  .tone-glass-elevated {
-    background-color: var(--tone-glass-bg-elevated);
-    background-image: var(--tone-glass-fill-elevated);
-    border-color: var(--tone-glass-border);
-    box-shadow: var(--tone-glass-dialog-shadow);
-    -webkit-backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-    backdrop-filter: blur(var(--tone-glass-blur)) saturate(var(--tone-glass-saturate))
-      brightness(var(--tone-glass-brightness)) contrast(var(--tone-glass-contrast));
-  }
-
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
   .tone-glass-floating::before {
     content: "";
     position: absolute;
@@ -706,7 +660,7 @@ ${darkClassLines.join("\n")}
     mask-composite: exclude;
   }
 
-  .tone-progressive-blur-top {
+  .tone-edge-blur-top {
     background-image: linear-gradient(to bottom, var(--tone-glass-bar-bg) 0%, transparent 100%);
     -webkit-backdrop-filter: blur(var(--tone-blur-edge, var(--tone-blur-edge-md)))
       saturate(var(--tone-glass-saturate));
@@ -716,7 +670,7 @@ ${darkClassLines.join("\n")}
     mask-image: linear-gradient(to bottom, #000000 0%, #000000 42%, transparent 100%);
   }
 
-  .tone-progressive-blur-bottom {
+  .tone-edge-blur-bottom {
     background-image: linear-gradient(to top, var(--tone-glass-bar-bg) 0%, transparent 100%);
     -webkit-backdrop-filter: blur(var(--tone-blur-edge, var(--tone-blur-edge-md)))
       saturate(var(--tone-glass-saturate));
@@ -727,16 +681,10 @@ ${darkClassLines.join("\n")}
   }
 }
 
-/* Explicit Solid Surface Opt-Out (Matches Web data-tone-surface="solid" — Overlay Glass Only) */
-.tone-surface-solid.tone-glass,
-.tone-surface-solid.tone-glass-clear,
-.tone-surface-solid.tone-glass-elevated,
+/* Explicit Solid Surface Opt-Out (Matches Web data-tone-surface="solid" — 3 Overlay Glass Primitives Only) */
 .tone-surface-solid.tone-glass-bar,
 .tone-surface-solid.tone-glass-floating,
 .tone-surface-solid.tone-glass-pill-active,
-.tone-surface-solid .tone-glass,
-.tone-surface-solid .tone-glass-clear,
-.tone-surface-solid .tone-glass-elevated,
 .tone-surface-solid .tone-glass-bar,
 .tone-surface-solid .tone-glass-floating,
 .tone-surface-solid .tone-glass-pill-active,
@@ -748,22 +696,13 @@ ${darkClassLines.join("\n")}
   backdrop-filter: none;
 }
 
-.tone-surface-solid.tone-glass::before,
-.tone-surface-solid.tone-glass-clear::before,
-.tone-surface-solid.tone-glass-elevated::before,
 .tone-surface-solid.tone-glass-floating::before,
-.tone-surface-solid .tone-glass::before,
-.tone-surface-solid .tone-glass-clear::before,
-.tone-surface-solid .tone-glass-elevated::before,
 .tone-surface-solid .tone-glass-floating::before {
   display: none;
 }
 
 /* Reduced Transparency & High-Contrast Accessibility Mode */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
   .tone-glass-bar,
   .tone-glass-floating,
   .tone-glass-pill-active,
@@ -775,17 +714,14 @@ ${darkClassLines.join("\n")}
     backdrop-filter: none;
   }
 
-  .tone-progressive-blur-top,
-  .tone-progressive-blur-bottom {
+  .tone-edge-blur-top,
+  .tone-edge-blur-bottom {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     -webkit-mask-image: none;
     mask-image: none;
   }
 
-  .tone-glass::before,
-  .tone-glass-clear::before,
-  .tone-glass-elevated::before,
   .tone-glass-floating::before {
     display: none;
   }
@@ -794,6 +730,18 @@ ${darkClassLines.join("\n")}
 /* Clean White-Paper Print Styling */
 @media print {
   page {
+    --tone-bg: #ffffff;
+    --tone-bg-surface: #ffffff;
+    --tone-bg-card: #ffffff;
+    --tone-bg-popover: #ffffff;
+    --tone-bg-elevated: #ffffff;
+    --tone-bg-subtle: #f9f9f8;
+    --tone-ink: #000000;
+    --tone-ink-secondary: #1a1a17;
+    --tone-ink-muted: #494844;
+    --tone-border: #d8d8d3;
+    --tone-primary: #000000;
+    --tone-ink-on-primary: #ffffff;
     background-color: #ffffff;
     color: #000000;
   }
@@ -804,9 +752,6 @@ ${darkClassLines.join("\n")}
     background-image: none;
   }
 
-  .tone-glass,
-  .tone-glass-clear,
-  .tone-glass-elevated,
   .tone-glass-floating,
   .tone-glass-pill-active,
   .tone-card {
@@ -819,8 +764,8 @@ ${darkClassLines.join("\n")}
 
   .tone-glass-bar,
   .tone-scroll-header,
-  .tone-progressive-blur-top,
-  .tone-progressive-blur-bottom,
+  .tone-edge-blur-top,
+  .tone-edge-blur-bottom,
   .tone-no-print {
     display: none;
   }

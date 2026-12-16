@@ -1,9 +1,9 @@
 "use client";
-
 import { AlertTriangle, Clock, FileQuestion, Inbox, ShieldAlert, WifiOff } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import { ToneEmptyIllustration, type ToneEmptyIllustrationVariant } from "../empty-state";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE, ToneIconCopy } from "../icons";
 import { useToneLocale } from "../runtime";
 import { ToneButton } from "./button";
@@ -21,7 +21,7 @@ export interface ToneStatusViewProps {
   primaryAction?: { label: string; onClick: () => void; icon?: React.ReactNode };
   secondaryAction?: { label: string; onClick: () => void };
   compact?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 

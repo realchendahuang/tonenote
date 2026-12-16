@@ -292,7 +292,7 @@ export function ToneMorphCard({
                         )
                   }
                   style={{ borderRadius: 22 }}
-                  className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none`}
+                  className={`tone-glass-floating relative w-full ${maxWidthClass} overflow-visible rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] outline-none focus-visible:shadow-[var(--tone-shadow-focus)]`}
                 >
                   <div className="relative z-10 overflow-hidden rounded-[inherit]">
                     <ToneGlassSurfaceProvider tier="floating">

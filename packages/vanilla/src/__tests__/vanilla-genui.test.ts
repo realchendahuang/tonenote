@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mountToneSpec } from "../index.ts";
+import { createToneVanillaCatalog } from "../genui.ts";
+import { autoInitToneDom, mountToneSpec } from "../index.ts";
 
 const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -350,5 +351,93 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
     expect(deleteHandler).toHaveBeenCalledTimes(1);
 
     handle.destroy();
+  });
+
+  it("enforces real validateSpec, renders canonical charts/ApprovalCard, drains custom cleanups on patch, and prunes detached autoInitToneDom fragments", () => {
+    const catalog = createToneVanillaCatalog();
+    expect(
+      catalog.validateSpec({
+        root: "x",
+        elements: { x: { type: "UnknownWidget", props: {} } },
+      }).ok
+    ).toBe(false);
+    expect(
+      catalog.validateSpec({
+        root: "a",
+        elements: {
+          a: { type: "Stack", props: {}, children: ["b"] },
+          b: { type: "Stack", props: {}, children: ["a"] },
+        },
+      }).ok
+    ).toBe(false);
+
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const cleanupSpy = vi.fn();
+
+    const handle = mountToneSpec(container, {
+      catalog: createToneVanillaCatalog({ extraComponents: ["CustomBox"] }),
+      customRenderers: {
+        CustomBox: ({ doc, node, onCleanup }) => {
+          onCleanup(cleanupSpy);
+          const el = doc.createElement("span");
+          el.textContent = typeof node.props.label === "string" ? node.props.label : "";
+          return el;
+        },
+      },
+      spec: {
+        root: "root",
+        state: { tick: 1 },
+        elements: {
+          root: { type: "Stack", props: {}, children: ["bar", "gauge", "approval", "custom"] },
+          bar: {
+            type: "BarChart",
+            props: { labels: ["A", "B"], series: [{ id: "s1", label: "S1", data: [12, 34] }] },
+          },
+          gauge: {
+            type: "RadialGauge",
+            props: { value: 60, min: 0, max: 100 },
+          },
+          approval: {
+            type: "ApprovalCard",
+            props: {
+              title: "Delete DB",
+              riskLevel: "high",
+              scope: ["db/prod"],
+              parameters: [{ key: "force", value: "true" }],
+            },
+          },
+          custom: {
+            type: "CustomBox",
+            props: { label: { $template: "Tick ${/tick}" } },
+          },
+        },
+      },
+    });
+
+    expect(container.querySelectorAll('[data-tone-chart="BarChart"] svg rect')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-tone-chart="RadialGauge"] svg rect')).toHaveLength(2);
+    const approvalEl = container.querySelector('[data-slot="approval-card"]')!;
+    expect(approvalEl.getAttribute("data-risk-level")).toBe("high");
+    expect(approvalEl.textContent).toContain("db/prod");
+    expect(approvalEl.textContent).toContain("force");
+
+    // Re-patching custom node MUST drain prior render's onCleanup before running again
+    expect(cleanupSpy).toHaveBeenCalledTimes(0);
+    handle.setState("/tick", 2);
+    expect(cleanupSpy).toHaveBeenCalledTimes(1);
+    handle.destroy();
+    expect(cleanupSpy).toHaveBeenCalledTimes(2);
+
+    // autoInitToneDom prunes detached fragment handles & popover document click listeners
+    const autoHandle = autoInitToneDom();
+    const frag = document.createElement("div");
+    frag.innerHTML =
+      '<div class="tone-popover"><button data-tone-popover-trigger="p1">Open</button><div data-tone-popover-content="p1" data-state="open">Hi</div></div>';
+    document.body.appendChild(frag);
+    document.dispatchEvent(new CustomEvent("htmx:afterSwap", { detail: { elt: frag } }));
+    frag.remove();
+    document.body.click();
+    autoHandle.destroy();
   });
 });

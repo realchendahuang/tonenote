@@ -13,6 +13,7 @@ import {
   TONE_EASE_OUT,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
+import { useModalStack } from "../portal";
 import {
   isImeComposing,
   ToneGlassSurfaceProvider,
@@ -105,11 +106,18 @@ export function TonePromptComposer({
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const { keyboardInset } = useToneVisualViewport({ enabled: stickyKeyboard });
+  const composerId = React.useId();
+  const listboxId = `${composerId}-menu`;
   const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
   const [caretPos, setCaretPos] = React.useState(value.length);
   const [menuDismissedAt, setMenuDismissedAt] = React.useState<string | null>(null);
   const [activeMenuIdx, setActiveMenuIdx] = React.useState(0);
-  const clampedCtx = Math.min(100, Math.max(0, contextPercent));
+  const clampedCtx = Number.isFinite(contextPercent)
+    ? Math.min(100, Math.max(0, contextPercent))
+    : 0;
+  const resolvedPlaceholder =
+    placeholder ??
+    (isZh ? "输入任务、/ 命令或 @ 引用文件..." : "Ask, type / command, or @mention...");
 
   useIsomorphicLayoutEffect(() => {
     const el = textareaRef.current;
@@ -193,7 +201,14 @@ export function TonePromptComposer({
     );
   };
 
-  const canSend = streaming || value.trim().length > 0 || attachments.length > 0;
+  const dismissActiveTrigger = React.useCallback(() => {
+    if (activeTrigger) setMenuDismissedAt(activeTrigger.key);
+  }, [activeTrigger]);
+
+  useModalStack(Boolean(activeTrigger), dismissActiveTrigger, "floating");
+
+  const activeOptionId = activeTrigger ? `${listboxId}-opt-${activeMenuIdx}` : undefined;
+  const canSend = streaming ? Boolean(onStop) : value.trim().length > 0 || attachments.length > 0;
 
   return (
     <div
@@ -213,6 +228,7 @@ export function TonePromptComposer({
         {activeTrigger && (
           <motion.div
             key={`trigger-${activeTrigger.kind}`}
+            id={listboxId}
             role="listbox"
             aria-label={
               activeTrigger.kind === "slash"
@@ -252,6 +268,7 @@ export function TonePromptComposer({
                       return (
                         <button
                           key={cmd.id}
+                          id={`${listboxId}-opt-${idx}`}
                           type="button"
                           data-slot="composer-option"
                           role="option"
@@ -293,6 +310,7 @@ export function TonePromptComposer({
                       return (
                         <button
                           key={m.id}
+                          id={`${listboxId}-opt-${idx}`}
                           type="button"
                           data-slot="composer-option"
                           role="option"
@@ -431,6 +449,12 @@ export function TonePromptComposer({
       <textarea
         ref={textareaRef}
         rows={2}
+        role="combobox"
+        aria-label={resolvedPlaceholder}
+        aria-expanded={Boolean(activeTrigger)}
+        aria-controls={activeTrigger ? listboxId : undefined}
+        aria-activedescendant={activeOptionId}
+        aria-autocomplete="list"
         value={value}
         onChange={(e) => {
           onChange(e.target.value);
@@ -471,12 +495,9 @@ export function TonePromptComposer({
             if (!streaming && (value.trim() || attachments.length > 0)) onSubmit();
           }
         }}
-        placeholder={
-          placeholder ??
-          (isZh ? "输入任务、/ 命令或 @ 引用文件..." : "Ask, type / command, or @mention...")
-        }
+        placeholder={resolvedPlaceholder}
         style={{ fontFamily: "var(--tone-font-sans)" }}
-        className="tone-scrollbar tone-field-autosize max-h-[200px] min-h-[44px] w-full resize-none overflow-y-auto bg-transparent text-[16px] leading-relaxed text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-base)]"
+        className="tone-input-focus tone-scrollbar tone-field-autosize max-h-[200px] min-h-[44px] w-full resize-none overflow-y-auto bg-transparent text-[16px] leading-relaxed text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-base)]"
       />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-1">

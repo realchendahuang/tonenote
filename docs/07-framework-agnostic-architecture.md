@@ -1,5 +1,8 @@
 # Tone UI 跨框架统一底座架构设计与分阶段实施文档
 
+> [!NOTE]
+> **基线档案说明**：本文为早期 v1.0 跨框架底座设计与实施基线档案；v1.1 GenUI 2.0 完整架构（含 58 组件受约束生成式 UI、OpenUI 4 层兼容、AG-UI / A2UI v1.0、WebMCP、8 渠道与三端原生包）请参阅 [docs/09-generative-ui-architecture.md](./09-generative-ui-architecture.md)。
+
 > **文档编号**：`07-framework-agnostic-architecture.md`  
 > **文档状态**：v1.1（架构定案并启动全量实施，Markdown 第一真源）  
 > **上承总纲**：[03-architecture-and-spec.md](./03-architecture-and-spec.md) · [05-brand-design-system-spec.md](./05-brand-design-system-spec.md) · [06-system-page-architecture.md](./06-system-page-architecture.md)  

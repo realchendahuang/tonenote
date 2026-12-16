@@ -1,0 +1,33 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@/*": ["./apps/web/src/*"],
+      "@registry/*": ["./registry/*"],
+      "@tone-ui/sdk": ["./packages/sdk/src/index.ts"],
+      "@tone-ui/sdk/*": ["./packages/sdk/src/*"],
+      "@tone-ui/vue": ["./packages/vue/src/index.ts"],
+      "@tone-ui/json-render": ["./packages/json-render/src/index.ts"],
+      "@tone-ui/json-render/*": ["./packages/json-render/src/*"],
+      "react": ["./apps/web/node_modules/@types/react"],
+      "react/*": ["./apps/web/node_modules/@types/react/*"],
+      "react-dom": ["./apps/web/node_modules/@types/react-dom"],
+      "react-dom/*": ["./apps/web/node_modules/@types/react-dom/*"],
+      "clsx": ["./apps/web/node_modules/clsx"],
+      "tailwind-merge": ["./apps/web/node_modules/tailwind-merge"],
+      "lucide-react": ["./apps/web/node_modules/lucide-react"],
+      "motion": ["./apps/web/node_modules/motion"],
+      "motion/react": ["./apps/web/node_modules/motion/dist/react.d.ts"],
+      "@base-ui/react": ["./apps/web/node_modules/@base-ui/react"],
+      "@base-ui/react/*": ["./apps/web/node_modules/@base-ui/react/*"],
+      "zod": ["./apps/web/node_modules/zod"]
+    }
+  },
+  "include": [
+    "apps/web/e2e/**/*.ts",
+    "scripts/__tests__/**/*.ts",
+    "tests/**/*.ts",
+    "packages/vue/src/**/*.d.ts"
+  ]
+}

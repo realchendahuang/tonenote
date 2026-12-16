@@ -131,7 +131,7 @@ describe("Layer 1 — OpenUI Library Adapter (React 58 + Vue 37+)", () => {
     expect(Object.keys(lib.components.Text!.props.shape)[0]).toBe("content");
     expect(Object.keys(lib.components.Button!.props.shape)[0]).toBe("label");
     expect(Object.keys(lib.components.KpiCard!.props.shape).slice(0, 2)).toEqual([
-      "title",
+      "label",
       "value",
     ]);
     expect(Object.keys(lib.components.DataTable!.props.shape).slice(0, 2)).toEqual([
@@ -598,6 +598,7 @@ describe("Layer 2 — OpenUI Compat Map (35+ aliases) & ParseResult → ToneSpec
     const spec = report.spec;
 
     expect(report.securityBlocks).toHaveLength(0);
+    expect(toneCatalog.validateSpec(spec).ok).toBe(true);
     expect(spec.root).toBe("root");
     expect(spec.state).toEqual({ region: "APAC", threshold: 80 });
 
@@ -629,16 +630,23 @@ describe("Layer 2 — OpenUI Compat Map (35+ aliases) & ParseResult → ToneSpec
     expect(tabChildren.some((c) => c.type === "BarChart" && c.slot === "bar")).toBe(true);
     expect(
       tabChildren.some(
-        (c) => c.type === "LineAreaChart" && c.slot === "line" && c.props.area === false
+        (c) =>
+          c.type === "LineAreaChart" &&
+          c.slot === "line" &&
+          Array.isArray(c.props.series) &&
+          (c.props.series[0] as { area?: boolean })?.area === false
       )
     ).toBe(true);
     expect(
       tabChildren.some(
-        (c) => c.type === "LineAreaChart" && c.slot === "line" && c.props.area === true
+        (c) =>
+          c.type === "LineAreaChart" &&
+          c.slot === "line" &&
+          Array.isArray(c.props.series) &&
+          (c.props.series[0] as { area?: boolean })?.area === true
       )
     ).toBe(true);
-    expect(tabChildren.some((c) => c.type === "DonutChart" && c.slot === "line")).toBe(true);
-    expect(tabChildren.some((c) => c.type === "RadialGauge" && c.slot === "line")).toBe(true);
+    expect(tabChildren.filter((c) => c.type === "DonutChart" && c.slot === "line").length).toBe(2);
 
     // Input received FormControl label, upgraded $var to $bindState, stripped regex `pattern`
     const emailInput = Object.values(spec.elements).find(
@@ -816,6 +824,7 @@ describe("Layer 2 — OpenUI Compat Map (35+ aliases) & ParseResult → ToneSpec
     });
 
     const types = new Set(Object.values(spec.elements).map((e) => e.type));
+    expect(toneCatalog.validateSpec(spec).ok).toBe(true);
     expect(types.has("Stack")).toBe(true);
     expect(types.has("Text")).toBe(true);
     expect(types.has("Callout")).toBe(true);

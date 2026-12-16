@@ -368,6 +368,8 @@ export function createChrome(options: CreateChromeOptions = {}): ChromeControlle
         if (exitedTimer) clearTimeout(exitedTimer);
         clearInterval(poll);
         proc.stderr?.off("data", onData);
+        // Keep draining stderr after startup so verbose Chromium logs never fill the 64KB pipe buffer and deadlock
+        proc.stderr?.resume();
         proc.off("error", onError);
         proc.off("exit", onExit);
         if (error) no(error);

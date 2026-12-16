@@ -8,12 +8,10 @@ import { ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass"
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
 import {
   resolveToneTransition,
-  TONE_EASE_EXIT_SPATIAL,
   TONE_INSTANT_TRANSITION,
   TONE_PAGE_TRAVEL,
   TONE_REDUCED_TRANSITION,
   TONE_SPRING_FLUID,
-  TONE_SPRING_GENTLE,
   TONE_SPRING_TACTILE,
   type ToneMotionMode,
 } from "@registry/systems/brands/tone/modules/motion-tokens";
@@ -74,7 +72,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import * as React from "react";
 import { MotionFirstFrameLab, MotionGuardrailsLab } from "@/components/system/motion-lab-panels";
 import {
@@ -1873,6 +1871,19 @@ function MotionTopic({ locale }: { locale: Locale }) {
   const [tactileVal, setTactileVal] = React.useState(68);
   const [fluidOpen, setFluidOpen] = React.useState(true);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const drawerTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+
+  React.useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing) return;
+      e.preventDefault();
+      setDrawerOpen(false);
+      drawerTriggerRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   // 0ms command cursor + <=250ms duration ladder
   const [cursorIdx, setCursorIdx] = React.useState(1);
@@ -2107,56 +2118,53 @@ function MotionTopic({ locale }: { locale: Locale }) {
                     </div>
                   </div>
                   <ToneButton
+                    ref={drawerTriggerRef}
                     size="xs"
                     variant="secondary"
+                    aria-expanded={drawerOpen}
                     onClick={() => setDrawerOpen((v) => !v)}
                   >
                     {drawerOpen ? (isZh ? "收起" : "Close") : isZh ? "拉起抽屉" : "Open drawer"}
                   </ToneButton>
                 </div>
-                <div className="relative h-24 overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
+                <div className="relative h-[84px] overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] p-2.5">
                   <div className="text-[13px] text-[var(--tone-ink-muted)]">
                     {isZh ? "主内容区" : "Main view"}
                   </div>
-                  <AnimatePresence>
-                    {drawerOpen ? (
-                      <motion.div
-                        key="gentle-drawer"
-                        initial={isReducedOrInstant ? { opacity: 0 } : { y: 76, opacity: 0 }}
-                        animate={{
-                          y: 0,
-                          opacity: 1,
-                          transition: resolveToneTransition(TONE_SPRING_GENTLE, motionMode),
-                        }}
-                        exit={
-                          isReducedOrInstant
-                            ? {
-                                opacity: 0,
-                                transition:
-                                  motionMode === "instant"
-                                    ? TONE_INSTANT_TRANSITION
-                                    : TONE_REDUCED_TRANSITION,
-                              }
-                            : {
-                                y: 76,
-                                opacity: 0,
-                                transition: { duration: 0.15, ease: TONE_EASE_EXIT_SPATIAL },
-                              }
-                        }
-                        className="absolute inset-x-2 bottom-2 space-y-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2.5 shadow-[var(--tone-shadow-md)]"
-                      >
-                        <div className="mx-auto h-1 w-7 rounded-full bg-[var(--tone-border-strong)]" />
-                        <div className="flex items-center justify-between text-[13px]">
-                          <span className="font-medium text-[var(--tone-ink)]">
-                            {isZh ? "导出配置" : "Export options"}
-                          </span>
-                          <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
-                            320 / 34
-                          </span>
-                        </div>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                  <div
+                    role="region"
+                    aria-label={isZh ? "导出配置" : "Export options"}
+                    aria-hidden={!drawerOpen}
+                    data-open={drawerOpen ? "true" : "false"}
+                    style={{
+                      opacity: drawerOpen ? 1 : 0,
+                      transform: drawerOpen
+                        ? "translate3d(0, 0, 0)"
+                        : isReducedOrInstant
+                          ? "translate3d(0, 0, 0)"
+                          : "translate3d(0, 24px, 0)",
+                      pointerEvents: drawerOpen ? "auto" : "none",
+                      transition:
+                        motionMode === "instant"
+                          ? "none"
+                          : motionMode === "reduced"
+                            ? "opacity var(--tone-dur-micro) var(--tone-ease-out)"
+                            : drawerOpen
+                              ? "transform var(--tone-dur-spring-gentle) var(--tone-ease-spring-soft), opacity var(--tone-dur-control) var(--tone-ease-out)"
+                              : "transform var(--tone-dur-micro) var(--tone-ease-exit-spatial), opacity var(--tone-dur-micro) var(--tone-ease-exit)",
+                    }}
+                    className="absolute inset-x-2 bottom-2 space-y-2 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-3 py-2 shadow-[var(--tone-shadow-md)]"
+                  >
+                    <div className="mx-auto h-1 w-7 rounded-full bg-[var(--tone-border-strong)]" />
+                    <div className="flex items-center justify-between text-[13px]">
+                      <span className="font-medium text-[var(--tone-ink)]">
+                        {isZh ? "导出配置" : "Export options"}
+                      </span>
+                      <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
+                        320 / 34
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

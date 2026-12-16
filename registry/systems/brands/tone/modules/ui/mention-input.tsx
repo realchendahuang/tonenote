@@ -275,8 +275,13 @@ export const ToneMentionInput = React.forwardRef<
   const inlineErrorId = `${id ?? autoId}-err`;
 
   const isAriaInvalid = ariaInvalidProp === true || ariaInvalidProp === "true";
+  const inheritedError = field ? undefined : (formError ?? undefined);
   const errorMessage =
-    typeof errorProp === "string" && errorProp.length > 0 ? errorProp : undefined;
+    typeof errorProp === "string" && errorProp.length > 0
+      ? errorProp
+      : errorProp === false
+        ? undefined
+        : inheritedError;
   const showInlineError = Boolean(errorMessage && !field?.errorMessage);
   const lastErrorRef = React.useRef<string | undefined>(errorMessage);
   if (errorMessage) lastErrorRef.current = errorMessage;

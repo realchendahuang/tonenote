@@ -136,41 +136,50 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
     onChangeRef.current = onChange;
 
     const [plainText, setPlainText] = React.useState("");
+    const [htmlValue, setHtmlValue] = React.useState(value ?? defaultValue ?? "");
+    const placeholderRef = React.useRef(resolvedPlaceholder);
+    placeholderRef.current = resolvedPlaceholder;
+    const resolvedLabelledBy = ariaLabelledbyProp ?? fieldCtx?.labelId;
+
+    const editorAttributes = React.useMemo<Record<string, string>>(
+      () => ({
+        ...(effectiveId ? { id: effectiveId } : {}),
+        role: "textbox",
+        "aria-multiline": "true",
+        ...(resolvedAriaLabel ? { "aria-label": resolvedAriaLabel } : {}),
+        ...(resolvedLabelledBy ? { "aria-labelledby": resolvedLabelledBy } : {}),
+        ...(describedBy ? { "aria-describedby": describedBy } : {}),
+        ...(hasError ? { "aria-invalid": "true" } : {}),
+        class: toneCn(
+          "tone-prose max-w-none px-3.5 py-3 text-[length:var(--tone-text-base)] leading-[1.68] text-[var(--tone-ink)] outline-none",
+          "[&_p.is-editor-empty:first-child::before]:pointer-events-none [&_p.is-editor-empty:first-child::before]:float-left [&_p.is-editor-empty:first-child::before]:h-0 [&_p.is-editor-empty:first-child::before]:text-[var(--tone-ink-faint)] [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]"
+        ),
+      }),
+      [effectiveId, resolvedAriaLabel, resolvedLabelledBy, describedBy, hasError]
+    );
 
     const editor = useEditor({
       extensions: [
         StarterKit,
         Placeholder.configure({
-          placeholder: resolvedPlaceholder,
+          placeholder: () => placeholderRef.current,
         }),
       ],
       content: value ?? defaultValue,
       editable,
       immediatelyRender: false,
       editorProps: {
-        attributes: {
-          ...(effectiveId ? { id: effectiveId } : {}),
-          role: "textbox",
-          "aria-multiline": "true",
-          ...(resolvedAriaLabel ? { "aria-label": resolvedAriaLabel } : {}),
-          ...((ariaLabelledbyProp ?? fieldCtx?.labelId)
-            ? { "aria-labelledby": (ariaLabelledbyProp ?? fieldCtx?.labelId)! }
-            : {}),
-          ...(describedBy ? { "aria-describedby": describedBy } : {}),
-          ...(hasError ? { "aria-invalid": "true" } : {}),
-          class: toneCn(
-            "tone-prose max-w-none px-3.5 py-3 text-[length:var(--tone-text-base)] leading-[1.68] text-[var(--tone-ink)] outline-none",
-            "[&_p.is-editor-empty:first-child::before]:pointer-events-none [&_p.is-editor-empty:first-child::before]:float-left [&_p.is-editor-empty:first-child::before]:h-0 [&_p.is-editor-empty:first-child::before]:text-[var(--tone-ink-faint)] [&_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]"
-          ),
-        },
+        attributes: editorAttributes,
       },
       onCreate: ({ editor: instance }) => {
         setPlainText(instance.getText());
+        setHtmlValue(instance.getHTML());
       },
       onUpdate: ({ editor: instance }) => {
         const html = instance.getHTML();
         const text = instance.getText();
         setPlainText(text);
+        setHtmlValue(html);
         onChangeRef.current?.(html, text);
       },
     });
@@ -181,10 +190,25 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
     }, [editor, editable]);
 
     React.useEffect(() => {
+      if (!editor) return;
+      editor.setOptions({
+        editorProps: {
+          attributes: editorAttributes,
+        },
+      });
+    }, [editor, editorAttributes]);
+
+    React.useEffect(() => {
+      if (!editor || editor.isDestroyed) return;
+      editor.view.dispatch(editor.state.tr);
+    }, [editor, resolvedPlaceholder]);
+
+    React.useEffect(() => {
       if (!editor || value === undefined) return;
       if (editor.getHTML() !== value) {
         editor.commands.setContent(value, { emitUpdate: false });
         setPlainText(editor.getText());
+        setHtmlValue(value);
       }
     }, [editor, value]);
 
@@ -370,6 +394,9 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
           <div style={{ minHeight: resolvedMinHeight }} className="cursor-text">
             <EditorContent editor={editor} />
           </div>
+          {resolvedName && (
+            <input type="hidden" name={resolvedName} value={value ?? htmlValue} readOnly />
+          )}
 
           {showWordCount && (
             <div className="tone-tabular flex items-center justify-end gap-3 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3 py-1.5 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">

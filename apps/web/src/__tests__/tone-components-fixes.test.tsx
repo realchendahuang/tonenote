@@ -32,6 +32,7 @@ import { ToneTabs } from "@registry/systems/brands/tone/modules/ui/tabs";
 import { ToneTooltip, ToneTooltipProvider } from "@registry/systems/brands/tone/modules/ui/tooltip";
 import { ToneWheelPicker } from "@registry/systems/brands/tone/modules/ui/wheel-picker";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -362,12 +363,19 @@ describe("4. Accessibility: background inert, SwipeRow, PullRefresh, listbox opt
       </ToneLocaleProvider>
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Notifications (1 unread)" }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Notifications (1 unread)" }));
     const titleEl = await screen.findByText("Build succeeded");
-    const itemCard = titleEl.closest('[role="button"]');
-    expect(itemCard).toBeTruthy();
-    expect(itemCard?.getAttribute("tabindex")).toBe("0");
-    fireEvent.keyDown(itemCard!, { key: "Enter" });
+    await act(async () => {
+      await flushRaf();
+    });
+    const itemBtn = titleEl.closest("button");
+    expect(itemBtn).toBeTruthy();
+    expect(itemBtn?.getAttribute("type")).toBe("button");
+    expect(itemBtn?.closest('[role="button"]')).toBeNull();
+    itemBtn!.focus();
+    expect(document.activeElement).toBe(itemBtn);
+    await user.keyboard("{Enter}");
     expect(onSelectItem).toHaveBeenCalledTimes(1);
   });
 });

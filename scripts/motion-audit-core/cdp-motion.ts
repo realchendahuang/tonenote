@@ -8,6 +8,7 @@
  * ========================================================================== */
 
 import { type CdpPageSession, sleep } from "../skill-cli/cdp-client.ts";
+import { CDP_VIRTUAL_KEY_CODES } from "../skill-cli/steps-engine.ts";
 import {
   type RecordedFrame,
   type SheetHtmlToPngRenderer,
@@ -222,13 +223,15 @@ export class MotionRecorder {
   private recording: RecordingLoop | null = null;
   private resolveQueue: Promise<void> = Promise.resolve();
   private unsubscribe: (() => void) | null = null;
-  private instantScriptId: string | null = null;
+  private preloadScriptIds: string[] = [];
+  private detached = false;
 
   constructor(session: MotionCdpSession) {
     this.session = session;
   }
 
   async attach(options: { preloadScripts?: boolean; instantMode?: boolean } = {}): Promise<void> {
+    this.detached = false;
     this.unsubscribe = this.session.on((msg) => {
       const p = msg.params ?? {};
       if (msg.method === "Runtime.exceptionThrown") {
@@ -301,11 +304,13 @@ export class MotionRecorder {
         // Animation.resolveAnimation runs; resolving strictly serially prevents invalidation.
         const animId = anim.id;
         this.resolveQueue = this.resolveQueue.then(async () => {
+          if (this.detached) return;
           try {
             const resolved = await this.session.send<{ remoteObject?: { objectId?: string } }>(
               "Animation.resolveAnimation",
               { animationId: animId }
             );
+            if (this.detached) return;
             const objectId = resolved.remoteObject?.objectId;
             if (!objectId) return;
             const described = await this.session.send<{
@@ -330,34 +335,33 @@ export class MotionRecorder {
     }
 
     if (options.preloadScripts !== false) {
-      await this.session
-        .send("Page.addScriptToEvaluateOnNewDocument", { source: LOAF_OBSERVER_SCRIPT })
-        .catch(() => {});
-      await this.session
-        .send("Page.addScriptToEvaluateOnNewDocument", { source: RAF_CLOCK_SCRIPT })
-        .catch(() => {});
-      if (options.instantMode) {
+      const registerPreload = async (source: string) => {
         const added = await this.session
-          .send<{ identifier?: string }>("Page.addScriptToEvaluateOnNewDocument", {
-            source: `(() => {
-              const apply = () => {
-                if (document.documentElement) {
-                  document.documentElement.setAttribute("data-tone-motion", "instant");
-                  return true;
-                }
-                return false;
-              };
-              if (!apply() && typeof MutationObserver === "function") {
-                const mo = new MutationObserver(() => {
-                  if (apply()) mo.disconnect();
-                });
-                mo.observe(document, { childList: true });
-              }
-              document.addEventListener("DOMContentLoaded", apply, { once: true });
-            })()`,
-          })
+          .send<{ identifier?: string }>("Page.addScriptToEvaluateOnNewDocument", { source })
           .catch(() => ({ identifier: undefined }));
-        this.instantScriptId = added.identifier ?? null;
+        if (added.identifier) {
+          this.preloadScriptIds.push(added.identifier);
+        }
+      };
+      await registerPreload(LOAF_OBSERVER_SCRIPT);
+      await registerPreload(RAF_CLOCK_SCRIPT);
+      if (options.instantMode) {
+        await registerPreload(`(() => {
+          const apply = () => {
+            if (document.documentElement) {
+              document.documentElement.setAttribute("data-tone-motion", "instant");
+              return true;
+            }
+            return false;
+          };
+          if (!apply() && typeof MutationObserver === "function") {
+            const mo = new MutationObserver(() => {
+              if (apply()) mo.disconnect();
+            });
+            mo.observe(document, { childList: true });
+          }
+          document.addEventListener("DOMContentLoaded", apply, { once: true });
+        })()`);
       }
     }
   }
@@ -368,11 +372,12 @@ export class MotionRecorder {
   }
 
   async detach(): Promise<void> {
+    this.detached = true;
+    await this.stopRecording().catch(() => {});
     this.unsubscribe?.();
     this.unsubscribe = null;
-    if (this.instantScriptId) {
-      const id = this.instantScriptId;
-      this.instantScriptId = null;
+    const ids = this.preloadScriptIds.splice(0);
+    for (const id of ids) {
       await this.session
         .send("Page.removeScriptToEvaluateOnNewDocument", { identifier: id })
         .catch(() => {});
@@ -507,10 +512,27 @@ async function dispatchMouse(
   });
 }
 
-async function dispatchKey(session: MotionCdpSession, key: string): Promise<void> {
-  const extra = key === "Escape" ? { windowsVirtualKeyCode: 27 } : {};
-  await session.send("Input.dispatchKeyEvent", { type: "keyDown", key, code: key, ...extra });
-  await session.send("Input.dispatchKeyEvent", { type: "keyUp", key, code: key, ...extra });
+async function dispatchKey(session: MotionCdpSession, rawKey: string): Promise<void> {
+  const key = rawKey === "Space" ? " " : rawKey;
+  const code =
+    rawKey === "Space" || rawKey === " "
+      ? "Space"
+      : rawKey.length === 1 && /[a-zA-Z]/.test(rawKey)
+        ? `Key${rawKey.toUpperCase()}`
+        : rawKey;
+  const vk =
+    CDP_VIRTUAL_KEY_CODES[rawKey] ??
+    CDP_VIRTUAL_KEY_CODES[key] ??
+    (rawKey.length === 1 ? rawKey.toUpperCase().charCodeAt(0) : undefined);
+  const extra = vk !== undefined ? { windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk } : {};
+  await session.send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key,
+    code,
+    ...(key.length === 1 ? { text: key } : {}),
+    ...extra,
+  });
+  await session.send("Input.dispatchKeyEvent", { type: "keyUp", key, code, ...extra });
 }
 
 async function elementCenter(
@@ -742,116 +764,127 @@ async function auditSingleOverlay(
   })()`);
 
   await rec.session.send("Animation.setPlaybackRate", { playbackRate: 1 / slow });
-  const t0 = Date.now() / 1000;
-  if (ctx.writeSheets) await rec.startRecording();
+  let attempt: {
+    close: OverlayPhaseSnapshot | null;
+    after: OverlayPhaseSnapshot | null;
+    timerDesync: boolean;
+  };
+  let t1 = Date.now() / 1000;
+  try {
+    const t0 = Date.now() / 1000;
+    if (ctx.writeSheets) await rec.startRecording();
 
-  await dispatchMouse(rec.session, "mouseMoved", point.x, point.y);
-  await dispatchMouse(rec.session, "mousePressed", point.x, point.y);
-  await dispatchMouse(rec.session, "mouseReleased", point.x, point.y);
-  await sleep(Math.min(350, 30 * slow));
+    await dispatchMouse(rec.session, "mouseMoved", point.x, point.y);
+    await dispatchMouse(rec.session, "mousePressed", point.x, point.y);
+    await dispatchMouse(rec.session, "mouseReleased", point.x, point.y);
+    await sleep(Math.min(350, 30 * slow));
 
-  const open = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
-    `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "open")`
-  );
-  await rec.settle(1_200 * slow, 250);
-  if (ctx.writeSheets) await rec.stopRecording();
-
-  if (!open) {
-    await rec.session.send("Animation.setPlaybackRate", { playbackRate: 1 }).catch(() => {});
-    return result;
-  }
-
-  result.found = true;
-  result.open = open;
-  if (ctx.writeSheets && rec.frames.length > 0) {
-    result.sheetOpen = await writeContactSheet({
-      outDir: ctx.outDir,
-      index: ++ctx.sheetIndex,
-      label: `open-${comp.label || comp.selector}`,
-      frames: rec.frames,
-      t0,
-      slow,
-      renderHtmlToPng: ctx.renderHtmlToPng,
-    });
-    if (result.sheetOpen) ctx.contactSheets.push(result.sheetOpen);
-  }
-
-  const settled = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
-    `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "settled")`
-  );
-  if (settled?.js && (!open.js || settled.js.changes > open.js.changes)) {
-    open.js = settled.js;
-  }
-  result.locked = settled?.locked ?? null;
-  result.focusInside = settled?.focusInside ?? null;
-
-  // Close probe: 30ms early snapshot + 30*slow late snapshot + settle duration comparison
-  // distinguishes real missing exit (overlay-no-exit) from premature setTimeout cutoff (overlay-timer-desync).
-  const probeClose = async (triggerFn: () => Promise<void>) => {
-    await rec.session.evaluate(
-      `(window.__toneMcOverlay.watch(() => [document.querySelector("[data-tone-mc-overlay]")]), true)`
-    );
-    const startAt = Date.now();
-    await triggerFn();
-    await sleep(30);
-    const early = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
-      `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "close")`
-    );
-    const rest = Math.max(0, 30 * slow - 30);
-    if (rest > 0) await sleep(rest);
-    const late = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
-      `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "close")`
+    const open = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
+      `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "open")`
     );
     await rec.settle(1_200 * slow, 250);
-    const settleEndAt = Date.now();
-    const after = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
-      `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "after")`
+    if (ctx.writeSheets) await rec.stopRecording();
+
+    if (!open) {
+      return result;
+    }
+
+    result.found = true;
+    result.open = open;
+    if (ctx.writeSheets && rec.frames.length > 0) {
+      result.sheetOpen = await writeContactSheet({
+        outDir: ctx.outDir,
+        index: ++ctx.sheetIndex,
+        label: `open-${comp.label || comp.selector}`,
+        frames: rec.frames,
+        t0,
+        slow,
+        renderHtmlToPng: ctx.renderHtmlToPng,
+      });
+      if (result.sheetOpen) ctx.contactSheets.push(result.sheetOpen);
+    }
+
+    const settled = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
+      `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "settled")`
     );
+    if (settled?.js && (!open.js || settled.js.changes > open.js.changes)) {
+      open.js = settled.js;
+    }
+    result.locked = settled?.locked ?? null;
+    result.focusInside = settled?.focusInside ?? null;
 
-    const picked =
-      late && late.animations > 0 ? late : early && early.animations > 0 ? early : (late ?? early);
-    const expectedSlowMs = (picked?.maxMs ?? 0) * slow;
-    const actualRunMs = Math.max(0, settleEndAt - startAt - 250);
-    const cutBeforeLate =
-      slow > 1 &&
-      Boolean(
-        early &&
-        early.animations > 0 &&
-        early.maxMs >= 80 &&
-        (!late || !late.visible || late.animations === 0) &&
-        30 * slow < early.maxMs * slow * 0.8
+    // Close probe: 30ms early snapshot + 30*slow late snapshot + settle duration comparison
+    // distinguishes real missing exit (overlay-no-exit) from premature setTimeout cutoff (overlay-timer-desync).
+    const probeClose = async (triggerFn: () => Promise<void>) => {
+      await rec.session.evaluate(
+        `(window.__toneMcOverlay.watch(() => [document.querySelector("[data-tone-mc-overlay]")]), true)`
       );
-    const cutDuringSettle =
-      slow > 1 &&
-      Boolean(
-        picked &&
-        picked.animations > 0 &&
-        picked.maxMs >= 80 &&
-        (!after || !after.visible) &&
-        actualRunMs < expectedSlowMs * 0.65
+      const startAt = Date.now();
+      await triggerFn();
+      await sleep(30);
+      const early = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
+        `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "close")`
+      );
+      const rest = Math.max(0, 30 * slow - 30);
+      if (rest > 0) await sleep(rest);
+      const late = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
+        `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "close")`
+      );
+      await rec.settle(1_200 * slow, 250);
+      const settleEndAt = Date.now();
+      const after = await rec.session.evaluate<OverlayPhaseSnapshot | null>(
+        `(${OVERLAY_INFO_SCRIPT})(${JSON.stringify(comp.selector)}, "after")`
       );
 
-    return { close: picked, after, timerDesync: cutBeforeLate || cutDuringSettle };
-  };
+      const picked =
+        late && late.animations > 0
+          ? late
+          : early && early.animations > 0
+            ? early
+            : (late ?? early);
+      const expectedSlowMs = (picked?.maxMs ?? 0) * slow;
+      const actualRunMs = Math.max(0, settleEndAt - startAt - 250);
+      const cutBeforeLate =
+        slow > 1 &&
+        Boolean(
+          early &&
+          early.animations > 0 &&
+          early.maxMs >= 80 &&
+          (!late || !late.visible || late.animations === 0) &&
+          30 * slow < early.maxMs * slow * 0.8
+        );
+      const cutDuringSettle =
+        slow > 1 &&
+        Boolean(
+          picked &&
+          picked.animations > 0 &&
+          picked.maxMs >= 80 &&
+          (!after || !after.visible) &&
+          actualRunMs < expectedSlowMs * 0.65
+        );
 
-  const t1 = Date.now() / 1000;
-  if (ctx.writeSheets) await rec.startRecording();
-  await dispatchMouse(rec.session, "mouseMoved", 1, 1);
+      return { close: picked, after, timerDesync: cutBeforeLate || cutDuringSettle };
+    };
 
-  let attempt = await probeClose(async () => {
-    await dispatchKey(rec.session, "Escape");
-  });
-  result.escCloses = !attempt.after || !attempt.after.visible;
+    t1 = Date.now() / 1000;
+    if (ctx.writeSheets) await rec.startRecording();
+    await dispatchMouse(rec.session, "mouseMoved", 1, 1);
 
-  if (!result.escCloses) {
     attempt = await probeClose(async () => {
-      await dispatchMouse(rec.session, "mousePressed", 6, 6);
-      await dispatchMouse(rec.session, "mouseReleased", 6, 6);
+      await dispatchKey(rec.session, "Escape");
     });
-  }
+    result.escCloses = !attempt.after || !attempt.after.visible;
 
-  if (ctx.writeSheets) await rec.stopRecording();
-  await rec.session.send("Animation.setPlaybackRate", { playbackRate: 1 }).catch(() => {});
+    if (!result.escCloses) {
+      attempt = await probeClose(async () => {
+        await dispatchMouse(rec.session, "mousePressed", 6, 6);
+        await dispatchMouse(rec.session, "mouseReleased", 6, 6);
+      });
+    }
+  } finally {
+    if (ctx.writeSheets) await rec.stopRecording().catch(() => {});
+    await rec.session.send("Animation.setPlaybackRate", { playbackRate: 1 }).catch(() => {});
+  }
 
   result.closed = !attempt.after || !attempt.after.visible;
   result.close = attempt.close;
@@ -1242,6 +1275,17 @@ export async function runReducedOrInstantPass(options: {
     rec.animations.length = 0;
     await session.open(url, { waitMs: 60, fontWaitMs: 1_000 });
     await rec.ensureRuntimePatches();
+    if (colorMode) {
+      await session.evaluate(`(() => {
+        const html = document.documentElement;
+        const isDark = ${colorMode === "dark"};
+        html.classList.toggle("dark", isDark);
+        html.setAttribute("data-theme", ${JSON.stringify(colorMode)});
+        html.setAttribute("data-tone-mode", ${JSON.stringify(colorMode)});
+        html.setAttribute("data-tn-mode", ${JSON.stringify(colorMode)});
+        return true;
+      })()`);
+    }
     if (mode === "instant") {
       await session.evaluate(
         `(document.documentElement.setAttribute("data-tone-motion", "instant"), void document.documentElement.offsetHeight, true)`

@@ -45,6 +45,15 @@ export interface ToneDomHandle {
   destroy: () => void;
 }
 
+export interface ToneAutoInitOptions {
+  /** Root node to bind initially (defaults to `document`). */
+  root?: ParentNode;
+  /** Re-bind newly swapped DOM fragments on HTMX, Hotwire Turbo, Astro, Phoenix LiveView, and Livewire events (default `true`). */
+  observeSwaps?: boolean;
+  /** Additional custom DOM swap event names to observe on `document`. */
+  swapEvents?: readonly string[];
+}
+
 /** Displays a non-blocking Tone toast inside `.tone-toast-viewport` (zero framework runtime). */
 export function toneToast(message: string, options?: ToneToastOptions): () => void {
   if (typeof document === "undefined") return () => {};
@@ -555,7 +564,22 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
       e.stopPropagation();
       setOpen(content.getAttribute("data-state") !== "open");
     };
+    let disposedPopover = false;
+    const disposePopover = () => {
+      if (disposedPopover) return;
+      disposedPopover = true;
+      activeExit?.cancel();
+      activeExit = null;
+      boundPopoverTriggers.delete(trigger);
+      popVanillaDismiss(doc, dismissEntry);
+      trigger.removeEventListener("click", onClick);
+      doc.removeEventListener("click", onDocClick);
+    };
     const onDocClick = (e: Event) => {
+      if (!trigger.isConnected && !content.isConnected) {
+        disposePopover();
+        return;
+      }
       const target = e.target as Node | null;
       if (
         content.getAttribute("data-state") === "open" &&
@@ -568,14 +592,7 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     };
     trigger.addEventListener("click", onClick);
     doc.addEventListener("click", onDocClick);
-    cleanups.push(() => {
-      activeExit?.cancel();
-      activeExit = null;
-      boundPopoverTriggers.delete(trigger);
-      popVanillaDismiss(doc, dismissEntry);
-      trigger.removeEventListener("click", onClick);
-      doc.removeEventListener("click", onDocClick);
-    });
+    cleanups.push(disposePopover);
   });
 }
 
@@ -597,6 +614,108 @@ export function initToneDom(root: ParentNode = document): ToneDomHandle {
   return {
     destroy: () => {
       for (const fn of cleanups) fn();
+    },
+  };
+}
+
+const DEFAULT_HYPERMEDIA_SWAP_EVENTS = [
+  "htmx:afterSwap",
+  "htmx:load",
+  "turbo:load",
+  "turbo:frame-load",
+  "turbo:render",
+  "astro:page-load",
+  "astro:after-swap",
+  "phx:update",
+  "phx:page-loading-stop",
+  "livewire:navigated",
+] as const;
+
+/**
+ * Automatically initializes Tone UI progressive DOM behaviors on page ready and
+ * re-binds swapped fragments for HTMX, Hotwire Turbo, Astro View Transitions,
+ * Phoenix LiveView, and Laravel Livewire (WeakSet-idempotent, zero double-binding).
+ */
+export function autoInitToneDom(options: ToneAutoInitOptions = {}): ToneDomHandle {
+  if (typeof document === "undefined") {
+    return { destroy: () => {} };
+  }
+  const root = options.root ?? document;
+  const handlesByTarget = new Map<ParentNode, ToneDomHandle[]>();
+  const docCleanups: Array<() => void> = [];
+
+  const pruneDisconnectedTargets = () => {
+    for (const [target, list] of Array.from(handlesByTarget.entries())) {
+      if (target !== root && target !== document && target instanceof Node && !target.isConnected) {
+        for (const handle of list) handle.destroy();
+        handlesByTarget.delete(target);
+      }
+    }
+  };
+
+  const bindTarget = (target: ParentNode) => {
+    pruneDisconnectedTargets();
+    const handle = initToneDom(target);
+    const existing = handlesByTarget.get(target);
+    if (existing) {
+      existing.push(handle);
+    } else {
+      handlesByTarget.set(target, [handle]);
+    }
+  };
+
+  if (document.readyState === "loading") {
+    const onReady = () => bindTarget(root);
+    document.addEventListener("DOMContentLoaded", onReady, { once: true });
+    docCleanups.push(() => document.removeEventListener("DOMContentLoaded", onReady));
+  } else {
+    bindTarget(root);
+  }
+
+  if (options.observeSwaps !== false) {
+    const events = [...DEFAULT_HYPERMEDIA_SWAP_EVENTS, ...(options.swapEvents ?? [])];
+    for (const eventName of events) {
+      const listener = (event: Event) => {
+        const customDetail = (event as CustomEvent<{ elt?: unknown; target?: unknown }>).detail;
+        const candidate =
+          (customDetail?.elt instanceof Element ? customDetail.elt : null) ??
+          (customDetail?.target instanceof Element ? customDetail.target : null) ??
+          (event.target instanceof Element || event.target instanceof Document
+            ? event.target
+            : null) ??
+          root;
+        bindTarget(candidate);
+      };
+      document.addEventListener(eventName, listener);
+      docCleanups.push(() => document.removeEventListener(eventName, listener));
+    }
+
+    if (typeof MutationObserver !== "undefined") {
+      const observeNode =
+        root instanceof Document ? root.documentElement : root instanceof Node ? root : null;
+      if (observeNode) {
+        const observer = new MutationObserver((records) => {
+          for (const rec of records) {
+            if (rec.removedNodes.length > 0) {
+              pruneDisconnectedTargets();
+              break;
+            }
+          }
+        });
+        observer.observe(observeNode, { childList: true, subtree: true });
+        docCleanups.push(() => observer.disconnect());
+      }
+    }
+  }
+
+  return {
+    destroy: () => {
+      for (const cleanup of docCleanups) cleanup();
+      for (const list of handlesByTarget.values()) {
+        for (const h of list) h.destroy();
+      }
+      docCleanups.length = 0;
+      handlesByTarget.clear();
     },
   };
 }
@@ -645,8 +764,9 @@ export const ToneMotion = {
 };
 
 export const ToneUI = {
-  version: "1.1.0",
+  version: "1.2.0",
   init: initToneDom,
+  autoInit: autoInitToneDom,
   mountSpec: mountToneSpec,
   toast: toneToast,
   formatNumber: formatToneNumber,

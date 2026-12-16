@@ -16,6 +16,13 @@ import {
   type SceneId,
 } from "@/components/home/scene-kit";
 import { getSystemTopic } from "@/components/system/system-topics";
+import { getSiteMessages, pickLocalized } from "@/lib/i18n";
+import {
+  ensureExtraSceneTranslations,
+  getExtraSceneCopy,
+  needsExtraSceneTranslations,
+  subscribeExtraSceneTranslations,
+} from "@/lib/i18n/scenes-loader";
 import { getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 import { preloadRouteSection } from "@/routes/route-loaders";
 import { useGallery } from "@/state/gallery-store";
@@ -264,10 +271,30 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
   }, [index, mounted, onRequestMount]);
 
   const ActiveScene = SCENE_COMPONENTS[sceneId];
-  const label = isZh ? scene.labelZh : scene.labelEn;
-  const lead = isZh ? scene.captionLeadZh : scene.captionLeadEn;
-  const tail = isZh ? scene.captionTailZh : scene.captionTailEn;
-  const needsEnSpace = !isZh && !lead.endsWith("—");
+  const isCjkHeadline = locale === "zh" || locale === "zh-tw" || locale === "ja";
+  const extraCopy = getExtraSceneCopy(locale, scene.id);
+  const label =
+    extraCopy?.label ??
+    pickLocalized(locale, {
+      zh: scene.labelZh,
+      en: scene.labelEn,
+      ja: scene.labelJa,
+    });
+  const lead =
+    extraCopy?.lead ??
+    pickLocalized(locale, {
+      zh: scene.captionLeadZh,
+      en: scene.captionLeadEn,
+      ja: scene.captionLeadJa,
+    });
+  const tail =
+    extraCopy?.tail ??
+    pickLocalized(locale, {
+      zh: scene.captionTailZh,
+      en: scene.captionTailEn,
+      ja: scene.captionTailJa,
+    });
+  const needsEnSpace = !isCjkHeadline && !lead.endsWith("—");
   const specTopic = getSystemTopic(scene.systemTopic);
   const specTitle = specTopic ? (isZh ? specTopic.titleZh : specTopic.titleEn) : null;
 
@@ -287,7 +314,7 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
       {/* Pure Editorial Headline — One Sentence, Zero Chrome Clutter */}
       <h2
         className={`mb-5 max-w-[1040px] font-display font-medium sm:mb-7 lg:mb-9 ${
-          isZh
+          isCjkHeadline
             ? "text-[21px] leading-[1.36] tracking-[-0.02em] sm:text-[28px] sm:leading-[1.26] sm:text-balance lg:text-[34px] lg:leading-[1.22] xl:text-[38px] xl:leading-[1.18]"
             : "text-[20px] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[40px] xl:leading-[1.12]"
         }`}
@@ -296,7 +323,7 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
         {needsEnSpace ? " " : null}
         <span
           className={
-            isZh
+            isCjkHeadline
               ? "mt-0.5 block text-[var(--tone-ink-muted)] sm:mt-0 sm:inline"
               : "text-[var(--tone-ink-muted)]"
           }
@@ -347,7 +374,7 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
 
 export function OverviewPage() {
   const { locale } = useGallery();
-  const isZh = locale === "zh";
+  const messages = getSiteMessages(locale);
   const motionMode = useToneMotionMode();
   const indicatorTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
 
@@ -358,6 +385,14 @@ export function OverviewPage() {
     () => new Set([0])
   );
   const [atlasMounted, setAtlasMounted] = React.useState(false);
+  const [, setExtraScenesTick] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!needsExtraSceneTranslations(locale)) return;
+    const unsubscribe = subscribeExtraSceneTranslations(() => setExtraScenesTick((t) => t + 1));
+    void ensureExtraSceneTranslations(locale);
+    return unsubscribe;
+  }, [locale]);
 
   const cardRefs = React.useRef<Array<HTMLElement | null>>([]);
   const atlasAnchorRef = React.useRef<HTMLDivElement | null>(null);
@@ -600,7 +635,7 @@ export function OverviewPage() {
 
       {/* ── Full-Width Responsive 23-Card 5-Act Seamless Rounded Exhibition Stream + System Atlas ── */}
       <section
-        aria-label={isZh ? "Tone UI 设计卡片展陈" : "Tone UI design specimen cards"}
+        aria-label={messages.overview.sectionAria}
         className="mx-auto w-full max-w-[1760px] px-3 pt-2 pb-16 sm:px-5 sm:pt-4 sm:pb-20 lg:px-8 lg:pt-5 lg:pb-24 xl:px-12"
       >
         <div className="flex w-full flex-col gap-4 sm:gap-6 lg:gap-7">
@@ -645,19 +680,32 @@ export function OverviewPage() {
       {/* Wide-Screen Floating 23-Tick 5-Act Quick Index Rail */}
       <nav
         ref={railRef}
-        aria-label={isZh ? "设计卡片快速导航" : "Design card navigation"}
+        aria-label={messages.overview.railAria}
         onPointerDown={onRailPointerDown}
         onPointerMove={onRailPointerMove}
         onPointerUp={onRailPointerEnd}
         onPointerCancel={onRailPointerEnd}
-        className="tone-no-print fixed top-1/2 right-3 z-10 hidden -translate-y-1/2 touch-none flex-col items-center select-none xl:flex"
+        className="tone-no-print fixed end-3 top-1/2 z-10 hidden -translate-y-1/2 touch-none flex-col items-center select-none xl:flex"
       >
         {SCENE_CATALOG.map((scene, idx) => {
           const active = idx === activeIdx;
           const prevAct = idx > 0 ? SCENE_CATALOG[idx - 1]!.act : scene.act;
           const hasActGap = idx > 0 && scene.act !== prevAct;
-          const label = isZh ? scene.labelZh : scene.labelEn;
-          const caption = isZh ? scene.captionZh : scene.captionEn;
+          const extraCopy = getExtraSceneCopy(locale, scene.id);
+          const label =
+            extraCopy?.label ??
+            pickLocalized(locale, {
+              zh: scene.labelZh,
+              en: scene.labelEn,
+              ja: scene.labelJa,
+            });
+          const caption =
+            extraCopy?.caption ??
+            pickLocalized(locale, {
+              zh: scene.captionZh,
+              en: scene.captionEn,
+              ja: scene.captionJa,
+            });
           return (
             <button
               key={scene.id}

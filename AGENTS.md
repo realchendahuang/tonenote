@@ -1,13 +1,14 @@
 # ToneNote / Tone UI — Project Agent Instructions
 
-This repository hosts **Tone UI (`TN-BRAND-111`, v1.0)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
+This repository hosts **Tone UI (`TN-BRAND-111`, v1.2)** and its 100% pure-static documentation, registry, and AI Skill distribution site (`tonenote.chendahuang.com`, zero Cloudflare Worker runtime, zero SSR).
 
 ## 1. Source-of-Truth Boundaries (Zero-Drift Architecture)
 
-- **Design Token Schema (sole token source)**: `packages/tokens/src/schema/` (`palettes.ts`, `elevation.ts`, `glass.ts`, `geometry.ts`, `validate.ts`). Never hand-edit hexes, elevation steps, or bevel values inside `tokens.css`, `theme-engine.ts`, or `export-native/*`.
+- **Design Token & Motion Schema (sole token/physics source)**: `packages/tokens/src/schema/` (`palettes.ts`, `elevation.ts`, `glass.ts`, `geometry.ts`, `motion.ts`, `validate.ts`). Never hand-edit hexes, elevation steps, spring constants, or bevel values inside `tokens.css`, `theme-engine.ts`, or `export-native/*`.
+- **Coding-Agent Host Registry (sole host source)**: `packages/core/src/hosts.ts` (shared by `install.sh` & `tone.mjs init`, with 1:1 parity enforced against `packages/cli/src/cli.mjs` in `scripts/validate-registry.ts`).
 - **Modular CSS Source**: `registry/systems/brands/tone/styles/00-layers.css` through `07-a11y-print.css` (Light + Dark overrides kept side-by-side inside each module, assembled into `tokens.css` by `pnpm run build:registry`).
 - **Component source**: `registry/systems/brands/tone/modules/` (`ui/*.tsx`, `motion-tokens.ts`, `glass.tsx`, `shells.tsx`, etc.) and `packages/css/src/components/*.css` / `packages/vue/src/components/*.vue`.
-- **Generated artifacts (never hand-edit)**: `registry/systems/brands/tone/tokens.css`, `registry/systems/brands/tone/styles/01-tokens.generated.css`, `packages/core/src/generated/*`, `registry/systems/brands/tone/primitives.tsx`, `extensions.tsx`, `apps/web/public/r/*`, `apps/web/public/packs/*`, `apps/web/public/.well-known/*`, `apps/web/public/skill/*`, `apps/web/public/llms*.txt`, `apps/web/public/sitemap.xml`, `apps/web/public/_redirects`, and `apps/web/dist/client/*`. Always regenerate via `pnpm run build:registry` / `pnpm run build`.
+- **Generated artifacts (never hand-edit)**: `registry/systems/brands/tone/tokens.css`, `registry/systems/brands/tone/styles/01-tokens.generated.css`, `packages/core/src/generated/*`, `registry/systems/brands/tone/primitives.tsx`, `extensions.tsx`, `skills/tone-ui/*`, `apps/web/public/r/*`, `apps/web/public/packs/*`, `apps/web/public/.well-known/*`, `apps/web/public/skill/*`, `apps/web/public/llms*.txt`, `apps/web/public/sitemap.xml`, `apps/web/public/_redirects`, and `apps/web/dist/client/*`. Always regenerate via `pnpm run build:registry` / `pnpm run build`.
 - **Polarity discipline**: Never pair inverting `--tone-ink-on-primary` or `--tone-bevel-primary` with non-inverting colored surfaces (`--tone-accent*`, `--tone-danger*`, `--tone-success*`, `--tone-warning*`, `--tone-info*`, `--tone-ai*`); use `--tone-ink-on-accent` / `--tone-bevel-solid`.
 - **AI delivery source of truth**:
   - `registry/systems/brands/tone/SKILL.md` & `DESIGN.md`: **invariant design constitution & workflow only** (no hardcoded component lists or counts — never needs edits when adding components).
@@ -45,8 +46,10 @@ Update all four places together — missing `scripts/site-meta.ts` prevents SSG 
 
 - Format, typecheck, and lint: `pnpm fmt && pnpm typecheck && pnpm lint`
 - Unit & compliance tests: `pnpm test`
-- **Mandatory real-browser physical rendering gate (Light + Dark × Desktop + Mobile)**: `pnpm run build && pnpm run verify:visual` (verifies alignment ≤ 2px, zero trigger overlap, real WCAG contrast, monotonic dark elevation, zero dark glare/brightness lift, zero dead Tailwind v4 arbitrary classes, focus & collapse safety)
+- **Mandatory real-browser physical rendering & motion gates (52-rule three-layer system · Light + Dark × Desktop + Mobile)**:
+  - `pnpm run build && pnpm run verify:visual` (16 `TONE-VIS-*` hit-stack contrast, alignment ≤ 2px, zero trigger overlap, monotonic dark elevation, zero dark glare/brightness lift, zero dead Tailwind v4 arbitrary classes, focus & collapse safety)
+  - `pnpm run verify:motion` (12 `TONE-MOT-*` pure-accident motion safety checks across `normal`, `prefers-reduced-motion: reduce`, and `data-tone-motion="instant"`)
 - Golden visual screenshot regression: `pnpm run verify:snapshots` (refresh intentional UI diffs with `pnpm run verify:snapshots:update`)
-- Build, gate & deploy to Cloudflare: `pnpm deploy` (runs `build && validate:registry && verify:visual && wrangler deploy`)
+- Build, gate & deploy to Cloudflare: `pnpm deploy` (runs `build && validate:registry && verify:visual && verify:motion && wrangler deploy`)
 - After deploying, verify HTTP `200` on newly added routes, `/r/tone/*.json`, `/r/tone/docs/*.md`, and `/packs/tone/SKILL.md`.
 - **Versioning & Release Scope**: Only design-system deliverable changes (tokens, CSS/components, SDK/json-render, native exports, `SKILL.md`/`DESIGN.md`, `tone.mjs` audit rules) bump SemVer (`TONE_UI_VERSION`) and cut a GitHub Release (`v1.x.y`, marked `Latest`). Documentation-site-only updates deploy continuously without bumping version. Offline binary font packs use independent `fonts-v*` tags (`--latest=false`).

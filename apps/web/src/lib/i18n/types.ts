@@ -1,0 +1,151 @@
+import type { ToneLocaleRegion } from "@tonenote/core";
+
+export interface SiteMessages {
+  readonly actions: {
+    readonly copy: string;
+    readonly copied: string;
+    readonly close: string;
+    readonly reset: string;
+  };
+  readonly notFound: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly cta: string;
+    readonly ctaThemes: string;
+    readonly ctaSystem: string;
+  };
+  readonly nav: {
+    readonly primaryAria: string;
+    readonly footerAria: string;
+    readonly mobileAria: string;
+    readonly home: string;
+    readonly components: string;
+    readonly system: string;
+    readonly skill: string;
+    readonly ai: string;
+    readonly showcase: string;
+    readonly comparisons: string;
+    readonly about: string;
+    readonly blog: string;
+  };
+  readonly header: {
+    readonly searchAria: string;
+    readonly searchTitle: string;
+    readonly fontAria: string;
+    readonly fontTitlePrefix: string;
+    readonly themeAria: string;
+    readonly themeTitlePrefix: string;
+    readonly themePalettesSuffix: (count: number) => string;
+    readonly switchToLight: string;
+    readonly switchToDark: string;
+    readonly openMenu: string;
+    readonly closeMenu: string;
+    readonly toolsAndMenu: string;
+  };
+  readonly mobileMenu: {
+    readonly toolsAndAppearance: string;
+    readonly search: string;
+    readonly themeStudio: string;
+    readonly appearance: string;
+    readonly appearanceAria: string;
+    readonly light: string;
+    readonly dark: string;
+    readonly language: string;
+    readonly more: string;
+  };
+  readonly languageSwitcher: {
+    readonly triggerAria: (currentNativeName: string) => string;
+    readonly panelTitle: string;
+    readonly panelAria: string;
+    readonly searchPlaceholder: string;
+    readonly emptySearch: string;
+    readonly availableHeading: string;
+    readonly plannedHeading: string;
+    readonly moreLanguages: (count: number) => string;
+    readonly hideMoreLanguages: string;
+    readonly soonBadge: string;
+    readonly rtlBadge: string;
+    readonly regions: Record<ToneLocaleRegion, string>;
+    readonly footerAria: string;
+  };
+  readonly fallbackNotice: {
+    readonly badge: string;
+    readonly message: string;
+    readonly switchToEnglish: string;
+    readonly switchToChinese: string;
+    readonly dismiss: string;
+  };
+  readonly commandMenu: {
+    readonly placeholder: string;
+    readonly empty: string;
+    readonly pagesGroup: string;
+    readonly actionsGroup: string;
+    readonly languagesGroup: string;
+    readonly allComponents: (count: number) => string;
+    readonly designSystem: (count: number) => string;
+    readonly forAi: string;
+    readonly showcase: string;
+    readonly comparisons: string;
+    readonly systemGroupPrefix: string;
+    readonly componentsGroupPrefix: string;
+    readonly switchToLight: string;
+    readonly switchToDark: string;
+    readonly switchLanguageTo: (nativeName: string, localizedName: string) => string;
+    readonly currentTag: string;
+  };
+  readonly themeStudio: {
+    readonly fontPanelTitle: string;
+    readonly fontPanelAria: string;
+    readonly resetFont: string;
+    readonly fontSpecimenSample: string;
+    readonly copyFontCli: string;
+    readonly copyFontCliTitle: (fontId: string) => string;
+    readonly colorPanelAria: string;
+    readonly customColor: string;
+    readonly randomizeAria: string;
+    readonly randomizeTitle: string;
+    readonly copyLinkAria: string;
+    readonly copyLinkTitle: string;
+    readonly resetColor: string;
+    readonly canvasHeading: string;
+    readonly colorSystemsAria: string;
+    readonly customHex: string;
+    readonly colorPicker: string;
+    readonly screenEyedropper: string;
+    readonly screenEyedropperTitle: string;
+    readonly copyCss: string;
+    readonly copyCssTitle: string;
+    readonly copyCli: string;
+    readonly copyCliTitle: string;
+    readonly collisionWarning: (statusName: string) => string;
+  };
+  readonly overview: {
+    readonly sectionAria: string;
+    readonly railAria: string;
+  };
+  readonly about: {
+    readonly pageTitle: string;
+    readonly heading: string;
+    readonly architectureHeading: string;
+    readonly coreTitle: string;
+    readonly webCore: string;
+    readonly adapters: string;
+    readonly layeredCatalog: string;
+    readonly visualTitle: string;
+    readonly css: string;
+    readonly color: string;
+    readonly typography: string;
+    readonly forAiTitle: string;
+    readonly componentIndex: string;
+    readonly license: string;
+    readonly comparisonsTitle: string;
+    readonly comparisonsSubtitle: string;
+    readonly endpointsHeading: string;
+    readonly agentSkill: string;
+    readonly designGuide: string;
+    readonly pureCssCore: string;
+    readonly domContracts: string;
+    readonly githubSource: string;
+    readonly blogHome: string;
+  };
+}

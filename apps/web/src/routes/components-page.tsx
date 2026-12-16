@@ -3,6 +3,7 @@ import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
@@ -40,6 +41,7 @@ import { SpecimenBentoWall } from "@/components/docs/specimen-bento-wall";
 import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
+import { isChineseLocale } from "@/lib/i18n";
 import {
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
@@ -569,7 +571,7 @@ function CopyAiSourcePill({
 
 function ComponentIndexGallery() {
   const { locale, openDeliveryFor } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const detailRoute = getLocalizedComponentDetailRoute(locale);
 
   const [query, setQuery] = React.useState("");
@@ -879,7 +881,7 @@ function ComponentIndexGallery() {
 }
 
 function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   React.useEffect(() => {
     document.title = isZh ? "未找到组件 ｜ Tone UI" : "Component Not Found — Tone UI";
@@ -934,7 +936,7 @@ export function ComponentsPage({ initialComponent }: { initialComponent?: string
 
 function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogIndexEntry }) {
   const { locale } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   const relatedComponents = React.useMemo(
     () => resolveRelatedComponents(indexEntry.slug),
@@ -949,11 +951,14 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
     () => cachedManifestValue
   );
   const [showAllProps, setShowAllProps] = React.useState(false);
+  const [chunkLoadError, setChunkLoadError] = React.useState(false);
+  const [retryCount, setRetryCount] = React.useState(0);
   const [, setRuntimeTick] = React.useState(0);
   const needsFlagship = FLAGSHIP_DEMO_SLUGS.has(indexEntry.slug);
 
   React.useEffect(() => {
     setShowAllProps(false);
+    setChunkLoadError(false);
     setCollapsedCats((prev) =>
       prev[indexEntry.category] ? { ...prev, [indexEntry.category]: false } : prev
     );
@@ -975,23 +980,33 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
     if (!hasDoc) {
       void loadCatalogChunk(indexEntry.chunk)
         .then(() => {
-          if (!cancelled) setRuntimeTick((t) => t + 1);
+          if (!cancelled) {
+            setChunkLoadError(false);
+            setRuntimeTick((t) => t + 1);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!cancelled) setChunkLoadError(true);
+        });
     }
 
     if ((needsFlagship || hasGridBackdrop) && !hasFlagship) {
       void loadFlagshipDemosModule()
         .then(() => {
-          if (!cancelled) setRuntimeTick((t) => t + 1);
+          if (!cancelled) {
+            setChunkLoadError(false);
+            setRuntimeTick((t) => t + 1);
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!cancelled) setChunkLoadError(true);
+        });
     }
 
     return () => {
       cancelled = true;
     };
-  }, [hasGridBackdrop, indexEntry.chunk, indexEntry.slug, needsFlagship]);
+  }, [hasGridBackdrop, indexEntry.chunk, indexEntry.slug, needsFlagship, retryCount]);
 
   // Enrich props & verified doc/GitHub links from cached /r/tone/manifest.json
   React.useEffect(() => {
@@ -1335,6 +1350,25 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     {activeDocEntry.renderDemo(locale)}
                   </div>
                 ) : null
+              ) : chunkLoadError ? (
+                <div
+                  role="alert"
+                  className="flex flex-col items-center justify-center gap-3 py-8 text-center"
+                >
+                  <p className="text-[14px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "组件示例模块加载失败，请重试。" : "Failed to load component preview."}
+                  </p>
+                  <ToneButton
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setChunkLoadError(false);
+                      setRetryCount((c) => c + 1);
+                    }}
+                  >
+                    {isZh ? "重新加载" : "Retry"}
+                  </ToneButton>
+                </div>
               ) : (
                 <div
                   role="status"

@@ -209,6 +209,19 @@ export interface OpenUILibrary<C = unknown> {
   extend?(extension: Record<string, unknown>): OpenUILibrary<C>;
 }
 
+export type OpenUITriggerActionFn = (
+  userMessage: string,
+  formName?: string,
+  action?: OpenUIActionPlan | { readonly type?: string; readonly params?: Record<string, unknown> }
+) => void | Promise<void>;
+
+export interface OpenUIStateFieldLike<T = unknown> {
+  readonly name: string;
+  value: T;
+  readonly isReactive?: boolean;
+  readonly setValue: (nextValue: T) => void;
+}
+
 /**
  * Dependency-injection factory matching the exports of `@openuidev/react-lang`
  * or `@openuidev/vue-lang`. Pass the module namespace directly:
@@ -227,11 +240,17 @@ export interface OpenUIFactory<C = unknown> {
   }): OpenUIDefinedComponent<T, C>;
   createLibrary(input: OpenUILibraryDefinition<C>): OpenUILibrary<C>;
   /** Optional `@openuidev/lang-core` reactive schema wrapper for `$var` bindings. */
-  reactive?: <T extends z.ZodTypeAny>(schema: T) => T;
+  reactive?: <T extends z.ZodTypeAny>(schema: T) => z.ZodTypeAny;
   /** Optional `@openuidev/lang-core` Action() expression schema builder. */
   action?: () => z.ZodTypeAny;
   /** Optional `@openuidev/vue-lang` `componentRenderProps` declaration object. */
   componentRenderProps?: Record<string, unknown>;
+  /** Optional `@openuidev/react-lang` / `@openuidev/vue-lang` `useTriggerAction` hook/composable. */
+  useTriggerAction?(): OpenUITriggerActionFn;
+  /** Optional `@openuidev/react-lang` / `@openuidev/vue-lang` `useStateField` hook/composable. */
+  useStateField?(name: string | (() => string), value?: unknown): OpenUIStateFieldLike;
+  /** Optional `@openuidev/react-lang` / `@openuidev/vue-lang` `useFormName` hook/composable. */
+  useFormName?(): unknown;
 }
 
 // ── Security & Static Manifest Contracts ──────────────────────────────────────

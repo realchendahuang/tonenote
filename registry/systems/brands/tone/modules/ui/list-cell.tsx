@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import { sanitizeToneSafeHref } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { triggerToneHaptic } from "../runtime";
 
@@ -166,11 +167,12 @@ export const ToneListCell = React.forwardRef<HTMLElement, ToneListCellProps>(fun
     className
   );
 
-  if (href && !disabled) {
+  const safeHref = sanitizeToneSafeHref(href);
+  if (safeHref && !disabled) {
     return (
       <a
         ref={ref as React.Ref<HTMLAnchorElement>}
-        href={href}
+        href={safeHref}
         data-tone-list-cell="true"
         onClick={() => {
           if (haptic) triggerToneHaptic("selection");

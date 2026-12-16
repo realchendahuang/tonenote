@@ -1,9 +1,9 @@
 "use client";
-
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { AlertCircle, ChevronDown, ChevronUp, Minus, MoveHorizontal, Plus } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { triggerToneHaptic, useToneLocale } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -37,7 +37,7 @@ export interface ToneNumberFieldProps {
   error?: string | boolean | null;
   id?: string;
   name?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   "aria-label"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
   "aria-describedby"?: string;

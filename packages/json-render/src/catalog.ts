@@ -876,6 +876,21 @@ export function defineToneCatalog<
     };
 
     for (const [key, element] of Object.entries(spec.elements)) {
+      if (isForbiddenObjectKey(key)) {
+        recordIssue("FORBIDDEN_PROP", `[${key}] element key is a forbidden prototype key.`);
+        continue;
+      }
+      if (
+        !isPlainObject(element) ||
+        typeof element.type !== "string" ||
+        element.type.length === 0
+      ) {
+        recordIssue(
+          "INVALID_SPEC",
+          `[${key}] element must be a plain object with a non-empty string "type".`
+        );
+        continue;
+      }
       const propCheck = validateProps(element.type, element.props, {
         allowDynamicExpressions: true,
       });
@@ -940,62 +955,78 @@ export function defineToneCatalog<
         recordIssue("UNKNOWN_FUNCTION", fnIssue);
       }
 
-      if (element.children) {
-        for (const childId of element.children) {
-          if (!Object.prototype.hasOwnProperty.call(spec.elements, childId)) {
-            recordIssue(
-              "MISSING_ELEMENT",
-              `[${key}] references missing child element "${childId}".`
-            );
+      if (element.children !== undefined) {
+        if (!Array.isArray(element.children)) {
+          recordIssue("INVALID_SPEC", `[${key}].children must be an array of element keys.`);
+        } else {
+          for (const childId of element.children) {
+            if (typeof childId !== "string") {
+              recordIssue("INVALID_SPEC", `[${key}].children entries must be element key strings.`);
+              continue;
+            }
+            if (!Object.prototype.hasOwnProperty.call(spec.elements, childId)) {
+              recordIssue(
+                "MISSING_ELEMENT",
+                `[${key}] references missing child element "${childId}".`
+              );
+            }
           }
         }
       }
 
-      if (element.on) {
-        for (const [eventName, trigger] of Object.entries(element.on)) {
-          for (const binding of normalizeActionTrigger(trigger)) {
-            if (!hasAction(binding.action)) {
-              recordIssue(
-                "UNKNOWN_ACTION",
-                `[${key}].on.${eventName} references undeclared action "${binding.action}".`
-              );
-            } else if (binding.params) {
-              const forbiddenParam = findForbiddenPropViolation(binding.params);
-              if (forbiddenParam) {
-                recordIssue("FORBIDDEN_PROP", `[${key}].on.${eventName} ${forbiddenParam}`);
+      if (element.on !== undefined) {
+        if (!isPlainObject(element.on)) {
+          recordIssue("INVALID_SPEC", `[${key}].on must be a plain object.`);
+        } else {
+          for (const [eventName, trigger] of Object.entries(element.on)) {
+            for (const binding of normalizeActionTrigger(trigger)) {
+              if (!hasAction(binding.action)) {
+                recordIssue(
+                  "UNKNOWN_ACTION",
+                  `[${key}].on.${eventName} references undeclared action "${binding.action}".`
+                );
+              } else if (binding.params) {
+                const forbiddenParam = findForbiddenPropViolation(binding.params);
+                if (forbiddenParam) {
+                  recordIssue("FORBIDDEN_PROP", `[${key}].on.${eventName} ${forbiddenParam}`);
+                }
               }
             }
           }
         }
       }
 
-      if (element.watch) {
-        for (const [watchPath, trigger] of Object.entries(element.watch)) {
-          if (!watchPath.startsWith("/")) {
-            recordIssue(
-              "INVALID_SPEC",
-              `[${key}].watch key "${watchPath}" must be a JSON Pointer starting with "/".`
-            );
-          } else {
-            try {
-              parseJsonPointer(watchPath);
-            } catch (err) {
+      if (element.watch !== undefined) {
+        if (!isPlainObject(element.watch)) {
+          recordIssue("INVALID_SPEC", `[${key}].watch must be a plain object.`);
+        } else {
+          for (const [watchPath, trigger] of Object.entries(element.watch)) {
+            if (!watchPath.startsWith("/")) {
               recordIssue(
-                "FORBIDDEN_PROP",
-                `[${key}].watch key "${watchPath}" ${err instanceof Error ? err.message : "is invalid."}`
+                "INVALID_SPEC",
+                `[${key}].watch key "${watchPath}" must be a JSON Pointer starting with "/".`
               );
+            } else {
+              try {
+                parseJsonPointer(watchPath);
+              } catch (err) {
+                recordIssue(
+                  "FORBIDDEN_PROP",
+                  `[${key}].watch key "${watchPath}" ${err instanceof Error ? err.message : "is invalid."}`
+                );
+              }
             }
-          }
-          for (const binding of normalizeActionTrigger(trigger)) {
-            if (!hasAction(binding.action)) {
-              recordIssue(
-                "UNKNOWN_ACTION",
-                `[${key}].watch["${watchPath}"] references undeclared action "${binding.action}".`
-              );
-            } else if (binding.params) {
-              const forbiddenParam = findForbiddenPropViolation(binding.params);
-              if (forbiddenParam) {
-                recordIssue("FORBIDDEN_PROP", `[${key}].watch["${watchPath}"] ${forbiddenParam}`);
+            for (const binding of normalizeActionTrigger(trigger)) {
+              if (!hasAction(binding.action)) {
+                recordIssue(
+                  "UNKNOWN_ACTION",
+                  `[${key}].watch["${watchPath}"] references undeclared action "${binding.action}".`
+                );
+              } else if (binding.params) {
+                const forbiddenParam = findForbiddenPropViolation(binding.params);
+                if (forbiddenParam) {
+                  recordIssue("FORBIDDEN_PROP", `[${key}].watch["${watchPath}"] ${forbiddenParam}`);
+                }
               }
             }
           }
@@ -1041,9 +1072,12 @@ export function defineToneCatalog<
       let expandedNodes = 1;
       let maxHeight = 0;
 
-      if (el?.children) {
+      if (isPlainObject(el) && Array.isArray(el.children)) {
         for (const childId of el.children) {
-          if (Object.prototype.hasOwnProperty.call(spec.elements, childId)) {
+          if (
+            typeof childId === "string" &&
+            Object.prototype.hasOwnProperty.call(spec.elements, childId)
+          ) {
             const childStats = inspectGraph(childId, depth + 1);
             expandedNodes = Math.min(
               MAX_RENDER_NODES + 1,
@@ -2364,7 +2398,7 @@ const toneDefaultActions = {
  */
 export const toneCoreCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "1.1.0",
+  version: "1.2.0",
   description:
     "Tone UI (TN-BRAND-111) compact core constrained catalog backed by 26 real Tone React components and semantic --tone-* tokens.",
   rules: TONE_CATALOG_RULES,
@@ -2381,7 +2415,7 @@ export type ToneCoreCatalog = typeof toneCoreCatalog;
  */
 export const toneCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "1.1.0",
+  version: "1.2.0",
   description:
     "Tone UI (TN-BRAND-111) production constrained catalog backed by all 58 real Tone React components and semantic --tone-* tokens.",
   rules: TONE_CATALOG_RULES,

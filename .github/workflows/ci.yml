@@ -51,10 +51,11 @@ jobs:
       - name: Validate registry (strict)
         run: pnpm run validate:registry -- --strict
 
-      - name: Typecheck scripts, registry & all workspace packages (tsrs strict)
+      - name: Typecheck scripts, registry, tests & all workspace packages (tsrs strict)
         run: |
           pnpm run typecheck:scripts
           pnpm run typecheck:registry
+          pnpm run typecheck:tests
           pnpm --filter @tonenote/core typecheck:strict
           pnpm --filter @tone-ui/tokens typecheck:strict
           pnpm --filter @tone-ui/vanilla typecheck:strict
@@ -134,6 +135,9 @@ jobs:
 
       - name: Run real-browser physical visual rendering gate (Light + Dark × Desktop + Mobile)
         run: pnpm run verify:visual
+
+      - name: Run real-browser motion engineering safety gate (Light + Dark × Desktop + Mobile)
+        run: pnpm run verify:motion
 
       - name: Run golden visual snapshot regression gate
         run: pnpm run verify:snapshots

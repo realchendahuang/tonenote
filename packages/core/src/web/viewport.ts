@@ -59,7 +59,10 @@ export function subscribeToneVisualViewport(
   vv.addEventListener("resize", sync);
   vv.addEventListener("scroll", sync);
 
+  let disposed = false;
   return () => {
+    if (disposed) return;
+    disposed = true;
     vv.removeEventListener("resize", sync);
     vv.removeEventListener("scroll", sync);
     if (writeCssVar) {

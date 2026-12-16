@@ -83,7 +83,7 @@ const ALIASES: Readonly<Record<string, StepAction>> = {
 
 const VALID_MODIFIERS = new Set(["Alt", "Control", "Meta", "Shift", "ControlOrMeta"]);
 
-const KEYS: Readonly<Record<string, number>> = {
+export const CDP_VIRTUAL_KEY_CODES: Readonly<Record<string, number>> = {
   ArrowUp: 38,
   ArrowDown: 40,
   ArrowLeft: 37,
@@ -100,6 +100,8 @@ const KEYS: Readonly<Record<string, number>> = {
   Backspace: 8,
   Delete: 46,
 };
+
+const KEYS = CDP_VIRTUAL_KEY_CODES;
 
 function unquote(text: string): string {
   return /^(["'])[\s\S]*\1$/.test(text) ? text.slice(1, -1).replace(/\\(["'\\])/g, "$1") : text;

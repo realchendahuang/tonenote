@@ -159,13 +159,19 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
           transition={colorTx}
           className="flex min-h-[168px] flex-col justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:min-h-[340px] sm:p-10 lg:min-h-[380px] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
         >
-          <span className="tone-display-heading tone-tabular text-[52px] leading-none text-[var(--tone-ink)] sm:text-[84px]">
+          <span
+            dir="ltr"
+            className="tone-display-heading tone-tabular inline-block self-start text-[52px] leading-none text-[var(--tone-ink)] sm:text-[84px]"
+          >
             90%
           </span>
 
           <div className="mt-6 flex flex-wrap items-end justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4 sm:mt-8 sm:pt-6">
             <div className="flex items-baseline gap-3">
-              <span className="tone-display-heading tone-tabular text-[36px] leading-none text-[var(--tone-ink)] sm:text-[56px]">
+              <span
+                dir="ltr"
+                className="tone-display-heading tone-tabular text-[36px] leading-none text-[var(--tone-ink)] sm:text-[56px]"
+              >
                 <ToneRollingNumber
                   value={Number(contrast.ratio.toFixed(2))}
                   decimals={2}
@@ -183,7 +189,10 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
                 {contrastLevel}
               </motion.span>
             </div>
-            <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+            <span
+              dir="ltr"
+              className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]"
+            >
               {accentHex}
             </span>
           </div>
@@ -195,7 +204,10 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
           transition={colorTx}
           className="flex min-h-[58px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-primary)] px-5 py-3 text-[var(--tone-ink-on-primary)] sm:min-h-[340px] sm:flex-col sm:items-start sm:justify-between sm:p-6 lg:min-h-[380px]"
         >
-          <span className="tone-tabular font-display text-[22px] leading-none font-semibold sm:text-[30px]">
+          <span
+            dir="ltr"
+            className="tone-tabular font-display text-[22px] leading-none font-semibold sm:text-[30px]"
+          >
             9%
           </span>
         </motion.div>
@@ -206,7 +218,10 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
           transition={colorTx}
           className="flex min-h-[54px] flex-row items-center justify-between rounded-[var(--tone-radius-xl)] bg-[var(--tone-accent)] px-5 py-3 text-[var(--tone-ink-on-accent)] sm:min-h-[340px] sm:flex-col sm:items-center sm:justify-between sm:px-2 sm:py-6 lg:min-h-[380px]"
         >
-          <span className="tone-tabular font-display text-[18px] leading-none font-semibold">
+          <span
+            dir="ltr"
+            className="tone-tabular font-display text-[18px] leading-none font-semibold"
+          >
             1%
           </span>
           <span className="size-2.5 rounded-full bg-current" />

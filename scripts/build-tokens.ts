@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import {
   formatCubicBezier,
   TONE_CANVAS_PRESETS_SCHEMA,
@@ -14,30 +14,11 @@ import {
   TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../packages/tokens/src/index.ts";
+import { hoistTopLevelCssRules } from "./_shared/css.ts";
+import { isDirectExecution, writeTextIfChanged } from "./_shared/fs.ts";
 
 const DARK_SELECTORS =
   '.dark,\n[data-theme="dark"],\n[data-tn-mode="dark"],\n[data-tone-mode="dark"]';
-
-function writeTextIfChanged(filePath: string, content: string): boolean {
-  if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {
-    return false;
-  }
-  mkdirSync(dirname(filePath), { recursive: true });
-  writeFileSync(filePath, content, "utf-8");
-  return true;
-}
-
-function hoistPropertyRules(css: string): { hoisted: string; rest: string } {
-  const hoistedBlocks: string[] = [];
-  const rest = css.replace(/^[ \t]*@property\s+--[a-zA-Z0-9_-]+\s*\{[\s\S]*?\}\s*/gm, (match) => {
-    hoistedBlocks.push(match.trim());
-    return "";
-  });
-  return {
-    hoisted: hoistedBlocks.join("\n\n"),
-    rest: rest.trim(),
-  };
-}
 
 export function renderGeneratedTokensCss(): string {
   const sandL = TONE_SAND_CANVAS_SCHEMA.light;
@@ -989,8 +970,11 @@ export function assembleLayeredTokensCss(
   const hoistedProps: string[] = [];
   const baseBodies: string[] = [];
   for (const mod of baseModules) {
-    const { hoisted, rest } = hoistPropertyRules(mod);
-    if (hoisted) hoistedProps.push(hoisted);
+    const { properties, rest } = hoistTopLevelCssRules(mod, {
+      hoistImports: false,
+      hoistProperties: true,
+    });
+    if (properties) hoistedProps.push(properties);
     if (rest) baseBodies.push(rest);
   }
 
@@ -1055,7 +1039,7 @@ export function buildSingleSourceTokens(rootDir: string): {
   return { changed, checkedCanvases: validation.checkedCanvases };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isDirectExecution(import.meta.url)) {
   const rootDir = resolve(import.meta.dirname, "..");
   const result = buildSingleSourceTokens(rootDir);
   console.log(

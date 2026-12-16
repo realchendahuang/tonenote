@@ -60,7 +60,7 @@ export function InlineText({ text }: { text: string }) {
         part.startsWith("`") ? (
           <code
             key={idx}
-            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[0.9em] [overflow-wrap:anywhere] text-[var(--tone-ink)]"
+            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[length:max(12px,0.9em)] [overflow-wrap:anywhere] text-[var(--tone-ink)]"
           >
             {part.slice(1, -1)}
           </code>

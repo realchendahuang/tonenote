@@ -12,7 +12,6 @@
  *   fail-closed `destructive` human approval gate
  */
 
-import { triggerToneSound } from "@tonenote/core/sound";
 import {
   createToneRendererRuntime,
   createToneStreamParser,
@@ -20,6 +19,7 @@ import {
   isForbiddenObjectKey,
   isPlainObject,
   isSafeCatalogUrl,
+  validateToneSpecDocument,
   type ActionBinding,
   type ToneActionHandler,
   type ToneActionRisk,
@@ -38,7 +38,8 @@ import {
   type ToneStreamParser,
   type ToneStreamSnapshot,
   type ToneValidationViolation,
-} from "../../json-render/src/core/index.ts";
+} from "@tone-ui/json-render/core";
+import { triggerToneSound } from "@tonenote/core/sound";
 
 // ── Built-In Zero-Dependency Tone GenUI Catalog Fallback ────────────────────
 
@@ -154,13 +155,13 @@ export function createToneVanillaCatalog(options?: ToneVanillaCatalogOptions): T
     }
   }
 
-  return {
+  const catalog: ToneCatalogLike = {
     name: "Tone Vanilla GenUI Catalog",
-    version: "1.1.0",
+    version: "1.2.0",
     actions,
     hasComponent: (name) => allowedComponents.has(name),
     hasAction: (name) => Object.hasOwn(actions, name),
-    getActionRisk: (name) => actions[name]?.risk,
+    getActionRisk: (name) => (Object.hasOwn(actions, name) ? actions[name]?.risk : undefined),
     validateProps: (componentType, props) => {
       if (!allowedComponents.has(componentType)) {
         return {
@@ -217,8 +218,10 @@ export function createToneVanillaCatalog(options?: ToneVanillaCatalogOptions): T
       }
       return { ok: true, data: params };
     },
-    validateSpec: (spec) => ({ ok: true, data: spec }),
+    validateSpec: (spec) => validateToneSpecDocument(spec, catalog),
   };
+
+  return catalog;
 }
 
 // ── Public Contracts ────────────────────────────────────────────────────────
@@ -440,11 +443,18 @@ function createMountedRecord(
     const wrapper = doc.createElement("div");
     wrapper.setAttribute("data-spec-key", initialNode.elementKey);
     wrapper.setAttribute("data-tone-custom", initialNode.type);
+    const drainCleanups = () => {
+      while (cleanups.length > 0) {
+        const fn = cleanups.pop()!;
+        fn();
+      }
+    };
     const rec: MountedNodeRecord = {
       type: initialNode.type,
       el: wrapper,
       nodeRef: initialNode,
       patch: (nextNode, renderChild) => {
+        drainCleanups();
         rec.nodeRef = nextNode;
         const rendered = renderer({ doc, node: nextNode, renderChild, onCleanup });
         reconcileChildren(wrapper, [rendered]);
@@ -2095,13 +2105,65 @@ function renderSemanticExtendedComponent(
     }
 
     case "ApprovalCard": {
+      const riskLevel = asString(p.riskLevel ?? p.risk, "medium").toLowerCase();
+      const isHighRisk =
+        riskLevel === "high" || riskLevel === "critical" || riskLevel === "destructive";
+      const badgeTone = isHighRisk ? "destructive" : riskLevel === "low" ? "neutral" : "warning";
+
       el.className = "tone-card";
+      el.setAttribute("data-slot", "approval-card");
+      el.setAttribute("data-risk-level", riskLevel);
       const header = doc.createElement("div");
       header.className = "tone-card-header";
-      header.textContent = asString(p.title, "Approval Required");
+      const titleEl = doc.createElement("span");
+      titleEl.className = "tone-card-title";
+      titleEl.textContent = asString(p.title, "Approval Required");
+      const riskBadge = doc.createElement("span");
+      riskBadge.className = "tone-badge";
+      riskBadge.setAttribute("data-tone", badgeTone);
+      riskBadge.textContent = riskLevel;
+      header.appendChild(titleEl);
+      header.appendChild(riskBadge);
+
       const body = doc.createElement("div");
       body.className = "tone-card-body";
-      body.textContent = asString(p.description ?? p.summary);
+      const summaryText = asString(p.description ?? p.summary);
+      if (summaryText) {
+        const desc = doc.createElement("p");
+        desc.className = "tone-text";
+        desc.textContent = summaryText;
+        body.appendChild(desc);
+      }
+      const scope = asArray<string>(p.scope).filter((s) => typeof s === "string" && s.length > 0);
+      if (scope.length > 0) {
+        const ul = doc.createElement("ul");
+        ul.setAttribute("data-slot", "approval-scope");
+        for (const line of scope) {
+          const li = doc.createElement("li");
+          li.textContent = line;
+          ul.appendChild(li);
+        }
+        body.appendChild(ul);
+      }
+      const parameters = asArray<{ key?: string; value?: string }>(p.parameters).filter(
+        (entry) => isPlainObject(entry) && typeof entry.key === "string"
+      );
+      if (parameters.length > 0) {
+        const dl = doc.createElement("dl");
+        dl.setAttribute("data-slot", "approval-parameters");
+        for (const param of parameters) {
+          const dt = doc.createElement("dt");
+          dt.className = "tone-label";
+          dt.textContent = asString(param.key);
+          const dd = doc.createElement("dd");
+          dd.className = "tone-text";
+          dd.textContent = asString(param.value);
+          dl.appendChild(dt);
+          dl.appendChild(dd);
+        }
+        body.appendChild(dl);
+      }
+
       const footer = doc.createElement("div");
       footer.className = "tone-card-footer";
       const rejectBtn = doc.createElement("button");
@@ -2113,7 +2175,7 @@ function renderSemanticExtendedComponent(
       const approveBtn = doc.createElement("button");
       approveBtn.type = "button";
       approveBtn.className = "tone-btn";
-      approveBtn.setAttribute("data-variant", p.risk === "destructive" ? "destructive" : "primary");
+      approveBtn.setAttribute("data-variant", isHighRisk ? "destructive" : "primary");
       approveBtn.textContent = asString(p.approveLabel, "Approve");
       approveBtn.addEventListener("click", () => void node.emit("approve"));
       footer.appendChild(rejectBtn);
@@ -2151,16 +2213,14 @@ function renderSemanticExtendedComponent(
     case "RadialGauge": {
       el.className = "tone-card tone-card-subtle";
       el.setAttribute("data-tone-chart", node.type);
-      const title = asString(p.title ?? p.label);
+      const title = asString(p.title ?? p.label ?? p.ariaLabel);
       if (title) {
         const h = doc.createElement("div");
         h.className = "tone-label";
         h.textContent = title;
         el.appendChild(h);
       }
-      const data = asArray<Record<string, unknown> | number>(
-        p.data ?? p.items ?? p.segments ?? p.values
-      );
+
       const svg = createSvgElement(doc, "svg", {
         viewBox: "0 0 240 80",
         width: "100%",
@@ -2168,14 +2228,71 @@ function renderSemanticExtendedComponent(
         role: "img",
         "aria-label": title || node.type,
       });
-      const nums = data.map((d) =>
-        typeof d === "number" ? d : asNumber(d.value ?? d.y ?? d.count, 0)
-      );
-      const maxVal = Math.max(1, ...nums);
+
+      if (node.type === "RadialGauge" && typeof p.value === "number" && Number.isFinite(p.value)) {
+        const min = asNumber(p.min, 0);
+        const max = asNumber(p.max, 100);
+        const ratio = Math.max(0, Math.min(1, (p.value - min) / Math.max(1e-6, max - min)));
+        svg.appendChild(
+          createSvgElement(doc, "rect", {
+            x: 10,
+            y: 32,
+            width: 220,
+            height: 16,
+            rx: 8,
+            fill: "var(--tone-bg-subtle, rgba(0,0,0,0.08))",
+          })
+        );
+        svg.appendChild(
+          createSvgElement(doc, "rect", {
+            x: 10,
+            y: 32,
+            width: Math.max(4, ratio * 220),
+            height: 16,
+            rx: 8,
+            fill: "var(--tone-accent, currentColor)",
+          })
+        );
+        el.appendChild(svg);
+        return;
+      }
+
+      let nums: number[] = [];
+      const series = asArray(p.series);
+      const barSeries = asArray(p.barSeries);
+      const lineSeries = asArray(p.lineSeries);
+      const primarySeries = series[0] ?? barSeries[0] ?? lineSeries[0];
+      if (isPlainObject(primarySeries) && Array.isArray(primarySeries.data)) {
+        nums = (primarySeries.data as unknown[]).map((d) =>
+          typeof d === "number"
+            ? Number.isFinite(d)
+              ? d
+              : 0
+            : isPlainObject(d)
+              ? asNumber(d.value ?? d.y ?? d.count, 0)
+              : 0
+        );
+      } else {
+        const data = asArray<Record<string, unknown> | number>(
+          p.stages ?? p.cells ?? p.segments ?? p.data ?? p.items ?? p.values
+        );
+        nums = data.map((d) =>
+          typeof d === "number"
+            ? Number.isFinite(d)
+              ? d
+              : 0
+            : asNumber(d.value ?? d.y ?? d.count, 0)
+        );
+      }
+      if (nums.length === 0 && typeof p.value === "number" && Number.isFinite(p.value)) {
+        nums = [p.value];
+      }
+
+      const maxVal = Math.max(1, ...nums.map((v) => Math.abs(v)));
       if (nums.length > 0) {
         const step = 220 / nums.length;
         nums.forEach((v, i) => {
-          const h = Math.max(2, (v / maxVal) * 64);
+          const h = Math.max(2, (Math.max(0, v) / maxVal) * 64);
           svg.appendChild(
             createSvgElement(doc, "rect", {
               x: 10 + i * step,

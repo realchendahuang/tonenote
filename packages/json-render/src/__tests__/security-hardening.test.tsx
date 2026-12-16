@@ -6,11 +6,27 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createToneAgent } from "../../../sdk/src/agent.ts";
 import { createToneA2UIAdapter } from "../a2ui/index.ts";
+import { applyAgUiStateDelta, createToneAgUiAdapter } from "../ag-ui/index.ts";
 import { toneCatalog } from "../catalog.ts";
 import { compileToEmailHtml, decodeTelegramCallbackData } from "../channels/index.ts";
 import { deserializeToneMessageState, serializeToneMessageState } from "../chat.tsx";
-import { createToneRendererRuntime, setByPointer, type ToneSpec } from "../core/index.ts";
-import { fromOpenUIParseResultWithReport } from "../openui/index.ts";
+import {
+  applySpecPatch,
+  createToneRendererRuntime,
+  createToneRepairStream,
+  createToneStreamParser,
+  deepEqual,
+  findForbiddenPropViolation,
+  isSafeCatalogUrl,
+  parseJsonPointer,
+  setByPointer,
+  type ToneSpec,
+} from "../core/index.ts";
+import {
+  fromOpenUIParseResultWithReport,
+  sanitizeOpenUIAction,
+  sanitizeOpenUIRenderProps,
+} from "../openui/index.ts";
 import { toneRegistry } from "../registry.tsx";
 import { ToneSpecRenderer } from "../renderer.tsx";
 import { attachToneSpecToAgent } from "../webmcp.ts";
@@ -361,5 +377,436 @@ describe("@tone-ui/json-render security hardening & regression suite", () => {
     expect(res.payload.html).not.toContain("font-size:11px");
     expect(res.payload.html).not.toContain("text-transform:uppercase");
     expect(res.payload.html).not.toContain("font-weight:700");
+  });
+
+  it("7. blocks lowercase HTML event handlers (XSS), /\\evil.com redirects, and Markdown image link injection", () => {
+    expect(findForbiddenPropViolation({ onclick: "alert(1)" })).toContain("Inline event prop");
+    expect(findForbiddenPropViolation({ onanimationstart: "alert(1)" })).toContain(
+      "Inline event prop"
+    );
+    expect(findForbiddenPropViolation({ ONERROR: "alert(1)" })).toContain("Inline event prop");
+    expect(isSafeCatalogUrl("/\\evil.com")).toBe(false);
+    expect(isSafeCatalogUrl("//evil.com")).toBe(false);
+    expect(isSafeCatalogUrl("/safe/path")).toBe(true);
+
+    const blocks: string[] = [];
+    const safeVueProps = sanitizeOpenUIRenderProps(
+      { label: "Click", onclick: "alert(1)", onmouseover: "alert(2)" },
+      "Button",
+      (ev) => blocks.push(`${ev.reason}:${ev.path}`)
+    );
+    expect(safeVueProps).toEqual({ label: "Click" });
+    expect(blocks.some((b) => b.includes("onclick"))).toBe(true);
+
+    // ActionPlan sibling fields are recursively sanitized
+    const safeAction = sanitizeOpenUIAction(
+      {
+        steps: [{ type: "continue_conversation", message: "ok" }],
+        onclick: "alert(1)",
+        nested: { href: "javascript:alert(1)" },
+      },
+      "Button"
+    ) as Record<string, unknown>;
+    expect(safeAction.onclick).toBeUndefined();
+    expect((safeAction.nested as Record<string, unknown>)?.href).toBeUndefined();
+
+    // OpenUI Image blocks Markdown link breakout URLs
+    const imgReport = fromOpenUIParseResultWithReport({
+      type: "element",
+      typeName: "Image",
+      props: {
+        alt: "Photo",
+        src: "https://a.com/x.png) [Click](javascript:alert(1)",
+      },
+      partial: false,
+    });
+    const imgEl = Object.values(imgReport.spec.elements)[0]!;
+    expect(imgEl.type).toBe("Text");
+    expect(imgReport.securityBlocks.some((b) => b.reason === "UNSAFE_URL")).toBe(true);
+
+    // A2UI blocks lowercase event handler props too
+    const a2ui = createToneA2UIAdapter();
+    const a2uiRes = a2ui.processMessage({
+      surfaceUpdate: {
+        surfaceId: "s-xss",
+        components: [{ id: "b1", component: "Button", label: "Hi", onclick: "alert(1)" }],
+      },
+    });
+    expect(a2uiRes.diagnostics.some((d) => d.code === "FORBIDDEN_PROP")).toBe(true);
+  });
+
+  it("8. blocks JSON Pointer depth/sparse-array OOM bombs, cyclic deepEqual/OpenUI, and corrupt root patches", () => {
+    const deepPtr = `/${Array.from({ length: 40 }, () => "a").join("/")}`;
+    expect(() => parseJsonPointer(deepPtr)).toThrow(/maximum depth/i);
+    expect(() => setByPointer({ items: [] }, "/items/100000000", "boom")).toThrow(/array index/i);
+    expect(() => setByPointer({ items: ["a"] }, "/items/1e4", "boom")).toThrow(/array index/i);
+
+    const cycA: Record<string, unknown> = {};
+    cycA.self = cycA;
+    const cycB: Record<string, unknown> = {};
+    cycB.self = cycB;
+    expect(deepEqual(cycA, cycB)).toBe(true);
+
+    // applySpecPatch refuses to corrupt top-level root/elements invariants
+    const baseSpec: ToneSpec = {
+      root: "r",
+      elements: { r: { type: "Text", props: { content: "ok" } } },
+    };
+    expect(() => applySpecPatch(baseSpec, { op: "replace", path: "", value: { foo: 1 } })).toThrow(
+      /root/i
+    );
+    expect(() => applySpecPatch(baseSpec, { op: "remove", path: "/elements" })).toThrow(
+      /elements/i
+    );
+
+    // Cyclic FormControl and Accordion content terminate safely without stack overflow
+    const cyclicForm: Record<string, unknown> = {
+      type: "element",
+      typeName: "FormControl",
+      props: { label: "Loop" },
+      partial: false,
+    };
+    (cyclicForm.props as Record<string, unknown>).input = cyclicForm;
+    const formReport = fromOpenUIParseResultWithReport(cyclicForm as never);
+    expect(formReport.securityBlocks.some((b) => b.reason === "CYCLE_DETECTED")).toBe(true);
+
+    const cyclicAccItem: Record<string, unknown> = {
+      type: "element",
+      typeName: "TextContent",
+      props: { text: "Hi", children: [] },
+      partial: false,
+    };
+    ((cyclicAccItem.props as Record<string, unknown>).children as unknown[]).push(cyclicAccItem);
+    const accReport = fromOpenUIParseResultWithReport({
+      type: "element",
+      typeName: "Accordion",
+      props: { items: [{ id: "a1", title: "T", content: [cyclicAccItem] }] },
+      partial: false,
+    });
+    expect(accReport.nodeCount).toBeGreaterThan(0);
+  });
+
+  it("9. handles malformed LLM specs, prototype-name components, and deep persisted chat state without uncaught crashes", () => {
+    const badSpec = {
+      root: "r",
+      elements: {
+        r: {
+          type: "Stack",
+          props: {},
+          visible: { $state: "invalid-no-slash" },
+          children: ["null-el", "bad-children"],
+        },
+        "null-el": null,
+        "bad-children": { type: "Stack", props: {}, children: 123 },
+      },
+    } as unknown as ToneSpec;
+
+    const validated = toneCatalog.validateSpec(badSpec);
+    expect(validated.ok).toBe(false);
+
+    const rt = createToneRendererRuntime({ spec: badSpec, catalog: toneCatalog });
+    const snap = rt.getSnapshot();
+    expect(snap.violations.length).toBeGreaterThan(0);
+    rt.dispose();
+
+    // OpenUI & A2UI prototype-named component types (toString/constructor) never crash
+    const protoOpenUi = fromOpenUIParseResultWithReport({
+      type: "element",
+      typeName: "toString",
+      props: {},
+      partial: false,
+    });
+    expect(protoOpenUi.mappedComponents["toString"]).toBe(1);
+
+    const a2ui = createToneA2UIAdapter();
+    expect(() =>
+      a2ui.processMessage({
+        surfaceUpdate: {
+          surfaceId: "s-proto",
+          components: [{ id: "p1", component: "toString", value: { path: "/x" } }],
+        },
+      })
+    ).not.toThrow();
+
+    // Deeply nested persisted message state returns null instead of throwing
+    let deepObj: Record<string, unknown> = { leaf: 1 };
+    for (let i = 0; i < 40; i += 1) deepObj = { nested: deepObj };
+    const serialized = JSON.stringify({
+      version: 1,
+      messageId: "m1",
+      statesBySegment: { s1: deepObj },
+      updatedAt: 1,
+    });
+    expect(deserializeToneMessageState(serialized)).toBeNull();
+  });
+
+  it("10. survives React 19 <StrictMode> remount without freezing and executes resetState/resetForm via Core Runtime", async () => {
+    const spec: ToneSpec = {
+      root: "card",
+      state: { count: 0 },
+      elements: {
+        card: { type: "Stack", props: {}, children: ["label", "inc", "reset"] },
+        label: { type: "Text", props: { content: { $template: "Count=${/count}" } } },
+        inc: {
+          type: "Button",
+          props: { label: "Inc" },
+          on: { press: { action: "setState", params: { statePath: "/count", value: 5 } } },
+        },
+        reset: {
+          type: "Button",
+          props: { label: "Reset" },
+          on: { press: { action: "resetState", params: {} } },
+        },
+      },
+    };
+
+    act(() => {
+      root.render(
+        <React.StrictMode>
+          <ToneSpecRenderer spec={spec} registry={toneRegistry} />
+        </React.StrictMode>
+      );
+    });
+
+    expect(container.textContent).toContain("Count=0");
+
+    const incBtn =
+      container.querySelector<HTMLButtonElement>('[data-spec-key="inc"] button') ??
+      container.querySelector<HTMLButtonElement>('[data-spec-key="inc"]');
+    act(() => {
+      incBtn?.click();
+    });
+    expect(container.textContent).toContain("Count=5");
+
+    const resetBtn =
+      container.querySelector<HTMLButtonElement>('[data-spec-key="reset"] button') ??
+      container.querySelector<HTMLButtonElement>('[data-spec-key="reset"]');
+    act(() => {
+      resetBtn?.click();
+    });
+    expect(container.textContent).toContain("Count=0");
+  });
+
+  it("11. preserves host runtime onApprovalRequired across WebMCP attachment & destroy()", async () => {
+    const hostGate = vi.fn(async () => ({ approved: true, reason: "Host gate approved" }));
+    const deleteHandler = vi.fn();
+
+    const runtime = createToneRendererRuntime({
+      spec: {
+        root: "b1",
+        elements: {
+          b1: {
+            type: "Button",
+            props: { label: "Delete", variant: "destructive" },
+            on: {
+              press: {
+                action: "deleteResource",
+                params: { resourceType: "item", resourceId: "x-1" },
+              },
+            },
+          },
+        },
+      },
+      catalog: toneCatalog,
+      actionHandlers: { deleteResource: deleteHandler },
+      onApprovalRequired: hostGate,
+    });
+
+    const agent = createToneAgent({ requireApprovalForRisks: ["destructive"] });
+    const attachment = attachToneSpecToAgent(runtime, agent, {
+      ref: "host-preserve",
+      catalog: toneCatalog,
+    });
+
+    const req = agent.act({
+      source: "agent",
+      steps: [
+        {
+          ref: "host-preserve",
+          action: "deleteResource",
+          args: { resourceType: "item", resourceId: "x-1" },
+        },
+      ],
+    });
+    const approved = agent.approve(req.results[0]!.approval!.approvalId);
+    await (approved.output as { promise: Promise<void> }).promise;
+    expect(deleteHandler).toHaveBeenCalledTimes(1);
+
+    // Host gate MUST still be intact on runtime (never wiped to undefined!)
+    expect(runtime.getApprovalHandler()).toBe(hostGate);
+    attachment.detach();
+    expect(runtime.getApprovalHandler()).toBe(hostGate);
+
+    await runtime.dispatchAction({
+      action: "deleteResource",
+      params: { resourceType: "item", resourceId: "x-2" },
+    });
+    expect(hostGate).toHaveBeenCalledTimes(1);
+    expect(deleteHandler).toHaveBeenCalledTimes(2);
+    runtime.dispose();
+  });
+
+  it("12. enforces AG-UI RFC 6902 move/test atomicity, non-dirty remove sync, stream-parser buffer limit, and multi-block repair", async () => {
+    // Move with failing target must NOT delete source
+    const failedMove = applyAgUiStateDelta({ src: 42, arr: [1] }, [
+      { op: "move", from: "/src", path: "/arr/999" },
+    ]);
+    expect(failedMove.errors.length).toBeGreaterThan(0);
+    expect(failedMove.state.src).toBe(42);
+
+    // Failed test op aborts entire batch atomically (RFC 6902 §4.6)
+    const failedTest = applyAgUiStateDelta({ a: 1, b: 2 }, [
+      { op: "replace", path: "/a", value: 99 },
+      { op: "test", path: "/b", value: 999 },
+      { op: "replace", path: "/b", value: 100 },
+    ]);
+    expect(failedTest.errors.length).toBeGreaterThan(0);
+    expect(failedTest.state).toEqual({ a: 1, b: 2 });
+
+    // AG-UI remove genuinely deletes key in runtime without marking user-dirty
+    const rt = createToneRendererRuntime({
+      spec: { root: "", elements: {} },
+      catalog: toneCatalog,
+    });
+    const agui = createToneAgUiAdapter({ runtime: rt });
+    agui.pushEvent({ type: "STATE_SNAPSHOT", snapshot: { a: 1, b: 2 } });
+    agui.pushEvent({ type: "STATE_DELTA", delta: [{ op: "remove", path: "/a" }] });
+    expect(Object.hasOwn(rt.getState() as Record<string, unknown>, "a")).toBe(false);
+    expect(rt.getDirtyPaths().size).toBe(0);
+    rt.dispose();
+
+    // Stream parser maxBufferBytes drops oversized lines safely & applyPatch stays synced
+    const parser = createToneStreamParser({ maxBufferBytes: 128 });
+    parser.push("x".repeat(256) + "\n");
+    const snapBuf = parser.end();
+    expect(snapBuf.diagnostics.some((d) => d.message.includes("maxBufferBytes"))).toBe(true);
+
+    const patchParser = createToneStreamParser();
+    patchParser.applyPatch({ op: "replace", path: "/root", value: "manual" });
+    patchParser.push(
+      '{"op":"add","path":"/elements/manual","value":{"type":"Text","props":{"content":"kept"}}}\n'
+    );
+    expect(patchParser.end().spec.root).toBe("manual");
+
+    // Multi-spec stream-repair flushes first block and repairs second block cleanly
+    const repairStream = createToneRepairStream({
+      catalog: toneCatalog,
+      onRepair: async () => [
+        {
+          op: "add",
+          path: "/elements/child2",
+          value: { type: "Text", props: { content: "Fixed" } },
+        },
+      ],
+    });
+    const writer = repairStream.writable.getWriter();
+    const reader = repairStream.readable.getReader();
+    const readAll = (async () => {
+      let out = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        out += value;
+      }
+      return out;
+    })();
+    await writer.write(
+      [
+        "```tone-ui",
+        '{"op":"replace","path":"/root","value":"r1"}',
+        '{"op":"add","path":"/elements/r1","value":{"type":"Text","props":{"content":"Block1"}}}',
+        "```",
+        "Middle markdown",
+        "```tone-ui",
+        '{"op":"replace","path":"/root","value":"r2"}',
+        '{"op":"add","path":"/elements/r2","value":{"type":"Stack","props":{},"children":["child2"]}}',
+        "```",
+        "",
+      ].join("\n")
+    );
+    await writer.close();
+    const repairedText = await readAll;
+    const secondFenceIdx = repairedText.indexOf("Middle markdown");
+    const repairPatchIdx = repairedText.indexOf("child2");
+    expect(secondFenceIdx).toBeGreaterThan(-1);
+    expect(repairedText.lastIndexOf('"Fixed"')).toBeGreaterThan(secondFenceIdx);
+    expect(repairPatchIdx).toBeGreaterThan(secondFenceIdx);
+  });
+
+  it("13. rebinds $bindState and $template cleanly after React 19 StrictMode remount and no-ops disposed runtimes", async () => {
+    const runtimes: Array<ReturnType<typeof createToneRendererRuntime>> = [];
+    const notify = vi.fn();
+    const spec: ToneSpec = {
+      root: "root-stack",
+      state: { release: { version: "v1.0-rc1" } },
+      elements: {
+        "root-stack": {
+          type: "Stack",
+          props: { gap: "sm" },
+          children: ["version-input", "version-preview"],
+        },
+        "version-input": {
+          type: "Input",
+          props: {
+            label: "Release Version",
+            value: { $bindState: "/release/version" },
+          },
+          watch: {
+            "/release/version": {
+              action: "notify",
+              params: { title: { $template: "Changed: ${/release/version}" } },
+            },
+          },
+        },
+        "version-preview": {
+          type: "Text",
+          props: { content: { $template: "Release: ${/release/version}" } },
+        },
+      },
+    };
+
+    await act(async () => {
+      root.render(
+        <React.StrictMode>
+          <ToneSpecRenderer
+            spec={spec}
+            registry={toneRegistry}
+            actionHandlers={{ notify }}
+            onRuntimeReady={(rt) => runtimes.push(rt)}
+          />
+        </React.StrictMode>
+      );
+    });
+
+    expect(container.textContent).toContain("Release: v1.0-rc1");
+    expect(runtimes.length).toBeGreaterThanOrEqual(2);
+    const disposedRuntime = runtimes[0]!;
+    const liveRuntime = runtimes.at(-1)!;
+    expect(disposedRuntime.isDisposed()).toBe(true);
+    expect(liveRuntime.isDisposed()).toBe(false);
+
+    const inputEl = container.querySelector("input") as HTMLInputElement;
+    expect(inputEl).toBeTruthy();
+
+    const valueDesc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+    await act(async () => {
+      valueDesc?.set?.call(inputEl, "v2.0-ga");
+      inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+      inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    expect(liveRuntime.getState("/release/version")).toBe("v2.0-ga");
+    expect(container.textContent).toContain("Release: v2.0-ga");
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Changed: v2.0-ga" }),
+      expect.anything()
+    );
+
+    // Disposed runtime mutators & actions must strictly no-op
+    disposedRuntime.setState("/release/version", "ghost-v0");
+    await disposedRuntime.dispatchAction({ action: "notify", params: { title: "ghost" } });
+    expect(disposedRuntime.getState("/release/version")).toBe("v1.0-rc1");
+    expect(notify).toHaveBeenCalledTimes(1);
   });
 });

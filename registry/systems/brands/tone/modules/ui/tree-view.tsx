@@ -303,7 +303,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
               if (e.target === e.currentTarget) setFocusedId(node.id);
             }}
             onKeyDown={(e) => handleTreeKeyDown(e, node, parentId)}
-            className="outline-none"
+            className="tone-focus rounded-[var(--tone-radius-md)] outline-none"
           >
             <div
               onMouseEnter={() => {
@@ -496,7 +496,7 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                   width: "100%",
                   transform: `translateY(${vRow.start}px)`,
                 }}
-                className="outline-none"
+                className="tone-focus rounded-[var(--tone-radius-md)] outline-none"
               >
                 <div
                   onClick={() => {

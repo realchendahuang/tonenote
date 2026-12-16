@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -1243,30 +1244,34 @@ describe("@tonenote/cli", () => {
         });
       };
 
+      const skillMdBody = `---\nname: tone-ui\n---\n# Live Skill ${remoteHash}\n`;
+      const scriptBody = `#!/usr/bin/env node\nconsole.log("${remoteHash}");\n`;
+
       if (url.endsWith("/.well-known/skills/index.json")) {
         return respond(
           "index",
           JSON.stringify({
-            version: "1.0.0",
+            version: "1.2.0",
             contentHash: remoteHash,
-            skills: [{ name: "tone-ui", files: ["SKILL.md", "scripts/tone.mjs"] }],
+            skills: [
+              {
+                name: "tone-ui",
+                files: ["SKILL.md", "scripts/tone.mjs"],
+                checksums: {
+                  "SKILL.md": createHash("sha256").update(skillMdBody, "utf8").digest("hex"),
+                  "scripts/tone.mjs": createHash("sha256").update(scriptBody, "utf8").digest("hex"),
+                },
+              },
+            ],
           }),
           "application/json"
         );
       }
       if (url.endsWith("/.well-known/skills/tone-ui/SKILL.md")) {
-        return respond(
-          "bskill",
-          `---\nname: tone-ui\n---\n# Live Skill ${remoteHash}\n`,
-          "text/markdown"
-        );
+        return respond("bskill", skillMdBody, "text/markdown");
       }
       if (url.endsWith("/.well-known/skills/tone-ui/scripts/tone.mjs")) {
-        return respond(
-          "bscript",
-          `#!/usr/bin/env node\nconsole.log("${remoteHash}");\n`,
-          "text/javascript"
-        );
+        return respond("bscript", scriptBody, "text/javascript");
       }
       if (url.includes("/packs/tone/SKILL.md")) {
         return respond("pskill", `# Tone Constitution ${remoteHash}\n`, "text/markdown");
@@ -1512,5 +1517,103 @@ describe("@tonenote/cli", () => {
     expect(vanillaPayload.cssUrl).toContain("/packs/tone/tone.css");
     expect(vanillaPayload.vanillaRuntimeUrl).toContain("/packs/tone/tone-vanilla.js");
     expect(vanillaPayload.contractsUrl).toContain("/r/tone/contracts.json");
+  });
+
+  it("enforces HTTPS, SHA-256 verification on skill scripts/tone.mjs, trusted lockfile origins, dynamic format errors, and GenUI pointer/URL hardening", async () => {
+    const cwd = await makeTempDir();
+    const homeDir = await makeTempDir();
+    const cacheDir = path.join(homeDir, ".cache", "tone-ui");
+    const { mockFetch } = createMockFetch();
+
+    // 1. Plaintext non-loopback HTTP origin is rejected by default
+    const insecureRes = await execCli(["list", "--origin", "http://evil.example.com"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(insecureRes.code).not.toBe(0);
+    expect(insecureRes.stderr).toContain("Refusing insecure plain HTTP origin");
+
+    // 2. Dynamic validateFormat error includes css & vanilla
+    const badFmt = await execCli(["pull", "tone", "--format", "bogus"], {
+      fetch: mockFetch,
+      cwd,
+    });
+    expect(badFmt.code).not.toBe(0);
+    expect(badFmt.stderr).toContain("css");
+    expect(badFmt.stderr).toContain("vanilla");
+
+    // 3. skill install rejects tampered scripts/tone.mjs SHA-256 WITHOUT writing executable
+    const tamperedFetch: typeof globalThis.fetch = async (input) => {
+      const url =
+        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.endsWith("/.well-known/skills/index.json")) {
+        return new Response(
+          JSON.stringify({
+            version: "1.2.0",
+            contentHash: "h1",
+            skills: [
+              {
+                name: "tone-ui",
+                files: ["SKILL.md", "scripts/tone.mjs"],
+                checksums: {
+                  "SKILL.md": createHash("sha256").update("# ok", "utf8").digest("hex"),
+                  "scripts/tone.mjs": "0".repeat(64),
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      if (url.endsWith("/.well-known/skills/tone-ui/SKILL.md")) return new Response("# ok");
+      if (url.endsWith("/.well-known/skills/tone-ui/scripts/tone.mjs")) {
+        return new Response("console.log('tampered');");
+      }
+      if (url.includes("/packs/tone/SKILL.md")) return new Response("# pack");
+      if (url.endsWith("/r/tone/llms.txt")) return new Response("# llms");
+      if (url.endsWith("/r/tone/manifest.json")) return new Response('{"contentHash":"h1"}');
+      return new Response("Not Found", { status: 404 });
+    };
+    const tamperedRes = await execCli(["skill", "install", "--global"], {
+      fetch: tamperedFetch,
+      cwd,
+      homeDir,
+      cacheDir,
+    });
+    expect(tamperedRes.code).not.toBe(0);
+    expect(tamperedRes.stderr).toContain("SHA-256 integrity mismatch");
+    expect(
+      existsSync(path.join(homeDir, ".agents", "skills", "tone-ui", "scripts", "tone.mjs"))
+    ).toBe(false);
+
+    // 4. `update` refuses untrusted third-party lockfile origin unless --trust-lock-origin is passed
+    const packDir = path.join(cwd, ".tonenote", "tone");
+    await mkdir(packDir, { recursive: true });
+    await writeFile(
+      path.join(packDir, ".tonenote-lock.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        slug: "tone",
+        origin: "https://untrusted-attacker.example",
+        format: "core",
+        cjk: false,
+      }),
+      "utf8"
+    );
+    const untrustedUpdate = await execCli(["update"], { fetch: mockFetch, cwd });
+    expect(untrustedUpdate.code).not.toBe(0);
+    expect(untrustedUpdate.stderr).toContain("Refusing untrusted lockfile origin");
+
+    // 5. GenUI URL / lowercase event / JSON Pointer depth hardening
+    const { isSafeGenUiUrl, validateGenUiInput } = await import("../cli.mjs");
+    expect(isSafeGenUiUrl("/\\evil.com")).toBe(false);
+    const deepPatch = JSON.stringify({
+      op: "add",
+      path: `/${Array.from({ length: 40 }, () => "a").join("/")}`,
+      value: 1,
+    });
+    const deepReport = validateGenUiInput(deepPatch);
+    expect(deepReport.ok).toBe(false);
+    expect(deepReport.errors.some((e) => e.message.includes("maximum depth"))).toBe(true);
   });
 });

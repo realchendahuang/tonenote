@@ -71,6 +71,7 @@ export {
   FORBIDDEN_OBJECT_KEYS,
   FORBIDDEN_PROP_KEYS,
   mapToneActionRiskToPrimitiveRisk,
+  MAX_ARRAY_INDEX,
   MAX_RENDER_NODES,
   MAX_SPEC_DEPTH,
   MAX_WATCH_CASCADE_DEPTH,
@@ -131,9 +132,11 @@ export {
 } from "./types.ts";
 export {
   findForbiddenPropViolation,
+  isInlineEventHandlerProp,
   isSafeCatalogUrl,
   isValidEmailAddress,
   validateFieldValidationRule,
   validateFieldValue,
   validateForm,
+  validateToneSpecDocument,
 } from "./validation.ts";

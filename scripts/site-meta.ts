@@ -10,16 +10,27 @@ import {
   findComponentIndexEntry,
 } from "../apps/web/src/components/docs/catalog-index.ts";
 import {
+  ACTIVE_LOCALE_PREFIX_REGEX,
+  ACTIVE_SITE_LOCALES,
   blendHexColors,
   computeWcagContrast,
+  DEFAULT_SITE_LOCALE,
   getThemeCluster,
+  getToneLocaleMeta,
+  isActiveSiteLocale,
   normalizeHexOrNull,
   pickReadableForeground,
+  stripToneLocalePrefix,
   THEME_CLUSTER_IDS,
   TONE_AUDIT_RULES_CATALOG,
+  TONE_MOTION_AUDIT_RULES_CATALOG,
+  TONE_TOTAL_AUDIT_RULE_COUNT,
   TONE_UI_DISPLAY_VERSION,
+  TONE_VISUAL_AUDIT_RULES_CATALOG,
+  type Locale,
   type SystemManifestIndexEntry,
   type ThemeClusterId,
+  type ToneLocaleDirection,
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
 
@@ -220,9 +231,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "动态效果",
     enTitle: "Motion",
     zhDescription:
-      "7 档动效时长（常规 ≤250ms、退场快于进场）、4 组阻尼弹簧参数，以及高频列表操作不做多余动画。",
+      "单源物理弹簧与加速退场曲线（常规 ≤250ms）、零依赖 WAAPI motion-kit、首帧反应力与 12 条运行时动效安检。",
     enDescription:
-      "Speed-first 7-step duration scale (<=250ms, faster exits than enters), 4 damped springs, and explicit zero-transition rules for high-frequency navigation.",
+      "Single-source spring physics & accelerating exits (<=250ms), zero-dependency WAAPI motion-kit, first-frame responsiveness, and 12 runtime motion accident checks.",
   },
   {
     slug: "transitions",
@@ -335,9 +346,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "生成式 AI 体验",
     enTitle: "Generative AI",
     zhDescription:
-      "独立 --tone-ai 紫色标识、流式输出不抢用户滚动、可折叠思考过程、工具调用卡片与高风险改动人工确认。",
+      "独立 --tone-ai 紫靛语义、流式思考与工具调用卡片、高风险 Diff 人工确认，以及 GenUI 2.0 受约束界面规范（58 组件目录、dirtyPaths、W3C WebMCP、OpenUI/AG-UI/A2UI 与 8 路 IM/Email 渠道）。",
     enDescription:
-      "Dedicated --tone-ai semantic palette, non-hijacking streaming output, collapsible reasoning, inspectable tool calls, and human-in-the-loop Diff approval.",
+      "Dedicated --tone-ai semantic palette, non-hijacking streaming reasoning and tool calls, HITL Diff approvals, and Constrained GenUI 2.0 architecture (58-component allowlist, dirtyPaths, W3C WebMCP, OpenUI/AG-UI/A2UI & 8 IM/Email channels).",
   },
   // Group 5 · Inclusivity, Privacy & Platforms (6)
   {
@@ -381,9 +392,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "多端适配",
     enTitle: "Platforms & Delivery",
     zhDescription:
-      "一份源配置同步输出 Web Tailwind/shadcn、iOS 26 SwiftUI、Android Compose、微信小程序 WXSS、W3C DTCG、Figma Variables 与纯静态 Live-Sync Skill。",
+      "一份源配置同步输出 Web Tailwind/shadcn、58 组件原生 GenUI 包（iOS SwiftUI / Android Compose / 微信小程序）、W3C DTCG、Figma Variables、OpenUI/A2UI 1.0 目录与 8 路 IM/Email 卡片编译。",
     enDescription:
-      "Single-source static delivery across Web Tailwind/shadcn, iOS 26 SwiftUI, Android Jetpack Compose, WeChat Mini Program WXSS, W3C DTCG, Figma Variables, and Live-Sync Agent Skill.",
+      "Single-source static delivery across Web Tailwind/shadcn, 58-component native GenUI packages (SwiftUI, Jetpack Compose, WeChat Mini Program), W3C DTCG, Figma Variables, OpenUI/A2UI 1.0 catalogs, and 8 IM/Email channel compilers.",
   },
   {
     slug: "component-architecture",
@@ -400,16 +411,25 @@ export const SYSTEM_TOPIC_SEO_MAP = new Map<string, SystemTopicSeoEntry>(
   SYSTEM_TOPIC_SEO.map((entry) => [entry.slug, entry])
 );
 
+export interface PageMetaAlternate {
+  readonly locale: Locale;
+  readonly hreflang: string;
+  readonly href: string;
+}
+
 export interface PageMeta {
   status: 200 | 404;
   robots: string;
   htmlLang: string;
+  dir: ToneLocaleDirection;
   ogLocale: string;
   title: string;
   description: string;
   canonicalUrl: string;
   zhAlternateUrl: string;
   enAlternateUrl: string;
+  defaultAlternateUrl: string;
+  alternates: readonly PageMetaAlternate[];
   ogImageUrl: string;
   markdownAlternateUrl: string;
 }
@@ -422,7 +442,7 @@ export interface StaticRouteEntry {
 
 export function listAllStaticRoutes(): StaticRouteEntry[] {
   const routes: StaticRouteEntry[] = [{ routePath: "/", outputRelPath: "index.html" }];
-  for (const locale of ["en", "zh"] as const) {
+  for (const locale of ACTIVE_SITE_LOCALES) {
     routes.push({ routePath: `/${locale}`, outputRelPath: `${locale}/index.html` });
     routes.push({
       routePath: `/${locale}/system`,
@@ -445,6 +465,15 @@ export function listAllStaticRoutes(): StaticRouteEntry[] {
       });
     }
     routes.push({ routePath: `/${locale}/ai`, outputRelPath: `${locale}/ai/index.html` });
+    routes.push({ routePath: `/${locale}/skill`, outputRelPath: `${locale}/skill/index.html` });
+    routes.push({
+      routePath: `/${locale}/showcase`,
+      outputRelPath: `${locale}/showcase/index.html`,
+    });
+    routes.push({
+      routePath: `/${locale}/comparisons`,
+      outputRelPath: `${locale}/comparisons/index.html`,
+    });
     routes.push({ routePath: `/${locale}/about`, outputRelPath: `${locale}/about/index.html` });
   }
   routes.push({ routePath: "/404", outputRelPath: "404.html", isNotFound: true });
@@ -469,37 +498,117 @@ function resolveMarkdownAlternateUrl(normalizedSection: string, origin: string):
   if (normalizedSection === "/components") {
     return `${origin}/r/tone/llms.txt`;
   }
+  if (normalizedSection === "/comparisons") {
+    return `${origin}/r/tone/comparisons.md`;
+  }
+  if (normalizedSection === "/skill") {
+    return `${origin}/skill/review.md`;
+  }
   return `${origin}/r/tone/start.md`;
+}
+
+function buildLocalizedAlternates(
+  origin: string,
+  sectionSuffix: string
+): {
+  alternates: readonly PageMetaAlternate[];
+  enAlternateUrl: string;
+  zhAlternateUrl: string;
+  defaultAlternateUrl: string;
+  canonicalFor: (locale: Locale) => string;
+} {
+  const alternates: PageMetaAlternate[] = ACTIVE_SITE_LOCALES.map((code) => {
+    const meta = getToneLocaleMeta(code);
+    return {
+      locale: code,
+      hreflang: meta.htmlLang,
+      href: `${origin}/${code}${sectionSuffix}`,
+    };
+  });
+  const enAlternateUrl = `${origin}/en${sectionSuffix}`;
+  const zhAlternateUrl = `${origin}/zh${sectionSuffix}`;
+  return {
+    alternates,
+    enAlternateUrl,
+    zhAlternateUrl,
+    defaultAlternateUrl: `${origin}/${DEFAULT_SITE_LOCALE}${sectionSuffix}`,
+    canonicalFor: (locale: Locale) => `${origin}/${locale}${sectionSuffix}`,
+  };
+}
+
+function pickSeoText(
+  locale: Locale,
+  texts: {
+    readonly en: string;
+    readonly zh: string;
+    readonly ja?: string;
+    readonly "zh-tw"?: string;
+    readonly ko?: string;
+    readonly fr?: string;
+    readonly de?: string;
+    readonly es?: string;
+    readonly pt?: string;
+    readonly ar?: string;
+  }
+): string {
+  return texts[locale] ?? texts.en;
 }
 
 export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_ORIGIN): PageMeta {
   const defaultOgImageUrl = `${origin}/og-image.png`;
   const queryLang = url.searchParams.get("lang");
-  const prefixMatch = url.pathname.match(/^\/(zh|en)(?=\/|$)/);
-  const locale: "zh" | "en" =
-    queryLang === "en" || queryLang === "zh" ? queryLang : prefixMatch?.[1] === "zh" ? "zh" : "en";
-  const htmlLang = locale === "en" ? "en" : "zh-CN";
-  const ogLocale = locale === "en" ? "en_US" : "zh_CN";
-  const strippedRaw = url.pathname.replace(/^\/(zh|en)(?=\/|$)/, "") || "/";
+  const prefixMatch = url.pathname.match(ACTIVE_LOCALE_PREFIX_REGEX);
+  const locale: Locale = isActiveSiteLocale(queryLang)
+    ? queryLang
+    : prefixMatch && isActiveSiteLocale(prefixMatch[1])
+      ? prefixMatch[1]
+      : DEFAULT_SITE_LOCALE;
+  const localeMeta = getToneLocaleMeta(locale);
+  const htmlLang = localeMeta.htmlLang;
+  const dir = localeMeta.dir;
+  const ogLocale = localeMeta.ogLocale;
+  const strippedRaw = stripToneLocalePrefix(url.pathname) || "/";
   const normalizedSection = strippedRaw.replace(/\/+$/, "") || "/";
   const markdownAlternateUrl = resolveMarkdownAlternateUrl(normalizedSection, origin);
 
   if (normalizedSection === "/system") {
-    const zhAlternateUrl = `${origin}/zh/system`;
-    const enAlternateUrl = `${origin}/en/system`;
+    const alt = buildLocalizedAlternates(origin, "/system");
+    const topicCount = SYSTEM_TOPIC_SEO.length;
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
+      dir,
       ogLocale,
-      title: locale === "en" ? "System — Tone UI" : "系统 ｜ Tone UI",
-      description:
-        locale === "en"
-          ? "Tone UI complete design system across 5 groups and 40 interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery."
-          : "Tone UI 设计系统（5 大分组、40 项交互规范）：入门与品牌、视觉基础、输入与交互、体验模式、无障碍隐私与多端。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
+      title: pickSeoText(locale, {
+        en: "System — Tone UI",
+        zh: "系统 ｜ Tone UI",
+        ja: "システム ｜ Tone UI",
+        "zh-tw": "系統 ｜ Tone UI",
+        ko: "시스템 — Tone UI",
+        fr: "Système — Tone UI",
+        de: "System — Tone UI",
+        es: "Sistema — Tone UI",
+        pt: "Sistema — Tone UI",
+        ar: "النظام — Tone UI",
+      }),
+      description: pickSeoText(locale, {
+        en: `Tone UI complete design system across 5 groups and ${topicCount} interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery.`,
+        zh: `Tone UI 设计系统（5 大分组、${topicCount} 项交互规范）：入门与品牌、视觉基础、输入与交互、体验模式、无障碍隐私与多端。`,
+        ja: `Tone UI デザインシステム（5 グループ・${topicCount} のインタラクティブ仕様）：ブランド、ビジュアル基盤、入力、体験パターン、アクセシビリティとマルチプラットフォーム配信。`,
+        "zh-tw": `Tone UI 設計系統（5 大分組、${topicCount} 項互動規範）：品牌、視覺基礎、輸入互動、體驗模式、無障礙與多端交付。`,
+        ko: `Tone UI 디자인 시스템 (5개 그룹, ${topicCount}개 인터랙티브 규격): 브랜드, 비주얼 기반, 입력, UX 패턴, 접근성 및 멀티 플랫폼.`,
+        fr: `Design system complet Tone UI en 5 groupes et ${topicCount} spécifications interactives : marque, fondations, saisie, patrons UX et accessibilité.`,
+        de: `Vollständiges Tone UI Designsystem in 5 Gruppen und ${topicCount} interaktiven Spezifikationen: Marke, Grundlagen, Eingaben, UX-Muster und Barrierefreiheit.`,
+        es: `Sistema de diseño Tone UI en 5 grupos y ${topicCount} especificaciones interactivas: marca, fundamentos visuales, entradas, patrones UX y accesibilidad.`,
+        pt: `Design system completo Tone UI em 5 grupos e ${topicCount} especificações interativas: marca, fundamentos visuais, entradas, padrões UX e acessibilidade.`,
+        ar: `نظام تصميم Tone UI المتكامل عبر 5 مجموعات و${topicCount} مواصفة تفاعلية: الهوية، الأسس البصرية، الإدخال، أنماط التجربة، وإمكانية الوصول.`,
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
     };
@@ -510,21 +619,24 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
     const topicSlug = systemTopicMatch[1]!.toLowerCase();
     const topic = SYSTEM_TOPIC_SEO_MAP.get(topicSlug);
     if (topic) {
-      const zhAlternateUrl = `${origin}/zh/system/${topic.slug}`;
-      const enAlternateUrl = `${origin}/en/system/${topic.slug}`;
+      const alt = buildLocalizedAlternates(origin, `/system/${topic.slug}`);
       return {
         status: 200,
         robots: "index,follow",
         htmlLang,
+        dir,
         ogLocale,
-        title:
-          locale === "en"
-            ? `${topic.enTitle} — System | Tone UI`
-            : `${topic.zhTitle} — 系统 ｜ Tone UI`,
-        description: locale === "en" ? topic.enDescription : topic.zhDescription,
-        canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-        zhAlternateUrl,
-        enAlternateUrl,
+        title: pickSeoText(locale, {
+          en: `${topic.enTitle} — System | Tone UI`,
+          zh: `${topic.zhTitle} — 系统 ｜ Tone UI`,
+          ja: `${topic.enTitle} — システム ｜ Tone UI`,
+        }),
+        description: locale === "zh" ? topic.zhDescription : topic.enDescription,
+        canonicalUrl: alt.canonicalFor(locale),
+        zhAlternateUrl: alt.zhAlternateUrl,
+        enAlternateUrl: alt.enAlternateUrl,
+        defaultAlternateUrl: alt.defaultAlternateUrl,
+        alternates: alt.alternates,
         ogImageUrl: defaultOgImageUrl,
         markdownAlternateUrl,
       };
@@ -532,21 +644,43 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
   }
 
   if (normalizedSection === "/components") {
-    const zhAlternateUrl = `${origin}/zh/components`;
-    const enAlternateUrl = `${origin}/en/components`;
+    const alt = buildLocalizedAlternates(origin, "/components");
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
+      dir,
       ogLocale,
-      title: locale === "en" ? "Components — Tone UI" : "组件 ｜ Tone UI",
-      description:
-        locale === "en"
-          ? "Tone UI L1–L4 React component system built on @base-ui/react & Tailwind CSS v4 with tactile springs, pure CSS refined glass, and shadcn CLI install."
-          : "Tone UI React 组件库：基于 @base-ui/react 与 Tailwind CSS v4，支持用 shadcn CLI 按需安装。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
+      title: pickSeoText(locale, {
+        en: "Components — Tone UI",
+        zh: "组件 ｜ Tone UI",
+        ja: "コンポーネント ｜ Tone UI",
+        "zh-tw": "元件 ｜ Tone UI",
+        ko: "컴포넌트 — Tone UI",
+        fr: "Composants — Tone UI",
+        de: "Komponenten — Tone UI",
+        es: "Componentes — Tone UI",
+        pt: "Componentes — Tone UI",
+        ar: "المكوّنات — Tone UI",
+      }),
+      description: pickSeoText(locale, {
+        en: "Tone UI L1–L4 React component system built on @base-ui/react & Tailwind CSS v4 with tactile springs, pure CSS refined glass, and shadcn CLI install.",
+        zh: "Tone UI React 组件库：基于 @base-ui/react 与 Tailwind CSS v4，支持用 shadcn CLI 按需安装。",
+        ja: "@base-ui/react と Tailwind CSS v4 で構築された Tone UI React コンポーネントカタログ。shadcn CLI で必要なパーツだけ導入可能。",
+        "zh-tw":
+          "Tone UI React 元件庫：基於 @base-ui/react 與 Tailwind CSS v4，支援透過 shadcn CLI 按需安裝。",
+        ko: "@base-ui/react와 Tailwind CSS v4 기반 Tone UI React 컴포넌트 라이브러리. shadcn CLI로 필요한 컴포넌트만 설치하세요.",
+        fr: "Bibliothèque de composants React Tone UI sur @base-ui/react et Tailwind CSS v4, installable à la demande via shadcn CLI.",
+        de: "Tone UI React-Komponentenbibliothek auf Basis von @base-ui/react & Tailwind CSS v4, modular per shadcn CLI installierbar.",
+        es: "Biblioteca de componentes React Tone UI basada en @base-ui/react y Tailwind CSS v4, instalable bajo demanda con shadcn CLI.",
+        pt: "Biblioteca de componentes React Tone UI baseada em @base-ui/react e Tailwind CSS v4, instalável sob demanda via shadcn CLI.",
+        ar: "مكتبة مكوّنات React من Tone UI المبنية على @base-ui/react وTailwind CSS v4 مع التثبيت الانتقائي عبر shadcn CLI.",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
     };
@@ -557,107 +691,258 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
     const rawSlug = componentDetailMatch[1]!.toLowerCase();
     const comp = findComponentIndexEntry(rawSlug);
     if (comp) {
-      const zhAlternateUrl = `${origin}/zh/components/${comp.slug}`;
-      const enAlternateUrl = `${origin}/en/components/${comp.slug}`;
+      const alt = buildLocalizedAlternates(origin, `/components/${comp.slug}`);
       const zhDisplay = comp.nameZh === comp.name ? comp.name : `${comp.nameZh} (${comp.name})`;
       return {
         status: 200,
         robots: "index,follow",
         htmlLang,
+        dir,
         ogLocale,
-        title:
-          locale === "en"
-            ? `${comp.name} — Components | Tone UI`
-            : `${zhDisplay} — 组件 ｜ Tone UI`,
-        description:
-          locale === "en"
-            ? `Live preview, installation command, and Props API for Tone UI ${comp.name} (${comp.exportName}).`
-            : `Tone UI ${comp.nameZh}（${comp.name} / ${comp.exportName}）实时预览、安装命令与 Props API。`,
-        canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-        zhAlternateUrl,
-        enAlternateUrl,
+        title: pickSeoText(locale, {
+          en: `${comp.name} — Components | Tone UI`,
+          zh: `${zhDisplay} — 组件 ｜ Tone UI`,
+          ja: `${comp.name} — コンポーネント ｜ Tone UI`,
+        }),
+        description: pickSeoText(locale, {
+          en: `Live preview, installation command, and Props API for Tone UI ${comp.name} (${comp.exportName}).`,
+          zh: `Tone UI ${comp.nameZh}（${comp.name} / ${comp.exportName}）实时预览、安装命令与 Props API。`,
+          ja: `Tone UI ${comp.name}（${comp.exportName}）のライブプレビュー、インストールコマンド、Props API。`,
+        }),
+        canonicalUrl: alt.canonicalFor(locale),
+        zhAlternateUrl: alt.zhAlternateUrl,
+        enAlternateUrl: alt.enAlternateUrl,
+        defaultAlternateUrl: alt.defaultAlternateUrl,
+        alternates: alt.alternates,
         ogImageUrl: defaultOgImageUrl,
         markdownAlternateUrl,
       };
     }
   }
 
-  if (normalizedSection === "/ai") {
-    const zhAlternateUrl = `${origin}/zh/ai`;
-    const enAlternateUrl = `${origin}/en/ai`;
+  if (normalizedSection === "/skill") {
+    const alt = buildLocalizedAlternates(origin, "/skill");
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
+      dir,
       ogLocale,
-      title: locale === "en" ? "For AI — Tone UI" : "给 AI 用 ｜ Tone UI",
-      description:
-        locale === "en"
-          ? "Install the Tone UI Live-Sync Agent Skill, run offline compliance audits, explore @tone-ui/sdk & @tone-ui/json-render, or copy static Markdown endpoints for AI."
-          : "安装 Tone UI Live-Sync Skill、本地离线 24 规则检查、体验 @tone-ui/sdk 与 @tone-ui/json-render，或直接复制纯静态规范入口给 AI。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
+      title: pickSeoText(locale, {
+        en: "12 Craft Habits. 52 Auto Checks. — Tone UI Skill",
+        zh: "12 条界面常识，52 项自动检查 ｜ Tone UI Skill",
+        ja: "12 のUI原則と 52 の自動チェック ｜ Tone UI Skill",
+      }),
+      description: pickSeoText(locale, {
+        en: "Free open-source skill for Claude, Cursor, and Codex. Review any interface in plain language, catch 52 common UI slip-ups, and fix the code — zero email gate.",
+        zh: "免费开源，不用留邮箱。贴进 Claude、Cursor 或 Codex，既能帮任何界面挑毛病，也能自动查出 52 种常见翻车、顺手把代码改对。",
+        ja: "メール登録不要・MIT オープンソースの UI レビュー＆修正スキル。Claude / Cursor / Codex で 12 のUI原則と 52 の自動チェックをすぐ使えます。",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
+      ogImageUrl: `${origin}/og/skill.svg`,
+      markdownAlternateUrl,
+    };
+  }
+
+  if (normalizedSection === "/ai") {
+    const alt = buildLocalizedAlternates(origin, "/ai");
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      dir,
+      ogLocale,
+      title: pickSeoText(locale, {
+        en: "For AI — Tone UI",
+        zh: "给 AI 用 ｜ Tone UI",
+        ja: "AI 向け ｜ Tone UI",
+      }),
+      description: pickSeoText(locale, {
+        en: "Install the Tone UI Live-Sync Agent Skill, run 52-rule static + zero-Playwright CDP visual & motion gates, explore @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), OpenUI / AG-UI / A2UI 1.0 bridges, 8 IM/Email channels, and native packages.",
+        zh: "安装 Tone UI Live-Sync Skill、执行 52 条三层门禁（静态 + 原生 CDP 视觉与动效）、体验 @tone-ui/sdk 与 GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 大 IM 与邮件渠道 / 离线 DevTools）及原生包。",
+        ja: "Tone UI Live-Sync Agent Skill の導入、52 ルール静的・CDP 視覚/モーション監査、@tone-ui/sdk、GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 チャネル / オフライン DevTools）とネイティブ連携。",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
+      ogImageUrl: defaultOgImageUrl,
+      markdownAlternateUrl,
+    };
+  }
+
+  if (normalizedSection === "/showcase") {
+    const alt = buildLocalizedAlternates(origin, "/showcase");
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      dir,
+      ogLocale,
+      title: pickSeoText(locale, {
+        en: "Showcase — Tone UI",
+        zh: "作品展 ｜ Tone UI",
+        ja: "ショーケース ｜ Tone UI",
+      }),
+      description: pickSeoText(locale, {
+        en: "Products, portfolios, and tools built with Tone UI or inspired by its warm-neutral design language. Submit your project via GitHub Issue, PR, or email for permanent showcase placement and referral traffic.",
+        zh: "收录使用或借鉴 Tone UI 设计风格的优秀产品与个人站。支持通过 GitHub Issue、PR 或邮箱投稿，通过审核即获长期展示与带来源标识的外链导流。",
+        ja: "Tone UI のデザイン言語を採用・参考にした優れたプロダクトや個人サイトのショーケース。GitHub Issue / PR / メールから随時応募できます。",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
+      ogImageUrl: defaultOgImageUrl,
+      markdownAlternateUrl,
+    };
+  }
+
+  if (normalizedSection === "/comparisons") {
+    const alt = buildLocalizedAlternates(origin, "/comparisons");
+    return {
+      status: 200,
+      robots: "index,follow",
+      htmlLang,
+      dir,
+      ogLocale,
+      title: pickSeoText(locale, {
+        en: "Comparisons: Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable — Tone UI",
+        zh: "横向对比：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI",
+        ja: "比較：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI",
+      }),
+      description: pickSeoText(locale, {
+        en: "Dual-track objective comparisons: Design Systems & Skills (Tone UI vs. shadcn/ui, Base UI, Oil UI, Impeccable) and Generative UI Runtimes (@tone-ui/json-render vs. OpenUI, Vercel json-render, Google A2UI, AG-UI).",
+        zh: "双赛道客观横向对比：设计系统与 AI Skill（Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable）以及生成式 UI 运行时（@tone-ui/json-render vs OpenUI、Vercel json-render、Google A2UI、AG-UI）。",
+        ja: "2 軸の客観比較：デザインシステム（Tone UI vs shadcn/ui・Base UI・Oil UI・Impeccable）および Generative UI ランタイム（@tone-ui/json-render vs OpenUI・A2UI・AG-UI）。",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
     };
   }
 
   if (normalizedSection === "/about") {
-    const zhAlternateUrl = `${origin}/zh/about`;
-    const enAlternateUrl = `${origin}/en/about`;
+    const alt = buildLocalizedAlternates(origin, "/about");
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
+      dir,
       ogLocale,
-      title: locale === "en" ? "About — Tone UI" : "关于 ｜ Tone UI",
-      description:
-        locale === "en"
-          ? "Tone UI architectural house design system with OKLCH custom theming, pure CSS refined glass, @tone-ui/sdk, @tone-ui/json-render, and native iOS/Android/MiniProgram token bridges."
-          : "Tone UI 开源设计系统：OKLCH 自定义主题色、纯 CSS 浮层玻璃、@tone-ui/sdk、@tone-ui/json-render 与多端原生变量导出。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
+      title: pickSeoText(locale, {
+        en: "About — Tone UI",
+        zh: "关于 ｜ Tone UI",
+        ja: "概要 ｜ Tone UI",
+        "zh-tw": "關於 ｜ Tone UI",
+        ko: "소개 — Tone UI",
+        fr: "À propos — Tone UI",
+        de: "Über — Tone UI",
+        es: "Acerca de — Tone UI",
+        pt: "Sobre — Tone UI",
+        ar: "حول — Tone UI",
+      }),
+      description: pickSeoText(locale, {
+        en: "Tone UI architectural house design system with OKLCH custom theming, pure CSS refined glass, @tone-ui/sdk, @tone-ui/json-render, and native iOS/Android/MiniProgram token bridges.",
+        zh: "Tone UI 开源设计系统：OKLCH 自定义主题色、纯 CSS 浮层玻璃、@tone-ui/sdk、@tone-ui/json-render 与多端原生变量导出。",
+        ja: "OKLCH テーマ生成、純 CSS オーバーレイガラス、@tone-ui/sdk、@tone-ui/json-render、iOS/Android ネイティブトークン連携を備えた Tone UI デザインシステム。",
+        "zh-tw":
+          "Tone UI 開源設計系統：OKLCH 自訂主題色、純 CSS 浮層玻璃、@tone-ui/sdk、@tone-ui/json-render 與多端原生變數匯出。",
+        ko: "OKLCH 테마 생성, 순수 CSS 오버레이 글래스, @tone-ui/sdk, @tone-ui/json-render 및 네이티브 토큰 브리지를 갖춘 Tone UI 디자인 시스템.",
+        fr: "Design system open source Tone UI : thèmes OKLCH, verre pur CSS, @tone-ui/sdk, @tone-ui/json-render et passerelles de tokens natifs.",
+        de: "Open-Source-Designsystem Tone UI mit OKLCH-Theming, reinem CSS-Overlay-Glas, @tone-ui/sdk, @tone-ui/json-render und nativen Token-Brücken.",
+        es: "Sistema de diseño open source Tone UI con temas OKLCH, vidrio CSS puro, @tone-ui/sdk, @tone-ui/json-render y puentes de tokens nativos.",
+        pt: "Design system open source Tone UI com temas OKLCH, vidro CSS puro, @tone-ui/sdk, @tone-ui/json-render e pontes de tokens nativos.",
+        ar: "نظام تصميم Tone UI مفتوح المصدر: ألوان OKLCH المخصّصة، زجاج CSS النقي، @tone-ui/sdk، @tone-ui/json-render، وجسور رموز التصميم الأصلية.",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
     };
   }
 
   if (normalizedSection === "/") {
-    const zhAlternateUrl = `${origin}/zh`;
-    const enAlternateUrl = `${origin}/en`;
+    const alt = buildLocalizedAlternates(origin, "");
     return {
       status: 200,
       robots: "index,follow",
       htmlLang,
+      dir,
       ogLocale,
       title: "Tone UI",
-      description:
-        locale === "en"
-          ? "Reusable React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS overlay glass, tactile springs, OKLCH theming & CJK typography."
-          : "Tone UI 开源设计系统：暖中性画布、纯 CSS 浮层玻璃、自然弹簧动效与 OKLCH 自定义主题色。",
-      canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-      zhAlternateUrl,
-      enAlternateUrl,
+      description: pickSeoText(locale, {
+        en: "Reusable React design system built on Base UI & Tailwind v4: neutral canvas, pure CSS overlay glass, tactile springs, OKLCH theming & CJK typography.",
+        zh: "Tone UI 开源设计系统：暖中性画布、纯 CSS 浮层玻璃、自然弹簧动效与 OKLCH 自定义主题色。",
+        ja: "Base UI と Tailwind CSS v4 基盤の Tone UI デザインシステム：静かな暖色ニュートラル、純 CSS ガラス、スプリング物理、OKLCH テーマと多言語組版。",
+        "zh-tw":
+          "Tone UI 開源設計系統：暖中性畫布、純 CSS 浮層玻璃、自然彈簧動效、OKLCH 自訂主題色與多語排版。",
+        ko: "Base UI와 Tailwind CSS v4 기반 Tone UI 디자인 시스템: 따뜻한 뉴트럴 캔버스, 순수 CSS 글래스, 스프링 물리, OKLCH 테마 및 다국어 타이포그래피.",
+        fr: "Design system React sur Base UI et Tailwind v4 : toile neutre, verre pur CSS, physique ressort, thèmes OKLCH et typographie multilingue.",
+        de: "React-Designsystem auf Base UI & Tailwind v4: neutrale Leinwand, reines CSS-Glas, Federphysik, OKLCH-Theming und mehrsprachige Typografie.",
+        es: "Sistema de diseño React sobre Base UI y Tailwind v4: lienzo neutro, vidrio CSS puro, física de resortes, temas OKLCH y tipografía multilingüe.",
+        pt: "Design system React em Base UI e Tailwind v4: tela neutra, vidro CSS puro, física de molas, temas OKLCH e tipografia multilíngue.",
+        ar: "نظام تصميم React مبني على Base UI وTailwind v4: خلفية محايدة هادئة، زجاج CSS نقي، حركة نابضية، ألوان OKLCH ودعم متعدد اللغات وRTL.",
+      }),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
     };
   }
 
-  const zhAlternateUrl = `${origin}/zh`;
-  const enAlternateUrl = `${origin}/en`;
+  const alt = buildLocalizedAlternates(origin, "");
   return {
     status: 404,
     robots: "noindex,nofollow",
     htmlLang,
+    dir,
     ogLocale,
-    title: locale === "en" ? "404 — Tone UI" : "404 ｜ Tone UI",
-    description:
-      locale === "en" ? "The requested page could not be found." : "您访问的页面不存在。",
-    canonicalUrl: locale === "en" ? enAlternateUrl : zhAlternateUrl,
-    zhAlternateUrl,
-    enAlternateUrl,
+    title: pickSeoText(locale, {
+      en: "404 — Tone UI",
+      zh: "404 ｜ Tone UI",
+      ja: "404 ｜ Tone UI",
+      "zh-tw": "404 ｜ Tone UI",
+      ko: "404 — Tone UI",
+      fr: "404 — Tone UI",
+      de: "404 — Tone UI",
+      es: "404 — Tone UI",
+      pt: "404 — Tone UI",
+      ar: "404 — Tone UI",
+    }),
+    description: pickSeoText(locale, {
+      en: "The requested page could not be found.",
+      zh: "您访问的页面不存在。",
+      ja: "お探しのページは見つかりませんでした。",
+      "zh-tw": "您造訪的頁面不存在。",
+      ko: "요청하신 페이지를 찾을 수 없습니다.",
+      fr: "La page demandée est introuvable.",
+      de: "Die angeforderte Seite wurde nicht gefunden.",
+      es: "No se pudo encontrar la página solicitada.",
+      pt: "A página solicitada não foi encontrada.",
+      ar: "تعذّر العثور على الصفحة المطلوبة.",
+    }),
+    canonicalUrl: alt.canonicalFor(locale),
+    zhAlternateUrl: alt.zhAlternateUrl,
+    enAlternateUrl: alt.enAlternateUrl,
+    defaultAlternateUrl: alt.defaultAlternateUrl,
+    alternates: alt.alternates,
     ogImageUrl: defaultOgImageUrl,
     markdownAlternateUrl,
   };
@@ -691,6 +976,9 @@ function getSystemCluster(system: SystemManifestIndexEntry): ThemeClusterId | un
 
 export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
   const ruleCount = TONE_AUDIT_RULES_CATALOG.length;
+  const visualRuleCount = TONE_VISUAL_AUDIT_RULES_CATALOG.length;
+  const motionRuleCount = TONE_MOTION_AUDIT_RULES_CATALOG.length;
+  const totalRuleCount = TONE_TOTAL_AUDIT_RULE_COUNT;
   const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
   const catalogCount = COMPONENT_CATALOG_INDEX.length;
   return `# Tone UI
@@ -704,28 +992,34 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **L1 Retrieval Routing Map (JSON)**: ${origin}/r/tone/retrieval-map.json
 - **L1 Compact Component Slug Index (~25 KB)**: ${origin}/r/tone/slug-index.json
 - **L2 Per-Component Compact API Card (~3 KB each)**: ${origin}/r/tone/api/<slug>.md
-- **L2 Task Guides (Alignment / Critic)**: ${origin}/r/tone/guides/align.md · ${origin}/r/tone/guides/critic.md
-- **L2 Stack Guides (React / Vue / Svelte / Vanilla / Native)**: ${origin}/r/tone/stacks/{react,vue,svelte,vanilla,native}.md
+- **L1/L2 Task & Blind-Review Guides**: ${origin}/r/tone/guides/align.md · ${origin}/r/tone/guides/review-dispatch.md · ${origin}/r/tone/guides/critic.md · ${origin}/r/tone/guides/ux-walkthrough.md · ${origin}/r/tone/guides/workdir.md · ${origin}/r/tone/guides/genui.md
+- **L2 Stack Guides (React / Vue / Svelte / HTML / Docs & Solid / Desktop / Native)**: ${origin}/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md
+- **Objective Comparisons (Design Systems & GenUI Runtimes)**: ${origin}/r/tone/comparisons.md · ${origin}/r/tone/comparisons-genui.md
 - **Compact Component & Architecture Directory (${catalogCount} Catalog Components)**: ${origin}/r/tone/llms.txt
 
 ## Primary Static Endpoints & Registries
+- **Interactive Skill Page & Copy-Paste Design Review**: ${origin}/skill · ${origin}/skill/review.md
 - **Live-Sync Agent Skill Discovery**: ${origin}/.well-known/skills/index.json
-- **One-Line Global Skill Installer (Offline ${ruleCount}-Rule Audit + Align + Theme + Verify)**: \`curl -fsSL ${origin}/skill/install.sh | sh\` (or \`npx skills add ${origin}\`)
-- **Compliance Audit Rules Catalog (TONE-001–${lastRuleId})**: ${origin}/r/tone/audit-rules.json
-- **shadcn/ui v3 React Registry (Full Tier)**: ${origin}/r/tone/registry.json
-- **shadcn-vue Registry (Core Tier · 37 SFCs + SDK)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/sdk.json
+- **Cross-Platform Global Skill Installer (${totalRuleCount}-Rule Gate + Align + Theme + Spring + CDP Verify/Compare)**: \`npx skills add realchendahuang/tonenote\` (or \`npx skills add ${origin}\` / \`curl -fsSL ${origin}/skill/install.sh | sh\`)
+- **${totalRuleCount}-Rule Three-Layer Audit Catalog (${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual TONE-VIS-* + ${motionRuleCount} Motion TONE-MOT-001–0${motionRuleCount})**: ${origin}/r/tone/audit-rules.json
+- **shadcn/ui v3 React Registry (Full Tier + Next.js Satori OG)**: ${origin}/r/tone/registry.json · ${origin}/r/tone/og-image.json
+- **shadcn-vue Registry (Core Tier · 37 SFCs + SDK + GenUI + Takumi OG)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/base.json · ${origin}/r/tone-vue/sdk.json · ${origin}/r/tone-vue/genui.json · ${origin}/r/tone-vue/og-image.json
 - **Unified DOM Contracts v1 (Vanilla / Svelte / Multi-Framework)**: ${origin}/r/tone/contracts.json
-- **Framework-Agnostic CSS & Browser Bundles**: ${origin}/packs/tone/tone.css · ${origin}/packs/tone/tone.min.css · ${origin}/packs/tone/tone-vanilla.js · ${origin}/packs/tone/tone-inspector.js
-- **Headless Runtime SDK (Zero-Build ESM & Registry)**: ${origin}/packs/tone/tone-sdk.js · ${origin}/r/tone/sdk.json
-- **Constrained Generative UI & Catalogs**: ${origin}/r/tone/json-render.json · ${origin}/r/tone/catalog.json · ${origin}/r/tone/a2ui-catalog.json · ${origin}/r/tone/openui-library.json
+- **Framework-Agnostic CSS & Browser Bundles (incl. Hypermedia autoInit)**: ${origin}/packs/tone/tone.css · ${origin}/packs/tone/tone.min.css · ${origin}/packs/tone/tone-vanilla.js · ${origin}/packs/tone/tone-inspector.js
+- **Docs-Site Pure CSS Theme Bridges (VitePress / Starlight / Fumadocs)**: ${origin}/packs/tone/bridges/{vitepress,starlight,fumadocs}.css
+- **Headless Runtime SDK (React / Vue / SolidJS / Vanilla · Zero-Build ESM & Registry)**: ${origin}/packs/tone/tone-sdk.js · ${origin}/r/tone/sdk.json
+- **Constrained Generative UI (Modular Registries & Catalogs)**: ${origin}/r/tone/json-render.json · ${origin}/r/tone/json-render-core.json · ${origin}/r/tone/json-render-openui.json · ${origin}/r/tone/json-render-protocols.json · ${origin}/r/tone/json-render-channels.json · ${origin}/r/tone/json-render-devtools.json · ${origin}/r/tone/catalog.json · ${origin}/r/tone/a2ui-catalog.json · ${origin}/r/tone/openui-library.json
 - **Static Preset Theme Overrides**: ${origin}/r/tone/theme.json · ${origin}/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json
 - **Static Curated Font Presets**: ${origin}/r/tone/fonts.json · ${origin}/r/tone/fonts-{misans,harmony,oppo,system}.json
 - **Full AST Component Manifest (L3 Reference)**: ${origin}/r/tone/manifest.json
 - **Full Agent Skill & Design Bible (L3 Deep Reference)**: ${origin}/packs/tone/SKILL.md · ${origin}/packs/tone/DESIGN.md
-- **Native Token Bridges**:
+- **Native Token Bridges (6 Platforms)**:
   - SwiftUI (iOS 26): ${origin}/r/tone/native/ToneTokens.swift
   - Jetpack Compose (Android): ${origin}/r/tone/native/ToneTheme.kt
-  - WeChat Mini Program (WXSS): ${origin}/r/tone/native/tone.wxss
+  - Flutter (Material 3 / Dart): ${origin}/r/tone/native/ToneTokens.dart
+  - React Native / Expo (+ NativeWind): ${origin}/r/tone/native/ToneTokens.rn.ts
+  - HarmonyOS ArkUI (ArkTS): ${origin}/r/tone/native/ToneTokens.ets
+  - WeChat / UniApp / Taro (WXSS): ${origin}/r/tone/native/tone.wxss
 - **Full Expanded Index**: ${origin}/llms-full.txt
 `;
 }
@@ -761,10 +1055,13 @@ export function renderLlmsFullTxt(
 - Tailwind CSS v4 Theme: ${origin}/packs/${slug}/tailwind-v4.css
 - shadcn/ui CSS Variables: ${origin}/packs/${slug}/shadcn-theme.css
 - shadcn v3 Theme Registry JSON: ${origin}/r/${slug}/theme.json
+- Constrained Generative UI Registries & Guides: ${origin}/r/${slug}/guides/genui.md | ${origin}/r/${slug}/comparisons-genui.md | ${origin}/r/${slug}/json-render-{core,openui,protocols,channels,devtools}.json
 - Constrained Generative UI Catalogs: ${origin}/r/${slug}/catalog.json | ${origin}/r/${slug}/a2ui-catalog.json | ${origin}/r/${slug}/openui-library.json
 - W3C DTCG 2025.10 Tokens: ${origin}/packs/${slug}/tokens.json
 - Figma Variables JSON: ${origin}/packs/${slug}/figma-variables.json
-- Native Token Bridges: ${origin}/r/${slug}/native/ToneTokens.swift | ${origin}/r/${slug}/native/ToneTheme.kt | ${origin}/r/${slug}/native/tone.wxss
+- Docs-Site Theme Bridges: ${origin}/packs/${slug}/bridges/{vitepress,starlight,fumadocs}.css
+- Next.js Satori OG Card Registry: ${origin}/r/${slug}/og-image.json
+- Native Token Bridges: ${origin}/r/${slug}/native/ToneTokens.swift | ${origin}/r/${slug}/native/ToneTheme.kt | ${origin}/r/${slug}/native/ToneTokens.dart | ${origin}/r/${slug}/native/ToneTokens.rn.ts | ${origin}/r/${slug}/native/ToneTokens.ets | ${origin}/r/${slug}/native/tone.wxss
 - Signature Primitives: ${origin}/packs/${slug}/primitives.tsx
 - Dynamic OG Card SVG: ${origin}/og/${slug}.svg
 - Full Archive ZIP: ${origin}/packs/${slug}/bundle.zip
@@ -795,16 +1092,18 @@ ${examples}`;
 | L1 | \`${origin}/r/tone/recipes/index.md\` | ~2 KB | 6 golden page recipes (workspace, SaaS, settings, form, table, AI chat) |
 | L1 | \`${origin}/r/tone/slug-index.json\` | ~25 KB | Lightweight component slug, export, and import-path directory |
 | L2 | \`${origin}/r/tone/api/<slug>.md\` | ~3 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
-| L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`vanilla\`, and \`native\` |
-| L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit) and \`critic\` (visual audit) |
+| L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`html\`, \`docs\`, \`desktop\`, and \`native\` |
+| L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit), \`critic\` (visual audit), and \`genui\` (GenUI 2.0 / OpenUI / AG-UI / A2UI / channels) |
+| L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~12 KB | Objective 5-way Generative UI runtime comparison (Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
 | L3 | \`${origin}/packs/tone/DESIGN.md\` | ~60 KB | Complete reference bible (load only when deep specification details are needed) |
 
 ## Multi-Framework Delivery Tiers
-- **React 19 (Full Tier)**: 110 atomic L1 UI primitives + L2/L3/L4 modules, \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 58-component generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & 8 IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
-- **Vue 3 / Nuxt (Core Tier)**: 37 Vue SFC adapters implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`).
-- **Vanilla HTML / JS (Core Runtime)**: Layered \`tone.css\` / \`tone.min.css\`, zero-dependency \`tone-vanilla.js\`, \`tone-sdk.js\`, and \`tone-inspector.js\` (\`${origin}/r/tone/contracts.json\`).
+- **React 19 (Full Tier)**: 110 atomic L1 UI primitives + L2/L3/L4 modules, Next.js \`next/og\` Satori OG card (\`${origin}/r/tone/og-image.json\`), \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 58-component generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & 8 IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
+- **Vue 3 / Nuxt (Core Tier)**: 37 Vue SFC adapters implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter + Vue GenUI + Nuxt Takumi OG card (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`, \`${origin}/r/tone-vue/og-image.json\`).
+- **Vanilla HTML / HTMX / Turbo / Astro / SolidJS (Core Runtime)**: Layered \`tone.css\` / \`tone.min.css\`, \`tone-vanilla.js\` with hypermedia \`autoInit()\`, \`tone-sdk.js\` (incl. zero-dep SolidJS adapter), docs-site pure CSS bridges (\`${origin}/packs/tone/bridges/{vitepress,starlight,fumadocs}.css\`), and \`tone-inspector.js\` (\`${origin}/r/tone/contracts.json\`).
 - **Svelte 5 (CSS & Contract Blueprint)**: Consumes \`tone.css\` + \`tone-sdk.js\` + Tone DOM Contract v1 (\`${origin}/r/tone/stacks/svelte.md\`; no official \`.svelte\` component package yet).
-- **Native Bridges**: SwiftUI (\`${origin}/r/tone/native/ToneTokens.swift\`), Jetpack Compose (\`${origin}/r/tone/native/ToneTheme.kt\`), WeChat WXSS (\`${origin}/r/tone/native/tone.wxss\`).
+- **Desktop & Browser Extensions**: Offline strict-CSP guide for Electron, Tauri, and Chrome MV3 Extensions (\`${origin}/r/tone/stacks/desktop.md\`).
+- **Native Bridges (6 Platforms)**: SwiftUI (\`${origin}/r/tone/native/ToneTokens.swift\`), Jetpack Compose (\`${origin}/r/tone/native/ToneTheme.kt\`), Flutter (\`${origin}/r/tone/native/ToneTokens.dart\`), React Native / Expo (\`${origin}/r/tone/native/ToneTokens.rn.ts\`), HarmonyOS ArkUI (\`${origin}/r/tone/native/ToneTokens.ets\`), WeChat WXSS (\`${origin}/r/tone/native/tone.wxss\`).
 
 ${systemSections}
 `;
@@ -836,29 +1135,29 @@ export function renderSitemapXml(
       priority: "0.85",
     })),
     { path: "/ai", priority: "0.9" },
+    { path: "/skill", priority: "0.95" },
+    { path: "/showcase", priority: "0.9" },
+    { path: "/comparisons", priority: "0.85" },
     { path: "/about", priority: "0.85" },
   ];
 
   const localizedEntries = localizedPages.flatMap(({ path, priority }) => {
-    const zhHref = `${origin}/zh${path}`;
-    const enHref = `${origin}/en${path}`;
-    const alternates = `    <xhtml:link rel="alternate" hreflang="en" href="${enHref}" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zhHref}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${enHref}" />`;
-    return [
-      `  <url>
-    <loc>${enHref}</loc>
+    const alt = buildLocalizedAlternates(origin, path);
+    const alternates = [
+      ...alt.alternates.map(
+        (item) =>
+          `    <xhtml:link rel="alternate" hreflang="${item.hreflang}" href="${item.href}" />`
+      ),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${alt.defaultAlternateUrl}" />`,
+    ].join("\n");
+    return alt.alternates.map(
+      (item) => `  <url>
+    <loc>${item.href}</loc>
     <lastmod>${lastmod}</lastmod>
     <priority>${priority}</priority>
 ${alternates}
-  </url>`,
-      `  <url>
-    <loc>${zhHref}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <priority>${priority}</priority>
-${alternates}
-  </url>`,
-    ];
+  </url>`
+    );
   });
 
   const staticEntries = [
@@ -881,6 +1180,26 @@ ${alternates}
     <loc>${origin}/r/tone/llms.txt</loc>
     <lastmod>${lastmod}</lastmod>
     <priority>0.85</priority>
+  </url>`,
+    `  <url>
+    <loc>${origin}/r/tone/comparisons.md</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>0.8</priority>
+  </url>`,
+    `  <url>
+    <loc>${origin}/r/tone/comparisons-genui.md</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>0.8</priority>
+  </url>`,
+    `  <url>
+    <loc>${origin}/skill/review.md</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>0.9</priority>
+  </url>`,
+    `  <url>
+    <loc>${origin}/r/tone/guides/genui.md</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>0.8</priority>
   </url>`,
   ];
 
@@ -934,12 +1253,21 @@ export function renderStaticSystemsCatalogJson(
           primitivesTsx: `${origin}/packs/${s.slug}/primitives.tsx`,
           bundleZip: `${origin}/packs/${s.slug}/bundle.zip`,
           ogImage: `${origin}/og/${s.slug}.svg`,
+          ogImageRegistry: `${origin}/r/${s.slug}/og-image.json`,
           skillWellKnown: `${origin}/.well-known/skills/index.json`,
           skillInstallSh: `${origin}/skill/install.sh`,
           auditRulesJson: `${origin}/r/${s.slug}/audit-rules.json`,
+          bridges: {
+            vitepress: `${origin}/packs/${s.slug}/bridges/vitepress.css`,
+            starlight: `${origin}/packs/${s.slug}/bridges/starlight.css`,
+            fumadocs: `${origin}/packs/${s.slug}/bridges/fumadocs.css`,
+          },
           native: {
             swiftui: `${origin}/r/${s.slug}/native/ToneTokens.swift`,
             compose: `${origin}/r/${s.slug}/native/ToneTheme.kt`,
+            flutter: `${origin}/r/${s.slug}/native/ToneTokens.dart`,
+            reactNative: `${origin}/r/${s.slug}/native/ToneTokens.rn.ts`,
+            arkui: `${origin}/r/${s.slug}/native/ToneTokens.ets`,
             miniprogram: `${origin}/r/${s.slug}/native/tone.wxss`,
           },
         },
@@ -1107,6 +1435,58 @@ ${swatchCards}
 `;
 }
 
+export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
+  const domain = origin.replace(/^https?:\/\//, "");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="12 craft habits. 52 auto checks. Free open-source Tone UI Skill">
+  <defs>
+    <pattern id="skill-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a1a17" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#f7f7f5" />
+  <rect width="1200" height="630" fill="url(#skill-grid)" />
+
+  <rect x="44" y="44" width="1112" height="542" rx="22" fill="#ffffff" stroke="#e6e6e1" stroke-width="1.5" />
+
+  <!-- Top Row: ToneMark + Title + MIT pill -->
+  <g transform="translate(92, 92)">
+    <rect width="38" height="38" rx="10" fill="#fdfdfc" stroke="#e3e3e0" stroke-width="1.5" />
+    <rect x="9" y="9" width="8" height="20" rx="2.6" fill="#1a1a17" />
+    <rect x="19.5" y="17" width="9.5" height="12" rx="2.6" fill="#1a1a17" opacity="0.24" />
+    <circle cx="24.25" cy="12" r="3.1" fill="#bc5215" />
+    <text x="54" y="27" font-family="'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="24" font-weight="600" letter-spacing="-0.024em" fill="#1a1a17">Tone UI Skill</text>
+    <rect x="870" y="3" width="146" height="32" rx="16" fill="#f2f2ef" stroke="#e6e6e1" stroke-width="1.2" />
+    <text x="943" y="24" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13.5" font-weight="500" fill="#383733">MIT · Open</text>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="92" y="248" font-family="'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="64" font-weight="600" letter-spacing="-0.03em" fill="#1a1a17">12 craft habits. 52 auto checks.</text>
+  <text x="92" y="310" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="26" font-weight="400" fill="#504f4a">Review any UI in plain language, catch real bugs, and fix the code.</text>
+
+  <!-- Three Practical Layers Strip -->
+  <g transform="translate(92, 366)">
+    <rect x="0" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e6e6e1" stroke-width="1.2" />
+    <text x="20" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#63625d">01</text>
+    <text x="20" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#1a1a17">Review on any stack</text>
+
+    <rect x="346" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e6e6e1" stroke-width="1.2" />
+    <text x="366" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#63625d">02</text>
+    <text x="366" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#1a1a17">52 automated checks</text>
+
+    <rect x="692" y="0" width="324" height="86" rx="14" fill="#1a1a17" />
+    <text x="712" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#b3b1a9">03</text>
+    <text x="712" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#fdfdfc">Build clean on demand</text>
+  </g>
+
+  <line x1="92" y1="494" x2="1108" y2="494" stroke="#e6e6e1" stroke-width="1" />
+  <text x="92" y="534" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="500" fill="#1a1a17">${escapeXml(domain)}/skill</text>
+  <text x="1108" y="534" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="15" fill="#504f4a">Claude · Cursor · Codex · Zero email wall</text>
+</svg>
+`;
+}
+
 export function renderStaticRedirects(): string {
   return [
     "# Tone UI Pure-Static Redirects & Compatibility Rewrites",
@@ -1121,25 +1501,31 @@ export function renderStaticRedirects(): string {
     "/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301",
     "/packs/tone/native/tokens.wxss /r/tone/native/tone.wxss 301",
     "/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301",
+    "/packs/tone/native/ToneTokens.dart /r/tone/native/ToneTokens.dart 301",
+    "/packs/tone/native/ToneTokens.rn.ts /r/tone/native/ToneTokens.rn.ts 301",
+    "/packs/tone/native/ToneTokens.ets /r/tone/native/ToneTokens.ets 301",
     "/r/dahuang/* /r/tone/:splat 301",
     "/packs/dahuang/* /packs/tone/:splat 301",
     "/brands /en/system 301",
     "/brands/* /en/system 301",
-    "/zh/brands /zh/system 301",
-    "/zh/brands/* /zh/system 301",
-    "/en/brands /en/system 301",
-    "/en/brands/* /en/system 301",
+    ...ACTIVE_SITE_LOCALES.flatMap((code) => [
+      `/${code}/brands /${code}/system 301`,
+      `/${code}/brands/* /${code}/system 301`,
+    ]),
     "/themes /en/system 301",
     "/themes/* /en/system 301",
-    "/zh/themes /zh/system 301",
-    "/zh/themes/* /zh/system 301",
-    "/en/themes /en/system 301",
-    "/en/themes/* /en/system 301",
+    ...ACTIVE_SITE_LOCALES.flatMap((code) => [
+      `/${code}/themes /${code}/system 301`,
+      `/${code}/themes/* /${code}/system 301`,
+    ]),
     "/system /en/system 301",
     "/system/* /en/system/:splat 301",
     "/components /en/components 301",
     "/components/* /en/components/:splat 301",
     "/ai /en/ai 301",
+    "/skill /en/skill 301",
+    "/showcase /en/showcase 301",
+    "/comparisons /en/comparisons 301",
     "/about /en/about 301",
     "/api/systems /api/systems.json 200",
     "",

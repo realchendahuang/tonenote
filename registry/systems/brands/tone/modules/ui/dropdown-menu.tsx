@@ -1,9 +1,9 @@
 "use client";
-
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import { resolveBaseUiButtonTrigger, useModalStack, useToneBasePortal } from "../portal";
 import {
@@ -453,7 +453,7 @@ export function ToneDropdownMenu({
   mobileSheet?: boolean;
   mobileTitle?: string;
   forceMobileSheet?: boolean;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }) {
   const portal = useToneBasePortal();

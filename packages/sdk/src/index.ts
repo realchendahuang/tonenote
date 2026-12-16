@@ -22,6 +22,16 @@ export {
   type VanillaSlotNode,
 } from "./adapters/vanilla.ts";
 export {
+  createSolidPrimitiveFactory,
+  createSolidTonePrimitive,
+  toSolidSlotProps,
+  type CreateSolidTonePrimitiveConfig,
+  type SolidAccessor,
+  type SolidReactivePrimitives,
+  type SolidSetter,
+  type SolidTonePrimitiveResult,
+} from "./adapters/solid.ts";
+export {
   createVueParts,
   useTonePrimitive as useVueTonePrimitive,
   type UseVueTonePrimitiveOptions,

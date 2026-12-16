@@ -1,9 +1,9 @@
 "use client";
-
 import { AlertCircle, Eye, EyeOff, X } from "lucide-react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { resolveToneTransition, TONE_ERROR_SHAKE, TONE_EXIT_TRANSITION } from "../motion-tokens";
 import { mergeRefs, useIsomorphicLayoutEffect, useToneLocale, useToneMotionMode } from "../runtime";
 import { useToneFieldContext, useToneFormError } from "./field";
@@ -24,7 +24,7 @@ export interface ToneInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
   onClear?: () => void;
   togglePassword?: boolean;
   error?: string | boolean | null;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   wrapperClassName?: string;
 }
 

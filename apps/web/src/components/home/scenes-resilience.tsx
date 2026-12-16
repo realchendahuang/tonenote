@@ -546,17 +546,17 @@ const AUDIT_RULES_SPECIMEN: ReadonlyArray<AuditRuleSpecimen> = [
     driftIcon: "alert",
   },
   {
-    id: "TONE-001",
-    titleZh: "过渡动画",
-    titleEn: "Transitions",
-    driftToken: "transition: *",
+    id: "TONE-VIS-CONTRAST",
+    titleZh: "命中栈对比度",
+    titleEn: "Hit-stack AA",
+    driftToken: "2.9 : 1",
     driftIcon: "x",
   },
   {
-    id: "TONE-024",
-    titleZh: "图标描边",
-    titleEn: "Icon stroke",
-    driftToken: "strokeWidth={2.5}",
+    id: "TONE-MOT-001",
+    titleZh: "动效安全门禁",
+    titleEn: "Motion safety",
+    driftToken: "scale(0)",
     driftIcon: "alert",
   },
 ];
@@ -597,7 +597,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
   const activeSpec =
     PLATFORM_DELIVERY_SPECS.find((spec) => spec.id === platform) ?? PLATFORM_DELIVERY_SPECS[0]!;
   const isCompliant = auditMode === "compliant";
-  const passedCount = isCompliant ? 24 : 24 - AUDIT_RULES_SPECIMEN.length;
+  const passedCount = isCompliant ? 52 : 52 - AUDIT_RULES_SPECIMEN.length;
 
   return (
     <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-[1.12fr_0.88fr] lg:gap-5">
@@ -709,7 +709,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
                 isCompliant ? "text-[var(--tone-ink)]" : "text-[var(--tone-danger-ink)]"
               }`}
             >
-              {passedCount} / 24
+              {passedCount} / 52
             </span>
           </div>
         </div>

@@ -1,10 +1,42 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = join(ROOT, "apps/web/public");
+
+function resolveDisplayVersion() {
+  try {
+    const typesSrc = readFileSync(join(ROOT, "packages/core/src/types.ts"), "utf-8");
+    const m = /TONE_UI_VERSION\s*=\s*"([^"]+)"/.exec(typesSrc);
+    if (m?.[1]) {
+      return `v${m[1].split(".").slice(0, 2).join(".")}`;
+    }
+  } catch {
+    // Fallback below
+  }
+  return "v1.2";
+}
+
+function resolveRegistryCountLabel() {
+  try {
+    const manifestPath = join(PUBLIC_DIR, "r/tone/manifest.json");
+    if (existsSync(manifestPath)) {
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
+      const count = Array.isArray(manifest?.items) ? manifest.items.length : 0;
+      if (count > 0) {
+        return `${count} Items · DTCG · Skill`;
+      }
+    }
+  } catch {
+    // Fallback below
+  }
+  return "Pure-Static · DTCG · Skill";
+}
+
+const DISPLAY_VERSION = resolveDisplayVersion();
+const REGISTRY_PILLAR_LABEL = resolveRegistryCountLabel();
 
 /**
  * Exact Apple G² continuous squircle path for a 30x30 frame (cornerRadius=7.2, smoothing=0.6),
@@ -110,7 +142,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
     <text x="66" y="33" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.024em">Tone UI</text>
     <rect x="862" y="8" width="146" height="32" rx="16" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
     <circle cx="884" cy="24" r="4" fill="#bc5215" />
-    <text x="898" y="29" fill="#4e4d49" font-family="IBM Plex Mono, Menlo, monospace" font-size="13.5" font-weight="500">v1.0 · MIT</text>
+    <text x="898" y="29" fill="#4e4d49" font-family="IBM Plex Mono, Menlo, monospace" font-size="13.5" font-weight="500">${DISPLAY_VERSION} · MIT</text>
   </g>
 
   <!-- Center Architectural Headline (Pure Modern Sans — Zero Serif) -->
@@ -126,7 +158,7 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
     <text x="388" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">Apple G² Continuous Corners</text>
 
     <rect x="530" y="0" width="234" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
-    <text x="647" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">82 Primitives · DTCG · MCP</text>
+    <text x="647" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">${REGISTRY_PILLAR_LABEL}</text>
 
     <rect x="778" y="0" width="230" height="44" rx="10" fill="#1a1a17" />
     <text x="893" y="27" text-anchor="middle" fill="#fdfdfc" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" font-weight="500">Base UI · Tailwind v4</text>

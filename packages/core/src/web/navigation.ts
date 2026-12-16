@@ -12,9 +12,12 @@ type ViewTransitionDocument = Document & {
   ) => ToneViewTransitionHandle;
 };
 
+let toneNavTransitionSeq = 0;
+
 function splitToneNavSegments(p: string): string[] {
-  return p
-    .replace(/^\/(zh|en)(?=\/|$)/, "")
+  const pathnameOnly = p.split(/[?#]/, 1)[0] ?? "";
+  return pathnameOnly
+    .replace(/^\/(zh-tw|zh|en|ja|ko|fr|de|es|pt|ar)(?=\/|$)/i, "")
     .split("/")
     .filter(Boolean);
 }
@@ -77,10 +80,13 @@ export function startToneViewTransition(
     return null;
   }
 
+  const transitionToken = String(++toneNavTransitionSeq);
   root.dataset.toneNavDir = kind;
+  root.dataset.toneNavToken = transitionToken;
   const cleanup = () => {
-    if (root.dataset.toneNavDir === kind) {
+    if (root.dataset.toneNavToken === transitionToken) {
       delete root.dataset.toneNavDir;
+      delete root.dataset.toneNavToken;
     }
   };
 

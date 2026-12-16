@@ -66,7 +66,7 @@ import {
   ToneFluidTray,
   ToneSelectionToolbar,
 } from "./fluid";
-import { formatToneNumber, triggerToneSound } from "./format";
+import { formatToneNumber, triggerToneSound, type ToneLocale } from "./format";
 import { ToneProgressiveBlur } from "./glass";
 import { TONE_ICON_STROKE, ToneIcon } from "./icons";
 import {
@@ -145,7 +145,7 @@ export interface ToneAuthGlassBlockProps {
   onSendCode?: (email: string) => void;
   /** Fired once OTP verification or passkey login succeeds */
   onComplete?: (payload: { email: string; method: "otp" | "passkey" }) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -184,11 +184,20 @@ export function ToneAuthGlassBlock({
     setStep("otp");
   };
 
+  const clearVerifyTimer = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
   const verifyCode = (code: string) => {
     if (code.length < 6 || verifying) return;
+    clearVerifyTimer();
     setVerifying(true);
     triggerToneHaptic("selection");
     timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       setVerifying(false);
       setMethod("otp");
       setStep("success");
@@ -199,6 +208,7 @@ export function ToneAuthGlassBlock({
   };
 
   const triggerPasskey = () => {
+    clearVerifyTimer();
     setMethod("passkey");
     setStep("success");
     triggerToneHaptic("success");
@@ -207,6 +217,7 @@ export function ToneAuthGlassBlock({
   };
 
   const resetFlow = () => {
+    clearVerifyTimer();
     setOtp("");
     setVerifying(false);
     setStep("email");
@@ -265,7 +276,15 @@ export function ToneAuthGlassBlock({
           viewKey={step}
           title={trayTitle}
           subtitle={traySubtitle}
-          onBack={step === "otp" ? () => setStep("email") : undefined}
+          onBack={
+            step === "otp"
+              ? () => {
+                  clearVerifyTimer();
+                  setVerifying(false);
+                  setStep("email");
+                }
+              : undefined
+          }
           locale={activeLocale}
         >
           {step === "email" && (
@@ -428,7 +447,7 @@ export interface ToneSettingsWorkspaceBlockProps {
     auditRetention: boolean;
     sessionTimeoutMin: number;
   }) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -475,7 +494,7 @@ function ToneSettingsWorkspaceInner({
     <div
       data-tone-density={density === "default" ? undefined : density}
       data-tone-surface={glassEnabled ? undefined : "solid"}
-      style={{ fontSize: `${fontSize}px` }}
+      data-tone-font-size={fontSize}
       className={toneCn(
         "w-full overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg)]",
         contained ? "h-[540px]" : "min-h-[540px]",
@@ -853,7 +872,7 @@ export interface ToneAiWorkspaceBlockProps {
   threads?: ReadonlyArray<ToneAiWorkspaceThread>;
   defaultThreadId?: string;
   onSendPrompt?: (threadId: string, prompt: string) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1035,18 +1054,17 @@ export function ToneAiWorkspaceBlock({
   React.useEffect(() => {
     if (!streaming) return;
     const id = window.setInterval(() => {
-      setStreamedChars((prev) => {
-        if (prev >= fullMarkdown.length) {
-          window.clearInterval(id);
-          setStreaming(false);
-          setPillStatus("success");
-          return fullMarkdown.length;
-        }
-        return Math.min(fullMarkdown.length, prev + 22);
-      });
+      setStreamedChars((prev) => Math.min(fullMarkdown.length, prev + 22));
     }, 36);
     return () => window.clearInterval(id);
   }, [streaming, fullMarkdown.length]);
+
+  React.useEffect(() => {
+    if (streaming && streamedChars >= fullMarkdown.length) {
+      setStreaming(false);
+      setPillStatus("success");
+    }
+  }, [streaming, streamedChars, fullMarkdown.length]);
 
   const replayStream = () => {
     setStreamedChars(18);
@@ -1327,7 +1345,7 @@ export interface ToneAnalyticsDashboardBlockProps {
   rows?: ReadonlyArray<TelemetryRow>;
   /** Number of virtualized telemetry rows to generate when `rows` is omitted (default 1000) */
   rowCount?: number;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -1595,7 +1613,7 @@ export interface ToneEditorialPortalBlockProps {
   entries?: ReadonlyArray<TonePortalDirectoryEntry>;
   /** Optional custom maintainer list */
   maintainers?: ReadonlyArray<{ name: string; src?: string }>;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2129,7 +2147,7 @@ export interface ToneBillingTeamBlockProps {
   defaultTab?: "billing" | "rbac" | "keys";
   onSavePolicy?: (policy: TonePermissionMap) => void;
   onSelectPlan?: (tierId: string, billing: "monthly" | "yearly") => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2494,7 +2512,7 @@ export interface ToneOnboardingWizardBlockProps {
   /** Solid neutral paper card (default `"solid"`) or overlay glass surface when floated */
   surface?: "solid" | "glass";
   onComplete?: (payload: ToneOnboardingWizardPayload) => void;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -2775,7 +2793,7 @@ export interface ToneAgentStudioBlockProps {
   title?: string;
   /** Initial active right-pane canvas view */
   defaultArtifactView?: "preview" | "code" | "diff" | "outline";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3373,7 +3391,7 @@ export function ToneAgentStudioBlock({
 /* --- 10. ToneKnowledgeDocsBlock (DocTree + DocumentHeader + SelectionToolbar + SlashMenu + Annotations) --- */
 
 export interface ToneKnowledgeDocsBlockProps {
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 
@@ -3807,7 +3825,7 @@ export interface ToneIssueWorkspaceBlockProps {
   /** Optional custom issue list overriding curated defaults */
   issues?: ReadonlyArray<ToneIssueItem>;
   defaultView?: "table" | "kanban" | "activity";
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
   className?: string;
 }
 

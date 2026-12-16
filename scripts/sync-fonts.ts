@@ -6,10 +6,10 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -250,22 +250,16 @@ function formatUnicodeRange(ranges: readonly Range[]): string {
 }
 
 function copyIfChanged(src: string, dest: string): number {
-  const srcStat = statSync(src);
+  const srcBuf = readFileSync(src);
   mkdirSync(dirname(dest), { recursive: true });
   if (existsSync(dest)) {
     const destStat = statSync(dest);
-    if (destStat.size === srcStat.size && destStat.mtimeMs >= srcStat.mtimeMs) {
-      return srcStat.size;
+    if (destStat.size === srcBuf.length && readFileSync(dest).equals(srcBuf)) {
+      return srcBuf.length;
     }
   }
   copyFileSync(src, dest);
-  return srcStat.size;
-}
-
-function writeTextIfChanged(dest: string, content: string): void {
-  mkdirSync(dirname(dest), { recursive: true });
-  if (existsSync(dest) && readFileSync(dest, "utf-8") === content) return;
-  writeFileSync(dest, content, "utf-8");
+  return srcBuf.length;
 }
 
 /**
@@ -407,7 +401,16 @@ function buildCjkPreset(
     const urMatch = /unicode-range:\s*([^;\n}]+)/.exec(block);
     if (!urlMatch?.[1] || !urMatch?.[1]) continue;
 
-    const fileName = urlMatch[1];
+    const rawFileName = urlMatch[1];
+    const fileName = basename(rawFileName);
+    if (
+      fileName !== rawFileName ||
+      fileName.includes("..") ||
+      fileName.includes("/") ||
+      fileName.includes("\\")
+    ) {
+      throw new Error(`[sync-fonts] Unsafe font filename in ${spec.pkgName}: ${rawFileName}`);
+    }
     if (spec.skipExtraChunks && fileName.includes("extra")) continue;
 
     const parsedRanges = parseUnicodeRangeString(urMatch[1]);
@@ -476,11 +479,7 @@ function buildCjkPreset(
   }
 
   // Clean stale files inside this preset subdirectory
-  for (const existing of readdirSync(destSubDir)) {
-    if (!copiedFiles.has(existing)) {
-      rmSync(join(destSubDir, existing), { force: true });
-    }
-  }
+  pruneStaleFiles(destSubDir, copiedFiles);
 
   const css = `${[...cjkCssRules, ...punctCssRules].join("\n")}\n`;
   writeTextIfChanged(join(FONTS_OUT_DIR, spec.outCssName), css);
@@ -528,6 +527,8 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
   let latinBytes = 0;
   let monoFiles = 0;
   let monoBytes = 0;
+  const activeLatinFiles = new Set<string>();
+  const activeMonoFiles = new Set<string>();
 
   for (const spec of STATIC_FONT_COPIES) {
     const src = join(NODE_MODULES, spec.srcRel);
@@ -539,11 +540,17 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
     if (spec.role === "mono") {
       monoFiles++;
       monoBytes += bytes;
+      activeMonoFiles.add(basename(spec.destRel));
     } else {
       latinFiles++;
       latinBytes += bytes;
+      activeLatinFiles.add(basename(spec.destRel));
     }
   }
+
+  // Prune any orphaned latin/ or mono/ font files from earlier releases
+  pruneStaleFiles(join(FONTS_OUT_DIR, "latin"), activeLatinFiles);
+  pruneStaleFiles(join(FONTS_OUT_DIR, "mono"), activeMonoFiles);
 
   const cjkDestDir = join(FONTS_OUT_DIR, "cjk");
   const specimenDestDir = join(FONTS_OUT_DIR, "specimen");
@@ -563,11 +570,7 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
   const activeSpecimenFiles = new Set(
     builtPresets.map((p) => p.specimenLatinFileName).filter((f): f is string => Boolean(f))
   );
-  for (const existing of readdirSync(specimenDestDir)) {
-    if (!activeSpecimenFiles.has(existing)) {
-      rmSync(join(specimenDestDir, existing), { force: true });
-    }
-  }
+  pruneStaleFiles(specimenDestDir, activeSpecimenFiles);
   const specimenLatinRules = [
     "/* Tone UI Font-Picker Native Latin Specimen Slices (loaded strictly on demand when Font Studio opens) */",
     ...builtPresets.map((p) => p.specimenLatinRule).filter((r): r is string => Boolean(r)),
@@ -690,7 +693,7 @@ export async function syncToneFonts(): Promise<SyncFontsSummary> {
   };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isDirectExecution(import.meta.url)) {
   void syncToneFonts().then((summary) => {
     console.log(
       `[sync-fonts] Built Tone UI static fonts: latin=${summary.latinFiles} (${(summary.latinBytes / 1024).toFixed(1)} KB), mono=${summary.monoFiles} (${(summary.monoBytes / 1024).toFixed(1)} KB), cjk=${summary.presetCount} presets / ${summary.cjkFiles} chunks (${(summary.cjkBytes / 1024 / 1024).toFixed(2)} MB), defaultCjkCss=${(summary.cjkCssBytes / 1024).toFixed(1)} KB, punctFaces=${summary.punctFaces}`

@@ -1,0 +1,48 @@
+/* ==========================================================================
+ * Tone UI — Fumadocs Theme Bridge (Pure Semantic Token Mapping)
+ * Usage in Next.js / React Router / TanStack Start `global.css`:
+ *   @import "tailwindcss";
+ *   @import "fumadocs-ui/css/neutral.css";
+ *   @import "fumadocs-ui/css/preset.css";
+ *   @import "./styles/tone.css" layer(components);
+ *   @import "./styles/fumadocs.css";
+ * Zero hardcoded hex/rgb values — keeps dark hover/active surfaces subtle
+ * via `--tone-secondary` (zero glare) while syncing Light/Dark Radix Sand.
+ * ========================================================================== */
+
+:root,
+.dark {
+  /* Core Surface & Ink Tokens */
+  --color-fd-background: var(--tone-bg);
+  --color-fd-foreground: var(--tone-ink);
+  --color-fd-muted: var(--tone-bg-subtle);
+  --color-fd-muted-foreground: var(--tone-ink-muted);
+  --color-fd-popover: var(--tone-bg-popover);
+  --color-fd-popover-foreground: var(--tone-ink);
+  --color-fd-card: var(--tone-bg-card);
+  --color-fd-card-foreground: var(--tone-ink);
+  --color-fd-border: var(--tone-border);
+
+  /* Interactive Primary, Secondary & Subtle Hover Accent */
+  --color-fd-primary: var(--tone-primary);
+  --color-fd-primary-foreground: var(--tone-ink-on-primary);
+  --color-fd-secondary: var(--tone-secondary);
+  --color-fd-secondary-foreground: var(--tone-ink-on-secondary);
+  --color-fd-accent: var(--tone-secondary);
+  --color-fd-accent-foreground: var(--tone-ink);
+  --color-fd-ring: var(--tone-ring);
+
+  /* Callouts & Code Diff Semantics */
+  --color-fd-info: var(--tone-info-solid);
+  --color-fd-warning: var(--tone-warning);
+  --color-fd-error: var(--tone-danger-solid);
+  --color-fd-success: var(--tone-success-solid);
+  --color-fd-diff-remove: var(--tone-danger-soft);
+  --color-fd-diff-remove-symbol: var(--tone-danger-ink);
+  --color-fd-diff-add: var(--tone-success-soft);
+  --color-fd-diff-add-symbol: var(--tone-success-ink);
+
+  /* Typography */
+  --font-sans: var(--tone-font-sans);
+  --font-mono: var(--tone-font-mono);
+}

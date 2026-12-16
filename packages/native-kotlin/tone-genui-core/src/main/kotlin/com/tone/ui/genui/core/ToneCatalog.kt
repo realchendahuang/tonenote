@@ -24,7 +24,7 @@ public data class ToneActionSpec(
  */
 public class ToneCatalog(
     public val name: String = "Tone UI Generative Catalog",
-    public val version: String = "1.1.0",
+    public val version: String = "1.2.0",
     public val components: Map<String, ToneComponentSpec> = StandardComponents,
     public val actions: Map<String, ToneActionSpec> = StandardActions,
     public val functions: ToneFunctionRegistry = ToneFunctionRegistry.Builtin,

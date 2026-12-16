@@ -173,6 +173,7 @@ export async function startStaticServer(
     }
   }
 
+  const MAX_STATIC_FILE_BYTES = 25 * 1024 * 1024;
   let root: string;
   if (options.explicitRoot) {
     const candidate = path.resolve(options.explicitRoot);
@@ -193,24 +194,9 @@ export async function startStaticServer(
     }
     root = realCandidate;
   } else {
+    // Keep inferred root strictly scoped to the shared directory of audited targets
+    // instead of auto-widening up to process.cwd() (which could expose sibling repo files).
     root = sharedRoot;
-    try {
-      const cwdReal = realpathSync(process.cwd());
-      const tmpReal = realpathSync(os.tmpdir());
-      const relDir = path.relative(cwdReal, root);
-      if (
-        relDir &&
-        !isOutsideRoot(cwdReal, root) &&
-        relDir.split(path.sep).length <= 3 &&
-        cwdReal !== path.parse(cwdReal).root &&
-        cwdReal !== tmpReal &&
-        !root.startsWith(tmpReal + path.sep)
-      ) {
-        root = cwdReal;
-      }
-    } catch {
-      // Keep inferred sharedRoot
-    }
   }
 
   const server: Server = createServer((req, res) => {
@@ -244,12 +230,19 @@ export async function startStaticServer(
         return;
       }
 
-      const realLocal = realpathSync(joined);
+      let realLocal = realpathSync(joined);
+      let fileStat = statSync(realLocal);
+      if (fileStat.isDirectory()) {
+        const indexCandidate = path.join(realLocal, "index.html");
+        realLocal = realpathSync(indexCandidate);
+        fileStat = statSync(realLocal);
+      }
       const fromRoot = path.relative(root, realLocal);
       if (
         isOutsideRoot(root, realLocal) ||
         isPrivateServerPath(fromRoot, allowDotDirs) ||
-        !statSync(realLocal).isFile()
+        !fileStat.isFile() ||
+        fileStat.size > MAX_STATIC_FILE_BYTES
       ) {
         res.writeHead(404).end();
         return;

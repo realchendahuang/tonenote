@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-tone-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tone UI (TN-BRAND-111) × OpenUI & AG-UI runnable workbench: zero-prompt-change OpenUI ParseResult conversion, zero-dependency AG-UI SSE streaming, and compact prompt inspection."
+    />
+    <title>Tone UI × OpenUI &amp; AG-UI — Official Integration Workbench</title>
+    <script>
+      (() => {
+        try {
+          const saved = window.localStorage.getItem("tone-openui-theme");
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const mode =
+            saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+          document.documentElement.classList.toggle("dark", mode === "dark");
+          document.documentElement.setAttribute("data-tone-mode", mode);
+        } catch {
+          document.documentElement.setAttribute("data-tone-mode", "light");
+        }
+      })();
+    </script>
+  </head>
+  <body class="tone-openui-body">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

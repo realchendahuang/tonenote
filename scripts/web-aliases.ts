@@ -21,6 +21,7 @@ export function createWebAliases(options: {
   return [
     { find: "@", replacement: resolve(webRoot, "./src") },
     { find: "@registry", replacement: registryRoot },
+    { find: "@tone-ui/tokens", replacement: resolve(packagesRoot, "tokens/src/index.ts") },
     {
       find: "@tone-ui/sdk/behaviors",
       replacement: resolve(packagesRoot, "sdk/src/behaviors/index.ts"),
@@ -34,6 +35,10 @@ export function createWebAliases(options: {
       replacement: resolve(packagesRoot, "sdk/src/adapters/react.tsx"),
     },
     { find: "@tone-ui/sdk/vue", replacement: resolve(packagesRoot, "sdk/src/adapters/vue.ts") },
+    {
+      find: "@tone-ui/sdk/solid",
+      replacement: resolve(packagesRoot, "sdk/src/adapters/solid.ts"),
+    },
     {
       find: "@tone-ui/sdk/vanilla",
       replacement: resolve(packagesRoot, "sdk/src/adapters/vanilla.ts"),

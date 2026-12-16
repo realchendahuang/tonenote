@@ -13,6 +13,7 @@
 import { countSpecComponentUsage } from "./events.ts";
 import {
   applySpecPatch,
+  applySpecPatches,
   isToneSpecDocument,
   isToneSpecPatch,
   sanitizePlainValue,
@@ -36,6 +37,8 @@ export const DEFAULT_TONE_FENCE_TAGS: readonly string[] = [
   "tone-spec",
 ];
 
+export const DEFAULT_MAX_STREAM_BUFFER_BYTES = 2 * 1024 * 1024;
+
 export interface ToneStreamParserOptions {
   readonly initialSpec?: ToneSpec;
   readonly format?: ToneStreamFormat;
@@ -43,11 +46,15 @@ export interface ToneStreamParserOptions {
   readonly eventBus?: ToneGenUIEventBus;
   readonly streamId?: string;
   readonly now?: () => number;
+  /** Maximum buffered bytes allowed for an unterminated line or multi-line JSON block (default: 2 MiB). */
+  readonly maxBufferBytes?: number;
 }
 
 export interface ToneStreamParser {
   push(chunk: string): ToneStreamSnapshot;
   end(): ToneStreamSnapshot;
+  applyPatch(patch: ToneSpecPatch): ToneStreamSnapshot;
+  applyPatches(patches: readonly ToneSpecPatch[]): ToneStreamSnapshot;
   reset(nextInitialSpec?: ToneSpec): ToneStreamSnapshot;
   getSnapshot(): ToneStreamSnapshot;
   subscribe(listener: (snapshot: ToneStreamSnapshot) => void): () => void;
@@ -120,6 +127,12 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
   const eventBus = options?.eventBus;
   const now = options?.now ?? (() => Date.now());
   const baseInitialSpec = options?.initialSpec;
+  const maxBufferBytes =
+    typeof options?.maxBufferBytes === "number" &&
+    Number.isFinite(options.maxBufferBytes) &&
+    options.maxBufferBytes > 0
+      ? Math.floor(options.maxBufferBytes)
+      : DEFAULT_MAX_STREAM_BUFFER_BYTES;
 
   const listeners = new Set<(snapshot: ToneStreamSnapshot) => void>();
 
@@ -144,8 +157,10 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
   let detectedMode: "undecided" | "jsonl" | "json" | "mixed" =
     configuredFormat === "auto" ? "undecided" : configuredFormat;
 
-  // Line buffering state
-  let pendingRaw = "";
+  // Line buffering state (chunked array to avoid O(N^2) concatenation on 1-char streams)
+  let pendingChunks: string[] = [];
+  let pendingBytes = 0;
+  let pendingOverflowed = false;
   let inSpecFence = false;
   let inForeignFence = false;
   let activeFenceTag: string | undefined;
@@ -153,12 +168,40 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
   let activeSpecBlockPatchCount = 0;
   let segmentCounter = 0;
 
-  // Multi-line JSON accumulator
-  let multiLineJsonBuffer = "";
+  // Multi-line JSON accumulator (line array + byte counter to avoid O(N^2) string copies)
+  let multiLineJsonLines: string[] = [];
+  let multiLineJsonBytes = 0;
   let multiLineStartLine = 0;
   let multiLineDepth = 0;
   let multiLineInString = false;
   let multiLineEscaped = false;
+
+  const getPendingRaw = (): string => {
+    if (pendingChunks.length === 0) return "";
+    if (pendingChunks.length === 1) return pendingChunks[0]!;
+    const joined = pendingChunks.join("");
+    pendingChunks = [joined];
+    return joined;
+  };
+
+  const setPendingRaw = (value: string): void => {
+    if (value.length === 0) {
+      pendingChunks = [];
+      pendingBytes = 0;
+      return;
+    }
+    pendingChunks = [value];
+    pendingBytes = value.length;
+  };
+
+  const resetMultiLineBuffer = (): void => {
+    multiLineJsonLines = [];
+    multiLineJsonBytes = 0;
+    multiLineStartLine = 0;
+    multiLineDepth = 0;
+    multiLineInString = false;
+    multiLineEscaped = false;
+  };
 
   // Markdown lines buffered before deciding mode
   let leadingBlankLines: string[] = [];
@@ -310,14 +353,10 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
   };
 
   const flushMultiLineBuffer = (): void => {
-    if (!multiLineJsonBuffer) return;
-    const raw = multiLineJsonBuffer;
+    if (multiLineJsonLines.length === 0) return;
+    const raw = multiLineJsonLines.join("\n");
     const startLine = multiLineStartLine;
-    multiLineJsonBuffer = "";
-    multiLineStartLine = 0;
-    multiLineDepth = 0;
-    multiLineInString = false;
-    multiLineEscaped = false;
+    resetMultiLineBuffer();
 
     try {
       const parsed = JSON.parse(raw) as unknown;
@@ -335,8 +374,18 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
   const processSpecLine = (rawLine: string, lineNumber: number): void => {
     const trimmed = rawLine.trim();
 
-    if (multiLineJsonBuffer.length > 0) {
-      multiLineJsonBuffer = `${multiLineJsonBuffer}\n${rawLine}`;
+    if (multiLineJsonLines.length > 0) {
+      if (multiLineJsonBytes + rawLine.length + 1 > maxBufferBytes) {
+        diagnostics.push({
+          code: "INVALID_JSON",
+          message: `Multi-line JSON payload exceeded maxBufferBytes (${maxBufferBytes}).`,
+          line: multiLineStartLine,
+        });
+        resetMultiLineBuffer();
+        return;
+      }
+      multiLineJsonLines.push(rawLine);
+      multiLineJsonBytes += rawLine.length + 1;
       const state = scanJsonBalance(rawLine, multiLineDepth, multiLineInString, multiLineEscaped);
       multiLineDepth = state.depth;
       multiLineInString = state.inString;
@@ -385,7 +434,16 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
       if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
         const balance = scanJsonBalance(trimmed);
         if (balance.depth > 0 || balance.inString) {
-          multiLineJsonBuffer = rawLine;
+          if (rawLine.length > maxBufferBytes) {
+            diagnostics.push({
+              code: "INVALID_JSON",
+              message: `Multi-line JSON payload exceeded maxBufferBytes (${maxBufferBytes}).`,
+              line: lineNumber,
+            });
+            return;
+          }
+          multiLineJsonLines = [rawLine];
+          multiLineJsonBytes = rawLine.length;
           multiLineStartLine = lineNumber;
           multiLineDepth = balance.depth;
           multiLineInString = balance.inString;
@@ -513,14 +571,17 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
     // Include live partial markdown preview when streaming outside fences
     // (only when it cannot be the start of a fence opener, guaranteeing zero flicker and exact convergence).
     let effectiveSegments: ToneStreamSegment[] = segments;
+    const currentPendingRaw = pendingBytes > 0 ? getPendingRaw() : "";
     if (
       !isSettled &&
       detectedMode === "mixed" &&
       !inSpecFence &&
-      pendingRaw.length > 0 &&
-      !pendingRaw.trimStart().startsWith("`")
+      currentPendingRaw.length > 0 &&
+      !currentPendingRaw.trimStart().startsWith("`")
     ) {
-      const previewText = pendingRaw.endsWith("\r") ? pendingRaw.slice(0, -1) : pendingRaw;
+      const previewText = currentPendingRaw.endsWith("\r")
+        ? currentPendingRaw.slice(0, -1)
+        : currentPendingRaw;
       if (previewText.length > 0) {
         const last = segments[segments.length - 1];
         if (last && last.kind === "markdown") {
@@ -599,17 +660,65 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
     const prevPatchCount = allPatches.length;
     const prevDiagCount = diagnostics.length;
 
-    const combined = pendingRaw + chunk;
-    // Hold a trailing CR so CRLF split across chunk boundaries normalizes identically
-    const hasTrailingCr = combined.endsWith("\r");
-    const processable = hasTrailingCr ? combined.slice(0, -1) : combined;
-    const normalized = processable.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-    const parts = normalized.split("\n");
-    const tail = parts.pop() ?? "";
-    pendingRaw = hasTrailingCr ? `${tail}\r` : tail;
+    const hasLineBreak = chunk.includes("\n") || chunk.includes("\r");
+    if (!hasLineBreak && !(pendingBytes > 0 && getPendingRaw().endsWith("\r"))) {
+      if (chunk.length > 0) {
+        if (pendingOverflowed || pendingBytes + chunk.length > maxBufferBytes) {
+          if (!pendingOverflowed) {
+            pendingOverflowed = true;
+            setPendingRaw("");
+            diagnostics.push({
+              code: "INVALID_JSON",
+              message: `Stream line exceeded maxBufferBytes (${maxBufferBytes}) and was dropped.`,
+              line: lineCount + 1,
+            });
+          }
+        } else {
+          pendingChunks.push(chunk);
+          pendingBytes += chunk.length;
+        }
+      }
+    } else {
+      const prefix = pendingOverflowed ? "" : getPendingRaw();
+      const combined = prefix + chunk;
+      // Hold a trailing CR so CRLF split across chunk boundaries normalizes identically
+      const hasTrailingCr = combined.endsWith("\r");
+      const processable = hasTrailingCr ? combined.slice(0, -1) : combined;
+      const normalized = processable.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const parts = normalized.split("\n");
+      const tail = parts.pop() ?? "";
 
-    for (const line of parts) {
-      processLine(line);
+      for (let idx = 0; idx < parts.length; idx += 1) {
+        const line = parts[idx]!;
+        if (idx === 0 && pendingOverflowed) {
+          pendingOverflowed = false;
+          lineCount += 1;
+          continue;
+        }
+        if (line.length > maxBufferBytes) {
+          lineCount += 1;
+          diagnostics.push({
+            code: "INVALID_JSON",
+            message: `Stream line exceeded maxBufferBytes (${maxBufferBytes}) and was dropped.`,
+            line: lineCount,
+          });
+          continue;
+        }
+        processLine(line);
+      }
+
+      const nextPending = hasTrailingCr ? `${tail}\r` : tail;
+      if (nextPending.length > maxBufferBytes) {
+        pendingOverflowed = true;
+        setPendingRaw("");
+        diagnostics.push({
+          code: "INVALID_JSON",
+          message: `Stream line exceeded maxBufferBytes (${maxBufferBytes}) and was dropped.`,
+          line: lineCount + 1,
+        });
+      } else {
+        setPendingRaw(nextPending);
+      }
     }
 
     if (chunk.length > 0) {
@@ -637,12 +746,15 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
       });
     }
 
-    if (pendingRaw.length > 0) {
-      const remaining = pendingRaw.replace(/\r\n/g, "\n").replace(/\r/g, "");
-      pendingRaw = "";
+    if (!pendingOverflowed && pendingBytes > 0) {
+      const remaining = getPendingRaw().replace(/\r\n/g, "\n").replace(/\r/g, "");
+      setPendingRaw("");
       if (remaining.length > 0) {
         processLine(remaining);
       }
+    } else if (pendingOverflowed) {
+      pendingOverflowed = false;
+      setPendingRaw("");
     }
 
     flushMultiLineBuffer();
@@ -706,20 +818,33 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
     isStreaming = false;
     isSettled = false;
     detectedMode = configuredFormat === "auto" ? "undecided" : configuredFormat;
-    pendingRaw = "";
+    setPendingRaw("");
+    pendingOverflowed = false;
     inSpecFence = false;
     inForeignFence = false;
     activeFenceTag = undefined;
     activeSpecSegmentIndex = -1;
     activeSpecBlockPatchCount = 0;
     segmentCounter = 0;
-    multiLineJsonBuffer = "";
-    multiLineStartLine = 0;
-    multiLineDepth = 0;
-    multiLineInString = false;
-    multiLineEscaped = false;
+    resetMultiLineBuffer();
     leadingBlankLines = [];
     return notify();
+  };
+
+  const applyManualPatches = (patches: readonly ToneSpecPatch[]): ToneStreamSnapshot => {
+    if (patches.length === 0) return buildSnapshot();
+    const nextSpec = applySpecPatches(currentSpec, patches);
+    currentSpec = nextSpec;
+    allPatches.push(...patches);
+    hasSpec = Boolean(nextSpec.root || Object.keys(nextSpec.elements).length > 0);
+    if (activeSpecSegmentIndex >= 0 && segments[activeSpecSegmentIndex]?.kind === "spec") {
+      updateActiveSpecSegment(nextSpec, patches);
+    }
+    return notify();
+  };
+
+  const applyManualPatch = (patch: ToneSpecPatch): ToneStreamSnapshot => {
+    return applyManualPatches([patch]);
   };
 
   const subscribe = (listener: (snapshot: ToneStreamSnapshot) => void): (() => void) => {
@@ -732,6 +857,8 @@ export function createToneStreamParser(options?: ToneStreamParserOptions): ToneS
   return {
     push,
     end,
+    applyPatch: applyManualPatch,
+    applyPatches: applyManualPatches,
     reset,
     getSnapshot: buildSnapshot,
     subscribe,

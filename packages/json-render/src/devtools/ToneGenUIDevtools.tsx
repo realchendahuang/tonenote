@@ -234,7 +234,7 @@ export const DEFAULT_TONE_DEVTOOLS_PRESETS: readonly ToneDevtoolsPreset[] = [
           },
           "action-row": {
             type: "Stack",
-            props: { direction: "horizontal", gap: "sm", align: "center" },
+            props: { direction: "horizontal", gap: "sm", align: "center", wrap: true },
             children: ["submit-btn", "delete-btn"],
           },
           "submit-btn": {

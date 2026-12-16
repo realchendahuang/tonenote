@@ -35,7 +35,6 @@ import {
   type ToneToolTraceStep,
 } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import { Link } from "@tanstack/react-router";
-import { TONE_BRAND_HOUSE } from "@tonenote/core";
 import { ArrowUpRight, Check, RotateCw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
@@ -46,6 +45,7 @@ import { SYSTEM_TOPICS } from "@/components/system/system-topics";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
+  getLocalizedSkillRoute,
   getLocalizedSystemRoute,
 } from "@/lib/locale-url";
 import { preloadRouteSection } from "@/routes/route-loaders";
@@ -937,8 +937,8 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                 <ToneThinkingShimmer
                   text={
                     isZh
-                      ? "正在推导 OKLCH 对比度与 24 条规则…"
-                      : "Deriving OKLCH contrast & 24 rules…"
+                      ? "正在推导 OKLCH 对比度与 52 条三层规则…"
+                      : "Deriving OKLCH contrast & 52 rules…"
                   }
                   className="truncate"
                 />
@@ -960,7 +960,7 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   className="shrink-0 text-[var(--tone-success-ink)]"
                 />
                 <span className="tone-tabular truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                  {isZh ? "校验通过 · 24/24 · 1.18s" : "Verified · 24/24 · 1.18s"}
+                  {isZh ? "三层校验通过 · 52/52 · 1.18s" : "Verified · 52/52 · 1.18s"}
                 </span>
               </motion.div>
             ) : (
@@ -1056,8 +1056,7 @@ const AI_MODELS: ReadonlyArray<ToneModelOption> = [
   { value: "gpt-5", label: "GPT-5", group: "Flagship", contextWindow: "400K" },
 ];
 
-const SITE_ORIGIN = TONE_BRAND_HOUSE.siteUrl;
-const SKILL_INSTALL_CMD = `curl -fsSL ${SITE_ORIGIN}/skill/install.sh | sh`;
+const SKILL_INSTALL_CMD = "npx skills add realchendahuang/tonenote";
 const WORKBENCH_MAX_TOKENS = 128_000;
 
 export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
@@ -1132,8 +1131,8 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
       },
       {
         id: "audit",
-        tool: "audit",
-        label: streaming ? "RFC 2119 · 24 rules" : "24 / 24",
+        tool: "audit + verify",
+        label: streaming ? "52 rules (24+16+12)" : "52 / 52",
         status: streaming ? "running" : "done",
         durationMs: streaming ? undefined : 18 + runCount,
         diff: [
@@ -1272,6 +1271,15 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             <span>
               {SYSTEM_TOPICS.length} {isZh ? "规范" : "Specs"}
             </span>
+            <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+          </Link>
+          <Link
+            to={getLocalizedSkillRoute(locale)}
+            onPointerEnter={() => preloadRouteSection("skill")}
+            onFocus={() => preloadRouteSection("skill")}
+            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+          >
+            <span>Skill</span>
             <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           </Link>
           <Link

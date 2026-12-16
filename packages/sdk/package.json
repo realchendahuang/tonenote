@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/sdk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Framework-agnostic headless behaviors, primitive compiler, React/Vue/Vanilla adapters, and Runtime Agent + W3C WebMCP bridge for Tone UI.",
   "license": "MIT",
@@ -12,6 +12,7 @@
     "./primitives": "./src/primitives/index.ts",
     "./react": "./src/adapters/react.tsx",
     "./vue": "./src/adapters/vue.ts",
+    "./solid": "./src/adapters/solid.ts",
     "./vanilla": "./src/adapters/vanilla.ts",
     "./agent": "./src/agent.ts",
     "./bundle": "./dist/tone-sdk.js"
@@ -23,10 +24,14 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
+    "solid-js": "^1.8.0",
     "vue": "^3.5.0"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "solid-js": {
       "optional": true
     },
     "vue": {

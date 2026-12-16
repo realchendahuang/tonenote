@@ -15,27 +15,37 @@
  * ========================================================================== */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import * as esbuild from "esbuild";
+import ts from "typescript";
 import {
   createZipArchive,
   deriveToneOklchTheme,
   resolveToneFontPreset,
   TONE_AUDIT_RULES_CATALOG,
   TONE_FONT_PRESETS,
+  TONE_INSTALL_SH_LINK_ROOTS,
+  TONE_MOTION_AUDIT_RULES_CATALOG,
+  TONE_TOTAL_AUDIT_RULE_COUNT,
   TONE_UI_DISPLAY_VERSION,
   TONE_UI_VERSION,
+  TONE_VISUAL_AUDIT_RULES_CATALOG,
   type SystemPack,
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
+import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
+import { extractDeclaredCssVars } from "./_shared/css.ts";
+import { writeBufferIfChanged, writeTextIfChanged } from "./_shared/fs.ts";
+import { applySpanEdits, type SourceSpanEdit } from "./_shared/ts-ast.ts";
 import {
   CANONICAL_PRODUCTION_ORIGIN,
   renderLlmsFullTxt,
   renderLlmsTxt,
   renderRobotsTxt,
   renderSitemapXml,
+  renderSkillOgSvg,
   renderStaticRedirects,
   renderStaticSystemsCatalogJson,
   renderSystemOgSvg,
@@ -46,43 +56,227 @@ const SKILL_SYSTEM_ID = "TN-BRAND-111";
 const GITHUB_FONTS_RELEASE_BASE =
   "https://github.com/realchendahuang/tonenote/releases/download/fonts-v1";
 
-const STATIC_THEME_PRESET_IDS = [
-  "obsidian",
-  "terracotta",
-  "cobalt",
-  "forest",
-  "indigo",
-  "crimson",
-] as const;
+const STATIC_THEME_PRESET_IDS: readonly string[] = TONE_ACCENT_PRESETS.map((p) => p.id);
 
 const AUDIT_RULE_COUNT = TONE_AUDIT_RULES_CATALOG.length;
+const VISUAL_RULE_COUNT = TONE_VISUAL_AUDIT_RULES_CATALOG.length;
+const MOTION_RULE_COUNT = TONE_MOTION_AUDIT_RULES_CATALOG.length;
 const LAST_AUDIT_RULE_ID =
   TONE_AUDIT_RULES_CATALOG[AUDIT_RULE_COUNT - 1]?.id ??
   `TONE-${String(AUDIT_RULE_COUNT).padStart(3, "0")}`;
 
 const SKILL_DESCRIPTION =
-  `Tone UI (${SKILL_SYSTEM_ID} ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure Brand House design system for React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and offline ${AUDIT_RULE_COUNT}-rule compliance audit (TONE-001–${LAST_AUDIT_RULE_ID}) plus runtime visual & motion checks. ` +
+  `Tone UI (${SKILL_SYSTEM_ID} ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure Brand House design system for React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule three-layer compliance audit (${AUDIT_RULE_COUNT} static TONE-001–${LAST_AUDIT_RULE_ID} + ${VISUAL_RULE_COUNT} runtime visual TONE-VIS-* + ${MOTION_RULE_COUNT} runtime motion TONE-MOT-001–012). ` +
   `Use when building, styling, migrating, or auditing UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "对齐 Tone UI", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI"). ` +
   `Do NOT trigger for backend APIs, database/build/test-only tasks, projects explicitly using another design system (e.g. MUI, Ant Design), or fully specified trivial text/count tweaks with no styling or layout change (even if phrased as "optimize/优化"). ` +
   `使用 Tone UI 构建、对齐或审计界面与原生 Token 时触发；不用于纯后端/接口/单测修改、已指定其他设计系统的项目，或改法完全明确且不涉及样式与布局的日常文案/数值微调（哪怕带有“优化”字样）。`;
 
-function writeTextIfChanged(filePath: string, content: string): void {
-  if (existsSync(filePath) && readFileSync(filePath, "utf-8") === content) {
-    return;
+export function minifyCompareTemplateHtml(html: string): string {
+  if (!html) return html;
+  const dataMarker = "/*__TONE_COMPARE_DATA__*/ null";
+  const sentinel = "__TONE_COMPARE_DATA_SENTINEL__";
+  const placeholders = new Map<string, string>();
+  let blockIndex = 0;
+
+  // 1. Extract & minify `<style>` and `<script>` blocks into opaque placeholders FIRST so
+  //    HTML comment/whitespace minification can NEVER mutate inline JS/CSS string literals.
+  let skeleton = html.replace(
+    /<style\b([^>]*)>([\s\S]*?)<\/style>/gi,
+    (_m, attrs: string, css: string) => {
+      const res = esbuild.transformSync(css, { loader: "css", minify: true });
+      if (res.warnings.length > 0) {
+        throw new Error(
+          `[build-static-site-assets] esbuild warnings minifying compare-template <style>: ${res.warnings.map((w) => w.text).join("; ")}`
+        );
+      }
+      const token = `__TONE_COMPARE_BLOCK_${blockIndex++}__`;
+      placeholders.set(token, `<style${attrs}>${res.code.trim()}</style>`);
+      return token;
+    }
+  );
+
+  skeleton = skeleton.replace(
+    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+    (_m, attrs: string, js: string) => {
+      const hasMarker = js.includes(dataMarker);
+      const prepared = hasMarker ? js.replace(dataMarker, () => sentinel) : js;
+      const res = esbuild.transformSync(prepared, {
+        loader: "js",
+        minify: true,
+        target: ["es2020"],
+      });
+      if (res.warnings.length > 0) {
+        throw new Error(
+          `[build-static-site-assets] esbuild warnings minifying compare-template <script>: ${res.warnings.map((w) => w.text).join("; ")}`
+        );
+      }
+      const restored = hasMarker
+        ? res.code.trim().replace(sentinel, () => dataMarker)
+        : res.code.trim();
+      if (hasMarker && !restored.includes(dataMarker)) {
+        throw new Error(
+          "[build-static-site-assets] Minifying compare-template <script> dropped the required data marker."
+        );
+      }
+      const token = `__TONE_COMPARE_BLOCK_${blockIndex++}__`;
+      placeholders.set(token, `<script${attrs}>${restored}</script>`);
+      return token;
+    }
+  );
+
+  // 2. Minify ONLY the HTML skeleton (safe from touching JS/CSS strings)
+  let out = skeleton
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/>\s+</g, "><")
+    .trim();
+
+  // 3. Re-insert blocks via functional replacement (immune to `$` metacharacters)
+  for (const [token, block] of placeholders) {
+    out = out.replace(token, () => block);
   }
-  mkdirSync(dirname(filePath), { recursive: true });
-  writeFileSync(filePath, content, "utf-8");
+  return out;
+}
+
+function isStringRawTag(expr: ts.LeftHandSideExpression): boolean {
+  return (
+    ts.isPropertyAccessExpression(expr) &&
+    ts.isIdentifier(expr.expression) &&
+    expr.expression.text === "String" &&
+    expr.name.text === "raw"
+  );
+}
+
+export function minifyEmbeddedBrowserProbesInBundle(code: string): string {
+  // Minify `String.raw\`...\`` browser probe scripts (motion-audit-core & verify)
+  // into compact JSON string literals via TypeScript AST + esbuild (100% AST-safe;
+  // skips template interpolations, handles escaped backticks, and never swallows errors).
+  const sf = ts.createSourceFile("tone.mjs", code, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const edits: SourceSpanEdit[] = [];
+
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isTaggedTemplateExpression(node) &&
+      isStringRawTag(node.tag) &&
+      ts.isNoSubstitutionTemplateLiteral(node.template)
+    ) {
+      const fullStart = node.getStart(sf);
+      const fullEnd = node.getEnd();
+      const rawBody = node.template.rawText ?? node.template.text;
+      if (rawBody.length >= 180) {
+        const trimmed = rawBody.trim();
+        if (
+          trimmed.startsWith("(() =>") ||
+          trimmed.startsWith("(async () =>") ||
+          trimmed.startsWith("(function") ||
+          trimmed.startsWith("function ") ||
+          trimmed.startsWith("function(")
+        ) {
+          const isAnonymousFunctionDecl = /^function\s*\(/.test(trimmed);
+          const sentinel = "globalThis.__toneProbe=";
+          // Assign to globalThis sentinel so esbuild minifySyntax never tree-shakes pure IIFEs
+          // (such as OVERLAY_API_SCRIPT) into an empty string.
+          const parseInput = `${sentinel}(${rawBody})`;
+          const res = esbuild.transformSync(parseInput, {
+            loader: "js",
+            minify: true,
+            target: ["es2020"],
+          });
+          if (res.warnings.length > 0) {
+            throw new Error(
+              `[build-static-site-assets] esbuild warnings minifying embedded browser probe: ${res.warnings.map((w) => w.text).join("; ")}`
+            );
+          }
+          let minCode = res.code.trim().replace(/;$/, "");
+          if (minCode.startsWith(sentinel)) {
+            minCode = minCode.slice(sentinel.length).trim();
+            if (isAnonymousFunctionDecl && minCode.startsWith("(") && minCode.endsWith(")")) {
+              minCode = minCode.slice(1, -1);
+            }
+            if (minCode.length >= 32) {
+              const serialized = JSON.stringify(minCode);
+              if (serialized.length < fullEnd - fullStart) {
+                edits.push({ start: fullStart, end: fullEnd, replacement: serialized });
+              }
+            }
+          }
+        }
+      }
+      return;
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return applySpanEdits(code, edits);
 }
 
 function writeBinaryIfChanged(filePath: string, bytes: Uint8Array): void {
-  if (existsSync(filePath)) {
-    const existing = readFileSync(filePath);
-    if (existing.byteLength === bytes.byteLength && existing.equals(bytes)) {
-      return;
-    }
-  }
-  mkdirSync(dirname(filePath), { recursive: true });
-  writeFileSync(filePath, bytes);
+  writeBufferIfChanged(filePath, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
+}
+
+function renderReviewSkillMd(origin: string): string {
+  return `---
+name: tone-ui-review
+description: >-
+  Review any interface screenshot, live URL, or frontend code in plain language against 12 craft
+  habits — no component library lock-in. Explains what the screen is trying to do, names visible
+  issues and their user cost, asks 1-2 sharp questions, gives one 10-minute experiment, and
+  protects what is already working well.
+license: MIT
+---
+
+# Tone UI Review — 12 Craft Habits (Works on Any Stack)
+
+Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI install and no Tone UI component migration required.
+
+## Core Posture
+- **Report only, do not edit files** unless the user explicitly asks you to fix code afterward.
+- **Plain language only**: never hide behind vague words ("premium", "clean", "modern") or linter jargon. Name a visible fact and what it costs the person using the screen.
+- **Read intent first**: before criticizing, confirm who the screen is for and what single job it must help them finish.
+- **Subtract before adding**: when a screen feels noisy or heavy, look for what to remove before suggesting extra borders, cards, badges, or copy.
+- **Human makes the final call**: offer clear observations, trade-offs, and one small experiment; never rewrite someone's brand or layout uninvited.
+
+## The 12 Craft Habits
+1. **Restraint** — Keep 90% of the screen calm neutral surface and save accent color for one clear job. When something feels off, take something away first.
+2. **Order** — Use space and alignment to group related items instead of stacking boxes inside boxes. Keep one consistent density per page.
+3. **Hierarchy** — Let three weights (regular, medium, semibold) and clear ink steps do the work before reaching for extra font sizes or loud colors.
+4. **Typography** — Never shrink real UI copy below 12px. Align metrics with tabular numbers, keep line length comfortable, and prevent awkward orphan line breaks.
+5. **Clear Words** — Cut ALL-CAPS decorative eyebrows, filler subtitles ("Manage your settings here"), and fake placeholders ("Acme", "1,000", "2h ago"). Titles name what happens; buttons name the action.
+6. **Surface Honesty** — Keep layout panels, tables, and forms crisp and solid. Save translucent glass strictly for temporary floating overlays (menus, dialogs, active switch pills).
+7. **Shape & Nesting** — Match inner corner radii to outer padding so nested frames feel intentional, and keep card radii visibly quieter than modal overlays.
+8. **Precision** — Align elements along 2–3 shared vertical lines, keep icon strokes consistent, then judge optical balance by eye at the real size people see.
+9. **Calm Motion** — Animations should explain a state change in under 250ms, exit faster than they enter, never block rapid clicks, and respect reduced-motion settings.
+10. **Accessibility** — Contrast scores (4.5:1 text, 3:1 controls) are the floor, not the ceiling. Support light and dark modes, visible focus rings, keyboard/IME input, and comfortable tap targets.
+11. **Right-Sized Polish** — Put the first row of real work above the fold. Match polish to the stage: keep early drafts lean and save fine details for high-weight screens.
+12. **Responsibility** — Design for empty, loading, error, and long-text states — not just the happy path. Explain errors with what happened, why, and how to fix them.
+
+## Reply Format (Always Follow This Shape)
+
+### Summary
+One plain sentence: what I think you're going for, who it's for, and the main job this screen needs to finish.
+
+### What's off
+- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Habit name)*
+*(List at most 5 high-impact items. If an entire section skeleton is broken, say \`Rebuild: <block + reason>\` first instead of micro-patching.)*
+
+### Questions to push it
+1. One sharp question that makes you look again at hierarchy, copy, or priority *(Habit name)*.
+2. Optional second question if a real product trade-off is hiding underneath.
+
+### One thing to try
+One concrete experiment small enough to test in ten minutes to see if the screen immediately feels clearer.
+
+### Working well
+1–2 specific choices that are already strong and should NOT be flattened when making edits.
+
+---
+
+## Want Auto-Checks & Code Fixes Too?
+This standalone file reviews any interface with zero setup. If you also want **52 automated checks** (code + live Light/Dark browser visuals + motion) and optional code fixes or Tone UI components:
+- **Install full skill**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
+- **Browser visual check (zero install)**: load \`${origin}/packs/tone/tone-inspector.js\` in DevTools console
+- **Interactive guide**: ${origin}/skill
+`;
 }
 
 function renderBootstrapSkillMd(origin: string, contentHash: string): string {
@@ -102,6 +296,7 @@ allowed-tools:
   - Bash(node *tone.mjs search *)
   - Bash(node *tone.mjs add *)
   - Bash(node *tone.mjs tokens *)
+  - Bash(node *tone.mjs spring*)
   - Bash(node *tone.mjs scan *)
   - Bash(node *tone.mjs audit *)
 metadata:
@@ -180,6 +375,7 @@ node <skill-dir>/scripts/tone.mjs guide workdir
 node <skill-dir>/scripts/tone.mjs search dialog --layer L1
 node <skill-dir>/scripts/tone.mjs add button dialog --accent terracotta
 node <skill-dir>/scripts/tone.mjs theme --accent "#d95d39" --canvas sand --out src/styles/tone-theme-override.css
+node <skill-dir>/scripts/tone.mjs spring snappy             # Single-source CSS / Motion / SwiftUI / Compose spring physics
 node <skill-dir>/scripts/tone.mjs tokens tone-css --out src/styles/tone.css
 node <skill-dir>/scripts/tone.mjs tokens swiftui --out ToneTokens.swift
 \`\`\`
@@ -230,21 +426,93 @@ SKILL_NAME="${SKILL_SLUG}"
 CANONICAL_ROOT="\${TONE_SKILL_HOME:-\${HOME}/.agents/skills}"
 CANONICAL_DIR="\${CANONICAL_ROOT}/\${SKILL_NAME}"
 
-download_file() {
+case "$ORIGIN" in
+  https://*|http://localhost:*|http://127.0.0.1:*|http://localhost|http://127.0.0.1) ;;
+  *)
+    if [ "\${TONE_ALLOW_INSECURE_ORIGIN:-0}" != "1" ]; then
+      echo "[tone-ui] Error: Refusing non-HTTPS origin '$ORIGIN' (set TONE_ALLOW_INSECURE_ORIGIN=1 to override)." >&2
+      exit 1
+    fi
+    ;;
+esac
+
+TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t tone-ui-install)"
+cleanup() {
+  rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT INT TERM
+
+fetch_to() {
   src_url="$1"
-  dest_path="$2"
-  dest_dir="$(dirname "$dest_path")"
-  mkdir -p "$dest_dir"
-  tmp_file="\${dest_path}.tmp.$$"
+  out_path="$2"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --retry 2 --connect-timeout 10 "$src_url" -o "$tmp_file"
+    curl -fsSL --retry 2 --connect-timeout 10 "$src_url" -o "$out_path"
   elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$tmp_file" "$src_url"
+    wget -qO "$out_path" "$src_url"
   else
     echo "[tone-ui] Error: curl or wget is required." >&2
     exit 1
   fi
-  mv "$tmp_file" "$dest_path"
+}
+
+sha256_file() {
+  target_file="$1"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$target_file" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$target_file" | awk '{print $1}'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 "$target_file" | awk '{print $NF}'
+  else
+    echo ""
+  fi
+}
+
+extract_expected_sha() {
+  index_path="$1"
+  rel_key="$2"
+  if command -v node >/dev/null 2>&1; then
+    node -e '
+      const fs = require("node:fs");
+      const doc = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+      const skill = Array.isArray(doc.skills) ? doc.skills.find((s) => s && s.name === process.argv[2]) : null;
+      const sha = skill && skill.checksums && typeof skill.checksums[process.argv[3]] === "string" ? skill.checksums[process.argv[3]] : "";
+      process.stdout.write(sha);
+    ' "$index_path" "$SKILL_NAME" "$rel_key" 2>/dev/null || true
+  else
+    grep -o "\\"\${rel_key}\\"[[:space:]]*:[[:space:]]*\\"[0-9a-f]\\{64\\}\\"" "$index_path" 2>/dev/null | head -n 1 | sed 's/.*:"\\([0-9a-f]\\{64\\}\\)".*/\\1/' || true
+  fi
+}
+
+verify_sha256() {
+  file_path="$1"
+  expected="$2"
+  label="$3"
+  if [ -z "$expected" ]; then
+    echo "[tone-ui] Error: Missing SHA-256 checksum for \${label} in index.json." >&2
+    exit 1
+  fi
+  actual="$(sha256_file "$file_path")"
+  if [ -z "$actual" ]; then
+    echo "[tone-ui] Warning: No sha256 tool found; skipping checksum check for \${label}." >&2
+    return 0
+  fi
+  if [ "$actual" != "$expected" ]; then
+    echo "[tone-ui] Error: SHA-256 mismatch for \${label} (expected \${expected}, got \${actual})." >&2
+    exit 1
+  fi
+}
+
+download_verified_file() {
+  src_url="$1"
+  dest_path="$2"
+  expected_sha="$3"
+  label="$4"
+  staged_file="\${TMP_DIR}/$(basename "$dest_path").$$"
+  fetch_to "$src_url" "$staged_file"
+  verify_sha256 "$staged_file" "$expected_sha" "$label"
+  mkdir -p "$(dirname "$dest_path")"
+  mv "$staged_file" "$dest_path"
 }
 
 link_skill_dir() {
@@ -271,21 +539,19 @@ link_skill_dir() {
 }
 
 echo "[tone-ui] Installing Live-Sync Skill from \${ORIGIN}..."
-download_file "\${ORIGIN}/.well-known/skills/\${SKILL_NAME}/SKILL.md" "\${CANONICAL_DIR}/SKILL.md"
-download_file "\${ORIGIN}/.well-known/skills/\${SKILL_NAME}/scripts/tone.mjs" "\${CANONICAL_DIR}/scripts/tone.mjs"
+INDEX_JSON="\${TMP_DIR}/index.json"
+fetch_to "\${ORIGIN}/.well-known/skills/index.json" "$INDEX_JSON"
+EXPECTED_SKILL_SHA="$(extract_expected_sha "$INDEX_JSON" "SKILL.md")"
+EXPECTED_CLI_SHA="$(extract_expected_sha "$INDEX_JSON" "scripts/tone.mjs")"
+download_verified_file "\${ORIGIN}/.well-known/skills/\${SKILL_NAME}/SKILL.md" "\${CANONICAL_DIR}/SKILL.md" "$EXPECTED_SKILL_SHA" "SKILL.md"
+download_verified_file "\${ORIGIN}/.well-known/skills/\${SKILL_NAME}/scripts/tone.mjs" "\${CANONICAL_DIR}/scripts/tone.mjs" "$EXPECTED_CLI_SHA" "scripts/tone.mjs"
 chmod +x "\${CANONICAL_DIR}/scripts/tone.mjs"
-echo "[tone-ui] Installed \${CANONICAL_DIR}"
+echo "[tone-ui] Installed \${CANONICAL_DIR} (SHA-256 verified)"
 
 if [ "\${TONE_NO_LINK:-0}" != "1" ]; then
-  [ -d "\${HOME}/.claude" ] && link_skill_dir "\${HOME}/.claude/skills"
-  [ -d "\${HOME}/.cursor" ] && link_skill_dir "\${HOME}/.cursor/skills"
-  [ -d "\${HOME}/.codex" ] && link_skill_dir "\${HOME}/.codex/skills"
-  [ -d "\${HOME}/.gemini/antigravity" ] && link_skill_dir "\${HOME}/.gemini/antigravity/skills"
-  [ -d "\${HOME}/.gemini/config" ] && link_skill_dir "\${HOME}/.gemini/config/skills"
-  [ -d "\${HOME}/.codeium/windsurf" ] && link_skill_dir "\${HOME}/.codeium/windsurf/skills"
-  [ -d "\${HOME}/.cline" ] && link_skill_dir "\${HOME}/.cline/skills"
-  [ -d "\${HOME}/.roo" ] && link_skill_dir "\${HOME}/.roo/skills"
-  [ -d "\${HOME}/.config/opencode" ] && link_skill_dir "\${HOME}/.config/opencode/skills"
+${TONE_INSTALL_SH_LINK_ROOTS.map(
+  (rel) => `  [ -d "\${HOME}/${rel}" ] && link_skill_dir "\${HOME}/${rel}/skills"`
+).join("\n")}
 fi
 
 if command -v node >/dev/null 2>&1; then
@@ -294,10 +560,11 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 echo ""
-echo "[tone-ui] Ready! Offline ${AUDIT_RULE_COUNT}-rule audit (TONE-001–${LAST_AUDIT_RULE_ID}) + Progressive Disclosure L0–L2 + CDP verify/compare + OKLCH theme CLI installed."
+echo "[tone-ui] Ready! ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule three-layer gate (${AUDIT_RULE_COUNT} static + ${VISUAL_RULE_COUNT} visual + ${MOTION_RULE_COUNT} motion) + Progressive Disclosure L0–L2 + CDP verify/compare + spring & OKLCH CLI installed."
 echo "          Start (L0):   node \${CANONICAL_DIR}/scripts/tone.mjs start"
 echo "          Lock a repo:  node \${CANONICAL_DIR}/scripts/tone.mjs init --target auto --gate"
 echo "          Audit a repo: node \${CANONICAL_DIR}/scripts/tone.mjs audit src/ --align --receipt"
+echo "          Physics CLI:  node \${CANONICAL_DIR}/scripts/tone.mjs spring all"
 echo "          Update check: node \${CANONICAL_DIR}/scripts/tone.mjs check-update"
 `;
 }
@@ -355,6 +622,26 @@ export function buildFontPresetItem(
   const attributionLine = preset.attribution
     ? ` * - CJK Preset: ${preset.sourceName} (${preset.attribution} · ${preset.license})`
     : ` * - CJK Preset: ${preset.sourceName} (0 KB CJK WebFont; relies on native OS fonts)`;
+  const fontStackOverrideBlock =
+    preset.id === "misans"
+      ? []
+      : [
+          "",
+          "/* Pin selected CJK preset ahead of default MiSans stack (safe in both Tailwind v4 & plain CSS) */",
+          "@layer components {",
+          "  :root,",
+          "  :root:lang(zh),",
+          '  [lang^="zh"] {',
+          `    --tone-font-sans: ${preset.zhSansStack};`,
+          `    --tone-font-display: ${preset.zhDisplayStack};`,
+          "  }",
+          "  :root:lang(en),",
+          '  [lang^="en"] {',
+          `    --tone-font-sans: ${preset.enSansStack};`,
+          `    --tone-font-display: ${preset.enDisplayStack};`,
+          "  }",
+          "}",
+        ];
   const cssContent = [
     "/* ==========================================================================",
     ` * Tone UI Self-Hosted Bilingual Fonts (${preset.labelEn} Preset)`,
@@ -368,6 +655,7 @@ export function buildFontPresetItem(
     '@import "inter-ui/inter-variable.css";',
     ...(cjkImport ? [cjkImport] : []),
     '@import "@ibm/plex-mono/css/ibm-plex-mono-default.min.css";',
+    ...fontStackOverrideBlock,
     "",
   ].join("\n");
 
@@ -430,10 +718,12 @@ function buildStaticThemePresetItem(origin: string, accentId: string): Record<st
         "secondary-foreground": derived.lightVars["--tone-ink"],
         muted: derived.lightVars["--tone-bg-subtle"],
         "muted-foreground": derived.lightVars["--tone-ink-muted"],
-        accent: derived.lightVars["--tone-accent"],
-        "accent-foreground": derived.lightVars["--tone-ink-on-accent"],
+        accent: derived.lightVars["--tone-bg-subtle"],
+        "accent-foreground": derived.lightVars["--tone-ink"],
+        "brand-accent": derived.lightVars["--tone-accent"],
+        "brand-accent-foreground": derived.lightVars["--tone-ink-on-accent"],
         destructive: derived.lightVars["--tone-danger"],
-        "destructive-foreground": "#ffffff",
+        "destructive-foreground": derived.lightVars["--tone-ink-on-danger"] ?? "#ffffff",
         border: derived.lightVars["--tone-border"],
         input: derived.lightVars["--tone-border-strong"],
         ring: derived.lightVars["--tone-ring"],
@@ -452,10 +742,12 @@ function buildStaticThemePresetItem(origin: string, accentId: string): Record<st
         "secondary-foreground": derived.darkVars["--tone-ink"],
         muted: derived.darkVars["--tone-bg-stage"],
         "muted-foreground": derived.darkVars["--tone-ink-muted"],
-        accent: derived.darkVars["--tone-accent"],
-        "accent-foreground": derived.darkVars["--tone-ink-on-accent"],
+        accent: derived.darkVars["--tone-bg-stage"],
+        "accent-foreground": derived.darkVars["--tone-ink"],
+        "brand-accent": derived.darkVars["--tone-accent"],
+        "brand-accent-foreground": derived.darkVars["--tone-ink-on-accent"],
         destructive: derived.darkVars["--tone-danger"],
-        "destructive-foreground": "#ffffff",
+        "destructive-foreground": derived.darkVars["--tone-ink-on-danger"] ?? "#ffffff",
         border: derived.darkVars["--tone-border"],
         input: derived.darkVars["--tone-border-strong"],
         ring: derived.darkVars["--tone-ring"],
@@ -469,7 +761,7 @@ function buildStaticThemePresetItem(origin: string, accentId: string): Record<st
         content: `${derived.css}\n`,
       },
     ],
-    docs: 'Import "./styles/tone-theme-override.css" right after "./styles/tone-tokens.css". For arbitrary custom HEX colors or canvas presets, run `node ~/.agents/skills/tone-ui/scripts/tone.mjs theme --accent "#e54d2e" --canvas sand --out src/styles/tone-theme-override.css`.',
+    docs: 'In Tailwind CSS v4, import `@import "./styles/tone-theme-override.css" layer(components);` right after `tone-tokens.css` (or `tone.css`); in plain CSS, import `./styles/tone-theme-override.css` directly. For arbitrary custom HEX colors or canvas presets, run `node ~/.agents/skills/tone-ui/scripts/tone.mjs theme --accent "#e54d2e" --canvas sand --out src/styles/tone-theme-override.css`.',
     meta: {
       version: TONE_UI_VERSION,
       slug: "tone",
@@ -496,6 +788,7 @@ export interface BuildStaticSiteAssetsOptions {
 }
 
 export function staticSiteAssetsComplete(opts: {
+  rootDir: string;
   publicDir: string;
   publicPacksDir: string;
   publicRegistryDir: string;
@@ -507,6 +800,7 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicDir, "sitemap.xml"),
     join(opts.publicDir, "_redirects"),
     join(opts.publicDir, "og/tone.svg"),
+    join(opts.publicDir, "og/skill.svg"),
     join(opts.publicDir, "api/systems.json"),
     join(opts.publicDir, ".well-known/skills/index.json"),
     join(opts.publicDir, ".well-known/skills/tone-ui/SKILL.md"),
@@ -514,10 +808,16 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicDir, "skill/install.sh"),
     join(opts.publicDir, "skill/SKILL.md"),
     join(opts.publicDir, "skill/tone.mjs"),
+    join(opts.publicDir, "skill/review.md"),
+    join(opts.rootDir, "skills/tone-ui/SKILL.md"),
+    join(opts.rootDir, "skills/tone-ui/scripts/tone.mjs"),
     join(opts.publicRegistryDir, "tone/theme.json"),
-    join(opts.publicRegistryDir, "tone/themes/terracotta.json"),
-    join(opts.publicRegistryDir, "tone/fonts-harmony.json"),
+    ...STATIC_THEME_PRESET_IDS.map((id) => join(opts.publicRegistryDir, `tone/themes/${id}.json`)),
+    join(opts.publicRegistryDir, "tone/fonts.json"),
+    ...TONE_FONT_PRESETS.map((p) => join(opts.publicRegistryDir, `tone/fonts-${p.id}.json`)),
     join(opts.publicRegistryDir, "tone/audit-rules.json"),
+    join(opts.publicRegistryDir, "tone/comparisons.md"),
+    join(opts.publicRegistryDir, "tone/comparisons-genui.md"),
     join(opts.publicPacksDir, "tone/bundle.zip"),
   ];
   return required.every((p) => existsSync(p));
@@ -557,7 +857,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     }
   }
 
-  // 3. Static compliance audit rules catalog (`/r/tone/audit-rules.json`)
+  // 3. Static & runtime compliance audit rules catalog (`/r/tone/audit-rules.json` · 52 orthogonal rules)
   writeTextIfChanged(
     join(toneRegDir, "audit-rules.json"),
     `${JSON.stringify(
@@ -565,7 +865,12 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
         systemId: SKILL_SYSTEM_ID,
         version: TONE_UI_VERSION,
         contentHash,
+        totalRules: TONE_TOTAL_AUDIT_RULE_COUNT,
         rules: TONE_AUDIT_RULES_CATALOG,
+        runtime: {
+          visual: TONE_VISUAL_AUDIT_RULES_CATALOG,
+          motion: TONE_MOTION_AUDIT_RULES_CATALOG,
+        },
       },
       null,
       2
@@ -588,25 +893,37 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     "DESIGN.md",
     "tokens.css",
     "tone.css",
+    "tone.min.css",
     "tailwind-v4.css",
     "shadcn-theme.css",
+    "tone-vanilla.js",
+    "tone-sdk.js",
+    "tone-inspector.js",
+    "bridges/vitepress.css",
+    "bridges/starlight.css",
+    "bridges/fumadocs.css",
     "tokens.json",
     "figma-variables.json",
     "primitives.tsx",
     "extensions.tsx",
     "showcase.tsx",
   ];
+  const seenZipNames = new Set<string>();
   for (const rel of bundleFiles) {
     const abs = join(tonePackDir, rel);
-    if (existsSync(abs)) {
-      zipEntries.push({ name: `tone/${rel}`, content: readFileSync(abs, "utf-8") });
+    const zipName = `tone/${rel}`;
+    if (existsSync(abs) && !seenZipNames.has(zipName)) {
+      seenZipNames.add(zipName);
+      zipEntries.push({ name: zipName, content: readFileSync(abs, "utf-8") });
     }
   }
   for (const scene of tonePack.manifest.scenes) {
     if (scene.id === "primitives") continue;
     const abs = join(tonePackDir, scene.file);
-    if (existsSync(abs)) {
-      zipEntries.push({ name: `tone/${scene.file}`, content: readFileSync(abs, "utf-8") });
+    const zipName = `tone/${scene.file}`;
+    if (existsSync(abs) && !seenZipNames.has(zipName)) {
+      seenZipNames.add(zipName);
+      zipEntries.push({ name: zipName, content: readFileSync(abs, "utf-8") });
     }
   }
   const zipBytes = createZipArchive(zipEntries, {
@@ -621,9 +938,9 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   const builtTokensCss = existsSync(join(tonePackDir, "tokens.css"))
     ? readFileSync(join(tonePackDir, "tokens.css"), "utf-8")
     : tonePack.tokensCss;
-  const declaredToneVars = [
-    ...new Set([...builtTokensCss.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]!)),
-  ].sort((a, b) => a.localeCompare(b));
+  const declaredToneVars = [...extractDeclaredCssVars(builtTokensCss)].sort((a, b) =>
+    a.localeCompare(b)
+  );
 
   // 6a. Build pure headless (no-HUD) inspector core IIFE for offline CDP injection in `tone.mjs verify`
   const inspectorCoreBuild = esbuild.buildSync({
@@ -652,10 +969,10 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   });
   const inspectorCoreCode = inspectorCoreBuild.outputFiles[0]?.text ?? "";
 
-  // 6b. Read offline single-file comparator template for `tone.mjs compare`
+  // 6b. Read & minify offline single-file comparator template for `tone.mjs compare`
   const compareTemplatePath = join(rootDir, "scripts/skill-cli/compare-template.html");
   const compareTemplateHtml = existsSync(compareTemplatePath)
-    ? readFileSync(compareTemplatePath, "utf-8")
+    ? minifyCompareTemplateHtml(readFileSync(compareTemplatePath, "utf-8"))
     : "";
 
   const skillCliEntry = join(rootDir, "scripts/skill-cli/entry.ts");
@@ -670,7 +987,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
     banner: {
       js: [
         "#!/usr/bin/env node",
-        `/* Tone UI v${TONE_UI_VERSION} · Pure-Static Offline ${AUDIT_RULE_COUNT}-Rule Skill CLI (hash: ${contentHash}) */`,
+        `/* Tone UI v${TONE_UI_VERSION} · Pure-Static Offline ${TONE_TOTAL_AUDIT_RULE_COUNT}-Rule Skill CLI (hash: ${contentHash}) */`,
       ].join("\n"),
     },
     define: {
@@ -681,7 +998,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
       __TONE_COMPARE_TEMPLATE__: JSON.stringify(compareTemplateHtml),
     },
   });
-  const toneMjsCode = builtCli.outputFiles[0]?.text ?? "";
+  const toneMjsCode = minifyEmbeddedBrowserProbesInBundle(builtCli.outputFiles[0]?.text ?? "");
 
   const bootstrapSkillMd = renderBootstrapSkillMd(origin, contentHash);
   const installSh = renderInstallScript(origin, contentHash);
@@ -718,8 +1035,32 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   writeTextIfChanged(join(publicDir, "skill/SKILL.md"), bootstrapSkillMd);
   writeTextIfChanged(join(publicDir, "skill/tone.mjs"), toneMjsCode);
   writeTextIfChanged(join(publicDir, "skill/install.sh"), installSh);
+  writeTextIfChanged(join(publicDir, "skill/review.md"), renderReviewSkillMd(origin));
+  // Mirror canonical skill package into repo-root `skills/tone-ui/` for `npx skills add realchendahuang/tonenote`
+  writeTextIfChanged(join(rootDir, "skills/tone-ui/SKILL.md"), bootstrapSkillMd);
+  writeTextIfChanged(join(rootDir, "skills/tone-ui/scripts/tone.mjs"), toneMjsCode);
 
-  // 7. Root SEO, LLMs index, OG card SVG, static CLI catalog JSON & redirects
+  // 7. Root SEO, LLMs index, OG card SVG, static CLI catalog JSON, comparisons Markdown & redirects
+  const comparisonsSourcePath = join(
+    rootDir,
+    "docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md"
+  );
+  if (existsSync(comparisonsSourcePath)) {
+    writeTextIfChanged(
+      join(publicDir, "r/tone/comparisons.md"),
+      readFileSync(comparisonsSourcePath, "utf-8")
+    );
+  }
+  const comparisonsGenUiSourcePath = join(
+    rootDir,
+    "docs/comparisons/tone-ui-vs-openui-json-render-a2ui-ag-ui.md"
+  );
+  if (existsSync(comparisonsGenUiSourcePath)) {
+    writeTextIfChanged(
+      join(publicDir, "r/tone/comparisons-genui.md"),
+      readFileSync(comparisonsGenUiSourcePath, "utf-8")
+    );
+  }
   writeTextIfChanged(join(publicDir, "llms.txt"), renderLlmsTxt(origin));
   writeTextIfChanged(join(publicDir, "llms-full.txt"), renderLlmsFullTxt(manifestIndex, origin));
   writeTextIfChanged(join(publicDir, "robots.txt"), renderRobotsTxt(origin));
@@ -735,5 +1076,6 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   if (toneEntry) {
     writeTextIfChanged(join(publicDir, "og/tone.svg"), renderSystemOgSvg(toneEntry));
   }
+  writeTextIfChanged(join(publicDir, "og/skill.svg"), renderSkillOgSvg(origin));
   writeTextIfChanged(join(publicDir, "_redirects"), renderStaticRedirects());
 }

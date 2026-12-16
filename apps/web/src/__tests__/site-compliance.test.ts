@@ -520,14 +520,14 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f2f2ef");
-    expect(sand.lightVars["--tone-border-control"]).toBe("#8f8d86");
+    expect(sand.lightVars["--tone-border-control"]).toBe("#8a8881");
     expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
     expect(sand.darkVars["--tone-bg-input"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-recessed"]).toBe("#131312");
     expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#141413");
     expect(sand.darkVars["--tone-bg-elevated"]).toBe("#222220");
-    expect(sand.darkVars["--tone-border-control"]).toBe("#696760");
+    expect(sand.darkVars["--tone-border-control"]).toBe("#6e6c65");
 
     const slate = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slate.css).toContain("@media screen {");
@@ -858,8 +858,8 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     );
 
     // 9. WCAG 1.4.11 control border contrast, global focus-visible fallback & zero ink*opacity double-dimming
-    expect(generatedTokensCss).toContain("--tone-border-control: #8f8d86;");
-    expect(generatedTokensCss).toContain("--tone-border-control: #696760;");
+    expect(generatedTokensCss).toContain("--tone-border-control: #8a8881;");
+    expect(generatedTokensCss).toContain("--tone-border-control: #6e6c65;");
     expect(generatedTokensCss).toContain("--tone-border-control-soft:");
     const baseTypoCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/02-base-typography.css"),

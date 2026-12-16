@@ -1,7 +1,7 @@
 "use client";
-
 import * as React from "react";
 import { toneCn } from "../cn";
+import type { ToneLocale } from "../format";
 import { useToneLocale } from "../runtime";
 
 export type ToneSpinnerSize = "xs" | "sm" | "md" | "lg";
@@ -9,7 +9,7 @@ export type ToneSpinnerSize = "xs" | "sm" | "md" | "lg";
 export interface ToneSpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: ToneSpinnerSize;
   label?: string;
-  locale?: "zh" | "en";
+  locale?: ToneLocale;
 }
 
 const SPINNER_PX: Record<ToneSpinnerSize, number> = {

@@ -184,13 +184,15 @@
     [data-selected="true"],
     [data-active=""],
     [data-active="true"]
-  ) {
-  background-color: var(--tone-bg-surface) !important;
-  background-image: none !important;
-  border-color: var(--tone-border-strong) !important;
-  box-shadow: var(--tone-shadow-xs) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  ),
+[data-tone-surface="solid"].tone-tabs-list[data-tone-indicator="ready"]::before,
+[data-tone-surface="solid"] .tone-tabs-list[data-tone-indicator="ready"]::before {
+  background-color: var(--tone-bg-surface);
+  background-image: none;
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-xs);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .tone-tabs-panel {
@@ -420,22 +422,22 @@
 
 [data-tone-surface="solid"].tone-select-content,
 [data-tone-surface="solid"] .tone-select-content {
-  background-color: var(--tone-bg-popover, var(--tone-bg-surface)) !important;
-  background-image: none !important;
-  border-color: var(--tone-border-strong) !important;
-  box-shadow: var(--tone-shadow-popover) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+  background-image: none;
+  border-color: var(--tone-border-strong);
+  box-shadow: var(--tone-shadow-popover);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tone-select-content {
-    background-color: var(--tone-bg-popover, var(--tone-bg-surface)) !important;
-    background-image: none !important;
-    border-color: var(--tone-border-strong) !important;
-    box-shadow: var(--tone-shadow-popover) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+    background-color: var(--tone-bg-popover, var(--tone-bg-surface));
+    background-image: none;
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .tone-tabs-trigger:is(
@@ -445,13 +447,14 @@
     [data-selected="true"],
     [data-active=""],
     [data-active="true"]
-  ) {
-    background-color: var(--tone-bg-surface) !important;
-    background-image: none !important;
-    border-color: var(--tone-border-strong) !important;
-    box-shadow: var(--tone-shadow-xs) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+  ),
+  .tone-tabs-list[data-tone-indicator="ready"]::before {
+    background-color: var(--tone-bg-surface);
+    background-image: none;
+    border-color: var(--tone-border-strong);
+    box-shadow: var(--tone-shadow-xs);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -464,7 +467,8 @@
     [data-selected="true"],
     [data-active=""],
     [data-active="true"]
-  ) {
+  ),
+  .tone-tabs-list[data-tone-indicator="ready"]::before {
     background-color: Canvas !important;
     background-image: none !important;
     color: CanvasText !important;

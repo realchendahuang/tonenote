@@ -1,7 +1,7 @@
 # ToneNote V4 演进路线图与 211 套全生态里程碑
 
 > [!NOTE]
-> **历史归档文档（Archival）**：本文记录 V4 时期（211 套图鉴、Remote MCP 等）的历史路线图。Tone UI v12.0 现行版本演进与交付清单请查阅 [CHANGELOG.md](../CHANGELOG.md)、[docs/08-zero-drift-architecture.md](./08-zero-drift-architecture.md) 及 [registry/systems/brands/tone/SKILL.md](../registry/systems/brands/tone/SKILL.md)。
+> **历史归档文档（Archival）**：本文记录早期 V4 时期（211 套图鉴、Remote MCP 等）的历史路线图档案。Tone UI 现行版本演进请查阅 [CHANGELOG.md](../CHANGELOG.md)、零漂移底座见 [docs/08-zero-drift-architecture.md](./08-zero-drift-architecture.md)、v1.1 GenUI 2.0 架构见 [docs/09-generative-ui-architecture.md](./09-generative-ui-architecture.md) 及 [registry/systems/brands/tone/SKILL.md](../registry/systems/brands/tone/SKILL.md)。
 
 > 当前线上状态（`https://tonenote.chendahuang.com`）：**已收录 211 套精选设计系统（111 套品牌参考 + 100 套风格主题，共 1,055 个同源可交互场景，96 套关联上游 GitHub 开源仓库与 SPDX 溯源，177 套含结构化参考来源，内置旗舰 MIT 开源体系 Tone UI v11.0）**。
 

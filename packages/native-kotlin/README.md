@@ -1,6 +1,6 @@
 # Tone UI Native Kotlin & Jetpack Compose GenUI (`packages/native-kotlin`)
 
-Independent Kotlin JVM / Jetpack Compose & Compose Multiplatform implementation of the **Tone UI (`TN-BRAND-111`, v1.1.0)** Generative UI protocol.
+Independent Kotlin JVM / Jetpack Compose & Compose Multiplatform implementation of the **Tone UI (`TN-BRAND-111`, v1.2.0)** Generative UI protocol.
 
 ## Modules
 

@@ -13,16 +13,22 @@
  * 4. Export static `openui-library.json` metadata & `src/library.ts` for `openui generate`.
  */
 
+import {
+  toneCatalog,
+  type ToneValidationResult,
+} from "../../../packages/json-render/src/catalog.ts";
 import type { ToneSpec } from "../../../packages/json-render/src/core/index.ts";
 import {
   createStandaloneOpenUIFactory,
   createToneOpenUILibrary,
   exportToneOpenUILibraryManifest,
   fromOpenUIParseResult,
+  fromOpenUIParseResultWithReport,
   TONE_OPENUI_GROUPS,
   TONE_OPENUI_PROMPT_OPTIONS,
   TONE_OPENUI_RULES,
   type CreateToneOpenUILibraryOptions,
+  type FromOpenUIConversionReport,
   type OpenUIFactory,
   type OpenUILibrary,
   type OpenUIParseResult,
@@ -41,19 +47,8 @@ export const toneOpenUIPromptOptions: OpenUIPromptOptions = {
  * Builds a live Tone UI OpenUI Library for React (58 components) or Vue 3 (37+ SFCs)
  * by dependency-injecting the host app's `@openuidev/react-lang` or `@openuidev/vue-lang`.
  *
- * Example (React — 3 lines):
- * ```ts
- * import * as openuiReact from "@openuidev/react-lang";
- * import { createToneOpenUIExampleLibrary } from "./tone-openui-library";
- * export const library = createToneOpenUIExampleLibrary(openuiReact, toneReactComponents);
- * ```
- *
- * Example (Vue 3 — 3 lines):
- * ```ts
- * import * as openuiVue from "@openuidev/vue-lang";
- * import { h } from "vue";
- * export const library = createToneOpenUIExampleLibrary(openuiVue, toneVueComponents, { framework: "vue", h, vueCoreOnly: true });
- * ```
+ * After installing via shadcn Registry (`npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/json-render-openui.json`),
+ * import directly from `@/lib/tone-json-render/openui`.
  */
 export function createToneOpenUIExampleLibrary<C = unknown>(
   factory: OpenUIFactory<C>,
@@ -82,11 +77,11 @@ export const toneOpenUILibrary = createToneOpenUIExampleLibrary(
  * Pure-static `openui-library.json` manifest (58 components, 8 groups, Draft 2020-12 JSON Schema).
  */
 export const toneOpenUILibraryManifest: ToneOpenUILibraryManifest = exportToneOpenUILibraryManifest(
-  undefined,
+  toneCatalog,
   {
     id: "tone-ui",
     name: "Tone UI (TN-BRAND-111) OpenUI Library",
-    version: "1.1.0",
+    version: "1.2.0",
     root: "Card",
   }
 );
@@ -94,11 +89,27 @@ export const toneOpenUILibraryManifest: ToneOpenUILibraryManifest = exportToneOp
 /**
  * Zero-prompt-change migration helper: converts any existing OpenUI `ParseResult`
  * (using built-in OpenUI names like `TextContent`, `CardHeader`, `Table`, `BarChartCompiled`,
- * `FollowUpBlock`, `SectionBlock`) into a hardened `ToneSpec` ready for Tone UI,
- * W3C WebMCP, 8 IM/Email channels, and SwiftUI / Jetpack Compose / MiniProgram renderers.
+ * `FollowUpBlock`, `SectionBlock`) into a hardened `ToneSpec`.
  */
 export function migrateOpenUIResultToToneSpec(parseResult: OpenUIParseResult): ToneSpec {
   return fromOpenUIParseResult(parseResult);
+}
+
+/**
+ * Full diagnostic migration helper returning converted `ToneSpec`, alias mapping report,
+ * and blocked security events (unsafe URLs / forbidden props).
+ */
+export function migrateOpenUIResultWithReport(
+  parseResult: OpenUIParseResult
+): FromOpenUIConversionReport {
+  return fromOpenUIParseResultWithReport(parseResult);
+}
+
+/**
+ * Validates any converted `ToneSpec` against the 58-component `toneCatalog` Zod v4 whitelist.
+ */
+export function validateMigratedToneSpec(spec: ToneSpec): ToneValidationResult<ToneSpec> {
+  return toneCatalog.validateSpec(spec);
 }
 
 export { TONE_OPENUI_GROUPS, TONE_OPENUI_RULES };

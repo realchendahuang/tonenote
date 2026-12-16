@@ -4,13 +4,23 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as esbuild from "esbuild";
 import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
-import { auditBrandComplianceRules, TONE_AUDIT_RULES_CATALOG } from "../packages/core/src/audit.ts";
+import {
+  auditBrandComplianceRules,
+  TONE_AUDIT_RULES_CATALOG,
+  TONE_MOTION_AUDIT_RULES_CATALOG,
+  TONE_TOTAL_AUDIT_RULE_COUNT,
+  TONE_VISUAL_AUDIT_RULES_CATALOG,
+} from "../packages/core/src/audit.ts";
 import { THEME_CLUSTER_GROUPS } from "../packages/core/src/clusters.ts";
 import {
   buildShadcnCssVariables,
   computeWcagContrast,
   normalizeHexOrNull,
 } from "../packages/core/src/exporters.ts";
+import {
+  TONE_GLOBAL_SKILL_HOST_ROOTS,
+  TONE_INIT_HOST_TARGETS,
+} from "../packages/core/src/hosts.ts";
 import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import {
   TONE_UI_DISPLAY_VERSION,
@@ -19,6 +29,16 @@ import {
 } from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
 import { validateToneTokenSchema } from "../packages/tokens/src/index.ts";
+import { TONE_INSPECTOR_RULE_IDS } from "../packages/vanilla/src/inspector.ts";
+import { extractDeclaredCssVars, stripCssComments } from "./_shared/css.ts";
+import { isDirectExecution } from "./_shared/fs.ts";
+import {
+  checkTypeScriptSyntax,
+  collectModuleSpecifiersAst,
+  extractTsInterfacePropNamesAst,
+  extractTsStringUnionMembersAst,
+  stripTsCommentsAst,
+} from "./_shared/ts-ast.ts";
 import {
   PROGRESSIVE_DOC_BUDGETS,
   PROGRESSIVE_GUIDE_SLUGS,
@@ -35,6 +55,7 @@ import {
   renderNativeFallbacksGeneratedTs,
   renderThemePresetsGeneratedTs,
 } from "./build-tokens.ts";
+import { TONE_MOTION_RULE_IDS } from "./motion-audit-core/rules.ts";
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
@@ -137,43 +158,6 @@ const BASE_UI_RUNTIME_CSS_VARS = new Set([
   "--accordion-panel-width",
 ]);
 
-/**
- * Runtime CSS custom properties written on individual DOM nodes by the vendored liquid-glass kit
- * (bilalgursen/liquid-glass, MIT) while it animates — not design tokens, so they are never declared
- * on `:root`: `--glass-gap` alone is a length in one rule and a unitless number in another.
- */
-const TONE_LIQUID_RUNTIME_CSS_VARS = new Set([
-  "--glass-at",
-  "--glass-base",
-  "--glass-bend",
-  "--glass-c",
-  "--glass-clip",
-  "--glass-fade",
-  "--glass-gap",
-  "--glass-i",
-  "--glass-in",
-  "--glass-items",
-  "--glass-label",
-  "--glass-label-blur",
-  "--glass-letter-ease",
-  "--glass-letter-time",
-  "--glass-list-lit",
-  "--glass-lit",
-  "--glass-marquee-duration",
-  "--glass-open",
-  "--glass-out",
-  "--glass-ride-x",
-  "--glass-ride-y",
-  "--glass-slide-ink",
-  "--glass-soft",
-  "--glass-swap-ease",
-  "--glass-swap-time",
-  "--glass-sway-sx",
-  "--glass-sway-sy",
-  "--glass-sway-y",
-  "--glass-zoom",
-]);
-
 const errors: string[] = [];
 const warnings: string[] = [];
 
@@ -251,11 +235,7 @@ function validateSelfContainedModule(
   if (definedVars.size > 0) {
     const missingTsxVars = new Set<string>();
     for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
-      if (
-        !definedVars.has(m[1]) &&
-        !BASE_UI_RUNTIME_CSS_VARS.has(m[1]) &&
-        !TONE_LIQUID_RUNTIME_CSS_VARS.has(m[1])
-      ) {
+      if (!definedVars.has(m[1]) && !BASE_UI_RUNTIME_CSS_VARS.has(m[1])) {
         missingTsxVars.add(m[1]);
       }
     }
@@ -625,73 +605,48 @@ function validateManifestSchema(
   return true;
 }
 
-function stripSourceComments(input: string): string {
-  let out = "";
-  let i = 0;
-  const len = input.length;
-  while (i < len) {
-    const ch = input[i]!;
-    const next = i + 1 < len ? input[i + 1] : "";
-    if (ch === '"' || ch === "'" || ch === "`") {
-      const quote = ch;
-      out += ch;
-      i++;
-      while (i < len) {
-        const c = input[i]!;
-        out += c;
-        if (c === "\\" && i + 1 < len) {
-          i++;
-          out += input[i]!;
-          i++;
-          continue;
-        }
-        i++;
-        if (c === quote) break;
-      }
-      continue;
-    }
-    if (ch === "<" && next === "!" && input.slice(i, i + 4) === "<!--") {
-      i += 4;
-      out += " ";
-      while (i < len) {
-        if (input.slice(i, i + 3) === "-->") {
-          i += 3;
-          break;
-        }
-        if (input[i] === "\n") out += "\n";
-        i++;
-      }
-      continue;
-    }
-    if (ch === "/" && next === "*") {
-      i += 2;
-      out += " ";
-      while (i < len) {
-        if (input[i] === "*" && input[i + 1] === "/") {
-          i += 2;
-          break;
-        }
-        if (input[i] === "\n") out += "\n";
-        i++;
-      }
-      continue;
-    }
-    if (ch === "/" && next === "/" && (i === 0 || input[i - 1] !== ":")) {
-      out += " ";
-      i += 2;
-      while (i < len && input[i] !== "\n") i++;
-      continue;
-    }
-    out += ch;
-    i++;
+function stripSourceComments(input: string, fileName = "file.tsx"): string {
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith(".css")) {
+    return stripCssComments(input);
   }
-  return out;
+  if (lower.endsWith(".vue")) {
+    // Strip HTML comments, `<style>` CSS comments, and `<script>` TS/JS comments accurately
+    let out = input.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\r\n]/g, " "));
+    out = out.replace(
+      /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
+      (_full, open: string, body: string, close: string) =>
+        `${open}${stripCssComments(body)}${close}`
+    );
+    out = out.replace(
+      /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
+      (_full, open: string, body: string, close: string) =>
+        `${open}${stripTsCommentsAst(body, `${fileName}.ts`)}${close}`
+    );
+    return out;
+  }
+  return stripTsCommentsAst(input, fileName);
 }
 
-function extractTsTypeUnionMembers(src: string, typeName: string): string[] | null {
-  const m = new RegExp(`(?:export\\s+)?type\\s+${typeName}\\s*=([\\s\\S]*?);`).exec(src);
-  if (!m) return null;
-  return [...m[1]!.matchAll(/["']([^"']+)["']/g)].map((x) => x[1]!);
+function extractVueScriptContents(sfcSource: string): string {
+  const blocks: string[] = [];
+  for (const m of sfcSource.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
+    blocks.push(m[1]!);
+  }
+  return blocks.join("\n");
+}
+
+function extractTsTypeUnionMembers(
+  src: string,
+  typeName: string,
+  fileName = "file.tsx"
+): string[] | null {
+  const code = fileName.toLowerCase().endsWith(".vue") ? extractVueScriptContents(src) : src;
+  return extractTsStringUnionMembersAst(
+    code,
+    typeName,
+    fileName.toLowerCase().endsWith(".vue") ? `${fileName}.ts` : fileName
+  );
 }
 
 function extractTsOptionalPropLiterals(src: string, propName: string): string[] {
@@ -705,35 +660,52 @@ function extractTsOptionalPropLiterals(src: string, propName: string): string[] 
   return found;
 }
 
-function extractInterfaceBody(src: string, interfaceName: string): string | null {
-  const startMatch = new RegExp(`\\binterface\\s+${interfaceName}\\b[^{]*\\{`).exec(src);
-  if (!startMatch) return null;
-  let i = startMatch.index + startMatch[0].length;
-  let depth = 1;
-  while (i < src.length && depth > 0) {
-    if (src[i] === "{") depth++;
-    else if (src[i] === "}") depth--;
-    i++;
-  }
-  return src.slice(startMatch.index + startMatch[0].length, i - 1);
+function extractInterfacePropNames(
+  src: string,
+  interfaceName: string,
+  fileName = "file.tsx"
+): Set<string> | null {
+  const code = fileName.toLowerCase().endsWith(".vue") ? extractVueScriptContents(src) : src;
+  return extractTsInterfacePropNamesAst(
+    code,
+    interfaceName,
+    fileName.toLowerCase().endsWith(".vue") ? `${fileName}.ts` : fileName
+  );
 }
 
 function extractCssBlocksByPrefix(css: string, prefixRe: RegExp): string[] {
+  const clean = stripCssComments(css);
   const blocks: string[] = [];
   const flags = prefixRe.flags.includes("g") ? prefixRe.flags : `${prefixRe.flags}g`;
   const re = new RegExp(prefixRe.source, flags);
   let m: RegExpExecArray | null;
-  while ((m = re.exec(css)) !== null) {
-    const braceIdx = css.indexOf("{", m.index + m[0].length - 1);
+  while ((m = re.exec(clean)) !== null) {
+    const braceIdx = clean.indexOf("{", m.index + m[0].length - 1);
     if (braceIdx === -1) continue;
     let i = braceIdx + 1;
     let depth = 1;
-    while (i < css.length && depth > 0) {
-      if (css[i] === "{") depth++;
-      else if (css[i] === "}") depth--;
+    let quote: '"' | "'" | null = null;
+    while (i < clean.length && depth > 0) {
+      const ch = clean[i]!;
+      if (quote) {
+        if (ch === "\\") {
+          i += 2;
+          continue;
+        }
+        if (ch === quote) quote = null;
+        i++;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === "{") {
+        depth++;
+      } else if (ch === "}") {
+        depth--;
+      }
       i++;
     }
-    blocks.push(css.slice(braceIdx + 1, i - 1));
+    blocks.push(clean.slice(braceIdx + 1, i - 1));
     re.lastIndex = i;
   }
   return blocks;
@@ -756,7 +728,7 @@ function readBuiltRegistryTsx(toneRegDir: string, slug: string): string | null {
 }
 
 function readCleanSourceFile(absPath: string): string | null {
-  return existsSync(absPath) ? stripSourceComments(readFileSync(absPath, "utf-8")) : null;
+  return existsSync(absPath) ? stripSourceComments(readFileSync(absPath, "utf-8"), absPath) : null;
 }
 
 /**
@@ -774,12 +746,15 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
   ) => {
     const srcPath = join(toneBase, relSource);
     if (existsSync(srcPath)) {
-      validator(`brand/tone/${relSource}`, stripSourceComments(readFileSync(srcPath, "utf-8")));
+      validator(
+        `brand/tone/${relSource}`,
+        stripSourceComments(readFileSync(srcPath, "utf-8"), srcPath)
+      );
     }
     if (hasBuiltRegistry) {
       const built = readBuiltRegistryTsx(toneRegDir, registrySlug);
       if (built !== null) {
-        validator(`r/tone/${registrySlug}.json`, stripSourceComments(built));
+        validator(`r/tone/${registrySlug}.json`, stripSourceComments(built, `${registrySlug}.tsx`));
       }
     }
   };
@@ -828,11 +803,11 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
         `[Lock A · Variant Budget] "${label}": ToneBadge must not declare/export ToneBadgeVariant multi-skin branching`
       );
     }
-    const badgePropsBody = extractInterfaceBody(src, "ToneBadgeProps");
-    if (badgePropsBody && /\bvariant\??\s*:/.test(badgePropsBody)) {
+    const badgeProps = extractInterfacePropNames(src, "ToneBadgeProps", `${label}.tsx`);
+    if (badgeProps?.has("variant")) {
       fail(`[Lock A · Variant Budget] "${label}": ToneBadgeProps must not expose a "variant" prop`);
     }
-    if (badgePropsBody && /\bdot\??\s*:/.test(badgePropsBody)) {
+    if (badgeProps?.has("dot")) {
       fail(
         `[Lock A · Iconic 1.5px Stroke] "${label}": ToneBadgeProps must not expose retired "dot" prop; use 1.5px optical linear micro-icons`
       );
@@ -861,8 +836,10 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
   // 3. Card family: ban glass/outline/soft/elevated; must bind .tone-card and data-slot="card"
   const ALLOWED_CARD_VARIANTS = new Set(["default", "subtle"]);
   checkComponentTargets("modules/ui/card.tsx", "card", (label, src) => {
-    const variants = extractTsTypeUnionMembers(src, "ToneCardVariant");
-    if (variants) {
+    const variants = extractTsTypeUnionMembers(src, "ToneCardVariant", `${label}.tsx`);
+    if (!variants || variants.length === 0) {
+      fail(`[Lock A · Variant Budget] "${label}": missing ToneCardVariant union declaration`);
+    } else {
       const illegal = variants.filter((v) => !ALLOWED_CARD_VARIANTS.has(v));
       if (illegal.length > 0) {
         fail(
@@ -875,8 +852,8 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
         `[Lock A · Variant Budget] "${label}": ToneCard must not contain glass/outline/soft branches or .tone-glass-vessel`
       );
     }
-    const cardPropsBody = extractInterfaceBody(src, "ToneCardProps");
-    if (cardPropsBody && /\belevated\??\s*:/.test(cardPropsBody)) {
+    const cardProps = extractInterfacePropNames(src, "ToneCardProps", `${label}.tsx`);
+    if (cardProps?.has("elevated")) {
       fail(
         `[Lock A · Variant Budget] "${label}": ToneCardProps must not expose retired "elevated" prop`
       );
@@ -987,7 +964,10 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
 
   const surfacesGlassCssPath = join(toneBase, "styles/03-surfaces-glass.css");
   if (existsSync(surfacesGlassCssPath)) {
-    const cleanCss = stripSourceComments(readFileSync(surfacesGlassCssPath, "utf-8"));
+    const cleanCss = stripSourceComments(
+      readFileSync(surfacesGlassCssPath, "utf-8"),
+      surfacesGlassCssPath
+    );
     if (/\btone-glass-vessel\b/.test(cleanCss)) {
       fail(
         `[Lock A · Variant Budget] "brand/tone/styles/03-surfaces-glass.css": must remove retired .tone-glass-vessel layout glass class`
@@ -1002,7 +982,7 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
 
   const a11yPrintCssPath = join(toneBase, "styles/07-a11y-print.css");
   if (existsSync(a11yPrintCssPath)) {
-    const cleanCss = stripSourceComments(readFileSync(a11yPrintCssPath, "utf-8"));
+    const cleanCss = stripSourceComments(readFileSync(a11yPrintCssPath, "utf-8"), a11yPrintCssPath);
     if (/\btone-glass-vessel\b/.test(cleanCss)) {
       fail(
         `[Lock A · Variant Budget] "brand/tone/styles/07-a11y-print.css": must remove retired .tone-glass-vessel references`
@@ -1135,7 +1115,7 @@ function validateCrossLayerParityGate(): void {
   const vueButton = readCleanSourceFile(join(vueDir, "ToneButton.vue"));
   if (vueButton !== null) {
     const members = [
-      ...(extractTsTypeUnionMembers(vueButton, "ToneButtonVariant") ?? []),
+      ...(extractTsTypeUnionMembers(vueButton, "ToneButtonVariant", "ToneButton.vue") ?? []),
       ...extractTsOptionalPropLiterals(vueButton, "variant"),
     ];
     const illegal = [...new Set(members.filter((v) => BANNED_VUE_BUTTON.has(v)))];
@@ -1265,7 +1245,7 @@ function validateCrossLayerParityGate(): void {
  * through the shared `auditBrandComplianceRules` engine (TONE-001..TONE-023)
  * and requires 0 MUST violations.
  */
-function validateOfficialWebsiteDogfoodGate(): void {
+function validateOfficialWebsiteDogfoodGate(declaredVars: ReadonlySet<string>): void {
   const webSrcDir = join(ROOT, "apps/web/src");
   if (!existsSync(webSrcDir)) return;
 
@@ -1292,6 +1272,7 @@ function validateOfficialWebsiteDogfoodGate(): void {
       filePath: relPath,
       css: isCss ? raw : undefined,
       code: isCss ? undefined : raw,
+      declaredVars: declaredVars.size > 0 ? declaredVars : undefined,
     });
     const mustViolations = result.violations.filter((v) => v.level === "MUST");
     if (mustViolations.length > 0) {
@@ -1310,6 +1291,7 @@ function validateOfficialWebsiteDogfoodGate(): void {
 
 function main() {
   const strictWarnings = process.argv.includes("--strict");
+  const sourceOnly = process.argv.includes("--source-only");
 
   if (!existsSync(SYSTEMS_ROOT)) {
     fail("registry/systems directory is missing");
@@ -1432,7 +1414,7 @@ function main() {
       let definedVars = new Set<string>();
       if (existsSync(join(base, "tokens.css"))) {
         css = readFileSync(join(base, "tokens.css"), "utf-8");
-        definedVars = new Set([...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]));
+        definedVars = extractDeclaredCssVars(css);
 
         if (!css.includes(":root")) {
           fail(`System "${label}": tokens.css must define :root scope`);
@@ -1736,12 +1718,26 @@ function main() {
       }
     }
 
-    // Tone UI generated shadcn Registry hard quality gates (when public/r/tone exists)
-    const toneRegDir = join(ROOT, "apps/web/public/r/tone");
-    if (existsSync(toneRegDir)) {
+    const toneTokensPath = join(SYSTEMS_ROOT, "brands/tone/tokens.css");
+    const officialToneDeclaredVars = existsSync(toneTokensPath)
+      ? extractDeclaredCssVars(readFileSync(toneTokensPath, "utf-8"))
+      : new Set<string>();
+
+    // Tone UI generated shadcn Registry hard quality gates
+    const toneRegDir = process.env.TONE_VALIDATE_REG_DIR
+      ? resolve(ROOT, process.env.TONE_VALIDATE_REG_DIR)
+      : join(ROOT, "apps/web/public/r/tone");
+    if (!existsSync(toneRegDir)) {
+      if (!sourceOnly) {
+        fail(
+          `Missing generated Tone UI registry directory "${toneRegDir.startsWith(ROOT) ? toneRegDir.slice(ROOT.length + 1) : toneRegDir}" (run pnpm run build:registry, or pass --source-only for source-only checks)`
+        );
+      }
+    } else {
       const skippedMetaFiles = new Set([
         "registry.json",
         "manifest.json",
+        "slug-index.json",
         "base.json",
         "fonts.json",
         "fonts-misans.json",
@@ -1825,7 +1821,13 @@ function main() {
               );
             }
             if (!file.path?.endsWith(".tsx") || typeof file.content !== "string") continue;
-            if (!/^["']use client["'];/.test(file.content.trimStart())) {
+            if (itemFile === "og-image.json") {
+              if (/^["']use client["'];/.test(file.content.trimStart())) {
+                fail(
+                  `Registry "r/tone/${itemFile}" (${file.path}): Server/Edge Satori OG card must NOT include "use client"; directive`
+                );
+              }
+            } else if (!/^["']use client["'];/.test(file.content.trimStart())) {
               fail(
                 `Registry "r/tone/${itemFile}" (${file.path}): must start with "use client"; directive`
               );
@@ -2017,73 +2019,71 @@ function main() {
         );
       }
 
-      // Framework-agnostic core gates:
-      // 1. Single-source default Accent verification across tokens.css, theme-engine.ts, shadcn-theme.css, pack.json
-      const defaultPreset = TONE_ACCENT_PRESETS.find((p) => p.id === TONE_DEFAULT_ACCENT.id);
-      if (
-        !defaultPreset ||
-        defaultPreset.calibrated.light.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.light ||
-        defaultPreset.calibrated.dark.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.dark
-      ) {
-        fail(
-          `Single-source Accent drift: theme-engine ${TONE_DEFAULT_ACCENT.id} preset does not match TONE_DEFAULT_ACCENT (${TONE_DEFAULT_ACCENT.light} / ${TONE_DEFAULT_ACCENT.dark})`
-        );
-      }
-
-      // 2. Zero React/Vue framework leakage in pure core packages
-      const pureCoreDirs = [
-        join(ROOT, "packages/core/src"),
-        join(ROOT, "packages/tokens/src"),
-        join(ROOT, "packages/vanilla/src"),
-      ];
-      const forbiddenFwRe =
-        /from\s+["'](?:react|react-dom|vue|svelte|@base-ui\/react|motion\/react|lucide-react)["']/;
-      const walkPureFiles = (dir: string): string[] => {
-        if (!existsSync(dir)) return [];
-        const out: string[] = [];
-        for (const entry of readdirSync(dir, { withFileTypes: true })) {
-          if (entry.name === "__tests__" || entry.name === "generated") continue;
-          const full = join(dir, entry.name);
-          if (entry.isDirectory()) out.push(...walkPureFiles(full));
-          else if (/\.(?:ts|mts|js|mjs)$/.test(entry.name)) out.push(full);
-        }
-        return out;
-      };
-      for (const dir of pureCoreDirs) {
-        for (const filePath of walkPureFiles(dir)) {
-          const src = readFileSync(filePath, "utf-8");
-          if (forbiddenFwRe.test(src)) {
-            fail(
-              `Framework leakage in pure core file "${filePath.slice(ROOT.length + 1)}": must not import React/Vue/Svelte runtime`
-            );
-          }
-        }
-      }
-
       // 3. Verify compiled framework-agnostic core artifacts, SDK/Generative UI artifacts & Vue 3 registry
+      const vueSrcComponentsDir = join(ROOT, "packages/vue/src/components");
+      const vueSfcRegistryPaths = existsSync(vueSrcComponentsDir)
+        ? readdirSync(vueSrcComponentsDir)
+            .filter((f) => f.endsWith(".vue"))
+            .sort()
+            .map((f) => {
+              const slug = f
+                .replace(/\.vue$/i, "")
+                .replace(/^Tone/, "")
+                .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+                .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+                .toLowerCase();
+              return `apps/web/public/r/tone-vue/${slug}.json`;
+            })
+        : ["apps/web/public/r/tone-vue/button.json"];
+
       const requiredFrameworkArtifacts = [
+        "packages/tokens/dist/tokens.css",
+        "packages/tokens/dist/tailwind-v4.css",
+        "packages/tokens/dist/shadcn-theme.css",
+        "packages/tokens/dist/tokens.json",
+        "packages/tokens/dist/figma-variables.json",
+        "packages/css/dist/components.css",
+        "packages/css/dist/tone.css",
+        "packages/css/dist/tone.min.css",
+        "packages/css/dist/bridges/vitepress.css",
+        "packages/css/dist/bridges/starlight.css",
+        "packages/css/dist/bridges/fumadocs.css",
+        "packages/vanilla/dist/tone-vanilla.js",
+        "packages/vanilla/dist/tone-inspector.js",
+        "packages/sdk/dist/tone-sdk.js",
         "apps/web/public/packs/tone/tone.css",
         "apps/web/public/packs/tone/tone.min.css",
-        "packages/css/dist/tone.min.css",
+        "apps/web/public/packs/tone/bridges/vitepress.css",
+        "apps/web/public/packs/tone/bridges/starlight.css",
+        "apps/web/public/packs/tone/bridges/fumadocs.css",
         "apps/web/public/packs/tone/tone-vanilla.js",
         "apps/web/public/packs/tone/tone-inspector.js",
         "apps/web/public/packs/tone/tone-sdk.js",
         "apps/web/public/packs/tone/bundle.zip",
-        "packages/sdk/dist/tone-sdk.js",
         "apps/web/public/r/tone/slug-index.json",
         "apps/web/public/r/tone/native/ToneTokens.swift",
         "apps/web/public/r/tone/native/ToneTheme.kt",
+        "apps/web/public/r/tone/native/ToneTokens.dart",
+        "apps/web/public/r/tone/native/ToneTokens.rn.ts",
+        "apps/web/public/r/tone/native/ToneTokens.ets",
         "apps/web/public/r/tone/native/tone.wxss",
         "apps/web/public/r/tone/contracts.json",
         "apps/web/public/r/tone/sdk.json",
+        "apps/web/public/r/tone/og-image.json",
         "apps/web/public/r/tone/json-render.json",
+        "apps/web/public/r/tone/json-render-core.json",
+        "apps/web/public/r/tone/json-render-openui.json",
+        "apps/web/public/r/tone/json-render-protocols.json",
+        "apps/web/public/r/tone/json-render-channels.json",
+        "apps/web/public/r/tone/json-render-devtools.json",
         "apps/web/public/r/tone/catalog.json",
         "apps/web/public/r/tone/a2ui-catalog.json",
         "apps/web/public/r/tone/openui-library.json",
+        "apps/web/public/r/tone/comparisons.md",
+        "apps/web/public/r/tone/comparisons-genui.md",
         "apps/web/public/r/tone/audit-rules.json",
         "apps/web/public/r/tone/theme.json",
-        "apps/web/public/r/tone/themes/terracotta.json",
-        "apps/web/public/r/tone/themes/obsidian.json",
+        ...TONE_ACCENT_PRESETS.map((p) => `apps/web/public/r/tone/themes/${p.id}.json`),
         "apps/web/public/r/tone/fonts.json",
         "apps/web/public/r/tone/fonts-misans.json",
         "apps/web/public/r/tone/fonts-harmony.json",
@@ -2093,10 +2093,14 @@ function main() {
         "apps/web/public/r/tone-vue/base.json",
         "apps/web/public/r/tone-vue/composables.json",
         "apps/web/public/r/tone-vue/sdk.json",
-        "apps/web/public/r/tone-vue/button.json",
+        "apps/web/public/r/tone-vue/genui.json",
+        "apps/web/public/r/tone-vue/og-image.json",
+        ...vueSfcRegistryPaths,
         "apps/web/public/.well-known/skills/index.json",
         "apps/web/public/.well-known/skills/tone-ui/SKILL.md",
         "apps/web/public/.well-known/skills/tone-ui/scripts/tone.mjs",
+        "apps/web/public/skill/SKILL.md",
+        "apps/web/public/skill/review.md",
         "apps/web/public/skill/tone.mjs",
         "apps/web/public/skill/install.sh",
         "apps/web/public/llms.txt",
@@ -2104,6 +2108,7 @@ function main() {
         "apps/web/public/robots.txt",
         "apps/web/public/sitemap.xml",
         "apps/web/public/og/tone.svg",
+        "apps/web/public/og/skill.svg",
         "apps/web/public/api/systems.json",
         "apps/web/public/_redirects",
         "apps/web/public/_headers",
@@ -2112,6 +2117,51 @@ function main() {
         const full = join(ROOT, rel);
         if (!existsSync(full) || readFileSync(full).byteLength === 0) {
           fail(`Missing or empty pure-static artifact: "${rel}" (run pnpm run build:registry)`);
+        }
+      }
+
+      // 3-mirror. Verify byte-for-byte parity between package dist/ outputs and public/ mirrors
+      const mirrorPairs: ReadonlyArray<readonly [string, string]> = [
+        ["packages/tokens/dist/tokens.css", "apps/web/public/packs/tone/tokens.css"],
+        ["packages/tokens/dist/tailwind-v4.css", "apps/web/public/packs/tone/tailwind-v4.css"],
+        ["packages/tokens/dist/shadcn-theme.css", "apps/web/public/packs/tone/shadcn-theme.css"],
+        ["packages/tokens/dist/tokens.json", "apps/web/public/packs/tone/tokens.json"],
+        [
+          "packages/tokens/dist/figma-variables.json",
+          "apps/web/public/packs/tone/figma-variables.json",
+        ],
+        ["packages/css/dist/tone.css", "apps/web/public/packs/tone/tone.css"],
+        ["packages/css/dist/tone.min.css", "apps/web/public/packs/tone/tone.min.css"],
+        [
+          "packages/css/dist/bridges/vitepress.css",
+          "apps/web/public/packs/tone/bridges/vitepress.css",
+        ],
+        [
+          "packages/css/dist/bridges/starlight.css",
+          "apps/web/public/packs/tone/bridges/starlight.css",
+        ],
+        [
+          "packages/css/dist/bridges/fumadocs.css",
+          "apps/web/public/packs/tone/bridges/fumadocs.css",
+        ],
+        ["packages/vanilla/dist/tone-vanilla.js", "apps/web/public/packs/tone/tone-vanilla.js"],
+        ["packages/vanilla/dist/tone-inspector.js", "apps/web/public/packs/tone/tone-inspector.js"],
+        ["packages/sdk/dist/tone-sdk.js", "apps/web/public/packs/tone/tone-sdk.js"],
+        ["apps/web/public/.well-known/skills/tone-ui/SKILL.md", "apps/web/public/skill/SKILL.md"],
+        [
+          "apps/web/public/.well-known/skills/tone-ui/scripts/tone.mjs",
+          "apps/web/public/skill/tone.mjs",
+        ],
+      ];
+      for (const [leftRel, rightRel] of mirrorPairs) {
+        const leftAbs = join(ROOT, leftRel);
+        const rightAbs = join(ROOT, rightRel);
+        if (existsSync(leftAbs) && existsSync(rightAbs)) {
+          if (!readFileSync(leftAbs).equals(readFileSync(rightAbs))) {
+            fail(
+              `Mirror drift: "${leftRel}" differs from "${rightRel}" (run pnpm run build:registry)`
+            );
+          }
         }
       }
 
@@ -2134,6 +2184,9 @@ function main() {
         for (const requiredRedirect of [
           "/packs/tone/native/ToneTokens.swift /r/tone/native/ToneTokens.swift 301",
           "/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301",
+          "/packs/tone/native/ToneTokens.dart /r/tone/native/ToneTokens.dart 301",
+          "/packs/tone/native/ToneTokens.rn.ts /r/tone/native/ToneTokens.rn.ts 301",
+          "/packs/tone/native/ToneTokens.ets /r/tone/native/ToneTokens.ets 301",
           "/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301",
         ]) {
           if (!redirectsText.includes(requiredRedirect)) {
@@ -2154,9 +2207,15 @@ function main() {
         "apps/web/public/packs/tone/tone.min.css",
         "apps/web/public/packs/tone/tailwind-v4.css",
         "apps/web/public/packs/tone/shadcn-theme.css",
+        "apps/web/public/packs/tone/bridges/vitepress.css",
+        "apps/web/public/packs/tone/bridges/starlight.css",
+        "apps/web/public/packs/tone/bridges/fumadocs.css",
         "packages/css/dist/components.css",
         "packages/css/dist/tone.css",
         "packages/css/dist/tone.min.css",
+        "packages/css/dist/bridges/vitepress.css",
+        "packages/css/dist/bridges/starlight.css",
+        "packages/css/dist/bridges/fumadocs.css",
       ]
         .filter((rel) => existsSync(join(ROOT, rel)))
         .map((rel) => ({
@@ -2167,10 +2226,14 @@ function main() {
       if (existsSync(vueBasePath)) {
         try {
           const parsedVueBase = JSON.parse(readFileSync(vueBasePath, "utf-8")) as {
+            docs?: string;
             files?: Array<{ path?: string; content?: string }>;
           };
           const vueToneCss = parsedVueBase.files?.find(
             (f) => f.path === "styles/tone.css"
+          )?.content;
+          const vueTwBridgeCss = parsedVueBase.files?.find(
+            (f) => f.path === "styles/tone-tailwind.css"
           )?.content;
           if (!vueToneCss) {
             fail('Registry "r/tone-vue/base.json": missing styles/tone.css payload');
@@ -2181,8 +2244,98 @@ function main() {
               requireToneTokensBlock: true,
             });
           }
+          if (!vueTwBridgeCss) {
+            fail(
+              'Registry "r/tone-vue/base.json": missing styles/tone-tailwind.css bridge payload'
+            );
+          } else {
+            cssSyntaxTargets.push({
+              label: "r/tone-vue/base.json -> styles/tone-tailwind.css",
+              css: vueTwBridgeCss,
+            });
+          }
+          if (!parsedVueBase.docs?.includes("layer(components)")) {
+            fail(
+              'Registry "r/tone-vue/base.json": docs must specify layer(components) for Tailwind CSS v4 cascade safety'
+            );
+          }
         } catch (err) {
           fail(`Registry "r/tone-vue/base.json": invalid JSON (${String(err)})`);
+        }
+      }
+      // Dark shadcn --accent / --sidebar-accent glare guard & font preset override check
+      const shadcnPackPath = join(ROOT, "apps/web/public/packs/tone/shadcn-theme.css");
+      if (existsSync(shadcnPackPath)) {
+        const shadcnText = readFileSync(shadcnPackPath, "utf-8");
+        const darkSlice = shadcnText.match(/\.dark\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+        if (
+          !darkSlice.includes("--accent: #222220;") ||
+          !darkSlice.includes("--sidebar-accent: #222220;")
+        ) {
+          fail(
+            'Pack "packs/tone/shadcn-theme.css": .dark --accent and --sidebar-accent must resolve to dark secondary surface #222220 (never glaring #eeeeec)'
+          );
+        }
+      }
+      for (const presetFontRel of [
+        "apps/web/public/r/tone/fonts-harmony.json",
+        "apps/web/public/r/tone/fonts-oppo.json",
+        "apps/web/public/r/tone/fonts-system.json",
+      ]) {
+        const absFont = join(ROOT, presetFontRel);
+        if (existsSync(absFont)) {
+          const parsedFont = JSON.parse(readFileSync(absFont, "utf-8")) as {
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          const fontCss =
+            parsedFont.files?.find((f) => f.path === "styles/tone-fonts.css")?.content ?? "";
+          if (!fontCss.includes("--tone-font-sans:") || !fontCss.includes("--tone-font-display:")) {
+            fail(
+              `Registry "${presetFontRel}": non-default font preset must override --tone-font-sans and --tone-font-display`
+            );
+          }
+          cssSyntaxTargets.push({ label: presetFontRel, css: fontCss });
+        }
+      }
+      const vueOgPath = join(ROOT, "apps/web/public/r/tone-vue/og-image.json");
+      if (existsSync(vueOgPath)) {
+        try {
+          const parsedOg = JSON.parse(readFileSync(vueOgPath, "utf-8")) as {
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          const ogSfc = parsedOg.files?.find(
+            (f) => f.path === "components/OgImage/ToneOgCard.takumi.vue"
+          )?.content;
+          if (!ogSfc || !ogSfc.includes("#111110") || !ogSfc.includes("#f7f7f5")) {
+            fail(
+              'Registry "r/tone-vue/og-image.json": missing ToneOgCard.takumi.vue or Radix Sand light/dark palette tokens'
+            );
+          }
+        } catch (err) {
+          fail(`Registry "r/tone-vue/og-image.json": invalid JSON (${String(err)})`);
+        }
+      }
+      // Verify every explicit static path (including `{a,b}` brace expansions) in llms.txt & llms-full.txt resolves on disk (zero 404s)
+      for (const llmsRel of ["apps/web/public/llms.txt", "apps/web/public/llms-full.txt"]) {
+        const llmsAbs = join(ROOT, llmsRel);
+        if (!existsSync(llmsAbs)) continue;
+        const llmsText = readFileSync(llmsAbs, "utf-8");
+        const urlRe =
+          /https:\/\/tonenote\.chendahuang\.com(\/(?:r|packs|skill|\.well-known|og|api)\/[^\s`'"<>)]+)/g;
+        for (const m of llmsText.matchAll(urlRe)) {
+          const rawPath = m[1]!.replace(/[.,;:]+$/, "");
+          if (rawPath.includes("<") || rawPath.includes("*")) continue;
+          const braceMatch = rawPath.match(/^(.*)\{([^{}]+)\}(.*)$/);
+          const expandedPaths = braceMatch
+            ? braceMatch[2]!
+                .split(",")
+                .map((part) => `${braceMatch[1]}${part.trim()}${braceMatch[3]}`)
+            : [rawPath];
+          for (const candidate of expandedPaths) {
+            if (!existsSync(join(ROOT, "apps/web/public", candidate.slice(1)))) {
+              fail(`Static "${llmsRel}": broken link "${candidate}" (missing on disk)`);
+            }
+          }
         }
       }
       for (const target of cssSyntaxTargets) {
@@ -2223,8 +2376,55 @@ function main() {
               'Registry "r/tone-vue/composables.json": must preserve live OKLCH applyTheme and ship lib/tone-theme.ts'
             );
           }
+          if (
+            useToneFile?.content &&
+            (!useToneFile.content.includes("applyToneTheme") ||
+              !useToneFile.content.includes('../lib/tone-theme"'))
+          ) {
+            fail(
+              'Registry "r/tone-vue/composables.json": composables/use-tone.ts is missing rewritten applyToneTheme import from "../lib/tone-theme"'
+            );
+          }
+          for (const f of parsedVueComp.files ?? []) {
+            if (f.path && f.content && /\.(?:tsx?|mts|cts)$/.test(f.path)) {
+              const diag = checkTypeScriptSyntax(f.content, f.path);
+              if (diag.length > 0) {
+                fail(
+                  `Registry "r/tone-vue/composables.json" (${f.path}): TypeScript syntax error (${diag[0]})`
+                );
+              }
+            }
+          }
         } catch (err) {
           fail(`Registry "r/tone-vue/composables.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      // 3a-ts. Spot-check TypeScript syntax across AST-rewritten registry bundles
+      for (const tsBundleRel of [
+        "apps/web/public/r/tone-vue/base.json",
+        "apps/web/public/r/tone-vue/sdk.json",
+        "apps/web/public/r/tone-vue/genui.json",
+        "apps/web/public/r/tone/runtime.json",
+        "apps/web/public/r/tone/portal.json",
+        "apps/web/public/r/tone/sdk.json",
+        "apps/web/public/r/tone/json-render.json",
+      ]) {
+        const bundleAbs = join(ROOT, tsBundleRel);
+        if (!existsSync(bundleAbs)) continue;
+        try {
+          const parsed = JSON.parse(readFileSync(bundleAbs, "utf-8")) as {
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          for (const f of parsed.files ?? []) {
+            if (!f.path || !f.content || !/\.(?:tsx?|mts|cts)$/.test(f.path)) continue;
+            const diag = checkTypeScriptSyntax(f.content, f.path);
+            if (diag.length > 0) {
+              fail(`Registry "${tsBundleRel}" (${f.path}): TypeScript syntax error (${diag[0]})`);
+            }
+          }
+        } catch (err) {
+          fail(`Registry "${tsBundleRel}": invalid JSON (${String(err)})`);
         }
       }
       const bundleZipPath = join(ROOT, "apps/web/public/packs/tone/bundle.zip");
@@ -2308,16 +2508,40 @@ function main() {
             };
             verifySha("SKILL.md", distSkillPath);
             verifySha("scripts/tone.mjs", toneCliPath);
+
+            // Verify repo-root `skills/tone-ui/` mirror matches `.well-known/skills/tone-ui/` byte-for-byte
+            for (const [label, canonicalAbs, mirrorRel] of [
+              ["SKILL.md", distSkillPath, "skills/tone-ui/SKILL.md"],
+              ["scripts/tone.mjs", toneCliPath, "skills/tone-ui/scripts/tone.mjs"],
+            ] as const) {
+              const mirrorAbs = join(ROOT, mirrorRel);
+              if (!existsSync(mirrorAbs)) {
+                fail(`Repo skill mirror "${mirrorRel}": missing (run pnpm run build:registry)`);
+              } else if (
+                existsSync(canonicalAbs) &&
+                readFileSync(mirrorAbs, "utf-8") !== readFileSync(canonicalAbs, "utf-8")
+              ) {
+                fail(
+                  `Repo skill mirror "${mirrorRel}": drifted from .well-known/skills/tone-ui/${label} (run pnpm run build:registry)`
+                );
+              }
+            }
           }
         } catch (err) {
           fail(`Static ".well-known/skills/index.json": invalid JSON (${String(err)})`);
         }
       }
+
       const auditRulesPath = join(ROOT, "apps/web/public/r/tone/audit-rules.json");
       if (existsSync(auditRulesPath)) {
         try {
           const parsed = JSON.parse(readFileSync(auditRulesPath, "utf-8")) as {
+            totalRules?: number;
             rules?: Array<{ id?: string; ruleId?: string }>;
+            runtime?: {
+              visual?: Array<{ id?: string }>;
+              motion?: Array<{ id?: string }>;
+            };
           };
           if (
             !Array.isArray(parsed.rules) ||
@@ -2325,6 +2549,29 @@ function main() {
           ) {
             fail(
               `Registry "r/tone/audit-rules.json": expected >= ${TONE_AUDIT_RULES_CATALOG.length} RFC 2119 rules (got ${String(parsed.rules?.length)})`
+            );
+          }
+          if (parsed.totalRules !== TONE_TOTAL_AUDIT_RULE_COUNT) {
+            fail(
+              `Registry "r/tone/audit-rules.json": expected totalRules=${TONE_TOTAL_AUDIT_RULE_COUNT} (got ${String(parsed.totalRules)})`
+            );
+          }
+          const visualIds = (parsed.runtime?.visual ?? []).map((r) => r.id);
+          const motionIds = (parsed.runtime?.motion ?? []).map((r) => r.id);
+          if (
+            visualIds.length !== TONE_VISUAL_AUDIT_RULES_CATALOG.length ||
+            JSON.stringify(visualIds) !== JSON.stringify([...TONE_INSPECTOR_RULE_IDS])
+          ) {
+            fail(
+              `Registry "r/tone/audit-rules.json": runtime.visual IDs must match TONE_INSPECTOR_RULE_IDS (${TONE_INSPECTOR_RULE_IDS.length} rules)`
+            );
+          }
+          if (
+            motionIds.length !== TONE_MOTION_AUDIT_RULES_CATALOG.length ||
+            JSON.stringify(motionIds) !== JSON.stringify([...TONE_MOTION_RULE_IDS])
+          ) {
+            fail(
+              `Registry "r/tone/audit-rules.json": runtime.motion IDs must match TONE_MOTION_RULE_IDS (${TONE_MOTION_RULE_IDS.length} rules)`
             );
           }
         } catch (err) {
@@ -2604,6 +2851,214 @@ function main() {
         }
       }
 
+      const modularJsonRenderSpecs: ReadonlyArray<{
+        readonly name: string;
+        readonly minFiles: number;
+        readonly requireZod?: boolean;
+        readonly requireLucide?: boolean;
+        readonly requireEmptyDeps?: boolean;
+        readonly forbidReact?: boolean;
+        readonly forbidLucide?: boolean;
+        readonly forbidRegistryDeps?: boolean;
+        readonly requiredFilePaths: readonly string[];
+        readonly forbiddenPathPrefixes?: readonly string[];
+        readonly requiredRegistryDepSuffixes?: readonly string[];
+      }> = [
+        {
+          name: "json-render-core",
+          minFiles: 10,
+          requireZod: true,
+          requireLucide: true,
+          requiredFilePaths: [
+            "lib/tone-json-render/core/index.ts",
+            "lib/tone-json-render/catalog.ts",
+            "lib/tone-json-render/catalog-extended.ts",
+            "lib/tone-json-render/spec.ts",
+            "lib/tone-json-render/registry.tsx",
+            "lib/tone-json-render/renderer.tsx",
+            "lib/tone-json-render/chat.tsx",
+            "lib/tone-json-render/stream.ts",
+            "lib/tone-json-render/webmcp.ts",
+          ],
+          forbiddenPathPrefixes: [
+            "lib/tone-json-render/channels/",
+            "lib/tone-json-render/devtools/",
+            "lib/tone-json-render/a2ui/",
+            "lib/tone-json-render/ag-ui/",
+            "lib/tone-json-render/openui/",
+          ],
+        },
+        {
+          name: "json-render-openui",
+          minFiles: 10,
+          requireZod: true,
+          forbidReact: true,
+          forbidLucide: true,
+          forbidRegistryDeps: true,
+          requiredFilePaths: [
+            "lib/tone-json-render/core/index.ts",
+            "lib/tone-json-render/catalog.ts",
+            "lib/tone-json-render/catalog-extended.ts",
+            "lib/tone-json-render/spec.ts",
+            "lib/tone-json-render/openui/index.ts",
+            "lib/tone-json-render/ag-ui/index.ts",
+          ],
+        },
+        {
+          name: "json-render-protocols",
+          minFiles: 10,
+          requireZod: true,
+          forbidReact: true,
+          forbidLucide: true,
+          forbidRegistryDeps: true,
+          requiredFilePaths: [
+            "lib/tone-json-render/core/index.ts",
+            "lib/tone-json-render/spec.ts",
+            "lib/tone-json-render/a2ui/index.ts",
+            "lib/tone-json-render/ag-ui/index.ts",
+          ],
+        },
+        {
+          name: "json-render-channels",
+          minFiles: 15,
+          requireEmptyDeps: true,
+          forbidReact: true,
+          forbidLucide: true,
+          forbidRegistryDeps: true,
+          requiredFilePaths: [
+            "lib/tone-json-render/core/index.ts",
+            "lib/tone-json-render/spec.ts",
+            "lib/tone-json-render/channels/index.ts",
+            "lib/tone-json-render/channels/email-palettes.ts",
+          ],
+        },
+        {
+          name: "json-render-devtools",
+          minFiles: 3,
+          requiredFilePaths: [
+            "lib/tone-json-render/devtools/index.ts",
+            "lib/tone-json-render/devtools/ToneGenUIDevtools.tsx",
+          ],
+          requiredRegistryDepSuffixes: ["/r/tone/json-render-core.json"],
+        },
+      ];
+      const reactOrLucideImportRe = /from\s+["'](?:react|react-dom|lucide-react)(?:\/[^"']*)?["']/;
+      for (const spec of modularJsonRenderSpecs) {
+        const modPath = join(ROOT, `apps/web/public/r/tone/${spec.name}.json`);
+        if (!existsSync(modPath)) continue;
+        try {
+          const parsed = JSON.parse(readFileSync(modPath, "utf-8")) as {
+            name?: string;
+            type?: string;
+            dependencies?: string[];
+            registryDependencies?: string[];
+            files?: Array<{ path?: string; content?: string }>;
+          };
+          if (parsed.name !== spec.name || parsed.type !== "registry:lib") {
+            fail(
+              `Registry "r/tone/${spec.name}.json": expected name="${spec.name}" and type="registry:lib"`
+            );
+          }
+          const deps = Array.isArray(parsed.dependencies) ? parsed.dependencies : [];
+          const hasZod = deps.some((d) => d === "zod" || d.startsWith("zod@"));
+          const hasLucide = deps.includes("lucide-react");
+          if (spec.requireZod && !hasZod) {
+            fail(
+              `Registry "r/tone/${spec.name}.json": must declare "zod@^4" (or "zod") dependency`
+            );
+          }
+          if (spec.requireLucide && !hasLucide) {
+            fail(`Registry "r/tone/${spec.name}.json": must declare "lucide-react" dependency`);
+          }
+          if (spec.forbidLucide && hasLucide) {
+            fail(
+              `Registry "r/tone/${spec.name}.json": must remain headless without "lucide-react" dependency`
+            );
+          }
+          if (spec.requireEmptyDeps && deps.length > 0) {
+            fail(
+              `Registry "r/tone/${spec.name}.json": expected zero npm dependencies (got ${deps.join(", ")})`
+            );
+          }
+          const regDeps = Array.isArray(parsed.registryDependencies)
+            ? parsed.registryDependencies
+            : [];
+          if (spec.forbidRegistryDeps && regDeps.length > 0) {
+            fail(
+              `Registry "r/tone/${spec.name}.json": must have zero UI registryDependencies (got ${regDeps.length})`
+            );
+          }
+          for (const suffix of spec.requiredRegistryDepSuffixes ?? []) {
+            if (!regDeps.some((d) => d.endsWith(suffix))) {
+              fail(
+                `Registry "r/tone/${spec.name}.json": registryDependencies must include "*${suffix}"`
+              );
+            }
+          }
+          const files = Array.isArray(parsed.files) ? parsed.files : [];
+          if (files.length < spec.minFiles) {
+            fail(
+              `Registry "r/tone/${spec.name}.json": expected >= ${spec.minFiles} bundled source files (got ${files.length})`
+            );
+          }
+          const bundledPaths = new Set(
+            files.map((f) => f.path).filter((p): p is string => typeof p === "string")
+          );
+          for (const reqPath of spec.requiredFilePaths) {
+            if (!bundledPaths.has(reqPath)) {
+              fail(`Registry "r/tone/${spec.name}.json": missing required file "${reqPath}"`);
+            }
+          }
+          for (const f of files) {
+            const p = f.path ?? "";
+            if (p.includes("__tests__") || /\.(?:test|spec)\.[a-z]+$/i.test(p)) {
+              fail(
+                `Registry "r/tone/${spec.name}.json" (${p}): must not bundle test files into installable registry item`
+              );
+            }
+            for (const forbiddenPrefix of spec.forbiddenPathPrefixes ?? []) {
+              if (p.startsWith(forbiddenPrefix)) {
+                fail(
+                  `Registry "r/tone/${spec.name}.json" (${p}): must not bundle "${forbiddenPrefix}" in slim package`
+                );
+              }
+            }
+            if (
+              typeof f.content === "string" &&
+              /\.\.\/\.\.\/\.\.\/(?:registry|tokens)\//.test(f.content)
+            ) {
+              fail(
+                `Registry "r/tone/${spec.name}.json" (${p}): contains unrewritten relative registry/token import`
+              );
+            }
+            if (spec.forbidReact) {
+              if (p.endsWith(".tsx")) {
+                fail(
+                  `Registry "r/tone/${spec.name}.json" (${p}): zero-React bundle must not ship .tsx files`
+                );
+              }
+              if (typeof f.content === "string" && reactOrLucideImportRe.test(f.content)) {
+                fail(
+                  `Registry "r/tone/${spec.name}.json" (${p}): zero-React bundle must not import react/react-dom/lucide-react`
+                );
+              }
+            }
+          }
+        } catch (err) {
+          fail(`Registry "r/tone/${spec.name}.json": invalid JSON (${String(err)})`);
+        }
+      }
+      const jsonRenderCoreRegPath = join(ROOT, "apps/web/public/r/tone/json-render-core.json");
+      if (existsSync(jsonRenderRegPath) && existsSync(jsonRenderCoreRegPath)) {
+        const fullBytes = readFileSync(jsonRenderRegPath).byteLength;
+        const coreBytes = readFileSync(jsonRenderCoreRegPath).byteLength;
+        if (coreBytes >= fullBytes) {
+          fail(
+            `Registry "r/tone/json-render-core.json": slim core bundle (${coreBytes}B) must be smaller than full json-render.json (${fullBytes}B)`
+          );
+        }
+      }
+
       const catalogJsonPath = join(ROOT, "apps/web/public/r/tone/catalog.json");
       if (existsSync(catalogJsonPath)) {
         try {
@@ -2768,6 +3223,26 @@ function main() {
               files?: Array<{ path?: string; type?: string; target?: string }>;
             }>;
           };
+          const listedIndexNames = new Set(
+            (indexDoc.items ?? [])
+              .map((entry) => entry.name)
+              .filter((name): name is string => typeof name === "string")
+          );
+          for (const requiredLibName of [
+            "sdk",
+            "json-render",
+            "json-render-core",
+            "json-render-openui",
+            "json-render-protocols",
+            "json-render-channels",
+            "json-render-devtools",
+          ]) {
+            if (!listedIndexNames.has(requiredLibName)) {
+              fail(
+                `Registry "r/tone/registry.json": missing registered registry:lib item "${requiredLibName}"`
+              );
+            }
+          }
           for (const entry of indexDoc.items ?? []) {
             if (!entry.name) continue;
             const itemPath = join(toneRegDir, `${entry.name}.json`);
@@ -2806,76 +3281,174 @@ function main() {
         }
       }
 
-      // 3e. Top-Level Documentation Retired-Term Blacklist Gate
-      const topLevelDocs = [
-        "README.md",
-        "README.zh-CN.md",
-        "CONTRIBUTING.md",
-        "CONTRIBUTING.zh-CN.md",
-      ] as const;
-      const retiredDocTerms: ReadonlyArray<{ label: string; pattern: RegExp }> = [
-        { label: "apps/web/worker/", pattern: /apps\/web\/worker\// },
-        { label: "Remote MCP", pattern: /\bRemote MCP\b/i },
-        { label: "POST /api/audit", pattern: /POST\s+(?:https?:\/\/[^\s]+\/)?api\/audit\b/i },
-        { label: "/api/audit/rules", pattern: /\/api\/audit\/rules\b/ },
-        { label: "Geist Variable", pattern: /\bGeist Variable\b/ },
-        { label: "17-rule", pattern: /\b17-rule\b/i },
-        { label: "reka-ui", pattern: /\breka-ui\b/ },
-        { label: "motion-v", pattern: /\bmotion-v\b/ },
-        { label: "theme.json?accent=", pattern: /theme\.json\?accent=/ },
-      ];
-      for (const docRel of topLevelDocs) {
-        const docAbs = join(ROOT, docRel);
-        if (!existsSync(docAbs)) continue;
-        const docText = readFileSync(docAbs, "utf-8");
-        for (const term of retiredDocTerms) {
-          if (term.pattern.test(docText)) {
-            fail(
-              `Top-level doc "${docRel}": contains retired term "${term.label}" (keep top-level docs synced with ${TONE_UI_DISPLAY_VERSION} pure-static architecture)`
-            );
-          }
-        }
-      }
-
-      // 4. Verify @tone-ui/css component recipes pass RFC 2119 compliance redlines
+      // 4. Verify @tone-ui/css component recipes pass RFC 2119 compliance redlines (with declaredVars -> TONE-017 active)
       const componentsCssPath = join(ROOT, "packages/css/dist/components.css");
       if (existsSync(componentsCssPath)) {
         const compCss = readFileSync(componentsCssPath, "utf-8");
-        const cssAudit = auditBrandComplianceRules({ slug: "tone", css: compCss });
+        const cssAudit = auditBrandComplianceRules({
+          slug: "tone",
+          css: compCss,
+          declaredVars: officialToneDeclaredVars.size > 0 ? officialToneDeclaredVars : undefined,
+        });
         if (!cssAudit.passed) {
           fail(
             `Pure CSS recipes "packages/css/dist/components.css" failed RFC 2119 compliance: ${cssAudit.violations.map((v) => `${v.ruleId}: ${v.message}`).join("; ")}`
           );
         }
       }
+    }
 
-      // 5. Single-source token schema invariants & zero-drift sync check
-      try {
-        validateToneTokenSchema();
-      } catch (err) {
-        fail(`Token schema validation failed: ${String(err)}`);
+    // =========================================================================
+    // Source-Level Zero-Drift Invariants (ALWAYS RUN — independent of public/r/tone)
+    // =========================================================================
+
+    // S1. Single-source default Accent verification across tokens, theme-engine, and contracts
+    const defaultPreset = TONE_ACCENT_PRESETS.find((p) => p.id === TONE_DEFAULT_ACCENT.id);
+    if (
+      !defaultPreset ||
+      defaultPreset.calibrated.light.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.light ||
+      defaultPreset.calibrated.dark.accent.toLowerCase() !== TONE_DEFAULT_ACCENT.dark
+    ) {
+      fail(
+        `Single-source Accent drift: theme-engine ${TONE_DEFAULT_ACCENT.id} preset does not match TONE_DEFAULT_ACCENT (${TONE_DEFAULT_ACCENT.light} / ${TONE_DEFAULT_ACCENT.dark})`
+      );
+    }
+
+    // S2. Zero React/Vue/Svelte framework leakage in pure core packages (AST-verified: static + dynamic import + require)
+    const pureCoreSpecs: ReadonlyArray<{ dir: string; skipRelPaths?: ReadonlySet<string> }> = [
+      { dir: join(ROOT, "packages/core/src") },
+      { dir: join(ROOT, "packages/tokens/src") },
+      { dir: join(ROOT, "packages/vanilla/src") },
+      {
+        dir: join(ROOT, "packages/sdk/src"),
+        skipRelPaths: new Set(["adapters/react.tsx", "adapters/vue.ts", "adapters/solid.ts"]),
+      },
+      { dir: join(ROOT, "packages/json-render/src/core") },
+    ];
+    const forbiddenFrameworkSpecRe =
+      /^(?:react|react-dom|vue|svelte|solid-js|@base-ui\/react|motion\/react|lucide-react)(?:\/|$)/;
+    const walkPureFiles = (
+      dir: string,
+      skipRelPaths: ReadonlySet<string> = new Set(),
+      prefix = ""
+    ): string[] => {
+      if (!existsSync(dir)) return [];
+      const out: string[] = [];
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === "__tests__" || entry.name === "generated") continue;
+        const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (skipRelPaths.has(rel)) continue;
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...walkPureFiles(full, skipRelPaths, rel));
+        else if (/\.(?:tsx?|mts|cts|js|mjs)$/.test(entry.name)) out.push(full);
       }
-      const stylesDir = join(ROOT, "registry/systems/brands/tone/styles");
-      const tokenSyncTargets: ReadonlyArray<readonly [string, string]> = [
-        ["registry/systems/brands/tone/styles/01-tokens.generated.css", renderGeneratedTokensCss()],
-        ["packages/core/src/generated/theme-presets.generated.ts", renderThemePresetsGeneratedTs()],
-        [
-          "packages/core/src/generated/native-fallbacks.generated.ts",
-          renderNativeFallbacksGeneratedTs(),
-        ],
-        ["registry/systems/brands/tone/tokens.css", assembleLayeredTokensCss(stylesDir)],
-      ];
-      for (const [relPath, expectedContent] of tokenSyncTargets) {
-        const absPath = join(ROOT, relPath);
-        if (!existsSync(absPath)) {
+      return out;
+    };
+    for (const spec of pureCoreSpecs) {
+      for (const filePath of walkPureFiles(spec.dir, spec.skipRelPaths)) {
+        const src = readFileSync(filePath, "utf-8");
+        const refs = collectModuleSpecifiersAst(src, filePath);
+        const leaked = refs.find((r) => forbiddenFrameworkSpecRe.test(r.specifier));
+        if (leaked) {
           fail(
-            `Missing single-source generated artifact "${relPath}" (run pnpm run build:registry)`
-          );
-        } else if (readFileSync(absPath, "utf-8") !== expectedContent) {
-          fail(
-            `Zero-drift violation: "${relPath}" is out of sync with packages/tokens/src/schema/* or styles/* (run pnpm run build:registry)`
+            `Framework leakage in pure core file "${filePath.slice(ROOT.length + 1)}:${leaked.line}": must not ${leaked.kind} "${leaked.specifier}"`
           );
         }
+      }
+    }
+
+    // S3. Verify `@tonenote/cli` host targets stay in 1:1 parity with `packages/core/src/hosts.ts`
+    const pkgCliPath = join(ROOT, "packages/cli/src/cli.mjs");
+    if (existsSync(pkgCliPath)) {
+      const cliSrc = readFileSync(pkgCliPath, "utf-8");
+      const extractConstArray = (name: string): string[] | null => {
+        const m = cliSrc.match(new RegExp(`export const ${name}\\s*=\\s*\\[([\\s\\S]*?)\\];`));
+        if (!m) return null;
+        return [...m[1]!.matchAll(/"([^"]+)"/g)].map((hit) => hit[1]!);
+      };
+      const cliTargets = extractConstArray("INIT_HOST_TARGETS");
+      const cliGlobalRoots = extractConstArray("GLOBAL_SKILL_HOST_ROOTS");
+      if (
+        !cliTargets ||
+        JSON.stringify(cliTargets) !== JSON.stringify([...TONE_INIT_HOST_TARGETS])
+      ) {
+        fail(
+          `Host parity drift: packages/cli/src/cli.mjs INIT_HOST_TARGETS differs from packages/core/src/hosts.ts`
+        );
+      }
+      if (
+        !cliGlobalRoots ||
+        JSON.stringify(cliGlobalRoots) !== JSON.stringify([...TONE_GLOBAL_SKILL_HOST_ROOTS])
+      ) {
+        fail(
+          `Host parity drift: packages/cli/src/cli.mjs GLOBAL_SKILL_HOST_ROOTS differs from packages/core/src/hosts.ts`
+        );
+      }
+    }
+
+    // S4. Top-Level Documentation Retired-Term Blacklist Gate
+    const topLevelDocs = [
+      "README.md",
+      "README.zh-CN.md",
+      "CONTRIBUTING.md",
+      "CONTRIBUTING.zh-CN.md",
+    ] as const;
+    const retiredDocTerms: ReadonlyArray<{ label: string; pattern: RegExp }> = [
+      { label: "apps/web/worker/", pattern: /apps\/web\/worker\// },
+      { label: "Remote MCP", pattern: /\bRemote MCP\b/i },
+      { label: "POST /api/audit", pattern: /POST\s+(?:https?:\/\/[^\s]+\/)?api\/audit\b/i },
+      { label: "/api/audit/rules", pattern: /\/api\/audit\/rules\b/ },
+      { label: "Geist Variable", pattern: /\bGeist Variable\b/ },
+      { label: "17-rule", pattern: /\b17-rule\b/i },
+      { label: "reka-ui", pattern: /\breka-ui\b/ },
+      { label: "motion-v", pattern: /\bmotion-v\b/ },
+      { label: "theme.json?accent=", pattern: /theme\.json\?accent=/ },
+    ];
+    for (const docRel of topLevelDocs) {
+      const docAbs = join(ROOT, docRel);
+      if (!existsSync(docAbs)) continue;
+      const docText = readFileSync(docAbs, "utf-8");
+      for (const term of retiredDocTerms) {
+        if (term.pattern.test(docText)) {
+          fail(
+            `Top-level doc "${docRel}": contains retired term "${term.label}" (keep top-level docs synced with ${TONE_UI_DISPLAY_VERSION} pure-static architecture)`
+          );
+        }
+      }
+      if (
+        (docRel === "README.md" || docRel === "README.zh-CN.md") &&
+        !docText.includes(TONE_UI_DISPLAY_VERSION)
+      ) {
+        fail(
+          `Top-level doc "${docRel}": must reference current display version "${TONE_UI_DISPLAY_VERSION}"`
+        );
+      }
+    }
+
+    // S5. Single-source token schema invariants & zero-drift sync check
+    try {
+      validateToneTokenSchema();
+    } catch (err) {
+      fail(`Token schema validation failed: ${String(err)}`);
+    }
+    const stylesDir = join(ROOT, "registry/systems/brands/tone/styles");
+    const tokenSyncTargets: ReadonlyArray<readonly [string, string]> = [
+      ["registry/systems/brands/tone/styles/01-tokens.generated.css", renderGeneratedTokensCss()],
+      ["packages/core/src/generated/theme-presets.generated.ts", renderThemePresetsGeneratedTs()],
+      [
+        "packages/core/src/generated/native-fallbacks.generated.ts",
+        renderNativeFallbacksGeneratedTs(),
+      ],
+      ["registry/systems/brands/tone/tokens.css", assembleLayeredTokensCss(stylesDir)],
+    ];
+    for (const [relPath, expectedContent] of tokenSyncTargets) {
+      const absPath = join(ROOT, relPath);
+      if (!existsSync(absPath)) {
+        fail(`Missing single-source generated artifact "${relPath}" (run pnpm run build:registry)`);
+      } else if (readFileSync(absPath, "utf-8") !== expectedContent) {
+        fail(
+          `Zero-drift violation: "${relPath}" is out of sync with packages/tokens/src/schema/* or styles/* (run pnpm run build:registry)`
+        );
       }
     }
 
@@ -2885,7 +3458,7 @@ function main() {
       validateToneVariantBudgetContract(toneBaseDir, toneRegDir);
     }
     validateCrossLayerParityGate();
-    validateOfficialWebsiteDogfoodGate();
+    validateOfficialWebsiteDogfoodGate(officialToneDeclaredVars);
 
     if (warnings.length > 0) {
       console.warn(
@@ -2916,4 +3489,6 @@ function main() {
   }
 }
 
-main();
+if (isDirectExecution(import.meta.url)) {
+  main();
+}

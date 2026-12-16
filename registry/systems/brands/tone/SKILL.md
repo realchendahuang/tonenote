@@ -1,10 +1,10 @@
 ---
 name: tone-ui
 description: >-
-  Tone UI (TN-BRAND-111 v1.1) pure-static, progressive-disclosure Brand House design system for
+  Tone UI (TN-BRAND-111 v1.2) pure-static, progressive-disclosure Brand House design system for
   React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native
   token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles,
-  3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and three-layer
+  3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and 52-rule three-layer
   offline/runtime compliance audits. Use when building, styling, migrating, or auditing UI with
   Tone UI ("用 Tone UI", "按 Tone 风格写界面", "对齐 Tone UI", "接入 tone registry", "导出 Tone 原生 Token",
   "build with Tone UI"). Do NOT trigger for backend APIs, database/build/test-only tasks, projects
@@ -24,10 +24,11 @@ allowed-tools:
   - Bash(node *tone.mjs search *)
   - Bash(node *tone.mjs add *)
   - Bash(node *tone.mjs tokens *)
+  - Bash(node *tone.mjs spring*)
   - Bash(node *tone.mjs scan *)
   - Bash(node *tone.mjs audit *)
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   systemId: "TN-BRAND-111"
   ssot: "https://tonenote.chendahuang.com"
   syncScript: "scripts/tone.mjs"
@@ -40,9 +41,9 @@ metadata:
     核心为纯静态宿主中立文本流；离线审计需 Node.js 18+；原生 CDP 截图与动效体检需 Node.js 22+ 与本机浏览器，缺失时诚实降级。
 ---
 
-# Tone UI (`tone`, v1.1)
+# Tone UI (`tone`, v1.2)
 
-**Progressive-Disclosure-First, Framework-Agnostic Brand House Design System**: pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `.tone-app` CSS gravity floor + `@tonenote/core` + `Tone DOM Contract v1`), React 19 Full Tier (`@base-ui/react` + `motion/react`), Vue 3 / Nuxt Core Tier (`@tone-ui/vue`), Vanilla HTML/JS Core Runtime, Svelte 5 CSS & Contract Blueprint, `@tone-ui/sdk`, `@tone-ui/json-render` (A2UI/AG-UI/OpenUI/channels), and native SwiftUI / Jetpack Compose / Mini Program bridges.
+**Progressive-Disclosure-First, Framework-Agnostic Brand House Design System**: pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `.tone-app` CSS gravity floor & docs-site bridges + `@tonenote/core` + `Tone DOM Contract v1`), React 19 Full Tier (`@base-ui/react` + `motion/react` + Next.js Satori OG), Vue 3 / Nuxt Core Tier (`@tone-ui/vue` + Takumi OG), Vanilla HTML / HTMX / Turbo / Astro Runtime (`autoInit`), SolidJS & Svelte 5 blueprints, `@tone-ui/sdk`, `@tone-ui/json-render` (A2UI/AG-UI/OpenUI/channels), and 6 native token bridges (SwiftUI / Jetpack Compose / Flutter / React Native / HarmonyOS ArkUI / Mini Program).
 
 > **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — 90% Radix Sand ground (`--tone-bg` `#f7f7f5` Light / `#111110` Dark), 9% monochrome ink (`--tone-primary`), max 1% accent; plain neutral cards; 3-primitive overlay-only CSS glass; **hard `12px` floor, `400/500/600` weights, zero ALL-CAPS eyebrows, zero filler subtitles, zero half-migrated palettes**.
 
@@ -74,8 +75,8 @@ Classify the task **before** scanning or loading heavy guides:
 | Level | Path (`https://tonenote.chendahuang.com`) | Purpose |
 | :--- | :--- | :--- |
 | **L0** | `/r/tone/start.md` (`<= 2.5 KB`) · `/r/tone/lite.md` (`<= 4.5 KB`) | 5-path Task Triage Router & 5 redlines · Golden-15 narrow menu + `.tone-app` floor |
-| **L1** | `/r/tone/guides/{align,review-dispatch,workdir}.md` · `/r/tone/guides/{critic,ux-walkthrough}.md` *(reviewer-only)* | 4-phase alignment, blind-review dispatch, `.tone/` hygiene; **author MUST NOT pre-read `critic.md` / `ux-walkthrough.md`** |
-| **L1** | `/r/tone/stacks/{react,vue,svelte,html,native}.md` · `/r/tone/index/intents.md` · `/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md` | Per-stack setup, bilingual intent router, and auto-generated scenario catalogs |
+| **L1** | `/r/tone/guides/{align,genui,review-dispatch,workdir}.md` · `/r/tone/guides/{critic,ux-walkthrough}.md` *(reviewer-only)* | 4-phase alignment, constrained GenUI guide, blind-review dispatch, `.tone/` hygiene; **author MUST NOT pre-read `critic.md` / `ux-walkthrough.md`** |
+| **L1** | `/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md` · `/r/tone/index/intents.md` · `/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md` | Per-stack setup, bilingual intent router, and auto-generated scenario catalogs |
 | **L1** | `/r/tone/tokens/{core,typography,elevation,motion}.md` · `/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md` | Core 15 tokens (`< 1.5 KB`), split token sheets, and topic rules |
 | **L2** | `/r/tone/api/<slug>.md` · `/r/tone/recipes/{index,settings,dashboard,list-detail,auth,modal-form,landing}.md` · `/r/tone/retrieval-map.json` | AST-verified slim APIs (~1.8 KB, no TSX source), 6 `Alder Grid` screens, and machine map |
 | **L3** | `/r/tone/docs/<slug>.md` · `/r/tone/manifest.json` · `/r/tone/llms.txt` · `/packs/tone/DESIGN.md` | Full source & complete specification (Path E only) |
@@ -91,7 +92,7 @@ Classify the task **before** scanning or loading heavy guides:
 
 - **CSS Gravity Floor**: Load `/packs/tone/tone.css` (+ `/packs/tone/tailwind-v4.css`) and add `.tone-app` on root so bare HTML inherits Tone surfaces, `400/500/600` weights, `>= 12px` floor, Apple G² radii, `:focus-visible`, Light/Dark parity, slot helpers (`.tone-page`, `.tone-stack`, `.tone-settings-group`, `.tone-metric-grid`, `.tone-toolbar`, `.tone-empty-state`), and nested `.tone-card .tone-card` self-healing.
 - **Zero-Dep Browser Inspector (any stack)**: `https://tonenote.chendahuang.com/packs/tone/tone-inspector.js` (16 `TONE-VIS-*` checks + Copy Markdown Critique).
-- **Stacks**: React 19 (`@base-ui/react` `render` prop, zero `@radix-ui/*`/`asChild`, `motion/react`, `lucide-react` `1.5px`) · Vue 3 (`/r/tone-vue/*`, `lucide-vue-next` `1.5px`) · Vanilla (`tone.css` + `tone-vanilla.js` + `tone-sdk.js`) · Svelte 5 (`Tone DOM Contract v1`, `/r/tone/contracts.json`) · GenUI (`@tone-ui/json-render`, `/r/tone/catalog.json`).
+- **Stacks**: React 19 (`@base-ui/react` `render` prop, zero `@radix-ui/*`/`asChild`, `motion/react`, `lucide-react` `1.5px`, `/r/tone/og-image.json`) · Vue 3 (`/r/tone-vue/*`, `lucide-vue-next` `1.5px`) · Vanilla / Hypermedia (`tone.css` + `tone-vanilla.js` `autoInit()` + `tone-sdk.js`) · Docs & SolidJS (`/packs/tone/bridges/{vitepress,starlight,fumadocs}.css` + `@tone-ui/sdk/solid`) · Svelte 5 (`Tone DOM Contract v1`, `/r/tone/contracts.json`) · Desktop/MV3 (`/r/tone/stacks/desktop.md`) · GenUI (`@tone-ui/json-render`, `/r/tone/catalog.json`) · Native (`SwiftUI`, `Compose`, `Flutter`, `React Native`, `ArkUI`, `WXSS`).
 
 ```bash
 node <skill-dir>/scripts/tone.mjs check-update              # Read-only 2s check (--update applies w/ SHA-256)
@@ -99,13 +100,14 @@ node <skill-dir>/scripts/tone.mjs start                     # L0 5-path router (
 node <skill-dir>/scripts/tone.mjs lite                      # L0 Golden-15 floor (<= 4.5 KB)
 node <skill-dir>/scripts/tone.mjs api button dialog         # L2 slim component APIs (~1.8 KB)
 node <skill-dir>/scripts/tone.mjs recipe settings           # L2 copy-paste screen
-node <skill-dir>/scripts/tone.mjs guide review-dispatch     # L1 guides (align|review-dispatch|workdir)
+node <skill-dir>/scripts/tone.mjs guide review-dispatch     # L1 guides (align|genui|review-dispatch|workdir)
 node <skill-dir>/scripts/tone.mjs scan src/ --write-plan    # Full inventory -> .tone/alignment.json
 node <skill-dir>/scripts/tone.mjs fix src/ --write          # Deterministic Tailwind-to-Tone codemod
 node <skill-dir>/scripts/tone.mjs audit src/ --align --receipt
 node <skill-dir>/scripts/tone.mjs init --gate               # Repo guardrails + pre-commit gate
 node <skill-dir>/scripts/tone.mjs verify http://localhost:3000 --review-pack --motion
 node <skill-dir>/scripts/tone.mjs compare .tone/verify      # Offline single-file Tone comparator
+node <skill-dir>/scripts/tone.mjs spring snappy             # CSS / Motion / SwiftUI / Compose spring math
 ```
 
 ## Invariant Charter & Three-Layer Orthogonal Gate (52 Rules)

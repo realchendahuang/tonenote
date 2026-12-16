@@ -111,11 +111,41 @@ function normalizeKeyToken(raw: string): string {
   }
 }
 
+function tokenizeCombo(combo: string): string[] {
+  const trimmed = combo.trim();
+  if (trimmed === "+") return ["+"];
+
+  const tokens: string[] = [];
+  let i = 0;
+  while (i < trimmed.length) {
+    while (i < trimmed.length && trimmed[i] === " ") i += 1;
+    if (i >= trimmed.length) break;
+
+    if (trimmed[i] === "+") {
+      // Leading or consecutive `+` represents the literal "+" key (e.g. `Mod++`, `Shift++`)
+      tokens.push("+");
+      i += 1;
+      continue;
+    }
+
+    const start = i;
+    while (i < trimmed.length && trimmed[i] !== "+") {
+      i += 1;
+    }
+    const part = trimmed.slice(start, i).trim();
+    if (part.length > 0) {
+      tokens.push(part);
+    }
+    if (i < trimmed.length && trimmed[i] === "+") {
+      i += 1; // consume separator `+`
+      // Trailing `+` after separator (e.g. `Mod++`) -> next iteration handles the literal `+`
+    }
+  }
+  return tokens;
+}
+
 function parseCombo(combo: string): ParsedCombo {
-  const parts = combo
-    .split("+")
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
+  const parts = tokenizeCombo(combo);
 
   let mod = false;
   let ctrl = false;
@@ -136,6 +166,8 @@ function parseCombo(combo: string): ParsedCombo {
       alt = true;
     } else if (lower === "shift") {
       shift = true;
+    } else if (lower === "plus") {
+      rawKey = "+";
     } else {
       rawKey = part;
     }

@@ -3,38 +3,6 @@ import { extractCssVariablesByMode, resolveColorMixExpressions } from "../dtcg.t
 import { TONE_NATIVE_FALLBACKS } from "../generated/native-fallbacks.generated.ts";
 import { resolveCssVarValue } from "../token-extractor.ts";
 
-interface StatusFallbackGroup {
-  base: string;
-  solid: string;
-  solidHover: string;
-  ink: string;
-  soft: string;
-  border: string;
-  onSolid: string;
-}
-
-interface StatusFallbackPolarity {
-  success: StatusFallbackGroup;
-  warning: StatusFallbackGroup;
-  danger: StatusFallbackGroup;
-  info: StatusFallbackGroup;
-  ai: StatusFallbackGroup;
-}
-
-interface GlassFallbackPolarity {
-  barBg: string;
-  barBlur: string;
-  barSaturate: string;
-  floatingBg: string;
-  floatingBorder: string;
-  floatingBlur: string;
-  floatingSaturate: string;
-  pillBg: string;
-  pillBorder: string;
-  pillBlur: string;
-  pillSaturate: string;
-}
-
 interface MotionSpringNativeMetrics {
   readonly stiffness: number;
   readonly damping: number;
@@ -44,243 +12,46 @@ interface MotionSpringNativeMetrics {
   readonly compose: { readonly dampingRatio: number; readonly stiffness: number };
 }
 
-interface MotionFallbackPayload {
-  readonly durationsMs: {
-    readonly instant: number;
-    readonly micro: number;
-    readonly control: number;
-    readonly surface: number;
-    readonly sheet: number;
-    readonly spring: number;
-    readonly springSnappy: number;
-    readonly springTactile: number;
-    readonly springFluid: number;
-    readonly springGentle: number;
-    readonly pageExit: number;
-    readonly pageEnter: number;
-  };
-  readonly easings: {
-    readonly out: readonly [number, number, number, number];
-    readonly exit: readonly [number, number, number, number];
-    readonly exitSpatial: readonly [number, number, number, number];
-    readonly inOut: readonly [number, number, number, number];
-    readonly drawer: readonly [number, number, number, number];
-    readonly dialogSpring: readonly [number, number, number, number];
-  };
-  readonly springs: {
-    readonly default: MotionSpringNativeMetrics;
-    readonly snappy: MotionSpringNativeMetrics;
-    readonly tactile: MotionSpringNativeMetrics;
-    readonly fluid: MotionSpringNativeMetrics;
-    readonly gentle: MotionSpringNativeMetrics;
-  };
-}
-
-interface ExtendedNativeFallbacks {
-  status?: { light: StatusFallbackPolarity; dark: StatusFallbackPolarity };
-  glass?: { light: GlassFallbackPolarity; dark: GlassFallbackPolarity };
-  motion?: MotionFallbackPayload;
-}
-
-const FALLBACKS_EXT = TONE_NATIVE_FALLBACKS as typeof TONE_NATIVE_FALLBACKS &
-  ExtendedNativeFallbacks;
-
-const DEFAULT_STATUS_FALLBACKS: { light: StatusFallbackPolarity; dark: StatusFallbackPolarity } = {
-  light: {
-    success: {
-      base: "#1a7e64",
-      solid: "#1a7e64",
-      solidHover: "#146b54",
-      ink: "#156f57",
-      soft: "#eef8f3",
-      border: "#cde8db",
-      onSolid: "#ffffff",
-    },
-    warning: {
-      base: "#b87700",
-      solid: "#ffc53d",
-      solidHover: "#ffba18",
-      ink: "#8a4f00",
-      soft: "#fcf8e3",
-      border: "#eedfa4",
-      onSolid: "#1a1a17",
-    },
-    danger: {
-      base: "#ce2d32",
-      solid: "#ce2d32",
-      solidHover: "#b82328",
-      ink: "#bf2328",
-      soft: "#fdf1f2",
-      border: "#f4d1d2",
-      onSolid: "#ffffff",
-    },
-    info: {
-      base: "#2563a8",
-      solid: "#006fca",
-      solidHover: "#005eb0",
-      ink: "#1d5796",
-      soft: "#f2f6fb",
-      border: "#d7e4f2",
-      onSolid: "#ffffff",
-    },
-    ai: {
-      base: "#5b5bd6",
-      solid: "#5b5bd6",
-      solidHover: "#5151cd",
-      ink: "#524ec2",
-      soft: "#f4f4fd",
-      border: "#dcdef9",
-      onSolid: "#ffffff",
-    },
-  },
-  dark: {
-    success: {
-      base: "#17785e",
-      solid: "#17785e",
-      solidHover: "#1e856a",
-      ink: "#1fd8a4",
-      soft: "rgba(27, 127, 101, 0.16)",
-      border: "rgba(41, 163, 131, 0.34)",
-      onSolid: "#ffffff",
-    },
-    warning: {
-      base: "#ffc53d",
-      solid: "#ffc53d",
-      solidHover: "#ffd60a",
-      ink: "#ffca16",
-      soft: "rgba(255, 197, 61, 0.15)",
-      border: "rgba(255, 197, 61, 0.32)",
-      onSolid: "#111110",
-    },
-    danger: {
-      base: "#c6292e",
-      solid: "#c6292e",
-      solidHover: "#d6353a",
-      ink: "#ff9592",
-      soft: "rgba(207, 46, 51, 0.16)",
-      border: "rgba(229, 72, 77, 0.34)",
-      onSolid: "#ffffff",
-    },
-    info: {
-      base: "#0068c0",
-      solid: "#0068c0",
-      solidHover: "#0b75d1",
-      ink: "#70b8ff",
-      soft: "rgba(0, 112, 204, 0.16)",
-      border: "rgba(0, 144, 255, 0.34)",
-      onSolid: "#ffffff",
-    },
-    ai: {
-      base: "#5858d2",
-      solid: "#5858d2",
-      solidHover: "#6561db",
-      ink: "#b1a9ff",
-      soft: "rgba(91, 91, 214, 0.16)",
-      border: "rgba(91, 91, 214, 0.34)",
-      onSolid: "#ffffff",
-    },
-  },
+type MotionEasingsMap = {
+  readonly out: readonly [number, number, number, number];
+  readonly exit: readonly [number, number, number, number];
+  readonly exitSpatial: readonly [number, number, number, number];
+  readonly inOut: readonly [number, number, number, number];
+  readonly drawer: readonly [number, number, number, number];
+  readonly dialogSpring: readonly [number, number, number, number];
 };
 
-const DEFAULT_GLASS_FALLBACKS: { light: GlassFallbackPolarity; dark: GlassFallbackPolarity } = {
-  light: {
-    barBg: "rgba(247, 247, 245, 0.86)",
-    barBlur: "18px",
-    barSaturate: "140%",
-    floatingBg: "rgba(255, 255, 255, 0.88)",
-    floatingBorder: "rgba(26, 26, 23, 0.08)",
-    floatingBlur: "24px",
-    floatingSaturate: "165%",
-    pillBg: "rgba(255, 255, 255, 0.56)",
-    pillBorder: "rgba(26, 26, 23, 0.055)",
-    pillBlur: "6px",
-    pillSaturate: "178%",
-  },
-  dark: {
-    barBg: "rgba(17, 17, 16, 0.82)",
-    barBlur: "18px",
-    barSaturate: "140%",
-    floatingBg: "rgba(28, 28, 26, 0.9)",
-    floatingBorder: "rgba(240, 240, 236, 0.14)",
-    floatingBlur: "24px",
-    floatingSaturate: "145%",
-    pillBg: "rgba(38, 38, 35, 0.48)",
-    pillBorder: "rgba(240, 240, 236, 0.15)",
-    pillBlur: "6px",
-    pillSaturate: "145%",
-  },
+type MotionSpringsMap = {
+  readonly default: MotionSpringNativeMetrics;
+  readonly snappy: MotionSpringNativeMetrics;
+  readonly tactile: MotionSpringNativeMetrics;
+  readonly fluid: MotionSpringNativeMetrics;
+  readonly gentle: MotionSpringNativeMetrics;
+  readonly pressRelease: MotionSpringNativeMetrics;
 };
 
-const DEFAULT_MOTION_FALLBACKS: MotionFallbackPayload = {
-  durationsMs: {
-    instant: 75,
-    micro: 110,
-    control: 160,
-    surface: 220,
-    sheet: 300,
-    spring: 260,
-    springSnappy: 240,
-    springTactile: 290,
-    springFluid: 260,
-    springGentle: 370,
-    pageExit: 120,
-    pageEnter: 180,
-  },
-  easings: {
-    out: [0.23, 1, 0.32, 1],
-    exit: [0.4, 0, 1, 1],
-    exitSpatial: [0.55, 0, 1, 0.45],
-    inOut: [0.77, 0, 0.175, 1],
-    drawer: [0.32, 0.72, 0, 1],
-    dialogSpring: [0.16, 1, 0.3, 1],
-  },
-  springs: {
-    default: {
-      stiffness: 420,
-      damping: 34,
-      mass: 0.85,
-      roundedSettleMs: 260,
-      swiftui: { response: 0.283, dampingFraction: 0.9 },
-      compose: { dampingRatio: 0.9, stiffness: 494.1 },
-    },
-    snappy: {
-      stiffness: 520,
-      damping: 38,
-      mass: 0.9,
-      roundedSettleMs: 240,
-      swiftui: { response: 0.261, dampingFraction: 0.878 },
-      compose: { dampingRatio: 0.878, stiffness: 577.8 },
-    },
-    tactile: {
-      stiffness: 500,
-      damping: 30,
-      mass: 0.8,
-      roundedSettleMs: 290,
-      swiftui: { response: 0.251, dampingFraction: 0.75 },
-      compose: { dampingRatio: 0.75, stiffness: 625 },
-    },
-    fluid: {
-      stiffness: 420,
-      damping: 34,
-      mass: 0.85,
-      roundedSettleMs: 260,
-      swiftui: { response: 0.283, dampingFraction: 0.9 },
-      compose: { dampingRatio: 0.9, stiffness: 494.1 },
-    },
-    gentle: {
-      stiffness: 320,
-      damping: 34,
-      mass: 1,
-      roundedSettleMs: 370,
-      swiftui: { response: 0.351, dampingFraction: 0.95 },
-      compose: { dampingRatio: 0.95, stiffness: 320 },
-    },
-  },
+/**
+ * Analytical press-release spring fallback matching `packages/tokens/src/schema/motion.ts`
+ * (`stiffness: 720, damping: 36, mass: 0.7`) until regenerated into `native-fallbacks.generated.ts`.
+ */
+const PRESS_RELEASE_SPRING_FALLBACK: MotionSpringNativeMetrics = {
+  stiffness: 720,
+  damping: 36,
+  mass: 0.7,
+  roundedSettleMs: 230,
+  swiftui: { response: 0.196, dampingFraction: 0.802 },
+  compose: { dampingRatio: 0.802, stiffness: 1028.6 },
 };
 
-const STATUS_FALLBACKS = FALLBACKS_EXT.status ?? DEFAULT_STATUS_FALLBACKS;
-const GLASS_FALLBACKS = FALLBACKS_EXT.glass ?? DEFAULT_GLASS_FALLBACKS;
-const MOTION_FALLBACKS = FALLBACKS_EXT.motion ?? DEFAULT_MOTION_FALLBACKS;
+const STATUS_FALLBACKS = TONE_NATIVE_FALLBACKS.status;
+const GLASS_FALLBACKS = TONE_NATIVE_FALLBACKS.glass;
+const MOTION_FALLBACKS = TONE_NATIVE_FALLBACKS.motion;
+const MOTION_SPRINGS_FALLBACK: MotionSpringsMap = {
+  ...MOTION_FALLBACKS.springs,
+  pressRelease:
+    (MOTION_FALLBACKS.springs as Record<string, MotionSpringNativeMetrics | undefined>)
+      .pressRelease ?? PRESS_RELEASE_SPRING_FALLBACK,
+};
 
 export interface NativeTokenExportMeta {
   name?: string;
@@ -301,7 +72,10 @@ export interface NativeTokenModel {
     number
   >;
   blurEdge: Record<"sm" | "md" | "lg", number>;
-  glassTiers: Record<"bar" | "floating" | "pill", { blur: number; saturate: number }>;
+  glassTiers: Record<
+    "bar" | "floating" | "pill",
+    { blur: number; saturate: number; darkSaturate: number }
+  >;
   keyboardInset: number;
   spacing: Record<
     | "space0_5"
@@ -373,8 +147,10 @@ export interface NativeTokenModel {
   opacityDisabled: number;
   motionMs: Record<
     | "durInstant"
+    | "durPressIn"
     | "durMicro"
     | "durControl"
+    | "durPressOut"
     | "durSurface"
     | "durSheet"
     | "durSpring"
@@ -387,8 +163,8 @@ export interface NativeTokenModel {
     number
   >;
   motion: {
-    easings: MotionFallbackPayload["easings"];
-    springs: MotionFallbackPayload["springs"];
+    easings: MotionEasingsMap;
+    springs: MotionSpringsMap;
   };
   lightVars: Map<string, string>;
   darkOnlyVars: Map<string, string>;
@@ -692,8 +468,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "muted",
     cssVars: ["--tone-bg-muted", "--dh-bg-muted", "--muted"],
-    fallbackLight: "rgba(26, 26, 23, 0.055)",
-    fallbackDark: "rgba(240, 240, 236, 0.07)",
+    fallbackLight: "rgba(26, 26, 23, 0.05)",
+    fallbackDark: "rgba(240, 240, 236, 0.08)",
   },
   {
     key: "elevated",
@@ -716,14 +492,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "bgSelected",
     cssVars: ["--tone-bg-selected", "--tone-bg-hover"],
-    fallbackLight: "rgba(26, 26, 23, 0.07)",
-    fallbackDark: "rgba(240, 240, 236, 0.1)",
+    fallbackLight: "rgba(26, 26, 23, 0.06)",
+    fallbackDark: "rgba(238, 238, 236, 0.1)",
   },
   {
     key: "switchTrack",
     cssVars: ["--tone-switch-track"],
-    fallbackLight: "#c8c7c1",
-    fallbackDark: "#383834",
+    fallbackLight: "#c9c8c2",
+    fallbackDark: "#3d3c37",
   },
   {
     key: "controlAccent",
@@ -734,20 +510,26 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "rail",
     cssVars: ["--tone-rail", "--tone-border"],
-    fallbackLight: "rgba(26, 26, 23, 0.08)",
-    fallbackDark: "rgba(240, 240, 236, 0.08)",
+    fallbackLight: "rgba(26, 26, 23, 0.068)",
+    fallbackDark: "rgba(240, 240, 236, 0.075)",
   },
   {
     key: "rivet",
     cssVars: ["--tone-rivet", "--tone-border-strong"],
-    fallbackLight: "rgba(26, 26, 23, 0.18)",
-    fallbackDark: "rgba(240, 240, 236, 0.22)",
+    fallbackLight: "rgba(26, 26, 23, 0.14)",
+    fallbackDark: "rgba(240, 240, 236, 0.16)",
   },
   {
     key: "opticalGridLine",
     cssVars: ["--tone-optical-grid-line", "--tone-grid-line"],
     fallbackLight: "rgba(26, 26, 23, 0.09)",
     fallbackDark: "rgba(240, 240, 236, 0.09)",
+  },
+  {
+    key: "scrim",
+    cssVars: ["--tone-scrim"],
+    fallbackLight: "rgba(17, 17, 16, 0.24)",
+    fallbackDark: "rgba(0, 0, 0, 0.58)",
   },
   {
     key: "ink",
@@ -776,14 +558,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "inkDisabled",
     cssVars: ["--tone-ink-disabled", "--dh-ink-disabled"],
-    fallbackLight: "#9d9b94",
-    fallbackDark: "#5c5a54",
+    fallbackLight: "#a9a8a2",
+    fallbackDark: "#5c5b55",
   },
   {
     key: "bgDisabled",
     cssVars: ["--tone-bg-disabled", "--dh-bg-disabled"],
-    fallbackLight: "#efefeb",
-    fallbackDark: "#161615",
+    fallbackLight: "rgba(26, 26, 23, 0.045)",
+    fallbackDark: "rgba(240, 240, 236, 0.045)",
   },
   {
     key: "primary",
@@ -800,8 +582,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "secondary",
     cssVars: ["--tone-secondary", "--dh-secondary", "--secondary"],
-    fallbackLight: "#eeeeea",
-    fallbackDark: "#252522",
+    fallbackLight: "#f3f3f2",
+    fallbackDark: "#222220",
   },
   {
     key: "onSecondary",
@@ -844,6 +626,12 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     cssVars: ["--tone-accent-soft", "--dh-accent-soft"],
     fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.soft,
     fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.soft,
+  },
+  {
+    key: "accentBorder",
+    cssVars: ["--tone-accent-border"],
+    fallbackLight: TONE_NATIVE_FALLBACKS.accent.light.border,
+    fallbackDark: TONE_NATIVE_FALLBACKS.accent.dark.border,
   },
   {
     key: "border",
@@ -912,6 +700,12 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: STATUS_FALLBACKS.dark.success.soft,
   },
   {
+    key: "successBorder",
+    cssVars: ["--tone-success-border"],
+    fallbackLight: STATUS_FALLBACKS.light.success.border,
+    fallbackDark: STATUS_FALLBACKS.dark.success.border,
+  },
+  {
     key: "onSuccess",
     cssVars: ["--tone-ink-on-success"],
     fallbackLight: STATUS_FALLBACKS.light.success.onSolid,
@@ -940,6 +734,12 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     cssVars: ["--tone-warning-soft", "--dh-warning-soft"],
     fallbackLight: STATUS_FALLBACKS.light.warning.soft,
     fallbackDark: STATUS_FALLBACKS.dark.warning.soft,
+  },
+  {
+    key: "warningBorder",
+    cssVars: ["--tone-warning-border"],
+    fallbackLight: STATUS_FALLBACKS.light.warning.border,
+    fallbackDark: STATUS_FALLBACKS.dark.warning.border,
   },
   {
     key: "onWarning",
@@ -972,6 +772,12 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: STATUS_FALLBACKS.dark.danger.soft,
   },
   {
+    key: "dangerBorder",
+    cssVars: ["--tone-danger-border"],
+    fallbackLight: STATUS_FALLBACKS.light.danger.border,
+    fallbackDark: STATUS_FALLBACKS.dark.danger.border,
+  },
+  {
     key: "onDanger",
     cssVars: ["--tone-ink-on-danger", "--dh-ink-on-danger", "--destructive-foreground"],
     fallbackLight: STATUS_FALLBACKS.light.danger.onSolid,
@@ -1000,6 +806,12 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     cssVars: ["--tone-info-soft", "--dh-info-soft"],
     fallbackLight: STATUS_FALLBACKS.light.info.soft,
     fallbackDark: STATUS_FALLBACKS.dark.info.soft,
+  },
+  {
+    key: "infoBorder",
+    cssVars: ["--tone-info-border"],
+    fallbackLight: STATUS_FALLBACKS.light.info.border,
+    fallbackDark: STATUS_FALLBACKS.dark.info.border,
   },
   {
     key: "onInfo",
@@ -1032,6 +844,12 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
     fallbackDark: STATUS_FALLBACKS.dark.ai.soft,
   },
   {
+    key: "aiBorder",
+    cssVars: ["--tone-ai-border"],
+    fallbackLight: STATUS_FALLBACKS.light.ai.border,
+    fallbackDark: STATUS_FALLBACKS.dark.ai.border,
+  },
+  {
     key: "onAi",
     cssVars: ["--tone-ink-on-ai"],
     fallbackLight: STATUS_FALLBACKS.light.ai.onSolid,
@@ -1046,44 +864,92 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "chart2",
     cssVars: ["--tone-chart-2", "--dh-chart-2"],
-    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.inkMuted,
-    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.inkMuted,
+    fallbackLight: "#65645f",
+    fallbackDark: "#a8a69e",
   },
   {
     key: "chart3",
     cssVars: ["--tone-chart-3", "--dh-chart-3"],
-    fallbackLight: TONE_NATIVE_FALLBACKS.canvas.light.borderControl,
-    fallbackDark: TONE_NATIVE_FALLBACKS.canvas.dark.borderControl,
+    fallbackLight: "#a1a09a",
+    fallbackDark: "#706f6c",
   },
   {
     key: "chart4",
-    cssVars: ["--tone-chart-4", "--tone-info", "--dh-chart-4"],
-    fallbackLight: STATUS_FALLBACKS.light.info.solid,
-    fallbackDark: STATUS_FALLBACKS.dark.info.ink,
+    cssVars: ["--tone-chart-4", "--dh-chart-4"],
+    fallbackLight: "#e54d2e",
+    fallbackDark: "#e54d2e",
   },
   {
     key: "chart5",
-    cssVars: ["--tone-chart-5", "--tone-success", "--dh-chart-5"],
-    fallbackLight: STATUS_FALLBACKS.light.success.base,
-    fallbackDark: STATUS_FALLBACKS.dark.success.ink,
+    cssVars: ["--tone-chart-5", "--dh-chart-5"],
+    fallbackLight: "#29a383",
+    fallbackDark: "#29a383",
   },
   {
     key: "chart6",
-    cssVars: ["--tone-chart-6", "--tone-warning", "--dh-chart-6"],
-    fallbackLight: STATUS_FALLBACKS.light.warning.base,
-    fallbackDark: STATUS_FALLBACKS.dark.warning.base,
+    cssVars: ["--tone-chart-6", "--dh-chart-6"],
+    fallbackLight: "#ffc53d",
+    fallbackDark: "#ffc53d",
   },
   {
     key: "chart7",
-    cssVars: ["--tone-chart-7", "--tone-ai", "--dh-chart-7"],
-    fallbackLight: STATUS_FALLBACKS.light.ai.base,
-    fallbackDark: STATUS_FALLBACKS.dark.ai.ink,
+    cssVars: ["--tone-chart-7", "--dh-chart-7"],
+    fallbackLight: "#5b5bd6",
+    fallbackDark: "#5b5bd6",
   },
   {
     key: "chart8",
     cssVars: ["--tone-chart-8", "--dh-chart-8"],
-    fallbackLight: "#0e7490",
-    fallbackDark: "#22d3ee",
+    fallbackLight: "#0090ff",
+    fallbackDark: "#0090ff",
+  },
+  {
+    key: "chartSeq1",
+    cssVars: ["--tone-chart-seq-1"],
+    fallbackLight: "#feebe7",
+    fallbackDark: "#3b1813",
+  },
+  {
+    key: "chartSeq2",
+    cssVars: ["--tone-chart-seq-2"],
+    fallbackLight: "#f9c6bc",
+    fallbackDark: "#6e2920",
+  },
+  {
+    key: "chartSeq3",
+    cssVars: ["--tone-chart-seq-3"],
+    fallbackLight: "#ec8e7b",
+    fallbackDark: "#ac3928",
+  },
+  {
+    key: "chartSeq4",
+    cssVars: ["--tone-chart-seq-4"],
+    fallbackLight: "#e54d2e",
+    fallbackDark: "#e54d2e",
+  },
+  {
+    key: "chartSeq5",
+    cssVars: ["--tone-chart-seq-5"],
+    fallbackLight: "#d13415",
+    fallbackDark: "#ff977d",
+  },
+  {
+    key: "chartDivNeg",
+    cssVars: ["--tone-chart-div-neg"],
+    fallbackLight: "#e5484d",
+    fallbackDark: "#e5484d",
+  },
+  {
+    key: "chartDivMid",
+    cssVars: ["--tone-chart-div-mid"],
+    fallbackLight: "#e3e3e0",
+    fallbackDark: "#2e2d2a",
+  },
+  {
+    key: "chartDivPos",
+    cssVars: ["--tone-chart-div-pos"],
+    fallbackLight: "#29a383",
+    fallbackDark: "#29a383",
   },
   {
     key: "glassBg",
@@ -1124,8 +990,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "glassBarBorder",
     cssVars: ["--tone-glass-bar-border", "--tone-rail", "--tone-glass-border"],
-    fallbackLight: "rgba(26, 26, 23, 0.08)",
-    fallbackDark: "rgba(240, 240, 236, 0.08)",
+    fallbackLight: "rgba(26, 26, 23, 0.068)",
+    fallbackDark: "rgba(240, 240, 236, 0.075)",
   },
   {
     key: "glassFloatingBg",
@@ -1298,6 +1164,22 @@ function parseEmVar(raw: string | undefined, map: Map<string, string>, fallback:
   return Number.isNaN(n) ? fallback : n;
 }
 
+function parseCubicBezierVar(
+  raw: string | undefined,
+  map: Map<string, string>,
+  fallback: readonly [number, number, number, number]
+): readonly [number, number, number, number] {
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  const m = resolved.match(
+    /^cubic-bezier\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/i
+  );
+  if (!m) return fallback;
+  const nums = [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]), parseFloat(m[4])];
+  if (nums.some((n) => Number.isNaN(n))) return fallback;
+  return [nums[0], nums[1], nums[2], nums[3]] as const;
+}
+
 function pickNativeColor(
   cssVars: readonly string[],
   map: Map<string, string>,
@@ -1318,6 +1200,26 @@ function pickNativeColor(
   const fallbackResolved = resolveColorMixExpressions(fallback).trim();
   const fallbackParsed = parseColor(fallbackResolved) ?? { r: 0, g: 0, b: 0, a: 1 };
   return { parsed: fallbackParsed, raw: normalizeColorOutput(fallbackResolved) };
+}
+
+function parsePercentLiteral(raw: string, fallback: number): number {
+  const pct = raw.trim().match(/^([\d.]+)%$/);
+  if (!pct) return fallback;
+  const n = parseFloat(pct[1]);
+  return Number.isNaN(n) ? fallback : Math.round((n / 100) * 1000) / 1000;
+}
+
+function pickPercentFactorFrom(map: Map<string, string>, suffix: string, fallback: number): number {
+  const raw = pickNativeVar(map, `--tone-${suffix}`);
+  if (!raw) return fallback;
+  const resolved = resolveCssVarValue(raw, map).trim();
+  const pct = resolved.match(/^([\d.]+)%$/);
+  if (pct) {
+    const n = parseFloat(pct[1]);
+    return Number.isNaN(n) ? fallback : Math.round((n / 100) * 1000) / 1000;
+  }
+  const num = parseFloat(resolved);
+  return Number.isNaN(num) ? fallback : num;
 }
 
 export function pickNativeVar(map: Map<string, string>, ...keys: string[]): string | undefined {
@@ -1384,19 +1286,6 @@ export function extractNativeTokenModel(
     concentric: pickPx("radius-concentric", Math.max(parentDefault - parentPad, 2)),
   };
 
-  const pickPercentFactor = (suffix: string, fallback: number) => {
-    const raw = pickNativeVar(lightMap, `--tone-${suffix}`);
-    if (!raw) return fallback;
-    const resolved = resolveCssVarValue(raw, lightMap).trim();
-    const pct = resolved.match(/^([\d.]+)%$/);
-    if (pct) {
-      const n = parseFloat(pct[1]);
-      return Number.isNaN(n) ? fallback : Math.round((n / 100) * 1000) / 1000;
-    }
-    const num = parseFloat(resolved);
-    return Number.isNaN(num) ? fallback : num;
-  };
-
   const blurEdge = {
     sm: pickPx("blur-edge-sm", 8),
     md: pickPx("blur-edge-md", 16),
@@ -1405,16 +1294,43 @@ export function extractNativeTokenModel(
 
   const glassTiers = {
     bar: {
-      blur: pickPx("glass-bar-blur", 18),
-      saturate: pickPercentFactor("glass-bar-saturate", 1.4),
+      blur: pickPx("glass-bar-blur", parseFloat(GLASS_FALLBACKS.light.barBlur)),
+      saturate: pickPercentFactorFrom(
+        lightMap,
+        "glass-bar-saturate",
+        parsePercentLiteral(GLASS_FALLBACKS.light.barSaturate, 1.4)
+      ),
+      darkSaturate: pickPercentFactorFrom(
+        darkMap,
+        "glass-bar-saturate",
+        parsePercentLiteral(GLASS_FALLBACKS.dark.barSaturate, 1.4)
+      ),
     },
     floating: {
-      blur: pickPx("glass-floating-blur", 24),
-      saturate: pickPercentFactor("glass-floating-saturate", 1.7),
+      blur: pickPx("glass-floating-blur", parseFloat(GLASS_FALLBACKS.light.floatingBlur)),
+      saturate: pickPercentFactorFrom(
+        lightMap,
+        "glass-floating-saturate",
+        parsePercentLiteral(GLASS_FALLBACKS.light.floatingSaturate, 1.65)
+      ),
+      darkSaturate: pickPercentFactorFrom(
+        darkMap,
+        "glass-floating-saturate",
+        parsePercentLiteral(GLASS_FALLBACKS.dark.floatingSaturate, 1.45)
+      ),
     },
     pill: {
-      blur: pickPx("glass-pill-blur", 6),
-      saturate: pickPercentFactor("glass-pill-saturate", 1.78),
+      blur: pickPx("glass-pill-blur", parseFloat(GLASS_FALLBACKS.light.pillBlur)),
+      saturate: pickPercentFactorFrom(
+        lightMap,
+        "glass-pill-saturate",
+        parsePercentLiteral(GLASS_FALLBACKS.light.pillSaturate, 1.78)
+      ),
+      darkSaturate: pickPercentFactorFrom(
+        darkMap,
+        "glass-pill-saturate",
+        parsePercentLiteral(GLASS_FALLBACKS.dark.pillSaturate, 1.45)
+      ),
     },
   };
 
@@ -1505,10 +1421,10 @@ export function extractNativeTokenModel(
     sizeSm: pickPx("text-sm", 13),
     sizeCaption: pickPx("text-caption", 14),
     sizeBase: pickPx("text-base", 15, "--tone-ui-font-size", "--dh-ui-font-size"),
-    sizeLg: pickPx("text-lg", 16),
-    sizeXl: pickPx("text-xl", 18),
-    size2xl: pickPx("text-2xl", 24),
-    size3xl: pickPx("text-3xl", 30),
+    sizeLg: pickPx("text-lg", 17),
+    sizeXl: pickPx("text-xl", 19),
+    size2xl: pickPx("text-2xl", 25),
+    size3xl: pickPx("text-3xl", 31),
     sizeDisplaySm: pickPx("text-display-sm", 34),
     sizeDisplayMd: pickPx("text-display-md", 45),
     sizeDisplayLg: pickPx("text-display-lg", 56),
@@ -1516,15 +1432,15 @@ export function extractNativeTokenModel(
 
   const leading = {
     none: pickNum("leading-none", 1),
-    tight: pickNum("leading-tight", 1.2),
-    snug: pickNum("leading-snug", 1.35),
-    normal: pickNum("leading-normal", 1.5),
-    relaxed: pickNum("leading-relaxed", 1.65),
+    tight: pickNum("leading-tight", 1.22),
+    snug: pickNum("leading-snug", 1.38),
+    normal: pickNum("leading-normal", 1.65),
+    relaxed: pickNum("leading-relaxed", 1.75),
   };
 
   const tracking = {
-    tighter: pickEm("tracking-tighter", -0.03),
-    tight: pickEm("tracking-tight", -0.02),
+    tighter: pickEm("tracking-tighter", -0.028),
+    tight: pickEm("tracking-tight", -0.018),
     normal: pickEm("tracking-normal", 0),
     wide: pickEm("tracking-wide", 0.02),
   };
@@ -1550,8 +1466,10 @@ export function extractNativeTokenModel(
 
   const motionMs = {
     durInstant: pickMs("dur-instant", MOTION_FALLBACKS.durationsMs.instant),
+    durPressIn: pickMs("dur-press-in", MOTION_FALLBACKS.durationsMs.pressIn),
     durMicro: pickMs("dur-micro", MOTION_FALLBACKS.durationsMs.micro),
     durControl: pickMs("dur-control", MOTION_FALLBACKS.durationsMs.control),
+    durPressOut: pickMs("dur-press-out", MOTION_FALLBACKS.durationsMs.pressOut),
     durSurface: pickMs("dur-surface", MOTION_FALLBACKS.durationsMs.surface),
     durSheet: pickMs("dur-sheet", MOTION_FALLBACKS.durationsMs.sheet),
     durSpring: pickMs("dur-spring", MOTION_FALLBACKS.durationsMs.spring),
@@ -1561,6 +1479,39 @@ export function extractNativeTokenModel(
     durSpringGentle: pickMs("dur-spring-gentle", MOTION_FALLBACKS.durationsMs.springGentle),
     durPageExit: pickMs("dur-page-exit", MOTION_FALLBACKS.durationsMs.pageExit),
     durPageEnter: pickMs("dur-page-enter", MOTION_FALLBACKS.durationsMs.pageEnter),
+  };
+
+  const easings: MotionEasingsMap = {
+    out: parseCubicBezierVar(
+      pickNativeVar(lightMap, "--tone-ease-out", "--dh-ease-out"),
+      lightMap,
+      MOTION_FALLBACKS.easings.out
+    ),
+    exit: parseCubicBezierVar(
+      pickNativeVar(lightMap, "--tone-ease-exit"),
+      lightMap,
+      MOTION_FALLBACKS.easings.exit
+    ),
+    exitSpatial: parseCubicBezierVar(
+      pickNativeVar(lightMap, "--tone-ease-exit-spatial"),
+      lightMap,
+      MOTION_FALLBACKS.easings.exitSpatial
+    ),
+    inOut: parseCubicBezierVar(
+      pickNativeVar(lightMap, "--tone-ease-in-out", "--dh-ease-in-out"),
+      lightMap,
+      MOTION_FALLBACKS.easings.inOut
+    ),
+    drawer: parseCubicBezierVar(
+      pickNativeVar(lightMap, "--tone-ease-drawer"),
+      lightMap,
+      MOTION_FALLBACKS.easings.drawer
+    ),
+    dialogSpring: parseCubicBezierVar(
+      pickNativeVar(lightMap, "--tone-ease-dialog-spring"),
+      lightMap,
+      MOTION_FALLBACKS.easings.dialogSpring
+    ),
   };
 
   return {
@@ -1582,8 +1533,8 @@ export function extractNativeTokenModel(
     opacityDisabled,
     motionMs,
     motion: {
-      easings: MOTION_FALLBACKS.easings,
-      springs: MOTION_FALLBACKS.springs,
+      easings,
+      springs: MOTION_SPRINGS_FALLBACK,
     },
     lightVars: lightMap,
     darkOnlyVars: darkOnlyMap,

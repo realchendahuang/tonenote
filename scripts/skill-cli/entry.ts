@@ -18,21 +18,33 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import {
   analyzeProjectAlignment,
-  applyToneCodemod,
-  auditBrandComplianceRules,
   buildAlignmentReceipt,
-  deriveToneOklchTheme,
-  resolveToneFontPreset,
-  TONE_AUDIT_RULES_CATALOG,
-  TONE_UI_DISPLAY_VERSION,
-  TONE_UI_VERSION,
   type AlignmentCompletionReceipt,
   type AlignmentInputFile,
+} from "../../packages/core/src/align.ts";
+import {
+  auditBrandComplianceRules,
+  TONE_AUDIT_RULES_CATALOG,
+  TONE_MOTION_AUDIT_RULES_CATALOG,
+  TONE_TOTAL_AUDIT_RULE_COUNT,
+  TONE_VISUAL_AUDIT_RULES_CATALOG,
+} from "../../packages/core/src/audit.ts";
+import { applyToneCodemod, type ToneCodemodReplacement } from "../../packages/core/src/codemod.ts";
+import {
+  TONE_INIT_DETECTION_SPECS,
+  TONE_INIT_HOST_TARGETS,
+  TONE_INIT_RULE_DESTINATION_ORDER,
+  type ToneInitRuleDestination,
+} from "../../packages/core/src/hosts.ts";
+import {
+  deriveToneOklchTheme,
+  resolveToneFontPreset,
   type ToneCanvasId,
-  type ToneCodemodReplacement,
-} from "../../packages/core/src/index.ts";
+} from "../../packages/core/src/theme-engine.ts";
+import { TONE_UI_DISPLAY_VERSION, TONE_UI_VERSION } from "../../packages/core/src/types.ts";
 import { buildComparePage } from "./compare-builder.ts";
 import { checkHtmlInlineScripts } from "./inline-js-check.ts";
+import { runSpringCommand } from "./spring-cmd.ts";
 import { runCheckUpdate } from "./update-check.ts";
 import { runVerify, type VerifyEngineChoice } from "./verify.ts";
 import {
@@ -56,7 +68,9 @@ const DEFAULT_ORIGIN =
     : "https://tonenote.chendahuang.com";
 const BUILD_HASH = typeof __TONE_BUILD_HASH__ === "string" ? __TONE_BUILD_HASH__ : "dev";
 const DECLARED_TONE_VARS: ReadonlySet<string> = new Set(
-  Array.isArray(__TONE_DECLARED_VARS__) ? __TONE_DECLARED_VARS__ : []
+  typeof __TONE_DECLARED_VARS__ !== "undefined" && Array.isArray(__TONE_DECLARED_VARS__)
+    ? __TONE_DECLARED_VARS__
+    : []
 );
 
 const FETCH_TIMEOUT_MS = 12_000;
@@ -104,11 +118,9 @@ interface CacheState {
 }
 
 interface CliFlags {
-  cjk: boolean;
   quiet: boolean;
   json: boolean;
   raw: boolean;
-  offline: boolean;
   noSelfUpdate: boolean;
   selfUpdate: boolean;
   update: boolean;
@@ -286,11 +298,9 @@ function parseOptionalNumber(raw: string, flagName: string): number {
 function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
   const positional: string[] = [];
   const flags: CliFlags = {
-    cjk: false,
     quiet: false,
     json: false,
     raw: false,
-    offline: false,
     noSelfUpdate: false,
     selfUpdate: false,
     update: false,
@@ -348,11 +358,9 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
       return argv[++i]!;
     };
 
-    if (arg === "--cjk") flags.cjk = true;
-    else if (arg === "--quiet" || arg === "-q") flags.quiet = true;
+    if (arg === "--quiet" || arg === "-q") flags.quiet = true;
     else if (arg === "--json") flags.json = true;
     else if (arg === "--raw") flags.raw = true;
-    else if (arg === "--offline") flags.offline = true;
     else if (arg === "--no-self-update") flags.noSelfUpdate = true;
     else if (arg === "--self-update") flags.selfUpdate = true;
     else if (arg === "--update") flags.update = true;
@@ -528,7 +536,7 @@ async function cmdSync(flags: CliFlags): Promise<number> {
       scriptPath: SCRIPT_PATH,
       cacheDir,
       update: true,
-      force: true,
+      force: flags.force,
       json: flags.json,
     });
     if (updateRes.exitCode !== 0) {
@@ -788,12 +796,13 @@ async function cmdDoc(positional: string[], flags: CliFlags): Promise<number> {
         slug = byExport.registryItem;
       }
     }
-    const url = `${origin}/r/tone/docs/${slug}.md`;
-    const cacheFile = path.join(cacheDir, "docs", `${slug}.md`);
-    const res = await fetchWithEtag({ url, cacheFile, state, key: `doc:${slug}` });
+    const safeSlug = sanitizeSlug(slug, "doc slug");
+    const url = `${origin}/r/tone/docs/${safeSlug}.md`;
+    const cacheFile = path.join(cacheDir, "docs", `${safeSlug}.md`);
+    const res = await fetchWithEtag({ url, cacheFile, state, key: `doc:${safeSlug}` });
     if (i > 0) process.stdout.write("\n---\n\n");
     if (!flags.raw) {
-      process.stdout.write(`<!-- tone-ui doc: ${slug} (${res.status}) ${url} -->\n`);
+      process.stdout.write(`<!-- tone-ui doc: ${safeSlug} (${res.status}) ${url} -->\n`);
     }
     process.stdout.write(`${res.text.trimEnd()}\n`);
   }
@@ -870,6 +879,12 @@ async function cmdTokens(positional: string[], flags: CliFlags): Promise<number>
     swiftui: `${origin}/r/tone/native/ToneTokens.swift`,
     compose: `${origin}/r/tone/native/ToneTheme.kt`,
     miniprogram: `${origin}/r/tone/native/tone.wxss`,
+    flutter: `${origin}/r/tone/native/ToneTokens.dart`,
+    "react-native": `${origin}/r/tone/native/ToneTokens.rn.ts`,
+    arkui: `${origin}/r/tone/native/ToneTokens.ets`,
+    vitepress: `${origin}/packs/tone/bridges/vitepress.css`,
+    starlight: `${origin}/packs/tone/bridges/starlight.css`,
+    fumadocs: `${origin}/packs/tone/bridges/fumadocs.css`,
   };
 
   const url = endpointMap[format];
@@ -928,7 +943,7 @@ async function cmdTheme(flags: CliFlags): Promise<number> {
   return 0;
 }
 
-function sanitizeSlug(raw: string, label = "slug"): string {
+export function sanitizeSlug(raw: string, label = "slug"): string {
   const clean = raw
     .trim()
     .replace(/\.(?:md|json)$/i, "")
@@ -1097,7 +1112,9 @@ async function cmdRecipe(positional: string[], flags: CliFlags): Promise<number>
 
 async function cmdGuide(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
-    throw new Error("Usage: tone.mjs guide <align|critic> [--raw] [--json]");
+    throw new Error(
+      "Usage: tone.mjs guide <align|review-dispatch|critic|ux-walkthrough|workdir> [--raw] [--json]"
+    );
   }
   const name = sanitizeSlug(positional[0]!, "guide name");
   return await cmdFetchProgressiveDoc({
@@ -1782,7 +1799,7 @@ async function upsertManagedBlock(
     return "created";
   }
   if (blockRe.test(existing)) {
-    const next = existing.replace(blockRe, block);
+    const next = existing.replace(blockRe, () => block);
     if (next === existing) return "unchanged";
     await atomicWriteFile(filePath, next);
     return "updated";
@@ -1792,63 +1809,18 @@ async function upsertManagedBlock(
   return "appended";
 }
 
-const INIT_HOST_TARGETS = [
-  "agents",
-  "claude",
-  "cursor",
-  "codex",
-  "antigravity",
-  "windsurf",
-  "cline",
-  "roo",
-  "opencode",
-  "auto",
-  "all",
-] as const;
-
-type InitRuleDestination = "agents" | "cursor" | "claude" | "windsurf";
-
-async function detectAutoInitDestinations(projectRoot: string): Promise<InitRuleDestination[]> {
-  const detected = new Set<InitRuleDestination>();
+async function detectAutoInitDestinations(projectRoot: string): Promise<ToneInitRuleDestination[]> {
+  const detected = new Set<ToneInitRuleDestination>();
   const home = os.homedir();
 
-  const checks: Array<{ dest: InitRuleDestination; paths: string[] }> = [
-    {
-      dest: "cursor",
-      paths: [path.join(projectRoot, ".cursor"), path.join(home, ".cursor")],
-    },
-    {
-      dest: "claude",
-      paths: [
-        path.join(projectRoot, ".claude"),
-        path.join(projectRoot, "CLAUDE.md"),
-        path.join(home, ".claude"),
-      ],
-    },
-    {
-      dest: "windsurf",
-      paths: [path.join(projectRoot, ".windsurf"), path.join(home, ".codeium", "windsurf")],
-    },
-    {
-      dest: "agents",
-      paths: [
-        path.join(projectRoot, "AGENTS.md"),
-        path.join(projectRoot, ".agents"),
-        path.join(projectRoot, ".codex"),
-        path.join(projectRoot, ".cline"),
-        path.join(projectRoot, ".roo"),
-        path.join(projectRoot, ".opencode"),
-        path.join(home, ".agents"),
-        path.join(home, ".codex"),
-        path.join(home, ".gemini", "antigravity"),
-      ],
-    },
-  ];
-
-  for (const item of checks) {
-    for (const candidate of item.paths) {
+  for (const spec of TONE_INIT_DETECTION_SPECS) {
+    const candidates = [
+      ...spec.projectRelPaths.map((rel) => path.join(projectRoot, ...rel.split("/"))),
+      ...spec.homeRelPaths.map((rel) => path.join(home, ...rel.split("/"))),
+    ];
+    for (const candidate of candidates) {
       if (await pathExists(candidate)) {
-        detected.add(item.dest);
+        detected.add(spec.dest);
         break;
       }
     }
@@ -1857,14 +1829,13 @@ async function detectAutoInitDestinations(projectRoot: string): Promise<InitRule
   if (detected.size === 0) {
     detected.add("agents");
   }
-  const order: InitRuleDestination[] = ["agents", "cursor", "claude", "windsurf"];
-  return order.filter((d) => detected.has(d));
+  return TONE_INIT_RULE_DESTINATION_ORDER.filter((d) => detected.has(d));
 }
 
 async function resolveInitDestinations(
   rawTarget: string,
   projectRoot: string
-): Promise<InitRuleDestination[]> {
+): Promise<ToneInitRuleDestination[]> {
   const tokens = rawTarget
     .split(",")
     .map((t) => t.trim().toLowerCase())
@@ -1873,22 +1844,21 @@ async function resolveInitDestinations(
     return ["agents"];
   }
 
-  const allowed = new Set<string>(INIT_HOST_TARGETS);
-  const destinations = new Set<InitRuleDestination>();
+  const allowed = new Set<string>(TONE_INIT_HOST_TARGETS);
+  const destinations = new Set<ToneInitRuleDestination>();
 
   for (const token of tokens) {
     if (!allowed.has(token)) {
-      const suggestion = findClosestChoice(token, INIT_HOST_TARGETS);
+      const suggestion = findClosestChoice(token, TONE_INIT_HOST_TARGETS);
       const hint = suggestion ? ` Did you mean "${suggestion}"?` : "";
       throw new Error(
-        `Unsupported --target "${token}".${hint} Valid: ${INIT_HOST_TARGETS.join(", ")}`
+        `Unsupported --target "${token}".${hint} Valid: ${TONE_INIT_HOST_TARGETS.join(", ")}`
       );
     }
     if (token === "all") {
-      destinations.add("agents");
-      destinations.add("cursor");
-      destinations.add("claude");
-      destinations.add("windsurf");
+      for (const d of TONE_INIT_RULE_DESTINATION_ORDER) {
+        destinations.add(d);
+      }
     } else if (token === "auto") {
       for (const d of await detectAutoInitDestinations(projectRoot)) {
         destinations.add(d);
@@ -1905,8 +1875,7 @@ async function resolveInitDestinations(
     }
   }
 
-  const order: InitRuleDestination[] = ["agents", "cursor", "claude", "windsurf"];
-  return order.filter((d) => destinations.has(d));
+  return TONE_INIT_RULE_DESTINATION_ORDER.filter((d) => destinations.has(d));
 }
 
 async function cmdInit(positional: string[], flags: CliFlags): Promise<number> {
@@ -2155,7 +2124,7 @@ async function cmdVerify(positional: string[], flags: CliFlags): Promise<number>
 async function cmdCompare(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
     throw new Error(
-      "Usage: tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/index.html] [--force] [--json]"
+      "Usage: tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/compare.html] [--force] [--json]"
     );
   }
 
@@ -2223,9 +2192,9 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
       if (res.ok) {
         const index = (await res.json()) as { contentHash?: string };
         remoteHash = index.contentHash || null;
-        updateAvailable = Boolean(
-          remoteHash && state.contentHash && remoteHash !== state.contentHash
-        );
+        const localHash = state.contentHash || (BUILD_HASH !== "dev" ? BUILD_HASH : null);
+        updateAvailable =
+          remoteHash && localHash ? remoteHash !== localHash : remoteHash ? true : null;
       }
     } catch {
       remoteHash = null;
@@ -2236,8 +2205,12 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
     skillDir: SKILL_DIR,
     cacheDir,
     origin: state.origin || origin,
+    version: TONE_UI_VERSION,
     buildHash: BUILD_HASH,
     rulesActive: TONE_AUDIT_RULES_CATALOG.length,
+    runtimeVisualRules: TONE_VISUAL_AUDIT_RULES_CATALOG.length,
+    runtimeMotionRules: TONE_MOTION_AUDIT_RULES_CATALOG.length,
+    totalRules: TONE_TOTAL_AUDIT_RULE_COUNT,
     declaredToneVars: DECLARED_TONE_VARS.size,
     contentHash: state.contentHash,
     remoteHash,
@@ -2256,7 +2229,8 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
       `Skill dir:      ${info.skillDir}`,
       `Cache dir:      ${info.cacheDir}`,
       `SSOT origin:    ${info.origin}`,
-      `CLI build hash: ${info.buildHash} (${info.rulesActive} offline rules · ${info.declaredToneVars} tone vars)`,
+      `Version:        v${info.version}`,
+      `CLI build hash: ${info.buildHash} (${info.totalRules} rules: ${info.rulesActive} static + ${info.runtimeVisualRules} visual + ${info.runtimeMotionRules} motion · ${info.declaredToneVars} tone vars)`,
       `Synced hash:    ${info.contentHash || "(not synced yet)"}`,
       ...(remoteHash
         ? [`Remote hash:    ${remoteHash} (${updateAvailable ? "update available" : "up to date"})`]
@@ -2271,31 +2245,32 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
 function printHelp(): void {
   process.stdout.write(
     [
-      `Tone UI Pure-Static Live-Sync Skill CLI (SSOT: ${DEFAULT_ORIGIN}, hash: ${BUILD_HASH})`,
+      `Tone UI ${TONE_UI_DISPLAY_VERSION} Pure-Static Live-Sync Skill CLI (SSOT: ${DEFAULT_ORIGIN}, hash: ${BUILD_HASH})`,
       "",
       "Progressive Disclosure (ETag-cached):",
       "  node tone.mjs start [--raw] [--json]",
       "  node tone.mjs lite [--raw] [--json]",
       "  node tone.mjs api <slug-or-export...> [--raw] [--json]",
       "  node tone.mjs recipe [name...] [--raw] [--json]",
-      "  node tone.mjs guide <align|critic> [--raw] [--json]",
+      "  node tone.mjs guide <align|review-dispatch|critic|ux-walkthrough|workdir> [--raw] [--json]",
       "",
       "Anti-Laziness Alignment, Visual Verification & Comparator:",
       "  node tone.mjs scan [dir] [--write-plan] [--out <file>] [--json]",
       "  node tone.mjs fix [dir] [--write] [--json]",
       "  node tone.mjs audit <file-or-dir...> [--align] [--receipt] [--json]",
-      "  node tone.mjs init [dir] [--target agents|claude|cursor|codex|antigravity|windsurf|cline|roo|opencode|auto|all] [--script] [--gate] [--git-hook] [--json]",
+      `  node tone.mjs init [dir] [--target ${TONE_INIT_HOST_TARGETS.join("|")}] [--script] [--gate] [--git-hook] [--json]`,
       "  node tone.mjs verify <url|html|dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--motion] [--motion-audit] [--motion-action '<op:sel>'] [--motion-timeline '<ms[@sel]>'] [--motion-scroll-film '<sel>'] [--motion-slow 10] [--engine auto|cdp|playwright] [--json]",
-      "  node tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/index.html] [--force] [--json]",
+      "  node tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/compare.html] [--force] [--json]",
       "",
-      "Registry, Tokens & Sync:",
+      "Registry, Tokens, Physics & Sync:",
       "  node tone.mjs sync [--quiet] [--self-update] [--json]",
       "  node tone.mjs check-update [--update] [--force] [--json]",
       "  node tone.mjs search [query] [--layer L0|L1|L2|L3|L4] [--limit 20] [--json]",
       "  node tone.mjs doc <name...> [--raw]",
       "  node tone.mjs add <name...> [--accent terracotta] [--canvas sand] [--pm pnpm|npm|bun]",
-      "  node tone.mjs tokens [css|tone-css|tailwind-v4|shadcn|dtcg|figma|swiftui|compose|miniprogram] [--out <file>]",
+      "  node tone.mjs tokens [css|tone-css|tailwind-v4|shadcn|dtcg|figma|swiftui|compose|miniprogram|flutter|react-native|arkui|vitepress|starlight|fumadocs] [--out <file>]",
       "  node tone.mjs theme [--accent obsidian|#d95d39] [--canvas sand|neutral|slate|paper] [--font misans|harmony|oppo|system] [--out <file>] [--json]",
+      "  node tone.mjs spring [snappy|tactile|fluid|gentle|pressRelease|all|<k,d[,m]>|r:<sec>,b:<bounce>] [--json]",
       "  node tone.mjs status [--check] [--json]",
       "",
     ].join("\n")
@@ -2319,6 +2294,7 @@ const KNOWN_COMMANDS = [
   "add",
   "tokens",
   "theme",
+  "spring",
   "audit",
   "init",
   "status",
@@ -2348,6 +2324,11 @@ async function main(): Promise<number> {
   if (command === "add") return await cmdAdd(positional, flags);
   if (command === "tokens") return await cmdTokens(positional, flags);
   if (command === "theme") return await cmdTheme(flags);
+  if (command === "spring") {
+    const res = runSpringCommand(positional, flags.json);
+    process.stdout.write(res.output);
+    return res.exitCode;
+  }
   if (command === "audit") return await cmdAudit(positional, flags);
   if (command === "init") return await cmdInit(positional, flags);
   if (command === "status") return await cmdStatus(flags);

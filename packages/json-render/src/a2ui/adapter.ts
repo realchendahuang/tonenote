@@ -24,6 +24,7 @@ import {
   FORBIDDEN_PROP_KEYS,
   getByPointer,
   isForbiddenObjectKey,
+  isInlineEventHandlerProp,
   isPlainObject,
   isSafeCatalogUrl,
   MAX_SPEC_DEPTH,
@@ -58,8 +59,6 @@ import type {
   ToneA2UIAdapterOptions,
   ToneA2UISurface,
 } from "./types.ts";
-
-const EVENT_HANDLER_PROP_RE = /^on[A-Z]/;
 
 const A2UI_URL_PROP_KEYS: ReadonlySet<string> = new Set([
   "href",
@@ -240,7 +239,7 @@ function scanValueSecurity(
           message: `Forbidden prop "${key}" blocked at "${nextPath}".`,
         };
       }
-      if (EVENT_HANDLER_PROP_RE.test(key)) {
+      if (isInlineEventHandlerProp(key)) {
         return {
           code: "FORBIDDEN_PROP",
           path: nextPath,
@@ -281,10 +280,14 @@ function isBindableProp(
   propName: string,
   bindableMap: Readonly<Record<string, readonly string[]>>
 ): boolean {
-  const configured = bindableMap[componentType];
-  if (configured && configured.includes(propName)) return true;
-  const defaults = DEFAULT_BINDABLE_PROPS[componentType];
-  return defaults ? defaults.includes(propName) : false;
+  const configured = Object.hasOwn(bindableMap, componentType)
+    ? bindableMap[componentType]
+    : undefined;
+  if (Array.isArray(configured) && configured.includes(propName)) return true;
+  const defaults = Object.hasOwn(DEFAULT_BINDABLE_PROPS, componentType)
+    ? DEFAULT_BINDABLE_PROPS[componentType]
+    : undefined;
+  return Array.isArray(defaults) ? defaults.includes(propName) : false;
 }
 
 function isA2UILiteralObject(value: Record<string, unknown>): boolean {
@@ -397,7 +400,7 @@ function normalizeA2UIPropValue(
       });
       return { ok: false, value: undefined };
     }
-    if (FORBIDDEN_PROP_KEYS.has(key) || EVENT_HANDLER_PROP_RE.test(key)) {
+    if (FORBIDDEN_PROP_KEYS.has(key) || isInlineEventHandlerProp(key)) {
       diagnosticsOut.push({
         code: "FORBIDDEN_PROP",
         surfaceId,
@@ -1468,7 +1471,7 @@ export function createToneA2UIAdapter(options?: ToneA2UIAdapterOptions): ToneA2U
         });
         return { ok: false };
       }
-      if (FORBIDDEN_PROP_KEYS.has(propKey) || EVENT_HANDLER_PROP_RE.test(propKey)) {
+      if (FORBIDDEN_PROP_KEYS.has(propKey) || isInlineEventHandlerProp(propKey)) {
         diagnosticsOut.push({
           code: "FORBIDDEN_PROP",
           surfaceId: surface.surfaceId,

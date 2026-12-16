@@ -1,6 +1,6 @@
 {
   "name": "@tonenote/cli",
-  "version": "0.1.0",
+  "version": "1.2.0",
   "description": "Zero-dependency CLI to browse, search, inspect, and pull ToneNote UI design system context packs.",
   "license": "MIT",
   "bin": {

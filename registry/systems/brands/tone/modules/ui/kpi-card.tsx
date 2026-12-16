@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, Check, Minus } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
-import { formatToneNumber, type ToneLocale } from "../format";
+import { formatToneNumber, sanitizeToneSafeHref, type ToneLocale } from "../format";
 import { TONE_ICON_STROKE } from "../icons";
 import {
   resolveToneTransition,
@@ -398,11 +398,12 @@ export function ToneKpiCard({
     </>
   );
 
-  if (href) {
+  const safeHref = sanitizeToneSafeHref(href);
+  if (safeHref) {
     return (
       <a
         ref={ref as React.Ref<HTMLAnchorElement>}
-        href={href}
+        href={safeHref}
         onClick={onClick}
         data-slot="card"
         data-variant={variant}

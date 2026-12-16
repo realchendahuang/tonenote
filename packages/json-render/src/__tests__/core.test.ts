@@ -833,6 +833,127 @@ describe("@tone-ui/json-render Core Runtime, Streaming, Functions, Validation & 
         )
       ).toBe(false);
     });
+
+    it("protects user-edited dirtyPaths from streaming spec.state overwrites (exact, parent, child) and re-enables sync after reset", async () => {
+      const initialSpec: ToneSpec = {
+        root: "form",
+        state: {
+          form: {
+            email: "init@example.com",
+            email2: "backup@example.com",
+            profile: { name: "Ada" },
+          },
+          banner: "Streaming v1",
+        },
+        elements: {
+          form: {
+            type: "Form",
+            props: { title: "Settings" },
+            children: ["email-input", "banner-text", "reset-btn"],
+            on: { reset: { action: "resetState", params: {} } },
+          },
+          "email-input": {
+            type: "Input",
+            props: { label: "Email", value: { $bindState: "/form/email" } },
+          },
+          "banner-text": {
+            type: "Text",
+            props: { content: { $state: "/banner" } },
+          },
+          "reset-btn": {
+            type: "Button",
+            props: { label: "Reset" },
+            on: { press: { action: "resetState", params: { statePath: "/form/email" } } },
+          },
+        },
+      };
+
+      const runtime = createToneRendererRuntime({
+        spec: initialSpec,
+        catalog: toneCatalog,
+        isStreaming: true,
+      });
+
+      // Initially pristine — streaming spec.state diff updates normally
+      expect(runtime.getDirtyPaths().size).toBe(0);
+      runtime.applyPatch({ op: "replace", path: "/state/banner", value: "Streaming v2" });
+      expect(runtime.getState("/banner")).toBe("Streaming v2");
+      expect(runtime.getDirtyPaths().size).toBe(0);
+
+      // User edits `/form/email` via component binding callback and `/form/profile` via setState
+      const snap1 = runtime.getSnapshot();
+      snap1.tree?.children[0]?.bindings.value?.("user@tonenote.dev");
+      runtime.setState("/form/profile", { name: "User Profile" });
+      expect(runtime.getDirtyPaths().has("/form/email")).toBe(true);
+      expect(runtime.getDirtyPaths().has("/form/profile")).toBe(true);
+
+      // Streaming updates arrive touching:
+      // - exact dirty path `/form/email` (blocked)
+      // - child of dirty path `/form/profile/name` (blocked)
+      // - sibling with shared string prefix `/form/email2` (allowed!)
+      // - unrelated path `/banner` (allowed!)
+      runtime.setSpec(
+        {
+          ...runtime.getSnapshot().spec,
+          state: {
+            form: {
+              email: "stream-overwrite@example.com",
+              email2: "stream-backup@example.com",
+              profile: { name: "Stream Profile" },
+            },
+            banner: "Streaming v3",
+          },
+        },
+        { isStreaming: true }
+      );
+
+      expect(runtime.getState("/form/email")).toBe("user@tonenote.dev");
+      expect(runtime.getState("/form/profile/name")).toBe("User Profile");
+      expect(runtime.getState("/form/email2")).toBe("stream-backup@example.com");
+      expect(runtime.getState("/banner")).toBe("Streaming v3");
+
+      // Parent replacement targeting `/form` is also skipped while `/form/email` is dirty
+      runtime.setSpec(
+        {
+          ...runtime.getSnapshot().spec,
+          state: {
+            form: "replaced-parent",
+            banner: "Streaming v4",
+          },
+        },
+        { isStreaming: true }
+      );
+      expect(runtime.getState("/form/email")).toBe("user@tonenote.dev");
+      expect(runtime.getState("/banner")).toBe("Streaming v4");
+
+      // Targeted resetState action clears dirty state for `/form/email` and restores initial value
+      await runtime.getSnapshot().tree?.children[2]?.emit("press");
+      expect(runtime.getDirtyPaths().has("/form/email")).toBe(false);
+      expect(runtime.getDirtyPaths().has("/form/profile")).toBe(true);
+      expect(runtime.getState("/form/email")).toBe("init@example.com");
+
+      // Explicit resetDirtyPaths() clears all remaining dirty paths so future streams sync again
+      runtime.resetDirtyPaths();
+      expect(runtime.getDirtyPaths().size).toBe(0);
+
+      runtime.setSpec(
+        {
+          ...runtime.getSnapshot().spec,
+          state: {
+            form: {
+              email: "final@example.com",
+              email2: "final2@example.com",
+              profile: { name: "Final Profile" },
+            },
+            banner: "Settled",
+          },
+        },
+        { isStreaming: false }
+      );
+      expect(runtime.getState("/form/email")).toBe("final@example.com");
+      expect(runtime.getState("/form/profile/name")).toBe("Final Profile");
+      expect(runtime.getState("/banner")).toBe("Settled");
+    });
   });
 
   describe("5. Observability event bus & estimatePromptTokens", () => {

@@ -395,15 +395,13 @@
   transition-duration: 0ms !important;
 }
 
-/* NavigationMenu Smooth Viewport Morph & Directional Cross-Fade (Declared AFTER .tone-popup-motion so width/height morph wins cascade) */
+/* NavigationMenu Compositor-Only Popup & Directional Cross-Fade (zero width/height reflow) */
 .tone-nav-popup {
   --popup-width: auto;
   --popup-height: auto;
   width: var(--popup-width, auto);
   height: var(--popup-height, auto);
   transition:
-    width var(--tone-dur-panel) var(--tone-ease-spring),
-    height var(--tone-dur-panel) var(--tone-ease-spring),
     opacity var(--tone-dur-control) var(--tone-ease-out),
     transform var(--tone-dur-page-enter) var(--tone-ease-out);
 }
@@ -591,16 +589,16 @@
   }
 }
 
-/* Scope view-transition-name to active route navigations so resting layouts incur zero extra stacking contexts or theme-toggle tearing. */
-:root[data-tone-nav-dir] .tone-vt-persist-header {
+/* Scope view-transition-name to active route navigations (excluding "none") so resting layouts incur zero extra stacking contexts or theme-toggle tearing. */
+:root[data-tone-nav-dir]:not([data-tone-nav-dir="none"]) .tone-vt-persist-header {
   view-transition-name: tone-header;
 }
 
-:root[data-tone-nav-dir] .tone-vt-persist-sidebar {
+:root[data-tone-nav-dir]:not([data-tone-nav-dir="none"]) .tone-vt-persist-sidebar {
   view-transition-name: tone-sidebar;
 }
 
-:root[data-tone-nav-dir] .tone-vt-main {
+:root[data-tone-nav-dir]:not([data-tone-nav-dir="none"]) .tone-vt-main {
   view-transition-name: tone-main;
 }
 
@@ -688,9 +686,15 @@
   animation: tone-vt-back-in var(--tone-dur-page-enter) var(--tone-ease-out) both;
 }
 
+:root[data-tone-nav-dir="none"]::view-transition-group(root),
+:root[data-tone-nav-dir="none"]::view-transition-old(root),
+:root[data-tone-nav-dir="none"]::view-transition-new(root),
 :root[data-tone-nav-dir="none"]::view-transition-group(tone-main),
 :root[data-tone-nav-dir="none"]::view-transition-old(tone-main),
 :root[data-tone-nav-dir="none"]::view-transition-new(tone-main),
+:root[data-tone-motion="instant"]::view-transition-group(root),
+:root[data-tone-motion="instant"]::view-transition-old(root),
+:root[data-tone-motion="instant"]::view-transition-new(root),
 :root[data-tone-motion="instant"]::view-transition-group(tone-main),
 :root[data-tone-motion="instant"]::view-transition-old(tone-main),
 :root[data-tone-motion="instant"]::view-transition-new(tone-main) {

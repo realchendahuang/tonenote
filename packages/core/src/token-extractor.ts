@@ -50,6 +50,8 @@ export interface ModePalette {
   mutedForeground: string;
   accent: string;
   accentForeground: string;
+  brandAccent?: string;
+  brandAccentForeground?: string;
   destructive: string;
   destructiveForeground: string;
   border: string;
@@ -196,12 +198,45 @@ export function appendCjkFallback(stack: string, isSerif: boolean): string {
   return `${stack}, ${cjk}`;
 }
 
+function hasUnsafeCssUrlChar(raw: string): boolean {
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) return true;
+    const ch = raw[i];
+    if (ch === '"' || ch === "'" || ch === "(" || ch === ")" || ch === "\\" || ch === ";") {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isSafeCssImportUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  // Block CSS string/url breakout characters, whitespace, and control chars
+  if (hasUnsafeCssUrlChar(trimmed)) return false;
+  // Allow only https:, http:, or safe relative paths (blocking // and /\ open-redirect)
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      return (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.hostname.length > 0
+      );
+    } catch {
+      return false;
+    }
+  }
+  return /^(?:\/(?![/\\])|\.\.?\/)/.test(trimmed);
+}
+
 export function formatFontImports(
   fontImportUrls: readonly string[],
   includeFontImports: boolean
 ): string {
   if (!includeFontImports || !fontImportUrls || fontImportUrls.length === 0) return "";
-  const validUrls = fontImportUrls.filter(Boolean);
+  const validUrls = fontImportUrls
+    .map((u) => (typeof u === "string" ? u.trim() : ""))
+    .filter((u) => isSafeCssImportUrl(u));
   if (validUrls.length === 0) return "";
   return `${validUrls.map((url) => `@import url("${url}");`).join("\n")}\n\n`;
 }
@@ -760,16 +795,60 @@ function extractModePalette(
     ? normalizeColorOutput(mutedFgEntry.value)
     : mixColors(fgParsed, bgParsed, 0.38);
 
-  // Accent surface (prefer explicit distinct --accent when separate from --primary;
-  // otherwise fall back to hover / selected highlight surface for shadcn/ui)
-  const distinctAccentEntry = findColorByPatterns(entries, [/^accent$/], {
+  // Brand accent (1% touchpoint token like `--tone-accent`), kept distinct from shadcn's hover `--accent`
+  const primaryParsed = parseColor(primary);
+  const brandAccentEntry = findColorByPatterns(entries, [/^accent$/], {
     opaqueOnly: true,
     exclude: /(border|shadow|text|ink|fg|soft|tint|wash|subtle|hover|active)/,
-    predicate: (entry) =>
-      entry.cssVar !== fallbackPrimary?.cssVar &&
-      normalizeColorOutput(entry.value).toLowerCase() !== primary.toLowerCase(),
+    predicate: (entry) => entry.cssVar !== "--accent",
   });
+  const brandAccent = brandAccentEntry ? normalizeColorOutput(brandAccentEntry.value) : primary;
+  const brandAccentFgEntry = findColorByPatterns(
+    entries,
+    [/^ink-on-accent$/, /^on-accent$/, /^accent-fg$/],
+    { opaqueOnly: true }
+  );
+  const brandAccentForeground = pickBestForeground(
+    brandAccent,
+    [brandAccentFgEntry?.value, primaryForeground],
+    "#ffffff",
+    darkSurfaceInk,
+    {
+      minContrast: 3.0,
+      preferWhiteOnChromatic: true,
+      backdrop: bgParsed,
+    }
+  );
+
+  // Accent surface (shadcn hover/subtle highlight surface):
+  // 1. Honor explicit unprefixed `--accent` when declared (e.g. Tone UI `--accent: var(--tone-secondary)`)
+  // 2. Otherwise prefer a genuinely distinct chromatic accent (never an achromatic near-duplicate of primary ink)
+  // 3. Otherwise fall back to subtle hover / secondary surface
+  const explicitShadcnAccentEntry = entries.find(
+    (entry) => entry.cssVar === "--accent" && isCssColorValue(entry.value)
+  );
+  const explicitShadcnAccentFgEntry = entries.find(
+    (entry) => entry.cssVar === "--accent-foreground" && isCssColorValue(entry.value)
+  );
+  const distinctAccentEntry = explicitShadcnAccentEntry
+    ? null
+    : findColorByPatterns(entries, [/^accent$/], {
+        opaqueOnly: true,
+        exclude: /(border|shadow|text|ink|fg|soft|tint|wash|subtle|hover|active)/,
+        predicate: (entry, parsed) => {
+          if (entry.cssVar === fallbackPrimary?.cssVar) return false;
+          if (normalizeColorOutput(entry.value).toLowerCase() === primary.toLowerCase()) {
+            return false;
+          }
+          // Prevent achromatic dark ink (`#eeeeec`) from diverging from primary (`#f0f0ec`) into glaring hover surfaces
+          if (parsed && primaryParsed && !isChromatic(parsed)) {
+            if (contrastRatio(parsed, primaryParsed) < 1.15) return false;
+          }
+          return true;
+        },
+      });
   const accentEntry =
+    explicitShadcnAccentEntry ??
     distinctAccentEntry ??
     findColorByPatterns(
       entries,
@@ -787,13 +866,15 @@ function extractModePalette(
       { opaqueOnly: false, exclude: /(border|shadow|text|ink|fg)/ }
     );
   const accent = accentEntry ? normalizeColorOutput(accentEntry.value) : secondary;
-  const accentFgEntry = findColorByPatterns(
-    entries,
-    distinctAccentEntry
-      ? [/^on-accent$/, /^ink-on-accent$/, /^accent-foreground$/, /^on-primary-container$/]
-      : [/^on-primary-container$/, /^accent-ink$/, /^accent-text$/],
-    { opaqueOnly: true }
-  );
+  const accentFgEntry =
+    explicitShadcnAccentFgEntry ??
+    findColorByPatterns(
+      entries,
+      distinctAccentEntry
+        ? [/^on-accent$/, /^ink-on-accent$/, /^accent-foreground$/, /^on-primary-container$/]
+        : [/^accent-foreground$/, /^on-primary-container$/, /^accent-ink$/, /^accent-text$/],
+      { opaqueOnly: true }
+    );
   const accentForeground = distinctAccentEntry
     ? pickBestForeground(accent, [accentFgEntry?.value], "#ffffff", darkSurfaceInk, {
         minContrast: 3.0,
@@ -931,11 +1012,19 @@ function extractModePalette(
   const sidebarForeground = pickBestForeground(sidebar, [foreground], "#f5f5f5", "#111111", {
     backdrop: bgParsed,
   });
-  const sidebarAccent = accent;
+  const explicitSidebarAccentEntry = entries.find(
+    (entry) => entry.cssVar === "--sidebar-accent" && isCssColorValue(entry.value)
+  );
+  const explicitSidebarAccentFgEntry = entries.find(
+    (entry) => entry.cssVar === "--sidebar-accent-foreground" && isCssColorValue(entry.value)
+  );
+  const sidebarAccent = explicitSidebarAccentEntry
+    ? normalizeColorOutput(explicitSidebarAccentEntry.value)
+    : accent;
   const sidebarParsed = parseColor(sidebar) ?? bgParsed;
   const sidebarAccentForeground = pickBestForeground(
     sidebarAccent,
-    [accentForeground, sidebarForeground],
+    [explicitSidebarAccentFgEntry?.value, accentForeground, sidebarForeground],
     "#f5f5f5",
     "#111111",
     { backdrop: sidebarParsed }
@@ -1045,6 +1134,8 @@ function extractModePalette(
     mutedForeground,
     accent,
     accentForeground,
+    brandAccent,
+    brandAccentForeground,
     destructive,
     destructiveForeground,
     border,

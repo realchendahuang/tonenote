@@ -495,7 +495,7 @@ function buildNeutralLightboxPlates(): readonly [string, string, string] {
     <rect x="544" y="0" width="116" height="170" rx="12" fill="${accent}"/>
   </g>
   <text x="150" y="408" font-family="ui-sans-serif, system-ui" font-size="20" font-weight="600" fill="${ink}">Monochrome-First Token System</text>
-  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">TN-BRAND-111 v1.0</text>
+  <text x="810" y="408" text-anchor="end" font-family="ui-monospace, monospace" font-size="13" fill="${muted}">TN-BRAND-111</text>
 </svg>`);
 
   return [gridPlate, elevationPlate, tokensPlate] as const;

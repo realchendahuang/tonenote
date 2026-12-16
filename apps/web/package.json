@@ -29,6 +29,8 @@
     "@tiptap/extension-placeholder": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "@tone-ui/json-render": "workspace:*",
+    "@tone-ui/sdk": "workspace:*",
     "@tonenote/core": "workspace:*",
     "@use-gesture/react": "^10.3.1",
     "@xyflow/react": "^13.0.3",
