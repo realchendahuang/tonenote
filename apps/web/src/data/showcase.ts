@@ -108,4 +108,103 @@ export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = [
     },
     addedAt: "2026-12-16",
   },
+  {
+    slug: "flaremo",
+    name: {
+      zh: "FlareMo",
+      en: "FlareMo",
+      ja: "FlareMo",
+    },
+    url: "https://flaremo.app",
+    displayDomain: "flaremo.app",
+    summary: {
+      zh: "跑在 Cloudflare 上的 AI 原生第二大脑",
+      en: "AI-native second brain on Cloudflare",
+      ja: "Cloudflare 上で動く AI ネイティブなセカンドブレイン",
+    },
+    preview: {
+      light: "/showcase/flaremo-light.webp",
+      dark: "/showcase/flaremo-dark.webp",
+      alt: {
+        zh: "FlareMo 首页预览，零服务器 AI 第二大脑",
+        en: "Preview of FlareMo, an AI-native second brain on Cloudflare",
+        ja: "FlareMo のトップページプレビュー",
+      },
+    },
+    addedAt: "2026-12-16",
+  },
+  {
+    slug: "feedsieve",
+    name: {
+      zh: "福滤娃 FeedSieve",
+      en: "FeedSieve",
+      ja: "FeedSieve",
+    },
+    url: "https://feedsieve.win",
+    displayDomain: "feedsieve.win",
+    summary: {
+      zh: "净化 X 信息流的本地优先副驾驶",
+      en: "Local-first copilot for a cleaner X timeline",
+      ja: "X のタイムラインを浄化するローカル優先コパイロット",
+    },
+    preview: {
+      light: "/showcase/feedsieve-light.webp",
+      dark: "/showcase/feedsieve-dark.webp",
+      alt: {
+        zh: "福滤娃 FeedSieve 首页预览，X 信息流净化工具",
+        en: "Preview of FeedSieve, a cleaner X timeline copilot",
+        ja: "FeedSieve のトップページプレビュー",
+      },
+    },
+    addedAt: "2026-12-16",
+  },
+  {
+    slug: "ladybox",
+    name: {
+      zh: "LadyBox",
+      en: "LadyBox",
+      ja: "LadyBox",
+    },
+    url: "https://ladybox.chendahuang.com",
+    displayDomain: "ladybox.chendahuang.com",
+    summary: {
+      zh: "为 Claude Code 隔离出的 macOS 工作台",
+      en: "An isolated macOS workbench for Claude Code",
+      ja: "Claude Code のための隔離された macOS ワークベンチ",
+    },
+    preview: {
+      light: "/showcase/ladybox-light.webp",
+      dark: "/showcase/ladybox-dark.webp",
+      alt: {
+        zh: "LadyBox 首页预览，Claude Code 的隔离 macOS 工作台",
+        en: "Preview of LadyBox, an isolated macOS workbench for Claude Code",
+        ja: "LadyBox のトップページプレビュー",
+      },
+    },
+    addedAt: "2026-12-16",
+  },
+  {
+    slug: "cleanyourdroid",
+    name: {
+      zh: "CleanYourDroid",
+      en: "CleanYourDroid",
+      ja: "CleanYourDroid",
+    },
+    url: "https://github.com/realchendahuang/cleanyourdroid",
+    displayDomain: "github.com/realchendahuang",
+    summary: {
+      zh: "AI 原生的 Android 免 Root 优化工作台",
+      en: "AI-native, rootless Android optimization studio",
+      ja: "AI ネイティブの root 不要 Android 最適化スタジオ",
+    },
+    preview: {
+      light: "/showcase/cleanyourdroid.webp",
+      alt: {
+        zh: "CleanYourDroid 全面体检界面预览",
+        en: "Preview of CleanYourDroid's device checkup dashboard",
+        ja: "CleanYourDroid のデバイス診断画面プレビュー",
+      },
+    },
+    addedAt: "2026-12-16",
+  },
 ];
