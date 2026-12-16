@@ -84,4 +84,28 @@ export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = [
     },
     addedAt: "2026-12-16",
   },
+  {
+    slug: "mori",
+    name: {
+      zh: "Mori",
+      en: "Mori",
+      ja: "Mori",
+    },
+    url: "https://github.com/lmy414/mori",
+    displayDomain: "github.com/lmy414/mori",
+    summary: {
+      zh: "侧栏与设置由 Tone UI 构建的 AI 浏览器工作区",
+      en: "AI browser workspace with a Tone UI sidebar",
+      ja: "Tone UI 製サイドバーを備えた AI ブラウザワークスペース",
+    },
+    preview: {
+      light: "/showcase/mori.webp",
+      alt: {
+        zh: "Mori 侧栏预览：左侧浅色空状态，右侧深色对话与工具步骤",
+        en: "Preview of Mori: a light empty state and a dark conversation with tool steps",
+        ja: "Mori サイドバーのプレビュー：ライトの空状態とダークの会話・ツールステップ",
+      },
+    },
+    addedAt: "2026-12-16",
+  },
 ];
