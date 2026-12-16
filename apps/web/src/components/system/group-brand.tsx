@@ -20,6 +20,7 @@ import {
   SystemStageFrame,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
@@ -29,7 +30,7 @@ import { useGallery } from "@/state/gallery-store";
 type PrincipleFolder = "inbox" | "today" | "archive";
 
 function PrinciplesTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [published, setPublished] = React.useState(false);
   const [folder, setFolder] = React.useState<PrincipleFolder>("inbox");
   const [extraDocs, setExtraDocs] = React.useState(0);
@@ -523,7 +524,7 @@ const BACKDROP_STYLES: Record<
 };
 
 function IdentityTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [backdrop, setBackdrop] = React.useState<IdentityBackdrop>("light");
   const [showGuides, setShowGuides] = React.useState(false);
   const surface = BACKDROP_STYLES[backdrop];
@@ -791,7 +792,7 @@ const EMPTY_VARIANT_OPTIONS: readonly {
 ];
 
 function GraphicsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode } = useGallery();
   const [gridMode, setGridMode] = React.useState<GridMode>("optical");
   const [shadowBorder, setShadowBorder] = React.useState(true);
@@ -1033,7 +1034,7 @@ function CraftBenchmarkCard({
   spanFull = false,
   locale,
 }: CraftBenchmarkCardProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   return (
     <div
       className={[
@@ -1061,7 +1062,7 @@ function CraftBenchmarkCard({
 }
 
 function RedlinesTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [category, setCategory] = React.useState<CraftCategory>("all");
   const [loadingDemo, setLoadingDemo] = React.useState(false);
   const [motionMoved, setMotionMoved] = React.useState(false);

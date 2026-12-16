@@ -81,6 +81,7 @@ import {
   SystemStageFrame,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* -------------------------------------------------------------------------- */
 /* 17. Interaction States ("states")                                          */
@@ -181,7 +182,7 @@ const PARITY_TREE_NODES: ReadonlyArray<ToneTreeSelectNode> = [
 ];
 
 function StatesTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [lockedBusy, setLockedBusy] = React.useState(false);
   const lockedBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const timerRef = React.useRef<number | null>(null);
@@ -940,7 +941,7 @@ const SELECTABLE_DOCS = [
 ] as const;
 
 function FocusPointerTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [lastModality, setLastModality] = React.useState<"keyboard" | "pointer" | "idle">("idle");
   const [forceFocusRing, setForceFocusRing] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<string[]>(["doc-1", "doc-3"]);
@@ -1309,7 +1310,7 @@ const COMMAND_ITEMS = [
 ] as const;
 
 function KeyboardsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   // IME Composition Guard state
   const [searchText, setSearchText] = React.useState("");
@@ -1643,7 +1644,7 @@ const INITIAL_QUEUE = [
 ];
 
 function TouchGesturesTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [revealHitAreas, setRevealHitAreas] = React.useState(true);
   const [lastTapped, setLastTapped] = React.useState<string | null>(null);
   const [slideKey, setSlideKey] = React.useState(0);
@@ -1861,7 +1862,7 @@ const CURSOR_ROWS = [
 ] as const;
 
 function MotionTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
   const isReducedOrInstant = motionMode !== "normal";
 
@@ -2378,7 +2379,7 @@ const ACOUSTIC_PADS: ReadonlyArray<{
 ];
 
 function SoundHapticsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(() => isToneSoundEnabled());
   const [activeCue, setActiveCue] = React.useState<ToneSoundKind | null>(null);
   const [lastCueNote, setLastCueNote] = React.useState<string | null>(null);
@@ -2805,7 +2806,7 @@ const MINI_PROJECTS: readonly MiniProjectItem[] = [
 ];
 
 function TransitionsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [motionMode, setMotionMode] = React.useState<ToneMotionMode>("normal");
   const [tab, setTab] = React.useState<"projects" | "docs" | "settings">("projects");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);

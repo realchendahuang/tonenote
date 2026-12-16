@@ -1,10 +1,55 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = join(ROOT, "apps/web/public");
+
+function safeRealpath(filePath) {
+  const abs = resolve(filePath);
+  try {
+    return realpathSync(abs);
+  } catch {
+    return abs;
+  }
+}
+
+export function isDirectExecution(metaUrl, argv1 = process.argv[1]) {
+  if (!argv1) return false;
+  try {
+    return safeRealpath(fileURLToPath(metaUrl)) === safeRealpath(argv1);
+  } catch {
+    return false;
+  }
+}
+
+export function resolveSandLightBg(rootDir = ROOT) {
+  try {
+    const palettesSrc = readFileSync(
+      join(rootDir, "packages/tokens/src/schema/palettes.ts"),
+      "utf-8"
+    );
+    const sandBlock = /id:\s*["']sand["'][\s\S]*?light:\s*\{([\s\S]*?)\}/.exec(palettesSrc);
+    const bgMatch = sandBlock?.[1] && /\bbg:\s*["'](#[0-9a-fA-F]{6})["']/.exec(sandBlock[1]);
+    if (bgMatch?.[1]) {
+      return bgMatch[1].toLowerCase();
+    }
+  } catch {
+    // Fallback below
+  }
+  return "#fafaf9";
+}
 
 function resolveDisplayVersion() {
   try {
@@ -19,12 +64,16 @@ function resolveDisplayVersion() {
   return "v1.2";
 }
 
-function resolveRegistryCountLabel() {
+export function resolveRegistryCountLabel(publicDir = PUBLIC_DIR) {
   try {
-    const manifestPath = join(PUBLIC_DIR, "r/tone/manifest.json");
+    const manifestPath = join(publicDir, "r/tone/manifest.json");
     if (existsSync(manifestPath)) {
       const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
-      const count = Array.isArray(manifest?.items) ? manifest.items.length : 0;
+      const count = Array.isArray(manifest?.items)
+        ? manifest.items.length
+        : manifest?.items && typeof manifest.items === "object"
+          ? Object.keys(manifest.items).length
+          : 0;
       if (count > 0) {
         return `${count} Items · DTCG · Skill`;
       }
@@ -35,6 +84,7 @@ function resolveRegistryCountLabel() {
   return "Pure-Static · DTCG · Skill";
 }
 
+const SAND_LIGHT_BG = resolveSandLightBg();
 const DISPLAY_VERSION = resolveDisplayVersion();
 const REGISTRY_PILLAR_LABEL = resolveRegistryCountLabel();
 
@@ -117,7 +167,7 @@ const APPLE_TOUCH_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32
 </svg>
 `;
 
-const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+export const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
     <pattern id="tone-grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a1a17" stroke-opacity="0.045" stroke-width="1" />
@@ -125,22 +175,22 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
   </defs>
 
   <!-- Radix Sand Light Ground -->
-  <rect width="1200" height="630" fill="#fdfdfc" />
+  <rect width="1200" height="630" fill="${SAND_LIGHT_BG}" />
   <rect width="1200" height="630" fill="url(#tone-grid)" />
 
   <!-- Crisp Architectural Frame -->
-  <rect x="44" y="44" width="1112" height="542" rx="22" fill="#ffffff" stroke="#e3e3e0" stroke-width="1.5" />
+  <rect x="44" y="44" width="1112" height="542" rx="22" fill="#ffffff" stroke="#e8e8e3" stroke-width="1.5" />
 
   <!-- Top Row: Brand House Mark + Wordmark + Version Pill -->
   <g transform="translate(96, 98)">
     <g transform="scale(1.5)">
-      <path d="${SQUIRCLE_30_PATH}" transform="translate(1 1)" fill="#fdfdfc" stroke="#e3e3e0" stroke-width="1.5" />
+      <path d="${SQUIRCLE_30_PATH}" transform="translate(1 1)" fill="${SAND_LIGHT_BG}" stroke="#e8e8e3" stroke-width="1.5" />
       <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill="#1a1a17" />
       <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#1a1a17" opacity="0.24" />
       <circle cx="20.75" cy="10" r="2.8" fill="#bc5215" />
     </g>
     <text x="66" y="33" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.024em">Tone UI</text>
-    <rect x="862" y="8" width="146" height="32" rx="16" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
+    <rect x="862" y="8" width="146" height="32" rx="16" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.25" />
     <circle cx="884" cy="24" r="4" fill="#bc5215" />
     <text x="898" y="29" fill="#4e4d49" font-family="IBM Plex Mono, Menlo, monospace" font-size="13.5" font-weight="500">${DISPLAY_VERSION} · MIT</text>
   </g>
@@ -151,21 +201,21 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
 
   <!-- Feature Pillars Strip (Exact 1008px architectural width with centered labels) -->
   <g transform="translate(96, 368)">
-    <rect x="0" y="0" width="246" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
-    <text x="123" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">Radix Sand × Flexoki 90/9/1</text>
+    <rect x="0" y="0" width="246" height="44" rx="10" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.25" />
+    <text x="123" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">Radix Sand · 90/9/1 Surfaces</text>
 
-    <rect x="260" y="0" width="256" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
+    <rect x="260" y="0" width="256" height="44" rx="10" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.25" />
     <text x="388" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">Apple G² Continuous Corners</text>
 
-    <rect x="530" y="0" width="234" height="44" rx="10" fill="#f9f9f8" stroke="#e3e3e0" stroke-width="1.25" />
+    <rect x="530" y="0" width="234" height="44" rx="10" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.25" />
     <text x="647" y="27" text-anchor="middle" fill="#1a1a17" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="500">${REGISTRY_PILLAR_LABEL}</text>
 
     <rect x="778" y="0" width="230" height="44" rx="10" fill="#1a1a17" />
-    <text x="893" y="27" text-anchor="middle" fill="#fdfdfc" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" font-weight="500">Base UI · Tailwind v4</text>
+    <text x="893" y="27" text-anchor="middle" fill="${SAND_LIGHT_BG}" font-family="IBM Plex Mono, Menlo, monospace" font-size="14" font-weight="500">Base UI · Tailwind v4</text>
   </g>
 
-  <!-- Bottom Row: 6 Calibrated Flexoki Accents + Canonical Domain -->
-  <line x1="96" y1="468" x2="1104" y2="468" stroke="#e3e3e0" stroke-width="1" />
+  <!-- Bottom Row: 6 Calibrated Accents + Canonical Domain -->
+  <line x1="96" y1="468" x2="1104" y2="468" stroke="#e8e8e3" stroke-width="1" />
   <g transform="translate(96, 496)">
     <rect x="0" y="0" width="32" height="32" rx="8" fill="#bc5215" />
     <rect x="44" y="0" width="32" height="32" rx="8" fill="#1a1a17" />
@@ -179,15 +229,15 @@ const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
 </svg>
 `;
 
-const SITE_WEBMANIFEST = {
+export const SITE_WEBMANIFEST = {
   name: "Tone UI",
   short_name: "Tone UI",
   description:
-    "简约不简单，克制不放肆 · Radix Sand 暖中性基底、Flexoki 强调色、无衬线排印与 Apple G² 连续圆角设计系统。",
+    "简约不简单，克制不放肆 · Radix Sand 暖中性基底、Pure Ink 与 OKLCH 强调色、无衬线排印与 Apple G² 连续圆角设计系统。",
   start_url: "/",
   display: "standalone",
-  background_color: "#fdfdfc",
-  theme_color: "#fdfdfc",
+  background_color: SAND_LIGHT_BG,
+  theme_color: SAND_LIGHT_BG,
   icons: [
     {
       src: "/icon-192.png",
@@ -291,4 +341,6 @@ function main() {
   }
 }
 
-main();
+if (isDirectExecution(import.meta.url)) {
+  main();
+}

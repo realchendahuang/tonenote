@@ -1,8 +1,20 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TONE_MOTION_SCHEMA } from "../../../tokens/src/schema/motion.ts";
 import {
   computeAspectRatioDelta,
   createToneIndicatorTracker,
+  TONE_DURATIONS,
+  TONE_EASE_DRAWER,
+  TONE_EASE_EXIT,
+  TONE_EASE_EXIT_SPATIAL,
+  TONE_EASE_OUT,
+  TONE_PAGE_TRAVEL,
+  TONE_PRESS,
+  TONE_SPRING_FLUID,
+  TONE_SPRING_GENTLE,
+  TONE_SPRING_SNAPPY,
+  TONE_SPRING_TACTILE,
   toneDrag,
   toneEnter,
   toneExit,
@@ -290,5 +302,89 @@ describe("@tonenote/core/motion-kit zero-dependency WAAPI primitives", () => {
     expect(list.style.getPropertyValue("--tone-indicator-opacity")).toBe("1");
     tracker.destroy();
     expect(list.getAttribute("data-tone-indicator")).toBeNull();
+  });
+
+  it("createToneIndicatorTracker accounts for clientLeft/clientTop/scrollLeft when offsetLeft is 0", () => {
+    const list = document.createElement("div");
+    const firstTab = document.createElement("button");
+    firstTab.setAttribute("data-state", "active");
+    list.appendChild(firstTab);
+    document.body.appendChild(list);
+
+    Object.defineProperty(list, "clientLeft", { configurable: true, value: 1 });
+    Object.defineProperty(list, "clientTop", { configurable: true, value: 2 });
+    Object.defineProperty(list, "scrollLeft", { configurable: true, value: 24 });
+    Object.defineProperty(list, "scrollTop", { configurable: true, value: 6 });
+    Object.defineProperty(firstTab, "offsetLeft", { configurable: true, value: 0 });
+    Object.defineProperty(firstTab, "offsetTop", { configurable: true, value: 0 });
+    list.getBoundingClientRect = () =>
+      ({
+        left: 100,
+        top: 50,
+        width: 300,
+        height: 40,
+        right: 400,
+        bottom: 90,
+        x: 100,
+        y: 50,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    firstTab.getBoundingClientRect = () =>
+      ({
+        left: 101,
+        top: 52,
+        width: 88.5,
+        height: 32,
+        right: 189.5,
+        bottom: 84,
+        x: 101,
+        y: 52,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    const tracker = createToneIndicatorTracker(list);
+    // left = 101 - 100 - 1 + 24 = 24, top = 52 - 50 - 2 + 6 = 6
+    expect(list.style.getPropertyValue("--tone-indicator-x")).toBe("24px");
+    expect(list.style.getPropertyValue("--tone-indicator-y")).toBe("6px");
+    expect(list.style.getPropertyValue("--tone-indicator-w")).toBe("88.5px");
+    expect(list.style.getPropertyValue("--tone-indicator-h")).toBe("32px");
+    tracker.destroy();
+  });
+
+  it("enforces 1:1 parity between core/web/motion.ts constants and TONE_MOTION_SCHEMA", () => {
+    expect(TONE_EASE_OUT).toEqual(TONE_MOTION_SCHEMA.easings.out);
+    expect(TONE_EASE_EXIT).toEqual(TONE_MOTION_SCHEMA.easings.exit);
+    expect(TONE_EASE_EXIT_SPATIAL).toEqual(TONE_MOTION_SCHEMA.easings.exitSpatial);
+    expect(TONE_EASE_DRAWER).toEqual(TONE_MOTION_SCHEMA.easings.drawer);
+    expect(TONE_PAGE_TRAVEL).toBe(TONE_MOTION_SCHEMA.pageTravelPx);
+    expect(TONE_PRESS).toEqual(TONE_MOTION_SCHEMA.pressScale);
+    expect(TONE_DURATIONS.instant).toBe(TONE_MOTION_SCHEMA.durationsMs.instant / 1000);
+    expect(TONE_DURATIONS.micro).toBe(TONE_MOTION_SCHEMA.durationsMs.micro / 1000);
+    expect(TONE_DURATIONS.control).toBe(TONE_MOTION_SCHEMA.durationsMs.control / 1000);
+    expect(TONE_DURATIONS.surface).toBe(TONE_MOTION_SCHEMA.durationsMs.surface / 1000);
+    expect(TONE_DURATIONS.sheet).toBe(TONE_MOTION_SCHEMA.durationsMs.sheet / 1000);
+    expect(TONE_DURATIONS.roll).toBe(TONE_MOTION_SCHEMA.durationsMs.roll / 1000);
+    expect(TONE_DURATIONS.pageExit).toBe(TONE_MOTION_SCHEMA.durationsMs.pageExit / 1000);
+    expect(TONE_DURATIONS.pageEnter).toBe(TONE_MOTION_SCHEMA.durationsMs.pageEnter / 1000);
+    expect({
+      stiffness: TONE_SPRING_SNAPPY.stiffness,
+      damping: TONE_SPRING_SNAPPY.damping,
+      mass: TONE_SPRING_SNAPPY.mass,
+    }).toEqual(TONE_MOTION_SCHEMA.springs.snappy);
+    expect({
+      stiffness: TONE_SPRING_TACTILE.stiffness,
+      damping: TONE_SPRING_TACTILE.damping,
+      mass: TONE_SPRING_TACTILE.mass,
+    }).toEqual(TONE_MOTION_SCHEMA.springs.tactile);
+    expect({
+      stiffness: TONE_SPRING_FLUID.stiffness,
+      damping: TONE_SPRING_FLUID.damping,
+      mass: TONE_SPRING_FLUID.mass,
+    }).toEqual(TONE_MOTION_SCHEMA.springs.fluid);
+    expect({
+      stiffness: TONE_SPRING_GENTLE.stiffness,
+      damping: TONE_SPRING_GENTLE.damping,
+      mass: TONE_SPRING_GENTLE.mass,
+    }).toEqual(TONE_MOTION_SCHEMA.springs.gentle);
   });
 });

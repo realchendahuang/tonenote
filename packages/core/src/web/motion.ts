@@ -219,10 +219,13 @@ export function createToneIndicatorTracker(
     }
     const cRect = container.getBoundingClientRect();
     const aRect = active.getBoundingClientRect();
-    const left = active.offsetLeft || Math.round((aRect.left - cRect.left) * 100) / 100;
-    const top = active.offsetTop || Math.round((aRect.top - cRect.top) * 100) / 100;
-    const width = active.offsetWidth || Math.round(aRect.width * 100) / 100;
-    const height = active.offsetHeight || Math.round(aRect.height * 100) / 100;
+    const left =
+      Math.round((aRect.left - cRect.left - container.clientLeft + container.scrollLeft) * 100) /
+      100;
+    const top =
+      Math.round((aRect.top - cRect.top - container.clientTop + container.scrollTop) * 100) / 100;
+    const width = aRect.width > 0 ? Math.round(aRect.width * 100) / 100 : active.offsetWidth;
+    const height = aRect.height > 0 ? Math.round(aRect.height * 100) / 100 : active.offsetHeight;
     container.style.setProperty("--tone-indicator-x", `${left}px`);
     container.style.setProperty("--tone-indicator-y", `${top}px`);
     container.style.setProperty("--tone-indicator-w", `${width}px`);

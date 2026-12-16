@@ -43,7 +43,12 @@ import {
 } from "@/components/language-switcher";
 import { column } from "@/components/site/frame";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
-import { getSiteMessages, hasFullPageLocalization, type SitePageBucket } from "@/lib/i18n";
+import {
+  getSiteMessages,
+  hasFullPageLocalization,
+  isChineseLocale,
+  type SitePageBucket,
+} from "@/lib/i18n";
 import {
   getLocalizedAboutRoute,
   getLocalizedAiRoute,
@@ -60,6 +65,7 @@ import {
   OPEN_FONT_STUDIO_EVENT,
   OPEN_THEME_STUDIO_EVENT,
 } from "@/lib/studio-events";
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import { preloadRouteSection, shouldSkipSpeculativePreload } from "@/routes/route-loaders";
 import {
   DEFAULT_TONE_THEME_CONFIG,
@@ -214,7 +220,9 @@ function HeaderDock({ section }: { section: SectionId }) {
   const reduced = motionMode !== "normal";
   const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
   const groupId = React.useId();
+  const navRef = React.useRef<HTMLElement | null>(null);
   const listRef = React.useRef<HTMLUListElement | null>(null);
+  const activeLinkRef = React.useRef<HTMLAnchorElement | null>(null);
   const prevSectionRef = React.useRef<SectionId>(section);
   const glideTimerRef = React.useRef<number | null>(null);
   const [hoveredId, setHoveredId] = React.useState<SectionId>(null);
@@ -240,6 +248,26 @@ function HeaderDock({ section }: { section: SectionId }) {
     };
   }, []);
 
+  React.useEffect(() => {
+    const nav = navRef.current;
+    const link = activeLinkRef.current;
+    if (!nav || !link || nav.scrollWidth <= nav.clientWidth + 1) return;
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const pad = 8;
+    if (linkRect.left < navRect.left + pad) {
+      nav.scrollTo({
+        left: nav.scrollLeft - (navRect.left + pad - linkRect.left),
+        behavior: reduced ? "auto" : "smooth",
+      });
+    } else if (linkRect.right > navRect.right - pad) {
+      nav.scrollTo({
+        left: nav.scrollLeft + (linkRect.right - (navRect.right - pad)),
+        behavior: reduced ? "auto" : "smooth",
+      });
+    }
+  }, [locale, reduced, section]);
+
   const updateGlint = React.useCallback(
     (clientX: number, clientY: number) => {
       if (reduced) return;
@@ -263,7 +291,11 @@ function HeaderDock({ section }: { section: SectionId }) {
 
   return (
     <LayoutGroup id={`header-dock-${groupId}`}>
-      <nav aria-label={messages.nav.primaryAria} className="flex h-full items-center">
+      <nav
+        ref={navRef}
+        aria-label={messages.nav.primaryAria}
+        className="tone-no-scrollbar flex h-full max-w-full min-w-0 items-center overflow-x-auto overscroll-x-contain lg:overflow-visible"
+      >
         <ul
           ref={listRef}
           data-tone-glass-host=""
@@ -275,15 +307,16 @@ function HeaderDock({ section }: { section: SectionId }) {
             setHoveredId(null);
             clearGlint();
           }}
-          className="relative isolate flex items-center gap-0.5 bg-transparent py-0.5 sm:gap-1"
+          className="relative isolate flex w-max shrink-0 items-center gap-0.5 bg-transparent px-0.5 py-0.5 sm:gap-1 lg:px-0"
         >
           {NAV_ITEMS.map((item) => {
             const active = section === item.id;
             const hovered = hoveredId === item.id && !active;
             const label = messages.nav[item.id];
             return (
-              <li key={item.id} className="flex items-center">
+              <li key={item.id} className="flex shrink-0 items-center">
                 <Link
+                  ref={active ? activeLinkRef : undefined}
                   to={item.to(locale)}
                   data-nav-section={item.id}
                   aria-current={active ? "page" : undefined}
@@ -337,13 +370,17 @@ function HeaderDock({ section }: { section: SectionId }) {
 
 function MobileMenu({
   onOpenCommand,
+  onOpenFontStudio,
   onOpenThemeStudio,
 }: {
   onOpenCommand: () => void;
+  onOpenFontStudio: () => void;
   onOpenThemeStudio: () => void;
 }) {
-  const { locale, mode, setMode } = useGallery();
+  const { locale, mode, setMode, themeConfig } = useGallery();
+  const isZh = isChineseLocale(locale);
   const messages = getSiteMessages(locale);
+  const activeFontPreset = resolveToneFontPreset(themeConfig.font);
   const motionMode = useToneMotionMode();
   const [open, setOpen] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -490,6 +527,32 @@ function MobileMenu({
                           aria-hidden="true"
                           className="size-2.5 rounded-full bg-[var(--tone-accent)] ring-1 ring-[var(--tone-border-strong)]"
                         />
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-font-studio-trigger=""
+                      onClick={() => {
+                        setOpen(false);
+                        onOpenFontStudio();
+                      }}
+                      className={actionRowCls}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <FontStudioIcon className="size-4 shrink-0 text-[var(--tone-ink-secondary)]" />
+                        <span className="truncate">{messages.header.fontTitlePrefix}</span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-2">
+                        <span className="text-[13px] font-normal text-[var(--tone-ink-muted)]">
+                          {isZh ? activeFontPreset.labelZh : activeFontPreset.labelEn}
+                        </span>
                         <ChevronRight
                           aria-hidden="true"
                           className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
@@ -651,7 +714,7 @@ function MobileMenu({
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, mode, toggleMode, themeConfig } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const messages = getSiteMessages(locale);
   const activeFontPreset = resolveToneFontPreset(themeConfig.font);
   const isFontCustomized = themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font;
@@ -690,7 +753,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Reset scroll synchronously before paint on real route switches (preserve scroll on EN <-> 中文 switches and hash jumps).
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (prevStrippedPathRef.current === strippedPath) return;
     prevStrippedPathRef.current = strippedPath;
     if (!hash && typeof window !== "undefined") {
@@ -812,7 +875,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
-        <div className={`${column} flex h-16 items-center gap-1.5 px-3 sm:gap-4 sm:px-6`}>
+        <div className={`${column} flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-6`}>
           {/* Left: Architectural Mark (+ Wordmark on md+) */}
           <div className="flex shrink-0 items-center">
             <Link
@@ -828,7 +891,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Center: Always-Visible Primary Navigation (Home · Components · System · Skill · AI · Showcase) */}
-          <div className="flex min-w-0 flex-1 items-center justify-center lg:absolute lg:inset-y-0 lg:left-1/2 lg:w-max lg:flex-none lg:-translate-x-1/2 lg:items-stretch">
+          <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden lg:absolute lg:inset-y-0 lg:left-1/2 lg:w-max lg:flex-none lg:-translate-x-1/2 lg:items-stretch lg:overflow-visible">
             <HeaderDock section={section} />
           </div>
 
@@ -916,6 +979,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <MobileMenu
               onOpenCommand={handleOpenCommand}
+              onOpenFontStudio={handleOpenFontStudio}
               onOpenThemeStudio={handleOpenThemeStudio}
             />
           </div>

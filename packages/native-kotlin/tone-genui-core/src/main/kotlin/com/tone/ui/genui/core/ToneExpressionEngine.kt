@@ -522,47 +522,47 @@ public fun resolveDynamicValue(
         )
     }
 
-    if (isStateRef(value)) {
-        val ptr = (value as JsonObject)["\$state"]!!.asStringOrNull()!!
-        return getByPointer(state, ptr) ?: JsonNull
-    }
-    if (isBindStateRef(value)) {
-        val ptr = (value as JsonObject)["\$bindState"]!!.asStringOrNull()!!
-        return getByPointer(state, ptr) ?: JsonNull
-    }
-    if (isEventRef(value)) {
-        val ptr = (value as JsonObject)["\$event"]!!.asStringOrNull()!!
-        return eventPayload?.let { getByPointer(it, ptr) } ?: JsonNull
-    }
-    if (isTemplateRef(value)) {
-        val tpl = (value as JsonObject)["\$template"]!!.asStringOrNull()!!
-        return JsonPrimitive(interpolateTemplate(tpl, state, repeatScope))
-    }
-    if (isItemRef(value)) {
-        val path = (value as JsonObject)["\$item"]!!.asStringOrNull()!!
-        return if (repeatScope != null) resolveItemPath(repeatScope.item, path) else JsonNull
-    }
-    if (isIndexRef(value)) {
-        return if (repeatScope != null) JsonPrimitive(repeatScope.index) else JsonNull
-    }
-    if (isCondExpr(value)) {
-        val obj = value as JsonObject
-        val cond = obj["\$cond"]
-        val branch = if (evaluateVisibility(cond, state, repeatScope, functions, depth + 1)) {
-            obj["\$then"] ?: JsonNull
-        } else {
-            obj["\$else"] ?: JsonNull
+    if (value is JsonObject) {
+        if (isStateRef(value)) {
+            val ptr = value["\$state"].asStringOrNull() ?: return JsonNull
+            return getByPointer(state, ptr) ?: JsonNull
         }
-        return resolveDynamicValue(branch, state, eventPayload, repeatScope, functions, depth + 1)
-    }
-    if (isFnExpr(value)) {
-        val obj = value as JsonObject
-        val fnName = obj["\$fn"]!!.asStringOrNull()!!
-        val rawArgs = (obj["args"] as? JsonArray) ?: JsonArray(emptyList())
-        val resolvedArgs = rawArgs.map { arg ->
-            resolveDynamicValue(arg, state, eventPayload, repeatScope, functions, depth + 1)
+        if (isBindStateRef(value)) {
+            val ptr = value["\$bindState"].asStringOrNull() ?: return JsonNull
+            return getByPointer(state, ptr) ?: JsonNull
         }
-        return functions.invoke(fnName, resolvedArgs)
+        if (isEventRef(value)) {
+            val ptr = value["\$event"].asStringOrNull() ?: return JsonNull
+            return eventPayload?.let { getByPointer(it, ptr) } ?: JsonNull
+        }
+        if (isTemplateRef(value)) {
+            val tpl = value["\$template"].asStringOrNull() ?: return JsonPrimitive("")
+            return JsonPrimitive(interpolateTemplate(tpl, state, repeatScope))
+        }
+        if (isItemRef(value)) {
+            val path = value["\$item"].asStringOrNull() ?: return JsonNull
+            return if (repeatScope != null) resolveItemPath(repeatScope.item, path) else JsonNull
+        }
+        if (isIndexRef(value)) {
+            return if (repeatScope != null) JsonPrimitive(repeatScope.index) else JsonNull
+        }
+        if (isCondExpr(value)) {
+            val cond = value["\$cond"]
+            val branch = if (evaluateVisibility(cond, state, repeatScope, functions, depth + 1)) {
+                value["\$then"] ?: JsonNull
+            } else {
+                value["\$else"] ?: JsonNull
+            }
+            return resolveDynamicValue(branch, state, eventPayload, repeatScope, functions, depth + 1)
+        }
+        if (isFnExpr(value)) {
+            val fnName = value["\$fn"].asStringOrNull() ?: return JsonNull
+            val rawArgs = (value["args"] as? JsonArray) ?: JsonArray(emptyList())
+            val resolvedArgs = rawArgs.map { arg ->
+                resolveDynamicValue(arg, state, eventPayload, repeatScope, functions, depth + 1)
+            }
+            return functions.invoke(fnName, resolvedArgs)
+        }
     }
 
     return when (value) {
@@ -584,9 +584,10 @@ public fun resolveDynamicValue(
 }
 
 /**
- * Freezes `$item` and `$index` references inside an element's props or action params
- * for a specific `$repeat` iteration (closure capture). Preserves `$state`, `$bindState`,
- * `$event`, `$fn` so live reactivity stays intact while item identity is permanently bound.
+ * Freezes `$item` and `$index` references (including `${$item}`, `${$item/...}`, and `${$index}`
+ * inside `$template` strings) for a specific `$repeat` iteration (closure capture). Preserves
+ * `$state`, `$bindState`, `$event`, `$fn`, and `${/state/...}` template placeholders so live
+ * reactivity stays intact while item identity is permanently bound.
  */
 public fun freezeRepeatClosure(
     value: JsonElement,
@@ -594,12 +595,36 @@ public fun freezeRepeatClosure(
     depth: Int = 0,
 ): JsonElement {
     if (depth > MAX_SPEC_DEPTH) return value
-    if (isItemRef(value)) {
-        val path = (value as JsonObject)["\$item"]!!.asStringOrNull()!!
-        return resolveItemPath(scope.item, path)
-    }
-    if (isIndexRef(value)) {
-        return JsonPrimitive(scope.index)
+    if (value is JsonObject) {
+        if (isItemRef(value)) {
+            val path = value["\$item"].asStringOrNull() ?: return JsonNull
+            return resolveItemPath(scope.item, path)
+        }
+        if (isIndexRef(value)) {
+            return JsonPrimitive(scope.index)
+        }
+        if (isTemplateRef(value)) {
+            val tpl = value["\$template"].asStringOrNull() ?: return value
+            var hasRemainingPlaceholder = false
+            val frozenTpl = TEMPLATE_INTERPOLATION_REGEX.replace(tpl) { match ->
+                val expr = match.groupValues[1].trim()
+                when {
+                    expr == "\$index" -> scope.index.toString()
+                    expr == "\$item" -> scope.item.toDisplayString()
+                    expr.startsWith("\$item/") ->
+                        resolveItemPath(scope.item, expr.removePrefix("\$item")).toDisplayString()
+                    else -> {
+                        hasRemainingPlaceholder = true
+                        match.value
+                    }
+                }
+            }
+            return if (hasRemainingPlaceholder) {
+                JsonObject(mapOf("\$template" to JsonPrimitive(frozenTpl)))
+            } else {
+                JsonPrimitive(frozenTpl)
+            }
+        }
     }
     return when (value) {
         is JsonArray -> JsonArray(value.map { freezeRepeatClosure(it, scope, depth + 1) })

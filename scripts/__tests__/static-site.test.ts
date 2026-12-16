@@ -315,6 +315,8 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(redirects).toContain("/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301");
     expect(redirects).toContain("/brands/* /en/system 301");
     expect(redirects).toContain("/components/* /en/components/:splat 301");
+    expect(redirects).toContain("/docs /en/components 301");
+    expect(redirects).toContain("/docs/* /en/components/:splat 301");
     expect(redirects).toContain("/showcase /en/showcase 301");
     expect(redirects).toContain("/skill /en/skill 301");
     expect(redirects).toContain("/comparisons /en/comparisons 301");

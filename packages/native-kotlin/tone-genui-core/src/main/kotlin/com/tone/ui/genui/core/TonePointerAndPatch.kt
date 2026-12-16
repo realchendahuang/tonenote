@@ -19,8 +19,23 @@ public fun unescapePointerSegment(segment: String): String =
     segment.replace("~1", "/").replace("~0", "~")
 
 /**
+ * Parses an RFC 6901 array index segment strictly (`"0"` or `[1-9][0-9]*`, `<= MAX_ARRAY_INDEX`).
+ */
+private fun parseStrictArrayIndex(segment: String): Int {
+    if (segment.isEmpty()) return -1
+    if (segment.length > 1 && segment[0] == '0') return -1
+    for (ch in segment) {
+        if (ch !in '0'..'9') return -1
+    }
+    val idx = segment.toIntOrNull() ?: return -1
+    if (idx < 0 || idx > MAX_ARRAY_INDEX) return -1
+    return idx
+}
+
+/**
  * Parses an RFC 6901 JSON Pointer into unescaped path segments.
- * Rejects prototype-pollution segments (`__proto__`, `constructor`, `prototype`).
+ * Rejects prototype-pollution segments (`__proto__`, `constructor`, `prototype`)
+ * and excessive nesting depth (`> MAX_SPEC_DEPTH`).
  */
 public fun parseJsonPointer(pointer: String): List<String> {
     if (pointer.isEmpty()) return emptyList()
@@ -28,6 +43,9 @@ public fun parseJsonPointer(pointer: String): List<String> {
         throw IllegalArgumentException("Invalid JSON Pointer \"$pointer\": must start with \"/\".")
     }
     val segments = pointer.substring(1).split("/").map(::unescapePointerSegment)
+    if (segments.size > MAX_SPEC_DEPTH) {
+        throw IllegalArgumentException("JSON Pointer \"$pointer\" exceeds maximum depth limit ($MAX_SPEC_DEPTH).")
+    }
     for (segment in segments) {
         if (isForbiddenObjectKey(segment)) {
             throw SecurityException("Forbidden JSON Pointer segment \"$segment\" in \"$pointer\".")
@@ -68,7 +86,7 @@ public fun getByPointer(root: JsonElement?, pointer: String): JsonElement? {
     for (segment in segments) {
         current = when (current) {
             is JsonArray -> {
-                val idx = segment.toIntOrNull() ?: return null
+                val idx = parseStrictArrayIndex(segment)
                 if (idx < 0 || idx >= current.size) return null
                 current[idx]
             }
@@ -96,16 +114,21 @@ private fun setAtSegments(
             if (index != segments.lastIndex) {
                 throw IllegalArgumentException("Array append token \"-\" is only valid as the final path segment.")
             }
+            if (nextList.size >= MAX_ARRAY_INDEX) {
+                throw IllegalArgumentException("Array length exceeds maximum limit ($MAX_ARRAY_INDEX).")
+            }
             nextList.add(value)
             return JsonArray(nextList)
         }
-        val idx = segment.toIntOrNull()
-            ?: throw IllegalArgumentException("Invalid array index \"$segment\".")
-        if (idx < 0) throw IllegalArgumentException("Negative array index \"$segment\".")
-        while (nextList.size <= idx) {
-            nextList.add(JsonNull)
+        val idx = parseStrictArrayIndex(segment)
+        if (idx < 0 || idx > nextList.size || idx >= MAX_ARRAY_INDEX) {
+            throw IllegalArgumentException("Invalid or out-of-bounds array index \"$segment\".")
         }
-        nextList[idx] = setAtSegments(nextList[idx], segments, index + 1, value)
+        if (idx == nextList.size) {
+            nextList.add(setAtSegments(null, segments, index + 1, value))
+        } else {
+            nextList[idx] = setAtSegments(nextList[idx], segments, index + 1, value)
+        }
         return JsonArray(nextList)
     }
 
@@ -139,15 +162,20 @@ private fun addAtSegments(
             if (!isLast) {
                 throw IllegalArgumentException("Array append token \"-\" must be the final segment.")
             }
+            if (nextList.size >= MAX_ARRAY_INDEX) {
+                throw IllegalArgumentException("Array length exceeds maximum limit ($MAX_ARRAY_INDEX).")
+            }
             nextList.add(value)
             return JsonArray(nextList)
         }
-        val idx = segment.toIntOrNull()
-            ?: throw IllegalArgumentException("Invalid array index \"$segment\" for add.")
-        if (idx < 0 || idx > nextList.size) {
+        val idx = parseStrictArrayIndex(segment)
+        if (idx < 0 || idx > nextList.size || idx >= MAX_ARRAY_INDEX) {
             throw IllegalArgumentException("Array index \"$segment\" out of bounds for add.")
         }
         if (isLast) {
+            if (nextList.size >= MAX_ARRAY_INDEX) {
+                throw IllegalArgumentException("Array length exceeds maximum limit ($MAX_ARRAY_INDEX).")
+            }
             nextList.add(idx, value)
             return JsonArray(nextList)
         }
@@ -178,8 +206,7 @@ private fun replaceAtSegments(
 
     return when (current) {
         is JsonArray -> {
-            val idx = segment.toIntOrNull()
-                ?: throw IllegalArgumentException("Invalid array index \"$segment\" for replace.")
+            val idx = parseStrictArrayIndex(segment)
             if (idx < 0 || idx >= current.size) {
                 throw IllegalArgumentException("Array index \"$segment\" out of bounds for replace.")
             }
@@ -209,8 +236,7 @@ private fun removeAtSegments(
 
     return when (current) {
         is JsonArray -> {
-            val idx = segment.toIntOrNull()
-                ?: throw IllegalArgumentException("Invalid array index \"$segment\" for remove.")
+            val idx = parseStrictArrayIndex(segment)
             if (idx < 0 || idx >= current.size) {
                 throw IllegalArgumentException("Array index \"$segment\" out of bounds for remove.")
             }

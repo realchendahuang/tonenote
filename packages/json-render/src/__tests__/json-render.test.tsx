@@ -5,6 +5,10 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { ToneSparkline } from "../../../../registry/systems/brands/tone/modules/charts.tsx";
+import { ToneNumberKeyboard } from "../../../../registry/systems/brands/tone/modules/ui/number-keyboard.tsx";
+import { resolveToneNavDirection as resolveRegistryNavDirection } from "../../../../registry/systems/brands/tone/modules/ui/page-transition.tsx";
+import { subscribeToneVisualViewport as subscribeRegistryVisualViewport } from "../../../../registry/systems/brands/tone/modules/visual-viewport.ts";
 import { toneCoreCatalog } from "../catalog.ts";
 import {
   applySpecPatch,
@@ -2349,6 +2353,201 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
       if (!partialRes.ok) {
         expect(partialRes.code).toBe("INVALID_PROPS");
         expect(partialRes.issues.some((i) => i.includes("items[0].label"))).toBe(true);
+      }
+    });
+
+    it("forwards Sparkline responsive prop through catalog/registry and fixes ToneSparkline edge cases", () => {
+      const sparkSpec: ToneSpec = {
+        root: "spark",
+        elements: {
+          spark: {
+            type: "Sparkline",
+            props: {
+              data: [10, 22, 18, 35, 29],
+              responsive: true,
+              interactive: true,
+              labels: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+              ariaLabel: "Weekly throughput",
+            },
+          },
+        },
+      };
+      expect(toneCatalog.validateSpec(sparkSpec).ok).toBe(true);
+
+      act(() => {
+        root.render(<ToneSpecRenderer spec={sparkSpec} registry={toneRegistry} />);
+      });
+      const specHost = container.querySelector<HTMLElement>('[data-spec-key="spark"]');
+      expect(specHost?.className).toContain("w-full");
+
+      // ToneSparkline must NOT treat max-w-full / min-w-full as w-full responsive
+      act(() => {
+        root.render(
+          <ToneSparkline
+            data={[10, 20, 30, 40]}
+            width={96}
+            className="max-w-full min-w-full"
+            ariaLabel="Fixed sparkline"
+          />
+        );
+      });
+      const fixedSvg = container.querySelector<SVGSVGElement>('svg[aria-label="Fixed sparkline"]');
+      expect(fixedSvg).not.toBeNull();
+      expect(fixedSvg?.getAttribute("width")).toBe("96");
+      expect(container.querySelector("span.w-full")).toBeNull();
+
+      // Interactive ToneSparkline: Home/End keys, IME guard, and clamped tooltip inside narrow container
+      act(() => {
+        root.render(
+          <ToneSparkline
+            data={[12, 48, 25, 91]}
+            labels={["Jan 2026", "Feb 2026", "Mar 2026", "Apr 2026"]}
+            width={84}
+            interactive
+            animate={false}
+            ariaLabel="Interactive spark"
+          />
+        );
+      });
+      const interactiveSvg = container.querySelector<SVGSVGElement>(
+        'svg[aria-label="Interactive spark"]'
+      )!;
+      act(() => {
+        interactiveSvg.focus();
+        interactiveSvg.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+      });
+      expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe("Jan 2026: 12");
+
+      // IME composition must be ignored
+      const imeEvent = new KeyboardEvent("keydown", { key: "End", bubbles: true });
+      Object.defineProperty(imeEvent, "isComposing", { value: true });
+      act(() => {
+        interactiveSvg.dispatchEvent(imeEvent);
+      });
+      expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe("Jan 2026: 12");
+
+      // Non-IME End jumps to last point and tooltip left is clamped >= 0 inside container width
+      act(() => {
+        interactiveSvg.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+      });
+      expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe("Apr 2026: 91");
+      const tip = container.querySelector<HTMLElement>(".tone-glass-floating");
+      expect(tip).not.toBeNull();
+      expect(Number.parseFloat(tip?.style.left || "0")).toBeGreaterThanOrEqual(0);
+      expect(Number.parseFloat(tip?.style.maxWidth || "0")).toBeLessThanOrEqual(84);
+    });
+
+    it("ToneNumberKeyboard avoids stale closure during long-press delete and supports Enter/Space", () => {
+      vi.useFakeTimers();
+      try {
+        function PinHarness() {
+          const [pin, setPin] = React.useState("12345");
+          // Intentionally non-functional closure capturing `pin` from current render
+          const handleDelete = () => setPin(pin.slice(0, -1));
+          return (
+            <div>
+              <output data-testid="pin">{pin}</output>
+              <ToneNumberKeyboard
+                inline
+                open
+                mode="sidebar"
+                locale="en"
+                onInput={(k) => setPin(pin + k)}
+                onDelete={handleDelete}
+              />
+            </div>
+          );
+        }
+
+        act(() => {
+          root.render(<PinHarness />);
+        });
+        const deleteBtn = container.querySelector<HTMLButtonElement>(
+          'button[aria-label="Delete"]'
+        )!;
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("12345");
+
+        // Long-press pointerDown deletes initial digit, then interval ticks delete 2 more using fresh closure
+        act(() => {
+          deleteBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+        });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("1234");
+        act(() => {
+          vi.advanceTimersByTime(420 + 75);
+        });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("123");
+        act(() => {
+          vi.advanceTimersByTime(75);
+        });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("12");
+        act(() => {
+          deleteBtn.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+        });
+
+        // Keyboard Enter and Space trigger delete cleanly
+        act(() => {
+          deleteBtn.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+          );
+        });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("1");
+        act(() => {
+          deleteBtn.dispatchEvent(
+            new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true })
+          );
+        });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps registry page-transition and visual-viewport modules in parity with core/web", () => {
+      // Query/hash stripping and case-insensitive locale stripping
+      expect(
+        resolveRegistryNavDirection("/ZH/components?next=a/b/c", "/zh/components#overview")
+      ).toBe("sibling");
+      expect(
+        resolveRegistryNavDirection("/EN/components?tab=1", "/en/components/button?view=code")
+      ).toBe("forward");
+
+      // Idempotent unsubscribe in visual-viewport protects global ref count
+      const listeners = new Map<string, Set<EventListener>>();
+      const mockVV = {
+        height: 500,
+        offsetTop: 0,
+        addEventListener: (type: string, fn: EventListener) => {
+          if (!listeners.has(type)) listeners.set(type, new Set());
+          listeners.get(type)!.add(fn);
+        },
+        removeEventListener: (type: string, fn: EventListener) => {
+          listeners.get(type)?.delete(fn);
+        },
+      };
+      const origVV = Object.getOwnPropertyDescriptor(window, "visualViewport");
+      const origInnerHeight = Object.getOwnPropertyDescriptor(window, "innerHeight");
+      Object.defineProperty(window, "visualViewport", { configurable: true, value: mockVV });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 844 });
+      try {
+        const unsubA = subscribeRegistryVisualViewport(() => {});
+        const unsubB = subscribeRegistryVisualViewport(() => {});
+        expect(document.documentElement.style.getPropertyValue("--tone-keyboard-inset")).toBe(
+          "344px"
+        );
+        // Calling unsubA twice must NOT decrement unsubB's ref count
+        unsubA();
+        unsubA();
+        expect(document.documentElement.style.getPropertyValue("--tone-keyboard-inset")).toBe(
+          "344px"
+        );
+        unsubB();
+        expect(document.documentElement.style.getPropertyValue("--tone-keyboard-inset")).toBe(
+          "0px"
+        );
+      } finally {
+        if (origVV) Object.defineProperty(window, "visualViewport", origVV);
+        else delete (window as { visualViewport?: unknown }).visualViewport;
+        if (origInnerHeight) Object.defineProperty(window, "innerHeight", origInnerHeight);
       }
     });
   });

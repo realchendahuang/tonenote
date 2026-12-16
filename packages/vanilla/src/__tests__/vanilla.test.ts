@@ -1,13 +1,18 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { TONE_UI_VERSION } from "@tonenote/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   autoInitToneDom,
+  createToneVanillaCatalog,
   initToneDom,
   ToneMotion,
   ToneTheme,
   toneToast,
   ToneUI,
 } from "../index.ts";
+import { TONE_INSPECTOR_VERSION } from "../inspector.ts";
 
 describe("@tone-ui/vanilla progressive enhancement runtime", () => {
   afterEach(() => {
@@ -337,5 +342,95 @@ describe("@tone-ui/vanilla progressive enhancement runtime", () => {
     expect(sw.getAttribute("aria-checked")).toBe("false");
 
     auto.destroy();
+  });
+
+  it("traps Tab focus inside non-native dialogs, resolves cross-root targets, clears toast timers, and shares scroll lock", () => {
+    // 1. Version & Sand Light / button.css alignment
+    expect(ToneUI.version).toBe(TONE_UI_VERSION);
+    expect(createToneVanillaCatalog().version).toBe(TONE_UI_VERSION);
+    expect(TONE_INSPECTOR_VERSION).toBe(TONE_UI_VERSION);
+
+    const inspectorSrc = readFileSync(resolve(import.meta.dirname, "../inspector.ts"), "utf-8");
+    expect(inspectorSrc).toContain("--ti-bg-subtle: #f7f7f5;");
+    expect(inspectorSrc).toContain("--ti-border: #e8e8e3;");
+
+    const buttonCss = readFileSync(
+      resolve(import.meta.dirname, "../../../css/src/components/button.css"),
+      "utf-8"
+    );
+    expect(buttonCss).toMatch(
+      /\.tone-btn\[data-size\^="icon"\]:active:not\(:disabled\):not\(\[data-disabled="true"\]\):not\(\s*\[data-loading="true"\]\s*\)/
+    );
+
+    // 2. Non-native dialog Tab focus cycle + cross-container ownerDocument.getElementById fallback
+    const dialogHost = document.createElement("div");
+    dialogHost.id = "body-modal";
+    dialogHost.hidden = true;
+    dialogHost.innerHTML = `
+      <button id="m-first">First</button>
+      <div hidden><button id="m-hidden">Hidden</button></div>
+      <button id="m-last" data-tone-dialog-close>Close</button>
+    `;
+    document.body.appendChild(dialogHost);
+
+    const swapFragment = document.createElement("section");
+    swapFragment.innerHTML = `<button id="open-body-modal" data-tone-dialog-open="body-modal">Open</button>`;
+    document.body.appendChild(swapFragment);
+
+    // Initialize only the swapped fragment; trigger must still resolve #body-modal on document.body
+    document.body.style.overflow = "scroll";
+    const handle = initToneDom(swapFragment);
+    const openBtn = swapFragment.querySelector<HTMLButtonElement>("#open-body-modal")!;
+    openBtn.click();
+
+    expect(dialogHost.hidden).toBe(false);
+    expect(dialogHost.getAttribute("data-state")).toBe("open");
+    expect(document.body.style.overflow).toBe("hidden");
+    const sharedKey = Symbol.for("tone.overlay.scrollLock");
+    const lockState = (
+      document as unknown as Record<symbol, { count: number; prevOverflow: string }>
+    )[sharedKey];
+    expect(lockState?.count).toBe(1);
+
+    // Simulate another overlay (e.g. Vue) holding the same shared scroll lock
+    lockState!.count += 1;
+
+    const first = dialogHost.querySelector<HTMLButtonElement>("#m-first")!;
+    const last = dialogHost.querySelector<HTMLButtonElement>("#m-last")!;
+    expect(document.activeElement).toBe(first);
+
+    // Shift+Tab on first wraps to last (skipping hidden button)
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true })
+    );
+    expect(document.activeElement).toBe(last);
+
+    // Tab on last wraps back to first
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true })
+    );
+    expect(document.activeElement).toBe(first);
+
+    // Closing dialog decrements shared lock count from 2 -> 1 without unlocking early
+    last.click();
+    expect(lockState?.count).toBe(1);
+    expect(document.body.style.overflow).toBe("hidden");
+    handle.destroy();
+    // Release simulated peer lock
+    lockState!.count = 0;
+    document.body.style.overflow = "scroll";
+    delete (document as unknown as Record<symbol, unknown>)[sharedKey];
+
+    // 3. toneToast clears pending timer when closed early
+    vi.useFakeTimers();
+    try {
+      const clearSpy = vi.spyOn(window, "clearTimeout");
+      const dismiss = toneToast("Saved", { duration: 4000 });
+      dismiss();
+      expect(clearSpy).toHaveBeenCalled();
+      clearSpy.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

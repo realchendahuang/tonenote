@@ -21,6 +21,7 @@ import {
   getLocalizedSystemRoute,
   normalizePathname,
 } from "@/lib/locale-url";
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
@@ -269,7 +270,7 @@ export function DocsToc({
     return () => io.disconnect();
   }, [items]);
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const anchor = listRef.current?.querySelector<HTMLElement>(`[data-toc="${active}"]`);
     setMark(anchor ? { y: anchor.offsetTop, h: anchor.offsetHeight } : null);
   }, [active, items]);

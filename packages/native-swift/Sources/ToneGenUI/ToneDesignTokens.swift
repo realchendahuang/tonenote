@@ -6,7 +6,7 @@ import AppKit
 #endif
 
 // ============================================================================
-// Tone UI (TN-BRAND-111 v1.2.0) — SwiftUI Native Design Tokens & Overlay Glass
+// Tone UI (TN-BRAND-111 v1.2.1) — SwiftUI Native Design Tokens & Overlay Glass
 // Aligned 1:1 with `packages/core/src/export-native/swiftui.ts` & `ToneTokens.swift`
 // Warm-Neutral Radix Sand Light & Dark Adaptive sRGB Palette + Concentric Radii
 // ============================================================================
@@ -33,20 +33,20 @@ public enum ToneDesignTokens {
 
     public enum Colors {
         // ── Architectural Neutral Surfaces (Radix Sand Light & Dark) ───────
-        /// Light: #f7f7f5 · Dark: #111110
-        public static let bg: Color = adaptive(light: (0.9686, 0.9686, 0.9608, 1), dark: (0.0667, 0.0667, 0.0627, 1))
-        /// Light: #eeeeea · Dark: #222220
-        public static let stage: Color = adaptive(light: (0.9333, 0.9333, 0.9176, 1), dark: (0.1333, 0.1333, 0.1255, 1))
+        /// Light: #fafaf9 · Dark: #111110
+        public static let bg: Color = adaptive(light: (0.9804, 0.9804, 0.9765, 1), dark: (0.0667, 0.0667, 0.0627, 1))
+        /// Light: #f3f3f0 · Dark: #222220
+        public static let stage: Color = adaptive(light: (0.9529, 0.9529, 0.9412, 1), dark: (0.1333, 0.1333, 0.1255, 1))
         /// Light: #ffffff · Dark: #191918
         public static let surface: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0980, 0.0980, 0.0941, 1))
         /// Light: #ffffff · Dark: #191918
         public static let card: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0980, 0.0980, 0.0941, 1))
-        /// Light: #f2f2ef · Dark: #141413
-        public static let subtle: Color = adaptive(light: (0.9490, 0.9490, 0.9373, 1), dark: (0.0784, 0.0784, 0.0745, 1))
+        /// Light: #f7f7f5 · Dark: #141413
+        public static let subtle: Color = adaptive(light: (0.9686, 0.9686, 0.9608, 1), dark: (0.0784, 0.0784, 0.0745, 1))
         /// Light: #ffffff · Dark: #141413
         public static let input: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 1), dark: (0.0784, 0.0784, 0.0745, 1))
-        /// Light: #eeeeea · Dark: #131312
-        public static let recessed: Color = adaptive(light: (0.9333, 0.9333, 0.9176, 1), dark: (0.0745, 0.0745, 0.0706, 1))
+        /// Light: #f3f3f0 · Dark: #131312
+        public static let recessed: Color = adaptive(light: (0.9529, 0.9529, 0.9412, 1), dark: (0.0745, 0.0745, 0.0706, 1))
         /// Light: rgba(26, 26, 23, 0.05) · Dark: rgba(240, 240, 236, 0.08)
         public static let muted: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.05), dark: (0.9412, 0.9412, 0.9255, 0.08))
         /// Light: #ffffff · Dark: #222220
@@ -91,8 +91,8 @@ public enum ToneDesignTokens {
         public static let accentSoft: Color = adaptive(light: (0.9333, 0.9333, 0.9176, 1), dark: (0.9333, 0.9333, 0.9255, 0.10))
 
         // ── Borders & Focus Rings ──────────────────────────────────────────
-        /// Light: #e6e6e1 · Dark: #252522
-        public static let border: Color = adaptive(light: (0.9020, 0.9020, 0.8824, 1), dark: (0.1451, 0.1451, 0.1333, 1))
+        /// Light: #e8e8e3 · Dark: #252522
+        public static let border: Color = adaptive(light: (0.9098, 0.9098, 0.8902, 1), dark: (0.1451, 0.1451, 0.1333, 1))
         /// Light: rgba(26, 26, 23, 0.055) · Dark: rgba(240, 240, 236, 0.06)
         public static let borderSubtle: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.055), dark: (0.9412, 0.9412, 0.9255, 0.06))
         /// Light: #8a8881 · Dark: #6e6c65 (WCAG 1.4.11 >= 3.0:1 across all 6 grounds)
@@ -157,7 +157,7 @@ public enum ToneDesignTokens {
         }
 
         // ── 3-Primitive Overlay Glass Tokens ───────────────────────────────
-        public static let glassBarBg: Color = adaptive(light: (0.9686, 0.9686, 0.9608, 0.86), dark: (0.0667, 0.0667, 0.0627, 0.82))
+        public static let glassBarBg: Color = adaptive(light: (0.9804, 0.9804, 0.9765, 0.86), dark: (0.0667, 0.0667, 0.0627, 0.82))
         public static let glassBarBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.068), dark: (0.9412, 0.9412, 0.9255, 0.075))
         public static let glassFloatingBg: Color = adaptive(light: (1.0000, 1.0000, 1.0000, 0.88), dark: (0.1098, 0.1098, 0.1020, 0.90))
         public static let glassFloatingBorder: Color = adaptive(light: (0.1020, 0.1020, 0.0902, 0.08), dark: (0.9412, 0.9412, 0.9255, 0.14))

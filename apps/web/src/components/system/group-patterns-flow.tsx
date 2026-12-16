@@ -50,13 +50,14 @@ import {
   SystemStageFrame,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* ==========================================================================
  * 29 · Settings & Preferences (设置与偏好)
  * ========================================================================== */
 
 function SettingsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   // Immediate-save preference toggles
   const [desktopNotify, setDesktopNotify] = React.useState(true);
@@ -388,7 +389,7 @@ function SettingsTopic({ locale }: { locale: Locale }) {
 const WORKSPACE_TARGET_NAME = "tonenote-prod";
 
 function UndoDestructiveTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   // Tier 1: Reversible Archive -> Instant + Undo bar (no modal!)
   const [archived, setArchived] = React.useState(false);
@@ -702,7 +703,7 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
 type OnboardingStage = "empty" | "first-item" | "populated";
 
 function OnboardingTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [stage, setStage] = React.useState<OnboardingStage>("empty");
   const [tipDismissed, setTipDismissed] = React.useState(false);
 
@@ -981,7 +982,7 @@ const INITIAL_MEMBERS: readonly CollaboratorMember[] = [
 ];
 
 function CollaborationTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [members, setMembers] = React.useState<CollaboratorMember[]>(() => [...INITIAL_MEMBERS]);
   const [linkAccess, setLinkAccess] = React.useState<"viewer" | "editor">("viewer");
   const [shareOpen, setShareOpen] = React.useState(false);
@@ -1375,7 +1376,7 @@ const DIFF_LINES = [
 ] as const;
 
 function GenerativeAiTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [phase, setPhase] = React.useState<AiStreamPhase>("approval");
   const [streamLen, setStreamLen] = React.useState(999);
   const [approvalStatus, setApprovalStatus] = React.useState<"pending" | "approved" | "rejected">(

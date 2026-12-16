@@ -522,4 +522,88 @@ class ToneGenUICoreTest {
         assertEquals(0, settled.errorCount)
         assertEquals(1, settled.componentCounts["Card"])
     }
+
+    // ── 9. Security Baseline Alignment, Field Validation & Template Closure ──
+
+    @Test
+    fun jsonPointerEnforcesDepthLimitStrictIndicesAndPreventsSparseOom() {
+        assertEquals(10_000, MAX_ARRAY_INDEX)
+        assertEquals("1.2.1", ToneCatalog.Standard.version)
+
+        val tooDeep = "/" + List(MAX_SPEC_DEPTH + 1) { "a" }.joinToString("/")
+        assertFailsWith<IllegalArgumentException> { parseJsonPointer(tooDeep) }
+
+        val state = jsonObj("items" to jsonArr(JsonPrimitive("a"), JsonPrimitive("b")))
+
+        // Sparse huge index & out-of-bounds index must throw instead of allocating
+        assertFailsWith<IllegalArgumentException> { setByPointer(state, "/items/999999999", JsonPrimitive("oom")) }
+        assertFailsWith<IllegalArgumentException> { setByPointer(state, "/items/5", JsonPrimitive("sparse")) }
+        assertFailsWith<IllegalArgumentException> { setByPointer(state, "/items/", JsonPrimitive("empty")) }
+        assertFailsWith<IllegalArgumentException> { setByPointer(state, "/items/01", JsonPrimitive("leadingZero")) }
+
+        // Strict index parsing on getByPointer
+        assertNull(getByPointer(state, "/items/"))
+        assertNull(getByPointer(state, "/items/01"))
+        assertNull(getByPointer(state, "/items/+1"))
+
+        // Contiguous next index and append token succeed
+        val appended = setByPointer(state, "/items/2", JsonPrimitive("c"))
+        assertEquals("c", getByPointer(appended, "/items/2").asStringOrNull())
+    }
+
+    @Test
+    fun securityBlocksProtocolRelativeBackslashAndCaseInsensitiveInlineEvents() {
+        assertFalse(isSafeCatalogUrl("/\\evil.com"))
+        assertFalse(isSafeCatalogUrl("/\t\\evil.com"))
+        assertNotNull(findForbiddenPropViolation(jsonObj("href" to JsonPrimitive("/\\evil.com"))))
+
+        assertNotNull(findForbiddenPropViolation(jsonObj("onclick" to JsonPrimitive("alert(1)"))))
+        assertNotNull(findForbiddenPropViolation(jsonObj("onerror" to JsonPrimitive("alert(1)"))))
+        assertNotNull(findForbiddenPropViolation(jsonObj("ONMOUSEOVER" to JsonPrimitive("alert(1)"))))
+        assertNotNull(findForbiddenPropViolation(jsonObj("onClick" to JsonPrimitive("alert(1)"))))
+    }
+
+    @Test
+    fun fieldValidatorRejectsNonNumericNaNAndWrongTypes() {
+        val numRule = FieldValidationRule(min = JsonPrimitive(0), max = JsonPrimitive(100))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive("abc"), numRule))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive("NaN"), numRule))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive("Infinity"), numRule))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive("-Infinity"), numRule))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive(true), numRule))
+        assertNotNull(ToneFieldValidator.validateField(jsonObj("v" to JsonPrimitive(10)), numRule))
+        assertNull(ToneFieldValidator.validateField(JsonPrimitive("42"), numRule))
+
+        val lenRule = FieldValidationRule(minLength = JsonPrimitive(2), maxLength = JsonPrimitive(4))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive(42), lenRule))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive(true), lenRule))
+        assertNotNull(ToneFieldValidator.validateField(jsonObj("a" to JsonPrimitive(1)), lenRule))
+        assertNull(ToneFieldValidator.validateField(jsonArr(JsonPrimitive("a"), JsonPrimitive("b")), lenRule))
+        assertNotNull(ToneFieldValidator.validateField(jsonArr(JsonPrimitive("a")), lenRule))
+
+        val maxLenRule = FieldValidationRule(maxLength = JsonPrimitive(4))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive(42), maxLenRule))
+
+        val urlRule = FieldValidationRule(safeUrl = JsonPrimitive(true))
+        assertNotNull(ToneFieldValidator.validateField(JsonPrimitive("/\\evil.com"), urlRule))
+    }
+
+    @Test
+    fun freezeRepeatClosureFreezesTemplateItemAndIndexWhilePreservingState() {
+        val scope = ToneRepeatScope(
+            item = jsonObj("id" to JsonPrimitive("row-2"), "title" to JsonPrimitive("Beta")),
+            index = 1,
+            itemPath = "/items/1",
+        )
+        val expr = jsonObj(
+            "pureItemTemplate" to jsonObj("\$template" to JsonPrimitive("#\${\$index}: \${\$item/title}")),
+            "mixedTemplate" to jsonObj("\$template" to JsonPrimitive("\${\$item/id} (\${/role})")),
+        )
+        val frozen = freezeRepeatClosure(expr, scope) as JsonObject
+        val laterState = jsonObj("role" to JsonPrimitive("viewer"))
+        val resolved = resolveDynamicValue(frozen, laterState) as JsonObject
+
+        assertEquals("#1: Beta", resolved["pureItemTemplate"].asStringOrNull())
+        assertEquals("row-2 (viewer)", resolved["mixedTemplate"].asStringOrNull())
+    }
 }

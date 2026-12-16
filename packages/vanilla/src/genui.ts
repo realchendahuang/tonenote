@@ -39,6 +39,7 @@ import {
   type ToneStreamSnapshot,
   type ToneValidationViolation,
 } from "@tone-ui/json-render/core";
+import { TONE_UI_VERSION } from "@tonenote/core";
 import { triggerToneSound } from "@tonenote/core/sound";
 
 // ── Built-In Zero-Dependency Tone GenUI Catalog Fallback ────────────────────
@@ -157,7 +158,7 @@ export function createToneVanillaCatalog(options?: ToneVanillaCatalogOptions): T
 
   const catalog: ToneCatalogLike = {
     name: "Tone Vanilla GenUI Catalog",
-    version: "1.2.0",
+    version: TONE_UI_VERSION,
     actions,
     hasComponent: (name) => allowedComponents.has(name),
     hasAction: (name) => Object.hasOwn(actions, name),

@@ -14,7 +14,7 @@ import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SYSTEMS_ROOT = join(ROOT, "registry/systems");
-const WEB_DIST_DIR = join(ROOT, "apps/web/dist");
+const WEB_DIST_DIR = join(ROOT, "apps/web/dist/client");
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -191,7 +191,7 @@ function detectChangedSlugs(baseRef) {
 
   const slugs = new Set();
   for (const file of files) {
-    const match = file.match(/^registry\/systems\/(?:brands|themes)\/([a-z0-9-]+)\//);
+    const match = file.match(/^registry\/systems\/brands\/([a-z0-9-]+)\//);
     if (match) {
       slugs.add(match[1]);
     }
@@ -203,17 +203,23 @@ function resolvePackTarget(slug, requestedScenes) {
   if (!SLUG_PATTERN.test(slug)) {
     throw new Error(`Invalid system pack slug "${slug}"`);
   }
-  for (const kindDir of ["brands", "themes"]) {
-    const manifestPath = join(SYSTEMS_ROOT, kindDir, slug, "pack.json");
-    if (!existsSync(manifestPath)) continue;
+  const kindDir = "brands";
+  const manifestPath = join(SYSTEMS_ROOT, kindDir, slug, "pack.json");
+  if (existsSync(manifestPath)) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
     const availableScenes = Array.isArray(manifest.scenes)
       ? manifest.scenes.map((s) => s.id).filter(Boolean)
       : DEFAULT_SCENES;
-    const scenes =
-      requestedScenes.length > 0
-        ? requestedScenes.filter((s) => availableScenes.includes(s))
-        : availableScenes;
+    let scenes = availableScenes;
+    if (requestedScenes.length > 0) {
+      const unknownScenes = requestedScenes.filter((s) => !availableScenes.includes(s));
+      if (unknownScenes.length > 0) {
+        throw new Error(
+          `Unknown --scene value(s) for system "${slug}": ${unknownScenes.join(", ")} (available: ${availableScenes.join(", ")})`
+        );
+      }
+      scenes = [...new Set(requestedScenes)];
+    }
     return {
       slug,
       kindDir,
@@ -221,7 +227,7 @@ function resolvePackTarget(slug, requestedScenes) {
       scenes,
     };
   }
-  throw new Error(`System pack "${slug}" not found under registry/systems/{brands,themes}/`);
+  throw new Error(`System pack "${slug}" not found under registry/systems/brands/`);
 }
 
 async function waitForServer(origin, timeoutMs, proc) {
@@ -244,7 +250,7 @@ async function waitForServer(origin, timeoutMs, proc) {
 async function startVitePreview(port, timeoutMs) {
   if (!existsSync(WEB_DIST_DIR)) {
     throw new Error(
-      "Missing apps/web/dist. Run `pnpm run build` first or pass `--url http://127.0.0.1:5173` for a running dev server."
+      "Missing apps/web/dist/client. Run `pnpm run build` first or pass `--url http://127.0.0.1:5173` for a running dev server."
     );
   }
 

@@ -139,4 +139,5 @@ export {
   validateFieldValue,
   validateForm,
   validateToneSpecDocument,
+  type ValidateToneSpecDocumentOptions,
 } from "./validation.ts";

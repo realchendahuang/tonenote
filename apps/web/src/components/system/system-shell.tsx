@@ -73,6 +73,7 @@ import {
   type SystemIconName,
   type SystemTopic,
 } from "@/components/system/system-topics";
+import { isChineseLocale } from "@/lib/i18n";
 import { getLocalizedSystemRoute, getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
@@ -201,7 +202,7 @@ function SidebarTree({
   onPreloadTopic?: (topic: SystemTopic) => void;
 }) {
   const { locale } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const trimmed = filterQuery.trim();
   const isFiltering = trimmed.length > 0;
 
@@ -237,8 +238,12 @@ function SidebarTree({
         onChange={(e) => onFilterChange(e.target.value)}
         onClear={() => onFilterChange("")}
         clearable
+        wrapperClassName="shrink-0"
+        data-system-search-input=""
         leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
-        placeholder={isZh ? "搜索…" : "Search…"}
+        placeholder={
+          isZh ? `搜索 ${SYSTEM_TOPICS.length} 项规范…` : `Search ${SYSTEM_TOPICS.length} topics…`
+        }
         aria-label={isZh ? "搜索设计系统" : "Search design system"}
       />
 
@@ -382,7 +387,7 @@ export function SystemShell({
   children: React.ReactNode;
 }): React.ReactElement {
   const { locale } = useGallery();
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const router = useRouter();
   const motionMode = useToneMotionMode();
 
@@ -396,6 +401,10 @@ export function SystemShell({
   const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const closeMobileDrawer = React.useCallback(() => setMobileOpen(false), []);
+  const handleMobileNavigate = React.useCallback(() => {
+    setMobileOpen(false);
+    setFilterQuery("");
+  }, []);
 
   const { zIndex: mobileDrawerZIndex } = useDialogA11y(
     mobileOpen,
@@ -698,7 +707,7 @@ export function SystemShell({
                 onFilterChange={setFilterQuery}
                 openGroups={openGroups}
                 onToggleGroup={toggleGroup}
-                onNavigate={closeMobileDrawer}
+                onNavigate={handleMobileNavigate}
                 onPreloadTopic={onPreloadTopic}
               />
             </motion.div>

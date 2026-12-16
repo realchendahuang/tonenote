@@ -74,8 +74,8 @@ export const ZH_TW_MESSAGES: SiteMessages = {
     footerAria: "切換語言",
   },
   fallbackNotice: {
-    badge: "英文原文",
-    message: "此深度規範頁面目前以英文顯示（介面殼層與核心頁面已支援繁體中文）。",
+    badge: "簡體中文",
+    message: "此深度規範頁面目前以簡體中文顯示（介面殼層與核心頁面已支援繁體中文）。",
     switchToEnglish: "English",
     switchToChinese: "简体中文",
     dismiss: "關閉提示",

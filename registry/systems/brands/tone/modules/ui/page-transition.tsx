@@ -33,8 +33,9 @@ type ViewTransitionDocument = Document & {
  * - Same depth -> `"sibling"` (peer tab / route switch)
  */
 function splitToneNavSegments(p: string): string[] {
-  return p
-    .replace(/^\/(zh-tw|zh|en|ja|ko|fr|de|es|pt|ar)(?=\/|$)/, "")
+  const pathnameOnly = p.split(/[?#]/, 1)[0] ?? "";
+  return pathnameOnly
+    .replace(/^\/(zh-tw|zh|en|ja|ko|fr|de|es|pt|ar)(?=\/|$)/i, "")
     .split("/")
     .filter(Boolean);
 }

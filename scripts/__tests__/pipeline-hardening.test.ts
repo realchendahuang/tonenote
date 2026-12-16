@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -12,14 +13,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  extractCssBlocksBySelectorPrefix,
   extractCssRootAndDarkVars,
   extractDeclaredCssVars,
   hoistTopLevelCssRules,
   stripCssComments,
 } from "../_shared/css.ts";
+import { assertPathInsideDir } from "../_shared/fs.ts";
 import {
   collectModuleSpecifiersAst,
+  extractExportedStringArrayAst,
   extractTsInterfacePropNamesAst,
+  extractTsOptionalPropLiteralsAst,
   extractTsStringUnionMembersAst,
   insertAfterImportAst,
   rewriteModuleSpecifiersAst,
@@ -27,9 +32,11 @@ import {
 } from "../_shared/ts-ast.ts";
 import {
   rewriteJsonRenderSourceForRegistry,
+  rewriteSdkIndexForToneRegistry,
   rewriteVueComposablesForRegistry,
   rewriteVueGenuiSourceForRegistry,
   rewriteVueSfcForRegistry,
+  stripRelativeTsExtensions,
 } from "../build-framework-core.ts";
 import { buildDarkDeltaMap, normalizeStyleDictionaryColor } from "../build-native-tokens.ts";
 import {
@@ -41,14 +48,16 @@ import {
   minifyCompareTemplateHtml,
   minifyEmbeddedBrowserProbesInBundle,
 } from "../build-static-site-assets.ts";
+import { renderNativeFallbacksGeneratedTs } from "../build-tokens.ts";
 import { judgeMotionReport, type MotionAuditRawData } from "../motion-audit-core/rules.ts";
 import { packTarGz } from "../pack-font-release.ts";
 import { injectPageMetaAndHtml, replaceTagAttr } from "../prerender-static.ts";
-import { resolvePageMeta } from "../site-meta.ts";
+import { renderLlmsTxt, renderStaticRedirects, resolvePageMeta } from "../site-meta.ts";
 import { mergeEmulatedMediaFeature } from "../skill-cli/cdp-client.ts";
 import { buildComparePage } from "../skill-cli/compare-builder.ts";
 import { sanitizeSlug } from "../skill-cli/entry.ts";
 import { isAllowedUpdateOrigin, isDevCheckout, runCheckUpdate } from "../skill-cli/update-check.ts";
+import { validatePlaywrightFallbackOptions } from "../skill-cli/verify.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const tempDirs: string[] = [];
@@ -590,4 +599,152 @@ describe("validate-registry fail-fast regression", () => {
     expect(res.status).not.toBe(0);
     expect(`${res.stdout}\n${res.stderr}`).toMatch(/Missing generated Tone UI registry directory/i);
   }, 20_000);
+});
+
+describe("build/CLI/SEO security & zero-drift regressions", () => {
+  it("preserves React, Vanilla, and Solid exports while stripping only Vue when rewriting sdk.json index.ts", () => {
+    const sdkIndexSrc = readFileSync(path.join(ROOT, "packages/sdk/src/index.ts"), "utf8");
+    const rewritten = stripRelativeTsExtensions(
+      rewriteSdkIndexForToneRegistry(sdkIndexSrc),
+      "index.ts"
+    );
+    const exportSpecs = new Set(
+      collectModuleSpecifiersAst(rewritten, "index.ts")
+        .filter((r) => r.kind === "export")
+        .map((r) => r.specifier)
+    );
+    expect(exportSpecs.has("./adapters/react")).toBe(true);
+    expect(exportSpecs.has("./adapters/vanilla")).toBe(true);
+    expect(exportSpecs.has("./adapters/solid")).toBe(true);
+    expect(exportSpecs.has("./agent")).toBe(true);
+    expect(exportSpecs.has("./store")).toBe(true);
+    expect(exportSpecs.has("./adapters/vue")).toBe(false);
+    expect(exportSpecs.has("./adapters/vue.ts")).toBe(false);
+  });
+
+  it("blocks symlink traversal in assertPathInsideDir while allowing '..'-prefixed filenames", () => {
+    const outer = makeTempDir("tone-fs-outer-");
+    const secret = path.join(outer, "secret.txt");
+    writeFileSync(secret, "secret", "utf8");
+
+    const root = makeTempDir("tone-fs-root-");
+    symlinkSync(secret, path.join(root, "escape.txt"));
+
+    expect(() => assertPathInsideDir(root, "escape.txt", "asset")).toThrow(/escapes/i);
+    expect(() => assertPathInsideDir(root, "..", "asset")).toThrow(/escapes/i);
+    expect(() => assertPathInsideDir(root, "../other", "asset")).toThrow(/escapes/i);
+    expect(assertPathInsideDir(root, "..valid-name.txt", "asset")).toBe(
+      path.resolve(root, "..valid-name.txt")
+    );
+  });
+
+  it("keeps parseTokensByMode strictly scoped to :root vs .dark without leaking dark/clarity overrides into light", () => {
+    const css = [
+      "@layer tone.tokens {",
+      "  :root { --tone-bg: #fafaf9; }",
+      "  .dark { --tone-bg: #111110; --tone-dark-only: #222220; }",
+      '  [data-tone-clarity="clear"] { --tone-clarity-only: 20px; }',
+      "}",
+    ].join("\n");
+    const parsed = parseTokensByMode(css);
+    expect(parsed.light.get("--tone-bg")).toBe("#fafaf9");
+    expect(parsed.light.has("--tone-dark-only")).toBe(false);
+    expect(parsed.light.has("--tone-clarity-only")).toBe(false);
+    expect(parsed.dark.get("--tone-bg")).toBe("#111110");
+    expect(parsed.dark.get("--tone-dark-only")).toBe("#222220");
+  });
+
+  it("rejects --steps/--compare/--selector in Playwright verify fallback and emits notices for skipped artifacts", () => {
+    const baseFlags = {
+      hasSteps: false,
+      hasCompare: false,
+      hasSelector: false,
+      enableMotion: false,
+      hasMarks: false,
+      mask: false,
+      sheet: false,
+      reviewPack: false,
+    };
+
+    expect(() => validatePlaywrightFallbackOptions({ ...baseFlags, hasSteps: true })).toThrow(
+      /--steps/
+    );
+    expect(() => validatePlaywrightFallbackOptions({ ...baseFlags, hasCompare: true })).toThrow(
+      /--compare/
+    );
+    expect(() => validatePlaywrightFallbackOptions({ ...baseFlags, hasSelector: true })).toThrow(
+      /--selector/
+    );
+
+    const notices = validatePlaywrightFallbackOptions({
+      ...baseFlags,
+      enableMotion: true,
+      hasMarks: true,
+      mask: true,
+      sheet: true,
+      reviewPack: true,
+    });
+    expect(notices).toHaveLength(5);
+    expect(notices.join("\n")).toContain("--motion");
+    expect(notices.join("\n")).toContain("--mark");
+    expect(notices.join("\n")).toContain("--mask");
+    expect(notices.join("\n")).toContain("--sheet");
+    expect(notices.join("\n")).toContain("--review-pack");
+  });
+
+  it("renders /docs redirects, zh-tw Chinese SEO metadata, padded motion rule IDs, and pressRelease native spring", async () => {
+    const redirects = renderStaticRedirects();
+    expect(redirects).toContain("/docs /en/components 301");
+    expect(redirects).toContain("/docs/* /en/components/:splat 301");
+
+    const zhTwTopicMeta = resolvePageMeta(
+      new URL("https://tonenote.chendahuang.com/zh-tw/system/tokens")
+    );
+    expect(zhTwTopicMeta.description).toMatch(/[\u4e00-\u9fff]/);
+    expect(zhTwTopicMeta.title).toContain("系統");
+
+    const llms = renderLlmsTxt();
+    expect(llms).toMatch(/TONE-MOT-001–\d{3}/);
+
+    const nativeFallbacksTs = renderNativeFallbacksGeneratedTs();
+    expect(nativeFallbacksTs).toContain('"pressRelease"');
+    expect(nativeFallbacksTs).toContain('"stiffness": 720');
+
+    // Unified CSS & TS-AST helpers
+    const blocks = extractCssBlocksBySelectorPrefix(
+      "@media (prefers-reduced-transparency: reduce) { .a { content: '}'; } }",
+      /@media\s*\([^)]*prefers-reduced-transparency\s*:\s*reduce[^)]*\)[^{]*\{/i
+    );
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]).toContain("content: '}'");
+
+    const optLits = extractTsOptionalPropLiteralsAst(
+      'type V = "primary" | "outline"; interface P { variant?: V; size?: "sm" | "md"; }',
+      "variant"
+    );
+    expect(optLits).toEqual(["primary", "outline"]);
+
+    const exportedArr = extractExportedStringArrayAst(
+      'export const HOSTS = ["claude", "cursor"] as const;',
+      "HOSTS"
+    );
+    expect(exportedArr).toEqual(["claude", "cursor"]);
+
+    // generate-brand-assets.mjs is import-safe, reads object-map manifest.items, uses #fafaf9, and has zero Flexoki text
+    const brandAssets = await import("../generate-brand-assets.mjs");
+    expect(brandAssets.resolveSandLightBg(ROOT)).toBe("#fafaf9");
+    expect(brandAssets.SITE_WEBMANIFEST.background_color).toBe("#fafaf9");
+    expect(brandAssets.SITE_WEBMANIFEST.theme_color).toBe("#fafaf9");
+    expect(brandAssets.SITE_WEBMANIFEST.description).not.toMatch(/flexoki/i);
+    expect(brandAssets.OG_IMAGE_SVG).not.toMatch(/flexoki/i);
+
+    const fakePub = makeTempDir("tone-brand-manifest-");
+    mkdirSync(path.join(fakePub, "r/tone"), { recursive: true });
+    writeFileSync(
+      path.join(fakePub, "r/tone/manifest.json"),
+      JSON.stringify({ items: { button: {}, dialog: {}, tabs: {} } }),
+      "utf8"
+    );
+    expect(brandAssets.resolveRegistryCountLabel(fakePub)).toBe("3 Items · DTCG · Skill");
+  });
 });

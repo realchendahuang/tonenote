@@ -517,51 +517,55 @@ function DataPulseSpecimenTile({
       className="h-[214px] lg:col-span-4"
     >
       <div className="flex w-full max-w-[300px] flex-col gap-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-2">
-              <span className="text-[26px] leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
-                <ToneRollingNumber value={current.value} decimals={1} suffix="%" locale={locale} />
-              </span>
-              <span className="tone-tabular inline-flex items-center gap-0.5 text-[13px] font-medium text-[var(--tone-ink-secondary)]">
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="size-3.5 shrink-0"
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-                <span>{current.delta}</span>
-              </span>
-            </div>
-            <div className="mt-1 text-[12px] text-[var(--tone-ink-muted)]">
-              {isZh ? "无障碍对比度达标率" : "WCAG contrast pass rate"}
-            </div>
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="shrink-0 text-[26px] leading-none font-semibold tracking-tight text-[var(--tone-ink)] lg:text-[22px] xl:text-[26px]">
+              <ToneRollingNumber value={current.value} decimals={1} suffix="%" locale={locale} />
+            </span>
+
+            <ToneSegmentedControl<"7d" | "30d">
+              value={range}
+              onChange={setRange}
+              size="sm"
+              locale={locale}
+              ariaLabel={isZh ? "时间范围" : "Time range"}
+              className="shrink-0 lg:[&_button]:px-2.5 xl:[&_button]:px-3.5"
+              options={[
+                { value: "7d", label: isZh ? "7天" : "7D" },
+                { value: "30d", label: isZh ? "30天" : "30D" },
+              ]}
+            />
           </div>
 
-          <ToneSegmentedControl<"7d" | "30d">
-            value={range}
-            onChange={setRange}
-            size="sm"
-            locale={locale}
-            ariaLabel={isZh ? "时间范围" : "Time range"}
-            options={[
-              { value: "7d", label: isZh ? "7天" : "7D" },
-              { value: "30d", label: isZh ? "30天" : "30D" },
-            ]}
-          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="min-w-0 truncate text-[12px] text-[var(--tone-ink-muted)]">
+              {isZh ? "无障碍对比度达标率" : "WCAG contrast pass rate"}
+            </span>
+            <span className="tone-tabular inline-flex shrink-0 items-center gap-0.5 text-[12.5px] font-medium text-[var(--tone-ink-secondary)]">
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 shrink-0"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
+              <span>{current.delta}</span>
+            </span>
+          </div>
         </div>
 
-        <div className="flex w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
+        <div className="flex w-full items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
           <ToneSparkline
             data={current.points}
-            width={284}
+            width={260}
             height={54}
             variant="area"
             interactive
+            responsive
             showEndDot
+            valueFormatter={(v) => `${v}%`}
             colorVar="var(--tone-accent)"
             ariaLabel={isZh ? "趋势曲线" : "Metric trend"}
-            className="w-full max-w-full"
+            className="w-full"
           />
         </div>
       </div>

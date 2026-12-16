@@ -60,6 +60,12 @@ function collectPackageSourceFiles(
   return results.sort((a, b) => a.localeCompare(b));
 }
 
+export function rewriteSdkIndexForToneRegistry(rawSource: string): string {
+  return rewriteModuleSpecifiersAst(rawSource, "index.ts", (spec, ctx) =>
+    ctx.kind === "export" && /^\.\/adapters\/vue(?:\.ts)?$/.test(spec) ? null : undefined
+  );
+}
+
 export function stripRelativeTsExtensions(source: string, fileName = "module.ts"): string {
   if (fileName.toLowerCase().endsWith(".vue")) {
     return rewriteVueSfcScripts(source, fileName, (scriptCode, scriptName) =>
@@ -1434,12 +1440,9 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
   const sdkRegistryFiles = sdkRelFiles.map((rel) => {
     let raw = readFileSync(join(sdkSrcDir, rel), "utf-8");
     if (rel === "index.ts") {
-      raw = raw.replace(
-        /export\s*\{[\s\S]*?\}\s*from\s*["']\.\/adapters\/vue(?:\.ts)?["'];\r?\n?/g,
-        ""
-      );
+      raw = rewriteSdkIndexForToneRegistry(raw);
     }
-    const portable = ensureUseClientDirective(rel, stripRelativeTsExtensions(raw));
+    const portable = ensureUseClientDirective(rel, stripRelativeTsExtensions(raw, rel));
     return {
       path: `lib/tone-sdk/${rel}`,
       type: "registry:lib",

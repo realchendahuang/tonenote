@@ -24,14 +24,14 @@ const TONE_CHART_TYPES = Object.freeze([
 const TONE_CANVAS_THEMES = Object.freeze({
   light: Object.freeze({
     bg: "#ffffff",
-    surface: "#f7f7f5",
-    recessed: "#eeeeea",
+    surface: "#fafaf9",
+    recessed: "#f3f3f0",
     ink: "#1a1a17",
     inkSecondary: "#383733",
     inkMuted: "#504f4a",
     inkFaint: "#63625d",
     inkOnSolid: "#ffffff",
-    border: "#e6e6e1",
+    border: "#e8e8e3",
     gridLine: "rgba(26, 26, 23, 0.08)",
     series: Object.freeze([
       "#1a1a17",

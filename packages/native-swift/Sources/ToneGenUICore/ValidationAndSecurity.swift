@@ -25,13 +25,22 @@ public let URL_PROP_KEYS: Set<String> = [
 ]
 
 public enum ToneSecurityPolicy {
-    /// Checks whether a prop key matches inline DOM event handlers (`onClick`, `onFocus`, etc.).
+    /// Checks whether a prop key matches inline DOM event handlers (`onClick`, `onclick`, `onerror`, `ONMOUSEOVER`, etc.).
     public static func isInlineEventProp(_ key: String) -> Bool {
-        guard key.count >= 3, key.hasPrefix("on") else { return false }
-        let thirdIndex = key.index(key.startIndex, offsetBy: 2)
-        let thirdScalar = key[thirdIndex].unicodeScalars.first
-        guard let scalar = thirdScalar else { return false }
-        return scalar.value >= 0x41 && scalar.value <= 0x5A // ASCII 'A'...'Z'
+        let scalars = key.unicodeScalars
+        guard scalars.count >= 3 else { return false }
+        var iterator = scalars.makeIterator()
+        guard let first = iterator.next(),
+              let second = iterator.next(),
+              let third = iterator.next()
+        else {
+            return false
+        }
+        let isO = first.value == 0x6F || first.value == 0x4F // 'o' | 'O'
+        let isN = second.value == 0x6E || second.value == 0x4E // 'n' | 'N'
+        let isAsciiAlpha = (third.value >= 0x41 && third.value <= 0x5A) ||
+            (third.value >= 0x61 && third.value <= 0x7A)
+        return isO && isN && isAsciiAlpha
     }
 
     /// Strips ASCII control characters (`0x00...0x1F`, `0x7F`) before URL inspection so obfuscated
@@ -54,9 +63,9 @@ public enum ToneSecurityPolicy {
         let normalized = stripAsciiControlChars(raw).trimmingCharacters(in: .whitespacesAndNewlines)
         if normalized.isEmpty { return true }
 
-        // Safe relative URLs: "/..." (not "//..."), "#...", "./...", "../..."
+        // Safe relative URLs: "/..." (not "//..." or "/\..."), "#...", "./...", "../..."
         if normalized.hasPrefix("/") {
-            return !normalized.hasPrefix("//")
+            return !normalized.hasPrefix("//") && !normalized.hasPrefix("/\\")
         }
         if normalized.hasPrefix("#") || normalized.hasPrefix("./") || normalized.hasPrefix("../") {
             return true
@@ -146,20 +155,15 @@ public func validateFieldValue(
     _ value: JSONValue?,
     rule: FieldValidationRule
 ) -> FieldValidationResult {
-    let isEmpty = isEmptyValue(value)
-
     if let req = rule.required, req.enabled {
-        if isEmpty {
+        if isEmptyValue(value) {
             return FieldValidationResult(
                 isValid: false,
                 message: req.message ?? "This field is required.",
                 failedRule: "required"
             )
         }
-    }
-
-    // Optional empty fields pass remaining format/range rules.
-    if isEmpty {
+    } else if isBlankOptional(value) {
         return .valid
     }
 
@@ -168,8 +172,7 @@ public func validateFieldValue(
     }
 
     if let minLen = rule.minLength {
-        let len = lengthOf(unwrapped)
-        if let len, len < minLen.value {
+        guard let len = lengthOf(unwrapped), len >= minLen.value else {
             return FieldValidationResult(
                 isValid: false,
                 message: minLen.message ?? "Must be at least \(minLen.value) characters.",
@@ -179,8 +182,7 @@ public func validateFieldValue(
     }
 
     if let maxLen = rule.maxLength {
-        let len = lengthOf(unwrapped)
-        if let len, len > maxLen.value {
+        guard let len = lengthOf(unwrapped), len <= maxLen.value else {
             return FieldValidationResult(
                 isValid: false,
                 message: maxLen.message ?? "Must be at most \(maxLen.value) characters.",
@@ -190,7 +192,7 @@ public func validateFieldValue(
     }
 
     if let minRule = rule.min {
-        if let num = numericValueOf(unwrapped), num < minRule.value {
+        guard let num = numericValueOf(unwrapped), num >= minRule.value else {
             return FieldValidationResult(
                 isValid: false,
                 message: minRule.message ?? "Must be at least \(formatConstraintNumber(minRule.value)).",
@@ -200,7 +202,7 @@ public func validateFieldValue(
     }
 
     if let maxRule = rule.max {
-        if let num = numericValueOf(unwrapped), num > maxRule.value {
+        guard let num = numericValueOf(unwrapped), num <= maxRule.value else {
             return FieldValidationResult(
                 isValid: false,
                 message: maxRule.message ?? "Must be at most \(formatConstraintNumber(maxRule.value)).",
@@ -248,6 +250,18 @@ private func isEmptyValue(_ value: JSONValue?) -> Bool {
     }
 }
 
+private func isBlankOptional(_ value: JSONValue?) -> Bool {
+    guard let value else { return true }
+    switch value {
+    case .null:
+        return true
+    case .string(let s):
+        return s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    default:
+        return false
+    }
+}
+
 private func lengthOf(_ value: JSONValue) -> Int? {
     switch value {
     case .string(let s): return s.count
@@ -261,7 +275,11 @@ private func numericValueOf(_ value: JSONValue) -> Double? {
     case .number(let n) where n.isFinite:
         return n
     case .string(let s):
-        return Double(s.trimmingCharacters(in: .whitespacesAndNewlines))
+        let trimmed = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let parsed = Double(trimmed), parsed.isFinite else {
+            return nil
+        }
+        return parsed
     default:
         return nil
     }
@@ -304,7 +322,7 @@ private func isValidStructuralEmail(_ raw: String) -> Bool {
 
 /// Validates a user-entered URL input: must satisfy `isSafeCatalogUrl` AND look like a valid URL/path.
 private func isValidSafeUrlInput(_ raw: String) -> Bool {
-    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmed = ToneSecurityPolicy.stripAsciiControlChars(raw).trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return false }
     guard isSafeCatalogUrl(trimmed) else { return false }
     if trimmed.hasPrefix("/") || trimmed.hasPrefix("./") || trimmed.hasPrefix("../") || trimmed.hasPrefix("#") {

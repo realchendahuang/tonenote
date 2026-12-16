@@ -401,7 +401,11 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
   const toggleScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    el.scrollTo({ top: el.scrollTop < 120 ? 220 : 0, behavior: "smooth" });
+    const reduced =
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.getAttribute("data-tone-motion") === "instant");
+    el.scrollTo({ top: el.scrollTop < 120 ? 220 : 0, behavior: reduced ? "auto" : "smooth" });
   };
 
   return (

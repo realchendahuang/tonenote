@@ -28,7 +28,7 @@ allowed-tools:
   - Bash(node *tone.mjs scan *)
   - Bash(node *tone.mjs audit *)
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   systemId: "TN-BRAND-111"
   ssot: "https://tonenote.chendahuang.com"
   syncScript: "scripts/tone.mjs"

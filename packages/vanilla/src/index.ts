@@ -1,3 +1,4 @@
+import { TONE_UI_VERSION } from "@tonenote/core";
 import {
   getToneDensity,
   getToneMode,
@@ -80,10 +81,15 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   item.appendChild(textSpan);
 
   let closed = false;
+  let timerId: number | null = null;
   let exitHandle: ToneExitHandle | null = null;
   const close = () => {
     if (closed) return;
     closed = true;
+    if (timerId !== null) {
+      window.clearTimeout(timerId);
+      timerId = null;
+    }
     exitHandle?.cancel();
     item.setAttribute("data-state", "closed");
     exitHandle = toneExit(item, {
@@ -123,7 +129,7 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   viewport.appendChild(item);
 
   if (duration > 0) {
-    window.setTimeout(close, duration);
+    timerId = window.setTimeout(close, duration);
   }
   return close;
 }
@@ -137,19 +143,65 @@ const boundPopoverTriggers = new WeakSet<HTMLElement>();
 
 interface VanillaDismissEntry {
   close: () => void;
+  trapFocus?: boolean;
+  getContainer?: () => HTMLElement | null;
 }
 
 const dismissStacksByDoc = new WeakMap<Document, VanillaDismissEntry[]>();
 const boundDismissDocs = new WeakSet<Document>();
-const scrollLocksByDoc = new WeakMap<Document, { count: number; prevOverflow: string }>();
+const SHARED_SCROLL_LOCK_KEY = Symbol.for("tone.overlay.scrollLock");
+interface SharedScrollLockState {
+  count: number;
+  prevOverflow: string;
+}
+type ToneOverlayDocumentHost = Document & {
+  [SHARED_SCROLL_LOCK_KEY]?: SharedScrollLockState;
+};
 const VANILLA_FOCUSABLE_SEL =
-  'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+  'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable="true"]';
+
+function isHiddenInSubtree(el: HTMLElement, boundary: HTMLElement): boolean {
+  let cur: HTMLElement | null = el;
+  const view = el.ownerDocument?.defaultView ?? (typeof window !== "undefined" ? window : null);
+  while (cur) {
+    if (cur.hidden || cur.getAttribute("aria-hidden") === "true" || cur.hasAttribute("inert")) {
+      return true;
+    }
+    if (cur.style?.display === "none" || cur.style?.visibility === "hidden") {
+      return true;
+    }
+    if (view && typeof view.getComputedStyle === "function") {
+      const cs = view.getComputedStyle(cur);
+      if (cs.display === "none" || cs.visibility === "hidden") {
+        return true;
+      }
+    }
+    if (cur === boundary) break;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+function getVanillaFocusables(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(VANILLA_FOCUSABLE_SEL)).filter(
+    (el) => !isHiddenInSubtree(el, container)
+  );
+}
+
+function resolveTargetById(root: ParentNode, trigger: HTMLElement, id: string): HTMLElement | null {
+  return (
+    root.querySelector<HTMLElement>(`#${CSS.escape(id)}`) ??
+    trigger.ownerDocument?.getElementById(id) ??
+    null
+  );
+}
 
 function lockVanillaScroll(doc: Document): void {
-  let state = scrollLocksByDoc.get(doc);
+  const host = doc as ToneOverlayDocumentHost;
+  let state = host[SHARED_SCROLL_LOCK_KEY];
   if (!state) {
     state = { count: 0, prevOverflow: "" };
-    scrollLocksByDoc.set(doc, state);
+    host[SHARED_SCROLL_LOCK_KEY] = state;
   }
   if (state.count === 0 && doc.body) {
     state.prevOverflow = doc.body.style.overflow;
@@ -159,12 +211,13 @@ function lockVanillaScroll(doc: Document): void {
 }
 
 function unlockVanillaScroll(doc: Document): void {
-  const state = scrollLocksByDoc.get(doc);
+  const host = doc as ToneOverlayDocumentHost;
+  const state = host[SHARED_SCROLL_LOCK_KEY];
   if (!state || state.count <= 0) return;
   state.count -= 1;
   if (state.count === 0) {
     if (doc.body) doc.body.style.overflow = state.prevOverflow;
-    scrollLocksByDoc.delete(doc);
+    delete host[SHARED_SCROLL_LOCK_KEY];
   }
 }
 
@@ -179,14 +232,35 @@ function getVanillaDismissStack(doc: Document): VanillaDismissEntry[] {
 
 function handleVanillaEscapeKey(e: KeyboardEvent): void {
   const doc = e.currentTarget as Document | null;
-  if (!doc || e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.keyCode === 229) {
+  if (!doc || e.defaultPrevented || e.isComposing || e.keyCode === 229) {
     return;
   }
   const stack = getVanillaDismissStack(doc);
   const top = stack[stack.length - 1];
   if (!top) return;
-  e.preventDefault();
-  top.close();
+  if (e.key === "Escape") {
+    e.preventDefault();
+    top.close();
+    return;
+  }
+  if (e.key === "Tab" && top.trapFocus && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const container = top.getContainer?.();
+    if (!container || !container.isConnected) return;
+    const focusables = getVanillaFocusables(container);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      container.focus();
+      return;
+    }
+    const active = doc.activeElement as HTMLElement | null;
+    const idx = active ? focusables.indexOf(active) : -1;
+    e.preventDefault();
+    if (e.shiftKey) {
+      (idx <= 0 ? focusables[focusables.length - 1] : focusables[idx - 1])?.focus();
+    } else {
+      (idx === -1 || idx >= focusables.length - 1 ? focusables[0] : focusables[idx + 1])?.focus();
+    }
+  }
 }
 
 function pushVanillaDismiss(doc: Document, entry: VanillaDismissEntry): void {
@@ -371,7 +445,7 @@ function bindCollapses(root: ParentNode, cleanups: Array<() => void>): void {
     if (boundCollapseTriggers.has(trigger)) return;
     const targetId = trigger.getAttribute("data-tone-collapse-trigger");
     if (!targetId) return;
-    const panel = root.querySelector<HTMLElement>(`#${CSS.escape(targetId)}`);
+    const panel = resolveTargetById(root, trigger, targetId);
     if (!panel) return;
     boundCollapseTriggers.add(trigger);
     cleanups.push(() => boundCollapseTriggers.delete(trigger));
@@ -399,7 +473,7 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     if (boundDialogTriggers.has(btn)) return;
     const dialogId = btn.getAttribute("data-tone-dialog-open");
     if (!dialogId) return;
-    const dialog = root.querySelector<HTMLElement>(`#${CSS.escape(dialogId)}`);
+    const dialog = resolveTargetById(root, btn, dialogId);
     if (!dialog) return;
     boundDialogTriggers.add(btn);
 
@@ -411,6 +485,8 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
 
     const dismissEntry: VanillaDismissEntry = {
       close: () => closeDialog(),
+      trapFocus: !isNativeDialog,
+      getContainer: () => dialog,
     };
 
     const finishClosedState = (restoreFocus: boolean) => {
@@ -461,7 +537,7 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
         if (!dialog.hasAttribute("tabindex")) {
           dialog.setAttribute("tabindex", "-1");
         }
-        const firstFocusable = dialog.querySelector<HTMLElement>(VANILLA_FOCUSABLE_SEL);
+        const firstFocusable = getVanillaFocusables(dialog)[0] ?? null;
         (firstFocusable ?? dialog).focus();
       }
       triggerToneSound("pop");
@@ -518,7 +594,7 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
     if (boundPopoverTriggers.has(trigger)) return;
     const popId = trigger.getAttribute("data-tone-popover-trigger");
     if (!popId) return;
-    const content = root.querySelector<HTMLElement>(`#${CSS.escape(popId)}`);
+    const content = resolveTargetById(root, trigger, popId);
     if (!content) return;
     boundPopoverTriggers.add(trigger);
 
@@ -764,7 +840,7 @@ export const ToneMotion = {
 };
 
 export const ToneUI = {
-  version: "1.2.0",
+  version: TONE_UI_VERSION,
   init: initToneDom,
   autoInit: autoInitToneDom,
   mountSpec: mountToneSpec,

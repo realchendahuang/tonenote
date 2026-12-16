@@ -1273,6 +1273,8 @@ export interface ToneSparklineProps {
   referenceValue?: number;
   /** Enable entrance draw/grow animation (default `true`; set `false` inside dense KPI grids). */
   animate?: boolean;
+  /** Automatically adapt SVG viewBox width to parent container via ResizeObserver so curves, dots, and tooltips never clip or distort. Also enabled when `className` includes `w-full`. */
+  responsive?: boolean;
   ariaLabel?: string;
   className?: string;
 }
@@ -1289,6 +1291,7 @@ export function ToneSparkline({
   valueFormatter = defaultChartValueFormatter,
   referenceValue,
   animate = true,
+  responsive = false,
   ariaLabel = "Trend sparkline",
   className = "",
 }: ToneSparklineProps) {
@@ -1296,6 +1299,47 @@ export function ToneSparkline({
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [hoverIdx, setHoverIdx] = React.useState<number | null>(null);
+  const isResponsive = responsive || className.trim().split(/\s+/).includes("w-full");
+  const shouldMeasure = interactive || isResponsive;
+  const [hostEl, setHostEl] = React.useState<HTMLSpanElement | null>(null);
+  const [measuredWidth, setMeasuredWidth] = React.useState<number | null>(null);
+  const hostRef = React.useCallback((node: HTMLSpanElement | null) => {
+    setHostEl(node);
+  }, []);
+  const [tooltipEl, setTooltipEl] = React.useState<HTMLSpanElement | null>(null);
+  const [tooltipWidth, setTooltipWidth] = React.useState<number | null>(null);
+  const tooltipRef = React.useCallback((node: HTMLSpanElement | null) => {
+    setTooltipEl(node);
+  }, []);
+
+  useChartLayoutEffect(() => {
+    if (!shouldMeasure || !hostEl) return;
+    const measure = (raw: number) => {
+      const next = Math.floor(raw);
+      if (next > 0) setMeasuredWidth((prev) => (prev === next ? prev : next));
+    };
+    const readContentWidth = (el: HTMLElement) => {
+      if (el.clientWidth > 0) {
+        if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+          const cs = window.getComputedStyle(el);
+          const padX =
+            (Number.parseFloat(cs.paddingLeft) || 0) + (Number.parseFloat(cs.paddingRight) || 0);
+          const inner = el.clientWidth - padX;
+          if (inner > 0) return inner;
+        }
+        return el.clientWidth;
+      }
+      return el.getBoundingClientRect().width;
+    };
+    measure(readContentWidth(hostEl));
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const nextWidth = entries[0]?.contentRect.width ?? readContentWidth(hostEl);
+      measure(nextWidth);
+    });
+    ro.observe(hostEl);
+    return () => ro.disconnect();
+  }, [hostEl, shouldMeasure]);
 
   const finiteEntries = React.useMemo(
     () =>
@@ -1303,7 +1347,24 @@ export function ToneSparkline({
     [data, labels]
   );
 
+  const activeIdxForMeasure =
+    interactive && hoverIdx !== null && hoverIdx < finiteEntries.length ? hoverIdx : null;
+  useChartLayoutEffect(() => {
+    if (activeIdxForMeasure === null || !tooltipEl) return;
+    const measured = Math.ceil(tooltipEl.offsetWidth || tooltipEl.getBoundingClientRect().width);
+    if (measured > 0) {
+      setTooltipWidth((prev) => (prev === measured ? prev : measured));
+    }
+  }, [activeIdxForMeasure, tooltipEl, finiteEntries, measuredWidth, width]);
+
   if (finiteEntries.length === 0) return null;
+
+  const resolvedWidth =
+    isResponsive && measuredWidth !== null
+      ? measuredWidth
+      : !isResponsive && measuredWidth !== null && measuredWidth < width
+        ? measuredWidth
+        : width;
 
   const safeData = finiteEntries.map((e) => e.v);
   const safeLabels = labels ? finiteEntries.map((e) => e.label) : undefined;
@@ -1321,8 +1382,11 @@ export function ToneSparkline({
   }
   const isFlat = maxVal === minVal;
   const span = maxVal - minVal || 1;
-  const pad = 4;
-  const innerW = Math.max(8, width - pad * 2);
+  const pad =
+    variant !== "bars" && (showEndDot || interactive) && resolvedWidth >= 32 && height >= 24
+      ? 6
+      : 4;
+  const innerW = Math.max(8, resolvedWidth - pad * 2);
   const innerH = Math.max(8, height - pad * 2);
 
   const getYForValue = (v: number) =>
@@ -1462,7 +1526,7 @@ export function ToneSparkline({
       <line
         x1={pad}
         y1={refY}
-        x2={width - pad}
+        x2={resolvedWidth - pad}
         y2={refY}
         stroke="var(--tone-border-strong)"
         strokeWidth={1}
@@ -1471,11 +1535,31 @@ export function ToneSparkline({
     ) : null;
 
   if (!interactive) {
+    if (isResponsive) {
+      return (
+        <span
+          ref={hostRef}
+          className={toneCn("relative flex w-full min-w-0 items-center", className)}
+        >
+          <svg
+            width={resolvedWidth}
+            height={height}
+            viewBox={`0 0 ${resolvedWidth} ${height}`}
+            className="block w-full max-w-full overflow-visible"
+            role="img"
+            aria-label={ariaLabel}
+          >
+            {referenceHairline}
+            {content}
+          </svg>
+        </span>
+      );
+    }
     return (
       <svg
-        width={width}
+        width={resolvedWidth}
         height={height}
-        viewBox={`0 0 ${width} ${height}`}
+        viewBox={`0 0 ${resolvedWidth} ${height}`}
         className={toneCn("shrink-0 overflow-visible", className)}
         role="img"
         aria-label={ariaLabel}
@@ -1488,7 +1572,7 @@ export function ToneSparkline({
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) * (rect.width > 0 ? width / rect.width : 1) - pad;
+    const relX = (e.clientX - rect.left) * (rect.width > 0 ? resolvedWidth / rect.width : 1) - pad;
     if (relX < -4 || relX > innerW + 4) return setHoverIdx(null);
     const ratio = Math.max(0, Math.min(1, relX / innerW));
     const idx =
@@ -1501,6 +1585,7 @@ export function ToneSparkline({
   };
 
   const onKeyDown = (e: React.KeyboardEvent<SVGSVGElement>) => {
+    if (isImeComposing(e)) return;
     const n = safeData.length;
     if (!n) return;
     if (e.key === "ArrowRight") {
@@ -1509,6 +1594,12 @@ export function ToneSparkline({
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       setHoverIdx((p) => (p === null ? n - 1 : Math.max(0, p - 1)));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setHoverIdx(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setHoverIdx(n - 1);
     } else if (e.key === "Escape") {
       e.preventDefault();
       setHoverIdx(null);
@@ -1518,8 +1609,31 @@ export function ToneSparkline({
   const activeLabel = activeIdx !== null ? safeLabels?.[activeIdx] : undefined;
   const activeValueText = activeIdx !== null ? valueFormatter(safeData[activeIdx]!) : "";
 
+  const estimatedTipWidth = Math.max(
+    36,
+    ((activeLabel ? activeLabel.length + 1 : 0) + activeValueText.length) * 7 + 18
+  );
+  const clampedTipWidth = Math.min(resolvedWidth, tooltipWidth ?? estimatedTipWidth);
+  const tooltipLeft = activePt
+    ? Math.max(
+        0,
+        Math.min(
+          activePt.x > resolvedWidth * 0.5 ? activePt.x - 8 - clampedTipWidth : activePt.x + 8,
+          Math.max(0, resolvedWidth - clampedTipWidth)
+        )
+      )
+    : 0;
+
   return (
-    <span className={toneCn("relative inline-flex shrink-0 items-center select-none", className)}>
+    <span
+      ref={hostRef}
+      style={isResponsive ? undefined : { width }}
+      className={toneCn(
+        "relative select-none items-center",
+        isResponsive ? "flex w-full min-w-0" : "inline-flex max-w-full shrink-0",
+        className
+      )}
+    >
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {activeIdx !== null
           ? activeLabel
@@ -1528,16 +1642,19 @@ export function ToneSparkline({
           : ""}
       </span>
       <svg
-        width={width}
+        width={resolvedWidth}
         height={height}
-        viewBox={`0 0 ${width} ${height}`}
+        viewBox={`0 0 ${resolvedWidth} ${height}`}
         tabIndex={0}
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHoverIdx(null)}
         onFocus={() => setHoverIdx((p) => (p === null ? safeData.length - 1 : p))}
         onBlur={() => setHoverIdx(null)}
         onKeyDown={onKeyDown}
-        className="tone-focus block shrink-0 cursor-crosshair overflow-visible rounded-[var(--tone-radius-sm)]"
+        className={toneCn(
+          "tone-focus block max-w-full cursor-crosshair overflow-visible rounded-[var(--tone-radius-sm)]",
+          isResponsive ? "w-full" : "shrink-0"
+        )}
         role="img"
         aria-label={ariaLabel}
       >
@@ -1570,6 +1687,7 @@ export function ToneSparkline({
       <AnimatePresence>
         {activePt && activeIdx !== null && (
           <motion.span
+            ref={tooltipRef}
             key="spark-tip"
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1589,12 +1707,11 @@ export function ToneSparkline({
               { duration: TONE_DURATIONS.micro, ease: TONE_EASE_OUT },
               motionMode
             )}
-            style={
-              activePt.x > width * 0.5
-                ? { right: Math.max(0, width - activePt.x + 6) }
-                : { left: Math.max(0, activePt.x + 6) }
-            }
-            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight whitespace-nowrap text-[var(--tone-ink)]"
+            style={{
+              left: tooltipLeft,
+              maxWidth: resolvedWidth,
+            }}
+            className="tone-tabular tone-glass-floating pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 overflow-hidden rounded-[var(--tone-radius-sm)] border px-2 py-0.5 text-[length:var(--tone-text-sm)] leading-tight text-ellipsis whitespace-nowrap text-[var(--tone-ink)]"
           >
             {activeLabel && (
               <span className="mr-1 text-[var(--tone-ink-muted)]">{activeLabel}</span>

@@ -26,6 +26,7 @@ import type { Locale } from "@tonenote/core";
 import { ArrowUpRight, Bot, Check, ChevronDown, ShieldCheck, Terminal } from "lucide-react";
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
+import { isChineseLocale } from "@/lib/i18n";
 
 function formatScalar(val: unknown): string {
   if (typeof val === "string") return val;
@@ -668,7 +669,7 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
 }
 
 function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origin: string }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [bridgeTab, setBridgeTab] = React.useState<EcosystemBridgeTab>("openui");
 
   const bridgeTabs: Record<
@@ -850,7 +851,7 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
 }
 
 export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [pkgTab, setPkgTab] = React.useState<PackageTab>("sdk");
 
   const packageTabs: Record<

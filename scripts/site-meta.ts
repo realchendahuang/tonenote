@@ -536,6 +536,10 @@ function buildLocalizedAlternates(
   };
 }
 
+function isChineseLocale(locale: Locale): boolean {
+  return locale === "zh" || locale === "zh-tw";
+}
+
 function pickSeoText(
   locale: Locale,
   texts: {
@@ -551,7 +555,7 @@ function pickSeoText(
     readonly ar?: string;
   }
 ): string {
-  return texts[locale] ?? texts.en;
+  return texts[locale] ?? (isChineseLocale(locale) ? texts.zh : texts.en);
 }
 
 export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_ORIGIN): PageMeta {
@@ -629,9 +633,13 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         title: pickSeoText(locale, {
           en: `${topic.enTitle} — System | Tone UI`,
           zh: `${topic.zhTitle} — 系统 ｜ Tone UI`,
+          "zh-tw": `${topic.zhTitle} — 系統 ｜ Tone UI`,
           ja: `${topic.enTitle} — システム ｜ Tone UI`,
         }),
-        description: locale === "zh" ? topic.zhDescription : topic.enDescription,
+        description: pickSeoText(locale, {
+          en: topic.enDescription,
+          zh: topic.zhDescription,
+        }),
         canonicalUrl: alt.canonicalFor(locale),
         zhAlternateUrl: alt.zhAlternateUrl,
         enAlternateUrl: alt.enAlternateUrl,
@@ -729,14 +737,16 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       dir,
       ogLocale,
       title: pickSeoText(locale, {
-        en: "12 Craft Habits. 52 Auto Checks. — Tone UI Skill",
-        zh: "12 条界面常识，52 项自动检查 ｜ Tone UI Skill",
-        ja: "12 のUI原則と 52 の自動チェック ｜ Tone UI Skill",
+        en: `12 Craft Habits. ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks. — Tone UI Skill`,
+        zh: `12 条界面常识，${TONE_TOTAL_AUDIT_RULE_COUNT} 项自动检查 ｜ Tone UI Skill`,
+        "zh-tw": `12 條介面常識，${TONE_TOTAL_AUDIT_RULE_COUNT} 項自動檢查 ｜ Tone UI Skill`,
+        ja: `12 のUI原則と ${TONE_TOTAL_AUDIT_RULE_COUNT} の自動チェック ｜ Tone UI Skill`,
       }),
       description: pickSeoText(locale, {
-        en: "Free open-source skill for Claude, Cursor, and Codex. Review any interface in plain language, catch 52 common UI slip-ups, and fix the code — zero email gate.",
-        zh: "免费开源，不用留邮箱。贴进 Claude、Cursor 或 Codex，既能帮任何界面挑毛病，也能自动查出 52 种常见翻车、顺手把代码改对。",
-        ja: "メール登録不要・MIT オープンソースの UI レビュー＆修正スキル。Claude / Cursor / Codex で 12 のUI原則と 52 の自動チェックをすぐ使えます。",
+        en: `Free open-source skill for Claude, Cursor, and Codex. Review any interface in plain language, catch ${TONE_TOTAL_AUDIT_RULE_COUNT} common UI slip-ups, and fix the code — zero email gate.`,
+        zh: `免费开源，不用留邮箱。贴进 Claude、Cursor 或 Codex，既能帮任何界面挑毛病，也能自动查出 ${TONE_TOTAL_AUDIT_RULE_COUNT} 种常见翻车、顺手把代码改对。`,
+        "zh-tw": `免費開源，不需留信箱。貼進 Claude、Cursor 或 Codex，既能幫任何介面挑毛病，也能自動查出 ${TONE_TOTAL_AUDIT_RULE_COUNT} 種常見失誤並修正程式碼。`,
+        ja: `メール登録不要・MIT オープンソースの UI レビュー＆修正スキル。Claude / Cursor / Codex で 12 のUI原則と ${TONE_TOTAL_AUDIT_RULE_COUNT} の自動チェックをすぐ使えます。`,
       }),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,
@@ -762,9 +772,9 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         ja: "AI 向け ｜ Tone UI",
       }),
       description: pickSeoText(locale, {
-        en: "Install the Tone UI Live-Sync Agent Skill, run 52-rule static + zero-Playwright CDP visual & motion gates, explore @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), OpenUI / AG-UI / A2UI 1.0 bridges, 8 IM/Email channels, and native packages.",
-        zh: "安装 Tone UI Live-Sync Skill、执行 52 条三层门禁（静态 + 原生 CDP 视觉与动效）、体验 @tone-ui/sdk 与 GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 大 IM 与邮件渠道 / 离线 DevTools）及原生包。",
-        ja: "Tone UI Live-Sync Agent Skill の導入、52 ルール静的・CDP 視覚/モーション監査、@tone-ui/sdk、GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 チャネル / オフライン DevTools）とネイティブ連携。",
+        en: `Install the Tone UI Live-Sync Agent Skill, run ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule static + zero-Playwright CDP visual & motion gates, explore @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), OpenUI / AG-UI / A2UI 1.0 bridges, 8 IM/Email channels, and native packages.`,
+        zh: `安装 Tone UI Live-Sync Skill、执行 ${TONE_TOTAL_AUDIT_RULE_COUNT} 条三层门禁（静态 + 原生 CDP 视觉与动效）、体验 @tone-ui/sdk 与 GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 大 IM 与邮件渠道 / 离线 DevTools）及原生包。`,
+        ja: `Tone UI Live-Sync Agent Skill の導入、${TONE_TOTAL_AUDIT_RULE_COUNT} ルール静的・CDP 視覚/モーション監査、@tone-ui/sdk、GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 チャネル / オフライン DevTools）とネイティブ連携。`,
       }),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,
@@ -980,6 +990,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
   const motionRuleCount = TONE_MOTION_AUDIT_RULES_CATALOG.length;
   const totalRuleCount = TONE_TOTAL_AUDIT_RULE_COUNT;
   const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
+  const lastMotionRuleNum = String(motionRuleCount).padStart(3, "0");
   const catalogCount = COMPONENT_CATALOG_INDEX.length;
   return `# Tone UI
 
@@ -1001,7 +1012,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **Interactive Skill Page & Copy-Paste Design Review**: ${origin}/skill · ${origin}/skill/review.md
 - **Live-Sync Agent Skill Discovery**: ${origin}/.well-known/skills/index.json
 - **Cross-Platform Global Skill Installer (${totalRuleCount}-Rule Gate + Align + Theme + Spring + CDP Verify/Compare)**: \`npx skills add realchendahuang/tonenote\` (or \`npx skills add ${origin}\` / \`curl -fsSL ${origin}/skill/install.sh | sh\`)
-- **${totalRuleCount}-Rule Three-Layer Audit Catalog (${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual TONE-VIS-* + ${motionRuleCount} Motion TONE-MOT-001–0${motionRuleCount})**: ${origin}/r/tone/audit-rules.json
+- **${totalRuleCount}-Rule Three-Layer Audit Catalog (${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual TONE-VIS-* + ${motionRuleCount} Motion TONE-MOT-001–${lastMotionRuleNum})**: ${origin}/r/tone/audit-rules.json
 - **shadcn/ui v3 React Registry (Full Tier + Next.js Satori OG)**: ${origin}/r/tone/registry.json · ${origin}/r/tone/og-image.json
 - **shadcn-vue Registry (Core Tier · 37 SFCs + SDK + GenUI + Takumi OG)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/base.json · ${origin}/r/tone-vue/sdk.json · ${origin}/r/tone-vue/genui.json · ${origin}/r/tone-vue/og-image.json
 - **Unified DOM Contracts v1 (Vanilla / Svelte / Multi-Framework)**: ${origin}/r/tone/contracts.json
@@ -1438,7 +1449,7 @@ ${swatchCards}
 export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): string {
   const domain = origin.replace(/^https?:\/\//, "");
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="12 craft habits. 52 auto checks. Free open-source Tone UI Skill">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="12 craft habits. ${TONE_TOTAL_AUDIT_RULE_COUNT} auto checks. Free open-source Tone UI Skill">
   <defs>
     <pattern id="skill-grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a1a17" stroke-opacity="0.045" stroke-width="1" />
@@ -1462,7 +1473,7 @@ export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): 
   </g>
 
   <!-- Main Headline -->
-  <text x="92" y="248" font-family="'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="64" font-weight="600" letter-spacing="-0.03em" fill="#1a1a17">12 craft habits. 52 auto checks.</text>
+  <text x="92" y="248" font-family="'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="64" font-weight="600" letter-spacing="-0.03em" fill="#1a1a17">12 craft habits. ${TONE_TOTAL_AUDIT_RULE_COUNT} auto checks.</text>
   <text x="92" y="310" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="26" font-weight="400" fill="#504f4a">Review any UI in plain language, catch real bugs, and fix the code.</text>
 
   <!-- Three Practical Layers Strip -->
@@ -1473,7 +1484,7 @@ export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): 
 
     <rect x="346" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.2" />
     <text x="366" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#63625d">02</text>
-    <text x="366" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#1a1a17">52 automated checks</text>
+    <text x="366" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#1a1a17">${TONE_TOTAL_AUDIT_RULE_COUNT} automated checks</text>
 
     <rect x="692" y="0" width="324" height="86" rx="14" fill="#1a1a17" />
     <text x="712" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#b3b1a9">03</text>
@@ -1522,6 +1533,8 @@ export function renderStaticRedirects(): string {
     "/system/* /en/system/:splat 301",
     "/components /en/components 301",
     "/components/* /en/components/:splat 301",
+    "/docs /en/components 301",
+    "/docs/* /en/components/:splat 301",
     "/ai /en/ai 301",
     "/skill /en/skill 301",
     "/showcase /en/showcase 301",

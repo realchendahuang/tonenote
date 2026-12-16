@@ -37,7 +37,12 @@ class ToneComposeGenUITest {
 
     @Test
     fun toneThemeTokensAlignWithRadixSandAndMonotonicDarkElevation() {
-        // Radix Sand Light surface hierarchy
+        // Radix Sand Light surface hierarchy (aligned with packages/tokens/src/schema/palettes.ts)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFAFAF9), ToneTokens.LightColors.bg)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF3F3F0), ToneTokens.LightColors.stage)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF7F7F5), ToneTokens.LightColors.subtle)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFF3F3F0), ToneTokens.LightColors.recessed)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFE8E8E3), ToneTokens.LightColors.border)
         assertEquals(ToneTokens.LightColors.bg, ToneLightExtendedColors.bg)
         assertEquals(ToneTokens.LightColors.surface, ToneLightExtendedColors.surface)
         assertEquals(ToneTokens.LightColors.stage, ToneLightExtendedColors.stage)

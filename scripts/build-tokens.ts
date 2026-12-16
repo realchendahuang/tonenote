@@ -937,6 +937,7 @@ export function renderNativeFallbacksGeneratedTs(): string {
         tactile: TONE_MOTION_RESOLVED.metrics.tactile,
         fluid: TONE_MOTION_RESOLVED.metrics.fluid,
         gentle: TONE_MOTION_RESOLVED.metrics.gentle,
+        pressRelease: TONE_MOTION_RESOLVED.metrics.pressRelease,
       },
     },
   };

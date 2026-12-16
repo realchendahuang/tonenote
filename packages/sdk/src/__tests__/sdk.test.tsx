@@ -1824,4 +1824,55 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
 
     wrapper.unmount();
   });
+
+  it("createApprovalGate handles duplicate ids cleanly and rejects new requests after destroy()", async () => {
+    const gate = createApprovalGate();
+
+    // Duplicate id while pending supersedes the first waiter and allows approving the replacement
+    const first = gate.request({
+      id: "op-dup",
+      title: "First request",
+      action: "delete_item",
+    });
+    const firstWait = first.wait();
+
+    const second = gate.request({
+      id: "op-dup",
+      title: "Replacement request",
+      action: "delete_item",
+    });
+    const superseded = await firstWait;
+    expect(superseded.status).toBe("rejected");
+    expect(superseded.title).toBe("First request");
+    expect(gate.getAll()).toHaveLength(1);
+    expect(gate.get("op-dup")?.title).toBe("Replacement request");
+
+    const secondWait = second.wait();
+    const approved = gate.approve("op-dup", { resolvedBy: "reviewer" });
+    expect(approved?.status).toBe("approved");
+    expect((await secondWait).status).toBe("approved");
+
+    // Reusing an already-resolved id replaces it cleanly and does not hang or return stale decision
+    const third = gate.request({
+      id: "op-dup",
+      title: "Third request",
+      action: "delete_item",
+    });
+    expect(gate.getStatus("op-dup")).toBe("pending");
+    const thirdWait = third.wait();
+    gate.reject("op-dup", { note: "Denied" });
+    expect((await thirdWait).status).toBe("rejected");
+    expect((await second.wait()).status).toBe("approved");
+
+    // After destroy(), request() immediately returns a rejected record and never hangs
+    gate.destroy();
+    const afterDestroy = gate.request({
+      id: "op-after",
+      title: "Post destroy",
+      action: "delete_item",
+    });
+    expect(afterDestroy.record.status).toBe("rejected");
+    expect((await afterDestroy.wait()).status).toBe("rejected");
+    expect(gate.get("op-after")).toBeNull();
+  });
 });

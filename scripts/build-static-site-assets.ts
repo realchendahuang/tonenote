@@ -61,12 +61,13 @@ const STATIC_THEME_PRESET_IDS: readonly string[] = TONE_ACCENT_PRESETS.map((p) =
 const AUDIT_RULE_COUNT = TONE_AUDIT_RULES_CATALOG.length;
 const VISUAL_RULE_COUNT = TONE_VISUAL_AUDIT_RULES_CATALOG.length;
 const MOTION_RULE_COUNT = TONE_MOTION_AUDIT_RULES_CATALOG.length;
+const LAST_MOTION_RULE_NUM = String(MOTION_RULE_COUNT).padStart(3, "0");
 const LAST_AUDIT_RULE_ID =
   TONE_AUDIT_RULES_CATALOG[AUDIT_RULE_COUNT - 1]?.id ??
   `TONE-${String(AUDIT_RULE_COUNT).padStart(3, "0")}`;
 
 const SKILL_DESCRIPTION =
-  `Tone UI (${SKILL_SYSTEM_ID} ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure Brand House design system for React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule three-layer compliance audit (${AUDIT_RULE_COUNT} static TONE-001–${LAST_AUDIT_RULE_ID} + ${VISUAL_RULE_COUNT} runtime visual TONE-VIS-* + ${MOTION_RULE_COUNT} runtime motion TONE-MOT-001–012). ` +
+  `Tone UI (${SKILL_SYSTEM_ID} ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure Brand House design system for React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule three-layer compliance audit (${AUDIT_RULE_COUNT} static TONE-001–${LAST_AUDIT_RULE_ID} + ${VISUAL_RULE_COUNT} runtime visual TONE-VIS-* + ${MOTION_RULE_COUNT} runtime motion TONE-MOT-001–${LAST_MOTION_RULE_NUM}). ` +
   `Use when building, styling, migrating, or auditing UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "对齐 Tone UI", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI"). ` +
   `Do NOT trigger for backend APIs, database/build/test-only tasks, projects explicitly using another design system (e.g. MUI, Ant Design), or fully specified trivial text/count tweaks with no styling or layout change (even if phrased as "optimize/优化"). ` +
   `使用 Tone UI 构建、对齐或审计界面与原生 Token 时触发；不用于纯后端/接口/单测修改、已指定其他设计系统的项目，或改法完全明确且不涉及样式与布局的日常文案/数值微调（哪怕带有“优化”字样）。`;
@@ -272,7 +273,7 @@ One concrete experiment small enough to test in ten minutes to see if the screen
 ---
 
 ## Want Auto-Checks & Code Fixes Too?
-This standalone file reviews any interface with zero setup. If you also want **52 automated checks** (code + live Light/Dark browser visuals + motion) and optional code fixes or Tone UI components:
+This standalone file reviews any interface with zero setup. If you also want **${TONE_TOTAL_AUDIT_RULE_COUNT} automated checks** (code + live Light/Dark browser visuals + motion) and optional code fixes or Tone UI components:
 - **Install full skill**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
 - **Browser visual check (zero install)**: load \`${origin}/packs/tone/tone-inspector.js\` in DevTools console
 - **Interactive guide**: ${origin}/skill

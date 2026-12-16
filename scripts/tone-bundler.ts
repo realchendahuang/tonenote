@@ -51,21 +51,13 @@ interface ModuleImportBucket {
 interface BundleModuleEntry {
   file: string;
   stripExports?: boolean;
-  /** Optional allowlist of top-level symbol declarations to keep from this module */
-  onlySymbols?: ReadonlySet<string>;
 }
 
 interface BundleOptions {
   modulesDir: string;
   entries: ReadonlyArray<BundleModuleEntry>;
   rewriteImport?: (specifier: string) => string | null | undefined;
-  extraImports?: ReadonlyArray<{
-    module: string;
-    named?: ReadonlyArray<{ imported: string; local?: string; isTypeOnly?: boolean }>;
-  }>;
   headerComment?: string;
-  /** Code inserted between stripped helper modules and public slice modules */
-  helperSuffix?: string;
   /** Code appended at the very end of the bundled file */
   trailer?: string;
 }
@@ -193,8 +185,6 @@ const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "sticky-action-bar",
 ];
 
-const PRIMITIVES_CORE_SUFFIX: ReadonlyArray<BundleModuleEntry> = [];
-
 const EXTENSIONS_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
   { file: "patterns.tsx" },
   { file: "charts.tsx" },
@@ -287,11 +277,7 @@ function resolvePrimitivesModuleEntries(modulesDir: string): BundleModuleEntry[]
     visit(name);
   }
 
-  return [
-    ...PRIMITIVES_CORE_PREFIX,
-    ...orderedUiNames.map((name) => ({ file: `ui/${name}.tsx` })),
-    ...PRIMITIVES_CORE_SUFFIX,
-  ];
+  return [...PRIMITIVES_CORE_PREFIX, ...orderedUiNames.map((name) => ({ file: `ui/${name}.tsx` }))];
 }
 
 const SHOWCASE_DEFAULT_EXPORT_TRAILER = `/* ==========================================================================
@@ -427,35 +413,6 @@ function isUseClientDirective(stmt: ts.Statement): boolean {
   );
 }
 
-function stripExportKeywords(
-  body: string,
-  bodyStart: number,
-  statements: ReadonlyArray<ts.Statement>,
-  sf: ts.SourceFile
-): string {
-  const removals: Array<{ start: number; end: number }> = [];
-  for (const stmt of statements) {
-    if (!ts.canHaveModifiers(stmt)) continue;
-    const exportMod = ts.getModifiers(stmt)?.find((m) => m.kind === ts.SyntaxKind.ExportKeyword);
-    if (!exportMod) continue;
-    const relStart = exportMod.getStart(sf) - bodyStart;
-    let relEnd = exportMod.getEnd() - bodyStart;
-    if (relStart < 0 || relEnd > body.length) continue;
-    if (body[relEnd] === " " || body[relEnd] === "\t") {
-      relEnd += 1;
-    }
-    removals.push({ start: relStart, end: relEnd });
-  }
-
-  if (removals.length === 0) return body;
-  removals.sort((a, b) => b.start - a.start);
-  let out = body;
-  for (const r of removals) {
-    out = out.slice(0, r.start) + out.slice(r.end);
-  }
-  return out;
-}
-
 function getStatementDeclaredNames(stmt: ts.Statement): string[] {
   if (
     (ts.isFunctionDeclaration(stmt) ||
@@ -475,28 +432,6 @@ function getStatementDeclaredNames(stmt: ts.Statement): string[] {
     return names;
   }
   return [];
-}
-
-function renderFilteredStatements(
-  source: string,
-  statements: ReadonlyArray<ts.Statement>,
-  onlySymbols: ReadonlySet<string>,
-  stripExports: boolean,
-  sf: ts.SourceFile
-): string {
-  const chunks: string[] = [];
-  for (const stmt of statements) {
-    const names = getStatementDeclaredNames(stmt);
-    if (!names.some((name) => onlySymbols.has(name))) continue;
-    const rawStart = stmt.getFullStart();
-    let snippet = source.slice(rawStart, stmt.getEnd());
-    if (stripExports) {
-      snippet = stripExportKeywords(snippet, rawStart, [stmt], sf);
-    }
-    const trimmed = snippet.trim();
-    if (trimmed) chunks.push(trimmed);
-  }
-  return chunks.join("\n\n");
 }
 
 function resolveLocalModuleStem(entryFile: string, specifier: string): string | null {
@@ -529,17 +464,6 @@ function bundleToneModules(options: BundleOptions): string {
       .map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
   );
   const importBuckets = new Map<string, ModuleImportBucket>();
-
-  for (const extra of options.extraImports ?? []) {
-    const bucket = getOrCreateBucket(importBuckets, extra.module);
-    for (const item of extra.named ?? []) {
-      addNamedSpec(bucket, {
-        imported: item.imported,
-        local: item.local ?? item.imported,
-        isTypeOnly: Boolean(item.isTypeOnly),
-      });
-    }
-  }
 
   const helperBodies: string[] = [];
   const publicBodies: string[] = [];
@@ -611,116 +535,105 @@ function bundleToneModules(options: BundleOptions): string {
       bodyStatements.push(stmt);
     }
 
-    let body: string;
-    if (entry.onlySymbols) {
-      body = renderFilteredStatements(
-        source,
-        bodyStatements,
-        entry.onlySymbols,
-        Boolean(entry.stripExports),
-        sf
-      );
-    } else {
-      body = source.slice(lastHeaderEnd);
-      const bodyEdits: Array<{ start: number; end: number; text: string }> = [];
-      for (const stmt of bodyStatements) {
-        if (
-          ts.isExportDeclaration(stmt) &&
-          stmt.moduleSpecifier &&
-          ts.isStringLiteral(stmt.moduleSpecifier)
-        ) {
-          const rawSpec = stmt.moduleSpecifier.text;
-          const localStem = resolveLocalModuleStem(entry.file, rawSpec);
+    let body = source.slice(lastHeaderEnd);
+    const bodyEdits: Array<{ start: number; end: number; text: string }> = [];
+    for (const stmt of bodyStatements) {
+      if (
+        ts.isExportDeclaration(stmt) &&
+        stmt.moduleSpecifier &&
+        ts.isStringLiteral(stmt.moduleSpecifier)
+      ) {
+        const rawSpec = stmt.moduleSpecifier.text;
+        const localStem = resolveLocalModuleStem(entry.file, rawSpec);
 
-          const custom = options.rewriteImport?.(rawSpec);
-          if (typeof custom === "string") {
-            bodyEdits.push({
-              start: stmt.moduleSpecifier.getStart(sf) - lastHeaderEnd,
-              end: stmt.moduleSpecifier.getEnd() - lastHeaderEnd,
-              text: JSON.stringify(custom),
-            });
-          } else {
-            if (
-              localStem &&
-              strippedStems.has(localStem) &&
-              stmt.exportClause &&
-              ts.isNamedExports(stmt.exportClause)
-            ) {
-              if (entry.stripExports) {
-                const lines: string[] = [];
-                for (const el of stmt.exportClause.elements) {
-                  const imp = (el.propertyName ?? el.name).text;
-                  const exp = el.name.text;
-                  if (imp === exp) continue;
-                  if (stmt.isTypeOnly || el.isTypeOnly) {
-                    lines.push(`type ${exp} = ${imp};`);
-                  } else {
-                    lines.push(`const ${exp} = ${imp};`);
-                  }
+        const custom = options.rewriteImport?.(rawSpec);
+        if (typeof custom === "string") {
+          bodyEdits.push({
+            start: stmt.moduleSpecifier.getStart(sf) - lastHeaderEnd,
+            end: stmt.moduleSpecifier.getEnd() - lastHeaderEnd,
+            text: JSON.stringify(custom),
+          });
+        } else {
+          if (
+            localStem &&
+            strippedStems.has(localStem) &&
+            stmt.exportClause &&
+            ts.isNamedExports(stmt.exportClause)
+          ) {
+            if (entry.stripExports) {
+              const lines: string[] = [];
+              for (const el of stmt.exportClause.elements) {
+                const imp = (el.propertyName ?? el.name).text;
+                const exp = el.name.text;
+                if (imp === exp) continue;
+                if (stmt.isTypeOnly || el.isTypeOnly) {
+                  lines.push(`type ${exp} = ${imp};`);
+                } else {
+                  lines.push(`const ${exp} = ${imp};`);
                 }
-                bodyEdits.push({
-                  start: stmt.getStart(sf) - lastHeaderEnd,
-                  end: stmt.getEnd() - lastHeaderEnd,
-                  text: lines.join("\n"),
-                });
-              } else {
-                const prefix = stmt.isTypeOnly ? "export type" : "export";
-                bodyEdits.push({
-                  start: stmt.getStart(sf) - lastHeaderEnd,
-                  end: stmt.getEnd() - lastHeaderEnd,
-                  text: `${prefix} ${stmt.exportClause.getText(sf)};`,
-                });
               }
-            } else if (custom === null || (localStem && includedStems.has(localStem))) {
               bodyEdits.push({
                 start: stmt.getStart(sf) - lastHeaderEnd,
                 end: stmt.getEnd() - lastHeaderEnd,
-                text: "",
+                text: lines.join("\n"),
+              });
+            } else {
+              const prefix = stmt.isTypeOnly ? "export type" : "export";
+              bodyEdits.push({
+                start: stmt.getStart(sf) - lastHeaderEnd,
+                end: stmt.getEnd() - lastHeaderEnd,
+                text: `${prefix} ${stmt.exportClause.getText(sf)};`,
               });
             }
+          } else if (custom === null || (localStem && includedStems.has(localStem))) {
+            bodyEdits.push({
+              start: stmt.getStart(sf) - lastHeaderEnd,
+              end: stmt.getEnd() - lastHeaderEnd,
+              text: "",
+            });
           }
-          continue;
         }
-        // A stripped module is inlined into the bundle's single scope, where one `export default`
-        // already exists: `export default X` goes, and `export default function X` loses both keywords.
-        if (entry.stripExports && ts.isExportAssignment(stmt)) {
-          bodyEdits.push({
-            start: stmt.getStart(sf) - lastHeaderEnd,
-            end: stmt.getEnd() - lastHeaderEnd,
-            text: "",
-          });
-          continue;
-        }
-        if (entry.stripExports && ts.isExportDeclaration(stmt) && !stmt.moduleSpecifier) {
-          bodyEdits.push({
-            start: stmt.getStart(sf) - lastHeaderEnd,
-            end: stmt.getEnd() - lastHeaderEnd,
-            text: "",
-          });
-          continue;
-        }
-        if (entry.stripExports && ts.canHaveModifiers(stmt)) {
-          const toRemove = (ts.getModifiers(stmt) ?? []).filter(
-            (m) => m.kind === ts.SyntaxKind.ExportKeyword || m.kind === ts.SyntaxKind.DefaultKeyword
-          );
-          for (const mod of toRemove) {
-            const relStart = mod.getStart(sf) - lastHeaderEnd;
-            let relEnd = mod.getEnd() - lastHeaderEnd;
-            if (relStart >= 0 && relEnd <= body.length) {
-              if (body[relEnd] === " " || body[relEnd] === "\t") {
-                relEnd += 1;
-              }
-              bodyEdits.push({ start: relStart, end: relEnd, text: "" });
+        continue;
+      }
+      // A stripped module is inlined into the bundle's single scope, where one `export default`
+      // already exists: `export default X` goes, and `export default function X` loses both keywords.
+      if (entry.stripExports && ts.isExportAssignment(stmt)) {
+        bodyEdits.push({
+          start: stmt.getStart(sf) - lastHeaderEnd,
+          end: stmt.getEnd() - lastHeaderEnd,
+          text: "",
+        });
+        continue;
+      }
+      if (entry.stripExports && ts.isExportDeclaration(stmt) && !stmt.moduleSpecifier) {
+        bodyEdits.push({
+          start: stmt.getStart(sf) - lastHeaderEnd,
+          end: stmt.getEnd() - lastHeaderEnd,
+          text: "",
+        });
+        continue;
+      }
+      if (entry.stripExports && ts.canHaveModifiers(stmt)) {
+        const toRemove = (ts.getModifiers(stmt) ?? []).filter(
+          (m) => m.kind === ts.SyntaxKind.ExportKeyword || m.kind === ts.SyntaxKind.DefaultKeyword
+        );
+        for (const mod of toRemove) {
+          const relStart = mod.getStart(sf) - lastHeaderEnd;
+          let relEnd = mod.getEnd() - lastHeaderEnd;
+          if (relStart >= 0 && relEnd <= body.length) {
+            if (body[relEnd] === " " || body[relEnd] === "\t") {
+              relEnd += 1;
             }
+            bodyEdits.push({ start: relStart, end: relEnd, text: "" });
           }
         }
       }
+    }
 
-      bodyEdits.sort((a, b) => b.start - a.start);
-      for (const rep of bodyEdits) {
-        if (rep.start >= 0 && rep.end <= body.length) {
-          body = body.slice(0, rep.start) + rep.text + body.slice(rep.end);
-        }
+    bodyEdits.sort((a, b) => b.start - a.start);
+    for (const rep of bodyEdits) {
+      if (rep.start >= 0 && rep.end <= body.length) {
+        body = body.slice(0, rep.start) + rep.text + body.slice(rep.end);
       }
     }
     const trimmed = body.trim();
@@ -742,9 +655,6 @@ function bundleToneModules(options: BundleOptions): string {
     parts.push(importBlock);
   }
   parts.push(...helperBodies);
-  if (options.helperSuffix) {
-    parts.push(options.helperSuffix.trim());
-  }
   parts.push(...publicBodies);
   if (options.trailer) {
     parts.push(options.trailer.trim());

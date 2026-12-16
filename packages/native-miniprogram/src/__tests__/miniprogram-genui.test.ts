@@ -18,6 +18,7 @@ import {
 } from "../charts-canvas.mjs";
 import {
   BUILTIN_FUNCTION_NAMES,
+  MAX_ARRAY_INDEX,
   MAX_RENDER_NODES,
   MAX_SPEC_DEPTH,
   applySpecPatch,
@@ -1453,5 +1454,80 @@ describe("Tone UI MiniProgram GenUI — WXML, WXSS, JSON & CJS Structural Integr
       if (prevComponent === undefined) delete (globalThis as Record<string, unknown>).Component;
       else (globalThis as Record<string, unknown>).Component = prevComponent;
     }
+  });
+});
+
+describe("Security baseline alignment & Zero-Drift tokens", () => {
+  it("enforces MAX_ARRAY_INDEX, pointer depth limit, strict non-negative index parsing, and prevents sparse OOM", () => {
+    expect(MAX_ARRAY_INDEX).toBe(10_000);
+
+    const tooDeep = "/" + Array.from({ length: MAX_SPEC_DEPTH + 1 }, () => "a").join("/");
+    expect(() => parseJsonPointer(tooDeep)).toThrow(/maximum depth/i);
+
+    const state = { items: ["a", "b"] };
+
+    // Prevent Number("") === 0 and leading-zero / signed index bypasses
+    expect(getByPointer(state, "/items/")).toBeUndefined();
+    expect(getByPointer(state, "/items/01")).toBeUndefined();
+    expect(getByPointer(state, "/items/+1")).toBeUndefined();
+    expect(() => setByPointer(state, "/items/", "x")).toThrow();
+    expect(() => setByPointer(state, "/items/01", "x")).toThrow();
+
+    // Prevent sparse / huge index OOM DoS
+    expect(() => setByPointer(state, "/items/999999999", "oom")).toThrow();
+    expect(() => setByPointer(state, "/items/5", "sparse")).toThrow();
+
+    // Contiguous append at idx === length and "-" succeed
+    const next = setByPointer(state, "/items/2", "c");
+    expect(getByPointer(next, "/items/2")).toBe("c");
+    const next2 = setByPointer(next, "/items/-", "d");
+    expect(getByPointer(next2, "/items/3")).toBe("d");
+  });
+
+  it("guards deepEqual against circular references and excessive nesting depth", () => {
+    const a: Record<string, unknown> = { name: "loop" };
+    a.self = a;
+    const b: Record<string, unknown> = { name: "loop" };
+    b.self = b;
+    expect(deepEqual(a, b)).toBe(true);
+
+    let deepA: Record<string, unknown> = { leaf: 1 };
+    let deepB: Record<string, unknown> = { leaf: 1 };
+    for (let i = 0; i <= MAX_SPEC_DEPTH + 2; i += 1) {
+      deepA = { child: deepA };
+      deepB = { child: deepB };
+    }
+    expect(deepEqual(deepA, deepB)).toBe(false);
+  });
+
+  it("blocks protocol-relative backslash URLs and case-insensitive inline on* event handlers", () => {
+    expect(isSafeCatalogUrl("/\\evil.com")).toBe(false);
+    expect(isSafeCatalogUrl("/\t\\evil.com")).toBe(false);
+    expect(findForbiddenPropViolation({ href: "/\\evil.com" })).toBeTruthy();
+
+    expect(findForbiddenPropViolation({ onclick: "alert(1)" })).toBeTruthy();
+    expect(findForbiddenPropViolation({ onerror: "alert(1)" })).toBeTruthy();
+    expect(findForbiddenPropViolation({ ONMOUSEOVER: "alert(1)" })).toBeTruthy();
+    expect(findForbiddenPropViolation({ onClick: "alert(1)" })).toBeTruthy();
+  });
+
+  it("rejects non-numeric, NaN/Infinity, and invalid-type inputs in validateFieldValue", () => {
+    expect(validateFieldValue("abc", { min: 0 }).valid).toBe(false);
+    expect(validateFieldValue("NaN", { min: 0 }).valid).toBe(false);
+    expect(validateFieldValue("Infinity", { max: 100 }).valid).toBe(false);
+    expect(validateFieldValue(true, { min: 0 }).valid).toBe(false);
+    expect(validateFieldValue([], { min: 0 }).valid).toBe(false);
+
+    expect(validateFieldValue(42, { minLength: 2 }).valid).toBe(false);
+    expect(validateFieldValue(42, { maxLength: 4 }).valid).toBe(false);
+    expect(validateFieldValue(["a", "b"], { minLength: 2, maxLength: 4 }).valid).toBe(true);
+    expect(validateFieldValue(["a"], { minLength: 2 }).valid).toBe(false);
+    expect(validateFieldValue("/\\evil.com", { safeUrl: true }).valid).toBe(false);
+  });
+
+  it("aligns Canvas 2D light theme with Sand Light palettes.ts tokens", () => {
+    expect(TONE_CANVAS_THEMES.light.surface).toBe("#fafaf9");
+    expect(TONE_CANVAS_THEMES.light.recessed).toBe("#f3f3f0");
+    expect(TONE_CANVAS_THEMES.light.border).toBe("#e8e8e3");
   });
 });

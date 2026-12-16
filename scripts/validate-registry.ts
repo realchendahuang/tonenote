@@ -28,14 +28,26 @@ import {
   type SystemManifest,
 } from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
-import { TONE_SAND_CANVAS_SCHEMA, validateToneTokenSchema } from "../packages/tokens/src/index.ts";
+import {
+  TONE_MOTION_SCHEMA,
+  TONE_SAND_CANVAS_SCHEMA,
+  validateToneTokenSchema,
+} from "../packages/tokens/src/index.ts";
 import { TONE_INSPECTOR_RULE_IDS } from "../packages/vanilla/src/inspector.ts";
-import { extractDeclaredCssVars, stripCssComments } from "./_shared/css.ts";
+import * as toneMotionTokens from "../registry/systems/brands/tone/modules/motion-tokens.ts";
+import {
+  extractCssBlocksBySelectorPrefix,
+  extractCssRootAndDarkVars,
+  extractDeclaredCssVars,
+  stripCssComments,
+} from "./_shared/css.ts";
 import { isDirectExecution } from "./_shared/fs.ts";
 import {
   checkTypeScriptSyntax,
   collectModuleSpecifiersAst,
+  extractExportedStringArrayAst,
   extractTsInterfacePropNamesAst,
+  extractTsOptionalPropLiteralsAst,
   extractTsStringUnionMembersAst,
   stripTsCommentsAst,
 } from "./_shared/ts-ast.ts";
@@ -231,10 +243,11 @@ function validateSelfContainedModule(
       `System "${label}/${relFile}": must be self-contained and must not import @/, @tonenote/, or @registry/`
     );
   }
-  // Static TSX var(--...) drift gate against tokens.css
+  // Static TSX var(--...) drift gate against tokens.css (strip comments first)
   if (definedVars.size > 0) {
+    const cleanSrc = stripSourceComments(src, relFile);
     const missingTsxVars = new Set<string>();
-    for (const m of src.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
+    for (const m of cleanSrc.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
       if (!definedVars.has(m[1]) && !BASE_UI_RUNTIME_CSS_VARS.has(m[1])) {
         missingTsxVars.add(m[1]);
       }
@@ -273,11 +286,6 @@ function measureRelativeLuminance(color: string): number | null {
   const hex = normalizeHexOrNull(color);
   if (!hex) return null;
   return computeWcagContrast(hex, "#000000").ratio * 0.05 - 0.05;
-}
-
-function extractThemeVar(block: string, varName: string): string {
-  const match = block.match(new RegExp(`^\\s*--${varName}:\\s*([^;]+);`, "m"));
-  return match?.[1]?.trim() ?? "";
 }
 
 function validateManifestSchema(
@@ -649,15 +657,14 @@ function extractTsTypeUnionMembers(
   );
 }
 
-function extractTsOptionalPropLiterals(src: string, propName: string): string[] {
-  const found: string[] = [];
-  const re = new RegExp(`\\b${propName}\\?\\s*:([^;,{}]+)`, "g");
-  for (const m of src.matchAll(re)) {
-    for (const lit of m[1]!.matchAll(/["']([^"']+)["']/g)) {
-      found.push(lit[1]!);
-    }
-  }
-  return found;
+function extractTsOptionalPropLiterals(
+  src: string,
+  propName: string,
+  fileName = "file.tsx"
+): string[] {
+  const isVue = fileName.toLowerCase().endsWith(".vue") || /<script\b[^>]*>/i.test(src);
+  const code = isVue ? extractVueScriptContents(src) : src;
+  return extractTsOptionalPropLiteralsAst(code, propName, isVue ? `${fileName}.ts` : fileName);
 }
 
 function extractInterfacePropNames(
@@ -671,44 +678,6 @@ function extractInterfacePropNames(
     interfaceName,
     fileName.toLowerCase().endsWith(".vue") ? `${fileName}.ts` : fileName
   );
-}
-
-function extractCssBlocksByPrefix(css: string, prefixRe: RegExp): string[] {
-  const clean = stripCssComments(css);
-  const blocks: string[] = [];
-  const flags = prefixRe.flags.includes("g") ? prefixRe.flags : `${prefixRe.flags}g`;
-  const re = new RegExp(prefixRe.source, flags);
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(clean)) !== null) {
-    const braceIdx = clean.indexOf("{", m.index + m[0].length - 1);
-    if (braceIdx === -1) continue;
-    let i = braceIdx + 1;
-    let depth = 1;
-    let quote: '"' | "'" | null = null;
-    while (i < clean.length && depth > 0) {
-      const ch = clean[i]!;
-      if (quote) {
-        if (ch === "\\") {
-          i += 2;
-          continue;
-        }
-        if (ch === quote) quote = null;
-        i++;
-        continue;
-      }
-      if (ch === '"' || ch === "'") {
-        quote = ch;
-      } else if (ch === "{") {
-        depth++;
-      } else if (ch === "}") {
-        depth--;
-      }
-      i++;
-    }
-    blocks.push(clean.slice(braceIdx + 1, i - 1));
-    re.lastIndex = i;
-  }
-  return blocks;
 }
 
 function readBuiltRegistryTsx(toneRegDir: string, slug: string): string | null {
@@ -988,7 +957,7 @@ function validateToneVariantBudgetContract(toneBase: string, toneRegDir: string)
         `[Lock A · Variant Budget] "brand/tone/styles/07-a11y-print.css": must remove retired .tone-glass-vessel references`
       );
     }
-    const reducedTransparencyBlocks = extractCssBlocksByPrefix(
+    const reducedTransparencyBlocks = extractCssBlocksBySelectorPrefix(
       cleanCss,
       /@media\s*\([^)]*prefers-reduced-transparency\s*:\s*reduce[^)]*\)[^{]*\{/i
     );
@@ -1094,7 +1063,7 @@ function validateCrossLayerParityGate(): void {
 
   const cssAutoFloor = readCleanSourceFile(join(cssDir, "auto-floor.css"));
   if (cssAutoFloor !== null) {
-    const emptyBlocks = extractCssBlocksByPrefix(cssAutoFloor, /\.tone-empty-state\s*\{/);
+    const emptyBlocks = extractCssBlocksBySelectorPrefix(cssAutoFloor, /\.tone-empty-state\s*\{/);
     if (emptyBlocks.some((b) => /\bdashed\b/i.test(b))) {
       fail(
         `[Lock B · Cross-Layer Parity] "packages/css/src/components/auto-floor.css": .tone-empty-state must not override to a dashed wireframe border`
@@ -1472,23 +1441,53 @@ function main() {
 
         // WCAG AA contrast & light/dark polarity luminance gate
         const shadcnCss = buildShadcnCssVariables({ manifest, tokensCss: css });
-        const rootBlock = shadcnCss.match(/:root \{([\s\S]*?)\n\}/)?.[1] ?? "";
-        const darkBlock = shadcnCss.match(/\.dark \{([\s\S]*?)\n\}/)?.[1] ?? "";
-        const modeChecks: Array<readonly [string, string]> = requiresDark
+        const shadcnVars = extractCssRootAndDarkVars(shadcnCss);
+        if (shadcnVars.light.size === 0) {
+          fail(
+            `System "${label}": failed to parse :root variables from generated shadcn CSS (contrast gate cannot run)`
+          );
+        }
+        if (requiresDark && shadcnVars.dark.size === 0) {
+          fail(
+            `System "${label}": failed to parse .dark variables from generated shadcn CSS (contrast gate cannot run)`
+          );
+        }
+        const modeChecks: Array<readonly [string, Map<string, string>]> = requiresDark
           ? [
-              ["light", rootBlock],
-              ["dark", darkBlock],
+              ["light", shadcnVars.light],
+              ["dark", shadcnVars.dark],
             ]
-          : [["light", rootBlock]];
+          : [["light", shadcnVars.light]];
 
-        for (const [modeLabel, block] of modeChecks) {
-          const bg = extractThemeVar(block, "background");
-          const fg = extractThemeVar(block, "foreground");
-          const card = extractThemeVar(block, "card");
-          const cardFg = extractThemeVar(block, "card-foreground");
-          const mutedFg = extractThemeVar(block, "muted-foreground");
-          const primary = extractThemeVar(block, "primary");
-          const primaryFg = extractThemeVar(block, "primary-foreground");
+        for (const [modeLabel, vars] of modeChecks) {
+          if (vars.size === 0) continue;
+          const bg = vars.get("--background") ?? "";
+          const fg = vars.get("--foreground") ?? "";
+          const card = vars.get("--card") ?? "";
+          const cardFg = vars.get("--card-foreground") ?? "";
+          const mutedFg = vars.get("--muted-foreground") ?? "";
+          const primary = vars.get("--primary") ?? "";
+          const primaryFg = vars.get("--primary-foreground") ?? "";
+
+          const missingContrastTokens = (
+            [
+              ["--background", bg],
+              ["--foreground", fg],
+              ["--card", card],
+              ["--card-foreground", cardFg],
+              ["--muted-foreground", mutedFg],
+              ["--primary", primary],
+              ["--primary-foreground", primaryFg],
+            ] as const
+          )
+            .filter(([, val]) => !val)
+            .map(([name]) => name);
+          if (missingContrastTokens.length > 0) {
+            fail(
+              `System "${label}" (${modeLabel}): missing required shadcn contrast token(s): ${missingContrastTokens.join(", ")}`
+            );
+            continue;
+          }
 
           const bgFgRatio = measureContrast(fg, bg);
           if (bgFgRatio !== null && bgFgRatio < 4.5) {
@@ -1516,9 +1515,9 @@ function main() {
           }
         }
 
-        if (requiresDark) {
-          const lightBg = extractThemeVar(rootBlock, "background");
-          const darkBg = extractThemeVar(darkBlock, "background");
+        if (requiresDark && shadcnVars.light.size > 0 && shadcnVars.dark.size > 0) {
+          const lightBg = shadcnVars.light.get("--background") ?? "";
+          const darkBg = shadcnVars.dark.get("--background") ?? "";
           const lightLum = measureRelativeLuminance(lightBg);
           const darkLum = measureRelativeLuminance(darkBg);
           if (lightLum !== null && darkLum !== null) {
@@ -2799,6 +2798,33 @@ function main() {
           }
           if (!Array.isArray(parsed.files) || parsed.files.length < 15) {
             fail('Registry "r/tone/sdk.json": expected >= 15 bundled SDK source files');
+          } else {
+            const sdkIndexEntry = parsed.files.find((f) => f.path === "lib/tone-sdk/index.ts");
+            if (!sdkIndexEntry || typeof sdkIndexEntry.content !== "string") {
+              fail('Registry "r/tone/sdk.json": missing "lib/tone-sdk/index.ts" entry file');
+            } else {
+              const exportSpecs = new Set(
+                collectModuleSpecifiersAst(sdkIndexEntry.content, "lib/tone-sdk/index.ts")
+                  .filter((ref) => ref.kind === "export")
+                  .map((ref) => ref.specifier)
+              );
+              for (const requiredAdapter of [
+                "./adapters/react",
+                "./adapters/vanilla",
+                "./adapters/solid",
+              ]) {
+                if (!exportSpecs.has(requiredAdapter)) {
+                  fail(
+                    `Registry "r/tone/sdk.json": lib/tone-sdk/index.ts must re-export "${requiredAdapter}"`
+                  );
+                }
+              }
+              if (exportSpecs.has("./adapters/vue") || exportSpecs.has("./adapters/vue.ts")) {
+                fail(
+                  'Registry "r/tone/sdk.json": lib/tone-sdk/index.ts must not re-export Vue adapter "./adapters/vue"'
+                );
+              }
+            }
           }
         } catch (err) {
           fail(`Registry "r/tone/sdk.json": invalid JSON (${String(err)})`);
@@ -3365,13 +3391,12 @@ function main() {
     const pkgCliPath = join(ROOT, "packages/cli/src/cli.mjs");
     if (existsSync(pkgCliPath)) {
       const cliSrc = readFileSync(pkgCliPath, "utf-8");
-      const extractConstArray = (name: string): string[] | null => {
-        const m = cliSrc.match(new RegExp(`export const ${name}\\s*=\\s*\\[([\\s\\S]*?)\\];`));
-        if (!m) return null;
-        return [...m[1]!.matchAll(/"([^"]+)"/g)].map((hit) => hit[1]!);
-      };
-      const cliTargets = extractConstArray("INIT_HOST_TARGETS");
-      const cliGlobalRoots = extractConstArray("GLOBAL_SKILL_HOST_ROOTS");
+      const cliTargets = extractExportedStringArrayAst(cliSrc, "INIT_HOST_TARGETS", "cli.mjs");
+      const cliGlobalRoots = extractExportedStringArrayAst(
+        cliSrc,
+        "GLOBAL_SKILL_HOST_ROOTS",
+        "cli.mjs"
+      );
       if (
         !cliTargets ||
         JSON.stringify(cliTargets) !== JSON.stringify([...TONE_INIT_HOST_TARGETS])
@@ -3452,6 +3477,71 @@ function main() {
       } else if (readFileSync(absPath, "utf-8") !== expectedContent) {
         fail(
           `Zero-drift violation: "${relPath}" is out of sync with packages/tokens/src/schema/* or styles/* (run pnpm run build:registry)`
+        );
+      }
+    }
+
+    // S5b. Motion physics zero-drift gate: registry motion-tokens.ts must match schema/motion.ts 1:1
+    const motionEasingPairs = [
+      ["TONE_EASE_OUT", toneMotionTokens.TONE_EASE_OUT, TONE_MOTION_SCHEMA.easings.out],
+      ["TONE_EASE_EXIT", toneMotionTokens.TONE_EASE_EXIT, TONE_MOTION_SCHEMA.easings.exit],
+      [
+        "TONE_EASE_EXIT_SPATIAL",
+        toneMotionTokens.TONE_EASE_EXIT_SPATIAL,
+        TONE_MOTION_SCHEMA.easings.exitSpatial,
+      ],
+      ["TONE_EASE_DRAWER", toneMotionTokens.TONE_EASE_DRAWER, TONE_MOTION_SCHEMA.easings.drawer],
+    ] as const;
+    for (const [name, actual, expected] of motionEasingPairs) {
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+        fail(
+          `Motion physics drift in registry/systems/brands/tone/modules/motion-tokens.ts: ${name} (${JSON.stringify(actual)}) !== schema (${JSON.stringify(expected)})`
+        );
+      }
+    }
+    for (const [key, actualSec] of Object.entries(toneMotionTokens.TONE_DURATIONS) as Array<
+      [keyof typeof toneMotionTokens.TONE_DURATIONS, number]
+    >) {
+      const expectedSec = TONE_MOTION_SCHEMA.durationsMs[key] / 1000;
+      if (Math.abs(actualSec - expectedSec) > 1e-9) {
+        fail(
+          `Motion physics drift in registry/systems/brands/tone/modules/motion-tokens.ts: TONE_DURATIONS.${key} (${actualSec}s) !== schema (${expectedSec}s)`
+        );
+      }
+    }
+    for (const key of ["control", "card", "icon"] as const) {
+      if (toneMotionTokens.TONE_PRESS[key] !== TONE_MOTION_SCHEMA.pressScale[key]) {
+        fail(
+          `Motion physics drift in registry/systems/brands/tone/modules/motion-tokens.ts: TONE_PRESS.${key} (${toneMotionTokens.TONE_PRESS[key]}) !== schema (${TONE_MOTION_SCHEMA.pressScale[key]})`
+        );
+      }
+    }
+    const motionSpringPairs = [
+      [
+        "TONE_SPRING_SNAPPY",
+        toneMotionTokens.TONE_SPRING_SNAPPY,
+        TONE_MOTION_SCHEMA.springs.snappy,
+      ],
+      [
+        "TONE_SPRING_GENTLE",
+        toneMotionTokens.TONE_SPRING_GENTLE,
+        TONE_MOTION_SCHEMA.springs.gentle,
+      ],
+      [
+        "TONE_SPRING_TACTILE",
+        toneMotionTokens.TONE_SPRING_TACTILE,
+        TONE_MOTION_SCHEMA.springs.tactile,
+      ],
+      ["TONE_SPRING_FLUID", toneMotionTokens.TONE_SPRING_FLUID, TONE_MOTION_SCHEMA.springs.fluid],
+    ] as const;
+    for (const [name, actual, expected] of motionSpringPairs) {
+      if (
+        actual.stiffness !== expected.stiffness ||
+        actual.damping !== expected.damping ||
+        actual.mass !== expected.mass
+      ) {
+        fail(
+          `Motion physics drift in registry/systems/brands/tone/modules/motion-tokens.ts: ${name} ({stiffness:${actual.stiffness},damping:${actual.damping},mass:${actual.mass}}) !== schema (${JSON.stringify(expected)})`
         );
       }
     }

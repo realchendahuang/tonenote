@@ -1050,6 +1050,46 @@ interface CaptureJob {
   stem: string;
 }
 
+export interface PlaywrightFallbackOptionFlags {
+  hasSteps: boolean;
+  hasCompare: boolean;
+  hasSelector: boolean;
+  enableMotion: boolean;
+  hasMarks: boolean;
+  mask: boolean;
+  sheet: boolean;
+  reviewPack: boolean;
+}
+
+/**
+ * Guards the Playwright compatibility fallback against silent false-green passes:
+ * - Throws on options that change what is verified (`--steps`, `--compare`, `--selector`).
+ * - Returns explicit degradation notices for unsupported auxiliary artifact flags.
+ */
+export function validatePlaywrightFallbackOptions(flags: PlaywrightFallbackOptionFlags): string[] {
+  const unsupportedFatal: string[] = [];
+  if (flags.hasSteps) unsupportedFatal.push("--steps");
+  if (flags.hasCompare) unsupportedFatal.push("--compare");
+  if (flags.hasSelector) unsupportedFatal.push("--selector");
+  if (unsupportedFatal.length > 0) {
+    throw new Error(
+      `Playwright fallback does not support ${unsupportedFatal.join(", ")} (requires native CDP on Node.js 22+ with Chrome/Chromium/Edge). Refusing to continue to avoid a false-green verification report.`
+    );
+  }
+
+  const skippedFlags: string[] = [];
+  if (flags.enableMotion) skippedFlags.push("--motion");
+  if (flags.hasMarks) skippedFlags.push("--mark");
+  if (flags.mask) skippedFlags.push("--mask");
+  if (flags.sheet) skippedFlags.push("--sheet");
+  if (flags.reviewPack) skippedFlags.push("--review-pack");
+
+  return skippedFlags.map(
+    (flag) =>
+      `${flag} requires native CDP (Node.js 22+ with Chrome/Chromium/Edge); skipped under --engine playwright fallback.`
+  );
+}
+
 export async function runVerify(
   options: VerifyOptions
 ): Promise<{ report: VerifyReport; exitCode: number }> {
@@ -1189,6 +1229,21 @@ export async function runVerify(
     };
   }
 
+  const playwrightFallbackFlags: PlaywrightFallbackOptionFlags = {
+    hasSteps: Boolean(options.steps && options.steps.length > 0),
+    hasCompare: compareRefPath !== null,
+    hasSelector: selector !== null,
+    enableMotion,
+    hasMarks: marks.length > 0,
+    mask: Boolean(options.mask),
+    sheet: Boolean(options.sheet),
+    reviewPack: Boolean(options.reviewPack),
+  };
+
+  if (engineChoice === "playwright") {
+    validatePlaywrightFallbackOptions(playwrightFallbackFlags);
+  }
+
   // Resolve browser engine: auto prefers native Node 22+ CDP -> Playwright fallback -> snippet fallback
   const canUseCdp =
     engineChoice !== "playwright" &&
@@ -1318,11 +1373,7 @@ export async function runVerify(
     }
 
     // Playwright compatibility path (for Node 18-21 or explicit --engine playwright)
-    if (enableMotion) {
-      notices.push(
-        "--motion requires native CDP (Node.js 22+ with Chrome/Chromium/Edge); skipped under --engine playwright fallback."
-      );
-    }
+    notices.push(...validatePlaywrightFallbackOptions(playwrightFallbackFlags));
     const pwChecks = await runWithPlaywright({
       playwright: playwrightMod!,
       targetUrl,

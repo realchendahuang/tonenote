@@ -22,6 +22,7 @@ import {
   getLocalizedAiRoute,
   resolveLocaleFromLocation,
 } from "@/lib/locale-url";
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 
 export type SiteColorMode = "light" | "dark";
 
@@ -156,9 +157,6 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
 }
 
 const DYNAMIC_THEME_STYLE_ID = "tone-dynamic-theme";
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 function buildDynamicThemeCss(derived: DerivedToneTheme): string {
   // Single source of truth: reuse `deriveToneOklchTheme().css` verbatim inside `@layer components`

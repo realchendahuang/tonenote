@@ -79,6 +79,8 @@ export function createApprovalGate(options: ApprovalGateOptions = {}): ApprovalG
     records: [],
   });
   const waiters = new Map<string, Array<(record: ApprovalRecord) => void>>();
+  const settledResults = new WeakMap<ApprovalRecord, ApprovalRecord>();
+  let destroyed = false;
 
   function getRecord(id: string): ApprovalRecord | null {
     return store.get().records.find((record) => record.id === id) ?? null;
@@ -86,6 +88,49 @@ export function createApprovalGate(options: ApprovalGateOptions = {}): ApprovalG
 
   function request(input: ApprovalRequestInput): ApprovalRequestHandle {
     const id = input.id ?? createToneId("approval");
+    const now = new Date().toISOString();
+
+    if (destroyed) {
+      const rejectedRecord: ApprovalRecord = {
+        id,
+        title: input.title,
+        description: input.description,
+        action: input.action,
+        risk: input.risk ?? "confirm",
+        payload: { ...input.payload },
+        requestedBy: input.requestedBy ?? "agent",
+        status: "rejected",
+        createdAt: now,
+        resolvedAt: now,
+        resolvedBy: "system",
+        note: "Approval gate has been destroyed.",
+      };
+      return {
+        record: rejectedRecord,
+        wait: () => Promise.resolve(rejectedRecord),
+      };
+    }
+
+    const current = store.get().records;
+    const existing = current.find((item) => item.id === id);
+    if (existing && existing.status === "pending") {
+      const superseded: ApprovalRecord = {
+        ...existing,
+        status: "rejected",
+        resolvedAt: now,
+        resolvedBy: "system",
+        note: "Superseded by a newer approval request with the same id.",
+      };
+      settledResults.set(existing, superseded);
+      const oldWaiters = waiters.get(id);
+      if (oldWaiters) {
+        waiters.delete(id);
+        for (const resolve of oldWaiters) {
+          resolve(superseded);
+        }
+      }
+    }
+
     const record: ApprovalRecord = {
       id,
       title: input.title,
@@ -95,15 +140,21 @@ export function createApprovalGate(options: ApprovalGateOptions = {}): ApprovalG
       payload: { ...input.payload },
       requestedBy: input.requestedBy ?? "agent",
       status: "pending",
-      createdAt: new Date().toISOString(),
+      createdAt: now,
     };
 
-    store.set({ records: [...store.get().records, record] });
+    const nextRecords = existing ? current.filter((item) => item.id !== id) : [...current];
+    nextRecords.push(record);
+    store.set({ records: nextRecords });
     options.onRequest?.(record);
 
     return {
       record,
       wait: () => {
+        const settled = settledResults.get(record);
+        if (settled) {
+          return Promise.resolve(settled);
+        }
         const latest = getRecord(id);
         if (latest && latest.status !== "pending") {
           return Promise.resolve(latest);
@@ -141,6 +192,7 @@ export function createApprovalGate(options: ApprovalGateOptions = {}): ApprovalG
 
     const nextRecords = [...current];
     nextRecords[index] = updated;
+    settledResults.set(existing, updated);
     store.set({ records: nextRecords });
 
     const pendingWaiters = waiters.get(id);
@@ -184,6 +236,8 @@ export function createApprovalGate(options: ApprovalGateOptions = {}): ApprovalG
     getAll: () => store.get().records,
     subscribe: (listener) => store.subscribe((next) => listener(next.records)),
     destroy() {
+      if (destroyed) return;
+      destroyed = true;
       for (const pending of getPending()) {
         resolveRecord(pending.id, "rejected", {
           resolvedBy: "system",

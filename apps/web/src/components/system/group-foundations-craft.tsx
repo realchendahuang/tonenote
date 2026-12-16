@@ -57,6 +57,7 @@ import {
   useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* -------------------------------------------------------------------------- */
 /* 11. Shape & Borders ("shape")                                              */
@@ -156,7 +157,7 @@ const BORDER_STEPS = [
 ] as const;
 
 function ShapeTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
   const defaultDraftName = isZh ? "生产环境密钥" : "Production API key";
   const [curveMode, setCurveMode] = React.useState<"g2" | "g1">("g2");
@@ -551,7 +552,7 @@ function ShapeTopic({ locale }: { locale: Locale }) {
 /* -------------------------------------------------------------------------- */
 
 function MaterialsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [solidFallback, setSolidFallback] = React.useState(false);
   const [pillTab, setPillTab] = React.useState<"design" | "tokens" | "code">("design");
   const [selectedMenu, setSelectedMenu] = React.useState<"export" | "duplicate" | "share">(
@@ -1003,7 +1004,7 @@ const ELEVATION_STEPS = [
 ] as const;
 
 function ElevationTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
   const [previewPolarity, setPreviewPolarity] = React.useState<"auto" | "light" | "dark">("auto");
 
@@ -1325,7 +1326,7 @@ const Z_LAYER_SPECS: ReadonlyArray<{
 ];
 
 function LayeringTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
   const [activeLayer, setActiveLayer] = React.useState<ZLayerKey>("popover");
   const [popoverOpen, setPopoverOpen] = React.useState(true);
@@ -1676,7 +1677,7 @@ const SPECIMEN_ICONS = [
 ] as const;
 
 function IconsTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
   const [iconSize, setIconSize] = React.useState<ToneIconSize>("md");
   const [iconWeight, setIconWeight] = React.useState<ToneIconWeight>("outline");
@@ -2056,7 +2057,7 @@ const NUMBER_PRESETS = [
 ] as const;
 
 function WritingTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [rawNum, setRawNum] = React.useState("-1284.5");
   const [fmtLocale, setFmtLocale] = React.useState<Locale>(locale);
   const [compact, setCompact] = React.useState(false);

@@ -38,6 +38,7 @@ import * as React from "react";
 import { CLOSE_STUDIO_PANELS_EVENT } from "@/components/language-switcher";
 import { getSiteMessages, isChineseLocale } from "@/lib/i18n";
 import { OPEN_FONT_STUDIO_EVENT, OPEN_THEME_STUDIO_EVENT } from "@/lib/studio-events";
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import {
   DEFAULT_TONE_THEME_CONFIG,
   preloadFontPresetStylesheets,
@@ -168,7 +169,7 @@ export function GlobalThemeStudio({
   }, [activePanel]);
 
   // Keep panel right edge optically anchored under whichever header button opened it.
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!activePanel) return;
     const syncPosition = () => setAnchoredRight(computeAnchoredRight(activePanel));
     syncPosition();
@@ -202,14 +203,6 @@ export function GlobalThemeStudio({
       }
     };
   }, [activePanel]);
-
-  React.useEffect(() => {
-    return () => {
-      if (hoverTimerRef.current !== null) {
-        window.clearTimeout(hoverTimerRef.current);
-      }
-    };
-  }, []);
 
   const clearHoverPreview = React.useCallback(() => {
     if (hoverTimerRef.current !== null) {

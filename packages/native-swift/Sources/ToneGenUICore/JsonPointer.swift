@@ -6,6 +6,7 @@ public enum ToneSecurityLimits {
     public static let maxSpecDepth: Int = 32
     public static let maxRenderNodes: Int = 500
     public static let maxWatchCascadeDepth: Int = 10
+    public static let maxArrayIndex: Int = 10_000
 }
 
 public let FORBIDDEN_POINTER_SEGMENTS: Set<String> = [
@@ -72,14 +73,36 @@ public func unescapePointerSegment(_ segment: String) -> String {
         .replacingOccurrences(of: "~0", with: "~")
 }
 
+/// Parses an RFC 6901 array index segment strictly (`"0"` or `[1-9][0-9]*`, `<= maxArrayIndex`).
+private func parseStrictArrayIndex(_ segment: String) -> Int? {
+    guard !segment.isEmpty else { return nil }
+    let scalars = segment.unicodeScalars
+    if scalars.count > 1, scalars.first == "0" {
+        return nil
+    }
+    for scalar in scalars {
+        guard scalar.value >= 0x30 && scalar.value <= 0x39 else {
+            return nil
+        }
+    }
+    guard let idx = Int(segment), idx >= 0, idx <= ToneSecurityLimits.maxArrayIndex else {
+        return nil
+    }
+    return idx
+}
+
 /// Parses an RFC 6901 JSON Pointer (e.g. `"/form/user/name"`) into unescaped segments.
-/// Strictly blocks prototype-pollution segments (`__proto__`, `constructor`, `prototype`).
+/// Strictly blocks prototype-pollution segments (`__proto__`, `constructor`, `prototype`)
+/// and excessive nesting depth (`> maxSpecDepth`).
 public func parseJsonPointer(_ pointer: String) throws -> [String] {
     if pointer.isEmpty { return [] }
     guard pointer.hasPrefix("/") else {
         throw ToneCoreError.invalidPointer(pointer)
     }
     let rawSegments = pointer.dropFirst().split(separator: "/", omittingEmptySubsequences: false)
+    guard rawSegments.count <= ToneSecurityLimits.maxSpecDepth else {
+        throw ToneCoreError.maxDepthExceeded(limit: ToneSecurityLimits.maxSpecDepth)
+    }
     var segments: [String] = []
     segments.reserveCapacity(rawSegments.count)
     for raw in rawSegments {
@@ -129,7 +152,7 @@ public func getByPointer(_ root: JSONValue, pointer: String) throws -> JSONValue
     for segment in segments {
         switch current {
         case .array(let arr):
-            guard let idx = Int(segment), idx >= 0, idx < arr.count else {
+            guard let idx = parseStrictArrayIndex(segment), idx < arr.count else {
                 return nil
             }
             current = arr[idx]
@@ -192,16 +215,24 @@ private func setAtSegments(
             guard isLast else {
                 throw ToneCoreError.invalidArrayIndex("-")
             }
+            guard arr.count < ToneSecurityLimits.maxArrayIndex else {
+                throw ToneCoreError.invalidArrayIndex("-")
+            }
             arr.append(value)
             return .array(arr)
         }
-        guard let idx = Int(segment), idx >= 0 else {
+        guard let idx = parseStrictArrayIndex(segment),
+              idx <= arr.count,
+              idx < ToneSecurityLimits.maxArrayIndex
+        else {
             throw ToneCoreError.invalidArrayIndex(segment)
         }
-        while arr.count <= idx {
-            arr.append(.null)
+        if idx == arr.count {
+            let nextVal = try setAtSegments(nil, segments: segments, index: index + 1, value: value)
+            arr.append(nextVal)
+        } else {
+            arr[idx] = try setAtSegments(arr[idx], segments: segments, index: index + 1, value: value)
         }
-        arr[idx] = try setAtSegments(arr[idx], segments: segments, index: index + 1, value: value)
         return .array(arr)
     }
 
@@ -245,7 +276,7 @@ private func removeAtSegments(
 
     switch current {
     case .array(var arr):
-        guard let idx = Int(segment), idx >= 0, idx < arr.count else {
+        guard let idx = parseStrictArrayIndex(segment), idx < arr.count else {
             throw ToneCoreError.invalidArrayIndex(segment)
         }
         if isLast {
@@ -297,13 +328,22 @@ private func addAtSegments(
             guard isLast else {
                 throw ToneCoreError.invalidArrayIndex("-")
             }
+            guard arr.count < ToneSecurityLimits.maxArrayIndex else {
+                throw ToneCoreError.invalidArrayIndex("-")
+            }
             arr.append(value)
             return .array(arr)
         }
-        guard let idx = Int(segment), idx >= 0, idx <= arr.count else {
+        guard let idx = parseStrictArrayIndex(segment),
+              idx <= arr.count,
+              idx < ToneSecurityLimits.maxArrayIndex
+        else {
             throw ToneCoreError.invalidArrayIndex(segment)
         }
         if isLast {
+            guard arr.count < ToneSecurityLimits.maxArrayIndex else {
+                throw ToneCoreError.invalidArrayIndex(segment)
+            }
             arr.insert(value, at: idx)
             return .array(arr)
         }
@@ -351,7 +391,7 @@ private func replaceAtSegments(
 
     switch current {
     case .array(var arr):
-        guard let idx = Int(segment), idx >= 0, idx < arr.count else {
+        guard let idx = parseStrictArrayIndex(segment), idx < arr.count else {
             throw ToneCoreError.invalidArrayIndex(segment)
         }
         arr[idx] = isLast

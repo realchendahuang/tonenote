@@ -27,6 +27,7 @@ import {
 import { type MakeoverMode, SkillMakeoverDemo } from "@/components/skill/skill-makeover-demo";
 import { isChineseLocale } from "@/lib/i18n";
 import {
+  buildLocalizedHref,
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
   getLocalizedSystemRoute,
@@ -48,6 +49,19 @@ function scrollToElement(id: string) {
     typeof document !== "undefined" &&
     document.documentElement.getAttribute("data-tone-motion") === "instant";
   el.scrollIntoView({ behavior: reduced || instant ? "auto" : "smooth", block: "start" });
+}
+
+function resolveLocalizedInternalHref(
+  href: string,
+  locale: Parameters<typeof buildLocalizedHref>[1]
+): string {
+  const hashIdx = href.indexOf("#");
+  const hash = hashIdx >= 0 ? href.slice(hashIdx) : "";
+  const withoutHash = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+  const searchIdx = withoutHash.indexOf("?");
+  const search = searchIdx >= 0 ? withoutHash.slice(searchIdx) : "";
+  const pathname = searchIdx >= 0 ? withoutHash.slice(0, searchIdx) : withoutHash;
+  return buildLocalizedHref(pathname, locale, search, hash);
 }
 
 export function SkillPage() {
@@ -167,7 +181,7 @@ export function SkillPage() {
           <div>
             {item.link.href.startsWith("/") ? (
               <Link
-                to={getLocalizedAiRoute(locale)}
+                to={resolveLocalizedInternalHref(item.link.href, locale)}
                 className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-medium text-[var(--tone-ink)] underline-offset-4 hover:underline"
               >
                 <span>{isZh ? item.link.zhLabel : item.link.enLabel}</span>

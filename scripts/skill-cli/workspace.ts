@@ -9,7 +9,7 @@
  * ========================================================================== */
 
 import { randomUUID } from "node:crypto";
-import { existsSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import {
   access,
   chmod,
@@ -24,7 +24,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
+export { isDirectExecution } from "../_shared/fs.ts";
 
 export const TONE_WORKDIR_GITIGNORE_CONTENT = "*\n!.gitignore\n";
 
@@ -307,14 +307,6 @@ export function realpathOrResolve(filePath: string): string {
   }
 }
 
-export function isDirectExecution(
-  metaUrl: string,
-  argv1: string | undefined = process.argv[1]
-): boolean {
-  if (!argv1) return false;
-  return realpathOrResolve(argv1) === realpathOrResolve(fileURLToPath(metaUrl));
-}
-
 export function shellQuote(value: string, platform: NodeJS.Platform = process.platform): string {
   if (platform === "win32") {
     return `'${value.replaceAll("'", "''")}'`;
@@ -339,12 +331,4 @@ export function findClosestChoice(word: string, choices: readonly string[]): str
   return [...choices].sort(
     (a, b) => levenshteinDistance(word, a) - levenshteinDistance(word, b)
   )[0];
-}
-
-export function fileExistsSyncSafe(targetPath: string): boolean {
-  try {
-    return existsSync(targetPath);
-  } catch {
-    return false;
-  }
 }

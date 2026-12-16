@@ -2,6 +2,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import type { Locale, ToneComponentContract } from "@tonenote/core";
 import { Check, Copy } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 export type FrameworkTab = "react" | "vue" | "html";
@@ -190,7 +191,7 @@ export function SiteCopyButton({
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={locale === "zh" ? "复制代码" : "Copy code"}
+        aria-label={isChineseLocale(locale) ? "复制代码" : "Copy code"}
         className={`tone-touch-target tone-focus tone-pressable inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] ${className}`}
       >
         <span aria-hidden="true" className="icon-swap">
@@ -204,7 +205,7 @@ export function SiteCopyButton({
         </span>
       </button>
       <span role="status" className="sr-only">
-        {done ? (locale === "zh" ? "已复制" : "Copied") : ""}
+        {done ? (isChineseLocale(locale) ? "已复制" : "Copied") : ""}
       </span>
     </>
   );
@@ -320,7 +321,7 @@ export function SiteInstallCommand({
       <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
         {showFrameworkTabs ? (
           <ToneSegmentedControl<FrameworkTab>
-            ariaLabel={locale === "zh" ? "目标框架" : "Framework"}
+            ariaLabel={isChineseLocale(locale) ? "目标框架" : "Framework"}
             size="sm"
             value={effectiveFw}
             onChange={setFw}
@@ -331,7 +332,7 @@ export function SiteInstallCommand({
                   <span>{item.label}</span>
                   {item.id === "vue" && !hasVueAdapter ? (
                     <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 font-sans text-[12px] font-normal text-[var(--tone-ink-muted)]">
-                      {locale === "zh" ? "CSS 配方" : "CSS Recipe"}
+                      {isChineseLocale(locale) ? "CSS 配方" : "CSS Recipe"}
                     </span>
                   ) : null}
                 </span>
@@ -347,19 +348,19 @@ export function SiteInstallCommand({
         {!showFrameworkTabs && componentSlug ? (
           <span
             title={
-              locale === "zh"
+              isChineseLocale(locale)
                 ? "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk"
                 : "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
             }
             className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[12px] text-[var(--tone-ink-secondary)]"
           >
-            {locale === "zh" ? "React 19 · 无头 SDK" : "React 19 · Headless SDK"}
+            {isChineseLocale(locale) ? "React 19 · 无头 SDK" : "React 19 · Headless SDK"}
           </span>
         ) : null}
 
         {isTerminalCmd ? (
           <ToneSegmentedControl<PackageManager>
-            ariaLabel={locale === "zh" ? "包管理器" : "Package manager"}
+            ariaLabel={isChineseLocale(locale) ? "包管理器" : "Package manager"}
             size="sm"
             value={pm}
             onChange={setPm}

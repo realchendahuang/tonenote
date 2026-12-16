@@ -220,7 +220,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
   }, [isZh, topic, topicSlug]);
 
   React.useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !window.location.hash) {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   }, [topicSlug]);

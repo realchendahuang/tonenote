@@ -30,28 +30,10 @@ type MotionSpringsMap = {
   readonly pressRelease: MotionSpringNativeMetrics;
 };
 
-/**
- * Analytical press-release spring fallback matching `packages/tokens/src/schema/motion.ts`
- * (`stiffness: 720, damping: 36, mass: 0.7`) until regenerated into `native-fallbacks.generated.ts`.
- */
-const PRESS_RELEASE_SPRING_FALLBACK: MotionSpringNativeMetrics = {
-  stiffness: 720,
-  damping: 36,
-  mass: 0.7,
-  roundedSettleMs: 230,
-  swiftui: { response: 0.196, dampingFraction: 0.802 },
-  compose: { dampingRatio: 0.802, stiffness: 1028.6 },
-};
-
 const STATUS_FALLBACKS = TONE_NATIVE_FALLBACKS.status;
 const GLASS_FALLBACKS = TONE_NATIVE_FALLBACKS.glass;
 const MOTION_FALLBACKS = TONE_NATIVE_FALLBACKS.motion;
-const MOTION_SPRINGS_FALLBACK: MotionSpringsMap = {
-  ...MOTION_FALLBACKS.springs,
-  pressRelease:
-    (MOTION_FALLBACKS.springs as Record<string, MotionSpringNativeMetrics | undefined>)
-      .pressRelease ?? PRESS_RELEASE_SPRING_FALLBACK,
-};
+const MOTION_SPRINGS_FALLBACK: MotionSpringsMap = MOTION_FALLBACKS.springs;
 
 export interface NativeTokenExportMeta {
   name?: string;

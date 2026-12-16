@@ -606,4 +606,4 @@ export function createAppRouter(options?: {
  * - Instead, `<AppShell>` stays mounted at `rootRoute` so header indicators glide natively at 60/120fps,
  *   while section content resolves cleanly without layout jumping.
  */
-export const router = createAppRouter();
+export type AppRouter = ReturnType<typeof createAppRouter>;

@@ -19,7 +19,7 @@
  * ========================================================================== */
 
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -159,7 +159,7 @@ function previewCsp(interactive: boolean): string {
     : PREVIEW_CSP;
 }
 
-function readBoundedAsset(filePath: string, used: Set<string>): Buffer {
+function readBoundedAsset(filePath: string, used: Map<string, number>): Buffer {
   const resolved = path.resolve(filePath);
   const size = statSync(resolved).size;
   if (size > MAX_RESOURCE_BYTES) {
@@ -167,20 +167,21 @@ function readBoundedAsset(filePath: string, used: Set<string>): Buffer {
       `Local asset ${resolved} is ${size} bytes, exceeding the ${MAX_RESOURCE_BYTES}-byte per-file limit.`
     );
   }
-  let total = used.has(resolved) ? 0 : size;
-  for (const prev of used) {
-    total += statSync(prev).size;
+  const previousSize = used.get(resolved) ?? 0;
+  let total = previousSize > 0 ? 0 : size;
+  for (const prevBytes of used.values()) {
+    total += prevBytes;
   }
   if (total > MAX_TOTAL_RESOURCE_BYTES) {
     throw new Error(
       `Embedded assets total ${total} bytes, exceeding the ${MAX_TOTAL_RESOURCE_BYTES}-byte limit.`
     );
   }
-  used.add(resolved);
+  used.set(resolved, size);
   return readFileSync(resolved);
 }
 
-function readTextAsset(filePath: string, used: Set<string>): string {
+function readTextAsset(filePath: string, used: Map<string, number>): string {
   return readBoundedAsset(filePath, used)
     .toString("utf8")
     .replace(/\r\n/g, "\n")
@@ -188,8 +189,16 @@ function readTextAsset(filePath: string, used: Set<string>): string {
 }
 
 function isPathInsideBoundary(boundaryRoot: string, targetPath: string): boolean {
-  const rel = path.relative(path.resolve(boundaryRoot), path.resolve(targetPath));
-  return !rel.startsWith("..") && !path.isAbsolute(rel);
+  let realBoundary: string;
+  let realTarget: string;
+  try {
+    realBoundary = realpathSync(boundaryRoot);
+    realTarget = realpathSync(targetPath);
+  } catch {
+    return false;
+  }
+  const rel = path.relative(realBoundary, realTarget);
+  return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
 function resolveLocalRef(
@@ -245,7 +254,7 @@ function resolveLocalRef(
 function toDataUrl(
   ref: string,
   baseDir: string,
-  used: Set<string>,
+  used: Map<string, number>,
   boundaryRoot: string = baseDir
 ): string {
   const local = resolveLocalRef(ref, baseDir, boundaryRoot);
@@ -329,7 +338,7 @@ function applyEdits(
 export function embedCssAssets(
   css: string,
   baseDir: string,
-  used: Set<string>,
+  used: Map<string, number>,
   stack: readonly string[] = [],
   boundaryRoot: string = baseDir
 ): string {
@@ -668,7 +677,7 @@ function findRealHeadEnd(content: string): number {
 export function inlineHtmlAssets(
   content: string,
   baseDir: string,
-  used: Set<string>,
+  used: Map<string, number>,
   interactive: boolean,
   boundaryRoot: string = baseDir
 ): string {
@@ -851,13 +860,13 @@ export function prepareHtmlCandidate(
   filePath: string,
   options: {
     interactive?: boolean;
-    used?: Set<string>;
+    used?: Map<string, number>;
     injectHeadHtml?: string;
     forceMode?: "light" | "dark";
   } = {}
 ): string {
   const resolved = path.resolve(filePath);
-  const used = options.used ?? new Set<string>();
+  const used = options.used ?? new Map<string, number>();
   const interactive = Boolean(options.interactive);
   let content = readTextAsset(resolved, used);
   content = ensureHtmlHead(content);
@@ -1058,8 +1067,8 @@ function buildFromVerifyDir(
 function buildThemesOrModeCandidates(
   htmlFile: string,
   options: BuildCompareOptions,
-  used: Set<string>
-): { data: Record<string, unknown>; inputs: Set<string> } {
+  used: Map<string, number>
+): { data: Record<string, unknown>; inputs: Map<string, number> } {
   const resolved = path.resolve(htmlFile);
   const title =
     extractHtmlTitle(readFileSync(resolved, "utf8")) ??
@@ -1161,10 +1170,10 @@ function loadAndValidateManifest(
   raw: ToneCompareManifest,
   baseDir: string,
   extraInputs: string[]
-): { data: Record<string, unknown>; inputs: Set<string>; warnings: string[] } {
+): { data: Record<string, unknown>; inputs: Map<string, number>; warnings: string[] } {
   const problems: string[] = [];
   const warnings: string[] = [];
-  const inputs = new Set<string>(extraInputs.map((p) => path.resolve(p)));
+  const inputs = new Map<string, number>(extraInputs.map((p) => [path.resolve(p), 0]));
 
   const attempt = <T>(fn: () => T): T | undefined => {
     try {
@@ -1284,7 +1293,7 @@ function loadAndValidateManifest(
         return resolved;
       });
       if (srcPath) {
-        inputs.add(srcPath);
+        if (!inputs.has(srcPath)) inputs.set(srcPath, 0);
         sourceLabel = path.basename(srcPath);
         if (kind === "html") {
           const embedded = attempt(() =>
@@ -1358,7 +1367,7 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
   const resolvedInputs = options.inputs.map((inp) => path.resolve(process.cwd(), inp));
   const warnings: string[] = [];
   let data: Record<string, unknown>;
-  let usedInputs: Set<string>;
+  let usedInputs: Map<string, number>;
   let defaultOutputDir: string;
 
   if (options.themes || options.mode) {
@@ -1377,7 +1386,7 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
       throw new Error("--themes / --mode only support HTML input files.");
     }
     defaultOutputDir = path.resolve(process.cwd(), ".tone/compare");
-    const built = buildThemesOrModeCandidates(target, options, new Set<string>());
+    const built = buildThemesOrModeCandidates(target, options, new Map<string, number>());
     data = built.data;
     usedInputs = built.inputs;
   } else if (resolvedInputs.length === 1) {

@@ -62,6 +62,7 @@ export async function renderStaticRoute(pathname: string): Promise<string> {
   const router = createAppRouter({
     history,
     eagerPages: EAGER_PAGES,
+    isServer: true,
   });
   await router.load();
   return renderToString(<RouterProvider router={router} />);

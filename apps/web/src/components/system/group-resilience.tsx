@@ -54,13 +54,15 @@ import {
   useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 
 /* ==========================================================================
  * 34 · 无障碍与系统偏好 (Accessibility & System Preferences)
  * ========================================================================== */
 
 function AccessibilityTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [reducedTransparency, setReducedTransparency] = React.useState(false);
   const [highContrast, setHighContrast] = React.useState(false);
@@ -433,7 +435,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function RtlI18nTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [isRtl, setIsRtl] = React.useState(false);
   const [stressLong, setStressLong] = React.useState(false);
 
@@ -696,7 +698,7 @@ const REPORT_ROWS = [
 ] as const;
 
 function PrintingOfflineTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [viewMode, setViewMode] = React.useState<ResilienceViewMode>("screen");
   const [queuedEdits, setQueuedEdits] = React.useState(2);
   const [syncedNotice, setSyncedNotice] = React.useState<string | null>(null);
@@ -1037,7 +1039,7 @@ const MASKED_PHONE = "+86 138 •••• 8492";
 const REMASK_SECONDS = 10;
 
 function PrivacyTrustTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
 
   // Card 1: Masked credentials with reveal toggle + hold-to-reveal + auto-re-mask countdown
@@ -1588,7 +1590,7 @@ fun ToneActionCard(spec: ToneSpec) {
 ];
 
 function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [activeId, setActiveId] = React.useState<PlatformId>("web");
   const { copiedKey, copy } = useCopyToken();
 
@@ -1796,7 +1798,7 @@ function ArchDualStateDemo({
   ariaLabel: string;
   locale: Locale;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <ToneSegmentedControl<ArchDensityValue>
@@ -1872,7 +1874,7 @@ const ARCH_REGISTRY_SNIPPETS: Record<
 };
 
 function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
 
   // Pillar 1: Composition state
@@ -1895,7 +1897,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
     variant: string | null;
   }>({ tag: "A", href: "#polymorphism", variant: "secondary" });
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = polymorphRef.current;
     if (!el) return;
     setDomTagInfo({

@@ -8,6 +8,7 @@ import {
   SYSTEM_GROUPS,
   type SystemTopic,
 } from "@/components/system/system-topics";
+import { isChineseLocale } from "@/lib/i18n";
 import { getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 
 function TopicOverviewCard({
@@ -19,7 +20,7 @@ function TopicOverviewCard({
   locale: Locale;
   onPreloadTopic?: (topic: SystemTopic) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <Link
@@ -54,7 +55,7 @@ export function SystemOverview({
   locale: Locale;
   onPreloadTopic?: (topic: SystemTopic) => void;
 }): React.ReactElement {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <div className="min-w-0 space-y-11">

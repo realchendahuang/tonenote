@@ -10,6 +10,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import type { Locale } from "@tonenote/core";
 import { AlertTriangle, ArrowUpRight, Check, Download, SlidersHorizontal } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 
 export type MakeoverMode = "raw" | "critique" | "polished";
 
@@ -79,7 +80,7 @@ export interface SkillMakeoverDemoProps {
 }
 
 export function SkillMakeoverDemo({ locale, mode, onModeChange }: SkillMakeoverDemoProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [activePin, setActivePin] = React.useState<number>(1);
   const currentPin = CRITIQUE_PINS.find((p) => p.id === activePin) ?? CRITIQUE_PINS[0]!;
 

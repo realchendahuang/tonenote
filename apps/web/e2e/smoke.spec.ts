@@ -17,4 +17,120 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await expect(page.getByRole("heading", { name: /Rich Text Editor/i })).toBeVisible();
     await expect(page.getByRole("toolbar")).toBeVisible();
   });
+
+  test("interacts with DataPulseSpecimenTile and /en/components/sparkline docs", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/en/components", { waitUntil: "networkidle" });
+
+    const tileHeading = page.getByText("Sparkline & Metrics").first();
+    await expect(tileHeading).toBeVisible();
+
+    const rangeControl = page.getByRole("radiogroup", { name: "Time range" }).first();
+    await expect(rangeControl).toBeVisible();
+    await expect(page.getByText("+2.4%").first()).toBeVisible();
+
+    await rangeControl.getByRole("radio", { name: "30D" }).click();
+    await expect(page.getByText("+8.1%").first()).toBeVisible();
+
+    const sparklineSvg = page.getByRole("img", { name: "Metric trend" }).first();
+    await expect(sparklineSvg).toBeVisible();
+    const svgCheck = await sparklineSvg.evaluate((svg) => {
+      const vb = svg.getAttribute("viewBox") || "";
+      const paths = Array.from(svg.querySelectorAll("path")).map((p) => p.getAttribute("d") || "");
+      return {
+        viewBox: vb,
+        hasPaths: paths.length > 0,
+        hasNaN: paths.some((d) => /NaN/i.test(d)),
+      };
+    });
+    expect(svgCheck.hasPaths).toBe(true);
+    expect(svgCheck.hasNaN).toBe(false);
+
+    // Hover midpoint of sparkline to trigger interactive crosshair, active dot & glass tooltip
+    const box = await sparklineSvg.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+      // Vertical SVG <line> has x1 === x2 (0px width), so assert attachment + visible dot & tooltip
+      await expect(sparklineSvg.locator("line")).toHaveCount(1);
+      await expect(sparklineSvg.locator('circle[r="2.8"]')).toBeVisible();
+      const sparklineTooltip = sparklineSvg.locator("..").locator(".tone-glass-floating").first();
+      await expect(sparklineTooltip).toBeVisible();
+      await expect(sparklineTooltip).toContainText(/%/);
+    }
+
+    await page.goto("/en/components/sparkline", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: /Sparkline/i }).first()).toBeVisible();
+    const codeTab = page.getByRole("radio", { name: "Code" }).first();
+    await expect(codeTab).toBeVisible();
+    await codeTab.click();
+    await expect(page.locator("pre code").first()).toBeVisible();
+  });
+
+  test("exposes Font Studio in mobile menu and cross-group search in mobile system drawer", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/en", { waitUntil: "networkidle" });
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.locator("#mobile-nav-drawer")).toBeVisible();
+
+    const mobileFontTrigger = page.locator("#mobile-nav-drawer [data-font-studio-trigger]");
+    await expect(mobileFontTrigger).toBeVisible();
+    await mobileFontTrigger.click();
+
+    const fontDialog = page.locator('[role="dialog"].tone-glass-floating').first();
+    await expect(fontDialog).toBeVisible();
+    await expect(fontDialog).toContainText(/Typography/i);
+    await page.keyboard.press("Escape");
+    await expect(fontDialog).toBeHidden();
+
+    // Mobile system drawer top search filters across collapsed groups
+    await page.goto("/zh/system/tokens", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "打开系统目录" }).click();
+    const sysDrawer = page.locator("#system-mobile-drawer");
+    await expect(sysDrawer).toBeVisible();
+
+    const searchInput = sysDrawer.locator("[data-system-search-input]");
+    await expect(searchInput).toBeVisible();
+    await searchInput.fill("charting");
+    const chartingLink = sysDrawer.locator('a[href$="/zh/system/charting"]');
+    await expect(chartingLink).toBeVisible();
+    await chartingLink.click();
+    await expect(page).toHaveURL(/\/zh\/system\/charting/);
+  });
+
+  test("preserves hash anchor scroll position on /system and /system/tokens and keeps zh-tw shell Chinese", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.goto("/en/system/tokens#token-chain", { waitUntil: "networkidle" });
+    await page.waitForTimeout(150);
+    const tokenHashState = await page.evaluate(() => ({
+      hash: window.location.hash,
+      scrollY: window.scrollY,
+    }));
+    expect(tokenHashState.hash).toBe("#token-chain");
+    expect(tokenHashState.scrollY).toBeGreaterThan(80);
+
+    await page.goto("/en/system#group-resilience", { waitUntil: "networkidle" });
+    await page.waitForTimeout(150);
+    const overviewHashState = await page.evaluate(() => ({
+      hash: window.location.hash,
+      scrollY: window.scrollY,
+    }));
+    expect(overviewHashState.hash).toBe("#group-resilience");
+    expect(overviewHashState.scrollY).toBeGreaterThan(80);
+
+    // zh-tw system shell stays Chinese (zero English fallback leak in sidebar/pager)
+    await page.goto("/zh-tw/system/tokens", { waitUntil: "networkidle" });
+    const sidebarNav = page.locator('aside nav[aria-label="设计系统目录"]');
+    await expect(sidebarNav).toBeVisible();
+    await expect(sidebarNav).toContainText("总览");
+    await expect(page.locator('main nav[aria-label="上下翻页"]')).toContainText("下一篇");
+  });
 });

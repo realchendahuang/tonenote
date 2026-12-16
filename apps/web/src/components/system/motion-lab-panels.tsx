@@ -17,6 +17,7 @@ import { AlertTriangle, Check, Pause, Play, RotateCcw, ShieldCheck, X } from "lu
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { SystemStageFrame } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 
 type FrameCheckpoint = "16" | "33" | "50" | "100";
 type PlaybackSpeed = "1x" | "0.2x";
@@ -133,7 +134,7 @@ export function MotionFirstFrameLab({
   locale: Locale;
   motionMode: ToneMotionMode;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [checkpoint, setCheckpoint] = React.useState<FrameCheckpoint>("16");
   const [speed, setSpeed] = React.useState<PlaybackSpeed>("0.2x");
   const [racePhase, setRacePhase] = React.useState<"checkpoint" | "reset" | "playing">(
@@ -510,7 +511,7 @@ export function MotionGuardrailsLab({
   locale: Locale;
   motionMode: ToneMotionMode;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [activeId, setActiveId] = React.useState<GuardrailId>("aspect");
   const [morphExpanded, setMorphExpanded] = React.useState(false);
   const [collapseOpen, setCollapseOpen] = React.useState(true);

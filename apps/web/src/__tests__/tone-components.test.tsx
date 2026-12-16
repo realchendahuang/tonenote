@@ -37,6 +37,7 @@ import {
   ToneSelectionToolbar,
   ToneShowcaseCard,
   ToneSourcesBar,
+  ToneSparkline,
   ToneSplitPane,
   ToneStatusView,
   ToneSwipeRow,
@@ -3172,5 +3173,41 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
       />
     );
     expect(morphHtml).toContain('data-tone-morph-mode="layout"');
+  });
+
+  it("renders ToneSparkline with responsive container fluid sizing and safe end-dot padding so curves never clip", () => {
+    const responsiveInteractiveHtml = renderToStaticMarkup(
+      <ToneSparkline
+        data={[82, 86, 84, 91, 95, 93, 99.4]}
+        width={260}
+        height={54}
+        variant="area"
+        interactive
+        responsive
+        showEndDot
+        ariaLabel="Metric trend"
+        className="w-full"
+      />
+    );
+    expect(responsiveInteractiveHtml).toContain("flex");
+    expect(responsiveInteractiveHtml).toContain("min-w-0");
+    expect(responsiveInteractiveHtml).toContain("w-full");
+    expect(responsiveInteractiveHtml).toContain('viewBox="0 0 260 54"');
+    // End dot sits at x = width - 6 (254) with safe breathing clearance rather than hard-clipped at edge
+    expect(responsiveInteractiveHtml).toContain('cx="254"');
+    expect(responsiveInteractiveHtml).toContain('cy="6"');
+
+    const wFullAutoResponsiveHtml = renderToStaticMarkup(
+      <ToneSparkline data={[10, 20, 30]} width={180} height={40} showEndDot className="w-full" />
+    );
+    expect(wFullAutoResponsiveHtml).toContain("flex");
+    expect(wFullAutoResponsiveHtml).toContain("min-w-0");
+    expect(wFullAutoResponsiveHtml).toContain("block w-full max-w-full");
+
+    const fixedInteractiveHtml = renderToStaticMarkup(
+      <ToneSparkline data={[12, 18, 24]} width={108} height={30} interactive />
+    );
+    expect(fixedInteractiveHtml).toContain("max-w-full");
+    expect(fixedInteractiveHtml).toContain('style="width:108px"');
   });
 });

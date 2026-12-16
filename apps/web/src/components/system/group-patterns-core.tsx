@@ -63,6 +63,7 @@ import {
   useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* ==========================================================================
  * 23 · Charting Data (数据可视化)
@@ -125,7 +126,7 @@ function buildChartPolyline(key: "current" | "baseline" | "secondary"): string {
 type ChartSeriesFocus = "all" | "current" | "secondary" | "baseline";
 
 function ChartingTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [seriesFocus, setSeriesFocus] = React.useState<ChartSeriesFocus>("all");
   const [activeMonthIdx, setActiveMonthIdx] = React.useState<number>(5);
   const [hoveredCell, setHoveredCell] = React.useState<{
@@ -660,7 +661,7 @@ function validateSlug(value: string, isZh: boolean): string | null {
 }
 
 function EnteringDataTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [markerStyle, setMarkerStyle] = React.useState<"optional" | "asterisk">("optional");
   const [email, setEmail] = React.useState("");
   const [slugVal, setSlugVal] = React.useState("");
@@ -983,7 +984,7 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
 }
 
 function FeedbackStageInner({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { toast } = useToneToast();
   const [activeTier, setActiveTier] = React.useState<FeedbackTierId>("inline");
   const [inlineErrorActive, setInlineErrorActive] = React.useState(true);
@@ -1307,7 +1308,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
 }
 
 function FeedbackTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   const tokens: readonly SystemTokenItem[] = [
     {
@@ -1350,7 +1351,7 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function LoadingTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   // 1. Optimistic UI (<150ms)
   const [starred, setStarred] = React.useState(false);
@@ -1718,7 +1719,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
 type ReleaseStatus = "draft" | "review" | "ready";
 
 function ModalityTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const defaultReviewer = isZh ? "陈舟" : "Chen Zhou";
   const defaultNotes = isZh
     ? "已完成明暗双模式对比度审计与移动端 390px 验收。"
@@ -2199,7 +2200,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 }
 
 function SearchingTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState<CommandCategory>("all");
   const [activeIndex, setActiveIndex] = React.useState(0);

@@ -21,6 +21,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { column } from "@/components/site/frame";
 import { getSiteMessages } from "@/lib/i18n";
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import { useGallery } from "@/state/gallery-store";
 
 export const CLOSE_LANG_SWITCHER_EVENT = "tonenote:close-lang-switcher";
@@ -225,7 +226,12 @@ export function HeaderLanguageSwitcher() {
     setQuery("");
   }, []);
 
-  const { zIndex } = useModalStack(open, closePanel, "floating");
+  const closePanelFromEscape = React.useCallback(() => {
+    closePanel();
+    triggerRef.current?.focus();
+  }, [closePanel]);
+
+  const { zIndex } = useModalStack(open, closePanelFromEscape, "floating");
 
   React.useEffect(() => {
     const onCloseEvent = () => closePanel();
@@ -233,7 +239,7 @@ export function HeaderLanguageSwitcher() {
     return () => window.removeEventListener(CLOSE_LANG_SWITCHER_EVENT, onCloseEvent);
   }, [closePanel]);
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!open) return;
     const panelWidth = 276;
     const syncPos = () => setAnchoredRight(computeAnchoredRight(triggerRef.current, panelWidth));
@@ -250,18 +256,9 @@ export function HeaderLanguageSwitcher() {
       if (panelRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
       closePanel();
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closePanel();
-        triggerRef.current?.focus();
-      }
-    };
     window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, closePanel]);
 
@@ -379,11 +376,19 @@ export function FooterLanguageSwitcher() {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
 
   const closePanel = React.useCallback(() => {
     setOpen(false);
     setQuery("");
   }, []);
+
+  const closePanelFromEscape = React.useCallback(() => {
+    closePanel();
+    triggerRef.current?.focus();
+  }, [closePanel]);
+
+  const { zIndex } = useModalStack(open, closePanelFromEscape, "floating");
 
   React.useEffect(() => {
     if (!open) return;
@@ -392,23 +397,16 @@ export function FooterLanguageSwitcher() {
       if (!target || containerRef.current?.contains(target)) return;
       closePanel();
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closePanel();
-      }
-    };
     window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, closePanel]);
 
   return (
     <div ref={containerRef} className="relative inline-flex">
       <button
+        ref={triggerRef}
         type="button"
         data-lang-switcher-trigger="footer"
         data-open={open ? "true" : "false"}
@@ -454,7 +452,8 @@ export function FooterLanguageSwitcher() {
                 : { opacity: 0, transition: panelExitTransition }
             }
             transition={panelTransition}
-            className="tone-glass-floating absolute start-0 bottom-full z-[var(--tone-z-popover)] mb-2 flex max-h-[min(560px,calc(100dvh-140px))] w-[272px] origin-bottom flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] md:start-auto md:end-0"
+            style={{ zIndex }}
+            className="tone-glass-floating absolute start-0 bottom-full mb-2 flex max-h-[min(560px,calc(100dvh-140px))] w-[272px] origin-bottom flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border text-[var(--tone-ink)] md:start-auto md:end-0"
           >
             <ToneGlassSurfaceProvider tier="floating">
               <div className="tone-scrollbar relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">

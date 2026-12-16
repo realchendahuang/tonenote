@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { TONE_UI_DISPLAY_VERSION } from "@tonenote/core";
+import { TONE_UI_DISPLAY_VERSION, TONE_UI_VERSION } from "@tonenote/core";
 import {
   ArrowRight,
   CheckCircle2,
@@ -502,7 +502,10 @@ const PAIRING_ITEMS: readonly PairingItem[] = [
 const VERIFIED_REFERENCES: readonly ReferenceRow[] = [
   {
     project: "Tone UI",
-    version: { en: "`v1.2.0` (`TN-BRAND-111`)", zh: "`v1.2.0`（`TN-BRAND-111`）" },
+    version: {
+      en: `\`v${TONE_UI_VERSION}\` (\`TN-BRAND-111\`)`,
+      zh: `\`v${TONE_UI_VERSION}\`（\`TN-BRAND-111\`）`,
+    },
     license: "MIT",
     links: [
       { label: "GitHub", href: "https://github.com/realchendahuang/tonenote" },
@@ -1053,7 +1056,10 @@ const GENUI_PAIRING_ITEMS: readonly PairingItem[] = [
 const GENUI_VERIFIED_REFERENCES: readonly ReferenceRow[] = [
   {
     project: "Tone UI (@tone-ui/json-render)",
-    version: { en: "`v1.2.0` (`58` comps · 8 channels)", zh: "`v1.2.0`（`58` 组件 · 8 渠道）" },
+    version: {
+      en: `\`v${TONE_UI_VERSION}\` (\`58\` comps · 8 channels)`,
+      zh: `\`v${TONE_UI_VERSION}\`（\`58\` 组件 · 8 渠道）`,
+    },
     license: "MIT",
     links: [
       { label: "GitHub", href: "https://github.com/realchendahuang/tonenote" },

@@ -15,7 +15,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
@@ -70,8 +70,26 @@ export function isDirectExecution(metaUrl: string, argv1 = process.argv[1]): boo
   }
 }
 
+function resolveRealpathWithMissingTail(filePath: string): string {
+  const abs = resolve(filePath);
+  const tail: string[] = [];
+  let current = abs;
+  while (!existsSync(current)) {
+    const parent = dirname(current);
+    if (parent === current) return abs;
+    tail.unshift(basename(current));
+    current = parent;
+  }
+  try {
+    return tail.length > 0 ? join(realpathSync(current), ...tail) : realpathSync(current);
+  } catch {
+    return abs;
+  }
+}
+
 /**
- * Resolves `candidatePath` against `rootDir` and throws if it escapes `rootDir`.
+ * Resolves `candidatePath` against `rootDir` and throws if it escapes `rootDir`
+ * (including via symlink traversal).
  */
 export function assertPathInsideDir(
   rootDir: string,
@@ -80,8 +98,14 @@ export function assertPathInsideDir(
 ): string {
   const absRoot = resolve(rootDir);
   const absCandidate = resolve(absRoot, candidatePath);
-  const rel = relative(absRoot, absCandidate);
-  if (rel.startsWith("..") || isAbsolute(rel)) {
+  const lexicalRel = relative(absRoot, absCandidate);
+  if (lexicalRel === ".." || lexicalRel.startsWith(`..${sep}`) || isAbsolute(lexicalRel)) {
+    throw new Error(`Unsafe ${label} "${candidatePath}": escapes "${absRoot}"`);
+  }
+  const realRoot = resolveRealpathWithMissingTail(absRoot);
+  const realCandidate = resolveRealpathWithMissingTail(absCandidate);
+  const realRel = relative(realRoot, realCandidate);
+  if (realRel === ".." || realRel.startsWith(`..${sep}`) || isAbsolute(realRel)) {
     throw new Error(`Unsafe ${label} "${candidatePath}": escapes "${absRoot}"`);
   }
   return absCandidate;

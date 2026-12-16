@@ -23,6 +23,7 @@ import kotlinx.serialization.json.longOrNull
 public const val MAX_SPEC_DEPTH: Int = 32
 public const val MAX_RENDER_NODES: Int = 500
 public const val MAX_WATCH_CASCADE_DEPTH: Int = 10
+public const val MAX_ARRAY_INDEX: Int = 10_000
 
 public val FORBIDDEN_POINTER_SEGMENTS: Set<String> = setOf(
     "__proto__",

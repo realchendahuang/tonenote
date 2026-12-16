@@ -15,11 +15,8 @@ import {
   isPlainObject,
   isSafeCatalogUrl,
   mapToneActionRiskToPrimitiveRisk,
-  MAX_RENDER_NODES,
   MAX_SPEC_DEPTH,
-  normalizeActionTrigger,
-  parseJsonPointer,
-  validateFieldValidationRule,
+  validateToneSpecDocument,
   type ToneActionRisk,
   type ToneComponentCategory,
   type ToneFunctionDefinition,
@@ -849,270 +846,35 @@ export function defineToneCatalog<
     return { ok: true, data: parsed.data as Record<string, unknown> };
   };
 
-  const validateSpec: ToneCatalog<TComponents, TActions>["validateSpec"] = (spec) => {
-    if (!spec || typeof spec.root !== "string" || !isPlainObject(spec.elements)) {
-      return {
-        ok: false,
-        code: "INVALID_SPEC",
-        message: "Spec must contain a string `root` and an `elements` record.",
-        issues: ["Missing or invalid `root` / `elements`."],
-      };
-    }
-
-    if (!Object.prototype.hasOwnProperty.call(spec.elements, spec.root)) {
-      return {
-        ok: false,
-        code: "MISSING_ELEMENT",
-        message: `Root element "${spec.root}" does not exist in spec.elements.`,
-        issues: [`Root key "${spec.root}" not found.`],
-      };
-    }
-
-    const issues: string[] = [];
-    let firstCode: ToneValidationCode = "INVALID_SPEC";
-    const recordIssue = (code: ToneValidationCode, msg: string) => {
-      if (issues.length === 0) firstCode = code;
-      issues.push(msg);
-    };
-
-    for (const [key, element] of Object.entries(spec.elements)) {
-      if (isForbiddenObjectKey(key)) {
-        recordIssue("FORBIDDEN_PROP", `[${key}] element key is a forbidden prototype key.`);
-        continue;
-      }
-      if (
-        !isPlainObject(element) ||
-        typeof element.type !== "string" ||
-        element.type.length === 0
-      ) {
-        recordIssue(
-          "INVALID_SPEC",
-          `[${key}] element must be a plain object with a non-empty string "type".`
-        );
-        continue;
-      }
-      const propCheck = validateProps(element.type, element.props, {
-        allowDynamicExpressions: true,
-      });
-      if (!propCheck.ok) {
-        recordIssue(propCheck.code, `[${key}] ${propCheck.message}`);
-      }
-
-      if (element.repeat !== undefined) {
-        if (!isPlainObject(element.repeat) || typeof element.repeat.statePath !== "string") {
-          recordIssue("INVALID_SPEC", `[${key}].repeat must specify a JSON Pointer statePath.`);
-        } else {
-          try {
-            parseJsonPointer(element.repeat.statePath);
-          } catch (err) {
-            recordIssue(
-              "FORBIDDEN_PROP",
-              `[${key}].repeat.statePath ${err instanceof Error ? err.message : "is invalid."}`
-            );
+  const validateSpec: ToneCatalog<TComponents, TActions>["validateSpec"] = (spec) =>
+    validateToneSpecDocument(
+      spec,
+      {
+        hasAction,
+        validateProps: (componentType, rawProps) =>
+          validateProps(componentType, rawProps, { allowDynamicExpressions: true }),
+      },
+      {
+        requireRoot: true,
+        joinIssueMessages: true,
+        inspectElement: (key, element, recordIssue) => {
+          const fnIssues: string[] = [];
+          collectUnknownFunctions(element.props, hasFunction, `[${key}].props`, fnIssues);
+          if (element.visible !== undefined) {
+            collectUnknownFunctions(element.visible, hasFunction, `[${key}].visible`, fnIssues);
           }
-          if (
-            element.repeat.key !== undefined &&
-            (typeof element.repeat.key !== "string" || isForbiddenObjectKey(element.repeat.key))
-          ) {
-            recordIssue(
-              "FORBIDDEN_PROP",
-              `[${key}].repeat.key "${element.repeat.key}" is forbidden or invalid.`
-            );
+          if (element.on !== undefined) {
+            collectUnknownFunctions(element.on, hasFunction, `[${key}].on`, fnIssues);
           }
-        }
-      }
-
-      if (element.validate !== undefined) {
-        const ruleError = validateFieldValidationRule(element.validate);
-        if (ruleError) {
-          recordIssue("INVALID_VALIDATION_RULE", `[${key}].validate: ${ruleError}`);
-        }
-      }
-
-      if (element.slot !== undefined) {
-        if (typeof element.slot !== "string") {
-          recordIssue("INVALID_SPEC", `[${key}].slot must be a string.`);
-        } else if (isForbiddenObjectKey(element.slot)) {
-          recordIssue(
-            "FORBIDDEN_PROP",
-            `[${key}].slot "${element.slot}" is a forbidden prototype key.`
-          );
-        }
-      }
-
-      const fnIssues: string[] = [];
-      collectUnknownFunctions(element.props, hasFunction, `[${key}].props`, fnIssues);
-      if (element.visible !== undefined) {
-        collectUnknownFunctions(element.visible, hasFunction, `[${key}].visible`, fnIssues);
-      }
-      if (element.on !== undefined) {
-        collectUnknownFunctions(element.on, hasFunction, `[${key}].on`, fnIssues);
-      }
-      if (element.watch !== undefined) {
-        collectUnknownFunctions(element.watch, hasFunction, `[${key}].watch`, fnIssues);
-      }
-      for (const fnIssue of fnIssues) {
-        recordIssue("UNKNOWN_FUNCTION", fnIssue);
-      }
-
-      if (element.children !== undefined) {
-        if (!Array.isArray(element.children)) {
-          recordIssue("INVALID_SPEC", `[${key}].children must be an array of element keys.`);
-        } else {
-          for (const childId of element.children) {
-            if (typeof childId !== "string") {
-              recordIssue("INVALID_SPEC", `[${key}].children entries must be element key strings.`);
-              continue;
-            }
-            if (!Object.prototype.hasOwnProperty.call(spec.elements, childId)) {
-              recordIssue(
-                "MISSING_ELEMENT",
-                `[${key}] references missing child element "${childId}".`
-              );
-            }
+          if (element.watch !== undefined) {
+            collectUnknownFunctions(element.watch, hasFunction, `[${key}].watch`, fnIssues);
           }
-        }
-      }
-
-      if (element.on !== undefined) {
-        if (!isPlainObject(element.on)) {
-          recordIssue("INVALID_SPEC", `[${key}].on must be a plain object.`);
-        } else {
-          for (const [eventName, trigger] of Object.entries(element.on)) {
-            for (const binding of normalizeActionTrigger(trigger)) {
-              if (!hasAction(binding.action)) {
-                recordIssue(
-                  "UNKNOWN_ACTION",
-                  `[${key}].on.${eventName} references undeclared action "${binding.action}".`
-                );
-              } else if (binding.params) {
-                const forbiddenParam = findForbiddenPropViolation(binding.params);
-                if (forbiddenParam) {
-                  recordIssue("FORBIDDEN_PROP", `[${key}].on.${eventName} ${forbiddenParam}`);
-                }
-              }
-            }
+          for (const fnIssue of fnIssues) {
+            recordIssue("UNKNOWN_FUNCTION", fnIssue);
           }
-        }
+        },
       }
-
-      if (element.watch !== undefined) {
-        if (!isPlainObject(element.watch)) {
-          recordIssue("INVALID_SPEC", `[${key}].watch must be a plain object.`);
-        } else {
-          for (const [watchPath, trigger] of Object.entries(element.watch)) {
-            if (!watchPath.startsWith("/")) {
-              recordIssue(
-                "INVALID_SPEC",
-                `[${key}].watch key "${watchPath}" must be a JSON Pointer starting with "/".`
-              );
-            } else {
-              try {
-                parseJsonPointer(watchPath);
-              } catch (err) {
-                recordIssue(
-                  "FORBIDDEN_PROP",
-                  `[${key}].watch key "${watchPath}" ${err instanceof Error ? err.message : "is invalid."}`
-                );
-              }
-            }
-            for (const binding of normalizeActionTrigger(trigger)) {
-              if (!hasAction(binding.action)) {
-                recordIssue(
-                  "UNKNOWN_ACTION",
-                  `[${key}].watch["${watchPath}"] references undeclared action "${binding.action}".`
-                );
-              } else if (binding.params) {
-                const forbiddenParam = findForbiddenPropViolation(binding.params);
-                if (forbiddenParam) {
-                  recordIssue("FORBIDDEN_PROP", `[${key}].watch["${watchPath}"] ${forbiddenParam}`);
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    const visiting = new Set<string>();
-    const memoStats = new Map<string, { expandedNodes: number; maxHeight: number }>();
-    let depthViolationRecorded = false;
-    let budgetViolationRecorded = false;
-
-    const inspectGraph = (
-      nodeId: string,
-      depth: number
-    ): { expandedNodes: number; maxHeight: number } => {
-      if (visiting.has(nodeId)) {
-        recordIssue("CYCLE_DETECTED", `Cycle detected in spec.elements involving "${nodeId}".`);
-        return { expandedNodes: 1, maxHeight: 0 };
-      }
-      const cached = memoStats.get(nodeId);
-      if (cached) {
-        if (!depthViolationRecorded && depth + cached.maxHeight > MAX_SPEC_DEPTH) {
-          depthViolationRecorded = true;
-          recordIssue(
-            "INVALID_SPEC",
-            `Maximum spec nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${nodeId}".`
-          );
-        }
-        return cached;
-      }
-      if (!depthViolationRecorded && depth > MAX_SPEC_DEPTH) {
-        depthViolationRecorded = true;
-        recordIssue(
-          "INVALID_SPEC",
-          `Maximum spec nesting depth exceeded (limit: ${MAX_SPEC_DEPTH}) at "${nodeId}".`
-        );
-        return { expandedNodes: 1, maxHeight: 0 };
-      }
-
-      visiting.add(nodeId);
-      const el = spec.elements[nodeId];
-      let expandedNodes = 1;
-      let maxHeight = 0;
-
-      if (isPlainObject(el) && Array.isArray(el.children)) {
-        for (const childId of el.children) {
-          if (
-            typeof childId === "string" &&
-            Object.prototype.hasOwnProperty.call(spec.elements, childId)
-          ) {
-            const childStats = inspectGraph(childId, depth + 1);
-            expandedNodes = Math.min(
-              MAX_RENDER_NODES + 1,
-              expandedNodes + childStats.expandedNodes
-            );
-            maxHeight = Math.max(maxHeight, childStats.maxHeight + 1);
-          }
-        }
-      }
-      visiting.delete(nodeId);
-      const stats = { expandedNodes, maxHeight };
-      memoStats.set(nodeId, stats);
-      return stats;
-    };
-
-    const rootStats = inspectGraph(spec.root, 0);
-    if (!budgetViolationRecorded && rootStats.expandedNodes > MAX_RENDER_NODES) {
-      budgetViolationRecorded = true;
-      recordIssue(
-        "INVALID_SPEC",
-        `Spec expands to more than ${MAX_RENDER_NODES} rendered elements (possible DAG explosion).`
-      );
-    }
-
-    if (issues.length > 0) {
-      return {
-        ok: false,
-        code: firstCode,
-        message: issues.join(" | "),
-        issues,
-      };
-    }
-
-    return { ok: true, data: spec };
-  };
+    );
 
   const toJsonSchema = (): ToneCatalogJsonSchema => {
     const componentsSchema: ToneCatalogJsonSchema["components"] = {};

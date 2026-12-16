@@ -125,6 +125,15 @@ const AUDIT_ROUTES = [
 
 const MOBILE_SPOT_ROUTES = [
   "/en",
+  "/zh",
+  "/zh-tw",
+  "/ja",
+  "/ko",
+  "/fr",
+  "/de",
+  "/es",
+  "/pt",
+  "/ar",
   "/en/components",
   "/en/components/button",
   "/en/components/date-picker",
@@ -144,9 +153,6 @@ const MOBILE_SPOT_ROUTES = [
   "/zh/showcase",
   "/en/comparisons",
   "/zh/comparisons",
-  "/ja",
-  "/de",
-  "/ar",
 ] as const;
 
 async function applyThemeMode(page: Page, mode: "light" | "dark"): Promise<void> {
@@ -839,6 +845,163 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
             `${route} [mobile/${mode}]: scrollWidth=${overflow.sw} > innerWidth=${overflow.iw}${overflow.culprits}`
           );
         }
+
+        // CHECK 8B (Mobile): Header sibling interactive controls & slots must have 0px overlap and unobstructed hit targets
+        const headerOverlapIssues = await page.evaluate(
+          ({ currentRoute, currentMode }) => {
+            const issues: string[] = [];
+            const header = document.querySelector("header");
+            if (!header) {
+              issues.push(`${currentRoute} [mobile/${currentMode}]: missing <header>`);
+              return issues;
+            }
+
+            type Rect = { left: number; right: number; top: number; bottom: number };
+            const intersect = (a: Rect, b: Rect): Rect => ({
+              left: Math.max(a.left, b.left),
+              right: Math.min(a.right, b.right),
+              top: Math.max(a.top, b.top),
+              bottom: Math.min(a.bottom, b.bottom),
+            });
+            const overlapArea = (a: Rect, b: Rect) => {
+              const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              return { ox, oy };
+            };
+            const isVisible = (el: Element): boolean => {
+              const r = el.getBoundingClientRect();
+              if (r.width <= 0.5 || r.height <= 0.5) return false;
+              for (
+                let cur: Element | null = el;
+                cur && cur !== document.documentElement;
+                cur = cur.parentElement
+              ) {
+                const cs = getComputedStyle(cur);
+                if (
+                  cs.display === "none" ||
+                  cs.visibility === "hidden" ||
+                  Number.parseFloat(cs.opacity) <= 0.05
+                ) {
+                  return false;
+                }
+              }
+              return true;
+            };
+            const clippedVisibleRect = (el: Element): Rect => {
+              const raw = el.getBoundingClientRect();
+              let rect: Rect = {
+                left: raw.left,
+                right: raw.right,
+                top: raw.top,
+                bottom: raw.bottom,
+              };
+              for (
+                let cur = el.parentElement;
+                cur && cur !== header.parentElement;
+                cur = cur.parentElement
+              ) {
+                const cs = getComputedStyle(cur);
+                const clipsX =
+                  cs.overflowX === "hidden" ||
+                  cs.overflowX === "clip" ||
+                  cs.overflowX === "auto" ||
+                  cs.overflowX === "scroll";
+                const clipsY =
+                  cs.overflowY === "hidden" ||
+                  cs.overflowY === "clip" ||
+                  cs.overflowY === "auto" ||
+                  cs.overflowY === "scroll";
+                if (clipsX || clipsY) {
+                  const cr = cur.getBoundingClientRect();
+                  rect = intersect(rect, {
+                    left: clipsX ? cr.left : -Infinity,
+                    right: clipsX ? cr.right : Infinity,
+                    top: clipsY ? cr.top : -Infinity,
+                    bottom: clipsY ? cr.bottom : Infinity,
+                  });
+                }
+              }
+              return rect;
+            };
+            const labelOf = (el: Element): string =>
+              (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 24);
+
+            // 1. Verify primary header slots (brand link, nav container, menu button) never collide
+            const nav = header.querySelector("nav");
+            const brandLink = header.querySelector<HTMLElement>("a:not(nav a)");
+            const menuBtn = header.querySelector<HTMLElement>(
+              'button[aria-controls="mobile-nav-drawer"]'
+            );
+            const slots: Array<{ name: string; el: HTMLElement; rect: Rect }> = [];
+            if (brandLink && isVisible(brandLink)) {
+              const r = brandLink.getBoundingClientRect();
+              slots.push({ name: `brand(${labelOf(brandLink)})`, el: brandLink, rect: r });
+            }
+            if (nav && isVisible(nav)) {
+              const r = nav.getBoundingClientRect();
+              slots.push({ name: "nav", el: nav, rect: r });
+            }
+            if (menuBtn && isVisible(menuBtn)) {
+              const r = menuBtn.getBoundingClientRect();
+              slots.push({ name: `menu(${labelOf(menuBtn)})`, el: menuBtn, rect: r });
+            }
+            for (let i = 0; i < slots.length; i++) {
+              for (let j = i + 1; j < slots.length; j++) {
+                const a = slots[i]!;
+                const b = slots[j]!;
+                const { ox, oy } = overlapArea(a.rect, b.rect);
+                if (ox > 0.5 && oy > 0.5) {
+                  issues.push(
+                    `${currentRoute} [mobile/${currentMode}]: header slot overlap ${a.name} <> ${b.name} (${ox.toFixed(1)}x${oy.toFixed(1)}px)`
+                  );
+                }
+              }
+            }
+
+            // 2. Verify all visible interactive header controls have 0px pairwise overlap after overflow clipping
+            const controls = Array.from(header.querySelectorAll<HTMLElement>("a, button")).filter(
+              isVisible
+            );
+            const boxes = controls
+              .map((el) => ({ el, rect: clippedVisibleRect(el) }))
+              .filter(({ rect }) => rect.right - rect.left > 1 && rect.bottom - rect.top > 1);
+            for (let i = 0; i < boxes.length; i++) {
+              for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i]!;
+                const b = boxes[j]!;
+                if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+                const { ox, oy } = overlapArea(a.rect, b.rect);
+                if (ox > 0.5 && oy > 0.5) {
+                  issues.push(
+                    `${currentRoute} [mobile/${currentMode}]: header interactive overlap "${labelOf(a.el)}" <> "${labelOf(b.el)}" (${ox.toFixed(1)}x${oy.toFixed(1)}px)`
+                  );
+                }
+              }
+            }
+
+            // 3. Verify brand logo, menu trigger, and active/first nav link are unobstructed via hit-testing
+            const hitCheck = (el: HTMLElement | null, role: string) => {
+              if (!el || !isVisible(el)) return;
+              const r = clippedVisibleRect(el);
+              if (r.right - r.left <= 2 || r.bottom - r.top <= 2) return;
+              const cx = (r.left + r.right) / 2;
+              const cy = (r.top + r.bottom) / 2;
+              const hit = document.elementFromPoint(cx, cy);
+              if (!hit || (!el.contains(hit) && !hit.contains(el))) {
+                issues.push(
+                  `${currentRoute} [mobile/${currentMode}]: header ${role} obstructed at (${cx.toFixed(0)},${cy.toFixed(0)}) by <${hit?.tagName.toLowerCase() ?? "none"}>`
+                );
+              }
+            };
+            hitCheck(brandLink, "brand-logo");
+            hitCheck(menuBtn, "menu-button");
+            hitCheck(header.querySelector<HTMLElement>("nav a"), "first-nav-link");
+
+            return issues;
+          },
+          { currentRoute: route, currentMode: mode }
+        );
+        mobileFailures.push(...headerOverlapIssues);
 
         // CHECK 8 (Mobile): Fused inspectToneDocument() covering TONE-VIS-MOBILE-ERGONOMICS + all error guards
         const mobileInspector = await runToneInspectorOnPage(page);

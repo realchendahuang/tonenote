@@ -1314,10 +1314,81 @@ describe("@tone-ui/json-render Core Runtime, Streaming, Functions, Validation & 
     });
   });
 
-  describe("8. Security sanity constants", () => {
+  describe("8. Security sanity constants & nested repeat watchers", () => {
     it("preserves MAX_SPEC_DEPTH=32 and MAX_RENDER_NODES=500 constants", () => {
       expect(MAX_SPEC_DEPTH).toBe(32);
       expect(MAX_RENDER_NODES).toBe(500);
+    });
+
+    it("collects and fires watchers inside nested $repeat scopes with parent repeat context", async () => {
+      const observed: Array<Record<string, unknown>> = [];
+      const spec: ToneSpec = {
+        root: "root",
+        state: {
+          groups: [{ id: "g1" }],
+          tasks: [
+            { id: "t1", label: "Alpha" },
+            { id: "t2", label: "Beta" },
+          ],
+          trigger: 0,
+        },
+        elements: {
+          root: { type: "Stack", props: {}, children: ["group-row"] },
+          "group-row": {
+            type: "Stack",
+            props: {},
+            repeat: { statePath: "/groups", key: "id" },
+            children: ["task-row"],
+          },
+          "task-row": {
+            type: "Badge",
+            props: { label: { $item: "/label" } },
+            repeat: { statePath: "/tasks", key: "id" },
+            watch: {
+              "/trigger": {
+                action: "recordNested",
+                params: {
+                  taskId: { $item: "/id" },
+                  trigger: { $state: "/trigger" },
+                },
+              },
+            },
+          },
+        },
+      };
+      const catalog = defineToneCatalog({
+        name: "NestedRepeatWatchCatalog",
+        components: {
+          Stack: { props: z.object({}), description: "Stack", whenToUse: "Layout" },
+          Badge: {
+            props: z.object({ label: z.string() }),
+            description: "Badge",
+            whenToUse: "Label",
+          },
+        },
+        actions: {
+          recordNested: {
+            params: z.object({ taskId: z.string(), trigger: z.number() }),
+            description: "Record nested watcher invocation",
+          },
+        },
+      });
+      const runtime = createToneRendererRuntime({
+        spec,
+        catalog,
+        actionHandlers: {
+          recordNested: (params) => {
+            observed.push(params);
+          },
+        },
+      });
+      runtime.setState("/trigger", 42);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(observed).toEqual([
+        { taskId: "t1", trigger: 42 },
+        { taskId: "t2", trigger: 42 },
+      ]);
+      runtime.dispose();
     });
   });
 });

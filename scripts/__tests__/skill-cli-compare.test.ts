@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,7 +61,7 @@ describe("skill-cli pure-TS offline comparator builder", () => {
       "utf8"
     );
 
-    const used = new Set<string>();
+    const used = new Map<string, number>();
     const inlined = embedCssAssets(readFileSync(rootCssPath, "utf8"), dir, used, [
       path.resolve(rootCssPath),
     ]);
@@ -96,7 +104,7 @@ describe("skill-cli pure-TS offline comparator builder", () => {
     ].join("\n");
     writeFileSync(htmlPath, rawHtml, "utf8");
 
-    const used = new Set<string>();
+    const used = new Map<string, number>();
     const out = inlineHtmlAssets(rawHtml, dir, used, true);
     expect(out).toContain("<style>body { background: var(--tone-bg); }");
     expect(out).not.toContain("console.log('</script>')");
@@ -251,5 +259,28 @@ describe("skill-cli pure-TS offline comparator builder", () => {
     const verifyCompareHtml = readFileSync(verifyCompareOut, "utf8");
     expect(verifyCompareHtml).toContain('"score":96');
     expect(verifyCompareHtml).toContain('"score":92');
+  });
+
+  it("blocks symlink escapes outside candidate root while allowing legitimate '..'-prefixed filenames", () => {
+    const outerDir = makeTempDir("tone-cmp-outer-");
+    const secretFile = path.join(outerDir, "secret.png");
+    writeFileSync(secretFile, TINY_PNG);
+
+    const candDir = makeTempDir("tone-cmp-cand-");
+    const escapeLink = path.join(candDir, "leak.png");
+    symlinkSync(secretFile, escapeLink);
+
+    const leakHtml = '<!doctype html><html><body><img src="./leak.png"></body></html>';
+    expect(() => inlineHtmlAssets(leakHtml, candDir, new Map<string, number>(), false)).toThrow(
+      /escapes candidate root/i
+    );
+
+    const dotDotAsset = path.join(candDir, "..dot-ok.png");
+    writeFileSync(dotDotAsset, TINY_PNG);
+    const validHtml = '<!doctype html><html><body><img src="./..dot-ok.png"></body></html>';
+    const used = new Map<string, number>();
+    const out = inlineHtmlAssets(validHtml, candDir, used, false);
+    expect(out).toContain("data:image/png;base64,");
+    expect(used.get(path.resolve(dotDotAsset))).toBe(TINY_PNG.byteLength);
   });
 });

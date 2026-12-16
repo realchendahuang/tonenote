@@ -327,14 +327,38 @@ export function hoistTopLevelCssRules(
 }
 
 /**
- * Extracts brace-balanced CSS rule blocks whose selector contains `selectorPrefix`.
+ * Extracts brace-balanced CSS rule blocks whose selector or at-rule header matches
+ * `selectorPrefix` (either a literal string prefix or a `RegExp` matching up to `{`).
  * Uses comment-stripped, string-aware brace matching so `"}"` inside strings cannot truncate blocks.
+ *
+ * When `selectorPrefix` is a `RegExp`, returns the inner block body (between `{` and `}`);
+ * when a string, returns the full rule slice starting at the matched prefix through `}`.
  */
-export function extractCssBlocksBySelectorPrefix(css: string, selectorPrefix: string): string[] {
+export function extractCssBlocksBySelectorPrefix(
+  css: string,
+  selectorPrefix: string | RegExp
+): string[] {
   const clean = stripCssComments(css);
   const blocks: string[] = [];
-  let searchFrom = 0;
 
+  if (selectorPrefix instanceof RegExp) {
+    const flags = selectorPrefix.flags.includes("g")
+      ? selectorPrefix.flags
+      : `${selectorPrefix.flags}g`;
+    const re = new RegExp(selectorPrefix.source, flags);
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(clean)) !== null) {
+      const braceStart = clean.indexOf("{", m.index + Math.max(0, m[0].length - 1));
+      if (braceStart < 0) continue;
+      const braceEnd = findMatchingBrace(clean, braceStart);
+      if (braceEnd < 0) break;
+      blocks.push(clean.slice(braceStart + 1, braceEnd));
+      re.lastIndex = braceEnd + 1;
+    }
+    return blocks;
+  }
+
+  let searchFrom = 0;
   while (searchFrom < clean.length) {
     const idx = clean.indexOf(selectorPrefix, searchFrom);
     if (idx < 0) break;

@@ -86,7 +86,30 @@ function closePopover(restoreFocus = false) {
   }
 }
 
+let toggledBySlot = false;
+
+function syncTriggerAria() {
+  const child = triggerWrapRef.value?.querySelector<HTMLElement>(FOCUSABLE_CHILD_SEL);
+  hasFocusableChild.value = Boolean(child);
+  if (child) {
+    child.setAttribute("aria-expanded", open.value ? "true" : "false");
+    child.setAttribute("aria-controls", contentId);
+  }
+}
+
 function toggle() {
+  toggledBySlot = true;
+  open.value = !open.value;
+  queueMicrotask(() => {
+    toggledBySlot = false;
+  });
+}
+
+function handleWrapClick() {
+  if (toggledBySlot) {
+    toggledBySlot = false;
+    return;
+  }
   open.value = !open.value;
 }
 
@@ -110,6 +133,7 @@ const overlayLayer: VueOverlayLayer = {
 };
 
 watch(open, (next) => {
+  syncTriggerAria();
   exitHandle?.cancel();
   exitHandle = null;
   if (next) {
@@ -143,9 +167,7 @@ watch(open, (next) => {
 });
 
 onMounted(() => {
-  if (triggerWrapRef.value) {
-    hasFocusableChild.value = Boolean(triggerWrapRef.value.querySelector(FOCUSABLE_CHILD_SEL));
-  }
+  syncTriggerAria();
   if (typeof document !== "undefined") {
     document.addEventListener("click", handleOutside);
   }
@@ -167,14 +189,27 @@ onUnmounted(() => {
       ref="triggerWrapRef"
       :role="hasFocusableChild ? undefined : 'button'"
       :tabindex="hasFocusableChild ? undefined : 0"
-      :aria-expanded="open ? 'true' : 'false'"
-      :aria-controls="contentId"
+      :aria-expanded="hasFocusableChild ? undefined : open ? 'true' : 'false'"
+      :aria-controls="hasFocusableChild ? undefined : contentId"
       style="display: inline-flex"
-      @click="toggle"
+      @click="handleWrapClick"
       @keydown="handleTriggerKeyDown"
     >
-      <slot name="trigger" :open="open" :toggle="toggle">
-        <button type="button" class="tone-btn" data-variant="secondary">
+      <slot
+        name="trigger"
+        :open="open"
+        :toggle="toggle"
+        :aria-expanded="open ? 'true' : 'false'"
+        :aria-controls="contentId"
+      >
+        <button
+          type="button"
+          class="tone-btn"
+          data-variant="secondary"
+          :aria-expanded="open ? 'true' : 'false'"
+          :aria-controls="contentId"
+          @click="toggle"
+        >
           {{ triggerLabel }}
         </button>
       </slot>

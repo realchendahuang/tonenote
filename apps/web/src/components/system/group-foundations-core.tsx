@@ -45,6 +45,7 @@ import {
   useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { isChineseLocale } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
@@ -268,7 +269,7 @@ const DARK_SCOPE_VARS: Record<string, string> = {
 type TokenTier = "primitive" | "semantic" | "component";
 
 function TokensTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode, themeConfig, updateThemeConfig, resetThemeConfig, isThemeCustomized } =
     useGallery();
   const isDark = mode === "dark";
@@ -889,7 +890,7 @@ const COLOR_SWATCH_TOKENS = [
 ] as const;
 
 function ColorTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode, themeConfig, derivedTheme, updateThemeConfig } = useGallery();
   const isDark = mode === "dark";
   const { copiedKey, copy } = useCopyToken();
@@ -1471,7 +1472,7 @@ function DualPolarityPane({
   deployCount,
   onDeployClick,
 }: DualPaneDemoProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const isDark = polarity === "dark";
 
   return (
@@ -1599,7 +1600,7 @@ function DualPolarityPane({
 }
 
 function DarkModeTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode } = useGallery();
   const isDark = mode === "dark";
   const defaultReleaseTitle = isZh ? "2025 春季版本 2.4" : "Spring Release 2.4";
@@ -1779,7 +1780,7 @@ const FINANCIAL_SCENARIOS = [
 ] as const;
 
 function TypographyTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [fontScale, setFontScale] = React.useState<FontSizePreset>("15");
   const [currency, setCurrency] = React.useState<"CNY" | "USD">(() => (isZh ? "CNY" : "USD"));
   const [scenarioIdx, setScenarioIdx] = React.useState(0);
@@ -2325,7 +2326,7 @@ function SpacingGuideBadge({ px, label }: { px: number; label?: string }) {
 }
 
 function LayoutTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
   const [bp, setBp] = React.useState<BreakpointKey>("lg");
   const [showGuides, setShowGuides] = React.useState(true);
@@ -2688,7 +2689,7 @@ const DENSITY_ROWS = [
 ] as const;
 
 function DensityTopic({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
   const [density, setDensity] = React.useState<DensityMode>("default");
   const [filterText, setFilterText] = React.useState("");

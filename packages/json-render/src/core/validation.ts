@@ -21,6 +21,7 @@ import {
   type ToneFormValidationResult,
   type ToneRegisteredFormField,
   type ToneSpec,
+  type ToneSpecElement,
   type ToneValidationCode,
   type ToneValidationResult,
 } from "./types.ts";
@@ -432,14 +433,28 @@ export function validateForm(
   };
 }
 
+export interface ValidateToneSpecDocumentOptions {
+  /** Reject empty `spec.root` string (default `false` for streaming draft specs). */
+  readonly requireRoot?: boolean;
+  /** Optional per-element hook for catalog-specific checks (e.g. `$fn` allowlist). */
+  readonly inspectElement?: (
+    key: string,
+    element: ToneSpecElement,
+    recordIssue: (code: ToneValidationCode, message: string) => void
+  ) => void;
+  /** Join all issues with `" | "` in `message` instead of returning only `issues[0]` (default `false`). */
+  readonly joinIssueMessages?: boolean;
+}
+
 /**
  * Framework-agnostic structural, security, and graph validator for `ToneSpec` documents
- * (used by zero-Zod Vue 3 and Vanilla GenUI catalogs so all frameworks enforce identical
+ * (used by Zod React, Vue 3, and Vanilla GenUI catalogs so all frameworks enforce identical
  * component allowlists, forbidden props, pointers, cycles, depth, and node budgets).
  */
 export function validateToneSpecDocument(
   rawSpec: unknown,
-  catalog: Pick<ToneCatalogLike, "hasAction" | "validateProps">
+  catalog: Pick<ToneCatalogLike, "hasAction" | "validateProps">,
+  options?: ValidateToneSpecDocumentOptions
 ): ToneValidationResult<ToneSpec> {
   if (!isPlainRecord(rawSpec)) {
     return {
@@ -474,8 +489,17 @@ export function validateToneSpecDocument(
     issues.push(msg);
   };
 
-  if (spec.root.length > 0 && !Object.hasOwn(spec.elements, spec.root)) {
+  const requireRoot = options?.requireRoot ?? false;
+  if ((requireRoot || spec.root.length > 0) && !Object.hasOwn(spec.elements, spec.root)) {
     recordIssue("MISSING_ELEMENT", `Root element "${spec.root}" does not exist in spec.elements.`);
+    if (requireRoot) {
+      return {
+        ok: false,
+        code: "MISSING_ELEMENT",
+        message: `Root element "${spec.root}" does not exist in spec.elements.`,
+        issues: [`Root key "${spec.root}" not found.`],
+      };
+    }
   }
 
   if (spec.state !== undefined) {
@@ -549,6 +573,10 @@ export function validateToneSpecDocument(
           `[${key}].slot "${element.slot}" is a forbidden prototype key.`
         );
       }
+    }
+
+    if (options?.inspectElement) {
+      options.inspectElement(key, element as unknown as ToneSpecElement, recordIssue);
     }
 
     if (element.children !== undefined) {
@@ -696,7 +724,7 @@ export function validateToneSpecDocument(
     return {
       ok: false,
       code: firstCode,
-      message: issues[0]!,
+      message: options?.joinIssueMessages ? issues.join(" | ") : issues[0]!,
       issues,
     };
   }

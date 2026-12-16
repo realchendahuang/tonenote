@@ -131,22 +131,41 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       [haptic, sound]
     );
 
+    const onDeleteRef = React.useRef(onDelete);
+    onDeleteRef.current = onDelete;
+    const fireFeedbackRef = React.useRef(fireFeedback);
+    fireFeedbackRef.current = fireFeedback;
+
     const handleKeyPress = (key: string) => {
       fireFeedback("selection");
       onInput(key);
     };
 
-    const handleDeleteStart = () => {
-      if (!onDelete) return;
-      fireFeedback("selection");
-      onDelete();
+    const handleDeleteStart = (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!onDeleteRef.current) return;
+      fireFeedbackRef.current("selection");
+      onDeleteRef.current();
       clearHoldTimers();
       holdTimeoutRef.current = window.setTimeout(() => {
         holdIntervalRef.current = window.setInterval(() => {
-          fireFeedback("selection");
-          onDelete();
+          if (!onDeleteRef.current) {
+            clearHoldTimers();
+            return;
+          }
+          fireFeedbackRef.current("selection");
+          onDeleteRef.current();
         }, 75);
       }, 420);
+    };
+
+    const handleDeleteKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!onDeleteRef.current) return;
+        fireFeedbackRef.current("selection");
+        onDeleteRef.current();
+      }
     };
 
     const keyCls =
@@ -250,6 +269,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                   onPointerUp={clearHoldTimers}
                   onPointerLeave={clearHoldTimers}
                   onPointerCancel={clearHoldTimers}
+                  onBlur={clearHoldTimers}
+                  onKeyDown={handleDeleteKeyDown}
                   className={toneCn(
                     keyCls,
                     "h-12 bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]"
@@ -336,6 +357,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                 onPointerUp={clearHoldTimers}
                 onPointerLeave={clearHoldTimers}
                 onPointerCancel={clearHoldTimers}
+                onBlur={clearHoldTimers}
+                onKeyDown={handleDeleteKeyDown}
                 className={toneCn(
                   keyCls,
                   "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)]"

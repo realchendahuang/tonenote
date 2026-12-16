@@ -214,21 +214,39 @@ function listSystemDirs(): SystemDirRef[] {
 
   for (const group of SYSTEM_GROUPS) {
     if (!existsSync(group.root)) continue;
-    const names = readdirSync(group.root, { withFileTypes: true })
+    const entries = readdirSync(group.root, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
-      .map((entry) => entry.name)
-      .sort((a, b) => {
-        const aPath = join(group.root, a, "pack.json");
-        const bPath = join(group.root, b, "pack.json");
-        if (existsSync(aPath) && existsSync(bPath)) {
-          const aId = (JSON.parse(readFileSync(aPath, "utf-8")) as SystemManifest).id;
-          const bId = (JSON.parse(readFileSync(bPath, "utf-8")) as SystemManifest).id;
-          return aId.localeCompare(bId);
+      .map((entry) => {
+        const packPath = join(group.root, entry.name, "pack.json");
+        let manifestId: string | null = null;
+        if (existsSync(packPath)) {
+          try {
+            const parsed = JSON.parse(readFileSync(packPath, "utf-8")) as Partial<SystemManifest>;
+            if (typeof parsed.id === "string" && parsed.id.trim()) {
+              manifestId = parsed.id;
+            }
+          } catch {
+            // Fall back to directory slug ordering if pack.json is malformed
+          }
         }
-        return a.localeCompare(b);
+        return {
+          slug: entry.name,
+          manifestId,
+        };
+      })
+      .sort((a, b) => {
+        if (a.manifestId !== null && b.manifestId !== null) {
+          const byId = a.manifestId.localeCompare(b.manifestId);
+          if (byId !== 0) return byId;
+        } else if (a.manifestId !== null) {
+          return -1;
+        } else if (b.manifestId !== null) {
+          return 1;
+        }
+        return a.slug.localeCompare(b.slug);
       });
 
-    for (const slug of names) {
+    for (const { slug } of entries) {
       collected.push({
         dirPath: join(group.root, slug),
         slug,

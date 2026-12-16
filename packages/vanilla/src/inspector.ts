@@ -4,7 +4,7 @@
  * plain HTML, Django, Rails, Laravel, PHP) with zero Node/CLI required.
  * ========================================================================== */
 
-export const TONE_INSPECTOR_VERSION = "1.2.0";
+export const TONE_INSPECTOR_VERSION = "1.2.1";
 export const INSPECTOR_ROOT_ATTR = "data-tone-inspector-root";
 
 export type ToneInspectorSeverity = "error" | "warning";
@@ -3352,11 +3352,11 @@ const HUD_STYLES = `
 
 .ti-root {
   --ti-bg: #ffffff;
-  --ti-bg-subtle: #f2f2ef;
+  --ti-bg-subtle: #f7f7f5;
   --ti-ink: #1a1a17;
   --ti-ink-secondary: #383733;
   --ti-ink-muted: #504f4a;
-  --ti-border: #e6e6e1;
+  --ti-border: #e8e8e3;
   --ti-border-strong: #d2d1cb;
   --ti-hover: rgba(26, 26, 23, 0.055);
   --ti-primary: #1a1a17;

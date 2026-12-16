@@ -2,8 +2,10 @@ import { RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
 import "./styles/globals.css";
-import { router } from "./router";
+import { createAppRouter } from "./router";
 import { preloadInitialRoute } from "./routes/route-loaders";
+
+const router = createAppRouter();
 
 async function mount() {
   const rootEl = document.getElementById("root");

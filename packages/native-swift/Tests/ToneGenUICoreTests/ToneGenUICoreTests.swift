@@ -621,4 +621,91 @@ final class ToneGenUICoreTests: XCTestCase {
             return false
         })
     }
+
+    // MARK: - 7. Security Baseline Alignment (OOM DoS, Backslash URL, Case-Insensitive Events, Field Validation)
+
+    func testJsonPointerSecurityBoundsAndStrictIndexParsing() throws {
+        XCTAssertEqual(ToneSecurityLimits.maxArrayIndex, 10_000)
+        XCTAssertEqual(ToneCatalog.standard.version, "1.2.1")
+
+        // Pointer depth > maxSpecDepth (32) must throw maxDepthExceeded
+        let tooDeepPointer = "/" + Array(repeating: "a", count: ToneSecurityLimits.maxSpecDepth + 1).joined(separator: "/")
+        XCTAssertThrowsError(try parseJsonPointer(tooDeepPointer)) { error in
+            XCTAssertEqual(error as? ToneCoreError, .maxDepthExceeded(limit: ToneSecurityLimits.maxSpecDepth))
+        }
+
+        let state: JSONValue = ["items": ["a", "b"]]
+
+        // Sparse huge index & out-of-bounds index must throw instead of allocating
+        XCTAssertThrowsError(try setByPointer(state, pointer: "/items/999999999", value: "oom")) { error in
+            guard case ToneCoreError.invalidArrayIndex = error else {
+                XCTFail("Expected invalidArrayIndex, got \(error)")
+                return
+            }
+        }
+        XCTAssertThrowsError(try setByPointer(state, pointer: "/items/5", value: "sparse")) { error in
+            guard case ToneCoreError.invalidArrayIndex = error else {
+                XCTFail("Expected invalidArrayIndex, got \(error)")
+                return
+            }
+        }
+
+        // Strict non-negative integer parsing rejects empty segment, leading zeros, and signs
+        XCTAssertNil(try getByPointer(state, pointer: "/items/"))
+        XCTAssertNil(try getByPointer(state, pointer: "/items/01"))
+        XCTAssertNil(try getByPointer(state, pointer: "/items/+1"))
+        XCTAssertThrowsError(try setByPointer(state, pointer: "/items/", value: "x"))
+        XCTAssertThrowsError(try setByPointer(state, pointer: "/items/01", value: "x"))
+
+        // Contiguous append at idx == arr.count succeeds
+        let next = try setByPointer(state, pointer: "/items/2", value: "c")
+        XCTAssertEqual(try getByPointer(next, pointer: "/items/2"), .string("c"))
+    }
+
+    func testSecurityBackslashUrlAndCaseInsensitiveInlineEventHandlers() {
+        XCTAssertFalse(isSafeCatalogUrl("/\\evil.com"))
+        XCTAssertFalse(isSafeCatalogUrl("/\t\\evil.com"))
+        XCTAssertNotNil(ToneSecurityPolicy.findForbiddenPropViolation(["href": "/\\evil.com"]))
+
+        XCTAssertNotNil(ToneSecurityPolicy.findForbiddenPropViolation(["onclick": "alert(1)"]))
+        XCTAssertNotNil(ToneSecurityPolicy.findForbiddenPropViolation(["onerror": "alert(1)"]))
+        XCTAssertNotNil(ToneSecurityPolicy.findForbiddenPropViolation(["ONMOUSEOVER": "alert(1)"]))
+        XCTAssertNotNil(ToneSecurityPolicy.findForbiddenPropViolation(["onClick": "alert(1)"]))
+    }
+
+    func testValidateFieldValueRejectsNonNumericNaNAndWrongTypes() {
+        let numRule = FieldValidationRule(
+            min: NumericRuleConstraint(value: 0),
+            max: NumericRuleConstraint(value: 100)
+        )
+        XCTAssertFalse(validateFieldValue(.string("abc"), rule: numRule).isValid)
+        XCTAssertEqual(validateFieldValue(.string("abc"), rule: numRule).failedRule, "min")
+        XCTAssertFalse(validateFieldValue(.string("NaN"), rule: numRule).isValid)
+        XCTAssertFalse(validateFieldValue(.string("Infinity"), rule: numRule).isValid)
+        XCTAssertFalse(validateFieldValue(.string("-Infinity"), rule: numRule).isValid)
+        XCTAssertFalse(validateFieldValue(.bool(true), rule: numRule).isValid)
+        XCTAssertFalse(validateFieldValue(.object(["v": 10]), rule: numRule).isValid)
+
+        let maxOnlyRule = FieldValidationRule(max: NumericRuleConstraint(value: 100))
+        XCTAssertFalse(validateFieldValue(.string("NaN"), rule: maxOnlyRule).isValid)
+        XCTAssertEqual(validateFieldValue(.string("NaN"), rule: maxOnlyRule).failedRule, "max")
+
+        let lenRule = FieldValidationRule(
+            minLength: NumericRuleConstraint(value: 2),
+            maxLength: NumericRuleConstraint(value: 4)
+        )
+        XCTAssertFalse(validateFieldValue(.number(42), rule: lenRule).isValid)
+        XCTAssertEqual(validateFieldValue(.number(42), rule: lenRule).failedRule, "minLength")
+        XCTAssertFalse(validateFieldValue(.bool(true), rule: lenRule).isValid)
+        XCTAssertFalse(validateFieldValue(.object(["a": 1]), rule: lenRule).isValid)
+        XCTAssertTrue(validateFieldValue(.array(["a", "b"]), rule: lenRule).isValid)
+        XCTAssertFalse(validateFieldValue(.array(["a"]), rule: lenRule).isValid)
+
+        let maxLenOnlyRule = FieldValidationRule(maxLength: NumericRuleConstraint(value: 4))
+        XCTAssertFalse(validateFieldValue(.number(42), rule: maxLenOnlyRule).isValid)
+        XCTAssertEqual(validateFieldValue(.number(42), rule: maxLenOnlyRule).failedRule, "maxLength")
+
+        let urlRule = FieldValidationRule(safeUrl: BooleanRuleConstraint(enabled: true))
+        XCTAssertFalse(validateFieldValue(.string("/\\evil.com"), rule: urlRule).isValid)
+    }
 }

@@ -517,6 +517,10 @@ export const toneExtendedComponents = {
       labels: z.array(z.string()).optional().describe("Optional x-axis labels for hover"),
       referenceValue: z.number().optional().describe("Optional baseline reference value"),
       animate: z.boolean().optional().describe("Enable entrance draw motion"),
+      responsive: z
+        .boolean()
+        .optional()
+        .describe("Expand sparkline to fill parent container width"),
       ariaLabel: z.string().optional().describe("Accessible label"),
     }),
     description:

@@ -1586,9 +1586,18 @@ export function Example() {
       {
         name: "variant",
         type: '"line" | "area" | "bars"',
-        defaultValue: '"line"',
+        defaultValue: '"area"',
         descriptionZh: "展示形态。",
         descriptionEn: "Sparkline style.",
+      },
+      {
+        name: "responsive",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh:
+          "自动随父容器宽度调整 SVG viewBox，避免宽容器下变形或窄容器下裁切（传入 w-full 时也会自动启用）。",
+        descriptionEn:
+          "Automatically sync SVG viewBox width to the parent container via ResizeObserver so curves, end dots, and tooltips never clip or distort (also enabled when className includes w-full).",
       },
     ],
     renderDemo: (locale) => {

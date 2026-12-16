@@ -20,7 +20,7 @@
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { extractCssRootAndDarkVars, stripCssComments } from "./_shared/css.ts";
+import { extractCssRootAndDarkVars } from "./_shared/css.ts";
 import { pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 import { escapeMdCell } from "./_shared/markdown.ts";
 
@@ -197,18 +197,7 @@ export function parseTokensByMode(tokensCss: string): {
   light: Map<string, string>;
   dark: Map<string, string>;
 } {
-  const { light, dark } = extractCssRootAndDarkVars(tokensCss);
-
-  // Fallback fill from comment-stripped stylesheet for any `--tone-*` var outside `:root`
-  const stripped = stripCssComments(tokensCss);
-  for (const m of stripped.matchAll(/(--tone-[a-z0-9-]+)\s*:\s*([^;{}]+);/g)) {
-    const name = m[1]!;
-    if (!light.has(name)) {
-      light.set(name, m[2]!.replace(/\s+/g, " ").trim());
-    }
-  }
-
-  return { light, dark };
+  return extractCssRootAndDarkVars(tokensCss);
 }
 
 function tokenVal(map: Map<string, string>, name: string, fallback = "—"): string {

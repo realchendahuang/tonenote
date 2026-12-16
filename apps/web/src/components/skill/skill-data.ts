@@ -1,4 +1,5 @@
 import type { Locale } from "@tonenote/core";
+import { isChineseLocale } from "@/lib/i18n";
 
 export type SkillHabitIconKey =
   | "restraint"
@@ -337,7 +338,7 @@ export const SKILL_FAQ_ITEMS: readonly SkillFaqItem[] = [
 ];
 
 export function getStandaloneReviewPrompt(locale: Locale, origin: string): string {
-  if (locale === "zh") {
+  if (isChineseLocale(locale)) {
     return `# Tone UI 界面评审（12 条常识 · 任意项目免安装直接用）
 
 请充当一位审美在线、说人话的产品设计师来审我发给你的界面（截图、网址或代码）。

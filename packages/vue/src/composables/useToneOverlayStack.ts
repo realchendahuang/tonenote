@@ -15,7 +15,7 @@ interface ToneVueDocumentHost extends Document {
 
 const OVERLAY_STACK_KEY = Symbol.for("tone.vue.overlayStack");
 const OVERLAY_BOUND_KEY = Symbol.for("tone.vue.overlayBound");
-const SCROLL_LOCK_KEY = Symbol.for("tone.vue.scrollLock");
+const SCROLL_LOCK_KEY = Symbol.for("tone.overlay.scrollLock");
 
 export const FOCUSABLE_SEL =
   'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable="true"]';
@@ -30,9 +30,31 @@ export function getOverlayStack(doc: Document): VueOverlayLayer[] {
   return stack;
 }
 
+function isHiddenInSubtree(el: HTMLElement, boundary: HTMLElement): boolean {
+  let cur: HTMLElement | null = el;
+  const view = el.ownerDocument?.defaultView ?? (typeof window !== "undefined" ? window : null);
+  while (cur) {
+    if (cur.hidden || cur.getAttribute("aria-hidden") === "true" || cur.hasAttribute("inert")) {
+      return true;
+    }
+    if (cur.style?.display === "none" || cur.style?.visibility === "hidden") {
+      return true;
+    }
+    if (view && typeof view.getComputedStyle === "function") {
+      const cs = view.getComputedStyle(cur);
+      if (cs.display === "none" || cs.visibility === "hidden") {
+        return true;
+      }
+    }
+    if (cur === boundary) break;
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
 export function getFocusables(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SEL)).filter(
-    (el) => !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.hasAttribute("inert")
+    (el) => !isHiddenInSubtree(el, container)
   );
 }
 

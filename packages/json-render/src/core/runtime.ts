@@ -496,7 +496,7 @@ export function createToneRendererRuntime(
       const element = spec.elements[elementKey];
       if (!isPlainObject(element) || typeof element.type !== "string") return;
 
-      if (element.repeat && !repeat) {
+      if (element.repeat) {
         let items: unknown;
         try {
           items = getByPointer(state, element.repeat.statePath);
@@ -522,6 +522,7 @@ export function createToneRendererRuntime(
             statePath: element.repeat.statePath,
             itemPointer: `${element.repeat.statePath}/${i}`,
             key: itemKey,
+            parent: repeat,
           };
           walkSingle(elementKey, element, ancestors, depth, scope);
         }

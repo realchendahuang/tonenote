@@ -3,6 +3,11 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 import {
+  getFocusables,
+  lockBodyScroll,
+  unlockBodyScroll,
+} from "../composables/useToneOverlayStack.ts";
+import {
   ToneAccordion,
   ToneAlert,
   ToneBadge,
@@ -530,5 +535,66 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     expect(listEl.getAttribute("data-tone-indicator")).toBe("ready");
     expect(listEl.style.getPropertyValue("--tone-indicator-opacity")).toBe("1");
     tabs.unmount();
+  });
+
+  it("TonePopover avoids double-toggle with #trigger='{ toggle }' and keeps ARIA off generic span", async () => {
+    const pop = mount(TonePopover, {
+      slots: {
+        trigger: `<template #trigger="{ open, toggle }">
+          <button type="button" class="custom-trigger" @click="toggle">Toggle ({{ open }})</button>
+        </template>`,
+        default: "<div class='pop-inner'>Popover content</div>",
+      },
+    });
+    await nextTick();
+
+    const wrapperSpan = pop.find("span").element as HTMLElement;
+    const triggerBtn = pop.find("button.custom-trigger").element as HTMLElement;
+
+    // Generic <span> must NOT carry role, aria-expanded, or aria-controls when child is focusable
+    expect(wrapperSpan.getAttribute("role")).toBeNull();
+    expect(wrapperSpan.getAttribute("aria-expanded")).toBeNull();
+    expect(wrapperSpan.getAttribute("aria-controls")).toBeNull();
+    expect(triggerBtn.getAttribute("aria-expanded")).toBe("false");
+    expect(triggerBtn.getAttribute("aria-controls")).toBeTruthy();
+
+    // Clicking custom button calling toggle() must open once (not double-toggle back to closed)
+    await pop.find("button.custom-trigger").trigger("click");
+    await nextTick();
+    expect(pop.find(".tone-popover-content").exists()).toBe(true);
+    expect(triggerBtn.getAttribute("aria-expanded")).toBe("true");
+
+    // Clicking again closes once
+    await pop.find("button.custom-trigger").trigger("click");
+    await nextTick();
+    expect(triggerBtn.getAttribute("aria-expanded")).toBe("false");
+    pop.unmount();
+  });
+
+  it("useToneOverlayStack filters hidden ancestors and shares Symbol.for scroll lock counter", () => {
+    const container = document.createElement("div");
+    container.innerHTML = `
+      <button id="visible-btn">Visible</button>
+      <div hidden><button id="hidden-ancestor-btn">Hidden</button></div>
+      <div inert><button id="inert-ancestor-btn">Inert</button></div>
+      <div aria-hidden="true"><button id="aria-hidden-btn">AriaHidden</button></div>
+      <div style="display: none"><button id="display-none-btn">DisplayNone</button></div>
+    `;
+    document.body.appendChild(container);
+    const focusables = getFocusables(container);
+    expect(focusables.map((el) => el.id)).toEqual(["visible-btn"]);
+    container.remove();
+
+    // Shared document-level Symbol.for("tone.overlay.scrollLock") counter
+    document.body.style.overflow = "auto";
+    lockBodyScroll(document);
+    expect(document.body.style.overflow).toBe("hidden");
+    const sharedKey = Symbol.for("tone.overlay.scrollLock");
+    const state = (document as unknown as Record<symbol, { count: number; prevOverflow: string }>)[
+      sharedKey
+    ];
+    expect(state?.count).toBe(1);
+    unlockBodyScroll(document);
+    expect(document.body.style.overflow).toBe("auto");
   });
 });

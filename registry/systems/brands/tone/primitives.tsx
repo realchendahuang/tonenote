@@ -957,7 +957,10 @@ export function subscribeToneVisualViewport(
   sync();
   vv.addEventListener("resize", sync);
   vv.addEventListener("scroll", sync);
+  let disposed = false;
   return () => {
+    if (disposed) return;
+    disposed = true;
     vv.removeEventListener("resize", sync);
     vv.removeEventListener("scroll", sync);
     if (writeCssVar) {
@@ -20269,8 +20272,9 @@ type ViewTransitionDocument = Document & {
  * - Same depth -> `"sibling"` (peer tab / route switch)
  */
 function splitToneNavSegments(p: string): string[] {
-  return p
-    .replace(/^\/(zh-tw|zh|en|ja|ko|fr|de|es|pt|ar)(?=\/|$)/, "")
+  const pathnameOnly = p.split(/[?#]/, 1)[0] ?? "";
+  return pathnameOnly
+    .replace(/^\/(zh-tw|zh|en|ja|ko|fr|de|es|pt|ar)(?=\/|$)/i, "")
     .split("/")
     .filter(Boolean);
 }
@@ -36892,22 +36896,41 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
       [haptic, sound]
     );
 
+    const onDeleteRef = React.useRef(onDelete);
+    onDeleteRef.current = onDelete;
+    const fireFeedbackRef = React.useRef(fireFeedback);
+    fireFeedbackRef.current = fireFeedback;
+
     const handleKeyPress = (key: string) => {
       fireFeedback("selection");
       onInput(key);
     };
 
-    const handleDeleteStart = () => {
-      if (!onDelete) return;
-      fireFeedback("selection");
-      onDelete();
+    const handleDeleteStart = (e: React.PointerEvent<HTMLButtonElement>) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!onDeleteRef.current) return;
+      fireFeedbackRef.current("selection");
+      onDeleteRef.current();
       clearHoldTimers();
       holdTimeoutRef.current = window.setTimeout(() => {
         holdIntervalRef.current = window.setInterval(() => {
-          fireFeedback("selection");
-          onDelete();
+          if (!onDeleteRef.current) {
+            clearHoldTimers();
+            return;
+          }
+          fireFeedbackRef.current("selection");
+          onDeleteRef.current();
         }, 75);
       }, 420);
+    };
+
+    const handleDeleteKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!onDeleteRef.current) return;
+        fireFeedbackRef.current("selection");
+        onDeleteRef.current();
+      }
     };
 
     const keyCls =
@@ -37011,6 +37034,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                   onPointerUp={clearHoldTimers}
                   onPointerLeave={clearHoldTimers}
                   onPointerCancel={clearHoldTimers}
+                  onBlur={clearHoldTimers}
+                  onKeyDown={handleDeleteKeyDown}
                   className={toneCn(
                     keyCls,
                     "h-12 bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]"
@@ -37097,6 +37122,8 @@ export const ToneNumberKeyboard = React.forwardRef<HTMLDivElement, ToneNumberKey
                 onPointerUp={clearHoldTimers}
                 onPointerLeave={clearHoldTimers}
                 onPointerCancel={clearHoldTimers}
+                onBlur={clearHoldTimers}
+                onKeyDown={handleDeleteKeyDown}
                 className={toneCn(
                   keyCls,
                   "bg-transparent text-[var(--tone-ink-secondary)] shadow-none hover:bg-[var(--tone-bg-hover)]"

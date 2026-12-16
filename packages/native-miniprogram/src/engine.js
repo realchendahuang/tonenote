@@ -8,6 +8,7 @@
 const MAX_SPEC_DEPTH = 32;
 const MAX_RENDER_NODES = 500;
 const MAX_WATCH_CASCADE_DEPTH = 10;
+const MAX_ARRAY_INDEX = 10000;
 
 const FORBIDDEN_OBJECT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -24,10 +25,10 @@ const FORBIDDEN_PROP_KEYS = new Set([
   "asChild",
 ]);
 
-const EVENT_HANDLER_PROP_RE = /^on[A-Z]/;
+const EVENT_HANDLER_PROP_RE = /^on[a-z]/i;
 const URL_PROP_KEYS = new Set(["href", "src", "action", "formAction", "to", "url", "imageSrc"]);
 const ALLOWED_URL_SCHEME_RE = /^(?:https?|mailto|tel):/i;
-const SAFE_RELATIVE_URL_RE = /^(?:\/(?!\/)|#|\.\.?\/)/;
+const SAFE_RELATIVE_URL_RE = /^(?:\/(?![/\\])|#|\.\.?\/)/;
 
 function isForbiddenObjectKey(key) {
   return FORBIDDEN_OBJECT_KEYS.has(key);
@@ -122,6 +123,19 @@ function unescapePointerSegment(segment) {
   return String(segment).replace(/~1/g, "/").replace(/~0/g, "~");
 }
 
+const STRICT_ARRAY_INDEX_RE = /^(?:0|[1-9]\d*)$/;
+
+function parseStrictArrayIndex(segment) {
+  if (typeof segment !== "string" || !STRICT_ARRAY_INDEX_RE.test(segment)) {
+    return -1;
+  }
+  const idx = Number(segment);
+  if (!Number.isSafeInteger(idx) || idx < 0 || idx > MAX_ARRAY_INDEX) {
+    return -1;
+  }
+  return idx;
+}
+
 function parseJsonPointer(pointer) {
   if (typeof pointer !== "string") {
     throw new Error(`Invalid JSON Pointer: expected string, received ${typeof pointer}.`);
@@ -131,6 +145,9 @@ function parseJsonPointer(pointer) {
     throw new Error(`Invalid JSON Pointer "${pointer}": must start with "/".`);
   }
   const segments = pointer.slice(1).split("/").map(unescapePointerSegment);
+  if (segments.length > MAX_SPEC_DEPTH) {
+    throw new Error(`JSON Pointer "${pointer}" exceeds maximum depth limit (${MAX_SPEC_DEPTH}).`);
+  }
   for (const segment of segments) {
     if (FORBIDDEN_OBJECT_KEYS.has(segment)) {
       throw new Error(`Forbidden JSON Pointer segment "${segment}" in "${pointer}".`);
@@ -147,8 +164,8 @@ function getByPointer(root, pointer) {
       return undefined;
     }
     if (Array.isArray(current)) {
-      const idx = Number(segment);
-      if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+      const idx = parseStrictArrayIndex(segment);
+      if (idx < 0 || idx >= current.length) {
         return undefined;
       }
       current = current[idx];
@@ -173,12 +190,15 @@ function setAtSegments(current, segments, index, value) {
       if (index !== segments.length - 1) {
         throw new Error(`Array append token "-" is only valid as the final path segment.`);
       }
+      if (nextArr.length >= MAX_ARRAY_INDEX) {
+        throw new Error(`Array length exceeds maximum limit (${MAX_ARRAY_INDEX}).`);
+      }
       nextArr.push(value);
       return nextArr;
     }
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0) {
-      throw new Error(`Invalid array index "${segment}".`);
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx > nextArr.length || idx >= MAX_ARRAY_INDEX) {
+      throw new Error(`Invalid or out-of-bounds array index "${segment}".`);
     }
     nextArr[idx] = setAtSegments(nextArr[idx], segments, index + 1, value);
     return nextArr;
@@ -206,8 +226,8 @@ function removeAtSegments(current, segments, index) {
   const segment = segments[index];
   const isLast = index === segments.length - 1;
   if (Array.isArray(current)) {
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx >= current.length) {
       throw new Error(`Array index "${segment}" out of bounds for remove.`);
     }
     const nextArr = [...current];
@@ -238,13 +258,25 @@ function removeByPointer(root, pointer) {
   return removeAtSegments(root, segments, 0);
 }
 
-function deepEqual(a, b) {
+function deepEqual(a, b, depth = 0, seen = new WeakMap()) {
   if (Object.is(a, b)) return true;
   if (typeof a !== typeof b || a === null || b === null) return false;
+  if (depth > MAX_SPEC_DEPTH) return false;
+
+  if (typeof a === "object" && typeof b === "object") {
+    let compared = seen.get(a);
+    if (compared && compared.has(b)) return true;
+    if (!compared) {
+      compared = new WeakSet();
+      seen.set(a, compared);
+    }
+    compared.add(b);
+  }
+
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;
     for (let i = 0; i < a.length; i += 1) {
-      if (!deepEqual(a[i], b[i])) return false;
+      if (!deepEqual(a[i], b[i], depth + 1, seen)) return false;
     }
     return true;
   }
@@ -254,7 +286,7 @@ function deepEqual(a, b) {
     if (keysA.length !== keysB.length) return false;
     for (const key of keysA) {
       if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
-      if (!deepEqual(a[key], b[key])) return false;
+      if (!deepEqual(a[key], b[key], depth + 1, seen)) return false;
     }
     return true;
   }
@@ -274,16 +306,25 @@ function addAtSegments(current, segments, index, value) {
       if (!isLast) {
         throw new Error(`Array append token "-" must be the final segment.`);
       }
+      if (nextArr.length >= MAX_ARRAY_INDEX) {
+        throw new Error(`Array length exceeds maximum limit (${MAX_ARRAY_INDEX}).`);
+      }
       nextArr.push(value);
       return nextArr;
     }
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx > nextArr.length) {
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx > nextArr.length || idx >= MAX_ARRAY_INDEX) {
       throw new Error(`Array index "${segment}" out of bounds for add.`);
     }
     if (isLast) {
+      if (nextArr.length >= MAX_ARRAY_INDEX) {
+        throw new Error(`Array length exceeds maximum limit (${MAX_ARRAY_INDEX}).`);
+      }
       nextArr.splice(idx, 0, value);
       return nextArr;
+    }
+    if (idx === nextArr.length) {
+      throw new Error(`Array index "${segment}" out of bounds for add.`);
     }
     nextArr[idx] = addAtSegments(nextArr[idx], segments, index + 1, value);
     return nextArr;
@@ -304,8 +345,8 @@ function replaceAtSegments(current, segments, index, value) {
   const segment = segments[index];
   const isLast = index === segments.length - 1;
   if (Array.isArray(current)) {
-    const idx = Number(segment);
-    if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+    const idx = parseStrictArrayIndex(segment);
+    if (idx < 0 || idx >= current.length) {
       throw new Error(`Array index "${segment}" out of bounds for replace.`);
     }
     const nextArr = [...current];
@@ -1454,7 +1495,8 @@ function validateFieldValue(value, rule, fieldLabel = "Field") {
 
   if (rule.minLength !== undefined) {
     const limit = extractRuleLimit(rule.minLength);
-    if (limit && typeof value === "string" && value.length < limit.value) {
+    const len = typeof value === "string" || Array.isArray(value) ? value.length : -1;
+    if (limit && len < limit.value) {
       return {
         valid: false,
         code: "MIN_LENGTH",
@@ -1465,7 +1507,8 @@ function validateFieldValue(value, rule, fieldLabel = "Field") {
 
   if (rule.maxLength !== undefined) {
     const limit = extractRuleLimit(rule.maxLength);
-    if (limit && typeof value === "string" && value.length > limit.value) {
+    const len = typeof value === "string" || Array.isArray(value) ? value.length : Infinity;
+    if (limit && len > limit.value) {
       return {
         valid: false,
         code: "MAX_LENGTH",
@@ -1476,7 +1519,12 @@ function validateFieldValue(value, rule, fieldLabel = "Field") {
 
   if (rule.min !== undefined) {
     const limit = extractRuleLimit(rule.min);
-    const num = typeof value === "number" ? value : Number(value);
+    const num =
+      typeof value === "number"
+        ? value
+        : typeof value === "string" && value.trim() !== ""
+          ? Number(value)
+          : Number.NaN;
     if (limit && (!Number.isFinite(num) || num < limit.value)) {
       return {
         valid: false,
@@ -1488,7 +1536,12 @@ function validateFieldValue(value, rule, fieldLabel = "Field") {
 
   if (rule.max !== undefined) {
     const limit = extractRuleLimit(rule.max);
-    const num = typeof value === "number" ? value : Number(value);
+    const num =
+      typeof value === "number"
+        ? value
+        : typeof value === "string" && value.trim() !== ""
+          ? Number(value)
+          : Number.NaN;
     if (limit && (!Number.isFinite(num) || num > limit.value)) {
       return {
         valid: false,
@@ -2935,6 +2988,7 @@ module.exports = {
   MAX_SPEC_DEPTH,
   MAX_RENDER_NODES,
   MAX_WATCH_CASCADE_DEPTH,
+  MAX_ARRAY_INDEX,
   FORBIDDEN_OBJECT_KEYS,
   FORBIDDEN_PROP_KEYS,
   BUILTIN_FUNCTIONS: BUILTIN_FUNCTIONS_MAP,

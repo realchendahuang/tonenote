@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
- * Tone UI (TN-BRAND-111 v1.2.0) Jetpack Compose Native Design Tokens.
+ * Tone UI (TN-BRAND-111 v1.2.1) Jetpack Compose Native Design Tokens.
  *
  * 100% aligned with `packages/core/src/export-native/compose.ts` and
  * `packages/tokens/src/schema/palettes.ts` (Radix Sand Light & Dark warm-neutral surfaces,
@@ -39,15 +39,15 @@ import androidx.compose.ui.unit.sp
  */
 public object ToneTokens {
     public object LightColors {
-        public val bg: Color = Color(0xFFF7F7F5)
-        public val canvasBase: Color = Color(0xFFF7F7F5)
-        public val stage: Color = Color(0xFFEEEE_EAL)
+        public val bg: Color = Color(0xFFFAFAF9)
+        public val canvasBase: Color = Color(0xFFFAFAF9)
+        public val stage: Color = Color(0xFFF3F3F0)
         public val surface: Color = Color(0xFFFFFFFF)
         public val card: Color = Color(0xFFFFFFFF)
-        public val sidebar: Color = Color(0xFFF2F2EF)
-        public val subtle: Color = Color(0xFFF2F2EF)
+        public val sidebar: Color = Color(0xFFF7F7F5)
+        public val subtle: Color = Color(0xFFF7F7F5)
         public val input: Color = Color(0xFFFFFFFF)
-        public val recessed: Color = Color(0xFFEEEE_EAL)
+        public val recessed: Color = Color(0xFFF3F3F0)
         public val muted: Color = Color(0x0D1A1A17)
         public val elevated: Color = Color(0xFFFFFFFF)
         public val popover: Color = Color(0xFFFFFFFF)
@@ -79,7 +79,7 @@ public object ToneTokens {
         public val accentInk: Color = Color(0xFF1A1A17)
         public val accentSoft: Color = Color(0xFFEEEE_EAL)
 
-        public val border: Color = Color(0xFFE6E6E1)
+        public val border: Color = Color(0xFFE8E8E3)
         public val borderSubtle: Color = Color(0x0E1A1A17)
         public val borderControl: Color = Color(0xFF8A8881)
         public val borderControlSoft: Color = Color(0xFFB6B5AE)
@@ -148,7 +148,7 @@ public object ToneTokens {
         public val chartDivPos: Color = Color(0xFF29A383)
 
         // Overlay-only Glass
-        public val glassBarBg: Color = Color(0xDBF7F7F5)
+        public val glassBarBg: Color = Color(0xDBFAFAF9)
         public val glassFloatingBg: Color = Color(0xE0FFFFFF)
         public val glassPillBg: Color = Color(0x8FFFFFFF)
         public val glassBorder: Color = Color(0x141A1A17)

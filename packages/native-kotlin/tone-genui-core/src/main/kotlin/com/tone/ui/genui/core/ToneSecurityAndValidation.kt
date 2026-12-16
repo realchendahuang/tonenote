@@ -29,10 +29,10 @@ public fun isSafeCatalogUrl(raw: String): Boolean {
     val normalized = stripAsciiControlChars(raw).trim()
     if (normalized.isEmpty()) return true
 
-    // Relative paths: `/foo` (but NOT `//evil.com`), `#anchor`, `./foo`, `../foo`
+    // Relative paths: `/foo` (but NOT `//evil.com` or `/\evil.com`), `#anchor`, `./foo`, `../foo`
     if (normalized.startsWith("#")) return true
     if (normalized.startsWith("./") || normalized.startsWith("../")) return true
-    if (normalized.startsWith("/") && !normalized.startsWith("//")) return true
+    if (normalized.startsWith("/") && !normalized.startsWith("//") && !normalized.startsWith("/\\")) return true
 
     val lower = normalized.lowercase()
     return lower.startsWith("https:") ||
@@ -48,7 +48,10 @@ private fun isSafeActionIdentifier(raw: String): Boolean {
 }
 
 private fun isInlineEventPropKey(key: String): Boolean =
-    key.length >= 3 && key.startsWith("on") && key[2] in 'A'..'Z'
+    key.length >= 3 &&
+        (key[0] == 'o' || key[0] == 'O') &&
+        (key[1] == 'n' || key[1] == 'N') &&
+        (key[2] in 'A'..'Z' || key[2] in 'a'..'z')
 
 /**
  * Recursively scans a JSON prop structure for forbidden keys (`dangerouslySetInnerHTML`,
@@ -172,7 +175,13 @@ public object ToneFieldValidator {
     private fun extractNumber(value: JsonElement?): Double? {
         val prim = value as? JsonPrimitive ?: return null
         if (prim is JsonNull) return null
-        return prim.doubleOrNull ?: prim.content.trim().toDoubleOrNull()
+        val parsed = if (prim.isString) {
+            val trimmed = prim.content.trim()
+            if (trimmed.isEmpty()) null else trimmed.toDoubleOrNull()
+        } else {
+            prim.doubleOrNull
+        }
+        return parsed?.takeIf { it.isFinite() }
     }
 
     public fun validateField(
@@ -190,7 +199,7 @@ public object ToneFieldValidator {
 
         // Skip remaining checks if value is absent/empty and not required
         if (value == null || value is JsonNull) return null
-        if (value is JsonPrimitive && value.isString && value.content.isEmpty()) return null
+        if (value is JsonPrimitive && value.isString && value.content.isBlank()) return null
 
         // 2. minLength
         parseBound(rule.minLength)?.let { bound ->
@@ -200,7 +209,7 @@ public object ToneFieldValidator {
                 is JsonArray -> value.size
                 else -> null
             }
-            if (actualLen != null && actualLen < minLen) {
+            if (actualLen == null || actualLen < minLen) {
                 return bound.message ?: "$name must be at least $minLen characters."
             }
         }
@@ -213,7 +222,7 @@ public object ToneFieldValidator {
                 is JsonArray -> value.size
                 else -> null
             }
-            if (actualLen != null && actualLen > maxLen) {
+            if (actualLen == null || actualLen > maxLen) {
                 return bound.message ?: "$name must be at most $maxLen characters."
             }
         }

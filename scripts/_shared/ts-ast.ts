@@ -367,6 +367,125 @@ export function extractTsStringUnionMembersAst(
 }
 
 /**
+ * Extracts string literal values declared in optional property signatures (`propName?: "a" | "b"`)
+ * across interfaces and type literals via TypeScript AST, also resolving same-file type aliases.
+ */
+export function extractTsOptionalPropLiteralsAst(
+  source: string,
+  propName: string,
+  fileName = "file.tsx"
+): string[] {
+  const sf = ts.createSourceFile(
+    fileName,
+    source,
+    ts.ScriptTarget.Latest,
+    false,
+    scriptKindForFile(fileName)
+  );
+  const typeAliases = new Map<string, ts.TypeNode>();
+  for (const stmt of sf.statements) {
+    if (ts.isTypeAliasDeclaration(stmt)) {
+      typeAliases.set(stmt.name.text, stmt.type);
+    }
+  }
+
+  const found: string[] = [];
+  const collectAnyLiterals = (node: ts.TypeNode, visited: Set<string>): void => {
+    if (ts.isParenthesizedTypeNode(node)) {
+      collectAnyLiterals(node.type, visited);
+      return;
+    }
+    if (ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)) {
+      found.push(node.literal.text);
+      return;
+    }
+    if (ts.isUnionTypeNode(node)) {
+      for (const member of node.types) {
+        collectAnyLiterals(member, visited);
+      }
+      return;
+    }
+    if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName)) {
+      const aliasName = node.typeName.text;
+      if (!visited.has(aliasName)) {
+        const target = typeAliases.get(aliasName);
+        if (target) {
+          visited.add(aliasName);
+          collectAnyLiterals(target, visited);
+        }
+      }
+    }
+  };
+
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isPropertySignature(node) &&
+      node.questionToken &&
+      node.type &&
+      ((ts.isIdentifier(node.name) && node.name.text === propName) ||
+        (ts.isStringLiteral(node.name) && node.name.text === propName))
+    ) {
+      collectAnyLiterals(node.type, new Set<string>());
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
+function unwrapTypeAssertions(expr: ts.Expression): ts.Expression {
+  let cur = expr;
+  while (
+    ts.isAsExpression(cur) ||
+    ts.isSatisfiesExpression(cur) ||
+    ts.isParenthesizedExpression(cur)
+  ) {
+    cur = cur.expression;
+  }
+  return cur;
+}
+
+/**
+ * Extracts all string literal elements from a top-level `export const <constName> = [...]`
+ * declaration via TypeScript AST (handles `as const`, `satisfies`, multiline arrays, and comments).
+ */
+export function extractExportedStringArrayAst(
+  source: string,
+  constName: string,
+  fileName = "file.ts"
+): string[] | null {
+  const sf = ts.createSourceFile(
+    fileName,
+    source,
+    ts.ScriptTarget.Latest,
+    false,
+    scriptKindForFile(fileName)
+  );
+  for (const stmt of sf.statements) {
+    if (!ts.isVariableStatement(stmt)) continue;
+    const isExported = stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+    if (!isExported) continue;
+    for (const decl of stmt.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name) || decl.name.text !== constName || !decl.initializer) {
+        continue;
+      }
+      const init = unwrapTypeAssertions(decl.initializer);
+      if (!ts.isArrayLiteralExpression(init)) return null;
+      const items: string[] = [];
+      for (const el of init.elements) {
+        if (ts.isStringLiteral(el) || ts.isNoSubstitutionTemplateLiteral(el)) {
+          items.push(el.text);
+        } else {
+          return null;
+        }
+      }
+      return items;
+    }
+  }
+  return null;
+}
+
+/**
  * Extracts declared property names of `interface <interfaceName> { ... }` via AST.
  */
 export function extractTsInterfacePropNamesAst(

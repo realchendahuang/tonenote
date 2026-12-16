@@ -1643,7 +1643,10 @@ function ToneDonutChartAdapter({ props, elementKey }: ToneComponentRenderContext
 
 function ToneSparklineAdapter({ props, elementKey }: ToneComponentRenderContext<SparklineProps>) {
   return (
-    <span data-spec-key={elementKey} className="inline-flex items-center">
+    <span
+      data-spec-key={elementKey}
+      className={props.responsive ? "flex w-full min-w-0 items-center" : "inline-flex items-center"}
+    >
       <ToneSparkline
         data={props.data}
         width={props.width}
@@ -1655,6 +1658,7 @@ function ToneSparklineAdapter({ props, elementKey }: ToneComponentRenderContext<
         labels={props.labels}
         referenceValue={props.referenceValue}
         animate={props.animate ?? false}
+        responsive={props.responsive}
         ariaLabel={props.ariaLabel}
       />
     </span>

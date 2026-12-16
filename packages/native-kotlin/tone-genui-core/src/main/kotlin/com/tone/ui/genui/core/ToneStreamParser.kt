@@ -123,10 +123,11 @@ public class ToneStreamParser(
         if (markdownAccumulator.isNotEmpty()) {
             outSegments.add(ToneStreamSegment.Markdown(markdownAccumulator.toString()))
         }
+        val fenceIdx = activeFenceSpecIndex
         if (outSegments.isEmpty() && hasSpec) {
             outSegments.add(ToneStreamSegment.Spec(currentSpec, isStreaming = isStreaming))
-        } else if (activeFenceSpecIndex != null && activeFenceSpecIndex!! < outSegments.size) {
-            outSegments[activeFenceSpecIndex!!] = ToneStreamSegment.Spec(
+        } else if (fenceIdx != null && fenceIdx < outSegments.size) {
+            outSegments[fenceIdx] = ToneStreamSegment.Spec(
                 spec = currentSpec,
                 isStreaming = isStreaming,
                 fenceTag = activeFenceTag,
