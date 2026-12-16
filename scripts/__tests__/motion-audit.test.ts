@@ -291,7 +291,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     }
   });
 
-  it.concurrent("passes a well-engineered Tone UI motion page across normal, prefers-reduced-motion, and instant modes with 0 errors and 0 warnings", async () => {
+  it("passes a well-engineered Tone UI motion page across normal, prefers-reduced-motion, and instant modes with 0 errors and 0 warnings", async () => {
     await withTempDir("tone-motion-clean-", async (dir) => {
       const htmlPath = path.join(dir, "clean.html");
       writeFileSync(
@@ -308,9 +308,9 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     --tone-bg-elevated: #ffffff;
     --tone-ink: #1a1918;
     --tone-border: rgba(26, 25, 24, 0.14);
-    --tone-dur-micro: 90ms;
-    --tone-dur-control: 120ms;
-    --tone-dur-surface: 140ms;
+    --tone-dur-micro: 110ms;
+    --tone-dur-control: 160ms;
+    --tone-dur-surface: 200ms;
     --tone-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --tone-ease-exit: cubic-bezier(0.4, 0, 1, 1);
   }
@@ -553,7 +553,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
         motion: true,
         motionAudit: true,
         motionScrollFilms: ["#scroll-stage"],
-        motionSlow: 2,
+        motionSlow: 4,
       });
 
       expect(verifyResult.exitCode).toBe(0);
@@ -576,7 +576,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     });
   }, 60_000);
 
-  it.concurrent("catches real motion engineering accidents: scale-from-zero, non-uniform-scale, scroll-flash-replay, reduced-motion 1ms leak, instant leak, and CSS var() layout reflow", async () => {
+  it("catches real motion engineering accidents: scale-from-zero, non-uniform-scale, scroll-flash-replay, reduced-motion 1ms leak, instant leak, and CSS var() layout reflow", async () => {
     await withTempDir("tone-motion-faults-1-", async (dir) => {
       const htmlPath = path.join(dir, "faults-load-scroll.html");
       writeFileSync(
@@ -710,7 +710,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
     });
   }, 60_000);
 
-  it.concurrent("catches real overlay & control accidents: overlay-no-exit, overlay-timer-desync, overlay-rapid-stuck, overlay-focus/scroll-lock, tabs-no-motion, and no-press-feedback", async () => {
+  it("catches real overlay & control accidents: overlay-no-exit, overlay-timer-desync, overlay-rapid-stuck, overlay-focus/scroll-lock, tabs-no-motion, and no-press-feedback", async () => {
     await withTempDir("tone-motion-faults-2-", async (dir) => {
       const htmlPath = path.join(dir, "faults-overlays.html");
       writeFileSync(
@@ -844,7 +844,7 @@ describe.skipIf(!CAN_RUN_CDP_E2E)("motion-audit-core real native CDP runtime ver
         target: htmlPath,
         outDir: path.join(dir, ".tone", "motion"),
         viewport: { width: 1280, height: 800 },
-        slow: 5,
+        slow: 6,
         audit: true,
         scrollCheck: false,
         reducedCheck: false,
