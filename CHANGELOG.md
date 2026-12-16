@@ -16,6 +16,19 @@ All notable changes to **Tone UI** (`tonenote`) are documented in this file.
 
 ---
 
+## [1.2.1] — 2026-12-16 — Light Canvas De-Dirt Calibration
+
+### Changed
+
+- **Sand light canvas recalibrated to remove the gray-yellow cast on large surfaces while preserving the warm-alabaster identity**: `--tone-bg` `#f7f7f5` → `#fafaf9`, `--tone-bg-subtle` / `--tone-bg-sidebar` `#f2f2ef` → `#f7f7f5`, `--tone-bg-stage` / `--tone-bg-recessed` `#eeeeea` → `#f3f3f0`, and `--tone-border` `#e6e6e1` → `#e8e8e3`. Light glass bar fills follow the new canvas RGB `rgba(250, 250, 249, …)`.
+- Regenerated all downstream artifacts (`tokens.css`, theme presets, native fallbacks, Satori/Takumi OG templates, `tone.mjs`, `SKILL.md`, DTCG/registry docs) through `pnpm run build:registry`; `theme-engine.ts` now guards accent inks against the Sand canvas bg from the single-source preset instead of a hardcoded hex.
+
+### Verification
+
+- `pnpm test` (552/552), `pnpm typecheck`, `pnpm lint`, `pnpm run verify:visual` (16 `TONE-VIS-*`), `pnpm run verify:motion` (12 `TONE-MOT-*`), and `pnpm run verify:snapshots` all pass with refreshed Light + Dark baselines.
+
+---
+
 ## [1.2.0] — 2026-12-16 — Three-Layer 52-Rule CDP Verification, Single-Source Physics Motion, 3-File Blind Review, 10-Locale Site & 6 Native Bridges
 
 ### Added

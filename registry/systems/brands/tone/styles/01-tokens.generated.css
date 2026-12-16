@@ -35,14 +35,14 @@
   --tone-neutral-950: #111110;
 
   /* 2. Light Radix Sand Canvas & Semantic Surfaces (90% Restrained Ground) */
-  --tone-bg: #f7f7f5;
-  --tone-canvas-base: #f7f7f5;
-  --tone-bg-stage: #eeeeea;
+  --tone-bg: #fafaf9;
+  --tone-canvas-base: #fafaf9;
+  --tone-bg-stage: #f3f3f0;
   --tone-bg-surface: #ffffff;
   --tone-bg-card: #ffffff;
-  --tone-bg-sidebar: #f2f2ef;
-  --tone-bg-recessed: #eeeeea;
-  --tone-bg-subtle: #f2f2ef;
+  --tone-bg-sidebar: #f7f7f5;
+  --tone-bg-recessed: #f3f3f0;
+  --tone-bg-subtle: #f7f7f5;
   --tone-bg-muted: rgba(26, 26, 23, 0.05);
   --tone-bg-elevated: #ffffff;
   --tone-bg-popover: #ffffff;
@@ -100,7 +100,7 @@
   --tone-selection-ink: #1a1a17;
 
   /* 6. Crisp Warm-Neutral Hairlines, Focus Rings & Top Specular Edge */
-  --tone-border: #e6e6e1;
+  --tone-border: #e8e8e3;
   --tone-border-subtle: rgba(26, 26, 23, 0.055);
   --tone-border-control: #8a8881;
   --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
@@ -397,7 +397,7 @@
   --tone-glass-bg: rgba(255, 255, 255, 0.72);
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.32);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.84);
-  --tone-glass-bar-bg: rgba(247, 247, 245, 0.86);
+  --tone-glass-bar-bg: rgba(250, 250, 249, 0.86);
   --tone-glass-bar-blur: 18px;
   --tone-glass-bar-saturate: 140%;
   --tone-glass-bar-border: var(--tone-rail);
@@ -750,7 +750,7 @@
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.16);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.33);
   --tone-glass-floating-bg: rgba(255, 255, 255, 0.34);
-  --tone-glass-bar-bg: rgba(247, 247, 245, 0.33);
+  --tone-glass-bar-bg: rgba(250, 250, 249, 0.33);
   --tone-glass-bar-blur: 10px;
   --tone-glass-bar-saturate: 179%;
   --tone-glass-blur: 6px;
@@ -783,7 +783,7 @@
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.48);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.75);
   --tone-glass-floating-bg: rgba(255, 255, 255, 0.91);
-  --tone-glass-bar-bg: rgba(247, 247, 245, 0.75);
+  --tone-glass-bar-bg: rgba(250, 250, 249, 0.75);
   --tone-glass-bar-blur: 24px;
   --tone-glass-bar-saturate: 203%;
   --tone-glass-blur: 20px;
@@ -816,7 +816,7 @@
   --tone-glass-bg-clear: rgba(255, 255, 255, 0.7);
   --tone-glass-bg-elevated: rgba(255, 255, 255, 0.9);
   --tone-glass-floating-bg: rgba(255, 255, 255, 0.95);
-  --tone-glass-bar-bg: rgba(247, 247, 245, 0.92);
+  --tone-glass-bar-bg: rgba(250, 250, 249, 0.92);
   --tone-glass-bar-blur: 30px;
   --tone-glass-bar-saturate: 176%;
   --tone-glass-blur: 26px;

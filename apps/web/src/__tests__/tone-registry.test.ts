@@ -670,20 +670,20 @@ describe("Tone UI shadcn registry artifacts", () => {
     expect(wxss).not.toContain(".tone-progressive-blur-bottom");
 
     const flutter = readRegistryText("native/ToneTokens.dart");
-    expect(flutter).toContain("Color(0xFFF7F7F5)");
+    expect(flutter).toContain("Color(0xFFFAFAF9)");
     expect(flutter).toContain("Color(0xFF111110)");
     expect(flutter).toContain("ToneColorsExtension");
     expect(flutter).toContain("ContinuousRectangleBorder");
 
     const rn = readRegistryText("native/ToneTokens.rn.ts");
-    expect(rn).toContain('bg: "#f7f7f5"');
+    expect(rn).toContain('bg: "#fafaf9"');
     expect(rn).toContain('bg: "#111110"');
     expect(rn).toContain("toneNativeWindVars");
     expect(rn).toContain("getToneTheme");
     expect(rn).toContain('borderCurve: "continuous"');
 
     const ark = readRegistryText("native/ToneTokens.ets");
-    expect(ark).toContain("bg: '#F7F7F5'");
+    expect(ark).toContain("bg: '#FAFAF9'");
     expect(ark).toContain("bg: '#111110'");
     expect(ark).toContain("ToneRadii");
     expect(ark).toContain("HarmonyOS Sans");

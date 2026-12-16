@@ -45,7 +45,7 @@ metadata:
 
 **Progressive-Disclosure-First, Framework-Agnostic Brand House Design System**: pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `.tone-app` CSS gravity floor & docs-site bridges + `@tonenote/core` + `Tone DOM Contract v1`), React 19 Full Tier (`@base-ui/react` + `motion/react` + Next.js Satori OG), Vue 3 / Nuxt Core Tier (`@tone-ui/vue` + Takumi OG), Vanilla HTML / HTMX / Turbo / Astro Runtime (`autoInit`), SolidJS & Svelte 5 blueprints, `@tone-ui/sdk`, `@tone-ui/json-render` (A2UI/AG-UI/OpenUI/channels), and 6 native token bridges (SwiftUI / Jetpack Compose / Flutter / React Native / HarmonyOS ArkUI / Mini Program).
 
-> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — 90% Radix Sand ground (`--tone-bg` `#f7f7f5` Light / `#111110` Dark), 9% monochrome ink (`--tone-primary`), max 1% accent; plain neutral cards; 3-primitive overlay-only CSS glass; **hard `12px` floor, `400/500/600` weights, zero ALL-CAPS eyebrows, zero filler subtitles, zero half-migrated palettes**.
+> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — 90% Radix Sand ground (`--tone-bg` `#fafaf9` Light / `#111110` Dark), 9% monochrome ink (`--tone-primary`), max 1% accent; plain neutral cards; 3-primitive overlay-only CSS glass; **hard `12px` floor, `400/500/600` weights, zero ALL-CAPS eyebrows, zero filler subtitles, zero half-migrated palettes**.
 
 ## Before Starting: Safe Update Check, Data Boundary & Host Tools
 

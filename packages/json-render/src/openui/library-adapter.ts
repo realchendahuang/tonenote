@@ -1600,7 +1600,7 @@ export function exportToneOpenUILibraryManifest(
     schemaVersion: "1.0",
     id: options.id ?? "tone-ui",
     name: options.name ?? sourceCatalog.name ?? "Tone UI OpenUI Library",
-    version: options.version ?? sourceCatalog.version ?? "1.2.0",
+    version: options.version ?? sourceCatalog.version ?? "1.2.1",
     root: lib.root ?? Object.keys(components)[0] ?? "Card",
     generatedBy: "@tone-ui/json-render/openui",
     componentCount: Object.keys(components).length,

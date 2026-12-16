@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/example-openui-tone-ui",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Official-spec OpenUI & AG-UI runnable workbench for Tone UI (TN-BRAND-111): 58 React components, 37+ Vue SFCs, zero-prompt-change OpenUI migration, compact prompt inspector, and zero-dependency AG-UI SSE streaming.",
   "type": "module",

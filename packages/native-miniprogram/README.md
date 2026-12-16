@@ -1,6 +1,6 @@
 # @tone-ui/miniprogram-genui
 
-Tone UI (`TN-BRAND-111`, v1.2.0) 微信小程序原生 Generative UI 组件库与零依赖运行时引擎。
+Tone UI (`TN-BRAND-111`, v1.2.1) 微信小程序原生 Generative UI 组件库与零依赖运行时引擎。
 
 ## 核心特性
 

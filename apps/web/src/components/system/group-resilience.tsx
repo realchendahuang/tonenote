@@ -1574,7 +1574,7 @@ fun ToneActionCard(spec: ToneSpec) {
     snippet: `{
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "color": {
-    "bg": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#f7f7f5" } },
+    "bg": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#fafaf9" } },
     "accent": { "$type": "color", "$value": { "colorSpace": "srgb", "hex": "#1a1a17" } }
   },
   "ai": {

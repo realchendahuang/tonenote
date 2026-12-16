@@ -173,10 +173,10 @@ function resolveThemeColor(
   isCustomized: boolean
 ): string {
   if (!isCustomized) {
-    return mode === "dark" ? "#111110" : "#f7f7f5";
+    return mode === "dark" ? "#111110" : "#fafaf9";
   }
   const activeVars = mode === "dark" ? derived.darkVars : derived.lightVars;
-  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#111110" : "#f7f7f5");
+  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#111110" : "#fafaf9");
 }
 
 function syncThemeColorMeta(derived: DerivedToneTheme, mode: SiteColorMode, isCustomized: boolean) {
@@ -232,7 +232,7 @@ function applyModeToDocument(mode: SiteColorMode, persist: boolean, themeColor?:
   root.style.removeProperty("color-scheme");
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#111110" : "#f7f7f5"));
+    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#111110" : "#fafaf9"));
   }
   if (persist) {
     try {

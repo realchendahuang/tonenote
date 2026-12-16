@@ -125,7 +125,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-bg",
-      value: "#f7f7f5 / #111110",
+      value: "#fafaf9 / #111110",
       note: isZh ? "暖中性页面底色" : "Warm-neutral page ground",
       swatch: "var(--tone-bg)",
     },
@@ -881,7 +881,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
             data-tone-mode={darkBackdrop ? "dark" : "light"}
             className={[
               "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-control)] lg:col-span-7",
-              darkBackdrop ? "bg-[#111110]" : "bg-[#f7f7f5]",
+              darkBackdrop ? "bg-[#111110]" : "bg-[#fafaf9]",
               gridMode === "precision" ? "tone-precision-grid" : "",
               reticle ? "tone-crosshair-corners" : "",
             ].join(" ")}

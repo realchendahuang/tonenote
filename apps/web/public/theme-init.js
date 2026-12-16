@@ -125,12 +125,12 @@
     const CANVASES = createNullMap({
       sand: {
         light: {
-          bg: "#f7f7f5",
-          subtle: "#f2f2ef",
+          bg: "#fafaf9",
+          subtle: "#f7f7f5",
           surface: "#ffffff",
-          stage: "#eeeeea",
+          stage: "#f3f3f0",
           ink: "#1a1a17",
-          bar: "rgba(247, 247, 245, 0.86)",
+          bar: "rgba(250, 250, 249, 0.86)",
         },
         dark: {
           bg: "#111110",

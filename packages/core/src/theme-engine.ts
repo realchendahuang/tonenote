@@ -492,6 +492,9 @@ interface CompactPresetSeed {
   isMono?: boolean;
 }
 
+/** Light canvas reference for accent-ink guardrails — single-sourced from the Sand preset. */
+const TONE_LIGHT_CANVAS_REF = TONE_CANVAS_PRESETS_GENERATED[0]?.light.bg ?? "#fafaf9";
+
 function createOpenSourcePreset(s: CompactPresetSeed): ToneAccentPreset {
   const lightSolid = s.ls;
   const darkSolid = s.ds ?? s.ls;
@@ -505,9 +508,9 @@ function createOpenSourcePreset(s: CompactPresetSeed): ToneAccentPreset {
   const lightOnAccent = pickReadableForeground(lightSolid, "#ffffff", "#111110");
   const lightInk = s.isMono
     ? s.li
-    : computeWcagContrast(s.li, "#f7f7f5").passesAA
+    : computeWcagContrast(s.li, TONE_LIGHT_CANVAS_REF).passesAA
       ? s.li
-      : ensureContrastL(hexToOklch(s.li), "#f7f7f5", "darker", 4.65);
+      : ensureContrastL(hexToOklch(s.li), TONE_LIGHT_CANVAS_REF, "darker", 4.65);
   const lightSoft = s.isMono ? "#f3f3f2" : oklchToHex(0.966, Math.min(0.024, lOk.c * 0.16), lOk.h);
   const lightBorder = s.isMono
     ? "#d8d8d3"

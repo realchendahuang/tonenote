@@ -28,7 +28,7 @@ import {
   type SystemManifest,
 } from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
-import { validateToneTokenSchema } from "../packages/tokens/src/index.ts";
+import { TONE_SAND_CANVAS_SCHEMA, validateToneTokenSchema } from "../packages/tokens/src/index.ts";
 import { TONE_INSPECTOR_RULE_IDS } from "../packages/vanilla/src/inspector.ts";
 import { extractDeclaredCssVars, stripCssComments } from "./_shared/css.ts";
 import { isDirectExecution } from "./_shared/fs.ts";
@@ -2306,7 +2306,11 @@ function main() {
           const ogSfc = parsedOg.files?.find(
             (f) => f.path === "components/OgImage/ToneOgCard.takumi.vue"
           )?.content;
-          if (!ogSfc || !ogSfc.includes("#111110") || !ogSfc.includes("#f7f7f5")) {
+          if (
+            !ogSfc ||
+            !ogSfc.includes(TONE_SAND_CANVAS_SCHEMA.dark.bg) ||
+            !ogSfc.includes(TONE_SAND_CANVAS_SCHEMA.light.bg)
+          ) {
             fail(
               'Registry "r/tone-vue/og-image.json": missing ToneOgCard.takumi.vue or Radix Sand light/dark palette tokens'
             );

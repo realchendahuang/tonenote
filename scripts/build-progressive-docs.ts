@@ -871,7 +871,7 @@ const dialog = useTonePrimitive(ToneDialogPrimitive, { options: { defaultOpen: f
 | **Haptics** | \`UIImpactFeedbackGenerator\` / \`HapticFeedbackType\` | \`HapticFeedback\` / \`expo-haptics\` | \`vibrator\` / \`wx.vibrateShort\` |
 
 ## 3. Native Redlines
-- Maintain Radix Sand Light (\`#f7f7f5\` / \`#ffffff\`) & Dark (\`#111110\` / \`#191918\`) luminance separation and \`>= 4.5:1\` WCAG AA contrast.
+- Maintain Radix Sand Light (\`#fafaf9\` / \`#ffffff\`) & Dark (\`#111110\` / \`#191918\`) luminance separation and \`>= 4.5:1\` WCAG AA contrast.
 - Respect system Dynamic Type / font scaling, \`44pt\` / \`48dp\` / \`48vp\` minimum touch targets, and reduced-motion settings.
 `,
   };
@@ -1240,7 +1240,7 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 > Rules: \`TONE-006\`, \`TONE-011\`, \`TONE-012\`, \`TONE-015\`, \`TONE-016\`, \`TONE-017\`.
 
 ## 90 / 9 / 1 Restraint
-- **90% Neutral Ground**: \`--tone-bg\` canvas lifts \`--tone-bg-surface\` cards (\`#f7f7f5\`/\`#ffffff\` Light; \`#111110\`/\`#191918\` Dark with monotonic dark elevation).
+- **90% Neutral Ground**: \`--tone-bg\` canvas lifts \`--tone-bg-surface\` cards (\`#fafaf9\`/\`#ffffff\` Light; \`#111110\`/\`#191918\` Dark with monotonic dark elevation).
 - **9% Monochrome Hierarchy**: \`--tone-primary\` CTAs and 4-tier WCAG/APCA ink ladder.
 - **1% Functional Accent**: Default Pure Ink Monochrome (\`obsidian\`), or one preset (\`/r/tone/themes/{terracotta,cobalt,forest,indigo,crimson}.json\`). Never scatter multi-hue gradients or neon glows.
 

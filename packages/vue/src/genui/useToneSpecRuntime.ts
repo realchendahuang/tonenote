@@ -146,7 +146,7 @@ export function createToneVueCatalog(options?: {
 
   const catalog: ToneCatalogLike = {
     name: "Tone Vue 3 GenUI Catalog",
-    version: "1.2.0",
+    version: "1.2.1",
     actions,
     hasComponent: (name) => allowed.has(name),
     hasAction: (name) => Object.hasOwn(actions, name),

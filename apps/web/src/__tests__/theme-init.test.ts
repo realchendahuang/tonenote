@@ -23,7 +23,7 @@ function runThemeInit(options: {
   });
   win.document.head.innerHTML =
     options.html ??
-    '<meta name="theme-color" content="#f7f7f5" /><link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk-misans.css" media="print" data-tone-async-stylesheet="true" />';
+    '<meta name="theme-color" content="#fafaf9" /><link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk-misans.css" media="print" data-tone-async-stylesheet="true" />';
 
   if (options.throwOnStorage) {
     Object.defineProperty(win, "localStorage", {

@@ -18,10 +18,10 @@ allowed-tools:
   - Bash(node *tone.mjs scan *)
   - Bash(node *tone.mjs audit *)
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   systemId: "TN-BRAND-111"
   ssot: "https://tonenote.chendahuang.com"
-  contentHash: "9d0b6d7ddae2b1a8"
+  contentHash: "24ebaacc7330e699"
   syncScript: "scripts/tone.mjs"
   compatibility: >-
     Host-neutral pure-static Markdown & URL workflow (Claude Code, Cursor, Codex, Windsurf,

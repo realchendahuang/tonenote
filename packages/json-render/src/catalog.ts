@@ -2398,7 +2398,7 @@ const toneDefaultActions = {
  */
 export const toneCoreCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "1.2.0",
+  version: "1.2.1",
   description:
     "Tone UI (TN-BRAND-111) compact core constrained catalog backed by 26 real Tone React components and semantic --tone-* tokens.",
   rules: TONE_CATALOG_RULES,
@@ -2415,7 +2415,7 @@ export type ToneCoreCatalog = typeof toneCoreCatalog;
  */
 export const toneCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "1.2.0",
+  version: "1.2.1",
   description:
     "Tone UI (TN-BRAND-111) production constrained catalog backed by all 58 real Tone React components and semantic --tone-* tokens.",
   rules: TONE_CATALOG_RULES,

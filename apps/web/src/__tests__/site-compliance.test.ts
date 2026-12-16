@@ -519,7 +519,7 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     const sand = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
     expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
-    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f2f2ef");
+    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f7f7f5");
     expect(sand.lightVars["--tone-border-control"]).toBe("#8a8881");
     expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");

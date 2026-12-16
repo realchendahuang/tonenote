@@ -105,9 +105,9 @@ describe("Tone UI OKLCH Theme Engine", () => {
     const sandTheme = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
     expect(sandTheme.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sandTheme.lightVars["--tone-bg-input"]).toBe("#ffffff");
-    expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f2f2ef");
+    expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f7f7f5");
     expect(sandTheme.lightVars["--tone-border-control"]).toBe("#8a8881");
-    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(247, 247, 245, 0.86)");
+    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(250, 250, 249, 0.86)");
     expect(sandTheme.darkVars["--tone-bg-surface"]).toBe("#191918");
     expect(sandTheme.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
     expect(sandTheme.darkVars["--tone-bg-input"]).toBe("#141413");
@@ -137,7 +137,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(custom.wcag.lightInk.passesAA).toBe(true);
     expect(custom.wcag.darkSolid.passesAA).toBe(true);
     expect(custom.wcag.darkInk.passesAA).toBe(true);
-    expect(custom.lightVars["--tone-bg"]).toBe("#f7f7f5");
+    expect(custom.lightVars["--tone-bg"]).toBe("#fafaf9");
     expect(custom.darkVars["--tone-bg"]).toBe("#111110");
     expect(custom.lightVars["--tone-radius-sm"]).toBe("6px");
     expect(custom.lightVars["--tone-radius-md"]).toBe("10px");

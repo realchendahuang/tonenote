@@ -1,6 +1,6 @@
 {
   "name": "@tone-ui/miniprogram-genui",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Zero-dependency WeChat Mini Program Generative UI runtime, 58-component Tone UI catalog, Canvas 2D chart suite, and recursive WXML/WXSS renderer (TN-BRAND-111).",
   "license": "MIT",
   "files": [

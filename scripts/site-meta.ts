@@ -1445,10 +1445,10 @@ export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): 
     </pattern>
   </defs>
 
-  <rect width="1200" height="630" fill="#f7f7f5" />
+  <rect width="1200" height="630" fill="#fafaf9" />
   <rect width="1200" height="630" fill="url(#skill-grid)" />
 
-  <rect x="44" y="44" width="1112" height="542" rx="22" fill="#ffffff" stroke="#e6e6e1" stroke-width="1.5" />
+  <rect x="44" y="44" width="1112" height="542" rx="22" fill="#ffffff" stroke="#e8e8e3" stroke-width="1.5" />
 
   <!-- Top Row: ToneMark + Title + MIT pill -->
   <g transform="translate(92, 92)">
@@ -1457,7 +1457,7 @@ export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): 
     <rect x="19.5" y="17" width="9.5" height="12" rx="2.6" fill="#1a1a17" opacity="0.24" />
     <circle cx="24.25" cy="12" r="3.1" fill="#bc5215" />
     <text x="54" y="27" font-family="'Instrument Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="24" font-weight="600" letter-spacing="-0.024em" fill="#1a1a17">Tone UI Skill</text>
-    <rect x="870" y="3" width="146" height="32" rx="16" fill="#f2f2ef" stroke="#e6e6e1" stroke-width="1.2" />
+    <rect x="870" y="3" width="146" height="32" rx="16" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.2" />
     <text x="943" y="24" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13.5" font-weight="500" fill="#383733">MIT · Open</text>
   </g>
 
@@ -1467,11 +1467,11 @@ export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): 
 
   <!-- Three Practical Layers Strip -->
   <g transform="translate(92, 366)">
-    <rect x="0" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e6e6e1" stroke-width="1.2" />
+    <rect x="0" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.2" />
     <text x="20" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#63625d">01</text>
     <text x="20" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#1a1a17">Review on any stack</text>
 
-    <rect x="346" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e6e6e1" stroke-width="1.2" />
+    <rect x="346" y="0" width="322" height="86" rx="14" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.2" />
     <text x="366" y="32" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="13" fill="#63625d">02</text>
     <text x="366" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#1a1a17">52 automated checks</text>
 
@@ -1480,7 +1480,7 @@ export function renderSkillOgSvg(origin: string = CANONICAL_PRODUCTION_ORIGIN): 
     <text x="712" y="60" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="500" fill="#fdfdfc">Build clean on demand</text>
   </g>
 
-  <line x1="92" y1="494" x2="1108" y2="494" stroke="#e6e6e1" stroke-width="1" />
+  <line x1="92" y1="494" x2="1108" y2="494" stroke="#e8e8e3" stroke-width="1" />
   <text x="92" y="534" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="500" fill="#1a1a17">${escapeXml(domain)}/skill</text>
   <text x="1108" y="534" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, Menlo, monospace" font-size="15" fill="#504f4a">Claude · Cursor · Codex · Zero email wall</text>
 </svg>
