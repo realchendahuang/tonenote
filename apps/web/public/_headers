@@ -78,27 +78,6 @@
 /r/tone/*.md
   Content-Type: text/markdown; charset=utf-8
 
-/r/tone/docs/*
-  Content-Type: text/markdown; charset=utf-8
-
-/r/tone/api/*
-  Content-Type: text/markdown; charset=utf-8
-
-/r/tone/guides/*
-  Content-Type: text/markdown; charset=utf-8
-
-/r/tone/stacks/*
-  Content-Type: text/markdown; charset=utf-8
-
-/r/tone/index/*
-  Content-Type: text/markdown; charset=utf-8
-
-/r/tone/tokens/*
-  Content-Type: text/markdown; charset=utf-8
-
-/r/tone/recipes/*
-  Content-Type: text/markdown; charset=utf-8
-
 /.well-known/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
@@ -114,9 +93,6 @@
   Content-Type: text/x-shellscript; charset=utf-8
 
 /skill/*.md
-  Content-Type: text/markdown; charset=utf-8
-
-/skill/SKILL.md
   Content-Type: text/markdown; charset=utf-8
 
 /api/*
