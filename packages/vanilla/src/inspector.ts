@@ -4,7 +4,9 @@
  * plain HTML, Django, Rails, Laravel, PHP) with zero Node/CLI required.
  * ========================================================================== */
 
-export const TONE_INSPECTOR_VERSION = "1.2.1";
+import { TONE_UI_VERSION } from "@tonenote/core";
+
+export const TONE_INSPECTOR_VERSION = TONE_UI_VERSION;
 export const INSPECTOR_ROOT_ATTR = "data-tone-inspector-root";
 
 export type ToneInspectorSeverity = "error" | "warning";
@@ -420,7 +422,8 @@ export function parseCssColor(raw: string | null | undefined): RgbaColor | null 
     });
   }
 
-  return cacheColorResult(clean, parseCssColorViaCanvas(clean));
+  const canvasParsed = parseCssColorViaCanvas(clean);
+  return canvasParsed ? cacheColorResult(clean, canvasParsed) : null;
 }
 
 function toHexByte(n: number): string {
@@ -1674,8 +1677,25 @@ export function serializeInspectorReport(report: ToneInspectorReport): ToneInspe
 }
 
 export function inspectToneDocument(options: ToneInspectorOptions = {}): ToneInspectorReport {
-  const doc = options.doc ?? document;
-  const win = options.win ?? doc.defaultView ?? window;
+  const doc = options.doc ?? (typeof document !== "undefined" ? document : undefined);
+  const win =
+    options.win ?? doc?.defaultView ?? (typeof window !== "undefined" ? window : undefined);
+  if (!doc || !win) {
+    return {
+      version: TONE_INSPECTOR_VERSION,
+      timestamp: new Date().toISOString(),
+      url: "",
+      title: "",
+      mode: "light",
+      viewport: { width: 0, height: 0 },
+      score: 100,
+      grade: "aligned",
+      errorCount: 0,
+      warningCount: 0,
+      tokens: { bg: "", surface: "", ink: "", resolved: false, missing: [] },
+      issues: [],
+    };
+  }
   const maxElements = options.maxElements ?? 1200;
   const includeZeroSize = options.includeZeroSizeElements ?? false;
   const includeElementRefs = options.includeElementRefs ?? true;
@@ -3362,6 +3382,7 @@ const HUD_STYLES = `
   --ti-primary: #1a1a17;
   --ti-on-primary: #fdfdfc;
   --ti-danger: #ce2d32;
+  --ti-on-danger: #ffffff;
   --ti-danger-soft: rgba(206, 45, 50, 0.08);
   --ti-warning: #b37400;
   --ti-warning-border: #d99b18;
@@ -3383,6 +3404,7 @@ const HUD_STYLES = `
   --ti-primary: #f4f4f1;
   --ti-on-primary: #111110;
   --ti-danger: #f25c61;
+  --ti-on-danger: #1a1a17;
   --ti-danger-soft: rgba(242, 92, 97, 0.13);
   --ti-warning: #ffc53d;
   --ti-warning-border: #ffc53d;
@@ -3427,7 +3449,7 @@ const HUD_STYLES = `
   padding: 1px 6px;
   border-radius: 4px 4px 4px 0;
   background: var(--ti-danger);
-  color: #ffffff;
+  color: var(--ti-on-danger);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
@@ -3680,8 +3702,21 @@ async function copyTextToClipboard(text: string, doc: Document): Promise<boolean
 }
 
 export function mountToneInspector(options: ToneInspectorOptions = {}): ToneInspectorHandle {
-  const doc = options.doc ?? document;
-  const win = options.win ?? doc.defaultView ?? window;
+  const doc = options.doc ?? (typeof document !== "undefined" ? document : undefined);
+  const win =
+    options.win ?? doc?.defaultView ?? (typeof window !== "undefined" ? window : undefined);
+  if (!doc || !win) {
+    const emptyReport = inspectToneDocument(options);
+    return {
+      version: TONE_INSPECTOR_VERSION,
+      scan: () => emptyReport,
+      report: () => emptyReport,
+      toggleHighlights: () => false,
+      formatMarkdown: (r) => formatInspectorMarkdownReport(r ?? emptyReport),
+      copyReport: async () => false,
+      destroy: () => {},
+    };
+  }
 
   // Clean up any previous mounted inspector instance cleanly
   const existing = (win as unknown as { __toneInspector?: ToneInspectorHandle }).__toneInspector;

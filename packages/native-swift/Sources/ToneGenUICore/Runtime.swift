@@ -919,10 +919,11 @@ public final class ToneRendererRuntime {
 
     public func apply(patch: ToneSpecPatch) throws {
         let updated = try applySpecPatch(spec, patch: patch)
+        let prevSpecState = spec.state
         notifyWillChange()
         self.spec = updated
-        if let specState = updated.state {
-            self.state = Self.mergeState(specState: specState, externalState: nil)
+        if let specState = updated.state, updated.state != prevSpecState {
+            self.state = Self.mergeState(specState: specState, externalState: self.state)
         }
         totalPatchCounter += 1
         self.violations = validateSpecGraph(updated, catalog: catalog, isStreaming: isStreaming)
@@ -1326,14 +1327,22 @@ public final class ToneRendererRuntime {
         #endif
     }
 
+    private static let maxHistoryCount = 500
+
     private func recordTelemetry(_ event: ToneTelemetryEvent) {
         telemetryEvents.append(event)
+        if telemetryEvents.count > Self.maxHistoryCount {
+            telemetryEvents.removeFirst(telemetryEvents.count - Self.maxHistoryCount)
+        }
         onTelemetry?(event)
     }
 
     private func recordViolation(_ violation: ToneValidationViolation) {
         notifyWillChange()
         violations.append(violation)
+        if violations.count > Self.maxHistoryCount {
+            violations.removeFirst(violations.count - Self.maxHistoryCount)
+        }
     }
 
     private func clearFieldErrorsBound(to pointer: String) {

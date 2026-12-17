@@ -258,9 +258,11 @@ final class ToneGenUICoreTests: XCTestCase {
         XCTAssertEqual(try resolveDynamicValue(["$fn": "first", "args": [["$state": "/tags"]]], context: ctx), .string("swift"))
         // 7. last
         XCTAssertEqual(try resolveDynamicValue(["$fn": "last", "args": [["$state": "/tags"]]], context: ctx), .string("genui"))
-        // 8. filter
+        // 8. filter (3-arg equality + 4-arg operator parity with JS/Kotlin)
         let activeOrders = try resolveDynamicValue(["$fn": "filter", "args": [["$state": "/orders"], "/active", true]], context: ctx)
         XCTAssertEqual(activeOrders.arrayValue?.count, 2)
+        let priceyOrders = try resolveDynamicValue(["$fn": "filter", "args": [["$state": "/orders"], "/price", "gt", 20]], context: ctx)
+        XCTAssertEqual(priceyOrders.arrayValue?.count, 1)
         // 9. sort
         let sortedOrders = try resolveDynamicValue(["$fn": "sort", "args": [["$state": "/orders"], "/price", "asc"]], context: ctx)
         XCTAssertEqual(sortedOrders.arrayValue?.first?["name"], .string("A"))
@@ -284,8 +286,9 @@ final class ToneGenUICoreTests: XCTestCase {
         XCTAssertEqual(try resolveDynamicValue(["$fn": "formatDate", "args": ["2026-12-15T09:30:00Z", "medium"]], context: ctx), .string("Dec 15, 2026"))
         // 17. join
         XCTAssertEqual(try resolveDynamicValue(["$fn": "join", "args": [["$state": "/tags"], " / "]], context: ctx), .string("swift / tone / genui"))
-        // 18. coalesce
-        XCTAssertEqual(try resolveDynamicValue(["$fn": "coalesce", "args": [.null, "", "fallback", "later"]], context: ctx), .string("fallback"))
+        // 18. coalesce (returns first non-null value, matching JS/Kotlin/MiniProgram)
+        XCTAssertEqual(try resolveDynamicValue(["$fn": "coalesce", "args": [.null, "fallback", "later"]], context: ctx), .string("fallback"))
+        XCTAssertEqual(try resolveDynamicValue(["$fn": "coalesce", "args": [.null, "", "fallback"]], context: ctx), .string(""))
 
         // Unknown function must be rejected
         XCTAssertThrowsError(try resolveDynamicValue(["$fn": "eval", "args": ["1+1"]], context: ctx)) { err in
@@ -707,5 +710,35 @@ final class ToneGenUICoreTests: XCTestCase {
 
         let urlRule = FieldValidationRule(safeUrl: BooleanRuleConstraint(enabled: true))
         XCTAssertFalse(validateFieldValue(.string("/\\evil.com"), rule: urlRule).isValid)
+
+        let emailRule = FieldValidationRule(email: BooleanRuleConstraint(enabled: true))
+        XCTAssertFalse(validateFieldValue(.string("a..b@example.com"), rule: emailRule).isValid)
+        XCTAssertFalse(validateFieldValue(.string("user@exam_ple.com"), rule: emailRule).isValid)
+        XCTAssertFalse(validateFieldValue(.string("a@b.c0"), rule: emailRule).isValid)
+        XCTAssertTrue(validateFieldValue(.string("dev@tone-ui.dev"), rule: emailRule).isValid)
+    }
+
+    @MainActor
+    func testApplyPatchPreservesUserStateAndValidatesSpecState() throws {
+        let initialSpec = ToneSpec(
+            root: "r",
+            elements: ["r": ToneSpecElement(type: "Text", props: ["content": .string("v1")])],
+            state: ["draft": .string("initial"), "server": .string("v1")]
+        )
+        let runtime = ToneRendererRuntime(spec: initialSpec)
+        runtime.setState(at: "/draft", value: .string("user-typed"))
+        try runtime.apply(patch: ToneSpecPatch(op: .replace, path: "/elements/r/props/content", value: .string("v2")))
+        XCTAssertEqual(runtime.getState(at: "/draft"), .string("user-typed"))
+
+        try runtime.apply(patch: ToneSpecPatch(op: .replace, path: "/state/server", value: .string("v2")))
+        XCTAssertEqual(runtime.getState(at: "/draft"), .string("user-typed"))
+
+        let hostileStateSpec = ToneSpec(
+            root: "r",
+            elements: ["r": ToneSpecElement(type: "Text", props: ["content": .string("ok")])],
+            state: ["bad": .object(["onClick": .string("alert(1)")])]
+        )
+        let violations = validateSpecGraph(hostileStateSpec, catalog: .standard)
+        XCTAssertTrue(violations.contains(where: { $0.code == .forbiddenProp }))
     }
 }

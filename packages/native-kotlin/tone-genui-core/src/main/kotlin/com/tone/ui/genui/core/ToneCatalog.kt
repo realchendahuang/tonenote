@@ -142,9 +142,19 @@ public class ToneCatalog(
             issues.add(msg)
         }
 
+        if (spec.state != null) {
+            val stateViolation = findForbiddenPropViolation(spec.state, "state")
+            if (stateViolation != null) {
+                record(ToneValidationCode.FORBIDDEN_PROP, "[state] $stateViolation")
+            }
+        }
+
         for ((key, element) in spec.elements) {
             if (isForbiddenObjectKey(key)) {
                 record(ToneValidationCode.FORBIDDEN_PROP, "Forbidden element key \"$key\".")
+            }
+            if (element.slot != null && isForbiddenObjectKey(element.slot)) {
+                record(ToneValidationCode.FORBIDDEN_PROP, "[$key].slot uses forbidden key \"${element.slot}\".")
             }
             val propCheck = validateProps(element.type, element.props)
             if (propCheck is ToneValidationResult.Err) {
@@ -156,6 +166,12 @@ public class ToneCatalog(
                     record(
                         ToneValidationCode.FORBIDDEN_PROP,
                         "[$key].repeat.statePath invalid: ${err.message}",
+                    )
+                }
+                if (element.repeat.key != null && isForbiddenObjectKey(element.repeat.key)) {
+                    record(
+                        ToneValidationCode.FORBIDDEN_PROP,
+                        "[$key].repeat.key uses forbidden key \"${element.repeat.key}\".",
                     )
                 }
             }

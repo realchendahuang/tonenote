@@ -1778,14 +1778,9 @@ function deriveCalibratedStatusGroup(
 
   // 1. Base non-text indicator (icons/borders): preserve seed whenever >= 3.0:1 across bg/surface/subtle
   let base = seedHex;
-  const worstBaseGround =
-    polarity === "light"
-      ? [bgHex, surfaceHex, subtleHex].reduce((worst, g) =>
-          computeWcagContrast(base, g).ratio < computeWcagContrast(base, worst).ratio ? g : worst
-        )
-      : [bgHex, surfaceHex, subtleHex].reduce((worst, g) =>
-          computeWcagContrast(base, g).ratio < computeWcagContrast(base, worst).ratio ? g : worst
-        );
+  const worstBaseGround = [bgHex, surfaceHex, subtleHex].reduce((worst, g) =>
+    computeWcagContrast(base, g).ratio < computeWcagContrast(base, worst).ratio ? g : worst
+  );
   if (computeWcagContrast(base, worstBaseGround).ratio < 3.0) {
     base = ensureContrastL(
       seedOk,
@@ -2240,29 +2235,77 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     darkSelectionBg = cal.dark.selectionBg;
     darkBgSelected = cal.dark.bgSelected;
   } else if (isMono) {
-    lightAccent = "#1a1a17";
-    lightSolid = "#1a1a17";
-    lightSolidHover = "#2e2d2a";
-    lightActive = "#111110";
-    lightOnAccent = "#fdfdfc";
-    lightInk = "#1a1a17";
-    lightSoft = "#f3f3f2";
-    lightBorder = "#d8d8d3";
-    lightRing = "rgba(26, 26, 23, 0.22)";
-    lightSelectionBg = "rgba(26, 26, 23, 0.14)";
-    lightBgSelected = "rgba(26, 26, 23, 0.07)";
+    // Custom achromatic neutral input: preserve mid-gray lightness where WCAG AA allows,
+    // and fall back to the single-source obsidian calibrated preset for extreme black/white.
+    const obsidianCal = TONE_ACCENT_PRESETS[0].calibrated!;
+    if (baseOklch.l < 0.24 || baseOklch.l > 0.9) {
+      lightAccent = obsidianCal.light.accent;
+      lightSolid = obsidianCal.light.solid;
+      lightSolidHover = obsidianCal.light.solidHover;
+      lightActive = obsidianCal.light.active;
+      lightOnAccent = obsidianCal.light.onAccent;
+      lightInk = obsidianCal.light.ink;
+      lightSoft = obsidianCal.light.soft;
+      lightBorder = obsidianCal.light.border;
+      lightRing = obsidianCal.light.ring;
+      lightSelectionBg = obsidianCal.light.selectionBg;
+      lightBgSelected = obsidianCal.light.bgSelected;
 
-    darkAccent = "#eeeeec";
-    darkSolid = "#eeeeec";
-    darkSolidHover = "#ddddd8";
-    darkActive = "#ccccc6";
-    darkOnAccent = "#111110";
-    darkInk = "#eeeeec";
-    darkSoft = "rgba(238, 238, 236, 0.1)";
-    darkBorder = "rgba(238, 238, 236, 0.22)";
-    darkRing = "rgba(238, 238, 236, 0.28)";
-    darkSelectionBg = "rgba(238, 238, 236, 0.2)";
-    darkBgSelected = "rgba(238, 238, 236, 0.13)";
+      darkAccent = obsidianCal.dark.accent;
+      darkSolid = obsidianCal.dark.solid;
+      darkSolidHover = obsidianCal.dark.solidHover;
+      darkActive = obsidianCal.dark.active;
+      darkOnAccent = obsidianCal.dark.onAccent;
+      darkInk = obsidianCal.dark.ink;
+      darkSoft = obsidianCal.dark.soft;
+      darkBorder = obsidianCal.dark.border;
+      darkRing = obsidianCal.dark.ring;
+      darkSelectionBg = obsidianCal.dark.selectionBg;
+      darkBgSelected = obsidianCal.dark.bgSelected;
+    } else {
+      const cNeutral = Math.min(0.02, baseOklch.c);
+      const h = baseOklch.h;
+      lightSolid = ensureContrastL(
+        { l: Math.min(0.52, Math.max(0.24, baseOklch.l)), c: cNeutral, h },
+        "#ffffff",
+        "darker",
+        4.6
+      );
+      const lightSolidOk = hexToOklch(lightSolid);
+      lightAccent = lightSolid;
+      lightSolidHover = oklchToHex(Math.max(0.2, lightSolidOk.l - 0.06), cNeutral, h);
+      lightActive = oklchToHex(Math.max(0.16, lightSolidOk.l - 0.11), cNeutral, h);
+      lightOnAccent = pickReadableForeground(lightSolid, "#fdfdfc", "#111110");
+      lightInk = ensureContrastL({ l: lightSolidOk.l, c: cNeutral, h }, lightBg, "darker", 4.7);
+      lightSoft = oklchToHex(0.955, Math.min(0.008, cNeutral), h);
+      lightBorder = oklchToHex(0.86, Math.min(0.012, cNeutral), h);
+      lightRing = hexWithAlpha(lightAccent, 0.24);
+      lightSelectionBg = hexWithAlpha(lightAccent, 0.14);
+      lightBgSelected = hexWithAlpha(lightAccent, 0.08);
+
+      darkAccent = ensureContrastL(
+        { l: Math.max(0.68, Math.min(0.88, 1 - baseOklch.l + 0.18)), c: cNeutral, h },
+        darkBg,
+        "lighter",
+        5.0
+      );
+      const darkAccentOk = hexToOklch(darkAccent);
+      darkSolid = darkAccent;
+      darkSolidHover = oklchToHex(Math.min(0.92, darkAccentOk.l + 0.06), cNeutral, h);
+      darkActive = oklchToHex(Math.max(0.56, darkAccentOk.l - 0.06), cNeutral, h);
+      darkOnAccent = pickReadableForeground(darkSolid, "#ffffff", "#111110");
+      darkInk = ensureContrastL(
+        { l: Math.min(0.9, darkAccentOk.l + 0.06), c: cNeutral, h },
+        darkBg,
+        "lighter",
+        6.0
+      );
+      darkSoft = hexWithAlpha(darkAccent, 0.12);
+      darkBorder = hexWithAlpha(darkAccent, 0.26);
+      darkRing = hexWithAlpha(darkAccent, 0.3);
+      darkSelectionBg = hexWithAlpha(darkAccent, 0.2);
+      darkBgSelected = hexWithAlpha(darkAccent, 0.13);
+    }
   } else {
     // Ink-restrained chroma ceiling so custom HEX inputs stay harmonious on Radix Sand
     const cClamped = Math.max(0.06, Math.min(0.18, baseOklch.c));
@@ -2357,13 +2400,22 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-recessed": canvasPreset.light.recessed ?? lightStage,
     "--tone-bg-sidebar": lightSubtle,
     "--tone-bg-subtle": lightSubtle,
+    "--tone-bg-muted": hexWithAlpha(canvasPreset.light.ink, 0.05),
     "--tone-bg-surface": lightSurface,
     "--tone-bg-card": lightSurface,
     "--tone-bg-elevated": lightSurface,
     "--tone-bg-popover": canvasPreset.light.popover ?? lightSurface,
     "--tone-bg-input": canvasPreset.light.input ?? lightSurface,
+    "--tone-bg-hover": hexWithAlpha(canvasPreset.light.ink, 0.045),
+    "--tone-bg-active": hexWithAlpha(canvasPreset.light.ink, 0.08),
+    "--tone-bg-disabled": hexWithAlpha(canvasPreset.light.ink, 0.045),
+    "--tone-control-track": hexWithAlpha(canvasPreset.light.ink, 0.055),
+    "--tone-rail": hexWithAlpha(canvasPreset.light.ink, 0.068),
+    "--tone-rivet": hexWithAlpha(canvasPreset.light.ink, 0.14),
+    "--tone-optical-grid-line": hexWithAlpha(canvasPreset.light.ink, 0.09),
     "--tone-glass-bar-bg": hexWithAlpha(lightBg, 0.86),
     "--tone-border": canvasPreset.light.border,
+    "--tone-border-subtle": hexWithAlpha(canvasPreset.light.ink, 0.055),
     "--tone-border-control": canvasPreset.light.borderControl ?? canvasPreset.light.borderStrong,
     "--tone-border-strong": canvasPreset.light.borderStrong,
     ...(canvasPreset.light.borderHover
@@ -2403,13 +2455,22 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-recessed": canvasPreset.dark.recessed ?? darkSubtle,
     "--tone-bg-sidebar": darkSubtle,
     "--tone-bg-subtle": darkSubtle,
+    "--tone-bg-muted": hexWithAlpha(canvasPreset.dark.ink, 0.08),
     "--tone-bg-surface": darkSurface,
     "--tone-bg-card": darkSurface,
     "--tone-bg-elevated": darkStage,
     "--tone-bg-popover": canvasPreset.dark.popover ?? darkSurface,
     "--tone-bg-input": canvasPreset.dark.input ?? darkSubtle,
+    "--tone-bg-hover": hexWithAlpha(canvasPreset.dark.ink, 0.065),
+    "--tone-bg-active": hexWithAlpha(canvasPreset.dark.ink, 0.11),
+    "--tone-bg-disabled": hexWithAlpha(canvasPreset.dark.ink, 0.045),
+    "--tone-control-track": hexWithAlpha(canvasPreset.dark.ink, 0.08),
+    "--tone-rail": hexWithAlpha(canvasPreset.dark.ink, 0.075),
+    "--tone-rivet": hexWithAlpha(canvasPreset.dark.ink, 0.16),
+    "--tone-optical-grid-line": hexWithAlpha(canvasPreset.dark.ink, 0.09),
     "--tone-glass-bar-bg": hexWithAlpha(darkBg, 0.82),
     "--tone-border": canvasPreset.dark.border,
+    "--tone-border-subtle": hexWithAlpha(canvasPreset.dark.ink, 0.06),
     "--tone-border-control": canvasPreset.dark.borderControl ?? canvasPreset.dark.borderStrong,
     "--tone-border-strong": canvasPreset.dark.borderStrong,
     ...(canvasPreset.dark.borderHover

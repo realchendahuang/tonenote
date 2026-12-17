@@ -50,6 +50,10 @@ interface PreparedZipEntry {
 function assembleZipEntries(entries: PreparedZipEntry[]): Uint8Array {
   const localParts: Uint8Array[] = [];
   const centralParts: Uint8Array[] = [];
+  if (entries.length > 0xffff) {
+    throw new Error("ZIP64 is unsupported: archive exceeds 65535 entries.");
+  }
+
   let offset = 0;
 
   // Fixed DOS timestamp (2026-11-21 12:00:00) for deterministic archives
@@ -102,6 +106,9 @@ function assembleZipEntries(entries: PreparedZipEntry[]): Uint8Array {
   }
 
   const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  if (offset > 0xffffffff || centralSize > 0xffffffff) {
+    throw new Error("ZIP64 is unsupported: archive exceeds 4 GiB limit.");
+  }
   const eocd = new Uint8Array(22);
   const ev = new DataView(eocd.buffer);
   writeUint32(ev, 0, 0x06054b50); // End of central directory signature
@@ -130,6 +137,23 @@ function assembleZipEntries(entries: PreparedZipEntry[]): Uint8Array {
   return archive;
 }
 
+function hasControlChar(str: string): boolean {
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+function sanitizeZipEntryName(raw: string): string {
+  const posix = raw.replace(/\\/g, "/").replace(/^[A-Za-z]:/, "");
+  const parts = posix.split("/").filter((segment) => {
+    if (!segment || segment === "." || segment === "..") return false;
+    return !hasControlChar(segment);
+  });
+  return parts.join("/");
+}
+
 /**
  * Creates a standard PKZIP archive compatible with Node, browsers, and Cloudflare Workers.
  * Uses DEFLATE (method 8) when `options.compress` shrinks the payload, otherwise STORE (method 0).
@@ -142,7 +166,9 @@ export function createZipArchive(
   const entries: PreparedZipEntry[] = [];
 
   for (const file of files) {
-    const nameBytes = encoder.encode(file.name.replace(/^\/+/, ""));
+    const safeName = sanitizeZipEntryName(file.name);
+    if (!safeName) continue;
+    const nameBytes = encoder.encode(safeName);
     const rawBytes = typeof file.content === "string" ? encoder.encode(file.content) : file.content;
     const crc = crc32(rawBytes);
 
@@ -210,7 +236,9 @@ export async function createCompressedZipArchive(files: ZipInputFile[]): Promise
   const entries: PreparedZipEntry[] = [];
 
   for (const file of files) {
-    const nameBytes = encoder.encode(file.name.replace(/^\/+/, ""));
+    const safeName = sanitizeZipEntryName(file.name);
+    if (!safeName) continue;
+    const nameBytes = encoder.encode(safeName);
     const rawBytes = typeof file.content === "string" ? encoder.encode(file.content) : file.content;
     const crc = crc32(rawBytes);
 

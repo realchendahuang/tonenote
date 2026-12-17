@@ -265,7 +265,10 @@ export function tonePlay(
   for (const p of props) map.set(p, anim);
 
   let cancelled = false;
+  let cleanupAbort: (() => void) | null = null;
   const clear = () => {
+    cleanupAbort?.();
+    cleanupAbort = null;
     for (const p of props) if (map!.get(p) === anim) map!.delete(p);
   };
   const cancel = () => {
@@ -279,7 +282,9 @@ export function tonePlay(
       cancel();
       return { finished: Promise.resolve(), animations: [], cancel };
     }
-    opts.signal.addEventListener("abort", cancel, { once: true });
+    const signal = opts.signal;
+    signal.addEventListener("abort", cancel, { once: true });
+    cleanupAbort = () => signal.removeEventListener("abort", cancel);
   }
 
   const finished = anim.finished
@@ -576,7 +581,10 @@ export function toneFlip(
   mutate: () => void,
   opts: ToneFlipOptions = {}
 ): TonePlayHandle[] {
-  const list = elements instanceof HTMLElement ? [elements] : Array.from(elements);
+  const list =
+    typeof HTMLElement !== "undefined" && elements instanceof HTMLElement
+      ? [elements]
+      : Array.from(elements as Iterable<HTMLElement>);
   const mode = opts.mode ?? resolveToneMotionMode();
   const maxDelta = opts.maxAspectDelta ?? 1.25;
   const firsts = list.map((el) => [el, el.getBoundingClientRect()] as const);

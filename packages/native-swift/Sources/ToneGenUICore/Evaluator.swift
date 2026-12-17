@@ -128,15 +128,65 @@ public enum ToneBuiltInFunctions {
         return arr.last ?? .null
     }
 
-    /// `filter(array, fieldPointerOrKey, expectedValue?)`
+    /// `filter(array, fieldPointerOrKey, expectedOrOp?, expectedValue?)`
     /// - With 2 args: keeps items where field is truthy.
     /// - With 3 args: keeps items where field == expectedValue.
+    /// - With 4 args: keeps items where `field <op> expectedValue` (`eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `startsWith`, `endsWith`, `in`).
     private static func fnFilter(_ args: [JSONValue]) -> JSONValue {
         guard args.count >= 2, case .array(let arr) = args[0] else {
             return .array([])
         }
         guard let field = args[1].stringValue else {
             return .array(arr.filter { $0.isTruthy })
+        }
+        if args.count >= 4, let op = args[2].stringValue {
+            let rhs = args[3]
+            return .array(arr.filter { item in
+                let lhs = extractField(item, field: field) ?? .null
+                switch op {
+                case "eq", "==", "===":
+                    return lhs == rhs
+                case "neq", "!=", "!==":
+                    return lhs != rhs
+                case "gt", ">":
+                    guard let a = lhs.doubleValue, let b = rhs.doubleValue else { return false }
+                    return a > b
+                case "gte", ">=":
+                    guard let a = lhs.doubleValue, let b = rhs.doubleValue else { return false }
+                    return a >= b
+                case "lt", "<":
+                    guard let a = lhs.doubleValue, let b = rhs.doubleValue else { return false }
+                    return a < b
+                case "lte", "<=":
+                    guard let a = lhs.doubleValue, let b = rhs.doubleValue else { return false }
+                    return a <= b
+                case "contains":
+                    if case .string(let s) = lhs, case .string(let sub) = rhs {
+                        return s.contains(sub)
+                    }
+                    if case .array(let list) = lhs {
+                        return list.contains(rhs)
+                    }
+                    return false
+                case "startsWith":
+                    if case .string(let s) = lhs, case .string(let prefix) = rhs {
+                        return s.hasPrefix(prefix)
+                    }
+                    return false
+                case "endsWith":
+                    if case .string(let s) = lhs, case .string(let suffix) = rhs {
+                        return s.hasSuffix(suffix)
+                    }
+                    return false
+                case "in":
+                    if case .array(let list) = rhs {
+                        return list.contains(lhs)
+                    }
+                    return false
+                default:
+                    return false
+                }
+            })
         }
         if args.count >= 3 {
             let expected = args[2]
@@ -330,14 +380,10 @@ public enum ToneBuiltInFunctions {
 
     private static func fnCoalesce(_ args: [JSONValue]) -> JSONValue {
         for arg in args {
-            switch arg {
-            case .null:
+            if case .null = arg {
                 continue
-            case .string(let s) where s.isEmpty:
-                continue
-            default:
-                return arg
             }
+            return arg
         }
         return .null
     }

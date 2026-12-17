@@ -712,12 +712,17 @@ struct ToneMatrixHeatmapView: View {
                                 .lineLimit(1)
                             ForEach(Array(rowVals.enumerated()), id: \.offset) { _, val in
                                 let intensity = max(0.05, min(1.0, val / flatMax))
+                                let highIntensity = intensity > 0.55
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                        .fill(ToneDesignTokens.Colors.infoSolid.opacity(0.12 + intensity * 0.78))
+                                        .fill(
+                                            highIntensity
+                                                ? ToneDesignTokens.Colors.infoSolid
+                                                : ToneDesignTokens.Colors.infoSolid.opacity(0.10 + intensity * 0.42)
+                                        )
                                     Text(formatCompactNumber(val))
                                         .font(ToneDesignTokens.Typography.mono(10, weight: .medium))
-                                        .foregroundStyle(intensity > 0.55 ? ToneDesignTokens.Colors.onInfo : ToneDesignTokens.Colors.ink)
+                                        .foregroundStyle(highIntensity ? ToneDesignTokens.Colors.onInfo : ToneDesignTokens.Colors.ink)
                                 }
                                 .frame(width: 44, height: 28)
                             }

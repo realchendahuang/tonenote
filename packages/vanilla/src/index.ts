@@ -147,14 +147,16 @@ interface VanillaDismissEntry {
   getContainer?: () => HTMLElement | null;
 }
 
-const dismissStacksByDoc = new WeakMap<Document, VanillaDismissEntry[]>();
-const boundDismissDocs = new WeakSet<Document>();
+const SHARED_OVERLAY_STACK_KEY = Symbol.for("tone.overlay.stack");
+const SHARED_OVERLAY_BOUND_KEY = Symbol.for("tone.overlay.bound");
 const SHARED_SCROLL_LOCK_KEY = Symbol.for("tone.overlay.scrollLock");
 interface SharedScrollLockState {
   count: number;
   prevOverflow: string;
 }
 type ToneOverlayDocumentHost = Document & {
+  [SHARED_OVERLAY_STACK_KEY]?: VanillaDismissEntry[];
+  [SHARED_OVERLAY_BOUND_KEY]?: (e: KeyboardEvent) => void;
   [SHARED_SCROLL_LOCK_KEY]?: SharedScrollLockState;
 };
 const VANILLA_FOCUSABLE_SEL =
@@ -222,10 +224,11 @@ function unlockVanillaScroll(doc: Document): void {
 }
 
 function getVanillaDismissStack(doc: Document): VanillaDismissEntry[] {
-  let stack = dismissStacksByDoc.get(doc);
+  const host = doc as ToneOverlayDocumentHost;
+  let stack = host[SHARED_OVERLAY_STACK_KEY];
   if (!stack) {
     stack = [];
-    dismissStacksByDoc.set(doc, stack);
+    host[SHARED_OVERLAY_STACK_KEY] = stack;
   }
   return stack;
 }
@@ -264,23 +267,26 @@ function handleVanillaEscapeKey(e: KeyboardEvent): void {
 }
 
 function pushVanillaDismiss(doc: Document, entry: VanillaDismissEntry): void {
+  const host = doc as ToneOverlayDocumentHost;
   const stack = getVanillaDismissStack(doc);
   const existing = stack.indexOf(entry);
   if (existing !== -1) stack.splice(existing, 1);
   stack.push(entry);
-  if (!boundDismissDocs.has(doc)) {
-    boundDismissDocs.add(doc);
+  if (!host[SHARED_OVERLAY_BOUND_KEY]) {
+    host[SHARED_OVERLAY_BOUND_KEY] = handleVanillaEscapeKey;
     doc.addEventListener("keydown", handleVanillaEscapeKey, true);
   }
 }
 
 function popVanillaDismiss(doc: Document, entry: VanillaDismissEntry): void {
+  const host = doc as ToneOverlayDocumentHost;
   const stack = getVanillaDismissStack(doc);
   const idx = stack.indexOf(entry);
   if (idx !== -1) stack.splice(idx, 1);
-  if (stack.length === 0 && boundDismissDocs.has(doc)) {
-    boundDismissDocs.delete(doc);
-    doc.removeEventListener("keydown", handleVanillaEscapeKey, true);
+  if (stack.length === 0 && host[SHARED_OVERLAY_BOUND_KEY]) {
+    const boundListener = host[SHARED_OVERLAY_BOUND_KEY];
+    delete host[SHARED_OVERLAY_BOUND_KEY];
+    doc.removeEventListener("keydown", boundListener, true);
   }
 }
 
@@ -731,13 +737,15 @@ export function autoInitToneDom(options: ToneAutoInitOptions = {}): ToneDomHandl
 
   const bindTarget = (target: ParentNode) => {
     pruneDisconnectedTargets();
-    const handle = initToneDom(target);
     const existing = handlesByTarget.get(target);
-    if (existing) {
-      existing.push(handle);
-    } else {
-      handlesByTarget.set(target, [handle]);
+    if (existing && existing.length > 0) {
+      // Persistent connected containers (e.g. Turbo frames / LiveView roots) may receive
+      // repeated swap events with newly inserted children; keep a single active handle
+      // instead of accumulating unbounded handles on the same container.
+      for (const prev of existing) prev.destroy();
     }
+    const handle = initToneDom(target);
+    handlesByTarget.set(target, [handle]);
   };
 
   if (document.readyState === "loading") {

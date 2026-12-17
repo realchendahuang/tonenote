@@ -36,7 +36,12 @@ export interface ToneCalloutProps extends Omit<React.HTMLAttributes<HTMLDivEleme
 }
 
 interface CalloutToneMeta {
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<{
+    size?: number;
+    strokeWidth?: number;
+    absoluteStrokeWidth?: boolean;
+    className?: string;
+  }>;
   iconClass: string;
   titleClass: string;
   zhLabel: string;

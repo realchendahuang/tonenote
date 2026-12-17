@@ -87,7 +87,7 @@ export function getAppleSquirclePath({
   }
 
   const budget = Math.min(w, h) / 2;
-  const { a, b, c, d, p, arcSectionLength } = getCornerParams(r, smoothing, budget);
+  const { a, b, c, d, p } = getCornerParams(r, smoothing, budget);
 
   // Clockwise from top edge start of top-right corner
   const segments = [
@@ -113,9 +113,6 @@ export function getAppleSquirclePath({
     `C ${fmt(p - a - b)} 0 ${fmt(p - a)} 0 ${fmt(p)} 0`,
     "Z",
   ];
-
-  // Keep arcSectionLength referenced to guarantee valid arc continuity
-  void arcSectionLength;
 
   return segments.join(" ");
 }

@@ -440,4 +440,59 @@ describe("@tone-ui/vanilla GenUI renderer (mountToneSpec)", () => {
     document.body.click();
     autoHandle.destroy();
   });
+
+  it("updates uncontrolled SegmentedControl on click and preserves Tabs keyboard focus across patches", () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const handle = mountToneSpec(container, {
+      spec: {
+        root: "stack",
+        state: { tick: 1 },
+        elements: {
+          stack: { type: "Stack", props: {}, children: ["seg", "tabs"] },
+          seg: {
+            type: "SegmentedControl",
+            props: {
+              defaultValue: "a",
+              options: [
+                { value: "a", label: "Alpha" },
+                { value: "b", label: "Beta" },
+              ],
+            },
+          },
+          tabs: {
+            type: "Tabs",
+            props: {
+              defaultValue: "t1",
+              items: [
+                { value: "t1", label: "Tab 1", content: "One" },
+                { value: "t2", label: "Tab 2", content: "Two" },
+              ],
+            },
+          },
+        },
+      },
+    });
+
+    // Uncontrolled SegmentedControl updates aria-checked & data-state immediately on click
+    const segButtons = container.querySelectorAll<HTMLButtonElement>(".tone-segmented-item");
+    expect(segButtons[0]!.getAttribute("aria-checked")).toBe("true");
+    segButtons[1]!.click();
+    expect(segButtons[0]!.getAttribute("aria-checked")).toBe("false");
+    expect(segButtons[1]!.getAttribute("aria-checked")).toBe("true");
+    expect(segButtons[1]!.getAttribute("data-state")).toBe("active");
+
+    // Tabs keyboard navigation preserves focus on the active tab trigger across state patches
+    const tabButtons = container.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabButtons[0]!.focus();
+    tabButtons[0]!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true })
+    );
+    expect(document.activeElement).toBe(tabButtons[1]);
+    handle.setState("/tick", 2);
+    expect(document.activeElement).toBe(tabButtons[1]);
+
+    handle.destroy();
+    container.remove();
+  });
 });

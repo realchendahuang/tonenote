@@ -25,6 +25,8 @@ public let URL_PROP_KEYS: Set<String> = [
 ]
 
 public enum ToneSecurityPolicy {
+    public static let forbiddenObjectKeys: Set<String> = ["__proto__", "constructor", "prototype"]
+
     /// Checks whether a prop key matches inline DOM event handlers (`onClick`, `onclick`, `onerror`, `ONMOUSEOVER`, etc.).
     public static func isInlineEventProp(_ key: String) -> Bool {
         let scalars = key.unicodeScalars
@@ -305,18 +307,29 @@ private func isValidStructuralEmail(_ raw: String) -> Bool {
     guard parts.count == 2 else { return false }
     let local = parts[0]
     let domain = parts[1]
-    guard !local.isEmpty, local.count <= 64, !local.hasPrefix("."), !local.hasSuffix(".") else {
+    guard !local.isEmpty, local.count <= 64, !local.hasPrefix("."), !local.hasSuffix("."), !local.contains("..") else {
         return false
     }
-    guard !domain.isEmpty, domain.contains("."), !domain.hasPrefix("."), !domain.hasSuffix(".") else {
+    guard !domain.isEmpty, domain.count <= 253, domain.contains("."), !domain.hasPrefix("."), !domain.hasSuffix(".") else {
         return false
     }
     let labels = domain.split(separator: ".", omittingEmptySubsequences: false)
     guard labels.count >= 2 else { return false }
-    for label in labels {
-        guard !label.isEmpty, !label.hasPrefix("-"), !label.hasSuffix("-") else { return false }
+    for (idx, label) in labels.enumerated() {
+        guard !label.isEmpty, label.count <= 63, !label.hasPrefix("-"), !label.hasSuffix("-") else { return false }
+        let isTld = idx == labels.count - 1
+        if isTld && label.count < 2 { return false }
+        for scalar in label.unicodeScalars {
+            let v = scalar.value
+            let isAlpha = (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A)
+            let isDigit = (v >= 0x30 && v <= 0x39)
+            if isTld {
+                if !isAlpha { return false }
+            } else if !isAlpha && !isDigit && v != 0x2D {
+                return false
+            }
+        }
     }
-    guard let tld = labels.last, tld.count >= 2 else { return false }
     return true
 }
 
@@ -465,8 +478,61 @@ public func validateSpecGraph(
         return violations
     }
 
+    if let specState = spec.state,
+       let stateViolation = ToneSecurityPolicy.findForbiddenPropViolation(.object(specState), path: "state") {
+        violations.append(
+            ToneValidationViolation(
+                code: .forbiddenProp,
+                message: "[state] \(stateViolation)"
+            )
+        )
+    }
+
     // 1. Validate every element's component registration, props safety, children references, and action declarations.
     for (key, element) in spec.elements {
+        if ToneSecurityPolicy.forbiddenObjectKeys.contains(key) {
+            violations.append(
+                ToneValidationViolation(
+                    code: .forbiddenProp,
+                    message: "Forbidden element key \"\(key)\" is blocked by catalog security policy.",
+                    elementKey: key
+                )
+            )
+        }
+
+        if let slot = element.slot, ToneSecurityPolicy.forbiddenObjectKeys.contains(slot) {
+            violations.append(
+                ToneValidationViolation(
+                    code: .forbiddenProp,
+                    message: "[\(key)].slot uses forbidden key \"\(slot)\".",
+                    elementKey: key,
+                    componentType: element.type
+                )
+            )
+        }
+
+        if let repeatSpec = element.repeatSpec {
+            if !repeatSpec.statePath.hasPrefix("/") || (try? parseJsonPointer(repeatSpec.statePath)) == nil {
+                violations.append(
+                    ToneValidationViolation(
+                        code: .invalidSpec,
+                        message: "[\(key)].repeat.statePath \"\(repeatSpec.statePath)\" must be a safe JSON Pointer starting with \"/\".",
+                        elementKey: key,
+                        componentType: element.type
+                    )
+                )
+            }
+            if let repeatKey = repeatSpec.key, ToneSecurityPolicy.forbiddenObjectKeys.contains(repeatKey) {
+                violations.append(
+                    ToneValidationViolation(
+                        code: .forbiddenProp,
+                        message: "[\(key)].repeat.key uses forbidden key \"\(repeatKey)\".",
+                        elementKey: key,
+                        componentType: element.type
+                    )
+                )
+            }
+        }
         if !catalog.hasComponent(element.type) {
             violations.append(
                 ToneValidationViolation(

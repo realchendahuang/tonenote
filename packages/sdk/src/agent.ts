@@ -164,12 +164,20 @@ export interface WebMCPSyncHandle {
   dispose: () => void;
 }
 
+export interface ToneAgentAttachableInstance {
+  readonly id: string;
+  readonly name: string;
+  subscribe(listener: () => void): () => void;
+  isDestroyed(): boolean;
+  getState(): Record<string, unknown>;
+  getOptions(): Record<string, unknown>;
+  getSlotElement(slot: string): HTMLElement | null;
+  getAgentDescriptor(): ReturnType<TonePrimitiveInstance["getAgentDescriptor"]>;
+}
+
 export interface ToneAgent {
   /** Attaches directly to a live mounted primitive instance (React, Vue, Vanilla, or headless). */
-  attach: (
-    instance: TonePrimitiveInstance<any, any, any, any>,
-    options?: ToneAgentAttachOptions
-  ) => () => void;
+  attach: (instance: ToneAgentAttachableInstance, options?: ToneAgentAttachOptions) => () => void;
   /** Reads live state, values, labels, DOM telemetry, and actions from all mounted instances. */
   snapshot: () => readonly ToneAgentSnapshotNode[];
   /** Filters live mounted instances and their live options. */
@@ -201,7 +209,7 @@ interface AttachedEntry {
   ref: string;
   labelOverride?: string;
   framework: ToneAgentFramework;
-  instance: TonePrimitiveInstance<any, any, any, any>;
+  instance: ToneAgentAttachableInstance;
   getRootElement?: () => HTMLElement | null;
   unsubscribeInstance: () => void;
 }
@@ -442,6 +450,20 @@ const FORBIDDEN_AGENT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const MAX_AUDIT_LOG_ENTRIES = 500;
 const MAX_PENDING_APPROVALS = 200;
 
+function sanitizeAgentValue(val: unknown, depth: number): unknown {
+  if (depth > 16 || val === null || typeof val !== "object") {
+    return val;
+  }
+  if (Array.isArray(val)) {
+    return val.map((item) => sanitizeAgentValue(item, depth + 1));
+  }
+  const proto = Object.getPrototypeOf(val) as unknown;
+  if (proto === Object.prototype || proto === null) {
+    return sanitizeAgentArgs(val as Record<string, unknown>, depth + 1);
+  }
+  return val;
+}
+
 function sanitizeAgentArgs(
   raw: Record<string, unknown> | undefined,
   depth = 0
@@ -452,16 +474,7 @@ function sanitizeAgentArgs(
   const clean: Record<string, unknown> = {};
   for (const key of Object.keys(raw)) {
     if (FORBIDDEN_AGENT_KEYS.has(key)) continue;
-    const val = raw[key];
-    if (val && typeof val === "object" && !Array.isArray(val)) {
-      const proto = Object.getPrototypeOf(val) as unknown;
-      clean[key] =
-        proto === Object.prototype || proto === null
-          ? sanitizeAgentArgs(val as Record<string, unknown>, depth + 1)
-          : val;
-    } else {
-      clean[key] = val;
-    }
+    clean[key] = sanitizeAgentValue(raw[key], depth);
   }
   return clean;
 }
@@ -505,7 +518,7 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
   }
 
   function attach(
-    instance: TonePrimitiveInstance<any, any, any, any>,
+    instance: ToneAgentAttachableInstance,
     attachOptions: ToneAgentAttachOptions = {}
   ): () => void {
     const ref = attachOptions.ref ?? instance.id;
@@ -749,6 +762,15 @@ export function createToneAgent(options: ToneAgentOptions = {}): ToneAgent {
 
     const entry = entries.get(stored.step.ref);
     if (!entry || entry.instance.isDestroyed()) {
+      pendingApprovals.delete(approvalId);
+      recordAudit(
+        stored.source,
+        stored.step.ref,
+        stored.step.action,
+        "error",
+        "Target primitive is no longer mounted."
+      );
+      emitChange();
       return {
         ref: stored.step.ref,
         action: stored.step.action,

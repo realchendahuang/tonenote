@@ -23,18 +23,38 @@ export function getToneMode(root?: HTMLElement | null): ToneColorMode {
   return "light";
 }
 
+const pendingModeSwitchCancelByEl = new WeakMap<HTMLElement, () => void>();
+
 /** Atomically switches light/dark mode with zero transition flash via `.tone-theme-switching`. */
 export function setToneMode(mode: ToneColorMode, root?: HTMLElement | null): void {
   const el = resolveRoot(root);
   if (!el) return;
+  pendingModeSwitchCancelByEl.get(el)?.();
+  pendingModeSwitchCancelByEl.delete(el);
   el.classList.add("tone-theme-switching");
   el.classList.toggle("dark", mode === "dark");
   el.setAttribute("data-theme", mode);
   el.setAttribute("data-tone-mode", mode);
   el.style.colorScheme = mode;
   if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
+    let raf1 = 0;
+    let raf2 = 0;
+    const cancel = () => {
+      if (raf1 && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(raf1);
+      }
+      if (raf2 && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(raf2);
+      }
+      raf1 = 0;
+      raf2 = 0;
+    };
+    pendingModeSwitchCancelByEl.set(el, cancel);
+    raf1 = window.requestAnimationFrame(() => {
+      raf1 = 0;
+      raf2 = window.requestAnimationFrame(() => {
+        raf2 = 0;
+        pendingModeSwitchCancelByEl.delete(el);
         el.classList.remove("tone-theme-switching");
       });
     });

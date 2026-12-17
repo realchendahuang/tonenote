@@ -189,7 +189,7 @@ export function buildMergedVueProps(
   if (slotProps.ref || userRef !== undefined) {
     const bindSlotRef = slotProps.ref;
     merged.ref = (el: unknown, refs?: Record<string, unknown>) => {
-      bindSlotRef?.(el instanceof HTMLElement ? el : null);
+      bindSlotRef?.(typeof HTMLElement !== "undefined" && el instanceof HTMLElement ? el : null);
       if (typeof userRef === "function") {
         const fn = userRef as (value: unknown, allRefs?: Record<string, unknown>) => void;
         if (refs !== undefined) {
@@ -405,7 +405,7 @@ export function createVueParts<
       inheritAttrs: false,
       props: {
         slotParams: {
-          type: Object as PropType<SlotParamsOf<TSlots[typeof slotName]>>,
+          type: null as unknown as PropType<SlotParamsOf<TSlots[typeof slotName]>>,
           default: undefined,
         },
       },

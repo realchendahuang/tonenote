@@ -1331,16 +1331,18 @@ function createMountedRecord(
         asArray<{ value: string }>(initialNode.props.items)[0]?.value
     );
 
+    const triggerByValue = new Map<string, HTMLButtonElement>();
     const panelByValue = new Map<string, HTMLElement>();
+    let currentEnabledValues: string[] = [];
 
-    const selectTab = (val: string) => {
+    const selectTab = (val: string, moveFocus = false) => {
       localActive = val;
       rec.nodeRef.bindings.value?.(val);
       void rec.nodeRef.emit("change", { value: val });
       triggerToneSound("tick");
       // Immediate DOM sync for uncontrolled usage
-      for (const trigger of Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'))) {
-        const isAct = trigger.getAttribute("data-value") === localActive;
+      for (const [triggerVal, trigger] of triggerByValue.entries()) {
+        const isAct = triggerVal === localActive;
         trigger.setAttribute("aria-selected", isAct ? "true" : "false");
         trigger.setAttribute("data-state", isAct ? "active" : "inactive");
         trigger.tabIndex = isAct ? 0 : -1;
@@ -1349,6 +1351,9 @@ function createMountedRecord(
         const isAct = panelVal === localActive;
         panelEl.setAttribute("data-state", isAct ? "active" : "inactive");
         panelEl.hidden = !isAct;
+      }
+      if (moveFocus) {
+        triggerByValue.get(val)?.focus();
       }
     };
 
@@ -1371,39 +1376,49 @@ function createMountedRecord(
           localActive = items[0].value;
         }
 
-        // Sync tab triggers
-        list.textContent = "";
-        const enabledValues = items.filter((it) => !it.disabled).map((it) => it.value);
+        // Sync tab triggers in place to preserve keyboard focus across patches
+        currentEnabledValues = items.filter((it) => !it.disabled).map((it) => it.value);
+        const activeValues = new Set(items.map((it) => it.value));
+        const desiredTriggers: HTMLElement[] = [];
         for (const item of items) {
-          const btn = doc.createElement("button");
-          btn.type = "button";
-          btn.role = "tab";
-          btn.className = "tone-tabs-trigger";
-          btn.setAttribute("data-value", item.value);
+          let btn = triggerByValue.get(item.value);
+          if (!btn) {
+            const tabValue = item.value;
+            btn = doc.createElement("button");
+            btn.type = "button";
+            btn.role = "tab";
+            btn.className = "tone-tabs-trigger";
+            btn.setAttribute("data-value", tabValue);
+            btn.addEventListener("click", () => {
+              if (!btn!.disabled) selectTab(tabValue);
+            });
+            btn.addEventListener("keydown", (e: KeyboardEvent) => {
+              const idx = currentEnabledValues.indexOf(tabValue);
+              if (idx < 0 || currentEnabledValues.length === 0) return;
+              let nextIdx = -1;
+              if (e.key === "ArrowRight") nextIdx = (idx + 1) % currentEnabledValues.length;
+              else if (e.key === "ArrowLeft")
+                nextIdx = (idx - 1 + currentEnabledValues.length) % currentEnabledValues.length;
+              else if (e.key === "Home") nextIdx = 0;
+              else if (e.key === "End") nextIdx = currentEnabledValues.length - 1;
+              if (nextIdx >= 0) {
+                e.preventDefault();
+                selectTab(currentEnabledValues[nextIdx]!, true);
+              }
+            });
+            triggerByValue.set(tabValue, btn);
+          }
           const isAct = item.value === localActive;
           btn.setAttribute("aria-selected", isAct ? "true" : "false");
           btn.setAttribute("data-state", isAct ? "active" : "inactive");
           btn.tabIndex = isAct ? 0 : -1;
           btn.disabled = Boolean(item.disabled);
           btn.textContent = item.label;
-          btn.addEventListener("click", () => {
-            if (!item.disabled) selectTab(item.value);
-          });
-          btn.addEventListener("keydown", (e: KeyboardEvent) => {
-            const idx = enabledValues.indexOf(item.value);
-            if (idx < 0 || enabledValues.length === 0) return;
-            let nextIdx = -1;
-            if (e.key === "ArrowRight") nextIdx = (idx + 1) % enabledValues.length;
-            else if (e.key === "ArrowLeft")
-              nextIdx = (idx - 1 + enabledValues.length) % enabledValues.length;
-            else if (e.key === "Home") nextIdx = 0;
-            else if (e.key === "End") nextIdx = enabledValues.length - 1;
-            if (nextIdx >= 0) {
-              e.preventDefault();
-              selectTab(enabledValues[nextIdx]!);
-            }
-          });
-          list.appendChild(btn);
+          desiredTriggers.push(btn);
+        }
+        reconcileChildren(list, desiredTriggers);
+        for (const val of Array.from(triggerByValue.keys())) {
+          if (!activeValues.has(val)) triggerByValue.delete(val);
         }
 
         // Route children by `child.slot === item.value`
@@ -1453,6 +1468,9 @@ function createMountedRecord(
           desiredPanels.push(panel);
         }
         reconcileChildren(panelsWrap, desiredPanels);
+        for (const val of Array.from(panelByValue.keys())) {
+          if (!activeValues.has(val)) panelByValue.delete(val);
+        }
       },
       cleanups,
     };
@@ -1472,6 +1490,15 @@ function createMountedRecord(
         initialNode.props.defaultValue ??
         asArray<{ value: string }>(initialNode.props.options)[0]?.value
     );
+    const btnByValue = new Map<string, HTMLButtonElement>();
+
+    const syncSegmentedStates = () => {
+      for (const [val, btn] of btnByValue.entries()) {
+        const active = val === localValue;
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+        btn.setAttribute("data-state", active ? "active" : "inactive");
+      }
+    };
 
     const rec: MountedNodeRecord = {
       type,
@@ -1484,25 +1511,36 @@ function createMountedRecord(
         const opts = asArray<{ value: string; label: string; disabled?: boolean }>(p.options);
         if (typeof p.value === "string") localValue = p.value;
 
-        root.textContent = "";
+        const activeValues = new Set(opts.map((o) => o.value));
+        const desiredButtons: HTMLElement[] = [];
         for (const opt of opts) {
-          const btn = doc.createElement("button");
-          btn.type = "button";
-          btn.role = "radio";
-          btn.className = "tone-segmented-item tone-focus";
+          let btn = btnByValue.get(opt.value);
+          if (!btn) {
+            const optValue = opt.value;
+            btn = doc.createElement("button");
+            btn.type = "button";
+            btn.role = "radio";
+            btn.className = "tone-segmented-item tone-focus";
+            btn.addEventListener("click", () => {
+              if (btn!.disabled) return;
+              localValue = optValue;
+              syncSegmentedStates();
+              triggerToneSound("tick");
+              rec.nodeRef.bindings.value?.(optValue);
+              void rec.nodeRef.emit("change", { value: optValue });
+            });
+            btnByValue.set(optValue, btn);
+          }
           const active = opt.value === localValue;
           btn.setAttribute("aria-checked", active ? "true" : "false");
           btn.setAttribute("data-state", active ? "active" : "inactive");
           btn.disabled = Boolean(opt.disabled);
           btn.textContent = opt.label;
-          btn.addEventListener("click", () => {
-            if (opt.disabled) return;
-            localValue = opt.value;
-            triggerToneSound("tick");
-            rec.nodeRef.bindings.value?.(opt.value);
-            void rec.nodeRef.emit("change", { value: opt.value });
-          });
-          root.appendChild(btn);
+          desiredButtons.push(btn);
+        }
+        reconcileChildren(root, desiredButtons);
+        for (const val of Array.from(btnByValue.keys())) {
+          if (!activeValues.has(val)) btnByValue.delete(val);
         }
       },
       cleanups,
@@ -1521,6 +1559,30 @@ function createMountedRecord(
     let openIds = new Set<string>(
       asArray<string>(initialNode.props.value ?? initialNode.props.defaultValue)
     );
+    let allowMultiple =
+      initialNode.props.type === "multiple" || initialNode.props.multiple === true;
+    const itemElsById = new Map<
+      string,
+      {
+        itemEl: HTMLElement;
+        trigger: HTMLButtonElement;
+        collapse: HTMLElement;
+        panel: HTMLElement;
+      }
+    >();
+
+    const syncAccordionStates = () => {
+      for (const [id, parts] of itemElsById.entries()) {
+        const isOpen = openIds.has(id);
+        const state = isOpen ? "open" : "closed";
+        parts.itemEl.setAttribute("data-state", state);
+        parts.trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        parts.trigger.setAttribute("data-state", state);
+        parts.collapse.setAttribute("data-state", state);
+        parts.collapse.setAttribute("data-open", isOpen ? "true" : "false");
+        parts.collapse.hidden = !isOpen;
+      }
+    };
 
     const rec: MountedNodeRecord = {
       type,
@@ -1529,59 +1591,62 @@ function createMountedRecord(
       patch: (nextNode) => {
         rec.nodeRef = nextNode;
         const p = nextNode.props;
-        const multiple = p.type === "multiple" || p.multiple === true;
+        allowMultiple = p.type === "multiple" || p.multiple === true;
         if (Array.isArray(p.value)) openIds = new Set(p.value.map(String));
 
         const items = asArray<{ id?: string; value?: string; title: string; content?: string }>(
           p.items
         );
-        root.textContent = "";
+        const activeIds = new Set<string>();
+        const desiredItems: HTMLElement[] = [];
         for (const item of items) {
           const id = asString(item.id ?? item.value, item.title);
-          const isOpen = openIds.has(id);
-          const state = isOpen ? "open" : "closed";
+          activeIds.add(id);
+          let parts = itemElsById.get(id);
+          if (!parts) {
+            const itemEl = doc.createElement("div");
+            itemEl.className = "tone-accordion-item";
 
-          const itemEl = doc.createElement("div");
-          itemEl.className = "tone-accordion-item";
-          itemEl.setAttribute("data-state", state);
+            const trigger = doc.createElement("button");
+            trigger.type = "button";
+            trigger.className = "tone-accordion-trigger";
+            trigger.addEventListener("click", () => {
+              if (openIds.has(id)) {
+                openIds.delete(id);
+              } else {
+                if (!allowMultiple) openIds.clear();
+                openIds.add(id);
+              }
+              syncAccordionStates();
+              const nextVal = Array.from(openIds);
+              triggerToneSound("tick");
+              rec.nodeRef.bindings.value?.(nextVal);
+              void rec.nodeRef.emit("change", { value: nextVal });
+            });
 
-          const trigger = doc.createElement("button");
-          trigger.type = "button";
-          trigger.className = "tone-accordion-trigger";
-          trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
-          trigger.setAttribute("data-state", state);
-          trigger.textContent = item.title;
-          trigger.addEventListener("click", () => {
-            if (openIds.has(id)) {
-              openIds.delete(id);
-            } else {
-              if (!multiple) openIds.clear();
-              openIds.add(id);
-            }
-            const nextVal = Array.from(openIds);
-            triggerToneSound("tick");
-            rec.nodeRef.bindings.value?.(nextVal);
-            void rec.nodeRef.emit("change", { value: nextVal });
-            rec.patch(rec.nodeRef, () => doc.createElement("div"));
-          });
+            const collapse = doc.createElement("div");
+            collapse.className = "tone-collapse";
+            const inner = doc.createElement("div");
+            inner.className = "tone-collapse-inner";
+            const panel = doc.createElement("div");
+            panel.className = "tone-accordion-panel";
+            inner.appendChild(panel);
+            collapse.appendChild(inner);
 
-          const collapse = doc.createElement("div");
-          collapse.className = "tone-collapse";
-          collapse.setAttribute("data-state", state);
-          collapse.setAttribute("data-open", isOpen ? "true" : "false");
-          collapse.hidden = !isOpen;
-          const inner = doc.createElement("div");
-          inner.className = "tone-collapse-inner";
-          const panel = doc.createElement("div");
-          panel.className = "tone-accordion-panel";
-          panel.textContent = asString(item.content);
-          inner.appendChild(panel);
-          collapse.appendChild(inner);
-
-          itemEl.appendChild(trigger);
-          itemEl.appendChild(collapse);
-          root.appendChild(itemEl);
+            itemEl.appendChild(trigger);
+            itemEl.appendChild(collapse);
+            parts = { itemEl, trigger, collapse, panel };
+            itemElsById.set(id, parts);
+          }
+          parts.trigger.textContent = item.title;
+          parts.panel.textContent = asString(item.content);
+          desiredItems.push(parts.itemEl);
         }
+        reconcileChildren(root, desiredItems);
+        for (const existingId of Array.from(itemElsById.keys())) {
+          if (!activeIds.has(existingId)) itemElsById.delete(existingId);
+        }
+        syncAccordionStates();
       },
       cleanups,
     };

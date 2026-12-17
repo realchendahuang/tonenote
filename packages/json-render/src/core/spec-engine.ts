@@ -163,7 +163,7 @@ function unescapePointerSegment(segment: string): string {
 
 const STRICT_ARRAY_INDEX_RE = /^(?:0|[1-9]\d*)$/;
 
-function parseStrictArrayIndex(segment: string): number {
+export function parseStrictArrayIndex(segment: string): number {
   if (!STRICT_ARRAY_INDEX_RE.test(segment)) {
     return -1;
   }
@@ -687,7 +687,7 @@ function addAtSegments(
   return nextObj;
 }
 
-function replaceAtSegments(
+export function replaceAtSegments(
   current: unknown,
   segments: readonly string[],
   index: number,

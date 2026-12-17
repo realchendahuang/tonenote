@@ -16,9 +16,9 @@ import {
   getByPointer,
   isForbiddenObjectKey,
   isPlainObject,
-  isSafeCatalogUrl,
   isToneSpecPatch,
   normalizeActionTrigger,
+  normalizeSafeCatalogUrl,
   parseJsonPointer,
   resolveDynamicValueWithContext,
   sanitizePlainValue,
@@ -222,11 +222,12 @@ export function sanitizeChannelUrl(
   if (typeof raw !== "string") return undefined;
   const trimmed = raw.trim();
   if (trimmed.length === 0) return undefined;
-  if (!isSafeCatalogUrl(trimmed)) {
+  const normalized = normalizeSafeCatalogUrl(trimmed);
+  if (!normalized) {
     onBlocked?.(trimmed);
     return undefined;
   }
-  return trimmed;
+  return normalized;
 }
 
 export function truncateText(raw: string, maxLength: number, suffix = "…"): string {

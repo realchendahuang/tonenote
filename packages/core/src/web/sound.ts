@@ -11,30 +11,51 @@ export interface ToneSoundOptions {
   volume?: number;
 }
 
-let toneSoundEnabled = false;
-let toneAudioCtx: AudioContext | null = null;
-let toneLastSoundMs = 0;
-const toneSoundListeners = new Set<(enabled: boolean) => void>();
+interface ToneSoundSharedState {
+  enabled: boolean;
+  audioCtx: AudioContext | null;
+  lastSoundMs: number;
+  listeners: Set<(enabled: boolean) => void>;
+}
+
+const TONE_SOUND_STATE_KEY = Symbol.for("tone-ui.sound-state");
+
+function getToneSoundState(): ToneSoundSharedState {
+  const host = globalThis as Record<PropertyKey, unknown>;
+  let state = host[TONE_SOUND_STATE_KEY] as ToneSoundSharedState | undefined;
+  if (!state) {
+    state = {
+      enabled: false,
+      audioCtx: null,
+      lastSoundMs: Number.NEGATIVE_INFINITY,
+      listeners: new Set(),
+    };
+    host[TONE_SOUND_STATE_KEY] = state;
+  }
+  return state;
+}
 
 const TONE_SOUND_COOLDOWN_MS = 25;
 
 /** Returns whether optional Tone UI Web Audio micro-acoustics are enabled (default `false`). */
 export function isToneSoundEnabled(): boolean {
-  return toneSoundEnabled;
+  return getToneSoundState().enabled;
 }
 
 /** Globally toggles Tone UI Web Audio micro-acoustics (strict opt-in; default `false`). */
 export function setToneSoundEnabled(enabled: boolean): void {
-  if (toneSoundEnabled === enabled) return;
-  toneSoundEnabled = enabled;
-  toneSoundListeners.forEach((listener) => listener(enabled));
+  const state = getToneSoundState();
+  if (state.enabled === enabled) return;
+  state.enabled = enabled;
+  state.listeners.forEach((listener) => listener(enabled));
 }
 
-/** Subscribes to module-level `toneSoundEnabled` changes across any framework. */
+/** Subscribes to shared `toneSoundEnabled` changes across any framework or bundle. */
 export function subscribeToneSoundEnabled(listener: (enabled: boolean) => void): () => void {
-  toneSoundListeners.add(listener);
+  const state = getToneSoundState();
+  state.listeners.add(listener);
   return () => {
-    toneSoundListeners.delete(listener);
+    state.listeners.delete(listener);
   };
 }
 
@@ -93,7 +114,8 @@ export function triggerToneSound(
   kind: ToneSoundKind = "tick",
   options?: ToneSoundOptions
 ): boolean {
-  const allowed = options?.force || options?.allowGlobal || toneSoundEnabled;
+  const state = getToneSoundState();
+  const allowed = options?.force || options?.allowGlobal || state.enabled;
   if (!allowed) return false;
   if (typeof window === "undefined") return false;
   if (
@@ -109,10 +131,10 @@ export function triggerToneSound(
 
   const bypassCooldown = options?.bypassCooldown ?? Boolean(options?.force);
   const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (!bypassCooldown && nowMs - toneLastSoundMs < TONE_SOUND_COOLDOWN_MS) {
+  if (!bypassCooldown && nowMs - state.lastSoundMs < TONE_SOUND_COOLDOWN_MS) {
     return false;
   }
-  toneLastSoundMs = nowMs;
+  state.lastSoundMs = nowMs;
 
   try {
     const AudioCtor =
@@ -120,10 +142,10 @@ export function triggerToneSound(
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) return false;
 
-    if (!toneAudioCtx || toneAudioCtx.state === "closed") {
-      toneAudioCtx = new AudioCtor();
+    if (!state.audioCtx || state.audioCtx.state === "closed") {
+      state.audioCtx = new AudioCtor();
     }
-    const ctx = toneAudioCtx;
+    const ctx = state.audioCtx;
     if (ctx.state === "suspended") {
       void ctx
         .resume()

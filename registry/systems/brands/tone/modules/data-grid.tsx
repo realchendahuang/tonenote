@@ -55,6 +55,7 @@ import {
 } from "./motion-tokens";
 import {
   isImeComposing,
+  isToneEditableTarget,
   TONE_BREAKPOINTS,
   triggerToneHaptic,
   useToneContainerBelow,
@@ -588,12 +589,9 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
       if (
         targetEl &&
         targetEl !== e.currentTarget &&
-        (targetEl.tagName === "INPUT" ||
-          targetEl.tagName === "TEXTAREA" ||
-          targetEl.tagName === "SELECT" ||
+        (isToneEditableTarget(targetEl) ||
           targetEl.tagName === "BUTTON" ||
-          targetEl.tagName === "A" ||
-          targetEl.isContentEditable)
+          targetEl.tagName === "A")
       ) {
         return;
       }

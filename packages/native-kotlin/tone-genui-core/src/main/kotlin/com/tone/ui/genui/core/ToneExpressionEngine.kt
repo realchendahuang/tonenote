@@ -499,7 +499,7 @@ public fun interpolateTemplate(
         expr == "\$item" && repeatScope != null -> repeatScope.item
         expr.startsWith("\$item/") && repeatScope != null ->
             resolveItemPath(repeatScope.item, expr.removePrefix("\$item"))
-        else -> null
+        else -> return@replace match.value
     }
     resolved?.toDisplayString() ?: ""
 }

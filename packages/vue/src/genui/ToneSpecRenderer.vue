@@ -47,9 +47,11 @@ const emit = defineEmits<{
   "node-error": [payload: { elementKey: string; type: string; error: string }];
 }>();
 
-const ownedRuntime = props.runtime
-  ? null
-  : useToneSpecRuntime({
+let ownedRuntime: UseToneSpecRuntimeResult | null = null;
+
+function ensureOwnedRuntime(): UseToneSpecRuntimeResult {
+  if (!ownedRuntime) {
+    ownedRuntime = useToneSpecRuntime({
       spec: () => props.spec,
       catalog: props.catalog,
       initialState: props.initialState,
@@ -63,29 +65,36 @@ const ownedRuntime = props.runtime
       onValidationError: props.onValidationError,
       eventBus: props.eventBus,
     });
-
-if (ownedRuntime) {
-  watch(
-    () => [
-      props.actionHandlers,
-      props.onStateChange,
-      props.onApprovalRequired,
-      props.allowDestructiveWithoutApproval,
-      props.onValidationError,
-    ],
-    () => {
-      ownedRuntime.runtime.updateOptions({
-        actionHandlers: props.actionHandlers,
-        onStateChange: props.onStateChange,
-        onApprovalRequired: props.onApprovalRequired,
-        allowDestructiveWithoutApproval: props.allowDestructiveWithoutApproval,
-        onValidationError: props.onValidationError,
-      });
-    }
-  );
+  }
+  return ownedRuntime;
 }
 
-const activeRuntime = computed<UseToneSpecRuntimeResult>(() => props.runtime ?? ownedRuntime!);
+if (!props.runtime) {
+  ensureOwnedRuntime();
+}
+
+watch(
+  () => [
+    props.actionHandlers,
+    props.onStateChange,
+    props.onApprovalRequired,
+    props.allowDestructiveWithoutApproval,
+    props.onValidationError,
+  ],
+  () => {
+    ownedRuntime?.runtime.updateOptions({
+      actionHandlers: props.actionHandlers,
+      onStateChange: props.onStateChange,
+      onApprovalRequired: props.onApprovalRequired,
+      allowDestructiveWithoutApproval: props.allowDestructiveWithoutApproval,
+      onValidationError: props.onValidationError,
+    });
+  }
+);
+
+const activeRuntime = computed<UseToneSpecRuntimeResult>(
+  () => props.runtime ?? ensureOwnedRuntime()
+);
 const activeRegistry = computed<ToneVueRegistry>(() => props.registry ?? defaultToneVueRegistry);
 
 const tree = computed(() => activeRuntime.value.tree.value);

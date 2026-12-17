@@ -210,7 +210,7 @@ function hasUnsafeCssUrlChar(raw: string): boolean {
   return false;
 }
 
-function isSafeCssImportUrl(raw: string): boolean {
+export function isSafeCssImportUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (!trimmed) return false;
   // Block CSS string/url breakout characters, whitespace, and control chars

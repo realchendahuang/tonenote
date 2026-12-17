@@ -96,11 +96,19 @@ export interface ToneAgentAuditEntryLike {
   reason?: string;
 }
 
+export interface ToneAgentAttachableLike {
+  readonly id: string;
+  readonly name: string;
+  subscribe(listener: () => void): () => void;
+  isDestroyed(): boolean;
+  getState(): Record<string, unknown>;
+  getOptions(): Record<string, unknown>;
+  getSlotElement(slot: string): HTMLElement | null;
+  getAgentDescriptor(): TonePrimitiveAgentDescriptorLike | null;
+}
+
 export interface ToneAgentLike {
-  attach: (
-    instance: TonePrimitiveInstanceLike<any, any, any>,
-    options?: ToneAgentAttachOptionsLike
-  ) => () => void;
+  attach: (instance: ToneAgentAttachableLike, options?: ToneAgentAttachOptionsLike) => () => void;
   getAuditLog?: () => readonly ToneAgentAuditEntryLike[];
   subscribe?: (listener: () => void) => () => void;
 }

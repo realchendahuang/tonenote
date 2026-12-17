@@ -120,7 +120,14 @@ public class ToneRendererRuntime(
     }
 
     private fun recordViolation(violation: ToneValidationViolation) {
-        commitSnapshot { cur -> cur.copy(violations = cur.violations + violation) }
+        commitSnapshot { cur ->
+            val combined = if (cur.violations.size >= 500) {
+                cur.violations.drop(cur.violations.size - 499) + violation
+            } else {
+                cur.violations + violation
+            }
+            cur.copy(violations = combined)
+        }
         onValidationError?.invoke(violation)
         emitEvent(ToneGenUIEvent.RenderError(violation))
     }
@@ -632,8 +639,6 @@ public class ToneRendererRuntime(
                 },
             )
             hostHandler.handle(resolvedParams, ctx)
-        } else if (!executedBuiltin && binding.action !in setOf("notify", "trackChange", "navigate", "submitForm", "approveAction", "rejectAction", "deleteResource")) {
-            // Valid custom catalog action without host handler attached; still reported via observability
         }
 
         // Trigger watch listeners if state changed

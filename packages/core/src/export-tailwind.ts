@@ -598,7 +598,7 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --accent: var(--tone-secondary);",
     "  --accent-foreground: var(--tone-ink);",
     "  --brand-accent: var(--tone-accent);",
-    `  --brand-accent-foreground: ${hasInkOnAccent ? "var(--tone-ink-on-accent)" : "var(--tone-ink-on-primary)"};`,
+    `  --brand-accent-foreground: ${hasInkOnAccent ? "var(--tone-ink-on-accent)" : "var(--tone-ink)"};`,
     `  --destructive: ${hasDangerSolid ? "var(--tone-danger-solid)" : "var(--tone-danger)"};`,
     "  --destructive-foreground: var(--tone-ink-on-danger);",
     "  --border: var(--tone-border);",

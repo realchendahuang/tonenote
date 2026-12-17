@@ -1530,4 +1530,39 @@ describe("Security baseline alignment & Zero-Drift tokens", () => {
     expect(TONE_CANVAS_THEMES.light.recessed).toBe("#f3f3f0");
     expect(TONE_CANVAS_THEMES.light.border).toBe("#e8e8e3");
   });
+
+  it("scans spec.state and watch params for forbidden keys and requires host/recipient in safeUrl", () => {
+    const badStateSpec = {
+      root: "r",
+      state: { nested: { onClick: "alert(1)" } },
+      elements: { r: { type: "Text", props: { content: "hi" } } },
+    };
+    const stateRes = validateSpecGraph(badStateSpec, { catalog: toneMiniProgramCatalog });
+    expect(stateRes.ok).toBe(false);
+    expect(stateRes.violations.some((v: { code: string }) => v.code === "FORBIDDEN_PROP")).toBe(
+      true
+    );
+
+    const badWatchSpec = {
+      root: "r",
+      elements: {
+        r: {
+          type: "Text",
+          props: { content: "hi" },
+          watch: {
+            "/count": { action: "notify", params: { href: "javascript:alert(1)" } },
+          },
+        },
+      },
+    };
+    const watchRes = validateSpecGraph(badWatchSpec, { catalog: toneMiniProgramCatalog });
+    expect(watchRes.ok).toBe(false);
+    expect(watchRes.violations.some((v: { code: string }) => v.code === "FORBIDDEN_PROP")).toBe(
+      true
+    );
+
+    expect(validateFieldValue("http://", { safeUrl: true }).valid).toBe(false);
+    expect(validateFieldValue("mailto:", { safeUrl: true }).valid).toBe(false);
+    expect(validateFieldValue("mailto:hi@tone.dev", { safeUrl: true }).valid).toBe(true);
+  });
 });

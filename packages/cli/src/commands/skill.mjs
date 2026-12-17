@@ -226,14 +226,16 @@ async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
       await rename(targetLink, backup);
     }
     try {
-      await symlink(canonicalDir, targetLink);
+      await symlink(canonicalDir, targetLink, process.platform === "win32" ? "junction" : "dir");
       linked.push(targetLink);
     } catch {
       // Fallback to copy on platforms restricting symlinks.
       const skillMd = await readFile(path.join(canonicalDir, "SKILL.md"), "utf8");
       const scriptJs = await readFile(path.join(canonicalDir, "scripts", "tone.mjs"), "utf8");
       await atomicWriteUtf8(path.join(targetLink, "SKILL.md"), skillMd);
-      await atomicWriteUtf8(path.join(targetLink, "scripts", "tone.mjs"), scriptJs);
+      const copiedScriptPath = path.join(targetLink, "scripts", "tone.mjs");
+      await atomicWriteUtf8(copiedScriptPath, scriptJs);
+      await chmod(copiedScriptPath, 0o755).catch(() => {});
       linked.push(targetLink);
     }
   }

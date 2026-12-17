@@ -402,7 +402,7 @@ export async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs
         "",
         `Svelte 5 Guide:   ${svelteGuideUrl}`,
         `DOM Contracts:    ${contractsUrl}`,
-        "Headless Pairing: bits-ui (or @tone-ui/sdk/svelte) + lucide-svelte",
+        "Headless Pairing: bits-ui (or @tone-ui/sdk/vanilla) + lucide-svelte",
       ].join("\n") + "\n"
     );
     return 0;

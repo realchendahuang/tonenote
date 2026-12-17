@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from "vue";
+import { computed, useId } from "vue";
 
 const props = defineProps<{
   label?: string;
@@ -8,8 +8,8 @@ const props = defineProps<{
 }>();
 
 const fallbackId = useId();
-const controlId = props.id ?? fallbackId;
-const errorId = `${controlId}-error`;
+const controlId = computed(() => props.id ?? fallbackId);
+const errorId = computed(() => `${controlId.value}-error`);
 </script>
 
 <template>

@@ -26,6 +26,8 @@ import {
 } from "../motion-tokens";
 import { TonePortal, useDialogA11y } from "../portal";
 import {
+  isImeComposing,
+  isToneEditableTarget,
   ToneGlassSurfaceProvider,
   triggerToneHaptic,
   useToneLocale,
@@ -289,18 +291,9 @@ export function ToneLightbox({
   React.useEffect(() => {
     if (!open || !isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      // Never hijack browser shortcuts or editable targets (e.g. inputs inside nested overlays).
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
+      // Never hijack browser shortcuts, IME composition, or editable targets.
+      if (e.defaultPrevented || isImeComposing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isToneEditableTarget(e.target)) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         goTo(safeIdx - 1);

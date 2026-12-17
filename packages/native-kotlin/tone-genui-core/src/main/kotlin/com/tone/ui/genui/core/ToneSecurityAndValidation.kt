@@ -41,10 +41,34 @@ public fun isSafeCatalogUrl(raw: String): Boolean {
         lower.startsWith("tel:")
 }
 
-private fun isSafeActionIdentifier(raw: String): Boolean {
-    val trimmed = stripAsciiControlChars(raw).trim()
-    if (trimmed.isEmpty()) return true
-    return trimmed.all { it.isLetterOrDigit() || it == '_' || it == '-' || it == '.' }
+/**
+ * Validates a user-entered URL field value: must pass [isSafeCatalogUrl] AND contain a valid
+ * host (for http/https), recipient (for mailto), phone characters (for tel), or safe relative path.
+ */
+public fun isValidSafeUrlFieldValue(raw: String): Boolean {
+    val normalized = stripAsciiControlChars(raw).trim()
+    if (normalized.isEmpty()) return false
+    if (!isSafeCatalogUrl(normalized)) return false
+    if (normalized.startsWith("/") || normalized.startsWith("./") || normalized.startsWith("../") || normalized.startsWith("#")) {
+        return true
+    }
+    val lower = normalized.lowercase()
+    return when {
+        lower.startsWith("https://") || lower.startsWith("http://") -> {
+            val afterScheme = normalized.substringAfter("://")
+            val authority = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#')
+            authority.isNotEmpty() && !authority.any { it.isWhitespace() }
+        }
+        lower.startsWith("mailto:") -> {
+            val address = normalized.substring(7).substringBefore('?').trim()
+            address.isNotEmpty() && isValidEmailAddress(address)
+        }
+        lower.startsWith("tel:") -> {
+            val digits = normalized.substring(4).trim()
+            digits.any { it.isDigit() }
+        }
+        else -> false
+    }
 }
 
 private fun isInlineEventPropKey(key: String): Boolean =
@@ -85,12 +109,7 @@ public fun findForbiddenPropViolation(
                     return "Inline event prop \"$keyPath\" is blocked; declare events under element.on instead."
                 }
                 if (URL_PROP_KEYS.contains(key) && entry is JsonPrimitive && entry.isString) {
-                    val safe = if (key == "action") {
-                        isSafeCatalogUrl(entry.content) || isSafeActionIdentifier(entry.content)
-                    } else {
-                        isSafeCatalogUrl(entry.content)
-                    }
-                    if (!safe) {
+                    if (!isSafeCatalogUrl(entry.content)) {
                         return "Unsafe URL scheme in prop \"$keyPath\" is blocked by catalog security policy."
                     }
                 }
@@ -256,7 +275,7 @@ public object ToneFieldValidator {
         val urlFlag = parseFlag(rule.safeUrl)
         if (urlFlag.enabled) {
             val str = value.asStringOrNull()
-            if (str == null || !isSafeCatalogUrl(str)) {
+            if (str == null || !isValidSafeUrlFieldValue(str)) {
                 return urlFlag.message ?: "$name must be a safe URL (http, https, mailto, tel, or relative)."
             }
         }

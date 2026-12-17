@@ -17,6 +17,7 @@ import type {
   ToneAgentActResult,
   ToneAgentActStep,
   ToneAgentActionSource,
+  ToneAgentAttachableInstance,
   ToneAgentAuditEntry,
   ToneAgentPendingApproval,
   ToneAgentQueryFilter,
@@ -352,7 +353,7 @@ export function useTonePrimitive<
  */
 export function useToneAgent(
   agent: ToneAgent,
-  instance?: TonePrimitiveInstance<any, any, any, any> | null,
+  instance?: ToneAgentAttachableInstance | null,
   attachConfig?: UseToneAgentAttachConfig
 ): UseToneAgentResult {
   const attachRef = attachConfig?.ref;

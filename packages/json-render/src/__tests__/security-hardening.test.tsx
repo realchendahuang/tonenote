@@ -809,4 +809,31 @@ describe("@tone-ui/json-render security hardening & regression suite", () => {
     expect(disposedRuntime.getState("/release/version")).toBe("v1.0-rc1");
     expect(notify).toHaveBeenCalledTimes(1);
   });
+
+  it("strips control characters in normalizeSafeCatalogUrl/sanitizeChannelUrl and enforces strict array indices & RFC 6902 replace", async () => {
+    const { normalizeSafeCatalogUrl, readSafeField } = await import("../core/index.ts");
+    const { sanitizeChannelUrl } = await import("../channels/core.ts");
+
+    // Control chars stripped from returned safe URL
+    expect(normalizeSafeCatalogUrl("\u0000https://example.com\r\n/docs")).toBe(
+      "https://example.com/docs"
+    );
+    expect(sanitizeChannelUrl("https://example.com\r\n/path")).toBe("https://example.com/path");
+    expect(sanitizeChannelUrl("java\tscript:alert(1)")).toBeUndefined();
+
+    // readSafeField must not coerce "" or whitespace to array index 0
+    expect(readSafeField(["secret"], "/")).toBeUndefined();
+    expect(readSafeField(["secret"], "/ 0 ")).toBeUndefined();
+    expect(readSafeField(["secret"], "/0")).toBe("secret");
+
+    // AG-UI replace must reject missing targets per RFC 6902 §4.3 and reject non-canonical array indices
+    const res = applyAgUiStateDelta({ items: ["a"] }, [
+      { op: "replace", path: "/missingKey", value: "x" },
+      { op: "add", path: "/items/ 0 ", value: "bad" },
+      { op: "replace", path: "/items/0", value: "updated" },
+    ]);
+    expect(res.errors.length).toBeGreaterThanOrEqual(2);
+    expect(res.state.missingKey).toBeUndefined();
+    expect(res.state.items).toEqual(["updated"]);
+  });
 });

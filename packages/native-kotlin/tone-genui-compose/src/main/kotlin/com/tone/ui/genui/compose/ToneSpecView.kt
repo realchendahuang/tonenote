@@ -45,7 +45,18 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 
-private class RenderBudgetCounter(var count: Int = 0)
+private class RenderBudgetTracker(private val limit: Int = MAX_RENDER_NODES) {
+    private val ordinalByPath = HashMap<String, Int>()
+
+    /**
+     * Idempotent per render-tree path so partial Compose recompositions preserve each node's
+     * deterministic ordinal while enforcing `MAX_RENDER_NODES` across the full tree.
+     */
+    fun allow(path: String): Boolean {
+        val ordinal = ordinalByPath.getOrPut(path) { ordinalByPath.size + 1 }
+        return ordinal <= limit
+    }
+}
 
 /**
  * Primary Jetpack Compose Generative UI renderer bound to a live [ToneRendererRuntime].
@@ -71,7 +82,7 @@ public fun ToneSpecView(
     val effectiveRegistry = remember(registry, customComponents) {
         registry.withOverrides(customComponents)
     }
-    val budget = RenderBudgetCounter(0)
+    val budget = remember(snapshot.spec, snapshot.state) { RenderBudgetTracker(MAX_RENDER_NODES) }
 
     Box(modifier = modifier) {
         val rootKey = snapshot.spec.root
@@ -88,6 +99,7 @@ public fun ToneSpecView(
         } else {
             ToneSpecElementNode(
                 elementKey = rootKey,
+                nodePath = rootKey,
                 spec = snapshot.spec,
                 state = snapshot.state,
                 fieldErrors = snapshot.fieldErrors,
@@ -153,6 +165,7 @@ private data class ResolvedNodeData(
 @Composable
 private fun ToneSpecElementNode(
     elementKey: String,
+    nodePath: String,
     spec: ToneSpec,
     state: JsonObject,
     fieldErrors: Map<String, String>,
@@ -161,7 +174,7 @@ private fun ToneSpecElementNode(
     registry: ToneComposeRegistry,
     ancestors: List<String>,
     depth: Int,
-    budget: RenderBudgetCounter,
+    budget: RenderBudgetTracker,
     repeatScope: ToneRepeatScope?,
     renderBlocked: (@Composable (ToneValidationViolation) -> Unit)?,
 ) {
@@ -191,9 +204,8 @@ private fun ToneSpecElementNode(
         return
     }
 
-    // 3. Node render budget protection (anti-DAG explosion)
-    budget.count += 1
-    if (budget.count > MAX_RENDER_NODES) {
+    // 3. Node render budget protection (anti-DAG explosion, idempotent per render path)
+    if (!budget.allow(nodePath)) {
         ToneBlockedFallback(
             violation = ToneValidationViolation(
                 code = ToneValidationCode.INVALID_SPEC,
@@ -230,6 +242,7 @@ private fun ToneSpecElementNode(
                 key("$elementKey#$stableKey") {
                     ToneSingleElementRender(
                         elementKey = elementKey,
+                        nodePath = "$nodePath[$stableKey]",
                         element = repeatedElement,
                         spec = spec,
                         state = state,
@@ -251,6 +264,7 @@ private fun ToneSpecElementNode(
 
     ToneSingleElementRender(
         elementKey = elementKey,
+        nodePath = nodePath,
         element = element,
         spec = spec,
         state = state,
@@ -269,6 +283,7 @@ private fun ToneSpecElementNode(
 @Composable
 private fun ToneSingleElementRender(
     elementKey: String,
+    nodePath: String,
     element: ToneSpecElement,
     spec: ToneSpec,
     state: JsonObject,
@@ -278,7 +293,7 @@ private fun ToneSingleElementRender(
     registry: ToneComposeRegistry,
     ancestors: List<String>,
     depth: Int,
-    budget: RenderBudgetCounter,
+    budget: RenderBudgetTracker,
     repeatScope: ToneRepeatScope?,
     renderBlocked: (@Composable (ToneValidationViolation) -> Unit)?,
 ) {
@@ -395,6 +410,7 @@ private fun ToneSingleElementRender(
     val renderChildFn: @Composable (String) -> Unit = { childId ->
         ToneSpecElementNode(
             elementKey = childId,
+            nodePath = "$nodePath/$childId",
             spec = spec,
             state = state,
             fieldErrors = fieldErrors,

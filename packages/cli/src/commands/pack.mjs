@@ -16,6 +16,8 @@ import {
   formatBytes,
   normalizeOrigin,
   parseScenesSpec,
+  readResponseJsonBounded,
+  readResponseTextBounded,
   resolveSafeScenePath,
   resolveTrustedLockOrigin,
   toPosixDisplayPath,
@@ -203,7 +205,7 @@ export async function fetchPackFileWithFallback({ fetchFn, origin, slug, filenam
     );
 
     if (res.ok) {
-      const content = await res.text();
+      const content = await readResponseTextBounded(res, `${slug}/${filename}`, primaryUrl);
       return {
         name: filename,
         url: primaryUrl,
@@ -221,7 +223,11 @@ export async function fetchPackFileWithFallback({ fetchFn, origin, slug, filenam
         `${slug}/${filename}`,
         timeoutMs
       );
-      const content = await fallbackRes.text();
+      const content = await readResponseTextBounded(
+        fallbackRes,
+        `${slug}/${filename}`,
+        fallbackUrl
+      );
       return {
         name: filename,
         url: fallbackUrl,
@@ -249,7 +255,7 @@ export async function fetchPackFileWithFallback({ fetchFn, origin, slug, filenam
   const url = `${origin}/packs/${slug}/${filename}`;
   try {
     const res = await fetchOrThrow(fetchFn, url, `${slug}/${filename}`, timeoutMs);
-    const content = await res.text();
+    const content = await readResponseTextBounded(res, `${slug}/${filename}`, url);
     return {
       name: filename,
       url,
@@ -301,7 +307,11 @@ export async function resolveLiveContentHash({ fetchFn, origin, slug, etags, tim
     if (res.ok) {
       const headerParsed = extractContentHashFromEtag(res.headers?.get?.("etag") ?? null);
       /** @type {{ contentHash?: string } | null} */
-      const payload = await res.json().catch(() => null);
+      const payload = await readResponseJsonBounded(
+        res,
+        `content hash for "${slug}"`,
+        apiUrl
+      ).catch(() => null);
       if (payload && typeof payload.contentHash === "string" && payload.contentHash.trim()) {
         return payload.contentHash.trim();
       }
@@ -378,7 +388,7 @@ export async function pullPack({
                   timeoutMs
                 );
                 if (!res.ok) return null;
-                const content = await res.text();
+                const content = await readResponseTextBounded(res, `${slug}/${filename}`, url);
                 return {
                   name: filename,
                   url,
@@ -420,7 +430,9 @@ export async function pullPack({
         const res = await fetchOrThrow(fetchFn, packUrl, `manifest for "${slug}"`, timeoutMs);
         const etag = res.headers?.get?.("etag") ?? null;
         if (etag) collectedEtags.push(etag);
-        manifest = /** @type {PackManifest} */ (await res.json());
+        manifest = /** @type {PackManifest} */ (
+          await readResponseJsonBounded(res, `manifest for "${slug}"`, packUrl)
+        );
       } catch (error) {
         if (error instanceof CliRequestError && error.status === 404) {
           throw new CliRequestError(
@@ -491,7 +503,7 @@ export async function pullPack({
         }
         const url = `${origin}/packs/${slug}/${scene.relPath}`;
         const res = await fetchOrThrow(fetchFn, url, `${slug}/${scene.relPath}`, timeoutMs);
-        const content = await res.text();
+        const content = await readResponseTextBounded(res, `${slug}/${scene.relPath}`, url);
         const etag = res.headers?.get?.("etag") ?? null;
         if (etag) collectedEtags.push(etag);
         return {
@@ -813,13 +825,7 @@ export async function handleStatus({ args, options, fetchFn, cwd, stdout, timeou
       const url = buildSystemsQueryUrl(origin, {});
       const res = await fetchOrThrow(fetchFn, url, `live catalog at ${origin}`, timeoutMs);
       /** @type {{ contentHash?: string; systems?: Array<{ slug: string }> }} */
-      let payload;
-      try {
-        payload = await res.json();
-      } catch (error) {
-        const detail = error instanceof Error ? error.message : String(error);
-        throw new CliRequestError(`Invalid JSON received from ${url}: ${detail}`, res.status);
-      }
+      const payload = await readResponseJsonBounded(res, `live catalog at ${origin}`, url);
       const etagHash = extractContentHashFromEtag(res.headers?.get?.("etag") ?? null)?.hash ?? null;
       const remoteHash =
         typeof payload?.contentHash === "string" && payload.contentHash.trim()

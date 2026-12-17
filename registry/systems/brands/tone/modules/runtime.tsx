@@ -402,15 +402,31 @@ function subscribeToneInstantMotion(listener: (instant: boolean) => void): () =>
   };
 }
 
+function subscribeToneInstantMotionStore(onStoreChange: () => void): () => void {
+  return subscribeToneInstantMotion(() => onStoreChange());
+}
+
 /**
  * SSR-safe observer for `<html data-tone-motion="instant">`.
  */
 export function useToneInstantMotion(): boolean {
   return React.useSyncExternalStore(
-    (onStoreChange) => subscribeToneInstantMotion(() => onStoreChange()),
+    subscribeToneInstantMotionStore,
     isToneInstantMotion,
     () => false
   );
+}
+
+/**
+ * Returns `true` when an event target resides inside a text input, textarea, select,
+ * or contenteditable/textbox element so keyboard shortcuts never hijack typing.
+ */
+export function isToneEditableTarget(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest("[contenteditable='true'], [role='textbox']"));
 }
 
 function subscribePrefersReducedMotion(onStoreChange: () => void): () => void {

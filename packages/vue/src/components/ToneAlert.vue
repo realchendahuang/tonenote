@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 export type ToneAlertTone = "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
 
@@ -19,6 +19,13 @@ const props = withDefaults(
 
 const emit = defineEmits<{ dismiss: [] }>();
 const dismissed = ref(false);
+
+watch(
+  () => [props.title, props.tone],
+  () => {
+    dismissed.value = false;
+  }
+);
 
 function handleDismiss() {
   dismissed.value = true;

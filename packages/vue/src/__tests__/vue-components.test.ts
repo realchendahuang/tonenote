@@ -597,4 +597,50 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     unlockBodyScroll(document);
     expect(document.body.style.overflow).toBe("auto");
   });
+
+  it("blocks unsafe hrefs in ToneBreadcrumb, makes ToneField controlId reactive, resets ToneAlert dismissed, and honors defaultPrevented on Escape", async () => {
+    const bc = mount(ToneBreadcrumb, {
+      props: {
+        items: [
+          { label: "Evil", href: "javascript:alert(1)" },
+          { label: "Safe", href: "https://example.com\r\n/ok" },
+          { label: "Current" },
+        ],
+      },
+    });
+    const links = bc.findAll("a");
+    expect(links).toHaveLength(1);
+    expect(links[0]!.attributes("href")).toBe("https://example.com/ok");
+    bc.unmount();
+
+    const field = mount(ToneField, {
+      props: { id: "first-id", label: "Name" },
+      slots: { default: '<input type="text" />' },
+    });
+    expect(field.find("label").attributes("for")).toBe("first-id");
+    await field.setProps({ id: "second-id" });
+    expect(field.find("label").attributes("for")).toBe("second-id");
+    field.unmount();
+
+    const alert = mount(ToneAlert, {
+      props: { title: "First warning", tone: "warning", dismissible: true },
+    });
+    await alert.find("button").trigger("click");
+    expect(alert.find(".tone-alert").exists()).toBe(false);
+    await alert.setProps({ title: "New warning" });
+    expect(alert.find(".tone-alert").exists()).toBe(true);
+    alert.unmount();
+
+    // Shared overlay stack key honors e.defaultPrevented
+    const dlg = mount(ToneDialog, {
+      props: { open: true, title: "Prevented Esc" },
+      attachTo: document.body,
+    });
+    await nextTick();
+    const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    esc.preventDefault();
+    document.dispatchEvent(esc);
+    expect(dlg.emitted("update:open")).toBeUndefined();
+    dlg.unmount();
+  });
 });

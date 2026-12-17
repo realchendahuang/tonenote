@@ -69,6 +69,21 @@ function stripAsciiControlChars(raw: string): string {
 }
 
 /**
+ * Strict allowlist URL normalizer: strips ASCII control characters (`\u0000-\u001f`, `\u007f`)
+ * and trims whitespace, returning the sanitized URL only when it passes allowlist validation
+ * (`https:`, `http:`, `mailto:`, `tel:`, or safe relative paths `/`, `#`, `./`, `../`).
+ * Returns `undefined` for empty or unsafe inputs so callers never emit unstripped control chars.
+ */
+export function normalizeSafeCatalogUrl(raw: string): string | undefined {
+  const normalized = stripAsciiControlChars(raw).trim();
+  if (normalized.length === 0) return undefined;
+  if (SAFE_RELATIVE_URL_RE.test(normalized) || ALLOWED_URL_SCHEME_RE.test(normalized)) {
+    return normalized;
+  }
+  return undefined;
+}
+
+/**
  * Strict allowlist URL validator: strips ASCII control characters (`\u0000-\u001f`, `\u007f`)
  * before checking so browser-stripped control characters (e.g. `java\tscript:`) cannot bypass,
  * and allows only `https:`, `http:`, `mailto:`, `tel:`, and relative paths (`/`, `#`, `./`, `../`).

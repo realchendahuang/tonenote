@@ -37,6 +37,7 @@ import {
   getDismissStackSize,
   getFocusTrapStackSize,
 } from "../behaviors/index.ts";
+import { defineTonePrimitive } from "../primitive.ts";
 import {
   DIALOG_REACT_TAGS,
   DIALOG_VANILLA_TREE,
@@ -1874,5 +1875,67 @@ describe("@tone-ui/sdk — 3 Composed Primitives + React/Vue/Vanilla Adapters + 
     expect(afterDestroy.record.status).toBe("rejected");
     expect((await afterDestroy.wait()).status).toBe("rejected");
     expect(gate.get("op-after")).toBeNull();
+  });
+
+  it("recursively strips prototype-pollution keys inside arrays in ToneAgent args and evicts stale pending approvals", () => {
+    let receivedArgs: Record<string, unknown> | undefined;
+    const prim = defineTonePrimitive({
+      name: "test-sec",
+      options: {},
+      state: () => ({ count: 0 }),
+      api: ({ setState }) => ({
+        run: (args?: Record<string, unknown>) => {
+          receivedArgs = args;
+          setState((s) => ({ count: s.count + 1 }));
+        },
+      }),
+      slots: { root: () => ({}) },
+      agent: ({ api, getState }) => ({
+        label: "Sec Test",
+        getStatus: () => "ready",
+        getValue: () => getState().count,
+        actions: {
+          run: {
+            description: "Run action",
+            risk: "confirm" as const,
+            execute: (args) => {
+              api.run(args);
+              return { ok: true };
+            },
+          },
+        },
+      }),
+    });
+
+    const inst = prim.create();
+    const agent = createToneAgent({ requireApprovalForRisks: ["confirm"] });
+    const detach = agent.attach(inst, { ref: "sec-1" });
+
+    const hostileArgs = JSON.parse(
+      '{"items":[{"ok":1,"__proto__":{"polluted":true},"constructor":{"bad":1}}]}'
+    ) as Record<string, unknown>;
+    const first = agent.act({ steps: [{ ref: "sec-1", action: "run", args: hostileArgs }] });
+    expect(first.results[0]?.status).toBe("awaiting_approval");
+    const approvalId = first.results[0]!.approval!.approvalId;
+
+    // Approve while mounted -> array nested forbidden keys are stripped
+    const approved = agent.approve(approvalId);
+    expect(approved.status).toBe("executed");
+    const items = receivedArgs?.items as Array<Record<string, unknown>>;
+    expect(items).toHaveLength(1);
+    expect(items[0]!.ok).toBe(1);
+    expect(Object.hasOwn(items[0]!, "__proto__")).toBe(false);
+    expect(Object.hasOwn(items[0]!, "constructor")).toBe(false);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    // Queue another approval, then destroy target -> approve() must evict stale pending record
+    const second = agent.act({ steps: [{ ref: "sec-1", action: "run" }] });
+    const staleId = second.results[0]!.approval!.approvalId;
+    expect(agent.getPendingApprovals()).toHaveLength(1);
+    detach();
+    inst.destroy();
+    const staleRes = agent.approve(staleId);
+    expect(staleRes.status).toBe("error");
+    expect(agent.getPendingApprovals()).toHaveLength(0);
   });
 });

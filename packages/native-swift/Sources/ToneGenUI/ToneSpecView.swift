@@ -5,16 +5,22 @@ import ToneGenUICore
 
 @MainActor
 final class ToneRenderBudget {
-    private var renderedCount: Int = 0
+    private var ordinalByPath: [String: Int] = [:]
     let limit: Int
 
     init(limit: Int = ToneSecurityLimits.maxRenderNodes) {
         self.limit = limit
     }
 
-    func consume() -> Bool {
-        renderedCount += 1
-        return renderedCount <= limit
+    /// Idempotent per render-tree path: repeated SwiftUI `body` evaluations for the same node
+    /// reuse its assigned ordinal instead of exhausting the budget on redraws.
+    func allow(path: String) -> Bool {
+        if let existing = ordinalByPath[path] {
+            return existing <= limit
+        }
+        let next = ordinalByPath.count + 1
+        ordinalByPath[path] = next
+        return next <= limit
     }
 }
 
@@ -200,6 +206,7 @@ public struct ToneSpecView: View {
         } else {
             ToneElementNodeView(
                 elementKey: runtime.spec.root,
+                nodePath: runtime.spec.root,
                 runtime: runtime,
                 customComponents: customComponents,
                 evalContext: runtime.rootEvalContext,
@@ -231,11 +238,39 @@ public struct ToneStreamSegmentsView: View {
                 switch segment {
                 case .markdown(let text):
                     ToneMarkdownContentView(markdown: text)
-                case .uiSpec:
-                    ToneSpecView(runtime: runtime, customComponents: customComponents)
+                case .uiSpec(let segSpec):
+                    ToneSegmentSpecView(
+                        spec: segSpec,
+                        parentRuntime: runtime,
+                        customComponents: customComponents
+                    )
                 }
             }
         }
+    }
+}
+
+// MARK: - Per-Segment Spec Host (Isolates Multi-Fence Stream Specs)
+
+private struct ToneSegmentSpecView: View {
+    let spec: ToneSpec
+    let parentRuntime: ToneRendererRuntime
+    let customComponents: ToneComponentRegistry
+
+    var body: some View {
+        let segRuntime = ToneRendererRuntime(
+            spec: spec,
+            externalState: parentRuntime.state,
+            catalog: parentRuntime.catalog,
+            isStreaming: parentRuntime.isStreaming,
+            actionHandlers: parentRuntime.actionHandlers,
+            customFunctions: parentRuntime.customFunctions,
+            onApprovalRequired: parentRuntime.onApprovalRequired,
+            onStateChange: parentRuntime.onStateChange,
+            onTelemetry: parentRuntime.onTelemetry
+        )
+        segRuntime.allowDestructiveWithoutApproval = parentRuntime.allowDestructiveWithoutApproval
+        return ToneSpecView(runtime: segRuntime, customComponents: customComponents)
     }
 }
 
@@ -243,6 +278,7 @@ public struct ToneStreamSegmentsView: View {
 
 struct ToneElementNodeView: View {
     let elementKey: String
+    let nodePath: String
     let runtime: ToneRendererRuntime
     let customComponents: ToneComponentRegistry
     let evalContext: ToneEvalContext
@@ -266,8 +302,8 @@ struct ToneElementNodeView: View {
                 message: "Element \"\(elementKey)\" exceeded max nesting depth (\(ToneSecurityLimits.maxSpecDepth))."
             )
         }
-        // 3. Render budget protection (MAX_RENDER_NODES = 500)
-        else if !budget.consume() {
+        // 3. Render budget protection (MAX_RENDER_NODES = 500, idempotent per tree path)
+        else if !budget.allow(path: nodePath) {
             ToneFallbackNoticeView(
                 title: "Render Budget Reached",
                 message: "Stopped rendering after \(ToneSecurityLimits.maxRenderNodes) nodes."
@@ -298,6 +334,7 @@ struct ToneElementNodeView: View {
             ForEach(expansions, id: \.key) { item in
                 ToneElementNodeView(
                     elementKey: elementKey,
+                    nodePath: "\(nodePath)[\(item.key)]",
                     runtime: runtime,
                     customComponents: customComponents,
                     evalContext: item.frozenContext,
@@ -349,6 +386,7 @@ struct ToneElementNodeView: View {
                             AnyView(
                                 ToneElementNodeView(
                                     elementKey: childId,
+                                    nodePath: "\(nodePath)/\(childId)",
                                     runtime: runtime,
                                     customComponents: customComponents,
                                     evalContext: evalContext,

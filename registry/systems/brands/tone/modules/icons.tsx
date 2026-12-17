@@ -19,6 +19,7 @@ import {
   TONE_SPRING_SNAPPY,
   TONE_SPRING_TACTILE,
 } from "./motion-tokens";
+import { useToneInstantMotion } from "./runtime";
 
 /* ==========================================================================
  * 0.2 Animated SVG Icon Suite (24 lucide-animated-grade Micro-Interaction Icons)
@@ -227,8 +228,21 @@ export function ToneStatusIcon({
   );
 }
 
+export interface ToneIconComponentProps {
+  size?: number;
+  strokeWidth?: number;
+  absoluteStrokeWidth?: boolean;
+  fill?: string;
+  fillOpacity?: number;
+  role?: string;
+  "aria-label"?: string;
+  "aria-hidden"?: boolean;
+  className?: string;
+  [dataAttr: `data-${string}`]: string | undefined;
+}
+
 export interface ToneIconProps {
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<ToneIconComponentProps>;
   size?: ToneIconSize | number;
   strokeWidth?: number;
   weight?: ToneIconWeight;
@@ -280,49 +294,10 @@ function iconSw(size: number, sw: number, abs = true): number {
 
 const ICON_INSTANT_TRANSITION = { duration: 0 } as const;
 
-let iconInstantObserver: MutationObserver | null = null;
-const iconInstantListeners = new Set<(instant: boolean) => void>();
-
-function readIconInstantMotion(): boolean {
-  return (
-    typeof document !== "undefined" &&
-    document.documentElement.getAttribute("data-tone-motion") === "instant"
-  );
-}
-
-function useIconInstantMotion(): boolean {
-  const [instant, setInstant] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof document === "undefined") return;
-    setInstant(readIconInstantMotion());
-    iconInstantListeners.add(setInstant);
-    if (!iconInstantObserver && typeof MutationObserver !== "undefined") {
-      iconInstantObserver = new MutationObserver(() => {
-        const next = readIconInstantMotion();
-        iconInstantListeners.forEach((fn) => fn(next));
-      });
-      iconInstantObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-tone-motion"],
-      });
-    }
-    return () => {
-      iconInstantListeners.delete(setInstant);
-      if (iconInstantListeners.size === 0 && iconInstantObserver) {
-        iconInstantObserver.disconnect();
-        iconInstantObserver = null;
-      }
-    };
-  }, []);
-
-  return instant;
-}
-
 function useIconActive(hovered?: boolean, active?: boolean) {
   const [selfHover, setSelfHover] = React.useState(false);
   const motionReduced = Boolean(useMotionReducedMotion());
-  const instant = useIconInstantMotion();
+  const instant = useToneInstantMotion();
   return {
     isOn: active || hovered || selfHover,
     reduced: motionReduced || instant,

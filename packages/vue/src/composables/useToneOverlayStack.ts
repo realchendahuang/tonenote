@@ -13,8 +13,8 @@ interface ToneVueDocumentHost extends Document {
   [key: symbol]: unknown;
 }
 
-const OVERLAY_STACK_KEY = Symbol.for("tone.vue.overlayStack");
-const OVERLAY_BOUND_KEY = Symbol.for("tone.vue.overlayBound");
+const OVERLAY_STACK_KEY = Symbol.for("tone.overlay.stack");
+const OVERLAY_BOUND_KEY = Symbol.for("tone.overlay.bound");
 const SCROLL_LOCK_KEY = Symbol.for("tone.overlay.scrollLock");
 
 export const FOCUSABLE_SEL =
@@ -62,7 +62,7 @@ export function ensureOverlayKeyListener(doc: Document): void {
   const host = doc as ToneVueDocumentHost;
   if (host[OVERLAY_BOUND_KEY]) return;
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
     const stack = getOverlayStack(doc);
     const top = stack[stack.length - 1];
     if (!top) return;

@@ -147,6 +147,9 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   lastActiveIdRef.current = activeId;
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
+  const onActiveChangeRef = React.useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+
   const setActive = React.useCallback(
     (nextId: string) => {
       if (!nextId) return;
@@ -155,10 +158,14 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       if (!isControlled) {
         setInternalActiveId((prev) => (prev === nextId ? prev : nextId));
       }
-      onActiveChange?.(nextId);
+      onActiveChangeRef.current?.(nextId);
     },
-    [isControlled, onActiveChange]
+    [isControlled]
   );
+
+  const itemsRef = React.useRef(items);
+  itemsRef.current = items;
+  const itemsKey = items.map((item) => item.id).join("\u0001");
 
   // Automatic heading discovery when `items` prop is omitted
   React.useEffect(() => {
@@ -212,11 +219,16 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 
   // ScrollSpy via IntersectionObserver + scroll position sync
   React.useEffect(() => {
-    if (typeof window === "undefined" || typeof document === "undefined" || items.length === 0) {
+    const currentItems = itemsRef.current;
+    if (
+      typeof window === "undefined" ||
+      typeof document === "undefined" ||
+      currentItems.length === 0
+    ) {
       return;
     }
 
-    const elements = items
+    const elements = currentItems
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => Boolean(el));
 
@@ -224,14 +236,15 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 
     const visibleIds = new Set<string>();
     const pickBest = () => {
-      for (const item of items) {
+      const list = itemsRef.current;
+      for (const item of list) {
         if (visibleIds.has(item.id)) {
           setActive(item.id);
           return;
         }
       }
       // Fallback: last heading scrolled above threshold
-      let lastPassed = items[0]!.id;
+      let lastPassed = list[0]?.id ?? "";
       for (const el of elements) {
         if (el.getBoundingClientRect().top <= scrollOffset + 32) {
           lastPassed = el.id;
@@ -239,7 +252,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
           break;
         }
       }
-      setActive(lastPassed);
+      if (lastPassed) setActive(lastPassed);
     };
 
     const observer =
@@ -266,7 +279,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       observer?.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
-  }, [items, rootMargin, scrollOffset, setActive]);
+  }, [itemsKey, rootMargin, scrollOffset, setActive]);
 
   const minLevel = React.useMemo(() => {
     const levels = items

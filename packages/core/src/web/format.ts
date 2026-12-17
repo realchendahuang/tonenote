@@ -128,7 +128,12 @@ export function formatToneNumber(
     const key = `${intlLocale}|${opts.style ?? "decimal"}|${opts.currency ?? ""}|${opts.currencyDisplay ?? ""}|${opts.minimumFractionDigits ?? ""}|${opts.maximumFractionDigits ?? ""}`;
     const hit = nfCache.get(key);
     if (hit) return hit;
-    const fmt = new Intl.NumberFormat(intlLocale, opts);
+    let fmt: Intl.NumberFormat;
+    try {
+      fmt = new Intl.NumberFormat(intlLocale, opts);
+    } catch {
+      fmt = new Intl.NumberFormat("en-US", opts);
+    }
     if (nfCache.size >= 128) {
       const oldest = nfCache.keys().next().value;
       if (oldest !== undefined) nfCache.delete(oldest);
@@ -142,7 +147,10 @@ export function formatToneNumber(
   const isNegative = value < 0;
   const abs = Math.abs(value);
   const minus = options?.asciiMinus ? "-" : "\u2212";
-  const decimals = options?.decimals;
+  const decimals =
+    typeof options?.decimals === "number" && Number.isFinite(options.decimals)
+      ? Math.min(20, Math.max(0, Math.round(options.decimals)))
+      : undefined;
   const signDisplay = options?.signDisplay ?? "auto";
 
   let formatted: string;

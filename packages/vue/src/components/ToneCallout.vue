@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 export type ToneCalloutTone = "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     tone?: ToneCalloutTone;
     title?: string;
@@ -19,6 +19,13 @@ withDefaults(
 
 const emit = defineEmits<{ dismiss: [] }>();
 const dismissed = ref(false);
+
+watch(
+  () => [props.title, props.tone],
+  () => {
+    dismissed.value = false;
+  }
+);
 
 function handleDismiss() {
   dismissed.value = true;

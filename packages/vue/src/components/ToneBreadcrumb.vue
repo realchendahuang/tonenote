@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { normalizeSafeCatalogUrl } from "@tone-ui/json-render/core";
+
 export interface ToneBreadcrumbItem {
   label: string;
   href?: string;
@@ -15,6 +17,10 @@ withDefaults(
     ariaLabel: "Breadcrumb",
   }
 );
+
+function safeHref(raw?: string): string | undefined {
+  return raw ? normalizeSafeCatalogUrl(raw) : undefined;
+}
 </script>
 
 <template>
@@ -25,7 +31,11 @@ withDefaults(
         :key="`${item.label}-${idx}`"
         style="display: inline-flex; align-items: center; gap: 0.375rem"
       >
-        <a v-if="item.href && idx < items.length - 1" :href="item.href" class="tone-focus">
+        <a
+          v-if="safeHref(item.href) && idx < items.length - 1"
+          :href="safeHref(item.href)"
+          class="tone-focus"
+        >
           {{ item.label }}
         </a>
         <span v-else :aria-current="idx === items.length - 1 ? 'page' : undefined">

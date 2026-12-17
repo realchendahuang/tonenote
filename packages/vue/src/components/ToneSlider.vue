@@ -37,14 +37,32 @@ function onInput(event: Event) {
   emit("update:modelValue", Number(target.value));
 }
 
-function handlePointerDown() {
+function handlePointerDown(event: PointerEvent) {
   if (!props.disabled) {
     dragging.value = true;
+    const el = event.currentTarget as HTMLInputElement | null;
+    if (el && typeof el.setPointerCapture === "function") {
+      try {
+        el.setPointerCapture(event.pointerId);
+      } catch {
+        // Synthetic or unsupported pointerId in tests/non-pointer devices
+      }
+    }
   }
 }
 
-function handlePointerEnd() {
+function handlePointerEnd(event: PointerEvent) {
   dragging.value = false;
+  const el = event.currentTarget as HTMLInputElement | null;
+  if (el && typeof el.releasePointerCapture === "function") {
+    try {
+      if (el.hasPointerCapture?.(event.pointerId)) {
+        el.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore release failures when capture was not held
+    }
+  }
 }
 </script>
 

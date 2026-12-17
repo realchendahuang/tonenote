@@ -406,11 +406,37 @@ export async function readResponseTextBounded(
   if (declaredLen) {
     const parsedLen = Number(declaredLen);
     if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+      await response.body?.cancel?.().catch(() => {});
       throw new CliRequestError(
         `Response for ${label} (${url}) exceeds maximum allowed size (${maxBytes} bytes).`,
         response.status
       );
     }
+  }
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    /** @type {Uint8Array[]} */
+    const chunks = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value || value.byteLength === 0) continue;
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel().catch(() => {});
+          throw new CliRequestError(
+            `Response for ${label} (${url}) exceeds maximum allowed size (${maxBytes} bytes).`,
+            response.status
+          );
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    return Buffer.concat(chunks, totalBytes).toString("utf8");
   }
   const text = await response.text();
   if (Buffer.byteLength(text, "utf8") > maxBytes) {
@@ -420,6 +446,28 @@ export async function readResponseTextBounded(
     );
   }
   return text;
+}
+
+/**
+ * @param {Response} response
+ * @param {string} label
+ * @param {string} url
+ * @param {number} [maxBytes]
+ * @returns {Promise<any>}
+ */
+export async function readResponseJsonBounded(
+  response,
+  label,
+  url,
+  maxBytes = MAX_HTTP_RESPONSE_BYTES
+) {
+  const text = await readResponseTextBounded(response, label, url, maxBytes);
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new CliRequestError(`Invalid JSON received from ${url}: ${detail}`, response.status);
+  }
 }
 
 /**
@@ -439,13 +487,7 @@ export function sha256Hex(text) {
  */
 export async function fetchJson(fetchFn, url, label, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) {
   const response = await fetchOrThrow(fetchFn, url, label, timeoutMs);
-  const text = await readResponseTextBounded(response, label, url);
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    throw new CliRequestError(`Invalid JSON received from ${url}: ${detail}`, response.status);
-  }
+  return readResponseJsonBounded(response, label, url);
 }
 
 /**

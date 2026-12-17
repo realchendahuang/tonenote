@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ChevronDown, FileCode2, Terminal } from "lucide-react";
+import { AlertCircle, ChevronDown, Terminal } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
@@ -19,6 +19,7 @@ import {
 import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCodeBlock } from "./code-block";
 import { ToneCollapse } from "./presence";
+import { ToneSpinner } from "./spinner";
 import { ToneThinkingShimmer } from "./thinking-shimmer";
 
 export interface ToneToolTraceStep {
@@ -138,15 +139,7 @@ export function ToneToolTrace({
                           transition={statusSwapTransition}
                           className="inline-flex items-center justify-center"
                         >
-                          <FileCode2
-                            size={13}
-                            strokeWidth={TONE_ICON_STROKE}
-                            absoluteStrokeWidth
-                            className={toneCn(
-                              "text-[var(--tone-ink-muted)]",
-                              !reduced && "animate-pulse"
-                            )}
-                          />
+                          <ToneSpinner size="xs" className="text-[var(--tone-ink-muted)]" />
                         </motion.span>
                       ) : step.status === "error" ? (
                         <motion.span

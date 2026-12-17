@@ -647,6 +647,20 @@ export function extractCssVariablesByMode(tokensCss: string): ParsedCssModes {
       const nested = extractCssVariablesByMode(body);
       for (const [k, v] of nested.light) light.set(k, v);
       for (const [k, v] of nested.dark) dark.set(k, v);
+    } else if (
+      /^@media\b/i.test(header) &&
+      !/\b(?:print|forced-colors|prefers-reduced-motion|prefers-reduced-transparency|max-width|min-width|max-height|min-height|hover|pointer|color-gamut)\b/i.test(
+        header
+      ) &&
+      !/prefers-contrast\s*:\s*(?:more|high|custom)\b/i.test(header)
+    ) {
+      const nested = extractCssVariablesByMode(body);
+      for (const [k, v] of nested.light) {
+        if (!light.has(k)) light.set(k, v);
+      }
+      for (const [k, v] of nested.dark) {
+        if (!dark.has(k)) dark.set(k, v);
+      }
     } else if (!header.startsWith("@")) {
       const selectors = splitTopLevelCommas(header).map((s) => s.trim());
       const isLightRoot = selectors.some((s) => /^(:root|html|body)$/.test(s));
@@ -972,6 +986,7 @@ export function buildDtcgTokens(brand: Pick<SystemPack, "manifest" | "tokensCss"
     if (!primary) continue;
 
     const key = tokenKeyFromCssVar(cssVar);
+    if (!key || key === "__proto__" || key === "constructor" || key === "prototype") continue;
     const node: DtcgTokenNode = {
       $type: primary.dtcgType,
       $value: primary.dtcgValue,
@@ -1113,6 +1128,7 @@ export function buildFigmaVariables(
     if (!primary) continue;
 
     const key = tokenKeyFromCssVar(cssVar);
+    if (!key || key === "__proto__" || key === "constructor" || key === "prototype") continue;
     const modeValues: Partial<Record<ColorMode, unknown>> = {};
     if (lightParsed && modesList.includes("light")) modeValues.light = lightParsed.figmaValue;
     if (darkParsed && modesList.includes("dark")) modeValues.dark = darkParsed.figmaValue;

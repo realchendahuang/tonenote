@@ -319,7 +319,7 @@ public fun jsonArr(vararg elements: JsonElement): JsonArray =
     JsonArray(elements.toList())
 
 public fun JsonElement?.asStringOrNull(): String? =
-    (this as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull
+    (this as? JsonPrimitive)?.takeIf { it.isString }?.content
 
 public fun JsonElement?.asDoubleOrNull(): Double? {
     val prim = this as? JsonPrimitive ?: return null

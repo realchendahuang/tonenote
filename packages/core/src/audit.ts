@@ -601,8 +601,23 @@ interface LineOffsetIndex {
 const LINE_INDEX_CACHE = new Map<string, LineOffsetIndex>();
 const MAX_LINE_INDEX_CACHE = 32;
 
+function computeLineIndexCacheKey(source: string): string {
+  // Compact 64-bit dual FNV-1a fingerprint so full source strings are never retained in cache keys.
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + (i & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return `${source.length}:${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
+}
+
 function getLineOffsetIndex(source: string): LineOffsetIndex {
-  const cached = LINE_INDEX_CACHE.get(source);
+  const key = computeLineIndexCacheKey(source);
+  const cached = LINE_INDEX_CACHE.get(key);
   if (cached) return cached;
   const starts: number[] = [0];
   for (let i = 0; i < source.length; i++) {
@@ -615,7 +630,7 @@ function getLineOffsetIndex(source: string): LineOffsetIndex {
     const oldest = LINE_INDEX_CACHE.keys().next().value;
     if (oldest !== undefined) LINE_INDEX_CACHE.delete(oldest);
   }
-  LINE_INDEX_CACHE.set(source, entry);
+  LINE_INDEX_CACHE.set(key, entry);
   return entry;
 }
 

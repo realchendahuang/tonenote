@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 export type ToneBannerTone = "neutral" | "info" | "success" | "warning" | "destructive" | "ai";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     tone?: ToneBannerTone;
     dismissible?: boolean;
@@ -18,6 +18,13 @@ withDefaults(
 
 const emit = defineEmits<{ dismiss: [] }>();
 const dismissed = ref(false);
+
+watch(
+  () => props.tone,
+  () => {
+    dismissed.value = false;
+  }
+);
 
 function handleDismiss() {
   dismissed.value = true;

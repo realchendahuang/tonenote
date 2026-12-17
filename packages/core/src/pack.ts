@@ -1,6 +1,7 @@
 import { getThemeCluster } from "./clusters.ts";
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
 import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
+import { isSafeCssImportUrl } from "./token-extractor.ts";
 import type {
   GallerySystemEntry,
   SystemManifest,
@@ -94,7 +95,9 @@ export function synthesizeFontImportsIntoCss(
   fontImportUrls: readonly string[]
 ): string {
   if (!fontImportUrls || fontImportUrls.length === 0) return tokensCss;
-  const missingImports = fontImportUrls.filter((url) => url && !tokensCss.includes(url));
+  const missingImports = fontImportUrls
+    .map((url) => (typeof url === "string" ? url.trim() : ""))
+    .filter((url) => isSafeCssImportUrl(url) && !tokensCss.includes(url));
   if (missingImports.length === 0) return tokensCss;
 
   const importBlock = missingImports.map((url) => `@import url("${url}");`).join("\n");

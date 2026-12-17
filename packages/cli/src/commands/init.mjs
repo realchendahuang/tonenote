@@ -174,6 +174,25 @@ async function resolveAgentTargets(cwd, rawAgent, explicit) {
 }
 
 /**
+ * Strip CR/LF and ASCII control characters from untrusted manifest display names
+ * before interpolating into Markdown headings or YAML frontmatter.
+ *
+ * @param {unknown} raw
+ * @param {string} fallback
+ * @returns {string}
+ */
+function sanitizeDisplayName(raw, fallback) {
+  if (typeof raw !== "string") return fallback;
+  let out = "";
+  for (let i = 0; i < raw.length; i += 1) {
+    const code = raw.charCodeAt(i);
+    out += code <= 0x1f || code === 0x7f ? " " : raw[i];
+  }
+  const cleaned = out.replace(/\s+/g, " ").trim();
+  return cleaned || fallback;
+}
+
+/**
  * @param {{ slug: string; displayName: string; packRelDir: string; origin: string; cjk: boolean; pulledFiles: string[] }} params
  * @returns {string}
  */
@@ -228,7 +247,7 @@ function buildAgentGuidanceBlock({ slug, displayName, packRelDir, origin, cjk, p
   );
 
   return [
-    `## ToneNote Design System: ${displayName} (\`${slug}\`)`,
+    `## ToneNote Design System: ${sanitizeDisplayName(displayName, slug)} (\`${slug}\`)`,
     "",
     `Active ToneNote context pack located at \`${packRelDir}/\`:`,
     "",
@@ -248,12 +267,14 @@ function buildAgentGuidanceBlock({ slug, displayName, packRelDir, origin, cjk, p
  * @returns {{ relPath: string; defaultHeader: string }}
  */
 function getAgentFileSpec(agent, slug, displayName, packRelDir) {
+  const safeDisplayName = sanitizeDisplayName(displayName, slug);
+  const safePackRelDir = sanitizeDisplayName(packRelDir, packRelDir);
   if (agent === "cursor") {
     return {
       relPath: `.cursor/rules/tonenote-${slug}.mdc`,
       defaultHeader: [
         "---",
-        `description: ToneNote design system rules for ${displayName} (${slug})`,
+        `description: ${JSON.stringify(`ToneNote design system rules for ${safeDisplayName} (${slug})`)}`,
         "globs:",
         "alwaysApply: false",
         "---",
@@ -271,8 +292,8 @@ function getAgentFileSpec(agent, slug, displayName, packRelDir) {
       relPath: `.agents/skills/tonenote-${slug}/SKILL.md`,
       defaultHeader: [
         "---",
-        `name: tonenote-${slug}`,
-        `description: Apply the ToneNote ${displayName} (${slug}) design system context pack (${packRelDir}/) when building or styling UI.`,
+        `name: ${JSON.stringify(`tonenote-${slug}`)}`,
+        `description: ${JSON.stringify(`Apply the ToneNote ${safeDisplayName} (${slug}) design system context pack (${safePackRelDir}/) when building or styling UI.`)}`,
         "---",
       ].join("\n"),
     };
@@ -397,7 +418,7 @@ export async function handleInit({ args, options, fetchFn, cwd, stdout, timeoutM
     timeoutMs,
   });
 
-  const displayName = pullResult.manifest?.name?.en ?? slug;
+  const displayName = sanitizeDisplayName(pullResult.manifest?.name?.en, slug);
   const packRelDir = toPosixDisplayPath(displayDir);
   const pulledFiles = pullResult.files.map((f) => f.name);
 

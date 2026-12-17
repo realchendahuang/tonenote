@@ -89,14 +89,17 @@ import { ToneTextarea } from "../../../registry/systems/brands/tone/modules/ui/t
 import { ToneTimeline } from "../../../registry/systems/brands/tone/modules/ui/timeline.tsx";
 import { ToneToolTrace } from "../../../registry/systems/brands/tone/modules/ui/tool-trace.tsx";
 import {
-  isSafeCatalogUrl,
   toneCatalog,
   toneCoreCatalog,
   type DefaultToneCatalog,
   type InferToneComponentProps,
   type ToneCatalog,
 } from "./catalog.ts";
-import { isForbiddenObjectKey, type ToneFormValidationResult } from "./core/index.ts";
+import {
+  isForbiddenObjectKey,
+  normalizeSafeCatalogUrl,
+  type ToneFormValidationResult,
+} from "./core/index.ts";
 
 export interface ToneComponentRenderContext<TProps = Record<string, unknown>> {
   readonly props: TProps;
@@ -188,7 +191,7 @@ function sanitizeToneColorVar(raw?: string): string | undefined {
 
 function sanitizeAdapterUrl(raw?: string): string | undefined {
   if (!raw) return undefined;
-  return isSafeCatalogUrl(raw) ? raw : undefined;
+  return normalizeSafeCatalogUrl(raw);
 }
 
 function readSafeRowCell(

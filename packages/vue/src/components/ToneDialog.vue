@@ -3,12 +3,11 @@ import { triggerToneSound } from "@tonenote/core/sound";
 import { toneExit, type ToneExitHandle } from "@tonenote/core/web";
 import { nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 import {
-  ensureOverlayKeyListener,
   getFocusables,
-  getOverlayStack,
   lockBodyScroll,
-  releaseOverlayKeyListenerIfEmpty,
+  registerOverlayLayer,
   unlockBodyScroll,
+  unregisterOverlayLayer,
   type VueOverlayLayer,
 } from "../composables/useToneOverlayStack.ts";
 
@@ -53,11 +52,7 @@ function activateOverlay() {
   layerActive = true;
   const active = document.activeElement;
   previousActiveEl = active instanceof HTMLElement && active !== document.body ? active : null;
-  const stack = getOverlayStack(document);
-  const existing = stack.indexOf(layer);
-  if (existing !== -1) stack.splice(existing, 1);
-  stack.push(layer);
-  ensureOverlayKeyListener(document);
+  registerOverlayLayer(document, layer);
   lockBodyScroll(document);
   void nextTick(() => {
     const container = contentRef.value;
@@ -70,10 +65,7 @@ function activateOverlay() {
 function deactivateOverlay() {
   if (typeof document === "undefined" || !layerActive) return;
   layerActive = false;
-  const stack = getOverlayStack(document);
-  const idx = stack.indexOf(layer);
-  if (idx !== -1) stack.splice(idx, 1);
-  releaseOverlayKeyListenerIfEmpty(document);
+  unregisterOverlayLayer(document, layer);
   unlockBodyScroll(document);
   const restoreTarget = previousActiveEl;
   previousActiveEl = null;
@@ -103,13 +95,14 @@ watch(
           rendered.value = false;
           return;
         }
-        exitHandle = toneExit(el, {
+        const handle = toneExit(el, {
           cssDriven: true,
           onComplete: () => {
             exitHandle = null;
             if (!props.open) rendered.value = false;
           },
         });
+        if (!handle.sync) exitHandle = handle;
       });
     }
   }

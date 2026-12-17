@@ -1439,6 +1439,27 @@ function isValidEmailAddress(input) {
   return true;
 }
 
+function isValidSafeUrlFieldValue(raw) {
+  if (typeof raw !== "string") return false;
+  const normalized = stripAsciiControlChars(raw).trim();
+  if (!normalized || !isSafeCatalogUrl(normalized)) return false;
+  if (/^(?:\/(?![/\\])|\.\.?\/|#)/.test(normalized)) return true;
+  const lower = normalized.toLowerCase();
+  if (lower.startsWith("https://") || lower.startsWith("http://")) {
+    const afterScheme = normalized.slice(normalized.indexOf("://") + 3);
+    const authority = afterScheme.split(/[/?#]/)[0];
+    return Boolean(authority) && !/\s/.test(authority);
+  }
+  if (lower.startsWith("mailto:")) {
+    const addr = normalized.slice(7).split("?")[0].trim();
+    return Boolean(addr) && isValidEmailAddress(addr);
+  }
+  if (lower.startsWith("tel:")) {
+    return /\d/.test(normalized.slice(4));
+  }
+  return false;
+}
+
 const FORBIDDEN_VALIDATION_KEYS = new Set(["pattern", "regex", "regexp", "match"]);
 
 function extractRuleLimit(spec) {
@@ -1565,7 +1586,7 @@ function validateFieldValue(value, rule, fieldLabel = "Field") {
   }
 
   if (rule.safeUrl) {
-    if (typeof value !== "string" || !isSafeCatalogUrl(value)) {
+    if (typeof value !== "string" || !isValidSafeUrlFieldValue(value)) {
       return {
         valid: false,
         code: "SAFE_URL",
@@ -1907,6 +1928,13 @@ function validateSpecGraph(spec, options = {}) {
     return { ok: false, violations };
   }
 
+  if (isPlainObject(spec.state)) {
+    const stateViolation = findForbiddenPropViolation(spec.state, "state", 0, maxDepth);
+    if (stateViolation) {
+      pushViolation("FORBIDDEN_PROP", `[state] ${stateViolation}`);
+    }
+  }
+
   for (const [key, element] of Object.entries(spec.elements)) {
     if (FORBIDDEN_OBJECT_KEYS.has(key)) {
       pushViolation("FORBIDDEN_PROP", `Forbidden element key "${key}".`, { elementKey: key });
@@ -2010,6 +2038,15 @@ function validateSpecGraph(spec, options = {}) {
               `[${key}].watch["${watchPath}"] references undeclared action "${binding.action}".`,
               { elementKey: key, actionName: binding.action }
             );
+          }
+          if (binding.params) {
+            const forbiddenParam = findForbiddenPropViolation(binding.params, "", 0, maxDepth);
+            if (forbiddenParam) {
+              pushViolation("FORBIDDEN_PROP", `[${key}].watch["${watchPath}"] ${forbiddenParam}`, {
+                elementKey: key,
+                actionName: binding.action,
+              });
+            }
           }
         }
       }

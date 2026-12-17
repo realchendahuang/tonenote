@@ -267,12 +267,12 @@ function compileEmailNode(
   if (node.type === "Stack") {
     if (p.direction === "horizontal" && node.children.length > 1) {
       if (node.children.every((c) => c.type === "KpiCard")) {
-        const pct = Math.floor(100 / Math.min(4, node.children.length));
-        const cells = node.children
-          .slice(0, 4)
+        const visibleKpis = node.children.slice(0, 4);
+        const pct = Math.floor(100 / visibleKpis.length);
+        const cells = visibleKpis
           .map(
             (kpi, idx) =>
-              `<td valign="top" width="${pct}%" style="padding:${idx === 0 ? "0 6px 0 0" : idx === node.children.length - 1 ? "0 0 0 6px" : "0 6px"};">${renderKpiCellHtml(kpi, palette)}</td>`
+              `<td valign="top" width="${pct}%" style="padding:${idx === 0 ? "0 6px 0 0" : idx === visibleKpis.length - 1 ? "0 0 0 6px" : "0 6px"};">${renderKpiCellHtml(kpi, palette)}</td>`
           )
           .join("");
         return wrapRow(

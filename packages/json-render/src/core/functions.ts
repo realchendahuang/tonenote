@@ -9,11 +9,21 @@
 
 import {
   FORBIDDEN_OBJECT_KEYS,
+  MAX_ARRAY_INDEX,
   type ToneFunctionContext,
   type ToneFunctionDefinition,
   type ToneFunctionImplementation,
   type ToneFunctionMap,
 } from "./types.ts";
+
+const STRICT_ARRAY_INDEX_RE = /^(?:0|[1-9]\d*)$/;
+
+function parseStrictFieldArrayIndex(segment: string): number {
+  if (!STRICT_ARRAY_INDEX_RE.test(segment)) return -1;
+  const idx = Number(segment);
+  if (!Number.isSafeInteger(idx) || idx < 0 || idx > MAX_ARRAY_INDEX) return -1;
+  return idx;
+}
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -52,8 +62,8 @@ export function readSafeField(target: unknown, fieldPath: string): unknown {
       return undefined;
     }
     if (Array.isArray(current)) {
-      const idx = Number(segment);
-      if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) {
+      const idx = parseStrictFieldArrayIndex(segment);
+      if (idx < 0 || idx >= current.length) {
         return undefined;
       }
       current = current[idx];

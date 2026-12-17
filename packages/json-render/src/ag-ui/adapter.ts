@@ -17,13 +17,16 @@
 
 import {
   FORBIDDEN_OBJECT_KEYS,
+  MAX_ARRAY_INDEX,
   createToneStreamParser,
   deepEqual,
   escapePointerSegment,
   getByPointer,
   isPlainObject,
   parseJsonPointer,
+  parseStrictArrayIndex,
   removeByPointer,
+  replaceAtSegments,
   sanitizePlainValue,
   setByPointer,
   type ToneRendererRuntime,
@@ -378,10 +381,15 @@ function addValueAtPointer(
   if (Array.isArray(parent)) {
     const nextArr = [...parent];
     if (lastSeg === "-") {
+      if (nextArr.length > MAX_ARRAY_INDEX) {
+        throw new Error(
+          `Array length exceeds MAX_ARRAY_INDEX (${MAX_ARRAY_INDEX}) for RFC 6902 add.`
+        );
+      }
       nextArr.push(value);
     } else {
-      const idx = Number(lastSeg);
-      if (!Number.isInteger(idx) || idx < 0 || idx > nextArr.length) {
+      const idx = parseStrictArrayIndex(lastSeg);
+      if (idx < 0 || idx > nextArr.length || nextArr.length > MAX_ARRAY_INDEX) {
         throw new Error(`Array index "${lastSeg}" out of bounds for RFC 6902 add.`);
       }
       nextArr.splice(idx, 0, value);
@@ -469,7 +477,18 @@ export function applyAgUiStateDelta(
           });
         }
         const safeValue = sanitizePlainValue(op.value);
-        state = setByPointer(state, op.path, safeValue);
+        const replaceSegments = parseJsonPointer(op.path);
+        if (replaceSegments.length === 0) {
+          if (!isPlainObject(safeValue)) {
+            throw new Error("Root state replacement must be a plain object.");
+          }
+          state = { ...safeValue };
+        } else {
+          state = replaceAtSegments(state, replaceSegments, 0, safeValue) as Record<
+            string,
+            unknown
+          >;
+        }
         changedPaths.push(op.path);
       } else if (op.op === "remove") {
         state = removeByPointer(state, op.path);

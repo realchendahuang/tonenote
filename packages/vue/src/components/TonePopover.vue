@@ -155,13 +155,14 @@ watch(open, (next) => {
         rendered.value = false;
         return;
       }
-      exitHandle = toneExit(el, {
+      const handle = toneExit(el, {
         cssDriven: true,
         onComplete: () => {
           exitHandle = null;
           if (!open.value) rendered.value = false;
         },
       });
+      if (!handle.sync) exitHandle = handle;
     });
   }
 });
