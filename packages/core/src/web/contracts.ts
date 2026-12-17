@@ -3,11 +3,11 @@
  */
 export const TONE_DEFAULT_ACCENT = {
   id: "obsidian",
-  source: "Radix Sand 12 · Pure Ink Monochrome (AAA >= 16:1)",
-  light: "#1a1a17",
-  lightInk: "#1a1a17",
-  dark: "#eeeeec",
-  darkInk: "#eeeeec",
+  source: "Pure Architectural Ink Monochrome (AAA >= 18:1)",
+  light: "#09090b",
+  lightInk: "#09090b",
+  dark: "#fafafa",
+  darkInk: "#fafafa",
 } as const;
 
 export type ToneFrameworkSupportLevel = "native-css" | "adapter" | "blueprint" | "planned";

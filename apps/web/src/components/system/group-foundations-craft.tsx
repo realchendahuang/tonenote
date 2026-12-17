@@ -1025,12 +1025,12 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
 /* 13. Elevation & Shadows ("elevation")                                      */
 /* -------------------------------------------------------------------------- */
 
-const ELEVATION_BASE_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "sand" });
+const ELEVATION_BASE_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "neutral" });
 
 const FORCED_LIGHT_ELEVATION_VARS: React.CSSProperties = {
   colorScheme: "light",
   ...ELEVATION_BASE_THEME.lightVars,
-  ["--tone-border-subtle" as string]: "rgba(26, 26, 23, 0.055)",
+  ["--tone-border-subtle" as string]: "rgba(9, 9, 11, 0.055)",
   ["--tone-specular-top" as string]: TONE_ELEVATION_SCHEMA.light.specularTop,
   ["--tone-shadow-border" as string]: TONE_ELEVATION_SCHEMA.light.shadowBorder,
   ["--tone-shadow-xs" as string]: TONE_ELEVATION_SCHEMA.light.shadowXs,
@@ -1043,7 +1043,7 @@ const FORCED_LIGHT_ELEVATION_VARS: React.CSSProperties = {
 const FORCED_DARK_ELEVATION_VARS: React.CSSProperties = {
   colorScheme: "dark",
   ...ELEVATION_BASE_THEME.darkVars,
-  ["--tone-border-subtle" as string]: "rgba(240, 240, 236, 0.06)",
+  ["--tone-border-subtle" as string]: "rgba(255, 255, 255, 0.06)",
   ["--tone-specular-top" as string]: TONE_ELEVATION_SCHEMA.dark.specularTop,
   ["--tone-shadow-border" as string]: TONE_ELEVATION_SCHEMA.dark.shadowBorder,
   ["--tone-shadow-xs" as string]: TONE_ELEVATION_SCHEMA.dark.shadowXs,
@@ -1111,32 +1111,32 @@ function ElevationTopic({ locale }: { locale: Locale }) {
   const tokens: SystemTokenItem[] = [
     {
       token: "--tone-shadow-xs",
-      value: "1px ring + 1px drop",
-      note: isZh ? "按钮、分段控件微弱落影" : "Buttons & compact controls",
+      value: "0 1px 2px neutral",
+      note: isZh ? "按钮、分段控件微弱接触影" : "Buttons & compact contact micro-shadow",
     },
     {
       token: "--tone-shadow-sm",
-      value: "1px ring + 8px ambient",
-      note: isZh ? "常规内容卡片与面板" : "Content cards & panels",
+      value: "1px contact + 10px -3px",
+      note: isZh ? "悬停卡片与轻浮面板" : "Hover cards & light lifted panels",
     },
     {
       token: "--tone-shadow-soft",
-      value: "top rim + 32px spatial",
-      note: isZh ? "主视觉卡片与重点容器" : "Spatial stage & hero vessels",
+      value: "2px key + 28px -14px",
+      note: isZh ? "主视觉舞台与大面积容器" : "Spatial stage & hero vessels",
     },
     {
       token: "--tone-shadow-md",
-      value: "1px ring + 24px float",
+      value: "2px key + 24px -8px",
       note: isZh ? "悬浮工具栏与底栏 Dock" : "Floating bars & bottom docks",
     },
     {
       token: "--tone-shadow-popover",
-      value: "1px ring + 28px/38px",
+      value: "2px key + 28px/32px -8px",
       note: isZh ? "下拉菜单、Popover、⌘K" : "Menus, popovers & ⌘K",
     },
     {
       token: "--tone-specular-top",
-      value: "inset 0 1px 0 white/7.5%",
+      value: "inset 0 1px 0 white/6%",
       note: isZh ? "暗色模式顶部 1px 高光" : "Dark-mode 1px top specular catch",
     },
   ];
@@ -1187,7 +1187,7 @@ function ElevationTopic({ locale }: { locale: Locale }) {
                     backgroundColor:
                       idx >= 3 ? "var(--tone-bg-elevated)" : "var(--tone-bg-surface)",
                   }}
-                  className="tone-focus group flex min-h-[152px] min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] p-3.5 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
+                  className="tone-focus group flex min-h-[152px] min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3.5 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <span className="text-[13.5px] font-semibold text-[var(--tone-ink)]">
@@ -1272,14 +1272,16 @@ function ElevationTopic({ locale }: { locale: Locale }) {
                 boxShadow: "var(--tone-shadow-md)",
                 backgroundColor: "var(--tone-bg-surface)",
               }}
-              className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] px-4 py-3.5"
+              className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] px-4 py-3.5"
             >
               <div>
                 <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "暖灰描边投影" : "Warm Perimeter Ring"}
+                  {isZh ? "纯中性细边投影" : "Crisp Neutral Elevation"}
                 </div>
                 <div className="text-[13px] text-[var(--tone-ink-muted)]">
-                  {isZh ? "柔和轮廓替代厚重边框" : "Soft outline replaces heavy borders"}
+                  {isZh
+                    ? "1px 细边配向下短投影，拒绝发灰雾晕"
+                    : "1px hairline paired with clean directional drop"}
                 </div>
               </div>
               <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[12.5px] text-[var(--tone-ink-secondary)]">

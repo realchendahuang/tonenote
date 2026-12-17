@@ -33,10 +33,12 @@ function ShowcaseCard({
   project,
   mode,
   locale,
+  eager = false,
 }: {
   project: ShowcaseProject;
   mode: "light" | "dark";
   locale: ShowcaseLocale;
+  eager?: boolean;
 }) {
   const hasDarkVariant = Boolean(project.preview.dark);
   const src =
@@ -56,7 +58,7 @@ function ShowcaseCard({
           alt={readText(locale, project.preview.alt)}
           width={1600}
           height={1000}
-          loading="eager"
+          loading={eager ? "eager" : "lazy"}
           decoding="async"
           className={`h-full w-full object-cover object-top transition-transform duration-[var(--tone-dur-surface)] ease-[var(--tone-ease-out)] group-hover:scale-[1.015] ${
             !hasDarkVariant ? "dark:brightness-[0.9]" : ""
@@ -197,8 +199,14 @@ export function ShowcasePage() {
           })}
           className="grid gap-5 md:grid-cols-2"
         >
-          {SHOWCASE_PROJECTS.map((project) => (
-            <ShowcaseCard key={project.slug} project={project} mode={mode} locale={locale} />
+          {SHOWCASE_PROJECTS.map((project, index) => (
+            <ShowcaseCard
+              key={project.slug}
+              project={project}
+              mode={mode}
+              locale={locale}
+              eager={index < 4}
+            />
           ))}
           <ComingSoonCard locale={locale} />
         </section>

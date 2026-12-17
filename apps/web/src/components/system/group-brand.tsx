@@ -126,19 +126,19 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-bg",
-      value: "#fafaf9 / #111110",
-      note: isZh ? "暖中性页面底色" : "Warm-neutral page ground",
+      value: "#ffffff / #0a0a0b",
+      note: isZh ? "纯净中性页面底色" : "Pure-neutral page ground",
       swatch: "var(--tone-bg)",
     },
     {
       token: "--tone-ink",
-      value: "#1a1a17 / #f0f0ec",
+      value: "#09090b / #fafafa",
       note: isZh ? "主文字墨色" : "Primary ink",
       swatch: "var(--tone-ink)",
     },
     {
       token: "--tone-accent",
-      value: "#1a1a17 / #eeeeec",
+      value: "#09090b / #fafafa",
       note: isZh ? "纯墨默认强调色（可切换 6 组预设）" : "Pure ink default accent (6 presets)",
       swatch: "var(--tone-accent)",
     },
@@ -409,8 +409,8 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
 
 type IdentityBackdrop = "light" | "dark" | "stage" | "accent";
 
-const IDENTITY_SAND_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "sand" });
-const IDENTITY_TERRACOTTA_THEME = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
+const IDENTITY_NEUTRAL_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "neutral" });
+const IDENTITY_TERRACOTTA_THEME = deriveToneOklchTheme({ accent: "terracotta", canvas: "neutral" });
 
 const BRAND_KIT_ASSETS = [
   {
@@ -419,11 +419,11 @@ const BRAND_KIT_ASSETS = [
     labelZh: "浅色标志",
     labelEn: "Light mark",
     format: "SVG",
-    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg"]!,
-    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(26, 26, 23, 0.08)",
-    guide: "rgba(26, 26, 23, 0.36)",
+    bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg"]!,
+    fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
+    ring: "rgba(9, 9, 11, 0.08)",
+    guide: "rgba(9, 9, 11, 0.36)",
   },
   {
     id: "logo-dark",
@@ -431,11 +431,11 @@ const BRAND_KIT_ASSETS = [
     labelZh: "深色标志",
     labelEn: "Dark mark",
     format: "SVG",
-    bg: IDENTITY_SAND_THEME.darkVars["--tone-bg"]!,
-    fg: IDENTITY_SAND_THEME.darkVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.darkVars["--tone-ink-muted"]!,
-    ring: "rgba(240, 240, 236, 0.1)",
-    guide: "rgba(240, 240, 236, 0.45)",
+    bg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg"]!,
+    fg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-muted"]!,
+    ring: "rgba(255, 255, 255, 0.1)",
+    guide: "rgba(255, 255, 255, 0.45)",
   },
   {
     id: "logo-mono",
@@ -443,11 +443,11 @@ const BRAND_KIT_ASSETS = [
     labelZh: "单色标志",
     labelEn: "Monochrome",
     format: "SVG",
-    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg-stage"]!,
-    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(26, 26, 23, 0.08)",
-    guide: "rgba(26, 26, 23, 0.36)",
+    bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg-stage"]!,
+    fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
+    ring: "rgba(9, 9, 11, 0.08)",
+    guide: "rgba(9, 9, 11, 0.36)",
   },
   {
     id: "icon-512",
@@ -455,11 +455,11 @@ const BRAND_KIT_ASSETS = [
     labelZh: "应用图标",
     labelEn: "App Icon",
     format: "PNG · 512px",
-    bg: IDENTITY_SAND_THEME.darkVars["--tone-bg-surface"]!,
-    fg: IDENTITY_SAND_THEME.darkVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.darkVars["--tone-ink-muted"]!,
-    ring: "rgba(240, 240, 236, 0.1)",
-    guide: "rgba(240, 240, 236, 0.45)",
+    bg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg-surface"]!,
+    fg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-muted"]!,
+    ring: "rgba(255, 255, 255, 0.1)",
+    guide: "rgba(255, 255, 255, 0.45)",
   },
 ] as const;
 
@@ -478,36 +478,36 @@ const BACKDROP_STYLES: Record<
   }
 > = {
   light: {
-    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg"]!,
-    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(26, 26, 23, 0.08)",
-    guide: "rgba(26, 26, 23, 0.4)",
-    guideFill: "rgba(26, 26, 23, 0.08)",
-    badgeBg: IDENTITY_SAND_THEME.lightVars["--tone-primary"]!,
-    badgeFg: IDENTITY_SAND_THEME.lightVars["--tone-ink-on-primary"]!,
+    bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg"]!,
+    fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
+    ring: "rgba(9, 9, 11, 0.08)",
+    guide: "rgba(9, 9, 11, 0.4)",
+    guideFill: "rgba(9, 9, 11, 0.08)",
+    badgeBg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-primary"]!,
+    badgeFg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-on-primary"]!,
     markSrc: "/logo.svg",
   },
   stage: {
-    bg: IDENTITY_SAND_THEME.lightVars["--tone-bg-stage"]!,
-    fg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.lightVars["--tone-ink-muted"]!,
-    ring: "rgba(26, 26, 23, 0.08)",
-    guide: "rgba(26, 26, 23, 0.4)",
-    guideFill: "rgba(26, 26, 23, 0.08)",
-    badgeBg: IDENTITY_SAND_THEME.lightVars["--tone-primary"]!,
-    badgeFg: IDENTITY_SAND_THEME.lightVars["--tone-ink-on-primary"]!,
+    bg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-bg-stage"]!,
+    fg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-muted"]!,
+    ring: "rgba(9, 9, 11, 0.08)",
+    guide: "rgba(9, 9, 11, 0.4)",
+    guideFill: "rgba(9, 9, 11, 0.08)",
+    badgeBg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-primary"]!,
+    badgeFg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink-on-primary"]!,
     markSrc: "/logo.svg",
   },
   dark: {
-    bg: IDENTITY_SAND_THEME.darkVars["--tone-bg"]!,
-    fg: IDENTITY_SAND_THEME.darkVars["--tone-ink"]!,
-    muted: IDENTITY_SAND_THEME.darkVars["--tone-ink-muted"]!,
-    ring: "rgba(240, 240, 236, 0.1)",
-    guide: "rgba(240, 240, 236, 0.48)",
-    guideFill: "rgba(240, 240, 236, 0.12)",
-    badgeBg: IDENTITY_SAND_THEME.darkVars["--tone-primary"]!,
-    badgeFg: IDENTITY_SAND_THEME.darkVars["--tone-ink-on-primary"]!,
+    bg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-bg"]!,
+    fg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink"]!,
+    muted: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-muted"]!,
+    ring: "rgba(255, 255, 255, 0.1)",
+    guide: "rgba(255, 255, 255, 0.48)",
+    guideFill: "rgba(255, 255, 255, 0.12)",
+    badgeBg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-primary"]!,
+    badgeFg: IDENTITY_NEUTRAL_THEME.darkVars["--tone-ink-on-primary"]!,
     markSrc: "/logo-dark.svg",
   },
   accent: {
@@ -518,7 +518,7 @@ const BACKDROP_STYLES: Record<
     guide: "rgba(255, 255, 255, 0.72)",
     guideFill: "rgba(255, 255, 255, 0.2)",
     badgeBg: "#ffffff",
-    badgeFg: IDENTITY_SAND_THEME.lightVars["--tone-ink"]!,
+    badgeFg: IDENTITY_NEUTRAL_THEME.lightVars["--tone-ink"]!,
     markSrc: "/logo-mono.svg",
   },
 };
@@ -811,7 +811,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-shadow-border",
-      value: "0 0 0 1px rgba(26,26,23,.075)",
+      value: "0 0 0 1px rgba(9,9,11,.065)",
       note: isZh ? "浅色底上给截图加描边，防止与画布融在一起" : "Light screenshot edge outline",
     },
     {
@@ -882,7 +882,7 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
             data-tone-mode={darkBackdrop ? "dark" : "light"}
             className={[
               "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-control)] lg:col-span-7",
-              darkBackdrop ? "bg-[#111110]" : "bg-[#fafaf9]",
+              darkBackdrop ? "bg-[#0a0a0b]" : "bg-[#fafafa]",
               gridMode === "precision" ? "tone-precision-grid" : "",
               reticle ? "tone-crosshair-corners" : "",
             ].join(" ")}
@@ -896,55 +896,55 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
               style={{
                 boxShadow: shadowBorder
                   ? darkBackdrop
-                    ? "0 0 0 1px rgba(240, 240, 236, 0.14), 0 10px 28px -8px rgba(0,0,0,0.55)"
-                    : "0 0 0 1px rgba(26, 26, 23, 0.09), 0 4px 16px -6px rgba(26, 26, 23, 0.08)"
+                    ? "0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 28px -8px rgba(0,0,0,0.55)"
+                    : "0 0 0 1px rgba(9, 9, 11, 0.08), 0 4px 12px -4px rgba(9, 9, 11, 0.07)"
                   : "none",
                 filter: darkBackdrop ? "brightness(0.94)" : "none",
               }}
-              className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#1a1a17] transition-[box-shadow,filter] duration-[var(--tone-dur-surface)]"
+              className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#09090b] transition-[box-shadow,filter] duration-[var(--tone-dur-surface)]"
             >
               {/* Mock Window Header */}
-              <div className="flex items-center justify-between border-b border-[#e3e3e0] bg-[#f9f9f8] px-3.5 py-2">
+              <div className="flex items-center justify-between border-b border-[#e8e8eb] bg-[#fafafa] px-3.5 py-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-[#d8d8d3]" />
-                  <span className="size-2 rounded-full bg-[#d8d8d3]" />
-                  <span className="size-2 rounded-full bg-[#d8d8d3]" />
+                  <span className="size-2 rounded-full bg-[#d4d4d8]" />
+                  <span className="size-2 rounded-full bg-[#d4d4d8]" />
+                  <span className="size-2 rounded-full bg-[#d4d4d8]" />
                 </div>
-                <span className="text-[12.5px] text-[#52514c]">tonenote.app/workspace</span>
+                <span className="text-[12.5px] text-[#505056]">tonenote.app/workspace</span>
                 <span className="size-2 rounded-full bg-[#bc5215]" />
               </div>
 
               {/* Mock White-Canvas App Screenshot Interior */}
               <div className="grid grid-cols-12 gap-3 p-3.5">
-                <div className="col-span-4 space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#f9f9f8] p-2">
-                  <div className="h-2 w-12 rounded-full bg-[#1a1a17]/80" />
-                  <div className="h-1.5 w-full rounded-full bg-[#e3e3e0]" />
+                <div className="col-span-4 space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
+                  <div className="h-2 w-12 rounded-full bg-[#09090b]/80" />
+                  <div className="h-1.5 w-full rounded-full bg-[#e4e4e7]" />
                   <div className="h-1.5 w-3/4 rounded-full bg-[#bc5215]/30" />
-                  <div className="h-1.5 w-4/5 rounded-full bg-[#e3e3e0]" />
+                  <div className="h-1.5 w-4/5 rounded-full bg-[#e4e4e7]" />
                 </div>
                 <div className="col-span-8 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <div className="h-2.5 w-24 rounded-full bg-[#1a1a17]" />
-                    <div className="h-4 w-12 rounded-[4px] bg-[#1a1a17]" />
+                    <div className="h-2.5 w-24 rounded-full bg-[#09090b]" />
+                    <div className="h-4 w-12 rounded-[4px] bg-[#09090b]" />
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-[6px] bg-[#f9f9f8] p-2">
-                      <div className="text-[12.5px] text-[#52514c]">{isZh ? "文档" : "Docs"}</div>
-                      <div className="tone-tabular text-[15px] font-semibold text-[#1a1a17]">
+                    <div className="rounded-[6px] bg-[#fafafa] p-2">
+                      <div className="text-[12.5px] text-[#505056]">{isZh ? "文档" : "Docs"}</div>
+                      <div className="tone-tabular text-[15px] font-semibold text-[#09090b]">
                         12
                       </div>
                     </div>
-                    <div className="rounded-[6px] bg-[#f9f9f8] p-2">
-                      <div className="text-[12.5px] text-[#52514c]">{isZh ? "已完成" : "Done"}</div>
+                    <div className="rounded-[6px] bg-[#fafafa] p-2">
+                      <div className="text-[12.5px] text-[#505056]">{isZh ? "已完成" : "Done"}</div>
                       <div className="tone-tabular text-[15px] font-semibold text-[#1a7e64]">
                         86%
                       </div>
                     </div>
-                    <div className="rounded-[6px] bg-[#f9f9f8] p-2">
-                      <div className="text-[12.5px] text-[#52514c]">
+                    <div className="rounded-[6px] bg-[#fafafa] p-2">
+                      <div className="text-[12.5px] text-[#505056]">
                         {isZh ? "本周" : "This week"}
                       </div>
-                      <div className="tone-tabular text-[15px] font-semibold text-[#1a1a17]">
+                      <div className="tone-tabular text-[15px] font-semibold text-[#09090b]">
                         +3
                       </div>
                     </div>
@@ -1348,27 +1348,27 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       ),
     },
 
-    // 10. Warm Obsidian Dark Elevation + 1px Specular Top Rim
+    // 10. Pure Obsidian Dark Elevation + 1px Specular Top Rim
     {
       index: 10,
       category: "visual",
-      titleZh: "暖黑与 1px 顶高光",
-      titleEn: "Warm obsidian & rim",
-      specBadge: "#111110 → #191918",
+      titleZh: "纯黑与 1px 顶高光",
+      titleEn: "Obsidian & 1px rim",
+      specBadge: "#0a0a0b → #171719",
       locale,
       specimen: (
         /* tone-compliance-ignore:start */
-        <div className="rounded-[var(--tone-radius-md)] bg-[#111110] p-2.5">
+        <div className="rounded-[var(--tone-radius-md)] bg-[#0a0a0b] p-2.5">
           <div
             style={{
-              boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.085)",
+              boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.06)",
             }}
-            className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] border border-[#252522] bg-[#191918] px-3.5 py-2.5"
+            className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-sm)] border border-[#262629] bg-[#171719] px-3.5 py-2.5"
           >
-            <span className="truncate text-[13.5px] font-medium text-[#f0f0ec]">
-              {isZh ? "暖黑浮层表面" : "Warm obsidian surface"}
+            <span className="truncate text-[13.5px] font-medium text-[#fafafa]">
+              {isZh ? "纯黑浮层表面" : "Pure obsidian surface"}
             </span>
-            <span className="tone-tabular shrink-0 text-[12px] text-[#b3b1a9]">1px rim</span>
+            <span className="tone-tabular shrink-0 text-[12px] text-[#b4b4ba]">1px rim</span>
           </div>
         </div>
         /* tone-compliance-ignore:end */

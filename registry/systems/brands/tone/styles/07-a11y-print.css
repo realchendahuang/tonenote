@@ -749,7 +749,7 @@
     --tone-border-control: var(--tone-neutral-800);
     --tone-border-strong: var(--tone-neutral-700);
     --tone-border-hover: var(--tone-neutral-950);
-    --tone-ring: rgba(26, 26, 23, 0.55);
+    --tone-ring: rgba(9, 9, 11, 0.55);
     --tone-shadow-focus: 0 0 0 3px var(--tone-accent);
   }
 
@@ -772,7 +772,7 @@
     --tone-border-control: var(--tone-neutral-0);
     --tone-border-strong: rgba(255, 255, 255, 0.56);
     --tone-border-hover: var(--tone-neutral-0);
-    --tone-ring: rgba(240, 240, 236, 0.72);
+    --tone-ring: rgba(255, 255, 255, 0.72);
     --tone-shadow-focus: 0 0 0 3px var(--tone-accent-ink);
   }
 

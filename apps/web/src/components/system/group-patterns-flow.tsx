@@ -1,9 +1,8 @@
-import { FileIcon } from "@react-symbols/icons/utils";
 import { ToneReasoningPanel, ToneToolCallCard } from "@registry/systems/brands/tone/modules/ai";
 import { ToneAvatar } from "@registry/systems/brands/tone/modules/avatar";
 import { ToneEmptyState } from "@registry/systems/brands/tone/modules/empty-state";
 import { ToneGlass, ToneSlideToConfirm } from "@registry/systems/brands/tone/modules/glass";
-import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
+import { TONE_ICON_STROKE, ToneFileIcon } from "@registry/systems/brands/tone/modules/icons";
 import { ToneSettingsSection } from "@registry/systems/brands/tone/modules/shells";
 import { ToneAlert } from "@registry/systems/brands/tone/modules/ui/alert";
 import { ToneApprovalCard } from "@registry/systems/brands/tone/modules/ui/approval-card";
@@ -883,9 +882,8 @@ function OnboardingTopic({ locale }: { locale: Locale }) {
                       className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <FileIcon
+                        <ToneFileIcon
                           fileName={doc.name}
-                          autoAssign
                           aria-hidden="true"
                           className="h-3.5 w-3.5 shrink-0"
                         />
@@ -1284,9 +1282,8 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                     />
                   ) : (
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
-                      <FileIcon
+                      <ToneFileIcon
                         fileName="tone-brand-kit-v1.zip"
-                        autoAssign
                         aria-hidden="true"
                         className="h-4 w-4 shrink-0"
                       />

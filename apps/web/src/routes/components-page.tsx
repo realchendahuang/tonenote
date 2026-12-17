@@ -37,10 +37,10 @@ import {
   type ComponentCategoryId,
 } from "@/components/docs/catalog-index";
 import type { ComponentDocEntry } from "@/components/docs/catalog/types";
-import { SpecimenBentoWall } from "@/components/docs/specimen-bento-wall";
 import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
+import { PlainLink } from "@/components/site/plain-link";
 import { isChineseLocale } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
@@ -78,6 +78,48 @@ const resolvedCatalogChunks = new Map<CatalogChunkId, readonly ComponentDocEntry
 const resolvedCatalogBySlug = new Map<string, ComponentDocEntry>();
 let flagshipDemosPromise: Promise<FlagshipDemosModule> | null = null;
 let resolvedFlagshipDemos: FlagshipDemosModule | null = null;
+
+type SpecimenBentoWallComponent = React.ComponentType<{
+  locale: Locale;
+  onPreloadSlug?: (slug: string) => void;
+}>;
+let specimenBentoWallPromise: Promise<SpecimenBentoWallComponent> | null = null;
+let resolvedSpecimenBentoWall: SpecimenBentoWallComponent | null = null;
+
+function loadSpecimenBentoWall(): Promise<SpecimenBentoWallComponent> {
+  if (resolvedSpecimenBentoWall) return Promise.resolve(resolvedSpecimenBentoWall);
+  if (!specimenBentoWallPromise) {
+    specimenBentoWallPromise = import("@/components/docs/specimen-bento-wall")
+      .then((m) => {
+        resolvedSpecimenBentoWall = m.SpecimenBentoWall;
+        return m.SpecimenBentoWall;
+      })
+      .catch((err) => {
+        specimenBentoWallPromise = null;
+        throw err;
+      });
+  }
+  return specimenBentoWallPromise;
+}
+
+const LazySpecimenBentoWall = React.lazy(() =>
+  loadSpecimenBentoWall().then((comp) => ({ default: comp }))
+);
+
+function SyncFirstSpecimenBentoWall(props: {
+  locale: Locale;
+  onPreloadSlug?: (slug: string) => void;
+}) {
+  if (resolvedSpecimenBentoWall) {
+    const SyncWall = resolvedSpecimenBentoWall;
+    return <SyncWall {...props} />;
+  }
+  return (
+    <React.Suspense fallback={<div aria-hidden="true" className="min-h-[420px] w-full" />}>
+      <LazySpecimenBentoWall {...props} />
+    </React.Suspense>
+  );
+}
 
 function importCatalogChunkRaw(chunk: CatalogChunkId): Promise<readonly ComponentDocEntry[]> {
   switch (chunk) {
@@ -162,7 +204,10 @@ function preloadComponentSlug(slug: string): void {
 }
 
 export async function preloadComponentsPrerenderData(slug?: string): Promise<void> {
-  if (!slug) return;
+  if (!slug) {
+    await loadSpecimenBentoWall();
+    return;
+  }
   const entry = findComponentIndexEntry(slug);
   if (!entry) return;
   const tasks: Promise<unknown>[] = [loadCatalogChunk(entry.chunk)];
@@ -711,15 +756,15 @@ function ComponentIndexGallery() {
                 ]}
               />
 
-              <Link to={getLocalizedAiRoute(locale)} className={META_PILL_CLS}>
+              <PlainLink to={getLocalizedAiRoute(locale)} className={META_PILL_CLS}>
                 <span>{isZh ? "给 AI 用" : "For AI"}</span>
-              </Link>
+              </PlainLink>
             </div>
           </header>
 
           {/* First-Screen Poster-Grade Interactive Specimen Wall */}
           {viewMode === "preview" && !hasActiveFilters ? (
-            <SpecimenBentoWall locale={locale} onPreloadSlug={preloadComponentSlug} />
+            <SyncFirstSpecimenBentoWall locale={locale} onPreloadSlug={preloadComponentSlug} />
           ) : null}
 
           {/* Single-Row Clean Category Switcher — Unified Zero-Track Airy Liquid Droplet Glass */}
@@ -896,18 +941,18 @@ function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }
             /components/{slug}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
+            <PlainLink
               to={getLocalizedComponentsRoute(locale)}
               className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
             >
               {isZh ? "浏览全部组件" : "All Components"}
-            </Link>
-            <Link
+            </PlainLink>
+            <PlainLink
               to={getLocalizedSystemRoute(locale)}
               className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
             >
               {isZh ? "设计系统" : "Design System"}
-            </Link>
+            </PlainLink>
           </div>
         </div>
       </div>
@@ -1126,7 +1171,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
         aria-label={isZh ? "搜索组件" : "Search components"}
       />
 
-      <Link
+      <PlainLink
         to={indexRoute}
         onClick={onSelectItem}
         className="tone-focus flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
@@ -1135,7 +1180,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           <span>{isZh ? "全部组件" : "All Components"}</span>
         </span>
-      </Link>
+      </PlainLink>
 
       <nav aria-label={isZh ? "组件目录" : "Component catalog"} className="space-y-2">
         {mobileGroups.map(({ category, items }) => {
@@ -1164,6 +1209,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                         <Link
                           to={detailRoute}
                           params={{ name: item.slug }}
+                          activeOptions={{ exact: true }}
                           onClick={onSelectItem}
                           onPointerEnter={() => preloadComponentSlug(item.slug)}
                           onFocus={() => preloadComponentSlug(item.slug)}
@@ -1220,13 +1266,13 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               />
             </button>
 
-            <Link
+            <PlainLink
               to={indexRoute}
               aria-label={isZh ? "全部组件" : "All components"}
               className="tone-focus tone-pressable inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Grid2x2 className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-            </Link>
+            </PlainLink>
 
             <ToneSheet
               open={mobileSheetOpen}
@@ -1248,7 +1294,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
               <div className="tone-no-print flex shrink-0 items-center gap-1">
                 {prevEntry && (
-                  <Link
+                  <PlainLink
                     to={detailRoute}
                     params={{ name: prevEntry.slug }}
                     onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
@@ -1257,10 +1303,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ArrowLeft className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                  </Link>
+                  </PlainLink>
                 )}
                 {nextEntry && (
-                  <Link
+                  <PlainLink
                     to={detailRoute}
                     params={{ name: nextEntry.slug }}
                     onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
@@ -1269,7 +1315,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ArrowRight className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                  </Link>
+                  </PlainLink>
                 )}
               </div>
             </div>
@@ -1380,7 +1426,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           {relatedComponents.length > 0 ? (
             <div className="tone-no-print flex flex-wrap items-center gap-2">
               {relatedComponents.map((target) => (
-                <Link
+                <PlainLink
                   key={target.slug}
                   to={detailRoute}
                   params={{ name: target.slug }}
@@ -1390,7 +1436,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 >
                   <span>{isZh ? target.nameZh : target.name}</span>
                   <ArrowRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-                </Link>
+                </PlainLink>
               ))}
             </div>
           ) : null}
@@ -1479,7 +1525,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
             className="tone-no-print mt-7 grid grid-cols-2 gap-3 text-[length:var(--tone-text-caption)]"
           >
             {prevEntry ? (
-              <Link
+              <PlainLink
                 to={detailRoute}
                 params={{ name: prevEntry.slug }}
                 onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
@@ -1493,9 +1539,9 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 <span className="text-[15px] font-medium text-[var(--tone-ink)]">
                   {isZh ? prevEntry.nameZh : prevEntry.name}
                 </span>
-              </Link>
+              </PlainLink>
             ) : (
-              <Link
+              <PlainLink
                 to={indexRoute}
                 className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
@@ -1506,11 +1552,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 <span className="text-[15px] font-medium text-[var(--tone-ink)]">
                   {isZh ? "全部组件" : "All components"}
                 </span>
-              </Link>
+              </PlainLink>
             )}
 
             {nextEntry ? (
-              <Link
+              <PlainLink
                 to={detailRoute}
                 params={{ name: nextEntry.slug }}
                 onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
@@ -1524,7 +1570,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 <span className="text-[15px] font-medium text-[var(--tone-ink)]">
                   {isZh ? nextEntry.nameZh : nextEntry.name}
                 </span>
-              </Link>
+              </PlainLink>
             ) : (
               <span />
             )}

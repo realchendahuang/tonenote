@@ -3,7 +3,6 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  Link,
   Outlet,
   redirect,
   type AnyRoute,
@@ -14,6 +13,7 @@ import type { Locale } from "@tonenote/core";
 import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { column } from "@/components/site/frame";
+import { PlainLink } from "@/components/site/plain-link";
 import { getGalleryCopy, isChineseLocale } from "@/lib/i18n";
 import {
   getLocalizedComponentsRoute,
@@ -189,24 +189,24 @@ function NotFoundPage() {
         {copy.notFound.title}
       </h1>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
-        <Link
+        <PlainLink
           to={getLocalizedHomeRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
         >
           {copy.notFound.cta}
-        </Link>
-        <Link
+        </PlainLink>
+        <PlainLink
           to={getLocalizedComponentsRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
           {copy.notFound.ctaThemes}
-        </Link>
-        <Link
+        </PlainLink>
+        <PlainLink
           to={getLocalizedSystemRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
           {copy.notFound.ctaSystem}
-        </Link>
+        </PlainLink>
       </div>
     </main>
   );

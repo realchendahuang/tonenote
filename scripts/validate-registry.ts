@@ -29,6 +29,7 @@ import {
 } from "../packages/core/src/types.ts";
 import { TONE_DEFAULT_ACCENT } from "../packages/core/src/web/contracts.ts";
 import {
+  TONE_DEFAULT_CANVAS_SCHEMA,
   TONE_MOTION_SCHEMA,
   TONE_SAND_CANVAS_SCHEMA,
   validateToneTokenSchema,
@@ -2194,12 +2195,13 @@ function main() {
       if (existsSync(shadcnPackPath)) {
         const shadcnText = readFileSync(shadcnPackPath, "utf-8");
         const darkVars = extractCssRootAndDarkVars(shadcnText).dark;
+        const expectedDarkSecondary = TONE_DEFAULT_CANVAS_SCHEMA.dark.stage.toLowerCase();
         if (
-          darkVars.get("--accent")?.toLowerCase() !== "#222220" ||
-          darkVars.get("--sidebar-accent")?.toLowerCase() !== "#222220"
+          darkVars.get("--accent")?.toLowerCase() !== expectedDarkSecondary ||
+          darkVars.get("--sidebar-accent")?.toLowerCase() !== expectedDarkSecondary
         ) {
           fail(
-            'Pack "packs/tone/shadcn-theme.css": .dark --accent and --sidebar-accent must resolve to dark secondary surface #222220 (never glaring #eeeeec)'
+            `Pack "packs/tone/shadcn-theme.css": .dark --accent and --sidebar-accent must resolve to dark secondary surface ${expectedDarkSecondary} (never glaring ${TONE_DEFAULT_ACCENT.dark})`
           );
         }
       }

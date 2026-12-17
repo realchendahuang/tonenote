@@ -47,7 +47,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
       // Checked switch thumbs stay crisp white on every chromatic track and only invert on dark monochrome tracks
       expect(theme.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
       expect(theme.darkVars["--tone-switch-thumb-checked"]).toBe(
-        preset.isMono ? "#111110" : "#ffffff"
+        preset.isMono ? "#0a0a0b" : "#ffffff"
       );
     }
     // Spot-check vivid presets that previously collapsed to black thumbs/foregrounds
@@ -60,7 +60,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(appleBlue.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
     const obsidian = deriveToneOklchTheme({ accent: "obsidian" });
     expect(obsidian.lightVars["--tone-switch-thumb-checked"]).toBe("#ffffff");
-    expect(obsidian.darkVars["--tone-switch-thumb-checked"]).toBe("#111110");
+    expect(obsidian.darkVars["--tone-switch-thumb-checked"]).toBe("#0a0a0b");
     for (const canvas of TONE_CANVAS_PRESETS) {
       const themed = deriveToneOklchTheme({ accent: "cobalt", canvas: canvas.id });
       const expectedLightPopover = canvas.light.popover ?? canvas.light.surface;
@@ -74,7 +74,7 @@ describe("Tone UI OKLCH Theme Engine", () => {
       expect(themed.lightVars["--tone-bg-popover"]).toBe(expectedLightPopover);
       expect(themed.lightVars["--tone-bg-input"]).toBe(expectedLightInput);
       expect(themed.lightVars["--tone-border-control"]).toBe(canvas.light.borderControl);
-      expect(themed.lightVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.86\)$/);
+      expect(themed.lightVars["--tone-glass-bar-bg"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.84\)$/);
       expect(themed.darkVars["--tone-bg"]).toBe(canvas.dark.bg);
       expect(themed.darkVars["--tone-bg-sidebar"]).toBe(canvas.dark.subtle);
       expect(themed.darkVars["--tone-bg-elevated"]).toBe(canvas.dark.stage);
@@ -105,17 +105,17 @@ describe("Tone UI OKLCH Theme Engine", () => {
     const sandTheme = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
     expect(sandTheme.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sandTheme.lightVars["--tone-bg-input"]).toBe("#ffffff");
-    expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f7f7f5");
-    expect(sandTheme.lightVars["--tone-border-control"]).toBe("#8a8881");
-    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(250, 250, 249, 0.86)");
-    expect(sandTheme.darkVars["--tone-bg-surface"]).toBe("#191918");
-    expect(sandTheme.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
-    expect(sandTheme.darkVars["--tone-bg-input"]).toBe("#141413");
-    expect(sandTheme.darkVars["--tone-bg-recessed"]).toBe("#131312");
-    expect(sandTheme.darkVars["--tone-bg-sidebar"]).toBe("#141413");
-    expect(sandTheme.darkVars["--tone-bg-elevated"]).toBe("#222220");
-    expect(sandTheme.darkVars["--tone-border-control"]).toBe("#6e6c65");
-    expect(sandTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(17, 17, 16, 0.82)");
+    expect(sandTheme.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
+    expect(sandTheme.lightVars["--tone-border-control"]).toBe("#8c8984");
+    expect(sandTheme.lightVars["--tone-glass-bar-bg"]).toBe("rgba(253, 253, 252, 0.84)");
+    expect(sandTheme.darkVars["--tone-bg-surface"]).toBe("#1b1a19");
+    expect(sandTheme.darkVars["--tone-bg-popover"]).toBe("#201f1e");
+    expect(sandTheme.darkVars["--tone-bg-input"]).toBe("#161515");
+    expect(sandTheme.darkVars["--tone-bg-recessed"]).toBe("#141413");
+    expect(sandTheme.darkVars["--tone-bg-sidebar"]).toBe("#161515");
+    expect(sandTheme.darkVars["--tone-bg-elevated"]).toBe("#232221");
+    expect(sandTheme.darkVars["--tone-border-control"]).toBe("#706d68");
+    expect(sandTheme.darkVars["--tone-glass-bar-bg"]).toBe("rgba(16, 16, 16, 0.82)");
     const slateTheme = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slateTheme.darkVars["--tone-bg-surface"]).toBe("#161c28");
     expect(slateTheme.darkVars["--tone-bg-popover"]).toBe("#1b2230");
@@ -137,8 +137,8 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(custom.wcag.lightInk.passesAA).toBe(true);
     expect(custom.wcag.darkSolid.passesAA).toBe(true);
     expect(custom.wcag.darkInk.passesAA).toBe(true);
-    expect(custom.lightVars["--tone-bg"]).toBe("#fafaf9");
-    expect(custom.darkVars["--tone-bg"]).toBe("#111110");
+    expect(custom.lightVars["--tone-bg"]).toBe("#ffffff");
+    expect(custom.darkVars["--tone-bg"]).toBe("#0a0a0b");
     expect(custom.lightVars["--tone-radius-sm"]).toBe("6px");
     expect(custom.lightVars["--tone-radius-md"]).toBe("10px");
     expect(custom.lightVars["--tone-radius-lg"]).toBe("16px");

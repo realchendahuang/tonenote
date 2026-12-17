@@ -47,9 +47,13 @@ export async function renderStaticRoute(pathname: string): Promise<string> {
   if (stripped === "/") {
     await ensureExtraSceneTranslations(locale);
   }
-  const compMatch = stripped.match(/^\/components\/([^/]+)$/);
-  if (compMatch?.[1]) {
-    await preloadComponentsPrerenderData(compMatch[1]);
+  if (stripped === "/components") {
+    await preloadComponentsPrerenderData();
+  } else {
+    const compMatch = stripped.match(/^\/components\/([^/]+)$/);
+    if (compMatch?.[1]) {
+      await preloadComponentsPrerenderData(compMatch[1]);
+    }
   }
   const sysMatch = stripped.match(/^\/system\/([^/]+)$/);
   if (sysMatch?.[1]) {

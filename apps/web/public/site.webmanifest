@@ -1,11 +1,11 @@
 {
   "name": "Tone UI",
   "short_name": "Tone UI",
-  "description": "简约不简单，克制不放肆 · Radix Sand 暖中性基底、Pure Ink 与 OKLCH 强调色、无衬线排印与 Apple G² 连续圆角设计系统。",
+  "description": "Tone UI — Simple, not simplistic; restrained, not loud. Pure architectural neutral surfaces, OKLCH 90/9/1 accents, bilingual typography, and Apple G² continuous corners.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fafaf9",
-  "theme_color": "#fafaf9",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icon-192.png",

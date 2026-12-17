@@ -434,8 +434,8 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       toneBg: getComputedStyle(document.documentElement).getPropertyValue("--tone-bg").trim(),
       bodyBg: getComputedStyle(document.body).backgroundColor,
     }));
-    expect(darkState.toneBg).toBe("#111110");
-    expect(darkState.bodyBg).toBe("rgb(17, 17, 16)");
+    expect(darkState.toneBg).toBe("#0a0a0b");
+    expect(darkState.bodyBg).toBe("rgb(10, 10, 11)");
 
     // Emulate forced-colors: active -> header .tone-glass-bar must drop backdrop-filter without doubling borders
     await page.emulateMedia({ forcedColors: "active" });

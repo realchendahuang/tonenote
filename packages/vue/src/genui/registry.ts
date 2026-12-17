@@ -323,7 +323,7 @@ const ToneGenUISegmentedAdapter = defineComponent({
 
 const STACK_GAP_TOKEN: Record<string, string> = {
   xs: "var(--tone-space-1-5, 0.375rem)",
-  sm: "var(--tone-space-2-5, 0.625rem)",
+  sm: "var(--tone-space-2, 0.5rem)",
   md: "var(--tone-space-4, 1rem)",
   lg: "var(--tone-space-6, 1.5rem)",
 };

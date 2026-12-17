@@ -302,7 +302,6 @@ describe("Tone UI shadcn registry artifacts", () => {
       "@internationalized/date",
       "@leeoniya/ufuzzy",
       "@number-flow/react",
-      "@react-symbols/icons",
       "@shikijs/langs",
       "@tanstack/react-form",
       "@tanstack/react-table",
@@ -670,21 +669,21 @@ describe("Tone UI shadcn registry artifacts", () => {
     expect(wxss).not.toContain(".tone-progressive-blur-bottom");
 
     const flutter = readRegistryText("native/ToneTokens.dart");
-    expect(flutter).toContain("Color(0xFFFAFAF9)");
-    expect(flutter).toContain("Color(0xFF111110)");
+    expect(flutter).toContain("Color(0xFFFFFFFF)");
+    expect(flutter).toContain("Color(0xFF0A0A0B)");
     expect(flutter).toContain("ToneColorsExtension");
     expect(flutter).toContain("ContinuousRectangleBorder");
 
     const rn = readRegistryText("native/ToneTokens.rn.ts");
-    expect(rn).toContain('bg: "#fafaf9"');
-    expect(rn).toContain('bg: "#111110"');
+    expect(rn).toContain('bg: "#ffffff"');
+    expect(rn).toContain('bg: "#0a0a0b"');
     expect(rn).toContain("toneNativeWindVars");
     expect(rn).toContain("getToneTheme");
     expect(rn).toContain('borderCurve: "continuous"');
 
     const ark = readRegistryText("native/ToneTokens.ets");
-    expect(ark).toContain("bg: '#FAFAF9'");
-    expect(ark).toContain("bg: '#111110'");
+    expect(ark).toContain("bg: '#FFFFFF'");
+    expect(ark).toContain("bg: '#0A0A0B'");
     expect(ark).toContain("ToneRadii");
     expect(ark).toContain("HarmonyOS Sans");
   });

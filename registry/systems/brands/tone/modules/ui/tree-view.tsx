@@ -1,13 +1,12 @@
 "use client";
 
-import { FileIcon } from "@react-symbols/icons/utils";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ChevronRight } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_ICON_STROKE, ToneIconFolder } from "../icons";
+import { TONE_ICON_STROKE, ToneFileIcon, ToneIconFolder } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { isImeComposing, useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneCheckbox } from "./checkbox";
@@ -392,9 +391,8 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                       className="text-[var(--tone-ink-muted)]"
                     />
                   ) : (
-                    <FileIcon
+                    <ToneFileIcon
                       fileName={node.label}
-                      autoAssign
                       aria-hidden="true"
                       className="h-3.5 w-3.5 shrink-0"
                     />
@@ -569,9 +567,8 @@ export const ToneTreeView = React.forwardRef<HTMLDivElement, ToneTreeViewProps>(
                           className="text-[var(--tone-ink-muted)]"
                         />
                       ) : (
-                        <FileIcon
+                        <ToneFileIcon
                           fileName={node.label}
-                          autoAssign
                           aria-hidden="true"
                           className="h-3.5 w-3.5 shrink-0"
                         />

@@ -19,8 +19,8 @@
     "en": "Restrained Design System"
   },
   "tagline": {
-    "zh": "简约不简单，克制不放肆。Radix Sand 暖中性基底、纯墨单色默认与 OKLCH 精选主题色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
-    "en": "Simple, not simplistic; restrained, not loud. Radix Sand neutrals, Pure Ink Monochrome default with curated OKLCH accents, bilingual sans typography, and Apple G² continuous corners."
+    "zh": "简约不简单，克制不放肆。纯净中性基底、纯墨单色默认与 OKLCH 精选主题色、现代中英无衬线排印与 Apple G² 连续圆角设计系统。",
+    "en": "Simple, not simplistic; restrained, not loud. Pure architectural neutrals, Pure Ink Monochrome default with curated OKLCH accents, bilingual sans typography, and Apple G² continuous corners."
   },
   "tags": [
     "tone",
@@ -60,48 +60,48 @@
   ],
   "signatureTraits": {
     "zh": [
-      "90/9/1 色彩克制（暖沙画布 × 纯墨单色默认）：暖沙底层（#F7F7F5）轻托纯白卡片与极柔微影，默认纯墨单色强调（#1A1A17 / #EEEEEC，AAA ≥ 16:1），另配 5 套开源人工校准色阶与任意自定义 HEX OKLCH 推导",
+      "90/9/1 色彩克制（纯净中性画布 × 纯墨单色默认）：纯净纯白画布（#FFFFFF / #0A0A0B）配合利落 1px 细边与纯中性微影，默认纯墨单色强调（#09090B / #FAFAFA，AAA ≥ 18:1），另配 5 套开源人工校准色阶与任意自定义 HEX OKLCH 推导",
       "框架无关纯 Web 底座（@tone-ui/tokens + @tone-ui/css + @tonenote/core）：纯 CSS @layer 视觉配方、统一 Tone DOM Contract v1（data-variant / data-size / data-state）与零框架核心，分层支持 React 19（完整层）、Vue 3 / Nuxt（核心层 37 SFC + SDK）、Vanilla HTML/JS（核心运行时）与 Svelte 5（CSS & 契约蓝图）",
       "现代双语无衬线与精密桌面控件：内置大厂精选可变中文字库方案（默认小米 MiSans VF，支持调色台与 CLI 一键切换华为鸿蒙 HarmonyOS Sans / OPPO Sans 4.0 / 系统原生苹方，搭配 Instrument Sans + Inter v4.1 opsz + IBM Plex Mono，100% 舒展比例、400/500/600 三档字重宪章）、40×22 开关 / 16px 复选框 / 6px 饱满滑块、按钮 Loading 锁宽防抖、110 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
-      "90/9/1 color restraint (Radix Sand canvas × Pure Ink Monochrome default): warm alabaster canvas (#F7F7F5) lifting pure white cards with whisper-soft elevation, pure ink monochrome default accent (#1A1A17 / #EEEEEC, AAA >= 16:1), plus 5 curated open-source color accents and WCAG-verified OKLCH custom HEX derivation",
+      "90/9/1 color restraint (Pure Architectural Neutral canvas × Pure Ink Monochrome default): crisp neutral canvas (#FFFFFF / #0A0A0B) with razor 1px hairlines and tight neutral directional shadows, pure ink monochrome default accent (#09090B / #FAFAFA, AAA >= 18:1), plus 5 curated open-source color accents and WCAG-verified OKLCH custom HEX derivation",
       "Framework-agnostic pure Web core (@tone-ui/tokens + @tone-ui/css + @tonenote/core): pure CSS @layer component recipes, unified Tone DOM Contract v1 (data-variant / data-size / data-state), and zero-framework logic serving React 19 (Full Tier), Vue 3 / Nuxt (Core Tier · 37 SFCs + SDK), vanilla HTML/JS (Core Runtime), and Svelte 5 (CSS & Contract Blueprint)",
       "Modern bilingual sans & sculptural desktop craft: curated flagship variable CJK font presets (Xiaomi MiSans VF default, switchable to Huawei HarmonyOS Sans, OPPO Sans 4.0, or OS Native in Theme Studio & CLI, paired with Instrument Sans + Inter v4.1 opsz + IBM Plex Mono at natural 100% scale, 400/500/600 weight charter), 40×22 switches / 16px checkboxes / 6px precision sliders, width-locked loading buttons, 110 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
     {
-      "label": "Radix Sand Light Ground",
-      "hex": "#F7F7F5"
+      "label": "Pure Neutral Light Ground",
+      "hex": "#FFFFFF"
     },
     {
-      "label": "Radix Sand Stage",
-      "hex": "#EEEEEA"
+      "label": "Pure Neutral Stage",
+      "hex": "#F4F4F5"
     },
     {
-      "label": "Radix Sand Dark Ground",
-      "hex": "#111110"
+      "label": "Pure Neutral Dark Ground",
+      "hex": "#0A0A0B"
     },
     {
-      "label": "Radix Sand Dark Stage",
-      "hex": "#222220"
+      "label": "Pure Neutral Dark Stage",
+      "hex": "#222225"
     },
     {
       "label": "Pure Ink Monochrome Light",
-      "hex": "#1A1A17"
+      "hex": "#09090B"
     },
     {
       "label": "Pure Ink Monochrome Dark",
-      "hex": "#EEEEEC"
+      "hex": "#FAFAFA"
     },
     {
       "label": "Light Muted Ink",
-      "hex": "#504F4A"
+      "hex": "#505056"
     },
     {
       "label": "Dark Muted Ink",
-      "hex": "#B3B1A9"
+      "hex": "#B4B4BA"
     }
   ],
   "fontImportUrls": [],

@@ -144,6 +144,6 @@ describe("native token exporters & tailwind v4 theme parity", () => {
       "--color-brand-accent-foreground: var(--tone-ink, var(--color-brand-accent-fg));"
     );
     expect(tw).not.toContain("--color-brand-accent-foreground: var(--tone-ink-on-accent");
-    expect(tw).toMatch(/\.dark\s*\{[\s\S]*?--color-brand-surface-elevated:\s*#222220;/);
+    expect(tw).toMatch(/\.dark\s*\{[\s\S]*?--color-brand-surface-elevated:\s*#222225;/);
   });
 });

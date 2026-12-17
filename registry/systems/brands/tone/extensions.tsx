@@ -4,7 +4,6 @@
 // Edit source files under registry/systems/brands/tone/modules/ and run `pnpm run build:registry`.
 
 import { DragDropProvider, useDraggable, useDroppable } from "@dnd-kit/react";
-import { FileIcon } from "@react-symbols/icons/utils";
 import {
   Background,
   BackgroundVariant,
@@ -155,6 +154,7 @@ import {
   ToneCopyButton,
   ToneDialog,
   ToneEmptyState,
+  ToneFileIcon,
   ToneFloatingBar,
   ToneGlass,
   ToneGlassSurfaceProvider,
@@ -10861,9 +10861,8 @@ export function ToneDiffViewer({
               return {
                 value: file.id,
                 icon: (
-                  <FileIcon
+                  <ToneFileIcon
                     fileName={shortName}
-                    autoAssign
                     aria-hidden="true"
                     className="h-3.5 w-3.5 shrink-0"
                   />
@@ -10890,9 +10889,8 @@ export function ToneDiffViewer({
       {/* File Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <FileIcon
+          <ToneFileIcon
             fileName={activeFile.filename.split("/").pop() ?? activeFile.filename}
-            autoAssign
             aria-hidden="true"
             className="h-3.5 w-3.5 shrink-0"
           />

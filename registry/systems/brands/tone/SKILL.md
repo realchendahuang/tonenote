@@ -3,7 +3,7 @@ name: tone-ui
 description: >-
   Tone UI (TN-BRAND-111 v1.2) pure-static, progressive-disclosure Brand House design system for
   React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native
-  token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles,
+  token bridges — Pure Architectural Neutral 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles,
   3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and 52-rule three-layer
   offline/runtime compliance audits. Use when building, styling, migrating, or auditing UI with
   Tone UI ("用 Tone UI", "按 Tone 风格写界面", "对齐 Tone UI", "接入 tone registry", "导出 Tone 原生 Token",
@@ -45,7 +45,7 @@ metadata:
 
 **Progressive-Disclosure-First, Framework-Agnostic Brand House Design System**: pure Web Core (`@tone-ui/tokens` + `@tone-ui/css` `.tone-app` CSS gravity floor & docs-site bridges + `@tonenote/core` + `Tone DOM Contract v1`), React 19 Full Tier (`@base-ui/react` + `motion/react` + Next.js Satori OG), Vue 3 / Nuxt Core Tier (`@tone-ui/vue` + Takumi OG), Vanilla HTML / HTMX / Turbo / Astro Runtime (`autoInit`), SolidJS & Svelte 5 blueprints, `@tone-ui/sdk`, `@tone-ui/json-render` (A2UI/AG-UI/OpenUI/channels), and 6 native token bridges (SwiftUI / Jetpack Compose / Flutter / React Native / HarmonyOS ArkUI / Mini Program).
 
-> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — 90% Radix Sand ground (`--tone-bg` `#fafaf9` Light / `#111110` Dark), 9% monochrome ink (`--tone-primary`), max 1% accent; plain neutral cards; 3-primitive overlay-only CSS glass; **hard `12px` floor, `400/500/600` weights, zero ALL-CAPS eyebrows, zero filler subtitles, zero half-migrated palettes**.
+> **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — 90% pure architectural neutral ground (`--tone-bg` `#ffffff` Light / `#0a0a0b` Dark; zero olive/yellow cast), 9% monochrome ink (`--tone-primary`), max 1% accent; plain neutral cards with crisp 1px hairlines and tight directional neutral shadows (`rgba(9, 9, 11, α)`); 3-primitive overlay-only CSS glass; **hard `12px` floor, `400/500/600` weights, zero ALL-CAPS eyebrows, zero filler subtitles, zero half-migrated palettes**.
 
 ## Before Starting: Safe Update Check, Data Boundary & Host Tools
 

@@ -1,8 +1,5 @@
 "use client";
 
-import langCss from "@shikijs/langs/css";
-import langDiff from "@shikijs/langs/diff";
-import langJson from "@shikijs/langs/json";
 import langTsx from "@shikijs/langs/tsx";
 import langTypescript from "@shikijs/langs/typescript";
 import { ChevronDown, WrapText } from "lucide-react";
@@ -113,9 +110,12 @@ type LazyLangModule = { default: LanguageRegistration | LanguageRegistration[] }
 
 const LAZY_SHIKI_LANG_LOADERS: Record<string, () => Promise<LazyLangModule>> = {
   bash: () => import("@shikijs/langs/bash"),
+  css: () => import("@shikijs/langs/css"),
+  diff: () => import("@shikijs/langs/diff"),
   go: () => import("@shikijs/langs/go"),
   html: () => import("@shikijs/langs/html"),
   javascript: () => import("@shikijs/langs/javascript"),
+  json: () => import("@shikijs/langs/json"),
   jsx: () => import("@shikijs/langs/jsx"),
   kotlin: () => import("@shikijs/langs/kotlin"),
   markdown: () => import("@shikijs/langs/markdown"),
@@ -140,7 +140,7 @@ function getToneShikiHighlighter(): HighlighterCore | null {
     });
     toneShikiHighlighter = createHighlighterCoreSync({
       themes: [theme],
-      langs: [langTsx, langTypescript, langCss, langJson, langDiff],
+      langs: [langTsx, langTypescript],
       engine: createJavaScriptRegexEngine({ forgiving: true }),
     });
     return toneShikiHighlighter;

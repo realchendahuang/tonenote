@@ -252,37 +252,37 @@ export const TONE_ACCENT_PRESETS: readonly ToneAccentPreset[] = [
     id: "obsidian",
     labelZh: "纯墨",
     labelEn: "Graphite",
-    noteZh: "Radix Sand 12",
-    noteEn: "Radix Sand 12",
-    source: "Radix Sand 12 · Pure Ink Monochrome (AAA >= 16:1)",
-    hex: "#1a1a17",
+    noteZh: "Pure Ink",
+    noteEn: "Pure Ink",
+    source: "Pure Architectural Ink Monochrome (AAA >= 18:1)",
+    hex: "#09090b",
     isMono: true,
     calibrated: {
       light: {
-        accent: "#1a1a17",
-        solid: "#1a1a17",
-        solidHover: "#2e2d2a",
-        active: "#111110",
-        onAccent: "#fdfdfc",
-        ink: "#1a1a17",
-        soft: "#eeeeea",
-        border: "#d4d3cd",
-        ring: "rgba(26, 26, 23, 0.22)",
-        selectionBg: "rgba(26, 26, 23, 0.14)",
-        bgSelected: "rgba(26, 26, 23, 0.07)",
+        accent: "#09090b",
+        solid: "#09090b",
+        solidHover: "#27272a",
+        active: "#000000",
+        onAccent: "#ffffff",
+        ink: "#09090b",
+        soft: "#f4f4f5",
+        border: "#d4d4d8",
+        ring: "rgba(9, 9, 11, 0.2)",
+        selectionBg: "rgba(9, 9, 11, 0.12)",
+        bgSelected: "rgba(9, 9, 11, 0.06)",
       },
       dark: {
-        accent: "#eeeeec",
-        solid: "#eeeeec",
-        solidHover: "#ddddd8",
-        active: "#ccccc6",
-        onAccent: "#111110",
-        ink: "#eeeeec",
-        soft: "rgba(238, 238, 236, 0.1)",
-        border: "rgba(238, 238, 236, 0.22)",
-        ring: "rgba(238, 238, 236, 0.28)",
-        selectionBg: "rgba(238, 238, 236, 0.2)",
-        bgSelected: "rgba(238, 238, 236, 0.13)",
+        accent: "#fafafa",
+        solid: "#fafafa",
+        solidHover: "#e4e4e7",
+        active: "#d4d4d8",
+        onAccent: "#0a0a0b",
+        ink: "#fafafa",
+        soft: "rgba(250, 250, 250, 0.1)",
+        border: "rgba(250, 250, 250, 0.2)",
+        ring: "rgba(250, 250, 250, 0.28)",
+        selectionBg: "rgba(250, 250, 250, 0.2)",
+        bgSelected: "rgba(250, 250, 250, 0.12)",
       },
     },
   },
@@ -492,8 +492,8 @@ interface CompactPresetSeed {
   isMono?: boolean;
 }
 
-/** Light canvas reference for accent-ink guardrails — single-sourced from the Sand preset. */
-const TONE_LIGHT_CANVAS_REF = TONE_CANVAS_PRESETS_GENERATED[0]?.light.bg ?? "#fafaf9";
+/** Light canvas reference for accent-ink guardrails — single-sourced from the default Pure Neutral preset. */
+const TONE_LIGHT_CANVAS_REF = TONE_CANVAS_PRESETS_GENERATED[0]?.light.bg ?? "#ffffff";
 
 function createOpenSourcePreset(s: CompactPresetSeed): ToneAccentPreset {
   const lightSolid = s.ls;
@@ -503,29 +503,29 @@ function createOpenSourcePreset(s: CompactPresetSeed): ToneAccentPreset {
   const dOk = hexToOklch(darkSolid);
 
   const lightHover =
-    s.lh ?? (s.isMono ? "#2e2d2a" : oklchToHex(Math.max(0.26, lOk.l - 0.045), lOk.c, lOk.h));
-  const lightActive = s.isMono ? "#111110" : oklchToHex(Math.max(0.22, lOk.l - 0.09), lOk.c, lOk.h);
-  const lightOnAccent = pickReadableForeground(lightSolid, "#ffffff", "#111110");
+    s.lh ?? (s.isMono ? "#27272a" : oklchToHex(Math.max(0.26, lOk.l - 0.045), lOk.c, lOk.h));
+  const lightActive = s.isMono ? "#000000" : oklchToHex(Math.max(0.22, lOk.l - 0.09), lOk.c, lOk.h);
+  const lightOnAccent = pickReadableForeground(lightSolid, "#ffffff", "#0a0a0b");
   const lightInk = s.isMono
     ? s.li
     : computeWcagContrast(s.li, TONE_LIGHT_CANVAS_REF).passesAA
       ? s.li
       : ensureContrastL(hexToOklch(s.li), TONE_LIGHT_CANVAS_REF, "darker", 4.65);
-  const lightSoft = s.isMono ? "#f3f3f2" : oklchToHex(0.966, Math.min(0.024, lOk.c * 0.16), lOk.h);
+  const lightSoft = s.isMono ? "#f4f4f5" : oklchToHex(0.966, Math.min(0.024, lOk.c * 0.16), lOk.h);
   const lightBorder = s.isMono
-    ? "#d8d8d3"
+    ? "#d4d4d8"
     : oklchToHex(0.878, Math.min(0.068, lOk.c * 0.42), lOk.h);
 
   const darkHover = s.isMono
-    ? "#ddddd8"
+    ? "#e4e4e7"
     : oklchToHex(Math.min(0.86, dOk.l + 0.055), dOk.c * 0.94, dOk.h);
-  const darkActive = s.isMono ? "#ccccc6" : oklchToHex(Math.max(0.42, dOk.l - 0.05), dOk.c, dOk.h);
-  const darkOnAccent = pickReadableForeground(darkSolid, "#ffffff", "#111110");
+  const darkActive = s.isMono ? "#d4d4d8" : oklchToHex(Math.max(0.42, dOk.l - 0.05), dOk.c, dOk.h);
+  const darkOnAccent = pickReadableForeground(darkSolid, "#ffffff", "#0a0a0b");
   const darkInk = s.isMono
     ? s.di
-    : computeWcagContrast(s.di, "#111110").passesAA
+    : computeWcagContrast(s.di, "#0a0a0b").passesAA
       ? s.di
-      : ensureContrastL(hexToOklch(s.di), "#111110", "lighter", 6.0);
+      : ensureContrastL(hexToOklch(s.di), "#0a0a0b", "lighter", 6.0);
 
   return {
     id: s.id,
@@ -2048,7 +2048,7 @@ const DARK_MODE_SELECTOR =
   '.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]';
 
 const SWITCH_THUMB_LIGHT_SHADOW =
-  "0 1px 3px rgba(26, 26, 23, 0.24), 0 0.5px 1px rgba(26, 26, 23, 0.14), 0 0 0 0.5px rgba(26, 26, 23, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92)";
+  "0 1px 2.5px rgba(9, 9, 11, 0.22), 0 0.5px 1px rgba(9, 9, 11, 0.12), 0 0 0 0.5px rgba(9, 9, 11, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92)";
 const SWITCH_THUMB_DARK_ORB_SHADOW =
   "0 1px 2.5px rgba(0, 0, 0, 0.28), 0 0.5px 1px rgba(0, 0, 0, 0.16), inset 0 0.5px 0 rgba(255, 255, 255, 0.14)";
 
@@ -2056,7 +2056,7 @@ const SWITCH_THUMB_DARK_ORB_SHADOW =
  * Resolves the tactile orb color & shadow for a checked Switch track.
  * Physical switch thumbs stay crisp white across every chromatic accent track (matching
  * Apple HIG / Radix / Linear) and invert to matte dark ink strictly on near-white
- * achromatic tracks (e.g. Dark-mode monochrome presets like `obsidian` `#eeeeec`).
+ * achromatic tracks (e.g. Dark-mode monochrome presets like `obsidian` `#fafafa`).
  */
 function resolveSwitchThumbChecked(
   trackHex: string,
@@ -2065,7 +2065,7 @@ function resolveSwitchThumbChecked(
   const ok = hexToOklch(trackHex);
   const isNearWhiteAchromatic = (isMono && ok.l >= 0.72) || (ok.l >= 0.88 && ok.c < 0.045);
   if (isNearWhiteAchromatic) {
-    return { bg: "#111110", shadow: SWITCH_THUMB_DARK_ORB_SHADOW };
+    return { bg: "#0a0a0b", shadow: SWITCH_THUMB_DARK_ORB_SHADOW };
   }
   return { bg: "#ffffff", shadow: SWITCH_THUMB_LIGHT_SHADOW };
 }
@@ -2406,14 +2406,21 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-elevated": lightSurface,
     "--tone-bg-popover": canvasPreset.light.popover ?? lightSurface,
     "--tone-bg-input": canvasPreset.light.input ?? lightSurface,
-    "--tone-bg-hover": hexWithAlpha(canvasPreset.light.ink, 0.045),
+    "--tone-bg-hover": hexWithAlpha(canvasPreset.light.ink, 0.04),
     "--tone-bg-active": hexWithAlpha(canvasPreset.light.ink, 0.08),
-    "--tone-bg-disabled": hexWithAlpha(canvasPreset.light.ink, 0.045),
+    "--tone-bg-bubble": lightStage,
+    "--tone-bg-disabled": hexWithAlpha(canvasPreset.light.ink, 0.04),
+    "--tone-switch-track": canvasPreset.light.borderStrong,
     "--tone-control-track": hexWithAlpha(canvasPreset.light.ink, 0.055),
-    "--tone-rail": hexWithAlpha(canvasPreset.light.ink, 0.068),
+    "--tone-rail": hexWithAlpha(canvasPreset.light.ink, 0.065),
     "--tone-rivet": hexWithAlpha(canvasPreset.light.ink, 0.14),
-    "--tone-optical-grid-line": hexWithAlpha(canvasPreset.light.ink, 0.09),
-    "--tone-glass-bar-bg": hexWithAlpha(lightBg, 0.86),
+    "--tone-optical-grid-line": hexWithAlpha(canvasPreset.light.ink, 0.08),
+    "--tone-grid-line": hexWithAlpha(canvasPreset.light.ink, 0.045),
+    "--tone-stage-frame-mark": hexWithAlpha(canvasPreset.light.ink, 0.16),
+    "--tone-glass-bar-bg": hexWithAlpha(lightBg, 0.84),
+    "--tone-secondary": lightStage,
+    "--tone-secondary-hover": canvasPreset.light.border,
+    "--tone-ink-on-secondary": canvasPreset.light.ink,
     "--tone-border": canvasPreset.light.border,
     "--tone-border-subtle": hexWithAlpha(canvasPreset.light.ink, 0.055),
     "--tone-border-control": canvasPreset.light.borderControl ?? canvasPreset.light.borderStrong,
@@ -2463,12 +2470,20 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-bg-input": canvasPreset.dark.input ?? darkSubtle,
     "--tone-bg-hover": hexWithAlpha(canvasPreset.dark.ink, 0.065),
     "--tone-bg-active": hexWithAlpha(canvasPreset.dark.ink, 0.11),
+    "--tone-bg-bubble": canvasPreset.dark.popover ?? darkSurface,
     "--tone-bg-disabled": hexWithAlpha(canvasPreset.dark.ink, 0.045),
+    "--tone-switch-track": canvasPreset.dark.borderStrong,
     "--tone-control-track": hexWithAlpha(canvasPreset.dark.ink, 0.08),
-    "--tone-rail": hexWithAlpha(canvasPreset.dark.ink, 0.075),
+    "--tone-control-thumb": darkStage,
+    "--tone-rail": hexWithAlpha(canvasPreset.dark.ink, 0.08),
     "--tone-rivet": hexWithAlpha(canvasPreset.dark.ink, 0.16),
     "--tone-optical-grid-line": hexWithAlpha(canvasPreset.dark.ink, 0.09),
+    "--tone-grid-line": hexWithAlpha(canvasPreset.dark.ink, 0.055),
+    "--tone-stage-frame-mark": hexWithAlpha(canvasPreset.dark.ink, 0.2),
     "--tone-glass-bar-bg": hexWithAlpha(darkBg, 0.82),
+    "--tone-secondary": darkStage,
+    "--tone-secondary-hover": canvasPreset.dark.borderStrong,
+    "--tone-ink-on-secondary": canvasPreset.dark.ink,
     "--tone-border": canvasPreset.dark.border,
     "--tone-border-subtle": hexWithAlpha(canvasPreset.dark.ink, 0.06),
     "--tone-border-control": canvasPreset.dark.borderControl ?? canvasPreset.dark.borderStrong,

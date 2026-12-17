@@ -67,17 +67,17 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     const { light, dark } = extractCssVariablesByMode(freshTokensCss);
 
     // Must preserve default dark glass values rather than being polluted by [data-tone-glass-clarity="tinted"]
-    expect(dark.get("--tone-glass-bg")).toBe("rgba(24, 24, 23, 0.72)");
-    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(28, 28, 26, 0.9)");
-    expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(17, 17, 16, 0.82)");
+    expect(dark.get("--tone-glass-bg")).toBe("rgba(20, 20, 22, 0.74)");
+    expect(dark.get("--tone-glass-floating-bg")).toBe("rgba(24, 24, 27, 0.9)");
+    expect(dark.get("--tone-glass-bar-bg")).toBe("rgba(10, 10, 11, 0.82)");
     expect(dark.get("--tone-glass-saturate")).toBe("140%");
 
     // Light defaults stay intact as well
-    expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.72)");
+    expect(light.get("--tone-glass-bg")).toBe("rgba(255, 255, 255, 0.76)");
     expect(light.get("--tone-glass-floating-bg")).toBe("rgba(255, 255, 255, 0.88)");
     expect(light.get("--tone-glass-bar-saturate")).toBe("140%");
     expect(light.get("--tone-warning")).toBe("#b87700");
-    expect(dark.get("--tone-primary-hover")).toBe("#ddddd8");
+    expect(dark.get("--tone-primary-hover")).toBe("#e4e4e7");
     expect(light.get("--tone-page-max-w")).toBe("var(--tone-container-lg)");
     expect(light.get("--tone-stack-gap")).toBe("var(--tone-gap-field)");
   });
@@ -114,13 +114,13 @@ describe("Token Schema, DTCG color-mix, Dark Selector Isolation, Theme Engine, T
     const glassFloatingModes = dtcg.color["tone-glass-floating-bg"]?.$extensions?.[
       "com.tonenote.modes"
     ] as { dark?: { alpha?: number } } | undefined;
-    expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.72, 2);
+    expect(glassBgModes?.dark?.alpha).toBeCloseTo(0.74, 2);
     expect(glassFloatingModes?.dark?.alpha).toBeCloseTo(0.9, 2);
 
     const figma = buildFigmaVariables(pack);
     expect(figma.color["tone-border-control-soft"]).toBeDefined();
     expect(figma.modes.dark?.color["tone-border-control-soft"]).toBeDefined();
-    expect(figma.modes.dark?.color["tone-glass-bg"]?.$value).toBe("#181817b8");
+    expect(figma.modes.dark?.color["tone-glass-bg"]?.$value).toBe("#141416bd");
   });
 
   it("calibrates all 6 core accent presets and all 6 palette families × 5 semantic statuses to WCAG AA", () => {

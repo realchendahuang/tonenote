@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { TONE_SAND_CANVAS_SCHEMA } from "../../../tokens/src/schema/palettes.ts";
+import { TONE_DEFAULT_CANVAS_SCHEMA } from "../../../tokens/src/schema/palettes.ts";
 import { tonenoteGalleryIndex } from "../generated/gallery-index.ts";
 import { tonenoteManifestIndex } from "../generated/manifest-index.ts";
 import {
@@ -419,8 +419,8 @@ describe("@tonenote/core system pack engine", () => {
       background_color: string;
       theme_color: string;
     };
-    expect(manifestJson.background_color).toBe(TONE_SAND_CANVAS_SCHEMA.light.bg);
-    expect(manifestJson.theme_color).toBe(TONE_SAND_CANVAS_SCHEMA.light.bg);
+    expect(manifestJson.background_color).toBe(TONE_DEFAULT_CANVAS_SCHEMA.light.bg);
+    expect(manifestJson.theme_color).toBe(TONE_DEFAULT_CANVAS_SCHEMA.light.bg);
   });
 
   it("enforces RFC 2119 Brand House compliance rules (MUST failures vs SHOULD advisories)", () => {

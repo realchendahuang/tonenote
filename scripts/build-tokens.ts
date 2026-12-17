@@ -4,13 +4,13 @@ import {
   formatCubicBezier,
   TONE_CANVAS_PRESETS_SCHEMA,
   TONE_DEFAULT_ACCENT_SCHEMA,
+  TONE_DEFAULT_CANVAS_SCHEMA,
   TONE_ELEVATION_SCHEMA,
   TONE_GEOMETRY_SCHEMA,
   TONE_GLASS_SCHEMA,
   TONE_MOTION_RESOLVED,
   TONE_MOTION_SCHEMA,
   TONE_NEUTRAL_LADDER,
-  TONE_SAND_CANVAS_SCHEMA,
   TONE_STATUS_SCHEMA,
   validateToneTokenSchema,
 } from "../packages/tokens/src/index.ts";
@@ -55,8 +55,8 @@ const SHADCN_SEMANTIC_ALIAS_BLOCK = `  --background: var(--tone-bg);
   --sidebar-ring: var(--tone-ring);`;
 
 export function renderGeneratedTokensCss(): string {
-  const sandL = TONE_SAND_CANVAS_SCHEMA.light;
-  const sandD = TONE_SAND_CANVAS_SCHEMA.dark;
+  const baseL = TONE_DEFAULT_CANVAS_SCHEMA.light;
+  const baseD = TONE_DEFAULT_CANVAS_SCHEMA.dark;
   const accL = TONE_DEFAULT_ACCENT_SCHEMA.light;
   const accD = TONE_DEFAULT_ACCENT_SCHEMA.dark;
   const stL = TONE_STATUS_SCHEMA.light;
@@ -150,7 +150,7 @@ export function renderGeneratedTokensCss(): string {
   text-spacing-trim: trim-start;
   caret-color: var(--tone-accent);
 
-  /* 1. 14-Step Radix Sand Aligned Neutral Ladder */
+  /* 1. 14-Step Pure Architectural Neutral Ladder */
   --tone-neutral-0: ${TONE_NEUTRAL_LADDER[0]};
   --tone-neutral-50: ${TONE_NEUTRAL_LADDER[50]};
   --tone-neutral-100: ${TONE_NEUTRAL_LADDER[100]};
@@ -166,59 +166,59 @@ export function renderGeneratedTokensCss(): string {
   --tone-neutral-900: ${TONE_NEUTRAL_LADDER[900]};
   --tone-neutral-950: ${TONE_NEUTRAL_LADDER[950]};
 
-  /* 2. Light Radix Sand Canvas & Semantic Surfaces (90% Restrained Ground) */
-  --tone-bg: ${sandL.bg};
-  --tone-canvas-base: ${sandL.bg};
-  --tone-bg-stage: ${sandL.stage};
-  --tone-bg-surface: ${sandL.surface};
-  --tone-bg-card: ${sandL.surface};
-  --tone-bg-sidebar: ${sandL.subtle};
-  --tone-bg-recessed: ${sandL.recessed};
-  --tone-bg-subtle: ${sandL.subtle};
-  --tone-bg-muted: rgba(26, 26, 23, 0.05);
-  --tone-bg-elevated: ${sandL.surface};
-  --tone-bg-popover: ${sandL.popover};
-  --tone-bg-input: ${sandL.input};
-  --tone-bg-hover: rgba(26, 26, 23, 0.045);
-  --tone-bg-selected: rgba(26, 26, 23, 0.06);
-  --tone-bg-active: rgba(26, 26, 23, 0.08);
-  --tone-bg-bubble: #f3f3f2;
-  --tone-bg-disabled: rgba(26, 26, 23, 0.045);
-  --tone-switch-track: #c9c8c2;
+  /* 2. Light Pure Architectural Neutral Canvas & Semantic Surfaces (90% Restrained Ground) */
+  --tone-bg: ${baseL.bg};
+  --tone-canvas-base: ${baseL.bg};
+  --tone-bg-stage: ${baseL.stage};
+  --tone-bg-surface: ${baseL.surface};
+  --tone-bg-card: ${baseL.surface};
+  --tone-bg-sidebar: ${baseL.subtle};
+  --tone-bg-recessed: ${baseL.recessed};
+  --tone-bg-subtle: ${baseL.subtle};
+  --tone-bg-muted: rgba(9, 9, 11, 0.045);
+  --tone-bg-elevated: ${baseL.surface};
+  --tone-bg-popover: ${baseL.popover};
+  --tone-bg-input: ${baseL.input};
+  --tone-bg-hover: rgba(9, 9, 11, 0.04);
+  --tone-bg-selected: rgba(9, 9, 11, 0.06);
+  --tone-bg-active: rgba(9, 9, 11, 0.08);
+  --tone-bg-bubble: #f4f4f5;
+  --tone-bg-disabled: rgba(9, 9, 11, 0.04);
+  --tone-switch-track: #d4d4d8;
   --tone-switch-thumb-checked: #ffffff;
   --tone-switch-thumb-checked-shadow:
-    0 1px 3px rgba(26, 26, 23, 0.24), 0 0.5px 1px rgba(26, 26, 23, 0.14),
-    0 0 0 0.5px rgba(26, 26, 23, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
-  --tone-control-track: rgba(26, 26, 23, 0.055);
+    0 1px 2.5px rgba(9, 9, 11, 0.22), 0 0.5px 1px rgba(9, 9, 11, 0.12),
+    0 0 0 0.5px rgba(9, 9, 11, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
+  --tone-control-track: rgba(9, 9, 11, 0.055);
   --tone-control-thumb: #ffffff;
-  --tone-control-thumb-border: rgba(26, 26, 23, 0.08);
+  --tone-control-thumb-border: rgba(9, 9, 11, 0.08);
   --tone-control-thumb-shadow:
-    0 1px 2.5px rgba(26, 26, 23, 0.09), 0 0.5px 1px rgba(26, 26, 23, 0.05);
+    0 1px 2px rgba(9, 9, 11, 0.09), 0 0.5px 1px rgba(9, 9, 11, 0.05);
   --tone-control-accent: var(--tone-accent);
-  --tone-rail: rgba(26, 26, 23, 0.068);
-  --tone-rivet: rgba(26, 26, 23, 0.14);
-  --tone-optical-grid-line: rgba(26, 26, 23, 0.09);
-  --tone-scrim: rgba(17, 17, 16, 0.24);
+  --tone-rail: rgba(9, 9, 11, 0.065);
+  --tone-rivet: rgba(9, 9, 11, 0.14);
+  --tone-optical-grid-line: rgba(9, 9, 11, 0.08);
+  --tone-scrim: rgba(9, 9, 11, 0.24);
 
   /* 3. Light Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
-  --tone-ink: ${sandL.ink};
-  --tone-ink-secondary: ${sandL.inkSecondary};
-  --tone-ink-muted: ${sandL.inkMuted};
-  --tone-ink-faint: ${sandL.inkFaint};
-  --tone-ink-disabled: #a9a8a2;
+  --tone-ink: ${baseL.ink};
+  --tone-ink-secondary: ${baseL.inkSecondary};
+  --tone-ink-muted: ${baseL.inkMuted};
+  --tone-ink-faint: ${baseL.inkFaint};
+  --tone-ink-disabled: #a1a1aa;
   --tone-opacity-disabled: 0.45;
 
   /* 4. Restrained Monochrome Primary & Secondary Actions */
-  --tone-primary: ${sandL.primary};
-  --tone-primary-hover: ${sandL.primaryHover};
-  --tone-primary-active: #111110;
-  --tone-ink-on-primary: ${sandL.onPrimary};
+  --tone-primary: ${baseL.primary};
+  --tone-primary-hover: ${baseL.primaryHover};
+  --tone-primary-active: #000000;
+  --tone-ink-on-primary: ${baseL.onPrimary};
 
-  --tone-secondary: #f3f3f2;
-  --tone-secondary-hover: #e9e9e6;
-  --tone-ink-on-secondary: #1a1a17;
+  --tone-secondary: #f4f4f5;
+  --tone-secondary-hover: #e8e8eb;
+  --tone-ink-on-secondary: #09090b;
 
-  /* 5. Single 1% Functional Accent Touchpoint (Pure Ink Monochrome — AAA >= 16:1 Verified) */
+  /* 5. Single 1% Functional Accent Touchpoint (Pure Ink Monochrome — AAA >= 18:1 Verified) */
   --tone-accent: ${accL.accent};
   --tone-accent-solid: ${accL.solid};
   --tone-accent-solid-hover: ${accL.solidHover};
@@ -231,15 +231,15 @@ export function renderGeneratedTokensCss(): string {
   --tone-selection-bg: ${accL.selectionBg};
   --tone-selection-ink: ${accL.selectionInk};
 
-  /* 6. Crisp Warm-Neutral Hairlines, Focus Rings & Top Specular Edge */
-  --tone-border: ${sandL.border};
-  --tone-border-subtle: rgba(26, 26, 23, 0.055);
-  --tone-border-control: ${sandL.borderControl};
+  /* 6. Crisp Pure-Neutral Hairlines, Focus Rings & Top Specular Edge */
+  --tone-border: ${baseL.border};
+  --tone-border-subtle: rgba(9, 9, 11, 0.055);
+  --tone-border-control: ${baseL.borderControl};
   --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
-  --tone-border-strong: ${sandL.borderStrong};
-  --tone-border-hover: ${sandL.borderHover};
+  --tone-border-strong: ${baseL.borderStrong};
+  --tone-border-hover: ${baseL.borderHover};
   --tone-ring: ${accL.ring};
-  --tone-ring-neutral: rgba(26, 26, 23, 0.14);
+  --tone-ring-neutral: rgba(9, 9, 11, 0.14);
   --tone-specular-top: ${elL.specularTop};
 
   /* 7. Five Semantic Status Groups (Single-Source from palettes.ts · WCAG 2.1 AA >= 4.5:1 & 1.4.11 >= 3.0:1 Verified) */
@@ -284,9 +284,9 @@ export function renderGeneratedTokensCss(): string {
   --tone-ink-on-ai: ${stL.ai.onSolid};
 
   /* 8. 8-Step Neutral-Harmonious Data Visualization Scale */
-  --tone-chart-1: #1a1a17;
-  --tone-chart-2: #65645f;
-  --tone-chart-3: #a1a09a;
+  --tone-chart-1: #09090b;
+  --tone-chart-2: #52525b;
+  --tone-chart-3: #a1a1aa;
   --tone-chart-4: #e54d2e;
   --tone-chart-5: #29a383;
   --tone-chart-6: #ffc53d;
@@ -298,7 +298,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-chart-seq-4: #e54d2e;
   --tone-chart-seq-5: #d13415;
   --tone-chart-div-neg: #e5484d;
-  --tone-chart-div-mid: #e3e3e0;
+  --tone-chart-div-mid: #e4e4e7;
   --tone-chart-div-pos: #29a383;
 
   /* 9. Typography Stacks */
@@ -374,7 +374,7 @@ export function renderGeneratedTokensCss(): string {
     2px
   );
 
-  /* 11. Layered Warm-Neutral Shadow-Borders, Polarity-Separated Bevels & Focus Halo */
+  /* 11. Crisp Pure-Neutral Architectural Shadows, Polarity-Separated Bevels & Focus Halo */
   --tone-shadow-border: ${elL.shadowBorder};
   --tone-shadow-xs: ${elL.shadowXs};
   --tone-shadow-sm: ${elL.shadowSm};
@@ -389,10 +389,10 @@ export function renderGeneratedTokensCss(): string {
   --tone-bevel-primary: ${elL.bevelPrimary};
   --tone-bevel-solid: ${elL.bevelSolid};
   --tone-bevel-pressed: ${elL.bevelPressed};
-  --tone-grid-line: rgba(26, 26, 23, 0.045);
-  --tone-stage-frame-mark: rgba(26, 26, 23, 0.16);
+  --tone-grid-line: rgba(9, 9, 11, 0.045);
+  --tone-stage-frame-mark: rgba(9, 9, 11, 0.16);
   --tone-spectrum-cool: #4385be;
-  --tone-spectrum-mid: #e3e3e0;
+  --tone-spectrum-mid: #e4e4e7;
   --tone-spectrum-warm: #da702c;
   --tone-shadow-card: ${elL.shadowCard};
   --tone-shadow-popover: ${elL.shadowPopover};
@@ -599,58 +599,58 @@ ${DARK_SELECTORS} {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* Dark Radix Sand Canvas & Semantic Surfaces (Monotonic Elevation: bg < recessed <= subtle < surface/card < popover <= elevated) */
-  --tone-bg: ${sandD.bg};
-  --tone-canvas-base: ${sandD.bg};
-  --tone-bg-stage: ${sandD.stage};
-  --tone-bg-surface: ${sandD.surface};
-  --tone-bg-card: ${sandD.surface};
-  --tone-bg-sidebar: ${sandD.subtle};
-  --tone-bg-recessed: ${sandD.recessed};
-  --tone-bg-subtle: ${sandD.subtle};
-  --tone-bg-muted: rgba(240, 240, 236, 0.08);
-  --tone-bg-elevated: ${sandD.stage};
-  --tone-bg-popover: ${sandD.popover};
-  --tone-bg-input: ${sandD.input};
-  --tone-bg-hover: rgba(240, 240, 236, 0.065);
-  --tone-bg-selected: rgba(238, 238, 236, 0.1);
-  --tone-bg-active: rgba(240, 240, 236, 0.11);
-  --tone-bg-bubble: #1b1b19;
-  --tone-bg-disabled: rgba(240, 240, 236, 0.045);
-  --tone-switch-track: #3d3c37;
-  --tone-switch-thumb-checked: #111110;
+  /* Dark Pure Architectural Neutral Canvas & Semantic Surfaces (Monotonic Elevation: bg < recessed <= subtle < surface/card < popover <= elevated) */
+  --tone-bg: ${baseD.bg};
+  --tone-canvas-base: ${baseD.bg};
+  --tone-bg-stage: ${baseD.stage};
+  --tone-bg-surface: ${baseD.surface};
+  --tone-bg-card: ${baseD.surface};
+  --tone-bg-sidebar: ${baseD.subtle};
+  --tone-bg-recessed: ${baseD.recessed};
+  --tone-bg-subtle: ${baseD.subtle};
+  --tone-bg-muted: rgba(255, 255, 255, 0.075);
+  --tone-bg-elevated: ${baseD.stage};
+  --tone-bg-popover: ${baseD.popover};
+  --tone-bg-input: ${baseD.input};
+  --tone-bg-hover: rgba(255, 255, 255, 0.065);
+  --tone-bg-selected: rgba(255, 255, 255, 0.1);
+  --tone-bg-active: rgba(255, 255, 255, 0.11);
+  --tone-bg-bubble: #1d1d20;
+  --tone-bg-disabled: rgba(255, 255, 255, 0.045);
+  --tone-switch-track: #3f3f44;
+  --tone-switch-thumb-checked: #0a0a0b;
   --tone-switch-thumb-checked-shadow:
     0 1px 2.5px rgba(0, 0, 0, 0.28), 0 0.5px 1px rgba(0, 0, 0, 0.16),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
-  --tone-control-track: rgba(240, 240, 236, 0.08);
-  --tone-control-thumb: #2b2b29;
-  --tone-control-thumb-border: rgba(240, 240, 236, 0.14);
+  --tone-control-track: rgba(255, 255, 255, 0.08);
+  --tone-control-thumb: #27272a;
+  --tone-control-thumb-border: rgba(255, 255, 255, 0.14);
   --tone-control-thumb-shadow:
     0 1px 3px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --tone-control-accent: var(--tone-accent);
-  --tone-rail: rgba(240, 240, 236, 0.075);
-  --tone-rivet: rgba(240, 240, 236, 0.16);
-  --tone-optical-grid-line: rgba(240, 240, 236, 0.09);
+  --tone-rail: rgba(255, 255, 255, 0.08);
+  --tone-rivet: rgba(255, 255, 255, 0.16);
+  --tone-optical-grid-line: rgba(255, 255, 255, 0.09);
   --tone-scrim: rgba(0, 0, 0, 0.58);
 
   /* Dark Content Inks (Single-Source from palettes.ts · WCAG 2.1 AA+ & APCA Calibrated) */
-  --tone-ink: ${sandD.ink};
-  --tone-ink-secondary: ${sandD.inkSecondary};
-  --tone-ink-muted: ${sandD.inkMuted};
-  --tone-ink-faint: ${sandD.inkFaint};
-  --tone-ink-disabled: #5c5b55;
+  --tone-ink: ${baseD.ink};
+  --tone-ink-secondary: ${baseD.inkSecondary};
+  --tone-ink-muted: ${baseD.inkMuted};
+  --tone-ink-faint: ${baseD.inkFaint};
+  --tone-ink-disabled: #52525b;
 
-  /* Inverted Warm-White Primary CTA */
-  --tone-primary: ${sandD.primary};
-  --tone-primary-hover: ${sandD.primaryHover};
+  /* Inverted Pure-White Primary CTA */
+  --tone-primary: ${baseD.primary};
+  --tone-primary-hover: ${baseD.primaryHover};
   --tone-primary-active: #ffffff;
-  --tone-ink-on-primary: ${sandD.onPrimary};
+  --tone-ink-on-primary: ${baseD.onPrimary};
 
-  --tone-secondary: #222220;
-  --tone-secondary-hover: #2d2c29;
-  --tone-ink-on-secondary: #f0f0ec;
+  --tone-secondary: #222225;
+  --tone-secondary-hover: #2d2d32;
+  --tone-ink-on-secondary: #fafafa;
 
-  /* Single 1% Functional Accent Touchpoint (Dark Pure Ink Monochrome — AAA >= 16:1 Verified) */
+  /* Single 1% Functional Accent Touchpoint (Dark Pure Ink Monochrome — AAA >= 18:1 Verified) */
   --tone-accent: ${accD.accent};
   --tone-accent-solid: ${accD.solid};
   --tone-accent-solid-hover: ${accD.solidHover};
@@ -663,15 +663,15 @@ ${DARK_SELECTORS} {
   --tone-selection-bg: ${accD.selectionBg};
   --tone-selection-ink: ${accD.selectionInk};
 
-  /* Dark Warm-Neutral Hairlines & Top Specular Catchlight */
-  --tone-border: ${sandD.border};
-  --tone-border-subtle: rgba(240, 240, 236, 0.06);
-  --tone-border-control: ${sandD.borderControl};
+  /* Dark Pure-Neutral Hairlines & Top Specular Catchlight */
+  --tone-border: ${baseD.border};
+  --tone-border-subtle: rgba(255, 255, 255, 0.06);
+  --tone-border-control: ${baseD.borderControl};
   --tone-border-control-soft: color-mix(in srgb, var(--tone-border-control) 48%, var(--tone-border-strong));
-  --tone-border-strong: ${sandD.borderStrong};
-  --tone-border-hover: ${sandD.borderHover};
+  --tone-border-strong: ${baseD.borderStrong};
+  --tone-border-hover: ${baseD.borderHover};
   --tone-ring: ${accD.ring};
-  --tone-ring-neutral: rgba(240, 240, 236, 0.18);
+  --tone-ring-neutral: rgba(255, 255, 255, 0.18);
   --tone-specular-top: ${elD.specularTop};
 
   /* Dark Semantic Status Groups (Single-Source from palettes.ts) */
@@ -716,9 +716,9 @@ ${DARK_SELECTORS} {
   --tone-ink-on-ai: ${stD.ai.onSolid};
 
   /* Dark Chart Scale */
-  --tone-chart-1: #f0f0ec;
-  --tone-chart-2: #a8a69e;
-  --tone-chart-3: #706f6c;
+  --tone-chart-1: #fafafa;
+  --tone-chart-2: #a1a1aa;
+  --tone-chart-3: #71717a;
   --tone-chart-4: #e54d2e;
   --tone-chart-5: #29a383;
   --tone-chart-6: #ffc53d;
@@ -730,7 +730,7 @@ ${DARK_SELECTORS} {
   --tone-chart-seq-4: #e54d2e;
   --tone-chart-seq-5: #ff977d;
   --tone-chart-div-neg: #e5484d;
-  --tone-chart-div-mid: #2e2d2a;
+  --tone-chart-div-mid: #27272a;
   --tone-chart-div-pos: #29a383;
 
   /* Dark Elevation, 1px Shadow-Border Ring & Polarity-Separated Bevels */
@@ -748,10 +748,10 @@ ${DARK_SELECTORS} {
   --tone-bevel-primary: ${elD.bevelPrimary};
   --tone-bevel-solid: ${elD.bevelSolid};
   --tone-bevel-pressed: ${elD.bevelPressed};
-  --tone-grid-line: rgba(240, 240, 236, 0.055);
-  --tone-stage-frame-mark: rgba(240, 240, 236, 0.2);
+  --tone-grid-line: rgba(255, 255, 255, 0.055);
+  --tone-stage-frame-mark: rgba(255, 255, 255, 0.2);
   --tone-spectrum-cool: #66a0c8;
-  --tone-spectrum-mid: #3e3d39;
+  --tone-spectrum-mid: #3f3f46;
   --tone-spectrum-warm: #da702c;
   --tone-shadow-card: ${elD.shadowCard};
   --tone-shadow-popover: ${elD.shadowPopover};
@@ -823,8 +823,8 @@ export const TONE_CANVAS_PRESETS_GENERATED = ${JSON.stringify(TONE_CANVAS_PRESET
 }
 
 export function renderNativeFallbacksGeneratedTs(): string {
-  const sandL = TONE_SAND_CANVAS_SCHEMA.light;
-  const sandD = TONE_SAND_CANVAS_SCHEMA.dark;
+  const baseL = TONE_DEFAULT_CANVAS_SCHEMA.light;
+  const baseD = TONE_DEFAULT_CANVAS_SCHEMA.dark;
   const stL = TONE_STATUS_SCHEMA.light;
   const stD = TONE_STATUS_SCHEMA.dark;
   const elL = TONE_ELEVATION_SCHEMA.light;
@@ -836,8 +836,8 @@ export function renderNativeFallbacksGeneratedTs(): string {
 
   const payload = {
     canvas: {
-      light: sandL,
-      dark: sandD,
+      light: baseL,
+      dark: baseD,
     },
     accent: {
       light: accL,

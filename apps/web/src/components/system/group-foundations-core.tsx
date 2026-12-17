@@ -17,8 +17,9 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import {
+  TONE_DEFAULT_CANVAS_SCHEMA,
   TONE_ELEVATION_SCHEMA,
-  TONE_SAND_CANVAS_SCHEMA,
+  TONE_NEUTRAL_LADDER,
   TONE_STATUS_SCHEMA,
 } from "@tone-ui/tokens";
 import {
@@ -118,7 +119,7 @@ function useResolvedTokenColors(tokens: readonly string[], depKey: string): Reco
  * Accuracy Regardless of Host Page Mode)
  * ========================================================================== */
 
-const BASE_SAND_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "sand" });
+const BASE_NEUTRAL_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "neutral" });
 
 function buildStatusScopeVars(polarity: "light" | "dark"): Record<string, string> {
   const s = TONE_STATUS_SCHEMA[polarity];
@@ -169,38 +170,38 @@ function buildElevationScopeVars(polarity: "light" | "dark"): Record<string, str
 }
 
 const LIGHT_SCOPE_VARS: Record<string, string> = {
-  ...BASE_SAND_THEME.lightVars,
-  "--tone-bg-muted": "rgba(26, 26, 23, 0.05)",
-  "--tone-bg-hover": "rgba(26, 26, 23, 0.045)",
-  "--tone-bg-active": "rgba(26, 26, 23, 0.08)",
-  "--tone-switch-track": "#c9c8c2",
-  "--tone-rail": "rgba(26, 26, 23, 0.085)",
-  "--tone-ink-disabled": "#a9a8a2",
-  "--tone-primary-active": "#111110",
-  "--tone-secondary": "#f3f3f2",
-  "--tone-secondary-hover": "#e9e9e6",
-  "--tone-ink-on-secondary": TONE_SAND_CANVAS_SCHEMA.light.ink,
-  "--tone-border-subtle": "rgba(26, 26, 23, 0.055)",
-  "--tone-border-control-soft": `color-mix(in srgb, ${TONE_SAND_CANVAS_SCHEMA.light.borderControl} 48%, ${TONE_SAND_CANVAS_SCHEMA.light.borderStrong})`,
-  "--tone-ring-neutral": "rgba(26, 26, 23, 0.14)",
+  ...BASE_NEUTRAL_THEME.lightVars,
+  "--tone-bg-muted": "rgba(9, 9, 11, 0.045)",
+  "--tone-bg-hover": "rgba(9, 9, 11, 0.04)",
+  "--tone-bg-active": "rgba(9, 9, 11, 0.08)",
+  "--tone-switch-track": "#d4d4d8",
+  "--tone-rail": "rgba(9, 9, 11, 0.065)",
+  "--tone-ink-disabled": "#a1a1aa",
+  "--tone-primary-active": "#000000",
+  "--tone-secondary": "#f4f4f5",
+  "--tone-secondary-hover": "#e8e8eb",
+  "--tone-ink-on-secondary": TONE_DEFAULT_CANVAS_SCHEMA.light.ink,
+  "--tone-border-subtle": "rgba(9, 9, 11, 0.055)",
+  "--tone-border-control-soft": `color-mix(in srgb, ${TONE_DEFAULT_CANVAS_SCHEMA.light.borderControl} 48%, ${TONE_DEFAULT_CANVAS_SCHEMA.light.borderStrong})`,
+  "--tone-ring-neutral": "rgba(9, 9, 11, 0.14)",
   ...buildElevationScopeVars("light"),
   ...buildStatusScopeVars("light"),
 };
 
 const DARK_SCOPE_VARS: Record<string, string> = {
-  ...BASE_SAND_THEME.darkVars,
-  "--tone-bg-muted": "rgba(240, 240, 236, 0.08)",
-  "--tone-bg-hover": "rgba(240, 240, 236, 0.065)",
-  "--tone-bg-active": "rgba(240, 240, 236, 0.11)",
-  "--tone-switch-track": "#3a3935",
-  "--tone-rail": "rgba(240, 240, 236, 0.09)",
-  "--tone-ink-disabled": "#5c5b55",
+  ...BASE_NEUTRAL_THEME.darkVars,
+  "--tone-bg-muted": "rgba(255, 255, 255, 0.075)",
+  "--tone-bg-hover": "rgba(255, 255, 255, 0.065)",
+  "--tone-bg-active": "rgba(255, 255, 255, 0.11)",
+  "--tone-switch-track": "#3f3f44",
+  "--tone-rail": "rgba(255, 255, 255, 0.08)",
+  "--tone-ink-disabled": "#52525b",
   "--tone-primary-active": "#ffffff",
-  "--tone-secondary": "#222220",
-  "--tone-secondary-hover": "#2d2c29",
-  "--tone-ink-on-secondary": TONE_SAND_CANVAS_SCHEMA.dark.ink,
-  "--tone-border-subtle": "rgba(240, 240, 236, 0.06)",
-  "--tone-ring-neutral": "rgba(240, 240, 236, 0.18)",
+  "--tone-secondary": "#222225",
+  "--tone-secondary-hover": "#2d2d32",
+  "--tone-ink-on-secondary": TONE_DEFAULT_CANVAS_SCHEMA.dark.ink,
+  "--tone-border-subtle": "rgba(255, 255, 255, 0.06)",
+  "--tone-ring-neutral": "rgba(255, 255, 255, 0.18)",
   ...buildElevationScopeVars("dark"),
   ...buildStatusScopeVars("dark"),
 };
@@ -326,8 +327,16 @@ function TokensTopic({ locale }: { locale: Locale }) {
       titleZh: "原始色阶",
       titleEn: "Raw scale",
       rows: [
-        { k: "--tone-neutral-50", v: "#FDFDFC", sw: "#fdfdfc" },
-        { k: "--tone-neutral-900", v: "#1A1A17", sw: "#1a1a17" },
+        {
+          k: "--tone-neutral-50",
+          v: TONE_NEUTRAL_LADDER[50].toUpperCase(),
+          sw: TONE_NEUTRAL_LADDER[50],
+        },
+        {
+          k: "--tone-neutral-900",
+          v: TONE_NEUTRAL_LADDER[900].toUpperCase(),
+          sw: TONE_NEUTRAL_LADDER[900],
+        },
         {
           k: "seed (OKLCH)",
           v: `L${derived.oklch.l.toFixed(2)} C${derived.oklch.c.toFixed(2)} H${Math.round(derived.oklch.h)}°`,
@@ -747,22 +756,27 @@ const BORDER_TOKENS = [
   { token: "--tone-border-hover", roleZh: "悬停描边", roleEn: "Hover" },
 ] as const;
 
-const NEUTRAL_SCALE = [
-  { step: "0", hex: "#FFFFFF" },
-  { step: "50", hex: "#FDFDFC" },
-  { step: "100", hex: "#F9F9F8" },
-  { step: "150", hex: "#F3F3F2" },
-  { step: "200", hex: "#E3E3E0" },
-  { step: "300", hex: "#D8D8D3" },
-  { step: "400", hex: "#A1A09A" },
-  { step: "500", hex: "#706F6C" },
-  { step: "600", hex: "#65645F" },
-  { step: "700", hex: "#494844" },
-  { step: "800", hex: "#2E2D2A" },
-  { step: "850", hex: "#222220" },
-  { step: "900", hex: "#1A1A17" },
-  { step: "950", hex: "#111110" },
-] as const;
+const NEUTRAL_SCALE = (
+  [
+    "0",
+    "50",
+    "100",
+    "150",
+    "200",
+    "300",
+    "400",
+    "500",
+    "600",
+    "700",
+    "800",
+    "850",
+    "900",
+    "950",
+  ] as const
+).map((step) => ({
+  step,
+  hex: TONE_NEUTRAL_LADDER[Number(step) as keyof typeof TONE_NEUTRAL_LADDER].toUpperCase(),
+}));
 
 const SEMANTIC_STATUS_GROUPS = [
   {
@@ -863,7 +877,11 @@ function ColorTopic({ locale }: { locale: Locale }) {
         id: "canvas",
         name: isZh ? "画布" : "Canvas",
         bg: "var(--tone-bg)",
-        hex: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#F7F7F5"),
+        hex:
+          resolvedColors["--tone-bg"] ||
+          (isDark
+            ? TONE_DEFAULT_CANVAS_SCHEMA.dark.bg.toUpperCase()
+            : TONE_DEFAULT_CANVAS_SCHEMA.light.bg.toUpperCase()),
         fg: "var(--tone-ink)",
         sub: "var(--tone-ink-muted)",
         ring: "var(--tone-border)",
@@ -872,7 +890,11 @@ function ColorTopic({ locale }: { locale: Locale }) {
         id: "ink",
         name: isZh ? "文字" : "Ink",
         bg: "var(--tone-ink)",
-        hex: resolvedColors["--tone-ink"] || (isDark ? "#F0F0EC" : "#1A1A17"),
+        hex:
+          resolvedColors["--tone-ink"] ||
+          (isDark
+            ? TONE_DEFAULT_CANVAS_SCHEMA.dark.ink.toUpperCase()
+            : TONE_DEFAULT_CANVAS_SCHEMA.light.ink.toUpperCase()),
         fg: "var(--tone-bg)",
         sub: "color-mix(in srgb, var(--tone-bg) 70%, transparent)",
         ring: isDark ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.12)",
@@ -881,10 +903,14 @@ function ColorTopic({ locale }: { locale: Locale }) {
         id: "border",
         name: isZh ? "边框" : "Border",
         bg: "var(--tone-border)",
-        hex: resolvedColors["--tone-border"] || (isDark ? "#2E2D2A" : "#E3E3E0"),
+        hex:
+          resolvedColors["--tone-border"] ||
+          (isDark
+            ? TONE_DEFAULT_CANVAS_SCHEMA.dark.border.toUpperCase()
+            : TONE_DEFAULT_CANVAS_SCHEMA.light.border.toUpperCase()),
         fg: "var(--tone-ink)",
         sub: "var(--tone-ink-secondary)",
-        ring: isDark ? "rgba(240,240,236,0.12)" : "rgba(26,26,23,0.06)",
+        ring: isDark ? "rgba(255,255,255,0.12)" : "rgba(9,9,11,0.06)",
       },
       {
         id: "accent",
@@ -924,8 +950,12 @@ function ColorTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-bg",
-      value: resolvedColors["--tone-bg"] || (isDark ? "#111110" : "#F7F7F5"),
-      note: isZh ? "Radix Sand 画布底色" : "Radix Sand canvas ground",
+      value:
+        resolvedColors["--tone-bg"] ||
+        (isDark
+          ? TONE_DEFAULT_CANVAS_SCHEMA.dark.bg.toUpperCase()
+          : TONE_DEFAULT_CANVAS_SCHEMA.light.bg.toUpperCase()),
+      note: isZh ? "纯净中性画布底色" : "Pure architectural neutral canvas",
       swatch: "var(--tone-bg)",
     },
     {
@@ -933,14 +963,18 @@ function ColorTopic({ locale }: { locale: Locale }) {
       value:
         resolvedColors["--tone-bg-surface"] ||
         (isDark
-          ? TONE_SAND_CANVAS_SCHEMA.dark.surface.toUpperCase()
-          : TONE_SAND_CANVAS_SCHEMA.light.surface.toUpperCase()),
+          ? TONE_DEFAULT_CANVAS_SCHEMA.dark.surface.toUpperCase()
+          : TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase()),
       note: isZh ? "实色卡片底色" : "Opaque layout card surface",
       swatch: "var(--tone-bg-surface)",
     },
     {
       token: "--tone-ink",
-      value: resolvedColors["--tone-ink"] || (isDark ? "#F0F0EC" : "#1A1A17"),
+      value:
+        resolvedColors["--tone-ink"] ||
+        (isDark
+          ? TONE_DEFAULT_CANVAS_SCHEMA.dark.ink.toUpperCase()
+          : TONE_DEFAULT_CANVAS_SCHEMA.light.ink.toUpperCase()),
       note: isZh ? "主文字色（≥15:1 AAA）" : "Primary ink (≥15:1 AAA)",
       swatch: "var(--tone-ink)",
     },
@@ -1034,7 +1068,7 @@ function ColorTopic({ locale }: { locale: Locale }) {
                 })}
               </div>
               <div className="tone-tabular rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-recessed)] px-2.5 py-2 text-[13px] text-[var(--tone-ink-muted)]">
-                90% Sand · 9% Ink · 1% Accent
+                90% Neutral · 9% Ink · 1% Accent
               </div>
             </aside>
 
@@ -1506,7 +1540,9 @@ function DualPolarityPane({
             {
               roleZh: "画布",
               roleEn: "Canvas",
-              hex: isDark ? "#111110" : "#F7F7F5",
+              hex: isDark
+                ? TONE_DEFAULT_CANVAS_SCHEMA.dark.bg.toUpperCase()
+                : TONE_DEFAULT_CANVAS_SCHEMA.light.bg.toUpperCase(),
               tone: "neutral" as const,
               tag: "L0",
             },
@@ -1514,15 +1550,17 @@ function DualPolarityPane({
               roleZh: "卡片",
               roleEn: "Surface",
               hex: isDark
-                ? TONE_SAND_CANVAS_SCHEMA.dark.surface.toUpperCase()
-                : TONE_SAND_CANVAS_SCHEMA.light.surface.toUpperCase(),
+                ? TONE_DEFAULT_CANVAS_SCHEMA.dark.surface.toUpperCase()
+                : TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase(),
               tone: "info" as const,
               tag: "L1",
             },
             {
               roleZh: "浮起",
               roleEn: "Elevated",
-              hex: isDark ? "#222220" : "#FFFFFF",
+              hex: isDark
+                ? TONE_DEFAULT_CANVAS_SCHEMA.dark.stage.toUpperCase()
+                : TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase(),
               tone: "warning" as const,
               tag: "L2",
             },
@@ -1591,21 +1629,21 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-bg (dark)",
-      value: "#111110",
-      note: isZh ? "校准暖黑画布底色" : "Calibrated warm obsidian ground",
-      swatch: "#111110",
+      value: TONE_DEFAULT_CANVAS_SCHEMA.dark.bg,
+      note: isZh ? "纯净深黑画布底色" : "Pure obsidian canvas ground",
+      swatch: TONE_DEFAULT_CANVAS_SCHEMA.dark.bg,
     },
     {
       token: "--tone-bg-surface (dark)",
-      value: TONE_SAND_CANVAS_SCHEMA.dark.surface,
+      value: TONE_DEFAULT_CANVAS_SCHEMA.dark.surface,
       note: isZh ? "卡片底色，比画布稍亮一层" : "Elevated card surface layer",
-      swatch: TONE_SAND_CANVAS_SCHEMA.dark.surface,
+      swatch: TONE_DEFAULT_CANVAS_SCHEMA.dark.surface,
     },
     {
       token: "--tone-bg-elevated (dark)",
-      value: TONE_SAND_CANVAS_SCHEMA.dark.stage,
+      value: TONE_DEFAULT_CANVAS_SCHEMA.dark.stage,
       note: isZh ? "浮层与抽屉：层级越高，底色越亮" : "Higher elevation becomes lighter",
-      swatch: TONE_SAND_CANVAS_SCHEMA.dark.stage,
+      swatch: TONE_DEFAULT_CANVAS_SCHEMA.dark.stage,
     },
     {
       token: "--tone-specular-top",
@@ -1686,14 +1724,24 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
           {/* Calibration Comparison Strip */}
           <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
             {[
-              { labelZh: "画布底色", labelEn: "Canvas", pair: "#F7F7F5 ↔ #111110", mono: true },
+              {
+                labelZh: "画布底色",
+                labelEn: "Canvas",
+                pair: `${TONE_DEFAULT_CANVAS_SCHEMA.light.bg.toUpperCase()} ↔ ${TONE_DEFAULT_CANVAS_SCHEMA.dark.bg.toUpperCase()}`,
+                mono: true,
+              },
               {
                 labelZh: "卡片底色",
                 labelEn: "Surface",
-                pair: `${TONE_SAND_CANVAS_SCHEMA.light.surface.toUpperCase()} ↔ ${TONE_SAND_CANVAS_SCHEMA.dark.surface.toUpperCase()}`,
+                pair: `${TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase()} ↔ ${TONE_DEFAULT_CANVAS_SCHEMA.dark.surface.toUpperCase()}`,
                 mono: true,
               },
-              { labelZh: "浮起层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220", mono: true },
+              {
+                labelZh: "浮起层",
+                labelEn: "Elevated",
+                pair: `${TONE_DEFAULT_CANVAS_SCHEMA.light.surface.toUpperCase()} ↔ ${TONE_DEFAULT_CANVAS_SCHEMA.dark.stage.toUpperCase()}`,
+                mono: true,
+              },
               {
                 labelZh: "边缘高光",
                 labelEn: "Edge Cue",

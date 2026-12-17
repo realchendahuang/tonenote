@@ -42,6 +42,7 @@ import {
   MobileLanguageRow,
 } from "@/components/language-switcher";
 import { column } from "@/components/site/frame";
+import { PlainLink } from "@/components/site/plain-link";
 import { ToneNoteMark, ToneNoteWordmark } from "@/components/tonenote-logo";
 import {
   getSiteMessages,
@@ -320,6 +321,7 @@ function HeaderDock({ section }: { section: SectionId }) {
                 <Link
                   ref={active ? activeLinkRef : undefined}
                   to={item.to(locale)}
+                  activeOptions={item.id === "home" ? { exact: true } : undefined}
                   data-nav-section={item.id}
                   aria-current={active ? "page" : undefined}
                   onPointerEnter={() => {
@@ -458,14 +460,14 @@ function MobileMenu({
           >
             <div className="border-b border-[var(--tone-border-subtle)]">
               <div className={`${column} flex h-16 items-center gap-6 px-4 sm:px-6`}>
-                <Link
+                <PlainLink
                   to={getLocalizedHomeRoute(locale)}
                   onClick={() => setOpen(false)}
                   className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
                 >
                   <ToneNoteMark size={24} />
                   <ToneNoteWordmark />
-                </Link>
+                </PlainLink>
                 <div className="ms-auto flex items-center">
                   <button
                     type="button"
@@ -608,6 +610,7 @@ function MobileMenu({
                   <div className={cardCls}>
                     <Link
                       to={getLocalizedComparisonsRoute(locale)}
+                      activeOptions={{ exact: true }}
                       onClick={() => setOpen(false)}
                       onMouseEnter={() => preloadRouteSection("comparisons")}
                       onFocus={() => preloadRouteSection("comparisons")}
@@ -632,6 +635,7 @@ function MobileMenu({
 
                     <Link
                       to={getLocalizedAboutRoute(locale)}
+                      activeOptions={{ exact: true }}
                       onClick={() => setOpen(false)}
                       className={actionRowCls}
                     >
@@ -881,7 +885,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className={`${column} flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-6`}>
           {/* Left: Architectural Mark (+ Wordmark on md+) */}
           <div className="flex shrink-0 items-center">
-            <Link
+            <PlainLink
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
               className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
@@ -890,7 +894,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="hidden sm:inline-flex">
                 <ToneNoteWordmark />
               </span>
-            </Link>
+            </PlainLink>
           </div>
 
           {/* Center: Always-Visible Primary Navigation (Home · Components · System · Skill · AI · Showcase) */}
@@ -1015,55 +1019,55 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className={`${column} flex flex-col gap-6 px-5 py-8 sm:px-10 md:flex-row md:items-center md:justify-between`}
         >
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-8">
-            <Link
+            <PlainLink
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
               className="tone-focus inline-flex w-fit items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
             >
               <ToneNoteMark size={24} />
               <ToneNoteWordmark />
-            </Link>
+            </PlainLink>
 
             <nav
               aria-label={messages.nav.footerAria}
               className="flex flex-wrap items-center gap-x-5 gap-y-2.5"
             >
-              <Link to={getLocalizedComponentsRoute(locale)} className={footLink}>
+              <PlainLink to={getLocalizedComponentsRoute(locale)} className={footLink}>
                 {messages.nav.components}
-              </Link>
-              <Link to={getLocalizedSystemRoute(locale)} className={footLink}>
+              </PlainLink>
+              <PlainLink to={getLocalizedSystemRoute(locale)} className={footLink}>
                 {messages.nav.system}
-              </Link>
-              <Link to={getLocalizedAiRoute(locale)} className={footLink}>
+              </PlainLink>
+              <PlainLink to={getLocalizedAiRoute(locale)} className={footLink}>
                 {messages.nav.ai}
-              </Link>
-              <Link
+              </PlainLink>
+              <PlainLink
                 to={getLocalizedSkillRoute(locale)}
                 onMouseEnter={() => preloadRouteSection("skill")}
                 onFocus={() => preloadRouteSection("skill")}
                 className={footLink}
               >
                 {messages.nav.skill}
-              </Link>
-              <Link
+              </PlainLink>
+              <PlainLink
                 to={getLocalizedShowcaseRoute(locale)}
                 onMouseEnter={() => preloadRouteSection("showcase")}
                 onFocus={() => preloadRouteSection("showcase")}
                 className={footLink}
               >
                 {messages.nav.showcase}
-              </Link>
-              <Link
+              </PlainLink>
+              <PlainLink
                 to={getLocalizedComparisonsRoute(locale)}
                 onMouseEnter={() => preloadRouteSection("comparisons")}
                 onFocus={() => preloadRouteSection("comparisons")}
                 className={footLink}
               >
                 {messages.nav.comparisons}
-              </Link>
-              <Link to={getLocalizedAboutRoute(locale)} className={footLink}>
+              </PlainLink>
+              <PlainLink to={getLocalizedAboutRoute(locale)} className={footLink}>
                 {messages.nav.about}
-              </Link>
+              </PlainLink>
               <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
                 GitHub
               </a>

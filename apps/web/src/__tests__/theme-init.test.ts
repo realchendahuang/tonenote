@@ -23,7 +23,7 @@ function runThemeInit(options: {
   });
   win.document.head.innerHTML =
     options.html ??
-    '<meta name="theme-color" content="#fafaf9" /><link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk-misans.css" media="print" data-tone-async-stylesheet="true" />';
+    '<meta name="theme-color" content="#ffffff" /><link id="tone-cjk-webfont" rel="stylesheet" href="/fonts/tone-fonts-cjk-misans.css" media="print" data-tone-async-stylesheet="true" />';
 
   if (options.throwOnStorage) {
     Object.defineProperty(win, "localStorage", {
@@ -66,7 +66,7 @@ function runThemeInit(options: {
 describe("apps/web/public/theme-init.js — Zero-Drift, Storage Resilience & Security", () => {
   it("stays 100% synced with palettes.ts schema across all 4 canvases (light + dark)", () => {
     for (const canvas of TONE_CANVAS_PRESETS_SCHEMA) {
-      if (canvas.id === "sand") continue;
+      if (canvas.id === "neutral") continue;
       const win = runThemeInit({
         url: `https://tonenote.chendahuang.com/en?canvas=${canvas.id}&mode=dark`,
       });
@@ -93,7 +93,7 @@ describe("apps/web/public/theme-init.js — Zero-Drift, Storage Resilience & Sec
   it("stays 100% synced with theme-engine.ts AA-calibrated accent hints (light + dark)", () => {
     const presets = ["terracotta", "cobalt", "forest", "indigo", "crimson"] as const;
     for (const presetId of presets) {
-      const derived = deriveToneOklchTheme({ accent: presetId, canvas: "sand", font: "misans" });
+      const derived = deriveToneOklchTheme({ accent: presetId, canvas: "neutral", font: "misans" });
       const win = runThemeInit({
         url: `https://tonenote.chendahuang.com/en?accent=${presetId}`,
       });

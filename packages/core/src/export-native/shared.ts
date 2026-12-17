@@ -450,8 +450,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "muted",
     cssVars: ["--tone-bg-muted", "--dh-bg-muted", "--muted"],
-    fallbackLight: "rgba(26, 26, 23, 0.05)",
-    fallbackDark: "rgba(240, 240, 236, 0.08)",
+    fallbackLight: "rgba(9, 9, 11, 0.045)",
+    fallbackDark: "rgba(255, 255, 255, 0.075)",
   },
   {
     key: "elevated",
@@ -468,20 +468,20 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "bgHover",
     cssVars: ["--tone-bg-hover", "--dh-bg-hover"],
-    fallbackLight: "rgba(26, 26, 23, 0.045)",
-    fallbackDark: "rgba(240, 240, 236, 0.065)",
+    fallbackLight: "rgba(9, 9, 11, 0.04)",
+    fallbackDark: "rgba(255, 255, 255, 0.065)",
   },
   {
     key: "bgSelected",
     cssVars: ["--tone-bg-selected", "--tone-bg-hover"],
-    fallbackLight: "rgba(26, 26, 23, 0.06)",
-    fallbackDark: "rgba(238, 238, 236, 0.1)",
+    fallbackLight: "rgba(9, 9, 11, 0.06)",
+    fallbackDark: "rgba(255, 255, 255, 0.1)",
   },
   {
     key: "switchTrack",
     cssVars: ["--tone-switch-track"],
-    fallbackLight: "#c9c8c2",
-    fallbackDark: "#3d3c37",
+    fallbackLight: "#d4d4d8",
+    fallbackDark: "#3f3f44",
   },
   {
     key: "controlAccent",
@@ -492,25 +492,25 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "rail",
     cssVars: ["--tone-rail", "--tone-border"],
-    fallbackLight: "rgba(26, 26, 23, 0.068)",
-    fallbackDark: "rgba(240, 240, 236, 0.075)",
+    fallbackLight: "rgba(9, 9, 11, 0.065)",
+    fallbackDark: "rgba(255, 255, 255, 0.08)",
   },
   {
     key: "rivet",
     cssVars: ["--tone-rivet", "--tone-border-strong"],
-    fallbackLight: "rgba(26, 26, 23, 0.14)",
-    fallbackDark: "rgba(240, 240, 236, 0.16)",
+    fallbackLight: "rgba(9, 9, 11, 0.14)",
+    fallbackDark: "rgba(255, 255, 255, 0.16)",
   },
   {
     key: "opticalGridLine",
     cssVars: ["--tone-optical-grid-line", "--tone-grid-line"],
-    fallbackLight: "rgba(26, 26, 23, 0.09)",
-    fallbackDark: "rgba(240, 240, 236, 0.09)",
+    fallbackLight: "rgba(9, 9, 11, 0.08)",
+    fallbackDark: "rgba(255, 255, 255, 0.09)",
   },
   {
     key: "scrim",
     cssVars: ["--tone-scrim"],
-    fallbackLight: "rgba(17, 17, 16, 0.24)",
+    fallbackLight: "rgba(9, 9, 11, 0.24)",
     fallbackDark: "rgba(0, 0, 0, 0.58)",
   },
   {
@@ -540,14 +540,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "inkDisabled",
     cssVars: ["--tone-ink-disabled", "--dh-ink-disabled"],
-    fallbackLight: "#a9a8a2",
-    fallbackDark: "#5c5b55",
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "#52525b",
   },
   {
     key: "bgDisabled",
     cssVars: ["--tone-bg-disabled", "--dh-bg-disabled"],
-    fallbackLight: "rgba(26, 26, 23, 0.045)",
-    fallbackDark: "rgba(240, 240, 236, 0.045)",
+    fallbackLight: "rgba(9, 9, 11, 0.04)",
+    fallbackDark: "rgba(255, 255, 255, 0.045)",
   },
   {
     key: "primary",
@@ -564,8 +564,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "secondary",
     cssVars: ["--tone-secondary", "--dh-secondary", "--secondary"],
-    fallbackLight: "#f3f3f2",
-    fallbackDark: "#222220",
+    fallbackLight: "#f4f4f5",
+    fallbackDark: "#222225",
   },
   {
     key: "onSecondary",
@@ -624,8 +624,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "borderSubtle",
     cssVars: ["--tone-border-subtle", "--dh-border-subtle"],
-    fallbackLight: "rgba(26, 26, 23, 0.055)",
-    fallbackDark: "rgba(240, 240, 236, 0.06)",
+    fallbackLight: "rgba(9, 9, 11, 0.055)",
+    fallbackDark: "rgba(255, 255, 255, 0.06)",
   },
   {
     key: "borderControl",
@@ -636,8 +636,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "borderControlSoft",
     cssVars: ["--tone-border-control-soft", "--tone-border-strong"],
-    fallbackLight: "#b6b5ae",
-    fallbackDark: "#4f4e48",
+    fallbackLight: "#b4b4bb",
+    fallbackDark: "#52525b",
   },
   {
     key: "borderStrong",
@@ -846,14 +846,14 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "chart2",
     cssVars: ["--tone-chart-2", "--dh-chart-2"],
-    fallbackLight: "#65645f",
-    fallbackDark: "#a8a69e",
+    fallbackLight: "#52525b",
+    fallbackDark: "#a1a1aa",
   },
   {
     key: "chart3",
     cssVars: ["--tone-chart-3", "--dh-chart-3"],
-    fallbackLight: "#a1a09a",
-    fallbackDark: "#706f6c",
+    fallbackLight: "#a1a1aa",
+    fallbackDark: "#71717a",
   },
   {
     key: "chart4",
@@ -924,8 +924,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "chartDivMid",
     cssVars: ["--tone-chart-div-mid"],
-    fallbackLight: "#e3e3e0",
-    fallbackDark: "#2e2d2a",
+    fallbackLight: "#e4e4e7",
+    fallbackDark: "#27272a",
   },
   {
     key: "chartDivPos",
@@ -936,25 +936,25 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "glassBg",
     cssVars: ["--tone-glass-bg", "--dh-glass-bg"],
-    fallbackLight: "rgba(255, 255, 255, 0.72)",
-    fallbackDark: "rgba(24, 24, 23, 0.72)",
+    fallbackLight: "rgba(255, 255, 255, 0.76)",
+    fallbackDark: "rgba(20, 20, 22, 0.74)",
   },
   {
     key: "glassBgClear",
     cssVars: ["--tone-glass-bg-clear", "--dh-glass-bg-clear"],
-    fallbackLight: "rgba(255, 255, 255, 0.32)",
-    fallbackDark: "rgba(24, 24, 23, 0.38)",
+    fallbackLight: "rgba(255, 255, 255, 0.34)",
+    fallbackDark: "rgba(20, 20, 22, 0.4)",
   },
   {
     key: "glassBgElevated",
     cssVars: ["--tone-glass-bg-elevated", "--dh-glass-bg-elevated"],
-    fallbackLight: "rgba(255, 255, 255, 0.84)",
-    fallbackDark: "rgba(34, 34, 32, 0.82)",
+    fallbackLight: "rgba(255, 255, 255, 0.88)",
+    fallbackDark: "rgba(30, 30, 34, 0.84)",
   },
   {
     key: "glassBorder",
     cssVars: ["--tone-glass-border", "--dh-glass-border"],
-    fallbackLight: "rgba(26, 26, 23, 0.08)",
+    fallbackLight: "rgba(9, 9, 11, 0.08)",
     fallbackDark: "rgba(255, 255, 255, 0.13)",
   },
   {
@@ -972,8 +972,8 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "glassBarBorder",
     cssVars: ["--tone-glass-bar-border", "--tone-rail", "--tone-glass-border"],
-    fallbackLight: "rgba(26, 26, 23, 0.068)",
-    fallbackDark: "rgba(240, 240, 236, 0.075)",
+    fallbackLight: "rgba(9, 9, 11, 0.065)",
+    fallbackDark: "rgba(255, 255, 255, 0.08)",
   },
   {
     key: "glassFloatingBg",
@@ -1002,20 +1002,20 @@ export const NATIVE_COLOR_SPECS: ReadonlyArray<{
   {
     key: "glassNestedBg",
     cssVars: ["--tone-glass-nested-bg", "--tone-glass-bg-elevated"],
-    fallbackLight: "rgba(255, 255, 255, 0.78)",
+    fallbackLight: "rgba(255, 255, 255, 0.82)",
     fallbackDark: "rgba(255, 255, 255, 0.08)",
   },
   {
     key: "glassNestedBorder",
     cssVars: ["--tone-glass-nested-border", "--tone-glass-border"],
-    fallbackLight: "rgba(26, 26, 23, 0.085)",
+    fallbackLight: "rgba(9, 9, 11, 0.08)",
     fallbackDark: "rgba(255, 255, 255, 0.14)",
   },
   {
     key: "gridLine",
     cssVars: ["--tone-grid-line", "--dh-grid-line"],
-    fallbackLight: "rgba(26, 26, 23, 0.045)",
-    fallbackDark: "rgba(240, 240, 236, 0.055)",
+    fallbackLight: "rgba(9, 9, 11, 0.045)",
+    fallbackDark: "rgba(255, 255, 255, 0.055)",
   },
   {
     key: "bevelHighlight",

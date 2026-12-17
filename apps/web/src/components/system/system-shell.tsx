@@ -63,6 +63,7 @@ import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { DocsToc, type TocItem } from "@/components/site/docs-shell";
 import { column } from "@/components/site/frame";
+import { PlainLink } from "@/components/site/plain-link";
 import {
   formatTopicIndex,
   getAdjacentTopics,
@@ -256,6 +257,7 @@ function SidebarTree({
         {!isFiltering ? (
           <Link
             to={getLocalizedSystemRoute(locale)}
+            activeOptions={{ exact: true }}
             onClick={onNavigate}
             className={[
               "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2.5 text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
@@ -326,6 +328,7 @@ function SidebarTree({
                             key={topic.slug}
                             to={getLocalizedSystemTopicRoute(locale)}
                             params={{ topic: topic.slug }}
+                            activeOptions={{ exact: true }}
                             onClick={onNavigate}
                             onPointerEnter={() => onPreloadTopic?.(topic)}
                             onFocus={() => onPreloadTopic?.(topic)}
@@ -570,6 +573,7 @@ export function SystemShell({
                     ref={isCurrent ? activeMobilePillRef : undefined}
                     to={getLocalizedSystemTopicRoute(locale)}
                     params={{ topic: sibling.slug }}
+                    activeOptions={{ exact: true }}
                     aria-current={isCurrent ? "page" : undefined}
                     className={[
                       "tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[13.5px] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
@@ -601,6 +605,7 @@ export function SystemShell({
               <>
                 <Link
                   to={getLocalizedSystemRoute(locale)}
+                  activeOptions={{ exact: true }}
                   className="tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3 text-[13.5px] font-medium whitespace-nowrap text-[var(--tone-ink)]"
                 >
                   <span
@@ -752,7 +757,7 @@ export function SystemShell({
               >
                 {/* Previous */}
                 {prev ? (
-                  <Link
+                  <PlainLink
                     to={getLocalizedSystemTopicRoute(locale)}
                     params={{ topic: prev.slug }}
                     onPointerEnter={() => onPreloadTopic?.(prev)}
@@ -773,9 +778,9 @@ export function SystemShell({
                         {isZh ? prev.titleZh : prev.titleEn}
                       </span>
                     </span>
-                  </Link>
+                  </PlainLink>
                 ) : (
-                  <Link
+                  <PlainLink
                     to={getLocalizedSystemRoute(locale)}
                     className="tone-focus group flex min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pr-3 text-left transition-colors"
                   >
@@ -793,12 +798,12 @@ export function SystemShell({
                         {isZh ? "设计系统总览" : "Overview"}
                       </span>
                     </span>
-                  </Link>
+                  </PlainLink>
                 )}
 
                 {/* Next */}
                 {next ? (
-                  <Link
+                  <PlainLink
                     to={getLocalizedSystemTopicRoute(locale)}
                     params={{ topic: next.slug }}
                     onPointerEnter={() => onPreloadTopic?.(next)}
@@ -819,9 +824,9 @@ export function SystemShell({
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
-                  </Link>
+                  </PlainLink>
                 ) : (
-                  <Link
+                  <PlainLink
                     to={getLocalizedSystemRoute(locale)}
                     className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
                   >
@@ -839,7 +844,7 @@ export function SystemShell({
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
-                  </Link>
+                  </PlainLink>
                 )}
               </nav>
             ) : null}

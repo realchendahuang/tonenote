@@ -1,8 +1,8 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
-import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
 import { Check, Link2 } from "lucide-react";
 import * as React from "react";
+import { PlainLink } from "@/components/site/plain-link";
 import { SystemOverview } from "@/components/system/system-overview";
 import { SystemShell } from "@/components/system/system-shell";
 import {
@@ -185,18 +185,18 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
       </h1>
       <p className="mt-2 font-mono text-[14px] text-[var(--tone-ink-muted)]">/system/{slug}</p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <Link
+        <PlainLink
           to={getLocalizedSystemRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
         >
           {isZh ? "返回系统总览" : "System Overview"}
-        </Link>
-        <Link
+        </PlainLink>
+        <PlainLink
           to={getLocalizedComponentsRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
           {isZh ? "浏览组件" : "Components"}
-        </Link>
+        </PlainLink>
       </div>
     </div>
   );
@@ -261,13 +261,13 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
     <SystemShell activeTopic={topic} onPreloadTopic={preloadSystemTopic}>
       <article className="min-w-0 space-y-10">
         <header className="space-y-2.5">
-          <Link
+          <PlainLink
             to={getLocalizedSystemRoute(locale)}
             hash={`group-${topic.group}`}
             className="tone-focus inline-flex items-center text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
           >
             {group ? (isZh ? group.titleZh : group.titleEn) : topic.group}
-          </Link>
+          </PlainLink>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="tone-display-heading text-[32px] text-[var(--tone-ink)] sm:text-[40px]">

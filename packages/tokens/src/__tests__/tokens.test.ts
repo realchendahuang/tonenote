@@ -55,8 +55,8 @@ describe("@tone-ui/tokens single-source schema", () => {
 
   it("preserves matte bevel, dark glass zero-glare, and switch travel symmetry", () => {
     expect(TONE_DEFAULT_ACCENT_SCHEMA.id).toBe("obsidian");
-    expect(TONE_DEFAULT_ACCENT_SCHEMA.light.onAccent).toBe("#fdfdfc");
-    expect(TONE_DEFAULT_ACCENT_SCHEMA.dark.onAccent).toBe("#111110");
+    expect(TONE_DEFAULT_ACCENT_SCHEMA.light.onAccent).toBe("#ffffff");
+    expect(TONE_DEFAULT_ACCENT_SCHEMA.dark.onAccent).toBe("#0a0a0b");
     expect(TONE_ELEVATION_SCHEMA.light.bevelSheen).toBe("none");
     expect(TONE_ELEVATION_SCHEMA.dark.bevelSheen).toBe("none");
     expect(TONE_ELEVATION_SCHEMA.light.shadowCard).not.toBe("none");

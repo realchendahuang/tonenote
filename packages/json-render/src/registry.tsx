@@ -675,7 +675,7 @@ function ToneFormAdapter({
         <div
           role="alert"
           data-slot="tone-form-validation-summary"
-          className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-subtle)] px-3 py-2 text-[length:var(--tone-text-xs)] text-[var(--tone-danger-ink)]"
+          className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)] px-3 py-2 text-[length:var(--tone-text-xs)] text-[var(--tone-danger-ink)]"
         >
           Please resolve {failedCount} highlighted validation{" "}
           {failedCount === 1 ? "error" : "errors"} before submitting.

@@ -28,7 +28,7 @@ const LOCALE_STORAGE_KEY = "tonenote-locale";
 
 export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   accent: "obsidian",
-  canvas: "sand",
+  canvas: "neutral",
   font: "misans",
 };
 
@@ -166,10 +166,10 @@ function resolveThemeColor(
   isCustomized: boolean
 ): string {
   if (!isCustomized) {
-    return mode === "dark" ? "#111110" : "#fafaf9";
+    return mode === "dark" ? "#0a0a0b" : "#ffffff";
   }
   const activeVars = mode === "dark" ? derived.darkVars : derived.lightVars;
-  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#111110" : "#fafaf9");
+  return activeVars["--tone-bg"] ?? (mode === "dark" ? "#0a0a0b" : "#ffffff");
 }
 
 function syncThemeColorMeta(derived: DerivedToneTheme, mode: SiteColorMode, isCustomized: boolean) {
@@ -225,7 +225,7 @@ function applyModeToDocument(mode: SiteColorMode, persist: boolean, themeColor?:
   root.style.removeProperty("color-scheme");
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#111110" : "#fafaf9"));
+    themeColorMeta.setAttribute("content", themeColor ?? (mode === "dark" ? "#0a0a0b" : "#ffffff"));
   }
   if (persist) {
     try {

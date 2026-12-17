@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Tone UI · Pure-Static SSG Prerender Pipeline (468 Routes)
+ * Tone UI · Pure-Static SSG Prerender Pipeline (All Localized Routes)
  *
  * 1. Compiles `apps/web/src/entry-prerender.tsx` into temporary `dist/prerender/`
  * 2. Seeds `/r/tone/manifest.json` so every component detail page prerenders full API tables
@@ -16,6 +16,7 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+import { transformSync } from "esbuild";
 import { assertPathInsideDir, isDirectExecution } from "./_shared/fs.ts";
 import {
   buildWebSiteJsonLd,
@@ -277,6 +278,18 @@ async function main() {
       );
       process.exitCode = 1;
       return;
+    }
+
+    // Minify built copy of render-blocking theme-init.js (leaving public/theme-init.js readable for tests)
+    const builtThemeInitPath = join(CLIENT_DIST, "theme-init.js");
+    if (existsSync(builtThemeInitPath)) {
+      const rawThemeInit = readFileSync(builtThemeInitPath, "utf-8");
+      const minified = transformSync(rawThemeInit, {
+        loader: "js",
+        minify: true,
+        target: "es2020",
+      }).code;
+      writeFileSync(builtThemeInitPath, minified, "utf-8");
     }
 
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);

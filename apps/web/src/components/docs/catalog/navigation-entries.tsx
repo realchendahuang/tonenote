@@ -1,4 +1,4 @@
-import { FileIcon } from "@react-symbols/icons/utils";
+import { ToneFileIcon } from "@registry/systems/brands/tone/modules/icons";
 import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { ToneSplitPane } from "@registry/systems/brands/tone/modules/patterns";
 import {
@@ -1223,9 +1223,9 @@ export function Example() {
         name: "renderIcon",
         type: "(node, state) => ReactNode",
         descriptionZh:
-          "自定义节点图标渲染器；未传时文件模式自动按文件名匹配 @react-symbols/icons 图标。",
+          "自定义节点图标渲染器；未传时文件模式自动按文件名匹配内置 ToneFileIcon 语义图标。",
         descriptionEn:
-          "Custom icon renderer; defaults to auto-assigned @react-symbols/icons file icons in files mode.",
+          "Custom icon renderer; defaults to auto-assigned ToneFileIcon semantic file icons in files mode.",
       },
     ],
     renderDemo: () => <TreeViewDemo />,
@@ -1235,11 +1235,10 @@ export function Example() {
           <Folder className="h-3.5 w-3.5" /> src/ui
         </div>
         <div className="flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-hover)] py-0.5 pl-4 font-medium text-[var(--tone-ink)]">
-          <FileIcon fileName="button.tsx" autoAssign className="h-3.5 w-3.5 shrink-0" /> button.tsx
+          <ToneFileIcon fileName="button.tsx" className="h-3.5 w-3.5 shrink-0" /> button.tsx
         </div>
         <div className="flex items-center gap-1.5 pl-4 text-[var(--tone-ink-muted)]">
-          <FileIcon fileName="tone-tokens.css" autoAssign className="h-3.5 w-3.5 shrink-0" />{" "}
-          tokens.css
+          <ToneFileIcon fileName="tone-tokens.css" className="h-3.5 w-3.5 shrink-0" /> tokens.css
         </div>
       </div>
     ),

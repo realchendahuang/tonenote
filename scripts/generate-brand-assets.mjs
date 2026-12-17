@@ -40,15 +40,15 @@ export function resolveSandLightBg(rootDir = ROOT) {
       join(rootDir, "packages/tokens/src/schema/palettes.ts"),
       "utf-8"
     );
-    const sandBlock = /id:\s*["']sand["'][\s\S]*?light:\s*\{([\s\S]*?)\}/.exec(palettesSrc);
-    const bgMatch = sandBlock?.[1] && /\bbg:\s*["'](#[0-9a-fA-F]{6})["']/.exec(sandBlock[1]);
+    const defaultBlock = /id:\s*["']neutral["'][\s\S]*?light:\s*\{([\s\S]*?)\}/.exec(palettesSrc);
+    const bgMatch = defaultBlock?.[1] && /\bbg:\s*["'](#[0-9a-fA-F]{6})["']/.exec(defaultBlock[1]);
     if (bgMatch?.[1]) {
       return bgMatch[1].toLowerCase();
     }
   } catch {
     // Fallback below
   }
-  return "#fafaf9";
+  return "#ffffff";
 }
 
 function resolveDisplayVersion() {
@@ -233,7 +233,7 @@ export const SITE_WEBMANIFEST = {
   name: "Tone UI",
   short_name: "Tone UI",
   description:
-    "简约不简单，克制不放肆 · Radix Sand 暖中性基底、Pure Ink 与 OKLCH 强调色、无衬线排印与 Apple G² 连续圆角设计系统。",
+    "Tone UI — Simple, not simplistic; restrained, not loud. Pure architectural neutral surfaces, OKLCH 90/9/1 accents, bilingual typography, and Apple G² continuous corners.",
   start_url: "/",
   display: "standalone",
   background_color: SAND_LIGHT_BG,

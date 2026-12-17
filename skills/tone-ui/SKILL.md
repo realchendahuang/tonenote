@@ -21,7 +21,7 @@ metadata:
   version: "1.2.1"
   systemId: "TN-BRAND-111"
   ssot: "https://tonenote.chendahuang.com"
-  contentHash: "b764b874c2ddbce4"
+  contentHash: "7e85827a100eef33"
   syncScript: "scripts/tone.mjs"
   compatibility: >-
     Host-neutral pure-static Markdown & URL workflow (Claude Code, Cursor, Codex, Windsurf,

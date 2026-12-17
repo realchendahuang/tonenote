@@ -446,7 +446,7 @@ function readToneToken(name: string, fallback: string): string {
 }
 
 function buildNeutralLightboxPlates(): readonly [string, string, string] {
-  const bg = readToneToken("--tone-bg-canvas", "#f9f9f8");
+  const bg = readToneToken("--tone-bg", "#ffffff");
   const surface = readToneToken("--tone-bg-surface", "#ffffff");
   const subtle = readToneToken("--tone-bg-subtle", "#f1f0ec");
   const border = readToneToken("--tone-border", "#e2e1dc");

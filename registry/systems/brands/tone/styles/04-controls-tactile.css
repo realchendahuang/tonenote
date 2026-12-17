@@ -108,9 +108,9 @@
   corner-shape: round;
   background-color: var(--tone-neutral-0);
   box-shadow:
-    0 1px 3px rgba(26, 26, 23, 0.2),
-    0 0.5px 1px rgba(26, 26, 23, 0.1),
-    0 0 0 0.5px rgba(26, 26, 23, 0.06),
+    0 1px 2.5px rgba(9, 9, 11, 0.18),
+    0 0.5px 1px rgba(9, 9, 11, 0.09),
+    0 0 0 0.5px rgba(9, 9, 11, 0.06),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
   transform-origin: left center;
   transform: translate3d(0, 0, 0);
@@ -137,9 +137,9 @@
   background-color: var(--tone-switch-thumb-checked, var(--tone-neutral-0));
   box-shadow: var(
     --tone-switch-thumb-checked-shadow,
-    0 1px 3px rgba(26, 26, 23, 0.24),
-    0 0.5px 1px rgba(26, 26, 23, 0.14),
-    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    0 1px 2.5px rgba(9, 9, 11, 0.22),
+    0 0.5px 1px rgba(9, 9, 11, 0.12),
+    0 0 0 0.5px rgba(9, 9, 11, 0.08),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.92)
   );
   transform-origin: right center;
@@ -152,9 +152,9 @@
 .tone-switch[data-tone="primary"][aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-ink-on-primary);
   box-shadow:
-    0 1px 3px rgba(26, 26, 23, 0.24),
-    0 0.5px 1px rgba(26, 26, 23, 0.14),
-    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    0 1px 2.5px rgba(9, 9, 11, 0.22),
+    0 0.5px 1px rgba(9, 9, 11, 0.12),
+    0 0 0 0.5px rgba(9, 9, 11, 0.08),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
 }
 
@@ -178,9 +178,9 @@
 .tone-switch[aria-invalid="true"][aria-checked="true"] .tone-switch-thumb {
   background-color: var(--tone-neutral-0);
   box-shadow:
-    0 1px 3px rgba(26, 26, 23, 0.24),
-    0 0.5px 1px rgba(26, 26, 23, 0.14),
-    0 0 0 0.5px rgba(26, 26, 23, 0.08),
+    0 1px 2.5px rgba(9, 9, 11, 0.22),
+    0 0.5px 1px rgba(9, 9, 11, 0.12),
+    0 0 0 0.5px rgba(9, 9, 11, 0.08),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
 }
 
@@ -198,10 +198,10 @@
 /* 3. Slider Tactile White Orb + Refined Glass Magnifying Capsule on Drag */
 .tone-slider-thumb {
   background-color: var(--tone-neutral-0);
-  border: 1px solid rgba(26, 26, 23, 0.14);
+  border: 1px solid rgba(9, 9, 11, 0.14);
   box-shadow:
-    0 1px 4px rgba(26, 26, 23, 0.16),
-    0 0.5px 1.5px rgba(26, 26, 23, 0.08),
+    0 1px 3px rgba(9, 9, 11, 0.15),
+    0 0.5px 1px rgba(9, 9, 11, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transform-origin: center;
   transition:
@@ -213,10 +213,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tone-slider-thumb:hover:not([data-dragging="true"]):not([data-dragging=""]) {
-    border-color: rgba(26, 26, 23, 0.24);
+    border-color: rgba(9, 9, 11, 0.24);
     box-shadow:
-      0 2px 6px rgba(26, 26, 23, 0.2),
-      0 1px 2px rgba(26, 26, 23, 0.1),
+      0 2px 6px rgba(9, 9, 11, 0.18),
+      0 1px 2px rgba(9, 9, 11, 0.09),
       inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 }

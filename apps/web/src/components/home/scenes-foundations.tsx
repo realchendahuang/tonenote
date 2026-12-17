@@ -47,7 +47,7 @@ export { GeometryScene } from "@/components/home/scene-geometry";
  * ========================================================================== */
 
 const COLOR_BEAT_PRESETS: ReadonlyArray<{ accent: string; canvas: ToneCanvasId }> = [
-  { accent: "terracotta", canvas: "sand" },
+  { accent: "terracotta", canvas: "neutral" },
   { accent: "cobalt", canvas: "slate" },
   { accent: "forest", canvas: "sand" },
 ];
@@ -200,6 +200,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         </motion.div>
 
         <motion.div
+          data-tone-swatch="true"
           initial={false}
           animate={{ backgroundColor: primaryBg }}
           transition={colorTx}

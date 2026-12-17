@@ -1,6 +1,5 @@
 "use client";
 
-import { FileIcon } from "@react-symbols/icons/utils";
 import {
   Background,
   BackgroundVariant,
@@ -67,7 +66,7 @@ import {
   type ToneLocale,
 } from "./format";
 import { ToneGlass } from "./glass";
-import { TONE_ICON_STROKE } from "./icons";
+import { TONE_ICON_STROKE, ToneFileIcon } from "./icons";
 import {
   resolveToneTransition,
   TONE_DURATIONS,
@@ -968,9 +967,8 @@ export function ToneDiffViewer({
               return {
                 value: file.id,
                 icon: (
-                  <FileIcon
+                  <ToneFileIcon
                     fileName={shortName}
-                    autoAssign
                     aria-hidden="true"
                     className="h-3.5 w-3.5 shrink-0"
                   />
@@ -997,9 +995,8 @@ export function ToneDiffViewer({
       {/* File Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <FileIcon
+          <ToneFileIcon
             fileName={activeFile.filename.split("/").pop() ?? activeFile.filename}
-            autoAssign
             aria-hidden="true"
             className="h-3.5 w-3.5 shrink-0"
           />

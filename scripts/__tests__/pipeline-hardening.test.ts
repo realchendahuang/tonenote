@@ -730,11 +730,11 @@ describe("build/CLI/SEO security & zero-drift regressions", () => {
     );
     expect(exportedArr).toEqual(["claude", "cursor"]);
 
-    // generate-brand-assets.mjs is import-safe, reads object-map manifest.items, uses #fafaf9, and has zero Flexoki text
+    // generate-brand-assets.mjs is import-safe, reads object-map manifest.items, uses #ffffff, and has zero Flexoki text
     const brandAssets = await import("../generate-brand-assets.mjs");
-    expect(brandAssets.resolveSandLightBg(ROOT)).toBe("#fafaf9");
-    expect(brandAssets.SITE_WEBMANIFEST.background_color).toBe("#fafaf9");
-    expect(brandAssets.SITE_WEBMANIFEST.theme_color).toBe("#fafaf9");
+    expect(brandAssets.resolveSandLightBg(ROOT)).toBe("#ffffff");
+    expect(brandAssets.SITE_WEBMANIFEST.background_color).toBe("#ffffff");
+    expect(brandAssets.SITE_WEBMANIFEST.theme_color).toBe("#ffffff");
     expect(brandAssets.SITE_WEBMANIFEST.description).not.toMatch(/flexoki/i);
     expect(brandAssets.OG_IMAGE_SVG).not.toMatch(/flexoki/i);
 

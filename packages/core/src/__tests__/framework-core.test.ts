@@ -109,17 +109,17 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
     );
     expect(shadcnCss).toContain(`--primary: ${TONE_DEFAULT_ACCENT.light};`);
     const shadcnDarkBlock = shadcnCss.match(/\.dark\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
-    expect(shadcnDarkBlock).toContain("--accent: #222220;");
-    expect(shadcnDarkBlock).toContain("--sidebar-accent: #222220;");
+    expect(shadcnDarkBlock).toContain("--accent: #222225;");
+    expect(shadcnDarkBlock).toContain("--sidebar-accent: #222225;");
     expect(shadcnDarkBlock).not.toContain(`--accent: ${TONE_DEFAULT_ACCENT.dark};`);
 
     const tailwindCss = readFileSync(
       join(ROOT, "apps/web/public/packs/tone/tailwind-v4.css"),
       "utf-8"
     );
-    expect(tailwindCss).toContain("--color-brand-accent: #f3f3f2;");
-    expect(tailwindCss).toContain("--color-brand-accent: #222220;");
-    expect(tailwindCss).not.toContain("--color-brand-accent: #eeeeec;");
+    expect(tailwindCss).toContain("--color-brand-accent: #f4f4f5;");
+    expect(tailwindCss).toContain("--color-brand-accent: #222225;");
+    expect(tailwindCss).not.toContain("--color-brand-accent: #fafafa;");
 
     const terracottaTheme = JSON.parse(
       readFileSync(join(ROOT, "apps/web/public/r/tone/themes/terracotta.json"), "utf-8")
@@ -130,8 +130,8 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
       };
       docs: string;
     };
-    expect(terracottaTheme.cssVars.light.accent).toBe("#f7f7f5");
-    expect(terracottaTheme.cssVars.dark.accent).toBe("#222220");
+    expect(terracottaTheme.cssVars.light.accent).toBe("#f9f9f8");
+    expect(terracottaTheme.cssVars.dark.accent).toBe("#232221");
     expect(terracottaTheme.cssVars.light["brand-accent"]).toBe("#cc3a1d");
     expect(terracottaTheme.cssVars.dark["brand-accent"]).toBe("#c43519");
     expect(terracottaTheme.docs).toContain("layer(components)");
@@ -175,8 +175,8 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
       vueOg.files.find((f) => f.path === "components/OgImage/ToneOgCard.takumi.vue")?.content ?? "";
     const parsedOg = parseVueSfc(ogSfc, { filename: "ToneOgCard.takumi.vue" });
     expect(parsedOg.errors).toEqual([]);
-    expect(ogSfc).toContain("#111110");
-    expect(ogSfc).toContain("#fafaf9");
+    expect(ogSfc).toContain("#101010");
+    expect(ogSfc).toContain("#fdfdfc");
     expect(ogSfc).toContain("Noto Sans SC");
 
     const vueGenui = JSON.parse(
@@ -262,15 +262,15 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
     expect(dart).toContain("abstract final class ToneLightColors");
     expect(dart).toContain("abstract final class ToneDarkColors");
     expect(dart).toContain("class ToneColorsExtension extends ThemeExtension<ToneColorsExtension>");
-    expect(dart).toContain("Color(0xFFFAFAF9)");
-    expect(dart).toContain("Color(0xFF111110)");
+    expect(dart).toContain("Color(0xFFFFFFFF)");
+    expect(dart).toContain("Color(0xFF0A0A0B)");
     expect(dart).toContain("ContinuousRectangleBorder");
     expect(dart).not.toContain("undefined");
     expect(dart).not.toContain("NaN");
 
     const rn = exportReactNative(tokensCss, { name: "Tone UI" });
-    expect(rn).toContain('bg: "#fafaf9"');
-    expect(rn).toContain('bg: "#111110"');
+    expect(rn).toContain('bg: "#ffffff"');
+    expect(rn).toContain('bg: "#0a0a0b"');
     expect(rn).toContain("toneNativeWindVars");
     expect(rn).toContain("getToneTheme");
     expect(rn).toContain('borderCurve: "continuous"');
@@ -280,8 +280,8 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
 
     const ark = exportArkUI(tokensCss, { name: "Tone UI" });
     expect(ark).toContain("export interface ToneArkColorPalette");
-    expect(ark).toContain("bg: '#FAFAF9'");
-    expect(ark).toContain("bg: '#111110'");
+    expect(ark).toContain("bg: '#FFFFFF'");
+    expect(ark).toContain("bg: '#0A0A0B'");
     expect(ark).toContain("HarmonyOS Sans");
     expect(ark).not.toContain("undefined");
     expect(ark).not.toContain("NaN");
@@ -301,8 +301,8 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
     const ogTsx = nextOg.files.find((f) => f.path === "components/tone/og-card.tsx")?.content ?? "";
     expect(ogTsx).not.toMatch(/^["']use client["'];/);
     expect(ogTsx).toContain("TONE_OG_DIMENSIONS");
-    expect(ogTsx).toContain("#111110");
-    expect(ogTsx).toContain("#fafaf9");
+    expect(ogTsx).toContain("#101010");
+    expect(ogTsx).toContain("#fdfdfc");
     expect(esbuild.transformSync(ogTsx, { loader: "tsx", jsx: "automatic" }).warnings).toEqual([]);
   });
 });

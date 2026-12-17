@@ -156,9 +156,7 @@ export async function preloadInitialRoute(pathname: string, searchStr = ""): Pro
         import("@/routes/components-page").then(async (mod) => {
           RESOLVED_ROUTE_PAGES.ComponentsPage = mod.ComponentsPage;
           const compMatch = stripped.match(/^\/components\/([^/]+)$/);
-          if (compMatch?.[1]) {
-            await mod.preloadComponentsPrerenderData(compMatch[1]);
-          }
+          await mod.preloadComponentsPrerenderData(compMatch?.[1]);
         })
       );
     } else if (stripped === "/system" || stripped.startsWith("/system/")) {

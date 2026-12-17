@@ -157,8 +157,8 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     const coreTokens = readToneFile("tokens/core.md");
     expect(coreTokens.bytes).toBeLessThan(PROGRESSIVE_DOC_BUDGETS.coreTokensMaxBytes);
     expect(coreTokens.text).toContain("--tone-bg");
-    expect(coreTokens.text).toContain("#f7f7f5");
-    expect(coreTokens.text).toContain("#111110");
+    expect(coreTokens.text).toContain("#fafafa");
+    expect(coreTokens.text).toContain("#0a0a0b");
 
     for (const slug of PROGRESSIVE_TOKEN_SLUGS) {
       if (slug === "core") continue;

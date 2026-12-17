@@ -2297,7 +2297,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
     expect(interactiveGlassHtml).toContain("tone-glass-floating");
   });
 
-  it("auto-assigns distinct @react-symbols/icons file icons in ToneTreeView and supports renderIcon override", () => {
+  it("auto-assigns distinct ToneFileIcon file icons in ToneTreeView and supports renderIcon override", () => {
     const tsxHtml = renderToStaticMarkup(
       <ToneTreeView nodes={[{ id: "btn", label: "button.tsx", kind: "file" }]} />
     );

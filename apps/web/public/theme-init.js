@@ -82,7 +82,7 @@
     // Injected via <style id="tone-dynamic-theme"> (never root.style) so inline styles stay 0
     // and print/high-contrast media queries remain intact until full OKLCH derivation mounts.
     let accent = "obsidian";
-    let canvas = "sand";
+    let canvas = "neutral";
     let font = "misans";
     try {
       const rawCfg = safeStorageGet("tone-ui-theme-config");
@@ -123,24 +123,6 @@
 
     // Synced with packages/tokens/src/schema/palettes.ts (verified by theme-init.test.ts).
     const CANVASES = createNullMap({
-      sand: {
-        light: {
-          bg: "#fafaf9",
-          subtle: "#f7f7f5",
-          surface: "#ffffff",
-          stage: "#f3f3f0",
-          ink: "#1a1a17",
-          bar: "rgba(250, 250, 249, 0.86)",
-        },
-        dark: {
-          bg: "#111110",
-          subtle: "#141413",
-          surface: "#191918",
-          stage: "#222220",
-          ink: "#f0f0ec",
-          bar: "rgba(17, 17, 16, 0.82)",
-        },
-      },
       neutral: {
         light: {
           bg: "#ffffff",
@@ -148,15 +130,33 @@
           surface: "#ffffff",
           stage: "#f4f4f5",
           ink: "#09090b",
-          bar: "rgba(255, 255, 255, 0.86)",
+          bar: "rgba(255, 255, 255, 0.84)",
         },
         dark: {
-          bg: "#0a0a0a",
-          subtle: "#111111",
-          surface: "#161616",
-          stage: "#1e1e20",
+          bg: "#0a0a0b",
+          subtle: "#121213",
+          surface: "#171719",
+          stage: "#222225",
           ink: "#fafafa",
-          bar: "rgba(10, 10, 10, 0.82)",
+          bar: "rgba(10, 10, 11, 0.82)",
+        },
+      },
+      sand: {
+        light: {
+          bg: "#fdfdfc",
+          subtle: "#f9f9f8",
+          surface: "#ffffff",
+          stage: "#f5f4f2",
+          ink: "#171615",
+          bar: "rgba(253, 253, 252, 0.84)",
+        },
+        dark: {
+          bg: "#101010",
+          subtle: "#161515",
+          surface: "#1b1a19",
+          stage: "#232221",
+          ink: "#f5f4f2",
+          bar: "rgba(16, 16, 16, 0.82)",
         },
       },
       slate: {
@@ -166,7 +166,7 @@
           surface: "#ffffff",
           stage: "#eff3f8",
           ink: "#0f172a",
-          bar: "rgba(251, 252, 254, 0.86)",
+          bar: "rgba(251, 252, 254, 0.84)",
         },
         dark: {
           bg: "#0d1117",
@@ -184,7 +184,7 @@
           surface: "#fffdf7",
           stage: "#f2f0e5",
           ink: "#100f0f",
-          bar: "rgba(255, 252, 240, 0.86)",
+          bar: "rgba(255, 252, 240, 0.84)",
         },
         dark: {
           bg: "#100f0f",
@@ -251,16 +251,16 @@
       },
     });
 
-    const activeCanvas = hasOwn(CANVASES, canvas) ? CANVASES[canvas] : CANVASES.sand;
+    const activeCanvas = hasOwn(CANVASES, canvas) ? CANVASES[canvas] : CANVASES.neutral;
     const themeColor = mode === "dark" ? activeCanvas.dark.bg : activeCanvas.light.bg;
 
-    const isCustom = accent !== "obsidian" || canvas !== "sand" || font !== "misans";
+    const isCustom = accent !== "obsidian" || canvas !== "neutral" || font !== "misans";
     if (isCustom) {
       const lightDecls = [];
       const darkDecls = [];
       let fontCss = "";
 
-      if (canvas !== "sand") {
+      if (canvas !== "neutral") {
         lightDecls.push(
           `--tone-bg:${activeCanvas.light.bg};`,
           `--tone-canvas-base:${activeCanvas.light.bg};`,

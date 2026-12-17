@@ -1,13 +1,12 @@
 "use client";
 
-import { FileIcon } from "@react-symbols/icons/utils";
 import { AlertCircle, CheckCircle2, Clock, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { useDropzone } from "react-dropzone";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
-import { TONE_ICON_STROKE, ToneIconTrash, ToneIconUpload } from "../icons";
+import { TONE_ICON_STROKE, ToneFileIcon, ToneIconTrash, ToneIconUpload } from "../icons";
 import { resolveToneTransition, TONE_SPRING_SNAPPY } from "../motion-tokens";
 import { useToneLocale, useToneMotionMode } from "../runtime";
 import { ToneAnimatedItem, ToneAnimatedList } from "./animated-list";
@@ -348,9 +347,8 @@ export const ToneFileDropzone = React.forwardRef<HTMLDivElement, ToneFileDropzon
                     ) : status === "queued" ? (
                       <Clock size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     ) : (
-                      <FileIcon
+                      <ToneFileIcon
                         fileName={file.name}
-                        autoAssign
                         aria-hidden="true"
                         className="h-4 w-4 shrink-0"
                       />

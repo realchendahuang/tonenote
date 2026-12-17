@@ -516,18 +516,31 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     expect(galleryStoreSrc).not.toContain("THEME_CONTRAST_YIELD_VARS");
     expect(galleryStoreSrc).toContain("${derived.css}");
 
+    const neutral = deriveToneOklchTheme({ accent: "terracotta", canvas: "neutral" });
+    expect(neutral.lightVars["--tone-bg-popover"]).toBe("#ffffff");
+    expect(neutral.lightVars["--tone-bg-input"]).toBe("#ffffff");
+    expect(neutral.lightVars["--tone-bg-sidebar"]).toBe("#fafafa");
+    expect(neutral.lightVars["--tone-border-control"]).toBe("#8c8c91");
+    expect(neutral.darkVars["--tone-bg-surface"]).toBe("#171719");
+    expect(neutral.darkVars["--tone-bg-popover"]).toBe("#1d1d20");
+    expect(neutral.darkVars["--tone-bg-input"]).toBe("#121213");
+    expect(neutral.darkVars["--tone-bg-recessed"]).toBe("#0f0f10");
+    expect(neutral.darkVars["--tone-bg-sidebar"]).toBe("#121213");
+    expect(neutral.darkVars["--tone-bg-elevated"]).toBe("#222225");
+    expect(neutral.darkVars["--tone-border-control"]).toBe("#6d6d73");
+
     const sand = deriveToneOklchTheme({ accent: "terracotta", canvas: "sand" });
     expect(sand.lightVars["--tone-bg-popover"]).toBe("#ffffff");
     expect(sand.lightVars["--tone-bg-input"]).toBe("#ffffff");
-    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f7f7f5");
-    expect(sand.lightVars["--tone-border-control"]).toBe("#8a8881");
-    expect(sand.darkVars["--tone-bg-surface"]).toBe("#191918");
-    expect(sand.darkVars["--tone-bg-popover"]).toBe("#1e1e1c");
-    expect(sand.darkVars["--tone-bg-input"]).toBe("#141413");
-    expect(sand.darkVars["--tone-bg-recessed"]).toBe("#131312");
-    expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#141413");
-    expect(sand.darkVars["--tone-bg-elevated"]).toBe("#222220");
-    expect(sand.darkVars["--tone-border-control"]).toBe("#6e6c65");
+    expect(sand.lightVars["--tone-bg-sidebar"]).toBe("#f9f9f8");
+    expect(sand.lightVars["--tone-border-control"]).toBe("#8c8984");
+    expect(sand.darkVars["--tone-bg-surface"]).toBe("#1b1a19");
+    expect(sand.darkVars["--tone-bg-popover"]).toBe("#201f1e");
+    expect(sand.darkVars["--tone-bg-input"]).toBe("#161515");
+    expect(sand.darkVars["--tone-bg-recessed"]).toBe("#141413");
+    expect(sand.darkVars["--tone-bg-sidebar"]).toBe("#161515");
+    expect(sand.darkVars["--tone-bg-elevated"]).toBe("#232221");
+    expect(sand.darkVars["--tone-border-control"]).toBe("#706d68");
 
     const slate = deriveToneOklchTheme({ accent: "cobalt", canvas: "slate" });
     expect(slate.css).toContain("@media screen {");
@@ -725,10 +738,10 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     // 2. Dark bevel must never paint a glaring 0.9+ white top neon bar over accent/danger buttons or checkboxes
     const darkElevationSection = tokensCss.slice(
       tokensCss.indexOf("/* Dark Elevation,"),
-      tokensCss.indexOf("/* Dark Warm-Neutral Overlay Glass Tokens")
+      tokensCss.indexOf("/* Dark Warm-Neutral 3-Primitive Overlay Glass Tokens")
     );
     expect(darkElevationSection).toContain(
-      "--tone-shadow-border: 0 0 0 1px rgba(240, 240, 236, 0.075);"
+      "--tone-shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);"
     );
     expect(darkElevationSection).not.toContain("--tone-shadow-card: none;");
     expect(darkElevationSection).not.toMatch(/--tone-shadow-card:[^;]*0 0 0 1px/);
@@ -824,12 +837,12 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
       resolve(repoRoot, "registry/systems/brands/tone/styles/01-tokens.generated.css"),
       "utf-8"
     );
-    expect(generatedTokensCss).toContain("--tone-ink-secondary: #383733;");
-    expect(generatedTokensCss).toContain("--tone-ink-muted: #504f4a;");
-    expect(generatedTokensCss).toContain("--tone-ink-faint: #63625d;");
-    expect(generatedTokensCss).toContain("--tone-ink-secondary: #d2d0c9;");
-    expect(generatedTokensCss).toContain("--tone-ink-muted: #b3b1a9;");
-    expect(generatedTokensCss).toContain("--tone-ink-faint: #929088;");
+    expect(generatedTokensCss).toContain("--tone-ink-secondary: #323236;");
+    expect(generatedTokensCss).toContain("--tone-ink-muted: #505056;");
+    expect(generatedTokensCss).toContain("--tone-ink-faint: #64646b;");
+    expect(generatedTokensCss).toContain("--tone-ink-secondary: #d4d4d8;");
+    expect(generatedTokensCss).toContain("--tone-ink-muted: #b4b4ba;");
+    expect(generatedTokensCss).toContain("--tone-ink-faint: #94949b;");
     expect(generatedTokensCss).toMatch(/:root\s*\{[^}]*-webkit-font-smoothing:\s*antialiased;/);
     expect(generatedTokensCss).toContain("--tone-tracking-display: -0.024em;");
     expect(generatedTokensCss).toContain("--tone-tracking-heading: -0.015em;");
@@ -858,8 +871,8 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
     );
 
     // 9. WCAG 1.4.11 control border contrast, global focus-visible fallback & zero ink*opacity double-dimming
-    expect(generatedTokensCss).toContain("--tone-border-control: #8a8881;");
-    expect(generatedTokensCss).toContain("--tone-border-control: #6e6c65;");
+    expect(generatedTokensCss).toContain("--tone-border-control: #8c8c91;");
+    expect(generatedTokensCss).toContain("--tone-border-control: #6d6d73;");
     expect(generatedTokensCss).toContain("--tone-border-control-soft:");
     const baseTypoCss = readFileSync(
       resolve(repoRoot, "registry/systems/brands/tone/styles/02-base-typography.css"),

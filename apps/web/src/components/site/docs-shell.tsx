@@ -102,13 +102,25 @@ export function DocsSidebar({
           <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {isZh ? "起步" : "Get started"}
           </div>
-          <Link to={getLocalizedComponentsRoute(locale)} className={SIDEBAR_ROW(onIndex)}>
+          <Link
+            to={getLocalizedComponentsRoute(locale)}
+            activeOptions={{ exact: true }}
+            className={SIDEBAR_ROW(onIndex)}
+          >
             <span className="truncate">{isZh ? "介绍与总览" : "Introduction"}</span>
           </Link>
-          <Link to={getLocalizedSystemRoute(locale)} className={SIDEBAR_ROW(onSystem)}>
+          <Link
+            to={getLocalizedSystemRoute(locale)}
+            activeOptions={{ exact: true }}
+            className={SIDEBAR_ROW(onSystem)}
+          >
             <span className="truncate">{isZh ? "设计系统" : "Design System"}</span>
           </Link>
-          <Link to={getLocalizedAiRoute(locale)} className={SIDEBAR_ROW(false)}>
+          <Link
+            to={getLocalizedAiRoute(locale)}
+            activeOptions={{ exact: true }}
+            className={SIDEBAR_ROW(false)}
+          >
             <span className="truncate">{isZh ? "给 AI 用" : "For AI"}</span>
           </Link>
         </div>
@@ -125,6 +137,7 @@ export function DocsSidebar({
                 key={item.slug}
                 to={getLocalizedComponentDetailRoute(locale)}
                 params={{ name: item.slug }}
+                activeOptions={{ exact: true }}
                 onPointerEnter={() => onPreloadSlug?.(item.slug)}
                 onFocus={() => onPreloadSlug?.(item.slug)}
                 className={SIDEBAR_ROW(active)}
@@ -170,6 +183,7 @@ export function DocsSidebar({
                           key={entry.slug}
                           to={getLocalizedComponentDetailRoute(locale)}
                           params={{ name: entry.slug }}
+                          activeOptions={{ exact: true }}
                           onPointerEnter={() => onPreloadSlug?.(entry.slug)}
                           onFocus={() => onPreloadSlug?.(entry.slug)}
                           className={SIDEBAR_ROW(activeSlug === entry.slug)}
