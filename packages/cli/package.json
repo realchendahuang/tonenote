@@ -8,8 +8,9 @@
   },
   "files": [
     "bin/",
-    "src/cli.mjs",
-    "src/cli.d.mts"
+    "src/**/*.mjs",
+    "src/cli.d.mts",
+    "!src/__tests__/**"
   ],
   "type": "module",
   "exports": {

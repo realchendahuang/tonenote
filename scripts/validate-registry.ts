@@ -3388,21 +3388,26 @@ function main() {
     }
 
     // S3. Verify `@tonenote/cli` host targets stay in 1:1 parity with `packages/core/src/hosts.ts`
-    const pkgCliPath = join(ROOT, "packages/cli/src/cli.mjs");
-    if (existsSync(pkgCliPath)) {
-      const cliSrc = readFileSync(pkgCliPath, "utf-8");
-      const cliTargets = extractExportedStringArrayAst(cliSrc, "INIT_HOST_TARGETS", "cli.mjs");
+    const pkgCliHostsPath = join(ROOT, "packages/cli/src/hosts.mjs");
+    const pkgCliEntryPath = join(ROOT, "packages/cli/src/cli.mjs");
+    if (existsSync(pkgCliHostsPath)) {
+      const cliHostsSrc = readFileSync(pkgCliHostsPath, "utf-8");
+      const cliTargets = extractExportedStringArrayAst(
+        cliHostsSrc,
+        "INIT_HOST_TARGETS",
+        "hosts.mjs"
+      );
       const cliGlobalRoots = extractExportedStringArrayAst(
-        cliSrc,
+        cliHostsSrc,
         "GLOBAL_SKILL_HOST_ROOTS",
-        "cli.mjs"
+        "hosts.mjs"
       );
       if (
         !cliTargets ||
         JSON.stringify(cliTargets) !== JSON.stringify([...TONE_INIT_HOST_TARGETS])
       ) {
         fail(
-          `Host parity drift: packages/cli/src/cli.mjs INIT_HOST_TARGETS differs from packages/core/src/hosts.ts`
+          `Host parity drift: packages/cli/src/hosts.mjs INIT_HOST_TARGETS differs from packages/core/src/hosts.ts`
         );
       }
       if (
@@ -3410,9 +3415,22 @@ function main() {
         JSON.stringify(cliGlobalRoots) !== JSON.stringify([...TONE_GLOBAL_SKILL_HOST_ROOTS])
       ) {
         fail(
-          `Host parity drift: packages/cli/src/cli.mjs GLOBAL_SKILL_HOST_ROOTS differs from packages/core/src/hosts.ts`
+          `Host parity drift: packages/cli/src/hosts.mjs GLOBAL_SKILL_HOST_ROOTS differs from packages/core/src/hosts.ts`
         );
       }
+      if (existsSync(pkgCliEntryPath)) {
+        const cliEntrySrc = readFileSync(pkgCliEntryPath, "utf-8");
+        if (
+          !cliEntrySrc.includes("INIT_HOST_TARGETS") ||
+          !cliEntrySrc.includes("GLOBAL_SKILL_HOST_ROOTS")
+        ) {
+          fail(
+            `Host parity drift: packages/cli/src/cli.mjs must re-export INIT_HOST_TARGETS and GLOBAL_SKILL_HOST_ROOTS from ./hosts.mjs`
+          );
+        }
+      }
+    } else {
+      fail("Missing packages/cli/src/hosts.mjs for 1:1 host parity check");
     }
 
     // S4. Top-Level Documentation Retired-Term Blacklist Gate
