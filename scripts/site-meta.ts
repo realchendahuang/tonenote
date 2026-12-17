@@ -1089,7 +1089,7 @@ ${examples}`;
 > Offline Skill CLI (${ruleCount}-Rule Audit TONE-001–${lastRuleId} + Align + Theme + Verify): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
 
 ## Five Non-Negotiable Architecture Redlines
-1. **90/9/1 Warm-Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#F7F7F5\`, dark obsidian \`#111110\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly ≤1% of viewport.
+1. **90/9/1 Warm-Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#FAFAF9\` (subtle \`#F7F7F5\`), dark obsidian \`#111110\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly ≤1% of viewport.
 2. **Polarity Discipline**: Pair inverting \`--tone-primary\` with \`--tone-ink-on-primary\` / \`--tone-bevel-primary\`; pair non-inverting colored surfaces (\`--tone-accent*\`, \`--tone-danger*\`, \`--tone-success*\`, \`--tone-warning*\`, \`--tone-info*\`, \`--tone-ai*\`) exclusively with \`--tone-ink-on-accent\` / \`--tone-bevel-solid\`.
 3. **Overlay-Only Pure CSS Glass**: Only 3 glass primitives exist (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`). Never apply \`backdrop-filter\` / \`backdrop-blur\` on layout cards, sidebars, forms, or tables.
 4. **Zero Radix UI, Zero \`transition-all\`, Zero Hand-Coded Micro-Controls**: React primitives build exclusively on \`@base-ui/react\` + \`motion/react\` + \`lucide-react\` (1.5px stroke). Animate transform/opacity/color explicitly within ≤250ms and honor \`prefers-reduced-motion: reduce\`.
@@ -1104,7 +1104,7 @@ ${examples}`;
 | L1 | \`${origin}/r/tone/slug-index.json\` | ~25 KB | Lightweight component slug, export, and import-path directory |
 | L2 | \`${origin}/r/tone/api/<slug>.md\` | ~3 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
 | L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`html\`, \`docs\`, \`desktop\`, and \`native\` |
-| L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit), \`critic\` (visual audit), and \`genui\` (GenUI 2.0 / OpenUI / AG-UI / A2UI / channels) |
+| L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit), \`review-dispatch\` (blind review), \`critic\` (visual audit), \`ux-walkthrough\`, \`workdir\` (\`.tone/\`), and \`genui\` (GenUI 2.0 / OpenUI / AG-UI / A2UI / channels) |
 | L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~12 KB | Objective 5-way Generative UI runtime comparison (Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
 | L3 | \`${origin}/packs/tone/DESIGN.md\` | ~60 KB | Complete reference bible (load only when deep specification details are needed) |
 
@@ -1328,7 +1328,11 @@ function colorSaturationScore(hex: string): number {
   return Math.max(r, g, b) - Math.min(r, g, b);
 }
 
-export function renderSystemOgSvg(system: SystemManifestIndexEntry): string {
+export function renderSystemOgSvg(
+  system: SystemManifestIndexEntry,
+  origin: string = CANONICAL_PRODUCTION_ORIGIN
+): string {
+  const domain = origin.replace(/^https?:\/\//, "").replace(/\/+$/, "");
   const isDark = system.defaultMode === "dark";
   const normalizedSwatches = system.swatches
     .map((sw) => ({
@@ -1440,7 +1444,7 @@ ${taglineSvg}
 ${swatchCards}
 
   <line x1="64" y1="564" x2="1136" y2="564" stroke="${escapeXml(borderColor)}" stroke-width="1" />
-  <text x="64" y="592" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">tonenote.chendahuang.com/en/system</text>
+  <text x="64" y="592" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="${escapeXml(mutedInkHex)}">${escapeXml(domain)}/en/system</text>
   <text x="1136" y="592" text-anchor="end" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="${escapeXml(mutedInkHex)}">SKILL.md · DESIGN.md · tokens.css · shadcn v3 · SwiftUI / Compose / WXSS</text>
 </svg>
 `;

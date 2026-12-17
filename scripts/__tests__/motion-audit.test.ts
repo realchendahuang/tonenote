@@ -6,6 +6,8 @@ import {
   type AnimationRecord,
   buildContactSheetHtml,
   formatMotionMarkdownSection,
+  isAnyTimedAnimation,
+  isMovingAnimation,
   judgeMotionReport,
   type MotionAuditRawData,
   parseMotionAction,
@@ -260,6 +262,20 @@ describe("motion-audit-core pure judge & parsers (TONE-MOT-001..012)", () => {
     }
     expect(broken.loafCount).toBe(1);
     expect(broken.worstLoafMs).toBe(142);
+
+    // Iframe isolation predicates: excluded by default, selectable via { includeIframe: true },
+    // and immune to Array.prototype.filter passing numeric index as 2nd argument
+    const iframeAnim: AnimationRecord = { ...sampleAnim, inIframe: true };
+    expect(isMovingAnimation(iframeAnim)).toBe(false);
+    expect(isAnyTimedAnimation(iframeAnim)).toBe(false);
+    expect(isMovingAnimation(iframeAnim, { includeIframe: true })).toBe(true);
+    expect(isAnyTimedAnimation(iframeAnim, { includeIframe: true })).toBe(true);
+    expect([sampleAnim, iframeAnim].filter((a) => isMovingAnimation(a))).toHaveLength(1);
+    expect(
+      [sampleAnim, iframeAnim].filter(
+        (a) => a.inIframe && isMovingAnimation(a, { includeIframe: true })
+      )
+    ).toHaveLength(1);
   });
 });
 

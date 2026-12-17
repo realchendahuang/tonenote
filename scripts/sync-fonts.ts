@@ -1,15 +1,12 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
+import {
+  isDirectExecution,
+  pruneStaleFiles,
+  writeBufferIfChanged,
+  writeTextIfChanged,
+} from "./_shared/fs.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -251,14 +248,7 @@ function formatUnicodeRange(ranges: readonly Range[]): string {
 
 function copyIfChanged(src: string, dest: string): number {
   const srcBuf = readFileSync(src);
-  mkdirSync(dirname(dest), { recursive: true });
-  if (existsSync(dest)) {
-    const destStat = statSync(dest);
-    if (destStat.size === srcBuf.length && readFileSync(dest).equals(srcBuf)) {
-      return srcBuf.length;
-    }
-  }
-  copyFileSync(src, dest);
+  writeBufferIfChanged(dest, srcBuf);
   return srcBuf.length;
 }
 

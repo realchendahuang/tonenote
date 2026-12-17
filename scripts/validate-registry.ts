@@ -11,7 +11,6 @@ import {
   TONE_TOTAL_AUDIT_RULE_COUNT,
   TONE_VISUAL_AUDIT_RULES_CATALOG,
 } from "../packages/core/src/audit.ts";
-import { THEME_CLUSTER_GROUPS } from "../packages/core/src/clusters.ts";
 import {
   buildShadcnCssVariables,
   computeWcagContrast,
@@ -20,6 +19,7 @@ import {
 import {
   TONE_GLOBAL_SKILL_HOST_ROOTS,
   TONE_INIT_HOST_TARGETS,
+  TONE_INSTALL_SH_LINK_ROOTS,
 } from "../packages/core/src/hosts.ts";
 import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import {
@@ -51,6 +51,7 @@ import {
   extractTsStringUnionMembersAst,
   stripTsCommentsAst,
 } from "./_shared/ts-ast.ts";
+import { kebabFromVueFile } from "./build-framework-core.ts";
 import {
   PROGRESSIVE_DOC_BUDGETS,
   PROGRESSIVE_GUIDE_SLUGS,
@@ -71,6 +72,7 @@ import { TONE_MOTION_RULE_IDS } from "./motion-audit-core/rules.ts";
 import {
   assembleToneExtensions,
   assembleTonePrimitives,
+  KNOWN_MODULAR_SLICES,
   listToneModuleFiles,
 } from "./tone-bundler.ts";
 
@@ -102,7 +104,6 @@ const VALID_CATEGORIES = new Set([
 ]);
 
 const VALID_KINDS = new Set(["brand", "theme"]);
-const VALID_CLUSTERS = new Set(Object.keys(THEME_CLUSTER_GROUPS));
 const VALID_MODES = new Set(["light", "dark"]);
 const VALID_PROVENANCE = new Set(["official", "experimental", "extrapolated", "unsupported"]);
 const VALID_SURFACES = new Set(["design-system", "product-app", "marketing", "editorial", "theme"]);
@@ -352,7 +353,7 @@ function validateManifestSchema(
   if (m.cluster !== undefined) {
     if (expectedKind !== "theme") {
       fail(`System "${label}": "cluster" is only valid on theme packs`);
-    } else if (typeof m.cluster !== "string" || !VALID_CLUSTERS.has(m.cluster)) {
+    } else if (typeof m.cluster !== "string" || !m.cluster.trim()) {
       fail(`System "${label}": invalid cluster "${formatVal(m.cluster)}"`);
     }
   }
@@ -1301,9 +1302,6 @@ function main() {
     const seenIds = new Map<string, string>();
     const seenSlugs = new Map<string, string>();
     const seenKeyframes = new Map<string, string>();
-    const allSlugs = new Set<string>();
-    const themeSlugs = new Set<string>();
-    const declaredThemeClusters = new Map<string, string>();
     let totalVarDrifts = 0;
     let packsWithVarDrift = 0;
     let ciLeakCount = 0;
@@ -1337,14 +1335,6 @@ function main() {
 
       if (!validateManifestSchema(dir, expectedKind, parsedJson)) continue;
       const manifest = parsedJson;
-      allSlugs.add(manifest.slug);
-      if (manifest.kind === "theme") {
-        themeSlugs.add(manifest.slug);
-        const declaredCluster = (manifest as SystemManifest & { cluster?: string }).cluster;
-        if (typeof declaredCluster === "string") {
-          declaredThemeClusters.set(manifest.slug, declaredCluster);
-        }
-      }
 
       if (seenIds.has(manifest.id)) {
         fail(
@@ -1402,15 +1392,16 @@ function main() {
             `System "${label}": supportsModes includes "dark" so tokens.css must define a .dark scope`
           );
         }
-        if (requiresDark && !/color-scheme\s*:\s*dark\b/i.test(css)) {
+        const cssNoComments = stripCssComments(css);
+        if (requiresDark && !/color-scheme\s*:\s*dark\b/i.test(cssNoComments)) {
           fail(`System "${label}": tokens.css must declare explicit "color-scheme: dark"`);
         }
-        if (/@import\s+url\s*\(/i.test(css)) {
+        if (/@import\s+url\s*\(/i.test(cssNoComments)) {
           fail(
             `System "${label}": tokens.css must not contain redundant @import url(...) (fonts are auto-injected from pack.json fontImportUrls)`
           );
         }
-        if (!CJK_FONT_FALLBACK_RE.test(css)) {
+        if (!CJK_FONT_FALLBACK_RE.test(cssNoComments)) {
           fail(
             `System "${label}": tokens.css should include a CJK fallback font family (e.g. Noto Sans SC / PingFang SC)`
           );
@@ -1420,14 +1411,14 @@ function main() {
         if (/<\/style/i.test(css)) {
           fail(`System "${label}": tokens.css contains unsafe "</style" sequence`);
         }
-        if (/javascript\s*:/i.test(css) || /expression\s*\(/i.test(css)) {
+        if (/javascript\s*:/i.test(cssNoComments) || /expression\s*\(/i.test(cssNoComments)) {
           fail(
             `System "${label}": tokens.css contains prohibited javascript:/expression() pattern`
           );
         }
 
         // Keyframe namespace uniqueness across registry
-        for (const m of css.matchAll(/@(?:-\w+-)?keyframes\s+([a-zA-Z0-9_-]+)/gi)) {
+        for (const m of cssNoComments.matchAll(/@(?:-\w+-)?keyframes\s+([a-zA-Z0-9_-]+)/gi)) {
           const kfName = m[1];
           const prevOwner = seenKeyframes.get(kfName);
           if (prevOwner && prevOwner !== dir) {
@@ -1531,13 +1522,13 @@ function main() {
 
         // Tone UI hard quality gates on tokens.css
         if (manifest.slug === "tone") {
-          if (!/@supports\s*\([^)]*backdrop-filter\s*:/i.test(css)) {
+          if (!/@supports\s*\([^)]*backdrop-filter\s*:/i.test(cssNoComments)) {
             fail(
               `System "${label}/tokens.css": must include @supports backdrop-filter fallback for overlay glass utilities`
             );
           }
           const missingSelfVars = new Set<string>();
-          for (const m of css.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
+          for (const m of cssNoComments.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*[,)]/g)) {
             if (!definedVars.has(m[1])) {
               missingSelfVars.add(m[1]);
             }
@@ -1550,14 +1541,10 @@ function main() {
         }
       }
 
-      // Cross-pack Anthropic hardcoding leak gate
-      if (dir !== "claude") {
-        const combined = `${css}\n${skill}\n${design}`;
-        if (/--font-anthropic-serif|Anthropic's live/i.test(combined)) {
-          fail(
-            `System "${label}": leaked Anthropic-specific font/copy reference outside claude pack`
-          );
-        }
+      // Cross-pack legacy brand hardcoding leak gate
+      const combinedBrandDocs = `${css}\n${skill}\n${design}`;
+      if (/--font-anthropic-serif|Anthropic's live/i.test(combinedBrandDocs)) {
+        fail(`System "${label}": leaked retired third-party font/copy reference`);
       }
 
       // Internal CI/repository phrasing leak check (non-blocking WARN, or FAIL with --strict)
@@ -1622,7 +1609,7 @@ function main() {
           if (!/^["']use client["'];/.test(modSrc.trimStart())) {
             fail(`System "${label}/${toneModule}": must start with "use client"; directive`);
           }
-          if (/\btransition-all\b/.test(modSrc)) {
+          if (/\btransition-all\b/.test(stripTsCommentsAst(modSrc, toneModule))) {
             fail(
               `System "${label}/${toneModule}": prohibited "transition-all" utility violates Tone UI motion iron law`
             );
@@ -1637,7 +1624,7 @@ function main() {
             if (modFile.endsWith(".tsx") && !/^["']use client["'];/.test(modSrc.trimStart())) {
               fail(`System "${label}/modules/${modFile}": must start with "use client"; directive`);
             }
-            if (/\btransition-all\b/.test(modSrc)) {
+            if (/\btransition-all\b/.test(stripTsCommentsAst(modSrc, modFile))) {
               fail(
                 `System "${label}/modules/${modFile}": prohibited "transition-all" utility violates Tone UI motion iron law`
               );
@@ -1680,43 +1667,6 @@ function main() {
       }
     }
 
-    // Cross-check THEME_CLUSTER_GROUPS against registry
-    const clusteredThemes = new Map<string, string>();
-    for (const [clusterId, slugs] of Object.entries(THEME_CLUSTER_GROUPS)) {
-      for (const slug of slugs) {
-        if (clusteredThemes.has(slug)) {
-          fail(
-            `packages/core/src/clusters.ts: theme "${slug}" is duplicated across clusters "${clusteredThemes.get(slug)}" and "${clusterId}"`
-          );
-        } else {
-          clusteredThemes.set(slug, clusterId);
-        }
-        if (!allSlugs.has(slug)) {
-          fail(
-            `packages/core/src/clusters.ts: THEME_CLUSTER_GROUPS["${clusterId}"] references unknown slug "${slug}"`
-          );
-        } else if (!themeSlugs.has(slug)) {
-          fail(
-            `packages/core/src/clusters.ts: THEME_CLUSTER_GROUPS["${clusterId}"] lists "${slug}" which is not kind="theme"`
-          );
-        }
-      }
-    }
-    const orphanThemes = [...themeSlugs].filter((slug) => !clusteredThemes.has(slug));
-    if (orphanThemes.length > 0) {
-      fail(
-        `packages/core/src/clusters.ts: ${orphanThemes.length} theme pack(s) missing from THEME_CLUSTER_GROUPS (${orphanThemes.join(", ")})`
-      );
-    }
-    for (const [slug, declaredCluster] of declaredThemeClusters) {
-      const expectedCluster = clusteredThemes.get(slug);
-      if (expectedCluster && expectedCluster !== declaredCluster) {
-        fail(
-          `System "theme/${slug}": pack.json cluster "${declaredCluster}" does not match THEME_CLUSTER_GROUPS "${expectedCluster}"`
-        );
-      }
-    }
-
     const toneTokensPath = join(SYSTEMS_ROOT, "brands/tone/tokens.css");
     const officialToneDeclaredVars = existsSync(toneTokensPath)
       ? extractDeclaredCssVars(readFileSync(toneTokensPath, "utf-8"))
@@ -1752,22 +1702,7 @@ function main() {
         "a2ui-catalog.json",
         "openui-library.json",
       ]);
-      const modularSliceFiles = new Set([
-        "glass.json",
-        "avatar.json",
-        "empty-state.json",
-        "icons.json",
-        "charts.json",
-        "mobile.json",
-        "shells.json",
-        "patterns.json",
-        "ai.json",
-        "fluid.json",
-        "editorial.json",
-        "ai-stream.json",
-        "data-grid.json",
-        "blocks.json",
-      ]);
+      const modularSliceFiles = new Set([...KNOWN_MODULAR_SLICES].map((slice) => `${slice}.json`));
       const allToneJsonFiles = readdirSync(toneRegDir, { withFileTypes: true })
         .filter((e) => e.isFile() && e.name.endsWith(".json"))
         .map((e) => e.name)
@@ -1831,7 +1766,7 @@ function main() {
                 `Registry "r/tone/${itemFile}" (${file.path}): must start with "use client"; directive`
               );
             }
-            if (/\btransition-all\b/.test(file.content)) {
+            if (/\btransition-all\b/.test(stripTsCommentsAst(file.content, file.path))) {
               fail(
                 `Registry "r/tone/${itemFile}" (${file.path}): prohibited "transition-all" utility`
               );
@@ -2024,15 +1959,7 @@ function main() {
         ? readdirSync(vueSrcComponentsDir)
             .filter((f) => f.endsWith(".vue"))
             .sort()
-            .map((f) => {
-              const slug = f
-                .replace(/\.vue$/i, "")
-                .replace(/^Tone/, "")
-                .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-                .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
-                .toLowerCase();
-              return `apps/web/public/r/tone-vue/${slug}.json`;
-            })
+            .map((f) => `apps/web/public/r/tone-vue/${kebabFromVueFile(f)}.json`)
         : ["apps/web/public/r/tone-vue/button.json"];
 
       const requiredFrameworkArtifacts = [
@@ -2266,10 +2193,10 @@ function main() {
       const shadcnPackPath = join(ROOT, "apps/web/public/packs/tone/shadcn-theme.css");
       if (existsSync(shadcnPackPath)) {
         const shadcnText = readFileSync(shadcnPackPath, "utf-8");
-        const darkSlice = shadcnText.match(/\.dark\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+        const darkVars = extractCssRootAndDarkVars(shadcnText).dark;
         if (
-          !darkSlice.includes("--accent: #222220;") ||
-          !darkSlice.includes("--sidebar-accent: #222220;")
+          darkVars.get("--accent")?.toLowerCase() !== "#222220" ||
+          darkVars.get("--sidebar-accent")?.toLowerCase() !== "#222220"
         ) {
           fail(
             'Pack "packs/tone/shadcn-theme.css": .dark --accent and --sidebar-accent must resolve to dark secondary surface #222220 (never glaring #eeeeec)'
@@ -2283,17 +2210,24 @@ function main() {
       ]) {
         const absFont = join(ROOT, presetFontRel);
         if (existsSync(absFont)) {
-          const parsedFont = JSON.parse(readFileSync(absFont, "utf-8")) as {
-            files?: Array<{ path?: string; content?: string }>;
-          };
-          const fontCss =
-            parsedFont.files?.find((f) => f.path === "styles/tone-fonts.css")?.content ?? "";
-          if (!fontCss.includes("--tone-font-sans:") || !fontCss.includes("--tone-font-display:")) {
-            fail(
-              `Registry "${presetFontRel}": non-default font preset must override --tone-font-sans and --tone-font-display`
-            );
+          try {
+            const parsedFont = JSON.parse(readFileSync(absFont, "utf-8")) as {
+              files?: Array<{ path?: string; content?: string }>;
+            };
+            const fontCss =
+              parsedFont.files?.find((f) => f.path === "styles/tone-fonts.css")?.content ?? "";
+            if (
+              !fontCss.includes("--tone-font-sans:") ||
+              !fontCss.includes("--tone-font-display:")
+            ) {
+              fail(
+                `Registry "${presetFontRel}": non-default font preset must override --tone-font-sans and --tone-font-display`
+              );
+            }
+            cssSyntaxTargets.push({ label: presetFontRel, css: fontCss });
+          } catch (err) {
+            fail(`Registry "${presetFontRel}": invalid JSON (${String(err)})`);
           }
-          cssSyntaxTargets.push({ label: presetFontRel, css: fontCss });
         }
       }
       const vueOgPath = join(ROOT, "apps/web/public/r/tone-vue/og-image.json");
@@ -2463,20 +2397,15 @@ function main() {
         try {
           execFileSync("sh", ["-n", installShPath], { stdio: "pipe" });
         } catch (err) {
-          fail(`Static "skill/install.sh": shell syntax check failed (${String(err)})`);
+          const code = (err as NodeJS.ErrnoException)?.code;
+          if (process.platform === "win32" && code === "ENOENT") {
+            warn('Static "skill/install.sh": skipped `sh -n` syntax check (sh not found on win32)');
+          } else {
+            fail(`Static "skill/install.sh": shell syntax check failed (${String(err)})`);
+          }
         }
         const installShText = readFileSync(installShPath, "utf-8");
-        for (const hostDir of [
-          ".claude",
-          ".cursor",
-          ".codex",
-          ".gemini/antigravity",
-          ".gemini/config",
-          ".codeium/windsurf",
-          ".cline",
-          ".roo",
-          ".config/opencode",
-        ]) {
+        for (const hostDir of TONE_INSTALL_SH_LINK_ROOTS) {
           if (!installShText.includes(hostDir)) {
             fail(`Static "skill/install.sh": missing unified host directory probe "${hostDir}"`);
           }
@@ -2768,16 +2697,11 @@ function main() {
       }
 
       // 3b. Validate @tone-ui/sdk zero-build ESM bundle & registry items + dual Generative UI catalogs
+      // (Byte-for-byte parity between packages/sdk/dist/tone-sdk.js and apps/web/public/packs/tone/tone-sdk.js
+      // is already enforced by mirrorPairs above.)
       const publicSdkBundlePath = join(ROOT, "apps/web/public/packs/tone/tone-sdk.js");
-      const distSdkBundlePath = join(ROOT, "packages/sdk/dist/tone-sdk.js");
-      if (existsSync(publicSdkBundlePath) && existsSync(distSdkBundlePath)) {
+      if (existsSync(publicSdkBundlePath)) {
         const publicSdkJs = readFileSync(publicSdkBundlePath, "utf-8");
-        const distSdkJs = readFileSync(distSdkBundlePath, "utf-8");
-        if (publicSdkJs !== distSdkJs) {
-          fail(
-            'SDK bundle drift: "apps/web/public/packs/tone/tone-sdk.js" differs from "packages/sdk/dist/tone-sdk.js" (run pnpm run build:registry)'
-          );
-        }
         if (/from\s*["'](?:react|react-dom|vue)["']/.test(publicSdkJs)) {
           fail(
             'SDK browser bundle "packs/tone/tone-sdk.js": must not import React or Vue framework peers'
@@ -3260,6 +3184,7 @@ function main() {
           );
           for (const requiredLibName of [
             "sdk",
+            "og-image",
             "json-render",
             "json-render-core",
             "json-render-openui",

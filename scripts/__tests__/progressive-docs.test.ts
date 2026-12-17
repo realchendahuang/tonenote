@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -440,6 +440,64 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
           []
         )
       ).toBe("blocks");
+
+      // Callback and array required props must emit () => {} and [] (never {0} or {true})
+      const cbDir = mkdtempSync(join(tmpdir(), "tone-progressive-cb-"));
+      try {
+        // Seed stale files in guides/ and api/ to confirm pruning cleans all output subdirs
+        mkdirSync(join(cbDir, "guides"), { recursive: true });
+        writeFileSync(join(cbDir, "guides/stale-guide.md"), "old", "utf-8");
+        mkdirSync(join(cbDir, "api"), { recursive: true });
+        writeFileSync(join(cbDir, "api/stale-comp.md"), "old", "utf-8");
+
+        buildProgressiveDocs({
+          toneRegistryDir: cbDir,
+          tokensCss,
+          items: [
+            {
+              name: "pager",
+              title: "Tone Pager",
+              description: "Pagination widget.",
+              dependencies: [],
+              layer: "L1",
+              repoPath: "registry/systems/brands/tone/modules/ui/pager.tsx",
+            },
+          ],
+          components: [
+            {
+              name: "TonePager",
+              source: "primitives.tsx",
+              kind: "component",
+              category: "navigation",
+              layer: "L1",
+              registryItem: "pager",
+              description: "Pagination",
+              props: [
+                { name: "page", type: "number", required: true },
+                { name: "onPageChange", type: "(page: number) => void", required: true },
+                { name: "onToggle", type: "(open: boolean) => void", required: true },
+                { name: "items", type: "number[]", required: true },
+              ],
+              installCommand:
+                "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/pager.json",
+            },
+          ],
+          contentHash: "deadbeef12345678",
+          version: "1.0.0",
+          origin: "https://tonenote.chendahuang.com",
+          githubRepoBase: "https://github.com/realchendahuang/tonenote/blob/main",
+        });
+
+        const pagerMd = readFileSync(join(cbDir, "api/pager.md"), "utf-8");
+        expect(pagerMd).toContain("page={0}");
+        expect(pagerMd).toContain("onPageChange={() => {}}");
+        expect(pagerMd).toContain("onToggle={() => {}}");
+        expect(pagerMd).toContain("items={[]}");
+        expect(existsSync(join(cbDir, "guides/stale-guide.md"))).toBe(false);
+        expect(existsSync(join(cbDir, "api/stale-comp.md"))).toBe(false);
+      } finally {
+        rmSync(cbDir, { recursive: true, force: true });
+      }
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }

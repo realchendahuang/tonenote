@@ -215,6 +215,42 @@ interface RecordingLoop {
   done: Promise<void>;
 }
 
+export async function applyDocumentColorMode(
+  session: MotionCdpSession,
+  colorMode: "light" | "dark"
+): Promise<void> {
+  await session.evaluate(`(() => {
+    const html = document.documentElement;
+    const isDark = ${colorMode === "dark"};
+    html.classList.toggle("dark", isDark);
+    html.setAttribute("data-theme", ${JSON.stringify(colorMode)});
+    html.setAttribute("data-tone-mode", ${JSON.stringify(colorMode)});
+    html.setAttribute("data-tn-mode", ${JSON.stringify(colorMode)});
+    return true;
+  })()`);
+}
+
+async function openMuteWindow(session: MotionCdpSession): Promise<void> {
+  await session
+    .evaluate(
+      `(window.__toneMotionMuteWindows = window.__toneMotionMuteWindows || [], window.__toneMotionMuteWindows.push([performance.now() - 20, Infinity]), true)`
+    )
+    .catch(() => {});
+}
+
+async function closeMuteWindow(session: MotionCdpSession): Promise<void> {
+  await session
+    .evaluate(`(() => {
+      const list = window.__toneMotionMuteWindows;
+      if (Array.isArray(list) && list.length > 0) {
+        const last = list[list.length - 1];
+        if (last && last[1] === Infinity) last[1] = performance.now() + 120;
+      }
+      return true;
+    })()`)
+    .catch(() => {});
+}
+
 export class MotionRecorder {
   readonly session: MotionCdpSession;
   readonly animations: AnimationRecord[] = [];
@@ -437,11 +473,7 @@ export class MotionRecorder {
     clip: { x: number; y: number; width: number; height: number; scale: number } | null = null
   ): Promise<void> {
     this.frames = [];
-    await this.session
-      .evaluate(
-        `(window.__toneMotionMuteWindows = window.__toneMotionMuteWindows || [], window.__toneMotionMuteWindows.push([performance.now() - 20, Infinity]), true)`
-      )
-      .catch(() => {});
+    await openMuteWindow(this.session);
     const loop: RecordingLoop = {
       on: true,
       done: Promise.resolve(),
@@ -474,16 +506,7 @@ export class MotionRecorder {
     this.recording.on = false;
     await Promise.race([this.recording.done, sleep(3_000)]);
     this.recording = null;
-    await this.session
-      .evaluate(`(() => {
-        const list = window.__toneMotionMuteWindows;
-        if (Array.isArray(list) && list.length > 0) {
-          const last = list[list.length - 1];
-          if (last && last[1] === Infinity) last[1] = performance.now() + 120;
-        }
-        return true;
-      })()`)
-      .catch(() => {});
+    await closeMuteWindow(this.session);
   }
 }
 
@@ -1189,11 +1212,7 @@ export async function runScrollFilm(
       `(window.scrollTo({ top: ${y}, left: 0, behavior: "instant" }), true)`
     );
     await sleep(320);
-    await rec.session
-      .evaluate(
-        `(window.__toneMotionMuteWindows = window.__toneMotionMuteWindows || [], window.__toneMotionMuteWindows.push([performance.now() - 20, Infinity]), true)`
-      )
-      .catch(() => {});
+    await openMuteWindow(rec.session);
     try {
       const { data } = await rec.session.send<{ data: string }>("Page.captureScreenshot", {
         format: "jpeg",
@@ -1201,16 +1220,7 @@ export async function runScrollFilm(
       });
       frames.push({ data, t: Date.now() / 1000, label });
     } finally {
-      await rec.session
-        .evaluate(`(() => {
-          const list = window.__toneMotionMuteWindows;
-          if (Array.isArray(list) && list.length > 0) {
-            const last = list[list.length - 1];
-            if (last && last[1] === Infinity) last[1] = performance.now() + 120;
-          }
-          return true;
-        })()`)
-        .catch(() => {});
+      await closeMuteWindow(rec.session);
     }
   };
 
@@ -1264,9 +1274,9 @@ export async function runReducedOrInstantPass(options: {
   await session.open("about:blank", { waitMs: 0, fontWaitMs: 0 }).catch(() => {});
 
   const rec = new MotionRecorder(session);
-  await rec.attach({ preloadScripts: true, instantMode: mode === "instant" });
 
   try {
+    await rec.attach({ preloadScripts: true, instantMode: mode === "instant" });
     await session.setViewport(viewport.width, viewport.height);
     if (colorMode && session.setColorScheme) {
       await session.setColorScheme(colorMode);
@@ -1276,15 +1286,7 @@ export async function runReducedOrInstantPass(options: {
     await session.open(url, { waitMs: 60, fontWaitMs: 1_000 });
     await rec.ensureRuntimePatches();
     if (colorMode) {
-      await session.evaluate(`(() => {
-        const html = document.documentElement;
-        const isDark = ${colorMode === "dark"};
-        html.classList.toggle("dark", isDark);
-        html.setAttribute("data-theme", ${JSON.stringify(colorMode)});
-        html.setAttribute("data-tone-mode", ${JSON.stringify(colorMode)});
-        html.setAttribute("data-tn-mode", ${JSON.stringify(colorMode)});
-        return true;
-      })()`);
+      await applyDocumentColorMode(session, colorMode);
     }
     if (mode === "instant") {
       await session.evaluate(
@@ -1295,9 +1297,13 @@ export async function runReducedOrInstantPass(options: {
     await rec.resolvePending();
 
     const predicate = mode === "reduced" ? isMovingAnimation : isAnyTimedAnimation;
-    const loadHits = [...new Set(rec.animations.filter(predicate).map((a) => a.target || a.name))];
+    const loadHits = [
+      ...new Set(rec.animations.filter((a) => predicate(a)).map((a) => a.target || a.name)),
+    ];
     const iframeNotes: string[] = [];
-    const iframeMoving = rec.animations.filter((a) => a.inIframe && predicate(a));
+    const iframeMoving = rec.animations.filter(
+      (a) => a.inIframe && predicate(a, { includeIframe: true })
+    );
     if (iframeMoving.length > 0) {
       iframeNotes.push(
         `${mode} mode: ignored ${iframeMoving.length} animation(s) inside same-origin iframe(s)`
@@ -1358,7 +1364,7 @@ export async function runReducedOrInstantPass(options: {
         .catch(() => false);
 
       await rec.resolvePending();
-      const recordedHit = rec.animations.slice(beforeOv).some(predicate);
+      const recordedHit = rec.animations.slice(beforeOv).some((a) => predicate(a));
       if (activeHit || recordedHit) {
         overlayHits.push(ov.label || ov.selector);
       }
@@ -1386,7 +1392,7 @@ export async function runReducedOrInstantPass(options: {
         continue;
       }
       await rec.resolvePending();
-      const hits = rec.animations.slice(beforeAct).filter(predicate);
+      const hits = rec.animations.slice(beforeAct).filter((a) => predicate(a));
       if (hits.length > 0) {
         actionHits.push(
           `${act.raw} -> ${[...new Set(hits.map((a) => a.target || a.name))].slice(0, 2).join(", ")}`

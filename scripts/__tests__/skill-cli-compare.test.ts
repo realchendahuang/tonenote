@@ -283,4 +283,73 @@ describe("skill-cli pure-TS offline comparator builder", () => {
     expect(out).toContain("data:image/png;base64,");
     expect(used.get(path.resolve(dotDotAsset))).toBe(TINY_PNG.byteLength);
   });
+
+  it("blocks manifest.json and report.json traversal / absolute path escape outside root and wraps malformed directory manifest JSON", async () => {
+    const outerDir = makeTempDir("tone-cmp-sec-outer-");
+    const secretHtml = path.join(outerDir, "secret.html");
+    const secretPng = path.join(outerDir, "secret.png");
+    writeFileSync(secretHtml, "<!doctype html><html><body>TOP_SECRET</body></html>", "utf8");
+    writeFileSync(secretPng, TINY_PNG);
+
+    const candDir = makeTempDir("tone-cmp-sec-cand-");
+    const relEscape = path.relative(candDir, secretHtml);
+    const escapeLink = path.join(candDir, "sym.html");
+    symlinkSync(secretHtml, escapeLink);
+
+    const manifestPath = path.join(candDir, "manifest.json");
+    writeFileSync(
+      manifestPath,
+      JSON.stringify({
+        schemaVersion: 1,
+        candidates: [
+          { id: "rel-esc", kind: "html", source: relEscape },
+          { id: "abs-esc", kind: "html", source: secretHtml },
+          { id: "sym-esc", kind: "html", source: "./sym.html" },
+        ],
+      }),
+      "utf8"
+    );
+
+    let caught: unknown;
+    try {
+      await buildComparePage({ inputs: [manifestPath], output: path.join(candDir, "out.html") });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(CompareManifestError);
+    const problems = (caught as CompareManifestError).problems;
+    expect(problems.length).toBe(3);
+    for (const msg of problems) {
+      expect(msg).toMatch(/escapes candidate root/i);
+    }
+
+    // Verify-dir report.json pointing outside verifyDir must not embed the external file
+    const verifyDir = makeTempDir("tone-cmp-sec-verify-");
+    writeFileSync(
+      path.join(verifyDir, "report.json"),
+      JSON.stringify({
+        status: "verified",
+        checks: [
+          {
+            name: "escaped",
+            mode: "light",
+            viewport: { width: 1440, height: 900 },
+            screenshot: secretPng,
+            passed: true,
+          },
+        ],
+      }),
+      "utf8"
+    );
+    await expect(
+      buildComparePage({ inputs: [verifyDir], output: path.join(verifyDir, "out.html") })
+    ).rejects.toThrow(/No HTML or image candidates found/i);
+
+    // Malformed manifest.json inside directory throws wrapped error message
+    const badDir = makeTempDir("tone-cmp-sec-badjson-");
+    writeFileSync(path.join(badDir, "manifest.json"), "{ invalid json", "utf8");
+    await expect(
+      buildComparePage({ inputs: [badDir], output: path.join(badDir, "out.html") })
+    ).rejects.toThrow(/Invalid JSON in manifest/i);
+  });
 });

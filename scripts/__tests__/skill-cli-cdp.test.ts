@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { hasNativeWebSocket } from "../skill-cli/cdp-client.ts";
-import { findChromeOrNull } from "../skill-cli/chrome.ts";
+import { findChromeOrNull, findPlaywrightCachedChromium } from "../skill-cli/chrome.ts";
 import { resolveLocalAddress, startStaticServer } from "../skill-cli/static-server.ts";
 import {
   assignUniqueGroupIds,
@@ -115,10 +115,48 @@ describe("skill-cli steps DSL, size/mode parsing, and local static server securi
       hash: "#hero",
     });
 
-    // Rejects overly broad roots
+    // Rejects overly broad roots (both explicit --root and auto-inferred sharedRoot)
     await expect(startStaticServer({ targets: [cjkFile], explicitRoot: tmpdir() })).rejects.toThrow(
       /broad/i
     );
+    const siblingTarget = path.join(secretOutside, "other.html");
+    writeFileSync(siblingTarget, "<h1>Other</h1>", "utf8");
+    await expect(startStaticServer({ targets: [cjkFile, siblingTarget] })).rejects.toThrow(
+      /broad/i
+    );
+
+    // Playwright chromium_headless_shell fallback resolves chrome-headless-shell binary
+    const fakePwRoot = makeTempDir("tone-pw-cache-");
+    const headlessBin =
+      process.platform === "darwin"
+        ? path.join(
+            fakePwRoot,
+            "chromium_headless_shell-1234",
+            "chrome-headless-shell-mac-arm64",
+            "chrome-headless-shell"
+          )
+        : process.platform === "win32"
+          ? path.join(
+              fakePwRoot,
+              "chromium_headless_shell-1234",
+              "chrome-headless-shell-win64",
+              "chrome-headless-shell.exe"
+            )
+          : path.join(
+              fakePwRoot,
+              "chromium_headless_shell-1234",
+              "chrome-headless-shell-linux64",
+              "chrome-headless-shell"
+            );
+    mkdirSync(path.dirname(headlessBin), { recursive: true });
+    writeFileSync(headlessBin, "", "utf8");
+    expect(
+      findPlaywrightCachedChromium(
+        { PLAYWRIGHT_BROWSERS_PATH: fakePwRoot },
+        process.platform,
+        fakePwRoot
+      )
+    ).toBe(headlessBin);
 
     const server = await startStaticServer({
       targets: [cjkFile, path.join(root, ".tone", "preview.html")],

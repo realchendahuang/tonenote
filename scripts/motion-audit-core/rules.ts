@@ -265,16 +265,24 @@ export function isScaleFromZeroAccident(record: AnimationRecord): boolean {
   return record.minScale < 0.15 || (record.minScale < 0.5 && !record.hasOriginTranslate);
 }
 
-export function isMovingAnimation(record: AnimationRecord): boolean {
-  if (record.inIframe || record.duration <= 0) return false;
+export function isMovingAnimation(
+  record: AnimationRecord,
+  options?: { includeIframe?: boolean }
+): boolean {
+  const includeIframe = Boolean(options && typeof options === "object" && options.includeIframe);
+  if ((!includeIframe && record.inIframe) || record.duration <= 0) return false;
   return (
     record.props.some((p) => SPATIAL_MOTION_PROP_RE.test(p)) ||
     (record.type === "CSSTransition" && SPATIAL_MOTION_PROP_RE.test(record.name))
   );
 }
 
-export function isAnyTimedAnimation(record: AnimationRecord): boolean {
-  if (record.inIframe) return false;
+export function isAnyTimedAnimation(
+  record: AnimationRecord,
+  options?: { includeIframe?: boolean }
+): boolean {
+  const includeIframe = Boolean(options && typeof options === "object" && options.includeIframe);
+  if (!includeIframe && record.inIframe) return false;
   return record.duration > 0;
 }
 

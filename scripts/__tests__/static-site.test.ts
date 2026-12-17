@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -439,6 +439,63 @@ export function BadPanel() {
       expect(goodAudit.status).toBe(0);
       const goodPayload = JSON.parse(goodAudit.stdout) as { passed: boolean };
       expect(goodPayload.passed).toBe(true);
+
+      // 5. Empty dir audit --json emits valid JSON; unknown --* flag & invalid --canvas fail cleanly
+      const emptyDir = join(tmpDir, "empty");
+      mkdirSync(emptyDir, { recursive: true });
+      const emptyAudit = spawnSync(process.execPath, [TONE_CLI_PATH, "audit", emptyDir, "--json"], {
+        encoding: "utf-8",
+      });
+      expect(emptyAudit.status).toBe(0);
+      const emptyPayload = JSON.parse(emptyAudit.stdout) as {
+        filesChecked: number;
+        passed: boolean;
+      };
+      expect(emptyPayload.filesChecked).toBe(0);
+      expect(emptyPayload.passed).toBe(true);
+
+      const badFlagRes = spawnSync(
+        process.execPath,
+        [TONE_CLI_PATH, "audit", emptyDir, "--not-a-real-flag"],
+        { encoding: "utf-8" }
+      );
+      expect(badFlagRes.status).toBe(1);
+      expect(badFlagRes.stderr).toMatch(/Unknown option/i);
+
+      const badCanvasRes = spawnSync(
+        process.execPath,
+        [TONE_CLI_PATH, "theme", "--canvas", "granite"],
+        { encoding: "utf-8" }
+      );
+      expect(badCanvasRes.status).toBe(1);
+      expect(badCanvasRes.stderr).toMatch(/Unsupported --canvas/i);
+
+      // 6. install.sh non-Node grep+sed fallback extracts exact SHA-256 from pretty-printed index.json
+      const wellKnownIdx = join(PUBLIC_DIR, ".well-known/skills/index.json");
+      const expectedSkillSha = (
+        JSON.parse(readFileSync(wellKnownIdx, "utf-8")) as {
+          skills: Array<{ name: string; checksums: Record<string, string> }>;
+        }
+      ).skills.find((s) => s.name === "tone-ui")?.checksums["SKILL.md"];
+      const installSh = readFileSync(INSTALL_SH_PATH, "utf-8");
+      const fallbackLine = installSh
+        .split("\n")
+        .find((line) => line.includes("grep -o") && line.includes("sed 's/"));
+      expect(fallbackLine).toBeTruthy();
+      if (process.platform !== "win32" && fallbackLine) {
+        const extracted = execFileSync(
+          "sh",
+          [
+            "-c",
+            `index_path="$1"; rel_key="$2"; ${fallbackLine.trim()}`,
+            "_",
+            wellKnownIdx,
+            "SKILL.md",
+          ],
+          { encoding: "utf-8" }
+        ).trim();
+        expect(extracted).toBe(expectedSkillSha);
+      }
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }

@@ -39,7 +39,7 @@ export interface ChromeController {
   dispose(): void;
 }
 
-function findPlaywrightCachedChromium(
+export function findPlaywrightCachedChromium(
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform,
   homeDir: string
@@ -79,36 +79,54 @@ function findPlaywrightCachedChromium(
     });
     for (const dir of dirs) {
       const base = path.join(root, dir);
+      const isHeadlessShell = dir.startsWith("chromium_headless_shell");
       const candidates =
         platform === "darwin"
-          ? [
-              path.join(
-                base,
-                "chrome-mac-arm64",
-                "Google Chrome for Testing.app",
-                "Contents",
-                "MacOS",
-                "Google Chrome for Testing"
-              ),
-              path.join(
-                base,
-                "chrome-mac-x64",
-                "Google Chrome for Testing.app",
-                "Contents",
-                "MacOS",
-                "Google Chrome for Testing"
-              ),
-              path.join(base, "chrome-mac", "Chromium.app", "Contents", "MacOS", "Chromium"),
-            ]
-          : platform === "win32"
+          ? isHeadlessShell
             ? [
-                path.join(base, "chrome-win64", "chrome.exe"),
-                path.join(base, "chrome-win", "chrome.exe"),
+                path.join(base, "chrome-headless-shell-mac-arm64", "chrome-headless-shell"),
+                path.join(base, "chrome-headless-shell-mac-x64", "chrome-headless-shell"),
+                path.join(base, "chrome-mac", "headless_shell"),
               ]
             : [
-                path.join(base, "chrome-linux64", "chrome"),
-                path.join(base, "chrome-linux", "chrome"),
-              ];
+                path.join(
+                  base,
+                  "chrome-mac-arm64",
+                  "Google Chrome for Testing.app",
+                  "Contents",
+                  "MacOS",
+                  "Google Chrome for Testing"
+                ),
+                path.join(
+                  base,
+                  "chrome-mac-x64",
+                  "Google Chrome for Testing.app",
+                  "Contents",
+                  "MacOS",
+                  "Google Chrome for Testing"
+                ),
+                path.join(base, "chrome-mac", "Chromium.app", "Contents", "MacOS", "Chromium"),
+              ]
+          : platform === "win32"
+            ? isHeadlessShell
+              ? [
+                  path.join(base, "chrome-headless-shell-win64", "chrome-headless-shell.exe"),
+                  path.join(base, "chrome-headless-shell-win32", "chrome-headless-shell.exe"),
+                  path.join(base, "chrome-win", "headless_shell.exe"),
+                ]
+              : [
+                  path.join(base, "chrome-win64", "chrome.exe"),
+                  path.join(base, "chrome-win", "chrome.exe"),
+                ]
+            : isHeadlessShell
+              ? [
+                  path.join(base, "chrome-headless-shell-linux64", "chrome-headless-shell"),
+                  path.join(base, "chrome-linux", "headless_shell"),
+                ]
+              : [
+                  path.join(base, "chrome-linux64", "chrome"),
+                  path.join(base, "chrome-linux", "chrome"),
+                ];
       for (const c of candidates) {
         if (existsSync(c)) return c;
       }

@@ -26,8 +26,6 @@
     "packages/native-swift/**",
     "apps/web/public/packs/**",
     "apps/web/public/r/**",
-    "apps/web/public/_packs/**",
-    "apps/web/public/_r/**",
     "skills/**",
     "registry/systems/brands/tone/tokens.css",
     "registry/systems/brands/tone/styles/01-tokens.generated.css",

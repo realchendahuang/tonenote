@@ -58,11 +58,21 @@ export const AUDIT_STYLES_SCRIPT = String.raw`(() => {
 
   const effectiveScales = (transform, scaleProp) => {
     const out = [];
-    for (const m of transform.matchAll(/scale(?:3d)?\(\s*([\d.]+)\s*(?:,\s*([\d.]+))?/gi)) {
-      out.push(Math.max(+m[1], m[2] === undefined ? +m[1] : +m[2]));
+    for (const m of transform.matchAll(/scale(?:3d)?\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?))?/gi)) {
+      const sx = Math.abs(+m[1]);
+      const sy = m[2] === undefined ? sx : Math.abs(+m[2]);
+      out.push(Math.max(sx, sy));
     }
-    for (const m of transform.matchAll(/matrix\(\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/gi)) {
+    const sxM = /scaleX\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i.exec(transform);
+    const syM = /scaleY\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i.exec(transform);
+    if (sxM || syM) {
+      out.push(Math.max(sxM ? Math.abs(+sxM[1]) : 1, syM ? Math.abs(+syM[1]) : 1));
+    }
+    for (const m of transform.matchAll(/matrix\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)) {
       out.push(Math.max(Math.hypot(+m[1], +m[2]), Math.hypot(+m[3], +m[4])));
+    }
+    for (const m of transform.matchAll(/matrix3d\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)) {
+      out.push(Math.max(Math.hypot(+m[1], +m[2], +m[3]), Math.hypot(+m[4], +m[5], +m[6])));
     }
     if (scaleProp && scaleProp !== "none") {
       const v = scaleProp.split(/\s+/).map(Number).filter((n) => !isNaN(n));
@@ -102,17 +112,23 @@ export const AUDIT_STYLES_SCRIPT = String.raw`(() => {
     const rawTiming = resolveVars(s.transitionTimingFunction || "");
     const rawShort = resolveVars(s.transition || s.getPropertyValue("transition") || "");
     if (rawProp || rawDur) {
-      const props = rawProp.split(",").map((p) => p.trim()).filter(Boolean);
-      const durs = rawDur.split(",").map((d) => {
-        const parsed = parseTimeMs(d);
-        return parsed === null ? -1 : parsed;
-      });
+      const props = rawProp ? rawProp.split(",").map((p) => p.trim()).filter(Boolean) : ["all"];
+      const durs = rawDur
+        ? rawDur
+            .split(",")
+            .map((d) => d.trim())
+            .filter(Boolean)
+            .map((d) => {
+              const parsed = parseTimeMs(d);
+              return parsed === null ? -1 : parsed;
+            })
+        : [0];
       const timings = rawTiming ? splitTop(rawTiming, /,/) : [];
       const n = Math.max(props.length, durs.length);
       const items = [];
       for (let i = 0; i < n; i++) {
         items.push({
-          prop: props[i % Math.max(1, props.length)] || "",
+          prop: props[i % Math.max(1, props.length)] || "all",
           duration: durs[i % Math.max(1, durs.length)] ?? 0,
           timing: timings[i % Math.max(1, timings.length)] || "",
         });

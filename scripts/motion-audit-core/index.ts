@@ -25,6 +25,7 @@ import { createChrome, findChromeOrNull } from "../skill-cli/chrome.ts";
 import { startStaticServer, type StaticServerHandle } from "../skill-cli/static-server.ts";
 import { atomicWriteFile, ensureToneWorkdirForPath } from "../skill-cli/workspace.ts";
 import {
+  applyDocumentColorMode,
   createMotionSessionFromCdp,
   createMotionSessionFromPlaywright,
   type MotionCdpSession,
@@ -150,7 +151,6 @@ async function runCoreMotionFlow(params: {
 
   const mainSession = await params.createSession();
   const rec = new MotionRecorder(mainSession);
-  await rec.attach({ preloadScripts: true });
 
   const iframeNotes: string[] = [];
   let styles: MotionAuditRawData["styles"];
@@ -164,6 +164,7 @@ async function runCoreMotionFlow(params: {
   let errors: string[] = [];
 
   try {
+    await rec.attach({ preloadScripts: true });
     await mainSession.setViewport(params.viewport.width, params.viewport.height);
     if (params.colorMode && mainSession.setColorScheme) {
       await mainSession.setColorScheme(params.colorMode);
@@ -173,15 +174,7 @@ async function runCoreMotionFlow(params: {
     await rec.ensureRuntimePatches();
 
     if (params.colorMode) {
-      await mainSession.evaluate(`(() => {
-        const html = document.documentElement;
-        const isDark = ${params.colorMode === "dark"};
-        html.classList.toggle("dark", isDark);
-        html.setAttribute("data-theme", ${JSON.stringify(params.colorMode)});
-        html.setAttribute("data-tone-mode", ${JSON.stringify(params.colorMode)});
-        html.setAttribute("data-tn-mode", ${JSON.stringify(params.colorMode)});
-        return true;
-      })()`);
+      await applyDocumentColorMode(mainSession, params.colorMode);
     }
 
     await rec.settle(2_500, 220);

@@ -197,7 +197,7 @@ export const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200
 
   <!-- Center Architectural Headline (Pure Modern Sans — Zero Serif) -->
   <text x="96" y="256" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.025em">Brand House Design System</text>
-  <text x="96" y="318" fill="#4e4d49" font-family="IBM Plex Sans SC, PingFang SC, HarmonyOS Sans SC, Inter, -apple-system, sans-serif" font-size="28" font-weight="500" letter-spacing="-0.004em">简约不简单，克制不放肆</text>
+  <text x="96" y="318" fill="#4e4d49" font-family="MiSans, HarmonyOS Sans SC, PingFang SC, Inter, -apple-system, sans-serif" font-size="28" font-weight="500" letter-spacing="-0.004em">简约不简单，克制不放肆</text>
 
   <!-- Feature Pillars Strip (Exact 1008px architectural width with centered labels) -->
   <g transform="translate(96, 368)">

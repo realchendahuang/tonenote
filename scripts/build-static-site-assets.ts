@@ -481,7 +481,7 @@ extract_expected_sha() {
       process.stdout.write(sha);
     ' "$index_path" "$SKILL_NAME" "$rel_key" 2>/dev/null || true
   else
-    grep -o "\\"\${rel_key}\\"[[:space:]]*:[[:space:]]*\\"[0-9a-f]\\{64\\}\\"" "$index_path" 2>/dev/null | head -n 1 | sed 's/.*:"\\([0-9a-f]\\{64\\}\\)".*/\\1/' || true
+    grep -o "\\"\${rel_key}\\"[[:space:]]*:[[:space:]]*\\"[0-9a-f]\\{64\\}\\"" "$index_path" 2>/dev/null | head -n 1 | sed 's/.*:[[:space:]]*"\\([0-9a-f]\\{64\\}\\)".*/\\1/' || true
   fi
 }
 
@@ -1075,7 +1075,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   );
   const toneEntry = manifestIndex.systems.find((s) => s.slug === "tone");
   if (toneEntry) {
-    writeTextIfChanged(join(publicDir, "og/tone.svg"), renderSystemOgSvg(toneEntry));
+    writeTextIfChanged(join(publicDir, "og/tone.svg"), renderSystemOgSvg(toneEntry, origin));
   }
   writeTextIfChanged(join(publicDir, "og/skill.svg"), renderSkillOgSvg(origin));
   writeTextIfChanged(join(publicDir, "_redirects"), renderStaticRedirects());

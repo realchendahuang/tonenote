@@ -1023,9 +1023,22 @@ function buildFromVerifyDir(
   for (const check of parsed.checks) {
     const relCandidate = check.reviewPack?.file ?? check.screenshot;
     if (!relCandidate) continue;
-    const direct = path.resolve(process.cwd(), relCandidate);
-    const localInDir = path.join(dirPath, path.basename(relCandidate));
-    const source = existsSync(direct) ? direct : existsSync(localInDir) ? localInDir : null;
+    const candidatePaths = [
+      path.resolve(dirPath, relCandidate),
+      path.resolve(process.cwd(), relCandidate),
+      path.join(dirPath, path.basename(relCandidate)),
+    ];
+    let source: string | null = null;
+    for (const candidatePath of candidatePaths) {
+      if (
+        existsSync(candidatePath) &&
+        statSync(candidatePath).isFile() &&
+        isPathInsideBoundary(dirPath, candidatePath)
+      ) {
+        source = candidatePath;
+        break;
+      }
+    }
     if (!source) continue;
     const score = check.inspector?.score;
     const mustCount = check.inspector?.errorCount ?? check.issues?.length ?? 0;
@@ -1169,7 +1182,8 @@ function buildThemesOrModeCandidates(
 function loadAndValidateManifest(
   raw: ToneCompareManifest,
   baseDir: string,
-  extraInputs: string[]
+  extraInputs: string[],
+  options: { allowOutsideBaseDir?: boolean } = {}
 ): { data: Record<string, unknown>; inputs: Map<string, number>; warnings: string[] } {
   const problems: string[] = [];
   const warnings: string[] = [];
@@ -1286,9 +1300,11 @@ function loadAndValidateManifest(
     } else {
       const srcPath = attempt(() => {
         if (!cand.source?.trim()) throw new Error(`${where}source is required.`);
-        const direct = path.resolve(baseDir, cand.source.trim());
-        if (existsSync(direct) && statSync(direct).isFile()) return direct;
-        const resolved = resolveLocalRef(cand.source.trim(), baseDir);
+        if (options.allowOutsideBaseDir) {
+          const direct = path.resolve(baseDir, cand.source.trim());
+          if (existsSync(direct) && statSync(direct).isFile()) return direct;
+        }
+        const resolved = resolveLocalRef(cand.source.trim(), baseDir, baseDir);
         if (!resolved) throw new Error(`${where}source must point to a local file.`);
         return resolved;
       });
@@ -1399,7 +1415,15 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
       const manifestPath = path.join(single, "manifest.json");
       const verifyBuilt = !existsSync(manifestPath) ? buildFromVerifyDir(single) : null;
       if (existsSync(manifestPath)) {
-        const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as ToneCompareManifest;
+        let raw: ToneCompareManifest;
+        try {
+          raw = JSON.parse(readFileSync(manifestPath, "utf8")) as ToneCompareManifest;
+        } catch (err) {
+          throw new Error(
+            `Invalid JSON in manifest ${manifestPath}: ${err instanceof Error ? err.message : String(err)}`,
+            { cause: err }
+          );
+        }
         const loaded = loadAndValidateManifest(raw, single, [manifestPath]);
         data = loaded.data;
         usedInputs = loaded.inputs;
@@ -1445,7 +1469,7 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
             baseline: baselineAbs !== null && path.resolve(file) === baselineAbs,
           })),
         };
-        const loaded = loadAndValidateManifest(raw, single, []);
+        const loaded = loadAndValidateManifest(raw, single, [], { allowOutsideBaseDir: true });
         data = loaded.data;
         usedInputs = loaded.inputs;
         warnings.push(...loaded.warnings);
@@ -1485,7 +1509,9 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
           baseline: baselineAbs !== null && path.resolve(file) === baselineAbs,
         })),
       };
-      const loaded = loadAndValidateManifest(raw, path.dirname(single), []);
+      const loaded = loadAndValidateManifest(raw, path.dirname(single), [], {
+        allowOutsideBaseDir: true,
+      });
       data = loaded.data;
       usedInputs = loaded.inputs;
       warnings.push(...loaded.warnings);
@@ -1512,7 +1538,9 @@ export async function buildComparePage(options: BuildCompareOptions): Promise<Bu
         baseline: baselineAbs !== null && path.resolve(file) === baselineAbs,
       })),
     };
-    const loaded = loadAndValidateManifest(raw, process.cwd(), []);
+    const loaded = loadAndValidateManifest(raw, process.cwd(), [], {
+      allowOutsideBaseDir: true,
+    });
     data = loaded.data;
     usedInputs = loaded.inputs;
     warnings.push(...loaded.warnings);

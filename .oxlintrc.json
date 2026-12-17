@@ -50,8 +50,6 @@
     "packages/native-kotlin/**",
     "packages/native-swift/**",
     "apps/web/public/.well-known/**",
-    "apps/web/public/_packs/**",
-    "apps/web/public/_r/**",
     "apps/web/public/api/**",
     "apps/web/public/fonts/**",
     "apps/web/public/og/**",

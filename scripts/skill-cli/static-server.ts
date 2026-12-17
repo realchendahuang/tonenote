@@ -174,6 +174,7 @@ export async function startStaticServer(
   }
 
   const MAX_STATIC_FILE_BYTES = 25 * 1024 * 1024;
+  const tmpReal = realpathSync(os.tmpdir());
   let root: string;
   if (options.explicitRoot) {
     const candidate = path.resolve(options.explicitRoot);
@@ -181,7 +182,6 @@ export async function startStaticServer(
       throw new Error(`--root must point to an existing directory: ${options.explicitRoot}`);
     }
     const realCandidate = realpathSync(candidate);
-    const tmpReal = realpathSync(os.tmpdir());
     if (realCandidate === path.parse(realCandidate).root || realCandidate === tmpReal) {
       throw new Error(
         `--root is too broad; specify a project directory instead: ${options.explicitRoot}`
@@ -195,8 +195,14 @@ export async function startStaticServer(
     root = realCandidate;
   } else {
     // Keep inferred root strictly scoped to the shared directory of audited targets
-    // instead of auto-widening up to process.cwd() (which could expose sibling repo files).
-    root = sharedRoot;
+    // instead of auto-widening up to process.cwd(), os.tmpdir(), or filesystem root.
+    const realShared = realpathSync(sharedRoot);
+    if (realShared === path.parse(realShared).root || realShared === tmpReal) {
+      throw new Error(
+        `Inferred static server root is too broad (${realShared}); place targets inside a dedicated directory or pass --root.`
+      );
+    }
+    root = realShared;
   }
 
   const server: Server = createServer((req, res) => {

@@ -15,8 +15,6 @@ playwright-report/
 .astro/
 .tone/
 packages/core/src/generated/
-apps/web/public/_packs/
-apps/web/public/_r/
 apps/web/public/packs/
 apps/web/public/r/
 apps/web/public/fonts/

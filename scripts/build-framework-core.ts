@@ -11,8 +11,8 @@ import { buildToneContractsBundle } from "../packages/core/src/web/component-con
 import type { DefaultToneCatalog } from "../packages/json-render/src/catalog.ts";
 import type { ToneOpenUILibraryManifest } from "../packages/json-render/src/openui/types.ts";
 import { TONE_CANVAS_PRESETS_SCHEMA } from "../packages/tokens/src/schema/palettes.ts";
-import { hoistTopLevelCssRules } from "./_shared/css.ts";
-import { isDirectExecution, writeTextIfChanged } from "./_shared/fs.ts";
+import { hoistTopLevelCssRules, stripCssComments } from "./_shared/css.ts";
+import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 import {
   insertAfterImportAst,
   rewriteModuleSpecifiersAst,
@@ -279,7 +279,7 @@ function loadToneCatalogAndOpenUI(rootDir: string): {
   };
 }
 
-function kebabFromVueFile(fileName: string): string {
+export function kebabFromVueFile(fileName: string): string {
   const base = fileName.replace(/\.vue$/i, "").replace(/^Tone/, "");
   return base
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
@@ -942,7 +942,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
       throw new Error(`[build-framework-core] Missing CSS bridge source: ${srcPath}`);
     }
     const bridgeCss = readFileSync(srcPath, "utf-8");
-    if (/#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(/i.test(bridgeCss)) {
+    if (/#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(/i.test(stripCssComments(bridgeCss))) {
       throw new Error(
         `[build-framework-core] CSS bridge "${bridgeFile}" must consume semantic --tone-* tokens exclusively (found hardcoded hex/rgb)`
       );
@@ -1400,6 +1400,11 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
   writeTextIfChanged(
     join(vueRegDir, "registry.json"),
     `${JSON.stringify(vueRegistryIndex, null, 2)}\n`
+  );
+  pruneStaleFiles(
+    vueRegDir,
+    new Set(["registry.json", ...registryEntries.map((entry) => `${entry.name}.json`)]),
+    (name) => name.endsWith(".json")
   );
 
   // 6. Bundle @tone-ui/sdk zero-build ESM browser runtime (core + 14 behaviors + 3 primitives + vanilla + solid + agent/WebMCP; zero React/Vue)

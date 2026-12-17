@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import ts from "typescript";
-import { rewriteModuleSpecifiersAst } from "./_shared/ts-ast.ts";
+import { collectModuleSpecifiersAst, rewriteModuleSpecifiersAst } from "./_shared/ts-ast.ts";
 
 export type ToneModularSliceName =
   | "glass"
@@ -50,8 +50,90 @@ interface ModuleImportBucket {
 
 interface BundleModuleEntry {
   file: string;
-  stripExports?: boolean;
 }
+
+export interface ToneCoreModuleEntry {
+  file: string;
+  stem: string;
+  item: string;
+  importPath: string;
+  isLib: boolean;
+}
+
+export const TONE_CORE_MODULES: ReadonlyArray<ToneCoreModuleEntry> = [
+  { file: "cn.ts", stem: "cn", item: "utils", importPath: "@/lib/tone-cn", isLib: true },
+  {
+    file: "format.ts",
+    stem: "format",
+    item: "format",
+    importPath: "@/lib/tone-format",
+    isLib: true,
+  },
+  {
+    file: "motion-tokens.ts",
+    stem: "motion-tokens",
+    item: "motion",
+    importPath: "@/lib/tone-motion",
+    isLib: true,
+  },
+  {
+    file: "visual-viewport.ts",
+    stem: "visual-viewport",
+    item: "visual-viewport",
+    importPath: "@/lib/tone-visual-viewport",
+    isLib: true,
+  },
+  {
+    file: "runtime.tsx",
+    stem: "runtime",
+    item: "runtime",
+    importPath: "@/lib/tone-runtime",
+    isLib: true,
+  },
+  {
+    file: "glass.tsx",
+    stem: "glass",
+    item: "glass",
+    importPath: "@/components/tone/glass",
+    isLib: false,
+  },
+  {
+    file: "icons.tsx",
+    stem: "icons",
+    item: "icons",
+    importPath: "@/components/tone/icons",
+    isLib: false,
+  },
+  {
+    file: "avatar.tsx",
+    stem: "avatar",
+    item: "avatar",
+    importPath: "@/components/tone/avatar",
+    isLib: false,
+  },
+  {
+    file: "empty-state.tsx",
+    stem: "empty-state",
+    item: "empty-state",
+    importPath: "@/components/tone/empty-state",
+    isLib: false,
+  },
+  {
+    file: "portal.tsx",
+    stem: "portal",
+    item: "portal",
+    importPath: "@/lib/tone-portal",
+    isLib: true,
+  },
+];
+
+const TONE_CORE_BY_STEM = new Map<string, ToneCoreModuleEntry>(
+  TONE_CORE_MODULES.map((m) => [m.stem, m])
+);
+
+const TONE_CORE_LIB_BY_STEM = new Map<string, ToneCoreModuleEntry>(
+  TONE_CORE_MODULES.filter((m) => m.isLib).map((m) => [m.stem, m])
+);
 
 interface BundleOptions {
   modulesDir: string;
@@ -78,18 +160,9 @@ function injectTonePrimitiveMarker(source: string): string {
   return `${TONE_PRIMITIVE_HEADER}\n${source}`;
 }
 
-const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = [
-  { file: "cn.ts" },
-  { file: "format.ts" },
-  { file: "motion-tokens.ts" },
-  { file: "visual-viewport.ts" },
-  { file: "runtime.tsx" },
-  { file: "glass.tsx" },
-  { file: "icons.tsx" },
-  { file: "avatar.tsx" },
-  { file: "empty-state.tsx" },
-  { file: "portal.tsx" },
-];
+const PRIMITIVES_CORE_PREFIX: ReadonlyArray<BundleModuleEntry> = TONE_CORE_MODULES.map((m) => ({
+  file: m.file,
+}));
 
 const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "field",
@@ -196,20 +269,14 @@ const EXTENSIONS_MODULE_ORDER: ReadonlyArray<BundleModuleEntry> = [
 ];
 
 function isPrimitiveSubmoduleImport(specifier: string): boolean {
-  return (
-    specifier === "../primitives" ||
-    specifier === "./cn" ||
-    specifier === "./format" ||
-    specifier === "./motion-tokens" ||
-    specifier === "./visual-viewport" ||
-    specifier === "./runtime" ||
-    specifier === "./glass" ||
-    specifier === "./icons" ||
-    specifier === "./avatar" ||
-    specifier === "./empty-state" ||
-    specifier === "./portal" ||
-    specifier.startsWith("./ui/")
-  );
+  const normalized = specifier.replace(/\.(?:tsx?|mts|cts)$/, "");
+  if (normalized === "../primitives" || normalized.startsWith("./ui/")) {
+    return true;
+  }
+  if (normalized.startsWith("./")) {
+    return TONE_CORE_BY_STEM.has(normalized.slice(2));
+  }
+  return false;
 }
 
 function resolvePrimitivesModuleEntries(modulesDir: string): BundleModuleEntry[] {
@@ -454,18 +521,53 @@ function collectBindingIdNodes(name: ts.BindingName, out: ts.Identifier[]): void
   }
 }
 
+function assignDefaultImportName(
+  bucket: ModuleImportBucket,
+  nextDefault: string,
+  targetSpec: string,
+  sourceLabel: string
+): void {
+  if (bucket.defaultName && bucket.defaultName !== nextDefault) {
+    throw new Error(
+      `[tone-bundler] Conflicting default import aliases for "${targetSpec}": "${bucket.defaultName}" vs "${nextDefault}" (in ${sourceLabel})`
+    );
+  }
+  bucket.defaultName = nextDefault;
+}
+
+function assignNamespaceImportName(
+  bucket: ModuleImportBucket,
+  nextNs: string,
+  targetSpec: string,
+  sourceLabel: string
+): void {
+  if (bucket.namespaceName && bucket.namespaceName !== nextNs) {
+    throw new Error(
+      `[tone-bundler] Conflicting namespace import aliases for "${targetSpec}": "${bucket.namespaceName}" vs "${nextNs}" (in ${sourceLabel})`
+    );
+  }
+  bucket.namespaceName = nextNs;
+}
+
+function formatImportSection(
+  sideEffectImports: ReadonlySet<string>,
+  importBuckets: Map<string, ModuleImportBucket>
+): string {
+  const sideEffectBlock = [...sideEffectImports]
+    .sort((a, b) => a.localeCompare(b))
+    .map((spec) => `import ${JSON.stringify(spec)};`)
+    .join("\n");
+  const importBlock = formatMergedImports(importBuckets);
+  if (sideEffectBlock && importBlock) return `${sideEffectBlock}\n${importBlock}`;
+  return sideEffectBlock || importBlock;
+}
+
 function bundleToneModules(options: BundleOptions): string {
   const includedStems = new Set(
     options.entries.map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
   );
-  const strippedStems = new Set(
-    options.entries
-      .filter((entry) => Boolean(entry.stripExports))
-      .map((entry) => entry.file.replace(/\.(?:tsx?|mts|cts)$/, ""))
-  );
   const importBuckets = new Map<string, ModuleImportBucket>();
-
-  const helperBodies: string[] = [];
+  const sideEffectImports = new Set<string>();
   const publicBodies: string[] = [];
 
   for (const entry of options.entries) {
@@ -498,34 +600,26 @@ function bundleToneModules(options: BundleOptions): string {
           targetSpec = localStem && includedStems.has(localStem) ? null : rawSpec;
         }
 
-        if (targetSpec !== null && stmt.importClause) {
-          const bucket = getOrCreateBucket(importBuckets, targetSpec);
-          if (stmt.importClause.name) {
-            const nextDefault = stmt.importClause.name.text;
-            if (bucket.defaultName && bucket.defaultName !== nextDefault) {
-              throw new Error(
-                `[tone-bundler] Conflicting default import aliases for "${targetSpec}": "${bucket.defaultName}" vs "${nextDefault}" (in ${entry.file})`
-              );
+        if (targetSpec !== null) {
+          if (!stmt.importClause) {
+            sideEffectImports.add(targetSpec);
+          } else {
+            const bucket = getOrCreateBucket(importBuckets, targetSpec);
+            if (stmt.importClause.name) {
+              assignDefaultImportName(bucket, stmt.importClause.name.text, targetSpec, entry.file);
             }
-            bucket.defaultName = nextDefault;
-          }
-          const bindings = stmt.importClause.namedBindings;
-          if (bindings) {
-            if (ts.isNamespaceImport(bindings)) {
-              const nextNs = bindings.name.text;
-              if (bucket.namespaceName && bucket.namespaceName !== nextNs) {
-                throw new Error(
-                  `[tone-bundler] Conflicting namespace import aliases for "${targetSpec}": "${bucket.namespaceName}" vs "${nextNs}" (in ${entry.file})`
-                );
-              }
-              bucket.namespaceName = nextNs;
-            } else if (ts.isNamedImports(bindings)) {
-              for (const el of bindings.elements) {
-                addNamedSpec(bucket, {
-                  imported: (el.propertyName ?? el.name).text,
-                  local: el.name.text,
-                  isTypeOnly: stmt.importClause.isTypeOnly || el.isTypeOnly,
-                });
+            const bindings = stmt.importClause.namedBindings;
+            if (bindings) {
+              if (ts.isNamespaceImport(bindings)) {
+                assignNamespaceImportName(bucket, bindings.name.text, targetSpec, entry.file);
+              } else if (ts.isNamedImports(bindings)) {
+                for (const el of bindings.elements) {
+                  addNamedSpec(bucket, {
+                    imported: (el.propertyName ?? el.name).text,
+                    local: el.name.text,
+                    isTypeOnly: stmt.importClause.isTypeOnly || el.isTypeOnly,
+                  });
+                }
               }
             }
           }
@@ -553,79 +647,12 @@ function bundleToneModules(options: BundleOptions): string {
             end: stmt.moduleSpecifier.getEnd() - lastHeaderEnd,
             text: JSON.stringify(custom),
           });
-        } else {
-          if (
-            localStem &&
-            strippedStems.has(localStem) &&
-            stmt.exportClause &&
-            ts.isNamedExports(stmt.exportClause)
-          ) {
-            if (entry.stripExports) {
-              const lines: string[] = [];
-              for (const el of stmt.exportClause.elements) {
-                const imp = (el.propertyName ?? el.name).text;
-                const exp = el.name.text;
-                if (imp === exp) continue;
-                if (stmt.isTypeOnly || el.isTypeOnly) {
-                  lines.push(`type ${exp} = ${imp};`);
-                } else {
-                  lines.push(`const ${exp} = ${imp};`);
-                }
-              }
-              bodyEdits.push({
-                start: stmt.getStart(sf) - lastHeaderEnd,
-                end: stmt.getEnd() - lastHeaderEnd,
-                text: lines.join("\n"),
-              });
-            } else {
-              const prefix = stmt.isTypeOnly ? "export type" : "export";
-              bodyEdits.push({
-                start: stmt.getStart(sf) - lastHeaderEnd,
-                end: stmt.getEnd() - lastHeaderEnd,
-                text: `${prefix} ${stmt.exportClause.getText(sf)};`,
-              });
-            }
-          } else if (custom === null || (localStem && includedStems.has(localStem))) {
-            bodyEdits.push({
-              start: stmt.getStart(sf) - lastHeaderEnd,
-              end: stmt.getEnd() - lastHeaderEnd,
-              text: "",
-            });
-          }
-        }
-        continue;
-      }
-      // A stripped module is inlined into the bundle's single scope, where one `export default`
-      // already exists: `export default X` goes, and `export default function X` loses both keywords.
-      if (entry.stripExports && ts.isExportAssignment(stmt)) {
-        bodyEdits.push({
-          start: stmt.getStart(sf) - lastHeaderEnd,
-          end: stmt.getEnd() - lastHeaderEnd,
-          text: "",
-        });
-        continue;
-      }
-      if (entry.stripExports && ts.isExportDeclaration(stmt) && !stmt.moduleSpecifier) {
-        bodyEdits.push({
-          start: stmt.getStart(sf) - lastHeaderEnd,
-          end: stmt.getEnd() - lastHeaderEnd,
-          text: "",
-        });
-        continue;
-      }
-      if (entry.stripExports && ts.canHaveModifiers(stmt)) {
-        const toRemove = (ts.getModifiers(stmt) ?? []).filter(
-          (m) => m.kind === ts.SyntaxKind.ExportKeyword || m.kind === ts.SyntaxKind.DefaultKeyword
-        );
-        for (const mod of toRemove) {
-          const relStart = mod.getStart(sf) - lastHeaderEnd;
-          let relEnd = mod.getEnd() - lastHeaderEnd;
-          if (relStart >= 0 && relEnd <= body.length) {
-            if (body[relEnd] === " " || body[relEnd] === "\t") {
-              relEnd += 1;
-            }
-            bodyEdits.push({ start: relStart, end: relEnd, text: "" });
-          }
+        } else if (custom === null || (localStem && includedStems.has(localStem))) {
+          bodyEdits.push({
+            start: stmt.getStart(sf) - lastHeaderEnd,
+            end: stmt.getEnd() - lastHeaderEnd,
+            text: "",
+          });
         }
       }
     }
@@ -637,11 +664,7 @@ function bundleToneModules(options: BundleOptions): string {
       }
     }
     const trimmed = body.trim();
-    if (!trimmed) continue;
-
-    if (entry.stripExports) {
-      helperBodies.push(trimmed);
-    } else {
+    if (trimmed) {
       publicBodies.push(trimmed);
     }
   }
@@ -650,11 +673,10 @@ function bundleToneModules(options: BundleOptions): string {
   if (options.headerComment) {
     parts.push(options.headerComment);
   }
-  const importBlock = formatMergedImports(importBuckets);
+  const importBlock = formatImportSection(sideEffectImports, importBuckets);
   if (importBlock) {
     parts.push(importBlock);
   }
-  parts.push(...helperBodies);
   parts.push(...publicBodies);
   if (options.trailer) {
     parts.push(options.trailer.trim());
@@ -697,7 +719,7 @@ interface AtomicSymbolTarget {
   importPath: string;
 }
 
-const KNOWN_MODULAR_SLICES = new Set<ToneModularSliceName>([
+export const KNOWN_MODULAR_SLICES = new Set<ToneModularSliceName>([
   "glass",
   "avatar",
   "empty-state",
@@ -743,16 +765,9 @@ function buildAtomicSymbolMap(modulesDir: string): Map<string, AtomicSymbolTarge
     }
   };
 
-  registerFile("cn.ts", "utils", "@/lib/tone-cn");
-  registerFile("runtime.tsx", "runtime", "@/lib/tone-runtime");
-  registerFile("portal.tsx", "portal", "@/lib/tone-portal");
-  registerFile("format.ts", "format", "@/lib/tone-format");
-  registerFile("motion-tokens.ts", "motion", "@/lib/tone-motion");
-  registerFile("visual-viewport.ts", "visual-viewport", "@/lib/tone-visual-viewport");
-  registerFile("glass.tsx", "glass", "@/components/tone/glass");
-  registerFile("icons.tsx", "icons", "@/components/tone/icons");
-  registerFile("avatar.tsx", "avatar", "@/components/tone/avatar");
-  registerFile("empty-state.tsx", "empty-state", "@/components/tone/empty-state");
+  for (const mod of TONE_CORE_MODULES) {
+    registerFile(mod.file, mod.item, mod.importPath);
+  }
   for (const uiName of listToneUiComponentNames(modulesDir)) {
     registerFile(`ui/${uiName}.tsx`, uiName, `@/components/ui/${uiName}`);
   }
@@ -760,30 +775,20 @@ function buildAtomicSymbolMap(modulesDir: string): Map<string, AtomicSymbolTarge
 }
 
 function resolveDirectLocalImportTarget(specifier: string): AtomicSymbolTarget | null {
-  if (specifier === "./cn" || specifier === "../cn") {
-    return { item: "utils", importPath: "@/lib/tone-cn" };
+  const normalized = specifier.replace(/\.(?:tsx?|mts|cts)$/, "");
+  if (normalized.startsWith("./") || normalized.startsWith("../")) {
+    const stem = normalized.slice(normalized.startsWith("../") ? 3 : 2);
+    const coreLib = TONE_CORE_LIB_BY_STEM.get(stem);
+    if (coreLib) {
+      return { item: coreLib.item, importPath: coreLib.importPath };
+    }
   }
-  if (specifier === "./runtime" || specifier === "../runtime") {
-    return { item: "runtime", importPath: "@/lib/tone-runtime" };
-  }
-  if (specifier === "./portal" || specifier === "../portal") {
-    return { item: "portal", importPath: "@/lib/tone-portal" };
-  }
-  if (specifier === "./format" || specifier === "../format") {
-    return { item: "format", importPath: "@/lib/tone-format" };
-  }
-  if (specifier === "./motion-tokens" || specifier === "../motion-tokens") {
-    return { item: "motion", importPath: "@/lib/tone-motion" };
-  }
-  if (specifier === "./visual-viewport" || specifier === "../visual-viewport") {
-    return { item: "visual-viewport", importPath: "@/lib/tone-visual-viewport" };
-  }
-  if (specifier.startsWith("./ui/")) {
-    const uiName = specifier.slice(5).replace(/\.(?:tsx?|mts|cts)$/, "");
+  if (normalized.startsWith("./ui/")) {
+    const uiName = normalized.slice(5);
     return { item: uiName, importPath: `@/components/ui/${uiName}` };
   }
-  if (specifier.startsWith("./")) {
-    const sibling = specifier.slice(2).replace(/\.(?:tsx?|mts|cts)$/, "") as ToneModularSliceName;
+  if (normalized.startsWith("./")) {
+    const sibling = normalized.slice(2) as ToneModularSliceName;
     if (KNOWN_MODULAR_SLICES.has(sibling)) {
       return { item: sibling, importPath: `@/components/tone/${sibling}` };
     }
@@ -830,6 +835,7 @@ function transformSliceToAtomic(
     ts.ScriptKind.TSX
   );
   const importBuckets = new Map<string, ModuleImportBucket>();
+  const sideEffectImports = new Set<string>();
   const regItems = new Set<string>(["base"]);
   const selfItem = entryFile.replace(/\.(?:tsx?|mts|cts)$/, "");
 
@@ -879,15 +885,17 @@ function transformSliceToAtomic(
         regItems.add(directTarget.item);
       }
 
-      if (stmt.importClause) {
+      if (!stmt.importClause) {
+        sideEffectImports.add(targetSpec);
+      } else {
         const bucket = getOrCreateBucket(importBuckets, targetSpec);
         if (stmt.importClause.name) {
-          bucket.defaultName = stmt.importClause.name.text;
+          assignDefaultImportName(bucket, stmt.importClause.name.text, targetSpec, entryFile);
         }
         const bindings = stmt.importClause.namedBindings;
         if (bindings) {
           if (ts.isNamespaceImport(bindings)) {
-            bucket.namespaceName = bindings.name.text;
+            assignNamespaceImportName(bucket, bindings.name.text, targetSpec, entryFile);
           } else if (ts.isNamedImports(bindings)) {
             for (const el of bindings.elements) {
               addNamedSpec(bucket, {
@@ -977,7 +985,7 @@ function transformSliceToAtomic(
   }
 
   const parts: string[] = ['"use client";', TONE_PRIMITIVE_HEADER];
-  const importBlock = formatMergedImports(importBuckets);
+  const importBlock = formatImportSection(sideEffectImports, importBuckets);
   if (importBlock) {
     parts.push(importBlock);
   }
@@ -1002,17 +1010,9 @@ export function buildTonePrimitivesCompatBarrel(
   const baseUrl = `${canonicalOrigin}/r/tone`;
   const uiNames = listToneUiComponentNames(modulesDir);
   const libExports: ReadonlyArray<{ item: string; importPath: string }> = [
-    { item: "utils", importPath: "@/lib/tone-cn" },
-    { item: "format", importPath: "@/lib/tone-format" },
-    { item: "motion", importPath: "@/lib/tone-motion" },
-    { item: "runtime", importPath: "@/lib/tone-runtime" },
-    { item: "portal", importPath: "@/lib/tone-portal" },
-    { item: "visual-viewport", importPath: "@/lib/tone-visual-viewport" },
-    { item: "avatar", importPath: "@/components/tone/avatar" },
-    { item: "empty-state", importPath: "@/components/tone/empty-state" },
-    { item: "glass", importPath: "@/components/tone/glass" },
-    { item: "icons", importPath: "@/components/tone/icons" },
-  ];
+    ...TONE_CORE_MODULES.filter((m) => m.isLib),
+    ...TONE_CORE_MODULES.filter((m) => !m.isLib),
+  ].map((m) => ({ item: m.item, importPath: m.importPath }));
 
   const allEntries = [
     ...libExports,
@@ -1829,26 +1829,11 @@ function normalizeExternalPackageName(specifier: string): string | null {
 }
 
 function collectExternalPackageDeps(source: string, fileName = "slice.tsx"): string[] {
-  const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const deps = new Set<string>();
-  const addSpecifier = (spec: string) => {
-    const pkg = normalizeExternalPackageName(spec);
+  for (const { specifier } of collectModuleSpecifiersAst(source, fileName)) {
+    const pkg = normalizeExternalPackageName(specifier);
     if (pkg) deps.add(pkg);
-  };
-  const visit = (node: ts.Node) => {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-      addSpecifier(node.moduleSpecifier.text);
-    } else if (
-      ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
-      node.arguments.length === 1 &&
-      ts.isStringLiteral(node.arguments[0]!)
-    ) {
-      addSpecifier(node.arguments[0]!.text);
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(sf);
+  }
   return [...deps].sort((a, b) => a.localeCompare(b));
 }
 
@@ -2099,23 +2084,11 @@ function resolveAnyLocalImportTarget(
 ): AtomicSymbolTarget | null {
   const normalized = specifier.replace(/\.(?:tsx?|mts|cts)$/, "");
   if (fromUiSubdir) {
-    if (normalized === "../cn") return { item: "utils", importPath: "@/lib/tone-cn" };
-    if (normalized === "../runtime") return { item: "runtime", importPath: "@/lib/tone-runtime" };
-    if (normalized === "../portal") return { item: "portal", importPath: "@/lib/tone-portal" };
-    if (normalized === "../format") return { item: "format", importPath: "@/lib/tone-format" };
-    if (normalized === "../motion-tokens") {
-      return { item: "motion", importPath: "@/lib/tone-motion" };
-    }
-    if (normalized === "../visual-viewport") {
-      return { item: "visual-viewport", importPath: "@/lib/tone-visual-viewport" };
-    }
-    if (normalized === "../glass") return { item: "glass", importPath: "@/components/tone/glass" };
-    if (normalized === "../icons") return { item: "icons", importPath: "@/components/tone/icons" };
-    if (normalized === "../avatar") {
-      return { item: "avatar", importPath: "@/components/tone/avatar" };
-    }
-    if (normalized === "../empty-state") {
-      return { item: "empty-state", importPath: "@/components/tone/empty-state" };
+    if (normalized.startsWith("../")) {
+      const coreMod = TONE_CORE_BY_STEM.get(normalized.slice(3));
+      if (coreMod) {
+        return { item: coreMod.item, importPath: coreMod.importPath };
+      }
     }
     if (normalized.startsWith("./")) {
       const sibling = normalized.slice(2);
@@ -2432,7 +2405,11 @@ export function buildToneSubcomponentItems(
           if (!usedIds.has(local)) continue;
           const imported = (el.propertyName ?? el.name).text;
           const target = symbolMap.get(imported);
-          if (!target) continue;
+          if (!target) {
+            throw new Error(
+              `[tone-bundler] ${spec.sourceItem}.tsx (subcomponent "${spec.slug}"): symbol "${imported}" imported from "../primitives" has no atomic registry owner`
+            );
+          }
           regItems.add(target.item);
           const bucket = getOrCreateBucket(importBuckets, target.importPath);
           addNamedSpec(bucket, {
@@ -2480,22 +2457,18 @@ export function buildToneSubcomponentItems(
         regItems.add(directTarget.item);
       }
       const bucket = getOrCreateBucket(importBuckets, targetSpec);
-      if (keptDefault) bucket.defaultName = keptDefault;
-      if (keptNs) bucket.namespaceName = keptNs;
+      if (keptDefault) {
+        assignDefaultImportName(bucket, keptDefault, targetSpec, `${spec.sourceItem}.tsx`);
+      }
+      if (keptNs) {
+        assignNamespaceImportName(bucket, keptNs, targetSpec, `${spec.sourceItem}.tsx`);
+      }
       for (const ns of keptNamed) addNamedSpec(bucket, ns);
     }
 
     const parts: string[] = ['"use client";', TONE_PRIMITIVE_HEADER];
-    const sideEffectBlock = [...sideEffectImports]
-      .sort((a, b) => a.localeCompare(b))
-      .map((sideEffectSpec) => `import ${JSON.stringify(sideEffectSpec)};`)
-      .join("\n");
-    const importBlock = formatMergedImports(importBuckets);
-    if (sideEffectBlock && importBlock) {
-      parts.push(`${sideEffectBlock}\n${importBlock}`);
-    } else if (sideEffectBlock) {
-      parts.push(sideEffectBlock);
-    } else if (importBlock) {
+    const importBlock = formatImportSection(sideEffectImports, importBuckets);
+    if (importBlock) {
       parts.push(importBlock);
     }
     parts.push(bodyChunks.join("\n\n"));

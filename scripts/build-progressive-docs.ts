@@ -1005,8 +1005,7 @@ const CATEGORY_TITLES: Readonly<
 function buildCategoryIndexMd(
   origin: string,
   category: ProgressiveIndexCategory,
-  items: ReadonlyArray<ProgressiveDocItemSpec>,
-  _specsByItem: ReadonlyMap<string, ReadonlyArray<ProgressiveDocComponentSpec>>
+  items: ReadonlyArray<ProgressiveDocItemSpec>
 ): string {
   const meta = CATEGORY_TITLES[category];
   const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
@@ -2069,10 +2068,10 @@ function synthesizeUsageSnippet(
     .filter((p) => p.required && p.name !== "children")
     .slice(0, 4)
     .map((p) => {
-      if (/boolean/.test(p.type)) return `${p.name}={true}`;
-      if (/number/.test(p.type)) return `${p.name}={0}`;
       if (/=>/.test(p.type)) return `${p.name}={() => {}}`;
       if (/Array|ReadonlyArray|\[\]/.test(p.type)) return `${p.name}={[]}`;
+      if (/boolean/.test(p.type)) return `${p.name}={true}`;
+      if (/number/.test(p.type)) return `${p.name}={0}`;
       if (/string/.test(p.type)) return `${p.name}="..."`;
       return `${p.name}={${p.name}}`;
     });
@@ -2333,6 +2332,10 @@ export function progressiveDocsOutputsComplete(
   return true;
 }
 
+function isMarkdownFile(name: string): boolean {
+  return name.endsWith(".md");
+}
+
 export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): ProgressiveRetrievalMap {
   const {
     toneRegistryDir,
@@ -2404,11 +2407,9 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
   const indexEntries: RetrievalFileEntry[] = [
     emit("index/intents.md", buildIntentsMd(origin, validSlugs), { category: "intents" }),
     ...PROGRESSIVE_INDEX_CATEGORIES.map((cat) =>
-      emit(
-        `index/${cat}.md`,
-        buildCategoryIndexMd(origin, cat, itemsByCategory.get(cat) ?? [], specsByItem),
-        { category: cat }
-      )
+      emit(`index/${cat}.md`, buildCategoryIndexMd(origin, cat, itemsByCategory.get(cat) ?? []), {
+        category: cat,
+      })
     ),
   ];
 
@@ -2457,9 +2458,39 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
     }
   }
   pruneStaleFiles(
+    join(toneRegistryDir, "guides"),
+    new Set(guideEntries.map((e) => e.path.slice("/r/tone/guides/".length))),
+    isMarkdownFile
+  );
+  pruneStaleFiles(
+    join(toneRegistryDir, "stacks"),
+    new Set(PROGRESSIVE_STACK_SLUGS.map((s) => `${s}.md`)),
+    isMarkdownFile
+  );
+  pruneStaleFiles(
+    join(toneRegistryDir, "index"),
+    new Set(["intents.md", ...PROGRESSIVE_INDEX_CATEGORIES.map((c) => `${c}.md`)]),
+    isMarkdownFile
+  );
+  pruneStaleFiles(
+    join(toneRegistryDir, "tokens"),
+    new Set(PROGRESSIVE_TOKEN_SLUGS.map((s) => `${s}.md`)),
+    isMarkdownFile
+  );
+  pruneStaleFiles(
+    join(toneRegistryDir, "rules"),
+    new Set(PROGRESSIVE_RULE_SLUGS.map((s) => `${s}.md`)),
+    isMarkdownFile
+  );
+  pruneStaleFiles(
+    join(toneRegistryDir, "recipes"),
+    new Set(["index.md", ...PROGRESSIVE_RECIPE_SLUGS.map((s) => `${s}.md`)]),
+    isMarkdownFile
+  );
+  pruneStaleFiles(
     join(toneRegistryDir, "api"),
     new Set(sortedItems.map((i) => `${i.name}.md`)),
-    (name) => name.endsWith(".md")
+    isMarkdownFile
   );
 
   const retrievalMap: ProgressiveRetrievalMap = {

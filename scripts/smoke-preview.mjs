@@ -177,6 +177,17 @@ function detectChangedSlugs(baseRef) {
         ["ls-files", "--others", "--exclude-standard"],
       ];
 
+  if (baseRef) {
+    try {
+      execFileSync("git", ["rev-parse", "--verify", "--quiet", `${baseRef}^{commit}`], {
+        cwd: ROOT,
+        stdio: "ignore",
+      });
+    } catch {
+      throw new Error(`Invalid --base git ref "${baseRef}"`);
+    }
+  }
+
   for (const args of gitCommands) {
     try {
       const out = execFileSync("git", args, { cwd: ROOT, encoding: "utf-8" });
@@ -184,8 +195,14 @@ function detectChangedSlugs(baseRef) {
         const trimmed = line.trim();
         if (trimmed) files.add(trimmed);
       }
-    } catch {
-      // Fallback when HEAD or baseRef is unavailable
+    } catch (err) {
+      if (baseRef && args[0] === "diff" && args.includes(`${baseRef}...HEAD`)) {
+        throw new Error(
+          `git diff against --base "${baseRef}" failed: ${err instanceof Error ? err.message : String(err)}`,
+          { cause: err }
+        );
+      }
+      // Fallback when HEAD is unavailable (e.g. unborn branch)
     }
   }
 
@@ -257,7 +274,7 @@ async function startVitePreview(port, timeoutMs) {
   const origin = `http://127.0.0.1:${port}`;
   const stderrChunks = [];
   const proc = spawn(
-    "pnpm",
+    process.platform === "win32" ? "pnpm.cmd" : "pnpm",
     [
       "--filter",
       "@tonenote/web",
@@ -273,6 +290,7 @@ async function startVitePreview(port, timeoutMs) {
       // Drain stdout via ignore so Vite preview output can never block on a full 64KB OS pipe buffer.
       stdio: ["ignore", "ignore", "pipe"],
       env: process.env,
+      shell: process.platform === "win32",
     }
   );
   proc.stderr.on("data", (chunk) => {
@@ -462,20 +480,21 @@ async function runRouteCheck(browser, origin, routePath, viewport, timeoutMs, ru
       if (metrics.h1Count === 0) {
         failures.push("Missing <h1> heading landmark");
       }
+      let AxeBuilder = null;
       try {
         const axeMod = await import("@axe-core/playwright");
-        const AxeBuilder = axeMod.default ?? axeMod.AxeBuilder;
-        if (AxeBuilder) {
-          const results = await new AxeBuilder({ page }).analyze();
-          const serious = results.violations.filter(
-            (v) => v.impact === "critical" || v.impact === "serious"
-          );
-          for (const v of serious) {
-            failures.push(`axe [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} nodes)`);
-          }
-        }
+        AxeBuilder = axeMod.default ?? axeMod.AxeBuilder ?? null;
       } catch {
         // Optional @axe-core/playwright not installed; built-in DOM checks already ran.
+      }
+      if (AxeBuilder) {
+        const results = await new AxeBuilder({ page }).analyze();
+        const serious = results.violations.filter(
+          (v) => v.impact === "critical" || v.impact === "serious"
+        );
+        for (const v of serious) {
+          failures.push(`axe [${v.impact}] ${v.id}: ${v.help} (${v.nodes.length} nodes)`);
+        }
       }
     }
     for (const msg of consoleErrors) failures.push(`console.error: ${msg}`);

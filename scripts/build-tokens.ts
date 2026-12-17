@@ -20,6 +20,40 @@ import { isDirectExecution, writeTextIfChanged } from "./_shared/fs.ts";
 const DARK_SELECTORS =
   '.dark,\n[data-theme="dark"],\n[data-tn-mode="dark"],\n[data-tone-mode="dark"]';
 
+const SHADCN_SEMANTIC_ALIAS_BLOCK = `  --background: var(--tone-bg);
+  --foreground: var(--tone-ink);
+  --card: var(--tone-bg-card);
+  --card-foreground: var(--tone-ink);
+  --popover: var(--tone-bg-popover);
+  --popover-foreground: var(--tone-ink);
+  --primary: var(--tone-primary);
+  --primary-foreground: var(--tone-ink-on-primary);
+  --secondary: var(--tone-secondary);
+  --secondary-foreground: var(--tone-ink-on-secondary);
+  --muted: var(--tone-bg-muted);
+  --muted-foreground: var(--tone-ink-muted);
+  --accent: var(--tone-secondary);
+  --accent-foreground: var(--tone-ink);
+  --destructive: var(--tone-danger-solid);
+  --destructive-foreground: var(--tone-ink-on-danger);
+  --border: var(--tone-border);
+  --input: var(--tone-border-strong);
+  --ring: var(--tone-ring);
+  --radius: var(--tone-radius-md);
+  --chart-1: var(--tone-chart-1);
+  --chart-2: var(--tone-chart-2);
+  --chart-3: var(--tone-chart-3);
+  --chart-4: var(--tone-chart-4);
+  --chart-5: var(--tone-chart-5);
+  --sidebar: var(--tone-bg-sidebar);
+  --sidebar-foreground: var(--tone-ink);
+  --sidebar-primary: var(--tone-primary);
+  --sidebar-primary-foreground: var(--tone-ink-on-primary);
+  --sidebar-accent: var(--tone-secondary);
+  --sidebar-accent-foreground: var(--tone-ink);
+  --sidebar-border: var(--tone-border);
+  --sidebar-ring: var(--tone-ring);`;
+
 export function renderGeneratedTokensCss(): string {
   const sandL = TONE_SAND_CANVAS_SCHEMA.light;
   const sandD = TONE_SAND_CANVAS_SCHEMA.dark;
@@ -541,39 +575,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-glass-nested-shadow: ${glL.nested.shadow};
 
   /* 16. shadcn/ui Standard Semantic Base Layer */
-  --background: var(--tone-bg);
-  --foreground: var(--tone-ink);
-  --card: var(--tone-bg-card);
-  --card-foreground: var(--tone-ink);
-  --popover: var(--tone-bg-popover);
-  --popover-foreground: var(--tone-ink);
-  --primary: var(--tone-primary);
-  --primary-foreground: var(--tone-ink-on-primary);
-  --secondary: var(--tone-secondary);
-  --secondary-foreground: var(--tone-ink-on-secondary);
-  --muted: var(--tone-bg-muted);
-  --muted-foreground: var(--tone-ink-muted);
-  --accent: var(--tone-secondary);
-  --accent-foreground: var(--tone-ink);
-  --destructive: var(--tone-danger-solid);
-  --destructive-foreground: var(--tone-ink-on-danger);
-  --border: var(--tone-border);
-  --input: var(--tone-border-strong);
-  --ring: var(--tone-ring);
-  --radius: var(--tone-radius-md);
-  --chart-1: var(--tone-chart-1);
-  --chart-2: var(--tone-chart-2);
-  --chart-3: var(--tone-chart-3);
-  --chart-4: var(--tone-chart-4);
-  --chart-5: var(--tone-chart-5);
-  --sidebar: var(--tone-bg-sidebar);
-  --sidebar-foreground: var(--tone-ink);
-  --sidebar-primary: var(--tone-primary);
-  --sidebar-primary-foreground: var(--tone-ink-on-primary);
-  --sidebar-accent: var(--tone-secondary);
-  --sidebar-accent-foreground: var(--tone-ink);
-  --sidebar-border: var(--tone-border);
-  --sidebar-ring: var(--tone-ring);
+${SHADCN_SEMANTIC_ALIAS_BLOCK}
 }
 
 /* Progressive Physics Spring Upgrade via CSS linear() (Analytically Sampled from schema/motion.ts) */
@@ -804,39 +806,7 @@ ${DARK_SELECTORS} {
   --tone-glass-nested-shadow: ${glD.nested.shadow};
 
   /* Dark shadcn/ui Standard Semantic Base Layer */
-  --background: var(--tone-bg);
-  --foreground: var(--tone-ink);
-  --card: var(--tone-bg-card);
-  --card-foreground: var(--tone-ink);
-  --popover: var(--tone-bg-popover);
-  --popover-foreground: var(--tone-ink);
-  --primary: var(--tone-primary);
-  --primary-foreground: var(--tone-ink-on-primary);
-  --secondary: var(--tone-secondary);
-  --secondary-foreground: var(--tone-ink-on-secondary);
-  --muted: var(--tone-bg-muted);
-  --muted-foreground: var(--tone-ink-muted);
-  --accent: var(--tone-secondary);
-  --accent-foreground: var(--tone-ink);
-  --destructive: var(--tone-danger-solid);
-  --destructive-foreground: var(--tone-ink-on-danger);
-  --border: var(--tone-border);
-  --input: var(--tone-border-strong);
-  --ring: var(--tone-ring);
-  --radius: var(--tone-radius-md);
-  --chart-1: var(--tone-chart-1);
-  --chart-2: var(--tone-chart-2);
-  --chart-3: var(--tone-chart-3);
-  --chart-4: var(--tone-chart-4);
-  --chart-5: var(--tone-chart-5);
-  --sidebar: var(--tone-bg-sidebar);
-  --sidebar-foreground: var(--tone-ink);
-  --sidebar-primary: var(--tone-primary);
-  --sidebar-primary-foreground: var(--tone-ink-on-primary);
-  --sidebar-accent: var(--tone-secondary);
-  --sidebar-accent-foreground: var(--tone-ink);
-  --sidebar-border: var(--tone-border);
-  --sidebar-ring: var(--tone-ring);
+${SHADCN_SEMANTIC_ALIAS_BLOCK}
 }
 
 /* Optical Clarity Presets (Light & Dark Paired — Single Source from glass.ts) */
@@ -988,7 +958,7 @@ export function assembleLayeredTokensCss(
     mod00,
     "",
     ...hoistedProps,
-    hoistedProps.length > 0 ? "" : "",
+    "",
     "@layer tone.tokens {",
     mod01,
     "}",

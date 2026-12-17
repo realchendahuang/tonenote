@@ -472,18 +472,8 @@ export async function runCheckUpdate(opts: CheckUpdateOptions): Promise<CheckUpd
     };
   }
 
-  // Explicit --update flow: verify origin scheme, SHA-256 checksums, and node --check syntax
-  if (!isAllowedUpdateOrigin(opts.origin, Boolean(opts.explicitOrigin))) {
-    return {
-      status: "error",
-      exitCode: 1,
-      errorCode: "insecure_origin",
-      message: "Self-update requires https:// (or explicit local loopback --origin).",
-      currentVersion: opts.currentVersion,
-      currentHash: opts.currentHash,
-    };
-  }
-
+  // Explicit --update flow: verify SHA-256 checksums and node --check syntax
+  // (origin scheme was already verified by isAllowedUpdateOrigin above).
   const expectedSkillSha = checksums?.["SKILL.md"];
   const expectedScriptSha = checksums?.["scripts/tone.mjs"];
   if (!expectedSkillSha || !expectedScriptSha) {

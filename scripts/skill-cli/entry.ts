@@ -349,8 +349,17 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     limit: 20,
   };
 
+  let endOfOptions = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
+    if (endOfOptions) {
+      positional.push(arg);
+      continue;
+    }
+    if (arg === "--") {
+      endOfOptions = true;
+      continue;
+    }
     const takeValue = (name: string): string => {
       if (i + 1 >= argv.length) {
         throw new Error(`Missing value for ${name}`);
@@ -479,7 +488,9 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     else if (arg.startsWith("--lang=")) flags.lang = arg.slice("--lang=".length);
     else if (arg === "--limit") flags.limit = Number(takeValue("--limit")) || 20;
     else if (arg.startsWith("--limit=")) flags.limit = Number(arg.slice("--limit=".length)) || 20;
-    else positional.push(arg);
+    else if (arg.startsWith("--")) {
+      throw new Error(`Unknown option "${arg}". Run with --help for usage.`);
+    } else positional.push(arg);
   }
 
   return { positional, flags };
@@ -911,16 +922,18 @@ async function cmdTokens(positional: string[], flags: CliFlags): Promise<number>
   return 0;
 }
 
+const VALID_CANVAS_IDS = ["sand", "neutral", "slate", "paper"] as const;
+
 async function cmdTheme(flags: CliFlags): Promise<number> {
   const accent = (flags.accent || "obsidian").trim();
   const rawCanvas = (flags.canvas || "sand").trim().toLowerCase();
-  const canvas: ToneCanvasId =
-    rawCanvas === "sand" ||
-    rawCanvas === "neutral" ||
-    rawCanvas === "slate" ||
-    rawCanvas === "paper"
-      ? rawCanvas
-      : "sand";
+  if (!(VALID_CANVAS_IDS as readonly string[]).includes(rawCanvas)) {
+    const suggestion = findClosestChoice(rawCanvas, VALID_CANVAS_IDS);
+    throw new Error(
+      `Unsupported --canvas "${flags.canvas}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: ${VALID_CANVAS_IDS.join(", ")}`
+    );
+  }
+  const canvas = rawCanvas as ToneCanvasId;
   const fontPreset = resolveToneFontPreset(flags.font || "misans");
   const derived = deriveToneOklchTheme({ accent, canvas, font: fontPreset.id });
 
@@ -1526,6 +1539,38 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
   const targets = positional.length > 0 ? positional : ["."];
   const files = await collectAuditFiles(targets);
   if (files.length === 0) {
+    if (flags.json) {
+      const emptyPayload =
+        flags.align || flags.receipt
+          ? {
+              mode: "local-offline-align",
+              buildHash: BUILD_HASH,
+              rulesActive: TONE_AUDIT_RULES_CATALOG.length,
+              filesChecked: 0,
+              uiFiles: 0,
+              passed: true,
+              alignmentScore: 100,
+              toneComponentAdoptionPct: 100,
+              zeroMigrationFiles: [],
+              mustCount: 0,
+              shouldCount: 0,
+              findings: [],
+            }
+          : {
+              mode: "local-offline",
+              buildHash: BUILD_HASH,
+              rulesActive: TONE_AUDIT_RULES_CATALOG.length,
+              filesChecked: 0,
+              cleanFiles: 0,
+              dirtyFiles: 0,
+              passed: true,
+              mustCount: 0,
+              shouldCount: 0,
+              findings: [],
+            };
+      process.stdout.write(`${JSON.stringify(emptyPayload, null, 2)}\n`);
+      return 0;
+    }
     process.stdout.write(
       "No .tsx/.jsx/.ts/.vue/.svelte/.html/.css files matched for Tone UI compliance audit.\n"
     );
@@ -1557,6 +1602,26 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
     if (extraMustCount > 0) {
       alignment.totalMust += extraMustCount;
       alignment.passed = false;
+      const uiFileReports = alignment.files.filter((f) => f.isUiFile);
+      const avgFileScore =
+        uiFileReports.length > 0
+          ? uiFileReports.reduce((sum, f) => sum + f.score, 0) / uiFileReports.length
+          : Math.max(0, 100 - extraMustCount * 10);
+      const foundationPoints =
+        (alignment.foundation.tokensLoaded ? 10 : 0) +
+        (alignment.foundation.fontsConfigured ? 8 : 0) +
+        (alignment.foundation.darkModeReady ? 7 : 0);
+      const zeroMigrationPenalty =
+        uiFileReports.length > 0
+          ? Math.min(
+              20,
+              Math.round((alignment.zeroMigrationFiles.length / uiFileReports.length) * 20)
+            )
+          : 0;
+      alignment.alignmentScore = Math.max(
+        0,
+        Math.min(100, Math.round(avgFileScore * 0.75 + foundationPoints - zeroMigrationPenalty))
+      );
     }
 
     const fingerprintSha256 = computeFilesSha256(inputs);
@@ -2204,7 +2269,7 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
   const info = {
     skillDir: SKILL_DIR,
     cacheDir,
-    origin: state.origin || origin,
+    origin: flags.origin ? origin : state.origin || origin,
     version: TONE_UI_VERSION,
     buildHash: BUILD_HASH,
     rulesActive: TONE_AUDIT_RULES_CATALOG.length,

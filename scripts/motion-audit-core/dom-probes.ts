@@ -43,10 +43,7 @@ export const LOAF_OBSERVER_SCRIPT = String.raw`(() => {
   } catch {}
 })()`;
 
-export const DESCRIBE_ANIMATION_SCRIPT = String.raw`function () {
-  const effect = this.effect;
-  const el = effect && effect.target;
-  if (!el || !el.getBoundingClientRect) return {};
+const DESCRIBE_EL_SHARED_PREAMBLE = String.raw`
   let inIframe = false;
   try { inIframe = (el.ownerDocument?.defaultView || window) !== window.top; } catch { inIframe = true; }
   let fixedOrSticky = false;
@@ -56,7 +53,7 @@ export const DESCRIBE_ANIMATION_SCRIPT = String.raw`function () {
   }
   const inEscOverlay = Boolean(el.closest && el.closest("[data-tone-mc-esc-target]"));
   const r = el.getBoundingClientRect();
-  const name = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + [...el.classList].slice(0, 2).map((c) => "." + c).join("");
+  const label = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + [...el.classList].slice(0, 2).map((c) => "." + c).join("");
   const text = (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 24);
   const tag = el.tagName.toLowerCase();
   const cls = typeof el.className === "string" ? el.className : "";
@@ -64,7 +61,6 @@ export const DESCRIBE_ANIMATION_SCRIPT = String.raw`function () {
   const w = el.offsetWidth || r.width;
   const h = el.offsetHeight || r.height;
   const hasContent = Boolean((el.innerText || "").trim()) || /^(img|picture|video|canvas|svg|iframe)$/i.test(el.tagName) || Boolean(el.querySelector("img, picture, video, canvas, svg, iframe")) || [...el.children].some((c) => { const cs = getComputedStyle(c); const cr = c.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && cr.width > 4 && cr.height > 4; });
-  const frames = effect.getKeyframes ? effect.getKeyframes() : [];
   const props = new Set();
   let minScale = null;
   let hasOriginTranslate = false;
@@ -80,49 +76,64 @@ export const DESCRIBE_ANIMATION_SCRIPT = String.raw`function () {
   };
   const translateDist = (s, trProp) => {
     let best = 0;
-    for (const m of s.matchAll(/translate(?:3d)?\(\s*(-?[\d.]+)px(?:\s*,\s*(-?[\d.]+)px)?/g)) best = Math.max(best, Math.hypot(+m[1], +(m[2] || 0)));
-    for (const m of s.matchAll(/translate[XY]\(\s*(-?[\d.]+)px/g)) best = Math.max(best, Math.abs(+m[1]));
-    for (const m of s.matchAll(/matrix\(\s*-?[\d.e-]+\s*,\s*-?[\d.e-]+\s*,\s*-?[\d.e-]+\s*,\s*-?[\d.e-]+\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) best = Math.max(best, Math.hypot(+m[1], +m[2]));
-    for (const m of s.matchAll(/matrix3d\((?:\s*-?[\d.e-]+\s*,){12}\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) best = Math.max(best, Math.hypot(+m[1], +m[2]));
+    for (const m of s.matchAll(/translate(?:3d)?\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)px(?:\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)px)?/gi)) best = Math.max(best, Math.hypot(+m[1], +(m[2] || 0)));
+    for (const m of s.matchAll(/translate[XY]\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)px/gi)) best = Math.max(best, Math.abs(+m[1]));
+    for (const m of s.matchAll(/matrix\(\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)) best = Math.max(best, Math.hypot(+m[1], +m[2]));
+    for (const m of s.matchAll(/matrix3d\((?:\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,){12}\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)) best = Math.max(best, Math.hypot(+m[1], +m[2]));
     if (trProp && trProp !== "none") {
       const nums = String(trProp).split(/\s+/).map((x) => parseFloat(x) || 0);
       best = Math.max(best, Math.hypot(nums[0] || 0, nums[1] || 0));
     }
     return best;
   };
+  const extractScalesFromValue = (prop, s) => {
+    const scales = [];
+    for (const m of s.matchAll(/scale(3d)?\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?))?/gi)) {
+      const sx = +m[2], sy = m[3] === undefined ? +m[2] : +m[3];
+      scales.push(Math.max(Math.abs(sx), Math.abs(sy)));
+      checkPair(sx, sy);
+    }
+    const sxM = /scaleX\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i.exec(s);
+    const syM = /scaleY\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i.exec(s);
+    if (sxM || syM) {
+      const sx = sxM ? +sxM[1] : 1;
+      const sy = syM ? +syM[1] : 1;
+      scales.push(Math.max(Math.abs(sx), Math.abs(sy)));
+      checkPair(sx, sy);
+    }
+    for (const m of s.matchAll(/matrix\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)) {
+      const sx = Math.hypot(+m[1], +m[2]), sy = Math.hypot(+m[3], +m[4]);
+      scales.push(Math.max(sx, sy));
+      checkPair(sx, sy);
+    }
+    for (const m of s.matchAll(/matrix3d\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/gi)) {
+      const sx = Math.hypot(+m[1], +m[2], +m[3]), sy = Math.hypot(+m[4], +m[5], +m[6]);
+      scales.push(Math.max(sx, sy));
+      checkPair(sx, sy);
+    }
+    if (prop === "scale" && s !== "none") {
+      const nums = s.split(/\s+/).map(Number).filter((n) => !isNaN(n));
+      if (nums.length) {
+        scales.push(nums.length === 1 ? Math.abs(nums[0]) : Math.max(Math.abs(nums[0]), Math.abs(nums[1])));
+        if (nums.length >= 2) checkPair(nums[0], nums[1]);
+      }
+    }
+    return scales;
+  };`;
+
+export const DESCRIBE_ANIMATION_SCRIPT = `function () {
+  const effect = this.effect;
+  const el = effect && effect.target;
+  if (!el || !el.getBoundingClientRect) return {};
+${DESCRIBE_EL_SHARED_PREAMBLE}
+  const frames = effect.getKeyframes ? effect.getKeyframes() : [];
   for (const f of frames) {
     let frameMinScale = null;
     const frameTr = translateDist(String(f.transform || ""), f.translate);
     for (const [k, v] of Object.entries(f)) {
       if (["offset", "easing", "composite", "computedOffset"].includes(k)) continue;
       props.add(k);
-      const s = String(v);
-      const scales = [];
-      for (const m of s.matchAll(/scale(3d)?\(\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?/g)) {
-        const sx = +m[2], sy = m[3] === undefined ? +m[2] : +m[3];
-        scales.push(Math.max(Math.abs(sx), Math.abs(sy)));
-        checkPair(sx, sy);
-      }
-      const sxM = /scaleX\(\s*(-?[\d.]+)\s*\)/i.exec(s);
-      const syM = /scaleY\(\s*(-?[\d.]+)\s*\)/i.exec(s);
-      if (sxM || syM) checkPair(sxM ? +sxM[1] : 1, syM ? +syM[1] : 1);
-      for (const m of s.matchAll(/matrix\(\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) {
-        const sx = Math.hypot(+m[1], +m[2]), sy = Math.hypot(+m[3], +m[4]);
-        scales.push(Math.max(sx, sy));
-        checkPair(sx, sy);
-      }
-      for (const m of s.matchAll(/matrix3d\(\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*-?[\d.e-]+\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) {
-        const sx = Math.hypot(+m[1], +m[2], +m[3]), sy = Math.hypot(+m[4], +m[5], +m[6]);
-        scales.push(Math.max(sx, sy));
-        checkPair(sx, sy);
-      }
-      if (k === "scale" && s !== "none") {
-        const nums = s.split(/\s+/).map(Number).filter((n) => !isNaN(n));
-        if (nums.length) {
-          scales.push(nums.length === 1 ? Math.abs(nums[0]) : Math.max(Math.abs(nums[0]), Math.abs(nums[1])));
-          if (nums.length >= 2) checkPair(nums[0], nums[1]);
-        }
-      }
+      const scales = extractScalesFromValue(k, String(v));
       for (const n of scales) {
         minScale = minScale === null ? n : Math.min(minScale, n);
         frameMinScale = frameMinScale === null ? n : Math.min(frameMinScale, n);
@@ -136,7 +147,7 @@ export const DESCRIBE_ANIMATION_SCRIPT = String.raw`function () {
   const flashReplay = Boolean(!inIframe && !fixedOrSticky && wasVis && !isNaN(op0) && !isNaN(op1) && op0 < 0.25 && op1 > 0.75);
   if (this.transitionProperty) props.add(this.transitionProperty);
   return {
-    target: name + (text ? ' "' + text + '"' : ""),
+    target: label + (text ? ' "' + text + '"' : ""),
     props: [...props],
     minScale,
     hasOriginTranslate,
@@ -151,78 +162,12 @@ export const DESCRIBE_ANIMATION_SCRIPT = String.raw`function () {
   };
 }`;
 
-export const DESCRIBE_NODE_SCRIPT = String.raw`function (name, type) {
+export const DESCRIBE_NODE_SCRIPT = `function (name, type) {
   const el = this.nodeType === 1 ? this : this.parentElement;
   if (!el) return {};
-  let inIframe = false;
-  try { inIframe = (el.ownerDocument?.defaultView || window) !== window.top; } catch { inIframe = true; }
-  let fixedOrSticky = false;
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-    const pos = getComputedStyle(n).position;
-    if (pos === "fixed" || pos === "sticky") { fixedOrSticky = true; break; }
-  }
-  const r = el.getBoundingClientRect();
-  const label = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + [...el.classList].slice(0, 2).map((c) => "." + c).join("");
-  const text = (el.innerText || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 24);
-  const tag = el.tagName.toLowerCase();
-  const cls = typeof el.className === "string" ? el.className : "";
-  const isCore = !inIframe && el.getAttribute("aria-hidden") !== "true" && !/^(img|picture|svg|canvas|video)$/.test(tag) && Boolean(text) && !/(bg|plate|fg|backdrop|marquee|blob)/i.test(cls) && (/^(h[1-6]|p|a|button|label|li|span|strong|em)$/.test(tag) || el.matches("[role=button], [class*=title], [class*=lead], [class*=copy], [class*=cta], [class*=action], [class*=sub], [class*=eyebrow], [class*=kicker], [class*=badge]"));
-  const props = new Set();
-  let minScale = null;
-  let hasOriginTranslate = false;
-  let nonUniform = null;
+${DESCRIBE_EL_SHARED_PREAMBLE}
   let startOpacity = null;
   let endOpacity = null;
-  const inEscOverlay = Boolean(el.closest && el.closest("[data-tone-mc-esc-target]"));
-  const w = el.offsetWidth || r.width;
-  const h = el.offsetHeight || r.height;
-  const hasContent = Boolean((el.innerText || "").trim()) || /^(img|picture|video|canvas|svg|iframe)$/i.test(el.tagName) || Boolean(el.querySelector("img, picture, video, canvas, svg, iframe")) || [...el.children].some((c) => { const cs = getComputedStyle(c); const cr = c.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && cr.width > 4 && cr.height > 4; });
-  const checkPair = (sx, sy) => {
-    if (inIframe || Math.max(w, h) < 80 || !hasContent) return;
-    const ax = Math.abs(sx), ay = Math.abs(sy);
-    if (Math.max(ax, ay) <= 0.05) return;
-    const ratio = Math.max(Math.max(ax, 0.01) / Math.max(ay, 0.01), Math.max(ay, 0.01) / Math.max(ax, 0.01));
-    if (ratio >= 1.35 && (!nonUniform || ratio > nonUniform.ratio)) {
-      nonUniform = { ratio: Number(ratio.toFixed(2)), sx: Number(ax.toFixed(2)), sy: Number(ay.toFixed(2)) };
-    }
-  };
-  const translateDist = (v) => {
-    let best = 0;
-    for (const m of v.matchAll(/translate(?:3d)?\(\s*(-?[\d.]+)px(?:\s*,\s*(-?[\d.]+)px)?/g)) best = Math.max(best, Math.hypot(+m[1], +(m[2] || 0)));
-    for (const m of v.matchAll(/translate[XY]\(\s*(-?[\d.]+)px/g)) best = Math.max(best, Math.abs(+m[1]));
-    for (const m of v.matchAll(/matrix\(\s*-?[\d.e-]+\s*,\s*-?[\d.e-]+\s*,\s*-?[\d.e-]+\s*,\s*-?[\d.e-]+\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) best = Math.max(best, Math.hypot(+m[1], +m[2]));
-    return best;
-  };
-  const inspectScaleStr = (prop, v) => {
-    const found = [];
-    for (const m of v.matchAll(/scale(3d)?\(\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?/g)) {
-      const sx = +m[2], sy = m[3] === undefined ? +m[2] : +m[3];
-      found.push(Math.max(Math.abs(sx), Math.abs(sy)));
-      checkPair(sx, sy);
-    }
-    const sxM = /scaleX\(\s*(-?[\d.]+)\s*\)/i.exec(v);
-    const syM = /scaleY\(\s*(-?[\d.]+)\s*\)/i.exec(v);
-    if (sxM || syM) checkPair(sxM ? +sxM[1] : 1, syM ? +syM[1] : 1);
-    for (const m of v.matchAll(/matrix\(\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) {
-      const sx = Math.hypot(+m[1], +m[2]), sy = Math.hypot(+m[3], +m[4]);
-      found.push(Math.max(sx, sy));
-      checkPair(sx, sy);
-    }
-    for (const m of v.matchAll(/matrix3d\(\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*-?[\d.e-]+\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)\s*,\s*(-?[\d.e-]+)/g)) {
-      const sx = Math.hypot(+m[1], +m[2], +m[3]), sy = Math.hypot(+m[4], +m[5], +m[6]);
-      found.push(Math.max(sx, sy));
-      checkPair(sx, sy);
-    }
-    if (prop === "scale" && v !== "none") {
-      const n = v.split(/\s+/).map(Number).filter((x) => !isNaN(x));
-      if (n.length) {
-        found.push(n.length === 1 ? Math.abs(n[0]) : Math.max(Math.abs(n[0]), Math.abs(n[1])));
-        if (n.length >= 2) checkPair(n[0], n[1]);
-      }
-    }
-    for (const n of found) minScale = minScale === null ? n : Math.min(minScale, n);
-    if (found.some((n) => n < 0.5) && translateDist(v) >= 24) hasOriginTranslate = true;
-  };
   if (type === "CSSTransition") props.add(name);
   else {
     const visit = (rules) => {
@@ -234,7 +179,9 @@ export const DESCRIBE_NODE_SCRIPT = String.raw`function (name, type) {
               const prop = k.style[i];
               props.add(prop);
               const v = k.style.getPropertyValue(prop);
-              inspectScaleStr(prop, v);
+              const found = extractScalesFromValue(prop, v);
+              for (const n of found) minScale = minScale === null ? n : Math.min(minScale, n);
+              if (found.some((n) => n < 0.5) && translateDist(v, prop === "translate" ? v : undefined) >= 24) hasOriginTranslate = true;
               if (prop === "opacity") {
                 const num = parseFloat(v);
                 if (!isNaN(num)) {
@@ -536,8 +483,15 @@ export const OVERLAY_INFO_SCRIPT = String.raw`((triggerSel, phase) => {
   for (const a of anims) {
     for (const f of a.effect.getKeyframes()) {
       const t = String(f.transform || "") + " " + String(f.scale || "");
-      for (const m of t.matchAll(/scale(?:3d)?\(\s*([\d.]+)\s*(?:,\s*([\d.]+))?/gi)) {
-        scales.push(Math.max(+m[1], m[2] === undefined ? +m[1] : +m[2]));
+      for (const m of t.matchAll(/scale(?:3d)?\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(?:,\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?))?/gi)) {
+        const sx = Math.abs(+m[1]);
+        const sy = m[2] === undefined ? sx : Math.abs(+m[2]);
+        scales.push(Math.max(sx, sy));
+      }
+      const sxM = /scaleX\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i.exec(t);
+      const syM = /scaleY\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*\)/i.exec(t);
+      if (sxM || syM) {
+        scales.push(Math.max(sxM ? Math.abs(+sxM[1]) : 1, syM ? Math.abs(+syM[1]) : 1));
       }
       if (f.scale && f.scale !== "none") {
         const v = String(f.scale).split(/\s+/).map(Number).filter((n) => !isNaN(n));

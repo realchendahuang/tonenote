@@ -12,7 +12,9 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
+import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { assertPathInsideDir, isDirectExecution } from "./_shared/fs.ts";
 import {
@@ -158,19 +160,32 @@ export function injectPageMetaAndHtml(
 async function main() {
   const startedAt = Date.now();
   const templatePath = join(CLIENT_DIST, "index.html");
+  const templateCachePath = join(WEB_ROOT, "dist", ".prerender-template.html");
   if (!existsSync(templatePath)) {
     throw new Error(
       `Missing client build template "${templatePath}". Run "pnpm --filter @tonenote/web build" first.`
     );
   }
-  const templateHtml = readFileSync(templatePath, "utf-8");
+  let templateHtml = readFileSync(templatePath, "utf-8");
+  const EMPTY_ROOT_RE = /<div\s+id="root"><\/div>/;
+  if (EMPTY_ROOT_RE.test(templateHtml)) {
+    // Persist the pristine Vite client shell outside dist/client/ so re-running prerender-static is idempotent.
+    writeFileSync(templateCachePath, templateHtml, "utf-8");
+  } else if (existsSync(templateCachePath)) {
+    const cachedTemplate = readFileSync(templateCachePath, "utf-8");
+    if (EMPTY_ROOT_RE.test(cachedTemplate)) {
+      templateHtml = cachedTemplate;
+    }
+  }
 
-  // 1. Build temporary Node prerender bundle via Vite SSR mode
+  // 1. Build temporary Node prerender bundle via Vite SSR mode (Windows-safe Node CLI resolution)
   rmSync(PRERENDER_DIST, { recursive: true, force: true });
-  const viteBin = join(WEB_ROOT, "node_modules/.bin/vite");
+  const webRequire = createRequire(join(WEB_ROOT, "package.json"));
+  const viteCliJs = webRequire.resolve("vite/bin/vite.js");
   execFileSync(
-    viteBin,
+    process.execPath,
     [
+      viteCliJs,
       "build",
       "--ssr",
       "src/entry-prerender.tsx",

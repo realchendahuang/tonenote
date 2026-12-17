@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { COMPONENT_CATALOG_INDEX } from "../apps/web/src/components/docs/catalog-index.ts";
 import { TONE_AUDIT_RULES_CATALOG } from "../packages/core/src/audit.ts";
@@ -22,6 +22,7 @@ import {
   renderDesignMd,
   renderSkillMd,
   renderTokensCss,
+  TONE_UI_DISPLAY_VERSION,
   TONE_UI_VERSION,
   type GallerySystemEntry,
   type SystemKind,
@@ -31,7 +32,8 @@ import {
   type ToneNoteGalleryIndex,
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
-import { isDirectExecution, writeTextIfChanged } from "./_shared/fs.ts";
+import { TONE_FONT_PRESETS } from "../packages/core/src/theme-engine.ts";
+import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 import { escapeMdCell } from "./_shared/markdown.ts";
 import {
   buildFrameworkAgnosticCore,
@@ -58,6 +60,7 @@ import {
   buildToneUiComponentItems,
   listToneModuleFiles,
   listToneUiComponentNames,
+  TONE_CORE_MODULES,
   type ToneArchitectureLayer,
   type ToneModularSliceName,
   type ToneSubcomponentExtractSpec,
@@ -346,7 +349,7 @@ function computeGeneratorHash(): string {
 
   for (const fullPath of sourcePaths) {
     if (!existsSync(fullPath)) continue;
-    hash.update(`__src:${fullPath.slice(ROOT.length + 1)}\n`);
+    hash.update(`__src:${relative(ROOT, fullPath).replace(/\\/g, "/")}\n`);
     hash.update(readFileSync(fullPath));
   }
 
@@ -442,12 +445,7 @@ function toneRegistryOutputsComplete(): boolean {
     if (!existsSync(join(toneRegDir, regFile))) return false;
   }
   for (const libFile of [
-    "utils.json",
-    "runtime.json",
-    "portal.json",
-    "format.json",
-    "motion.json",
-    "visual-viewport.json",
+    ...TONE_CORE_MODULES.filter((m) => m.isLib).map((m) => `${m.item}.json`),
     "slug-index.json",
   ]) {
     if (!existsSync(join(toneRegDir, libFile))) return false;
@@ -1508,15 +1506,10 @@ function resolveGitHubRepoRelPath(itemName: string, overrideRepoPath?: string): 
   if (existsSync(join(TONE_MODULES_DIR, "ui", `${itemName}.tsx`))) {
     return `registry/systems/brands/tone/modules/ui/${itemName}.tsx`;
   }
-  const specialMap: Record<string, string> = {
-    utils: "registry/systems/brands/tone/modules/cn.ts",
-    runtime: "registry/systems/brands/tone/modules/runtime.tsx",
-    portal: "registry/systems/brands/tone/modules/portal.tsx",
-    motion: "registry/systems/brands/tone/modules/motion-tokens.ts",
-    format: "registry/systems/brands/tone/modules/format.ts",
-    "visual-viewport": "registry/systems/brands/tone/modules/visual-viewport.ts",
-  };
-  if (specialMap[itemName]) return specialMap[itemName];
+  const coreEntry = TONE_CORE_MODULES.find((m) => m.item === itemName);
+  if (coreEntry) {
+    return `registry/systems/brands/tone/modules/${coreEntry.file}`;
+  }
   if (existsSync(join(TONE_MODULES_DIR, `${itemName}.tsx`))) {
     return `registry/systems/brands/tone/modules/${itemName}.tsx`;
   }
@@ -1531,7 +1524,7 @@ function buildComponentDocMarkdown(
   matchedSpecs: ParsedComponentSpec[],
   contentHash: string
 ): string {
-  const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
+  const displayVer = TONE_UI_DISPLAY_VERSION;
   const repoRelPath = resolveGitHubRepoRelPath(item.name, item.repoPath);
   const githubBlobUrl = `${GITHUB_REPO_BASE}/${repoRelPath}`;
   const githubRawUrl = `${GITHUB_RAW_BASE}/${repoRelPath}`;
@@ -1640,7 +1633,7 @@ function buildToneLlmsTxt(
   },
   stats: { uiComponentCount: number; modularSliceCount: number; blockCount: number }
 ): string {
-  const displayVer = `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}`;
+  const displayVer = TONE_UI_DISPLAY_VERSION;
   const l0LibDocs = docItems.ui
     .filter((item) => item.type === "registry:lib")
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -2358,6 +2351,9 @@ function buildToneShadcnRegistry(
       buildComponentDocMarkdown(docItem, matchedSpecs, contentHash)
     );
   }
+  pruneStaleFiles(docsDir, new Set(docItemsList.map((docItem) => `${docItem.name}.md`)), (name) =>
+    name.endsWith(".md")
+  );
 
   // `registry.json` is written once after `buildFrameworkAgnosticCore()` returns its `registry:lib` entries
   // and `fonts.json` is written once by `buildStaticSiteAssets()` (zero double-writes or hidden order mutation).
@@ -2546,8 +2542,10 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
 }
 
 function main() {
-  // 0a. Compile & validate single-source tokens (schema -> 01-tokens.generated.css, tokens.css, TS presets/fallbacks)
-  buildSingleSourceTokens(ROOT);
+  // 0a. Compile & validate single-source tokens (skipped when already orchestrated by build:registry)
+  if (!process.argv.includes("--skip-tokens")) {
+    buildSingleSourceTokens(ROOT);
+  }
 
   // 0b. Deterministically assemble Tone UI single-file entrypoints from modular sources
   syncToneAssembledEntrypoints();
@@ -2714,6 +2712,25 @@ function main() {
       tonePack: toneLoaded.pack,
       origin: CANONICAL_ORIGIN,
     });
+    const keepToneRootJson = new Set<string>([
+      "registry.json",
+      "manifest.json",
+      "slug-index.json",
+      "retrieval-map.json",
+      "contracts.json",
+      "catalog.json",
+      "a2ui-catalog.json",
+      "openui-library.json",
+      "audit-rules.json",
+      "theme.json",
+      "fonts.json",
+      ...TONE_FONT_PRESETS.map((preset) => `fonts-${preset.id}.json`),
+      ...mergedRegistryIndex.items
+        .map((entry) => entry.name)
+        .filter((name): name is string => typeof name === "string")
+        .map((name) => `${name}.json`),
+    ]);
+    pruneStaleFiles(regDir, keepToneRootJson, (name) => name.endsWith(".json"));
   }
 
   writeFileSync(SLUG_HASHES_PATH, `${JSON.stringify(nextSlugHashes, null, 2)}\n`, "utf-8");

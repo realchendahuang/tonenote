@@ -7,7 +7,7 @@
     "build:fonts": "tsx scripts/sync-fonts.ts",
     "pack:fonts-release": "pnpm run build:fonts && tsx scripts/pack-font-release.ts",
     "build:tokens:schema": "tsx scripts/build-tokens.ts",
-    "build:registry": "tsx scripts/sync-fonts.ts && tsx scripts/build-tokens.ts && tsx scripts/build-registry.ts",
+    "build:registry": "tsx scripts/sync-fonts.ts && tsx scripts/build-tokens.ts && tsx scripts/build-registry.ts --skip-tokens",
     "build:tokens": "tsx scripts/build-native-tokens.ts",
     "validate:registry": "tsx scripts/validate-registry.ts",
     "generate:assets": "node scripts/generate-brand-assets.mjs",
@@ -31,8 +31,8 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
-    "check:full": "pnpm check && pnpm run build && pnpm run validate:registry && pnpm run test:e2e && pnpm run verify:visual && pnpm run verify:motion && pnpm run verify:snapshots",
-    "deploy": "pnpm run build && pnpm run validate:registry && pnpm run verify:visual && pnpm run verify:motion && pnpm --filter @tonenote/web deploy",
+    "check:full": "pnpm check && pnpm run build && pnpm run validate:registry -- --strict && pnpm run test:e2e && pnpm run verify:visual && pnpm run verify:motion && pnpm run verify:snapshots",
+    "deploy": "pnpm run build && pnpm run validate:registry -- --strict && pnpm run verify:visual && pnpm run verify:motion && pnpm --filter @tonenote/web deploy",
     "deploy:raw": "pnpm run build && pnpm --filter @tonenote/web deploy"
   },
   "devDependencies": {
