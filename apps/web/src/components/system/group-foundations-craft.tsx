@@ -39,6 +39,8 @@ import {
   Inbox,
   Layers,
   Lock,
+  Pause,
+  Play,
   Plus,
   RefreshCw,
   Search,
@@ -58,6 +60,7 @@ import {
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
 import { isChineseLocale } from "@/lib/i18n";
+import { useStageAutoplay } from "@/lib/use-stage-autoplay";
 
 /* -------------------------------------------------------------------------- */
 /* 11. Shape & Borders ("shape")                                              */
@@ -156,14 +159,63 @@ const BORDER_STEPS = [
   },
 ] as const;
 
+const SHAPE_DEMO_SEQUENCE: ReadonlyArray<{
+  curve: "g2" | "g1";
+  layer: ShapeLayerId;
+}> = [
+  { curve: "g2", layer: "xl" },
+  { curve: "g1", layer: "xl" },
+  { curve: "g2", layer: "lg" },
+  { curve: "g2", layer: "md" },
+  { curve: "g2", layer: "sm" },
+  { curve: "g2", layer: "lg" },
+];
+
+function readInitialShapeParams(): { curve: "g2" | "g1"; layer: ShapeLayerId } {
+  if (typeof window === "undefined") return { curve: "g2", layer: "lg" };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const rawCurve = params.get("curve")?.toLowerCase();
+    const rawLayer = params.get("layer")?.toLowerCase();
+    const curve: "g2" | "g1" = rawCurve === "g1" ? "g1" : "g2";
+    const layer: ShapeLayerId =
+      rawLayer === "xl" ||
+      rawLayer === "lg" ||
+      rawLayer === "md" ||
+      rawLayer === "sm" ||
+      rawLayer === "pill"
+        ? rawLayer
+        : "lg";
+    return { curve, layer };
+  } catch {
+    return { curve: "g2", layer: "lg" };
+  }
+}
+
 function ShapeTopic({ locale }: { locale: Locale }) {
   const isZh = isChineseLocale(locale);
   const { copiedKey, copy } = useCopyToken();
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
   const defaultDraftName = isZh ? "生产环境密钥" : "Production API key";
-  const [curveMode, setCurveMode] = React.useState<"g2" | "g1">("g2");
-  const [activeLayer, setActiveLayer] = React.useState<ShapeLayerId>("lg");
+  const initialParams = React.useMemo(() => readInitialShapeParams(), []);
+  const [curveMode, setCurveMode] = React.useState<"g2" | "g1">(initialParams.curve);
+  const [activeLayer, setActiveLayer] = React.useState<ShapeLayerId>(initialParams.layer);
   const [draftName, setDraftName] = React.useState(defaultDraftName);
   const [autoRotate, setAutoRotate] = React.useState(true);
+
+  const autoplay = useStageAutoplay({
+    demoId: "nested-radii",
+    stepCount: SHAPE_DEMO_SEQUENCE.length,
+    intervalMs: 1550,
+    initialDelayMs: 550,
+    containerRef: stageRef,
+    onStep: (idx) => {
+      const frame = SHAPE_DEMO_SEQUENCE[idx];
+      if (!frame) return;
+      setCurveMode(frame.curve);
+      setActiveLayer(frame.layer);
+    },
+  });
 
   React.useEffect(() => {
     setDraftName((prev) =>
@@ -237,13 +289,16 @@ function ShapeTopic({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div ref={stageRef} className="min-w-0 space-y-5">
       <SystemControlBar>
         <div className="flex flex-wrap items-center gap-2">
           <ToneSegmentedControl
             size="sm"
             value={curveMode}
-            onChange={setCurveMode}
+            onChange={(next) => {
+              autoplay.stop();
+              setCurveMode(next);
+            }}
             ariaLabel={isZh ? "角曲率模式" : "Corner curvature mode"}
             options={[
               {
@@ -256,6 +311,35 @@ function ShapeTopic({ locale }: { locale: Locale }) {
               },
             ]}
           />
+          {autoplay.canAutoplay ? (
+            <button
+              type="button"
+              onClick={autoplay.toggle}
+              aria-pressed={autoplay.playing}
+              aria-label={
+                autoplay.playing
+                  ? isZh
+                    ? "暂停圆角对比演示"
+                    : "Pause corner comparison demo"
+                  : isZh
+                    ? "自动演示圆角对比"
+                    : "Play corner comparison demo"
+              }
+              data-stage-demo-toggle="nested-radii"
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            >
+              {autoplay.playing ? (
+                <Pause
+                  className="size-3.5 text-[var(--tone-accent)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
+              ) : (
+                <Play className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              )}
+              <span>{autoplay.playing ? (isZh ? "暂停" : "Pause") : isZh ? "演示" : "Demo"}</span>
+            </button>
+          ) : null}
         </div>
         <div className="flex min-w-0 items-center gap-2">
           <span className="tone-tabular truncate font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]">
@@ -269,8 +353,14 @@ function ShapeTopic({ locale }: { locale: Locale }) {
           {/* 4-Layer Real Nested Component Composition */}
           <div className="min-w-0 lg:col-span-8">
             <div
-              onMouseEnter={() => setActiveLayer("xl")}
-              onClick={() => setActiveLayer("xl")}
+              onMouseEnter={() => {
+                autoplay.stop();
+                setActiveLayer("xl");
+              }}
+              onClick={() => {
+                autoplay.stop();
+                setActiveLayer("xl");
+              }}
               className={[
                 "relative cursor-pointer bg-[var(--tone-bg-surface)] p-3 shadow-[var(--tone-shadow-sm)] transition-shadow sm:p-4",
                 curveMode === "g2" ? "tone-squircle" : "",
@@ -297,10 +387,12 @@ function ShapeTopic({ locale }: { locale: Locale }) {
               <div
                 onMouseEnter={(e) => {
                   e.stopPropagation();
+                  autoplay.stop();
                   setActiveLayer("lg");
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
+                  autoplay.stop();
                   setActiveLayer("lg");
                 }}
                 className={[
@@ -318,10 +410,12 @@ function ShapeTopic({ locale }: { locale: Locale }) {
                   <div
                     onMouseEnter={(e) => {
                       e.stopPropagation();
+                      autoplay.stop();
                       setActiveLayer("pill");
                     }}
                     onClick={(e) => {
                       e.stopPropagation();
+                      autoplay.stop();
                       setActiveLayer("pill");
                     }}
                     className={[
@@ -343,10 +437,12 @@ function ShapeTopic({ locale }: { locale: Locale }) {
                 <div
                   onMouseEnter={(e) => {
                     e.stopPropagation();
+                    autoplay.stop();
                     setActiveLayer("md");
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
+                    autoplay.stop();
                     setActiveLayer("md");
                   }}
                   className={[
@@ -383,10 +479,12 @@ function ShapeTopic({ locale }: { locale: Locale }) {
                 <div
                   onMouseEnter={(e) => {
                     e.stopPropagation();
+                    autoplay.stop();
                     setActiveLayer("sm");
                   }}
                   onClick={(e) => {
                     e.stopPropagation();
+                    autoplay.stop();
                     setActiveLayer("sm");
                   }}
                   className={[
@@ -472,8 +570,12 @@ function ShapeTopic({ locale }: { locale: Locale }) {
                   <button
                     key={layer.id}
                     type="button"
-                    onMouseEnter={() => setActiveLayer(layer.id)}
+                    onMouseEnter={() => {
+                      autoplay.stop();
+                      setActiveLayer(layer.id);
+                    }}
                     onClick={() => {
+                      autoplay.stop();
                       setActiveLayer(layer.id);
                       copy(layer.token, `var(${layer.token})`);
                     }}

@@ -350,6 +350,22 @@ html:lang(zh) .tok-comment {
     background-image: none;
   }
 
+  /* Quiet deep-link arrival cue — honors semantic accent & zero-motion modes */
+  [data-tone-anchor-target="true"] {
+    border-radius: var(--tone-radius-xl);
+    outline: 2px solid var(--tone-accent);
+    outline-offset: 6px;
+    transition: outline-color var(--tone-dur-control) var(--tone-ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-tone-anchor-target="true"] {
+      transition-duration: 0ms;
+    }
+  }
+  [data-tone-motion="instant"] [data-tone-anchor-target="true"] {
+    transition-duration: 0ms;
+  }
+
   /* Header glass backdrop lives behind <header>'s own architectural bottom rail; never double borders or shadows under a11y fallbacks */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     .site-header-backdrop.tone-glass-bar {

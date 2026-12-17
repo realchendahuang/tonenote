@@ -2,10 +2,37 @@ import { useToneMotionMode } from "@registry/systems/brands/tone/modules/portal"
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { computeConcentricRadius, getAppleSquirclePath } from "@tonenote/core";
+import { Pause, Play } from "lucide-react";
 import * as React from "react";
 import { type HomeSceneProps, useKineticNumber } from "@/components/home/scene-kit";
+import { useStageAutoplay } from "@/lib/use-stage-autoplay";
 
 type GeometryPaddingStep = "12" | "18" | "24";
+type GeometryCurveMode = "g2" | "g1";
+
+const GEOMETRY_DEMO_SEQUENCE: ReadonlyArray<{
+  curve: GeometryCurveMode;
+  radius: number;
+  pad: GeometryPaddingStep;
+}> = [
+  { curve: "g2", radius: 46, pad: "18" },
+  { curve: "g1", radius: 46, pad: "18" },
+  { curve: "g2", radius: 62, pad: "24" },
+  { curve: "g2", radius: 30, pad: "12" },
+  { curve: "g2", radius: 54, pad: "18" },
+  { curve: "g2", radius: 46, pad: "18" },
+];
+
+function readInitialGeometryCurve(): GeometryCurveMode {
+  if (typeof window === "undefined") return "g2";
+  try {
+    const param = new URLSearchParams(window.location.search).get("curve")?.toLowerCase();
+    if (param === "g1") return "g1";
+  } catch {
+    // Ignore URL parsing errors.
+  }
+  return "g2";
+}
 
 /* ==========================================================================
  * Scene 01 — Apple G² Continuous Squircle Stage
@@ -17,6 +44,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const clipId = React.useId();
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
 
   const initialRadius = reduced ? (beat === 1 ? 64 : 46) : direction > 0 ? 24 : 64;
   const initialPad: GeometryPaddingStep = reduced
@@ -26,6 +54,13 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
     : direction > 0
       ? "12"
       : "24";
+
+  const [curveMode, setCurveMode] = React.useState<GeometryCurveMode>(readInitialGeometryCurve);
+  const smoothingAnim = useKineticNumber(curveMode === "g2" ? 0.65 : 0, reduced, {
+    stiffness: 155,
+    damping: 24,
+    mass: 0.9,
+  });
 
   const radius = useKineticNumber(initialRadius, reduced, {
     stiffness: 125,
@@ -53,6 +88,25 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
 
   const { setImmediate: setRadiusImmediate, setSmooth: setRadiusSmooth } = radius;
   const { setImmediate: setPadImmediate, setSmooth: setPadSmooth } = padAnim;
+  const { setSmooth: setSmoothingSmooth } = smoothingAnim;
+
+  const autoplay = useStageAutoplay({
+    demoId: "geometry",
+    stepCount: GEOMETRY_DEMO_SEQUENCE.length,
+    intervalMs: 1700,
+    initialDelayMs: 650,
+    containerRef: stageRef,
+    onStep: (stepIdx) => {
+      const frame = GEOMETRY_DEMO_SEQUENCE[stepIdx];
+      if (!frame) return;
+      cancelEntry();
+      setCurveMode(frame.curve);
+      setSmoothingSmooth(frame.curve === "g2" ? 0.65 : 0);
+      setRadiusSmooth(frame.radius);
+      setPadStep(frame.pad);
+      setPadSmooth(Number(frame.pad));
+    },
+  });
 
   React.useEffect(() => {
     cancelEntry();
@@ -105,7 +159,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   const originY = 48;
   const plateW = 1640;
   const plateH = 1320;
-  const smoothing = 0.65;
+  const smoothing = Math.max(0, Math.min(0.65, smoothingAnim.animated));
 
   const r1 = animOuterRadius * scale;
   const r2 = animMidRadius * scale;
@@ -121,6 +175,17 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         cornerRadius: r1,
         cornerSmoothing: smoothing,
       }),
+    [r1, smoothing]
+  );
+
+  const roundRefOuterPath = React.useMemo(
+    () =>
+      getAppleSquirclePath({
+        width: plateW,
+        height: plateH,
+        cornerRadius: r1,
+        cornerSmoothing: 0,
+      }),
     [r1]
   );
 
@@ -132,7 +197,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         cornerRadius: r2,
         cornerSmoothing: smoothing,
       }),
-    [d1, r2]
+    [d1, r2, smoothing]
   );
 
   const innerPath = React.useMemo(
@@ -143,12 +208,37 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         cornerRadius: r3,
         cornerSmoothing: smoothing,
       }),
-    [d2, r3]
+    [d2, r3, smoothing]
   );
 
   const tangentP = (1 + smoothing) * r1;
 
   const curvatureTicks = React.useMemo(() => {
+    const maxLen = 28;
+    const smoothingRatio = Math.max(0, Math.min(1, smoothing / 0.65));
+
+    if (smoothing < 0.02) {
+      const raw: Array<{ x: number; y: number; nx: number; ny: number }> = [];
+      const count = 19;
+      for (let i = 0; i < count; i++) {
+        const u = i / (count - 1);
+        const ang = Math.PI + (Math.PI / 2) * u;
+        raw.push({
+          x: originX + r1 + r1 * Math.cos(ang),
+          y: originY + r1 + r1 * Math.sin(ang),
+          nx: Math.cos(ang),
+          ny: Math.sin(ang),
+        });
+      }
+      const stepLen = maxLen * 0.78;
+      return raw.map((pt) => ({
+        x1: pt.x,
+        y1: pt.y,
+        x2: pt.x + pt.nx * stepLen,
+        y2: pt.y + pt.ny * stepLen,
+      }));
+    }
+
     const arcDeg = 90 * (1 - smoothing);
     const rad = (deg: number) => (deg * Math.PI) / 180;
     const arcSectionLength = Math.sin(rad(arcDeg / 2)) * r1 * Math.SQRT2;
@@ -209,10 +299,10 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
       raw.push(evalCubic(seg2P0, seg2P1, seg2P2, seg2P3, i / 7));
     }
 
-    const maxLen = 28;
     return raw.map((pt, idx) => {
       const u = (idx + 1) / (raw.length + 1);
-      const envelope = Math.pow(Math.sin(Math.PI * u), 1.45);
+      const bell = Math.pow(Math.sin(Math.PI * u), 1.45);
+      const envelope = 0.78 * (1 - smoothingRatio) + bell * smoothingRatio;
       const len = maxLen * envelope;
       return {
         x1: pt.x,
@@ -221,10 +311,10 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         y2: pt.y + pt.ny * len,
       };
     });
-  }, [r1, tangentP]);
+  }, [r1, smoothing, tangentP]);
 
   return (
-    <div className="flex w-full flex-col gap-4 sm:gap-6">
+    <div ref={stageRef} className="flex w-full flex-col gap-4 sm:gap-6">
       <div className="tone-precision-grid relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-xs)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
         <svg
           viewBox={`0 0 ${viewW} ${viewH}`}
@@ -307,6 +397,16 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 stroke="var(--tone-ink)"
                 strokeWidth="2"
               />
+              {smoothing > 0.05 ? (
+                <path
+                  d={roundRefOuterPath}
+                  fill="none"
+                  stroke="var(--tone-border-hover)"
+                  strokeWidth="1.25"
+                  strokeDasharray="5 5"
+                  opacity="0.7"
+                />
+              ) : null}
             </g>
 
             <g transform={`translate(${originX + d1}, ${originY + d1})`}>
@@ -359,8 +459,8 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         </svg>
       </div>
 
-      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[1fr_auto] sm:gap-10">
-        <div className="max-w-md">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div className="w-full max-w-md flex-1">
           <ToneSlider
             aria-label={isZh ? "外层圆角" : "Outer radius"}
             min={24}
@@ -368,6 +468,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
             step={0.5}
             value={Number(animOuterRadius.toFixed(1))}
             onValueChange={(v) => {
+              autoplay.stop();
               cancelEntry();
               radius.setImmediate(Math.round(v));
             }}
@@ -375,21 +476,70 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
           />
         </div>
 
-        <ToneSegmentedControl<GeometryPaddingStep>
-          ariaLabel={isZh ? "同心内边距" : "Concentric inset"}
-          size="sm"
-          value={padStep}
-          onChange={(next) => {
-            cancelEntry();
-            setPadStep(next);
-            padAnim.setSmooth(Number(next));
-          }}
-          options={[
-            { value: "12", label: "12" },
-            { value: "18", label: "18" },
-            { value: "24", label: "24" },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <ToneSegmentedControl<GeometryCurveMode>
+            ariaLabel={isZh ? "角曲率模式" : "Corner curve"}
+            size="sm"
+            value={curveMode}
+            onChange={(next) => {
+              autoplay.stop();
+              cancelEntry();
+              setCurveMode(next);
+              setSmoothingSmooth(next === "g2" ? 0.65 : 0);
+            }}
+            options={[
+              { value: "g2", label: "G²" },
+              { value: "g1", label: "G¹" },
+            ]}
+          />
+
+          <ToneSegmentedControl<GeometryPaddingStep>
+            ariaLabel={isZh ? "同心内边距" : "Concentric inset"}
+            size="sm"
+            value={padStep}
+            onChange={(next) => {
+              autoplay.stop();
+              cancelEntry();
+              setPadStep(next);
+              padAnim.setSmooth(Number(next));
+            }}
+            options={[
+              { value: "12", label: "12" },
+              { value: "18", label: "18" },
+              { value: "24", label: "24" },
+            ]}
+          />
+
+          {autoplay.canAutoplay ? (
+            <button
+              type="button"
+              onClick={autoplay.toggle}
+              aria-pressed={autoplay.playing}
+              aria-label={
+                autoplay.playing
+                  ? isZh
+                    ? "暂停圆角演示"
+                    : "Pause corner demo"
+                  : isZh
+                    ? "自动演示圆角对比"
+                    : "Play corner demo"
+              }
+              data-stage-demo-toggle="geometry"
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            >
+              {autoplay.playing ? (
+                <Pause
+                  className="size-3.5 text-[var(--tone-accent)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                />
+              ) : (
+                <Play className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              )}
+              <span>{autoplay.playing ? (isZh ? "暂停" : "Pause") : isZh ? "演示" : "Demo"}</span>
+            </button>
+          ) : null}
+        </div>
       </div>
     </div>
   );

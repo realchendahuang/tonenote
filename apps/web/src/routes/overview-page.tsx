@@ -5,7 +5,7 @@ import {
 } from "@registry/systems/brands/tone/modules/portal";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, Link2 } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import { GeometryScene } from "@/components/home/scene-geometry";
@@ -16,6 +16,11 @@ import {
   type SceneId,
 } from "@/components/home/scene-kit";
 import { getSystemTopic } from "@/components/system/system-topics";
+import {
+  highlightAnchorTarget,
+  stabilizeAnchorPosition,
+  useCopySectionLink,
+} from "@/lib/deep-link";
 import { getSiteMessages, pickLocalized } from "@/lib/i18n";
 import {
   ensureExtraSceneTranslations,
@@ -297,6 +302,8 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
   const needsEnSpace = !isCjkHeadline && !lead.endsWith("—");
   const specTopic = getSystemTopic(scene.systemTopic);
   const specTitle = specTopic ? (isZh ? specTopic.titleZh : specTopic.titleEn) : null;
+  const { copiedId, copySectionLink } = useCopySectionLink();
+  const isCopied = copiedId === sceneId;
 
   return (
     <article
@@ -347,9 +354,44 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
         )}
       </div>
 
-      {/* Quiet Spec Deep-Link — Restrained Footer Edge */}
-      {specTitle ? (
-        <div className="mt-4 flex justify-end sm:mt-5">
+      {/* Quiet Permalink & Spec Deep-Link — Restrained Footer Edge */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:mt-5">
+        <button
+          type="button"
+          onClick={() => copySectionLink(sceneId, { updateHash: true })}
+          data-scene-permalink={sceneId}
+          aria-label={isZh ? `复制「${label}」直达链接` : `Copy direct link to ${label}`}
+          className={[
+            "tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]",
+            isCopied ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-secondary)]",
+          ].join(" ")}
+        >
+          <span aria-hidden="true" className="icon-swap inline-grid size-3.5 place-items-center">
+            <Link2
+              className="size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              data-shown={!isCopied}
+            />
+            <Check
+              className="size-3.5"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+              data-shown={isCopied}
+            />
+          </span>
+          <span>
+            {isCopied
+              ? isZh
+                ? "已复制直达链接"
+                : "Link copied"
+              : isZh
+                ? "直达链接"
+                : "Direct link"}
+          </span>
+        </button>
+
+        {specTitle ? (
           <Link
             to={getLocalizedSystemTopicRoute(locale)}
             params={{ topic: scene.systemTopic }}
@@ -366,8 +408,8 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
               absoluteStrokeWidth
             />
           </Link>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </article>
   );
 });
@@ -461,8 +503,16 @@ export function OverviewPage() {
     return () => observer.disconnect();
   }, [atlasMounted]);
 
+  const stabilizeStopRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      stabilizeStopRef.current?.();
+    };
+  }, []);
+
   const scrollToScene = React.useCallback(
-    (idx: number, instant = false) => {
+    (idx: number, instant = false, highlight = false) => {
       const clamped = Math.max(0, Math.min(SCENE_CATALOG.length - 1, idx));
       mountSceneRange(clamped);
       setActiveIdx(clamped);
@@ -472,12 +522,23 @@ export function OverviewPage() {
         behavior: instant || motionMode !== "normal" ? "auto" : "smooth",
         block: "center",
       });
+      if (highlight) {
+        highlightAnchorTarget(target);
+        stabilizeStopRef.current?.();
+        stabilizeStopRef.current = stabilizeAnchorPosition(
+          () => cardRefs.current[clamped] ?? null,
+          {
+            block: "center",
+            windowMs: 900,
+          }
+        );
+      }
     },
     [motionMode, mountSceneRange]
   );
 
   const scrollToAtlas = React.useCallback(
-    (instant = false) => {
+    (instant = false, highlight = false) => {
       void loadSystemAtlasSection();
       setAtlasMounted(true);
       setActiveIdx(SCENE_CATALOG.length - 1);
@@ -487,6 +548,14 @@ export function OverviewPage() {
         behavior: instant || motionMode !== "normal" ? "auto" : "smooth",
         block: "start",
       });
+      if (highlight) {
+        highlightAnchorTarget(target);
+        stabilizeStopRef.current?.();
+        stabilizeStopRef.current = stabilizeAnchorPosition(() => atlasAnchorRef.current, {
+          block: "start",
+          windowMs: 900,
+        });
+      }
     },
     [motionMode]
   );
@@ -496,12 +565,12 @@ export function OverviewPage() {
     if (typeof window === "undefined") return;
     const syncFromHash = (instant: boolean) => {
       if (isAtlasHash(window.location.hash)) {
-        scrollToAtlas(instant);
+        scrollToAtlas(instant, true);
         return;
       }
       const idx = resolveSceneFromHash(window.location.hash);
       if (idx >= 0) {
-        scrollToScene(idx, instant);
+        scrollToScene(idx, instant, true);
       }
     };
     syncFromHash(true);

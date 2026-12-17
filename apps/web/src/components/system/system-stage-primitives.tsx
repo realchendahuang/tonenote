@@ -1,6 +1,7 @@
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { Check, ChevronDown, Copy, Link2 } from "lucide-react";
 import * as React from "react";
+import { useCopySectionLink } from "@/lib/deep-link";
 
 export function useCopyToken(): {
   copiedKey: string | null;
@@ -58,6 +59,8 @@ export function SystemStageFrame({
   const resolvedId =
     id ?? (label ? slugifyAnchor(label) || `stage-${fallbackId}` : `stage-${fallbackId}`);
   const resolvedTocLabel = tocLabel ?? label;
+  const { copiedId, copySectionLink } = useCopySectionLink();
+  const isCopied = copiedId === resolvedId;
 
   return (
     <section
@@ -68,9 +71,42 @@ export function SystemStageFrame({
       {(label || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {label ? (
-            <h2 className="min-w-0 truncate text-[16px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-              {label}
-            </h2>
+            <div className="group flex min-w-0 items-center gap-1.5">
+              <h2 className="min-w-0 truncate text-[16px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {label}
+              </h2>
+              <button
+                type="button"
+                onClick={() => copySectionLink(resolvedId, { updateHash: true })}
+                aria-label={isCopied ? `Copied link to ${label}` : `Copy direct link to ${label}`}
+                title={isCopied ? "Link copied" : `Copy link (#${resolvedId})`}
+                data-section-permalink={resolvedId}
+                className={[
+                  "tone-focus tone-touch-target inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  isCopied
+                    ? "text-[var(--tone-accent)]"
+                    : "tone-hover-reveal text-[var(--tone-ink-faint)]",
+                ].join(" ")}
+              >
+                <span
+                  aria-hidden="true"
+                  className="icon-swap inline-grid size-3.5 place-items-center"
+                >
+                  <Link2
+                    className="size-3.5"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={!isCopied}
+                  />
+                  <Check
+                    className="size-3.5"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                    data-shown={isCopied}
+                  />
+                </span>
+              </button>
+            </div>
           ) : (
             <span />
           )}
@@ -104,6 +140,7 @@ export function SystemControlBar({
 }): React.ReactElement {
   return (
     <div
+      data-system-control-bar=""
       className={["flex min-w-0 flex-wrap items-center justify-between gap-3 py-1", className ?? ""]
         .filter(Boolean)
         .join(" ")}
@@ -132,7 +169,23 @@ export function SystemTokenGrid({
   defaultOpen?: boolean;
 }): React.ReactElement {
   const { copiedKey, copy } = useCopyToken();
-  const [open, setOpen] = React.useState(defaultOpen);
+  const [open, setOpen] = React.useState(() => {
+    if (defaultOpen) return true;
+    if (typeof window !== "undefined" && window.location.hash === `#${id}`) return true;
+    return false;
+  });
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const checkHash = () => {
+      if (window.location.hash === `#${id}`) {
+        setOpen(true);
+      }
+    };
+    checkHash();
+    window.addEventListener("hashchange", checkHash);
+    return () => window.removeEventListener("hashchange", checkHash);
+  }, [id]);
 
   return (
     <section

@@ -1,6 +1,7 @@
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { Link } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
+import { Check, Link2 } from "lucide-react";
 import * as React from "react";
 import { SystemOverview } from "@/components/system/system-overview";
 import { SystemShell } from "@/components/system/system-shell";
@@ -10,6 +11,7 @@ import {
   getSystemTopic,
   type SystemTopic,
 } from "@/components/system/system-topics";
+import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
 import { isChineseLocale } from "@/lib/i18n";
 import { getLocalizedComponentsRoute, getLocalizedSystemRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
@@ -120,6 +122,12 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
   const [loadError, setLoadError] = React.useState(false);
   const ResolvedComponent = resolvedSystemChunks.get(topic.chunk);
 
+  useHashScrollSync({
+    ready: Boolean(ResolvedComponent),
+    block: "start",
+    highlight: true,
+  });
+
   React.useEffect(() => {
     setLoadError(false);
     if (resolvedSystemChunks.has(topic.chunk)) return;
@@ -197,6 +205,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
 export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactElement {
   const { locale } = useGallery();
   const isZh = isChineseLocale(locale);
+  const { copiedId, copySectionLink } = useCopySectionLink();
 
   const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
   const topic = React.useMemo(
@@ -260,9 +269,45 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
             {group ? (isZh ? group.titleZh : group.titleEn) : topic.group}
           </Link>
 
-          <h1 className="tone-display-heading text-[32px] text-[var(--tone-ink)] sm:text-[40px]">
-            {isZh ? topic.titleZh : topic.titleEn}
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="tone-display-heading text-[32px] text-[var(--tone-ink)] sm:text-[40px]">
+              {isZh ? topic.titleZh : topic.titleEn}
+            </h1>
+            <button
+              type="button"
+              onClick={() => copySectionLink(undefined, { key: topic.slug })}
+              data-topic-permalink={topic.slug}
+              aria-label={isZh ? "复制本页直达链接" : "Copy direct link to this spec"}
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <span
+                aria-hidden="true"
+                className="icon-swap inline-grid size-3.5 place-items-center"
+              >
+                <Link2
+                  className="size-3.5"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                  data-shown={copiedId !== topic.slug}
+                />
+                <Check
+                  className="size-3.5 text-[var(--tone-accent)]"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                  data-shown={copiedId === topic.slug}
+                />
+              </span>
+              <span>
+                {copiedId === topic.slug
+                  ? isZh
+                    ? "已复制"
+                    : "Copied"
+                  : isZh
+                    ? "复制链接"
+                    : "Copy link"}
+              </span>
+            </button>
+          </div>
         </header>
 
         <TopicBody topic={topic} locale={locale} />
