@@ -124,6 +124,7 @@ import {
 import {
   formatToneNumber,
   isImeComposing,
+  isToneEditableTarget,
   resolveToneTransition,
   sanitizeToneSafeHref,
   TONE_BREAKPOINTS,
@@ -2269,13 +2270,7 @@ interface ShortcutContextValue {
 
 const ShortcutContext = React.createContext<ShortcutContextValue | null>(null);
 
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  if (target.isContentEditable) return true;
-  return Boolean(target.closest("[contenteditable='true'], [role='textbox']"));
-}
+const isEditableElement = isToneEditableTarget;
 
 function normalizeKeyToken(raw: string): string {
   const lower = raw.toLowerCase();

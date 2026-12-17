@@ -181,7 +181,13 @@ async function main() {
   // 1. Build temporary Node prerender bundle via Vite SSR mode (Windows-safe Node CLI resolution)
   rmSync(PRERENDER_DIST, { recursive: true, force: true });
   const webRequire = createRequire(join(WEB_ROOT, "package.json"));
-  const viteCliJs = webRequire.resolve("vite/bin/vite.js");
+  const vitePkgPath = webRequire.resolve("vite/package.json");
+  const vitePkg = JSON.parse(readFileSync(vitePkgPath, "utf-8")) as {
+    bin?: string | { vite?: string };
+  };
+  const viteBinRel =
+    typeof vitePkg.bin === "string" ? vitePkg.bin : (vitePkg.bin?.vite ?? "bin/vite.js");
+  const viteCliJs = resolve(dirname(vitePkgPath), viteBinRel);
   execFileSync(
     process.execPath,
     [

@@ -138,7 +138,6 @@ import {
   Download,
   Eye,
   EyeOff,
-  FileCode2,
   FileQuestion,
   FileText,
   Hash,
@@ -603,30 +602,51 @@ export interface ToneSoundOptions {
   volume?: number;
 }
 
-let toneSoundEnabled = false;
-let toneAudioCtx: AudioContext | null = null;
-let toneLastSoundMs = 0;
-const toneSoundListeners = new Set<(enabled: boolean) => void>();
+interface ToneSoundSharedState {
+  enabled: boolean;
+  audioCtx: AudioContext | null;
+  lastSoundMs: number;
+  listeners: Set<(enabled: boolean) => void>;
+}
+
+const TONE_SOUND_STATE_KEY = Symbol.for("tone-ui.sound-state");
+
+function getToneSoundState(): ToneSoundSharedState {
+  const host = globalThis as Record<PropertyKey, unknown>;
+  let state = host[TONE_SOUND_STATE_KEY] as ToneSoundSharedState | undefined;
+  if (!state) {
+    state = {
+      enabled: false,
+      audioCtx: null,
+      lastSoundMs: Number.NEGATIVE_INFINITY,
+      listeners: new Set(),
+    };
+    host[TONE_SOUND_STATE_KEY] = state;
+  }
+  return state;
+}
 
 const TONE_SOUND_COOLDOWN_MS = 25;
 
 /** Returns whether optional Tone UI Web Audio micro-acoustics are enabled (default `false`). */
 export function isToneSoundEnabled(): boolean {
-  return toneSoundEnabled;
+  return getToneSoundState().enabled;
 }
 
 /** Globally toggles Tone UI Web Audio micro-acoustics (strict opt-in; default `false`). */
 export function setToneSoundEnabled(enabled: boolean): void {
-  if (toneSoundEnabled === enabled) return;
-  toneSoundEnabled = enabled;
-  toneSoundListeners.forEach((listener) => listener(enabled));
+  const state = getToneSoundState();
+  if (state.enabled === enabled) return;
+  state.enabled = enabled;
+  state.listeners.forEach((listener) => listener(enabled));
 }
 
-/** Subscribes to module-level `toneSoundEnabled` changes so standalone `useToneSound()` hooks stay in sync. */
+/** Subscribes to shared `toneSoundEnabled` changes so standalone `useToneSound()` hooks and core sound utilities stay in sync. */
 export function subscribeToneSoundEnabled(listener: (enabled: boolean) => void): () => void {
-  toneSoundListeners.add(listener);
+  const state = getToneSoundState();
+  state.listeners.add(listener);
   return () => {
-    toneSoundListeners.delete(listener);
+    state.listeners.delete(listener);
   };
 }
 
@@ -686,7 +706,8 @@ export function triggerToneSound(
   kind: ToneSoundKind = "tick",
   options?: ToneSoundOptions
 ): boolean {
-  const allowed = options?.force || options?.allowGlobal || toneSoundEnabled;
+  const state = getToneSoundState();
+  const allowed = options?.force || options?.allowGlobal || state.enabled;
   if (!allowed) return false;
   if (typeof window === "undefined") return false;
   if (
@@ -702,10 +723,10 @@ export function triggerToneSound(
 
   const bypassCooldown = options?.bypassCooldown ?? Boolean(options?.force);
   const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (!bypassCooldown && nowMs - toneLastSoundMs < TONE_SOUND_COOLDOWN_MS) {
+  if (!bypassCooldown && nowMs - state.lastSoundMs < TONE_SOUND_COOLDOWN_MS) {
     return false;
   }
-  toneLastSoundMs = nowMs;
+  state.lastSoundMs = nowMs;
 
   try {
     const AudioCtor =
@@ -713,10 +734,10 @@ export function triggerToneSound(
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtor) return false;
 
-    if (!toneAudioCtx || toneAudioCtx.state === "closed") {
-      toneAudioCtx = new AudioCtor();
+    if (!state.audioCtx || state.audioCtx.state === "closed") {
+      state.audioCtx = new AudioCtor();
     }
-    const ctx = toneAudioCtx;
+    const ctx = state.audioCtx;
     if (ctx.state === "suspended") {
       void ctx
         .resume()
@@ -1393,15 +1414,31 @@ function subscribeToneInstantMotion(listener: (instant: boolean) => void): () =>
   };
 }
 
+function subscribeToneInstantMotionStore(onStoreChange: () => void): () => void {
+  return subscribeToneInstantMotion(() => onStoreChange());
+}
+
 /**
  * SSR-safe observer for `<html data-tone-motion="instant">`.
  */
 export function useToneInstantMotion(): boolean {
   return React.useSyncExternalStore(
-    (onStoreChange) => subscribeToneInstantMotion(() => onStoreChange()),
+    subscribeToneInstantMotionStore,
     isToneInstantMotion,
     () => false
   );
+}
+
+/**
+ * Returns `true` when an event target resides inside a text input, textarea, select,
+ * or contenteditable/textbox element so keyboard shortcuts never hijack typing.
+ */
+export function isToneEditableTarget(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest("[contenteditable='true'], [role='textbox']"));
 }
 
 function subscribePrefersReducedMotion(onStoreChange: () => void): () => void {
@@ -3246,8 +3283,21 @@ export function ToneStatusIcon({
   );
 }
 
+export interface ToneIconComponentProps {
+  size?: number;
+  strokeWidth?: number;
+  absoluteStrokeWidth?: boolean;
+  fill?: string;
+  fillOpacity?: number;
+  role?: string;
+  "aria-label"?: string;
+  "aria-hidden"?: boolean;
+  className?: string;
+  [dataAttr: `data-${string}`]: string | undefined;
+}
+
 export interface ToneIconProps {
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<ToneIconComponentProps>;
   size?: ToneIconSize | number;
   strokeWidth?: number;
   weight?: ToneIconWeight;
@@ -3299,49 +3349,10 @@ function iconSw(size: number, sw: number, abs = true): number {
 
 const ICON_INSTANT_TRANSITION = { duration: 0 } as const;
 
-let iconInstantObserver: MutationObserver | null = null;
-const iconInstantListeners = new Set<(instant: boolean) => void>();
-
-function readIconInstantMotion(): boolean {
-  return (
-    typeof document !== "undefined" &&
-    document.documentElement.getAttribute("data-tone-motion") === "instant"
-  );
-}
-
-function useIconInstantMotion(): boolean {
-  const [instant, setInstant] = React.useState(false);
-
-  React.useEffect(() => {
-    if (typeof document === "undefined") return;
-    setInstant(readIconInstantMotion());
-    iconInstantListeners.add(setInstant);
-    if (!iconInstantObserver && typeof MutationObserver !== "undefined") {
-      iconInstantObserver = new MutationObserver(() => {
-        const next = readIconInstantMotion();
-        iconInstantListeners.forEach((fn) => fn(next));
-      });
-      iconInstantObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-tone-motion"],
-      });
-    }
-    return () => {
-      iconInstantListeners.delete(setInstant);
-      if (iconInstantListeners.size === 0 && iconInstantObserver) {
-        iconInstantObserver.disconnect();
-        iconInstantObserver = null;
-      }
-    };
-  }, []);
-
-  return instant;
-}
-
 function useIconActive(hovered?: boolean, active?: boolean) {
   const [selfHover, setSelfHover] = React.useState(false);
   const motionReduced = Boolean(useMotionReducedMotion());
-  const instant = useIconInstantMotion();
+  const instant = useToneInstantMotion();
   return {
     isOn: active || hovered || selfHover,
     reduced: motionReduced || instant,
@@ -9535,7 +9546,12 @@ export interface ToneCalloutProps extends Omit<React.HTMLAttributes<HTMLDivEleme
 }
 
 interface CalloutToneMeta {
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<{
+    size?: number;
+    strokeWidth?: number;
+    absoluteStrokeWidth?: boolean;
+    className?: string;
+  }>;
   iconClass: string;
   titleClass: string;
   zhLabel: string;
@@ -31145,18 +31161,9 @@ export function ToneLightbox({
   React.useEffect(() => {
     if (!open || !isTop) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      // Never hijack browser shortcuts or editable targets (e.g. inputs inside nested overlays).
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
+      // Never hijack browser shortcuts, IME composition, or editable targets.
+      if (e.defaultPrevented || isImeComposing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isToneEditableTarget(e.target)) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         goTo(safeIdx - 1);
@@ -34098,6 +34105,9 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
   lastActiveIdRef.current = activeId;
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
+  const onActiveChangeRef = React.useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+
   const setActive = React.useCallback(
     (nextId: string) => {
       if (!nextId) return;
@@ -34106,10 +34116,14 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       if (!isControlled) {
         setInternalActiveId((prev) => (prev === nextId ? prev : nextId));
       }
-      onActiveChange?.(nextId);
+      onActiveChangeRef.current?.(nextId);
     },
-    [isControlled, onActiveChange]
+    [isControlled]
   );
+
+  const itemsRef = React.useRef(items);
+  itemsRef.current = items;
+  const itemsKey = items.map((item) => item.id).join("\u0001");
 
   // Automatic heading discovery when `items` prop is omitted
   React.useEffect(() => {
@@ -34163,11 +34177,16 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 
   // ScrollSpy via IntersectionObserver + scroll position sync
   React.useEffect(() => {
-    if (typeof window === "undefined" || typeof document === "undefined" || items.length === 0) {
+    const currentItems = itemsRef.current;
+    if (
+      typeof window === "undefined" ||
+      typeof document === "undefined" ||
+      currentItems.length === 0
+    ) {
       return;
     }
 
-    const elements = items
+    const elements = currentItems
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => Boolean(el));
 
@@ -34175,14 +34194,15 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
 
     const visibleIds = new Set<string>();
     const pickBest = () => {
-      for (const item of items) {
+      const list = itemsRef.current;
+      for (const item of list) {
         if (visibleIds.has(item.id)) {
           setActive(item.id);
           return;
         }
       }
       // Fallback: last heading scrolled above threshold
-      let lastPassed = items[0]!.id;
+      let lastPassed = list[0]?.id ?? "";
       for (const el of elements) {
         if (el.getBoundingClientRect().top <= scrollOffset + 32) {
           lastPassed = el.id;
@@ -34190,7 +34210,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
           break;
         }
       }
-      setActive(lastPassed);
+      if (lastPassed) setActive(lastPassed);
     };
 
     const observer =
@@ -34217,7 +34237,7 @@ export const ToneToc = React.forwardRef<HTMLElement, ToneTocProps>(function Tone
       observer?.disconnect();
       window.removeEventListener("scroll", onScroll);
     };
-  }, [items, rootMargin, scrollOffset, setActive]);
+  }, [itemsKey, rootMargin, scrollOffset, setActive]);
 
   const minLevel = React.useMemo(() => {
     const levels = items
@@ -41086,15 +41106,7 @@ export function ToneToolTrace({
                           transition={statusSwapTransition}
                           className="inline-flex items-center justify-center"
                         >
-                          <FileCode2
-                            size={13}
-                            strokeWidth={TONE_ICON_STROKE}
-                            absoluteStrokeWidth
-                            className={toneCn(
-                              "text-[var(--tone-ink-muted)]",
-                              !reduced && "animate-pulse"
-                            )}
-                          />
+                          <ToneSpinner size="xs" className="text-[var(--tone-ink-muted)]" />
                         </motion.span>
                       ) : step.status === "error" ? (
                         <motion.span
