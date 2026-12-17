@@ -54,6 +54,7 @@ import {
   Trash2,
 } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* ==========================================================================
  * Restrained Radial-Faded Hairline Grid (Shared by components-page.tsx)
@@ -96,7 +97,7 @@ export function CenteredHairlineGrid({ offsetY = 0 }: { offsetY?: number }) {
  * ========================================================================== */
 
 function ButtonDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [loading, setLoading] = React.useState(false);
   const timerRef = React.useRef<number>(0);
 
@@ -182,7 +183,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function StatefulButtonDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
   const timersRef = React.useRef<number[]>([]);
 
@@ -226,7 +227,7 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function TabsDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [workspaceTab, setWorkspaceTab] = React.useState<"overview" | "members" | "billing">(
     "overview"
   );
@@ -373,7 +374,7 @@ function TabsDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function SlideToConfirmDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [confirmed, setConfirmed] = React.useState(false);
 
   return (
@@ -424,7 +425,7 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function CardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [previewActive, setPreviewActive] = React.useState(true);
 
   return (
@@ -524,7 +525,7 @@ function CardDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function SliderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [value, setValue] = React.useState(64);
 
   return (
@@ -571,7 +572,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function SwitchDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [alerts, setAlerts] = React.useState(true);
   const [previews, setPreviews] = React.useState(true);
   const [strictMode, setStrictMode] = React.useState(false);
@@ -609,7 +610,7 @@ function SwitchDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function CheckboxDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [readLogs, setReadLogs] = React.useState(true);
   const [manageDeploy, setManageDeploy] = React.useState(true);
   const [editSecrets, setEditSecrets] = React.useState(false);
@@ -673,7 +674,7 @@ function CheckboxDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function SelectDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [region, setRegion] = React.useState("hnd1");
 
   return (
@@ -720,7 +721,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function ButtonGroupDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [view, setView] = React.useState<"list" | "board" | "timeline">("list");
   const [lastAction, setLastAction] = React.useState<string | null>(null);
 
@@ -777,7 +778,7 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function DialogDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const defaultWorkspaceName = isZh ? "核心产品组" : "Core Platform";
   const [open, setOpen] = React.useState(false);
   const [workspaceName, setWorkspaceName] = React.useState(defaultWorkspaceName);
@@ -894,7 +895,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function ToasterDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
@@ -946,7 +947,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function InputDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [domain, setDomain] = React.useState("docs.acme.dev");
   const [search, setSearch] = React.useState("");
   const [slug, setSlug] = React.useState("Team Space!");
@@ -1045,7 +1046,7 @@ function InputDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function AccordionDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <ToneCard className="w-full max-w-md px-5 py-1">
@@ -1086,7 +1087,7 @@ function AccordionDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function PopoverDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [onlyProd, setOnlyProd] = React.useState(true);
   const [onlyFailed, setOnlyFailed] = React.useState(false);
 
@@ -1152,7 +1153,7 @@ function PopoverDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function DropdownMenuDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [last, setLast] = React.useState<string | null>(null);
 
   return (
@@ -1243,7 +1244,7 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function BadgeDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <ToneCard className="w-full max-w-md space-y-4 p-5">
@@ -1281,7 +1282,7 @@ function BadgeDemo({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function TableDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   const rows = [
     {

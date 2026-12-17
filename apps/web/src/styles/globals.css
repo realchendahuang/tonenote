@@ -274,24 +274,6 @@ html:lang(zh) .tok-comment {
   font-style: normal;
 }
 
-/* The architectural frame rivet: 7x7px node where a rail meets a full-bleed divider. */
-.rivet {
-  position: absolute;
-  z-index: 2;
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--tone-bg);
-  box-shadow: 0 0 0 1px var(--tone-rivet);
-  pointer-events: none;
-}
-
-@media print {
-  .rivet {
-    display: none !important;
-  }
-}
-
 /* Copy / Theme feedback icon cross-fade (scale 0.25 -> 1, blur 4px -> 0) */
 .icon-swap {
   display: grid;

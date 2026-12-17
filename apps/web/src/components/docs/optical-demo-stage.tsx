@@ -10,6 +10,7 @@ import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 
 export type OpticalPlaneMode = "architectural" | "obsidian";
 
@@ -148,7 +149,7 @@ export function AppleGlassSlider({
   disabled?: boolean;
   locale: Locale;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const marks = React.useMemo(
     () =>
       TONE_GLASS_CLARITY_STOPS.map((stop) => ({
@@ -287,7 +288,7 @@ export function OpticalDemoStage({
   renderScrollContent?: (state: OpticalDemoStageRenderState) => React.ReactNode;
   className?: string;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [frost, setFrost] = React.useState(defaultFrost);
   const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(
     defaultMode === "obsidian" ? "obsidian" : null

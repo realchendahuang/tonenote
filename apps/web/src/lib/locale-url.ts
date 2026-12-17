@@ -4,7 +4,6 @@ import {
   isActiveSiteLocale,
   stripToneLocalePrefix,
   type Locale,
-  type SystemKind,
 } from "@tonenote/core";
 
 export const SUPPORTED_LOCALES = ACTIVE_SITE_LOCALES;
@@ -20,9 +19,6 @@ export type LocalizedAiRoute = `/${Locale}/ai`;
 export type LocalizedSkillRoute = `/${Locale}/skill`;
 export type LocalizedShowcaseRoute = `/${Locale}/showcase`;
 export type LocalizedComparisonsRoute = `/${Locale}/comparisons`;
-export type LocalizedThemesRoute = `/${Locale}/themes`;
-export type LocalizedGalleryRoute = LocalizedHomeRoute | LocalizedThemesRoute;
-export type LocalizedDetailRoute = `/${Locale}/brands/$slug` | `/${Locale}/themes/$slug`;
 
 const CASE_INSENSITIVE_LOCALE_PREFIX_REGEX = new RegExp(ACTIVE_LOCALE_PREFIX_REGEX.source, "i");
 
@@ -42,10 +38,6 @@ export function normalizeLocaleInput(value: string | null | undefined): Locale |
 
 export function getLocalizedHomeRoute(locale: Locale): LocalizedHomeRoute {
   return `/${locale}`;
-}
-
-export function getLocalizedThemesRoute(locale: Locale): LocalizedThemesRoute {
-  return `/${locale}/themes`;
 }
 
 export function getLocalizedComponentsRoute(locale: Locale): LocalizedComponentsRoute {
@@ -82,17 +74,6 @@ export function getLocalizedShowcaseRoute(locale: Locale): LocalizedShowcaseRout
 
 export function getLocalizedComparisonsRoute(locale: Locale): LocalizedComparisonsRoute {
   return `/${locale}/comparisons`;
-}
-
-export function getLocalizedGalleryRoute(locale: Locale, kind: SystemKind): LocalizedGalleryRoute {
-  return kind === "theme" ? getLocalizedThemesRoute(locale) : getLocalizedHomeRoute(locale);
-}
-
-export function getLocalizedDetailRoute(locale: Locale, kind: SystemKind): LocalizedDetailRoute {
-  if (kind === "theme") {
-    return `/${locale}/themes/$slug`;
-  }
-  return `/${locale}/brands/$slug`;
 }
 
 /**

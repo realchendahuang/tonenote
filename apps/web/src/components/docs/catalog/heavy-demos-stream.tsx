@@ -7,6 +7,7 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import type { Locale } from "@tonenote/core";
 import { RotateCcw } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_METRICS } from "./demo-universe";
 
 const STATION_BATCH = ALDER_METRICS.fleetSyncBatch;
@@ -39,7 +40,7 @@ alder-cli telemetry verify --site qinghai-b3
  * Restored live streaming typewriter animation + Replay button from orig showcase.tsx.
  */
 export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const fullText = isZh ? STREAM_SAMPLE_ZH : STREAM_SAMPLE_EN;
   const [cursor, setCursor] = React.useState(fullText.length);
   const [streaming, setStreaming] = React.useState(false);
@@ -99,7 +100,7 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
 }
 
 export function InlineReviewHeavyDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [status, setStatus] = React.useState<"pending" | "accepted" | "reverted">("pending");
 
   return (

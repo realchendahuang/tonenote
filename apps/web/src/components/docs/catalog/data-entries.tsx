@@ -41,6 +41,7 @@ import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
 import { Activity, Check } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import {
   ALDER_BRAND,
   ALDER_ENDPOINTS,
@@ -76,25 +77,25 @@ function DataTableDemo({ locale }: { locale: Locale }) {
     () => [
       {
         id: "code",
-        header: locale === "zh" ? "场站代号" : "Station",
+        header: isChineseLocale(locale) ? "场站代号" : "Station",
         sortable: true,
         sortValue: (r) => r.code,
         cell: renderSiteCodeCell,
       },
       {
         id: "firmware",
-        header: locale === "zh" ? "固件" : "Firmware",
+        header: isChineseLocale(locale) ? "固件" : "Firmware",
         cell: renderSiteFirmwareCell,
       },
       {
         id: "uptime",
-        header: locale === "zh" ? "在线率" : "Uptime",
+        header: isChineseLocale(locale) ? "在线率" : "Uptime",
         align: "right",
         cell: renderSiteUptimeCell,
       },
       {
         id: "status",
-        header: locale === "zh" ? "状态" : "Status",
+        header: isChineseLocale(locale) ? "状态" : "Status",
         cell: renderSiteStatusCell,
       },
     ],
@@ -108,7 +109,7 @@ function DataTableDemo({ locale }: { locale: Locale }) {
         columns={columns}
         getRowId={(r) => r.id}
         searchKeys={["code", "firmware"]}
-        searchPlaceholder={locale === "zh" ? "筛选场站或固件..." : "Filter stations..."}
+        searchPlaceholder={isChineseLocale(locale) ? "筛选场站或固件..." : "Filter stations..."}
         selectable
         locale={locale}
       />
@@ -117,7 +118,7 @@ function DataTableDemo({ locale }: { locale: Locale }) {
 }
 
 function RollingNumberDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [val, setVal] = React.useState<number>(ALDER_METRICS.arbitrageNetUsd);
   const [delta, setDelta] = React.useState<number>(ALDER_METRICS.arbitrageDeltaNum);
 
@@ -184,7 +185,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
 }
 
 function BarChartDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
   return (
     <div className="w-full max-w-xl space-y-3">
@@ -219,7 +220,7 @@ function BarChartDemo({ locale }: { locale: Locale }) {
 }
 
 function LineAreaChartDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [smooth, setSmooth] = React.useState(true);
   return (
     <div className="w-full max-w-xl space-y-3">
@@ -260,7 +261,7 @@ const HEATMAP_DATA = Array.from({ length: 84 }, (_, idx) => {
 });
 
 function ComboChartDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [curve, setCurve] = React.useState<ToneChartCurve>("smooth");
   const [stackedBars, setStackedBars] = React.useState(false);
 
@@ -378,7 +379,7 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
 }
 
 function FunnelChartDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [compare, setCompare] = React.useState(true);
 
   const stages = React.useMemo<ToneFunnelStage[]>(
@@ -432,7 +433,7 @@ function FunnelChartDemo({ locale }: { locale: Locale }) {
 }
 
 function RadialGaugeDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [variant, setVariant] = React.useState<"semi" | "full">("semi");
   const [value, setValue] = React.useState(76);
 
@@ -498,7 +499,7 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
 }
 
 function ChartCardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [windowRange, setWindowRange] = React.useState<"7d" | "30d">("7d");
   const [exportMsg, setExportMsg] = React.useState<string | null>(null);
 
@@ -577,7 +578,7 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
 const SYNC_LABELS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
 
 function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <div className="w-full">
@@ -669,7 +670,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       const members = [ALDER_MEMBERS[0], ALDER_MEMBERS[1], ALDER_MEMBERS[3]];
       return (
         <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
@@ -710,7 +711,7 @@ export function Example() {
       );
     },
     renderThumbnail: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       const lead = isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en;
       return (
         <div className="flex w-52 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
@@ -956,7 +957,7 @@ export function Example() {
       <React.Suspense
         fallback={
           <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "加载虚拟表格..." : "Loading virtual grid..."}
+            {isChineseLocale(locale) ? "加载虚拟表格..." : "Loading virtual grid..."}
           </div>
         }
       >
@@ -1024,26 +1025,26 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-xl">
         <ToneDescriptions
-          title={locale === "zh" ? "格尔木 B3 场站遥测配置" : "Golmud B3 station metadata"}
+          title={isChineseLocale(locale) ? "格尔木 B3 场站遥测配置" : "Golmud B3 station metadata"}
           columns={2}
           bordered
           items={[
             {
-              label: locale === "zh" ? "固件版本" : "Firmware",
+              label: isChineseLocale(locale) ? "固件版本" : "Firmware",
               value: ALDER_BRAND.releaseVersion,
               mono: true,
             },
             {
-              label: locale === "zh" ? "所在区域" : "Region",
+              label: isChineseLocale(locale) ? "所在区域" : "Region",
               value: ALDER_BRAND.region,
               mono: true,
             },
             {
-              label: locale === "zh" ? "运行网关" : "Gateway",
-              value: locale === "zh" ? ALDER_BRAND.runtimeZh : ALDER_BRAND.runtimeEn,
+              label: isChineseLocale(locale) ? "运行网关" : "Gateway",
+              value: isChineseLocale(locale) ? ALDER_BRAND.runtimeZh : ALDER_BRAND.runtimeEn,
             },
             {
-              label: locale === "zh" ? "校验摘要" : "Checksum",
+              label: isChineseLocale(locale) ? "校验摘要" : "Checksum",
               value: ALDER_BRAND.commitHash,
               mono: true,
             },
@@ -1105,14 +1106,14 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
         <ToneKpiCard
-          label={locale === "zh" ? "在线逆变器" : "Online Inverters"}
+          label={isChineseLocale(locale) ? "在线逆变器" : "Online Inverters"}
           value={ALDER_METRICS.onlineInverters}
           delta={ALDER_METRICS.onlineInvertersDelta}
           deltaTone="success"
           icon={<Activity className="h-4 w-4" />}
         />
         <ToneKpiCard
-          label={locale === "zh" ? "遥测 P95 延迟" : "Telemetry P95"}
+          label={isChineseLocale(locale) ? "遥测 P95 延迟" : "Telemetry P95"}
           value={ALDER_METRICS.telemetryP95Ms}
           suffix=" ms"
           delta={ALDER_METRICS.telemetryP95Delta}
@@ -1170,7 +1171,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-left">
         <div className="flex items-center justify-between text-[14px] text-[var(--tone-ink-muted)]">
-          <span>{locale === "zh" ? "套利净值" : "Arbitrage"}</span>
+          <span>{isChineseLocale(locale) ? "套利净值" : "Arbitrage"}</span>
           <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success-ink)]">
             {ALDER_METRICS.arbitrageDeltaLabel}
           </span>
@@ -1221,24 +1222,30 @@ export function Example() {
           items={[
             {
               id: "1",
-              title:
-                locale === "zh" ? "格尔木 B3 固件 3.4.2 已生效" : "Golmud B3 firmware 3.4.2 live",
-              time: locale === "zh" ? "今天 09:14" : "Today 09:14",
+              title: isChineseLocale(locale)
+                ? "格尔木 B3 固件 3.4.2 已生效"
+                : "Golmud B3 firmware 3.4.2 live",
+              time: isChineseLocale(locale) ? "今天 09:14" : "Today 09:14",
               detail: "7d3c9b4 · cn-northwest-1",
               tone: "success",
             },
             {
               id: "2",
-              title: locale === "zh" ? "46 座储能场站遥测校验完成" : "46 storage stations verified",
-              time: locale === "zh" ? "今天 09:08" : "Today 09:08",
-              detail:
-                locale === "zh" ? "1,482 台逆变器 · 37 ms P95" : "1,482 inverters · 37 ms P95",
+              title: isChineseLocale(locale)
+                ? "46 座储能场站遥测校验完成"
+                : "46 storage stations verified",
+              time: isChineseLocale(locale) ? "今天 09:08" : "Today 09:08",
+              detail: isChineseLocale(locale)
+                ? "1,482 台逆变器 · 37 ms P95"
+                : "1,482 inverters · 37 ms P95",
               tone: "info",
             },
             {
               id: "3",
-              title: locale === "zh" ? "低温充电限幅策略已归档" : "Sub-zero charge policy archived",
-              time: locale === "zh" ? "昨天 16:42" : "Yesterday 16:42",
+              title: isChineseLocale(locale)
+                ? "低温充电限幅策略已归档"
+                : "Sub-zero charge policy archived",
+              time: isChineseLocale(locale) ? "昨天 16:42" : "Yesterday 16:42",
               tone: "neutral",
             },
           ]}
@@ -1363,7 +1370,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       return (
         <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneProse size="sm" className="w-full">
@@ -1601,7 +1608,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       const rows = [
         {
           id: "rps",
@@ -1706,7 +1713,7 @@ export function Example() {
       <div className="w-full max-w-xl">
         <ToneHeatmapGrid
           data={HEATMAP_DATA}
-          unitLabel={locale === "zh" ? "次提交" : "commits"}
+          unitLabel={isChineseLocale(locale) ? "次提交" : "commits"}
           locale={locale}
         />
       </div>
@@ -1769,7 +1776,7 @@ export function Example() {
       <div className="w-full max-w-md">
         <ToneBreakdownBar
           locale={locale}
-          title={locale === "zh" ? "资源占比" : "Storage Breakdown"}
+          title={isChineseLocale(locale) ? "资源占比" : "Storage Breakdown"}
           segments={[
             { id: "code", label: "Source", value: 46 },
             { id: "assets", label: "Assets", value: 31 },

@@ -43,6 +43,7 @@ import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shel
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { isChineseLocale } from "@/lib/i18n";
 import {
+  getLocalizedAiRoute,
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
   getLocalizedSystemRoute,
@@ -570,7 +571,7 @@ function CopyAiSourcePill({
 }
 
 function ComponentIndexGallery() {
-  const { locale, openDeliveryFor } = useGallery();
+  const { locale } = useGallery();
   const isZh = isChineseLocale(locale);
   const detailRoute = getLocalizedComponentDetailRoute(locale);
 
@@ -710,13 +711,9 @@ function ComponentIndexGallery() {
                 ]}
               />
 
-              <button
-                type="button"
-                onClick={() => openDeliveryFor("tone")}
-                className={META_PILL_CLS}
-              >
+              <Link to={getLocalizedAiRoute(locale)} className={META_PILL_CLS}>
                 <span>{isZh ? "给 AI 用" : "For AI"}</span>
-              </button>
+              </Link>
             </div>
           </header>
 

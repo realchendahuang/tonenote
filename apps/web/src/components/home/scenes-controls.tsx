@@ -41,6 +41,7 @@ import {
   useIsCompactViewport,
   useKineticNumber,
 } from "@/components/home/scene-kit";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* ==========================================================================
  * Scene 06 — 24 Hero-Scale Optical Micro-Animated Icons (36px → 48px)
@@ -58,7 +59,7 @@ const BEAT1_HIGHLIGHT_ICONS: ReadonlySet<string> = new Set([
 ]);
 
 export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const iconScaleTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -260,7 +261,7 @@ const WHEEL_COLUMNS: ReadonlyArray<ToneWheelPickerColumn> = [
 ];
 
 export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -431,7 +432,7 @@ const DENSITY_HEIGHT_PX: Record<DensityTier, number> = {
 };
 
 export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -708,7 +709,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
  * ========================================================================== */
 
 export function KeypadScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -859,7 +860,7 @@ const BEAT0_TAGS: readonly string[] = ["oklch", "g2-squircle", "liquid-glass"];
 const BEAT1_TAGS: readonly string[] = ["oklch", "g2-squircle", "liquid-glass", "spring"];
 
 export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();

@@ -8,7 +8,6 @@ import {
   TONE_SPECIMEN_LATIN_CSS_HREF,
   type DerivedToneTheme,
   type Locale,
-  type SystemSceneId,
   type ToneCanvasId,
   type ToneFontPresetId,
   type ToneLocaleDescriptor,
@@ -17,11 +16,7 @@ import {
 import * as React from "react";
 import { flushSync } from "react-dom";
 import { ensureSiteMessages, isChineseLocale, subscribeSiteMessages } from "@/lib/i18n";
-import {
-  buildLocalizedHref,
-  getLocalizedAiRoute,
-  resolveLocaleFromLocation,
-} from "@/lib/locale-url";
+import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 
 export type SiteColorMode = "light" | "dark";
@@ -312,6 +307,7 @@ function transitionModeCleanly(commit: () => void) {
 interface GalleryContextValue {
   locale: Locale;
   localeMeta: ToneLocaleDescriptor;
+  messagesVersion: number;
   setLocale: (locale: Locale) => void;
   mode: SiteColorMode;
   setMode: (mode: SiteColorMode) => void;
@@ -327,7 +323,6 @@ interface GalleryContextValue {
   resetThemeConfig: () => void;
   cjkEnabled: boolean;
   setCjkEnabled: React.Dispatch<React.SetStateAction<boolean>>;
-  openDeliveryFor: (slug: string, sceneId?: SystemSceneId) => void;
 }
 
 const GalleryContext = React.createContext<GalleryContextValue | null>(null);
@@ -338,7 +333,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     select: (state) => resolveLocaleFromLocation(state.location.pathname, state.location.searchStr),
   });
   const localeMeta = React.useMemo<ToneLocaleDescriptor>(() => getToneLocaleMeta(locale), [locale]);
-  const [, setMessagesVersion] = React.useState(0);
+  const [messagesVersion, setMessagesVersion] = React.useState(0);
 
   React.useEffect(() => {
     const unsubscribe = subscribeSiteMessages(() => setMessagesVersion((v) => v + 1));
@@ -530,17 +525,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
     [router]
   );
 
-  const openDeliveryFor = React.useCallback(
-    (_slug: string, _sceneId?: SystemSceneId) => {
-      void router.navigate({ to: getLocalizedAiRoute(locale) });
-    },
-    [locale, router]
-  );
-
   const value = React.useMemo<GalleryContextValue>(
     () => ({
       locale,
       localeMeta,
+      messagesVersion,
       setLocale,
       mode,
       setMode,
@@ -553,7 +542,6 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       resetThemeConfig,
       cjkEnabled,
       setCjkEnabled,
-      openDeliveryFor,
     }),
     [
       cjkEnabled,
@@ -561,8 +549,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       isThemeCustomized,
       locale,
       localeMeta,
+      messagesVersion,
       mode,
-      openDeliveryFor,
       previewThemeConfig,
       resetThemeConfig,
       setLocale,

@@ -50,6 +50,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { ArchitecturalOpticalBackdrop } from "@/components/docs/optical-demo-stage";
+import { isChineseLocale } from "@/lib/i18n";
 import { getLocalizedComponentDetailRoute } from "@/lib/locale-url";
 
 interface SpecimenTileProps {
@@ -81,7 +82,7 @@ function SpecimenTile({
   children,
 }: SpecimenTileProps) {
   const detailRoute = getLocalizedComponentDetailRoute(locale);
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <article
@@ -131,7 +132,7 @@ function GlassSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [clarity, setClarity] = React.useState<"clear" | "frosted">("frosted");
 
   return (
@@ -198,7 +199,7 @@ function ActionSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
   const [groupChoice, setGroupChoice] = React.useState<"preview" | "share">("preview");
   const timersRef = React.useRef<number[]>([]);
@@ -283,7 +284,7 @@ function ToggleBadgeSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [liveSync, setLiveSync] = React.useState(true);
   const [haptics, setHaptics] = React.useState(false);
 
@@ -349,7 +350,7 @@ function ArcDialSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [level, setLevel] = React.useState(68);
 
   return (
@@ -407,7 +408,7 @@ function ControlsSuiteSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [mode, setMode] = React.useState<"design" | "code" | "tokens">("design");
   const [radius, setRadius] = React.useState<number>(64);
   const [cmd, setCmd] = React.useState("");
@@ -504,7 +505,7 @@ function DataPulseSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [range, setRange] = React.useState<"7d" | "30d">("7d");
   const current = SPARKLINE_SERIES[range];
 
@@ -583,7 +584,7 @@ function AiNativeSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const presets = React.useMemo(
     () =>
       isZh ? ["生成设置页表单", "检查深色对比度"] : ["Build settings form", "Audit dark contrast"],
@@ -694,7 +695,7 @@ function TabsRatingSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [tab, setTab] = React.useState<"rating" | "rings">("rating");
   const [score, setScore] = React.useState(4.5);
   const motionMode = useToneMotionMode();
@@ -729,9 +730,21 @@ function TabsRatingSpecimenTile({
             {tab === "rating" ? (
               <motion.div
                 key="rating"
-                initial={motionMode === "instant" ? false : { opacity: 0, y: 4 }}
+                initial={
+                  motionMode === "normal"
+                    ? { opacity: 0, y: 4 }
+                    : motionMode === "instant"
+                      ? false
+                      : { opacity: 0 }
+                }
                 animate={{ opacity: 1, y: 0 }}
-                exit={motionMode === "instant" ? undefined : { opacity: 0, y: -4 }}
+                exit={
+                  motionMode === "normal"
+                    ? { opacity: 0, y: -4 }
+                    : motionMode === "instant"
+                      ? undefined
+                      : { opacity: 0 }
+                }
                 transition={panelTx}
                 className="flex w-full flex-col items-center gap-3"
               >
@@ -757,9 +770,21 @@ function TabsRatingSpecimenTile({
             ) : (
               <motion.div
                 key="rings"
-                initial={motionMode === "instant" ? false : { opacity: 0, y: 4 }}
+                initial={
+                  motionMode === "normal"
+                    ? { opacity: 0, y: 4 }
+                    : motionMode === "instant"
+                      ? false
+                      : { opacity: 0 }
+                }
                 animate={{ opacity: 1, y: 0 }}
-                exit={motionMode === "instant" ? undefined : { opacity: 0, y: -4 }}
+                exit={
+                  motionMode === "normal"
+                    ? { opacity: 0, y: -4 }
+                    : motionMode === "instant"
+                      ? undefined
+                      : { opacity: 0 }
+                }
                 transition={panelTx}
                 className="flex items-center justify-center gap-6"
               >
@@ -806,7 +831,7 @@ function PrecisionInputSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [otp, setOtp] = React.useState("2026");
   const [stepVal, setStepVal] = React.useState<number | null>(16);
 
@@ -855,7 +880,7 @@ export function SpecimenBentoWall({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const enterTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
 

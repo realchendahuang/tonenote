@@ -133,4 +133,23 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await expect(sidebarNav).toContainText("总览");
     await expect(page.locator('main nav[aria-label="上下翻页"]')).toContainText("下一篇");
   });
+
+  test("renders /en/skill makeover demo, /en/showcase cards, and /ar RTL layout", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 860 });
+
+    await page.goto("/en/skill", { waitUntil: "networkidle" });
+    const stageSwitch = page.getByRole("radiogroup", { name: "Switch comparison stage" }).first();
+    await expect(stageSwitch).toBeVisible();
+    await stageSwitch.getByRole("radio", { name: /3 Polished/i }).click();
+    await expect(page.getByText(/Export report/i).first()).toBeVisible();
+
+    await page.goto("/en/showcase", { waitUntil: "networkidle" });
+    await expect(page.locator("main a[target='_blank']").first()).toBeVisible();
+
+    await page.goto("/ar", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("header")).toContainText("المكوّنات");
+  });
 });

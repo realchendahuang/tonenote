@@ -53,6 +53,7 @@ import {
   useKineticNumber,
 } from "@/components/home/scene-kit";
 import { SYSTEM_TOPICS } from "@/components/system/system-topics";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* ==========================================================================
  * Scene 11 — 4-Beat Liquid Glass Dock & Dynamic Island
@@ -103,7 +104,7 @@ const FLUID_BEAT_TARGETS: ReadonlyArray<{
 ];
 
 export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const stageTx = useToneMotionTransition(TONE_SPRING_GENTLE);
@@ -495,7 +496,7 @@ const TRAY_PRESETS: ReadonlyArray<{
 ];
 
 export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const tileSpringTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -949,7 +950,7 @@ const GESTURE_ROWS = [
 ] as const;
 
 export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const isCompact = useIsCompactViewport();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";

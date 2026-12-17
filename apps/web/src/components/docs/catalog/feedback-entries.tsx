@@ -19,11 +19,12 @@ import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
 import { Check, Inbox } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function ProgressDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [value, setValue] = React.useState(68);
   const done = value >= 100;
 
@@ -88,7 +89,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
 }
 
 function MeterDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [usage, setUsage] = React.useState(68);
   const presets = [
     { value: 34, label: isZh ? "正常 34%" : "Healthy 34%" },
@@ -138,7 +139,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
 }
 
 function SpinnerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [busy, setBusy] = React.useState(true);
 
   return (
@@ -190,7 +191,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
 }
 
 function SkeletonDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [loading, setLoading] = React.useState(true);
 
   return (
@@ -257,7 +258,7 @@ function BannerDemo({ locale }: { locale: Locale }) {
   if (!visible) {
     return (
       <ToneButton variant="secondary" size="sm" onClick={() => setVisible(true)}>
-        {locale === "zh" ? "重新显示横幅" : "Restore banner"}
+        {isChineseLocale(locale) ? "重新显示横幅" : "Restore banner"}
       </ToneButton>
     );
   }
@@ -266,27 +267,27 @@ function BannerDemo({ locale }: { locale: Locale }) {
       <ToneBanner
         locale={locale}
         tone="info"
-        title={locale === "zh" ? "版本更新可用" : "Update available"}
+        title={isChineseLocale(locale) ? "版本更新可用" : "Update available"}
         dismissible
         onDismiss={() => setVisible(false)}
       >
-        {locale === "zh"
+        {isChineseLocale(locale)
           ? "v2.4 运行时已发布，支持按地域自动切换就近节点。"
           : "v2.4 runtime is live with automatic region failover."}
       </ToneBanner>
       <ToneBanner
         locale={locale}
         tone="warning"
-        title={locale === "zh" ? "配额提醒" : "Quota notice"}
+        title={isChineseLocale(locale) ? "配额提醒" : "Quota notice"}
       >
-        {locale === "zh" ? "本月 API 用量已达 85%。" : "Monthly API usage reached 85%."}
+        {isChineseLocale(locale) ? "本月 API 用量已达 85%。" : "Monthly API usage reached 85%."}
       </ToneBanner>
     </div>
   );
 }
 
 function ToasterDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   return (
     <ToneToaster position="bottom-right">
       <div className="flex flex-wrap items-center justify-center gap-2.5 py-6">
@@ -321,7 +322,7 @@ function ToasterDemo({ locale }: { locale: Locale }) {
 }
 
 function EmptyStateDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [resetCount, setResetCount] = React.useState(0);
   return (
     <ToneEmptyState
@@ -346,7 +347,7 @@ function EmptyStateDemo({ locale }: { locale: Locale }) {
 }
 
 function StatusViewDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [status, setStatus] = React.useState<"404" | "500" | "offline" | "rate-limited">("404");
   const [retries, setRetries] = React.useState(0);
   return (
@@ -382,7 +383,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
 }
 
 function ProgressRingDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [value, setValue] = React.useState(78);
   const [indeterminate, setIndeterminate] = React.useState(false);
 
@@ -464,7 +465,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
 }
 
 function CalloutDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [tone, setTone] = React.useState<ToneCalloutTone>("info");
   const [collapsible, setCollapsible] = React.useState(false);
 
@@ -573,11 +574,15 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <div className="w-full max-w-md space-y-3">
-        <ToneAlert locale={locale} tone="info" title={locale === "zh" ? "提示" : "Info"}>
-          {locale === "zh" ? "设置保存后立即生效。" : "Changes take effect after saving."}
+        <ToneAlert locale={locale} tone="info" title={isChineseLocale(locale) ? "提示" : "Info"}>
+          {isChineseLocale(locale) ? "设置保存后立即生效。" : "Changes take effect after saving."}
         </ToneAlert>
-        <ToneAlert locale={locale} tone="warning" title={locale === "zh" ? "注意" : "Warning"}>
-          {locale === "zh" ? "此操作不可撤销。" : "This action cannot be undone."}
+        <ToneAlert
+          locale={locale}
+          tone="warning"
+          title={isChineseLocale(locale) ? "注意" : "Warning"}
+        >
+          {isChineseLocale(locale) ? "此操作不可撤销。" : "This action cannot be undone."}
         </ToneAlert>
       </div>
     ),
@@ -1071,8 +1076,8 @@ export function Example() {
     renderDemo: (locale) => <CalloutDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="w-52 text-left">
-        <ToneCallout locale={locale} tone="info" title={locale === "zh" ? "信息" : "Info"}>
-          {locale === "zh" ? "受速率限制保护。" : "Rate limits apply."}
+        <ToneCallout locale={locale} tone="info" title={isChineseLocale(locale) ? "信息" : "Info"}>
+          {isChineseLocale(locale) ? "受速率限制保护。" : "Rate limits apply."}
         </ToneCallout>
       </div>
     ),

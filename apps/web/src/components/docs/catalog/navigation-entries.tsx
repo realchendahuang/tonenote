@@ -1,5 +1,10 @@
 import { FileIcon } from "@react-symbols/icons/utils";
+import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { ToneSplitPane } from "@registry/systems/brands/tone/modules/patterns";
+import {
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
 import {
   ToneAppShell,
   TonePageHeader,
@@ -25,11 +30,12 @@ import type { Locale } from "@tonenote/core";
 import { Check, ChevronDown, Folder, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function TabsDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [tab, setTab] = React.useState<"overview" | "tokens" | "api">("overview");
 
   return (
@@ -63,7 +69,12 @@ function TabsDemo({ locale }: { locale: Locale }) {
 const SEGMENTED_RANGE_ORDER = ["day", "week", "month", "year"] as const;
 
 function SegmentedControlDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
+  const motionMode = useToneMotionMode();
+  const captionTx = useToneMotionTransition({
+    duration: TONE_DURATIONS.control,
+    ease: TONE_EASE_OUT,
+  });
   const [range, setRange] = React.useState<"day" | "week" | "month" | "year">("week");
   const prevIdxRef = React.useRef(SEGMENTED_RANGE_ORDER.indexOf("week"));
   const currIdx = SEGMENTED_RANGE_ORDER.indexOf(range);
@@ -98,10 +109,22 @@ function SegmentedControlDemo({ locale }: { locale: Locale }) {
           <AnimatePresence initial={false} mode="wait">
             <motion.span
               key={range}
-              initial={{ opacity: 0, x: direction * 8, filter: "blur(2px)" }}
+              initial={
+                motionMode === "normal"
+                  ? { opacity: 0, x: direction * 8, filter: "blur(2px)" }
+                  : motionMode === "instant"
+                    ? false
+                    : { opacity: 0 }
+              }
               animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: direction * -8, filter: "blur(2px)" }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              exit={
+                motionMode === "normal"
+                  ? { opacity: 0, x: direction * -8, filter: "blur(2px)" }
+                  : motionMode === "instant"
+                    ? undefined
+                    : { opacity: 0 }
+              }
+              transition={captionTx}
               className="inline-block whitespace-nowrap"
             >
               {metrics.caption}
@@ -126,7 +149,7 @@ function SegmentedControlDemo({ locale }: { locale: Locale }) {
 }
 
 function NavigationMenuDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [activeTarget, setActiveTarget] = React.useState("Tokens");
 
   return (
@@ -186,7 +209,7 @@ function NavigationMenuDemo({ locale }: { locale: Locale }) {
 }
 
 function MenubarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [lastCmd, setLastCmd] = React.useState("File → Ready");
 
   return (
@@ -259,7 +282,7 @@ function MenubarDemo({ locale }: { locale: Locale }) {
 }
 
 function BreadcrumbDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [depth, setDepth] = React.useState(3);
   const trail = [
     { label: isZh ? "工作区" : "Workspace", onClick: () => setDepth(1) },
@@ -282,7 +305,7 @@ function BreadcrumbDemo({ locale }: { locale: Locale }) {
 }
 
 function AppShellDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [nav, setNav] = React.useState<"overview" | "deploys" | "settings">("overview");
   const navItems = [
     { id: "overview" as const, zh: "总览", en: "Overview" },
@@ -401,9 +424,13 @@ function StepperDemo({ locale }: { locale: Locale }) {
         currentIndex={step}
         onStepClick={setStep}
         steps={[
-          { id: "source", label: locale === "zh" ? "选择仓库" : "Repository", meta: "GitHub" },
-          { id: "build", label: locale === "zh" ? "构建配置" : "Build", meta: "Vite 8" },
-          { id: "deploy", label: locale === "zh" ? "部署上线" : "Deploy", meta: "Workers" },
+          {
+            id: "source",
+            label: isChineseLocale(locale) ? "选择仓库" : "Repository",
+            meta: "GitHub",
+          },
+          { id: "build", label: isChineseLocale(locale) ? "构建配置" : "Build", meta: "Vite 8" },
+          { id: "deploy", label: isChineseLocale(locale) ? "部署上线" : "Deploy", meta: "Workers" },
         ]}
       />
       <div className="flex justify-center gap-2">
@@ -413,14 +440,14 @@ function StepperDemo({ locale }: { locale: Locale }) {
           disabled={step === 0}
           onClick={() => setStep((s) => Math.max(0, s - 1))}
         >
-          {locale === "zh" ? "上一步" : "Previous"}
+          {isChineseLocale(locale) ? "上一步" : "Previous"}
         </ToneButton>
         <ToneButton
           size="sm"
           disabled={step === 2}
           onClick={() => setStep((s) => Math.min(2, s + 1))}
         >
-          {locale === "zh" ? "下一步" : "Next"}
+          {isChineseLocale(locale) ? "下一步" : "Next"}
         </ToneButton>
       </div>
     </div>
@@ -472,27 +499,27 @@ function SidebarNavDemo({ locale }: { locale: Locale }) {
         onSelect={setActive}
         groups={[
           {
-            label: locale === "zh" ? "工作区" : "Workspace",
+            label: isChineseLocale(locale) ? "工作区" : "Workspace",
             items: [
               {
                 id: "inbox",
-                label: locale === "zh" ? "收件箱" : "Inbox",
+                label: isChineseLocale(locale) ? "收件箱" : "Inbox",
                 icon: <Inbox className="h-3.5 w-3.5" />,
                 badge: 4,
               },
               {
                 id: "projects",
-                label: locale === "zh" ? "项目" : "Projects",
+                label: isChineseLocale(locale) ? "项目" : "Projects",
                 icon: <LayoutGrid className="h-3.5 w-3.5" />,
               },
               {
                 id: "team",
-                label: locale === "zh" ? "成员" : "Members",
+                label: isChineseLocale(locale) ? "成员" : "Members",
                 icon: <Users className="h-3.5 w-3.5" />,
               },
               {
                 id: "settings",
-                label: locale === "zh" ? "设置" : "Settings",
+                label: isChineseLocale(locale) ? "设置" : "Settings",
                 icon: <Settings className="h-3.5 w-3.5" />,
               },
             ],
@@ -504,7 +531,7 @@ function SidebarNavDemo({ locale }: { locale: Locale }) {
 }
 
 function PageHeaderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [deploys, setDeploys] = React.useState(14);
   return (
     <div className="w-full rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-4">
@@ -525,9 +552,18 @@ function PageHeaderDemo({ locale }: { locale: Locale }) {
 }
 
 function SettingsSectionDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [autoSave, setAutoSave] = React.useState(true);
   const [saved, setSaved] = React.useState(false);
+  const saveTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="w-full max-w-lg">
@@ -552,8 +588,14 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
               size="sm"
               variant="secondary"
               onClick={() => {
+                if (saveTimerRef.current !== null) {
+                  window.clearTimeout(saveTimerRef.current);
+                }
                 setSaved(true);
-                window.setTimeout(() => setSaved(false), 1500);
+                saveTimerRef.current = window.setTimeout(() => {
+                  saveTimerRef.current = null;
+                  setSaved(false);
+                }, 1500);
               }}
             >
               {isZh ? "保存更改" : "Save changes"}
@@ -572,7 +614,7 @@ function SettingsSectionDemo({ locale }: { locale: Locale }) {
 }
 
 function TocDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [activeId, setActiveId] = React.useState("toc-demo-overview");
 
   const sections: ReadonlyArray<ToneTocItem & { summary: string }> = [
@@ -993,21 +1035,19 @@ export function Example() {
           items={[
             {
               id: "tokens",
-              title: locale === "zh" ? "支持深色模式吗？" : "Does it support dark mode?",
-              meta: locale === "zh" ? "主题" : "Theme",
-              content:
-                locale === "zh"
-                  ? "支持浅色与深色两套配色，也可按需替换强调色和圆角风格。"
-                  : "Yes. Both light and dark themes are built in, and accents can be customized.",
+              title: isChineseLocale(locale) ? "支持深色模式吗？" : "Does it support dark mode?",
+              meta: isChineseLocale(locale) ? "主题" : "Theme",
+              content: isChineseLocale(locale)
+                ? "支持浅色与深色两套配色，也可按需替换强调色和圆角风格。"
+                : "Yes. Both light and dark themes are built in, and accents can be customized.",
             },
             {
               id: "base-ui",
-              title: locale === "zh" ? "支持键盘操作吗？" : "Is it keyboard accessible?",
-              meta: locale === "zh" ? "交互" : "Keys",
-              content:
-                locale === "zh"
-                  ? "常用表单、菜单和弹窗均内置键盘导航与焦点高亮，开箱即用。"
-                  : "Forms, menus, and dialogs include keyboard navigation and focus rings out of the box.",
+              title: isChineseLocale(locale) ? "支持键盘操作吗？" : "Is it keyboard accessible?",
+              meta: isChineseLocale(locale) ? "交互" : "Keys",
+              content: isChineseLocale(locale)
+                ? "常用表单、菜单和弹窗均内置键盘导航与焦点高亮，开箱即用。"
+                : "Forms, menus, and dialogs include keyboard navigation and focus rings out of the box.",
             },
           ]}
         />
@@ -1064,7 +1104,7 @@ export function Example() {
           defaultOpen
           trigger={
             <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-              {locale === "zh" ? "构建输出 (3 行)" : "Build output (3 lines)"}
+              {isChineseLocale(locale) ? "构建输出 (3 行)" : "Build output (3 lines)"}
             </span>
           }
         >
@@ -1297,14 +1337,14 @@ export function Example() {
         first={
           <div className="flex h-full flex-col p-4 text-[14px]">
             <div className="font-medium text-[var(--tone-ink)]">
-              {locale === "zh" ? "左侧面板" : "Left pane"}
+              {isChineseLocale(locale) ? "左侧面板" : "Left pane"}
             </div>
           </div>
         }
         second={
           <div className="flex h-full flex-col bg-[var(--tone-bg-subtle)]/40 p-4 text-[14px]">
             <div className="font-medium text-[var(--tone-ink)]">
-              {locale === "zh" ? "主编辑区" : "Main canvas"}
+              {isChineseLocale(locale) ? "主编辑区" : "Main canvas"}
             </div>
           </div>
         }
@@ -1539,13 +1579,13 @@ export function Example() {
         <div className="space-y-1.5 border-l border-[var(--tone-border)] pl-2.5">
           <div className="relative font-medium text-[var(--tone-ink)]">
             <span className="absolute top-0 bottom-0 -left-[11.5px] w-[2px] rounded-full bg-[var(--tone-primary)]" />
-            {locale === "zh" ? "快速概览" : "Overview"}
+            {isChineseLocale(locale) ? "快速概览" : "Overview"}
           </div>
           <div className="pl-2 text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "身份认证" : "Auth"}
+            {isChineseLocale(locale) ? "身份认证" : "Auth"}
           </div>
           <div className="pl-2 text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "事件回调" : "Webhooks"}
+            {isChineseLocale(locale) ? "事件回调" : "Webhooks"}
           </div>
         </div>
       </div>

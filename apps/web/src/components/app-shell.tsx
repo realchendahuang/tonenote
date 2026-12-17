@@ -112,6 +112,7 @@ let resolvedGlobalThemeStudio: React.ComponentType<{
   defaultOpen?: boolean;
   initialPanel?: "color" | "font";
   panelRequest?: { kind: "color" | "font"; seq: number };
+  onActivePanelChange?: (panel: "color" | "font" | null) => void;
 }> | null = null;
 const loadGlobalThemeStudio = () =>
   import("@/components/global-theme-studio").then((m) => {
@@ -130,6 +131,7 @@ function SyncFirstGlobalThemeStudio(props: {
   defaultOpen?: boolean;
   initialPanel?: "color" | "font";
   panelRequest?: { kind: "color" | "font"; seq: number };
+  onActivePanelChange?: (panel: "color" | "font" | null) => void;
 }) {
   if (resolvedGlobalThemeStudio) {
     const SyncStudio = resolvedGlobalThemeStudio;
@@ -768,6 +770,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const [commandRequestSeq, setCommandRequestSeq] = React.useState(0);
   const [themeStudioMounted, setThemeStudioMounted] = React.useState(false);
+  const [activeStudioPanel, setActiveStudioPanel] = React.useState<"color" | "font" | null>(null);
   const [studioRequest, setStudioRequest] = React.useState<{
     kind: "color" | "font";
     seq: number;
@@ -913,6 +916,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 data-font-studio-trigger=""
+                data-open={activeStudioPanel === "font" ? "true" : "false"}
+                aria-haspopup="dialog"
+                aria-expanded={activeStudioPanel === "font"}
                 onClick={handleOpenFontStudio}
                 onPointerEnter={() => void loadGlobalThemeStudio()}
                 onFocus={() => void loadGlobalThemeStudio()}
@@ -928,6 +934,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 data-theme-studio-trigger=""
+                data-open={activeStudioPanel === "color" ? "true" : "false"}
+                aria-haspopup="dialog"
+                aria-expanded={activeStudioPanel === "color"}
                 onClick={handleOpenThemeStudio}
                 onPointerEnter={() => void loadGlobalThemeStudio()}
                 onFocus={() => void loadGlobalThemeStudio()}
@@ -1034,7 +1043,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onFocus={() => preloadRouteSection("skill")}
                 className={footLink}
               >
-                Skill
+                {messages.nav.skill}
               </Link>
               <Link
                 to={getLocalizedShowcaseRoute(locale)}
@@ -1113,6 +1122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             defaultOpen
             initialPanel={studioRequest.kind}
             panelRequest={studioRequest}
+            onActivePanelChange={setActiveStudioPanel}
           />
         </React.Suspense>
       ) : null}

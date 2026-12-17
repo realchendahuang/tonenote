@@ -39,6 +39,7 @@ import {
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { type HomeSceneProps } from "@/components/home/scene-kit";
+import { isChineseLocale } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
@@ -141,7 +142,7 @@ const LIGHT_SCOPE_SEMANTIC_FALLBACK: Record<string, string> = {
 
 export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   void direction;
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { derivedTheme } = useGallery();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -423,7 +424,7 @@ const MINI_TEAM = [
 
 export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   void direction;
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const sidebarIndicatorTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -949,7 +950,7 @@ interface UndoBannerState {
 export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   void beat;
   void direction;
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const toastSpringTx = useToneMotionTransition(TONE_SPRING_SNAPPY);

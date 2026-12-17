@@ -12,13 +12,14 @@ import {
   ToneSettingsWorkspaceBlock,
 } from "@registry/systems/brands/tone/modules/blocks";
 import type { Locale } from "@tonenote/core";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
 
 export function AuthGlassBlockHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="flex w-full justify-center py-2">
       <ToneAuthGlassBlock
-        brand={locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+        brand={isChineseLocale(locale) ? ALDER_BRAND.zh : ALDER_BRAND.en}
         defaultEmail={ALDER_MEMBERS[0].email}
         locale={locale}
       />
@@ -54,7 +55,7 @@ export function EditorialPortalBlockHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full min-w-0">
       <ToneEditorialPortalBlock
-        brandName={locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+        brandName={isChineseLocale(locale) ? ALDER_BRAND.zh : ALDER_BRAND.en}
         locale={locale}
       />
     </div>

@@ -42,6 +42,7 @@ import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { type HomeSceneProps, useIsCompactViewport } from "@/components/home/scene-kit";
 import { SiteCopyButton } from "@/components/site/code";
 import { SYSTEM_TOPICS } from "@/components/system/system-topics";
+import { isChineseLocale } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
@@ -227,7 +228,7 @@ function buildDonutSegments(triple: DonutTriple, isZh: boolean) {
 }
 
 export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -675,7 +676,7 @@ const TELEMETRY_HEATMAPS: Record<TelemetryWindow, ReadonlyArray<ToneHeatmapCell>
 };
 
 export function TelemetryScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -854,7 +855,7 @@ function buildGovernanceNodes(phase: GovernanceTreePhase): ReadonlyArray<ToneAge
 }
 
 export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const swapTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -1060,7 +1061,7 @@ const SKILL_INSTALL_CMD = "npx skills add realchendahuang/tonenote";
 const WORKBENCH_MAX_TOKENS = 128_000;
 
 export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [prompt, setPrompt] = React.useState("");

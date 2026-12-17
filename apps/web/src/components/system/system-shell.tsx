@@ -386,8 +386,10 @@ export function SystemShell({
   onPreloadTopic?: (topic: SystemTopic) => void;
   children: React.ReactNode;
 }): React.ReactElement {
-  const { locale } = useGallery();
+  const { locale, localeMeta } = useGallery();
   const isZh = isChineseLocale(locale);
+  const isRtl = localeMeta.dir === "rtl";
+  const drawerClosedX = isRtl ? "100%" : "-100%";
   const router = useRouter();
   const motionMode = useToneMotionMode();
 
@@ -625,11 +627,15 @@ export function SystemShell({
       {/* Mobile Slide-Over Drawer */}
       <AnimatePresence>
         {mobileOpen ? (
-          <div
+          <motion.div
+            key="system-mobile-drawer"
             id="system-mobile-drawer"
             role="dialog"
             aria-modal="true"
             aria-label={isZh ? "设计系统目录" : "Design system directory"}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 1 }}
             style={{ zIndex: mobileDrawerZIndex }}
             className="tone-no-print fixed inset-0 flex lg:hidden"
           >
@@ -661,7 +667,8 @@ export function SystemShell({
             <motion.div
               key="system-mobile-panel"
               ref={mobileDrawerRef}
-              initial={motionMode === "normal" ? { x: "-100%" } : { opacity: 0 }}
+              tabIndex={-1}
+              initial={motionMode === "normal" ? { x: drawerClosedX } : { opacity: 0 }}
               animate={{
                 x: 0,
                 opacity: 1,
@@ -675,7 +682,7 @@ export function SystemShell({
               exit={
                 motionMode === "normal"
                   ? {
-                      x: "-100%",
+                      x: drawerClosedX,
                       transition: { duration: TONE_DURATIONS.surface, ease: TONE_EASE_DRAWER },
                     }
                   : {
@@ -686,7 +693,7 @@ export function SystemShell({
                           : TONE_REDUCED_TRANSITION,
                     }
               }
-              className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-r border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] pl-[max(1rem,var(--tone-safe-left))] shadow-[var(--tone-shadow-popover)]"
+              className="relative z-10 flex h-full w-[min(310px,86vw)] flex-col border-e border-[var(--tone-border)] bg-[var(--tone-bg)] px-4 ps-[max(1rem,var(--tone-safe-left))] pt-[max(1rem,var(--tone-safe-top))] pb-[max(1rem,var(--tone-safe-bottom))] shadow-[var(--tone-shadow-popover)]"
             >
               <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--tone-border)] pb-3">
                 <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
@@ -711,7 +718,7 @@ export function SystemShell({
                 onPreloadTopic={onPreloadTopic}
               />
             </motion.div>
-          </div>
+          </motion.div>
         ) : null}
       </AnimatePresence>
 

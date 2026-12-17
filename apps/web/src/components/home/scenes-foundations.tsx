@@ -1,7 +1,6 @@
 import { ToneGlass, type ToneGlassClarity } from "@registry/systems/brands/tone/modules/glass";
 import {
   resolveToneTransition,
-  TONE_EXIT_TRANSITION,
   TONE_INSTANT_TRANSITION,
   TONE_SPRING_FLUID,
   TONE_SPRING_GENTLE,
@@ -14,6 +13,7 @@ import {
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
 import { ToneColorPicker } from "@registry/systems/brands/tone/modules/ui/color-picker";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
@@ -29,7 +29,7 @@ import {
   type ToneThemeConfig,
 } from "@tonenote/core";
 import { Aperture, Command, GripVertical, Moon, Search, Sun } from "lucide-react";
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import {
   type HomeSceneProps,
@@ -37,6 +37,7 @@ import {
   useIsCompactViewport,
   useKineticNumber,
 } from "@/components/home/scene-kit";
+import { isChineseLocale } from "@/lib/i18n";
 import { preloadFontPresetStylesheets, useGallery } from "@/state/gallery-store";
 
 export { GeometryScene } from "@/components/home/scene-geometry";
@@ -52,7 +53,7 @@ const COLOR_BEAT_PRESETS: ReadonlyArray<{ accent: string; canvas: ToneCanvasId }
 ];
 
 export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode, themeConfig, derivedTheme, updateThemeConfig, previewThemeConfig } = useGallery();
   const isDark = mode === "dark";
   const motionMode = useToneMotionMode();
@@ -346,7 +347,7 @@ function resolveTypographySpecimenStack(fontId: ToneFontPresetId, isZh: boolean)
 }
 
 export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { themeConfig, updateThemeConfig } = useGallery();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -568,7 +569,7 @@ type GlassStageClarity = Extract<ToneGlassClarity, "clear" | "regular" | "froste
 const REFRACTION_STRIPS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode, toggleMode } = useGallery();
   const isDark = mode === "dark";
   const motionMode = useToneMotionMode();
@@ -576,7 +577,6 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
   const lensGlideTx = useToneMotionTransition({ stiffness: 135, damping: 22, mass: 0.96 });
   const orbGlideTx = useToneMotionTransition({ stiffness: 115, damping: 20, mass: 1.02 });
   const morphTransition = useToneMotionTransition(TONE_SPRING_GENTLE);
-  const exitTransition = useToneMotionTransition(TONE_EXIT_TRANSITION);
 
   const modeToggleRef = React.useRef<HTMLButtonElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
@@ -907,74 +907,45 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 </span>
               </div>
 
-              <AnimatePresence initial={false}>
-                {lensExpanded && (
-                  <motion.div
-                    key="lens-commands"
-                    initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={
-                      reduced
-                        ? { opacity: 0, transition: exitTransition }
-                        : {
-                            opacity: 0,
-                            height: 0,
-                            transition: { height: morphTransition, opacity: exitTransition },
-                          }
-                    }
-                    transition={morphTransition}
-                    className="overflow-hidden"
-                  >
-                    <motion.div
-                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={
-                        reduced
-                          ? { opacity: 0, transition: exitTransition }
-                          : { opacity: 0, y: -4, transition: exitTransition }
-                      }
-                      transition={morphTransition}
-                      className="flex flex-col gap-1.5 border-t border-[var(--tone-border)] p-2.5"
-                    >
-                      {(
-                        [
-                          { id: "01" as const, key: "⌘1", swatch: "bg-[var(--tone-primary)]" },
-                          { id: "02" as const, key: "⌘2", swatch: "bg-[var(--tone-accent)]" },
-                          { id: "03" as const, key: "⌘3", swatch: "bg-[var(--tone-bg-surface)]" },
-                        ] as const
-                      ).map((row) => {
-                        const active = anchor === row.id;
-                        return (
-                          <button
-                            key={row.id}
-                            type="button"
-                            data-lens-row=""
-                            onClick={() => {
-                              handleSelectAnchor(row.id);
-                              setLensExpanded(false);
-                            }}
-                            className={`tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] ${
-                              active
-                                ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                                : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
-                            }`}
-                          >
-                            <span className="flex items-center gap-2.5">
-                              <span
-                                className={`size-2.5 rounded-full border border-[var(--tone-border-strong)] ${row.swatch}`}
-                              />
-                              <span className="font-mono text-[13px] font-medium">{row.id}</span>
-                            </span>
-                            <span className="font-mono text-[12px] text-[var(--tone-ink-muted)]">
-                              {row.key}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <ToneCollapse open={lensExpanded} unmountOnExit>
+                <div className="flex flex-col gap-1.5 border-t border-[var(--tone-border)] p-2.5">
+                  {(
+                    [
+                      { id: "01" as const, key: "⌘1", swatch: "bg-[var(--tone-primary)]" },
+                      { id: "02" as const, key: "⌘2", swatch: "bg-[var(--tone-accent)]" },
+                      { id: "03" as const, key: "⌘3", swatch: "bg-[var(--tone-bg-surface)]" },
+                    ] as const
+                  ).map((row) => {
+                    const active = anchor === row.id;
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        data-lens-row=""
+                        onClick={() => {
+                          handleSelectAnchor(row.id);
+                          setLensExpanded(false);
+                        }}
+                        className={`tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)] ${
+                          active
+                            ? "bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
+                            : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <span
+                            className={`size-2.5 rounded-full border border-[var(--tone-border-strong)] ${row.swatch}`}
+                          />
+                          <span className="font-mono text-[13px] font-medium">{row.id}</span>
+                        </span>
+                        <span className="font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                          {row.key}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </ToneCollapse>
             </ToneGlass>
           </motion.div>
         </motion.div>
@@ -1095,7 +1066,7 @@ const SPRING_BY_KEY: Record<SpringPresetKey, ToneTransition> = {
 };
 
 export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const { mode, toggleMode } = useGallery();
   const isDark = mode === "dark";
   const motionMode = useToneMotionMode();

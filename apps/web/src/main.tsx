@@ -15,6 +15,10 @@ async function mount() {
     preloadInitialRoute(window.location.pathname, window.location.search),
     router.load(),
   ]);
+  // Intentionally use `createRoot` (not `hydrateRoot`) over SSG static HTML:
+  // `GalleryProvider` reads `localStorage` / URL theme & color-mode overrides synchronously on mount
+  // (synced before paint by `theme-init.js`), which legitimately diverges from prerendered light defaults.
+  // Preloading the route chunk & locale catalog above keeps static HTML visibly painted until mount.
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <RouterProvider router={router} />

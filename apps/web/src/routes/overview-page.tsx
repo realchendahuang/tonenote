@@ -21,7 +21,7 @@ import {
   stabilizeAnchorPosition,
   useCopySectionLink,
 } from "@/lib/deep-link";
-import { getSiteMessages, pickLocalized } from "@/lib/i18n";
+import { getSiteMessages, isChineseLocale, pickLocalized } from "@/lib/i18n";
 import {
   ensureExtraSceneTranslations,
   getExtraSceneCopy,
@@ -222,9 +222,10 @@ interface DesignSpecimenCardProps {
   index: number;
   hasActGap: boolean;
   locale: Locale;
+  extraScenesTick: number;
   mounted: boolean;
   onRequestMount: (idx: number) => void;
-  cardRef: (node: HTMLElement | null) => void;
+  registerCardRef: (idx: number, node: HTMLElement | null) => void;
 }
 
 const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
@@ -233,19 +234,20 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
   index,
   hasActGap,
   locale,
+  extraScenesTick: _extraScenesTick,
   mounted,
   onRequestMount,
-  cardRef,
+  registerCardRef,
 }: DesignSpecimenCardProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const localRef = React.useRef<HTMLElement | null>(null);
 
   const setRefs = React.useCallback(
     (node: HTMLElement | null) => {
       localRef.current = node;
-      cardRef(node);
+      registerCardRef(index, node);
     },
-    [cardRef]
+    [index, registerCardRef]
   );
 
   // Pre-mount scenes smoothly as they approach the viewport so vertical scrolling stays jank-free
@@ -427,7 +429,7 @@ export function OverviewPage() {
     () => new Set([0])
   );
   const [atlasMounted, setAtlasMounted] = React.useState(false);
-  const [, setExtraScenesTick] = React.useState(0);
+  const [extraScenesTick, setExtraScenesTick] = React.useState(0);
 
   React.useEffect(() => {
     if (!needsExtraSceneTranslations(locale)) return;
@@ -445,6 +447,10 @@ export function OverviewPage() {
 
   React.useEffect(() => {
     document.title = "Tone UI";
+  }, []);
+
+  const registerCardRef = React.useCallback((idx: number, node: HTMLElement | null) => {
+    cardRefs.current[idx] = node;
   }, []);
 
   const mountScene = React.useCallback((idx: number) => {
@@ -719,11 +725,10 @@ export function OverviewPage() {
                 index={idx}
                 hasActGap={hasActGap}
                 locale={locale}
+                extraScenesTick={extraScenesTick}
                 mounted={mountedIndices.has(idx)}
                 onRequestMount={mountScene}
-                cardRef={(node) => {
-                  cardRefs.current[idx] = node;
-                }}
+                registerCardRef={registerCardRef}
               />
             );
           })}

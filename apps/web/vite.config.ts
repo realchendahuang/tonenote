@@ -46,69 +46,69 @@ export default defineConfig(({ isSsrBuild }) => ({
               groups: [
                 {
                   name: "vite-preload",
-                  test: /vite\/preload-helper/,
+                  test: /vite[\\/]preload-helper/,
                   priority: 50,
                 },
                 {
                   // Keep React runtime & ultra-small shared utilities isolated at high priority
                   // so lazy vendor chunks (`tiptap`, `streamdown`, `shiki`) never pull them into entry preload.
                   name: "react-core",
-                  test: /node_modules\/(?:react|react-dom|scheduler|use-sync-external-store|clsx|tailwind-merge)\//,
+                  test: /node_modules[\\/](?:react|react-dom|scheduler|use-sync-external-store|clsx|tailwind-merge)[\\/]/,
                   priority: 45,
                 },
                 {
                   name: "tanstack-router",
-                  test: /node_modules\/@tanstack\/(?:react-router|router-core|history|store|react-store)/,
+                  test: /node_modules[\\/]@tanstack[\\/](?:react-router|router-core|history|store|react-store)/,
                   priority: 35,
                 },
                 {
                   name: "lucide-icons",
-                  test: /node_modules\/lucide-react/,
+                  test: /node_modules[\\/]lucide-react/,
                   priority: 30,
                 },
                 {
                   name: "motion-vendor",
-                  test: /node_modules\/(?:motion|framer-motion)/,
+                  test: /node_modules[\\/](?:motion|framer-motion)/,
                   priority: 30,
                 },
                 {
                   name: "floating-ui-vendor",
-                  test: /node_modules\/@floating-ui/,
+                  test: /node_modules[\\/]@floating-ui/,
                   priority: 28,
                 },
                 {
                   name: "d3-vendor",
-                  test: /node_modules\/(?:d3-scale|d3-shape|d3-array|d3-delaunay|delaunator|d3-interpolate|d3-color|d3-format|d3-time|d3-path|d3-selection|d3-drag|d3-zoom|d3-transition|d3-dispatch|d3-timer|d3-ease|internmap|robust-predicates)/,
+                  test: /node_modules[\\/](?:d3-scale|d3-shape|d3-array|d3-delaunay|delaunator|d3-interpolate|d3-color|d3-format|d3-time|d3-path|d3-selection|d3-drag|d3-zoom|d3-transition|d3-dispatch|d3-timer|d3-ease|internmap|robust-predicates)/,
                   priority: 27,
                 },
                 {
                   name: "shiki-vendor",
-                  test: /node_modules\/(?:shiki|@shikijs\/core|@shikijs\/engine-javascript|@shikijs\/types)/,
+                  test: /node_modules[\\/](?:shiki|@shikijs[\\/]core|@shikijs[\\/]engine-javascript|@shikijs[\\/]types)/,
                   priority: 26,
                 },
                 {
                   name: "html-parser-vendor",
-                  test: /node_modules\/(?:parse5|hast-[^/]+|rehype-[^/]+|property-information|html-url-attributes|decode-named-character-reference|character-entities|comma-separated-tokens|space-separated-tokens|web-namespaces|zwitch)\//,
+                  test: /node_modules[\\/](?:parse5|hast-[^\\/]+|rehype-[^\\/]+|property-information|html-url-attributes|decode-named-character-reference|character-entities|comma-separated-tokens|space-separated-tokens|web-namespaces|zwitch)[\\/]/,
                   priority: 26,
                 },
                 {
                   name: "markdown-parser-vendor",
-                  test: /node_modules\/(?:micromark(?:-[^/]+)?|mdast-[^/]+|remark-[^/]+|unified|unist-[^/]+|vfile(?:-[^/]+)?|marked|remend|bail|trough|is-plain-obj|devlop|ccount|escape-string-regexp|markdown-table|longest-streak|trim-lines)\//,
+                  test: /node_modules[\\/](?:micromark(?:-[^\\/]+)?|mdast-[^\\/]+|remark-[^\\/]+|unified|unist-[^\\/]+|vfile(?:-[^\\/]+)?|marked|remend|bail|trough|is-plain-obj|devlop|ccount|escape-string-regexp|markdown-table|longest-streak|trim-lines)[\\/]/,
                   priority: 26,
                 },
                 {
                   name: "streamdown-vendor",
-                  test: /node_modules\/streamdown/,
+                  test: /node_modules[\\/]streamdown/,
                   priority: 25,
                 },
                 {
                   name: "xyflow-vendor",
-                  test: /node_modules\/@xyflow\//,
+                  test: /node_modules[\\/]@xyflow[\\/]/,
                   priority: 25,
                 },
                 {
                   name: "tiptap-vendor",
-                  test: /node_modules\/(?:@tiptap|prosemirror)/,
+                  test: /node_modules[\\/](?:@tiptap|prosemirror)/,
                   priority: 24,
                 },
               ],

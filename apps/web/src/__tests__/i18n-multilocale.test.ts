@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { createMemoryHistory } from "@tanstack/react-router";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import {
   ACTIVE_SITE_LOCALES,
   formatToneNumber,
@@ -12,6 +13,7 @@ import {
   stripToneLocalePrefix,
   TONE_LOCALE_CATALOG,
 } from "@tonenote/core";
+import * as React from "react";
 import { describe, expect, it } from "vitest";
 import {
   getSiteMessages,
@@ -30,6 +32,7 @@ import {
   stripLocalePrefix,
 } from "@/lib/locale-url";
 import { createAppRouter, type AppRoutePages } from "@/router";
+import { useGallery } from "@/state/gallery-store";
 
 describe("Multi-locale core registry & routing architecture (all 10 locales incl. RTL)", () => {
   it("activates all 10 catalog locales across Global, East Asia, Europe, and RTL", () => {
@@ -126,6 +129,49 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     ).toBe("/zh-tw/components/button?mode=dark&accent=cobalt#api");
     expect(buildLocalizedHref("/zh-tw/about", "ar", "", "links")).toBe("/ar/about#links");
     expect(buildLocalizedHref("/", "ko")).toBe("/ko");
+  });
+
+  it("re-renders memoized GalleryProvider consumers when secondary locale messages load asynchronously", async () => {
+    const Noop = () => null;
+    const LocaleProbe = React.memo(function LocaleProbe() {
+      const { locale } = useGallery();
+      const messages = getSiteMessages(locale);
+      return React.createElement(
+        "output",
+        { "data-testid": "async-locale-nav" },
+        messages.nav.components
+      );
+    });
+
+    const stubPages: AppRoutePages = {
+      OverviewPage: Noop,
+      ComponentsPage: Noop,
+      SystemPage: Noop,
+      AboutPage: LocaleProbe,
+      AiPage: Noop,
+      SkillPage: Noop,
+      ShowcasePage: Noop,
+      ComparisonsPage: Noop,
+    };
+
+    const history = createMemoryHistory({
+      initialEntries: ["/ko/about"],
+    });
+    const router = createAppRouter({
+      history,
+      eagerPages: stubPages,
+      isServer: false,
+    });
+    await router.load();
+
+    const { getByTestId } = render(React.createElement(RouterProvider, { router }));
+    try {
+      await waitFor(() => {
+        expect(getByTestId("async-locale-nav").textContent).toBe("컴포넌트");
+      });
+    } finally {
+      cleanup();
+    }
   });
 
   it("loads native site messages across all 10 active locales, blocks prototype lookups, and reports localization coverage accurately", async () => {

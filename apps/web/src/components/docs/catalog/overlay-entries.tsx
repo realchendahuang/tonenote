@@ -37,11 +37,12 @@ import {
   Trash2,
 } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_BRAND } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function DialogDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const defaultBoardName = isZh ? "春季发布" : "Spring launch";
   const [open, setOpen] = React.useState(false);
   const [boardName, setBoardName] = React.useState(defaultBoardName);
@@ -98,7 +99,7 @@ function DialogDemo({ locale }: { locale: Locale }) {
 }
 
 function ConfirmDialogDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
   const [revoked, setRevoked] = React.useState(false);
 
@@ -148,7 +149,7 @@ function ConfirmDialogDemo({ locale }: { locale: Locale }) {
 }
 
 function SheetDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
   const [side, setSide] = React.useState<"right" | "bottom">("right");
 
@@ -214,7 +215,7 @@ function SheetDemo({ locale }: { locale: Locale }) {
 }
 
 function DrawerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
   return (
     <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
@@ -260,7 +261,7 @@ function DrawerDemo({ locale }: { locale: Locale }) {
 }
 
 function DropdownMenuDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   return (
     <div className="flex flex-col items-center">
@@ -298,7 +299,7 @@ function DropdownMenuDemo({ locale }: { locale: Locale }) {
 }
 
 function ContextMenuDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [last, setLast] = React.useState("");
 
   return (
@@ -338,7 +339,7 @@ function ContextMenuDemo({ locale }: { locale: Locale }) {
 }
 
 function CommandDialogDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -381,7 +382,7 @@ function CommandDialogDemo({ locale }: { locale: Locale }) {
 }
 
 function ShortcutSheetDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
   return (
     <ToneShortcutProvider enableDefaultSheetShortcut={false}>
@@ -605,7 +606,7 @@ const COMPARE_DARK_SVG = buildPlateUri(`
 `);
 
 function LightboxDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
   const [index, setIndex] = React.useState(0);
   const plates = React.useMemo(() => buildNeutralLightboxPlates(), []);
@@ -685,7 +686,7 @@ function LightboxDemo({ locale }: { locale: Locale }) {
 }
 
 function ImageCompareDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [split, setSplit] = React.useState(50);
   const [orientation, setOrientation] = React.useState<"horizontal" | "vertical">("horizontal");
 
@@ -1063,26 +1064,26 @@ export function Example() {
         locale={locale}
         trigger={
           <ToneButton variant="secondary" className="h-10 px-5">
-            {locale === "zh" ? "构建详情" : "Build info"}
+            {isChineseLocale(locale) ? "构建详情" : "Build info"}
           </ToneButton>
         }
       >
         <div className="w-60 space-y-2 p-1 text-[14px]">
           <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {locale === "zh" ? "场站同步信息" : "Station sync metadata"}
+            {isChineseLocale(locale) ? "场站同步信息" : "Station sync metadata"}
           </div>
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
-            <span>{locale === "zh" ? "场站" : "Site"}</span>
+            <span>{isChineseLocale(locale) ? "场站" : "Site"}</span>
             <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.subdomain}</span>
           </div>
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
-            <span>{locale === "zh" ? "固件摘要" : "Commit"}</span>
+            <span>{isChineseLocale(locale) ? "固件摘要" : "Commit"}</span>
             <span className="font-mono text-[var(--tone-ink)]">{ALDER_BRAND.commitHash}</span>
           </div>
           <div className="flex justify-between text-[var(--tone-ink-muted)]">
-            <span>{locale === "zh" ? "同步场站" : "Stations"}</span>
+            <span>{isChineseLocale(locale) ? "同步场站" : "Stations"}</span>
             <span className="tone-tabular font-medium text-[var(--tone-success-ink)]">
-              {locale === "zh" ? "46 座在线" : "46 synced"}
+              {isChineseLocale(locale) ? "46 座在线" : "46 synced"}
             </span>
           </div>
         </div>
@@ -1139,18 +1140,21 @@ export function Example() {
     renderDemo: (locale) => (
       <ToneTooltipProvider>
         <div className="flex items-center gap-1.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2">
-          <ToneTooltip content={locale === "zh" ? "复制链接" : "Copy link"} shortcut="⌘C">
+          <ToneTooltip content={isChineseLocale(locale) ? "复制链接" : "Copy link"} shortcut="⌘C">
             <ToneButton variant="secondary" size="sm">
               <Copy className="h-3.5 w-3.5" />
-              <span>{locale === "zh" ? "复制" : "Copy"}</span>
+              <span>{isChineseLocale(locale) ? "复制" : "Copy"}</span>
             </ToneButton>
           </ToneTooltip>
-          <ToneTooltip content={locale === "zh" ? "下载资源包" : "Download bundle"} shortcut="⌘D">
+          <ToneTooltip
+            content={isChineseLocale(locale) ? "下载资源包" : "Download bundle"}
+            shortcut="⌘D"
+          >
             <ToneButton variant="ghost" size="icon" aria-label="Download">
               <Download className="h-4 w-4" />
             </ToneButton>
           </ToneTooltip>
-          <ToneTooltip content={locale === "zh" ? "偏好设置" : "Preferences"} shortcut="⌘,">
+          <ToneTooltip content={isChineseLocale(locale) ? "偏好设置" : "Preferences"} shortcut="⌘,">
             <ToneButton variant="ghost" size="icon" aria-label="Settings">
               <Settings className="h-4 w-4" />
             </ToneButton>
@@ -1204,7 +1208,7 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="flex items-center gap-1.5 text-[14px] text-[var(--tone-ink-secondary)]">
-          <span>{locale === "zh" ? "值班团队" : "Operated by"}</span>
+          <span>{isChineseLocale(locale) ? "值班团队" : "Operated by"}</span>
           <ToneHoverCard
             trigger={
               <button
@@ -1218,12 +1222,14 @@ export function Example() {
             <div className="w-60 space-y-1.5 p-1">
               <div className="flex items-center justify-between">
                 <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                  {locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+                  {isChineseLocale(locale) ? ALDER_BRAND.zh : ALDER_BRAND.en}
                 </span>
                 <ToneBadge tone="accent">v3.4</ToneBadge>
               </div>
               <div className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                {locale === "zh" ? "148 座场站 · 98.9% 在线" : "148 stations · 98.9% uptime"}
+                {isChineseLocale(locale)
+                  ? "148 座场站 · 98.9% 在线"
+                  : "148 stations · 98.9% uptime"}
               </div>
             </div>
           </ToneHoverCard>

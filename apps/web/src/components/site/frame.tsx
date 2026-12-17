@@ -1,12 +1,5 @@
 import * as React from "react";
 
-export type RivetCorner = "tl" | "tr" | "bl" | "br";
-
-/** Legacy no-op export kept for compatibility (decorative outer corner rivets removed). */
-export function FrameRivets(_props: { at?: readonly RivetCorner[] }) {
-  return null;
-}
-
 /**
  * The shared 1320px centered editorial container (borderless, zero outer rails).
  */

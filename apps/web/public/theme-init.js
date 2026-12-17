@@ -305,10 +305,17 @@
 
       if (font !== "misans" && hasOwn(FONT_PRESETS, font)) {
         const fontPreset = FONT_PRESETS[font];
+        const pathname =
+          window.location && window.location.pathname ? window.location.pathname : "";
+        const urlLang = params ? (params.get("lang") || "").trim().toLowerCase() : "";
+        const isSimplifiedChineseRoute =
+          urlLang === "zh" || (!urlLang && /^\/zh(?:\/|$)/i.test(pathname));
+        // Scope CJK sans/display overrides strictly to Simplified Chinese & English so /ja/* never hits Han-unification drift.
         fontCss =
-          `:root,:root:lang(zh),[lang^="zh"]{--tone-font-sans:${fontPreset.zhSans};--tone-font-display:${fontPreset.zhDisplay};}` +
+          `:root:lang(zh),[lang^="zh"]{--tone-font-sans:${fontPreset.zhSans};--tone-font-display:${fontPreset.zhDisplay};}` +
           `[lang^="en"]{--tone-font-sans:${fontPreset.enSans};--tone-font-display:${fontPreset.enDisplay};}`;
-        if (fontPreset.cssHref && document.head) {
+        // Mirror GalleryProvider: only preload Simplified Chinese CJK font CSS on /zh/* routes (0 KB on /en, /ja, etc.).
+        if (isSimplifiedChineseRoute && fontPreset.cssHref && document.head) {
           const fontLinkId = `tone-cjk-webfont-${font}`;
           if (!document.getElementById(fontLinkId)) {
             const fontLink = document.createElement("link");

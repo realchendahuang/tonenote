@@ -13,7 +13,7 @@ import {
   SYSTEM_TOPICS,
   type SystemGroupId,
 } from "@/components/system/system-topics";
-import { getSiteMessages, pickLocalized } from "@/lib/i18n";
+import { isChineseLocale, getSiteMessages, pickLocalized } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
@@ -31,8 +31,8 @@ const ATLAS_SUPER_CORNER_STYLE = {
 } as React.CSSProperties;
 
 export function SystemAtlasSection({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
-  const isCjk = locale === "zh" || locale === "zh-tw" || locale === "ja";
+  const isZh = isChineseLocale(locale);
+  const isCjk = isChineseLocale(locale) || locale === "zh-tw" || locale === "ja";
   const messages = getSiteMessages(locale);
   const [activeGroup, setActiveGroup] = React.useState<AtlasFilterId>("all");
 

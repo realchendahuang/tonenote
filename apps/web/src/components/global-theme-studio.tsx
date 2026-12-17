@@ -36,6 +36,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { CLOSE_STUDIO_PANELS_EVENT } from "@/components/language-switcher";
+import { computeAnchoredRight } from "@/lib/floating-anchor";
 import { getSiteMessages, isChineseLocale } from "@/lib/i18n";
 import { OPEN_FONT_STUDIO_EVENT, OPEN_THEME_STUDIO_EVENT } from "@/lib/studio-events";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
@@ -89,28 +90,33 @@ function getEyeDropperCtor(): EyeDropperCtor | null {
   return typeof ctor === "function" ? ctor : null;
 }
 
-function computeAnchoredRight(panel: StudioPanelKind): number | null {
-  if (typeof window === "undefined" || window.innerWidth < 640) return null;
+function findVisibleStudioTrigger(panel: StudioPanelKind): HTMLElement | null {
+  if (typeof document === "undefined") return null;
   const selector = panel === "font" ? "[data-font-studio-trigger]" : "[data-theme-studio-trigger]";
-  const trigger = document.querySelector<HTMLElement>(selector);
-  if (!trigger) return null;
-  const rect = trigger.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return null;
+  const candidates = document.querySelectorAll<HTMLElement>(selector);
+  for (const el of candidates) {
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return el;
+  }
+  return null;
+}
+
+function computeStudioAnchoredRight(panel: StudioPanelKind): number | null {
+  const trigger = findVisibleStudioTrigger(panel);
   const panelMaxWidth = panel === "font" ? 316 : 368;
-  const triggerCenter = rect.left + rect.width / 2;
-  const idealRight = Math.round(window.innerWidth - (triggerCenter + panelMaxWidth / 2));
-  const maxRight = Math.max(16, window.innerWidth - panelMaxWidth - 16);
-  return Math.max(16, Math.min(idealRight, maxRight));
+  return computeAnchoredRight(trigger, panelMaxWidth);
 }
 
 export function GlobalThemeStudio({
   defaultOpen = false,
   initialPanel = "color",
   panelRequest,
+  onActivePanelChange,
 }: {
   defaultOpen?: boolean;
   initialPanel?: StudioPanelKind;
   panelRequest?: { kind: StudioPanelKind; seq: number };
+  onActivePanelChange?: (panel: StudioPanelKind | null) => void;
 }) {
   const { locale, mode, themeConfig, derivedTheme, updateThemeConfig, previewThemeConfig } =
     useGallery();
@@ -122,7 +128,7 @@ export function GlobalThemeStudio({
     defaultOpen ? (panelRequest?.kind ?? initialPanel) : null
   );
   const [anchoredRight, setAnchoredRight] = React.useState<number | null>(() =>
-    defaultOpen ? computeAnchoredRight(panelRequest?.kind ?? initialPanel) : null
+    defaultOpen ? computeStudioAnchoredRight(panelRequest?.kind ?? initialPanel) : null
   );
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
     findPaletteFamilyForPreset(derivedTheme.presetId)
@@ -171,38 +177,19 @@ export function GlobalThemeStudio({
   // Keep panel right edge optically anchored under whichever header button opened it.
   useIsomorphicLayoutEffect(() => {
     if (!activePanel) return;
-    const syncPosition = () => setAnchoredRight(computeAnchoredRight(activePanel));
+    const syncPosition = () => setAnchoredRight(computeStudioAnchoredRight(activePanel));
     syncPosition();
     window.addEventListener("resize", syncPosition, { passive: true });
     return () => window.removeEventListener("resize", syncPosition);
   }, [activePanel]);
 
-  // Sync open state onto each dedicated header trigger button for crisp active feedback.
+  // Notify AppShell so header triggers maintain declarative aria-expanded / data-open state.
   React.useEffect(() => {
-    const colorTriggers = document.querySelectorAll<HTMLElement>("[data-theme-studio-trigger]");
-    const fontTriggers = document.querySelectorAll<HTMLElement>("[data-font-studio-trigger]");
-    const colorOpen = activePanel === "color";
-    const fontOpen = activePanel === "font";
-
-    for (const el of colorTriggers) {
-      el.dataset.open = colorOpen ? "true" : "false";
-      el.setAttribute("aria-expanded", colorOpen ? "true" : "false");
-    }
-    for (const el of fontTriggers) {
-      el.dataset.open = fontOpen ? "true" : "false";
-      el.setAttribute("aria-expanded", fontOpen ? "true" : "false");
-    }
+    onActivePanelChange?.(activePanel);
     return () => {
-      for (const el of colorTriggers) {
-        el.dataset.open = "false";
-        el.setAttribute("aria-expanded", "false");
-      }
-      for (const el of fontTriggers) {
-        el.dataset.open = "false";
-        el.setAttribute("aria-expanded", "false");
-      }
+      onActivePanelChange?.(null);
     };
-  }, [activePanel]);
+  }, [activePanel, onActivePanelChange]);
 
   const clearHoverPreview = React.useCallback(() => {
     if (hoverTimerRef.current !== null) {
@@ -246,10 +233,20 @@ export function GlobalThemeStudio({
     setActivePanel(null);
     if (shouldRestoreFocus && closingPanel) {
       window.requestAnimationFrame(() => {
-        const selector =
-          closingPanel === "font" ? "[data-font-studio-trigger]" : "[data-theme-studio-trigger]";
-        const trigger = document.querySelector<HTMLElement>(selector);
-        trigger?.focus();
+        const visibleTrigger = findVisibleStudioTrigger(closingPanel);
+        if (visibleTrigger) {
+          visibleTrigger.focus();
+          return;
+        }
+        const mobileMenuBtn = document.querySelector<HTMLElement>(
+          'button[aria-controls="mobile-nav-drawer"]'
+        );
+        if (mobileMenuBtn) {
+          const rect = mobileMenuBtn.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            mobileMenuBtn.focus();
+          }
+        }
       });
     }
   }, [activePanel, clearHoverPreview]);

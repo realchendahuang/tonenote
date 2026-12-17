@@ -5,6 +5,7 @@ import {
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 
 interface GridRow extends Record<string, unknown> {
   id: string;
@@ -46,21 +47,21 @@ export function VirtualDataGridHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "service",
         accessorKey: "service",
-        header: locale === "zh" ? "服务" : "Service",
+        header: isChineseLocale(locale) ? "服务" : "Service",
         size: 150,
         sortable: true,
       },
       {
         id: "region",
         accessorKey: "region",
-        header: locale === "zh" ? "区域" : "Region",
+        header: isChineseLocale(locale) ? "区域" : "Region",
         size: 150,
         sortable: true,
       },
       {
         id: "latencyMs",
         accessorKey: "latencyMs",
-        header: locale === "zh" ? "延迟" : "Latency",
+        header: isChineseLocale(locale) ? "延迟" : "Latency",
         size: 110,
         align: "right",
         numeric: true,
@@ -70,7 +71,7 @@ export function VirtualDataGridHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "requests",
         accessorKey: "requests",
-        header: locale === "zh" ? "请求数" : "Requests",
+        header: isChineseLocale(locale) ? "请求数" : "Requests",
         size: 120,
         align: "right",
         numeric: true,
@@ -80,7 +81,7 @@ export function VirtualDataGridHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "status",
         accessorKey: "status",
-        header: locale === "zh" ? "状态" : "Status",
+        header: isChineseLocale(locale) ? "状态" : "Status",
         size: 120,
         cell: renderGridStatusCell,
       },

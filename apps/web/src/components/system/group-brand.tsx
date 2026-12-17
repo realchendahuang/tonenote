@@ -1397,7 +1397,7 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-specular-top",
-      value: "inset 0 1px rgba(255,.075)",
+      value: "inset 0 1px 0 rgba(255, 255, 255, 0.055)",
       note: isZh ? "暗色模式 1px 顶高光" : "Dark-mode 1px top catchlight",
     },
   ];

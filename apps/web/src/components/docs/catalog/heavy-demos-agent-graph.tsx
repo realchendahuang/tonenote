@@ -6,9 +6,10 @@ import {
 } from "@registry/systems/brands/tone/modules/ai";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 
 export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   const nodes = React.useMemo<ToneAgentGraphNode[]>(
     () => [

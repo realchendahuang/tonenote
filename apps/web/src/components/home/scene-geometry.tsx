@@ -5,6 +5,7 @@ import { computeConcentricRadius, getAppleSquirclePath } from "@tonenote/core";
 import { Pause, Play } from "lucide-react";
 import * as React from "react";
 import { type HomeSceneProps, useKineticNumber } from "@/components/home/scene-kit";
+import { isChineseLocale } from "@/lib/i18n";
 import { useStageAutoplay } from "@/lib/use-stage-autoplay";
 
 type GeometryPaddingStep = "12" | "18" | "24";
@@ -40,7 +41,7 @@ function readInitialGeometryCurve(): GeometryCurveMode {
  * ========================================================================== */
 
 export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const clipId = React.useId();

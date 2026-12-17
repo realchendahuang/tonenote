@@ -18,6 +18,7 @@ import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
+import { TONE_ELEVATION_SCHEMA } from "@tone-ui/tokens";
 import {
   computeConcentricRadius,
   deriveToneOklchTheme,
@@ -1029,37 +1030,27 @@ const ELEVATION_BASE_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: 
 const FORCED_LIGHT_ELEVATION_VARS: React.CSSProperties = {
   colorScheme: "light",
   ...ELEVATION_BASE_THEME.lightVars,
-  ["--tone-border-subtle" as string]: "rgba(26, 26, 23, 0.06)",
-  ["--tone-specular-top" as string]: "inset 0 1px 0 0 rgba(255, 255, 255, 0.9)",
-  ["--tone-shadow-border" as string]: "0 0 0 1px rgba(26, 26, 23, 0.075)",
-  ["--tone-shadow-xs" as string]:
-    "0 0 0 1px rgba(26, 26, 23, 0.055), 0 1px 2px rgba(26, 26, 23, 0.045)",
-  ["--tone-shadow-sm" as string]:
-    "0 0 0 1px rgba(26, 26, 23, 0.065), 0 2px 8px -2px rgba(26, 26, 23, 0.07), 0 1px 2px -1px rgba(26, 26, 23, 0.04)",
-  ["--tone-shadow-soft" as string]:
-    "0 2px 12px -2px rgba(26, 26, 23, 0.048), 0 12px 32px -12px rgba(26, 26, 23, 0.085), inset 0 1px 0 0 rgba(255, 255, 255, 0.92)",
-  ["--tone-shadow-md" as string]:
-    "0 0 0 1px rgba(26, 26, 23, 0.07), 0 8px 24px -6px rgba(26, 26, 23, 0.1), 0 2px 6px -2px rgba(26, 26, 23, 0.045)",
-  ["--tone-shadow-popover" as string]:
-    "0 10px 28px -6px rgba(26, 26, 23, 0.12), 0 2px 6px -1px rgba(26, 26, 23, 0.045), 0 0 0 1px rgba(26, 26, 23, 0.08)",
+  ["--tone-border-subtle" as string]: "rgba(26, 26, 23, 0.055)",
+  ["--tone-specular-top" as string]: TONE_ELEVATION_SCHEMA.light.specularTop,
+  ["--tone-shadow-border" as string]: TONE_ELEVATION_SCHEMA.light.shadowBorder,
+  ["--tone-shadow-xs" as string]: TONE_ELEVATION_SCHEMA.light.shadowXs,
+  ["--tone-shadow-sm" as string]: TONE_ELEVATION_SCHEMA.light.shadowSm,
+  ["--tone-shadow-soft" as string]: TONE_ELEVATION_SCHEMA.light.shadowSoft,
+  ["--tone-shadow-md" as string]: TONE_ELEVATION_SCHEMA.light.shadowMd,
+  ["--tone-shadow-popover" as string]: TONE_ELEVATION_SCHEMA.light.shadowPopover,
 };
 
 const FORCED_DARK_ELEVATION_VARS: React.CSSProperties = {
   colorScheme: "dark",
   ...ELEVATION_BASE_THEME.darkVars,
-  ["--tone-border-subtle" as string]: "rgba(240, 240, 236, 0.07)",
-  ["--tone-specular-top" as string]: "inset 0 1px 0 0 rgba(255, 255, 255, 0.085)",
-  ["--tone-shadow-border" as string]: "0 0 0 1px rgba(240, 240, 236, 0.09)",
-  ["--tone-shadow-xs" as string]:
-    "inset 0 1px 0 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.36)",
-  ["--tone-shadow-sm" as string]:
-    "inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 2px 8px rgba(0, 0, 0, 0.44)",
-  ["--tone-shadow-soft" as string]:
-    "0 4px 18px -4px rgba(0, 0, 0, 0.44), 0 16px 40px -12px rgba(0, 0, 0, 0.62), inset 0 1px 0 0 rgba(255, 255, 255, 0.075)",
-  ["--tone-shadow-md" as string]:
-    "inset 0 1px 0 0 rgba(255, 255, 255, 0.075), 0 8px 24px -4px rgba(0, 0, 0, 0.56)",
-  ["--tone-shadow-popover" as string]:
-    "inset 0 1px 0 0 rgba(255, 255, 255, 0.085), 0 16px 38px -10px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(240, 240, 236, 0.11)",
+  ["--tone-border-subtle" as string]: "rgba(240, 240, 236, 0.06)",
+  ["--tone-specular-top" as string]: TONE_ELEVATION_SCHEMA.dark.specularTop,
+  ["--tone-shadow-border" as string]: TONE_ELEVATION_SCHEMA.dark.shadowBorder,
+  ["--tone-shadow-xs" as string]: TONE_ELEVATION_SCHEMA.dark.shadowXs,
+  ["--tone-shadow-sm" as string]: TONE_ELEVATION_SCHEMA.dark.shadowSm,
+  ["--tone-shadow-soft" as string]: TONE_ELEVATION_SCHEMA.dark.shadowSoft,
+  ["--tone-shadow-md" as string]: TONE_ELEVATION_SCHEMA.dark.shadowMd,
+  ["--tone-shadow-popover" as string]: TONE_ELEVATION_SCHEMA.dark.shadowPopover,
 };
 
 const ELEVATION_STEPS = [
@@ -1273,7 +1264,7 @@ function ElevationTopic({ locale }: { locale: Locale }) {
                 {isZh ? "亮色" : "Light"}
               </span>
               <code className="font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
-                0 0 0 1px rgba(26,26,23,0.075)
+                {TONE_ELEVATION_SCHEMA.light.shadowBorder}
               </code>
             </div>
             <div

@@ -260,7 +260,7 @@ export function SkillMakeoverDemo({ locale, mode, onModeChange }: SkillMakeoverD
                   </span>
                 </div>
 
-                <dl className="mt-3.5 space-y-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[14px] leading-[1.55]">
+                <div className="mt-3.5 space-y-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[14px] leading-[1.55]">
                   <div className="font-medium text-[var(--tone-ink)]">
                     {isZh ? currentPin.issueZh : currentPin.issueEn}
                   </div>
@@ -276,7 +276,7 @@ export function SkillMakeoverDemo({ locale, mode, onModeChange }: SkillMakeoverD
                     </span>
                     {isZh ? currentPin.fixZh : currentPin.fixEn}
                   </div>
-                </dl>
+                </div>
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-[var(--tone-ink-secondary)]">

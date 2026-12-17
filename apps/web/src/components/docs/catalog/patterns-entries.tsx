@@ -25,6 +25,7 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneListCell } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import {
   ALDER_BRAND,
   ALDER_MEMBERS,
@@ -35,7 +36,7 @@ import {
 import type { ComponentDocEntry } from "./types";
 
 function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [paletteKey, setPaletteKey] = React.useState("mod+k");
   const [inspectorKey, setInspectorKey] = React.useState("mod+shift+i");
 
@@ -87,7 +88,7 @@ const INITIAL_INSPECTOR_STATE: InspectorState = {
 };
 
 function PropertyInspectorDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [saved, setSaved] = React.useState<InspectorState>(INITIAL_INSPECTOR_STATE);
   const [draft, setDraft] = React.useState<InspectorState>(INITIAL_INSPECTOR_STATE);
 
@@ -205,7 +206,7 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
 }
 
 function MasterDetailDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [selectedId, setSelectedId] = React.useState<string | null>("t-1");
   const active = ALDER_TICKETS.find((t) => t.id === selectedId) ?? null;
 
@@ -326,7 +327,7 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
 }
 
 function NotificationCenterDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [items, setItems] = React.useState<ToneNotificationItem[]>(() =>
     createInitialNotifications(isZh)
   );
@@ -386,7 +387,7 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
 }
 
 function ActivityFeedDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
 
   const items = React.useMemo<ToneActivityFeedItem[]>(
     () => [
@@ -484,7 +485,7 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
 }
 
 function KanbanBoardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [selectedId, setSelectedId] = React.useState<string | null>("k2");
   const [cards, setCards] = React.useState<ToneKanbanCard[]>(() => createInitialKanbanCards(isZh));
 
@@ -573,7 +574,7 @@ const INHERITED_PERMISSIONS: TonePermissionMap = {
 };
 
 function PermissionMatrixDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [matrix, setMatrix] = React.useState<TonePermissionMap>(INITIAL_PERMISSIONS);
 
   const resources = React.useMemo<TonePermissionResource[]>(
@@ -657,7 +658,7 @@ function createInitialApiKeys(isZh: boolean): ToneApiKeyItem[] {
 }
 
 function ApiKeyListDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [keys, setKeys] = React.useState<ToneApiKeyItem[]>(() => createInitialApiKeys(isZh));
 
   React.useEffect(() => {
@@ -711,7 +712,7 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
 }
 
 function PricingTableDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [activeTierId, setActiveTierId] = React.useState<string | null>(null);
 
   const tiers = React.useMemo<TonePricingTier[]>(

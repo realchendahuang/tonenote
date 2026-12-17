@@ -5,6 +5,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@registry/*": ["../../registry/*"],
+      "@tone-ui/tokens": ["../../packages/tokens/src/index.ts"],
       "@tone-ui/sdk": ["../../packages/sdk/src/index.ts"],
       "@tone-ui/sdk/behaviors": ["../../packages/sdk/src/behaviors/index.ts"],
       "@tone-ui/sdk/primitives": ["../../packages/sdk/src/primitives/index.ts"],

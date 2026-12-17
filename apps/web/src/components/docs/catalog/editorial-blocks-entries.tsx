@@ -34,6 +34,7 @@ import {
   Terminal,
 } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ArchitecturalOpticalBackdrop } from "../optical-demo-stage";
 import {
   ALDER_BRAND,
@@ -78,7 +79,7 @@ const LazyKnowledgeDocsBlock = React.lazy(() =>
 function BlockFallback({ locale }: { locale: Locale }) {
   return (
     <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-      {locale === "zh" ? "加载业务区块..." : "Loading block..."}
+      {isChineseLocale(locale) ? "加载业务区块..." : "Loading block..."}
     </div>
   );
 }
@@ -94,23 +95,27 @@ function DirectoryBarDemo({ locale }: { locale: Locale }) {
         query={q}
         onQueryChange={setQ}
         resultCount={ALDER_FLEET_COUNTS[cat] ?? ALDER_FLEET_COUNTS.all}
-        searchPlaceholder={locale === "zh" ? "筛选场站目录..." : "Filter stations..."}
+        searchPlaceholder={isChineseLocale(locale) ? "筛选场站目录..." : "Filter stations..."}
         locale={locale}
         chips={[
-          { value: "all", label: locale === "zh" ? "全部" : "All", count: ALDER_FLEET_COUNTS.all },
+          {
+            value: "all",
+            label: isChineseLocale(locale) ? "全部" : "All",
+            count: ALDER_FLEET_COUNTS.all,
+          },
           {
             value: "storage",
-            label: locale === "zh" ? "储能" : "Storage",
+            label: isChineseLocale(locale) ? "储能" : "Storage",
             count: ALDER_FLEET_COUNTS.storage,
           },
           {
             value: "wind",
-            label: locale === "zh" ? "风电" : "Wind",
+            label: isChineseLocale(locale) ? "风电" : "Wind",
             count: ALDER_FLEET_COUNTS.wind,
           },
           {
             value: "solar",
-            label: locale === "zh" ? "光伏" : "Solar",
+            label: isChineseLocale(locale) ? "光伏" : "Solar",
             count: ALDER_FLEET_COUNTS.solar,
           },
         ]}
@@ -120,7 +125,7 @@ function DirectoryBarDemo({ locale }: { locale: Locale }) {
 }
 
 function ActionTileDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [active, setActive] = React.useState<"cli" | "blocks">("cli");
   return (
     <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
@@ -145,7 +150,7 @@ function ActionTileDemo({ locale }: { locale: Locale }) {
 }
 
 function SlashMenuDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const items = React.useMemo<ToneSlashCommandItem[]>(
     () => [
       {
@@ -226,7 +231,7 @@ function createInitialAnnotationThreads(isZh: boolean): ToneAnnotationThreadItem
 }
 
 function AnnotationThreadDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [threads, setThreads] = React.useState<ToneAnnotationThreadItem[]>(() =>
     createInitialAnnotationThreads(isZh)
   );
@@ -284,7 +289,7 @@ function AnnotationThreadDemo({ locale }: { locale: Locale }) {
 }
 
 function DocumentHeaderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [title, setTitle] = React.useState<string>(
     isZh ? ALDER_DOCS.quarterlyReport.zh : ALDER_DOCS.quarterlyReport.en
   );
@@ -324,7 +329,7 @@ function DocumentHeaderDemo({ locale }: { locale: Locale }) {
 }
 
 function BookmarkCardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   return (
     <div className="w-full max-w-xl space-y-3">
       <ToneBookmarkCard
@@ -385,12 +390,14 @@ export function Example() {
       <div className="w-full">
         <ToneEditorialHero
           locale={locale}
-          title={locale === "zh" ? "更干净的界面组件" : "Cleaner UI components"}
+          title={isChineseLocale(locale) ? "更干净的界面组件" : "Cleaner UI components"}
           actions={
             <div className="flex flex-wrap gap-2">
-              <ToneButton size="sm">{locale === "zh" ? "浏览组件" : "Components"}</ToneButton>
+              <ToneButton size="sm">
+                {isChineseLocale(locale) ? "浏览组件" : "Components"}
+              </ToneButton>
               <ToneButton variant="secondary" size="sm">
-                {locale === "zh" ? "看样式" : "Styles"}
+                {isChineseLocale(locale) ? "看样式" : "Styles"}
               </ToneButton>
             </div>
           }
@@ -454,17 +461,17 @@ export function Example() {
           items={[
             {
               id: "1",
-              title: locale === "zh" ? "样式变量" : "Style Tokens",
+              title: isChineseLocale(locale) ? "样式变量" : "Style Tokens",
               meta: "CSS",
             },
             {
               id: "2",
-              title: locale === "zh" ? "基础组件" : "Core Components",
+              title: isChineseLocale(locale) ? "基础组件" : "Core Components",
               meta: "79",
             },
             {
               id: "3",
-              title: locale === "zh" ? "业务场景区块" : "Blocks",
+              title: isChineseLocale(locale) ? "业务场景区块" : "Blocks",
               meta: "10",
             },
           ]}
@@ -523,7 +530,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       return (
         <div className="w-full">
           <ToneFeatureStage
@@ -683,7 +690,7 @@ export function Example() {
       <div className="w-full max-w-xs">
         <ToneShowcaseCard
           index="01"
-          title={locale === "zh" ? "格尔木 B3 储能调度台" : "Golmud B3 Dispatch"}
+          title={isChineseLocale(locale) ? "格尔木 B3 储能调度台" : "Golmud B3 Dispatch"}
           badge={<ToneBadge tone="neutral">Live</ToneBadge>}
           meta="36 PCS · 48.6 MW"
           media={
@@ -1140,7 +1147,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       return (
         <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5">
           <ToneEditorialSection
@@ -1229,7 +1236,7 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = locale === "zh";
+      const isZh = isChineseLocale(locale);
       return (
         <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneDirectoryHeader

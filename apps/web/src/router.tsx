@@ -23,6 +23,7 @@ import {
   normalizeLocaleInput,
   resolveLocaleFromLocation,
   stripLocalePrefix,
+  SUPPORTED_LOCALES,
 } from "@/lib/locale-url";
 import {
   getResolvedRoutePage,
@@ -507,79 +508,16 @@ function buildRouteTree(pages: AppRoutePages) {
     notFoundComponent: NotFoundPage,
   });
 
-  const zhLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/zh",
-    component: () => <Outlet />,
+  const localeBranches = SUPPORTED_LOCALES.map((localeCode) => {
+    const localeRoute = createRoute({
+      getParentRoute: () => root,
+      path: `/${localeCode}`,
+      component: () => <Outlet />,
+    });
+    return localeRoute.addChildren(createStorefrontBranch(localeRoute, pages, localeCode));
   });
 
-  const enLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/en",
-    component: () => <Outlet />,
-  });
-
-  const jaLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/ja",
-    component: () => <Outlet />,
-  });
-
-  const zhTwLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/zh-tw",
-    component: () => <Outlet />,
-  });
-
-  const koLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/ko",
-    component: () => <Outlet />,
-  });
-
-  const frLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/fr",
-    component: () => <Outlet />,
-  });
-
-  const deLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/de",
-    component: () => <Outlet />,
-  });
-
-  const esLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/es",
-    component: () => <Outlet />,
-  });
-
-  const ptLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/pt",
-    component: () => <Outlet />,
-  });
-
-  const arLocaleRoute = createRoute({
-    getParentRoute: () => root,
-    path: "/ar",
-    component: () => <Outlet />,
-  });
-
-  return root.addChildren([
-    ...createStorefrontBranch(root, pages),
-    zhLocaleRoute.addChildren(createStorefrontBranch(zhLocaleRoute, pages, "zh")),
-    enLocaleRoute.addChildren(createStorefrontBranch(enLocaleRoute, pages, "en")),
-    jaLocaleRoute.addChildren(createStorefrontBranch(jaLocaleRoute, pages, "ja")),
-    zhTwLocaleRoute.addChildren(createStorefrontBranch(zhTwLocaleRoute, pages, "zh-tw")),
-    koLocaleRoute.addChildren(createStorefrontBranch(koLocaleRoute, pages, "ko")),
-    frLocaleRoute.addChildren(createStorefrontBranch(frLocaleRoute, pages, "fr")),
-    deLocaleRoute.addChildren(createStorefrontBranch(deLocaleRoute, pages, "de")),
-    esLocaleRoute.addChildren(createStorefrontBranch(esLocaleRoute, pages, "es")),
-    ptLocaleRoute.addChildren(createStorefrontBranch(ptLocaleRoute, pages, "pt")),
-    arLocaleRoute.addChildren(createStorefrontBranch(arLocaleRoute, pages, "ar")),
-  ]);
+  return root.addChildren([...createStorefrontBranch(root, pages), ...localeBranches]);
 }
 
 export function createAppRouter(options?: {

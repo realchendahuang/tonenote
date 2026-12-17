@@ -135,6 +135,20 @@ describe("apps/web/public/theme-init.js — Zero-Drift, Storage Resilience & Sec
     }
   });
 
+  it("never preloads CJK webfont CSS on /en or /ja routes and scopes zh font stack to :lang(zh)", () => {
+    for (const route of ["/en", "/ja"]) {
+      const win = runThemeInit({
+        url: `https://tonenote.chendahuang.com${route}?font=harmony`,
+      });
+      const styleText = win.document.getElementById("tone-dynamic-theme")?.textContent ?? "";
+      expect(styleText).not.toContain(":root{--tone-font-sans:");
+      expect(styleText).not.toContain(":root,:root:lang(zh)");
+      expect(styleText).toContain(':root:lang(zh),[lang^="zh"]{');
+      expect(win.document.getElementById("tone-cjk-webfont-harmony")).toBeNull();
+      win.close();
+    }
+  });
+
   it("survives localStorage SecurityError: still detects dark OS, applies URL overrides, updates theme-color, and activates async stylesheets", () => {
     const win = runThemeInit({
       url: "https://tonenote.chendahuang.com/zh?accent=cobalt&canvas=paper",

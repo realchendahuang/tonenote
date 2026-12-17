@@ -79,6 +79,7 @@ import {
   Upload,
 } from "lucide-react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
@@ -87,7 +88,7 @@ const LazyRichTextEditorDemo = React.lazy(() =>
 );
 
 function InputDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [email, setEmail] = React.useState("");
   const [subscribed, setSubscribed] = React.useState(false);
 
@@ -150,7 +151,7 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
         <ToneInput
           locale={locale}
           defaultValue="483.90"
-          aria-label={locale === "zh" ? "金额" : "Amount"}
+          aria-label={isChineseLocale(locale) ? "金额" : "Amount"}
         />
         <ToneInputGroupAddon align="inline-end">
           <ToneInputGroupText>USD</ToneInputGroupText>
@@ -161,7 +162,7 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
 }
 
 function TextareaDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const defaultText = isZh
     ? "格尔木 B3 与张北 14 光伏场站已切换至 15 秒遥测采样，P95 延迟稳定在 37 ms。"
     : "Golmud B3 and Zhangbei 14 solar arrays switched to 15s telemetry frames at 37 ms P95.";
@@ -199,7 +200,7 @@ function TextareaDemo({ locale }: { locale: Locale }) {
 }
 
 function NumberFieldDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [qty, setQty] = React.useState<number | null>(36);
   return (
     <div className="w-full max-w-[240px] space-y-2">
@@ -219,7 +220,7 @@ function NumberFieldDemo({ locale }: { locale: Locale }) {
 }
 
 function CheckboxDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [remember, setRemember] = React.useState(true);
   const [updates, setUpdates] = React.useState(false);
   return (
@@ -246,11 +247,11 @@ function CheckboxGroupDemo({ locale }: { locale: Locale }) {
         value={selected}
         onValueChange={setSelected}
         variant="cards"
-        label={locale === "zh" ? "订阅数据流" : "Feed channels"}
+        label={isChineseLocale(locale) ? "订阅数据流" : "Feed channels"}
         options={[
-          { value: "telemetry", label: locale === "zh" ? "逆变器遥测" : "Telemetry" },
-          { value: "dispatch", label: locale === "zh" ? "并网调度" : "Dispatch" },
-          { value: "tariffs", label: locale === "zh" ? "峰谷电价" : "Tariffs" },
+          { value: "telemetry", label: isChineseLocale(locale) ? "逆变器遥测" : "Telemetry" },
+          { value: "dispatch", label: isChineseLocale(locale) ? "并网调度" : "Dispatch" },
+          { value: "tariffs", label: isChineseLocale(locale) ? "峰谷电价" : "Tariffs" },
         ]}
       />
     </div>
@@ -266,9 +267,9 @@ function RadioGroupDemo({ locale }: { locale: Locale }) {
         onValueChange={setVal}
         variant="cards"
         options={[
-          { value: "light", label: locale === "zh" ? "浅色" : "Light" },
-          { value: "dark", label: locale === "zh" ? "深色" : "Dark" },
-          { value: "system", label: locale === "zh" ? "跟随系统" : "System" },
+          { value: "light", label: isChineseLocale(locale) ? "浅色" : "Light" },
+          { value: "dark", label: isChineseLocale(locale) ? "深色" : "Dark" },
+          { value: "system", label: isChineseLocale(locale) ? "跟随系统" : "System" },
         ]}
       />
     </div>
@@ -276,7 +277,7 @@ function RadioGroupDemo({ locale }: { locale: Locale }) {
 }
 
 function SwitchDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [enabled, setEnabled] = React.useState(true);
   return (
     <div className="flex items-center gap-4 py-4">
@@ -295,7 +296,7 @@ function SwitchDemo({ locale }: { locale: Locale }) {
 }
 
 function SliderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [ratio, setRatio] = React.useState(64);
   return (
     <div className="w-full max-w-sm space-y-3 py-4">
@@ -333,7 +334,7 @@ function SliderDemo({ locale }: { locale: Locale }) {
 }
 
 function ArcSliderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [level, setLevel] = React.useState(72);
   const kelvin = 2700 + Math.round((level / 100) * 2800);
   const warmthLabel =
@@ -386,7 +387,7 @@ function ArcSliderDemo({ locale }: { locale: Locale }) {
 }
 
 function PresetTileDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [preset, setPreset] = React.useState<"morning" | "focus" | "lounge" | "dusk">("morning");
   return (
     <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
@@ -416,7 +417,7 @@ function PresetTileDemo({ locale }: { locale: Locale }) {
 }
 
 function SelectDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [speed, setSpeed] = React.useState("standard");
   return (
     <div className="w-full max-w-[240px] space-y-2">
@@ -444,7 +445,7 @@ function SelectDemo({ locale }: { locale: Locale }) {
 }
 
 function ComboboxDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [val, setVal] = React.useState<string | string[]>("tokyo");
   const latencyMap: Record<string, string> = {
     tokyo: "18 ms · 12 PoPs",
@@ -481,7 +482,7 @@ function ComboboxDemo({ locale }: { locale: Locale }) {
 }
 
 function OtpInputDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [code, setCode] = React.useState("4829");
   const complete = code.length === 6;
   return (
@@ -510,14 +511,14 @@ function TagInputDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-sm space-y-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between text-sm">
         <span className="font-semibold text-[var(--tone-ink)]">
-          {locale === "zh" ? "技术栈标签" : "Stack tags"}
+          {isChineseLocale(locale) ? "技术栈标签" : "Stack tags"}
         </span>
         <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{tags.length}</span>
       </div>
       <ToneTagInput
         value={tags}
         onChange={setTags}
-        placeholder={locale === "zh" ? "输入标签并回车..." : "Add tag and press Enter..."}
+        placeholder={isChineseLocale(locale) ? "输入标签并回车..." : "Add tag and press Enter..."}
         locale={locale}
       />
     </div>
@@ -530,7 +531,7 @@ function CalendarDemo({ locale }: { locale: Locale }) {
 }
 
 function DatePickerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [date, setDate] = React.useState("2026-12-10");
   return (
     <div className="w-full max-w-sm space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
@@ -546,7 +547,7 @@ function DatePickerDemo({ locale }: { locale: Locale }) {
 }
 
 function DateRangePickerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [range, setRange] = React.useState<ToneDateRange>({
     from: "2026-12-01",
     to: "2026-12-14",
@@ -585,7 +586,9 @@ function FileDropzoneDemo({ locale }: { locale: Locale }) {
           setFiles((prev) => [...prev, ...added]);
         }}
         hint={
-          locale === "zh" ? "支持 JSON / MD / PNG，单文件 ≤ 10MB" : "JSON, MD or PNG up to 10MB"
+          isChineseLocale(locale)
+            ? "支持 JSON / MD / PNG，单文件 ≤ 10MB"
+            : "JSON, MD or PNG up to 10MB"
         }
       />
     </div>
@@ -593,7 +596,7 @@ function FileDropzoneDemo({ locale }: { locale: Locale }) {
 }
 
 function FormDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [project, setProject] = React.useState("ag");
   const [email, setEmail] = React.useState<string>(ALDER_MEMBERS[0].email);
   const [errors, setErrors] = React.useState<Record<string, string>>({
@@ -685,7 +688,7 @@ function FormDemo({ locale }: { locale: Locale }) {
 }
 
 function FieldDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [email, setEmail] = React.useState("invalid-email");
   const error =
     email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -721,16 +724,16 @@ function FilterBarDemo({ locale }: { locale: Locale }) {
         fields={[
           {
             id: "status",
-            label: locale === "zh" ? "状态" : "Status",
+            label: isChineseLocale(locale) ? "状态" : "Status",
             options: [
-              { value: "open", label: locale === "zh" ? "进行中" : "Open" },
-              { value: "done", label: locale === "zh" ? "已完成" : "Done" },
-              { value: "blocked", label: locale === "zh" ? "阻塞" : "Blocked" },
+              { value: "open", label: isChineseLocale(locale) ? "进行中" : "Open" },
+              { value: "done", label: isChineseLocale(locale) ? "已完成" : "Done" },
+              { value: "blocked", label: isChineseLocale(locale) ? "阻塞" : "Blocked" },
             ],
           },
           {
             id: "priority",
-            label: locale === "zh" ? "优先级" : "Priority",
+            label: isChineseLocale(locale) ? "优先级" : "Priority",
             options: [
               { value: "p0", label: "P0" },
               { value: "p1", label: "P1" },
@@ -741,7 +744,7 @@ function FilterBarDemo({ locale }: { locale: Locale }) {
         savedViews={[
           {
             id: "v-open",
-            label: locale === "zh" ? "进行中" : "Open",
+            label: isChineseLocale(locale) ? "进行中" : "Open",
             rules: [{ id: "r1", fieldId: "status", operator: "is", value: "open" }],
           },
           {
@@ -756,7 +759,7 @@ function FilterBarDemo({ locale }: { locale: Locale }) {
 }
 
 function TimePickerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [time, setTime] = React.useState("09:30");
   const [showSeconds, setShowSeconds] = React.useState(false);
   const [use12Hour, setUse12Hour] = React.useState(false);
@@ -815,7 +818,7 @@ function TimePickerDemo({ locale }: { locale: Locale }) {
 }
 
 function DateTimePickerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [dateTime, setDateTime] = React.useState("2026-12-10T14:30");
 
   return (
@@ -841,7 +844,7 @@ function DateTimePickerDemo({ locale }: { locale: Locale }) {
 }
 
 function TreeSelectDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [multiple, setMultiple] = React.useState(false);
   const [singleVal, setSingleVal] = React.useState<string>("primitives");
   const [multiVal, setMultiVal] = React.useState<string[]>(["tokens", "primitives"]);
@@ -917,7 +920,7 @@ function TreeSelectDemo({ locale }: { locale: Locale }) {
 }
 
 function CascaderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [path, setPath] = React.useState<string[]>(["ap", "tokyo", "ap-ne-1a"]);
   const [trigger, setTrigger] = React.useState<"click" | "hover">("click");
 
@@ -1003,7 +1006,7 @@ function CascaderDemo({ locale }: { locale: Locale }) {
 }
 
 function MentionInputDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const defaultMentionText = isZh
     ? "请 @lin 复核 #tokens 变更，输入 @ # 或 / 弹出候选菜单。"
     : "Ask @lin to review #tokens changes — type @, #, or / to open suggestions.";
@@ -1096,7 +1099,7 @@ function MentionInputDemo({ locale }: { locale: Locale }) {
 }
 
 function ColorPickerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [color, setColor] = React.useState("oklch(0.606 0.214 256.4)");
   const [format, setFormat] = React.useState<ToneColorFormat>("oklch");
 
@@ -1199,7 +1202,7 @@ export function Example() {
           locale={locale}
           leadingIcon={<Search className="h-3.5 w-3.5" />}
           trailing={<ToneKbd>⌘K</ToneKbd>}
-          placeholder={locale === "zh" ? "搜索..." : "Search..."}
+          placeholder={isChineseLocale(locale) ? "搜索..." : "Search..."}
           readOnly
         />
       </div>
@@ -1383,8 +1386,8 @@ export function Example() {
     renderDemo: (locale) => <CheckboxDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="flex flex-col gap-2.5 text-left">
-        <ToneCheckbox defaultChecked label={locale === "zh" ? "已启用" : "Enabled"} />
-        <ToneCheckbox label={locale === "zh" ? "静默模式" : "Quiet"} />
+        <ToneCheckbox defaultChecked label={isChineseLocale(locale) ? "已启用" : "Enabled"} />
+        <ToneCheckbox label={isChineseLocale(locale) ? "静默模式" : "Quiet"} />
       </div>
     ),
   },
@@ -1524,8 +1527,8 @@ export function Example() {
     renderDemo: (locale) => <SwitchDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="flex flex-col gap-2.5">
-        <ToneSwitch defaultChecked label={locale === "zh" ? "开启" : "On"} />
-        <ToneSwitch label={locale === "zh" ? "关闭" : "Off"} />
+        <ToneSwitch defaultChecked label={isChineseLocale(locale) ? "开启" : "On"} />
+        <ToneSwitch label={isChineseLocale(locale) ? "关闭" : "Off"} />
       </div>
     ),
   },
@@ -2216,11 +2219,14 @@ export function Example() {
     ],
     renderDemo: (locale) => (
       <div className="w-full max-w-lg">
-        <ToneFieldGroup legend={locale === "zh" ? "账单主体" : "Billing Profile"} columns={2}>
-          <ToneField label={locale === "zh" ? "组织名称" : "Organization"} required>
+        <ToneFieldGroup
+          legend={isChineseLocale(locale) ? "账单主体" : "Billing Profile"}
+          columns={2}
+        >
+          <ToneField label={isChineseLocale(locale) ? "组织名称" : "Organization"} required>
             <ToneInput locale={locale} defaultValue="Tone Labs" />
           </ToneField>
-          <ToneField label={locale === "zh" ? "税号" : "Tax ID"}>
+          <ToneField label={isChineseLocale(locale) ? "税号" : "Tax ID"}>
             <ToneInput locale={locale} defaultValue="US-94-2026" />
           </ToneField>
         </ToneFieldGroup>
@@ -2886,7 +2892,7 @@ export function Example() {
       <React.Suspense
         fallback={
           <div className="flex h-44 w-full max-w-xl items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px] text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "加载富文本编辑器..." : "Loading rich text editor..."}
+            {isChineseLocale(locale) ? "加载富文本编辑器..." : "Loading rich text editor..."}
           </div>
         }
       >

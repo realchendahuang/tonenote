@@ -44,48 +44,17 @@ export function formatShadcnAddCommand(
   }
 }
 
-export function useFrameworkPreference(fallback: FrameworkTab = "react") {
-  const [fw, setFwState] = React.useState<FrameworkTab>(() => {
+function useSyncedStoragePreference<T extends string>(
+  storageKey: string,
+  eventName: string,
+  guard: (value: string | null) => value is T,
+  fallback: T
+) {
+  const [value, setValueState] = React.useState<T>(() => {
     if (typeof window === "undefined") return fallback;
     try {
-      const stored = window.localStorage.getItem(FW_STORAGE_KEY);
-      if (isFrameworkTab(stored)) return stored;
-    } catch {
-      // Ignore storage errors.
-    }
-    return fallback;
-  });
-
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onSync = (event: Event) => {
-      const next = (event as CustomEvent<FrameworkTab>).detail;
-      if (isFrameworkTab(next)) setFwState(next);
-    };
-    window.addEventListener(FW_CHANGE_EVENT, onSync);
-    return () => window.removeEventListener(FW_CHANGE_EVENT, onSync);
-  }, []);
-
-  const setFw = React.useCallback((next: FrameworkTab) => {
-    setFwState(next);
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem(FW_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage errors.
-    }
-    window.dispatchEvent(new CustomEvent<FrameworkTab>(FW_CHANGE_EVENT, { detail: next }));
-  }, []);
-
-  return [fw, setFw] as const;
-}
-
-export function usePackageManagerPreference(fallback: PackageManager = "pnpm") {
-  const [pm, setPmState] = React.useState<PackageManager>(() => {
-    if (typeof window === "undefined") return fallback;
-    try {
-      const stored = window.localStorage.getItem(PM_STORAGE_KEY);
-      if (isPackageManager(stored)) return stored;
+      const stored = window.localStorage.getItem(storageKey);
+      if (guard(stored)) return stored;
     } catch {
       // Ignore storage access errors.
     }
@@ -95,25 +64,36 @@ export function usePackageManagerPreference(fallback: PackageManager = "pnpm") {
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     const onSync = (event: Event) => {
-      const next = (event as CustomEvent<PackageManager>).detail;
-      if (isPackageManager(next)) setPmState(next);
+      const next = (event as CustomEvent<T>).detail;
+      if (guard(next)) setValueState(next);
     };
-    window.addEventListener(PM_CHANGE_EVENT, onSync);
-    return () => window.removeEventListener(PM_CHANGE_EVENT, onSync);
-  }, []);
+    window.addEventListener(eventName, onSync);
+    return () => window.removeEventListener(eventName, onSync);
+  }, [eventName, guard]);
 
-  const setPm = React.useCallback((next: PackageManager) => {
-    setPmState(next);
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem(PM_STORAGE_KEY, next);
-    } catch {
-      // Ignore storage write errors.
-    }
-    window.dispatchEvent(new CustomEvent<PackageManager>(PM_CHANGE_EVENT, { detail: next }));
-  }, []);
+  const setValue = React.useCallback(
+    (next: T) => {
+      setValueState(next);
+      if (typeof window === "undefined") return;
+      try {
+        window.localStorage.setItem(storageKey, next);
+      } catch {
+        // Ignore storage write errors.
+      }
+      window.dispatchEvent(new CustomEvent<T>(eventName, { detail: next }));
+    },
+    [eventName, storageKey]
+  );
 
-  return [pm, setPm] as const;
+  return [value, setValue] as const;
+}
+
+export function useFrameworkPreference(fallback: FrameworkTab = "react") {
+  return useSyncedStoragePreference(FW_STORAGE_KEY, FW_CHANGE_EVENT, isFrameworkTab, fallback);
+}
+
+export function usePackageManagerPreference(fallback: PackageManager = "pnpm") {
+  return useSyncedStoragePreference(PM_STORAGE_KEY, PM_CHANGE_EVENT, isPackageManager, fallback);
 }
 
 const TSX_RE = new RegExp(

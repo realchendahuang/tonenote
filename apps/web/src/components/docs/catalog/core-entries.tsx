@@ -4,6 +4,11 @@ import {
   ToneIcon,
   type ToneIconWeight,
 } from "@registry/systems/brands/tone/modules/icons";
+import { TONE_DURATIONS, TONE_EASE_OUT } from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  useToneMotionMode,
+  useToneMotionTransition,
+} from "@registry/systems/brands/tone/modules/portal";
 import { ToneAspectRatio } from "@registry/systems/brands/tone/modules/ui/aspect-ratio";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
@@ -72,13 +77,23 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function ButtonDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [playing, setPlaying] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const loadingTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (loadingTimerRef.current !== null) {
+        window.clearTimeout(loadingTimerRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-6 py-2">
@@ -103,8 +118,14 @@ function ButtonDemo({ locale }: { locale: Locale }) {
           variant="secondary"
           loading={loading}
           onClick={() => {
+            if (loadingTimerRef.current !== null) {
+              window.clearTimeout(loadingTimerRef.current);
+            }
             setLoading(true);
-            window.setTimeout(() => setLoading(false), 1100);
+            loadingTimerRef.current = window.setTimeout(() => {
+              loadingTimerRef.current = null;
+              setLoading(false);
+            }, 1100);
           }}
         >
           {loading ? (isZh ? "发布中" : "Shipping") : isZh ? "加载态" : "Loading"}
@@ -115,7 +136,7 @@ function ButtonDemo({ locale }: { locale: Locale }) {
 }
 
 function ButtonGroupDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [lastAction, setLastAction] = React.useState<string>("archive");
   return (
     <div className="flex flex-col items-center gap-4 py-4">
@@ -160,7 +181,7 @@ function ButtonGroupDemo({ locale }: { locale: Locale }) {
 }
 
 function BadgeDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [showIcon, setShowIcon] = React.useState(true);
   const iconProp = showIcon ? undefined : null;
   return (
@@ -194,7 +215,7 @@ function BadgeDemo({ locale }: { locale: Locale }) {
 }
 
 function CardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   return (
     <div className="flex w-full max-w-[480px] items-stretch justify-center gap-4 py-4">
       <ToneCard
@@ -275,13 +296,18 @@ function CardDemo({ locale }: { locale: Locale }) {
 }
 
 function ToggleDemo({ locale }: { locale: Locale }) {
+  const motionMode = useToneMotionMode();
+  const labelTx = useToneMotionTransition({
+    duration: TONE_DURATIONS.control,
+    ease: TONE_EASE_OUT,
+  });
   const [pinned, setPinned] = React.useState(true);
   const [bookmarked, setBookmarked] = React.useState(false);
   const [italic, setItalic] = React.useState(false);
-  const pinOn = locale === "zh" ? "已置顶" : "Pinned";
-  const pinOff = locale === "zh" ? "置顶" : "Pin";
-  const bookmarkOn = locale === "zh" ? "已收藏" : "Saved";
-  const bookmarkOff = locale === "zh" ? "收藏" : "Save";
+  const pinOn = isChineseLocale(locale) ? "已置顶" : "Pinned";
+  const pinOff = isChineseLocale(locale) ? "置顶" : "Pin";
+  const bookmarkOn = isChineseLocale(locale) ? "已收藏" : "Saved";
+  const bookmarkOff = isChineseLocale(locale) ? "收藏" : "Save";
   const pinLabel = pinned ? pinOn : pinOff;
   const bookmarkLabel = bookmarked ? bookmarkOn : bookmarkOff;
 
@@ -307,10 +333,22 @@ function ToggleDemo({ locale }: { locale: Locale }) {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={pinLabel}
-              initial={{ opacity: 0, y: 6 }}
+              initial={
+                motionMode === "normal"
+                  ? { opacity: 0, y: 6 }
+                  : motionMode === "instant"
+                    ? false
+                    : { opacity: 0 }
+              }
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+              exit={
+                motionMode === "normal"
+                  ? { opacity: 0, y: -6 }
+                  : motionMode === "instant"
+                    ? undefined
+                    : { opacity: 0 }
+              }
+              transition={labelTx}
               className="col-start-1 row-start-1 inline-block whitespace-nowrap"
             >
               {pinLabel}
@@ -351,7 +389,7 @@ function ToggleGroupDemo({ locale }: { locale: Locale }) {
       <ToneToggleGroup
         value={align}
         onValueChange={(next) => next.length > 0 && setAlign(next)}
-        ariaLabel={locale === "zh" ? "对齐方式" : "Alignment"}
+        ariaLabel={isChineseLocale(locale) ? "对齐方式" : "Alignment"}
         items={[
           { value: "left", icon: <AlignLeft className="h-3.5 w-3.5" />, ariaLabel: "Left" },
           { value: "center", icon: <AlignCenter className="h-3.5 w-3.5" />, ariaLabel: "Center" },
@@ -362,7 +400,7 @@ function ToggleGroupDemo({ locale }: { locale: Locale }) {
         multiple
         value={marks}
         onValueChange={setMarks}
-        ariaLabel={locale === "zh" ? "文本格式" : "Formatting"}
+        ariaLabel={isChineseLocale(locale) ? "文本格式" : "Formatting"}
         items={[
           { value: "bold", icon: <Bold className="h-3.5 w-3.5" />, ariaLabel: "Bold" },
           { value: "italic", icon: <Italic className="h-3.5 w-3.5" />, ariaLabel: "Italic" },
@@ -385,16 +423,16 @@ function ToolbarDemo({ locale }: { locale: Locale }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <ToneToolbar ariaLabel={locale === "zh" ? "编辑工具栏" : "Formatting toolbar"}>
+      <ToneToolbar ariaLabel={isChineseLocale(locale) ? "编辑工具栏" : "Formatting toolbar"}>
         <ToneToolbarGroup>
           <ToneToolbarButton
-            aria-label={locale === "zh" ? "撤销" : "Undo"}
+            aria-label={isChineseLocale(locale) ? "撤销" : "Undo"}
             onClick={() => setHistoryStep((s) => Math.max(0, s - 1))}
           >
             <Undo2 className="h-3.5 w-3.5" />
           </ToneToolbarButton>
           <ToneToolbarButton
-            aria-label={locale === "zh" ? "重做" : "Redo"}
+            aria-label={isChineseLocale(locale) ? "重做" : "Redo"}
             onClick={() => setHistoryStep((s) => s + 1)}
           >
             <Redo2 className="h-3.5 w-3.5" />
@@ -497,12 +535,27 @@ function AspectRatioDemo() {
 
 function StatefulButtonDemo({ locale }: { locale: Locale }) {
   const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
+  const timerRef = React.useRef<number | null>(null);
+
+  const clearTimer = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearTimer, [clearTimer]);
+
   const trigger = () => {
     if (status === "loading") return;
+    clearTimer();
     setStatus("loading");
-    window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
       setStatus("success");
-      window.setTimeout(() => setStatus("idle"), 1500);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        setStatus("idle");
+      }, 1500);
     }, 850);
   };
   return (
@@ -511,13 +564,13 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
         locale={locale}
         status={status}
         onClick={trigger}
-        idleLabel={locale === "zh" ? "发布版本" : "Publish release"}
-        loadingLabel={locale === "zh" ? "发布中..." : "Publishing..."}
-        successLabel={locale === "zh" ? "已发布" : "Published"}
-        errorLabel={locale === "zh" ? "失败" : "Failed"}
+        idleLabel={isChineseLocale(locale) ? "发布版本" : "Publish release"}
+        loadingLabel={isChineseLocale(locale) ? "发布中..." : "Publishing..."}
+        successLabel={isChineseLocale(locale) ? "已发布" : "Published"}
+        errorLabel={isChineseLocale(locale) ? "失败" : "Failed"}
       />
       <ToneButton variant="secondary" size="sm" onClick={() => setStatus("error")}>
-        {locale === "zh" ? "模拟失败" : "Simulate error"}
+        {isChineseLocale(locale) ? "模拟失败" : "Simulate error"}
       </ToneButton>
     </div>
   );
@@ -527,7 +580,7 @@ function StatefulButtonDemo({ locale }: { locale: Locale }) {
  * Restored full 24 Spring Animated Icons + 3 Optical Icon Weights wall from orig showcase.tsx.
  */
 function AnimatedIconDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [iconWeight, setIconWeight] = React.useState<ToneIconWeight>("duotone");
   const [activeAnimIcons, setActiveAnimIcons] = React.useState<Partial<Record<string, boolean>>>({
     bookmark: true,
@@ -604,14 +657,27 @@ function AnimatedIconDemo({ locale }: { locale: Locale }) {
 }
 
 function SplitButtonDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [variant, setVariant] = React.useState<ToneSplitButtonVariant>("primary");
   const [notifyChannel, setNotifyChannel] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const runPrimary = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
     setLoading(true);
-    window.setTimeout(() => {
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
       setLoading(false);
     }, 850);
   };
@@ -681,7 +747,7 @@ function SplitButtonDemo({ locale }: { locale: Locale }) {
 }
 
 function InlineEditDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const defaultTitle = isZh ? "Q3 基础设施路线图" : "Q3 Infrastructure Roadmap";
   const defaultSummary = isZh
     ? "多地数据库灾备与边缘缓存升级计划。"
@@ -727,7 +793,7 @@ function InlineEditDemo({ locale }: { locale: Locale }) {
 }
 
 function RatingDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [score, setScore] = React.useState(4.5);
   const [shape, setShape] = React.useState<ToneRatingShape>("star");
   const [tone, setTone] = React.useState<ToneRatingTone>("default");
@@ -792,7 +858,7 @@ function RatingDemo({ locale }: { locale: Locale }) {
 }
 
 function CarouselDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [index, setIndex] = React.useState(0);
   const [slidesPerView, setSlidesPerView] = React.useState<1 | 2>(1);
   const [placement, setPlacement] = React.useState<"below" | "overlay">("below");
@@ -936,16 +1002,16 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="flex max-w-[240px] flex-wrap items-center justify-center gap-1.5">
         <ToneButton variant="primary" size="sm">
-          {locale === "zh" ? "主按钮" : "Primary"}
+          {isChineseLocale(locale) ? "主按钮" : "Primary"}
         </ToneButton>
         <ToneButton variant="secondary" size="sm">
-          {locale === "zh" ? "次级" : "Secondary"}
+          {isChineseLocale(locale) ? "次级" : "Secondary"}
         </ToneButton>
         <ToneButton variant="ghost" size="sm">
-          {locale === "zh" ? "幽灵" : "Ghost"}
+          {isChineseLocale(locale) ? "幽灵" : "Ghost"}
         </ToneButton>
         <ToneButton variant="destructive" size="sm">
-          {locale === "zh" ? "危险" : "Destructive"}
+          {isChineseLocale(locale) ? "危险" : "Destructive"}
         </ToneButton>
       </div>
     ),
@@ -990,10 +1056,10 @@ export function Example() {
     renderThumbnail: (locale) => (
       <ToneButtonGroup attached>
         <ToneButton variant="ghost" aria-pressed size="sm">
-          {locale === "zh" ? "归档" : "Archive"}
+          {isChineseLocale(locale) ? "归档" : "Archive"}
         </ToneButton>
         <ToneButton variant="ghost" size="sm">
-          {locale === "zh" ? "举报" : "Report"}
+          {isChineseLocale(locale) ? "举报" : "Report"}
         </ToneButton>
       </ToneButtonGroup>
     ),
@@ -1049,8 +1115,8 @@ export function Example() {
     renderDemo: (locale) => <BadgeDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <ToneBadge tone="success">{locale === "zh" ? "正常" : "Active"}</ToneBadge>
-        <ToneBadge tone="warning">{locale === "zh" ? "待处理" : "Pending"}</ToneBadge>
+        <ToneBadge tone="success">{isChineseLocale(locale) ? "正常" : "Active"}</ToneBadge>
+        <ToneBadge tone="warning">{isChineseLocale(locale) ? "待处理" : "Pending"}</ToneBadge>
         <ToneBadge tone="neutral">v1.0</ToneBadge>
       </div>
     ),
@@ -1109,9 +1175,9 @@ export function Example() {
       <div className="w-44 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
         <div className="flex items-center justify-between">
           <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {locale === "zh" ? "存储配额" : "Quota"}
+            {isChineseLocale(locale) ? "存储配额" : "Quota"}
           </span>
-          <ToneBadge tone="success">{locale === "zh" ? "正常" : "OK"}</ToneBadge>
+          <ToneBadge tone="success">{isChineseLocale(locale) ? "正常" : "OK"}</ToneBadge>
         </div>
         <div className="mt-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
           14.2 / 50 GB
@@ -1162,30 +1228,30 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
-          {locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+          {isChineseLocale(locale) ? ALDER_BRAND.zh : ALDER_BRAND.en}
         </div>
         <ToneSeparator className="my-3.5" />
         <div className="flex h-5 items-center gap-3 text-sm font-medium text-[var(--tone-ink-secondary)]">
-          <span>{locale === "zh" ? "场站" : "Sites"}</span>
+          <span>{isChineseLocale(locale) ? "场站" : "Sites"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "遥测" : "Telemetry"}</span>
+          <span>{isChineseLocale(locale) ? "遥测" : "Telemetry"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "季报" : "Reports"}</span>
+          <span>{isChineseLocale(locale) ? "季报" : "Reports"}</span>
         </div>
       </div>
     ),
     renderThumbnail: (locale) => (
       <div className="w-44 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
         <div className="font-semibold text-[var(--tone-ink)]">
-          {locale === "zh" ? ALDER_BRAND.zh : ALDER_BRAND.en}
+          {isChineseLocale(locale) ? ALDER_BRAND.zh : ALDER_BRAND.en}
         </div>
         <ToneSeparator className="my-2" />
         <div className="flex h-4 items-center gap-2 text-[var(--tone-ink-muted)]">
-          <span>{locale === "zh" ? "场站" : "Sites"}</span>
+          <span>{isChineseLocale(locale) ? "场站" : "Sites"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "遥测" : "Feed"}</span>
+          <span>{isChineseLocale(locale) ? "遥测" : "Feed"}</span>
           <ToneSeparator orientation="vertical" />
-          <span>{locale === "zh" ? "告警" : "Ops"}</span>
+          <span>{isChineseLocale(locale) ? "告警" : "Ops"}</span>
         </div>
       </div>
     ),
@@ -1228,17 +1294,17 @@ export function Example() {
       <div className="w-full max-w-xs divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4">
         {[
           {
-            label: locale === "zh" ? "全局指令面板" : "Command palette",
+            label: isChineseLocale(locale) ? "全局指令面板" : "Command palette",
             keys: ["⌘", "K"],
             inverted: false,
           },
           {
-            label: locale === "zh" ? "快速切换文件" : "Quick switch",
+            label: isChineseLocale(locale) ? "快速切换文件" : "Quick switch",
             keys: ["⇧", "⌘", "P"],
             inverted: false,
           },
           {
-            label: locale === "zh" ? "执行选中命令" : "Run command",
+            label: isChineseLocale(locale) ? "执行选中命令" : "Run command",
             keys: ["Enter"],
             inverted: true,
           },
@@ -1260,7 +1326,7 @@ export function Example() {
       <div className="w-44 space-y-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]">
         <div className="flex items-center justify-between">
           <span className="text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "搜索" : "Search"}
+            {isChineseLocale(locale) ? "搜索" : "Search"}
           </span>
           <span className="inline-flex gap-0.5">
             <ToneKbd>⌘</ToneKbd>
@@ -1269,7 +1335,7 @@ export function Example() {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "提交" : "Submit"}
+            {isChineseLocale(locale) ? "提交" : "Submit"}
           </span>
           <ToneKbd inverted>↵</ToneKbd>
         </div>
@@ -1314,28 +1380,28 @@ export function Example() {
       <div className="w-full max-w-sm space-y-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
         <div className="space-y-1.5">
           <ToneLabel htmlFor="demo-label-email" required>
-            {locale === "zh" ? "工作邮箱" : "Work email"}
+            {isChineseLocale(locale) ? "工作邮箱" : "Work email"}
           </ToneLabel>
           <ToneInput locale={locale} id="demo-label-email" defaultValue={ALDER_MEMBERS[0].email} />
         </div>
         <div className="space-y-1.5">
           <ToneLabel
             htmlFor="demo-label-note"
-            optionalLabel={locale === "zh" ? "可选" : "Optional"}
+            optionalLabel={isChineseLocale(locale) ? "可选" : "Optional"}
           >
-            {locale === "zh" ? "备注说明" : "Release note"}
+            {isChineseLocale(locale) ? "备注说明" : "Release note"}
           </ToneLabel>
           <ToneInput
             locale={locale}
             id="demo-label-note"
-            placeholder={locale === "zh" ? "仅团队成员可见" : "Visible to team members"}
+            placeholder={isChineseLocale(locale) ? "仅团队成员可见" : "Visible to team members"}
           />
         </div>
       </div>
     ),
     renderThumbnail: (locale) => (
       <div className="w-40 space-y-1.5 text-left">
-        <ToneLabel required>{locale === "zh" ? "工作邮箱" : "Work email"}</ToneLabel>
+        <ToneLabel required>{isChineseLocale(locale) ? "工作邮箱" : "Work email"}</ToneLabel>
         <ToneInput locale={locale} defaultValue={ALDER_MEMBERS[0].email} readOnly />
       </div>
     ),
@@ -1456,7 +1522,7 @@ export function Example() {
         <ToneStatefulButton
           locale={locale}
           status="idle"
-          idleLabel={locale === "zh" ? "发布" : "Publish"}
+          idleLabel={isChineseLocale(locale) ? "发布" : "Publish"}
         />
       </div>
     ),
@@ -1500,7 +1566,7 @@ export function Example() {
       <div className="flex items-center gap-2">
         <ToneToggle defaultPressed variant="outline" size="sm">
           <Pin className="h-3 w-3" />
-          <span>{locale === "zh" ? "已置顶" : "Pinned"}</span>
+          <span>{isChineseLocale(locale) ? "已置顶" : "Pinned"}</span>
         </ToneToggle>
         <ToneToggle variant="default" size="sm" ariaLabel="Italic">
           <Italic className="h-3 w-3" />
@@ -1714,37 +1780,39 @@ export function Example() {
       const releases = [
         {
           ver: "v1.0.4",
-          note: locale === "zh" ? "优化玻璃边缘细节" : "Refined glass surface edges",
+          note: isChineseLocale(locale) ? "优化玻璃边缘细节" : "Refined glass surface edges",
           tag: "latest",
         },
         {
           ver: "v1.0.3",
-          note: locale === "zh" ? "新增表单字段组件" : "Added form field helper",
+          note: isChineseLocale(locale) ? "新增表单字段组件" : "Added form field helper",
           tag: "2d",
         },
         {
           ver: "v1.0.2",
-          note: locale === "zh" ? "修复移动端底部弹窗滚动" : "Fixed mobile sheet scroll",
+          note: isChineseLocale(locale) ? "修复移动端底部弹窗滚动" : "Fixed mobile sheet scroll",
           tag: "4d",
         },
         {
           ver: "v1.0.1",
-          note: locale === "zh" ? "统一卡片与按钮圆角" : "Unified card & button radii",
+          note: isChineseLocale(locale) ? "统一卡片与按钮圆角" : "Unified card & button radii",
           tag: "6d",
         },
         {
           ver: "v1.0.0",
-          note: locale === "zh" ? "全新升级组件交互与键盘导航" : "Upgraded keyboard navigation",
+          note: isChineseLocale(locale)
+            ? "全新升级组件交互与键盘导航"
+            : "Upgraded keyboard navigation",
           tag: "1w",
         },
         {
           ver: "v11.9.4",
-          note: locale === "zh" ? "新增可选交互提示音" : "Optional interaction sounds",
+          note: isChineseLocale(locale) ? "新增可选交互提示音" : "Optional interaction sounds",
           tag: "2w",
         },
         {
           ver: "v11.9.2",
-          note: locale === "zh" ? "支持长列表流畅滚动" : "Smooth large table scrolling",
+          note: isChineseLocale(locale) ? "支持长列表流畅滚动" : "Smooth large table scrolling",
           tag: "3w",
         },
       ];
@@ -1752,7 +1820,7 @@ export function Example() {
         <div className="w-full max-w-sm overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
           <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-sm">
             <span className="font-medium text-[var(--tone-ink)]">
-              {locale === "zh" ? "版本记录" : "Changelog"}
+              {isChineseLocale(locale) ? "版本记录" : "Changelog"}
             </span>
             <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">7 releases</span>
           </div>
@@ -1788,16 +1856,16 @@ export function Example() {
         <div className="flex justify-between py-0.5 text-[var(--tone-ink)]">
           <span>v1.0.4</span>
           <span className="text-[var(--tone-accent-ink)]">
-            {locale === "zh" ? "最新" : "latest"}
+            {isChineseLocale(locale) ? "最新" : "latest"}
           </span>
         </div>
         <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
           <span>v1.0.3</span>
-          <span>{locale === "zh" ? "2天前" : "2d"}</span>
+          <span>{isChineseLocale(locale) ? "2天前" : "2d"}</span>
         </div>
         <div className="flex justify-between py-0.5 text-[var(--tone-ink-muted)]">
           <span>v1.0.2</span>
-          <span>{locale === "zh" ? "4天前" : "4d"}</span>
+          <span>{isChineseLocale(locale) ? "4天前" : "4d"}</span>
         </div>
         <span className="absolute top-2 right-1 h-8 w-1 rounded-full bg-[var(--tone-border-strong)]" />
       </div>
@@ -1919,7 +1987,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="inline-flex h-9 items-stretch overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
         <span className="inline-flex items-center px-3 text-[14px] font-medium">
-          {locale === "zh" ? "立即发布" : "Publish"}
+          {isChineseLocale(locale) ? "立即发布" : "Publish"}
         </span>
         <span className="w-px bg-current opacity-25" />
         <span className="inline-flex w-8 items-center justify-center">
@@ -1993,7 +2061,7 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="flex w-44 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-left">
         <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-          {locale === "zh" ? "Q3 路线图" : "Q3 Roadmap"}
+          {isChineseLocale(locale) ? "Q3 路线图" : "Q3 Roadmap"}
         </span>
         <Pencil className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
       </div>

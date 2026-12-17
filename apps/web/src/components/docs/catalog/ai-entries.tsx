@@ -31,6 +31,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneToolTrace } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import { ALDER_AI_MODELS, alderMemberName } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
@@ -51,6 +52,16 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
     { id: "1", label: "qinghai-b3-telemetry.csv", kind: "file" as const },
     { id: "2", label: "tariff-rules.ts", kind: "file" as const },
   ]);
+  const streamTimerRef = React.useRef<number | null>(null);
+
+  const clearStreamTimer = React.useCallback(() => {
+    if (streamTimerRef.current !== null) {
+      window.clearTimeout(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => clearStreamTimer, [clearStreamTimer]);
 
   return (
     <div className="w-full max-w-lg">
@@ -61,21 +72,30 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
         streaming={streaming}
         onSubmit={() => {
           if (!val.trim()) return;
+          clearStreamTimer();
           setStreaming(true);
           setVal("");
-          window.setTimeout(() => setStreaming(false), 1200);
+          streamTimerRef.current = window.setTimeout(() => {
+            streamTimerRef.current = null;
+            setStreaming(false);
+          }, 1200);
         }}
-        onStop={() => setStreaming(false)}
+        onStop={() => {
+          clearStreamTimer();
+          setStreaming(false);
+        }}
         mentions={mentions}
         onRemoveMention={(id) => setMentions((m) => m.filter((item) => item.id !== id))}
-        placeholder={locale === "zh" ? "输入指令，Enter 发送..." : "Ask anything, Enter to send..."}
+        placeholder={
+          isChineseLocale(locale) ? "输入指令，Enter 发送..." : "Ask anything, Enter to send..."
+        }
       />
     </div>
   );
 }
 
 function ChatMessageDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [streaming, setStreaming] = React.useState(false);
 
   return (
@@ -125,7 +145,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
 }
 
 function ReasoningPanelDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [status, setStatus] = React.useState<"thinking" | "done">("done");
   return (
     <div className="w-full max-w-md space-y-3">
@@ -171,7 +191,9 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md space-y-2.5">
       <ToneApprovalCard
         title={
-          locale === "zh" ? "执行格尔木 B3 储能均衡演练" : "Run Golmud B3 storage rebalance dry-run"
+          isChineseLocale(locale)
+            ? "执行格尔木 B3 储能均衡演练"
+            : "Run Golmud B3 storage rebalance dry-run"
         }
         scope={["alder-cli rebalance --site qinghai-b3 --dry-run"]}
         status={status}
@@ -182,7 +204,7 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
       {status !== "pending" ? (
         <div className="flex justify-center">
           <ToneButton size="sm" variant="secondary" onClick={() => setStatus("pending")}>
-            {locale === "zh" ? "重置为待审批" : "Reset status"}
+            {isChineseLocale(locale) ? "重置为待审批" : "Reset status"}
           </ToneButton>
         </div>
       ) : null}
@@ -243,7 +265,7 @@ function createInitialPlanSteps(isZh: boolean): ToneAgentPlanStep[] {
 }
 
 function AgentPlanCardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [steps, setSteps] = React.useState<ToneAgentPlanStep[]>(() => createInitialPlanSteps(isZh));
 
   React.useEffect(() => {
@@ -253,7 +275,7 @@ function AgentPlanCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md">
       <ToneAgentPlanCard
-        title={locale === "zh" ? "执行计划" : "Execution Plan"}
+        title={isChineseLocale(locale) ? "执行计划" : "Execution Plan"}
         steps={steps}
         editable
         locale={locale}
@@ -274,7 +296,7 @@ function AgentPlanCardDemo({ locale }: { locale: Locale }) {
 }
 
 function ModelSwitcherDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [model, setModel] = React.useState("claude-sonnet-4.5");
   const [params, setParams] = React.useState<ToneModelParams>({
     temperature: 0.3,
@@ -397,7 +419,7 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
 ];
 
 function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [downloadNote, setDownloadNote] = React.useState<string | null>(null);
 
   const versions = React.useMemo<ToneArtifactVersion[]>(
@@ -498,7 +520,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
 }
 
 function ChatThreadDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [branchIdx, setBranchIdx] = React.useState(2);
   const [feedbackMap, setFeedbackMap] = React.useState<Record<string, ToneChatFeedback>>({});
   const [extraCount, setExtraCount] = React.useState(0);
@@ -604,7 +626,7 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
 }
 
 function ToolCallCardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [kind, setKind] = React.useState<ToneToolCallKind>("terminal");
 
   const tabs: ReadonlyArray<{ id: ToneToolCallKind; label: string }> = [
@@ -752,19 +774,32 @@ function createInitialContextItems(isZh: boolean): ToneContextItem[] {
 }
 
 function ContextTrayDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [items, setItems] = React.useState<ToneContextItem[]>(() =>
     createInitialContextItems(isZh)
   );
   const [compacting, setCompacting] = React.useState(false);
+  const compactTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (compactTimerRef.current !== null) {
+        window.clearTimeout(compactTimerRef.current);
+      }
+    };
+  }, []);
 
   React.useEffect(() => {
     setItems(createInitialContextItems(isZh));
   }, [isZh]);
 
   const handleCompact = () => {
+    if (compactTimerRef.current !== null) {
+      window.clearTimeout(compactTimerRef.current);
+    }
     setCompacting(true);
-    window.setTimeout(() => {
+    compactTimerRef.current = window.setTimeout(() => {
+      compactTimerRef.current = null;
       setItems((prev) =>
         prev.map((item) =>
           item.category === "history"
@@ -817,7 +852,7 @@ function AgentGraphDemo({ locale }: { locale: Locale }) {
     <React.Suspense
       fallback={
         <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-          {locale === "zh" ? "加载拓扑画布..." : "Loading agent graph..."}
+          {isChineseLocale(locale) ? "加载拓扑画布..." : "Loading agent graph..."}
         </div>
       }
     >
@@ -951,7 +986,7 @@ export function Example() {
       <React.Suspense
         fallback={
           <div className="flex h-36 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "加载 Markdown 渲染器..." : "Loading Markdown renderer..."}
+            {isChineseLocale(locale) ? "加载 Markdown 渲染器..." : "Loading Markdown renderer..."}
           </div>
         }
       >
@@ -1119,7 +1154,7 @@ export function Example() {
       <React.Suspense
         fallback={
           <div className="flex h-28 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "加载行内审阅..." : "Loading inline review..."}
+            {isChineseLocale(locale) ? "加载行内审阅..." : "Loading inline review..."}
           </div>
         }
       >

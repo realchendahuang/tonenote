@@ -17,6 +17,11 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import {
+  TONE_ELEVATION_SCHEMA,
+  TONE_SAND_CANVAS_SCHEMA,
+  TONE_STATUS_SCHEMA,
+} from "@tone-ui/tokens";
+import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
   TONE_ACCENT_PRESETS,
@@ -113,153 +118,91 @@ function useResolvedTokenColors(tokens: readonly string[], depKey: string): Reco
  * Accuracy Regardless of Host Page Mode)
  * ========================================================================== */
 
+const BASE_SAND_THEME = deriveToneOklchTheme({ accent: "obsidian", canvas: "sand" });
+
+function buildStatusScopeVars(polarity: "light" | "dark"): Record<string, string> {
+  const s = TONE_STATUS_SCHEMA[polarity];
+  return {
+    "--tone-success": s.success.base,
+    "--tone-success-solid": s.success.solid,
+    "--tone-success-ink": s.success.ink,
+    "--tone-success-soft": s.success.soft,
+    "--tone-success-border": s.success.border,
+    "--tone-ink-on-success": s.success.onSolid,
+    "--tone-warning": s.warning.base,
+    "--tone-warning-solid": s.warning.solid,
+    "--tone-warning-ink": s.warning.ink,
+    "--tone-warning-soft": s.warning.soft,
+    "--tone-warning-border": s.warning.border,
+    "--tone-ink-on-warning": s.warning.onSolid,
+    "--tone-danger": s.danger.base,
+    "--tone-danger-solid": s.danger.solid,
+    "--tone-danger-ink": s.danger.ink,
+    "--tone-danger-soft": s.danger.soft,
+    "--tone-danger-border": s.danger.border,
+    "--tone-ink-on-danger": s.danger.onSolid,
+    "--tone-info": s.info.base,
+    "--tone-info-solid": s.info.solid,
+    "--tone-info-ink": s.info.ink,
+    "--tone-info-soft": s.info.soft,
+    "--tone-info-border": s.info.border,
+    "--tone-ink-on-info": s.info.onSolid,
+    "--tone-ai": s.ai.base,
+    "--tone-ai-solid": s.ai.solid,
+    "--tone-ai-ink": s.ai.ink,
+    "--tone-ai-soft": s.ai.soft,
+    "--tone-ai-border": s.ai.border,
+    "--tone-ink-on-ai": s.ai.onSolid,
+  };
+}
+
+function buildElevationScopeVars(polarity: "light" | "dark"): Record<string, string> {
+  const e = TONE_ELEVATION_SCHEMA[polarity];
+  return {
+    "--tone-specular-top": e.specularTop,
+    "--tone-shadow-border": e.shadowBorder,
+    "--tone-shadow-xs": e.shadowXs,
+    "--tone-shadow-sm": e.shadowSm,
+    "--tone-shadow-card": e.shadowCard,
+    "--tone-input-trough": e.inputTrough,
+  };
+}
+
 const LIGHT_SCOPE_VARS: Record<string, string> = {
-  "--tone-bg": "#fafaf9",
-  "--tone-canvas-base": "#fafaf9",
-  "--tone-bg-stage": "#f3f3f0",
-  "--tone-bg-surface": "#ffffff",
-  "--tone-bg-card": "#ffffff",
-  "--tone-bg-sidebar": "#f7f7f5",
-  "--tone-bg-recessed": "#f3f3f0",
-  "--tone-bg-subtle": "#f7f7f5",
+  ...BASE_SAND_THEME.lightVars,
   "--tone-bg-muted": "rgba(26, 26, 23, 0.05)",
-  "--tone-bg-elevated": "#ffffff",
-  "--tone-bg-popover": "#ffffff",
-  "--tone-bg-input": "#ffffff",
   "--tone-bg-hover": "rgba(26, 26, 23, 0.045)",
   "--tone-bg-active": "rgba(26, 26, 23, 0.08)",
   "--tone-switch-track": "#c9c8c2",
   "--tone-rail": "rgba(26, 26, 23, 0.085)",
-  "--tone-ink": "#1a1a17",
-  "--tone-ink-secondary": "#383733",
-  "--tone-ink-muted": "#504f4a",
-  "--tone-ink-faint": "#63625d",
   "--tone-ink-disabled": "#a9a8a2",
-  "--tone-primary": "#1a1a17",
-  "--tone-primary-hover": "#2e2e2a",
   "--tone-primary-active": "#111110",
-  "--tone-ink-on-primary": "#fdfdfc",
   "--tone-secondary": "#f3f3f2",
   "--tone-secondary-hover": "#e9e9e6",
-  "--tone-ink-on-secondary": "#1a1a17",
-  "--tone-border": "#e8e8e3",
-  "--tone-border-subtle": "rgba(26, 26, 23, 0.06)",
-  "--tone-border-control": "#8a8881",
-  "--tone-border-control-soft": "color-mix(in srgb, #8a8881 48%, #d2d1cb)",
-  "--tone-border-strong": "#d2d1cb",
-  "--tone-border-hover": "#6f6d67",
+  "--tone-ink-on-secondary": TONE_SAND_CANVAS_SCHEMA.light.ink,
+  "--tone-border-subtle": "rgba(26, 26, 23, 0.055)",
+  "--tone-border-control-soft": `color-mix(in srgb, ${TONE_SAND_CANVAS_SCHEMA.light.borderControl} 48%, ${TONE_SAND_CANVAS_SCHEMA.light.borderStrong})`,
   "--tone-ring-neutral": "rgba(26, 26, 23, 0.14)",
-  "--tone-specular-top": "inset 0 1px 0 0 rgba(255, 255, 255, 0.9)",
-  "--tone-shadow-border": "0 0 0 1px rgba(26, 26, 23, 0.075)",
-  "--tone-shadow-xs": "0 0 0 1px rgba(26, 26, 23, 0.055), 0 1px 2px rgba(26, 26, 23, 0.045)",
-  "--tone-shadow-sm":
-    "0 0 0 1px rgba(26, 26, 23, 0.065), 0 2px 8px -2px rgba(26, 26, 23, 0.07), 0 1px 2px -1px rgba(26, 26, 23, 0.04)",
-  "--tone-shadow-card": "0 0 0 1px rgba(26, 26, 23, 0.065), 0 2px 8px -2px rgba(26, 26, 23, 0.07)",
-  "--tone-input-trough": "inset 0 1px 2px rgba(26, 26, 23, 0.045)",
-  "--tone-success": "#1a7e64",
-  "--tone-success-solid": "#1a7e64",
-  "--tone-success-ink": "#156f57",
-  "--tone-success-soft": "#e6f7ed",
-  "--tone-success-border": "#b1dec8",
-  "--tone-ink-on-success": "#ffffff",
-  "--tone-warning": "#ffc53d",
-  "--tone-warning-solid": "#ffc53d",
-  "--tone-warning-ink": "#945400",
-  "--tone-warning-soft": "#fff7c2",
-  "--tone-warning-border": "#f3d673",
-  "--tone-ink-on-warning": "#1a1a17",
-  "--tone-danger": "#ce2d32",
-  "--tone-danger-solid": "#ce2d32",
-  "--tone-danger-ink": "#bf2328",
-  "--tone-danger-soft": "#feebec",
-  "--tone-danger-border": "#f9c6c6",
-  "--tone-ink-on-danger": "#ffffff",
-  "--tone-info": "#006fca",
-  "--tone-info-solid": "#006fca",
-  "--tone-info-ink": "#0863b5",
-  "--tone-info-soft": "#e6f4fe",
-  "--tone-info-border": "#acd8fc",
-  "--tone-ink-on-info": "#ffffff",
-  "--tone-ai": "#5b5bd6",
-  "--tone-ai-solid": "#5b5bd6",
-  "--tone-ai-ink": "#5753c6",
-  "--tone-ai-soft": "#f0f1fe",
-  "--tone-ai-border": "#cbd1fb",
-  "--tone-ink-on-ai": "#ffffff",
+  ...buildElevationScopeVars("light"),
+  ...buildStatusScopeVars("light"),
 };
 
 const DARK_SCOPE_VARS: Record<string, string> = {
-  "--tone-bg": "#111110",
-  "--tone-canvas-base": "#111110",
-  "--tone-bg-stage": "#222220",
-  "--tone-bg-surface": "#151514",
-  "--tone-bg-card": "#151514",
-  "--tone-bg-sidebar": "#181817",
-  "--tone-bg-recessed": "#1c1c1a",
-  "--tone-bg-subtle": "#181817",
+  ...BASE_SAND_THEME.darkVars,
   "--tone-bg-muted": "rgba(240, 240, 236, 0.08)",
-  "--tone-bg-elevated": "#222220",
-  "--tone-bg-popover": "#191918",
-  "--tone-bg-input": "#161615",
   "--tone-bg-hover": "rgba(240, 240, 236, 0.065)",
   "--tone-bg-active": "rgba(240, 240, 236, 0.11)",
   "--tone-switch-track": "#3a3935",
   "--tone-rail": "rgba(240, 240, 236, 0.09)",
-  "--tone-ink": "#f0f0ec",
-  "--tone-ink-secondary": "#d2d0c9",
-  "--tone-ink-muted": "#b3b1a9",
-  "--tone-ink-faint": "#929088",
   "--tone-ink-disabled": "#5c5b55",
-  "--tone-primary": "#f0f0ec",
-  "--tone-primary-hover": "#deded8",
   "--tone-primary-active": "#ffffff",
-  "--tone-ink-on-primary": "#111110",
   "--tone-secondary": "#222220",
   "--tone-secondary-hover": "#2d2c29",
-  "--tone-ink-on-secondary": "#f0f0ec",
-  "--tone-border": "#2e2d2a",
-  "--tone-border-subtle": "rgba(240, 240, 236, 0.075)",
-  "--tone-border-control": "#6e6c65",
-  "--tone-border-strong": "#3e3d39",
-  "--tone-border-hover": "#52504b",
+  "--tone-ink-on-secondary": TONE_SAND_CANVAS_SCHEMA.dark.ink,
+  "--tone-border-subtle": "rgba(240, 240, 236, 0.06)",
   "--tone-ring-neutral": "rgba(240, 240, 236, 0.18)",
-  "--tone-specular-top": "inset 0 1px 0 0 rgba(255, 255, 255, 0.075)",
-  "--tone-shadow-border": "0 0 0 1px rgba(240, 240, 236, 0.09)",
-  "--tone-shadow-xs": "inset 0 1px 0 0 rgba(255, 255, 255, 0.055), 0 1px 2px rgba(0, 0, 0, 0.36)",
-  "--tone-shadow-sm": "inset 0 1px 0 0 rgba(255, 255, 255, 0.065), 0 2px 8px rgba(0, 0, 0, 0.44)",
-  "--tone-shadow-card":
-    "inset 0 1px 0 0 rgba(255, 255, 255, 0.075), 0 1px 3px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(240, 240, 236, 0.09)",
-  "--tone-input-trough": "inset 0 1px 2px rgba(0, 0, 0, 0.32)",
-  "--tone-success": "#29a383",
-  "--tone-success-solid": "#29a383",
-  "--tone-success-ink": "#1fd8a4",
-  "--tone-success-soft": "rgba(41, 163, 131, 0.15)",
-  "--tone-success-border": "rgba(41, 163, 131, 0.32)",
-  "--tone-ink-on-success": "#ffffff",
-  "--tone-warning": "#ffc53d",
-  "--tone-warning-solid": "#ffc53d",
-  "--tone-warning-ink": "#ffca16",
-  "--tone-warning-soft": "rgba(255, 197, 61, 0.15)",
-  "--tone-warning-border": "rgba(255, 197, 61, 0.32)",
-  "--tone-ink-on-warning": "#111110",
-  "--tone-danger": "#e5484d",
-  "--tone-danger-solid": "#e5484d",
-  "--tone-danger-ink": "#ff9592",
-  "--tone-danger-soft": "rgba(229, 72, 77, 0.15)",
-  "--tone-danger-border": "rgba(229, 72, 77, 0.32)",
-  "--tone-ink-on-danger": "#ffffff",
-  "--tone-info": "#0090ff",
-  "--tone-info-solid": "#0090ff",
-  "--tone-info-ink": "#70b8ff",
-  "--tone-info-soft": "rgba(0, 144, 255, 0.15)",
-  "--tone-info-border": "rgba(0, 144, 255, 0.32)",
-  "--tone-ink-on-info": "#ffffff",
-  "--tone-ai": "#5b5bd6",
-  "--tone-ai-solid": "#5b5bd6",
-  "--tone-ai-ink": "#b1a9ff",
-  "--tone-ai-soft": "rgba(91, 91, 214, 0.15)",
-  "--tone-ai-border": "rgba(91, 91, 214, 0.32)",
-  "--tone-ink-on-ai": "#ffffff",
+  ...buildElevationScopeVars("dark"),
+  ...buildStatusScopeVars("dark"),
 };
 
 /* ==========================================================================
@@ -282,7 +225,15 @@ function TokensTopic({ locale }: { locale: Locale }) {
   const [autoSync, setAutoSync] = React.useState(true);
   const [cjkGuard, setCjkGuard] = React.useState(true);
   const [cssCopied, setCssCopied] = React.useState(false);
+  const cssCopyTimerRef = React.useRef<number | null>(null);
   const [stageNotice, setStageNotice] = React.useState<string | null>(null);
+
+  React.useEffect(
+    () => () => {
+      if (cssCopyTimerRef.current !== null) window.clearTimeout(cssCopyTimerRef.current);
+    },
+    []
+  );
 
   const derived = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
@@ -358,7 +309,11 @@ function TokensTopic({ locale }: { locale: Locale }) {
     try {
       await navigator.clipboard.writeText(derived.css);
       setCssCopied(true);
-      window.setTimeout(() => setCssCopied(false), 1600);
+      if (cssCopyTimerRef.current !== null) window.clearTimeout(cssCopyTimerRef.current);
+      cssCopyTimerRef.current = window.setTimeout(() => {
+        cssCopyTimerRef.current = null;
+        setCssCopied(false);
+      }, 1600);
     } catch {
       // Ignore clipboard failures.
     }
@@ -975,7 +930,11 @@ function ColorTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-bg-surface",
-      value: resolvedColors["--tone-bg-surface"] || (isDark ? "#151514" : "#FFFFFF"),
+      value:
+        resolvedColors["--tone-bg-surface"] ||
+        (isDark
+          ? TONE_SAND_CANVAS_SCHEMA.dark.surface.toUpperCase()
+          : TONE_SAND_CANVAS_SCHEMA.light.surface.toUpperCase()),
       note: isZh ? "实色卡片底色" : "Opaque layout card surface",
       swatch: "var(--tone-bg-surface)",
     },
@@ -1554,7 +1513,9 @@ function DualPolarityPane({
             {
               roleZh: "卡片",
               roleEn: "Surface",
-              hex: isDark ? "#151514" : "#FFFFFF",
+              hex: isDark
+                ? TONE_SAND_CANVAS_SCHEMA.dark.surface.toUpperCase()
+                : TONE_SAND_CANVAS_SCHEMA.light.surface.toUpperCase(),
               tone: "info" as const,
               tag: "L1",
             },
@@ -1636,19 +1597,19 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
     },
     {
       token: "--tone-bg-surface (dark)",
-      value: "#151514",
+      value: TONE_SAND_CANVAS_SCHEMA.dark.surface,
       note: isZh ? "卡片底色，比画布稍亮一层" : "Elevated card surface layer",
-      swatch: "#151514",
+      swatch: TONE_SAND_CANVAS_SCHEMA.dark.surface,
     },
     {
       token: "--tone-bg-elevated (dark)",
-      value: "#222220",
+      value: TONE_SAND_CANVAS_SCHEMA.dark.stage,
       note: isZh ? "浮层与抽屉：层级越高，底色越亮" : "Higher elevation becomes lighter",
-      swatch: "#222220",
+      swatch: TONE_SAND_CANVAS_SCHEMA.dark.stage,
     },
     {
       token: "--tone-specular-top",
-      value: "inset 0 1px rgba(255,.075)",
+      value: TONE_ELEVATION_SCHEMA.dark.specularTop,
       note: isZh ? "暗色模式 1px 顶部高光" : "1px top catchlight for dark depth",
     },
     {
@@ -1726,7 +1687,12 @@ function DarkModeTopic({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-2 gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-4">
             {[
               { labelZh: "画布底色", labelEn: "Canvas", pair: "#F7F7F5 ↔ #111110", mono: true },
-              { labelZh: "卡片底色", labelEn: "Surface", pair: "#FFFFFF ↔ #151514", mono: true },
+              {
+                labelZh: "卡片底色",
+                labelEn: "Surface",
+                pair: `${TONE_SAND_CANVAS_SCHEMA.light.surface.toUpperCase()} ↔ ${TONE_SAND_CANVAS_SCHEMA.dark.surface.toUpperCase()}`,
+                mono: true,
+              },
               { labelZh: "浮起层", labelEn: "Elevated", pair: "#FFFFFF ↔ #222220", mono: true },
               {
                 labelZh: "边缘高光",

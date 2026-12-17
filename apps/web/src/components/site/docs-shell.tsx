@@ -16,6 +16,7 @@ import { Stage, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { isChineseLocale } from "@/lib/i18n";
 import {
+  getLocalizedAiRoute,
   getLocalizedComponentDetailRoute,
   getLocalizedComponentsRoute,
   getLocalizedSystemRoute,
@@ -44,7 +45,7 @@ export function DocsSidebar({
   activeSlug?: string;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const { locale, openDeliveryFor } = useGallery();
+  const { locale } = useGallery();
   const isZh = isChineseLocale(locale);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const stripped = normalizePathname(pathname);
@@ -107,13 +108,9 @@ export function DocsSidebar({
           <Link to={getLocalizedSystemRoute(locale)} className={SIDEBAR_ROW(onSystem)}>
             <span className="truncate">{isZh ? "设计系统" : "Design System"}</span>
           </Link>
-          <button
-            type="button"
-            onClick={() => openDeliveryFor("tone")}
-            className={`${SIDEBAR_ROW(false)} cursor-pointer text-left`}
-          >
+          <Link to={getLocalizedAiRoute(locale)} className={SIDEBAR_ROW(false)}>
             <span className="truncate">{isZh ? "给 AI 用" : "For AI"}</span>
-          </button>
+          </Link>
         </div>
 
         {/* Group 2: Core Interactive Components */}

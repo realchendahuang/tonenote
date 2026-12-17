@@ -20,6 +20,7 @@ import { Check, ChevronDown, ChevronUp, Globe, Languages, Search, X } from "luci
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { column } from "@/components/site/frame";
+import { computeAnchoredRight } from "@/lib/floating-anchor";
 import { getSiteMessages } from "@/lib/i18n";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import { useGallery } from "@/state/gallery-store";
@@ -53,16 +54,6 @@ function groupByRegion(
     region,
     items: buckets.get(region)!,
   }));
-}
-
-function computeAnchoredRight(triggerEl: HTMLElement | null, panelWidth: number): number | null {
-  if (typeof window === "undefined" || window.innerWidth < 640 || !triggerEl) return null;
-  const rect = triggerEl.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return null;
-  const triggerCenter = rect.left + rect.width / 2;
-  const idealRight = Math.round(window.innerWidth - (triggerCenter + panelWidth / 2));
-  const maxRight = Math.max(16, window.innerWidth - panelWidth - 16);
-  return Math.max(16, Math.min(idealRight, maxRight));
 }
 
 function LanguageOptionList({

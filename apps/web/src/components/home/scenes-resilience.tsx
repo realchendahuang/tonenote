@@ -16,6 +16,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Check, XCircle } from "lucide-rea
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import type { HomeSceneProps } from "@/components/home/scene-kit";
+import { isChineseLocale } from "@/lib/i18n";
 
 /* ==========================================================================
  * Scene 22 — Accessibility System Preferences, Multilingual & RTL Mirroring
@@ -69,7 +70,7 @@ const SCRIPT_COPY: Record<ScriptId, ScriptCopy> = {
 };
 
 export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const globalReduced = motionMode !== "normal";
   const swapTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -562,7 +563,7 @@ const AUDIT_RULES_SPECIMEN: ReadonlyArray<AuditRuleSpecimen> = [
 ];
 
 export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const swapTx = useToneMotionTransition(TONE_SPRING_SNAPPY);

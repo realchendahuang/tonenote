@@ -80,6 +80,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
+import { isChineseLocale } from "@/lib/i18n";
 import {
   AppleGlassSlider,
   ArchitecturalOpticalBackdrop,
@@ -90,7 +91,7 @@ import {
 import type { ComponentDocEntry } from "./types";
 
 function GlassShowcaseDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [frost, setFrost] = React.useState(35);
   const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(null);
   const dragBoxRef = React.useRef<HTMLDivElement | null>(null);
@@ -256,7 +257,7 @@ function GlassShowcaseDemo({ locale }: { locale: Locale }) {
 }
 
 function GlassPillDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [selected, setSelected] = React.useState<"optics" | "search" | "live">("optics");
   return (
     <OpticalDemoStage
@@ -316,7 +317,7 @@ function GlassPillDemo({ locale }: { locale: Locale }) {
  * with pure 4-slice CSS feathered edges (.tone-edge-blur-top / .tone-edge-blur-bottom).
  */
 function ProgressiveBlurDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [edge, setEdge] = React.useState<"both" | "bottom" | "top">("both");
   const [intensity, setIntensity] = React.useState<"subtle" | "regular" | "strong">("regular");
 
@@ -395,7 +396,7 @@ function ProgressiveBlurDemo({ locale }: { locale: Locale }) {
 }
 
 function ScrollHeaderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
   const toggleScroll = () => {
@@ -479,11 +480,20 @@ function ScrollHeaderDemo({ locale }: { locale: Locale }) {
  * elevates onto pure CSS overlay glass (.tone-glass-floating).
  */
 function FluidTrayDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [step, setStep] = React.useState<"root" | "keys" | "confirm">("root");
   const [copied, setCopied] = React.useState(false);
   const [autoRotate, setAutoRotate] = React.useState(true);
   const [floatingOpen, setFloatingOpen] = React.useState(false);
+  const copyTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const trayTitle =
     step === "root"
@@ -530,8 +540,14 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
             variant="ghost"
             size="xs"
             onClick={() => {
+              if (copyTimerRef.current !== null) {
+                window.clearTimeout(copyTimerRef.current);
+              }
               setCopied(true);
-              window.setTimeout(() => setCopied(false), 1200);
+              copyTimerRef.current = window.setTimeout(() => {
+                copyTimerRef.current = null;
+                setCopied(false);
+              }, 1200);
             }}
           >
             {copied ? "✓" : isZh ? "复制" : "Copy"}
@@ -646,7 +662,7 @@ function FluidTrayDemo({ locale }: { locale: Locale }) {
 }
 
 function DynamicPillDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [status, setStatus] = React.useState<ToneDynamicPillStatus>("loading");
 
   return (
@@ -722,7 +738,7 @@ function DynamicPillDemo({ locale }: { locale: Locale }) {
 }
 
 function SelectionToolbarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [highlighted, setHighlighted] = React.useState<string>("");
   const [lastAction, setLastAction] = React.useState("");
 
@@ -784,7 +800,7 @@ function SelectionToolbarDemo({ locale }: { locale: Locale }) {
 }
 
 function TransitionPanelDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [idx, setIdx] = React.useState(0);
   const [dir, setDir] = React.useState<1 | -1>(1);
   const items = [
@@ -881,7 +897,7 @@ function TransitionPanelDemo({ locale }: { locale: Locale }) {
 }
 
 function PageTransitionDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [route, setRoute] = React.useState<"overview" | "detail" | "settings">("overview");
   const [kind, setKind] = React.useState<TonePageTransitionKind>("sibling");
 
@@ -940,7 +956,7 @@ function PageTransitionDemo({ locale }: { locale: Locale }) {
 }
 
 function AnimatedListDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [items, setItems] = React.useState([
     { id: "1", text: "glass.tsx", size: "14.2 KB" },
     { id: "2", text: "calendar.tsx", size: "8.6 KB" },
@@ -994,7 +1010,7 @@ function AnimatedListDemo({ locale }: { locale: Locale }) {
 }
 
 function SpatialStageDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [warm, setWarm] = React.useState(true);
   return (
     <div className="w-full max-w-sm space-y-3">
@@ -1025,7 +1041,7 @@ function SpatialStageDemo({ locale }: { locale: Locale }) {
 }
 
 function MobileHeaderDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [saved, setSaved] = React.useState(false);
   return (
     <div className="w-full max-w-[340px]">
@@ -1073,7 +1089,7 @@ function MobileHeaderDemo({ locale }: { locale: Locale }) {
 }
 
 function BottomTabBarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [active, setActive] = React.useState("home");
 
   return (
@@ -1147,7 +1163,7 @@ function BottomTabBarDemo({ locale }: { locale: Locale }) {
 }
 
 function FloatingDockDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [active, setActive] = React.useState("home");
   const [search, setSearch] = React.useState("");
 
@@ -1202,7 +1218,7 @@ function FloatingDockDemo({ locale }: { locale: Locale }) {
 }
 
 function ActionSheetDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [open, setOpen] = React.useState(false);
   const [lastAction, setLastAction] = React.useState("");
 
@@ -1272,7 +1288,7 @@ function ActionSheetDemo({ locale }: { locale: Locale }) {
 }
 
 function SwipeRowDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const initial = [
     {
       id: "1",
@@ -1336,17 +1352,38 @@ function SwipeRowDemo({ locale }: { locale: Locale }) {
 }
 
 function PullRefreshDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [items, setItems] = React.useState([
     { id: 1, title: "edge-router · HKG-01", meta: "18 ms", time: "14:20" },
     { id: 2, title: "optical-cdn · NRT-04", meta: "24 ms", time: "14:16" },
     { id: 3, title: "sync-worker · SIN-02", meta: "29 ms", time: "13:58" },
   ]);
   const [refreshing, setRefreshing] = React.useState(false);
+  const mountedRef = React.useRef(true);
+  const refreshTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (refreshTimerRef.current !== null) {
+        window.clearTimeout(refreshTimerRef.current);
+      }
+    };
+  }, []);
 
   const runRefresh = async () => {
+    if (refreshTimerRef.current !== null) {
+      window.clearTimeout(refreshTimerRef.current);
+    }
     setRefreshing(true);
-    await new Promise((r) => window.setTimeout(r, 550));
+    await new Promise<void>((resolve) => {
+      refreshTimerRef.current = window.setTimeout(() => {
+        refreshTimerRef.current = null;
+        resolve();
+      }, 550);
+    });
+    if (!mountedRef.current) return;
     setItems((prev) => [
       {
         id: prev.length + 1,
@@ -1393,7 +1430,7 @@ function PullRefreshDemo({ locale }: { locale: Locale }) {
 }
 
 function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [searched, setSearched] = React.useState(false);
 
   return (
@@ -1434,14 +1471,32 @@ function DesktopTitlebarDemo({ locale }: { locale: Locale }) {
 }
 
 function SlideToConfirmDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
+  const confirmTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (confirmTimerRef.current !== null) {
+        window.clearTimeout(confirmTimerRef.current);
+      }
+    };
+  }, []);
+
   return (
     <div className="flex w-full max-w-sm flex-col items-center">
       <ToneSlideToConfirm
         pendingLabel={isZh ? "发布中…" : "Deploying…"}
         successLabel={isZh ? "已发布到生产" : "Live in production"}
         onConfirm={async () => {
-          await new Promise((r) => window.setTimeout(r, 800));
+          if (confirmTimerRef.current !== null) {
+            window.clearTimeout(confirmTimerRef.current);
+          }
+          await new Promise<void>((resolve) => {
+            confirmTimerRef.current = window.setTimeout(() => {
+              confirmTimerRef.current = null;
+              resolve();
+            }, 800);
+          });
         }}
       >
         {isZh ? "向右滑动确认发布" : "Slide to confirm deploy"}
@@ -1451,7 +1506,7 @@ function SlideToConfirmDemo({ locale }: { locale: Locale }) {
 }
 
 function WheelPickerDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [values, setValues] = React.useState<string[]>(["today", "14:00"]);
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
@@ -1518,7 +1573,7 @@ function WheelPickerDemo({ locale }: { locale: Locale }) {
 }
 
 function MobileNavStackDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [depth, setDepth] = React.useState<number>(1);
 
   const stack = React.useMemo<ToneMobileNavEntry[]>(() => {
@@ -1622,7 +1677,7 @@ function MobileNavStackDemo({ locale }: { locale: Locale }) {
 }
 
 function MobileSearchBarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [query, setQuery] = React.useState("");
   const [recent, setRecent] = React.useState<string[]>(
     isZh ? ["手冲咖啡", "降噪耳机", "机票改签"] : ["Pour-over coffee", "ANC headphones", "Flights"]
@@ -1658,7 +1713,7 @@ function MobileSearchBarDemo({ locale }: { locale: Locale }) {
 }
 
 function IndexBarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [picked, setPicked] = React.useState<string>(isZh ? "上海" : "Shanghai");
 
   const sections = React.useMemo(
@@ -1720,14 +1775,35 @@ function IndexBarDemo({ locale }: { locale: Locale }) {
 }
 
 function InfiniteScrollDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const [count, setCount] = React.useState(6);
   const [hasError, setHasError] = React.useState(false);
+  const mountedRef = React.useRef(true);
+  const loadTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (loadTimerRef.current !== null) {
+        window.clearTimeout(loadTimerRef.current);
+      }
+    };
+  }, []);
 
   const loadMore = React.useCallback(async () => {
+    if (loadTimerRef.current !== null) {
+      window.clearTimeout(loadTimerRef.current);
+    }
     setHasError(false);
-    await new Promise((r) => window.setTimeout(r, 420));
+    await new Promise<void>((resolve) => {
+      loadTimerRef.current = window.setTimeout(() => {
+        loadTimerRef.current = null;
+        resolve();
+      }, 420);
+    });
+    if (!mountedRef.current) return;
     setCount((prev) => Math.min(18, prev + 4));
   }, []);
 
@@ -1783,7 +1859,7 @@ function InfiniteScrollDemo({ locale }: { locale: Locale }) {
 }
 
 function NumberKeyboardDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [amount, setAmount] = React.useState("128.50");
   const [mode, setMode] = React.useState<"sidebar" | "default">("sidebar");
 
@@ -1824,7 +1900,7 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
 }
 
 function ListCellDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [wlan, setWlan] = React.useState(true);
 
   return (
@@ -1861,7 +1937,7 @@ function ListCellDemo({ locale }: { locale: Locale }) {
 }
 
 function StickyActionBarDemo({ locale }: { locale: Locale }) {
-  const isZh = locale === "zh";
+  const isZh = isChineseLocale(locale);
   const [liked, setLiked] = React.useState(false);
   const [cartCount, setCartCount] = React.useState(2);
 
@@ -1976,7 +2052,7 @@ export function Example() {
           rounded="pill"
           className="relative z-10 px-3.5 py-1.5 text-[14px] font-semibold"
         >
-          {locale === "zh" ? "浮层玻璃" : "Overlay Glass"}
+          {isChineseLocale(locale) ? "浮层玻璃" : "Overlay Glass"}
         </ToneGlass>
       </div>
     ),
@@ -2028,9 +2104,9 @@ export function Example() {
         <div className="relative z-10">
           <ToneGlassPill
             icon={<Layers className="h-3 w-3" />}
-            badge={locale === "zh" ? "新" : "New"}
+            badge={isChineseLocale(locale) ? "新" : "New"}
           >
-            {locale === "zh" ? "玻璃胶囊" : "Glass Pill"}
+            {isChineseLocale(locale) ? "玻璃胶囊" : "Glass Pill"}
           </ToneGlassPill>
         </div>
       </div>
@@ -2158,7 +2234,7 @@ export function Example() {
           rounded="none"
           className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-0 border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[14px] font-semibold"
         >
-          <span>{locale === "zh" ? "桤木电网" : "Alder Grid"}</span>
+          <span>{isChineseLocale(locale) ? "桤木电网" : "Alder Grid"}</span>
           <Activity className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
         </ToneGlass>
       </div>
@@ -2224,9 +2300,9 @@ export function Example() {
           rounded="xl"
           className="relative z-10 w-36 px-3 py-2 text-[14px]"
         >
-          <div className="font-semibold">{locale === "zh" ? "安全设置" : "Security"}</div>
+          <div className="font-semibold">{isChineseLocale(locale) ? "安全设置" : "Security"}</div>
           <div className="mt-1 flex justify-between opacity-75">
-            <span>{locale === "zh" ? "访问密钥" : "API Keys"}</span>
+            <span>{isChineseLocale(locale) ? "访问密钥" : "API Keys"}</span>
             <span>→</span>
           </div>
         </ToneGlass>
@@ -2279,7 +2355,7 @@ export function Example() {
           className="relative z-10 inline-flex items-center gap-2 px-3 py-1.5 text-[14px] font-medium"
         >
           <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
-          <span>{locale === "zh" ? "已同步 · 37ms" : "Synced · 37ms"}</span>
+          <span>{isChineseLocale(locale) ? "已同步 · 37ms" : "Synced · 37ms"}</span>
         </ToneGlass>
       </div>
     ),
@@ -2331,15 +2407,15 @@ export function Example() {
           rounded="pill"
           className="inline-flex items-center gap-2 px-3 py-1 text-[14px] font-medium"
         >
-          <span>{locale === "zh" ? "复制" : "Copy"}</span>
+          <span>{isChineseLocale(locale) ? "复制" : "Copy"}</span>
           <span className="opacity-35">|</span>
           <span className="text-[var(--tone-accent-ink)]">AI</span>
         </ToneGlass>
         <div className="tone-card px-3 py-1 text-[14px] text-[var(--tone-ink-muted)]">
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-1 text-[var(--tone-accent-ink)]">
-            {locale === "zh" ? "选中" : "Selected"}
+            {isChineseLocale(locale) ? "选中" : "Selected"}
           </span>{" "}
-          {locale === "zh" ? "文字" : "text"}
+          {isChineseLocale(locale) ? "文字" : "text"}
         </div>
       </div>
     ),
@@ -2406,10 +2482,10 @@ export function Example() {
         </div>
         <div className="tone-card px-2.5 py-1.5 text-left text-[14px]">
           <div className="font-semibold text-[var(--tone-ink)]">
-            {locale === "zh" ? "步骤 02" : "Step 02"}
+            {isChineseLocale(locale) ? "步骤 02" : "Step 02"}
           </div>
           <div className="text-[var(--tone-ink-muted)]">
-            {locale === "zh" ? "84 / 84 已通过" : "84 / 84 passed"}
+            {isChineseLocale(locale) ? "84 / 84 已通过" : "84 / 84 passed"}
           </div>
         </div>
       </div>
@@ -2628,7 +2704,7 @@ export function Example() {
           →
         </div>
         <span className="flex-1 pr-2 text-center text-[14px] font-medium text-[var(--tone-ink-muted)]">
-          {locale === "zh" ? "向右滑动" : "Slide"}
+          {isChineseLocale(locale) ? "向右滑动" : "Slide"}
         </span>
       </div>
     ),
