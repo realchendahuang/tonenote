@@ -12,7 +12,7 @@ import {
   type SystemTopic,
 } from "@/components/system/system-topics";
 import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { getLocalizedComponentsRoute, getLocalizedSystemRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
@@ -118,6 +118,7 @@ function TopicStageFallback() {
 }
 
 function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
+  const t = useLocaleCopy("system-meta", locale);
   const [, setChunkTick] = React.useState(0);
   const [loadError, setLoadError] = React.useState(false);
   const ResolvedComponent = resolvedSystemChunks.get(topic.chunk);
@@ -134,7 +135,7 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
     let cancelled = false;
     void loadSystemChunk(topic.chunk)
       .then(() => {
-        if (!cancelled) setChunkTick((t) => t + 1);
+        if (!cancelled) setChunkTick((tick) => tick + 1);
       })
       .catch(() => {
         if (!cancelled) setLoadError(true);
@@ -149,11 +150,10 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
   }
 
   if (loadError) {
-    const isZh = isChineseLocale(locale);
     return (
       <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-16 text-center">
-        <p className="text-[14px] text-[var(--tone-ink-muted)]">
-          {isZh ? "当前专题模块加载失败，请重试。" : "Failed to load specification module."}
+        <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {t("当前专题模块加载失败，请重试。", "Failed to load specification module.")}
         </p>
         <ToneButton
           size="sm"
@@ -161,12 +161,12 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
           onClick={() => {
             setLoadError(false);
             void loadSystemChunk(topic.chunk)
-              .then(() => setChunkTick((t) => t + 1))
+              .then(() => setChunkTick((tick) => tick + 1))
               .catch(() => setLoadError(true));
           }}
           className="mt-4"
         >
-          {isZh ? "重新加载" : "Retry"}
+          {t("重新加载", "Retry")}
         </ToneButton>
       </div>
     );
@@ -176,26 +176,30 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
 }
 
 function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-meta", locale);
   return (
     <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20 text-center">
-      <p className="tone-tabular text-[14px] font-medium text-[var(--tone-ink-muted)]">404</p>
-      <h1 className="tone-display-heading mt-2 text-[28px] leading-[1.15] text-[var(--tone-ink)] sm:text-[34px]">
-        {isZh ? "页面不存在" : "Page not found"}
+      <p className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+        404
+      </p>
+      <h1 className="tone-display-heading mt-2 text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.15] text-[var(--tone-ink)] sm:text-[length:calc(34px*var(--tone-font-scale,1))]">
+        {t("页面不存在", "Page not found")}
       </h1>
-      <p className="mt-2 font-mono text-[14px] text-[var(--tone-ink-muted)]">/system/{slug}</p>
+      <p className="mt-2 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        /system/{slug}
+      </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <PlainLink
           to={getLocalizedSystemRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
         >
-          {isZh ? "返回系统总览" : "System Overview"}
+          {t("返回系统总览", "System Overview")}
         </PlainLink>
         <PlainLink
           to={getLocalizedComponentsRoute(locale)}
           className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
-          {isZh ? "浏览组件" : "Components"}
+          {t("浏览组件", "Components")}
         </PlainLink>
       </div>
     </div>
@@ -204,7 +208,7 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
 
 export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactElement {
   const { locale } = useGallery();
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-meta", locale);
   const { copiedId, copySectionLink } = useCopySectionLink();
 
   const resolvedTopicSlug = resolveSystemTopicSlug(topicSlug);
@@ -216,17 +220,19 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
 
   React.useEffect(() => {
     if (!topicSlug) {
-      document.title = isZh ? "设计系统 ｜ Tone UI" : "Design System — Tone UI";
+      document.title = t("设计系统 ｜ Tone UI", "Design System — Tone UI");
       return;
     }
     if (!topic) {
-      document.title = isZh ? "未找到页面 ｜ Tone UI" : "Not Found — Tone UI";
+      document.title = t("未找到页面 ｜ Tone UI", "Not Found — Tone UI");
       return;
     }
-    document.title = isZh
-      ? `${topic.titleZh} · 设计系统 ｜ Tone UI`
-      : `${topic.titleEn} · Design System — Tone UI`;
-  }, [isZh, topic, topicSlug]);
+    const localizedTitle = t(topic.titleZh, topic.titleEn);
+    document.title = t("{titleZh} · 设计系统 ｜ Tone UI", "{titleEn} · Design System — Tone UI", {
+      titleZh: localizedTitle,
+      titleEn: localizedTitle,
+    });
+  }, [t, topic, topicSlug]);
 
   React.useEffect(() => {
     if (typeof window !== "undefined" && !window.location.hash) {
@@ -264,21 +270,21 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
           <PlainLink
             to={getLocalizedSystemRoute(locale)}
             hash={`group-${topic.group}`}
-            className="tone-focus inline-flex items-center text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex items-center text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
           >
-            {group ? (isZh ? group.titleZh : group.titleEn) : topic.group}
+            {group ? t(group.titleZh, group.titleEn) : topic.group}
           </PlainLink>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="tone-display-heading text-[32px] text-[var(--tone-ink)] sm:text-[40px]">
-              {isZh ? topic.titleZh : topic.titleEn}
+            <h1 className="tone-display-heading text-[length:calc(32px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(40px*var(--tone-font-scale,1))]">
+              {t(topic.titleZh, topic.titleEn)}
             </h1>
             <button
               type="button"
               onClick={() => copySectionLink(undefined, { key: topic.slug })}
               data-topic-permalink={topic.slug}
-              aria-label={isZh ? "复制本页直达链接" : "Copy direct link to this spec"}
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              aria-label={t("复制本页直达链接", "Copy direct link to this spec")}
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
             >
               <span
                 aria-hidden="true"
@@ -298,13 +304,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
                 />
               </span>
               <span>
-                {copiedId === topic.slug
-                  ? isZh
-                    ? "已复制"
-                    : "Copied"
-                  : isZh
-                    ? "复制链接"
-                    : "Copy link"}
+                {copiedId === topic.slug ? t("已复制", "Copied") : t("复制链接", "Copy link")}
               </span>
             </button>
           </div>

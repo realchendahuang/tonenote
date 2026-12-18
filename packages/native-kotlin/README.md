@@ -10,12 +10,12 @@ Independent Kotlin JVM / Jetpack Compose & Compose Multiplatform implementation 
   - Incremental streaming parser (`ToneStreamParser`) supporting raw JSONL, multi-line JSON, and mixed Markdown + ` ```tone-ui ` fences with single-line error isolation and deterministic chunk convergence.
   - 18 whitelisted deterministic pure functions (`count`, `sum`, `avg`, `min`, `max`, `first`, `last`, `filter`, `sort`, `round`, `abs`, `floor`, `ceil`, `formatNumber`, `formatCurrency`, `formatDate`, `join`, `coalesce`) + custom pure function extension.
   - Declarative form validation engine (zero model-supplied RegExp), allowlist URL validator (`isSafeCatalogUrl`), `FORBIDDEN_PROP_KEYS`, `MAX_SPEC_DEPTH = 32`, `MAX_RENDER_NODES = 500`, cycle detection.
-  - Reactive `ToneRendererRuntime` (`StateFlow`), fail-closed `destructive` human approval gate, watch cascade protection, observability events, and all **58 standard Tone GenUI component** catalog definitions with immutable `ToneCatalog.extend(...)`.
+  - Reactive `ToneRendererRuntime` (`StateFlow`), fail-closed `destructive` human approval gate, watch cascade protection, observability events, and all **59 standard Tone GenUI component** catalog definitions with immutable `ToneCatalog.extend(...)`.
 
 - **`:tone-genui-compose`** (Jetpack Compose / Compose Multiplatform — 100% standard `androidx.compose.*` APIs):
   - `ToneThemeTokens.kt`: Radix Sand Light/Dark tokens aligned 1:1 with `packages/core/src/export-native/compose.ts` (monotonic dark elevation, Pure Ink primary, WCAG AA semantic palettes, overlay-only glass).
   - `ToneSpecView.kt`: Recursive renderer with streaming missing-child tolerance, cycle/depth/budget protection, per-node error fallback, `$repeat` closure rendering, `Tabs` `slot` panel routing, live form validation errors, and custom `@Composable` overrides.
-  - **All 58 standard `@Composable` components** split across 8 files:
+  - **All 59 standard `@Composable` components** split across 8 files:
     - `ComponentsLayout.kt` (6): `Card`, `Stack`, `Text`, `Label`, `Separator`, `Collapsible`
     - `ComponentsFeedback.kt` (10): `Alert`, `Callout`, `Banner`, `Badge`, `Progress`, `Meter`, `Skeleton`, `Kbd`, `Avatar`, `StatusView`
     - `ComponentsInput.kt` (9): `Form`, `Button`, `Input`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `Select`, `SegmentedControl`

@@ -1,5 +1,5 @@
 import type { Locale } from "@tonenote/core";
-import { isChineseLocale } from "@/lib/i18n";
+import { resolveLocaleCopy } from "@/lib/i18n";
 
 /**
  * Shared fictional product universe (`Alder Grid` / `桤木电网`) for Tone UI documentation demos.
@@ -84,7 +84,7 @@ export const ALDER_MEMBERS: readonly AlderMember[] = [
 
 export function alderMemberName(id: AlderMember["id"], locale: Locale): string {
   const found = ALDER_MEMBERS.find((m) => m.id === id) ?? ALDER_MEMBERS[0];
-  return isChineseLocale(locale) ? found.zh : found.en;
+  return resolveLocaleCopy(locale, "components-meta", found.zh, found.en);
 }
 
 export interface AlderSiteRow {

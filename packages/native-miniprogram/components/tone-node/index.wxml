@@ -268,6 +268,41 @@
     </view>
   </block>
 
+  <block wx:elif="{{node.type === 'ColorPicker'}}">
+    <view class="tone-genui-field">
+      <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>
+      <view wx:if="{{node.props.formats.length > 1}}" class="tone-genui-segmented">
+        <view
+          wx:for="{{node.props.formats}}"
+          wx:key="*this"
+          class="tone-genui-segmented__item {{node.props.format === item ? 'is-active' : ''}}"
+          data-format="{{item}}"
+          bindtap="onColorFormatTap"
+        >{{item}}</view>
+      </view>
+      <view class="tone-genui-input-wrap">
+        <view class="tone-genui-color-chip" style="background-color: {{node.props.value}};"></view>
+        <input
+          class="tone-genui-input tone-tabular"
+          value="{{node.props.value}}"
+          disabled="{{node.props.disabled}}"
+          bindinput="onColorInput"
+        />
+      </view>
+      <view wx:if="{{node.props.swatches.length}}" class="tone-genui-color-swatches">
+        <view
+          wx:for="{{node.props.swatches}}"
+          wx:key="value"
+          class="tone-genui-color-swatch {{node.props.value === item.value ? 'is-active' : ''}}"
+          style="background-color: {{item.value}};"
+          data-value="{{item.value}}"
+          bindtap="onColorSwatchTap"
+        ></view>
+      </view>
+      <text wx:if="{{node.props.errorText}}" class="tone-genui-field-error">{{node.props.errorText}}</text>
+    </view>
+  </block>
+
   <block wx:elif="{{node.type === 'Select'}}">
     <view class="tone-genui-field">
       <text wx:if="{{node.props.label}}" class="tone-genui-label">{{node.props.label}}</text>

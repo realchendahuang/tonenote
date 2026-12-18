@@ -450,7 +450,12 @@ function compileTelegramNode(
     return;
   }
 
-  if (node.type === "Input" || node.type === "Textarea" || node.type === "Slider") {
+  if (
+    node.type === "Input" ||
+    node.type === "Textarea" ||
+    node.type === "Slider" ||
+    node.type === "ColorPicker"
+  ) {
     const label = asOptionalString(p.label) ?? node.elementKey;
     ctx.registerControlBinding(node, "value", label);
     const val = asOptionalString(p.value) ?? asOptionalString(p.placeholder) ?? "—";

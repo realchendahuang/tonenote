@@ -108,8 +108,6 @@ const AUDIT_ROUTES = [
   "/zh/system/component-architecture",
   "/en/ai",
   "/zh/ai",
-  "/en/skill",
-  "/zh/skill",
   "/en/showcase",
   "/zh/showcase",
   "/en/comparisons",
@@ -147,8 +145,6 @@ const MOBILE_SPOT_ROUTES = [
   "/zh/system/component-architecture",
   "/en/ai",
   "/zh/ai",
-  "/en/skill",
-  "/zh/skill",
   "/en/showcase",
   "/zh/showcase",
   "/en/comparisons",
@@ -1182,10 +1178,10 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     expect(jaState.lang).toBe("ja");
     expect(jaState.pathname).toMatch(/^\/ja(\/|$)/);
 
-    // Navigate to an English-fallback deep page (/ja/ai) and confirm the quiet fallback notice appears
+    // Navigate to a deep localized page (/ja/ai) and confirm native copy renders with zero fallback notice
     await page.locator('header [data-nav-section="ai"]').click();
     await page.waitForTimeout(150);
-    await expect(page.locator("[data-locale-fallback-notice]")).toBeVisible();
+    await expect(page.locator("[data-locale-fallback-notice]")).toHaveCount(0);
 
     // Verify minimal header menu (zero search input bloat) + switching to Arabic (RTL) without header remount
     await page.locator('[data-lang-switcher-trigger="header"]').click();

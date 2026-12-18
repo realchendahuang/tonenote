@@ -66,6 +66,7 @@ final class ToneGenUITests: XCTestCase {
         add("c-switch", "Switch", props: ["label": "Canary", "checked": ["$bindState": "/canary"]])
         add("c-checkbox", "Checkbox", props: ["label": "Accept policy", "checked": ["$bindState": "/accepted"]])
         add("c-slider", "Slider", props: ["label": "Traffic %", "value": ["$bindState": "/traffic"], "min": 0, "max": 100, "showValue": true])
+        add("c-color-picker", "ColorPicker", props: ["label": "Brand Accent", "value": "#F76B15", "defaultFormat": "hex"])
         add("c-select", "Select", props: [
             "label": "Region",
             "value": ["$bindState": "/region"],
@@ -161,7 +162,7 @@ final class ToneGenUITests: XCTestCase {
 
         // Verify we covered all 58 distinct component types!
         let renderedTypes = Set(elements.values.map(\.type))
-        XCTAssertEqual(renderedTypes.count, 58, "Expected all 58 standard component types to be instantiated")
+        XCTAssertEqual(renderedTypes.count, 59, "Expected all 59 standard component types to be instantiated")
         XCTAssertEqual(renderedTypes, Set(ToneCatalog.standard.allComponentNames))
 
         elements["root-stack"] = ToneSpecElement(type: "Stack", props: ["direction": "vertical", "gap": "md"], children: allChildIds)

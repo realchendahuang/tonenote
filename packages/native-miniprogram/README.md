@@ -11,7 +11,7 @@ Tone UI (`TN-BRAND-111`, v1.2.1) 微信小程序原生 Generative UI 组件库�
   - `$repeat` 列表展开与 `$item` / `$index` 闭包固化、18 个白名单纯函数 `$fn`、Visibility 条件引擎、声明式表单校验闸门（零模型 `new RegExp`）。
   - 安全纵深防护：拦截 `__proto__` / `constructor` / `prototype`、安全 URL 白名单 (`http:`/`https:`/`mailto:`/`tel:`/相对路径)、`MAX_SPEC_DEPTH=32`、`MAX_RENDER_NODES=500`、环检测、`destructive` 动作 fail-closed 人类审批门禁。
   - 面向小程序 `setData` 优化的树求值编译器 `compileRenderTree()` 与最小增量 diff (`diffRenderTreeForSetData`)。
-- **全量 58 个标准 Tone GenUI 组件**（8 大分组）：
+- **全量 59 个标准 Tone GenUI 组件**（8 大分组）：
   - `layout` (6): `Card`, `Stack`, `Text`, `Label`, `Separator`, `Collapsible`
   - `feedback` (10): `Alert`, `Callout`, `Banner`, `Badge`, `Progress`, `Meter`, `Skeleton`, `Kbd`, `Avatar`, `StatusView`
   - `input` (9): `Form`, `Button`, `Input`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `Select`, `SegmentedControl`
@@ -87,14 +87,14 @@ packages/native-miniprogram/
 ├── README.md
 ├── src/
 │   ├── engine.js / engine.mjs         # Spec/Patch/Stream/Expression/Validation/Approval/Compiler 核心
-│   ├── catalog.js / catalog.mjs       # 58 标准组件声明、8 大分组、Props 规范化适配器
+│   ├── catalog.js / catalog.mjs       # 59 标准组件声明、8 大分组、Props 规范化适配器
 │   ├── charts-canvas.js / .mjs        # 11 种微信小程序 Canvas 2D 图表绘制引擎
 │   ├── index.js / index.mjs           # 包总出口 (CJS + ESM)
 │   └── __tests__/
 │       └── miniprogram-genui.test.ts  # Vitest 全量单测
 ├── components/
 │   ├── tone-spec-renderer/            # 顶层递归 GenUI 渲染组件
-│   └── tone-node/                     # 58 组件自递归节点组件
+│   └── tone-node/                     # 59 组件自递归节点组件
 └── styles/
     └── tone-genui.wxss                # 对齐 tone.wxss 的语义组件样式表
 ```

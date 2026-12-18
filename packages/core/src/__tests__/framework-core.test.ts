@@ -12,14 +12,19 @@ import {
   exportReactNative,
   formatToneNumber,
   getToneDensity,
+  getToneFontSize,
+  getToneFontWeight,
   getToneMode,
+  getToneRadius,
   resolveToneMotionMode,
   resolveToneNavDirection,
   resolveToneTransition,
   setToneDensity,
   setToneFontSize,
+  setToneFontWeight,
   setToneMode,
   setToneMotionMode,
+  setToneRadius,
   setToneSurfaceMode,
   TONE_ACCENT_PRESETS,
   TONE_COMPONENT_CONTRACTS,
@@ -62,9 +67,33 @@ describe("Framework-Agnostic Web Core (@tonenote/core/web)", () => {
     setToneSurfaceMode("solid");
     expect(document.documentElement.getAttribute("data-tone-surface")).toBe("solid");
     setToneSurfaceMode("default");
-    setToneFontSize("14");
-    expect(document.documentElement.getAttribute("data-tone-font-size")).toBe("14");
+    setToneFontSize("12");
+    expect(getToneFontSize()).toBe("12");
+    expect(document.documentElement.getAttribute("data-tone-font-size")).toBe("12");
+    setToneFontSize("20");
+    expect(getToneFontSize()).toBe("20");
+    expect(document.documentElement.getAttribute("data-tone-font-size")).toBe("20");
     setToneFontSize("15");
+    expect(getToneFontSize()).toBe("15");
+    expect(document.documentElement.getAttribute("data-tone-font-size")).toBeNull();
+    setToneFontWeight("light");
+    expect(getToneFontWeight()).toBe("light");
+    expect(document.documentElement.getAttribute("data-tone-font-weight")).toBe("light");
+    setToneFontWeight("bold");
+    expect(getToneFontWeight()).toBe("bold");
+    expect(document.documentElement.getAttribute("data-tone-font-weight")).toBe("bold");
+    setToneFontWeight("normal");
+    expect(getToneFontWeight()).toBe("normal");
+    expect(document.documentElement.getAttribute("data-tone-font-weight")).toBeNull();
+    setToneRadius("none");
+    expect(getToneRadius()).toBe("none");
+    expect(document.documentElement.getAttribute("data-tone-radius")).toBe("none");
+    setToneRadius("full");
+    expect(getToneRadius()).toBe("full");
+    expect(document.documentElement.getAttribute("data-tone-radius")).toBe("full");
+    setToneRadius("md");
+    expect(getToneRadius()).toBe("md");
+    expect(document.documentElement.getAttribute("data-tone-radius")).toBeNull();
   });
 
   it("audits .vue, .svelte, and .html snippets accurately while ignoring HTML comments", () => {

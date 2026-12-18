@@ -69,7 +69,7 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await expect(page.locator("pre code").first()).toBeVisible();
   });
 
-  test("exposes Font Studio in mobile menu and cross-group search in mobile system drawer", async ({
+  test("exposes unified Theme Studio in mobile menu and cross-group search in mobile system drawer", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -78,15 +78,21 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.locator("#mobile-nav-drawer")).toBeVisible();
 
-    const mobileFontTrigger = page.locator("#mobile-nav-drawer [data-font-studio-trigger]");
-    await expect(mobileFontTrigger).toBeVisible();
-    await mobileFontTrigger.click();
+    const mobileStudioTrigger = page.locator("#mobile-nav-drawer [data-theme-studio-trigger]");
+    await expect(mobileStudioTrigger).toBeVisible();
+    await mobileStudioTrigger.click();
 
-    const fontDialog = page.locator('[role="dialog"].tone-glass-floating').first();
-    await expect(fontDialog).toBeVisible();
-    await expect(fontDialog).toContainText(/Typography/i);
+    const studioDialog = page.locator('[role="dialog"].tone-glass-floating').first();
+    await expect(studioDialog).toBeVisible();
+    await expect(studioDialog).toHaveAttribute("data-tone-studio-isolated", "true");
+    await expect(studioDialog.locator("[data-theme-archetype]").first()).toBeVisible();
+    await studioDialog.getByRole("radio", { name: "Typography" }).click();
+    await expect(studioDialog.locator("[data-font-preset]").first()).toBeVisible();
+    await expect(studioDialog.locator("[data-tone-font-size-slider]")).toBeVisible();
+    await studioDialog.getByRole("radio", { name: "Shape" }).click();
+    await expect(studioDialog.locator("[data-radius-preset]").first()).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(fontDialog).toBeHidden();
+    await expect(studioDialog).toBeHidden();
 
     // Mobile system drawer top search filters across collapsed groups
     await page.goto("/zh/system/tokens", { waitUntil: "networkidle" });
@@ -126,24 +132,22 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     expect(overviewHashState.hash).toBe("#group-resilience");
     expect(overviewHashState.scrollY).toBeGreaterThan(80);
 
-    // zh-tw system shell stays Chinese (zero English fallback leak in sidebar/pager)
+    // zh-tw system shell stays Traditional Chinese (zero English fallback leak in sidebar/pager)
     await page.goto("/zh-tw/system/tokens", { waitUntil: "networkidle" });
-    const sidebarNav = page.locator('aside nav[aria-label="设计系统目录"]');
+    const sidebarNav = page.locator('aside nav[aria-label="設計系統目錄"]');
     await expect(sidebarNav).toBeVisible();
-    await expect(sidebarNav).toContainText("总览");
-    await expect(page.locator('main nav[aria-label="上下翻页"]')).toContainText("下一篇");
+    await expect(sidebarNav).toContainText("總覽");
+    await expect(page.locator('main nav[aria-label="上下翻頁"]')).toContainText("下一篇");
   });
 
-  test("renders /en/skill makeover demo, /en/showcase cards, and /ar RTL layout", async ({
+  test("redirects /en/skill to /en/ai, renders /en/showcase cards, and /ar RTL layout", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 860 });
 
     await page.goto("/en/skill", { waitUntil: "networkidle" });
-    const stageSwitch = page.getByRole("radiogroup", { name: "Switch comparison stage" }).first();
-    await expect(stageSwitch).toBeVisible();
-    await stageSwitch.getByRole("radio", { name: /3 Polished/i }).click();
-    await expect(page.getByText(/Export report/i).first()).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/ai$/);
+    await expect(page.getByRole("heading", { level: 1, name: "For AI" })).toBeVisible();
 
     await page.goto("/en/showcase", { waitUntil: "networkidle" });
     await expect(page.locator("main a[target='_blank']").first()).toBeVisible();

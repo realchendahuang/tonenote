@@ -20,12 +20,12 @@ class ToneGenUICoreTest {
     @Test
     fun standardCatalogContainsAll58ComponentsAcross8Categories() {
         val catalog = ToneCatalog.Standard
-        assertEquals(58, catalog.components.size)
+        assertEquals(59, catalog.components.size)
 
         val expectedByCategory = mapOf(
             ToneComponentCategory.LAYOUT to listOf("Card", "Stack", "Text", "Label", "Separator", "Collapsible"),
             ToneComponentCategory.FEEDBACK to listOf("Alert", "Callout", "Banner", "Badge", "Progress", "Meter", "Skeleton", "Kbd", "Avatar", "StatusView"),
-            ToneComponentCategory.INPUT to listOf("Form", "Button", "Input", "Textarea", "Switch", "Checkbox", "Slider", "Select", "SegmentedControl"),
+            ToneComponentCategory.INPUT to listOf("Form", "Button", "Input", "Textarea", "Switch", "Checkbox", "Slider", "ColorPicker", "Select", "SegmentedControl"),
             ToneComponentCategory.NAVIGATION to listOf("Tabs", "Accordion", "Breadcrumb"),
             ToneComponentCategory.DATA to listOf("KpiCard", "DataTable", "VirtualDataGrid", "CodeBlock", "Markdown", "Timeline"),
             ToneComponentCategory.CHARTS to listOf("ChartCard", "BarChart", "LineAreaChart", "DonutChart", "Sparkline", "BreakdownBar", "ComboChart", "HeatmapGrid", "MatrixHeatmap", "FunnelChart", "RadialGauge"),
@@ -58,7 +58,7 @@ class ToneGenUICoreTest {
 
         assertTrue(custom.hasComponent("StockTicker"))
         assertFalse(custom.hasComponent("Kbd"))
-        assertEquals(58, custom.components.size) // +1 -1
+        assertEquals(59, custom.components.size) // +1 -1
         assertEquals(ToneActionRisk.DESTRUCTIVE, custom.getActionRisk("placeOrder"))
         assertEquals(JsonPrimitive(14.0), custom.functions.invoke("doubleIt", listOf(JsonPrimitive(7))))
 

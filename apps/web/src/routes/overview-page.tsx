@@ -21,7 +21,7 @@ import {
   stabilizeAnchorPosition,
   useCopySectionLink,
 } from "@/lib/deep-link";
-import { getSiteMessages, isChineseLocale, pickLocalized } from "@/lib/i18n";
+import { getSiteMessages, pickLocalized, resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import {
   ensureExtraSceneTranslations,
   getExtraSceneCopy,
@@ -239,7 +239,9 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
   onRequestMount,
   registerCardRef,
 }: DesignSpecimenCardProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
+  // Subscribe to system-meta chunk loading so spec badges re-render cleanly when ready
+  useLocaleCopy("system-meta", locale);
   const localRef = React.useRef<HTMLElement | null>(null);
 
   const setRefs = React.useCallback(
@@ -303,7 +305,9 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
     });
   const needsEnSpace = !isCjkHeadline && !lead.endsWith("—");
   const specTopic = getSystemTopic(scene.systemTopic);
-  const specTitle = specTopic ? (isZh ? specTopic.titleZh : specTopic.titleEn) : null;
+  const specTitle = specTopic
+    ? resolveLocaleCopy(locale, "system-meta", specTopic.titleZh, specTopic.titleEn)
+    : null;
   const { copiedId, copySectionLink } = useCopySectionLink();
   const isCopied = copiedId === sceneId;
 
@@ -324,8 +328,8 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
       <h2
         className={`mb-5 max-w-[1040px] font-display font-medium sm:mb-7 lg:mb-9 ${
           isCjkHeadline
-            ? "text-[21px] leading-[1.36] tracking-[-0.02em] sm:text-[28px] sm:leading-[1.26] sm:text-balance lg:text-[34px] lg:leading-[1.22] xl:text-[38px] xl:leading-[1.18]"
-            : "text-[20px] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[40px] xl:leading-[1.12]"
+            ? "text-[length:calc(21px*var(--tone-font-scale,1))] leading-[1.36] tracking-[-0.02em] sm:text-[length:calc(28px*var(--tone-font-scale,1))] sm:leading-[1.26] sm:text-balance lg:text-[length:calc(34px*var(--tone-font-scale,1))] lg:leading-[1.22] xl:text-[length:calc(38px*var(--tone-font-scale,1))] xl:leading-[1.18]"
+            : "text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[length:calc(28px*var(--tone-font-scale,1))] sm:leading-[1.18] lg:text-[length:calc(34px*var(--tone-font-scale,1))] lg:leading-[1.15] xl:text-[length:calc(40px*var(--tone-font-scale,1))] xl:leading-[1.12]"
         }`}
       >
         <span className="text-[var(--tone-ink)]">{lead}</span>
@@ -362,9 +366,9 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
           type="button"
           onClick={() => copySectionLink(sceneId, { updateHash: true })}
           data-scene-permalink={sceneId}
-          aria-label={isZh ? `复制「${label}」直达链接` : `Copy direct link to ${label}`}
+          aria-label={t("复制「{label}」直达链接", "Copy direct link to {label}", { label })}
           className={[
-            "tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]",
+            "tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]",
             isCopied ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-secondary)]",
           ].join(" ")}
         >
@@ -383,13 +387,7 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
             />
           </span>
           <span>
-            {isCopied
-              ? isZh
-                ? "已复制直达链接"
-                : "Link copied"
-              : isZh
-                ? "直达链接"
-                : "Direct link"}
+            {isCopied ? t("已复制直达链接", "Link copied") : t("直达链接", "Direct link")}
           </span>
         </button>
 
@@ -400,7 +398,7 @@ const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
             data-scene-spec-link={scene.systemTopic}
             onPointerEnter={() => preloadRouteSection("system")}
             onFocus={() => preloadRouteSection("system")}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] py-0.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <span>{specTitle}</span>
             <ArrowUpRight

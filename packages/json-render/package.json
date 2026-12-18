@@ -2,7 +2,7 @@
   "name": "@tone-ui/json-render",
   "version": "1.2.1",
   "private": true,
-  "description": "Constrained 58-component Tone UI Generative UI engine: compact prompt compiler, RFC 6902 streaming parser & self-healing repair stream, Chat/HITL tools, W3C WebMCP bridge, offline DevTools, Google A2UI 1.0 & AG-UI adapters, OpenUI compatibility bridge, and 8 IM/Email channel compilers.",
+  "description": "Constrained 59-component Tone UI Generative UI engine: compact prompt compiler, RFC 6902 streaming parser & self-healing repair stream, Chat/HITL tools, W3C WebMCP bridge, offline DevTools, Google A2UI 1.0 & AG-UI adapters, OpenUI compatibility bridge, and 8 IM/Email channel compilers.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

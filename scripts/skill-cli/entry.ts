@@ -39,7 +39,15 @@ import {
 import {
   deriveToneOklchTheme,
   resolveToneFontPreset,
+  TONE_DENSITY_IDS,
+  TONE_FONT_SIZES,
+  TONE_FONT_WEIGHT_IDS,
+  TONE_RADIUS_IDS,
   type ToneCanvasId,
+  type ToneDensityId,
+  type ToneFontSizeId,
+  type ToneFontWeightId,
+  type ToneRadiusId,
 } from "../../packages/core/src/theme-engine.ts";
 import { TONE_UI_DISPLAY_VERSION, TONE_UI_VERSION } from "../../packages/core/src/types.ts";
 import { buildComparePage } from "./compare-builder.ts";
@@ -151,6 +159,9 @@ interface CliFlags {
   accent: string;
   canvas: string;
   font: string;
+  density: string;
+  weight: string;
+  radius: string;
   pm: string;
   out: string;
   root: string;
@@ -329,6 +340,9 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     accent: "",
     canvas: "",
     font: "",
+    density: "",
+    weight: "",
+    radius: "",
     pm: "pnpm",
     out: "",
     root: "",
@@ -430,6 +444,12 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     else if (arg.startsWith("--canvas=")) flags.canvas = arg.slice("--canvas=".length);
     else if (arg === "--font") flags.font = takeValue("--font");
     else if (arg.startsWith("--font=")) flags.font = arg.slice("--font=".length);
+    else if (arg === "--density") flags.density = takeValue("--density");
+    else if (arg.startsWith("--density=")) flags.density = arg.slice("--density=".length);
+    else if (arg === "--weight") flags.weight = takeValue("--weight");
+    else if (arg.startsWith("--weight=")) flags.weight = arg.slice("--weight=".length);
+    else if (arg === "--radius") flags.radius = takeValue("--radius");
+    else if (arg.startsWith("--radius=")) flags.radius = arg.slice("--radius=".length);
     else if (arg === "--pm") flags.pm = takeValue("--pm");
     else if (arg.startsWith("--pm=")) flags.pm = arg.slice("--pm=".length);
     else if (arg === "--out" || arg === "-o") flags.out = takeValue(arg);
@@ -935,7 +955,44 @@ async function cmdTheme(flags: CliFlags): Promise<number> {
   }
   const canvas = rawCanvas as ToneCanvasId;
   const fontPreset = resolveToneFontPreset(flags.font || "misans");
-  const derived = deriveToneOklchTheme({ accent, canvas, font: fontPreset.id });
+  const rawSize = (flags.size || "15").trim().replace(/px$/i, "");
+  if (!(TONE_FONT_SIZES as readonly string[]).includes(rawSize)) {
+    throw new Error(`Unsupported --size "${flags.size}". Valid: ${TONE_FONT_SIZES.join(", ")}`);
+  }
+  const fontSize = rawSize as ToneFontSizeId;
+  const rawDensity = (flags.density || "default").trim().toLowerCase();
+  if (!(TONE_DENSITY_IDS as readonly string[]).includes(rawDensity)) {
+    const suggestion = findClosestChoice(rawDensity, TONE_DENSITY_IDS);
+    throw new Error(
+      `Unsupported --density "${flags.density}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: ${TONE_DENSITY_IDS.join(", ")}`
+    );
+  }
+  const density = rawDensity as ToneDensityId;
+  const rawWeight = (flags.weight || "normal").trim().toLowerCase();
+  if (!(TONE_FONT_WEIGHT_IDS as readonly string[]).includes(rawWeight)) {
+    const suggestion = findClosestChoice(rawWeight, TONE_FONT_WEIGHT_IDS);
+    throw new Error(
+      `Unsupported --weight "${flags.weight}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: ${TONE_FONT_WEIGHT_IDS.join(", ")}`
+    );
+  }
+  const fontWeight = rawWeight as ToneFontWeightId;
+  const rawRadius = (flags.radius || "md").trim().toLowerCase();
+  if (!(TONE_RADIUS_IDS as readonly string[]).includes(rawRadius)) {
+    const suggestion = findClosestChoice(rawRadius, TONE_RADIUS_IDS);
+    throw new Error(
+      `Unsupported --radius "${flags.radius}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: ${TONE_RADIUS_IDS.join(", ")}`
+    );
+  }
+  const radius = rawRadius as ToneRadiusId;
+  const derived = deriveToneOklchTheme({
+    accent,
+    canvas,
+    font: fontPreset.id,
+    fontSize,
+    density,
+    fontWeight,
+    radius,
+  });
 
   if (flags.json) {
     process.stdout.write(`${JSON.stringify(derived, null, 2)}\n`);
@@ -946,8 +1003,16 @@ async function cmdTheme(flags: CliFlags): Promise<number> {
   if (flags.out) {
     const outPath = path.resolve(process.cwd(), flags.out);
     await atomicWriteFile(outPath, cssOut);
+    const extraMeta = [
+      fontSize !== "15" ? `${fontSize}px` : "",
+      density !== "default" ? density : "",
+      fontWeight !== "normal" ? fontWeight : "",
+      radius !== "md" ? `radius:${radius}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     process.stdout.write(
-      `[tone-ui theme] Generated OKLCH theme (${derived.presetId ?? derived.accentHex} · ${derived.canvasId} · ${fontPreset.id}) -> ${outPath}\n`
+      `[tone-ui theme] Generated OKLCH theme (${derived.presetId ?? derived.accentHex} · ${derived.canvasId} · ${fontPreset.id}${extraMeta ? ` · ${extraMeta}` : ""}) -> ${outPath}\n`
     );
     return 0;
   }
@@ -1783,13 +1848,13 @@ function buildProjectGuardrailBlock(origin: string, scriptRef: string): string {
     `When creating, styling, or refactoring ANY UI in this repository, you MUST obey Tone UI ${TONE_UI_DISPLAY_VERSION} completely:`,
     "",
     "### 0. 6 P0 Supreme Design Principles (Always Obey · Conflict Precedence)",
-    "> Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)** over decoration, explanatory filler, or extra chrome.",
-    "- **P0-01 Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place; delete anything removable without hurting comprehension or action.",
-    "- **P0-02 Zero Filler Copy**: Clear titles/controls get zero subtitles, zero explanations, zero synonymous repetition, zero ALL-CAPS eyebrows (`01 ·`); keep only real constraints/risks; `<Verb> <Object>` CTAs.",
-    "- **P0-03 Task & Content First**: Put the first row of real work/data above the fold with a compact header; zero welcome banners/manuals; showcase vs workspace separate; show each metric once.",
-    "- **P0-04 Space Over Chrome**: Group via space, alignment, and soft tonal fills; zero nested bordered cards (`outer -> inner -> icon box + pill`); one `[data-tone-density]` per page.",
-    "- **P0-05 Silent Defaults**: Auto-inferred defaults (timezone, currency, routine prefs) apply silently in Settings — never take a banner or collapsed row in primary flows; conditional fields appear strictly on demand.",
-    "- **P0-06 Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, `<= 1%` functional accent; zero pastel status boxes or purple glows.",
+    "> Guided by Simple, not simplistic; restrained, not loud — whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.",
+    "- **P0-01 Occam's Razor**: Do not multiply entities beyond necessity; every container, icon, badge, divider, subtitle, and UI concept must earn its place.",
+    "- **P0-02 Separation of Concerns**: Give each screen one clear concern and split unrelated concepts onto their own pages; keep showcase vs workspace separate.",
+    "- **P0-03 Essential First, Advanced on Demand**: Put the first row of real work and frequent controls above the fold; apply defaults silently in Settings; fold conditional/advanced controls until needed.",
+    "- **P0-04 Space Over Chrome & Honest Surfaces**: Group via proximity, whitespace, alignment, and soft tonal fills; zero nested bordered cards; opaque layout panels & overlay-only glass.",
+    "- **P0-05 Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, `<= 1%` functional accent; zero pastel status boxes or purple glows.",
+    "- **P0-06 Recognition Over Recall & Clear Copy**: Clear control affordances and visible options; zero filler subtitles, zero ALL-CAPS eyebrows (`01 ·`), zero dummy copy; `<Verb> <Object>` CTAs.",
     "",
     "### 1. Progressive Workflow & Hard Gate",
     `1. **Progressive Disclosure First**: Start with \`node ${scriptRef} start\` (L0) or \`lite\` (Golden-15), then pull only the exact slim L2 cards you need via \`node ${scriptRef} api <slug...>\` / \`recipe [name]\` / \`guide align\`. Never dump full source docs into context.`,
@@ -2345,7 +2410,7 @@ function printHelp(): void {
       "  node tone.mjs doc <name...> [--raw]",
       "  node tone.mjs add <name...> [--accent terracotta] [--canvas sand] [--pm pnpm|npm|bun]",
       "  node tone.mjs tokens [css|tone-css|tailwind-v4|shadcn|dtcg|figma|swiftui|compose|miniprogram|flutter|react-native|arkui|vitepress|starlight|fumadocs] [--out <file>]",
-      "  node tone.mjs theme [--accent obsidian|#d95d39] [--canvas sand|neutral|slate|paper] [--font misans|harmony|oppo|system] [--out <file>] [--json]",
+      "  node tone.mjs theme [--accent obsidian|#d95d39] [--canvas sand|neutral|slate|paper] [--font misans|harmony|oppo|system] [--size 12..20] [--density compact|default|spacious] [--weight light|normal|bold] [--radius none|sm|md|lg|full] [--out <file>] [--json]",
       "  node tone.mjs spring [snappy|tactile|fluid|gentle|pressRelease|all|<k,d[,m]>|r:<sec>,b:<bounce>] [--json]",
       "  node tone.mjs status [--check] [--json]",
       "",

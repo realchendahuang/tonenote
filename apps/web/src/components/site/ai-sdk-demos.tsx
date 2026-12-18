@@ -26,7 +26,7 @@ import type { Locale } from "@tonenote/core";
 import { ArrowUpRight, Bot, Check, ChevronDown, ShieldCheck, Terminal } from "lucide-react";
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 
 function formatScalar(val: unknown): string {
   if (typeof val === "string") return val;
@@ -45,6 +45,7 @@ const PICKER_OPTIONS: readonly TonePickerOption[] = [
 ];
 
 type PackageTab = "sdk" | "json-render" | "openui";
+type GenUiStageTab = "demos" | "devtools" | "protocols";
 type EcosystemBridgeTab = "openui" | "ag-ui" | "a2ui" | "channels";
 
 function SdkPickerInner() {
@@ -54,7 +55,7 @@ function SdkPickerInner() {
     <div className="relative">
       <SdkPicker.Trigger
         data-testid="sdk-picker-trigger"
-        className="tone-focus tone-pressable flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-[14px] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-control)] hover:bg-[var(--tone-bg-hover)]"
+        className="tone-focus tone-pressable flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] hover:border-[var(--tone-border-control)] hover:bg-[var(--tone-bg-hover)]"
       >
         <SdkPicker.Value data-testid="sdk-picker-value" className="truncate font-medium" />
         <ChevronDown
@@ -80,7 +81,7 @@ function SdkPickerInner() {
                 key={opt.value}
                 slotParams={{ value: opt.value }}
                 data-testid={`sdk-picker-option-${opt.value}`}
-                className={`flex cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-[14px] transition-colors duration-[var(--tone-dur-micro)] ${
+                className={`flex cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] ${
                   isHighlighted
                     ? "bg-[var(--tone-bg-hover)] text-[var(--tone-ink)]"
                     : "text-[var(--tone-ink-secondary)]"
@@ -104,18 +105,19 @@ function SdkPickerInner() {
   );
 }
 
-function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
+function LiveSdkDemoCard({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("ai", locale);
   const [agent] = React.useState(() => createToneAgent());
   const { snapshot, act } = useToneAgent(agent);
 
   const pickerOptions = React.useMemo(
     () => ({
-      label: isZh ? "Tone 主题色选择器" : "Tone accent picker",
+      label: t("Tone 主题色选择器", "Tone accent picker"),
       options: PICKER_OPTIONS,
       defaultSelected: ["obsidian"] as readonly string[],
-      placeholder: isZh ? "选择主题色" : "Select accent",
+      placeholder: t("选择主题色", "Select accent"),
     }),
-    [isZh]
+    [t]
   );
 
   const pickerNode = snapshot.find((n) => n.ref === "accent-picker");
@@ -154,10 +156,10 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
       className="flex flex-col gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+        <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           @tone-ui/sdk
         </h3>
-        <ToneBadge tone="neutral">{isZh ? "键盘 + Agent 桥" : "Keyboard + Agent Bridge"}</ToneBadge>
+        <ToneBadge tone="neutral">{t("键盘 + Agent 桥", "Keyboard + Agent Bridge")}</ToneBadge>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -166,7 +168,7 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
             options={pickerOptions}
             agent={agent}
             agentRef="accent-picker"
-            agentLabel={isZh ? "主题色选择器" : "Accent Picker"}
+            agentLabel={t("主题色选择器", "Accent Picker")}
           >
             <SdkPickerInner />
           </SdkPicker.Root>
@@ -181,15 +183,15 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
         >
           <Bot className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
           <span>
-            {isZh
-              ? `Agent 选中 ${nextAgentTarget === "cobalt" ? "Cobalt" : "Forest"}`
-              : `Agent select ${nextAgentTarget === "cobalt" ? "Cobalt" : "Forest"}`}
+            {t("Agent 选中 {v0}", "Agent select {v0}", {
+              v0: nextAgentTarget === "cobalt" ? "Cobalt" : "Forest",
+            })}
           </span>
         </ToneButton>
       </div>
 
       <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5 py-3">
-        <div className="flex items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="flex items-center justify-between gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <code className="font-mono">agent.snapshot()</code>
           <span className="tone-tabular font-sans" data-testid="sdk-agent-selected-readout">
             {pickerNode?.displayValue ?? "Obsidian"}
@@ -197,7 +199,7 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
         </div>
         <pre
           data-testid="sdk-agent-snapshot"
-          className="tone-no-scrollbar mt-2 overflow-x-auto font-mono text-[12.5px] leading-[1.6] text-[var(--tone-ink)]"
+          className="tone-no-scrollbar mt-2 overflow-x-auto font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink)]"
         >
           {JSON.stringify(compactSnapshot, null, 2)}
         </pre>
@@ -206,7 +208,8 @@ function LiveSdkDemoCard({ isZh }: { isZh: boolean }) {
   );
 }
 
-function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
+function LiveJsonRenderDemoCard({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("ai", locale);
   const [watchEvent, setWatchEvent] = React.useState<{
     count: number;
     field: string;
@@ -246,7 +249,7 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
           props: {
             variant: "body",
             content: {
-              $template: isZh ? "当前版本：${/releaseName}" : "Release: ${/releaseName}",
+              $template: t("当前版本：${/releaseName}", "Release: ${/releaseName}"),
             },
           },
         },
@@ -261,15 +264,15 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
             },
             label: {
               $cond: { $state: "/canaryEnabled" },
-              $then: isZh ? "灰度已开启" : "Canary live",
-              $else: isZh ? "标准发布" : "Standard",
+              $then: t("灰度已开启", "Canary live"),
+              $else: t("标准发布", "Standard"),
             },
           },
         },
         "release-input": {
           type: "Input",
           props: {
-            label: isZh ? "版本标识" : "Release tag",
+            label: t("版本标识", "Release tag"),
             name: "releaseName",
             placeholder: "v1.0-rc1",
             value: { $bindState: "/releaseName" },
@@ -287,7 +290,7 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
         "canary-switch": {
           type: "Switch",
           props: {
-            label: isZh ? "启用灰度流量" : "Enable canary rollout",
+            label: t("启用灰度流量", "Enable canary rollout"),
             checked: { $bindState: "/canaryEnabled" },
           },
           watch: {
@@ -304,18 +307,19 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
           type: "Alert",
           props: {
             tone: "info",
-            title: isZh ? "灰度策略生效" : "Canary guard active",
+            title: t("灰度策略生效", "Canary guard active"),
             message: {
-              $template: isZh
-                ? "版本 ${/releaseName} 将优先承接 10% 流量。"
-                : "Release ${/releaseName} routes 10% traffic first.",
+              $template: t(
+                "版本 ${/releaseName} 将优先承接 10% 流量。",
+                "Release ${/releaseName} routes 10% traffic first."
+              ),
             },
           },
           visible: { $state: "/canaryEnabled", eq: true },
         },
       },
     }),
-    [isZh]
+    [t]
   );
 
   const actionHandlers = React.useMemo<Readonly<Record<string, ToneActionHandler>>>(
@@ -339,7 +343,7 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
       className="flex flex-col gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+        <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           @tone-ui/json-render
         </h3>
         <ToneBadge
@@ -348,9 +352,7 @@ function LiveJsonRenderDemoCard({ isZh }: { isZh: boolean }) {
         >
           <span className="tone-tabular font-sans">
             {watchEvent.count === 0
-              ? isZh
-                ? "watch: 等待变更"
-                : "watch: idle"
+              ? t("watch: 等待变更", "watch: idle")
               : `watch #${watchEvent.count} · ${watchEvent.field}=${watchEvent.value}`}
           </span>
         </ToneBadge>
@@ -469,7 +471,8 @@ const SITE_DEVTOOLS_PRESETS: readonly ToneDevtoolsPreset[] = [
   DEFAULT_TONE_DEVTOOLS_PRESETS[2]!,
 ];
 
-function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
+function LiveGenUIDevtoolsSection({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("ai", locale);
   const [eventBus] = React.useState(() => createToneGenUIEventBus());
   const [devtoolsAgent] = React.useState(() =>
     createToneAgent({ requireApprovalForRisks: ["destructive"] })
@@ -512,7 +515,7 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
     setWebMcpNotice(
       first?.status === "executed"
         ? `setField(${targetPath}) -> ${nextValue}`
-        : (first?.error ?? (isZh ? "当前预设无可写绑定字段" : "No bound field in current preset"))
+        : (first?.error ?? t("当前预设无可写绑定字段", "No bound field in current preset"))
     );
   };
 
@@ -526,12 +529,10 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
     if (first?.status === "executed" && data) {
       setWebMcpNotice(
         data.valid
-          ? isZh
-            ? "validateForm: 通过（0 项错误）"
-            : "validateForm: valid (0 errors)"
-          : isZh
-            ? `validateForm: 拦截 ${data.errors?.length ?? 1} 项错误`
-            : `validateForm: blocked (${data.errors?.length ?? 1} error)`
+          ? t("validateForm: 通过（0 项错误）", "validateForm: valid (0 errors)")
+          : t("validateForm: 拦截 {v0} 项错误", "validateForm: blocked ({v0} error)", {
+              v0: data.errors?.length ?? 1,
+            })
       );
     } else {
       setWebMcpNotice(first?.error ?? "validateForm: unavailable");
@@ -550,29 +551,22 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
         eventBus={preview.eventBus}
         agent={devtoolsAgent}
         agentRef="devtools-surface"
-        agentLabel={isZh ? "GenUI 离线演练画布" : "GenUI Offline Playground"}
+        agentLabel={t("GenUI 离线演练画布", "GenUI Offline Playground")}
       />
     ),
-    [devtoolsAgent, isZh]
+    [devtoolsAgent, t]
   );
 
   return (
     <div data-testid="genui-devtools-live-demo" className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-            {isZh ? "离线 GenUI DevTools 演练台" : "Offline GenUI DevTools"}
-          </h3>
-          <ToneBadge tone="neutral">
-            <span className="tone-tabular font-sans">
-              {Object.keys(toneCatalog.components).length} {isZh ? "真实组件" : "components"}
-            </span>
-          </ToneBadge>
-        </div>
-
-        <ToneBadge tone="info">
-          {isZh ? "100% 离线 · 零 CDN · WebMCP 联动" : "100% Offline · WebMCP"}
-        </ToneBadge>
+        <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("离线 GenUI DevTools 演练台", "Offline GenUI DevTools")}
+        </h3>
+        <span className="tone-tabular font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {Object.keys(toneCatalog.components).length}{" "}
+          {t("组件 · 离线 · WebMCP", "components · Offline · WebMCP")}
+        </span>
       </div>
 
       {/* Live W3C WebMCP Surface Bridge Bar */}
@@ -580,23 +574,26 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
         data-testid="genui-webmcp-bridge"
         className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5"
       >
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5 text-[13px] text-[var(--tone-ink-secondary)]">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
           <Terminal
             aria-hidden="true"
             className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
             strokeWidth={1.5}
             absoluteStrokeWidth
           />
-          <code className="font-mono text-[12.5px] text-[var(--tone-ink)]">devtools-surface</code>
+          <code className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+            devtools-surface
+          </code>
           <span className="tone-tabular font-sans text-[var(--tone-ink-muted)]">
-            {isZh
-              ? `${bindableFields.length} 绑定字段 · ${declaredActions.length} 动作`
-              : `${bindableFields.length} bound · ${declaredActions.length} actions`}
+            {t("{length} 绑定字段 · {length2} 动作", "{length} bound · {length2} actions", {
+              length: bindableFields.length,
+              length2: declaredActions.length,
+            })}
           </span>
           {webMcpNotice ? (
             <code
               data-testid="genui-webmcp-notice"
-              className="truncate font-mono text-[12.5px] text-[var(--tone-ink)]"
+              className="truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]"
             >
               {webMcpNotice}
             </code>
@@ -611,7 +608,7 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
             onClick={handleWebMcpMutateField}
           >
             <Bot className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
-            <span>{isZh ? "WebMCP 写入字段" : "WebMCP setField"}</span>
+            <span>{t("WebMCP 写入字段", "WebMCP setField")}</span>
           </ToneButton>
 
           <ToneButton
@@ -626,17 +623,17 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
               absoluteStrokeWidth
               aria-hidden="true"
             />
-            <span>{isZh ? "校验表单" : "Validate"}</span>
+            <span>{t("校验表单", "Validate")}</span>
           </ToneButton>
         </div>
       </div>
 
       {pendingApprovals.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 text-[13px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span className="font-medium text-[var(--tone-danger-ink)]">
-            {isZh
-              ? `WebMCP 高危审批挂起：${pendingApprovals[0]!.action}`
-              : `WebMCP approval pending: ${pendingApprovals[0]!.action}`}
+            {t("WebMCP 高危审批挂起：{v0}", "WebMCP approval pending: {v0}", {
+              v0: pendingApprovals[0]!.action,
+            })}
           </span>
           <div className="flex items-center gap-2">
             <ToneButton
@@ -644,14 +641,14 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
               variant="primary"
               onClick={() => approve(pendingApprovals[0]!.approvalId)}
             >
-              {isZh ? "批准执行" : "Approve"}
+              {t("批准执行", "Approve")}
             </ToneButton>
             <ToneButton
               size="sm"
               variant="secondary"
               onClick={() => reject(pendingApprovals[0]!.approvalId)}
             >
-              {isZh ? "拒绝" : "Reject"}
+              {t("拒绝", "Reject")}
             </ToneButton>
           </div>
         </div>
@@ -662,14 +659,14 @@ function LiveGenUIDevtoolsSection({ isZh }: { isZh: boolean }) {
         presets={SITE_DEVTOOLS_PRESETS}
         eventBus={eventBus}
         renderPreview={renderRealPreview}
-        title={isZh ? "Tone GenUI DevTools" : "Tone GenUI DevTools"}
+        title="Tone GenUI DevTools"
       />
     </div>
   );
 }
 
 function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origin: string }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("ai", locale);
   const [bridgeTab, setBridgeTab] = React.useState<EcosystemBridgeTab>("openui");
 
   const bridgeTabs: Record<
@@ -685,10 +682,11 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
   > = {
     openui: {
       label: "OpenUI",
-      badge: isZh ? "React 58 + Vue 37+ · 零强依赖" : "React 58 + Vue 37+ · Zero Hard Dep",
-      summary: isZh
-        ? "3 行把 Tone UI 注入 @openuidev/{react,vue}-lang，或零改 Prompt 将存量 OpenUI ParseResult 转为安全加固的 ToneSpec。"
-        : "Wire 58 React or 37+ Vue Tone components into @openuidev/{react,vue}-lang in 3 lines, or convert existing OpenUI ParseResult trees with zero prompt edits.",
+      badge: t("React 58 + Vue 37+ · 零强依赖", "React 58 + Vue 37+ · Zero Hard Dep"),
+      summary: t(
+        "3 行把 Tone UI 注入 @openuidev/{react,vue}-lang，或零改 Prompt 将存量 OpenUI ParseResult 转为安全加固的 ToneSpec。",
+        "Wire 58 React or 37+ Vue Tone components into @openuidev/{react,vue}-lang in 3 lines, or convert existing OpenUI ParseResult trees with zero prompt edits."
+      ),
       installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-openui.json`,
       importHint: "@/lib/tone-json-render/openui",
       code: [
@@ -713,10 +711,11 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     },
     "ag-ui": {
       label: "AG-UI",
-      badge: isZh ? "零依赖 SSE 适配器" : "Zero-Dep SSE Adapter",
-      summary: isZh
-        ? "直连 LangGraph、CopilotKit、Mastra 与 ADK 的 SSE 流，内置 RFC 6902 STATE_DELTA 与工具参数前缀去重。"
-        : "Connect LangGraph, CopilotKit, Mastra, or ADK SSE streams directly with built-in RFC 6902 STATE_DELTA and tool-arg prefix deduplication.",
+      badge: t("零依赖 SSE 适配器", "Zero-Dep SSE Adapter"),
+      summary: t(
+        "直连 LangGraph、CopilotKit、Mastra 与 ADK 的 SSE 流，内置 RFC 6902 STATE_DELTA 与工具参数前缀去重。",
+        "Connect LangGraph, CopilotKit, Mastra, or ADK SSE streams directly with built-in RFC 6902 STATE_DELTA and tool-arg prefix deduplication."
+      ),
       installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-protocols.json`,
       importHint: "@/lib/tone-json-render/ag-ui",
       code: [
@@ -736,10 +735,11 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     },
     a2ui: {
       label: "A2UI 1.0",
-      badge: isZh ? "Google A2UI 双向桥" : "Bidirectional Google A2UI",
-      summary: isZh
-        ? "支持 createSurface / updateComponents / updateDataModel 多 Surface 隔离渲染，并回传标准 userAction 载荷。"
-        : "Consumes createSurface / updateComponents / updateDataModel with multi-surface isolation and emits standard userAction payloads.",
+      badge: t("Google A2UI 双向桥", "Bidirectional Google A2UI"),
+      summary: t(
+        "支持 createSurface / updateComponents / updateDataModel 多 Surface 隔离渲染，并回传标准 userAction 载荷。",
+        "Consumes createSurface / updateComponents / updateDataModel with multi-surface isolation and emits standard userAction payloads."
+      ),
       installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-protocols.json`,
       importHint: "@/lib/tone-json-render/a2ui",
       code: [
@@ -755,13 +755,15 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
       ].join("\n"),
     },
     channels: {
-      label: isZh ? "Channels (8)" : "Channels (8)",
-      badge: isZh
-        ? "飞书 · 钉钉 · 企微 · Slack · Discord · Teams · TG · Email"
-        : "8 IM & Email Channels",
-      summary: isZh
-        ? "同一份 ToneSpec 编译为 8 大 IM/邮件原生卡片，交互回调零 LLM 原地更新（Feishu / DingTalk / WeCom / Slack / Discord / Teams / Telegram / Email）。"
-        : "Compile one ToneSpec to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email cards with zero-LLM in-place interaction updates.",
+      label: "Channels (8)",
+      badge: t(
+        "飞书 · 钉钉 · 企微 · Slack · Discord · Teams · TG · Email",
+        "8 IM & Email Channels"
+      ),
+      summary: t(
+        "同一份 ToneSpec 编译为 8 大 IM/邮件原生卡片，交互回调零 LLM 原地更新（Feishu / DingTalk / WeCom / Slack / Discord / Teams / Telegram / Email）。",
+        "Compile one ToneSpec to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email cards with zero-LLM in-place interaction updates."
+      ),
       installCmd: `npx shadcn@latest add ${origin}/r/tone/json-render-channels.json`,
       importHint: "@/lib/tone-json-render/channels",
       code: [
@@ -790,15 +792,15 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-          <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-            {isZh ? "协议与全渠道桥接" : "Protocol & Ecosystem Bridge"}
+          <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {t("协议与全渠道桥接", "Protocol & Ecosystem Bridge")}
           </h3>
           <ToneBadge tone="neutral">{active.badge}</ToneBadge>
         </div>
 
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<EcosystemBridgeTab>
-            ariaLabel={isZh ? "选择 GenUI 协议或渠道" : "Select GenUI protocol or channel"}
+            ariaLabel={t("选择 GenUI 协议或渠道", "Select GenUI protocol or channel")}
             size="sm"
             value={bridgeTab}
             onChange={setBridgeTab}
@@ -810,12 +812,14 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
         </div>
       </div>
 
-      <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">{active.summary}</p>
+      <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
+        {active.summary}
+      </p>
 
       {/* Install Command Well (borderless inset — zero nested bordered cards) */}
       <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-3.5 py-2">
-          <code className="min-w-0 truncate font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+          <code className="min-w-0 truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {active.importHint}
           </code>
           <SiteCopyButton text={active.installCmd} locale={locale} />
@@ -823,11 +827,11 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
         <div className="flex min-w-0 items-baseline gap-2.5 px-3.5 py-2.5">
           <span
             aria-hidden="true"
-            className="font-mono text-[13px] text-[var(--tone-ink-faint)] select-none"
+            className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)] select-none"
           >
             $
           </span>
-          <code className="tone-no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[13px] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:whitespace-nowrap">
+          <code className="tone-no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[length:calc(13px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:whitespace-nowrap">
             {active.installCmd}
           </code>
         </div>
@@ -842,7 +846,7 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
           locale={locale}
           className="absolute top-2 right-2 z-10 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
         />
-        <pre className="tone-scrollbar overflow-x-auto p-4 pr-12 font-mono text-[12.5px] leading-[1.65] text-[var(--tone-ink)]">
+        <pre className="tone-scrollbar overflow-x-auto p-4 pr-12 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink)]">
           <code>{active.code}</code>
         </pre>
       </div>
@@ -851,8 +855,9 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
 }
 
 export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("ai", locale);
   const [pkgTab, setPkgTab] = React.useState<PackageTab>("sdk");
+  const [stageTab, setStageTab] = React.useState<GenUiStageTab>("demos");
 
   const packageTabs: Record<
     PackageTab,
@@ -890,65 +895,93 @@ export function AiSdkDemos({ locale, origin }: { locale: Locale; origin: string 
   const activePkg = packageTabs[pkgTab];
 
   return (
-    <section id="sdk-runtime-section" className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-          {isZh ? "Runtime SDK 与生成式界面" : "Runtime SDK & Generative UI"}
-        </h2>
-
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
-          <ToneSegmentedControl<PackageTab>
-            ariaLabel={isZh ? "SDK 安装包" : "SDK package"}
-            size="sm"
-            value={pkgTab}
-            onChange={setPkgTab}
-            options={(["sdk", "json-render", "openui"] as const).map((tabId) => ({
-              value: tabId,
-              label: <span className="font-mono">{packageTabs[tabId].label}</span>,
-            }))}
-          />
-        </div>
-      </div>
-
+    <section id="sdk-runtime-section" className="min-w-0 space-y-10">
       {/* Install Command + Artifact Links */}
-      <div className="mt-4 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2">
-          <div className="flex flex-wrap items-center gap-3">
-            {activePkg.links.map((item) => (
-              <a
-                key={item.label}
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[13px] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-              >
-                <span>{item.label}</span>
-                <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-              </a>
-            ))}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {t("安装运行时", "Install Runtime")}
+          </h2>
+
+          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+            <ToneSegmentedControl<PackageTab>
+              ariaLabel={t("SDK 安装包", "SDK package")}
+              size="sm"
+              value={pkgTab}
+              onChange={setPkgTab}
+              options={(["sdk", "json-render", "openui"] as const).map((tabId) => ({
+                value: tabId,
+                label: <span className="font-mono">{packageTabs[tabId].label}</span>,
+              }))}
+            />
           </div>
-          <SiteCopyButton text={activePkg.cmd} locale={locale} />
         </div>
 
-        <div className="flex min-w-0 items-baseline gap-3 px-4 py-3.5">
-          <span
-            aria-hidden="true"
-            className="font-mono text-[13.5px] text-[var(--tone-ink-faint)] select-none"
-          >
-            $
-          </span>
-          <code className="tone-no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[13.5px] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:whitespace-nowrap">
-            {activePkg.cmd}
-          </code>
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] px-4 py-2">
+            <div className="flex flex-wrap items-center gap-3">
+              {activePkg.links.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                >
+                  <span>{item.label}</span>
+                  <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                </a>
+              ))}
+            </div>
+            <SiteCopyButton text={activePkg.cmd} locale={locale} />
+          </div>
+
+          <div className="flex min-w-0 items-baseline gap-3 px-4 py-3.5">
+            <span
+              aria-hidden="true"
+              className="font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)] select-none"
+            >
+              $
+            </span>
+            <code className="tone-no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.6] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:whitespace-nowrap">
+              {activePkg.cmd}
+            </code>
+          </div>
         </div>
       </div>
 
-      {/* Live Interactive Runtime Demos */}
-      <div className="mt-5 grid gap-5">
-        <LiveSdkDemoCard isZh={isZh} />
-        <LiveJsonRenderDemoCard isZh={isZh} />
-        <LiveGenUIDevtoolsSection isZh={isZh} />
-        <ProtocolEcosystemBridgeCard locale={locale} origin={origin} />
+      {/* Focused Stage Switcher — avoids vertically stacking 2,600px of heavy tools */}
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {t("交互演练与协议", "Playground & Protocols")}
+          </h2>
+
+          <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+            <ToneSegmentedControl<GenUiStageTab>
+              ariaLabel={t("切换生成式 UI 演示视图", "Switch Generative UI stage")}
+              size="sm"
+              value={stageTab}
+              onChange={setStageTab}
+              options={[
+                { value: "demos", label: t("组件与渲染器", "SDK & Renderer") },
+                { value: "devtools", label: t("DevTools 演练台", "DevTools") },
+                { value: "protocols", label: t("协议与 8 渠道", "Protocols & Channels") },
+              ]}
+            />
+          </div>
+        </div>
+
+        {stageTab === "demos" ? (
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+            <LiveSdkDemoCard locale={locale} />
+            <LiveJsonRenderDemoCard locale={locale} />
+          </div>
+        ) : stageTab === "devtools" ? (
+          <LiveGenUIDevtoolsSection locale={locale} />
+        ) : (
+          <ProtocolEcosystemBridgeCard locale={locale} origin={origin} />
+        )}
       </div>
     </section>
   );

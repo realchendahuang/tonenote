@@ -293,7 +293,7 @@ stdin ("-"). Enforces component allowlist, forbidden prop keys, safe URL schemes
 MAX_SPEC_DEPTH=${MAX_SPEC_DEPTH}, MAX_RENDER_NODES=${MAX_RENDER_NODES}, cycle detection, and missing element checks.
 
 Options:
-  --catalog <path>               Path to catalog JSON file (auto-detects local or built-in 58-component catalog)
+  --catalog <path>               Path to catalog JSON file (auto-detects local or built-in 59-component catalog)
   --stream                       Streaming validation mode (defers pending forward child refs to warnings)
   --repair-prompt                Output an LLM-ready repair prompt when validation fails
   --json                         Output structured validation report as JSON

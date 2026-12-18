@@ -15,7 +15,7 @@ import {
 const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 describe("@tone-ui/vue GenUI runtime, 38 real SFCs registry & ToneSpecRenderer", () => {
-  it("registers all 38 real Vue 3 SFCs and supports the full 58-component standard catalog", () => {
+  it("registers all 38 real Vue 3 SFCs and supports the full 59-component standard catalog", () => {
     expect(Object.keys(TONE_VUE_SFC_MAP)).toHaveLength(38);
 
     const standard58 = [
@@ -45,6 +45,7 @@ describe("@tone-ui/vue GenUI runtime, 38 real SFCs registry & ToneSpecRenderer",
       "Switch",
       "Checkbox",
       "Slider",
+      "ColorPicker",
       "Select",
       "SegmentedControl",
       // navigation (3)
@@ -86,7 +87,7 @@ describe("@tone-ui/vue GenUI runtime, 38 real SFCs registry & ToneSpecRenderer",
       "ApprovalCard",
       "ContextTray",
     ];
-    expect(standard58).toHaveLength(58);
+    expect(standard58).toHaveLength(59);
     for (const name of standard58) {
       expect(defaultToneVueRegistry.has(name), `Missing renderer for ${name}`).toBe(true);
     }

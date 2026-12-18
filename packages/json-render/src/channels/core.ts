@@ -82,7 +82,7 @@ export const TONE_CHANNEL_COMPONENT_CATEGORIES: Readonly<Record<string, ToneComp
   Kbd: "feedback",
   Avatar: "feedback",
   StatusView: "feedback",
-  // input (9)
+  // input (10)
   Form: "input",
   Button: "input",
   Input: "input",
@@ -90,6 +90,7 @@ export const TONE_CHANNEL_COMPONENT_CATEGORIES: Readonly<Record<string, ToneComp
   Switch: "input",
   Checkbox: "input",
   Slider: "input",
+  ColorPicker: "input",
   Select: "input",
   SegmentedControl: "input",
   // navigation (3)

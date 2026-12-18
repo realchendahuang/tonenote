@@ -655,7 +655,8 @@ function compileEmailNode(
     node.type === "SegmentedControl" ||
     node.type === "Switch" ||
     node.type === "Checkbox" ||
-    node.type === "Slider"
+    node.type === "Slider" ||
+    node.type === "ColorPicker"
   ) {
     const label = asOptionalString(p.label) ?? node.elementKey;
     const isBool = node.type === "Switch" || node.type === "Checkbox";

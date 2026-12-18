@@ -8,7 +8,7 @@ import {
   SYSTEM_GROUPS,
   type SystemTopic,
 } from "@/components/system/system-topics";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 
 function TopicOverviewCard({
@@ -20,7 +20,7 @@ function TopicOverviewCard({
   locale: Locale;
   onPreloadTopic?: (topic: SystemTopic) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-meta", locale);
 
   return (
     <Link
@@ -34,8 +34,8 @@ function TopicOverviewCard({
         <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-control)] group-hover:bg-[var(--tone-bg-stage)] group-hover:text-[var(--tone-ink)]">
           <SystemTopicIcon name={topic.iconName} className="size-4 shrink-0" />
         </span>
-        <h3 className="truncate text-[14.5px] font-medium text-[var(--tone-ink)]">
-          {isZh ? topic.titleZh : topic.titleEn}
+        <h3 className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t(topic.titleZh, topic.titleEn)}
         </h3>
       </div>
       <ArrowUpRight
@@ -55,17 +55,17 @@ export function SystemOverview({
   locale: Locale;
   onPreloadTopic?: (topic: SystemTopic) => void;
 }): React.ReactElement {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-meta", locale);
 
   return (
     <div className="min-w-0 space-y-11">
       <header className="space-y-5">
-        <h1 className="tone-display-heading text-[32px] leading-[1.12] text-[var(--tone-ink)] sm:text-[40px]">
-          {isZh ? "设计系统" : "Design System"}
+        <h1 className="tone-display-heading text-[length:calc(32px*var(--tone-font-scale,1))] leading-[1.12] text-[var(--tone-ink)] sm:text-[length:calc(40px*var(--tone-font-scale,1))]">
+          {t("设计系统", "Design System")}
         </h1>
 
         <nav
-          aria-label={isZh ? "分组跳转" : "Jump to group"}
+          aria-label={t("分组跳转", "Jump to group")}
           className="flex flex-wrap items-center gap-2"
         >
           {SYSTEM_GROUPS.map((group) => {
@@ -74,10 +74,10 @@ export function SystemOverview({
               <a
                 key={group.id}
                 href={`#group-${group.id}`}
-                className="tone-focus tone-pressable inline-flex h-8 items-center gap-2 rounded-full bg-[var(--tone-bg-surface)] px-3.5 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-subtle)] transition-[color,box-shadow,background-color] duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:ring-[var(--tone-border-strong)]"
+                className="tone-focus tone-pressable inline-flex h-8 items-center gap-2 rounded-full bg-[var(--tone-bg-surface)] px-3.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)] ring-1 ring-[var(--tone-border-subtle)] transition-[color,box-shadow,background-color] duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:ring-[var(--tone-border-strong)]"
               >
-                <span>{isZh ? group.titleZh : group.titleEn}</span>
-                <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
+                <span>{t(group.titleZh, group.titleEn)}</span>
+                <span className="tone-tabular text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {count}
                 </span>
               </a>
@@ -99,10 +99,10 @@ export function SystemOverview({
               ].join(" ")}
             >
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[17px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                  {isZh ? group.titleZh : group.titleEn}
+                <h2 className="text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {t(group.titleZh, group.titleEn)}
                 </h2>
-                <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {String(topics.length).padStart(2, "0")}
                 </span>
               </div>

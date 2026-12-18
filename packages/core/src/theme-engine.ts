@@ -1603,6 +1603,227 @@ export function findPaletteFamilyForPreset(
   return "radix";
 }
 
+export type ToneFontSizeId = "12" | "13" | "14" | "15" | "16" | "17" | "18" | "19" | "20";
+export type ToneDensityId = "compact" | "default" | "spacious";
+export type ToneFontWeightId = "light" | "normal" | "bold";
+export type ToneRadiusId = "none" | "sm" | "md" | "lg" | "full";
+export type ToneThemeArchetypeId = "tone" | "swiss" | "editorial" | "crisp";
+
+export const TONE_FONT_SIZES: readonly ToneFontSizeId[] = [
+  "12",
+  "13",
+  "14",
+  "15",
+  "16",
+  "17",
+  "18",
+  "19",
+  "20",
+];
+export const TONE_DENSITY_IDS: readonly ToneDensityId[] = ["compact", "default", "spacious"];
+export const TONE_FONT_WEIGHT_IDS: readonly ToneFontWeightId[] = ["light", "normal", "bold"];
+export const TONE_RADIUS_IDS: readonly ToneRadiusId[] = ["none", "sm", "md", "lg", "full"];
+
+export interface ToneRadiusPreset {
+  id: ToneRadiusId;
+  labelEn: string;
+  labelZh: string;
+  sm: string;
+  md: string;
+  lg: string;
+  xl: string;
+  cornerShape: string;
+}
+
+export const TONE_RADIUS_PRESETS: readonly ToneRadiusPreset[] = [
+  {
+    id: "none",
+    labelEn: "Sharp",
+    labelZh: "直角",
+    sm: "0px",
+    md: "0px",
+    lg: "0px",
+    xl: "0px",
+    cornerShape: "round",
+  },
+  {
+    id: "sm",
+    labelEn: "Subtle",
+    labelZh: "微圆",
+    sm: "3px",
+    md: "5px",
+    lg: "8px",
+    xl: "12px",
+    cornerShape: "superellipse(1.5)",
+  },
+  {
+    id: "md",
+    labelEn: "Default",
+    labelZh: "标准",
+    sm: "6px",
+    md: "10px",
+    lg: "16px",
+    xl: "22px",
+    cornerShape: "superellipse(1.75)",
+  },
+  {
+    id: "lg",
+    labelEn: "Soft",
+    labelZh: "柔润",
+    sm: "8px",
+    md: "14px",
+    lg: "20px",
+    xl: "28px",
+    cornerShape: "superellipse(1.9)",
+  },
+  {
+    id: "full",
+    labelEn: "Round",
+    labelZh: "圆润",
+    sm: "12px",
+    md: "18px",
+    lg: "26px",
+    xl: "34px",
+    cornerShape: "superellipse(2)",
+  },
+] as const;
+
+const FONT_SCALE_BY_SIZE: Record<ToneFontSizeId, string> = {
+  "12": "0.8",
+  "13": "0.8667",
+  "14": "0.9333",
+  "15": "1",
+  "16": "1.0667",
+  "17": "1.1333",
+  "18": "1.2",
+  "19": "1.2667",
+  "20": "1.3333",
+};
+
+const FONT_LEADING_BY_SIZE: Record<ToneFontSizeId, { body: string; normal: string }> = {
+  "12": { body: "1.68", normal: "1.72" },
+  "13": { body: "1.66", normal: "1.7" },
+  "14": { body: "1.64", normal: "1.67" },
+  "15": { body: "1.62", normal: "1.65" },
+  "16": { body: "1.6", normal: "1.62" },
+  "17": { body: "1.58", normal: "1.6" },
+  "18": { body: "1.55", normal: "1.56" },
+  "19": { body: "1.53", normal: "1.54" },
+  "20": { body: "1.5", normal: "1.52" },
+};
+
+const DENSITY_TOKEN_SETS: Record<ToneDensityId, Record<string, string>> = {
+  compact: {
+    "--tone-control-h": "30px",
+    "--tone-control-h-sm": "26px",
+    "--tone-control-h-md": "30px",
+    "--tone-control-h-lg": "36px",
+    "--tone-row-py": "6px",
+    "--tone-card-p": "14px",
+    "--tone-gap-inline": "4px",
+    "--tone-gap-field": "8px",
+    "--tone-gap-section": "18px",
+    "--tone-grid-gutter": "16px",
+  },
+  default: {
+    "--tone-control-h": "36px",
+    "--tone-control-h-sm": "32px",
+    "--tone-control-h-md": "36px",
+    "--tone-control-h-lg": "42px",
+    "--tone-row-py": "10px",
+    "--tone-card-p": "20px",
+    "--tone-gap-inline": "6px",
+    "--tone-gap-field": "12px",
+    "--tone-gap-section": "24px",
+    "--tone-grid-gutter": "20px",
+  },
+  spacious: {
+    "--tone-control-h": "44px",
+    "--tone-control-h-sm": "38px",
+    "--tone-control-h-md": "44px",
+    "--tone-control-h-lg": "48px",
+    "--tone-row-py": "14px",
+    "--tone-card-p": "24px",
+    "--tone-gap-inline": "8px",
+    "--tone-gap-field": "16px",
+    "--tone-gap-section": "32px",
+    "--tone-grid-gutter": "24px",
+  },
+};
+
+function buildFontSizeVars(size: ToneFontSizeId): Record<string, string> {
+  if (size === "15") return {};
+  const scale = FONT_SCALE_BY_SIZE[size];
+  const leading = FONT_LEADING_BY_SIZE[size];
+  return {
+    "--tone-font-scale": scale,
+    "--tone-ui-font-size": `${size}px`,
+    "--tone-leading-body": leading.body,
+    "--tone-leading-normal": leading.normal,
+    "--tone-text-2xs": "max(calc(12px * var(--tone-font-scale, 1)), 12px)",
+    "--tone-text-xs": "max(calc(12px * var(--tone-font-scale, 1)), 12px)",
+    "--tone-text-sm": "max(calc(13px * var(--tone-font-scale, 1)), 12px)",
+    "--tone-text-caption": "max(calc(14px * var(--tone-font-scale, 1)), 12px)",
+    "--tone-text-base": "var(--tone-ui-font-size)",
+    "--tone-text-lg": "calc(17px * var(--tone-font-scale, 1))",
+    "--tone-text-xl": "calc(19px * var(--tone-font-scale, 1))",
+    "--tone-text-xl-plus": "calc(21px * var(--tone-font-scale, 1))",
+    "--tone-text-2xl": "calc(25px * var(--tone-font-scale, 1))",
+    "--tone-text-3xl": "calc(31px * var(--tone-font-scale, 1))",
+    "--tone-text-display-sm":
+      "calc(clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem) * var(--tone-font-scale, 1))",
+    "--tone-text-display-md":
+      "calc(clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem) * var(--tone-font-scale, 1))",
+    "--tone-text-display-lg":
+      "calc(clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem) * var(--tone-font-scale, 1))",
+  };
+}
+
+function buildFontWeightVars(weight: ToneFontWeightId): Record<string, string> {
+  if (weight === "light") {
+    return {
+      "--tone-weight-light": "300",
+      "--tone-weight-regular": "350",
+      "--tone-weight-medium": "450",
+      "--tone-weight-semibold": "550",
+      "--tone-weight-bold": "600",
+      "--font-weight-light": "var(--tone-weight-light)",
+      "--font-weight-normal": "var(--tone-weight-regular)",
+      "--font-weight-medium": "var(--tone-weight-medium)",
+      "--font-weight-semibold": "var(--tone-weight-semibold)",
+      "--font-weight-bold": "var(--tone-weight-bold)",
+    };
+  }
+  if (weight === "bold") {
+    return {
+      "--tone-weight-light": "400",
+      "--tone-weight-regular": "500",
+      "--tone-weight-medium": "600",
+      "--tone-weight-semibold": "700",
+      "--tone-weight-bold": "700",
+      "--font-weight-light": "var(--tone-weight-light)",
+      "--font-weight-normal": "var(--tone-weight-regular)",
+      "--font-weight-medium": "var(--tone-weight-medium)",
+      "--font-weight-semibold": "var(--tone-weight-semibold)",
+      "--font-weight-bold": "var(--tone-weight-bold)",
+    };
+  }
+  return {};
+}
+
+function buildRadiusVars(radius: ToneRadiusId): Record<string, string> {
+  const preset = TONE_RADIUS_PRESETS.find((r) => r.id === radius) ?? TONE_RADIUS_PRESETS[2]!;
+  return {
+    ...TONE_RADIUS_TOKENS,
+    "--tone-radius-sm": preset.sm,
+    "--tone-radius-md": preset.md,
+    "--tone-radius-lg": preset.lg,
+    "--tone-radius-xl": preset.xl,
+    "--tone-corner-shape": preset.cornerShape,
+    ...(radius === "none" ? { "--tone-radius-concentric": "0px" } : {}),
+  };
+}
+
 export interface ToneThemeConfig {
   /** Curated preset ID or any `#RRGGBB` hex. */
   accent?: string;
@@ -1610,7 +1831,82 @@ export interface ToneThemeConfig {
   canvas?: ToneCanvasId;
   /** Curated bilingual font preset (`misans` | `harmony` | `oppo` | `system`). */
   font?: ToneFontPresetId;
+  /** Global UI font-size ladder base (`12`..`20`, default `15`). */
+  fontSize?: ToneFontSizeId;
+  /** Global information density tier (`compact` | `default` | `spacious`). */
+  density?: ToneDensityId;
+  /** Global optical font-weight emphasis (`light` | `normal` | `bold`). */
+  fontWeight?: ToneFontWeightId;
+  /** Global parametric concentric radius tier (`none` | `sm` | `md` | `lg` | `full`, default `md`). */
+  radius?: ToneRadiusId;
 }
+
+export interface ToneThemeArchetype {
+  id: ToneThemeArchetypeId;
+  labelEn: string;
+  labelZh: string;
+  config: Required<ToneThemeConfig>;
+}
+
+/** 4 curated 7-dimension Brand Archetype presets for 1-click theme switching. */
+export const TONE_THEME_ARCHETYPES: readonly ToneThemeArchetype[] = [
+  {
+    id: "tone",
+    labelEn: "Tone",
+    labelZh: "基准",
+    config: {
+      accent: "obsidian",
+      canvas: "neutral",
+      font: "misans",
+      fontSize: "15",
+      density: "default",
+      fontWeight: "normal",
+      radius: "md",
+    },
+  },
+  {
+    id: "swiss",
+    labelEn: "Swiss",
+    labelZh: "工程",
+    config: {
+      accent: "cobalt",
+      canvas: "slate",
+      font: "system",
+      fontSize: "14",
+      density: "compact",
+      fontWeight: "normal",
+      radius: "sm",
+    },
+  },
+  {
+    id: "editorial",
+    labelEn: "Editorial",
+    labelZh: "阅读",
+    config: {
+      accent: "terracotta",
+      canvas: "paper",
+      font: "harmony",
+      fontSize: "17",
+      density: "spacious",
+      fontWeight: "normal",
+      radius: "lg",
+    },
+  },
+  {
+    id: "crisp",
+    labelEn: "Accessible",
+    labelZh: "清晰",
+    config: {
+      accent: "indigo",
+      canvas: "neutral",
+      font: "misans",
+      fontSize: "18",
+      density: "spacious",
+      fontWeight: "bold",
+      radius: "md",
+    },
+  },
+] as const;
 
 export type ToneSemanticCollision = "danger" | "success" | "warning" | null;
 
@@ -1619,6 +1915,10 @@ export interface DerivedToneTheme {
   accentHex: string;
   canvasId: ToneCanvasId;
   fontId: ToneFontPresetId;
+  fontSize: ToneFontSizeId;
+  density: ToneDensityId;
+  fontWeight: ToneFontWeightId;
+  radius: ToneRadiusId;
   familyId: TonePaletteFamilyId;
   presetId: ToneAccentPresetId | null;
   isMono: boolean;
@@ -2165,6 +2465,18 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   const baseOklch = hexToOklch(resolvedAccent.hex);
   const isMono = resolvedAccent.isMono;
   const fontPreset = resolveToneFontPreset(config.font);
+  const fontSize: ToneFontSizeId =
+    config.fontSize && (TONE_FONT_SIZES as readonly string[]).includes(config.fontSize)
+      ? config.fontSize
+      : "15";
+  const density: ToneDensityId =
+    config.density === "compact" || config.density === "spacious" ? config.density : "default";
+  const fontWeight: ToneFontWeightId =
+    config.fontWeight === "light" || config.fontWeight === "bold" ? config.fontWeight : "normal";
+  const radius: ToneRadiusId =
+    config.radius && (TONE_RADIUS_IDS as readonly string[]).includes(config.radius)
+      ? config.radius
+      : "md";
 
   const canvasPreset =
     TONE_CANVAS_PRESETS.find((c) => c.id === config.canvas) ?? TONE_CANVAS_PRESETS[0];
@@ -2452,7 +2764,10 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-selection-bg": lightSelectionBg,
     ...lightStatusVars,
     "--tone-chart-4": lightAccent,
-    ...TONE_RADIUS_TOKENS,
+    ...buildRadiusVars(radius),
+    ...buildFontSizeVars(fontSize),
+    ...(density !== "default" ? DENSITY_TOKEN_SETS[density] : {}),
+    ...buildFontWeightVars(fontWeight),
   };
 
   const darkVars: Record<string, string> = {
@@ -2517,8 +2832,16 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     "--tone-chart-4": darkAccent,
   };
 
+  const scaleMeta = [
+    fontSize !== "15" ? `size=${fontSize}px` : "",
+    density !== "default" ? `density=${density}` : "",
+    fontWeight !== "normal" ? `weight=${fontWeight}` : "",
+    radius !== "md" ? `radius=${radius}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
   const css = formatScopedThemeCss(
-    `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, font=${fontPreset.id}, family=${familyId}) */`,
+    `/* Tone UI · OKLCH Theme Override (accent=${resolvedAccent.hex}, canvas=${canvasPreset.id}, font=${fontPreset.id}, family=${familyId}${scaleMeta ? `, ${scaleMeta}` : ""}) */`,
     lightVars,
     darkVars,
     fontPreset
@@ -2529,6 +2852,10 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
     accentHex: resolvedAccent.hex,
     canvasId: canvasPreset.id,
     fontId: fontPreset.id,
+    fontSize,
+    density,
+    fontWeight,
+    radius,
     familyId,
     presetId: resolvedAccent.presetId,
     isMono,

@@ -129,11 +129,25 @@
   --breakpoint-2xl: 96rem; /* 1536px */
 }
 
-/* Bridge Tailwind font utilities directly to tokens.css so :lang(zh) punctuation & CJK mono fallbacks stay single-source */
+/* Bridge Tailwind font & text-scale utilities directly to tokens.css so :lang(zh) punctuation, optical scale, weight & CJK mono fallbacks stay single-source */
 @theme inline {
   --font-sans: var(--tone-font-sans);
   --font-display: var(--tone-font-display);
   --font-mono: var(--tone-font-mono);
+  --font-weight-light: var(--tone-weight-light);
+  --font-weight-normal: var(--tone-weight-regular);
+  --font-weight-medium: var(--tone-weight-medium);
+  --font-weight-semibold: var(--tone-weight-semibold);
+  --font-weight-bold: var(--tone-weight-bold);
+  --text-xs: calc(0.75rem * var(--tone-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--tone-font-scale, 1));
+  --text-base: calc(1rem * var(--tone-font-scale, 1));
+  --text-lg: calc(1.125rem * var(--tone-font-scale, 1));
+  --text-xl: calc(1.25rem * var(--tone-font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--tone-font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--tone-font-scale, 1));
+  --text-4xl: calc(2.25rem * var(--tone-font-scale, 1));
+  --text-5xl: calc(3rem * var(--tone-font-scale, 1));
 }
 
 :root {
@@ -167,30 +181,31 @@
     color: var(--tone-ink);
     font-family: var(--tone-font-sans);
     font-size: var(--tone-text-base);
-    line-height: 1.62;
+    font-weight: var(--tone-weight-regular);
+    line-height: var(--tone-leading-body, 1.62);
     letter-spacing: var(--tone-tracking-body);
   }
 
   /* Language-calibrated rhythm: crisp optical grotesque for English, clean neutral cadence for CJK & Arabic */
   html:lang(zh) body {
-    line-height: 1.72;
+    line-height: calc(var(--tone-leading-body, 1.62) + 0.1);
     letter-spacing: var(--tone-tracking-body);
     line-break: strict;
   }
 
   html:lang(ja) body {
-    line-height: 1.74;
+    line-height: calc(var(--tone-leading-body, 1.62) + 0.12);
     letter-spacing: var(--tone-tracking-body);
     line-break: strict;
   }
 
   html:lang(ko) body {
-    line-height: 1.68;
+    line-height: calc(var(--tone-leading-body, 1.62) + 0.06);
     word-break: keep-all;
   }
 
   html:lang(ar) body {
-    line-height: 1.78;
+    line-height: calc(var(--tone-leading-body, 1.62) + 0.16);
     letter-spacing: 0;
   }
 

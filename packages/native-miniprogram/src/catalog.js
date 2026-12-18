@@ -8,14 +8,14 @@ const {
 } = require("./engine.js");
 
 /**
- * Tone UI GenUI 2.0 Standard 58-Component Catalog & MiniProgram Props Normalization Adapters.
- * Exact 8-category alignment with tone-genui-blueprint.md (6 + 10 + 9 + 3 + 6 + 11 + 4 + 9 = 58).
+ * Tone UI GenUI 2.0 Standard 59-Component Catalog & MiniProgram Props Normalization Adapters.
+ * Exact 8-category alignment with tone-genui-blueprint.md (6 + 10 + 10 + 3 + 6 + 11 + 4 + 9 = 59).
  */
 
 const TONE_COMPONENT_CATEGORIES = Object.freeze([
   { id: "layout", label: "Layout & Surfaces", labelZh: "布局与容器", count: 6 },
   { id: "feedback", label: "Status & Feedback", labelZh: "状态与反馈", count: 10 },
-  { id: "input", label: "Inputs & Forms", labelZh: "表单与交互输入", count: 9 },
+  { id: "input", label: "Inputs & Forms", labelZh: "表单与交互输入", count: 10 },
   { id: "navigation", label: "Navigation & Disclosure", labelZh: "导航与折叠", count: 3 },
   { id: "data", label: "Data Display", labelZh: "数据展示", count: 6 },
   { id: "charts", label: "Data Visualization", labelZh: "数据可视化图表", count: 11 },
@@ -45,6 +45,7 @@ const TONE_COMPONENT_GROUPS = Object.freeze({
     "Switch",
     "Checkbox",
     "Slider",
+    "ColorPicker",
     "Select",
     "SegmentedControl",
   ],
@@ -330,6 +331,28 @@ const STANDARD_COMPONENTS = Object.freeze({
       "tone",
       "showValue",
       "marks",
+      "disabled",
+      "name",
+      "ariaLabel",
+    ],
+  },
+  ColorPicker: {
+    category: "input",
+    description: "Wide-gamut HEX / RGB / OKLCH color picker with swatches and format switcher.",
+    slots: [],
+    events: ["change", "formatChange"],
+    bindableProps: ["value", "format"],
+    props: [
+      "label",
+      "value",
+      "defaultValue",
+      "format",
+      "defaultFormat",
+      "formats",
+      "showAlpha",
+      "showCopy",
+      "swatches",
+      "size",
       "disabled",
       "name",
       "ariaLabel",
@@ -1811,6 +1834,46 @@ function normalizeComponentProps(type, resolvedProps, context = {}) {
         tone: props.tone === "accent" ? "accent" : "primary",
         showValue: props.showValue !== false,
         disabled: Boolean(props.disabled),
+      };
+    }
+    case "ColorPicker": {
+      const validFormats = ["hex", "rgb", "oklch"];
+      const formats = Array.isArray(props.formats)
+        ? props.formats.filter((f) => validFormats.includes(f))
+        : validFormats;
+      const resolvedFormats = formats.length > 0 ? formats : validFormats;
+      const rawFormat = asString(props.format || props.defaultFormat, resolvedFormats[0]);
+      const format = resolvedFormats.includes(rawFormat) ? rawFormat : resolvedFormats[0];
+      const defaultSwatches = [
+        "#1A1A17",
+        "#6E6E68",
+        "#0B7FFF",
+        "#16A34A",
+        "#F76B15",
+        "#DC2626",
+        "#7C3AED",
+      ];
+      const rawSwatches = Array.isArray(props.swatches) ? props.swatches : defaultSwatches;
+      const swatches = rawSwatches
+        .map((item) =>
+          typeof item === "string"
+            ? { value: item, label: item }
+            : item && typeof item === "object"
+              ? { value: asString(item.value), label: asString(item.label || item.value) }
+              : null
+        )
+        .filter((s) => s && s.value);
+      return {
+        label: asString(props.label, ""),
+        value: asString(props.value || props.defaultValue, "#0B7FFF"),
+        format,
+        formats: resolvedFormats,
+        swatches,
+        showAlpha: props.showAlpha !== false,
+        showCopy: props.showCopy !== false,
+        size: ["sm", "md", "lg"].includes(props.size) ? props.size : "md",
+        disabled: Boolean(props.disabled),
+        errorText: typeof props.error === "string" ? props.error : "",
       };
     }
     case "Select": {

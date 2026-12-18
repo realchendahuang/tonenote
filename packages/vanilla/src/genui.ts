@@ -63,7 +63,7 @@ export const TONE_VANILLA_STANDARD_COMPONENTS: readonly string[] = [
   "Kbd",
   "Avatar",
   "StatusView",
-  // input (9)
+  // input (10)
   "Form",
   "Button",
   "Input",
@@ -71,6 +71,7 @@ export const TONE_VANILLA_STANDARD_COMPONENTS: readonly string[] = [
   "Switch",
   "Checkbox",
   "Slider",
+  "ColorPicker",
   "Select",
   "SegmentedControl",
   // navigation (3)
@@ -978,6 +979,83 @@ function createMountedRecord(
     };
     rangeInput.addEventListener("input", onInput);
     onCleanup(() => rangeInput.removeEventListener("input", onInput));
+
+    return rec;
+  }
+
+  // ── 6b. ColorPicker ─────────────────────────────────────────────────────
+  if (type === "ColorPicker") {
+    const field = doc.createElement("div");
+    field.className = "tone-field tone-color-picker";
+    field.setAttribute("data-slot", "color-picker-field");
+    field.setAttribute("data-spec-key", initialNode.elementKey);
+
+    const labelEl = doc.createElement("label");
+    labelEl.className = "tone-label";
+
+    const row = doc.createElement("div");
+    row.className = "tone-color-picker-input-row";
+
+    const swatchWrap = doc.createElement("span");
+    swatchWrap.className = "tone-color-picker-chip";
+    swatchWrap.setAttribute("aria-hidden", "true");
+    const swatchFill = doc.createElement("span");
+    swatchFill.className = "tone-color-picker-chip-fill";
+    swatchWrap.appendChild(swatchFill);
+
+    const textInput = doc.createElement("input");
+    textInput.type = "text";
+    textInput.className = "tone-color-picker-input";
+
+    row.appendChild(swatchWrap);
+    row.appendChild(textInput);
+    field.appendChild(row);
+
+    const errorEl = doc.createElement("p");
+    errorEl.className = "tone-field-error";
+    errorEl.setAttribute("role", "alert");
+
+    const rec: MountedNodeRecord = {
+      type,
+      el: field,
+      nodeRef: initialNode,
+      patch: (nextNode) => {
+        rec.nodeRef = nextNode;
+        const p = nextNode.props;
+        const labelText = asString(p.label);
+        if (labelText) {
+          labelEl.textContent = labelText;
+          if (!labelEl.parentNode) field.insertBefore(labelEl, row);
+        } else if (labelEl.parentNode) {
+          labelEl.remove();
+        }
+        const rawVal = asString(p.value, asString(p.defaultValue, "#0B7FFF"));
+        if (textInput.value !== rawVal) {
+          textInput.value = rawVal;
+        }
+        swatchFill.style.backgroundColor = rawVal;
+        textInput.disabled = asBoolean(p.disabled);
+        setOrRemoveAttr(textInput, "aria-label", asString(p.ariaLabel, labelText || "ColorPicker"));
+        const errText = resolveFieldErrorText(nextNode);
+        setOrRemoveAttr(field, "data-invalid", isFieldInvalid(nextNode) ? "true" : undefined);
+        if (errText) {
+          errorEl.textContent = errText;
+          if (!errorEl.parentNode) field.appendChild(errorEl);
+        } else if (errorEl.parentNode) {
+          errorEl.remove();
+        }
+      },
+      cleanups,
+    };
+
+    const onInput = () => {
+      const next = textInput.value;
+      swatchFill.style.backgroundColor = next;
+      rec.nodeRef.bindings.value?.(next);
+      void rec.nodeRef.emit("change", { value: next });
+    };
+    textInput.addEventListener("input", onInput);
+    onCleanup(() => textInput.removeEventListener("input", onInput));
 
     return rec;
   }

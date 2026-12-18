@@ -1,7 +1,7 @@
 /**
  * Vue 3 Generative UI Component Registry mapping ALL 38 real Vue 3 SFCs from
  * `packages/vue/src/components/` plus semantic Tone CSS views for the full
- * 58-component Tone GenUI Catalog (zero hardcoded `#hex`, `--tone-*` tokens only).
+ * 59-component Tone GenUI Catalog (zero hardcoded `#hex`, `--tone-*` tokens only).
  */
 
 import {
@@ -482,7 +482,7 @@ function renderChartFallback(node: ToneResolvedNode): VNode {
   );
 }
 
-// ── Complete Default Vue 3 GenUI Registry (All 38 SFCs + All 58 Catalog) ────
+// ── Complete Default Vue 3 GenUI Registry (All 38 SFCs + All 59 Catalog) ────
 
 function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
   return {
@@ -885,6 +885,52 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
           "onUpdate:modelValue": (nextVal: number) => {
             node.bindings.value?.(nextVal);
             void node.emit("change", { value: nextVal });
+          },
+        })
+      );
+    },
+
+    ColorPicker: ({ node }) => {
+      const p = node.props;
+      const val =
+        typeof p.value === "string"
+          ? p.value
+          : typeof p.defaultValue === "string"
+            ? p.defaultValue
+            : "#0B7FFF";
+      const fmt =
+        p.format === "hex" || p.format === "rgb" || p.format === "oklch" ? p.format : undefined;
+      const defFmt =
+        p.defaultFormat === "hex" || p.defaultFormat === "rgb" || p.defaultFormat === "oklch"
+          ? p.defaultFormat
+          : "hex";
+      const formats = Array.isArray(p.formats)
+        ? p.formats.filter(
+            (f): f is "hex" | "rgb" | "oklch" => f === "hex" || f === "rgb" || f === "oklch"
+          )
+        : undefined;
+      const size = p.size === "sm" || p.size === "md" || p.size === "lg" ? p.size : "md";
+      return wrapWithFieldIfNeeded(node, () =>
+        h(ToneColorPicker, {
+          modelValue: val,
+          format: fmt,
+          defaultFormat: defFmt,
+          formats,
+          showAlpha: p.showAlpha !== false,
+          showCopy: p.showCopy !== false,
+          swatches: Array.isArray(p.swatches) ? p.swatches : undefined,
+          size,
+          disabled: asBoolean(p.disabled),
+          ariaLabel:
+            typeof p.ariaLabel === "string" ? p.ariaLabel : asString(p.label, "ColorPicker"),
+          "data-spec-key": node.elementKey,
+          "onUpdate:modelValue": (nextColor: string) => {
+            node.bindings.value?.(nextColor);
+            void node.emit("change", { value: nextColor });
+          },
+          "onUpdate:format": (nextFormat: "hex" | "rgb" | "oklch") => {
+            node.bindings.format?.(nextFormat);
+            void node.emit("formatChange", { format: nextFormat });
           },
         })
       );

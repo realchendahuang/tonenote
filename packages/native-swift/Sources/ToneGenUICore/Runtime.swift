@@ -4,7 +4,7 @@ import Observation
 import Combine
 #endif
 
-// MARK: - Catalog Types (58 Standard Tone GenUI Components across 8 Categories)
+// MARK: - Catalog Types (59 Standard Tone GenUI Components across 8 Categories)
 
 public enum ToneComponentCategory: String, CaseIterable, Sendable, Codable, Hashable {
     case layout
@@ -165,7 +165,7 @@ public struct ToneCatalog: Sendable {
         )
     }
 
-    /// Standard Tone GenUI 2.0 Catalog covering all **58 standard components** across 8 categories.
+    /// Standard Tone GenUI 2.0 Catalog covering all **59 standard components** across 8 categories.
     public static let standard: ToneCatalog = {
         let defs: [ToneComponentDefinition] = [
             // ── 1. Layout (6) ──────────────────────────────────────────────
@@ -338,6 +338,14 @@ public struct ToneCatalog: Sendable {
                 whenToUse: "Adjust bounded numeric parameters such as traffic %, budget, or temperature.",
                 events: ["change"],
                 bindableProps: ["value"]
+            ),
+            ToneComponentDefinition(
+                name: "ColorPicker",
+                category: .input,
+                description: "Wide-gamut HEX / RGB / OKLCH color picker with swatches and format switcher.",
+                whenToUse: "Pick or inspect brand accent colors, chart tints, or theme tokens.",
+                events: ["change", "formatChange"],
+                bindableProps: ["value", "format"]
             ),
             ToneComponentDefinition(
                 name: "Select",
@@ -659,7 +667,7 @@ public struct ToneCatalog: Sendable {
         return ToneCatalog(
             name: "Tone UI Generative Catalog",
             version: "1.2.1",
-            description: "Tone UI (TN-BRAND-111) 58-component constrained Generative UI catalog.",
+            description: "Tone UI (TN-BRAND-111) 59-component constrained Generative UI catalog.",
             components: componentMap,
             actions: actionMap
         )

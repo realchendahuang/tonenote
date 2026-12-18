@@ -281,6 +281,18 @@ function extractFormFieldFromNode(
     };
   }
 
+  if (node.type === "ColorPicker") {
+    const label = asOptionalString(p.label) ?? node.elementKey;
+    const binding = ctx.registerControlBinding(node, "value", label);
+    return {
+      type: "textInput",
+      name: binding?.bindingId ?? node.elementKey,
+      label,
+      defaultValue: asOptionalString(p.value) ?? asOptionalString(p.defaultValue) ?? "#0B7FFF",
+      ...(err ? { error: err } : {}),
+    };
+  }
+
   return null;
 }
 

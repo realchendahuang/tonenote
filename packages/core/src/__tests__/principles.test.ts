@@ -10,18 +10,16 @@ import {
 } from "../index.ts";
 
 const EXPECTED_IDS: readonly TonePrincipleId[] = [
-  "subtract-first",
-  "zero-filler-copy",
-  "task-content-first",
-  "space-over-chrome",
-  "silent-defaults",
+  "occams-razor",
+  "separation-of-concerns",
+  "progressive-disclosure",
+  "space-and-material",
   "single-focus-restraint",
-  "surface-honesty",
-  "type-hierarchy",
-  "shape-precision",
-  "calm-motion",
-  "accessibility",
-  "real-craft-sovereignty",
+  "recognition-and-clarity",
+  "consistency-and-conventions",
+  "responsive-feedback",
+  "forgiving-recovery",
+  "accessible-by-default",
 ];
 
 const EXPECTED_CODES = [
@@ -35,15 +33,13 @@ const EXPECTED_CODES = [
   "P1-08",
   "P1-09",
   "P1-10",
-  "P1-11",
-  "P1-12",
 ] as const;
 
 describe("@tonenote/core design principles SSOT", () => {
-  it("exports 6 P0 supreme axioms + 6 P1 craft rules = 12 unique ordered principles", () => {
-    expect(TONE_PRINCIPLES).toHaveLength(12);
+  it("exports 6 P0 supreme axioms + 4 P1 interaction & inclusion rules = 10 unique ordered principles", () => {
+    expect(TONE_PRINCIPLES).toHaveLength(10);
     expect(TONE_P0_PRINCIPLES).toHaveLength(6);
-    expect(TONE_P1_PRINCIPLES).toHaveLength(6);
+    expect(TONE_P1_PRINCIPLES).toHaveLength(4);
 
     expect(TONE_PRINCIPLES.slice(0, 6)).toEqual(TONE_P0_PRINCIPLES);
     expect(TONE_PRINCIPLES.slice(6)).toEqual(TONE_P1_PRINCIPLES);
@@ -53,10 +49,10 @@ describe("@tonenote/core design principles SSOT", () => {
     const indices = TONE_PRINCIPLES.map((p) => p.index);
 
     expect(ids).toEqual(EXPECTED_IDS);
-    expect(new Set(ids).size).toBe(12);
+    expect(new Set(ids).size).toBe(10);
     expect(codes).toEqual([...EXPECTED_CODES]);
-    expect(new Set(codes).size).toBe(12);
-    expect(indices).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(new Set(codes).size).toBe(10);
+    expect(indices).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
   it("provides non-empty bilingual charter and complete bilingual fields & rule refs for every principle", () => {

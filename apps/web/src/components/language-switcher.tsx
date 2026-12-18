@@ -162,7 +162,7 @@ export function MobileLanguageRow({ onAfterSelect }: { onAfterSelect?: () => voi
           <span
             lang={localeMeta.htmlLang}
             dir={localeMeta.dir}
-            className="text-[14px] font-normal text-[var(--tone-ink-secondary)]"
+            className="text-[length:calc(14px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-secondary)]"
           >
             {localeMeta.nativeName}
           </span>
@@ -215,10 +215,10 @@ export function LocaleFallbackNotice({ visible }: { visible: boolean }) {
       className="tone-no-print border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]"
     >
       <div
-        className={`${column} flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 text-[13px] text-[var(--tone-ink-secondary)] sm:px-6`}
+        className={`${column} flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] sm:px-6`}
       >
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[var(--tone-ink)]">
+          <span className="inline-flex shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
             {messages.fallbackNotice.badge}
           </span>
           <span>{messages.fallbackNotice.message}</span>
@@ -228,14 +228,14 @@ export function LocaleFallbackNotice({ visible }: { visible: boolean }) {
           <button
             type="button"
             onClick={() => setLocale("en")}
-            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[12px] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
           >
             <span lang="en">{messages.fallbackNotice.switchToEnglish}</span>
           </button>
           <button
             type="button"
             onClick={() => setLocale("zh")}
-            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[12px] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
           >
             <span lang="zh-CN">{messages.fallbackNotice.switchToChinese}</span>
           </button>

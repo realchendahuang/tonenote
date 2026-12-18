@@ -21,9 +21,9 @@ class ToneComposeGenUITest {
         val catalogNames = ToneCatalog.Standard.components.keys
         val composeNames = ToneComposeRegistry.Standard.registeredTypes()
 
-        assertEquals(58, catalogNames.size)
-        assertEquals(58, composeNames.size)
-        assertEquals(catalogNames, composeNames, "Compose registry must match all 58 catalog components 1:1")
+        assertEquals(59, catalogNames.size)
+        assertEquals(59, composeNames.size)
+        assertEquals(catalogNames, composeNames, "Compose registry must match all 59 catalog components 1:1")
     }
 
     @Test
@@ -107,6 +107,7 @@ class ToneComposeGenUITest {
         addNode("n-switch", "Switch", jsonObj("label" to JsonPrimitive("Canary"), "checked" to JsonPrimitive(true)))
         addNode("n-check", "Checkbox", jsonObj("label" to JsonPrimitive("Approve"), "checked" to JsonPrimitive(true)))
         addNode("n-slider", "Slider", jsonObj("label" to JsonPrimitive("Traffic %"), "value" to JsonPrimitive(25)))
+        addNode("n-color-picker", "ColorPicker", jsonObj("label" to JsonPrimitive("Accent"), "value" to JsonPrimitive("#F76B15"), "defaultFormat" to JsonPrimitive("hex")))
         addNode("n-select", "Select", jsonObj("label" to JsonPrimitive("Region"), "value" to JsonPrimitive("us"), "options" to jsonArr(jsonObj("value" to JsonPrimitive("us"), "label" to JsonPrimitive("US West")))))
         addNode("n-seg", "SegmentedControl", jsonObj("value" to JsonPrimitive("day"), "options" to jsonArr(jsonObj("value" to JsonPrimitive("day"), "label" to JsonPrimitive("Day")), jsonObj("value" to JsonPrimitive("week"), "label" to JsonPrimitive("Week")))))
 

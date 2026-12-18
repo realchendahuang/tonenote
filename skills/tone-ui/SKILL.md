@@ -21,7 +21,7 @@ metadata:
   version: "1.2.1"
   systemId: "TN-BRAND-111"
   ssot: "https://tonenote.chendahuang.com"
-  contentHash: "11ef0bb7f1aeb9e6"
+  contentHash: "67cb58a54c3ba54f"
   syncScript: "scripts/tone.mjs"
   compatibility: >-
     Host-neutral pure-static Markdown & URL workflow (Claude Code, Cursor, Codex, Windsurf,
@@ -41,16 +41,16 @@ Resolve `<skill-dir>` as the directory containing this `SKILL.md`.
 
 ## 0. Supreme Design Principles (P0 — Always Obey)
 
-> **Conflict Precedence (`MUST`)**: The 6 P0 axioms below hold supreme priority over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
+> **Conflict Precedence (`MUST`)**: Guided by **Simple, not simplistic; restrained, not loud**, the 6 P0 axioms below hold supreme priority over decoration, concept sprawl, filler copy, or redundant chrome. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
 
-1. **P0-01 · Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place — if removing it does not hurt comprehension or action, delete it.
-2. **P0-02 · Zero Filler Copy**: When a title or control is self-explanatory, zero subtitles, zero explanatory sentences, zero synonymous repetition, zero ALL-CAPS eyebrows (`01 ·`). Keep only real constraints/risks; buttons name `<Verb> <Object>`.
-3. **P0-03 · Task & Content First**: Workspaces put the first row of real work/data above the fold with a compact header; zero welcome banners/manuals; keep showcase vs workspace separate; show each metric once.
-4. **P0-04 · Space Over Chrome**: Group with space, alignment, and soft tonal fills; zero nested bordered cards (`outer -> inner -> icon box + pill`); keep one `[data-tone-density]` per page.
-5. **P0-05 · Silent Defaults**: Auto-inferred routine defaults (timezone, currency, preferences) apply silently in Settings — never take a banner or collapsed card row in primary flows; conditional fields & secondary details appear strictly on demand.
-6. **P0-06 · Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, `<= 1%` accent; reserve color for focus & exceptions, zero pastel status boxes or purple glows.
+1. **P0-01 · Occam's Razor**: Do not multiply entities beyond necessity — every container, icon, badge, divider, subtitle, and UI concept must earn its place; cut anything removable without hurting comprehension or action.
+2. **P0-02 · Separation of Concerns**: Give each screen one clear concern and separate unrelated concepts onto their own pages; keep showcase vs workspace separate; zero welcome banners blocking daily work.
+3. **P0-03 · Essential First, Advanced on Demand**: Put the first row of real work and frequent controls above the fold; apply auto-inferred defaults (timezone, locale, prefs) silently in Settings; reveal conditional & advanced controls on demand.
+4. **P0-04 · Space Over Chrome & Honest Surfaces**: Group with proximity, whitespace, shared rails, and concentric radii; zero nested bordered cards; keep layout panels opaque and reserve 3-primitive CSS glass strictly for overlays and active switch pills.
+5. **P0-05 · Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, `<= 1%` accent; reserve color for focus & exceptions, zero pastel status boxes or purple glows.
+6. **P0-06 · Recognition Over Recall & Clear Copy**: Clear control affordances and visible options; zero filler subtitles, zero ALL-CAPS eyebrows (`01 ·`), zero dummy placeholders (`Acme`/`示例`); buttons name `<Verb> <Object>`.
 
-*Backed by 6 **P1 Craft & Resilience Rules** (`P1-07` Surface Honesty · `P1-08` Type & Hierarchy · `P1-09` Shape & Precision · `P1-10` Calm Motion · `P1-11` Accessibility · `P1-12` Real Craft & Sovereignty) enforced via the 52-rule gate below.*
+*Backed by 4 **P1 Interaction & Inclusion Rules** (`P1-07` Conventions & Consistency · `P1-08` Instant Feedback & Calm Motion · `P1-09` Forgiveness & Safe Recovery · `P1-10` Accessible by Default) enforced via the 52-rule gate below.*
 
 ## Before Starting: Non-Blocking Update Check, Data Boundary & Host Tools
 

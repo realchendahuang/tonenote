@@ -269,8 +269,8 @@ function LocaleGlyphKeycap({
       className={toneCn(
         "inline-flex shrink-0 items-center justify-center font-semibold leading-none tracking-[-0.02em] transition-[background-color,border-color,color,box-shadow] duration-[var(--tone-dur-instant)]",
         compact
-          ? "size-6 rounded-[var(--tone-radius-sm)] text-[12px]"
-          : "size-[30px] rounded-[var(--tone-radius-md)] text-[12px]",
+          ? "size-6 rounded-[var(--tone-radius-sm)] text-[length:calc(12px*var(--tone-font-scale,1))]"
+          : "size-[30px] rounded-[var(--tone-radius-md)] text-[length:calc(12px*var(--tone-font-scale,1))]",
         selected
           ? "border border-transparent bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary)]"
           : "border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] group-hover:border-[var(--tone-border-strong)]"
@@ -475,7 +475,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         {resolvedDisplay === "short" && activeOption ? (
           <span
             lang={activeOption.htmlLang ?? activeOption.value}
-            className="text-[12px] leading-none font-medium tracking-[0.01em]"
+            className="text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-medium tracking-[0.01em]"
           >
             {resolveShortLabel(activeOption)}
           </span>
@@ -483,7 +483,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
         {resolvedDisplay === "glyph" && activeOption ? (
           <span
             lang={activeOption.htmlLang ?? activeOption.value}
-            className="text-[12px] leading-none font-semibold tracking-[-0.02em]"
+            className="text-[length:calc(12px*var(--tone-font-scale,1))] leading-none font-semibold tracking-[-0.02em]"
           >
             {resolveScriptGlyph(activeOption)}
           </span>
@@ -517,11 +517,15 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
           : variant === "ghost"
             ? toneCn(
                 "tone-touch-target gap-1.5 text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]",
-                size === "md" ? "h-9 px-2.5 text-[13px]" : "h-8 px-2 text-[13px]"
+                size === "md"
+                  ? "h-9 px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  : "h-8 px-2 text-[length:calc(13px*var(--tone-font-scale,1))]"
               )
             : toneCn(
                 "gap-2 border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)] data-[open=true]:bg-[var(--tone-bg-stage)]",
-                size === "md" ? "h-9 px-3 text-[13px]" : "h-8 px-2.5 text-[13px]"
+                size === "md"
+                  ? "h-9 px-3 text-[length:calc(13px*var(--tone-font-scale,1))]"
+                  : "h-8 px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]"
               ),
       className
     );
@@ -584,14 +588,14 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                     lang={opt.htmlLang ?? opt.value}
                     dir={resolveOptionDir(opt)}
                     className={toneCn(
-                      "block truncate text-[13px] leading-tight",
+                      "block truncate text-[length:calc(13px*var(--tone-font-scale,1))] leading-tight",
                       selected ? "font-semibold text-[var(--tone-ink)]" : "font-medium"
                     )}
                   >
                     {opt.label}
                   </span>
                   {subtitle ? (
-                    <span className="mt-0.5 block truncate text-[12px] leading-tight font-normal text-[var(--tone-ink-muted)]">
+                    <span className="mt-0.5 block truncate text-[length:calc(12px*var(--tone-font-scale,1))] leading-tight font-normal text-[var(--tone-ink-muted)]">
                       {subtitle}
                     </span>
                   ) : null}
@@ -690,7 +694,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                   handleSelect(opt.value);
                 }}
                 className={toneCn(
-                  "tone-focus relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
+                  "tone-focus relative inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-instant)] disabled:cursor-not-allowed disabled:opacity-45",
                   size === "md" ? "h-8" : "h-7",
                   selected
                     ? "text-[var(--tone-ink)]"
@@ -959,7 +963,7 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                                 data-lang-option={opt.value}
                                 data-selected={selected ? "true" : undefined}
                                 className={toneCn(
-                                  "group tone-focus flex h-9 w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-start text-[13px] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[highlighted]:text-[var(--tone-ink)]",
+                                  "group tone-focus flex h-9 w-full items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] outline-none transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] data-[highlighted]:bg-[var(--tone-bg-hover)] data-[highlighted]:text-[var(--tone-ink)]",
                                   selected
                                     ? "bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
                                     : "font-medium text-[var(--tone-ink-secondary)]",

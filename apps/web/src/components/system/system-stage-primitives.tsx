@@ -72,7 +72,7 @@ export function SystemStageFrame({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {label ? (
             <div className="group flex min-w-0 items-center gap-1.5">
-              <h2 className="min-w-0 truncate text-[16px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              <h2 className="min-w-0 truncate text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {label}
               </h2>
               <button
@@ -200,10 +200,10 @@ export function SystemTokenGrid({
         className="tone-focus group flex w-full cursor-pointer items-center justify-between gap-3 py-1 text-left"
       >
         <span className="flex items-center gap-2">
-          <span className="text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors group-hover:text-[var(--tone-ink)]">
             {title}
           </span>
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {items.length}
           </span>
         </span>
@@ -239,11 +239,11 @@ export function SystemTokenGrid({
                     />
                   ) : null}
                   <span className="min-w-0">
-                    <code className="block truncate font-mono text-[14px] font-medium text-[var(--tone-ink)]">
+                    <code className="block truncate font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {item.token}
                     </code>
                     {item.note ? (
-                      <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="block truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {item.note}
                       </span>
                     ) : null}
@@ -251,7 +251,7 @@ export function SystemTokenGrid({
                 </span>
 
                 <span className="flex shrink-0 items-center gap-2">
-                  <span className="tone-tabular max-w-[170px] truncate font-mono text-[13px] text-[var(--tone-ink-muted)] sm:max-w-[240px]">
+                  <span className="tone-tabular max-w-[170px] truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] sm:max-w-[240px]">
                     {item.value}
                   </span>
                   <span

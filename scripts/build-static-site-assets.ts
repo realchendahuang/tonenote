@@ -45,7 +45,6 @@ import {
   renderLlmsTxt,
   renderRobotsTxt,
   renderSitemapXml,
-  renderSkillOgSvg,
   renderStaticRedirects,
   renderStaticSystemsCatalogJson,
   renderSystemOgSvg,
@@ -220,38 +219,36 @@ function renderReviewSkillMd(origin: string): string {
 name: tone-ui-review
 description: >-
   Review any interface screenshot, live URL, or frontend code in plain language against Tone UI's
-  12 Design Principles (6 P0 Supreme Axioms + 6 P1 Craft Rules) — no component library lock-in.
+  10 Design Principles (6 P0 Supreme Axioms + 4 P1 Interaction & Inclusion Rules) — no component library lock-in.
   Explains what the screen is trying to do, names visible issues and their user cost, asks 1-2
   sharp questions, gives one 10-minute experiment, and protects what is already working well.
 license: MIT
 ---
 
-# Tone UI Review — 12 Design Principles (Works on Any Stack)
+# Tone UI Review — 10 Design Principles (Works on Any Stack)
 
 Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI install and no Tone UI component migration required.
 
 ## Core Posture
 - **Report only, do not edit files** unless the user explicitly asks you to fix code afterward.
-- **P0 Conflict Precedence**: The 6 P0 Supreme Principles below hold veto power over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins**.
+- **P0 Conflict Precedence**: Guided by *"Simple, not simplistic; restrained, not loud"*, the 6 P0 Supreme Principles below hold veto power over decoration, concept sprawl, filler copy, or redundant chrome. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins**.
 - **Plain language only**: never hide behind vague words ("premium", "clean", "modern") or linter jargon. Name a visible fact and what it costs the person using the screen.
 - **Read intent first**: before criticizing, confirm who the screen is for and what single job it must help them finish.
 - **Human makes the final call**: offer clear observations, trade-offs, and one small experiment; never rewrite someone's brand or layout uninvited.
 
-## Tier P0 · 6 Supreme Design Principles (Always Obey · Veto Power)
-1. **P0-01 · Subtract First** — Every container, heading, icon, badge, divider, and control must earn its place; if removing it does not hurt comprehension or action, delete it. When a screen feels off, remove something first instead of adding boxes or chrome.
-2. **P0-02 · Zero Filler Copy** — When a title or control is self-explanatory, zero subtitles, zero explanatory fluff, zero synonymous repetition, and zero ALL-CAPS eyebrows (\`01 · OVERVIEW\`). Keep only real constraints, risks, or irreversible effects; buttons name \`<Verb> <Object>\`.
-3. **P0-03 · Task & Content First** — Workspaces put the first row of real content/data above the fold with a compact header; never burn first-screen height on welcome banners or manuals. Showcase and daily workspace stay strictly separate; show each metric once.
-4. **P0-04 · Space Over Chrome** — Group with space, alignment, and soft tonal fills. Never stack \`background -> outer card -> inner card -> icon box + pill\` nested bordered chrome; keep one density tier per page.
-5. **P0-05 · Silent Defaults** — Auto-inferred defaults that rarely need first-screen edits (timezone, currency, routine preferences) apply silently and live in Settings — never take a banner or collapsed card row in the primary flow. Conditional fields and secondary details appear strictly on demand.
-6. **P0-06 · Single Focus & 90/9/1** — Keep one primary CTA per view and demote the rest. Maintain 90% pure neutral ground, 9% monochrome ink, and \`<= 1%\` functional accent; reserve color for focus and exceptions, never pastel status boxes or purple glows.
+## Tier P0 · 6 Supreme Design Principles (Mental Model & Visual Order · Veto Power)
+1. **P0-01 · Occam's Razor** — Do not multiply entities beyond necessity. Every container, icon box, badge, divider, subtitle, and UI concept must earn its place; if removing it preserves comprehension and action, cut it first.
+2. **P0-02 · Separation of Concerns** — Give each screen one clear concern and split unrelated concepts onto their own pages. Never mix active work with billing upsells, member admin, or welcome banners; keep showcase and daily workspace separate.
+3. **P0-03 · Essential First, Advanced on Demand** — Simple, not simplistic. Put the first row of real work and frequent controls above the fold; apply auto-inferred defaults (timezone, locale, prefs) silently in Settings without primary-flow banners; reveal conditional and advanced controls on demand.
+4. **P0-04 · Space Over Chrome & Honest Surfaces** — Group with proximity, whitespace, shared rails, and concentric radii—never stack nested bordered cards. Keep layout cards, sidebars, forms, and tables opaque solid paper; save translucent glass strictly for temporary floating overlays and active switch pills.
+5. **P0-05 · Single Focus & 90/9/1** — Keep one primary CTA per view and demote the rest. Maintain 90% pure neutral ground, 9% monochrome ink, and \`<= 1%\` functional accent; reserve color for focus and real exceptions, never pastel status boxes or purple glows.
+6. **P0-06 · Recognition Over Recall & Clear Copy** — Controls should look like what they do and keep options visible to recognize rather than memorized. Omit filler subtitles and ALL-CAPS eyebrows (\`01 · OVERVIEW\`), ban dummy placeholders (\`Acme\`/\`示例\`/\`1,000\`), and label buttons \`<Verb> <Object>\`.
 
-## Tier P1 · 6 Craft & Resilience Rules (Backed by ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks)
-7. **P1-07 · Surface Honesty** — Keep layout cards, sidebars, forms, and tables crisp and solid. Save translucent glass strictly for temporary floating overlays (menus, dialogs, active switch pills).
-8. **P1-08 · Type & Hierarchy** — Hold a hard \`>= 12px\` floor, \`400/500/600\` weights, and 4-tier calibrated ink (never stack \`opacity-*\` haze). Use tabular sans figures for UI numbers and prevent awkward CJK widow line breaks.
-9. **P1-09 · Shape & Precision** — Match inner radii to outer padding with concentric squircles (\`16px\` card vs \`22px\` overlay), align along 2–3 shared vertical lines, unify \`1.5px\` strokes, then verify optically at real size.
-10. **P1-10 · Calm Motion** — Keep conventional UI transitions \`<= 250ms\`, exit 30–40% faster than entrances, stay interruptible on rapid clicks, keep keyboard/filter switches at \`0ms\`, and truly honor reduced-motion and instant settings.
-11. **P1-11 · Accessibility** — Contrast (4.5:1 text, 3:1 controls) in Light & Dark is the floor. Keep visible focus rings, CJK IME \`isComposing\` safety, \`>= 44px\` touch targets, and a \`16px\` mobile input floor.
-12. **P1-12 · Real Craft & Sovereignty** — Ban dummy names (\`Acme\`/\`示例\`), round fake numbers, and fake saves; cover empty, loading, and error states with concrete recovery (what happened, why, how to fix); AI surfaces facts and options while the human keeps the final call.
+## Tier P1 · 4 Interaction & Inclusion Rules (Backed by ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks)
+7. **P1-07 · Conventions & Consistency** — Honor external conventions (\`⌘K\` search, \`Esc\` dismiss, logo returns home); internally keep one unified component language, consistent vocabulary (\`Delete\` vs \`Remove\`), and predictable button order.
+8. **P1-08 · Instant Feedback & Calm Motion** — Acknowledge every interaction immediately; keep routine transitions \`<= 250ms\` with faster exits, rapid-click interruptibility, \`0ms\` keyboard/filter switches, width-locked loading buttons, tabular live numerals, and true reduced-motion/instant compliance.
+9. **P1-09 · Forgiveness & Safe Recovery** — Never use \`window.alert\`/\`confirm\`. Execute routine reversible actions immediately with Undo; reserve confirmation dialogs or diff previews for truly irreversible or high-impact changes; give empty states and errors a clear explanation and recovery action.
+10. **P1-10 · Accessible by Default** — Meet WCAG AA contrast in Light & Dark, hold the \`>= 12px\` floor (\`14–15px\` body, \`400/500/600\` weights, zero \`opacity-*\` haze), visible focus rings, \`>= 44px\` touch targets, \`16px\` mobile inputs, and CJK IME \`isComposing\` safety.
 
 ## Reply Format (Always Follow This Shape)
 
@@ -326,16 +323,16 @@ Resolve \`<skill-dir>\` as the directory containing this \`SKILL.md\`.
 
 ## 0. Supreme Design Principles (P0 — Always Obey)
 
-> **Conflict Precedence (\`MUST\`)**: The 6 P0 axioms below hold supreme priority over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
+> **Conflict Precedence (\`MUST\`)**: Guided by **Simple, not simplistic; restrained, not loud**, the 6 P0 axioms below hold supreme priority over decoration, concept sprawl, filler copy, or redundant chrome. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
 
-1. **P0-01 · Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place — if removing it does not hurt comprehension or action, delete it.
-2. **P0-02 · Zero Filler Copy**: When a title or control is self-explanatory, zero subtitles, zero explanatory sentences, zero synonymous repetition, zero ALL-CAPS eyebrows (\`01 ·\`). Keep only real constraints/risks; buttons name \`<Verb> <Object>\`.
-3. **P0-03 · Task & Content First**: Workspaces put the first row of real work/data above the fold with a compact header; zero welcome banners/manuals; keep showcase vs workspace separate; show each metric once.
-4. **P0-04 · Space Over Chrome**: Group with space, alignment, and soft tonal fills; zero nested bordered cards (\`outer -> inner -> icon box + pill\`); keep one \`[data-tone-density]\` per page.
-5. **P0-05 · Silent Defaults**: Auto-inferred routine defaults (timezone, currency, preferences) apply silently in Settings — never take a banner or collapsed card row in primary flows; conditional fields & secondary details appear strictly on demand.
-6. **P0-06 · Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, \`<= 1%\` accent; reserve color for focus & exceptions, zero pastel status boxes or purple glows.
+1. **P0-01 · Occam's Razor**: Do not multiply entities beyond necessity — every container, icon, badge, divider, subtitle, and UI concept must earn its place; cut anything removable without hurting comprehension or action.
+2. **P0-02 · Separation of Concerns**: Give each screen one clear concern and separate unrelated concepts onto their own pages; keep showcase vs workspace separate; zero welcome banners blocking daily work.
+3. **P0-03 · Essential First, Advanced on Demand**: Put the first row of real work and frequent controls above the fold; apply auto-inferred defaults (timezone, locale, prefs) silently in Settings; reveal conditional & advanced controls on demand.
+4. **P0-04 · Space Over Chrome & Honest Surfaces**: Group with proximity, whitespace, shared rails, and concentric radii; zero nested bordered cards; keep layout panels opaque and reserve 3-primitive CSS glass strictly for overlays and active switch pills.
+5. **P0-05 · Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, \`<= 1%\` accent; reserve color for focus & exceptions, zero pastel status boxes or purple glows.
+6. **P0-06 · Recognition Over Recall & Clear Copy**: Clear control affordances and visible options; zero filler subtitles, zero ALL-CAPS eyebrows (\`01 ·\`), zero dummy placeholders (\`Acme\`/\`示例\`); buttons name \`<Verb> <Object>\`.
 
-*Backed by 6 **P1 Craft & Resilience Rules** (\`P1-07\` Surface Honesty · \`P1-08\` Type & Hierarchy · \`P1-09\` Shape & Precision · \`P1-10\` Calm Motion · \`P1-11\` Accessibility · \`P1-12\` Real Craft & Sovereignty) enforced via the ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule gate below.*
+*Backed by 4 **P1 Interaction & Inclusion Rules** (\`P1-07\` Conventions & Consistency · \`P1-08\` Instant Feedback & Calm Motion · \`P1-09\` Forgiveness & Safe Recovery · \`P1-10\` Accessible by Default) enforced via the ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule gate below.*
 
 ## Before Starting: Non-Blocking Update Check, Data Boundary & Host Tools
 
@@ -816,7 +813,6 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicDir, "sitemap.xml"),
     join(opts.publicDir, "_redirects"),
     join(opts.publicDir, "og/tone.svg"),
-    join(opts.publicDir, "og/skill.svg"),
     join(opts.publicDir, "api/systems.json"),
     join(opts.publicDir, ".well-known/skills/index.json"),
     join(opts.publicDir, ".well-known/skills/tone-ui/SKILL.md"),
@@ -1092,6 +1088,5 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   if (toneEntry) {
     writeTextIfChanged(join(publicDir, "og/tone.svg"), renderSystemOgSvg(toneEntry, origin));
   }
-  writeTextIfChanged(join(publicDir, "og/skill.svg"), renderSkillOgSvg(origin));
   writeTextIfChanged(join(publicDir, "_redirects"), renderStaticRedirects());
 }

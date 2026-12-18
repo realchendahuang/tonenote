@@ -39,7 +39,7 @@ import {
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import * as React from "react";
 import { type HomeSceneProps } from "@/components/home/scene-kit";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
@@ -142,7 +142,7 @@ const LIGHT_SCOPE_SEMANTIC_FALLBACK: Record<string, string> = {
 
 export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   void direction;
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const { derivedTheme } = useGallery();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -221,15 +221,13 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
               style={{ padding: "var(--tone-row-py) var(--tone-card-p)" }}
               className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] transition-[padding] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)]"
             >
-              <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "本周事项" : "This week"}
+              <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("本周事项", "This week")}
               </span>
 
               <ToneButton size="sm" variant="secondary" sound={false} onClick={toggleDoneSelected}>
                 <Check size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>
-                  {isSelectedDone ? (isZh ? "已完成" : "Done") : isZh ? "标记完成" : "Mark done"}
-                </span>
+                <span>{isSelectedDone ? t("已完成", "Done") : t("标记完成", "Mark done")}</span>
               </ToneButton>
             </div>
 
@@ -244,16 +242,10 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
                     ? "info"
                     : row.tone;
                 const resolvedStatus = isRowDone
-                  ? isZh
-                    ? "已完成"
-                    : "Done"
+                  ? t("已完成", "Done")
                   : row.tone === "success"
-                    ? isZh
-                      ? "进行中"
-                      : "Active"
-                    : isZh
-                      ? row.statusZh
-                      : row.statusEn;
+                    ? t("进行中", "Active")
+                    : t(row.statusZh, row.statusEn);
 
                 return (
                   <button
@@ -274,14 +266,14 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
                         : "bg-transparent hover:bg-[var(--tone-bg-hover)]"
                     }`}
                   >
-                    <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                      {isZh ? row.titleZh : row.titleEn}
+                    <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                      {t(row.titleZh, row.titleEn)}
                     </span>
 
                     <div className="flex shrink-0 items-center gap-4 sm:gap-6">
                       <ToneBadge tone={resolvedTone}>{resolvedStatus}</ToneBadge>
-                      <span className="tone-tabular w-[56px] text-right text-[13px] text-[var(--tone-ink-muted)]">
-                        {isZh ? row.timeZh : row.timeEn}
+                      <span className="tone-tabular w-[56px] text-right text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {t(row.timeZh, row.timeEn)}
                       </span>
                     </div>
                   </button>
@@ -296,7 +288,7 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<SpecimenPolarity>
-            ariaLabel={isZh ? "明暗模式" : "Appearance"}
+            ariaLabel={t("明暗模式", "Appearance")}
             size="sm"
             value={polarity}
             onChange={(next) => {
@@ -306,12 +298,12 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
             options={[
               {
                 value: "dark",
-                label: isZh ? "深色" : "Dark",
+                label: t("深色", "Dark"),
                 icon: <Moon size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
               },
               {
                 value: "light",
-                label: isZh ? "浅色" : "Light",
+                label: t("浅色", "Light"),
                 icon: <Sun size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
               },
             ]}
@@ -320,7 +312,7 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
 
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<DensityTier>
-            ariaLabel={isZh ? "信息密度" : "Density"}
+            ariaLabel={t("信息密度", "Density")}
             size="sm"
             value={density}
             onChange={(next) => {
@@ -328,9 +320,9 @@ export function DarkDensityScene({ locale, beat = 0, direction = 1 }: HomeSceneP
               setDensity(next);
             }}
             options={[
-              { value: "compact", label: isZh ? "紧凑" : "Compact" },
-              { value: "default", label: isZh ? "默认" : "Default" },
-              { value: "spacious", label: isZh ? "宽松" : "Spacious" },
+              { value: "compact", label: t("紧凑", "Compact") },
+              { value: "default", label: t("默认", "Default") },
+              { value: "spacious", label: t("宽松", "Spacious") },
             ]}
           />
         </div>
@@ -424,7 +416,7 @@ const MINI_TEAM = [
 
 export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   void direction;
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const sidebarIndicatorTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -561,16 +553,10 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
 
   const routeTitle =
     route === "inbox"
-      ? isZh
-        ? "收件箱"
-        : "Inbox"
+      ? t("收件箱", "Inbox")
       : route === "docs"
-        ? isZh
-          ? "文档"
-          : "Docs"
-        : isZh
-          ? "成员"
-          : "Team";
+        ? t("文档", "Docs")
+        : t("成员", "Team");
 
   return (
     <div className="flex w-full flex-col gap-4 sm:gap-6">
@@ -578,13 +564,13 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
       <div className="min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         {/* Anchored Persistent Top Bar (Never Moves or Fades) */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2 text-[14px]">
+          <div className="flex min-w-0 items-center gap-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
             <span className="truncate font-semibold text-[var(--tone-ink)]">{routeTitle}</span>
             {detailId ? (
               <>
                 <span className="text-[var(--tone-ink-muted)]">/</span>
                 <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
-                  {isZh ? activeItem.titleZh : activeItem.titleEn}
+                  {t(activeItem.titleZh, activeItem.titleEn)}
                 </span>
               </>
             ) : null}
@@ -599,7 +585,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
             className="shrink-0"
           >
             <RefreshCw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{isZh ? "刷新" : "Reload"}</span>
+            <span>{t("刷新", "Reload")}</span>
           </ToneButton>
         </div>
 
@@ -616,7 +602,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                     type="button"
                     aria-current={isActive && !detailId ? "page" : undefined}
                     onClick={() => handleSelectSidebarRoute(item.id)}
-                    className={`tone-focus tone-nav-item relative flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[13px] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:flex-initial sm:justify-start ${
+                    className={`tone-focus tone-nav-item relative flex h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:flex-initial sm:justify-start ${
                       isActive
                         ? "font-semibold text-[var(--tone-ink)]"
                         : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -631,9 +617,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                       />
                     ) : null}
                     <span className="relative z-10 inline-flex shrink-0">{item.icon}</span>
-                    <span className="relative z-10 truncate">
-                      {isZh ? item.labelZh : item.labelEn}
-                    </span>
+                    <span className="relative z-10 truncate">{t(item.labelZh, item.labelEn)}</span>
                   </button>
                 );
               })}
@@ -645,7 +629,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
             {isLoading ? (
               <div
                 aria-busy="true"
-                aria-label={isZh ? "加载中" : "Loading"}
+                aria-label={t("加载中", "Loading")}
                 className="flex h-[228px] flex-col justify-between"
               >
                 <div className="flex h-[32px] items-center justify-between gap-3">
@@ -684,33 +668,27 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                         onClick={handlePopBack}
                       >
                         <ArrowLeft size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                        <span>{isZh ? "返回" : "Back"}</span>
+                        <span>{t("返回", "Back")}</span>
                       </ToneButton>
-                      <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                        {isZh ? activeItem.timeZh : activeItem.timeEn}
+                      <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {t(activeItem.timeZh, activeItem.timeEn)}
                       </span>
                     </div>
 
                     <div className="flex h-[180px] flex-col justify-between rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
                       <div className="space-y-2">
-                        <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                          {isZh ? activeItem.titleZh : activeItem.titleEn}
+                        <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                          {t(activeItem.titleZh, activeItem.titleEn)}
                         </div>
-                        <div className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
-                          {isZh ? activeItem.noteZh : activeItem.noteEn}
+                        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
+                          {t(activeItem.noteZh, activeItem.noteEn)}
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-[13px] text-[var(--tone-ink-muted)]">
-                        <span>{isZh ? activeItem.senderZh : activeItem.senderEn}</span>
+                      <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        <span>{t(activeItem.senderZh, activeItem.senderEn)}</span>
                         <ToneBadge tone={activeItem.unread ? "info" : "success"}>
-                          {activeItem.unread
-                            ? isZh
-                              ? "待处理"
-                              : "Open"
-                            : isZh
-                              ? "已确认"
-                              : "Confirmed"}
+                          {activeItem.unread ? t("待处理", "Open") : t("已确认", "Confirmed")}
                         </ToneBadge>
                       </div>
                     </div>
@@ -718,8 +696,8 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                 ) : route === "inbox" ? (
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
-                      <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? "收件箱" : "Inbox"}
+                      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {t("收件箱", "Inbox")}
                       </span>
                       <ToneButton
                         size="xs"
@@ -727,9 +705,7 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                         sound={false}
                         onClick={handleToggleFilter}
                       >
-                        <span>
-                          {unreadOnly ? (isZh ? "全部" : "All") : isZh ? "仅看未读" : "Unread"}
-                        </span>
+                        <span>{unreadOnly ? t("全部", "All") : t("仅看未读", "Unread")}</span>
                       </ToneButton>
                     </div>
 
@@ -742,15 +718,15 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                           className="tone-focus tone-pressable flex h-[60px] w-full min-w-0 cursor-pointer items-center justify-between gap-3 px-4 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                         >
                           <div className="min-w-0">
-                            <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                              {isZh ? item.titleZh : item.titleEn}
+                            <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                              {t(item.titleZh, item.titleEn)}
                             </div>
-                            <div className="truncate text-[13px] text-[var(--tone-ink-muted)]">
-                              {isZh ? item.senderZh : item.senderEn}
+                            <div className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                              {t(item.senderZh, item.senderEn)}
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2 text-[13px] text-[var(--tone-ink-muted)]">
-                            <span className="tone-tabular">{isZh ? item.timeZh : item.timeEn}</span>
+                          <div className="flex shrink-0 items-center gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                            <span className="tone-tabular">{t(item.timeZh, item.timeEn)}</span>
                             <ChevronRight
                               size={14}
                               strokeWidth={TONE_ICON_STROKE}
@@ -764,8 +740,8 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                 ) : route === "docs" ? (
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
-                      <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? "文档" : "Docs"}
+                      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {t("文档", "Docs")}
                       </span>
                     </div>
                     <div className="h-[180px] divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
@@ -774,11 +750,11 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                           key={doc.id}
                           className="flex h-[60px] items-center justify-between gap-3 px-4"
                         >
-                          <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                            {isZh ? doc.titleZh : doc.titleEn}
+                          <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                            {t(doc.titleZh, doc.titleEn)}
                           </span>
-                          <span className="tone-tabular shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
-                            {isZh ? doc.timeZh : doc.timeEn}
+                          <span className="tone-tabular shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                            {t(doc.timeZh, doc.timeEn)}
                           </span>
                         </div>
                       ))}
@@ -787,8 +763,8 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                 ) : (
                   <>
                     <div className="flex h-[32px] items-center justify-between gap-2">
-                      <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? "成员" : "Team"}
+                      <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {t("成员", "Team")}
                       </span>
                     </div>
                     <div className="h-[180px] divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
@@ -797,11 +773,11 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
                           key={member.id}
                           className="flex h-[60px] items-center justify-between gap-3 px-4"
                         >
-                          <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                            {isZh ? member.nameZh : member.nameEn}
+                          <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                            {t(member.nameZh, member.nameEn)}
                           </span>
-                          <span className="shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
-                            {isZh ? member.roleZh : member.roleEn}
+                          <span className="shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                            {t(member.roleZh, member.roleEn)}
                           </span>
                         </div>
                       ))}
@@ -818,15 +794,15 @@ export function TransitionsLoadingScene({ locale, beat = 0, direction = 1 }: Hom
       <div className="flex flex-wrap items-center justify-start gap-3">
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<SpatialModeKey>
-            ariaLabel={isZh ? "转场方式" : "Transition"}
+            ariaLabel={t("转场方式", "Transition")}
             size="sm"
             value={spatialMode}
             onChange={handleSpatialModeControl}
             options={[
-              { value: "sibling", label: isZh ? "平级" : "Peer" },
-              { value: "forward", label: isZh ? "进入" : "Forward" },
-              { value: "back", label: isZh ? "返回" : "Back" },
-              { value: "none", label: isZh ? "筛选" : "Filter" },
+              { value: "sibling", label: t("平级", "Peer") },
+              { value: "forward", label: t("进入", "Forward") },
+              { value: "back", label: t("返回", "Back") },
+              { value: "none", label: t("筛选", "Filter") },
             ]}
           />
         </div>
@@ -950,7 +926,7 @@ interface UndoBannerState {
 export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   void beat;
   void direction;
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const toastSpringTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -1081,12 +1057,12 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
         <div className="overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)]">
           {items.length === 0 ? (
             <div className="flex h-[180px] flex-col items-center justify-center gap-3 px-4 text-center">
-              <span className="text-[14px] text-[var(--tone-ink-muted)]">
-                {isZh ? "已全部归档" : "All archived"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {t("已全部归档", "All archived")}
               </span>
               <ToneButton size="sm" variant="secondary" sound={false} onClick={handleRestoreAll}>
                 <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "恢复全部" : "Restore all"}</span>
+                <span>{t("恢复全部", "Restore all")}</span>
               </ToneButton>
             </div>
           ) : (
@@ -1103,11 +1079,11 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
                     className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-3"
                   >
                     <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                      <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                        {isZh ? item.titleZh : item.titleEn}
+                      <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                        {t(item.titleZh, item.titleEn)}
                       </span>
                       <ToneBadge tone={item.tone} className="shrink-0">
-                        {isZh ? item.statusZh : item.statusEn}
+                        {t(item.statusZh, item.statusEn)}
                       </ToneBadge>
                     </div>
 
@@ -1119,7 +1095,7 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
                       className="shrink-0"
                     >
                       <Archive size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                      <span>{isZh ? "归档" : "Archive"}</span>
+                      <span>{t("归档", "Archive")}</span>
                     </ToneButton>
                   </motion.div>
                 ))}
@@ -1142,20 +1118,21 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
               className="tone-glass-floating absolute inset-x-4 bottom-4 z-10 overflow-hidden rounded-[var(--tone-radius-lg)] px-3.5 py-2.5 sm:inset-x-6 sm:bottom-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex min-w-0 items-center gap-2 text-[13px] text-[var(--tone-ink)]">
+                <div className="flex min-w-0 items-center gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                   <span className="truncate font-medium">
-                    {isZh
-                      ? `已归档「${undoBanner.item.titleZh}」`
-                      : `Archived "${undoBanner.item.titleEn}"`}
+                    {t("已归档「{titleZh}」", 'Archived "{titleEn}"', {
+                      titleZh: t(undoBanner.item.titleZh, undoBanner.item.titleEn),
+                      titleEn: t(undoBanner.item.titleZh, undoBanner.item.titleEn),
+                    })}
                   </span>
-                  <span className="tone-tabular shrink-0 text-[12px] text-[var(--tone-ink-muted)]">
+                  <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {(undoBanner.remainingMs / 1000).toFixed(1)}s
                   </span>
                 </div>
 
                 <ToneButton size="xs" variant="primary" sound={false} onClick={handleUndoArchive}>
                   <Undo2 size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                  <span>{isZh ? "撤销" : "Undo"}</span>
+                  <span>{t("撤销", "Undo")}</span>
                 </ToneButton>
               </div>
 
@@ -1200,7 +1177,7 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
               checked={soundEnabled}
               sound={false}
               tone="accent"
-              aria-label={isZh ? "提示音开关" : "Sound"}
+              aria-label={t("提示音开关", "Sound")}
               onCheckedChange={(next) => {
                 setSoundEnabled(next);
                 if (next) {
@@ -1216,7 +1193,7 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
           <svg
             viewBox="0 0 320 96"
             role="img"
-            aria-label={isZh ? activePad.labelZh : activePad.labelEn}
+            aria-label={t(activePad.labelZh, activePad.labelEn)}
             className="block h-[88px] w-full select-none"
           >
             <line
@@ -1282,7 +1259,7 @@ export function FeedbackAcousticsScene({ locale, beat = 0, direction = 1 }: Home
                 sound={false}
                 onClick={() => handleTriggerPad(pad)}
               >
-                {isZh ? pad.labelZh : pad.labelEn}
+                {t(pad.labelZh, pad.labelEn)}
               </ToneButton>
             );
           })}

@@ -34,7 +34,7 @@ test.describe("Tone UI Runtime SDK & Generative UI Live E2E (/en/ai)", () => {
       }
     });
 
-    await page.goto("/en/ai", { waitUntil: "networkidle" });
+    await page.goto("/en/ai?tab=genui", { waitUntil: "networkidle" });
     await setThemeMode(page, "light");
 
     const demo = page.getByTestId("sdk-live-demo");
@@ -120,7 +120,7 @@ test.describe("Tone UI Runtime SDK & Generative UI Live E2E (/en/ai)", () => {
       }
     });
 
-    await page.goto("/en/ai", { waitUntil: "networkidle" });
+    await page.goto("/en/ai?tab=genui", { waitUntil: "networkidle" });
     await setThemeMode(page, "light");
 
     const demo = page.getByTestId("json-render-live-demo");

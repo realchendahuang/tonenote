@@ -274,6 +274,8 @@ describe("@tonenote/core system pack engine", () => {
     const bridge = buildToneTailwindBridgeCss(tonePack.tokensCss);
     expect(bridge).toContain("@theme inline");
     expect(bridge).toContain("--color-tone-ink");
+    expect(bridge).toContain("--text-base: calc(1rem * var(--tone-font-scale, 1));");
+    expect(bridge).toContain("--text-5xl: calc(3rem * var(--tone-font-scale, 1));");
   });
 
   it("generates dual-theme comparison CSS and accurate WCAG 2.1 contrast audits", () => {
@@ -366,7 +368,15 @@ describe("@tonenote/core system pack engine", () => {
     expect(tonePack.tokensCss).toContain('[data-tone-density="compact"]');
     expect(tonePack.tokensCss).toContain('[data-tone-density="default"]');
     expect(tonePack.tokensCss).toContain('[data-tone-density="spacious"]');
+    expect(tonePack.tokensCss).toContain("--tone-font-scale: 1;");
+    expect(tonePack.tokensCss).toContain('[data-tone-font-size="12"]');
     expect(tonePack.tokensCss).toContain('[data-tone-font-size="15"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-font-size="20"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-font-weight="light"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-font-weight="bold"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-radius="none"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-radius="full"]');
+    expect(tonePack.tokensCss).toContain('[data-tone-studio-isolated="true"]');
     expect(tonePack.tokensCss).toContain('[dir="rtl"] .tone-rtl-flip');
 
     // 2. DTCG 2025.10 + Figma Variables densityModes & breakpoints

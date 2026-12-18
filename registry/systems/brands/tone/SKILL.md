@@ -49,16 +49,16 @@ metadata:
 
 ## 0. Supreme Design Principles (P0 — Always Obey)
 
-> **Conflict Precedence (`MUST`)**: The 6 P0 axioms below hold supreme priority over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
+> **Conflict Precedence (`MUST`)**: Guided by **Simple, not simplistic; restrained, not loud**, the 6 P0 axioms below hold supreme priority over decoration, concept sprawl, filler copy, or redundant chrome. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
 
-1. **P0-01 · Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place — if removing it does not hurt comprehension or action, delete it. When a screen feels off, remove first before adding boxes or chrome.
-2. **P0-02 · Zero Filler Copy**: When a title or control is self-explanatory, zero subtitles, zero explanatory sentences, zero synonymous repetition, zero ALL-CAPS eyebrows (`01 ·`). Keep only real constraints, risks, or irreversible effects; buttons name `<Verb> <Object>`.
-3. **P0-03 · Task & Content First**: Workspaces put the first row of real work/data above the fold with a compact header; zero welcome banners or manuals; keep showcase and daily workspace separate; show each metric once.
-4. **P0-04 · Space Over Chrome**: Group with space, alignment, and soft tonal fills; zero nested bordered cards (`background -> outer card -> inner card -> icon box + pill`); keep one `[data-tone-density]` per page.
-5. **P0-05 · Silent Defaults**: Auto-inferred routine defaults (timezone, currency, preferences) apply silently in Settings — never take a banner or collapsed card row in primary flows; conditional fields and secondary details appear strictly on demand.
-6. **P0-06 · Single Focus & 90/9/1**: Keep one primary CTA per view and demote the rest; maintain 90% pure neutral ground, 9% monochrome ink, `<= 1%` functional accent; reserve color for focus and exceptions, zero pastel status boxes or purple glows.
+1. **P0-01 · Occam's Razor**: Do not multiply entities beyond necessity — every container, icon, badge, divider, subtitle, and UI concept must earn its place; cut anything removable without hurting comprehension or action.
+2. **P0-02 · Separation of Concerns**: Give each screen one clear concern and separate unrelated concepts onto their own pages; never mix active work with billing upsells, member admin, or welcome banners; keep showcase and daily workspace separate.
+3. **P0-03 · Essential First, Advanced on Demand**: Put the first row of real work and frequent controls above the fold; apply auto-inferred defaults (timezone, locale, preferences) silently in Settings without primary-flow banners; reveal conditional and advanced options on demand via `ToneCollapse` or `ToneSheet`.
+4. **P0-04 · Space Over Chrome & Honest Surfaces**: Group with proximity, whitespace, shared rails, and concentric radii; zero nested bordered cards; keep cards/sidebars/tables opaque and reserve 3-primitive CSS glass strictly for floating overlays and active switch pills.
+5. **P0-05 · Single Focus & 90/9/1**: Keep one primary CTA per view and demote the rest; maintain 90% pure neutral ground, 9% monochrome ink, `<= 1%` functional accent; zero pastel status boxes, pulsing dots, or purple glows.
+6. **P0-06 · Recognition Over Recall & Clear Copy**: Make control affordances unmistakable and keep choices visible instead of memorized; zero filler subtitles, zero ALL-CAPS eyebrows (`01 ·`), zero placeholder clichés (`Acme`/`示例`); buttons name concrete `<Verb> <Object>`.
 
-*Backed by 6 **P1 Craft & Resilience Rules** (`P1-07` Surface Honesty · `P1-08` Type & Hierarchy · `P1-09` Shape & Precision · `P1-10` Calm Motion · `P1-11` Accessibility · `P1-12` Real Craft & Sovereignty) enforced via the 52-rule gate below and `/packs/tone/DESIGN.md` §1.*
+*Backed by 4 **P1 Interaction & Inclusion Rules** (`P1-07` Conventions & Consistency · `P1-08` Instant Feedback & Calm Motion · `P1-09` Forgiveness & Safe Recovery · `P1-10` Accessible by Default) enforced via the 52-rule gate below and `/packs/tone/DESIGN.md` §1.*
 
 ## Before Starting: Safe Update Check, Data Boundary & Host Tools
 

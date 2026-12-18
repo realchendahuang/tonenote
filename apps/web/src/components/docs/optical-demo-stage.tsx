@@ -10,7 +10,7 @@ import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { deriveToneOklchTheme, type Locale } from "@tonenote/core";
 import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 
 export type OpticalPlaneMode = "architectural" | "obsidian";
 
@@ -149,14 +149,14 @@ export function AppleGlassSlider({
   disabled?: boolean;
   locale: Locale;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const marks = React.useMemo(
     () =>
       TONE_GLASS_CLARITY_STOPS.map((stop) => ({
         value: stop.frost,
-        label: isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en,
+        label: t(GLASS_CLARITY_LABELS[stop.id].zh, GLASS_CLARITY_LABELS[stop.id].en),
       })),
-    [isZh]
+    [t]
   );
 
   return (
@@ -173,8 +173,8 @@ export function AppleGlassSlider({
         size="icon-sm"
         disabled={disabled}
         onClick={() => onChange(0)}
-        aria-label={isZh ? "设为清透 (Clear)" : "Set Clear (0%)"}
-        title={isZh ? "清透 Clear" : "Clear"}
+        aria-label={t("设为清透 (Clear)", "Set Clear (0%)")}
+        title={t("清透 Clear", "Clear")}
         className="shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
       >
         <GlassClarityIcon filled={false} />
@@ -192,10 +192,10 @@ export function AppleGlassSlider({
           disabled={disabled}
           locale={locale}
           marks={marks}
-          aria-label={isZh ? "通透度调节" : "Surface clarity"}
+          aria-label={t("通透度调节", "Surface clarity")}
           formatValue={(v) => {
             const c = resolveToneGlassOptics(v).clarity;
-            const lbl = isZh ? GLASS_CLARITY_LABELS[c].zh : GLASS_CLARITY_LABELS[c].en;
+            const lbl = t(GLASS_CLARITY_LABELS[c].zh, GLASS_CLARITY_LABELS[c].en);
             return `${lbl} · ${v}%`;
           }}
         />
@@ -206,8 +206,8 @@ export function AppleGlassSlider({
         size="icon-sm"
         disabled={disabled}
         onClick={() => onChange(100)}
-        aria-label={isZh ? "设为柔雾 (Tinted)" : "Set Tinted (100%)"}
-        title={isZh ? "柔雾 Tinted" : "Tinted"}
+        aria-label={t("设为柔雾 (Tinted)", "Set Tinted (100%)")}
+        title={t("柔雾 Tinted", "Tinted")}
         className="shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
       >
         <GlassClarityIcon filled />
@@ -288,7 +288,7 @@ export function OpticalDemoStage({
   renderScrollContent?: (state: OpticalDemoStageRenderState) => React.ReactNode;
   className?: string;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [frost, setFrost] = React.useState(defaultFrost);
   const [planeModeOverride, setPlaneModeOverride] = React.useState<OpticalPlaneMode | null>(
     defaultMode === "obsidian" ? "obsidian" : null
@@ -330,12 +330,12 @@ export function OpticalDemoStage({
           <ToneSegmentedControl<OpticalPlaneMode>
             size="sm"
             locale={locale}
-            ariaLabel={isZh ? "舞台明暗" : "Stage polarity"}
+            ariaLabel={t("舞台明暗", "Stage polarity")}
             value={effectivePlaneMode}
             onChange={setPlaneModeOverride}
             options={[
-              { value: "architectural", label: isZh ? "浅色舞台" : "Light" },
-              { value: "obsidian", label: isZh ? "深色舞台" : "Dark" },
+              { value: "architectural", label: t("浅色舞台", "Light") },
+              { value: "obsidian", label: t("深色舞台", "Dark") },
             ]}
           />
 
@@ -343,7 +343,7 @@ export function OpticalDemoStage({
             <ToneSegmentedControl<ToneGlassClarity>
               size="sm"
               locale={locale}
-              ariaLabel={isZh ? "玻璃通透度" : "Glass clarity"}
+              ariaLabel={t("玻璃通透度", "Glass clarity")}
               value={optics.clarity}
               onChange={(nextClarity) => {
                 const match = TONE_GLASS_CLARITY_STOPS.find((stop) => stop.id === nextClarity);
@@ -351,13 +351,13 @@ export function OpticalDemoStage({
               }}
               options={TONE_GLASS_CLARITY_STOPS.map((stop) => ({
                 value: stop.id,
-                label: isZh ? GLASS_CLARITY_LABELS[stop.id].zh : GLASS_CLARITY_LABELS[stop.id].en,
+                label: t(GLASS_CLARITY_LABELS[stop.id].zh, GLASS_CLARITY_LABELS[stop.id].en),
               }))}
             />
             {scrollable ? (
               <ToneButton variant="secondary" size="sm" onClick={triggerScrollDemo}>
                 <ArrowDownUp className="h-3.5 w-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                <span>{isZh ? "滚动预览" : "Scroll"}</span>
+                <span>{t("滚动预览", "Scroll")}</span>
               </ToneButton>
             ) : null}
           </div>
@@ -393,8 +393,8 @@ export function OpticalDemoStage({
               {/* Top restrained metric header */}
               <div className="grid grid-cols-3 items-end gap-3 border-b border-[var(--tone-border-subtle)] pb-4">
                 <div>
-                  <div className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-                    {isZh ? "边缘集群" : "Edge Cluster"}
+                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+                    {t("边缘集群", "Edge Cluster")}
                   </div>
                   <div className="tone-tabular mt-1 text-2xl leading-none font-semibold tracking-[-0.025em] text-[var(--tone-ink)]">
                     148,920
@@ -417,8 +417,10 @@ export function OpticalDemoStage({
                   ))}
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2">
-                  <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">SLA</div>
-                  <div className="tone-tabular text-[14px] font-semibold text-[var(--tone-ink)]">
+                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    SLA
+                  </div>
+                  <div className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                     99.99%
                   </div>
                 </div>
@@ -427,16 +429,26 @@ export function OpticalDemoStage({
               {/* Restrained monochrome + single accent metric trio (high contrast for glass blur legibility) */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-3 py-2.5 text-[var(--tone-ink-on-primary)]">
-                  <div className="font-mono text-[13px] opacity-80">HKG-01</div>
-                  <div className="tone-tabular mt-0.5 text-[14px] font-semibold">18 ms</div>
+                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] opacity-80">
+                    HKG-01
+                  </div>
+                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
+                    18 ms
+                  </div>
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-accent)] px-3 py-2.5 text-[var(--tone-ink-on-accent)]">
-                  <div className="font-mono text-[13px] opacity-90">NRT-04</div>
-                  <div className="tone-tabular mt-0.5 text-[14px] font-semibold">99.98%</div>
+                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] opacity-90">
+                    NRT-04
+                  </div>
+                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
+                    99.98%
+                  </div>
                 </div>
                 <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-                  <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">SIN-02</div>
-                  <div className="tone-tabular mt-0.5 text-[14px] font-semibold text-[var(--tone-ink)]">
+                  <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    SIN-02
+                  </div>
+                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                     24 ms
                   </div>
                 </div>
@@ -447,9 +459,9 @@ export function OpticalDemoStage({
                 {STAGE_NODES.map((node) => (
                   <div
                     key={node.id}
-                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]"
+                    className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]"
                   >
-                    <span className="flex items-center gap-2 font-mono text-[13px] text-[var(--tone-ink)]">
+                    <span className="flex items-center gap-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                       <span
                         className={[
                           "h-1.5 w-1.5 rounded-full",
@@ -468,7 +480,7 @@ export function OpticalDemoStage({
                           ].join(" ")}
                         />
                       </div>
-                      <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {node.p95}
                       </span>
                     </div>

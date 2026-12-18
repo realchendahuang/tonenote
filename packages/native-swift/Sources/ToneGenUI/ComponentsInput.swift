@@ -708,3 +708,160 @@ struct ToneSegmentedControlView: View {
         )
     }
 }
+
+// MARK: 26. ColorPicker
+
+struct ToneColorPickerView: View {
+    let ctx: ToneComponentRenderContext
+    @State private var localValue: String?
+    @State private var localFormat: String?
+
+    private static let defaultSwatches: [String] = [
+        "#1A1A17", "#6E6E68", "#0B7FFF", "#16A34A", "#F76B15", "#DC2626", "#7C3AED",
+    ]
+
+    private var availableFormats: [String] {
+        let valid = Set(["hex", "rgb", "oklch"])
+        if let arr = ctx.props["formats"]?.arrayValue {
+            let parsed = arr.compactMap { $0.stringValue?.lowercased() }.filter { valid.contains($0) }
+            if !parsed.isEmpty { return parsed }
+        }
+        return ["hex", "rgb", "oklch"]
+    }
+
+    private var activeFormat: String {
+        let raw = ctx.isBound("format")
+            ? (ctx.string("format") ?? "hex")
+            : (localFormat ?? ctx.string("defaultFormat") ?? ctx.string("format") ?? "hex")
+        let lower = raw.lowercased()
+        return availableFormats.contains(lower) ? lower : (availableFormats.first ?? "hex")
+    }
+
+    private var currentValue: String {
+        if ctx.isBound("value") {
+            return ctx.string("value") ?? ctx.string("defaultValue") ?? "#0B7FFF"
+        }
+        return localValue ?? ctx.string("value") ?? ctx.string("defaultValue") ?? "#0B7FFF"
+    }
+
+    private var swatchValues: [String] {
+        guard let arr = ctx.props["swatches"]?.arrayValue else {
+            return Self.defaultSwatches
+        }
+        return arr.compactMap { item -> String? in
+            if let str = item.stringValue { return str }
+            return item.objectValue?["value"]?.stringValue
+        }
+    }
+
+    private func commitColor(_ next: String) {
+        localValue = next
+        ctx.setBound("value", to: .string(next))
+        ctx.emit("change", payload: ["value": .string(next)])
+    }
+
+    var body: some View {
+        let label = ctx.string("label")
+        let disabled = ctx.bool("disabled") ?? false
+        let formats = availableFormats
+        let swatches = swatchValues
+        let textBinding = Binding<String>(
+            get: { currentValue },
+            set: { commitColor($0) }
+        )
+
+        VStack(alignment: .leading, spacing: ToneDesignTokens.Spacing.space2) {
+            if let label, !label.isEmpty {
+                Text(label)
+                    .font(ToneDesignTokens.Typography.sans(ToneDesignTokens.Typography.sizeSm, weight: .medium))
+                    .foregroundStyle(disabled ? ToneDesignTokens.Colors.inkDisabled : ToneDesignTokens.Colors.ink)
+            }
+
+            if formats.count > 1 {
+                HStack(spacing: 3) {
+                    ForEach(formats, id: \.self) { fmt in
+                        let selected = fmt == activeFormat
+                        Button {
+                            withAnimation(ToneDesignTokens.Motion.springSnappy) {
+                                localFormat = fmt
+                                ctx.setBound("format", to: .string(fmt))
+                            }
+                            ctx.emit("formatChange", payload: ["format": .string(fmt)])
+                        } label: {
+                            Text(fmt.uppercased())
+                                .font(ToneDesignTokens.Typography.mono(ToneDesignTokens.Typography.sizeXs, weight: selected ? .semibold : .medium))
+                                .foregroundStyle(selected ? ToneDesignTokens.Colors.ink : ToneDesignTokens.Colors.inkMuted)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 5)
+                                .background(
+                                    selected ? ToneDesignTokens.Colors.surface : Color.clear,
+                                    in: Capsule()
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(disabled)
+                    }
+                }
+                .padding(3)
+                .background(ToneDesignTokens.Colors.recessed, in: Capsule())
+            }
+
+            HStack(spacing: ToneDesignTokens.Spacing.space2) {
+                RoundedRectangle(cornerRadius: ToneDesignTokens.Radius.sm, style: .continuous)
+                    .fill(ToneDesignTokens.Colors.accent)
+                    .frame(width: 22, height: 22)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: ToneDesignTokens.Radius.sm, style: .continuous)
+                            .strokeBorder(ToneDesignTokens.Colors.borderStrong, lineWidth: 1)
+                    )
+
+                TextField("#0B7FFF", text: textBinding)
+                    .font(ToneDesignTokens.Typography.mono(ToneDesignTokens.Typography.sizeSm))
+                    .foregroundStyle(ToneDesignTokens.Colors.ink)
+                    .disabled(disabled)
+            }
+            .padding(.horizontal, ToneDesignTokens.Spacing.space3)
+            .padding(.vertical, 8)
+            .background(
+                ToneDesignTokens.Colors.input,
+                in: RoundedRectangle(cornerRadius: ToneDesignTokens.Radius.md, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: ToneDesignTokens.Radius.md, style: .continuous)
+                    .strokeBorder(ToneDesignTokens.Colors.borderControl, lineWidth: 1)
+            )
+
+            if !swatches.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(swatches.prefix(10), id: \.self) { swatch in
+                        Button {
+                            commitColor(swatch)
+                        } label: {
+                            RoundedRectangle(cornerRadius: ToneDesignTokens.Radius.sm, style: .continuous)
+                                .fill(ToneDesignTokens.Colors.surface)
+                                .frame(width: 22, height: 22)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: ToneDesignTokens.Radius.sm, style: .continuous)
+                                        .strokeBorder(
+                                            swatch.lowercased() == currentValue.lowercased()
+                                                ? ToneDesignTokens.Colors.ink
+                                                : ToneDesignTokens.Colors.borderStrong,
+                                            lineWidth: swatch.lowercased() == currentValue.lowercased() ? 1.5 : 1
+                                        )
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(disabled)
+                        .accessibilityLabel(swatch)
+                    }
+                }
+            }
+
+            if let err = ctx.fieldError, !err.isEmpty {
+                Text(err)
+                    .font(ToneDesignTokens.Typography.sans(ToneDesignTokens.Typography.sizeXs))
+                    .foregroundStyle(ToneDesignTokens.Colors.dangerInk)
+            }
+        }
+    }
+}

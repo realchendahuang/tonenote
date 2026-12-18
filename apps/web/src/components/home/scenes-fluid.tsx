@@ -53,7 +53,7 @@ import {
   useKineticNumber,
 } from "@/components/home/scene-kit";
 import { SYSTEM_TOPICS } from "@/components/system/system-topics";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 
 /* ==========================================================================
  * Scene 11 — 4-Beat Liquid Glass Dock & Dynamic Island
@@ -104,7 +104,7 @@ const FLUID_BEAT_TARGETS: ReadonlyArray<{
 ];
 
 export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const stageTx = useToneMotionTransition(TONE_SPRING_GENTLE);
@@ -141,32 +141,32 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
     () => [
       {
         id: "home",
-        label: isZh ? "首页" : "Home",
+        label: t("首页", "Home"),
         icon: <Home className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
       },
       {
         id: "explore",
-        label: isZh ? "色彩" : "Color",
+        label: t("色彩", "Color"),
         icon: <Compass className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
       },
       {
         id: "layers",
-        label: isZh ? "图层" : "Layers",
+        label: t("图层", "Layers"),
         icon: <Layers className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
         badge: 3,
       },
       {
         id: "files",
-        label: isZh ? "网格" : "Grid",
+        label: t("网格", "Grid"),
         icon: <Folder className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
       },
       {
         id: "tune",
-        label: isZh ? "调校" : "Tune",
+        label: t("调校", "Tune"),
         icon: <SlidersHorizontal className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
       },
     ],
-    [isZh]
+    [t]
   );
 
   const transitionToView = React.useCallback((nextId: FluidViewId) => {
@@ -266,7 +266,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
             {viewState.id === "home" && (
               <div className="grid h-full w-full grid-cols-[1.15fr_0.85fr]">
                 <div className="tone-precision-grid relative flex flex-col justify-between bg-[var(--tone-bg-surface)] px-6 pt-18 pb-6 sm:p-12">
-                  <span className="tone-display-heading tone-tabular text-[72px] leading-none text-[var(--tone-ink)] sm:text-[132px]">
+                  <span className="tone-display-heading tone-tabular text-[length:calc(72px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(132px*var(--tone-font-scale,1))]">
                     01
                   </span>
                   <div className="flex flex-col gap-3 pb-16">
@@ -287,7 +287,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
             {viewState.id === "explore" && (
               <div className="relative grid h-full w-full grid-cols-1 grid-rows-[auto_1fr] bg-[var(--tone-bg-surface)] sm:grid-cols-[0.42fr_0.58fr] sm:grid-rows-none">
                 <div className="flex flex-row items-center justify-between gap-4 bg-[var(--tone-accent)] px-5 pt-16 pb-3.5 text-[var(--tone-ink-on-accent)] sm:flex-col sm:items-stretch sm:p-12">
-                  <span className="tone-display-heading tone-tabular text-[44px] leading-none sm:text-[132px]">
+                  <span className="tone-display-heading tone-tabular text-[length:calc(44px*var(--tone-font-scale,1))] leading-none sm:text-[length:calc(132px*var(--tone-font-scale,1))]">
                     02
                   </span>
                   <div className="h-8 w-28 rounded-[var(--tone-radius-lg)] bg-[var(--tone-primary)] opacity-85 sm:h-20 sm:w-full sm:rounded-[var(--tone-radius-xl)]" />
@@ -315,7 +315,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                     transition={stageTx}
                     className="absolute top-6 left-0 h-[62%] w-[56%] rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] sm:p-7"
                   >
-                    <span className="tone-display-heading tone-tabular text-[64px] leading-none text-[var(--tone-ink)] sm:text-[108px]">
+                    <span className="tone-display-heading tone-tabular text-[length:calc(64px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(108px*var(--tone-font-scale,1))]">
                       03
                     </span>
                   </motion.div>
@@ -338,7 +338,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
             {viewState.id === "files" && (
               <div className="grid h-full w-full grid-cols-[1.7fr_1fr_1fr_1fr_1fr_0.8fr] sm:grid-cols-6">
                 <div className="flex items-start bg-[var(--tone-bg-surface)] px-3 pt-18 pb-6 sm:p-6 sm:pt-8">
-                  <span className="tone-display-heading tone-tabular text-[44px] leading-none text-[var(--tone-ink)] sm:text-[84px]">
+                  <span className="tone-display-heading tone-tabular text-[length:calc(44px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(84px*var(--tone-font-scale,1))]">
                     04
                   </span>
                 </div>
@@ -352,7 +352,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
             {viewState.id === "tune" && (
               <div className="tone-precision-grid relative flex h-full w-full flex-col justify-between bg-[var(--tone-bg-surface)] px-6 pt-18 pb-4 sm:px-12 sm:pt-8">
-                <span className="tone-display-heading tone-tabular text-[72px] leading-none text-[var(--tone-ink)] sm:text-[120px]">
+                <span className="tone-display-heading tone-tabular text-[length:calc(72px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(120px*var(--tone-font-scale,1))]">
                   05
                 </span>
                 <div className="grid h-[58%] w-full grid-cols-12 items-end gap-1.5 sm:gap-3">
@@ -395,7 +395,7 @@ export function FluidDockScene({ locale, beat = 0, direction = 1 }: HomeScenePro
               }}
               icon={<Layers className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
               expandedContent={
-                <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-[12px] text-[var(--tone-ink-secondary)]">
+                <div className="grid grid-cols-3 gap-2 pt-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                   {activePill.metrics.map((metric, idx) => (
                     <div
                       key={idx}
@@ -496,7 +496,7 @@ const TRAY_PRESETS: ReadonlyArray<{
 ];
 
 export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const tileSpringTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -550,13 +550,11 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
   }, [beat, reduced, cancelEntry]);
 
   const activePreset = TRAY_PRESETS.find((p) => p.id === presetId) ?? TRAY_PRESETS[0]!;
-  const activePresetLabel = isZh ? activePreset.labelZh : activePreset.labelEn;
+  const activePresetLabel = t(activePreset.labelZh, activePreset.labelEn);
 
   const trayTitle =
     view === "preset"
-      ? isZh
-        ? "Token 预设"
-        : "Token Preset"
+      ? t("Token 预设", "Token Preset")
       : view === "inspect"
         ? activePresetLabel
         : undefined;
@@ -587,7 +585,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                 <div className="grid grid-cols-3 gap-2">
                   {TRAY_PRESETS.map((preset) => {
                     const selected = preset.id === presetId;
-                    const label = isZh ? preset.labelZh : preset.labelEn;
+                    const label = t(preset.labelZh, preset.labelEn);
                     return (
                       <button
                         key={preset.id}
@@ -619,10 +617,10 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                           />
                         </div>
                         <div className="flex w-full flex-col gap-0.5">
-                          <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
+                          <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                             {label}
                           </span>
-                          <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                          <span className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                             {preset.chip}
                           </span>
                         </div>
@@ -637,30 +635,30 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
               <div className="flex flex-col gap-3">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
-                    <div className="tone-display-heading tone-tabular text-[26px] leading-none text-[var(--tone-ink)] sm:text-[30px]">
+                    <div className="tone-display-heading tone-tabular text-[length:calc(26px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(30px*var(--tone-font-scale,1))]">
                       <ToneRollingNumber
                         value={activePreset.contrast}
                         decimals={1}
                         suffix=":1"
-                        suffixClassName="text-[14px] font-medium text-[var(--tone-ink-muted)]"
+                        suffixClassName="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]"
                         locale={locale}
                       />
                     </div>
-                    <div className="mt-1.5 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                    <div className="mt-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                       WCAG AAA
                     </div>
                   </div>
 
                   <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3">
-                    <div className="tone-display-heading tone-tabular text-[26px] leading-none text-[var(--tone-ink)] sm:text-[30px]">
+                    <div className="tone-display-heading tone-tabular text-[length:calc(26px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(30px*var(--tone-font-scale,1))]">
                       <ToneRollingNumber
                         value={activePreset.stiffness}
                         prefix="k "
-                        prefixClassName="text-[14px] font-medium text-[var(--tone-ink-muted)]"
+                        prefixClassName="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]"
                         locale={locale}
                       />
                     </div>
-                    <div className="mt-1.5 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                    <div className="mt-1.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                       ζ 0.90
                     </div>
                   </div>
@@ -668,26 +666,26 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
                 <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-3.5">
                   <div className="flex items-center justify-between gap-2 py-2.5">
-                    <span className="font-mono text-[13px] text-[var(--tone-ink-secondary)]">
+                    <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       --tone-radius
                     </span>
-                    <span className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                    <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       <ToneRollingNumber value={activePreset.radius} suffix="px" locale={locale} />
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 py-2.5">
-                    <span className="font-mono text-[13px] text-[var(--tone-ink-secondary)]">
+                    <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       --tone-glass-blur
                     </span>
-                    <span className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                    <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       <ToneRollingNumber value={activePreset.blur} suffix="px" locale={locale} />
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 py-2.5">
-                    <span className="font-mono text-[13px] text-[var(--tone-ink-secondary)]">
+                    <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       --tone-spring
                     </span>
-                    <span className="tone-tabular font-mono text-[13px] font-medium text-[var(--tone-ink)]">
+                    <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       <ToneRollingNumber value={activePreset.stiffness} locale={locale} />
                       <span className="mx-1 text-[var(--tone-ink-muted)]">/</span>
                       <ToneRollingNumber value={activePreset.damping} locale={locale} />
@@ -704,7 +702,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                     setView("confirmed");
                   }}
                 >
-                  {isZh ? "应用校验" : "Verify & Apply"}
+                  {t("应用校验", "Verify & Apply")}
                 </ToneButton>
               </div>
             )}
@@ -715,7 +713,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                   <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-xs)]">
                     <ToneIconCheck size={18} strokeWidth={1.75} active />
                   </span>
-                  <span className="tone-display-heading tone-tabular text-[30px] leading-none text-[var(--tone-ink)]">
+                  <span className="tone-display-heading tone-tabular text-[length:calc(30px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
                     17 / 17
                   </span>
                 </div>
@@ -741,7 +739,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                   }}
                 >
                   <RotateCw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  {isZh ? "重播" : "Replay"}
+                  {t("重播", "Replay")}
                 </ToneButton>
               </div>
             )}
@@ -751,7 +749,7 @@ export function FluidTrayScene({ locale, beat = 0, direction = 1 }: HomeScenePro
 
       {/* Minimal View Switcher Synced With Scroll Beats */}
       <ToneSegmentedControl<TrayViewId>
-        ariaLabel={isZh ? "托盘视图" : "Tray view"}
+        ariaLabel={t("托盘视图", "Tray view")}
         size="sm"
         value={view}
         onChange={(next) => {
@@ -860,20 +858,20 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             className="h-full"
             first={
               <div className="flex h-full flex-row items-center justify-between gap-2 bg-[var(--tone-bg-surface)] px-4 py-3 sm:flex-col sm:items-start sm:p-5">
-                <span className="tone-display-heading tone-tabular text-[26px] leading-none text-[var(--tone-ink)] sm:text-[38px]">
+                <span className="tone-display-heading tone-tabular text-[length:calc(26px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(38px*var(--tone-font-scale,1))]">
                   <ToneRollingNumber value={displayPct} suffix="%" locale={locale} />
                 </span>
-                <span className="tone-tabular font-mono text-[12px] whitespace-nowrap text-[var(--tone-ink-muted)]">
+                <span className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink-muted)]">
                   {range.from ?? "—"}
                 </span>
               </div>
             }
             second={
               <div className="tone-precision-grid flex h-full flex-row items-center justify-between gap-2 bg-[var(--tone-bg-subtle)] px-4 py-3 sm:flex-col sm:items-start sm:p-5">
-                <span className="tone-display-heading tone-tabular text-[26px] leading-none text-[var(--tone-accent)] sm:text-[38px]">
+                <span className="tone-display-heading tone-tabular text-[length:calc(26px*var(--tone-font-scale,1))] leading-none text-[var(--tone-accent)] sm:text-[length:calc(38px*var(--tone-font-scale,1))]">
                   <ToneRollingNumber value={100 - displayPct} suffix="%" locale={locale} />
                 </span>
-                <span className="tone-tabular font-mono text-[12px] whitespace-nowrap text-[var(--tone-ink-muted)]">
+                <span className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink-muted)]">
                   {range.to ?? "—"}
                 </span>
               </div>
@@ -898,7 +896,7 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
                 <span className="size-3 rounded-full bg-[var(--tone-accent)]" />
                 <span className="size-3 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)]" />
               </div>
-              <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 {COMPONENT_CATALOG_INDEX.length} · {SYSTEM_TOPICS.length}
               </span>
             </div>
@@ -907,18 +905,18 @@ export function SpatialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
-                  <div className="tone-display-heading tone-tabular text-[32px] leading-none text-[var(--tone-ink)]">
+                  <div className="tone-display-heading tone-tabular text-[length:calc(32px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
                     {COMPONENT_CATALOG_INDEX.length}
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                  <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     r/tone/*.json
                   </div>
                 </div>
                 <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-4">
-                  <div className="tone-display-heading tone-tabular text-[32px] leading-none text-[var(--tone-ink)]">
+                  <div className="tone-display-heading tone-tabular text-[length:calc(32px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)]">
                     {SYSTEM_TOPICS.length}
                   </div>
-                  <div className="mt-2 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                  <div className="mt-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     specs
                   </div>
                 </div>
@@ -950,7 +948,7 @@ const GESTURE_ROWS = [
 ] as const;
 
 export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const isCompact = useIsCompactViewport();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -1034,11 +1032,11 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
 
   const steps: ReadonlyArray<ToneStepperStep> = React.useMemo(
     () => [
-      { id: "tokens", label: isCompact ? (isZh ? "令牌" : "Token") : "01 · Tokens" },
-      { id: "build", label: isCompact ? (isZh ? "构建" : "Build") : "02 · Build" },
-      { id: "edge", label: isCompact ? (isZh ? "边缘" : "Edge") : "03 · Edge" },
+      { id: "tokens", label: isCompact ? t("令牌", "Token") : "01 · Tokens" },
+      { id: "build", label: isCompact ? t("构建", "Build") : "02 · Build" },
+      { id: "edge", label: isCompact ? t("边缘", "Edge") : "03 · Edge" },
     ],
-    [isCompact, isZh]
+    [isCompact, t]
   );
 
   return (
@@ -1072,7 +1070,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
               leadingActions={[
                 {
                   id: "pin",
-                  label: isZh ? "置顶" : "Pin",
+                  label: t("置顶", "Pin"),
                   icon: <Pin className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
                   tone: "accent",
                   onClick: () => {
@@ -1084,7 +1082,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
               actions={[
                 {
                   id: "archive",
-                  label: isZh ? "归档" : "Archive",
+                  label: t("归档", "Archive"),
                   icon: <Archive className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
                   tone: "neutral",
                   onClick: () => {
@@ -1094,7 +1092,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
                 },
                 {
                   id: "delete",
-                  label: isZh ? "删除" : "Delete",
+                  label: t("删除", "Delete"),
                   icon: <Trash2 className="size-4" strokeWidth={1.5} absoluteStrokeWidth />,
                   tone: "destructive",
                   onClick: () => {
@@ -1114,7 +1112,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
                     }`}
                   />
                   <span
-                    className={`truncate font-mono text-[14px] font-medium ${
+                    className={`truncate font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium ${
                       isArchived
                         ? "text-[var(--tone-ink-muted)] line-through"
                         : "text-[var(--tone-ink)]"
@@ -1123,7 +1121,7 @@ export function GesturesScene({ locale, beat = 0 }: HomeSceneProps) {
                     {row.code}
                   </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                <div className="flex shrink-0 items-center gap-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {isPinned && (
                     <Pin
                       className="size-3.5 text-[var(--tone-accent-ink)]"

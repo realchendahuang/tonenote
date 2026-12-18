@@ -41,7 +41,7 @@ import {
   useIsCompactViewport,
   useKineticNumber,
 } from "@/components/home/scene-kit";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 
 /* ==========================================================================
  * Scene 06 — 24 Hero-Scale Optical Micro-Animated Icons (36px → 48px)
@@ -59,7 +59,7 @@ const BEAT1_HIGHLIGHT_ICONS: ReadonlySet<string> = new Set([
 ]);
 
 export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const iconScaleTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -187,7 +187,7 @@ export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) 
             <button
               key={entry.name}
               type="button"
-              aria-label={isZh ? entry.labelZh : entry.labelEn}
+              aria-label={t(entry.labelZh, entry.labelEn)}
               aria-pressed={isActive}
               onClick={() => toggleOne(entry.name)}
               className={`tone-focus tone-pressable group flex aspect-square cursor-pointer items-center justify-center rounded-[var(--tone-radius-xl)] border transition-colors duration-[var(--tone-dur-micro)] ${
@@ -211,7 +211,7 @@ export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) 
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ToneSegmentedControl<IconSizeStep>
-          ariaLabel={isZh ? "图标尺寸" : "Icon size"}
+          ariaLabel={t("图标尺寸", "Icon size")}
           size="sm"
           value={sizeStep}
           onChange={(next) => {
@@ -231,7 +231,7 @@ export function IconsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) 
             cancelEntry();
             runWave(beat === 1 ? "radial" : "diagonal");
           }}
-          aria-label={isZh ? "全部播放" : "Play all"}
+          aria-label={t("全部播放", "Play all")}
           className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
         >
           <Play className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -261,7 +261,7 @@ const WHEEL_COLUMNS: ReadonlyArray<ToneWheelPickerColumn> = [
 ];
 
 export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -336,11 +336,11 @@ export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneP
       {/* Left: Monumental Kelvin Dial + Synced Progress Ring + Spectrum Capsule */}
       <div className="flex flex-col items-center justify-between gap-5 p-5 sm:gap-8 sm:p-12">
         <div className="flex w-full items-center justify-between gap-4">
-          <div className="tone-display-heading tone-tabular text-[38px] leading-none text-[var(--tone-ink)] sm:text-[58px]">
+          <div className="tone-display-heading tone-tabular text-[length:calc(38px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(58px*var(--tone-font-scale,1))]">
             <ToneRollingNumber
               value={displayKelvin}
               suffix="K"
-              suffixClassName="text-[18px] font-medium text-[var(--tone-ink-muted)] sm:text-[24px]"
+              suffixClassName="text-[length:calc(18px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] sm:text-[length:calc(24px*var(--tone-font-scale,1))]"
               locale={locale}
             />
           </div>
@@ -349,7 +349,7 @@ export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneP
         </div>
 
         <ToneArcSlider
-          aria-label={isZh ? "色温弧形旋钮" : "Kelvin arc dial"}
+          aria-label={t("色温弧形旋钮", "Kelvin arc dial")}
           min={2700}
           max={6500}
           step={20}
@@ -370,7 +370,7 @@ export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneP
 
         <div className="w-full pt-0.5 sm:pt-1">
           <ToneSlider
-            aria-label={isZh ? "色温滑块" : "Kelvin slider"}
+            aria-label={t("色温滑块", "Kelvin slider")}
             trackGradient="kelvin"
             min={2700}
             max={6500}
@@ -389,7 +389,7 @@ export function InstrumentsScene({ locale, beat = 0, direction = 1 }: HomeSceneP
 
       {/* Right: 3D Cylindrical Drum Wheel Picker (Scroll- & Swipe-Isolated Only Inside Drum Card) */}
       <div className="tone-precision-grid flex flex-col items-center justify-center gap-4 border-t border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-5 sm:gap-7 sm:p-12 lg:border-t-0 lg:border-l">
-        <div className="tone-display-heading tone-tabular inline-flex items-baseline text-[28px] leading-none text-[var(--tone-ink)] sm:text-[36px]">
+        <div className="tone-display-heading tone-tabular inline-flex items-baseline text-[length:calc(28px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(36px*var(--tone-font-scale,1))]">
           <span>{Number(wheelVals[0]) < 10 ? "0" : ""}</span>
           <ToneRollingNumber value={Number(wheelVals[0])} locale={locale} />
           <span className="mx-0.5 text-[var(--tone-ink-muted)]">:</span>
@@ -432,7 +432,7 @@ const DENSITY_HEIGHT_PX: Record<DensityTier, number> = {
 };
 
 export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -587,7 +587,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
       {/* Hero Pedestal: Physical Slide-to-Confirm */}
       <div className="tone-precision-grid flex flex-col justify-between bg-[var(--tone-bg-subtle)] px-5 pt-5 pb-10 sm:px-10 sm:pt-7 sm:pb-16">
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[13px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
             <span
               aria-hidden="true"
               className={`size-2 rounded-full transition-colors duration-[var(--tone-dur-control)] ${
@@ -598,8 +598,10 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
           </div>
 
           <div
-            aria-label={isZh ? `确认次数 ${confirmCount}` : `Confirmations ${confirmCount}`}
-            className="tone-tabular inline-flex items-center gap-1.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[13px] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]"
+            aria-label={t("确认次数 {confirmCount}", "Confirmations {confirmCount}", {
+              confirmCount,
+            })}
+            className="tone-tabular inline-flex items-center gap-1.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]"
           >
             <Check
               className="size-3.5 text-[var(--tone-accent-ink)]"
@@ -615,9 +617,9 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
         <div className="flex w-full justify-center pt-9 sm:pt-14">
           <ToneSlideToConfirm
             size={isCompact ? "lg" : "hero"}
-            label={isZh ? "滑动确认部署" : "Slide to confirm"}
-            pendingLabel={isZh ? "确认中…" : "Confirming…"}
-            successLabel={isZh ? "已确认 · v1.0" : "Confirmed · v1.0"}
+            label={t("滑动确认部署", "Slide to confirm")}
+            pendingLabel={t("确认中…", "Confirming…")}
+            successLabel={t("已确认 · v1.0", "Confirmed · v1.0")}
             locale={locale}
             onConfirm={handleSlideConfirm}
             className="max-w-[360px]"
@@ -629,7 +631,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
       <div className="flex flex-wrap items-center justify-between gap-3.5 border-t border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-4 sm:gap-5 sm:px-8 sm:py-6">
         <div className="flex flex-wrap items-center gap-3.5 sm:gap-5">
           <ToneSegmentedControl<DensityTier>
-            ariaLabel={isZh ? "控件密度" : "Control density"}
+            ariaLabel={t("控件密度", "Control density")}
             size="sm"
             value={density}
             onChange={(next) => {
@@ -653,7 +655,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
                 setSwitchA(next);
                 playCue(next ? "toggle-on" : "toggle-off");
               }}
-              aria-label={isZh ? "触觉反馈" : "Tactile detent"}
+              aria-label={t("触觉反馈", "Tactile detent")}
             />
             <ToneSwitch
               checked={switchB}
@@ -663,7 +665,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
                 setSwitchB(next);
                 playCue(next ? "toggle-on" : "toggle-off");
               }}
-              aria-label={isZh ? "部署保护锁" : "Deploy lock"}
+              aria-label={t("部署保护锁", "Deploy lock")}
             />
           </div>
         </div>
@@ -673,7 +675,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
             variant="outline"
             size="icon"
             pressed={soundEnabled}
-            aria-label={isZh ? "微声效" : "Audio cue"}
+            aria-label={t("微声效", "Audio cue")}
             sound={false}
             onPressedChange={(next) => {
               clearTimers();
@@ -709,7 +711,7 @@ export function TactileScene({ locale, beat = 0, direction = 1 }: HomeSceneProps
  * ========================================================================== */
 
 export function KeypadScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -822,7 +824,7 @@ export function KeypadScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
         <button
           type="button"
           aria-pressed={shuffle}
-          aria-label={isZh ? "随机键位" : "Shuffle keys"}
+          aria-label={t("随机键位", "Shuffle keys")}
           onClick={() => {
             clearTimers();
             setShuffle((v) => !v);
@@ -860,7 +862,7 @@ const BEAT0_TAGS: readonly string[] = ["oklch", "g2-squircle", "liquid-glass"];
 const BEAT1_TAGS: readonly string[] = ["oklch", "g2-squircle", "liquid-glass", "spring"];
 
 export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -994,7 +996,7 @@ export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
 
           <div className="flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-4 sm:gap-4 sm:pt-6">
             <ToneNumberField
-              aria-label={isZh ? "步进数值" : "Stepper value"}
+              aria-label={t("步进数值", "Stepper value")}
               value={stepValue}
               onValueChange={(next) => {
                 clearTimers();
@@ -1009,11 +1011,11 @@ export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
               className="w-[144px] sm:w-[164px]"
             />
 
-            <span className="tone-tabular font-mono text-[22px] leading-none font-medium text-[var(--tone-ink)] sm:text-[26px]">
+            <span className="tone-tabular font-mono text-[length:calc(22px*var(--tone-font-scale,1))] leading-none font-medium text-[var(--tone-ink)] sm:text-[length:calc(26px*var(--tone-font-scale,1))]">
               <ToneRollingNumber
                 value={stepValue ?? 0}
                 suffix="px"
-                suffixClassName="text-[14px] text-[var(--tone-ink-muted)]"
+                suffixClassName="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
                 locale={locale}
               />
             </span>
@@ -1031,7 +1033,7 @@ export function InputsScene({ locale, beat = 0, direction = 1 }: HomeSceneProps)
             size="md"
             maxTags={6}
             locale={locale}
-            aria-label={isZh ? "令牌标签" : "Token tags"}
+            aria-label={t("令牌标签", "Token tags")}
             className="min-h-[80px] content-start items-start py-2 sm:min-h-[96px] sm:py-2.5"
           />
 

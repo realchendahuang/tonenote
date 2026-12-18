@@ -50,7 +50,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { ArchitecturalOpticalBackdrop } from "@/components/docs/optical-demo-stage";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 import { getLocalizedComponentDetailRoute } from "@/lib/locale-url";
 
 interface SpecimenTileProps {
@@ -82,7 +82,7 @@ function SpecimenTile({
   children,
 }: SpecimenTileProps) {
   const detailRoute = getLocalizedComponentDetailRoute(locale);
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
 
   return (
     <article
@@ -101,8 +101,8 @@ function SpecimenTile({
           params={{ name: slug }}
           onPointerEnter={() => onPreloadSlug?.(slug)}
           onFocus={() => onPreloadSlug?.(slug)}
-          aria-label={isZh ? `查看 ${label} 文档` : `Open ${label} documentation`}
-          className="tone-focus group/cap inline-flex min-w-0 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+          aria-label={t("查看 {label} 文档", "Open {label} documentation", { label })}
+          className="tone-focus group/cap inline-flex min-w-0 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
         >
           <span className="truncate">{label}</span>
           <ArrowUpRight
@@ -113,7 +113,7 @@ function SpecimenTile({
           />
         </Link>
         {meta ? (
-          <span className="tone-tabular shrink-0 text-[12px] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {meta}
           </span>
         ) : null}
@@ -132,13 +132,13 @@ function GlassSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [clarity, setClarity] = React.useState<"clear" | "frosted">("frosted");
 
   return (
     <SpecimenTile
       slug="glass"
-      label={isZh ? "浮层玻璃" : "Overlay Glass"}
+      label={t("浮层玻璃", "Overlay Glass")}
       meta={clarity === "frosted" ? "22px" : "8px"}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
@@ -169,11 +169,11 @@ function GlassSpecimenTile({
           className="relative z-10 flex w-full max-w-[336px] items-center justify-between gap-3 px-4 py-3"
         >
           <div className="min-w-0">
-            <div className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">
-              {isZh ? "光学浮层材质" : "Optical Surface"}
+            <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("光学浮层材质", "Optical Surface")}
             </div>
-            <div className="truncate text-[12.5px] text-[var(--tone-ink-secondary)]">
-              {isZh ? "纯 CSS 折射与超椭圆" : "Pure CSS blur & G² curve"}
+            <div className="truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              {t("纯 CSS 折射与超椭圆", "Pure CSS blur & G² curve")}
             </div>
           </div>
           <ToneGlassPill
@@ -181,7 +181,7 @@ function GlassSpecimenTile({
             onClick={() => setClarity((prev) => (prev === "frosted" ? "clear" : "frosted"))}
             icon={<Layers className="size-3" strokeWidth={1.5} absoluteStrokeWidth />}
           >
-            {clarity === "frosted" ? (isZh ? "磨砂" : "Frost") : isZh ? "清透" : "Clear"}
+            {clarity === "frosted" ? t("磨砂", "Frost") : t("清透", "Clear")}
           </ToneGlassPill>
         </ToneGlass>
       </div>
@@ -199,7 +199,7 @@ function ActionSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [status, setStatus] = React.useState<ToneStatefulButtonStatus>("idle");
   const [groupChoice, setGroupChoice] = React.useState<"preview" | "share">("preview");
   const timersRef = React.useRef<number[]>([]);
@@ -226,7 +226,7 @@ function ActionSpecimenTile({
   return (
     <SpecimenTile
       slug="button"
-      label={isZh ? "按钮与多态交互" : "Buttons & Actions"}
+      label={t("按钮与多态交互", "Buttons & Actions")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[214px] lg:col-span-4"
@@ -237,17 +237,17 @@ function ActionSpecimenTile({
             status={status}
             size="sm"
             locale={locale}
-            idleLabel={isZh ? "发布组件" : "Publish"}
-            loadingLabel={isZh ? "发布中" : "Shipping"}
-            successLabel={isZh ? "已上线" : "Shipped"}
+            idleLabel={t("发布组件", "Publish")}
+            loadingLabel={t("发布中", "Shipping")}
+            successLabel={t("已上线", "Shipped")}
             onClick={triggerPublish}
           />
           <ToneCopyButton
             value="npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/button.json"
             size="sm"
             locale={locale}
-            label={isZh ? "复制命令" : "Copy CLI"}
-            copiedLabel={isZh ? "已复制" : "Copied"}
+            label={t("复制命令", "Copy CLI")}
+            copiedLabel={t("已复制", "Copied")}
           />
         </div>
 
@@ -258,7 +258,7 @@ function ActionSpecimenTile({
             aria-pressed={groupChoice === "preview"}
             onClick={() => setGroupChoice("preview")}
           >
-            {isZh ? "预览" : "Preview"}
+            {t("预览", "Preview")}
           </ToneButton>
           <ToneButton
             variant="secondary"
@@ -266,7 +266,7 @@ function ActionSpecimenTile({
             aria-pressed={groupChoice === "share"}
             onClick={() => setGroupChoice("share")}
           >
-            {isZh ? "分享" : "Share"}
+            {t("分享", "Share")}
           </ToneButton>
         </ToneButtonGroup>
       </div>
@@ -284,14 +284,14 @@ function ToggleBadgeSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [liveSync, setLiveSync] = React.useState(true);
   const [haptics, setHaptics] = React.useState(false);
 
   return (
     <SpecimenTile
       slug="switch"
-      label={isZh ? "开关与徽章" : "Switch & Badges"}
+      label={t("开关与徽章", "Switch & Badges")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[214px] lg:col-span-3"
@@ -302,13 +302,13 @@ function ToggleBadgeSpecimenTile({
             checked={liveSync}
             onCheckedChange={setLiveSync}
             locale={locale}
-            label={isZh ? "实时同步" : "Live sync"}
+            label={t("实时同步", "Live sync")}
           />
           <ToneSwitch
             checked={haptics}
             onCheckedChange={setHaptics}
             locale={locale}
-            label={isZh ? "微震反馈" : "Haptics"}
+            label={t("微震反馈", "Haptics")}
           />
         </div>
 
@@ -323,16 +323,16 @@ function ToggleBadgeSpecimenTile({
               )
             }
           >
-            {liveSync ? (isZh ? "已连接" : "Live") : isZh ? "待机" : "Idle"}
+            {liveSync ? t("已连接", "Live") : t("待机", "Idle")}
           </ToneBadge>
           <ToneBadge
             tone="neutral"
             icon={<SlidersHorizontal size={13} strokeWidth={1.5} absoluteStrokeWidth />}
           >
-            {isZh ? "零偏移" : "Zero-drift"}
+            {t("零偏移", "Zero-drift")}
           </ToneBadge>
           <ToneBadge tone="ai" icon={<Cpu size={13} strokeWidth={1.5} absoluteStrokeWidth />}>
-            {isZh ? "智能" : "AI"}
+            {t("智能", "AI")}
           </ToneBadge>
         </div>
       </div>
@@ -350,13 +350,13 @@ function ArcDialSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [level, setLevel] = React.useState(68);
 
   return (
     <SpecimenTile
       slug="arc-slider"
-      label={isZh ? "弧形滑块" : "Arc Slider"}
+      label={t("弧形滑块", "Arc Slider")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[214px] bg-[var(--tone-bg-stage)] lg:col-span-3"
@@ -372,7 +372,7 @@ function ArcDialSpecimenTile({
           ticks={19}
           width={196}
           locale={locale}
-          aria-label={isZh ? "亮度调节" : "Intensity"}
+          aria-label={t("亮度调节", "Intensity")}
           startIcon={
             <SunDim
               aria-hidden="true"
@@ -390,7 +390,7 @@ function ArcDialSpecimenTile({
             />
           }
         />
-        <div className="-mt-1 flex items-baseline gap-0.5 text-[28px] leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
+        <div className="-mt-1 flex items-baseline gap-0.5 text-[length:calc(28px*var(--tone-font-scale,1))] leading-none font-semibold tracking-tight text-[var(--tone-ink)]">
           <ToneRollingNumber value={level} suffix="%" locale={locale} />
         </div>
       </div>
@@ -408,7 +408,7 @@ function ControlsSuiteSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [mode, setMode] = React.useState<"design" | "code" | "tokens">("design");
   const [radius, setRadius] = React.useState<number>(64);
   const [cmd, setCmd] = React.useState("");
@@ -421,7 +421,7 @@ function ControlsSuiteSpecimenTile({
   return (
     <SpecimenTile
       slug="segmented-control"
-      label={isZh ? "分段控制与表单" : "Controls & Inputs"}
+      label={t("分段控制与表单", "Controls & Inputs")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[214px] lg:col-span-5"
@@ -433,11 +433,11 @@ function ControlsSuiteSpecimenTile({
             onChange={handleModeChange}
             size="sm"
             locale={locale}
-            ariaLabel={isZh ? "视图模式" : "Workbench mode"}
+            ariaLabel={t("视图模式", "Workbench mode")}
             options={[
-              { value: "design", label: isZh ? "设计" : "Design" },
-              { value: "code", label: isZh ? "代码" : "Code" },
-              { value: "tokens", label: isZh ? "令牌" : "Tokens" },
+              { value: "design", label: t("设计", "Design") },
+              { value: "code", label: t("代码", "Code") },
+              { value: "tokens", label: t("令牌", "Tokens") },
             ]}
           />
         </div>
@@ -450,8 +450,8 @@ function ControlsSuiteSpecimenTile({
           showValue
           tone="primary"
           locale={locale}
-          aria-label={isZh ? "曲率平滑度" : "Smoothing"}
-          label={isZh ? "曲率权重" : "Smoothing"}
+          aria-label={t("曲率平滑度", "Smoothing")}
+          label={t("曲率权重", "Smoothing")}
           formatValue={(v) => `${v}%`}
         />
 
@@ -460,8 +460,8 @@ function ControlsSuiteSpecimenTile({
           value={cmd}
           onChange={(e) => setCmd(e.target.value)}
           locale={locale}
-          placeholder={isZh ? "输入指令或筛选令牌…" : "Filter tokens or actions…"}
-          aria-label={isZh ? "快捷指令" : "Quick command"}
+          placeholder={t("输入指令或筛选令牌…", "Filter tokens or actions…")}
+          aria-label={t("快捷指令", "Quick command")}
           leadingIcon={
             <Search
               aria-hidden="true"
@@ -505,14 +505,14 @@ function DataPulseSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [range, setRange] = React.useState<"7d" | "30d">("7d");
   const current = SPARKLINE_SERIES[range];
 
   return (
     <SpecimenTile
       slug="sparkline"
-      label={isZh ? "趋势图与指标" : "Sparkline & Metrics"}
+      label={t("趋势图与指标", "Sparkline & Metrics")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[214px] lg:col-span-4"
@@ -520,7 +520,7 @@ function DataPulseSpecimenTile({
       <div className="flex w-full max-w-[300px] flex-col gap-3">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="shrink-0 text-[26px] leading-none font-semibold tracking-tight text-[var(--tone-ink)] lg:text-[22px] xl:text-[26px]">
+            <span className="shrink-0 text-[length:calc(26px*var(--tone-font-scale,1))] leading-none font-semibold tracking-tight text-[var(--tone-ink)] lg:text-[length:calc(22px*var(--tone-font-scale,1))] xl:text-[length:calc(26px*var(--tone-font-scale,1))]">
               <ToneRollingNumber value={current.value} decimals={1} suffix="%" locale={locale} />
             </span>
 
@@ -529,20 +529,20 @@ function DataPulseSpecimenTile({
               onChange={setRange}
               size="sm"
               locale={locale}
-              ariaLabel={isZh ? "时间范围" : "Time range"}
+              ariaLabel={t("时间范围", "Time range")}
               className="shrink-0 lg:[&_button]:px-2.5 xl:[&_button]:px-3.5"
               options={[
-                { value: "7d", label: isZh ? "7天" : "7D" },
-                { value: "30d", label: isZh ? "30天" : "30D" },
+                { value: "7d", label: t("7天", "7D") },
+                { value: "30d", label: t("30天", "30D") },
               ]}
             />
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 truncate text-[12px] text-[var(--tone-ink-muted)]">
-              {isZh ? "无障碍对比度达标率" : "WCAG contrast pass rate"}
+            <span className="min-w-0 truncate text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {t("无障碍对比度达标率", "WCAG contrast pass rate")}
             </span>
-            <span className="tone-tabular inline-flex shrink-0 items-center gap-0.5 text-[12.5px] font-medium text-[var(--tone-ink-secondary)]">
+            <span className="tone-tabular inline-flex shrink-0 items-center gap-0.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
               <ArrowUpRight
                 aria-hidden="true"
                 className="size-3.5 shrink-0"
@@ -565,7 +565,7 @@ function DataPulseSpecimenTile({
             showEndDot
             valueFormatter={(v) => `${v}%`}
             colorVar="var(--tone-accent)"
-            ariaLabel={isZh ? "趋势曲线" : "Metric trend"}
+            ariaLabel={t("趋势曲线", "Metric trend")}
             className="w-full"
           />
         </div>
@@ -584,11 +584,10 @@ function AiNativeSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const presets = React.useMemo(
-    () =>
-      isZh ? ["生成设置页表单", "检查深色对比度"] : ["Build settings form", "Audit dark contrast"],
-    [isZh]
+    () => [t("生成设置页表单", "Build settings form"), t("检查深色对比度", "Audit dark contrast")],
+    [t]
   );
   const [prompt, setPrompt] = React.useState("");
   const [sent, setSent] = React.useState(false);
@@ -608,7 +607,7 @@ function AiNativeSpecimenTile({
   return (
     <SpecimenTile
       slug="prompt-composer"
-      label={isZh ? "AI 指令与工具轨迹" : "AI Composer & Trace"}
+      label={t("AI 指令与工具轨迹", "AI Composer & Trace")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[208px] lg:col-span-5"
@@ -625,7 +624,7 @@ function AiNativeSpecimenTile({
               )
             }
           >
-            {sent ? (isZh ? "正在生成" : "Running") : isZh ? "规范已就绪" : "Rules Ready"}
+            {sent ? t("正在生成", "Running") : t("规范已就绪", "Rules Ready")}
           </ToneBadge>
           <div className="flex items-center gap-1.5">
             {presets.map((item) => (
@@ -650,26 +649,27 @@ function AiNativeSpecimenTile({
             onKeyDown={(e) => {
               if (e.key === "Enter" && prompt.trim()) handleSend();
             }}
-            placeholder={
-              isZh ? "描述你想构建的界面，自动套用令牌…" : "Describe a view to craft with tokens…"
-            }
-            aria-label={isZh ? "AI 提示词输入" : "AI prompt input"}
-            className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-muted)] sm:text-[13.5px]"
+            placeholder={t(
+              "描述你想构建的界面，自动套用令牌…",
+              "Describe a view to craft with tokens…"
+            )}
+            aria-label={t("AI 提示词输入", "AI prompt input")}
+            className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-muted)] sm:text-[length:calc(13.5px*var(--tone-font-scale,1))]"
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "@规范令牌" : "@tokens"}
+              <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+                {t("@规范令牌", "@tokens")}
               </span>
-              <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--tone-ink-secondary)]">
-                {isZh ? "零漂移" : "Zero-drift"}
+              <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+                {t("零漂移", "Zero-drift")}
               </span>
             </div>
             <ToneButton
               variant="primary"
               size="icon-sm"
               onClick={handleSend}
-              aria-label={isZh ? "发送指令" : "Send prompt"}
+              aria-label={t("发送指令", "Send prompt")}
               className="size-7 shrink-0 rounded-[var(--tone-radius-pill)] [corner-shape:round]"
             >
               {sent ? (
@@ -695,7 +695,7 @@ function TabsRatingSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [tab, setTab] = React.useState<"rating" | "rings">("rating");
   const [score, setScore] = React.useState(4.5);
   const motionMode = useToneMotionMode();
@@ -707,7 +707,7 @@ function TabsRatingSpecimenTile({
   return (
     <SpecimenTile
       slug="tabs"
-      label={isZh ? "选项卡与反馈" : "Tabs & Feedback"}
+      label={t("选项卡与反馈", "Tabs & Feedback")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[208px] lg:col-span-4"
@@ -718,10 +718,10 @@ function TabsRatingSpecimenTile({
           onChange={setTab}
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "反馈示例切换" : "Feedback showcase"}
+          ariaLabel={t("反馈示例切换", "Feedback showcase")}
           items={[
-            { value: "rating", label: isZh ? "评分" : "Rating" },
-            { value: "rings", label: isZh ? "环形进度" : "Rings" },
+            { value: "rating", label: t("评分", "Rating") },
+            { value: "rings", label: t("环形进度", "Rings") },
           ]}
         />
 
@@ -763,7 +763,7 @@ function TabsRatingSpecimenTile({
                     tone="accent"
                     size="sm"
                     locale={locale}
-                    ariaLabel={isZh ? "评分占比" : "Score ratio"}
+                    ariaLabel={t("评分占比", "Score ratio")}
                   />
                 </div>
               </motion.div>
@@ -794,7 +794,7 @@ function TabsRatingSpecimenTile({
                   tone="accent"
                   showValue
                   locale={locale}
-                  label={isZh ? "完成度" : "Coverage"}
+                  label={t("完成度", "Coverage")}
                 />
                 <ToneProgressRing
                   value={94}
@@ -802,7 +802,7 @@ function TabsRatingSpecimenTile({
                   tone="success"
                   showValue
                   locale={locale}
-                  label={isZh ? "稳定性" : "Stability"}
+                  label={t("稳定性", "Stability")}
                 />
                 <ToneProgressRing
                   value={64}
@@ -810,7 +810,7 @@ function TabsRatingSpecimenTile({
                   tone="neutral"
                   showValue
                   locale={locale}
-                  label={isZh ? "负载" : "Load"}
+                  label={t("负载", "Load")}
                 />
               </motion.div>
             )}
@@ -831,14 +831,14 @@ function PrecisionInputSpecimenTile({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const [otp, setOtp] = React.useState("2026");
   const [stepVal, setStepVal] = React.useState<number | null>(16);
 
   return (
     <SpecimenTile
       slug="otp-input"
-      label={isZh ? "验证码与步进" : "OTP & Stepper"}
+      label={t("验证码与步进", "OTP & Stepper")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[208px] bg-[var(--tone-bg-stage)] lg:col-span-3"
@@ -849,7 +849,7 @@ function PrecisionInputSpecimenTile({
           value={otp}
           onChange={setOtp}
           locale={locale}
-          ariaLabel={isZh ? "四位验证码" : "Verification code"}
+          ariaLabel={t("四位验证码", "Verification code")}
         />
         <div className="w-full max-w-[148px]">
           <ToneNumberField
@@ -861,7 +861,7 @@ function PrecisionInputSpecimenTile({
             step={2}
             suffix="px"
             locale={locale}
-            aria-label={isZh ? "圆角步进" : "Corner radius"}
+            aria-label={t("圆角步进", "Corner radius")}
           />
         </div>
       </div>
@@ -880,13 +880,13 @@ export function SpecimenBentoWall({
   locale: Locale;
   onPreloadSlug?: (slug: string) => void;
 }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const motionMode = useToneMotionMode();
   const enterTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
 
   return (
     <motion.section
-      aria-label={isZh ? "核心组件交互全景" : "Interactive component showcase"}
+      aria-label={t("核心组件交互全景", "Interactive component showcase")}
       initial={motionMode === "instant" ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={enterTx}

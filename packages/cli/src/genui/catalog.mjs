@@ -36,6 +36,7 @@ export const BUILTIN_GENUI_GROUPS = {
     "Switch",
     "Checkbox",
     "Slider",
+    "ColorPicker",
     "Select",
     "SegmentedControl",
   ],
@@ -140,6 +141,7 @@ export function createBuiltinGenUiCatalog() {
           name === "Input" ||
           name === "Textarea" ||
           name === "Slider" ||
+          name === "ColorPicker" ||
           name === "Select" ||
           name === "SegmentedControl" ||
           name === "Tabs" ||
@@ -160,7 +162,7 @@ export function createBuiltinGenUiCatalog() {
   return {
     name: "Tone UI Built-in Offline Catalog",
     version: "1.2.1",
-    description: "Standard 58-component Tone GenUI built-in offline catalog.",
+    description: "Standard 59-component Tone GenUI built-in offline catalog.",
     components,
     actions: BUILTIN_GENUI_ACTIONS,
   };

@@ -9,7 +9,12 @@ import {
   TONE_ALL_ACCENT_PRESETS,
   TONE_CANVAS_PRESETS,
   TONE_FONT_PRESETS,
+  TONE_FONT_SIZES,
+  TONE_FONT_WEIGHT_IDS,
   TONE_PALETTE_FAMILIES,
+  TONE_RADIUS_IDS,
+  TONE_RADIUS_PRESETS,
+  TONE_THEME_ARCHETYPES,
 } from "../theme-engine.ts";
 
 describe("Tone UI OKLCH Theme Engine", () => {
@@ -204,5 +209,84 @@ describe("Tone UI OKLCH Theme Engine", () => {
     expect(systemTheme.fontId).toBe("system");
     expect(systemTheme.css).toContain('"PingFang SC"');
     expect(systemTheme.css).not.toContain('"Tone CJK Sans"');
+  });
+
+  it("emits fontSize (12..20), density, 3-tier fontWeight, and 5-tier radius overrides cleanly while keeping defaults backward-compatible", () => {
+    expect(TONE_FONT_SIZES).toEqual(["12", "13", "14", "15", "16", "17", "18", "19", "20"]);
+    expect(TONE_FONT_WEIGHT_IDS).toEqual(["light", "normal", "bold"]);
+    expect(TONE_RADIUS_IDS).toEqual(["none", "sm", "md", "lg", "full"]);
+    expect(TONE_RADIUS_PRESETS.map((r) => r.id)).toEqual(["none", "sm", "md", "lg", "full"]);
+
+    const defaults = deriveToneOklchTheme({ accent: "obsidian" });
+    expect(defaults.fontSize).toBe("15");
+    expect(defaults.density).toBe("default");
+    expect(defaults.fontWeight).toBe("normal");
+    expect(defaults.radius).toBe("md");
+    expect(defaults.css).not.toContain("--tone-ui-font-size:");
+    expect(defaults.css).not.toContain("--tone-font-scale:");
+    expect(defaults.css).not.toContain("--tone-control-h:");
+    expect(defaults.css).not.toContain("--tone-weight-regular:");
+    expect(defaults.lightVars["--tone-radius-md"]).toBe("10px");
+    expect(defaults.lightVars["--tone-corner-shape"]).toBe("superellipse(1.75)");
+
+    const custom = deriveToneOklchTheme({
+      accent: "cobalt",
+      canvas: "slate",
+      font: "harmony",
+      fontSize: "20",
+      density: "compact",
+      fontWeight: "bold",
+      radius: "none",
+    });
+    expect(custom.fontSize).toBe("20");
+    expect(custom.density).toBe("compact");
+    expect(custom.fontWeight).toBe("bold");
+    expect(custom.radius).toBe("none");
+    expect(custom.css).toContain("--tone-font-scale: 1.3333;");
+    expect(custom.css).toContain("--tone-ui-font-size: 20px;");
+    expect(custom.css).toContain("--tone-text-display-lg:");
+    expect(custom.css).toContain("--tone-control-h: 30px;");
+    expect(custom.css).toContain("--tone-weight-regular: 500;");
+    expect(custom.css).toContain("--tone-weight-medium: 600;");
+    expect(custom.css).toContain("--tone-weight-semibold: 700;");
+    expect(custom.css).toContain("--font-weight-normal: var(--tone-weight-regular);");
+    expect(custom.lightVars["--tone-radius-sm"]).toBe("0px");
+    expect(custom.lightVars["--tone-radius-md"]).toBe("0px");
+    expect(custom.lightVars["--tone-radius-lg"]).toBe("0px");
+    expect(custom.lightVars["--tone-radius-xl"]).toBe("0px");
+    expect(custom.lightVars["--tone-corner-shape"]).toBe("round");
+    expect(custom.lightVars["--tone-radius-concentric"]).toBe("0px");
+
+    const lightAndFull = deriveToneOklchTheme({
+      accent: "terracotta",
+      fontSize: "12",
+      fontWeight: "light",
+      radius: "full",
+    });
+    expect(lightAndFull.fontSize).toBe("12");
+    expect(lightAndFull.fontWeight).toBe("light");
+    expect(lightAndFull.radius).toBe("full");
+    expect(lightAndFull.lightVars["--tone-font-scale"]).toBe("0.8");
+    expect(lightAndFull.lightVars["--tone-weight-regular"]).toBe("350");
+    expect(lightAndFull.lightVars["--tone-weight-medium"]).toBe("450");
+    expect(lightAndFull.lightVars["--tone-weight-semibold"]).toBe("550");
+    expect(lightAndFull.lightVars["--tone-weight-bold"]).toBe("600");
+    expect(lightAndFull.lightVars["--tone-radius-md"]).toBe("18px");
+    expect(lightAndFull.lightVars["--tone-corner-shape"]).toBe("superellipse(2)");
+  });
+
+  it("exports 4 complete 7-dimension curated Brand Archetype presets", () => {
+    expect(TONE_THEME_ARCHETYPES.map((a) => a.id)).toEqual(["tone", "swiss", "editorial", "crisp"]);
+    for (const archetype of TONE_THEME_ARCHETYPES) {
+      const derived = deriveToneOklchTheme(archetype.config);
+      expect(derived.canvasId).toBe(archetype.config.canvas);
+      expect(derived.fontId).toBe(archetype.config.font);
+      expect(derived.fontSize).toBe(archetype.config.fontSize);
+      expect(derived.density).toBe(archetype.config.density);
+      expect(derived.fontWeight).toBe(archetype.config.fontWeight);
+      expect(derived.radius).toBe(archetype.config.radius);
+      expect(derived.wcag.lightInk.passesAA).toBe(true);
+      expect(derived.wcag.darkInk.passesAA).toBe(true);
+    }
   });
 });

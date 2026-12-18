@@ -6,17 +6,17 @@ import {
 } from "@registry/systems/brands/tone/modules/ai";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 
 export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
 
   const nodes = React.useMemo<ToneAgentGraphNode[]>(
     () => [
       {
         id: "planner",
         name: "dispatch-planner",
-        role: isZh ? "调度拆解" : "Coordinator",
+        role: t("调度拆解", "Coordinator"),
         status: "done",
         durationMs: 420,
         tokens: 1850,
@@ -26,7 +26,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "audit",
         name: "tariff-auditor",
-        role: isZh ? "电价规则核查" : "Tariff Check",
+        role: t("电价规则核查", "Tariff Check"),
         status: "done",
         durationMs: 780,
         tokens: 3120,
@@ -36,7 +36,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "author",
         name: "schedule-builder",
-        role: isZh ? "充放计划生成" : "Schedule Builder",
+        role: t("充放计划生成", "Schedule Builder"),
         status: "done",
         durationMs: 1460,
         tokens: 8420,
@@ -46,7 +46,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "verify",
         name: "pcs-verifier",
-        role: isZh ? "PCS 限幅校验" : "PCS Safety Check",
+        role: t("PCS 限幅校验", "PCS Safety Check"),
         status: "running",
         durationMs: 640,
         tokens: 1290,
@@ -55,12 +55,12 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
       {
         id: "publish",
         name: "gateway-push",
-        role: isZh ? "灰度下发" : "Canary Push",
+        role: t("灰度下发", "Canary Push"),
         status: "queued",
         input: { target: "cn-northwest-1" },
       },
     ],
-    [isZh]
+    [t]
   );
 
   const edges = React.useMemo<ToneAgentGraphEdge[]>(
@@ -78,7 +78,7 @@ export function AgentGraphHeavyDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full">
       <ToneAgentGraph
-        title={isZh ? "场站调频巡检：多智能体协同" : "Grid Dispatch Agent Pipeline"}
+        title={t("场站调频巡检：多智能体协同", "Grid Dispatch Agent Pipeline")}
         nodes={nodes}
         edges={edges}
         locale={locale}

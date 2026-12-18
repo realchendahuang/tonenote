@@ -60,6 +60,7 @@ import {
 import { ToneCheckbox } from "../../../registry/systems/brands/tone/modules/ui/checkbox.tsx";
 import { ToneCodeBlock } from "../../../registry/systems/brands/tone/modules/ui/code-block.tsx";
 import { ToneCollapsible } from "../../../registry/systems/brands/tone/modules/ui/collapsible.tsx";
+import { ToneColorPicker } from "../../../registry/systems/brands/tone/modules/ui/color-picker.tsx";
 import { ToneConfirmDialog } from "../../../registry/systems/brands/tone/modules/ui/confirm-dialog.tsx";
 import {
   ToneDataTable,
@@ -598,6 +599,7 @@ function ToneStatusViewAdapter({
 // ── Inputs & Controls Adapters (9) ───────────────────────────────────────────
 
 type FormProps = InferToneComponentProps<DefaultToneCatalog, "Form">;
+type ColorPickerProps = InferToneComponentProps<DefaultToneCatalog, "ColorPicker">;
 type ButtonProps = InferToneComponentProps<DefaultToneCatalog, "Button">;
 type InputProps = InferToneComponentProps<DefaultToneCatalog, "Input">;
 type TextareaProps = InferToneComponentProps<DefaultToneCatalog, "Textarea">;
@@ -909,6 +911,53 @@ function ToneCheckboxAdapter({
         }}
       />
       <FieldErrorMessage error={fieldError} />
+    </div>
+  );
+}
+
+function ToneColorPickerAdapter({
+  props,
+  bindings,
+  emit,
+  elementKey,
+  fieldError,
+}: ToneComponentRenderContext<ColorPickerProps>) {
+  const isValueBound = typeof bindings.value === "function";
+  const isFormatBound = typeof bindings.format === "function";
+  const controlledValue = isValueBound
+    ? (props.value ?? props.defaultValue ?? "#0B7FFF")
+    : props.value;
+
+  return (
+    <div
+      data-spec-key={elementKey}
+      data-invalid={fieldError ? "true" : undefined}
+      className="w-full min-w-0 space-y-1.5"
+    >
+      {props.label ? <ToneLabel>{props.label}</ToneLabel> : null}
+      <ToneColorPicker
+        value={controlledValue}
+        defaultValue={props.defaultValue}
+        format={isFormatBound ? props.format : undefined}
+        defaultFormat={props.defaultFormat ?? props.format}
+        formats={props.formats}
+        showAlpha={props.showAlpha}
+        showCopy={props.showCopy}
+        swatches={props.swatches}
+        size={props.size}
+        disabled={props.disabled}
+        name={props.name}
+        error={fieldError}
+        aria-label={props.ariaLabel ?? props.label}
+        onChange={(nextColor) => {
+          bindings.value?.(nextColor);
+          emit("change", { value: nextColor });
+        }}
+        onFormatChange={(nextFormat) => {
+          bindings.format?.(nextFormat);
+          emit("formatChange", { format: nextFormat });
+        }}
+      />
     </div>
   );
 }
@@ -2317,15 +2366,16 @@ const coreRegistryImplementations = {
 export const toneCoreRegistry = createToneRegistry(toneCoreCatalog, coreRegistryImplementations);
 
 /**
- * Default production Tone UI registry binding all 58 `toneCatalog` entries
+ * Default production Tone UI registry binding all 59 `toneCatalog` entries
  * directly to real Tone UI React component modules (zero placeholders).
  */
 export const toneRegistry = createToneRegistry(toneCatalog, {
   ...coreRegistryImplementations,
   // Feedback (+1)
   StatusView: ToneStatusViewAdapter,
-  // Input (+1)
+  // Input (+2)
   Form: ToneFormAdapter,
+  ColorPicker: ToneColorPickerAdapter,
   // Data (6)
   KpiCard: ToneKpiCardAdapter,
   DataTable: ToneDataTableAdapter,

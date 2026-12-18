@@ -347,8 +347,8 @@ describe("OpenUI Hardening — Zero-Drift, Real .ref Unions, Compat Validation &
       const catalogNames = Object.keys(catalogJson.components);
       const manifestNames = Object.keys(manifest.components);
 
-      expect(catalogNames).toHaveLength(58);
-      expect(manifest.componentCount).toBe(58);
+      expect(catalogNames).toHaveLength(59);
+      expect(manifest.componentCount).toBe(59);
       expect(new Set(manifestNames)).toEqual(new Set(catalogNames));
 
       const ALLOWED_OPENUI_BRIDGE_PROPS = new Set(["children", "action"]);

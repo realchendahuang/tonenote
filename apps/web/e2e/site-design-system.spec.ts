@@ -96,42 +96,102 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(codeScrollbar.scrollbarWidth).toBe("thin");
   });
 
-  test("Theme Studio and Font Studio open from separate header buttons, render authentic self-styled single-column font rows, and close via Escape", async ({
+  test("Unified Theme Studio opens from single header slider button, switches Color / Typography / Shape tabs & 1-click Brand Archetypes, scales full-site typography while isolating studio chrome, and closes via Escape", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/en", { waitUntil: "networkidle" });
 
-    // Header exposes two distinct, non-overlapping buttons for Font and Color studios
-    const fontTrigger = page.locator("[data-font-studio-trigger]");
-    const colorTrigger = page.locator("[data-theme-studio-trigger]");
-    await expect(fontTrigger).toBeVisible();
-    await expect(colorTrigger).toBeVisible();
-    const triggerCheck = await page.evaluate(() => {
-      const f = document.querySelector("[data-font-studio-trigger]");
-      const c = document.querySelector("[data-theme-studio-trigger]");
-      if (!f || !c) return null;
-      const fr = f.getBoundingClientRect();
-      const cr = c.getBoundingClientRect();
-      return {
-        distinctSvg: f.innerHTML !== c.innerHTML,
-        nonOverlapping: fr.right <= cr.left + 0.5,
-      };
-    });
-    expect(triggerCheck?.distinctSvg).toBe(true);
-    expect(triggerCheck?.nonOverlapping).toBe(true);
+    // Header exposes one unified Theme Studio trigger (no separate misleading Aa button)
+    await expect(page.locator("[data-font-studio-trigger]")).toHaveCount(0);
+    const studioTrigger = page.locator("[data-theme-studio-trigger]");
+    await expect(studioTrigger).toBeVisible();
 
     const beforeAccent = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue("--tone-accent").trim()
     );
 
-    await colorTrigger.click();
+    await studioTrigger.click();
     const studioDialog = page.getByRole("dialog", { name: "Theme Studio" });
     await expect(studioDialog).toBeVisible();
+    await expect(studioDialog).toHaveAttribute("data-tone-studio-isolated", "true");
 
     const studioZ = await studioDialog.evaluate((el) => Number(getComputedStyle(el).zIndex));
     expect(studioZ).toBeGreaterThanOrEqual(60);
 
-    // Click a non-default accent swatch inside Color Studio
+    // 1. 1-click Brand Archetype presets switch all 7 dimensions atomically
+    await studioDialog.locator('[data-theme-archetype="editorial"]').click();
+    await expect(studioDialog.locator('[data-theme-archetype="editorial"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    const editorialState = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+      return {
+        font: cs.getPropertyValue("--tone-font-sans").trim(),
+        bg: cs.getPropertyValue("--tone-bg").trim(),
+        fontSizeAttr: root.getAttribute("data-tone-font-size"),
+        densityAttr: root.getAttribute("data-tone-density"),
+        weightAttr: root.getAttribute("data-tone-font-weight"),
+        radiusAttr: root.getAttribute("data-tone-radius"),
+      };
+    });
+    expect(editorialState.font).toContain("Tone CJK Harmony");
+    expect(editorialState.fontSizeAttr).toBe("17");
+    expect(editorialState.densityAttr).toBe("spacious");
+    expect(editorialState.weightAttr).toBeNull();
+    expect(editorialState.radiusAttr).toBe("lg");
+
+    await studioDialog.locator('[data-theme-archetype="swiss"]').click();
+    await expect(studioDialog.locator('[data-theme-archetype="swiss"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    const swissState = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+      return {
+        font: cs.getPropertyValue("--tone-font-sans").trim(),
+        fontSizeAttr: root.getAttribute("data-tone-font-size"),
+        densityAttr: root.getAttribute("data-tone-density"),
+        radiusAttr: root.getAttribute("data-tone-radius"),
+      };
+    });
+    expect(swissState.font).toContain("PingFang SC");
+    expect(swissState.fontSizeAttr).toBe("14");
+    expect(swissState.densityAttr).toBe("compact");
+    expect(swissState.radiusAttr).toBe("sm");
+
+    await studioDialog.locator('[data-theme-archetype="crisp"]').click();
+    await expect(studioDialog.locator('[data-theme-archetype="crisp"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    const crispState = await page.evaluate(() => {
+      const root = document.documentElement;
+      return {
+        fontSizeAttr: root.getAttribute("data-tone-font-size"),
+        densityAttr: root.getAttribute("data-tone-density"),
+        weightAttr: root.getAttribute("data-tone-font-weight"),
+        radiusAttr: root.getAttribute("data-tone-radius"),
+      };
+    });
+    expect(crispState).toEqual({
+      fontSizeAttr: "18",
+      densityAttr: "spacious",
+      weightAttr: "bold",
+      radiusAttr: null,
+    });
+
+    // Return to default Tone archetype
+    await studioDialog.locator('[data-theme-archetype="tone"]').click();
+    await expect(studioDialog.locator('[data-theme-archetype="tone"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    // Click a non-default accent swatch inside Color tab
     const cobaltBtn = studioDialog.getByRole("button", { name: /Blue|Cobalt|Indigo/i }).first();
     await cobaltBtn.click();
 
@@ -140,18 +200,11 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     );
     expect(afterAccent).not.toBe(beforeAccent);
 
-    await page.keyboard.press("Escape");
-    await expect(studioDialog).not.toBeVisible();
-    await expect(colorTrigger).toBeFocused();
-
-    // Open dedicated Font Studio from the separate header Font button
-    await fontTrigger.click();
-    const fontDialog = page.getByRole("dialog", { name: "Typography" });
-    await expect(fontDialog).toBeVisible();
-    await expect(studioDialog).not.toBeVisible();
+    // 2. Switch to Typography tab inside the same unified Theme Studio popover
+    await studioDialog.getByRole("radio", { name: "Typography" }).click();
 
     // Verify all 4 font options stack 1-per-row, render in their own typeface, and preload stylesheets
-    const fontAudit = await fontDialog.evaluate((dialog) => {
+    const fontAudit = await studioDialog.evaluate((dialog) => {
       const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>("[data-font-preset]"));
       const rows = buttons.map((btn) => {
         const r = btn.getBoundingClientRect();
@@ -188,29 +241,207 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(fontAudit.loadedSheets).toContain("/fonts/tone-fonts-cjk-oppo.css");
     expect(fontAudit.loadedSheets).toContain("/fonts/tone-fonts-specimen-latin.css");
 
-    // Switch curated typography preset inside Font Studio (HarmonyOS -> Reset font without losing accent)
-    const harmonyBtn = fontDialog.getByRole("button", { name: /HarmonyOS/i });
+    // 3. True full-site font scaling (12px -> 20px via slider) + Studio Chrome self-isolation
+    const fontSliderInput = studioDialog
+      .locator("[data-tone-font-size-slider] input[type='range']")
+      .first();
+    await expect(fontSliderInput).toBeAttached();
+
+    const measurePageAndStudio = () =>
+      page.evaluate(() => {
+        const heroHeading = document.querySelector<HTMLElement>(
+          "main [data-scene-card] h2, main h2, main h1"
+        );
+        const bodyPara = document.querySelector<HTMLElement>("main p") ?? document.body;
+        const componentText = document.querySelector<HTMLElement>(
+          "main [data-scene-card] button, main [data-scene-card] a, main button, main a"
+        );
+        const studio = document.querySelector<HTMLElement>('[data-tone-studio-isolated="true"]');
+        const studioTitle = studio?.querySelector<HTMLElement>("span.truncate");
+        return {
+          fontSizeAttr: document.documentElement.getAttribute("data-tone-font-size"),
+          heroPx: heroHeading ? parseFloat(getComputedStyle(heroHeading).fontSize) : 0,
+          bodyPx: parseFloat(getComputedStyle(bodyPara).fontSize),
+          componentPx: componentText ? parseFloat(getComputedStyle(componentText).fontSize) : 0,
+          studioWidth: studio ? Math.round(studio.getBoundingClientRect().width) : 0,
+          studioTitlePx: studioTitle ? parseFloat(getComputedStyle(studioTitle).fontSize) : 0,
+          studioScale: studio
+            ? getComputedStyle(studio).getPropertyValue("--tone-font-scale").trim()
+            : "",
+        };
+      });
+
+    // Move slider to 12px (min) via keyboard Home
+    await fontSliderInput.focus();
+    await page.keyboard.press("Home");
+    await expect(page.locator("html")).toHaveAttribute("data-tone-font-size", "12");
+    const at12 = await measurePageAndStudio();
+
+    // Move slider to 20px (max) via keyboard End
+    await page.keyboard.press("End");
+    await expect(page.locator("html")).toHaveAttribute("data-tone-font-size", "20");
+    const at20 = await measurePageAndStudio();
+
+    expect(at12.heroPx).toBeGreaterThan(0);
+    expect(at20.heroPx).toBeGreaterThan(at12.heroPx * 1.45);
+    expect(at12.bodyPx).toBeGreaterThan(0);
+    expect(at20.bodyPx).toBeGreaterThan(at12.bodyPx * 1.45);
+    expect(at12.componentPx).toBeGreaterThan(0);
+    expect(at20.componentPx).toBeGreaterThan(at12.componentPx * 1.35);
+    // Studio dialog stays rock-steady and unwarped across 12px -> 20px
+    expect(Math.abs(at20.studioWidth - at12.studioWidth)).toBeLessThanOrEqual(1);
+    expect(at20.studioTitlePx).toBeCloseTo(at12.studioTitlePx, 1);
+    expect(at20.studioScale).toBe("1");
+
+    // 4. Switch curated typography preset + 3-tier Optical Weight (Light / Regular / Bold)
+    const harmonyBtn = studioDialog.getByRole("button", { name: /HarmonyOS/i });
     await harmonyBtn.click();
     await expect(harmonyBtn).toHaveAttribute("aria-pressed", "true");
-    const harmonyFont = await page.evaluate(() =>
-      getComputedStyle(document.documentElement).getPropertyValue("--tone-font-sans").trim()
-    );
-    expect(harmonyFont).toContain("Tone CJK Harmony");
 
-    await fontDialog.getByRole("button", { name: "Reset font" }).click();
-    const resetState = await page.evaluate(() => {
-      const cs = getComputedStyle(document.documentElement);
+    await studioDialog.getByRole("radio", { name: "Light" }).click();
+    const lightWeight = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-font-weight"),
+      token: getComputedStyle(document.documentElement)
+        .getPropertyValue("--tone-weight-regular")
+        .trim(),
+      bodyWeight: getComputedStyle(document.body).fontWeight,
+    }));
+    expect(lightWeight).toEqual({ attr: "light", token: "350", bodyWeight: "350" });
+
+    await studioDialog.getByRole("radio", { name: "Regular" }).click();
+    const normalWeight = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-font-weight"),
+      token: getComputedStyle(document.documentElement)
+        .getPropertyValue("--tone-weight-regular")
+        .trim(),
+      bodyWeight: getComputedStyle(document.body).fontWeight,
+    }));
+    expect(normalWeight).toEqual({ attr: null, token: "400", bodyWeight: "400" });
+
+    await studioDialog.getByRole("radio", { name: "Bold" }).click();
+    const boldWeight = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-font-weight"),
+      token: getComputedStyle(document.documentElement)
+        .getPropertyValue("--tone-weight-regular")
+        .trim(),
+      bodyWeight: getComputedStyle(document.body).fontWeight,
+    }));
+    expect(boldWeight).toEqual({ attr: "bold", token: "500", bodyWeight: "500" });
+
+    // Reset typography without losing customized accent color
+    await studioDialog.getByRole("button", { name: "Reset typography" }).click();
+    const resetTypographyState = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
       return {
         font: cs.getPropertyValue("--tone-font-sans").trim(),
         accent: cs.getPropertyValue("--tone-accent").trim(),
+        fontSizeAttr: root.getAttribute("data-tone-font-size"),
+        weightAttr: root.getAttribute("data-tone-font-weight"),
       };
     });
-    expect(resetState.font).toContain("Tone CJK Sans");
-    expect(resetState.accent).toBe(afterAccent);
+    expect(resetTypographyState.font).toContain("Tone CJK Sans");
+    expect(resetTypographyState.accent).toBe(afterAccent);
+    expect(resetTypographyState.fontSizeAttr).toBeNull();
+    expect(resetTypographyState.weightAttr).toBeNull();
+
+    // 5. Switch to Shape tab: 5-tier Concentric Radius + 3-tier Density
+    await studioDialog.getByRole("radio", { name: "Shape" }).click();
+
+    await studioDialog.locator('[data-radius-preset="none"]').click();
+    const noneRadius = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+      const card = document.querySelector<HTMLElement>("main .tone-card");
+      const btn = document.querySelector<HTMLElement>(
+        'main button[class*="tone-radius-md"], main a[class*="tone-radius-md"], main button[class*="tone-radius-sm"]'
+      );
+      return {
+        attr: root.getAttribute("data-tone-radius"),
+        radiusMd: cs.getPropertyValue("--tone-radius-md").trim(),
+        radiusLg: cs.getPropertyValue("--tone-radius-lg").trim(),
+        concentric: cs.getPropertyValue("--tone-radius-concentric").trim(),
+        cardRadius: card ? getComputedStyle(card).borderTopLeftRadius : null,
+        btnRadius: btn ? getComputedStyle(btn).borderTopLeftRadius : null,
+      };
+    });
+    expect(noneRadius.attr).toBe("none");
+    expect(noneRadius.radiusMd).toBe("0px");
+    expect(noneRadius.radiusLg).toBe("0px");
+    expect(noneRadius.concentric).toBe("0px");
+    if (noneRadius.cardRadius !== null) expect(noneRadius.cardRadius).toBe("0px");
+    if (noneRadius.btnRadius !== null) expect(noneRadius.btnRadius).toBe("0px");
+
+    await studioDialog.locator('[data-radius-preset="md"]').click();
+    const mdRadius = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-radius"),
+      radiusMd: getComputedStyle(document.documentElement)
+        .getPropertyValue("--tone-radius-md")
+        .trim(),
+    }));
+    expect(mdRadius).toEqual({ attr: null, radiusMd: "10px" });
+
+    await studioDialog.locator('[data-radius-preset="full"]').click();
+    const fullRadius = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+      const card = document.querySelector<HTMLElement>("main .tone-card");
+      const btn = document.querySelector<HTMLElement>(
+        'main button[class*="tone-radius-md"], main a[class*="tone-radius-md"]'
+      );
+      return {
+        attr: root.getAttribute("data-tone-radius"),
+        radiusMd: cs.getPropertyValue("--tone-radius-md").trim(),
+        radiusLg: cs.getPropertyValue("--tone-radius-lg").trim(),
+        cardRadiusPx: card ? parseFloat(getComputedStyle(card).borderTopLeftRadius) : null,
+        btnRadiusPx: btn ? parseFloat(getComputedStyle(btn).borderTopLeftRadius) : null,
+      };
+    });
+    expect(fullRadius.attr).toBe("full");
+    expect(fullRadius.radiusMd).toBe("18px");
+    expect(fullRadius.radiusLg).toBe("26px");
+    if (fullRadius.cardRadiusPx !== null)
+      expect(fullRadius.cardRadiusPx).toBeGreaterThanOrEqual(18);
+    if (fullRadius.btnRadiusPx !== null) expect(fullRadius.btnRadiusPx).toBeGreaterThanOrEqual(18);
+
+    // 3-tier Density updating --tone-control-h
+    await studioDialog.getByRole("radio", { name: "Compact" }).click();
+    const compactH = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-density"),
+      h: parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--tone-control-h")
+      ),
+    }));
+    expect(compactH).toEqual({ attr: "compact", h: 30 });
+
+    await studioDialog.getByRole("radio", { name: "Default" }).click();
+    const defaultH = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-density"),
+      h: parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--tone-control-h")
+      ),
+    }));
+    expect(defaultH).toEqual({ attr: null, h: 36 });
+
+    await studioDialog.getByRole("radio", { name: "Spacious" }).click();
+    const spaciousH = await page.evaluate(() => ({
+      attr: document.documentElement.getAttribute("data-tone-density"),
+      h: parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--tone-control-h")
+      ),
+    }));
+    expect(spaciousH).toEqual({ attr: "spacious", h: 44 });
+
+    await studioDialog.getByRole("button", { name: "Reset shape" }).click();
+    const resetShape = await page.evaluate(() => ({
+      radiusAttr: document.documentElement.getAttribute("data-tone-radius"),
+      densityAttr: document.documentElement.getAttribute("data-tone-density"),
+    }));
+    expect(resetShape).toEqual({ radiusAttr: null, densityAttr: null });
 
     await page.keyboard.press("Escape");
-    await expect(fontDialog).not.toBeVisible();
-    await expect(fontTrigger).toBeFocused();
+    await expect(studioDialog).not.toBeVisible();
+    await expect(studioTrigger).toBeFocused();
   });
 
   test("custom canvas/accent preserves @media print white-paper, prefers-contrast:more escalation, and slate popover/input tokens", async ({
@@ -630,22 +861,79 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         'npx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/themes/cobalt.json"'
       );
 
-      // Font Studio Copy Font CLI must target /r/tone/fonts-<preset>.json
-      await page.locator("[data-font-studio-trigger]").click();
-      const fontStudio = page.getByRole("dialog", { name: "Typography" });
-      await expect(fontStudio).toBeVisible();
-      await fontStudio.getByRole("button", { name: /HarmonyOS/i }).click();
-      await fontStudio.getByRole("button", { name: "Copy Font CLI" }).click();
-      const fontCli = await page.evaluate(() => navigator.clipboard.readText());
-      expect(fontCli).toBe(
-        'npx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/fonts-harmony.json"'
-      );
-      await fontStudio.getByRole("button", { name: "Reset font" }).click();
-      await page.keyboard.press("Escape");
+      // Unified 7-dimension Copy CLI, Copy AI, and Share URL zero-FOUC parity
+      await studio.getByRole("radio", { name: "Typography" }).click();
+      await studio.getByRole("button", { name: /HarmonyOS/i }).click();
+      const sizeInput = studio.locator("[data-tone-font-size-slider] input[type='range']").first();
+      await sizeInput.focus();
+      await page.keyboard.press("ArrowRight"); // 15 -> 16
+      await expect(page.locator("html")).toHaveAttribute("data-tone-font-size", "16");
+      await studio.getByRole("radio", { name: "Bold" }).click();
 
-      // Restore slate canvas for live computed style parity check below
-      await page.locator("[data-theme-studio-trigger]").click();
-      await expect(studio).toBeVisible();
+      await studio.getByRole("radio", { name: "Shape" }).click();
+      await studio.locator('[data-radius-preset="lg"]').click();
+      await studio.getByRole("radio", { name: "Spacious" }).click();
+
+      await studio.getByRole("button", { name: "Copy CLI" }).click();
+      const fullCli = await page.evaluate(() => navigator.clipboard.readText());
+      expect(fullCli).toContain("node ~/.agents/skills/tone-ui/scripts/tone.mjs theme");
+      expect(fullCli).toContain("--font harmony");
+      expect(fullCli).toContain("--size 16");
+      expect(fullCli).toContain("--density spacious");
+      expect(fullCli).toContain("--weight bold");
+      expect(fullCli).toContain("--radius lg");
+
+      await studio.getByRole("button", { name: "Copy AI" }).click();
+      const aiPrompt = await page.evaluate(() => navigator.clipboard.readText());
+      expect(aiPrompt).toContain("Apply this Tone UI theme (7 dimensions):");
+      expect(aiPrompt).toContain("- font: harmony");
+      expect(aiPrompt).toContain("- fontSize: 16px");
+      expect(aiPrompt).toContain("- density: spacious");
+      expect(aiPrompt).toContain("- fontWeight: bold");
+      expect(aiPrompt).toContain("- radius: lg");
+      expect(aiPrompt).toContain("--size 16 --density spacious --weight bold --radius lg");
+
+      // Share URL must encode all 7 dimensions and hydrate pre-hydration (zero FOUC)
+      await studio.getByRole("button", { name: "Copy shareable link" }).click();
+      const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+      expect(shareUrl).toContain("font=harmony");
+      expect(shareUrl).toContain("size=16");
+      expect(shareUrl).toContain("density=spacious");
+      expect(shareUrl).toContain("weight=bold");
+      expect(shareUrl).toContain("radius=lg");
+      expect(shareUrl).toContain("mode=dark");
+
+      const zeroFoucPage = await ctx.newPage();
+      try {
+        await zeroFoucPage.route(
+          (url) => /\/src\/main\.tsx(?:\?|$)|\/assets\/index-[^/]+\.js(?:\?|$)/.test(url.pathname),
+          (route) => route.abort()
+        );
+        await zeroFoucPage.goto(shareUrl, { waitUntil: "domcontentloaded" });
+        const hydrated = await zeroFoucPage.evaluate(() => ({
+          mode: document.documentElement.getAttribute("data-tone-mode"),
+          size: document.documentElement.getAttribute("data-tone-font-size"),
+          density: document.documentElement.getAttribute("data-tone-density"),
+          weight: document.documentElement.getAttribute("data-tone-font-weight"),
+          radius: document.documentElement.getAttribute("data-tone-radius"),
+        }));
+        expect(hydrated).toEqual({
+          mode: "dark",
+          size: "16",
+          density: "spacious",
+          weight: "bold",
+          radius: "lg",
+        });
+      } finally {
+        await zeroFoucPage.close();
+      }
+
+      await studio.getByRole("button", { name: "Reset shape" }).click();
+      await studio.getByRole("radio", { name: "Typography" }).click();
+      await studio.getByRole("button", { name: "Reset typography" }).click();
+
+      // Switch back to Color tab and restore slate canvas for live computed style parity check below
+      await studio.getByRole("radio", { name: "Color" }).click();
       await studio.getByRole("button", { name: /Slate/i }).click();
       await page.keyboard.press("Escape");
 
@@ -1008,5 +1296,105 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       .click();
     await page.waitForTimeout(260);
     expect((await readHour())!.selected).toBe(targetOption);
+  });
+
+  test("extreme 7-dimension theme combinations (20px+spacious+bold+full Light & 12px+compact+light+none Dark) keep zero horizontal page overflow and zero clipped studio controls", async ({
+    page,
+  }) => {
+    const scenarios = [
+      {
+        name: "20px + spacious + bold + full (Light)",
+        url: "/en?accent=terracotta&canvas=paper&font=harmony&size=20&density=spacious&weight=bold&radius=full&mode=light",
+        expected: {
+          mode: null,
+          size: "20",
+          density: "spacious",
+          weight: "bold",
+          radius: "full",
+        },
+      },
+      {
+        name: "12px + compact + light + none (Dark)",
+        url: "/en?accent=cobalt&canvas=slate&font=system&size=12&density=compact&weight=light&radius=none&mode=dark",
+        expected: {
+          mode: "dark",
+          size: "12",
+          density: "compact",
+          weight: "light",
+          radius: "none",
+        },
+      },
+    ] as const;
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    for (const s of scenarios) {
+      await page.goto(s.url, { waitUntil: "networkidle" });
+
+      const pageAudit = await page.evaluate(() => ({
+        mode: document.documentElement.getAttribute("data-tone-mode"),
+        size: document.documentElement.getAttribute("data-tone-font-size"),
+        density: document.documentElement.getAttribute("data-tone-density"),
+        weight: document.documentElement.getAttribute("data-tone-font-weight"),
+        radius: document.documentElement.getAttribute("data-tone-radius"),
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+
+      expect(
+        {
+          mode: pageAudit.mode,
+          size: pageAudit.size,
+          density: pageAudit.density,
+          weight: pageAudit.weight,
+          radius: pageAudit.radius,
+        },
+        s.name
+      ).toEqual(s.expected);
+      expect(pageAudit.scrollWidth, `${s.name}: zero horizontal page overflow`).toBeLessThanOrEqual(
+        pageAudit.innerWidth + 1
+      );
+
+      // Open Theme Studio and verify all 3 tabs fit inside viewport with zero clipped controls
+      await page.locator("[data-theme-studio-trigger]").click();
+      const studio = page.getByRole("dialog", { name: "Theme Studio" });
+      await expect(studio).toBeVisible();
+      await expect.poll(() => studio.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+
+      for (const tabName of ["Color", "Typography", "Shape"] as const) {
+        await studio.getByRole("radio", { name: tabName }).click();
+        const tabAudit = await studio.evaluate((dialog) => {
+          const dRect = dialog.getBoundingClientRect();
+          const clippedButtons: string[] = [];
+          for (const btn of dialog.querySelectorAll<HTMLElement>("button")) {
+            const r = btn.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) continue;
+            if (r.left < dRect.left - 1 || r.right > dRect.right + 1) {
+              clippedButtons.push(
+                btn.getAttribute("aria-label") || btn.textContent?.trim() || "btn"
+              );
+            }
+          }
+          return {
+            fitsViewport:
+              dRect.left >= 0 &&
+              dRect.right <= window.innerWidth + 1 &&
+              dRect.bottom <= window.innerHeight + 1,
+            width: Math.round(dRect.width),
+            clippedButtons,
+          };
+        });
+        expect(tabAudit.fitsViewport, `${s.name} / ${tabName}: fits viewport`).toBe(true);
+        expect(tabAudit.width, `${s.name} / ${tabName}: studio stays <= 368px`).toBeLessThanOrEqual(
+          368
+        );
+        expect(tabAudit.clippedButtons, `${s.name} / ${tabName}: zero clipped controls`).toEqual(
+          []
+        );
+      }
+
+      await page.keyboard.press("Escape");
+      await expect(studio).toBeHidden();
+    }
   });
 });

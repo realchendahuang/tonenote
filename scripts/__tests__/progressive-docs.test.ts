@@ -133,7 +133,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(critic).toContain("重做");
     expect(critic).toContain("保留：");
     expect(critic).toContain("P0-01");
-    expect(critic).toContain("P0 Filler / Chrome / Push-Down");
+    expect(critic).toContain("P0 Filler / Chrome / Concept Mixing");
     expect(critic).toContain("| **8** |");
 
     const ux = readToneFile("guides/ux-walkthrough.md").text;
@@ -190,15 +190,15 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     const copyRule = readToneFile("rules/copy.md").text;
     expect(copyRule).toContain("Alder Grid");
     expect(copyRule).toContain("P0-01");
-    expect(copyRule).toContain("P0-02");
-    expect(copyRule).toContain("P0-05");
+    expect(copyRule).toContain("P0-03");
+    expect(copyRule).toContain("P0-06");
     expect(readToneFile("rules/typography.md").text).toContain("CJK Widow Prevention");
     const layoutRule = readToneFile("rules/layout.md").text;
     expect(layoutRule).toContain("Above-the-Fold Task Discipline");
+    expect(layoutRule).toContain("P0-02");
     expect(layoutRule).toContain("P0-03");
     expect(layoutRule).toContain("P0-04");
     expect(layoutRule).toContain("P0-05");
-    expect(layoutRule).toContain("P0-06");
     expect(readToneFile("rules/motion.md").text).toContain("39.8%");
     expect(readToneFile("rules/motion.md").text).toContain("TONE-MOT-001");
 
@@ -381,8 +381,6 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "P1-08",
       "P1-09",
       "P1-10",
-      "P1-11",
-      "P1-12",
     ]) {
       expect(skillMd, `SKILL.md missing "${code}"`).toContain(code);
       expect(designMd, `DESIGN.md missing "${code}"`).toContain(code);

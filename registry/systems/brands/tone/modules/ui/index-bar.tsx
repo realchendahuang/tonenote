@@ -267,7 +267,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
             transition={bubbleTx}
-            className="tone-glass-floating pointer-events-none absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--tone-radius-xl)] border text-[22px] font-semibold text-[var(--tone-ink)]"
+            className="tone-glass-floating pointer-events-none absolute top-1/2 left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--tone-radius-xl)] border text-[length:calc(22px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]"
           >
             <span className="relative z-10">{indicatorLetter}</span>
           </motion.div>

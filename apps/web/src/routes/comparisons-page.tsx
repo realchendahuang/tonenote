@@ -14,7 +14,7 @@ import {
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
 import { column, InlineText } from "@/components/site/frame";
-import { isChineseLocale } from "@/lib/i18n";
+import { type CopyVars, useLocaleCopy } from "@/lib/i18n";
 import { getLocalizedAiRoute, getLocalizedComponentsRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
@@ -147,8 +147,8 @@ const PROJECT_CARDS: readonly ProjectOverviewCard[] = [
     license: "MIT",
     highlight: true,
     summary: {
-      en: "Single-charter, pure-static Brand House design system (90/9/1 Radix Sand neutrals, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, self-hosted bilingual typography) compiled from one TS schema to React 19, Vue 3, Vanilla CSS, Svelte 5 contracts, native mobile tokens, `58`-component constrained GenUI (`@tone-ui/json-render`), and offline `tone.mjs` (`24` static + `16` visual + `12` motion checks).",
-      zh: "100% 开源、纯静态、单一品牌宪章（Radix Sand 90/9/1 暖中性、纯墨与 OKLCH、Apple G² 连续圆角、3 原语浮层专属 CSS 玻璃、双语自托管排印），由一份 TypeScript Schema 零漂移编译 React 19 / Vue 3 / Vanilla / Svelte 5 契约 / iOS / Android / 小程序，并自带 `58` 组件受约束生成式 UI（`@tone-ui/json-render`）与离线 `tone.mjs`（`24` 条静态 + `16` 条视觉 + `12` 条动效检查）。",
+      en: "Single-charter, pure-static Brand House design system (90/9/1 Radix Sand neutrals, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, self-hosted bilingual typography) compiled from one TS schema to React 19, Vue 3, Vanilla CSS, Svelte 5 contracts, native mobile tokens, `59`-component constrained GenUI (`@tone-ui/json-render`), and offline `tone.mjs` (`24` static + `16` visual + `12` motion checks).",
+      zh: "100% 开源、纯静态、单一品牌宪章（Radix Sand 90/9/1 暖中性、纯墨与 OKLCH、Apple G² 连续圆角、3 原语浮层专属 CSS 玻璃、双语自托管排印），由一份 TypeScript Schema 零漂移编译 React 19 / Vue 3 / Vanilla / Svelte 5 契约 / iOS / Android / 小程序，并自带 `59` 组件受约束生成式 UI（`@tone-ui/json-render`）与离线 `tone.mjs`（`24` 条静态 + `16` 条视觉 + `12` 条动效检查）。",
     },
     relation: {
       en: "Built for human engineers and coding agents shipping consistent apps over months.",
@@ -221,8 +221,8 @@ const CAPABILITY_ROWS: readonly CapabilityRow[] = [
   {
     dimension: { en: "Community ecosystem & blocks", zh: "社区生态与现成区块" },
     tone: {
-      en: "Growing (`220` React registry items, `188` live demos, `37` Vue SFCs, `10` blocks)",
-      zh: "成长中（`220` React Registry 项、`188` 实时演示、`37` Vue SFC、`10` 业务区块）",
+      en: "Growing (`220` React registry items, `188` live demos, `38` Vue SFCs, `10` blocks)",
+      zh: "成长中（`220` React Registry 项、`188` 实时演示、`38` Vue SFC、`10` 业务区块）",
     },
     shadcn: {
       en: "Largest third-party Registry & block ecosystem in React",
@@ -305,8 +305,8 @@ const CAPABILITY_ROWS: readonly CapabilityRow[] = [
   {
     dimension: { en: "Multi-framework & native parity", zh: "多框架与原生单 Schema 一致性" },
     tone: {
-      en: "Single TS schema → React 19 Full, Vue 3 (`37` SFCs), Vanilla CSS/ESM, Svelte 5 CSS/Contracts, W3C DTCG, Figma, SwiftUI, Compose, WeChat WXSS",
-      zh: "单一 TS Schema → React 19 完整层、Vue 3（`37` SFC）、Vanilla CSS/ESM、Svelte 5 契约、W3C DTCG、Figma、SwiftUI、Compose、微信小程序 WXSS",
+      en: "Single TS schema → React 19 Full, Vue 3 (`38` SFCs), Vanilla CSS/ESM, Svelte 5 CSS/Contracts, W3C DTCG, Figma, SwiftUI, Compose, WeChat WXSS",
+      zh: "单一 TS Schema → React 19 完整层、Vue 3（`38` SFC）、Vanilla CSS/ESM、Svelte 5 契约、W3C DTCG、Figma、SwiftUI、Compose、微信小程序 WXSS",
     },
     shadcn: {
       en: "React-first (separate community Vue/Svelte ports)",
@@ -326,8 +326,8 @@ const CAPABILITY_ROWS: readonly CapabilityRow[] = [
   {
     dimension: { en: "AI progressive disclosure & GenUI", zh: "AI 渐进披露与受约束 GenUI" },
     tone: {
-      en: "4-level ETag-cached `L0`–`L3` docs, 3-file blind critic isolation, `@tone-ui/sdk`, `58`-component `@tone-ui/json-render`, A2UI 1.0, AG-UI, OpenUI, WebMCP & IM/Email compilers",
-      zh: "4 级 ETag 缓存 `L0`–`L3` 文档、三文件盲审隔离、`@tone-ui/sdk`、`58` 组件 `@tone-ui/json-render`、A2UI 1.0、AG-UI、OpenUI、WebMCP 与 8 路 IM/邮件卡片编译器",
+      en: "4-level ETag-cached `L0`–`L3` docs, 3-file blind critic isolation, `@tone-ui/sdk`, `59`-component `@tone-ui/json-render`, A2UI 1.0, AG-UI, OpenUI, WebMCP & IM/Email compilers",
+      zh: "4 级 ETag 缓存 `L0`–`L3` 文档、三文件盲审隔离、`@tone-ui/sdk`、`59` 组件 `@tone-ui/json-render`、A2UI 1.0、AG-UI、OpenUI、WebMCP 与 8 路 IM/邮件卡片编译器",
     },
     shadcn: { en: "`llms.txt` & MCP registry tooling", zh: "`llms.txt` 与 MCP Registry 工具链" },
     baseUi: { en: "Docs / `llms.txt`", zh: "文档 / `llms.txt`" },
@@ -459,8 +459,8 @@ const RIGHT_PICK_ITEMS: readonly DecisionPoint[] = [
       zh: "生产级受约束生成式 UI（GenUI）与多渠道卡片编译",
     },
     detail: {
-      en: "`@tone-ui/json-render` delivers `58` allowlisted components, compact TS-signature prompts, streaming self-healing repair, fail-closed approval for `destructive` actions, W3C WebMCP, Google A2UI 1.0, AG-UI, OpenUI, and 8 native IM/Email card compilers.",
-      zh: "`@tone-ui/json-render` 提供 `58` 个白名单真实组件、紧凑 TS 签名 Prompt、流式自愈修复、`destructive` 动作人工审批门禁、W3C WebMCP、A2UI 1.0、AG-UI、OpenUI 与飞书/Slack/邮件等 8 路原生卡片编译。",
+      en: "`@tone-ui/json-render` delivers `59` allowlisted components, compact TS-signature prompts, streaming self-healing repair, fail-closed approval for `destructive` actions, W3C WebMCP, Google A2UI 1.0, AG-UI, OpenUI, and 8 native IM/Email card compilers.",
+      zh: "`@tone-ui/json-render` 提供 `59` 个白名单真实组件、紧凑 TS 签名 Prompt、流式自愈修复、`destructive` 动作人工审批门禁、W3C WebMCP、A2UI 1.0、AG-UI、OpenUI 与飞书/Slack/邮件等 8 路原生卡片编译。",
     },
   },
   {
@@ -503,8 +503,8 @@ const VERIFIED_REFERENCES: readonly ReferenceRow[] = [
   {
     project: "Tone UI",
     version: {
-      en: `\`v${TONE_UI_VERSION}\` (\`TN-BRAND-111\`)`,
-      zh: `\`v${TONE_UI_VERSION}\`（\`TN-BRAND-111\`）`,
+      en: "`v{TONE_UI_VERSION}` (`TN-BRAND-111`)",
+      zh: "`v{TONE_UI_VERSION}`（`TN-BRAND-111`）",
     },
     license: "MIT",
     links: [
@@ -608,7 +608,7 @@ const GENUI_PROJECT_CARDS: readonly ProjectOverviewCard[] = [
     },
     relation: {
       en: "Tone UI ships 4-layer zero-hard-dep OpenUI compatibility (`createToneOpenUILibrary` + `fromOpenUIParseResult`).",
-      zh: "Tone UI 内置 4 层零强依赖 OpenUI 兼容（React 58 / Vue 37+ 注入与零改 Prompt 转换）。",
+      zh: "Tone UI 内置 4 层零强依赖 OpenUI 兼容（React 59 / Vue 38+ 注入与零改 Prompt 转换）。",
     },
   },
   {
@@ -621,8 +621,8 @@ const GENUI_PROJECT_CARDS: readonly ProjectOverviewCard[] = [
       zh: "不绑定视觉体系的极简 JSON UI 规格与流式补丁渲染器，拥有当前 JSON 渲染赛道最大的 npm 下载量与社区模板体量。",
     },
     relation: {
-      en: "Shares the Flat Element Map + RFC 6902 JSONL model; Tone UI adds 58 real Brand House components, repair, WebMCP & channels.",
-      zh: "共享 Flat Element Map + RFC 6902 JSONL 心智；Tone UI 在其上补全 58 真组件、自愈流、WebMCP 与 8 路渠道。",
+      en: "Shares the Flat Element Map + RFC 6902 JSONL model; Tone UI adds 59 real Brand House components, repair, WebMCP & channels.",
+      zh: "共享 Flat Element Map + RFC 6902 JSONL 心智；Tone UI 在其上补全 59 真组件、自愈流、WebMCP 与 8 路渠道。",
     },
   },
   {
@@ -663,8 +663,8 @@ const GENUI_PROJECT_CARDS: readonly ProjectOverviewCard[] = [
     license: "MIT",
     highlight: true,
     summary: {
-      en: "Single-source constrained Generative UI runtime backed by a real Brand House design system: `58` React 19 components, `37` Vue 3 SFCs, Vanilla DOM, `58`-component SwiftUI / Jetpack Compose / Mini Program packages, `dirtyPaths` input guard, self-healing repair stream, fail-closed `destructive` HITL, W3C WebMCP, 100% offline zero-telemetry DevTools, OpenUI / AG-UI / A2UI 1.0 bridges, and `8` IM/Email channel compilers.",
-      zh: "自带真实 Brand House 设计系统的受约束 GenUI 2.0 运行时：单一真源驱动 `58` 个 React 19 组件、`37` 个 Vue 3 SFC、Vanilla DOM 与三端 `58` 组件原生包，内置 `dirtyPaths` 用户输入防覆写、流式自愈修复、`destructive` 高危审批闸门、W3C WebMCP、100% 离线零遥测 DevTools、OpenUI / AG-UI / A2UI 1.0 兼容桥以及 `8` 大 IM/邮件原生卡片编译器。",
+      en: "Single-source constrained Generative UI runtime backed by a real Brand House design system: `59` React 19 components, `38` Vue 3 SFCs, Vanilla DOM, `59`-component SwiftUI / Jetpack Compose / Mini Program packages, `dirtyPaths` input guard, self-healing repair stream, fail-closed `destructive` HITL, W3C WebMCP, 100% offline zero-telemetry DevTools, OpenUI / AG-UI / A2UI 1.0 bridges, and `8` IM/Email channel compilers.",
+      zh: "自带真实 Brand House 设计系统的受约束 GenUI 2.0 运行时：单一真源驱动 `59` 个 React 19 组件、`38` 个 Vue 3 SFC、Vanilla DOM 与三端 `59` 组件原生包，内置 `dirtyPaths` 用户输入防覆写、流式自愈修复、`destructive` 高危审批闸门、W3C WebMCP、100% 离线零遥测 DevTools、OpenUI / AG-UI / A2UI 1.0 兼容桥以及 `8` 大 IM/邮件原生卡片编译器。",
     },
     relation: {
       en: "Distributed purely via modular static shadcn Registry items (`json-render-{core,openui,protocols,channels,devtools}.json`).",
@@ -785,8 +785,8 @@ const GENUI_CAPABILITY_ROWS: readonly GenUiCapabilityRow[] = [
       zh: "内置真实设计系统与组件品质",
     },
     tone: {
-      en: "`58` allowlisted real React 19 components (`@base-ui/react`) + `37` Vue 3 SFCs + Radix Sand 90/9/1 zero-drift tokens + Light/Dark AA contrast",
-      zh: "`58` 个白名单真实 React 19 组件（`@base-ui/react`）+ `37` 个 Vue 3 SFC + Radix Sand 90/9/1 零漂移变量 + 明暗双模 AA 对比度",
+      en: "`59` allowlisted real React 19 components (`@base-ui/react`) + `38` Vue 3 SFCs + Radix Sand 90/9/1 zero-drift tokens + Light/Dark AA contrast",
+      zh: "`59` 个白名单真实 React 19 组件（`@base-ui/react`）+ `38` 个 Vue 3 SFC + Radix Sand 90/9/1 零漂移变量 + 明暗双模 AA 对比度",
     },
     openUi: {
       en: "Ships preset UI kit (`openui-ui`) or supports bring-your-own design system",
@@ -893,8 +893,8 @@ const GENUI_CAPABILITY_ROWS: readonly GenUiCapabilityRow[] = [
       zh: "全渠道 IM/Email 与三端原生移动端",
     },
     tone: {
-      en: "`8` Anti-LCD IM/Email compilers (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email) + `58`-comp SwiftUI, Jetpack Compose & WeChat Mini Program packages",
-      zh: "`8` 路 Anti-LCD 渠道编译（飞书、钉钉、企微、Slack、Discord、Teams、Telegram、Email 原地更新）+ 三端 `58` 组件原生包（SwiftUI / Compose / 小程序）",
+      en: "`8` Anti-LCD IM/Email compilers (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email) + `59`-comp SwiftUI, Jetpack Compose & WeChat Mini Program packages",
+      zh: "`8` 路 Anti-LCD 渠道编译（飞书、钉钉、企微、Slack、Discord、Teams、Telegram、Email 原地更新）+ 三端 `59` 组件原生包（SwiftUI / Compose / 小程序）",
     },
     openUi: {
       en: "Web React & Vue runtimes",
@@ -913,8 +913,8 @@ const GENUI_CAPABILITY_ROWS: readonly GenUiCapabilityRow[] = [
       zh: "提供多语言传输 SDK（TS / Python / Kotlin / Swift），不含 UI 渲染器",
     },
     stronger: {
-      en: "**Tone UI** (8 IM/Email + 58-comp native UI)",
-      zh: "**Tone UI**（8 路 IM/邮件卡片 + 三端 58 原生组件）",
+      en: "**Tone UI** (8 IM/Email + 59-comp native UI)",
+      zh: "**Tone UI**（8 路 IM/邮件卡片 + 三端 59 原生组件）",
     },
   },
   {
@@ -950,8 +950,8 @@ const GENUI_WRONG_PICK_ITEMS: readonly DecisionPoint[] = [
       zh: "追求极限原始输出 Token 压缩，且接受 OpenUI Lang / Thesys 生态网关",
     },
     detail: {
-      en: "Even after stripping JSON whitespace, **OpenUI**'s positional-argument syntax still uses ~20–35% fewer raw output tokens than JSONL. Pick OpenUI directly — or wire Tone UI's 58 components into OpenUI via `createToneOpenUILibrary`.",
-      zh: "剔除 JSON 缩进后，**OpenUI** 的位置参数 DSL 仍比标准 JSONL 省约 20–35% 输出 Token。如对输出成本极度敏感，可直接选 OpenUI（或用 `createToneOpenUILibrary` 挂入 Tone UI 58 个真实组件）。",
+      en: "Even after stripping JSON whitespace, **OpenUI**'s positional-argument syntax still uses ~20–35% fewer raw output tokens than JSONL. Pick OpenUI directly — or wire Tone UI's 59 components into OpenUI via `createToneOpenUILibrary`.",
+      zh: "剔除 JSON 缩进后，**OpenUI** 的位置参数 DSL 仍比标准 JSONL 省约 20–35% 输出 Token。如对输出成本极度敏感，可直接选 OpenUI（或用 `createToneOpenUILibrary` 挂入 Tone UI 59 个真实组件）。",
     },
   },
   {
@@ -989,8 +989,8 @@ const GENUI_WRONG_PICK_ITEMS: readonly DecisionPoint[] = [
 const GENUI_RIGHT_PICK_ITEMS: readonly DecisionPoint[] = [
   {
     title: {
-      en: "Shipping production AI workspaces that need a real 58-component Brand House UI out of the box",
-      zh: "需要开箱即用的 58 组件品牌级生成式 UI（React 19 + 37 Vue SFCs）",
+      en: "Shipping production AI workspaces that need a real 59-component Brand House UI out of the box",
+      zh: "需要开箱即用的 59 组件品牌级生成式 UI（React 19 + 37 Vue SFCs）",
     },
     detail: {
       en: "Zero visual drift across charts, KPI cards, forms, diffs, tool traces, and approvals — backed by Radix Sand 90/9/1, WCAG AA Light/Dark contrast, and `dirtyPaths` input safety.",
@@ -1013,8 +1013,8 @@ const GENUI_RIGHT_PICK_ITEMS: readonly DecisionPoint[] = [
       zh: "一份声明式 Spec 同步触达 Web、8 大 IM/Email 渠道与三端原生 App",
     },
     detail: {
-      en: "Compile the same `ToneSpec` to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email with zero-LLM in-place updates, plus `58`-component SwiftUI, Jetpack Compose & Mini Program renderers.",
-      zh: "同一份 `ToneSpec` 直接编译飞书、钉钉、企微、Slack、Discord、Teams、Telegram、Email 原地更新卡片，并覆盖 SwiftUI / Compose / 微信小程序 `58` 原生组件。",
+      en: "Compile the same `ToneSpec` to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email with zero-LLM in-place updates, plus `59`-component SwiftUI, Jetpack Compose & Mini Program renderers.",
+      zh: "同一份 `ToneSpec` 直接编译飞书、钉钉、企微、Slack、Discord、Teams、Telegram、Email 原地更新卡片，并覆盖 SwiftUI / Compose / 微信小程序 `59` 原生组件。",
     },
   },
   {
@@ -1033,8 +1033,8 @@ const GENUI_PAIRING_ITEMS: readonly PairingItem[] = [
   {
     title: "Tone UI × OpenUI",
     detail: {
-      en: "4-layer zero-hard-dep compatibility: inject `58` React components or `37+` Vue SFCs into `@openuidev/{react,vue}-lang` in 3 lines (`createToneOpenUILibrary`), or migrate existing OpenUI `ParseResult` trees with zero prompt changes (`fromOpenUIParseResult`).",
-      zh: "4 层零强依赖兼容：3 行代码将 `58` React 或 `37+` Vue SFC 注入 `@openuidev/{react,vue}-lang`（`createToneOpenUILibrary`），或用 `fromOpenUIParseResult` 零改 Prompt 迁移存量 OpenUI 应用。",
+      en: "4-layer zero-hard-dep compatibility: inject `59` React components or `38+` Vue SFCs into `@openuidev/{react,vue}-lang` in 3 lines (`createToneOpenUILibrary`), or migrate existing OpenUI `ParseResult` trees with zero prompt changes (`fromOpenUIParseResult`).",
+      zh: "4 层零强依赖兼容：3 行代码将 `59` React 或 `38+` Vue SFC 注入 `@openuidev/{react,vue}-lang`（`createToneOpenUILibrary`），或用 `fromOpenUIParseResult` 零改 Prompt 迁移存量 OpenUI 应用。",
     },
   },
   {
@@ -1057,8 +1057,8 @@ const GENUI_VERIFIED_REFERENCES: readonly ReferenceRow[] = [
   {
     project: "Tone UI (@tone-ui/json-render)",
     version: {
-      en: `\`v${TONE_UI_VERSION}\` (\`58\` comps · 8 channels)`,
-      zh: `\`v${TONE_UI_VERSION}\`（\`58\` 组件 · 8 渠道）`,
+      en: "`v{TONE_UI_VERSION}` (`59` comps · 8 channels)",
+      zh: "`v{TONE_UI_VERSION}`（`59` 组件 · 8 渠道）",
     },
     license: "MIT",
     links: [
@@ -1108,8 +1108,8 @@ const GENUI_INSTALL_COMMANDS: readonly InstallCommandItem[] = [
   {
     project: "Tone GenUI Core",
     label: {
-      en: "58-comp renderer, parser, HITL & WebMCP",
-      zh: "58 组件渲染器、流式解析、HITL 与 WebMCP",
+      en: "59-comp renderer, parser, HITL & WebMCP",
+      zh: "59 组件渲染器、流式解析、HITL 与 WebMCP",
     },
     command: "npx shadcn@latest add https://tonenote.chendahuang.com/r/tone/json-render-core.json",
   },
@@ -1150,14 +1150,15 @@ const GENUI_INSTALL_COMMANDS: readonly InstallCommandItem[] = [
 
 export function ComparisonsPage() {
   const { locale } = useGallery();
-  const isZh = isChineseLocale(locale);
-  const t = (pair: LocalizedPair) => (isZh ? pair.zh : pair.en);
+  const tCopy = useLocaleCopy("comparisons", locale);
+  const t = (pair: LocalizedPair, vars?: CopyVars) => tCopy(pair.zh, pair.en, vars);
 
   React.useEffect(() => {
-    document.title = isZh
-      ? "横向对比：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI"
-      : "Comparisons: Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable — Tone UI";
-  }, [isZh]);
+    document.title = tCopy(
+      "横向对比：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI",
+      "Comparisons: Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable — Tone UI"
+    );
+  }, [tCopy]);
 
   return (
     <main className={`${column} tone-vt-main flex-1 px-4 py-10 sm:px-8 md:py-14`}>
@@ -1166,19 +1167,21 @@ export function ComparisonsPage() {
         <section className="space-y-6 border-b border-[var(--tone-border)] pb-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl space-y-2.5">
-              <h1 className="tone-display-heading text-[32px] leading-[1.12] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[40px]">
-                {isZh
-                  ? "Tone UI 与 shadcn/ui、Base UI、Oil UI、Impeccable 客观对比"
-                  : "Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable"}
+              <h1 className="tone-display-heading text-[length:calc(32px*var(--tone-font-scale,1))] leading-[1.12] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[length:calc(40px*var(--tone-font-scale,1))]">
+                {tCopy(
+                  "Tone UI 与 shadcn/ui、Base UI、Oil UI、Impeccable 客观对比",
+                  "Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable"
+                )}
               </h1>
-              <p className="text-[15px] leading-[1.6] text-[var(--tone-ink-secondary)]">
-                {isZh
-                  ? "组件工程底座、AI 视觉发散 Skill 与单一品牌宪章设计系统的边界划分——坦诚写清每一项谁更强，以及什么场景不该选 Tone UI。"
-                  : "Where component primitive libraries, AI design/refinement skills, and a single-charter Brand House design system overlap — including where competitors lead and where Tone UI is the wrong pick."}
+              <p className="text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                {tCopy(
+                  "组件工程底座、AI 视觉发散 Skill 与单一品牌宪章设计系统的边界划分——坦诚写清每一项谁更强，以及什么场景不该选 Tone UI。",
+                  "Where component primitive libraries, AI design/refinement skills, and a single-charter Brand House design system overlap — including where competitors lead and where Tone UI is the wrong pick."
+                )}
               </p>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[13px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
               <Scale
                 aria-hidden="true"
                 className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
@@ -1193,18 +1196,20 @@ export function ComparisonsPage() {
             </span>
           </div>
 
-          <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-5 py-4 text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
+          <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-5 py-4 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
             <p>
               <strong className="font-semibold text-[var(--tone-ink)]">
-                {isZh ? "利益披露：" : "Disclosure: "}
+                {tCopy("利益披露：", "Disclosure: ")}
               </strong>
-              {isZh
-                ? `本文由 Tone UI 维护团队撰写；关于 shadcn/ui、Base UI、Oil UI 与 Impeccable 的信息均来自各项目公开仓库、README 与源码，核对日期为 ${VERIFIED_DATE}。第三方链接仅作交叉核验，不代表对方背书。`
-                : `The Tone UI maintainers wrote this document. Facts about shadcn/ui, Base UI, Oil UI, and Impeccable come from their own public repositories, READMEs, and source code and were verified on ${VERIFIED_DATE}. Links to third-party projects are for cross-checking only; they do not imply endorsement.`}
+              {tCopy(
+                "本文由 Tone UI 维护团队撰写；关于 shadcn/ui、Base UI、Oil UI 与 Impeccable 的信息均来自各项目公开仓库、README 与源码，核对日期为 {VERIFIED_DATE}。第三方链接仅作交叉核验，不代表对方背书。",
+                "The Tone UI maintainers wrote this document. Facts about shadcn/ui, Base UI, Oil UI, and Impeccable come from their own public repositories, READMEs, and source code and were verified on {VERIFIED_DATE}. Links to third-party projects are for cross-checking only; they do not imply endorsement.",
+                { VERIFIED_DATE }
+              )}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
+          <div className="flex flex-wrap items-center gap-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
             <a
               href="/r/tone/comparisons.md"
               target="_blank"
@@ -1217,7 +1222,7 @@ export function ComparisonsPage() {
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
-              <span>{isZh ? "纯静态 Markdown 原文" : "Static Markdown"}</span>
+              <span>{tCopy("纯静态 Markdown 原文", "Static Markdown")}</span>
             </a>
             <a
               href={GITHUB_COMPARISON_URL}
@@ -1225,7 +1230,7 @@ export function ComparisonsPage() {
               rel="noreferrer"
               className="tone-focus inline-flex h-9 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
             >
-              <span>{isZh ? "GitHub 源码对比稿" : "Source on GitHub"}</span>
+              <span>{tCopy("GitHub 源码对比稿", "Source on GitHub")}</span>
               <ExternalLink
                 aria-hidden="true"
                 className="size-3.5 text-[var(--tone-ink-muted)]"
@@ -1237,7 +1242,7 @@ export function ComparisonsPage() {
               to={getLocalizedAiRoute(locale)}
               className="tone-focus inline-flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              <span>{isZh ? "前往 For AI 工具链" : "Explore For AI"}</span>
+              <span>{tCopy("前往 For AI 工具链", "Explore For AI")}</span>
               <ArrowRight
                 aria-hidden="true"
                 className="size-3.5"
@@ -1249,7 +1254,7 @@ export function ComparisonsPage() {
               to={getLocalizedComponentsRoute(locale)}
               className="tone-focus inline-flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
-              <span>{isZh ? "浏览组件库" : "Browse Components"}</span>
+              <span>{tCopy("浏览组件库", "Browse Components")}</span>
               <ArrowRight
                 aria-hidden="true"
                 className="size-3.5"
@@ -1260,23 +1265,23 @@ export function ComparisonsPage() {
           </div>
 
           <nav
-            aria-label={isZh ? "对比赛道切换" : "Comparison tracks"}
-            className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-4 text-[13.5px]"
+            aria-label={tCopy("对比赛道切换", "Comparison tracks")}
+            className="flex flex-wrap items-center gap-2 border-t border-[var(--tone-border-subtle)] pt-4 text-[length:calc(13.5px*var(--tone-font-scale,1))]"
           >
-            <span className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
-              {isZh ? "对比赛道" : "Tracks"}
+            <span className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+              {tCopy("对比赛道", "Tracks")}
             </span>
             <a
               href="#design-system-comparisons"
               className="tone-focus inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
             >
-              <span>{isZh ? "设计系统与 AI Skill (5)" : "Design Systems & Skills (5)"}</span>
+              <span>{tCopy("设计系统与 AI Skill (5)", "Design Systems & Skills (5)")}</span>
             </a>
             <a
               href="#genui-comparisons"
               className="tone-focus inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]"
             >
-              <span>{isZh ? "生成式 UI 运行时 (5)" : "Generative UI Runtimes (5)"}</span>
+              <span>{tCopy("生成式 UI 运行时 (5)", "Generative UI Runtimes (5)")}</span>
               <ArrowRight
                 aria-hidden="true"
                 className="size-3.5 text-[var(--tone-ink-muted)]"
@@ -1297,17 +1302,16 @@ export function ComparisonsPage() {
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
-              <h2 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {isZh ? "一句话怎么选" : "Short Answer"}
+              <h2 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {tCopy("一句话怎么选", "Short Answer")}
               </h2>
             </div>
-            <p className="max-w-3xl text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
+            <p className="max-w-3xl text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
               <InlineText
-                text={
-                  isZh
-                    ? "这 5 个项目分布在**组件工程底座**（`Base UI`、`shadcn/ui`）与 **AI 设计/精修 Skill**（`Oil UI`、`Impeccable`）两个互补层，而 **Tone UI** 站在交汇点上。"
-                    : "These five projects sit across two complementary layers — **UI component / primitive engineering** (`Base UI`, `shadcn/ui`) and **AI design / polish skills** (`Oil UI`, `Impeccable`). **Tone UI** sits at their intersection."
-                }
+                text={tCopy(
+                  "这 5 个项目分布在**组件工程底座**（`Base UI`、`shadcn/ui`）与 **AI 设计/精修 Skill**（`Oil UI`、`Impeccable`）两个互补层，而 **Tone UI** 站在交汇点上。",
+                  "These five projects sit across two complementary layers — **UI component / primitive engineering** (`Base UI`, `shadcn/ui`) and **AI design / polish skills** (`Oil UI`, `Impeccable`). **Tone UI** sits at their intersection."
+                )}
               />
             </p>
           </div>
@@ -1324,22 +1328,22 @@ export function ComparisonsPage() {
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3">
                   <div className="min-w-0">
-                    <h3 className="truncate text-[15px] font-semibold text-[var(--tone-ink)]">
+                    <h3 className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                       {card.name}
                     </h3>
-                    <span className="block text-[12.5px] text-[var(--tone-ink-muted)]">
+                    <span className="block text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                       {t(card.layer)}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--tone-ink-secondary)]">
+                  <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                     {card.license}
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col justify-between gap-3 px-5 py-4 text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                <div className="flex flex-1 flex-col justify-between gap-3 px-5 py-4 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                   <p>
                     <InlineText text={t(card.summary)} />
                   </p>
-                  <p className="border-t border-[var(--tone-border-subtle)] pt-3 text-[14px] text-[var(--tone-ink-muted)]">
+                  <p className="border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     <InlineText text={t(card.relation)} />
                   </p>
                 </div>
@@ -1351,23 +1355,24 @@ export function ComparisonsPage() {
         {/* Section 2: 11-Dimension Capability Table */}
         <section className="space-y-4">
           <div className="space-y-1.5">
-            <h2 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-              {isZh ? "11 维能力对照表" : "Capability Matrix"}
+            <h2 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              {tCopy("11 维能力对照表", "Capability Matrix")}
             </h2>
-            <p className="max-w-3xl text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
-              {isZh
-                ? "「此项更强」一列如实列出每个维度真正领先的项目。Tone UI 并不赢下每一行，也不应该试图赢下每一行。"
-                : "“Stronger here” names the project(s) that genuinely lead in each row. Tone UI does not win every row — and should not."}
+            <p className="max-w-3xl text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
+              {tCopy(
+                "「此项更强」一列如实列出每个维度真正领先的项目。Tone UI 并不赢下每一行，也不应该试图赢下每一行。",
+                "“Stronger here” names the project(s) that genuinely lead in each row. Tone UI does not win every row — and should not."
+              )}
             </p>
           </div>
 
           <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
             <div className="tone-scrollbar overflow-x-auto">
-              <table className="w-full min-w-[960px] border-collapse text-left text-[14px] leading-[1.6]">
+              <table className="w-full min-w-[960px] border-collapse text-left text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6]">
                 <thead>
                   <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
                     <th scope="col" className="w-[15%] px-4 py-3 font-semibold">
-                      {isZh ? "维度" : "Dimension"}
+                      {tCopy("维度", "Dimension")}
                     </th>
                     <th scope="col" className="w-[19%] px-4 py-3 font-semibold">
                       Tone UI ({TONE_UI_DISPLAY_VERSION})
@@ -1385,7 +1390,7 @@ export function ComparisonsPage() {
                       Impeccable (v4.13)
                     </th>
                     <th scope="col" className="w-[13%] px-4 py-3 font-semibold">
-                      {isZh ? "此项更强" : "Stronger here"}
+                      {tCopy("此项更强", "Stronger here")}
                     </th>
                   </tr>
                 </thead>
@@ -1421,13 +1426,12 @@ export function ComparisonsPage() {
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3.5 text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+            <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3.5 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
               <InlineText
-                text={
-                  isZh
-                    ? "**竞品明确更强的四个维度**：**无品牌绑定自由度**（`Base UI`、`Oil UI`）、**第三方社区生态与区块规模**（`shadcn/ui`）、**0→1 多流派视觉比稿**（`Oil UI`），以及**不限设计语言的精修指令与 SARIF CI**（`Impeccable`）。"
-                    : "Competitors clearly lead on **brand-free visual freedom** (`Base UI`, `Oil UI`), **third-party block ecosystem size** (`shadcn/ui`), **0→1 divergent art-direction comparison** (`Oil UI`), and **arbitrary-codebase refinement commands & SARIF CI** (`Impeccable`)."
-                }
+                text={tCopy(
+                  "**竞品明确更强的四个维度**：**无品牌绑定自由度**（`Base UI`、`Oil UI`）、**第三方社区生态与区块规模**（`shadcn/ui`）、**0→1 多流派视觉比稿**（`Oil UI`），以及**不限设计语言的精修指令与 SARIF CI**（`Impeccable`）。",
+                  "Competitors clearly lead on **brand-free visual freedom** (`Base UI`, `Oil UI`), **third-party block ecosystem size** (`shadcn/ui`), **0→1 divergent art-direction comparison** (`Oil UI`), and **arbitrary-codebase refinement commands & SARIF CI** (`Impeccable`)."
+                )}
               />
             </div>
           </div>
@@ -1443,20 +1447,20 @@ export function ComparisonsPage() {
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
-              <h2 className="text-[16px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "什么场景不要选 Tone UI（劝退清单）" : "Where Tone UI Is the Wrong Pick"}
+              <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {tCopy("什么场景不要选 Tone UI（劝退清单）", "Where Tone UI Is the Wrong Pick")}
               </h2>
             </div>
             <ol className="divide-y divide-[var(--tone-border-subtle)] px-5 py-1">
               {WRONG_PICK_ITEMS.map((item, idx) => (
                 <li key={item.title.en} className="space-y-1.5 py-4">
-                  <p className="text-[14px] leading-[1.5] font-semibold text-[var(--tone-ink)]">
-                    <span className="tone-tabular mr-2 font-mono text-[13px] font-normal text-[var(--tone-ink-muted)]">
+                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.5] font-semibold text-[var(--tone-ink)]">
+                    <span className="tone-tabular mr-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <InlineText text={t(item.title)} />
                   </p>
-                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                     <InlineText text={t(item.detail)} />
                   </p>
                 </li>
@@ -1472,20 +1476,20 @@ export function ComparisonsPage() {
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
-              <h2 className="text-[16px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "什么时候选 Tone UI 最合适" : "Where Tone UI Is the Right Pick"}
+              <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {tCopy("什么时候选 Tone UI 最合适", "Where Tone UI Is the Right Pick")}
               </h2>
             </div>
             <ul className="divide-y divide-[var(--tone-border-subtle)] px-5 py-1">
               {RIGHT_PICK_ITEMS.map((item, idx) => (
                 <li key={item.title.en} className="space-y-1.5 py-4">
-                  <p className="text-[14px] leading-[1.5] font-semibold text-[var(--tone-ink)]">
-                    <span className="tone-tabular mr-2 font-mono text-[13px] font-normal text-[var(--tone-ink-muted)]">
+                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.5] font-semibold text-[var(--tone-ink)]">
+                    <span className="tone-tabular mr-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <InlineText text={t(item.title)} />
                   </p>
-                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                     <InlineText text={t(item.detail)} />
                   </p>
                 </li>
@@ -1503,8 +1507,8 @@ export function ComparisonsPage() {
               strokeWidth={1.5}
               absoluteStrokeWidth
             />
-            <h2 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-              {isZh ? "组合搭配建议" : "Works Well Together"}
+            <h2 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              {tCopy("组合搭配建议", "Works Well Together")}
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -1513,10 +1517,10 @@ export function ComparisonsPage() {
                 key={item.title}
                 className="flex flex-col gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
               >
-                <h3 className="font-mono text-[14px] font-semibold text-[var(--tone-ink)]">
+                <h3 className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {item.title}
                 </h3>
-                <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                   <InlineText text={t(item.detail)} />
                 </p>
               </div>
@@ -1528,32 +1532,34 @@ export function ComparisonsPage() {
         <section className="space-y-6">
           <div className="space-y-4">
             <div className="space-y-1">
-              <h2 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {isZh ? "官方核验来源" : "Verified References"}
+              <h2 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {tCopy("官方核验来源", "Verified References")}
               </h2>
-              <p className="text-[14px] text-[var(--tone-ink-muted)]">
-                {isZh
-                  ? `以下版本与开源协议均核对自上游公开仓库（核对日期 ${VERIFIED_DATE}）。`
-                  : `Versions and licenses verified directly against upstream public repositories on ${VERIFIED_DATE}.`}
+              <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {tCopy(
+                  "以下版本与开源协议均核对自上游公开仓库（核对日期 {VERIFIED_DATE}）。",
+                  "Versions and licenses verified directly against upstream public repositories on {VERIFIED_DATE}.",
+                  { VERIFIED_DATE }
+                )}
               </p>
             </div>
 
             <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
               <div className="tone-scrollbar overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
+                <table className="w-full min-w-[640px] border-collapse text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
                   <thead>
                     <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
                       <th scope="col" className="px-4 py-3 font-semibold">
-                        {isZh ? "项目" : "Project"}
+                        {tCopy("项目", "Project")}
                       </th>
                       <th scope="col" className="px-4 py-3 font-semibold">
-                        {isZh ? "核验版本 / 基线" : "Verified Reference"}
+                        {tCopy("核验版本 / 基线", "Verified Reference")}
                       </th>
                       <th scope="col" className="px-4 py-3 font-semibold">
-                        {isZh ? "协议" : "License"}
+                        {tCopy("协议", "License")}
                       </th>
                       <th scope="col" className="px-4 py-3 font-semibold">
-                        {isZh ? "官方仓库与站点" : "Official Links"}
+                        {tCopy("官方仓库与站点", "Official Links")}
                       </th>
                     </tr>
                   </thead>
@@ -1564,9 +1570,11 @@ export function ComparisonsPage() {
                           {ref.project}
                         </th>
                         <td className="px-4 py-3">
-                          <InlineText text={t(ref.version)} />
+                          <InlineText text={t(ref.version, { TONE_UI_VERSION })} />
                         </td>
-                        <td className="px-4 py-3 font-mono text-[12.5px]">{ref.license}</td>
+                        <td className="px-4 py-3 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]">
+                          {ref.license}
+                        </td>
                         <td className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-3">
                             {ref.links.map((link) => (
@@ -1604,8 +1612,8 @@ export function ComparisonsPage() {
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
-              <h2 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {isZh ? "快速安装对照" : "Install Commands"}
+              <h2 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {tCopy("快速安装对照", "Install Commands")}
               </h2>
             </div>
 
@@ -1617,14 +1625,14 @@ export function ComparisonsPage() {
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13.5px] font-semibold text-[var(--tone-ink)]">
+                      <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                         {item.project}
                       </span>
-                      <span className="text-[12.5px] text-[var(--tone-ink-muted)]">
+                      <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {t(item.label)}
                       </span>
                     </div>
-                    <code className="block font-mono text-[12.5px] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
+                    <code className="block font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
                       {item.command}
                     </code>
                   </div>
@@ -1650,19 +1658,21 @@ export function ComparisonsPage() {
           <section className="space-y-6 border-b border-[var(--tone-border)] pb-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-3xl space-y-2.5">
-                <h2 className="tone-display-heading text-[26px] leading-[1.15] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[34px]">
-                  {isZh
-                    ? "生成式 UI 运行时横向对比：Tone UI vs OpenUI、Vercel json-render、Google A2UI、AG-UI"
-                    : "Generative UI Runtimes: Tone UI (@tone-ui/json-render) vs. OpenUI, Vercel json-render, Google A2UI & AG-UI"}
+                <h2 className="tone-display-heading text-[length:calc(26px*var(--tone-font-scale,1))] leading-[1.15] tracking-[-0.02em] text-[var(--tone-ink)] sm:text-[length:calc(34px*var(--tone-font-scale,1))]">
+                  {tCopy(
+                    "生成式 UI 运行时横向对比：Tone UI vs OpenUI、Vercel json-render、Google A2UI、AG-UI",
+                    "Generative UI Runtimes: Tone UI (@tone-ui/json-render) vs. OpenUI, Vercel json-render, Google A2UI & AG-UI"
+                  )}
                 </h2>
-                <p className="text-[15px] leading-[1.6] text-[var(--tone-ink-secondary)]">
-                  {isZh
-                    ? "厘清载荷渲染层与 Agent 传输层的正交边界——同样坦诚写清哪些维度竞品更强，以及何时不该选用 @tone-ui/json-render。"
-                    : "Clarifying the orthogonal boundary between payload/rendering runtimes and agent transport protocols — including where peers genuinely lead and when not to choose @tone-ui/json-render."}
+                <p className="text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                  {tCopy(
+                    "厘清载荷渲染层与 Agent 传输层的正交边界——同样坦诚写清哪些维度竞品更强，以及何时不该选用 @tone-ui/json-render。",
+                    "Clarifying the orthogonal boundary between payload/rendering runtimes and agent transport protocols — including where peers genuinely lead and when not to choose @tone-ui/json-render."
+                  )}
                 </p>
               </div>
 
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[13px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+              <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
                 <Scale
                   aria-hidden="true"
                   className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]"
@@ -1677,22 +1687,22 @@ export function ComparisonsPage() {
               </span>
             </div>
 
-            <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-5 py-4 text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
+            <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-5 py-4 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
               <p>
                 <strong className="font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "架构分层与核验声明：" : "Layering & Disclosure: "}
+                  {tCopy("架构分层与核验声明：", "Layering & Disclosure: ")}
                 </strong>
                 <InlineText
-                  text={
-                    isZh
-                      ? `**载荷与渲染层**（\`Tone UI @tone-ui/json-render\`、\`OpenUI\`、\`Vercel json-render\`、\`Google A2UI v1.0\`）负责声明式界面结构与受约束渲染；**传输层**（\`AG-UI / CopilotKit\`）负责 Agent 到前端的 SSE 事件流，二者正交可组合。本文由 Tone UI 维护团队撰写，核验日期为 ${GENUI_VERIFIED_DATE}。`
-                      : `**Payload & rendering layers** (\`Tone UI @tone-ui/json-render\`, \`OpenUI\`, \`Vercel json-render\`, \`Google A2UI v1.0\`) govern declarative UI schemas and constrained rendering, whereas **transport layers** (\`AG-UI / CopilotKit\`) govern agent-to-UI SSE event streaming — they compose orthogonally. Written by the Tone UI maintainers and verified on ${GENUI_VERIFIED_DATE}.`
-                  }
+                  text={tCopy(
+                    "**载荷与渲染层**（`Tone UI @tone-ui/json-render`、`OpenUI`、`Vercel json-render`、`Google A2UI v1.0`）负责声明式界面结构与受约束渲染；**传输层**（`AG-UI / CopilotKit`）负责 Agent 到前端的 SSE 事件流，二者正交可组合。本文由 Tone UI 维护团队撰写，核验日期为 {GENUI_VERIFIED_DATE}。",
+                    "**Payload & rendering layers** (`Tone UI @tone-ui/json-render`, `OpenUI`, `Vercel json-render`, `Google A2UI v1.0`) govern declarative UI schemas and constrained rendering, whereas **transport layers** (`AG-UI / CopilotKit`) govern agent-to-UI SSE event streaming — they compose orthogonally. Written by the Tone UI maintainers and verified on {GENUI_VERIFIED_DATE}.",
+                    { GENUI_VERIFIED_DATE }
+                  )}
                 />
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
+            <div className="flex flex-wrap items-center gap-2.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
               <a
                 href="/r/tone/comparisons-genui.md"
                 target="_blank"
@@ -1705,7 +1715,7 @@ export function ComparisonsPage() {
                   strokeWidth={1.5}
                   absoluteStrokeWidth
                 />
-                <span>{isZh ? "GenUI 纯静态 Markdown" : "GenUI Static Markdown"}</span>
+                <span>{tCopy("GenUI 纯静态 Markdown", "GenUI Static Markdown")}</span>
               </a>
               <a
                 href={GITHUB_GENUI_COMPARISON_URL}
@@ -1713,7 +1723,7 @@ export function ComparisonsPage() {
                 rel="noreferrer"
                 className="tone-focus inline-flex h-9 items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               >
-                <span>{isZh ? "GitHub 源码对比稿" : "Source on GitHub"}</span>
+                <span>{tCopy("GitHub 源码对比稿", "Source on GitHub")}</span>
                 <ExternalLink
                   aria-hidden="true"
                   className="size-3.5 text-[var(--tone-ink-muted)]"
@@ -1727,7 +1737,7 @@ export function ComparisonsPage() {
                 rel="noreferrer"
                 className="tone-focus inline-flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                <span>{isZh ? "读取 GenUI L2 指南" : "Read GenUI L2 Guide"}</span>
+                <span>{tCopy("读取 GenUI L2 指南", "Read GenUI L2 Guide")}</span>
                 <ExternalLink
                   aria-hidden="true"
                   className="size-3.5"
@@ -1740,7 +1750,7 @@ export function ComparisonsPage() {
                 hash="genui-ecosystem-bridge"
                 className="tone-focus inline-flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-subtle)] px-3 font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
-                <span>{isZh ? "体验协议桥接与 DevTools" : "Try Protocol Bridge & DevTools"}</span>
+                <span>{tCopy("体验协议桥接与 DevTools", "Try Protocol Bridge & DevTools")}</span>
                 <ArrowRight
                   aria-hidden="true"
                   className="size-3.5"
@@ -1761,17 +1771,16 @@ export function ComparisonsPage() {
                   strokeWidth={1.5}
                   absoluteStrokeWidth
                 />
-                <h3 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                  {isZh ? "五家运行时速览" : "Five Runtimes at a Glance"}
+                <h3 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {tCopy("五家运行时速览", "Five Runtimes at a Glance")}
                 </h3>
               </div>
-              <p className="max-w-3xl text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
+              <p className="max-w-3xl text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
                 <InlineText
-                  text={
-                    isZh
-                      ? "按**载荷与渲染层**（`OpenUI`、`Vercel json-render`、`Google A2UI`、`Tone UI`）与**传输层**（`AG-UI`）划分职责。"
-                      : "Grouped across **payload & rendering** (`OpenUI`, `Vercel json-render`, `Google A2UI`, `Tone UI`) and **transport** (`AG-UI`)."
-                  }
+                  text={tCopy(
+                    "按**载荷与渲染层**（`OpenUI`、`Vercel json-render`、`Google A2UI`、`Tone UI`）与**传输层**（`AG-UI`）划分职责。",
+                    "Grouped across **payload & rendering** (`OpenUI`, `Vercel json-render`, `Google A2UI`, `Tone UI`) and **transport** (`AG-UI`)."
+                  )}
                 />
               </p>
             </div>
@@ -1788,22 +1797,22 @@ export function ComparisonsPage() {
                 >
                   <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3">
                     <div className="min-w-0">
-                      <h4 className="truncate text-[15px] font-semibold text-[var(--tone-ink)]">
+                      <h4 className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                         {card.name}
                       </h4>
-                      <span className="block text-[12.5px] text-[var(--tone-ink-muted)]">
+                      <span className="block text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {t(card.layer)}
                       </span>
                     </div>
-                    <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[12px] text-[var(--tone-ink-secondary)]">
+                    <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                       {card.license}
                     </span>
                   </div>
-                  <div className="flex flex-1 flex-col justify-between gap-3 px-5 py-4 text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                  <div className="flex flex-1 flex-col justify-between gap-3 px-5 py-4 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                     <p>
                       <InlineText text={t(card.summary)} />
                     </p>
-                    <p className="border-t border-[var(--tone-border-subtle)] pt-3 text-[14px] text-[var(--tone-ink-muted)]">
+                    <p className="border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                       <InlineText text={t(card.relation)} />
                     </p>
                   </div>
@@ -1815,23 +1824,24 @@ export function ComparisonsPage() {
           {/* GenUI Section 2: 10-Dimension Capability Matrix */}
           <section className="space-y-4">
             <div className="space-y-1.5">
-              <h3 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {isZh ? "10 维 GenUI 能力对照表" : "10-Dimension GenUI Matrix"}
+              <h3 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {tCopy("10 维 GenUI 能力对照表", "10-Dimension GenUI Matrix")}
               </h3>
-              <p className="max-w-3xl text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
-                {isZh
-                  ? "每一行均如实标注真正领先的方案——包括 OpenUI 在输出 Token 紧凑度上的实测优势与 Vercel / AG-UI 的生态体量。"
-                  : "Every row names the genuine leader — including OpenUI's raw output token savings and Vercel / AG-UI's larger ecosystem footprint."}
+              <p className="max-w-3xl text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
+                {tCopy(
+                  "每一行均如实标注真正领先的方案——包括 OpenUI 在输出 Token 紧凑度上的实测优势与 Vercel / AG-UI 的生态体量。",
+                  "Every row names the genuine leader — including OpenUI's raw output token savings and Vercel / AG-UI's larger ecosystem footprint."
+                )}
               </p>
             </div>
 
             <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
               <div className="tone-scrollbar overflow-x-auto">
-                <table className="w-full min-w-[980px] border-collapse text-left text-[14px] leading-[1.6]">
+                <table className="w-full min-w-[980px] border-collapse text-left text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6]">
                   <thead>
                     <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
                       <th scope="col" className="w-[14%] px-4 py-3 font-semibold">
-                        {isZh ? "维度" : "Dimension"}
+                        {tCopy("维度", "Dimension")}
                       </th>
                       <th scope="col" className="w-[20%] px-4 py-3 font-semibold">
                         Tone UI ({TONE_UI_DISPLAY_VERSION})
@@ -1849,7 +1859,7 @@ export function ComparisonsPage() {
                         AG-UI
                       </th>
                       <th scope="col" className="w-[13%] px-4 py-3 font-semibold">
-                        {isZh ? "此项更强" : "Stronger here"}
+                        {tCopy("此项更强", "Stronger here")}
                       </th>
                     </tr>
                   </thead>
@@ -1885,13 +1895,12 @@ export function ComparisonsPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3.5 text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+              <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3.5 text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                 <InlineText
-                  text={
-                    isZh
-                      ? "**同行明确更强的四个维度**：**原始输出 Token 紧凑度**（`OpenUI` 剔除缩进后仍省 ~20–35%）、**JSON 渲染生态下载量**（`Vercel json-render`）、**跨信任边界多 Agent 协议标准**（`Google A2UI`），以及**通用 Agent 传输层采用度**（`AG-UI`）。"
-                      : "Peers clearly lead on **raw output token compactness** (`OpenUI`, ~20–35% fewer output tokens even without indentation), **JSON renderer ecosystem downloads** (`Vercel json-render`), **cross-trust multi-agent wire standardization** (`Google A2UI`), and **agent transport adoption** (`AG-UI`)."
-                  }
+                  text={tCopy(
+                    "**同行明确更强的四个维度**：**原始输出 Token 紧凑度**（`OpenUI` 剔除缩进后仍省 ~20–35%）、**JSON 渲染生态下载量**（`Vercel json-render`）、**跨信任边界多 Agent 协议标准**（`Google A2UI`），以及**通用 Agent 传输层采用度**（`AG-UI`）。",
+                    "Peers clearly lead on **raw output token compactness** (`OpenUI`, ~20–35% fewer output tokens even without indentation), **JSON renderer ecosystem downloads** (`Vercel json-render`), **cross-trust multi-agent wire standardization** (`Google A2UI`), and **agent transport adoption** (`AG-UI`)."
+                  )}
                 />
               </div>
             </div>
@@ -1907,22 +1916,23 @@ export function ComparisonsPage() {
                   strokeWidth={1.5}
                   absoluteStrokeWidth
                 />
-                <h3 className="text-[16px] font-semibold text-[var(--tone-ink)]">
-                  {isZh
-                    ? "什么场景不要选 @tone-ui/json-render"
-                    : "Where @tone-ui/json-render Is the Wrong Pick"}
+                <h3 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {tCopy(
+                    "什么场景不要选 @tone-ui/json-render",
+                    "Where @tone-ui/json-render Is the Wrong Pick"
+                  )}
                 </h3>
               </div>
               <ol className="divide-y divide-[var(--tone-border-subtle)] px-5 py-1">
                 {GENUI_WRONG_PICK_ITEMS.map((item, idx) => (
                   <li key={item.title.en} className="space-y-1.5 py-4">
-                    <p className="text-[14px] leading-[1.5] font-semibold text-[var(--tone-ink)]">
-                      <span className="tone-tabular mr-2 font-mono text-[13px] font-normal text-[var(--tone-ink-muted)]">
+                    <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.5] font-semibold text-[var(--tone-ink)]">
+                      <span className="tone-tabular mr-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <InlineText text={t(item.title)} />
                     </p>
-                    <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                    <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                       <InlineText text={t(item.detail)} />
                     </p>
                   </li>
@@ -1938,22 +1948,23 @@ export function ComparisonsPage() {
                   strokeWidth={1.5}
                   absoluteStrokeWidth
                 />
-                <h3 className="text-[16px] font-semibold text-[var(--tone-ink)]">
-                  {isZh
-                    ? "什么时候选 @tone-ui/json-render 最合适"
-                    : "Where @tone-ui/json-render Is the Right Pick"}
+                <h3 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {tCopy(
+                    "什么时候选 @tone-ui/json-render 最合适",
+                    "Where @tone-ui/json-render Is the Right Pick"
+                  )}
                 </h3>
               </div>
               <ul className="divide-y divide-[var(--tone-border-subtle)] px-5 py-1">
                 {GENUI_RIGHT_PICK_ITEMS.map((item, idx) => (
                   <li key={item.title.en} className="space-y-1.5 py-4">
-                    <p className="text-[14px] leading-[1.5] font-semibold text-[var(--tone-ink)]">
-                      <span className="tone-tabular mr-2 font-mono text-[13px] font-normal text-[var(--tone-ink-muted)]">
+                    <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.5] font-semibold text-[var(--tone-ink)]">
+                      <span className="tone-tabular mr-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <InlineText text={t(item.title)} />
                     </p>
-                    <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                    <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                       <InlineText text={t(item.detail)} />
                     </p>
                   </li>
@@ -1971,8 +1982,8 @@ export function ComparisonsPage() {
                 strokeWidth={1.5}
                 absoluteStrokeWidth
               />
-              <h3 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {isZh ? "协议协同搭配" : "Works Well Together"}
+              <h3 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {tCopy("协议协同搭配", "Works Well Together")}
               </h3>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
@@ -1981,10 +1992,10 @@ export function ComparisonsPage() {
                   key={item.title}
                   className="flex flex-col gap-2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
                 >
-                  <h4 className="font-mono text-[14px] font-semibold text-[var(--tone-ink)]">
+                  <h4 className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                     {item.title}
                   </h4>
-                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.6] text-[var(--tone-ink-secondary)]">
                     <InlineText text={t(item.detail)} />
                   </p>
                 </div>
@@ -1996,32 +2007,34 @@ export function ComparisonsPage() {
           <section className="space-y-6">
             <div className="space-y-4">
               <div className="space-y-1">
-                <h3 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                  {isZh ? "GenUI 官方核验来源" : "Verified GenUI References"}
+                <h3 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {tCopy("GenUI 官方核验来源", "Verified GenUI References")}
                 </h3>
-                <p className="text-[14px] text-[var(--tone-ink-muted)]">
-                  {isZh
-                    ? `以下版本与开源协议核对自上游公开仓库（核对日期 ${GENUI_VERIFIED_DATE}）。`
-                    : `Versions and licenses verified against upstream public repositories on ${GENUI_VERIFIED_DATE}.`}
+                <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {tCopy(
+                    "以下版本与开源协议核对自上游公开仓库（核对日期 {GENUI_VERIFIED_DATE}）。",
+                    "Versions and licenses verified against upstream public repositories on {GENUI_VERIFIED_DATE}.",
+                    { GENUI_VERIFIED_DATE }
+                  )}
                 </p>
               </div>
 
               <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
                 <div className="tone-scrollbar overflow-x-auto">
-                  <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
+                  <table className="w-full min-w-[640px] border-collapse text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
                     <thead>
                       <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
                         <th scope="col" className="px-4 py-3 font-semibold">
-                          {isZh ? "项目" : "Project"}
+                          {tCopy("项目", "Project")}
                         </th>
                         <th scope="col" className="px-4 py-3 font-semibold">
-                          {isZh ? "核验版本 / 基线" : "Verified Reference"}
+                          {tCopy("核验版本 / 基线", "Verified Reference")}
                         </th>
                         <th scope="col" className="px-4 py-3 font-semibold">
-                          {isZh ? "协议" : "License"}
+                          {tCopy("协议", "License")}
                         </th>
                         <th scope="col" className="px-4 py-3 font-semibold">
-                          {isZh ? "官方仓库与站点" : "Official Links"}
+                          {tCopy("官方仓库与站点", "Official Links")}
                         </th>
                       </tr>
                     </thead>
@@ -2035,9 +2048,11 @@ export function ComparisonsPage() {
                             {ref.project}
                           </th>
                           <td className="px-4 py-3">
-                            <InlineText text={t(ref.version)} />
+                            <InlineText text={t(ref.version, { TONE_UI_VERSION })} />
                           </td>
-                          <td className="px-4 py-3 font-mono text-[12.5px]">{ref.license}</td>
+                          <td className="px-4 py-3 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]">
+                            {ref.license}
+                          </td>
                           <td className="px-4 py-3">
                             <div className="flex flex-wrap items-center gap-3">
                               {ref.links.map((link) => (
@@ -2075,8 +2090,8 @@ export function ComparisonsPage() {
                   strokeWidth={1.5}
                   absoluteStrokeWidth
                 />
-                <h3 className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                  {isZh ? "Tone GenUI 模块化按需安装" : "Modular Tone GenUI Install Commands"}
+                <h3 className="text-[length:calc(20px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                  {tCopy("Tone GenUI 模块化按需安装", "Modular Tone GenUI Install Commands")}
                 </h3>
               </div>
 
@@ -2088,14 +2103,14 @@ export function ComparisonsPage() {
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[13.5px] font-semibold text-[var(--tone-ink)]">
+                        <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                           {item.project}
                         </span>
-                        <span className="text-[12.5px] text-[var(--tone-ink-muted)]">
+                        <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           {t(item.label)}
                         </span>
                       </div>
-                      <code className="block font-mono text-[12.5px] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
+                      <code className="block font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
                         {item.command}
                       </code>
                     </div>

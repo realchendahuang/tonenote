@@ -13,12 +13,11 @@ import {
   SYSTEM_TOPICS,
   type SystemGroupId,
 } from "@/components/system/system-topics";
-import { isChineseLocale, getSiteMessages, pickLocalized } from "@/lib/i18n";
+import { isChineseLocale, getSiteMessages, pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
   getLocalizedShowcaseRoute,
-  getLocalizedSkillRoute,
   getLocalizedSystemRoute,
   getLocalizedSystemTopicRoute,
 } from "@/lib/locale-url";
@@ -31,7 +30,8 @@ const ATLAS_SUPER_CORNER_STYLE = {
 } as React.CSSProperties;
 
 export function SystemAtlasSection({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
+  const tSystemMeta = useLocaleCopy("system-meta", locale);
   const isCjk = isChineseLocale(locale) || locale === "zh-tw" || locale === "ja";
   const messages = getSiteMessages(locale);
   const [activeGroup, setActiveGroup] = React.useState<AtlasFilterId>("all");
@@ -66,14 +66,14 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
           value: group.id as AtlasFilterId,
           label: (
             <span>
-              {isZh ? group.shortZh : group.shortEn}
+              {tSystemMeta(group.shortZh, group.shortEn)}
               <span className="hidden sm:inline"> {count}</span>
             </span>
           ),
         };
       }),
     ],
-    [allLabel, isZh]
+    [allLabel, tSystemMeta]
   );
 
   const visibleTopics = React.useMemo(
@@ -133,8 +133,8 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
       <h2
         className={`mb-5 max-w-[1040px] font-display font-medium sm:mb-7 lg:mb-9 ${
           isCjk
-            ? "text-[21px] leading-[1.36] tracking-[-0.02em] sm:text-[28px] sm:leading-[1.26] sm:text-balance lg:text-[34px] lg:leading-[1.22] xl:text-[38px] xl:leading-[1.18]"
-            : "text-[20px] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[40px] xl:leading-[1.12]"
+            ? "text-[length:calc(21px*var(--tone-font-scale,1))] leading-[1.36] tracking-[-0.02em] sm:text-[length:calc(28px*var(--tone-font-scale,1))] sm:leading-[1.26] sm:text-balance lg:text-[length:calc(34px*var(--tone-font-scale,1))] lg:leading-[1.22] xl:text-[length:calc(38px*var(--tone-font-scale,1))] xl:leading-[1.18]"
+            : "text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[length:calc(28px*var(--tone-font-scale,1))] sm:leading-[1.18] lg:text-[length:calc(34px*var(--tone-font-scale,1))] lg:leading-[1.15] xl:text-[length:calc(40px*var(--tone-font-scale,1))] xl:leading-[1.12]"
         }`}
       >
         <span className="text-[var(--tone-ink)]">{lead}</span>
@@ -153,7 +153,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
       {/* Interactive 6-Way Group Filter (Clean Wrap on Mobile, Zero Cutoff) */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-5">
         <ToneSegmentedControl<AtlasFilterId>
-          ariaLabel={isZh ? "筛选规范分组" : "Filter specification group"}
+          ariaLabel={t("筛选规范分组", "Filter specification group")}
           size="sm"
           locale={locale}
           value={activeGroup}
@@ -178,8 +178,8 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
               <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-control)] group-hover:bg-[var(--tone-bg-stage)] group-hover:text-[var(--tone-ink)] sm:size-8">
                 <SystemTopicIcon name={topic.iconName} className="size-3.5 shrink-0 sm:size-4" />
               </span>
-              <span className="truncate text-[13px] font-medium text-[var(--tone-ink)] sm:text-[14px]">
-                {isZh ? topic.titleZh : topic.titleEn}
+              <span className="truncate text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]">
+                {tSystemMeta(topic.titleZh, topic.titleEn)}
               </span>
             </div>
             <ArrowUpRight
@@ -194,7 +194,7 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
 
       {/* Bottom Action Row with Real ToneButton Links */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-5 sm:mt-8 sm:pt-6">
-        <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
           {pickLocalized(locale, {
             en: `${SYSTEM_TOPICS.length} specs · ${COMPONENT_CATALOG_INDEX.length} components`,
             zh: `${SYSTEM_TOPICS.length} 份规范 · ${COMPONENT_CATALOG_INDEX.length} 个组件`,
@@ -255,26 +255,6 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
                 ar: `${COMPONENT_CATALOG_INDEX.length} مكوّناً`,
               })}
             </span>
-            <ArrowUpRight
-              size={15}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              aria-hidden="true"
-            />
-          </ToneButton>
-
-          <ToneButton
-            variant="secondary"
-            size="md"
-            render={
-              <Link
-                to={getLocalizedSkillRoute(locale)}
-                onPointerEnter={() => preloadRouteSection("skill")}
-                onFocus={() => preloadRouteSection("skill")}
-              />
-            }
-          >
-            <span>{messages.nav.skill}</span>
             <ArrowUpRight
               size={15}
               strokeWidth={TONE_ICON_STROKE}

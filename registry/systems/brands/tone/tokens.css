@@ -424,6 +424,7 @@
   --tone-leading-none: 1;
   --tone-leading-tight: 1.22;
   --tone-leading-snug: 1.38;
+  --tone-leading-body: 1.62;
   --tone-leading-normal: 1.65;
   --tone-leading-relaxed: 1.75;
 
@@ -442,7 +443,8 @@
   --tone-weight-semibold: 600;
   --tone-weight-bold: 700;
 
-  /* Relative UI Font-Size Ladder (15px Default; Hard 12px Floor) */
+  /* Dynamic Optical Font Scale & Relative UI Font-Size Ladder (15px Default; Hard 12px Floor) */
+  --tone-font-scale: 1;
   --tone-ui-font-size: 15px;
   --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
   --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
@@ -455,9 +457,9 @@
   --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
   --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
 
-  --tone-text-display-sm: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
-  --tone-text-display-md: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
-  --tone-text-display-lg: clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem);
+  --tone-text-display-sm: calc(clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem) * var(--tone-font-scale, 1));
+  --tone-text-display-md: calc(clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem) * var(--tone-font-scale, 1));
+  --tone-text-display-lg: calc(clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem) * var(--tone-font-scale, 1));
 
   /* 10. Locked Apple Continuous (G² Squircle) & 5-Step Concentric Radius Ladder */
   --tone-radius-sm: 6px;
@@ -538,6 +540,10 @@
   /* 13. Multi-Density Rhythm, Shared Component Geometry, Spacing, Z-Index & Icon Scale */
   --tone-row-py: 10px;
   --tone-card-p: 20px;
+  --tone-control-h-base: 36px;
+  --tone-control-h-sm-base: 32px;
+  --tone-control-h-md-base: 36px;
+  --tone-control-h-lg-base: 42px;
   --tone-control-h: 36px;
   --tone-control-h-sm: 32px;
   --tone-control-h-md: 36px;
@@ -1083,12 +1089,20 @@
  * ========================================================================== */
 
 /* ==========================================================================
- * Three-Tier Information Density & Scoped Relative UI Font-Size Overrides
+ * Three-Tier Density, 12–20px Optical Font Scale, 3-Tier Weight, 5-Tier Radius
+ * & Studio Self-Isolation
  * - Maintain a single density tier per view (`compact` | `default` | `spacious`)
- * - Recomputes `--tone-text-*` ladder cleanly inside `[data-tone-font-size]`
+ * - Scales `--tone-font-scale` + `--tone-text-*` + display scale cleanly inside `[data-tone-font-size="12".."20"]`
+ * - Enforces optical line-height compensation & control height safety floor for large text
+ * - Shifts `--tone-weight-*` & Tailwind `--font-weight-*` across `light` | `normal` | `bold`
+ * - Scales parametric concentric radii & corner-shape across `none` | `sm` | `md` | `lg` | `full`
  * ========================================================================== */
 
 [data-tone-density="compact"] {
+  --tone-control-h-base: 30px;
+  --tone-control-h-sm-base: 26px;
+  --tone-control-h-md-base: 30px;
+  --tone-control-h-lg-base: 36px;
   --tone-control-h: 30px;
   --tone-control-h-sm: 26px;
   --tone-control-h-md: 30px;
@@ -1102,6 +1116,10 @@
 }
 
 [data-tone-density="default"] {
+  --tone-control-h-base: 36px;
+  --tone-control-h-sm-base: 32px;
+  --tone-control-h-md-base: 36px;
+  --tone-control-h-lg-base: 42px;
   --tone-control-h: 36px;
   --tone-control-h-sm: 32px;
   --tone-control-h-md: 36px;
@@ -1115,6 +1133,10 @@
 }
 
 [data-tone-density="spacious"] {
+  --tone-control-h-base: 44px;
+  --tone-control-h-sm-base: 38px;
+  --tone-control-h-md-base: 44px;
+  --tone-control-h-lg-base: 48px;
   --tone-control-h: 44px;
   --tone-control-h-sm: 38px;
   --tone-control-h-md: 44px;
@@ -1127,33 +1149,244 @@
   --tone-grid-gutter: 24px;
 }
 
+[data-tone-font-size="12"] {
+  --tone-ui-font-size: 12px;
+  --tone-font-scale: 0.8;
+  --tone-leading-body: 1.68;
+  --tone-leading-normal: 1.72;
+}
+
 [data-tone-font-size="13"] {
   --tone-ui-font-size: 13px;
+  --tone-font-scale: 0.8667;
+  --tone-leading-body: 1.66;
+  --tone-leading-normal: 1.7;
 }
 
 [data-tone-font-size="14"] {
   --tone-ui-font-size: 14px;
+  --tone-font-scale: 0.9333;
+  --tone-leading-body: 1.64;
+  --tone-leading-normal: 1.67;
 }
 
 [data-tone-font-size="15"] {
   --tone-ui-font-size: 15px;
+  --tone-font-scale: 1;
+  --tone-leading-body: 1.62;
+  --tone-leading-normal: 1.65;
 }
 
 [data-tone-font-size="16"] {
   --tone-ui-font-size: 16px;
+  --tone-font-scale: 1.0667;
+  --tone-leading-body: 1.6;
+  --tone-leading-normal: 1.62;
+}
+
+[data-tone-font-size="17"] {
+  --tone-ui-font-size: 17px;
+  --tone-font-scale: 1.1333;
+  --tone-leading-body: 1.58;
+  --tone-leading-normal: 1.6;
+}
+
+[data-tone-font-size="18"] {
+  --tone-ui-font-size: 18px;
+  --tone-font-scale: 1.2;
+  --tone-leading-body: 1.55;
+  --tone-leading-normal: 1.56;
+}
+
+[data-tone-font-size="19"] {
+  --tone-ui-font-size: 19px;
+  --tone-font-scale: 1.2667;
+  --tone-leading-body: 1.53;
+  --tone-leading-normal: 1.54;
+}
+
+[data-tone-font-size="20"] {
+  --tone-ui-font-size: 20px;
+  --tone-font-scale: 1.3333;
+  --tone-leading-body: 1.5;
+  --tone-leading-normal: 1.52;
 }
 
 [data-tone-font-size] {
-  --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
-  --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
-  --tone-text-sm: max(calc(var(--tone-ui-font-size) - 2px), 13px);
-  --tone-text-caption: max(calc(var(--tone-ui-font-size) - 1px), 14px);
+  --tone-text-2xs: max(calc(12px * var(--tone-font-scale, 1)), 12px);
+  --tone-text-xs: max(calc(12px * var(--tone-font-scale, 1)), 12px);
+  --tone-text-sm: max(calc(13px * var(--tone-font-scale, 1)), 12px);
+  --tone-text-caption: max(calc(14px * var(--tone-font-scale, 1)), 12px);
   --tone-text-base: var(--tone-ui-font-size);
-  --tone-text-lg: calc(var(--tone-ui-font-size) + 2px);
-  --tone-text-xl: calc(var(--tone-ui-font-size) + 4px);
-  --tone-text-xl-plus: calc(var(--tone-ui-font-size) + 6px);
-  --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
-  --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
+  --tone-text-lg: calc(17px * var(--tone-font-scale, 1));
+  --tone-text-xl: calc(19px * var(--tone-font-scale, 1));
+  --tone-text-xl-plus: calc(21px * var(--tone-font-scale, 1));
+  --tone-text-2xl: calc(25px * var(--tone-font-scale, 1));
+  --tone-text-3xl: calc(31px * var(--tone-font-scale, 1));
+  --tone-text-display-sm: calc(clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem) * var(--tone-font-scale, 1));
+  --tone-text-display-md: calc(clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem) * var(--tone-font-scale, 1));
+  --tone-text-display-lg: calc(clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem) * var(--tone-font-scale, 1));
+}
+
+/* Control min-height safety floor so enlarged text (16–20px) never clips inside buttons or inputs */
+:is(
+  [data-tone-font-size="16"],
+  [data-tone-font-size="17"],
+  [data-tone-font-size="18"],
+  [data-tone-font-size="19"],
+  [data-tone-font-size="20"]
+) {
+  --tone-control-h: max(var(--tone-control-h-base, 36px), calc(var(--tone-text-base) * 2.15));
+  --tone-control-h-sm: max(var(--tone-control-h-sm-base, 32px), calc(var(--tone-text-sm) * 2.05));
+  --tone-control-h-md: max(var(--tone-control-h-md-base, 36px), calc(var(--tone-text-base) * 2.15));
+  --tone-control-h-lg: max(var(--tone-control-h-lg-base, 42px), calc(var(--tone-text-lg) * 2.15));
+}
+
+[data-tone-font-weight="light"] {
+  --tone-weight-light: 300;
+  --tone-weight-regular: 350;
+  --tone-weight-medium: 450;
+  --tone-weight-semibold: 550;
+  --tone-weight-bold: 600;
+  --font-weight-light: var(--tone-weight-light);
+  --font-weight-normal: var(--tone-weight-regular);
+  --font-weight-medium: var(--tone-weight-medium);
+  --font-weight-semibold: var(--tone-weight-semibold);
+  --font-weight-bold: var(--tone-weight-bold);
+  font-weight: var(--tone-weight-regular);
+}
+
+[data-tone-font-weight="normal"] {
+  --tone-weight-light: 300;
+  --tone-weight-regular: 400;
+  --tone-weight-medium: 500;
+  --tone-weight-semibold: 600;
+  --tone-weight-bold: 700;
+  --font-weight-light: var(--tone-weight-light);
+  --font-weight-normal: var(--tone-weight-regular);
+  --font-weight-medium: var(--tone-weight-medium);
+  --font-weight-semibold: var(--tone-weight-semibold);
+  --font-weight-bold: var(--tone-weight-bold);
+  font-weight: var(--tone-weight-regular);
+}
+
+[data-tone-font-weight="bold"] {
+  --tone-weight-light: 400;
+  --tone-weight-regular: 500;
+  --tone-weight-medium: 600;
+  --tone-weight-semibold: 700;
+  --tone-weight-bold: 700;
+  --font-weight-light: var(--tone-weight-light);
+  --font-weight-normal: var(--tone-weight-regular);
+  --font-weight-medium: var(--tone-weight-medium);
+  --font-weight-semibold: var(--tone-weight-semibold);
+  --font-weight-bold: var(--tone-weight-bold);
+  font-weight: var(--tone-weight-regular);
+}
+
+[data-tone-radius="none"] {
+  --tone-radius-sm: 0px;
+  --tone-radius-md: 0px;
+  --tone-radius-lg: 0px;
+  --tone-radius-xl: 0px;
+  --tone-corner-shape: round;
+  --tone-radius-concentric: 0px;
+}
+
+[data-tone-radius="sm"] {
+  --tone-radius-sm: 3px;
+  --tone-radius-md: 5px;
+  --tone-radius-lg: 8px;
+  --tone-radius-xl: 12px;
+  --tone-corner-shape: superellipse(1.5);
+}
+
+[data-tone-radius="md"] {
+  --tone-radius-sm: 6px;
+  --tone-radius-md: 10px;
+  --tone-radius-lg: 16px;
+  --tone-radius-xl: 22px;
+  --tone-corner-shape: superellipse(1.75);
+}
+
+[data-tone-radius="lg"] {
+  --tone-radius-sm: 8px;
+  --tone-radius-md: 14px;
+  --tone-radius-lg: 20px;
+  --tone-radius-xl: 28px;
+  --tone-corner-shape: superellipse(1.9);
+}
+
+[data-tone-radius="full"] {
+  --tone-radius-sm: 12px;
+  --tone-radius-md: 18px;
+  --tone-radius-lg: 26px;
+  --tone-radius-xl: 34px;
+  --tone-corner-shape: superellipse(2);
+}
+
+[data-tone-radius="sm"],
+[data-tone-radius="md"],
+[data-tone-radius="lg"],
+[data-tone-radius="full"] {
+  --tone-radius-concentric: max(
+    calc(var(--tone-parent-radius, var(--tone-radius-lg)) - var(--tone-parent-pad, 6px)),
+    2px
+  );
+}
+
+/* Control Panel Self-Isolation — locks floating Theme Studio chrome to baseline physics */
+[data-tone-studio-isolated="true"] {
+  --tone-font-scale: 1;
+  --tone-ui-font-size: 15px;
+  --tone-leading-body: 1.62;
+  --tone-leading-normal: 1.65;
+  --tone-text-2xs: 12px;
+  --tone-text-xs: 12px;
+  --tone-text-sm: 13px;
+  --tone-text-caption: 14px;
+  --tone-text-base: 15px;
+  --tone-text-lg: 17px;
+  --tone-text-xl: 19px;
+  --tone-text-xl-plus: 21px;
+  --tone-text-2xl: 25px;
+  --tone-text-3xl: 31px;
+  --tone-text-display-sm: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  --tone-text-display-md: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  --tone-text-display-lg: clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem);
+  --tone-control-h-base: 36px;
+  --tone-control-h-sm-base: 32px;
+  --tone-control-h-md-base: 36px;
+  --tone-control-h-lg-base: 42px;
+  --tone-control-h: 36px;
+  --tone-control-h-sm: 32px;
+  --tone-control-h-md: 36px;
+  --tone-control-h-lg: 42px;
+  --tone-row-py: 10px;
+  --tone-card-p: 20px;
+  --tone-gap-inline: 6px;
+  --tone-gap-field: 12px;
+  --tone-gap-section: 24px;
+  --tone-grid-gutter: 20px;
+  --tone-weight-light: 300;
+  --tone-weight-regular: 400;
+  --tone-weight-medium: 500;
+  --tone-weight-semibold: 600;
+  --tone-weight-bold: 700;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --tone-radius-sm: 6px;
+  --tone-radius-md: 10px;
+  --tone-radius-lg: 16px;
+  --tone-radius-xl: 22px;
+  --tone-corner-shape: superellipse(1.75);
+  --tone-radius-concentric: 10px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.62;
 }
 
 /* RTL Directional Icon Mirror Helper */
@@ -1436,6 +1669,15 @@ textarea,
     "cv02" 1,
     "cv03" 1,
     "cv04" 1;
+}
+
+[data-tone-radius="none"] .tone-card,
+.tone-card[data-tone-radius="none"] {
+  --tone-radius-concentric: 0px;
+}
+
+[data-tone-studio-isolated="true"] .tone-card {
+  --tone-radius-concentric: max(2px, calc(var(--tone-card-radius) - var(--tone-parent-pad, 4px)));
 }
 
 :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]) .tone-card {

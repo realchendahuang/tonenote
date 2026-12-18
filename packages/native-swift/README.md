@@ -1,6 +1,6 @@
 # ToneGenUI (`packages/native-swift`)
 
-Native Swift Package Manager (SwiftPM) Generative UI engine and 58-component SwiftUI renderer for **Tone UI (`TN-BRAND-111`, v1.2.1)**.
+Native Swift Package Manager (SwiftPM) Generative UI engine and 59-component SwiftUI renderer for **Tone UI (`TN-BRAND-111`, v1.2.1)**.
 
 - **Platforms**: macOS 14+ / iOS 17+ (Swift 6 strict concurrency ready)
 - **Zero third-party dependencies**: Pure Swift Foundation (`ToneGenUICore`) + Native SwiftUI (`ToneGenUI`)
@@ -9,8 +9,8 @@ Native Swift Package Manager (SwiftPM) Generative UI engine and 58-component Swi
 
 | Target | Role |
 | --- | --- |
-| `ToneGenUICore` | Platform-independent `ToneSpec`, RFC 6901 JSON Pointer, RFC 6902 Patch engine, incremental chunked `ToneStreamParser` (JSONL / full JSON / Markdown + `tone-ui` fences), 18 whitelisted pure `$fn` functions, `$repeat` freezing, declarative form validation (zero model RegExp), security policy (`FORBIDDEN_PROP_KEYS`, `isSafeCatalogUrl`, `MAX_SPEC_DEPTH=32`, `MAX_RENDER_NODES=500`, cycle detection), `ToneCatalog` (58 standard components + `extend()`), and `@Observable` / `ObservableObject` `ToneRendererRuntime` with fail-closed `destructive` approval gating and observability telemetry. |
-| `ToneGenUI` | Native SwiftUI renderer (`ToneSpecView`, `ToneStreamSegmentsView`), warm-neutral Radix Sand Light/Dark adaptive `ToneDesignTokens` (1:1 aligned with `export-native/swiftui.ts` / `ToneTokens.swift`), 3-tier overlay-only glass (`bar` / `floating` / `pill`), and real SwiftUI implementations for all **58 standard components** across 8 categories (including 11 native `Canvas` charts and `LazyVStack`-backed `VirtualDataGrid`). |
+| `ToneGenUICore` | Platform-independent `ToneSpec`, RFC 6901 JSON Pointer, RFC 6902 Patch engine, incremental chunked `ToneStreamParser` (JSONL / full JSON / Markdown + `tone-ui` fences), 18 whitelisted pure `$fn` functions, `$repeat` freezing, declarative form validation (zero model RegExp), security policy (`FORBIDDEN_PROP_KEYS`, `isSafeCatalogUrl`, `MAX_SPEC_DEPTH=32`, `MAX_RENDER_NODES=500`, cycle detection), `ToneCatalog` (59 standard components + `extend()`), and `@Observable` / `ObservableObject` `ToneRendererRuntime` with fail-closed `destructive` approval gating and observability telemetry. |
+| `ToneGenUI` | Native SwiftUI renderer (`ToneSpecView`, `ToneStreamSegmentsView`), warm-neutral Radix Sand Light/Dark adaptive `ToneDesignTokens` (1:1 aligned with `export-native/swiftui.ts` / `ToneTokens.swift`), 3-tier overlay-only glass (`bar` / `floating` / `pill`), and real SwiftUI implementations for all **59 standard components** across 8 categories (including 11 native `Canvas` charts and `LazyVStack`-backed `VirtualDataGrid`). |
 
 ## Quick Start
 

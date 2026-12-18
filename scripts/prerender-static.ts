@@ -43,6 +43,7 @@ const FORBIDDEN_SKELETON_MARKERS = [
 interface PrerenderModule {
   seedPrerenderManifest: (manifest: unknown) => void;
   renderStaticRoute: (pathname: string) => Promise<string>;
+  getPrerenderContentStats?: () => { loadedPairs: number };
 }
 
 export function replaceTagAttr(html: string, pattern: RegExp, replacement: string): string {
@@ -293,8 +294,12 @@ async function main() {
     }
 
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
+    const contentStats = mod.getPrerenderContentStats?.();
+    const contentNote = contentStats
+      ? `, ${contentStats.loadedPairs} localized content chunks`
+      : "";
     console.log(
-      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons).`
+      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons${contentNote}).`
     );
   } finally {
     // 4. Clean temporary server prerender bundle so dist/ holds ONLY pure-static client assets

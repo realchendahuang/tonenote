@@ -9,15 +9,26 @@ import {
   type DerivedToneTheme,
   type Locale,
   type ToneCanvasId,
+  type ToneDensityId,
   type ToneFontPresetId,
+  type ToneFontSizeId,
+  type ToneFontWeightId,
   type ToneLocaleDescriptor,
+  type ToneRadiusId,
   type ToneThemeConfig,
 } from "@tonenote/core";
 import * as React from "react";
 import { flushSync } from "react-dom";
-import { ensureSiteMessages, isChineseLocale, subscribeSiteMessages } from "@/lib/i18n";
+import {
+  ContentLocaleProvider,
+  ensureSiteMessages,
+  isChineseLocale,
+  subscribeContentDictionaries,
+  subscribeSiteMessages,
+} from "@/lib/i18n";
 import { buildLocalizedHref, resolveLocaleFromLocation } from "@/lib/locale-url";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
+import { ensureRouteContentLocales } from "@/routes/route-loaders";
 
 export type SiteColorMode = "light" | "dark";
 
@@ -30,6 +41,10 @@ export const DEFAULT_TONE_THEME_CONFIG: Required<ToneThemeConfig> = {
   accent: "obsidian",
   canvas: "neutral",
   font: "misans",
+  fontSize: "15",
+  density: "default",
+  fontWeight: "normal",
+  radius: "md",
 };
 
 function isCanvasId(v: string | null | undefined): v is ToneCanvasId {
@@ -38,6 +53,44 @@ function isCanvasId(v: string | null | undefined): v is ToneCanvasId {
 
 function isFontPresetId(v: string | null | undefined): v is ToneFontPresetId {
   return v === "misans" || v === "harmony" || v === "oppo" || v === "system";
+}
+
+function isFontSizeId(v: string | null | undefined): v is ToneFontSizeId {
+  return (
+    v === "12" ||
+    v === "13" ||
+    v === "14" ||
+    v === "15" ||
+    v === "16" ||
+    v === "17" ||
+    v === "18" ||
+    v === "19" ||
+    v === "20"
+  );
+}
+
+function isDensityId(v: string | null | undefined): v is ToneDensityId {
+  return v === "compact" || v === "default" || v === "spacious";
+}
+
+function isFontWeightId(v: string | null | undefined): v is ToneFontWeightId {
+  return v === "light" || v === "normal" || v === "bold";
+}
+
+function isRadiusId(v: string | null | undefined): v is ToneRadiusId {
+  return v === "none" || v === "sm" || v === "md" || v === "lg" || v === "full";
+}
+
+function isThemeConfigCustomized(config: Required<ToneThemeConfig>): boolean {
+  return (
+    config.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
+    config.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas ||
+    config.font !== DEFAULT_TONE_THEME_CONFIG.font ||
+    config.fontSize !== DEFAULT_TONE_THEME_CONFIG.fontSize ||
+    config.density !== DEFAULT_TONE_THEME_CONFIG.density ||
+    config.fontWeight !== DEFAULT_TONE_THEME_CONFIG.fontWeight ||
+    config.radius !== DEFAULT_TONE_THEME_CONFIG.radius
+  );
 }
 
 function ensureStylesheetLink(linkId: string, href: string) {
@@ -126,6 +179,10 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
   let accent = DEFAULT_TONE_THEME_CONFIG.accent;
   let canvas: ToneCanvasId = DEFAULT_TONE_THEME_CONFIG.canvas;
   let font: ToneFontPresetId = DEFAULT_TONE_THEME_CONFIG.font;
+  let fontSize: ToneFontSizeId = DEFAULT_TONE_THEME_CONFIG.fontSize;
+  let density: ToneDensityId = DEFAULT_TONE_THEME_CONFIG.density;
+  let fontWeight: ToneFontWeightId = DEFAULT_TONE_THEME_CONFIG.fontWeight;
+  let radius: ToneRadiusId = DEFAULT_TONE_THEME_CONFIG.radius;
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (raw) {
@@ -133,6 +190,10 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
       if (parsed.accent) accent = parsed.accent;
       if (isCanvasId(parsed.canvas)) canvas = parsed.canvas;
       if (isFontPresetId(parsed.font)) font = parsed.font;
+      if (isFontSizeId(parsed.fontSize)) fontSize = parsed.fontSize;
+      if (isDensityId(parsed.density)) density = parsed.density;
+      if (isFontWeightId(parsed.fontWeight)) fontWeight = parsed.fontWeight;
+      if (isRadiusId(parsed.radius)) radius = parsed.radius;
     }
   } catch {
     // Ignore malformed stored theme.
@@ -142,13 +203,21 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
     const urlAccent = params.get("accent");
     const urlCanvas = params.get("canvas");
     const urlFont = params.get("font");
+    const urlSize = params.get("size");
+    const urlDensity = params.get("density");
+    const urlWeight = params.get("weight");
+    const urlRadius = params.get("radius");
     if (urlAccent) accent = urlAccent;
     if (isCanvasId(urlCanvas)) canvas = urlCanvas;
     if (isFontPresetId(urlFont)) font = urlFont;
+    if (isFontSizeId(urlSize)) fontSize = urlSize;
+    if (isDensityId(urlDensity)) density = urlDensity;
+    if (isFontWeightId(urlWeight)) fontWeight = urlWeight;
+    if (isRadiusId(urlRadius)) radius = urlRadius;
   } catch {
     // Ignore malformed query string.
   }
-  return { accent, canvas, font };
+  return { accent, canvas, font, fontSize, density, fontWeight, radius };
 }
 
 const DYNAMIC_THEME_STYLE_ID = "tone-dynamic-theme";
@@ -180,12 +249,38 @@ function syncThemeColorMeta(derived: DerivedToneTheme, mode: SiteColorMode, isCu
   }
 }
 
+function syncDisplayAttrsToRoot(derived: DerivedToneTheme) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (derived.fontSize === "15") {
+    root.removeAttribute("data-tone-font-size");
+  } else {
+    root.setAttribute("data-tone-font-size", derived.fontSize);
+  }
+  if (derived.density === "default") {
+    root.removeAttribute("data-tone-density");
+  } else {
+    root.setAttribute("data-tone-density", derived.density);
+  }
+  if (derived.fontWeight === "normal") {
+    root.removeAttribute("data-tone-font-weight");
+  } else {
+    root.setAttribute("data-tone-font-weight", derived.fontWeight);
+  }
+  if (derived.radius === "md") {
+    root.removeAttribute("data-tone-radius");
+  } else {
+    root.setAttribute("data-tone-radius", derived.radius);
+  }
+}
+
 function applyThemeToDocument(
   derived: DerivedToneTheme,
   mode: SiteColorMode,
   isCustomized: boolean
 ) {
   if (typeof document === "undefined") return;
+  syncDisplayAttrsToRoot(derived);
   const existing = document.getElementById(DYNAMIC_THEME_STYLE_ID);
   if (!isCustomized) {
     existing?.remove();
@@ -329,6 +424,9 @@ const GalleryContext = React.createContext<GalleryContextValue | null>(null);
 
 export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   const locale = useRouterState({
     select: (state) => resolveLocaleFromLocation(state.location.pathname, state.location.searchStr),
   });
@@ -336,10 +434,19 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   const [messagesVersion, setMessagesVersion] = React.useState(0);
 
   React.useEffect(() => {
-    const unsubscribe = subscribeSiteMessages(() => setMessagesVersion((v) => v + 1));
+    const bump = () => setMessagesVersion((v) => v + 1);
+    const unsubSite = subscribeSiteMessages(bump);
+    const unsubContent = subscribeContentDictionaries(bump);
     void ensureSiteMessages(locale);
-    return unsubscribe;
+    return () => {
+      unsubSite();
+      unsubContent();
+    };
   }, [locale]);
+
+  React.useEffect(() => {
+    void ensureRouteContentLocales(locale, pathname);
+  }, [locale, pathname]);
 
   const [mode, setModeState] = React.useState<SiteColorMode>(readInitialMode);
   const modeRef = React.useRef<SiteColorMode>(mode);
@@ -353,11 +460,8 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const derivedTheme = React.useMemo(() => deriveToneOklchTheme(themeConfig), [themeConfig]);
   const isThemeCustomized = React.useMemo(
-    () =>
-      themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
-      themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas ||
-      themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font,
-    [themeConfig.accent, themeConfig.canvas, themeConfig.font]
+    () => isThemeConfigCustomized(themeConfig),
+    [themeConfig]
   );
   const derivedThemeRef = React.useRef(derivedTheme);
   derivedThemeRef.current = derivedTheme;
@@ -429,16 +533,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         accent: patch.accent ?? prev.accent,
         canvas: patch.canvas ?? prev.canvas,
         font: patch.font ?? prev.font,
+        fontSize: patch.fontSize ?? prev.fontSize,
+        density: patch.density ?? prev.density,
+        fontWeight: patch.fontWeight ?? prev.fontWeight,
+        radius: patch.radius ?? prev.radius,
       };
       if (next.font !== "system") {
         ensureCjkFontStylesheet(next.font);
       }
       try {
-        const isDefault =
-          next.accent === DEFAULT_TONE_THEME_CONFIG.accent &&
-          next.canvas === DEFAULT_TONE_THEME_CONFIG.canvas &&
-          next.font === DEFAULT_TONE_THEME_CONFIG.font;
-        if (isDefault) {
+        if (!isThemeConfigCustomized(next)) {
           window.localStorage.removeItem(THEME_STORAGE_KEY);
         } else {
           window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
@@ -460,18 +564,19 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
         accent: patch.accent ?? themeConfig.accent,
         canvas: patch.canvas ?? themeConfig.canvas,
         font: patch.font ?? themeConfig.font,
+        fontSize: patch.fontSize ?? themeConfig.fontSize,
+        density: patch.density ?? themeConfig.density,
+        fontWeight: patch.fontWeight ?? themeConfig.fontWeight,
+        radius: patch.radius ?? themeConfig.radius,
       };
       if (patch.font && patch.font !== "system") {
         ensureCjkFontStylesheet(patch.font);
       }
       const previewDerived = precomputed ?? deriveToneOklchTheme(next);
-      const previewCustomized =
-        next.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
-        next.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas ||
-        next.font !== DEFAULT_TONE_THEME_CONFIG.font;
+      const previewCustomized = isThemeConfigCustomized(next);
       applyThemeToDocument(previewDerived, modeRef.current, previewCustomized);
     },
-    [derivedTheme, isThemeCustomized, themeConfig.accent, themeConfig.canvas, themeConfig.font]
+    [derivedTheme, isThemeCustomized, themeConfig]
   );
 
   const resetThemeConfig = React.useCallback(() => {
@@ -516,9 +621,12 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Ignore storage write failures.
       }
-      const { pathname, searchStr, hash } = router.state.location;
-      const targetHref = buildLocalizedHref(pathname, nextLocale, searchStr, hash);
-      void ensureSiteMessages(nextLocale).then(() => {
+      const { pathname: currentPath, searchStr, hash } = router.state.location;
+      const targetHref = buildLocalizedHref(currentPath, nextLocale, searchStr, hash);
+      void Promise.all([
+        ensureSiteMessages(nextLocale),
+        ensureRouteContentLocales(nextLocale, currentPath),
+      ]).then(() => {
         void router.navigate({ href: targetHref });
       });
     },
@@ -563,9 +671,11 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <GalleryContext.Provider value={value}>
-      <ToneLocaleProvider locale={locale} dir={localeMeta.dir}>
-        {children}
-      </ToneLocaleProvider>
+      <ContentLocaleProvider locale={locale}>
+        <ToneLocaleProvider locale={locale} dir={localeMeta.dir}>
+          {children}
+        </ToneLocaleProvider>
+      </ContentLocaleProvider>
     </GalleryContext.Provider>
   );
 }

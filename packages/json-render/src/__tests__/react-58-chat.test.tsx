@@ -119,7 +119,7 @@ describe("@tone-ui/json-render Wave 2: 58 React Components, Core Runtime Rendere
       const expectedCounts: Record<ToneComponentCategory, number> = {
         layout: 6,
         feedback: 10,
-        input: 9,
+        input: 10,
         navigation: 3,
         data: 6,
         charts: 11,
@@ -128,9 +128,9 @@ describe("@tone-ui/json-render Wave 2: 58 React Components, Core Runtime Rendere
       };
 
       const allNames = Object.keys(toneCatalog.components);
-      expect(allNames).toHaveLength(58);
+      expect(allNames).toHaveLength(59);
       expect(Object.keys(toneCoreCatalog.components)).toHaveLength(26);
-      expect(Object.keys(toneRegistry.components)).toHaveLength(58);
+      expect(Object.keys(toneRegistry.components)).toHaveLength(59);
       expect(Object.keys(toneCoreRegistry.components)).toHaveLength(26);
 
       // Verify exact group membership & counts
@@ -166,9 +166,9 @@ describe("@tone-ui/json-render Wave 2: 58 React Components, Core Runtime Rendere
       // Synchronized JSON Schema & A2UI 1.0 exports for all 58 components
       const jsonSchema = toneCatalog.toJsonSchema();
       const a2ui = toneCatalog.toA2UICatalog();
-      expect(Object.keys(jsonSchema.components)).toHaveLength(58);
-      expect(Object.keys(a2ui.components)).toHaveLength(58);
-      expect(a2ui.$defs.Component.oneOf).toHaveLength(58);
+      expect(Object.keys(jsonSchema.components)).toHaveLength(59);
+      expect(Object.keys(a2ui.components)).toHaveLength(59);
+      expect(a2ui.$defs.Component.oneOf).toHaveLength(59);
 
       // Build one spec exercising ALL 58 real Tone React components!
       const all58Spec: ToneSpec = {
@@ -313,6 +313,7 @@ describe("@tone-ui/json-render Wave 2: 58 React Components, Core Runtime Rendere
               "s-switch",
               "s-checkbox",
               "s-slider",
+              "s-color-picker",
               "s-select",
               "s-segmented",
               "s-button",
@@ -334,6 +335,10 @@ describe("@tone-ui/json-render Wave 2: 58 React Components, Core Runtime Rendere
           "s-slider": {
             type: "Slider",
             props: { label: "Traffic", min: 0, max: 100, value: { $bindState: "/pct" } },
+          },
+          "s-color-picker": {
+            type: "ColorPicker",
+            props: { label: "Brand Accent", defaultValue: "#F76B15", defaultFormat: "hex" },
           },
           "s-select": {
             type: "Select",

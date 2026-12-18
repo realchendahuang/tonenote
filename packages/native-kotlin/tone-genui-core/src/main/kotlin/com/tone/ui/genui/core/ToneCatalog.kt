@@ -18,7 +18,7 @@ public data class ToneActionSpec(
 )
 
 /**
- * Constrained Tone UI Generative Catalog hosting all 58 standard components across 8 groups,
+ * Constrained Tone UI Generative Catalog hosting all 59 standard components across 8 groups,
  * risk-classified actions, whitelisted pure functions, immutable extension (`extend`),
  * and full structural/security spec validation.
  */
@@ -290,7 +290,7 @@ public class ToneCatalog(
 
     public companion object {
         /**
-         * All 58 standard Tone GenUI components grouped across 8 canonical categories.
+         * All 59 standard Tone GenUI components grouped across 8 canonical categories.
          */
         public val StandardComponents: Map<String, ToneComponentSpec> = listOf(
             // ── 1. layout (6) ──────────────────────────────────────────────
@@ -313,7 +313,7 @@ public class ToneCatalog(
             ToneComponentSpec("Avatar", ToneComponentCategory.FEEDBACK, "Identity and presence avatar"),
             ToneComponentSpec("StatusView", ToneComponentCategory.FEEDBACK, "Empty, loading, error, or success state view", slots = listOf("default")),
 
-            // ── 3. input (9) ───────────────────────────────────────────────
+            // ── 3. input (10) ──────────────────────────────────────────────
             ToneComponentSpec("Form", ToneComponentCategory.INPUT, "Declarative validated form container", slots = listOf("default"), events = listOf("submit", "reset")),
             ToneComponentSpec("Button", ToneComponentCategory.INPUT, "6-variant Tone interactive button", events = listOf("press")),
             ToneComponentSpec("Input", ToneComponentCategory.INPUT, "Single-line text input", events = listOf("change", "clear"), bindableProps = listOf("value")),
@@ -321,6 +321,7 @@ public class ToneCatalog(
             ToneComponentSpec("Switch", ToneComponentCategory.INPUT, "Immediate boolean toggle switch", events = listOf("change"), bindableProps = listOf("checked")),
             ToneComponentSpec("Checkbox", ToneComponentCategory.INPUT, "Boolean or tri-state checkbox", events = listOf("change"), bindableProps = listOf("checked")),
             ToneComponentSpec("Slider", ToneComponentCategory.INPUT, "Continuous or range slider", events = listOf("change"), bindableProps = listOf("value")),
+            ToneComponentSpec("ColorPicker", ToneComponentCategory.INPUT, "Wide-gamut HEX / RGB / OKLCH color picker", events = listOf("change", "formatChange"), bindableProps = listOf("value", "format")),
             ToneComponentSpec("Select", ToneComponentCategory.INPUT, "Single-choice dropdown selector", events = listOf("change"), bindableProps = listOf("value")),
             ToneComponentSpec("SegmentedControl", ToneComponentCategory.INPUT, "Compact mutually exclusive segmented switch", events = listOf("change"), bindableProps = listOf("value")),
 

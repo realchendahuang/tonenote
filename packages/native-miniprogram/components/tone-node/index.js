@@ -166,6 +166,29 @@ registerComponent({
       }
     },
 
+    onColorInput(e) {
+      const val = e.detail ? String(e.detail.value) : "";
+      this._emitInput("value", val, "change");
+    },
+
+    onColorFormatTap(e) {
+      const node = this.properties.node;
+      if (!node || (node.props && node.props.disabled)) return;
+      const fmt = e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.format;
+      if (fmt) {
+        this._emitInput("format", fmt, "formatChange");
+      }
+    },
+
+    onColorSwatchTap(e) {
+      const node = this.properties.node;
+      if (!node || (node.props && node.props.disabled)) return;
+      const val = e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.value;
+      if (val) {
+        this._emitInput("value", val, "change");
+      }
+    },
+
     onPickerChange(e) {
       const node = this.properties.node;
       if (!node) return;

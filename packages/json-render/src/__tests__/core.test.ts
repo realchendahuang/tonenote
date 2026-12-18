@@ -1127,7 +1127,7 @@ describe("@tone-ui/json-render Core Runtime, Streaming, Functions, Validation & 
       expect(leafOnly).not.toContain("Tabs panels");
 
       // Full 58-component toneCatalog achieves >=65% compact compression & group-level trimming
-      expect(Object.keys(toneCatalog.components)).toHaveLength(58);
+      expect(Object.keys(toneCatalog.components)).toHaveLength(59);
       const fullCompact = toneCatalog.prompt();
       const fullVerbose = toneCatalog.prompt({ format: "verbose" });
       expect(1 - fullCompact.length / fullVerbose.length).toBeGreaterThanOrEqual(0.65);

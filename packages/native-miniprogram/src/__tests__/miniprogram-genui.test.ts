@@ -159,6 +159,7 @@ function buildAll58ComponentsSpec() {
         "c-switch",
         "c-checkbox",
         "c-slider",
+        "c-color-picker",
         "c-select",
         "c-segmented",
         "c-button",
@@ -183,6 +184,10 @@ function buildAll58ComponentsSpec() {
     "c-slider": {
       type: "Slider",
       props: { label: "Traffic %", value: { $bindState: "/form/pct" }, min: 0, max: 100 },
+    },
+    "c-color-picker": {
+      type: "ColorPicker",
+      props: { label: "Accent", value: "#F76B15", defaultFormat: "hex" },
     },
     "c-select": {
       type: "Select",
@@ -447,14 +452,14 @@ function buildAll58ComponentsSpec() {
 
 describe("Tone UI MiniProgram GenUI — 58-Component Catalog & Compiler", () => {
   it("declares exactly 58 standard components across 8 exact categories", () => {
-    expect(STANDARD_COMPONENT_NAMES).toHaveLength(58);
-    expect(toneMiniProgramCatalog.componentCount).toBe(58);
+    expect(STANDARD_COMPONENT_NAMES).toHaveLength(59);
+    expect(toneMiniProgramCatalog.componentCount).toBe(59);
     expect(TONE_COMPONENT_CATEGORIES).toHaveLength(8);
 
     const expectedCounts: Record<string, number> = {
       layout: 6,
       feedback: 10,
-      input: 9,
+      input: 10,
       navigation: 3,
       data: 6,
       charts: 11,
@@ -470,7 +475,7 @@ describe("Tone UI MiniProgram GenUI — 58-Component Catalog & Compiler", () => 
       );
       sum += cat.count;
     }
-    expect(sum).toBe(58);
+    expect(sum).toBe(59);
   });
 
   it("compiles a complete render tree covering all 58 components with zero violations", () => {
@@ -479,8 +484,8 @@ describe("Tone UI MiniProgram GenUI — 58-Component Catalog & Compiler", () => 
 
     expect(result.ok).toBe(true);
     expect(result.violations).toEqual([]);
-    expect(result.flatNodeCount).toBe(58);
-    expect(Object.keys(result.componentCounts)).toHaveLength(58);
+    expect(result.flatNodeCount).toBe(59);
+    expect(Object.keys(result.componentCounts)).toHaveLength(59);
     for (const name of STANDARD_COMPONENT_NAMES) {
       expect(result.componentCounts[name]).toBeGreaterThanOrEqual(1);
     }
@@ -1352,7 +1357,7 @@ describe("Tone UI MiniProgram GenUI — WXML, WXSS, JSON & CJS Structural Integr
 
     const cjsIndex = requireCjs(path.join(pkgRoot, "src/index.js"));
     expect(typeof cjsIndex.compileRenderTree).toBe("function");
-    expect(cjsIndex.toneMiniProgramCatalog.componentCount).toBe(58);
+    expect(cjsIndex.toneMiniProgramCatalog.componentCount).toBe(59);
     expect(typeof cjsIndex.drawToneChart).toBe("function");
 
     // Simulate WeChat MiniProgram Component() registration on both components

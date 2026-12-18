@@ -327,11 +327,17 @@ describe("Tone UI Official Website Self-Compliance (apps/web/src)", () => {
   it("consumes --tone-* semantic tokens exclusively (zero legacy --site-*/--kind-*/--tok-*/--text-*/--ease-* drift)", () => {
     const legacyHits: string[] = [];
     const legacyPattern = /--(?:site-|kind-|tok-|text-|ease-)|\bsite-display\b/;
+    const tailwindV4TextScaleBridge =
+      /^\s*--text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl):\s*calc\([^;]*var\(--tone-font-scale/;
 
     for (const file of sourceFiles) {
       const rel = relative(repoRoot, file);
+      const isGlobalsCss = rel === "apps/web/src/styles/globals.css";
       const cleaned = stripComments(readFileSync(file, "utf-8"));
       cleaned.split("\n").forEach((line, idx) => {
+        if (isGlobalsCss && tailwindV4TextScaleBridge.test(line)) {
+          return;
+        }
         if (legacyPattern.test(line)) {
           legacyHits.push(`${rel}:${idx + 1}: ${line.trim()}`);
         }

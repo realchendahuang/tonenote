@@ -10,11 +10,15 @@ import type { Locale } from "@tonenote/core";
 import { ArrowUp, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
-import { COMPONENT_CATALOG_INDEX, COMPONENT_CATEGORIES } from "@/components/docs/catalog-index";
+import {
+  COMPONENT_CATALOG_INDEX,
+  COMPONENT_CATEGORIES,
+  type ComponentCategoryId,
+} from "@/components/docs/catalog-index";
 import { SiteCodeBlock } from "@/components/site/code";
 import { Stage, column } from "@/components/site/frame";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
-import { isChineseLocale } from "@/lib/i18n";
+import { getSiteMessages, pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentDetailRoute,
@@ -38,6 +42,81 @@ const SIDEBAR_ROW = (active: boolean) =>
 
 const FLAGSHIP_SLUGS = new Set(LIQUID_GLASS_SHOWCASE.map((item) => item.slug));
 
+const CATEGORY_LABELS: Record<ComponentCategoryId, Readonly<Record<Locale, string>>> = {
+  core: {
+    en: "Core & Motion",
+    zh: "基础与交互",
+    "zh-tw": "基礎與互動",
+    ja: "コアとモーション",
+    ko: "코어 및 모션",
+    fr: "Base et mouvement",
+    de: "Basis & Motion",
+    es: "Base y movimiento",
+    pt: "Base e movimento",
+    ar: "الأساس والحركة",
+  },
+  form: {
+    en: "Forms",
+    zh: "表单输入",
+    "zh-tw": "表單輸入",
+    ja: "フォーム入力",
+    ko: "폼 입력",
+    fr: "Formulaires",
+    de: "Formulare",
+    es: "Formularios",
+    pt: "Formulários",
+    ar: "النماذج والإدخال",
+  },
+  overlay: {
+    en: "Overlays",
+    zh: "浮层与弹窗",
+    "zh-tw": "浮層與彈窗",
+    ja: "オーバーレイ",
+    ko: "오버레이",
+    fr: "Surcouches",
+    de: "Overlays",
+    es: "Capas flotantes",
+    pt: "Sobreposições",
+    ar: "الطبقات العائمة",
+  },
+  navigation: {
+    en: "Navigation & Layout",
+    zh: "导航与布局",
+    "zh-tw": "導覽與版面配置",
+    ja: "ナビゲーションとレイアウト",
+    ko: "내비게이션 및 레이아웃",
+    fr: "Navigation et mise en page",
+    de: "Navigation & Layout",
+    es: "Navegación y diseño",
+    pt: "Navegação e layout",
+    ar: "التنقّل والتخطيط",
+  },
+  data: {
+    en: "Data & Feedback",
+    zh: "数据与反馈",
+    "zh-tw": "資料與回饋",
+    ja: "データとフィードバック",
+    ko: "데이터 및 피드백",
+    fr: "Données et retours",
+    de: "Daten & Feedback",
+    es: "Datos y respuestas",
+    pt: "Dados e feedback",
+    ar: "البيانات والتنبيهات",
+  },
+  blocks: {
+    en: "AI & Blocks",
+    zh: "AI 与区块",
+    "zh-tw": "AI 與區塊",
+    ja: "AI とブロック",
+    ko: "AI 및 블록",
+    fr: "IA et blocs",
+    de: "KI & Blöcke",
+    es: "IA y bloques",
+    pt: "IA e blocos",
+    ar: "الذكاء الاصطناعي والوحدات",
+  },
+};
+
 export function DocsSidebar({
   activeSlug,
   onPreloadSlug,
@@ -46,7 +125,8 @@ export function DocsSidebar({
   onPreloadSlug?: (slug: string) => void;
 }) {
   const { locale } = useGallery();
-  const isZh = isChineseLocale(locale);
+  const messages = getSiteMessages(locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const stripped = normalizePathname(pathname);
   const onIndex = !activeSlug && stripped === "/components";
@@ -94,41 +174,87 @@ export function DocsSidebar({
   return (
     <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
       <nav
-        aria-label={isZh ? "文档目录" : "Documentation"}
+        aria-label={pickLocalized(locale, {
+          en: "Documentation",
+          zh: "文档目录",
+          "zh-tw": "文件目錄",
+          ja: "ドキュメント目次",
+          ko: "문서 목차",
+          fr: "Documentation",
+          de: "Dokumentation",
+          es: "Documentación",
+          pt: "Documentação",
+          ar: "دليل التوثيق",
+        })}
         className="tone-no-scrollbar flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-1 py-1 text-[length:var(--tone-text-caption)]"
       >
         {/* Group 1: Get Started */}
         <div className="flex flex-col gap-0.5">
           <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-            {isZh ? "起步" : "Get started"}
+            {pickLocalized(locale, {
+              en: "Get started",
+              zh: "起步",
+              "zh-tw": "快速開始",
+              ja: "はじめに",
+              ko: "시작하기",
+              fr: "Démarrage",
+              de: "Einstieg",
+              es: "Primeros pasos",
+              pt: "Primeiros passos",
+              ar: "البداية",
+            })}
           </div>
           <Link
             to={getLocalizedComponentsRoute(locale)}
             activeOptions={{ exact: true }}
             className={SIDEBAR_ROW(onIndex)}
           >
-            <span className="truncate">{isZh ? "介绍与总览" : "Introduction"}</span>
+            <span className="truncate">
+              {pickLocalized(locale, {
+                en: "Introduction",
+                zh: "介绍与总览",
+                "zh-tw": "介紹與總覽",
+                ja: "はじめに・概要",
+                ko: "소개 및 개요",
+                fr: "Introduction",
+                de: "Einführung",
+                es: "Introducción",
+                pt: "Introdução",
+                ar: "مقدمة ونظرة عامة",
+              })}
+            </span>
           </Link>
           <Link
             to={getLocalizedSystemRoute(locale)}
             activeOptions={{ exact: true }}
             className={SIDEBAR_ROW(onSystem)}
           >
-            <span className="truncate">{isZh ? "设计系统" : "Design System"}</span>
+            <span className="truncate">{messages.notFound.ctaSystem}</span>
           </Link>
           <Link
             to={getLocalizedAiRoute(locale)}
             activeOptions={{ exact: true }}
             className={SIDEBAR_ROW(false)}
           >
-            <span className="truncate">{isZh ? "给 AI 用" : "For AI"}</span>
+            <span className="truncate">{messages.commandMenu.forAi}</span>
           </Link>
         </div>
 
         {/* Group 2: Core Interactive Components */}
         <div className="flex flex-col gap-0.5">
           <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-            {isZh ? "核心组件" : "Components"}
+            {pickLocalized(locale, {
+              en: "Components",
+              zh: "核心组件",
+              "zh-tw": "核心元件",
+              ja: "主要コンポーネント",
+              ko: "핵심 컴포넌트",
+              fr: "Composants clés",
+              de: "Kernkomponenten",
+              es: "Componentes clave",
+              pt: "Componentes principais",
+              ar: "المكوّنات الأساسية",
+            })}
           </div>
           {LIQUID_GLASS_SHOWCASE.map((item) => {
             const active = activeSlug === item.slug;
@@ -151,7 +277,18 @@ export function DocsSidebar({
         {/* Group 3: Full Tone System Catalog (Collapsible per category so sidebar stays calm) */}
         <div className="flex flex-col gap-1">
           <div className="pb-1 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-            {isZh ? "全部组件" : "Full system"}
+            {pickLocalized(locale, {
+              en: "Full system",
+              zh: "全部组件",
+              "zh-tw": "全部元件",
+              ja: "全コンポーネント",
+              ko: "전체 컴포넌트",
+              fr: "Système complet",
+              de: "Alle Komponenten",
+              es: "Sistema completo",
+              pt: "Sistema completo",
+              ar: "جميع المكوّنات",
+            })}
           </div>
           {systemGroups.map(({ cat, items }) => {
             const isOpen = openCategories[cat.id] ?? false;
@@ -165,7 +302,7 @@ export function DocsSidebar({
                   onClick={() => toggleCategory(cat.id)}
                   className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] pr-2 pl-3 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
-                  <span className="truncate">{isZh ? cat.labelZh : cat.labelEn}</span>
+                  <span className="truncate">{pickLocalized(locale, CATEGORY_LABELS[cat.id])}</span>
                   <ChevronRight
                     aria-hidden="true"
                     className={`size-3 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
@@ -188,7 +325,7 @@ export function DocsSidebar({
                           onFocus={() => onPreloadSlug?.(entry.slug)}
                           className={SIDEBAR_ROW(activeSlug === entry.slug)}
                         >
-                          <span className="truncate">{isZh ? entry.nameZh : entry.name}</span>
+                          <span className="truncate">{tMeta(entry.nameZh, entry.name)}</span>
                         </Link>
                       ))}
                     </div>
@@ -202,7 +339,18 @@ export function DocsSidebar({
         {/* Group 4: Resources */}
         <div className="flex flex-col gap-0.5">
           <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-            {isZh ? "资源" : "Resources"}
+            {pickLocalized(locale, {
+              en: "Resources",
+              zh: "资源",
+              "zh-tw": "資源",
+              ja: "リソース",
+              ko: "리소스",
+              fr: "Ressources",
+              de: "Ressourcen",
+              es: "Recursos",
+              pt: "Recursos",
+              ar: "الموارد",
+            })}
           </div>
           <a href="/r/tone/llms.txt" className={SIDEBAR_ROW(false)}>
             <span className="font-mono text-[length:var(--tone-text-sm)]">llms.txt</span>
@@ -291,7 +439,18 @@ export function DocsToc({
   return (
     <aside className="tone-no-scrollbar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] -mx-1 hidden h-fit max-h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[208px] shrink-0 overflow-y-auto overscroll-contain px-1 py-10 md:py-14 xl:block">
       <div className="pb-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
-        {isChineseLocale(locale) ? "本页导航" : "On this page"}
+        {pickLocalized(locale, {
+          en: "On this page",
+          zh: "本页导航",
+          "zh-tw": "本頁導覽",
+          ja: "このページの内容",
+          ko: "이 페이지 목차",
+          fr: "Sur cette page",
+          de: "Auf dieser Seite",
+          es: "En esta página",
+          pt: "Nesta página",
+          ar: "في هذه الصفحة",
+        })}
       </div>
       <ul
         ref={listRef}
@@ -326,7 +485,20 @@ export function DocsToc({
         className="tone-focus mt-5 inline-flex items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
       >
         <ArrowUp aria-hidden="true" className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
-        <span>{isChineseLocale(locale) ? "返回顶部" : "Back to top"}</span>
+        <span>
+          {pickLocalized(locale, {
+            en: "Back to top",
+            zh: "返回顶部",
+            "zh-tw": "返回頂部",
+            ja: "トップへ戻る",
+            ko: "맨 위로",
+            fr: "Haut de page",
+            de: "Nach oben",
+            es: "Volver arriba",
+            pt: "Voltar ao topo",
+            ar: "العودة إلى الأعلى",
+          })}
+        </span>
       </a>
       {after}
     </aside>
@@ -346,7 +518,6 @@ export function DocPreviewFrame({
   children: React.ReactNode;
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
-  const isZh = isChineseLocale(locale);
   const motionMode = useToneMotionMode();
   const fadeTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.micro,
@@ -362,8 +533,36 @@ export function DocPreviewFrame({
           value={tab}
           onChange={setTab}
           options={[
-            { value: "preview", label: isZh ? "预览" : "Preview" },
-            { value: "code", label: isZh ? "代码" : "Code" },
+            {
+              value: "preview",
+              label: pickLocalized(locale, {
+                en: "Preview",
+                zh: "预览",
+                "zh-tw": "預覽",
+                ja: "プレビュー",
+                ko: "미리보기",
+                fr: "Aperçu",
+                de: "Vorschau",
+                es: "Vista previa",
+                pt: "Prévia",
+                ar: "معاينة",
+              }),
+            },
+            {
+              value: "code",
+              label: pickLocalized(locale, {
+                en: "Code",
+                zh: "代码",
+                "zh-tw": "程式碼",
+                ja: "コード",
+                ko: "코드",
+                fr: "Code",
+                de: "Code",
+                es: "Código",
+                pt: "Código",
+                ar: "الشيفرة",
+              }),
+            },
           ]}
         />
       </div>

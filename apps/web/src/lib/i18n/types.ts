@@ -21,7 +21,6 @@ export interface SiteMessages {
     readonly home: string;
     readonly components: string;
     readonly system: string;
-    readonly skill: string;
     readonly ai: string;
     readonly showcase: string;
     readonly comparisons: string;
@@ -94,10 +93,32 @@ export interface SiteMessages {
     readonly currentTag: string;
   };
   readonly themeStudio: {
+    readonly tabsAria: string;
+    readonly tabColor: string;
+    readonly tabTypography: string;
+    readonly tabShape: string;
+    readonly archetypesAria: string;
     readonly fontPanelTitle: string;
     readonly fontPanelAria: string;
     readonly resetFont: string;
+    readonly resetShape: string;
+    readonly resetAll: string;
     readonly fontSpecimenSample: string;
+    readonly fontSizeHeading: string;
+    readonly densityHeading: string;
+    readonly densityCompact: string;
+    readonly densityDefault: string;
+    readonly densitySpacious: string;
+    readonly fontWeightHeading: string;
+    readonly fontWeightLight: string;
+    readonly fontWeightNormal: string;
+    readonly fontWeightBold: string;
+    readonly radiusHeading: string;
+    readonly radiusNone: string;
+    readonly radiusSm: string;
+    readonly radiusMd: string;
+    readonly radiusLg: string;
+    readonly radiusFull: string;
     readonly copyFontCli: string;
     readonly copyFontCliTitle: (fontId: string) => string;
     readonly colorPanelAria: string;
@@ -117,6 +138,8 @@ export interface SiteMessages {
     readonly copyCssTitle: string;
     readonly copyCli: string;
     readonly copyCliTitle: string;
+    readonly copyAi: string;
+    readonly copyAiTitle: string;
     readonly collisionWarning: (statusName: string) => string;
   };
   readonly overview: {

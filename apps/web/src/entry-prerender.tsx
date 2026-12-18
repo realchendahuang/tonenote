@@ -1,7 +1,7 @@
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
-import { ensureSiteMessages } from "./lib/i18n";
+import { ensureSiteMessages, getLoadedContentPairCount } from "./lib/i18n";
 import { ensureExtraSceneTranslations } from "./lib/i18n/scenes-loader";
 import { normalizePathname, resolveLocaleFromLocation } from "./lib/locale-url";
 import { createAppRouter, type AppRoutePages } from "./router";
@@ -14,8 +14,8 @@ import {
   seedToneManifestForPrerender,
 } from "./routes/components-page";
 import { OverviewPage } from "./routes/overview-page";
+import { ensureRouteContentLocales } from "./routes/route-loaders";
 import { ShowcasePage } from "./routes/showcase-page";
-import { SkillPage } from "./routes/skill-page";
 import { preloadSystemPrerenderData, SystemPage } from "./routes/system-page";
 
 const EAGER_PAGES: AppRoutePages = {
@@ -24,7 +24,6 @@ const EAGER_PAGES: AppRoutePages = {
   SystemPage,
   AboutPage,
   AiPage,
-  SkillPage,
   ShowcasePage,
   ComparisonsPage,
 };
@@ -35,18 +34,24 @@ export function seedPrerenderManifest(
   seedToneManifestForPrerender(manifest);
 }
 
+export function getPrerenderContentStats(): { loadedPairs: number } {
+  return { loadedPairs: getLoadedContentPairCount() };
+}
+
 /**
  * Renders a single static route path to complete HTML synchronously during `pnpm build`.
- * Preloads Layer-1 page modules, active locale catalogs, and Layer-2 catalog/system
- * chunk caches before calling `renderToString` so zero loading skeletons leak into static HTML.
+ * Preloads Layer-1 page modules, active locale catalogs, per-section content dictionaries,
+ * and Layer-2 catalog/system chunk caches before calling `renderToString` so zero loading
+ * skeletons or English fallback flashes leak into static HTML.
  */
 export async function renderStaticRoute(pathname: string): Promise<string> {
   const stripped = normalizePathname(pathname);
   const locale = resolveLocaleFromLocation(pathname);
-  await ensureSiteMessages(locale);
-  if (stripped === "/") {
-    await ensureExtraSceneTranslations(locale);
-  }
+  await Promise.all([
+    ensureSiteMessages(locale),
+    ensureRouteContentLocales(locale, pathname),
+    stripped === "/" ? ensureExtraSceneTranslations(locale) : Promise.resolve(),
+  ]);
   if (stripped === "/components") {
     await preloadComponentsPrerenderData();
   } else {

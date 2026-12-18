@@ -41,7 +41,13 @@ import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { PlainLink } from "@/components/site/plain-link";
-import { isChineseLocale } from "@/lib/i18n";
+import {
+  CATALOG_CHUNK_TO_CONTENT_SECTION,
+  ensureContentLocale,
+  hasLoadedContentDictionary,
+  needsContentLocale,
+  useLocaleCopy,
+} from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentDetailRoute,
@@ -525,7 +531,7 @@ const DOC_H2 =
   "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
-  "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[13.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
+  "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
 
 const GITHUB_TONE_MODULES_URL =
   "https://github.com/realchendahuang/tonenote/tree/main/registry/systems/brands/tone/modules";
@@ -536,15 +542,16 @@ function CopyAiSourcePill({
   registryItem,
   docPath,
   fallbackCode,
-  isZh,
+  locale,
 }: {
   componentName: string;
   exportName: string;
   registryItem: string;
   docPath: string | null;
   fallbackCode: string;
-  isZh: boolean;
+  locale: Locale;
 }) {
+  const t = useLocaleCopy("components-meta", locale);
   const [status, setStatus] = React.useState<"idle" | "loading" | "done">("idle");
   const timerRef = React.useRef<number>(0);
 
@@ -560,9 +567,11 @@ function CopyAiSourcePill({
         const res = await fetch(docPath);
         if (res.ok) {
           const md = await res.text();
-          payload = isZh
-            ? `请基于下面 Tone UI ${componentName}（${exportName}）的组件文档与源码实现当前界面，并遵守 ${origin}/packs/tone/SKILL.md 里的设计规范：\n\n${md}`
-            : `Implement this UI using the exact Tone UI ${componentName} (${exportName}) documentation and source below, following ${origin}/packs/tone/SKILL.md:\n\n${md}`;
+          payload = t(
+            "请基于下面 Tone UI {componentName}（{exportName}）的组件文档与源码实现当前界面，并遵守 {origin}/packs/tone/SKILL.md 里的设计规范：\n\n{md}",
+            "Implement this UI using the exact Tone UI {componentName} ({exportName}) documentation and source below, following {origin}/packs/tone/SKILL.md:\n\n{md}",
+            { componentName, exportName, origin, md }
+          );
         }
       } catch {
         // Fall back to prompt + inline demo code below.
@@ -571,15 +580,20 @@ function CopyAiSourcePill({
 
     if (!payload) {
       const refLine = docPath
-        ? isZh
-          ? `2. 完整文档与源码：${origin}${docPath}`
-          : `2. Docs & Source: ${origin}${docPath}`
-        : isZh
-          ? `2. 组件索引与源码包：${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`
-          : `2. Component index & registry item: ${origin}/r/tone/llms.txt · ${origin}/r/tone/${registryItem}.json`;
-      payload = isZh
-        ? `请使用 Tone UI 的 ${componentName}（${exportName}）组件实现当前界面：\n1. 规范：${origin}/packs/tone/SKILL.md\n${refLine}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``
-        : `Implement this UI with Tone UI's ${componentName} (${exportName}):\n1. Rules: ${origin}/packs/tone/SKILL.md\n${refLine}\n\n\`\`\`tsx\n${fallbackCode}\n\`\`\``;
+        ? t("2. 完整文档与源码：{origin}{docPath}", "2. Docs & Source: {origin}{docPath}", {
+            origin,
+            docPath,
+          })
+        : t(
+            "2. 组件索引与源码包：{origin}/r/tone/llms.txt · {origin2}/r/tone/{registryItem}.json",
+            "2. Component index & registry item: {origin}/r/tone/llms.txt · {origin2}/r/tone/{registryItem}.json",
+            { origin, origin2: origin, registryItem }
+          );
+      payload = t(
+        "请使用 Tone UI 的 {componentName}（{exportName}）组件实现当前界面：\n1. 规范：{origin}/packs/tone/SKILL.md\n{refLine}\n\n```tsx\n{fallbackCode}\n```",
+        "Implement this UI with Tone UI's {componentName} ({exportName}):\n1. Rules: {origin}/packs/tone/SKILL.md\n{refLine}\n\n```tsx\n{fallbackCode}\n```",
+        { componentName, exportName, origin, refLine, fallbackCode }
+      );
     }
 
     try {
@@ -610,14 +624,14 @@ function CopyAiSourcePill({
           data-shown={done}
         />
       </span>
-      <span>{done ? (isZh ? "已复制" : "Copied") : isZh ? "复制给 AI" : "Copy for AI"}</span>
+      <span>{done ? t("已复制", "Copied") : t("复制给 AI", "Copy for AI")}</span>
     </button>
   );
 }
 
 function ComponentIndexGallery() {
   const { locale } = useGallery();
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
   const detailRoute = getLocalizedComponentDetailRoute(locale);
 
   const [query, setQuery] = React.useState("");
@@ -628,8 +642,8 @@ function ComponentIndexGallery() {
   const [, setChunkVersion] = React.useState(0);
 
   React.useEffect(() => {
-    document.title = isZh ? "组件 ｜ Tone UI" : "Components — Tone UI";
-  }, [isZh]);
+    document.title = t("组件 ｜ Tone UI", "Components — Tone UI");
+  }, [t]);
 
   const visibleCategories = React.useMemo(() => {
     return COMPONENT_CATEGORIES.map((cat) => ({
@@ -639,17 +653,22 @@ function ComponentIndexGallery() {
   }, []);
 
   const filteredGroups = React.useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
     return COMPONENT_CATEGORIES.filter(
       (cat) => selectedCategory === "all" || selectedCategory === cat.id
     )
       .map((cat) => {
         const items = COMPONENT_CATALOG_INDEX.filter(
-          (item) => item.category === cat.id && matchesComponentIndexQuery(item, query)
+          (item) =>
+            item.category === cat.id &&
+            (matchesComponentIndexQuery(item, query) ||
+              (normalizedQuery.length > 0 &&
+                t(item.nameZh, item.name).toLowerCase().includes(normalizedQuery)))
         );
         return { category: cat, items };
       })
       .filter((g) => g.items.length > 0);
-  }, [query, selectedCategory]);
+  }, [query, selectedCategory, t]);
 
   const mountedRef = React.useRef(true);
   React.useEffect(() => {
@@ -659,16 +678,33 @@ function ComponentIndexGallery() {
     };
   }, []);
 
-  const ensureChunkLoaded = React.useCallback((chunk: CatalogChunkId) => {
-    if (resolvedCatalogChunks.has(chunk)) return;
-    void loadCatalogChunk(chunk)
-      .then(() => {
-        if (mountedRef.current) {
-          setChunkVersion((v) => v + 1);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const ensureChunkLoaded = React.useCallback(
+    (chunk: CatalogChunkId) => {
+      const section = CATALOG_CHUNK_TO_CONTENT_SECTION[chunk];
+      if (needsContentLocale(locale) && !hasLoadedContentDictionary(locale, section)) {
+        void ensureContentLocale(locale, section);
+      }
+      if (resolvedCatalogChunks.has(chunk)) return;
+      void loadCatalogChunk(chunk)
+        .then(() => {
+          if (mountedRef.current) {
+            setChunkVersion((v) => v + 1);
+          }
+        })
+        .catch(() => {});
+    },
+    [locale]
+  );
+
+  React.useEffect(() => {
+    if (!needsContentLocale(locale)) return;
+    for (const chunk of resolvedCatalogChunks.keys()) {
+      const section = CATALOG_CHUNK_TO_CONTENT_SECTION[chunk];
+      if (!hasLoadedContentDictionary(locale, section)) {
+        void ensureContentLocale(locale, section);
+      }
+    }
+  }, [locale]);
 
   // Only eagerly load chunks when the user narrows to a specific category or search query;
   // in default "All" preview mode, chunks load lazily as tiles enter the viewport via LiveTileStage.
@@ -711,10 +747,10 @@ function ComponentIndexGallery() {
           {/* Restrained Single-Row Header: Title + Search + Preview/Index Switch + For AI */}
           <header className="flex flex-col gap-3 border-b border-[var(--tone-border)] pb-3.5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-baseline gap-2.5">
-              <h1 className="tone-display-heading text-[32px] leading-none text-[var(--tone-ink)] sm:text-[36px]">
-                {isZh ? "组件" : "Components"}
+              <h1 className="tone-display-heading text-[length:calc(32px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(36px*var(--tone-font-scale,1))]">
+                {t("组件", "Components")}
               </h1>
-              <span className="tone-tabular text-[14px] text-[var(--tone-ink-muted)]">
+              <span className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 {matchedCount}
               </span>
             </div>
@@ -732,32 +768,32 @@ function ComponentIndexGallery() {
                   leadingIcon={
                     <Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                   }
-                  placeholder={isZh ? "搜索组件…" : "Search…"}
-                  aria-label={isZh ? "搜索组件" : "Search components"}
+                  placeholder={t("搜索组件…", "Search…")}
+                  aria-label={t("搜索组件", "Search components")}
                 />
               </div>
 
               <ToneSegmentedControl<"preview" | "index">
-                ariaLabel={isZh ? "展示方式" : "View mode"}
+                ariaLabel={t("展示方式", "View mode")}
                 size="sm"
                 value={viewMode}
                 onChange={setViewMode}
                 options={[
                   {
                     value: "preview",
-                    label: isZh ? "预览" : "Preview",
+                    label: t("预览", "Preview"),
                     icon: <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
                   },
                   {
                     value: "index",
-                    label: isZh ? "索引" : "Index",
+                    label: t("索引", "Index"),
                     icon: <LayoutList className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />,
                   },
                 ]}
               />
 
               <PlainLink to={getLocalizedAiRoute(locale)} className={META_PILL_CLS}>
-                <span>{isZh ? "给 AI 用" : "For AI"}</span>
+                <span>{t("给 AI 用", "For AI")}</span>
               </PlainLink>
             </div>
           </header>
@@ -770,19 +806,19 @@ function ComponentIndexGallery() {
           {/* Single-Row Clean Category Switcher — Unified Zero-Track Airy Liquid Droplet Glass */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 pb-1 sm:pb-2">
             <ToneSegmentedControl<"all" | ComponentCategoryId>
-              ariaLabel={isZh ? "组件分类" : "Component categories"}
+              ariaLabel={t("组件分类", "Component categories")}
               size="sm"
               value={selectedCategory}
               onChange={setSelectedCategory}
               className="tone-no-scrollbar flex-nowrap overflow-x-auto py-1 sm:flex-wrap sm:overflow-visible sm:py-0.5"
               options={[
-                { value: "all", label: isZh ? "全部" : "All" },
+                { value: "all", label: t("全部", "All") },
                 ...visibleCategories.map(({ category, total }) => ({
                   value: category.id,
                   label: (
                     <span className="inline-flex items-center gap-1.5">
-                      <span>{isZh ? category.labelZh : category.labelEn}</span>
-                      <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                      <span>{t(category.labelZh, category.labelEn)}</span>
+                      <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {total}
                       </span>
                     </span>
@@ -795,10 +831,10 @@ function ComponentIndexGallery() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[14px] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                <span>{isZh ? "重置" : "Reset"}</span>
+                <span>{t("重置", "Reset")}</span>
               </button>
             ) : null}
           </div>
@@ -806,19 +842,19 @@ function ComponentIndexGallery() {
           {/* Clean Catalog Grid */}
           <section
             id="system-catalog"
-            aria-label={isZh ? "组件目录" : "Component catalog"}
+            aria-label={t("组件目录", "Component catalog")}
             className="min-w-0"
           >
             {matchedCount === 0 ? (
               <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] px-6 py-14 text-center text-sm text-[var(--tone-ink-muted)]">
-                <p>{isZh ? "没有匹配的组件" : "No matching components"}</p>
+                <p>{t("没有匹配的组件", "No matching components")}</p>
                 {hasActiveFilters ? (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[14px] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
                   >
-                    {isZh ? "重置筛选" : "Reset filters"}
+                    {t("重置筛选", "Reset filters")}
                   </button>
                 ) : null}
               </div>
@@ -827,10 +863,10 @@ function ComponentIndexGallery() {
                 {filteredGroups.map(({ category, items }) => (
                   <div key={category.id} className="min-w-0 space-y-3">
                     <div className="flex items-baseline justify-between border-b border-[var(--tone-border)] pb-2.5">
-                      <h2 className="text-[16px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? category.labelZh : category.labelEn}
+                      <h2 className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {t(category.labelZh, category.labelEn)}
                       </h2>
-                      <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {items.length}
                       </span>
                     </div>
@@ -847,11 +883,11 @@ function ComponentIndexGallery() {
                             className="tone-card tone-hover-card tone-focus group flex min-w-0 items-center justify-between gap-3 px-4 py-3 hover:bg-[var(--tone-bg-subtle)]"
                           >
                             <div className="flex min-w-0 items-baseline gap-2.5">
-                              <span className="tone-tabular shrink-0 font-mono text-[12px] text-[var(--tone-ink-faint)]">
+                              <span className="tone-tabular shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)]">
                                 {String(idx + 1).padStart(2, "0")}
                               </span>
-                              <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                                {isZh ? item.nameZh : item.name}
+                              <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                                {t(item.nameZh, item.name)}
                               </span>
                             </div>
                             <ArrowRight
@@ -897,8 +933,8 @@ function ComponentIndexGallery() {
                                 onFocus={() => preloadComponentSlug(item.slug)}
                                 className="tone-focus group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3"
                               >
-                                <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                                  {isZh ? item.nameZh : item.name}
+                                <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                                  {t(item.nameZh, item.name)}
                                 </span>
                                 <ArrowRight
                                   className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover/link:translate-x-0.5 group-hover/link:text-[var(--tone-ink)]"
@@ -923,21 +959,23 @@ function ComponentIndexGallery() {
 }
 
 function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
 
   React.useEffect(() => {
-    document.title = isZh ? "未找到组件 ｜ Tone UI" : "Component Not Found — Tone UI";
-  }, [isZh]);
+    document.title = t("未找到组件 ｜ Tone UI", "Component Not Found — Tone UI");
+  }, [t]);
 
   return (
     <DocsShell>
       <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center justify-center px-4 py-20 text-center">
         <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20">
-          <p className="font-mono text-[14px] font-medium text-[var(--tone-ink-faint)]">404</p>
-          <h1 className="tone-display-heading mt-2 text-[28px] leading-[1.15] text-[var(--tone-ink)] sm:text-[34px]">
-            {isZh ? "没有找到该组件" : "Component not found"}
+          <p className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-faint)]">
+            404
+          </p>
+          <h1 className="tone-display-heading mt-2 text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.15] text-[var(--tone-ink)] sm:text-[length:calc(34px*var(--tone-font-scale,1))]">
+            {t("没有找到该组件", "Component not found")}
           </h1>
-          <p className="mt-2 font-mono text-[14px] text-[var(--tone-ink-muted)]">
+          <p className="mt-2 font-mono text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             /components/{slug}
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -945,13 +983,13 @@ function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }
               to={getLocalizedComponentsRoute(locale)}
               className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
             >
-              {isZh ? "浏览全部组件" : "All Components"}
+              {t("浏览全部组件", "All Components")}
             </PlainLink>
             <PlainLink
               to={getLocalizedSystemRoute(locale)}
               className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
             >
-              {isZh ? "设计系统" : "Design System"}
+              {t("设计系统", "Design System")}
             </PlainLink>
           </div>
         </div>
@@ -978,7 +1016,10 @@ export function ComponentsPage({ initialComponent }: { initialComponent?: string
 
 function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogIndexEntry }) {
   const { locale } = useGallery();
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-meta", locale);
+  const entrySection = CATALOG_CHUNK_TO_CONTENT_SECTION[indexEntry.chunk];
+  const tEntry = useLocaleCopy(entrySection, locale);
+  const displayName = t(indexEntry.nameZh, indexEntry.name);
 
   const relatedComponents = React.useMemo(
     () => resolveRelatedComponents(indexEntry.slug),
@@ -1007,10 +1048,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
   }, [indexEntry.category, indexEntry.slug]);
 
   React.useEffect(() => {
-    document.title = isZh
-      ? `${indexEntry.nameZh} — 组件 ｜ Tone UI`
-      : `${indexEntry.name} — Components | Tone UI`;
-  }, [indexEntry.name, indexEntry.nameZh, isZh]);
+    document.title = t("{nameZh} — 组件 ｜ Tone UI", "{name} — Components | Tone UI", {
+      name: displayName,
+      nameZh: displayName,
+    });
+  }, [displayName, t]);
 
   // Synchronously resolve cached catalog chunks so View Transitions never flash a skeleton.
   // Only flagship showcase components block on `liquid-demos.tsx`.
@@ -1024,7 +1066,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
         .then(() => {
           if (!cancelled) {
             setChunkLoadError(false);
-            setRuntimeTick((t) => t + 1);
+            setRuntimeTick((tick) => tick + 1);
           }
         })
         .catch(() => {
@@ -1037,7 +1079,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
         .then(() => {
           if (!cancelled) {
             setChunkLoadError(false);
-            setRuntimeTick((t) => t + 1);
+            setRuntimeTick((tick) => tick + 1);
           }
         })
         .catch(() => {
@@ -1124,13 +1166,18 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
   }, [mergedProps, showAllProps]);
 
   const mobileGroups = React.useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
     return COMPONENT_CATEGORIES.map((category) => ({
       category,
       items: COMPONENT_CATALOG_INDEX.filter(
-        (item) => item.category === category.id && matchesComponentIndexQuery(item, query)
+        (item) =>
+          item.category === category.id &&
+          (matchesComponentIndexQuery(item, query) ||
+            (normalizedQuery.length > 0 &&
+              t(item.nameZh, item.name).toLowerCase().includes(normalizedQuery)))
       ),
     })).filter((g) => g.items.length > 0);
-  }, [query]);
+  }, [query, t]);
 
   const activeIndex = COMPONENT_CATALOG_INDEX.findIndex((item) => item.slug === indexEntry.slug);
   const prevEntry: ComponentCatalogIndexEntry | null =
@@ -1149,11 +1196,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
   const tocItems = React.useMemo(
     () => [
-      { id: "preview", label: isZh ? "预览" : "Preview" },
-      { id: "installation", label: isZh ? "安装" : "Installation" },
-      { id: "api", label: isZh ? "API" : "API" },
+      { id: "preview", label: t("预览", "Preview") },
+      { id: "installation", label: t("安装", "Installation") },
+      { id: "api", label: "API" },
     ],
-    [isZh]
+    [t]
   );
 
   const renderMobileNav = (onSelectItem?: () => void) => (
@@ -1167,8 +1214,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
         onClear={() => setQuery("")}
         clearable
         leadingIcon={<Search className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />}
-        placeholder={isZh ? "搜索组件…" : "Search components…"}
-        aria-label={isZh ? "搜索组件" : "Search components"}
+        placeholder={t("搜索组件…", "Search components…")}
+        aria-label={t("搜索组件", "Search components")}
       />
 
       <PlainLink
@@ -1178,11 +1225,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
       >
         <span className="inline-flex items-center gap-1.5">
           <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-          <span>{isZh ? "全部组件" : "All Components"}</span>
+          <span>{t("全部组件", "All Components")}</span>
         </span>
       </PlainLink>
 
-      <nav aria-label={isZh ? "组件目录" : "Component catalog"} className="space-y-2">
+      <nav aria-label={t("组件目录", "Component catalog")} className="space-y-2">
         {mobileGroups.map(({ category, items }) => {
           const isCollapsed = !query.trim() && (collapsedCats[category.id] ?? false);
           return (
@@ -1192,7 +1239,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 onClick={() => toggleCategory(category.id)}
                 className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]"
               >
-                <span>{isZh ? category.labelZh : category.labelEn}</span>
+                <span>{t(category.labelZh, category.labelEn)}</span>
                 <ChevronDown
                   className={`size-3 transition-transform duration-[var(--tone-dur-micro)] ${isCollapsed ? "-rotate-90" : ""}`}
                   strokeWidth={1.5}
@@ -1220,7 +1267,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                           }`}
                         >
-                          <span className="truncate">{isZh ? item.nameZh : item.name}</span>
+                          <span className="truncate">{t(item.nameZh, item.name)}</span>
                         </Link>
                       </li>
                     );
@@ -1255,9 +1302,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   strokeWidth={1.5}
                   absoluteStrokeWidth
                 />
-                <span className="truncate font-medium text-[var(--tone-ink)]">
-                  {isZh ? indexEntry.nameZh : indexEntry.name}
-                </span>
+                <span className="truncate font-medium text-[var(--tone-ink)]">{displayName}</span>
               </span>
               <ChevronDown
                 className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
@@ -1268,7 +1313,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
             <PlainLink
               to={indexRoute}
-              aria-label={isZh ? "全部组件" : "All components"}
+              aria-label={t("全部组件", "All components")}
               className="tone-focus tone-pressable inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <Grid2x2 className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1278,7 +1323,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               open={mobileSheetOpen}
               onClose={() => setMobileSheetOpen(false)}
               side="bottom"
-              title={isZh ? "组件目录" : "Components"}
+              title={t("组件目录", "Components")}
               locale={locale}
             >
               <div className="pb-6">{renderMobileNav(() => setMobileSheetOpen(false))}</div>
@@ -1288,8 +1333,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           {/* Editorial Doc Header */}
           <header className="flex flex-col gap-3 pb-2">
             <div className="flex items-center justify-between gap-4">
-              <h1 className="tone-display-heading text-[36px] text-[var(--tone-ink)] sm:text-[40px]">
-                {isZh ? indexEntry.nameZh : indexEntry.name}
+              <h1 className="tone-display-heading text-[length:calc(36px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(40px*var(--tone-font-scale,1))]">
+                {displayName}
               </h1>
 
               <div className="tone-no-print flex shrink-0 items-center gap-1">
@@ -1299,7 +1344,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     params={{ name: prevEntry.slug }}
                     onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
                     onFocus={() => preloadComponentSlug(prevEntry.slug)}
-                    aria-label={`${isZh ? "上一个" : "Previous"}: ${isZh ? prevEntry.nameZh : prevEntry.name}`}
+                    aria-label={`${t("上一个", "Previous")}: ${t(prevEntry.nameZh, prevEntry.name)}`}
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ArrowLeft className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1311,7 +1356,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     params={{ name: nextEntry.slug }}
                     onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
                     onFocus={() => preloadComponentSlug(nextEntry.slug)}
-                    aria-label={`${isZh ? "下一个" : "Next"}: ${isZh ? nextEntry.nameZh : nextEntry.name}`}
+                    aria-label={`${t("下一个", "Next")}: ${t(nextEntry.nameZh, nextEntry.name)}`}
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <ArrowRight className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1327,7 +1372,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 registryItem={resolvedRegistryItem}
                 docPath={verifiedDocPath}
                 fallbackCode={demoCode}
-                isZh={isZh}
+                locale={locale}
               />
               {verifiedDocPath ? (
                 <>
@@ -1365,7 +1410,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 className={META_PILL_CLS}
               >
                 <Code2 className="size-3.5 shrink-0" strokeWidth={1.5} absoluteStrokeWidth />
-                <span>{isZh ? "GitHub 源码" : "GitHub"}</span>
+                <span>{t("GitHub 源码", "GitHub")}</span>
                 <ArrowUpRight className="size-3 opacity-70" strokeWidth={1.5} absoluteStrokeWidth />
               </a>
             </div>
@@ -1398,8 +1443,8 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   role="alert"
                   className="flex flex-col items-center justify-center gap-3 py-8 text-center"
                 >
-                  <p className="text-[14px] text-[var(--tone-ink-muted)]">
-                    {isZh ? "组件示例模块加载失败，请重试。" : "Failed to load component preview."}
+                  <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {t("组件示例模块加载失败，请重试。", "Failed to load component preview.")}
                   </p>
                   <ToneButton
                     size="sm"
@@ -1409,13 +1454,13 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                       setRetryCount((c) => c + 1);
                     }}
                   >
-                    {isZh ? "重新加载" : "Retry"}
+                    {t("重新加载", "Retry")}
                   </ToneButton>
                 </div>
               ) : (
                 <div
                   role="status"
-                  aria-label={isZh ? "加载预览中" : "Loading preview"}
+                  aria-label={t("加载预览中", "Loading preview")}
                   className="tone-skeleton h-24 w-48 rounded-[var(--tone-radius-md)]"
                 />
               )}
@@ -1434,7 +1479,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   onFocus={() => preloadComponentSlug(target.slug)}
                   className={META_PILL_CLS}
                 >
-                  <span>{isZh ? target.nameZh : target.name}</span>
+                  <span>{t(target.nameZh, target.name)}</span>
                   <ArrowRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
                 </PlainLink>
               ))}
@@ -1443,7 +1488,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
           {/* Installation */}
           <section id="installation" className="flex scroll-mt-24 flex-col gap-3">
-            <h2 className={DOC_H2}>{isZh ? "安装" : "Installation"}</h2>
+            <h2 className={DOC_H2}>{t("安装", "Installation")}</h2>
             <SiteInstallCommand
               registryUrl={registryUrl}
               componentSlug={indexEntry.slug}
@@ -1454,42 +1499,45 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
           {/* API / Props Reference Table */}
           <section id="api" className="flex scroll-mt-24 flex-col gap-3">
-            <h2 className={DOC_H2}>{isZh ? "API" : "API"}</h2>
+            <h2 className={DOC_H2}>API</h2>
 
             <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
               <div className="tone-scrollbar overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                      <th className="w-[44%] px-4 py-3 font-medium">{isZh ? "属性" : "Prop"}</th>
-                      <th className="w-[34%] px-4 py-3 font-medium">{isZh ? "类型" : "Type"}</th>
-                      <th className="px-4 py-3 font-medium">{isZh ? "默认值" : "Default"}</th>
+                      <th className="w-[44%] px-4 py-3 font-medium">{t("属性", "Prop")}</th>
+                      <th className="w-[34%] px-4 py-3 font-medium">{t("类型", "Type")}</th>
+                      <th className="px-4 py-3 font-medium">{t("默认值", "Default")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--tone-border-subtle)]">
                     {visibleProps.map((prop) => {
-                      const desc = isZh
-                        ? (prop.descriptionZh ?? prop.descriptionEn)
-                        : (prop.descriptionEn ?? prop.descriptionZh);
+                      const desc =
+                        prop.descriptionZh && prop.descriptionEn
+                          ? tEntry(prop.descriptionZh, prop.descriptionEn)
+                          : prop.descriptionEn
+                            ? tEntry(prop.descriptionEn, prop.descriptionEn)
+                            : prop.descriptionZh;
                       return (
                         <tr key={prop.name} className="align-top">
                           <td className="px-4 py-3.5">
-                            <code className="font-mono text-[14px] font-medium text-[var(--tone-ink)]">
+                            <code className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                               {prop.name}
                               {prop.required ? (
                                 <span className="ml-0.5 text-[var(--tone-danger-ink)]">*</span>
                               ) : null}
                             </code>
                             {desc ? (
-                              <p className="mt-1 text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
+                              <p className="mt-1 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
                                 {desc}
                               </p>
                             ) : null}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
+                          <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
                             {prop.type}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[13.5px] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
+                          <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
                             {prop.defaultValue ?? "—"}
                           </td>
                         </tr>
@@ -1504,15 +1552,13 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   <button
                     type="button"
                     onClick={() => setShowAllProps((prev) => !prev)}
-                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[14px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                   >
                     {showAllProps
-                      ? isZh
-                        ? "只看主要属性"
-                        : "Show core props only"
-                      : isZh
-                        ? `展开全部 ${mergedProps.length} 个属性`
-                        : `Show all ${mergedProps.length} props`}
+                      ? t("只看主要属性", "Show core props only")
+                      : t("展开全部 {length} 个属性", "Show all {length} props", {
+                          length: mergedProps.length,
+                        })}
                   </button>
                 </div>
               ) : null}
@@ -1521,7 +1567,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
 
           {/* Prev / Next Editorial Pagination Cards */}
           <nav
-            aria-label={isZh ? "上一个 / 下一个组件" : "Component pagination"}
+            aria-label={t("上一个 / 下一个组件", "Component pagination")}
             className="tone-no-print mt-7 grid grid-cols-2 gap-3 text-[length:var(--tone-text-caption)]"
           >
             {prevEntry ? (
@@ -1534,10 +1580,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  <span>{isZh ? "上一个" : "Previous"}</span>
+                  <span>{t("上一个", "Previous")}</span>
                 </span>
-                <span className="text-[15px] font-medium text-[var(--tone-ink)]">
-                  {isZh ? prevEntry.nameZh : prevEntry.name}
+                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {t(prevEntry.nameZh, prevEntry.name)}
                 </span>
               </PlainLink>
             ) : (
@@ -1547,10 +1593,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  <span>{isZh ? "返回" : "Back"}</span>
+                  <span>{t("返回", "Back")}</span>
                 </span>
-                <span className="text-[15px] font-medium text-[var(--tone-ink)]">
-                  {isZh ? "全部组件" : "All components"}
+                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {t("全部组件", "All components")}
                 </span>
               </PlainLink>
             )}
@@ -1564,11 +1610,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                  <span>{isZh ? "下一个" : "Next"}</span>
+                  <span>{t("下一个", "Next")}</span>
                   <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 </span>
-                <span className="text-[15px] font-medium text-[var(--tone-ink)]">
-                  {isZh ? nextEntry.nameZh : nextEntry.name}
+                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {t(nextEntry.nameZh, nextEntry.name)}
                 </span>
               </PlainLink>
             ) : (

@@ -334,7 +334,7 @@ describe("@tonenote/cli Wave 1 enhancements (detectCodingAgent, init-agent, genu
       });
       expect(compactRes.code).toBe(0);
       expect(compactRes.stdout).toContain("## Contract");
-      expect(compactRes.stdout).toContain("## Components (58)");
+      expect(compactRes.stdout).toContain("## Components (59)");
       expect(compactRes.stdout).toContain("`Card(");
       expect(compactRes.stdout).toContain("`Button(");
       expect(compactRes.stderr).toContain("chars=");
@@ -361,8 +361,8 @@ describe("@tonenote/cli Wave 1 enhancements (detectCodingAgent, init-agent, genu
       expect(compactJson.format).toBe("compact");
       expect(compactJson.mode).toBe("standalone");
       expect(compactJson.source).toBe("local");
-      expect(compactJson.totalComponents).toBe(58);
-      expect(compactJson.selectedComponents.length).toBe(58);
+      expect(compactJson.totalComponents).toBe(59);
+      expect(compactJson.selectedComponents.length).toBe(59);
       expect(compactJson.estimatedTokens).toBeLessThanOrEqual(6500);
       expect(compactJson.chars).toBe(compactJson.prompt.length);
       expect(compactJson.detectedAgent).toBe("codex");
@@ -384,8 +384,8 @@ describe("@tonenote/cli Wave 1 enhancements (detectCodingAgent, init-agent, genu
         selectedComponents: string[];
         estimatedTokens: number;
       };
-      expect(coreSubset.selectedComponents.length).toBe(28);
-      expect(coreSubset.estimatedTokens).toBeLessThanOrEqual(2700);
+      expect(coreSubset.selectedComponents.length).toBe(29);
+      expect(coreSubset.estimatedTokens).toBeLessThanOrEqual(2800);
 
       const verboseJsonRes = await execCli(["genui", "prompt", "--format", "verbose", "--json"], {
         cwd: REPO_ROOT,

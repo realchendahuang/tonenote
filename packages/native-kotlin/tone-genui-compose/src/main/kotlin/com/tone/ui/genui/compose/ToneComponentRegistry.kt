@@ -37,7 +37,7 @@ public typealias ToneComponentRenderer = @Composable (ToneRenderContext) -> Unit
 
 /**
  * Registry mapping Tone GenUI component names to Jetpack Compose `@Composable` renderers.
- * Ships with all 58 standard Tone GenUI components and supports custom component overrides/extensions.
+ * Ships with all 59 standard Tone GenUI components and supports custom component overrides/extensions.
  */
 public class ToneComposeRegistry(
     private val renderers: Map<String, ToneComponentRenderer> = StandardRenderers,
@@ -80,7 +80,7 @@ public class ToneComposeRegistry(
             "Avatar" to { ctx -> ToneAvatarView(ctx) },
             "StatusView" to { ctx -> ToneStatusView(ctx) },
 
-            // 3. Input (9)
+            // 3. Input (10)
             "Form" to { ctx -> ToneFormView(ctx) },
             "Button" to { ctx -> ToneButtonView(ctx) },
             "Input" to { ctx -> ToneInputView(ctx) },
@@ -88,6 +88,7 @@ public class ToneComposeRegistry(
             "Switch" to { ctx -> ToneSwitchView(ctx) },
             "Checkbox" to { ctx -> ToneCheckboxView(ctx) },
             "Slider" to { ctx -> ToneSliderView(ctx) },
+            "ColorPicker" to { ctx -> ToneColorPickerView(ctx) },
             "Select" to { ctx -> ToneSelectView(ctx) },
             "SegmentedControl" to { ctx -> ToneSegmentedControlView(ctx) },
 

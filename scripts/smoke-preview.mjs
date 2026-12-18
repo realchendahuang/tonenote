@@ -43,7 +43,6 @@ const DEFAULT_SITE_ROUTES = [
   "/zh/components",
   "/zh/showcase",
   "/zh/ai",
-  "/zh/skill",
   "/zh/comparisons",
   "/zh/about",
 ];

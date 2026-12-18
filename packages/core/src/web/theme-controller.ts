@@ -1,15 +1,23 @@
 import { deriveToneOklchTheme, type ToneThemeConfig } from "../theme-engine.ts";
+import { setToneDensity, setToneFontSize, setToneFontWeight, setToneRadius } from "./dom-state.ts";
 export {
   getToneDensity,
+  getToneFontSize,
+  getToneFontWeight,
   getToneMode,
+  getToneRadius,
   setToneDensity,
   setToneFontSize,
+  setToneFontWeight,
   setToneMode,
   setToneMotionMode,
+  setToneRadius,
   setToneSurfaceMode,
   type ToneColorMode,
   type ToneDensity,
   type ToneFontSize,
+  type ToneFontWeight,
+  type ToneRadius,
   type ToneSurfaceMode,
 } from "./dom-state.ts";
 
@@ -30,6 +38,11 @@ export function applyToneTheme(config: ToneThemeConfig, doc?: Document): string 
       targetDoc.head.appendChild(styleEl);
     }
     styleEl.textContent = derived.css;
+    const root = targetDoc.documentElement;
+    if (config.fontSize !== undefined) setToneFontSize(derived.fontSize, root);
+    if (config.density !== undefined) setToneDensity(derived.density, root);
+    if (config.fontWeight !== undefined) setToneFontWeight(derived.fontWeight, root);
+    if (config.radius !== undefined) setToneRadius(derived.radius, root);
   }
   return derived.css;
 }

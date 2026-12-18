@@ -80,6 +80,7 @@ export const TONE_OPENUI_GROUPS: readonly OpenUIComponentGroup[] = [
       "Switch",
       "Checkbox",
       "Slider",
+      "ColorPicker",
       "Select",
       "SegmentedControl",
     ],
@@ -182,7 +183,7 @@ export const TONE_OPENUI_VUE_CORE_COMPONENTS: readonly string[] = [
   "Kbd",
   "Avatar",
   "StatusView",
-  // Inputs (9)
+  // Inputs (10)
   "Form",
   "Button",
   "Input",
@@ -190,6 +191,7 @@ export const TONE_OPENUI_VUE_CORE_COMPONENTS: readonly string[] = [
   "Switch",
   "Checkbox",
   "Slider",
+  "ColorPicker",
   "Select",
   "SegmentedControl",
   // Navigation (3)
@@ -778,7 +780,11 @@ function wireRawStateFieldCallback(
     componentName === "Accordion"
   ) {
     props.onValueChange = (next: unknown) => stateField.setValue(next);
-  } else if (componentName === "SegmentedControl" || componentName === "Tabs") {
+  } else if (
+    componentName === "SegmentedControl" ||
+    componentName === "Tabs" ||
+    componentName === "ColorPicker"
+  ) {
     props.onChange = (next: unknown) => stateField.setValue(next);
   } else if (
     componentName === "Collapsible" ||

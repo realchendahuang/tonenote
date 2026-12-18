@@ -3,7 +3,12 @@ import type { ToneMotionMode } from "./motion.ts";
 export type ToneColorMode = "light" | "dark";
 export type ToneDensity = "compact" | "default" | "spacious";
 export type ToneSurfaceMode = "default" | "solid";
-export type ToneFontSize = "13" | "14" | "15" | "16";
+export type ToneFontSize = "12" | "13" | "14" | "15" | "16" | "17" | "18" | "19" | "20";
+export type ToneFontWeight = "light" | "normal" | "bold";
+export type ToneRadius = "none" | "sm" | "md" | "lg" | "full";
+
+const VALID_FONT_SIZES = new Set<string>(["12", "13", "14", "15", "16", "17", "18", "19", "20"]);
+const VALID_RADII = new Set<string>(["none", "sm", "md", "lg", "full"]);
 
 function resolveRoot(root?: HTMLElement | null): HTMLElement | null {
   return root ?? (typeof document !== "undefined" ? document.documentElement : null);
@@ -102,6 +107,12 @@ export function setToneSurfaceMode(surface: ToneSurfaceMode, root?: HTMLElement 
   }
 }
 
+export function getToneFontSize(root?: HTMLElement | null): ToneFontSize {
+  const raw = resolveRoot(root)?.getAttribute("data-tone-font-size");
+  if (raw && VALID_FONT_SIZES.has(raw)) return raw as ToneFontSize;
+  return "15";
+}
+
 export function setToneFontSize(size: ToneFontSize, root?: HTMLElement | null): void {
   const el = resolveRoot(root);
   if (!el) return;
@@ -109,5 +120,37 @@ export function setToneFontSize(size: ToneFontSize, root?: HTMLElement | null): 
     el.removeAttribute("data-tone-font-size");
   } else {
     el.setAttribute("data-tone-font-size", size);
+  }
+}
+
+export function getToneFontWeight(root?: HTMLElement | null): ToneFontWeight {
+  const raw = resolveRoot(root)?.getAttribute("data-tone-font-weight");
+  if (raw === "light" || raw === "bold") return raw;
+  return "normal";
+}
+
+export function setToneFontWeight(weight: ToneFontWeight, root?: HTMLElement | null): void {
+  const el = resolveRoot(root);
+  if (!el) return;
+  if (weight === "normal") {
+    el.removeAttribute("data-tone-font-weight");
+  } else {
+    el.setAttribute("data-tone-font-weight", weight);
+  }
+}
+
+export function getToneRadius(root?: HTMLElement | null): ToneRadius {
+  const raw = resolveRoot(root)?.getAttribute("data-tone-radius");
+  if (raw && VALID_RADII.has(raw)) return raw as ToneRadius;
+  return "md";
+}
+
+export function setToneRadius(radius: ToneRadius, root?: HTMLElement | null): void {
+  const el = resolveRoot(root);
+  if (!el) return;
+  if (radius === "md") {
+    el.removeAttribute("data-tone-radius");
+  } else {
+    el.setAttribute("data-tone-radius", radius);
   }
 }

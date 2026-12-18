@@ -5,7 +5,7 @@ import { computeConcentricRadius, getAppleSquirclePath } from "@tonenote/core";
 import { Pause, Play } from "lucide-react";
 import * as React from "react";
 import { type HomeSceneProps, useKineticNumber } from "@/components/home/scene-kit";
-import { isChineseLocale } from "@/lib/i18n";
+import { useLocaleCopy } from "@/lib/i18n";
 import { useStageAutoplay } from "@/lib/use-stage-autoplay";
 
 type GeometryPaddingStep = "12" | "18" | "24";
@@ -41,7 +41,7 @@ function readInitialGeometryCurve(): GeometryCurveMode {
  * ========================================================================== */
 
 export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const clipId = React.useId();
@@ -256,17 +256,27 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
       p1: [number, number],
       p2: [number, number],
       p3: [number, number],
-      t: number
+      paramT: number
     ) => {
-      const mt = 1 - t;
+      const mt = 1 - paramT;
       const x =
-        mt * mt * mt * p0[0] + 3 * mt * mt * t * p1[0] + 3 * mt * t * t * p2[0] + t * t * t * p3[0];
+        mt * mt * mt * p0[0] +
+        3 * mt * mt * paramT * p1[0] +
+        3 * mt * paramT * paramT * p2[0] +
+        paramT * paramT * paramT * p3[0];
       const y =
-        mt * mt * mt * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t * t * t * p3[1];
+        mt * mt * mt * p0[1] +
+        3 * mt * mt * paramT * p1[1] +
+        3 * mt * paramT * paramT * p2[1] +
+        paramT * paramT * paramT * p3[1];
       const dx =
-        3 * mt * mt * (p1[0] - p0[0]) + 6 * mt * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]);
+        3 * mt * mt * (p1[0] - p0[0]) +
+        6 * mt * paramT * (p2[0] - p1[0]) +
+        3 * paramT * paramT * (p3[0] - p2[0]);
       const dy =
-        3 * mt * mt * (p1[1] - p0[1]) + 6 * mt * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1]);
+        3 * mt * mt * (p1[1] - p0[1]) +
+        6 * mt * paramT * (p2[1] - p1[1]) +
+        3 * paramT * paramT * (p3[1] - p2[1]);
       const mag = Math.hypot(dx, dy) || 1;
       return { x: originX + x, y: originY + y, nx: dy / mag, ny: -dx / mag };
     };
@@ -320,11 +330,11 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
         <svg
           viewBox={`0 0 ${viewW} ${viewH}`}
           role="img"
-          aria-label={
-            isZh
-              ? `连续超椭圆同心几何，外层 ${outerRadius}px，中层 ${midRadius}px，内层 ${innerRadius}px`
-              : `Continuous concentric squircle geometry, ${outerRadius}px, ${midRadius}px, ${innerRadius}px`
-          }
+          aria-label={t(
+            "连续超椭圆同心几何，外层 {outerRadius}px，中层 {midRadius}px，内层 {innerRadius}px",
+            "Continuous concentric squircle geometry, {outerRadius}px, {midRadius}px, {innerRadius}px",
+            { outerRadius, midRadius, innerRadius }
+          )}
           className="block h-[216px] w-full select-none sm:h-[340px] lg:h-[400px] xl:h-[420px]"
           preserveAspectRatio="xMinYMin slice"
         >
@@ -463,7 +473,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="w-full max-w-md flex-1">
           <ToneSlider
-            aria-label={isZh ? "外层圆角" : "Outer radius"}
+            aria-label={t("外层圆角", "Outer radius")}
             min={24}
             max={64}
             step={0.5}
@@ -479,7 +489,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
 
         <div className="flex flex-wrap items-center gap-2">
           <ToneSegmentedControl<GeometryCurveMode>
-            ariaLabel={isZh ? "角曲率模式" : "Corner curve"}
+            ariaLabel={t("角曲率模式", "Corner curve")}
             size="sm"
             value={curveMode}
             onChange={(next) => {
@@ -495,7 +505,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
           />
 
           <ToneSegmentedControl<GeometryPaddingStep>
-            ariaLabel={isZh ? "同心内边距" : "Concentric inset"}
+            ariaLabel={t("同心内边距", "Concentric inset")}
             size="sm"
             value={padStep}
             onChange={(next) => {
@@ -518,15 +528,11 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               aria-pressed={autoplay.playing}
               aria-label={
                 autoplay.playing
-                  ? isZh
-                    ? "暂停圆角演示"
-                    : "Pause corner demo"
-                  : isZh
-                    ? "自动演示圆角对比"
-                    : "Play corner demo"
+                  ? t("暂停圆角演示", "Pause corner demo")
+                  : t("自动演示圆角对比", "Play corner demo")
               }
               data-stage-demo-toggle="geometry"
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
             >
               {autoplay.playing ? (
                 <Pause
@@ -537,7 +543,7 @@ export function GeometryScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               ) : (
                 <Play className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
               )}
-              <span>{autoplay.playing ? (isZh ? "暂停" : "Pause") : isZh ? "演示" : "Demo"}</span>
+              <span>{autoplay.playing ? t("暂停", "Pause") : t("演示", "Demo")}</span>
             </button>
           ) : null}
         </div>

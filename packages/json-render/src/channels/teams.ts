@@ -425,7 +425,12 @@ function compileTeamsNode(
     return [{ type: "ActionSet", actions: [buildTeamsAction(node, ctx)] }];
   }
 
-  if (node.type === "Input" || node.type === "Textarea" || node.type === "Slider") {
+  if (
+    node.type === "Input" ||
+    node.type === "Textarea" ||
+    node.type === "Slider" ||
+    node.type === "ColorPicker"
+  ) {
     const label = asOptionalString(p.label) ?? node.elementKey;
     const binding = ctx.registerControlBinding(node, "value", label);
     ctx.registerAction(node, "change", { label, bindStatePath: binding?.statePath });

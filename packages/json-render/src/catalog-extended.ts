@@ -87,7 +87,7 @@ const DIFF_HUNK_ITEM = z.object({
 });
 
 /**
- * Extended 32 Tone GenUI component definitions (completing the 58-component standard
+ * Extended 33 Tone GenUI component definitions (completing the 59-component standard
  * Tone GenUI 2.0 catalog alongside the 26 core components in `catalog.ts`).
  *
  * All data, chart, and AI list components consume inline array props (`columns`,
@@ -135,7 +135,7 @@ export const toneExtendedComponents = {
       "Avoid using StatusView for inline form warnings or non-blocking banners; use Alert or Banner instead.",
   },
 
-  // ── Inputs & Controls (+1 -> 9 total) ────────────────────────────────────
+  // ── Inputs & Controls (+2 -> 10 total) ───────────────────────────────────
   Form: {
     category: "input" as ToneComponentCategory,
     props: z.object({
@@ -159,6 +159,51 @@ export const toneExtendedComponents = {
       "Wrap editable inputs with declarative `validate` rules so invalid submissions are blocked cleanly.",
     avoidWhen:
       "Avoid wrapping read-only metrics or display-only cards in Form; use Card or Stack instead.",
+  },
+  ColorPicker: {
+    category: "input" as ToneComponentCategory,
+    props: z.object({
+      label: z.string().optional().describe("Field label rendered above the color picker"),
+      value: z.string().optional().describe("Controlled color value in HEX, RGB/RGBA, or OKLCH"),
+      defaultValue: z.string().optional().describe("Uncontrolled initial color value"),
+      format: z
+        .enum(["hex", "rgb", "oklch"])
+        .optional()
+        .describe("Controlled active color format tab"),
+      defaultFormat: z
+        .enum(["hex", "rgb", "oklch"])
+        .optional()
+        .describe("Initial color format tab (hex, rgb, or oklch)"),
+      formats: z
+        .array(z.enum(["hex", "rgb", "oklch"]))
+        .optional()
+        .describe("Restrict available color format tabs (single item hides switcher)"),
+      showAlpha: z.boolean().optional().describe("Enable opacity rail and alpha channel output"),
+      showCopy: z.boolean().optional().describe("Show copy button inside popover"),
+      swatches: z
+        .array(
+          z.union([
+            z.string(),
+            z.object({
+              value: z.string(),
+              label: z.string().optional(),
+            }),
+          ])
+        )
+        .optional()
+        .describe("Preset swatch palette (pass empty array to hide)"),
+      size: z.enum(["sm", "md", "lg"]).optional().describe("Trigger height tier"),
+      disabled: z.boolean().optional().describe("Disables color picking"),
+      name: z.string().optional().describe("Hidden form field name"),
+      ariaLabel: z.string().optional().describe("Accessible trigger label"),
+    }),
+    events: ["change", "formatChange"] as const,
+    description:
+      "Wide-gamut HEX / RGB / OKLCH color picker with 2D HSV canvas, hue & opacity rails, EyeDropper, and preset swatches.",
+    whenToUse:
+      "Let users pick or inspect brand accent colors, chart series tints, or theme tokens in HEX, RGB, or OKLCH.",
+    avoidWhen:
+      "Avoid for choosing between a small fixed set of named presets; use SegmentedControl or Select instead.",
   },
 
   // ── Data & Content (6 total) ─────────────────────────────────────────────
@@ -1113,6 +1158,7 @@ export const TONE_STANDARD_COMPONENT_GROUPS: Readonly<
     "Switch",
     "Checkbox",
     "Slider",
+    "ColorPicker",
     "Select",
     "SegmentedControl",
   ],

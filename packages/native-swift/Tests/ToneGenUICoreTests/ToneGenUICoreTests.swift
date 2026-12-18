@@ -7,12 +7,12 @@ final class ToneGenUICoreTests: XCTestCase {
 
     func testStandardCatalogHasExact58ComponentsAcross8Categories() {
         let catalog = ToneCatalog.standard
-        XCTAssertEqual(catalog.components.count, 58)
+        XCTAssertEqual(catalog.components.count, 59)
 
         let expectedGroups: [ToneComponentCategory: [String]] = [
             .layout: ["Card", "Stack", "Text", "Label", "Separator", "Collapsible"],
             .feedback: ["Alert", "Callout", "Banner", "Badge", "Progress", "Meter", "Skeleton", "Kbd", "Avatar", "StatusView"],
-            .input: ["Form", "Button", "Input", "Textarea", "Switch", "Checkbox", "Slider", "Select", "SegmentedControl"],
+            .input: ["Form", "Button", "Input", "Textarea", "Switch", "Checkbox", "Slider", "ColorPicker", "Select", "SegmentedControl"],
             .navigation: ["Tabs", "Accordion", "Breadcrumb"],
             .data: ["KpiCard", "DataTable", "VirtualDataGrid", "CodeBlock", "Markdown", "Timeline"],
             .charts: ["ChartCard", "BarChart", "LineAreaChart", "DonutChart", "Sparkline", "BreakdownBar", "ComboChart", "HeatmapGrid", "MatrixHeatmap", "FunnelChart", "RadialGauge"],
@@ -26,7 +26,7 @@ final class ToneGenUICoreTests: XCTestCase {
             XCTAssertEqual(actual, expectedNames.sorted(), "Mismatch in category \(category.rawValue)")
             total += actual.count
         }
-        XCTAssertEqual(total, 58)
+        XCTAssertEqual(total, 59)
     }
 
     func testCatalogExtendAddOverrideRemove() throws {
@@ -54,7 +54,7 @@ final class ToneGenUICoreTests: XCTestCase {
             ]
         )
 
-        XCTAssertEqual(extended.components.count, 58) // +1 -1
+        XCTAssertEqual(extended.components.count, 59) // +1 -1
         XCTAssertTrue(extended.hasComponent("MapWidget"))
         XCTAssertFalse(extended.hasComponent("Skeleton"))
         XCTAssertTrue(extended.hasAction("exportCsv"))

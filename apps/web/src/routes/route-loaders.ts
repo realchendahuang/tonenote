@@ -1,5 +1,13 @@
+import type { Locale } from "@tonenote/core";
 import type * as React from "react";
 import { ensureSiteMessages } from "@/lib/i18n";
+import {
+  CATALOG_CHUNK_TO_CONTENT_SECTION,
+  ensureContentLocale,
+  needsContentLocale,
+  SYSTEM_GROUP_TO_CONTENT_SECTION,
+  type ContentSectionId,
+} from "@/lib/i18n/content-engine";
 import { ensureExtraSceneTranslations } from "@/lib/i18n/scenes-loader";
 import { normalizePathname, resolveLocaleFromLocation } from "@/lib/locale-url";
 
@@ -15,7 +23,6 @@ export interface ResolvedRoutePageCache {
   SystemPage?: React.ComponentType<{ topicSlug?: string }>;
   AboutPage?: React.ComponentType;
   AiPage?: React.ComponentType;
-  SkillPage?: React.ComponentType;
   ShowcasePage?: React.ComponentType;
   ComparisonsPage?: React.ComponentType;
 }
@@ -58,12 +65,6 @@ export const loadAiPage = () =>
     return { default: m.AiPage };
   });
 
-export const loadSkillPage = () =>
-  import("@/routes/skill-page").then((m) => {
-    RESOLVED_ROUTE_PAGES.SkillPage = m.SkillPage;
-    return { default: m.SkillPage };
-  });
-
 export const loadShowcasePage = () =>
   import("@/routes/showcase-page").then((m) => {
     RESOLVED_ROUTE_PAGES.ShowcasePage = m.ShowcasePage;
@@ -81,7 +82,6 @@ export type PreloadableSection =
   | "components"
   | "system"
   | "ai"
-  | "skill"
   | "showcase"
   | "comparisons"
   | "about";
@@ -99,8 +99,89 @@ export function shouldSkipSpeculativePreload(): boolean {
   return conn.effectiveType === "slow-2g" || conn.effectiveType === "2g";
 }
 
-export function preloadRouteSection(section: PreloadableSection): void {
+const PRELOAD_SECTION_CONTENT_MAP: Readonly<Partial<Record<PreloadableSection, ContentSectionId>>> =
+  {
+    home: "home",
+    components: "components-meta",
+    system: "system-meta",
+    ai: "ai",
+    comparisons: "comparisons",
+  };
+
+/**
+ * Ensures all lazy content localization chunks required by `pathname` are loaded for `locale`.
+ * - Zero overhead for `en` and `zh` (returns immediately without dynamic imports).
+ * - Resolves `/system/$topic` group chunks and `/components/$name` catalog chunks dynamically
+ *   so the initial home bundle never pulls in `catalog-index` or `system-topics`.
+ */
+export async function ensureRouteContentLocales(locale: Locale, pathname: string): Promise<void> {
+  if (!needsContentLocale(locale)) return;
+  const stripped = normalizePathname(pathname);
+
+  if (stripped === "/") {
+    await ensureContentLocale(locale, "home");
+    return;
+  }
+  if (stripped === "/ai" || stripped === "/skill") {
+    await ensureContentLocale(locale, "ai");
+    return;
+  }
+  if (stripped === "/comparisons") {
+    await ensureContentLocale(locale, "comparisons");
+    return;
+  }
+  if (stripped === "/system") {
+    await ensureContentLocale(locale, "system-meta");
+    return;
+  }
+  if (stripped.startsWith("/system/")) {
+    const topicMatch = stripped.match(/^\/system\/([^/]+)$/);
+    const rawSlug = topicMatch?.[1];
+    const resolvedSlug = rawSlug === "inputs" ? "states" : rawSlug;
+    await Promise.all([
+      ensureContentLocale(locale, "system-meta"),
+      resolvedSlug
+        ? import("@/components/system/system-topics").then(async (mod) => {
+            const topic = mod.getSystemTopic(resolvedSlug);
+            const groupSection = topic ? SYSTEM_GROUP_TO_CONTENT_SECTION[topic.group] : undefined;
+            if (groupSection) {
+              await ensureContentLocale(locale, groupSection);
+            }
+          })
+        : Promise.resolve(),
+    ]);
+    return;
+  }
+  if (stripped === "/components") {
+    await ensureContentLocale(locale, "components-meta");
+    return;
+  }
+  if (stripped.startsWith("/components/")) {
+    const compMatch = stripped.match(/^\/components\/([^/]+)$/);
+    const slug = compMatch?.[1];
+    await Promise.all([
+      ensureContentLocale(locale, "components-meta"),
+      slug
+        ? import("@/components/docs/catalog-index").then(async (mod) => {
+            const entry = mod.findComponentIndexEntry(slug);
+            const chunkSection = entry ? CATALOG_CHUNK_TO_CONTENT_SECTION[entry.chunk] : undefined;
+            if (chunkSection) {
+              await ensureContentLocale(locale, chunkSection);
+            }
+          })
+        : Promise.resolve(),
+    ]);
+  }
+}
+
+export function preloadRouteSection(section: PreloadableSection, locale?: Locale): void {
   if (shouldSkipSpeculativePreload()) return;
+  if (locale && needsContentLocale(locale)) {
+    const contentSection = PRELOAD_SECTION_CONTENT_MAP[section];
+    if (contentSection) {
+      void ensureContentLocale(locale, contentSection);
+    }
+  }
   switch (section) {
     case "home":
       void loadOverviewPage();
@@ -113,9 +194,6 @@ export function preloadRouteSection(section: PreloadableSection): void {
       break;
     case "ai":
       void loadAiPage();
-      break;
-    case "skill":
-      void loadSkillPage();
       break;
     case "showcase":
       void loadShowcasePage();
@@ -130,21 +208,22 @@ export function preloadRouteSection(section: PreloadableSection): void {
 }
 
 /**
- * Warms the matching route chunk, active locale dictionary, and component/system sub-chunk
- * on initial browser load so prerendered static HTML stays visibly painted until interactive
- * React mounts cleanly with zero loading spinner or locale fallback flash.
+ * Warms the matching route chunk, active locale dictionary, content section chunks, and
+ * component/system sub-chunk on initial browser load so prerendered static HTML stays visibly
+ * painted until interactive React mounts cleanly with zero loading spinner or locale fallback flash.
  */
 export async function preloadInitialRoute(pathname: string, searchStr = ""): Promise<void> {
   const stripped = normalizePathname(pathname);
   const locale = resolveLocaleFromLocation(pathname, searchStr);
   try {
-    const tasks: Array<Promise<unknown>> = [ensureSiteMessages(locale)];
+    const tasks: Array<Promise<unknown>> = [
+      ensureSiteMessages(locale),
+      ensureRouteContentLocales(locale, pathname),
+    ];
     if (stripped === "/") {
       tasks.push(ensureExtraSceneTranslations(locale), loadOverviewPage());
-    } else if (stripped === "/ai") {
+    } else if (stripped === "/ai" || stripped === "/skill") {
       tasks.push(loadAiPage());
-    } else if (stripped === "/skill") {
-      tasks.push(loadSkillPage());
     } else if (stripped === "/showcase") {
       tasks.push(loadShowcasePage());
     } else if (stripped === "/comparisons") {

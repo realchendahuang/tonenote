@@ -771,6 +771,30 @@ function compileFeishuNode(
     ];
   }
 
+  if (node.type === "ColorPicker") {
+    const label = asOptionalString(p.label) ?? "Color";
+    const val = asOptionalString(p.value) ?? asOptionalString(p.defaultValue) ?? "#0B7FFF";
+    ctx.registerControlBinding(node, "value", label);
+    ctx.warn({
+      code: "DEGRADED_COMPONENT",
+      message:
+        "Feishu Card 2.0 lacks native wide-gamut color picker; degraded ColorPicker to color text input.",
+      elementKey: node.elementKey,
+      componentType: "ColorPicker",
+      degradedTo: "input",
+    });
+    return [
+      {
+        tag: "input",
+        name: node.elementKey,
+        default_value: val,
+        label: { tag: "plain_text", content: label },
+        placeholder: { tag: "plain_text", content: "#0B7FFF / oklch(...)" },
+        input_type: "text",
+      },
+    ];
+  }
+
   // ── Navigation ──
   if (node.type === "Tabs") {
     const items = Array.isArray(p.items) ? p.items.filter(isPlainObject) : [];

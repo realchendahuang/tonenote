@@ -16,7 +16,6 @@ export type LocalizedSystemRoute = `/${Locale}/system`;
 export type LocalizedSystemTopicRoute = `/${Locale}/system/$topic`;
 export type LocalizedAboutRoute = `/${Locale}/about`;
 export type LocalizedAiRoute = `/${Locale}/ai`;
-export type LocalizedSkillRoute = `/${Locale}/skill`;
 export type LocalizedShowcaseRoute = `/${Locale}/showcase`;
 export type LocalizedComparisonsRoute = `/${Locale}/comparisons`;
 
@@ -62,10 +61,6 @@ export function getLocalizedAboutRoute(locale: Locale): LocalizedAboutRoute {
 
 export function getLocalizedAiRoute(locale: Locale): LocalizedAiRoute {
   return `/${locale}/ai`;
-}
-
-export function getLocalizedSkillRoute(locale: Locale): LocalizedSkillRoute {
-  return `/${locale}/skill`;
 }
 
 export function getLocalizedShowcaseRoute(locale: Locale): LocalizedShowcaseRoute {

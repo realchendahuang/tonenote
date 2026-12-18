@@ -159,7 +159,7 @@ public struct ToneComponentRenderContext {
 
 public typealias ToneCustomComponentBuilder = @MainActor (ToneComponentRenderContext) -> AnyView
 
-/// Registry allowing host apps to override any of the 58 built-in components or add custom catalog renderers.
+/// Registry allowing host apps to override any of the 59 built-in components or add custom catalog renderers.
 @MainActor
 public struct ToneComponentRegistry {
     private var overrides: [String: ToneCustomComponentBuilder]
@@ -179,7 +179,7 @@ public struct ToneComponentRegistry {
 
 // MARK: - Top-Level ToneSpecView
 
-/// Recursive SwiftUI GenUI renderer backed by `ToneRendererRuntime` and the 58-component Tone catalog.
+/// Recursive SwiftUI GenUI renderer backed by `ToneRendererRuntime` and the 59-component Tone catalog.
 public struct ToneSpecView: View {
     public let runtime: ToneRendererRuntime
     public let customComponents: ToneComponentRegistry
@@ -441,7 +441,7 @@ struct ToneElementNodeView: View {
             case "Avatar": ToneAvatarView(ctx: ctx)
             case "StatusView": ToneStatusView(ctx: ctx)
 
-            // ── 3. Input (9) ───────────────────────────────────────────────
+            // ── 3. Input (10) ──────────────────────────────────────────────
             case "Form": ToneFormView(ctx: ctx)
             case "Button": ToneButtonView(ctx: ctx)
             case "Input": ToneInputView(ctx: ctx)
@@ -449,6 +449,7 @@ struct ToneElementNodeView: View {
             case "Switch": ToneSwitchView(ctx: ctx)
             case "Checkbox": ToneCheckboxView(ctx: ctx)
             case "Slider": ToneSliderView(ctx: ctx)
+            case "ColorPicker": ToneColorPickerView(ctx: ctx)
             case "Select": ToneSelectView(ctx: ctx)
             case "SegmentedControl": ToneSegmentedControlView(ctx: ctx)
 

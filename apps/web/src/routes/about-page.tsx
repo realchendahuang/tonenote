@@ -4,114 +4,13 @@ import { ArrowRight, Blocks, Cpu, ExternalLink, FileCode2, Heart, Layers } from 
 import * as React from "react";
 import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { column } from "@/components/site/frame";
+import { ACKNOWLEDGMENTS } from "@/data/acknowledgments-i18n";
 import { getSiteMessages, pickLocalized } from "@/lib/i18n";
 import { getLocalizedComparisonsRoute, getLocalizedShowcaseRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-interface AcknowledgmentItem {
-  readonly name: string;
-  readonly license: string;
-  readonly href: string;
-  readonly roleZh: string;
-  readonly roleEn: string;
-  readonly creditZh: string;
-  readonly creditEn: string;
-}
-
-const ACKNOWLEDGMENTS: readonly AcknowledgmentItem[] = [
-  {
-    name: "Oil UI",
-    license: "MIT",
-    href: "https://github.com/oil-oil/oil-ui",
-    roleZh: "AI 验收工具链、动效安检与盲审协议借鉴",
-    roleEn: "CDP verification, motion safety, blind review & open-source trust inspiration",
-    creditZh:
-      "深度借鉴其零 Playwright 原生 Node 22+ CDP 浏览器引擎、命中栈对比度与运行时 DOM 视觉卫士、纯事故导向动效安检（oil-motion-effect）、解析弹簧数学单源与 WAAPI 原语、离线单文件对比器、三文件盲审隔离协议、.tone/ 工作区自动隔离、非阻塞安全更新状态机与诚实横向对比文档范式。",
-    creditEn:
-      "Inspired our zero-Playwright Node 22+ CDP engine, hit-stack contrast & runtime visual DOM guards, pure-accident motion audit (oil-motion-effect), analytical spring math & zero-dep WAAPI primitives, offline single-file comparator, 3-file blind review isolation, .tone/ workspace hygiene, safe non-blocking update checks, and honest competitor comparison format.",
-  },
-  {
-    name: "Base UI",
-    license: "MIT",
-    href: "https://base-ui.com",
-    roleZh: "React 19 无障碍交互原语底座",
-    roleEn: "Accessible headless React 19 primitives",
-    creditZh:
-      "Tone UI React 19 完整层的底层交互状态机、键盘无障碍、render 多态渲染与 data-state 生命周期均直接构筑于 @base-ui/react 之上。",
-    creditEn:
-      "Powers Tone UI's React 19 full tier — accessible interaction state machines, keyboard navigation, render polymorphism, and data-state lifecycles.",
-  },
-  {
-    name: "shadcn/ui & shadcn-vue",
-    license: "MIT",
-    href: "https://ui.shadcn.com",
-    roleZh: "开放源码拷贝与 Registry v3 分发协议",
-    roleEn: "Open copy-paste component ownership & Registry v3 protocol",
-    creditZh:
-      "采用其开放式 shadcn v3 / shadcn-vue Registry 协议与 @tone 命名空间，让组件源码完全归属用户项目而非黑盒依赖。",
-    creditEn:
-      "Provides the open shadcn v3 & shadcn-vue Registry schema and @tone namespace model so every installed component is owned directly by the consumer repo.",
-  },
-  {
-    name: "components.build",
-    license: "Spec",
-    href: "https://www.components.build",
-    roleZh: "现代组件工程契约参考",
-    roleEn: "Modern component engineering specification",
-    creditZh:
-      "吸收其组合优先、data-slot / data-state 契约、受控与非受控双模式、样式优先级合并（toneCn）与 TypeScript 属性透传规范，并沉淀为 /system/component-architecture。",
-    creditEn:
-      "Informed our compound composition rules, data-slot/data-state contracts, controllable state patterns, toneCn styling precedence, and TypeScript prop forwarding documented in /system/component-architecture.",
-  },
-  {
-    name: "Radix Colors",
-    license: "MIT",
-    href: "https://www.radix-ui.com/colors",
-    roleZh: "Radix Sand 暖中性色阶基础",
-    roleEn: "Radix Sand warm-neutral foundation",
-    creditZh:
-      "Tone UI 90/9/1 暖沙画布（#F7F7F5 亮底 / #111110 暖炭暗底）的感知均匀中性阶梯受 Radix Sand 色系启发并做了双模对比度校准。",
-    creditEn:
-      "Inspired the perceptually calibrated warm-neutral Radix Sand luminance ladder behind Tone UI's 90/9/1 Light (#F7F7F5) and Warm Obsidian Dark (#111110) surfaces.",
-  },
-  {
-    name: "Apple HIG · Emil Kowalski · Rauno Freiberg",
-    license: "Design Craft",
-    href: "https://developer.apple.com/design/human-interface-guidelines",
-    roleZh: "几何曲率、系统规范架构与高速克制动效哲学",
-    roleEn: "Squircle geometry, spec taxonomy & calm high-speed motion craft",
-    creditZh:
-      "40 项单主题设计系统信息架构、Apple G² 连续曲率、同心圆角、浮层玻璃光学层次与系统无障碍降级受 Apple HIG 启发；<=250ms 高速克制节奏、加速退场与非对称按压触感致敬 Emil Kowalski 与 Rauno Freiberg 的交互实践。",
-    creditEn:
-      "Apple HIG inspired our 40-topic specification architecture, G² squircles, concentric radii, overlay glass optics, and system a11y fallbacks; our <=250ms speed-first pacing, accelerating exits, and tactile press ergonomics build on the craft of Emil Kowalski and Rauno Freiberg.",
-  },
-  {
-    name: "Vercel json-render · skills.sh · Impeccable",
-    license: "Apache-2.0 / MIT",
-    href: "https://github.com/vercel-labs/json-render",
-    roleZh: "受约束生成式 UI、Agent Skill 分发与反 slop 基准",
-    roleEn: "Constrained GenUI, Agent Skill distribution & anti-slop benchmarks",
-    creditZh:
-      "受约束扁平元素表 + RFC 6902 JSONL 流式渲染范式致敬 Vercel json-render；跨宿主 skills/<name>/SKILL.md 与 /.well-known/skills 分发对接 skills.sh 规范；反 AI 味精修基准参考 Impeccable。",
-    creditEn:
-      "Our Flat Element Map + RFC 6902 streaming GenUI model honors Vercel json-render; cross-host skill discovery follows skills.sh / .well-known/skills; style-agnostic anti-slop review benchmarks reference Impeccable.",
-  },
-  {
-    name: "Open Standards & Ecosystem",
-    license: "MIT / ISC / OFL",
-    href: "https://www.designtokens.org",
-    roleZh: "开放协议、图标与旗舰开源字体生态",
-    roleEn: "Open protocols, icons & open-source typography ecosystem",
-    creditZh:
-      "感谢 W3C DTCG 2025.10、W3C WebMCP、Google A2UI 1.0、AG-UI、OpenUI，以及 Tailwind CSS v4、Motion、TanStack、Lucide（1.5px 线性图标）与 Instrument Sans / Inter / IBM Plex Mono / MiSans VF / HarmonyOS Sans / OPPO Sans 4.0 字体作者。",
-    creditEn:
-      "Built in alignment with W3C DTCG 2025.10, W3C WebMCP, Google A2UI 1.0, AG-UI, and OpenUI — powered by Tailwind CSS v4, Motion, TanStack, Lucide (1.5px stroke icons), and Instrument Sans, Inter, IBM Plex Mono, MiSans VF, HarmonyOS Sans, and OPPO Sans 4.0.",
-  },
-];
-
 export function AboutPage() {
   const { locale } = useGallery();
-  const isZh = locale === "zh" || locale === "zh-tw";
   const messages = getSiteMessages(locale);
 
   React.useEffect(() => {
@@ -153,7 +52,7 @@ export function AboutPage() {
         { k: "Agent Skill", v: `L0–L3 · ${TONE_TOTAL_AUDIT_RULE_COUNT} Rules · CDP` },
         {
           k: "GenUI 2.0",
-          v: "58 Comps · OpenUI / AG-UI / A2UI",
+          v: "59 Comps · OpenUI / AG-UI / A2UI",
         },
         {
           k: messages.about.componentIndex,
@@ -193,16 +92,16 @@ export function AboutPage() {
     },
     {
       label: pickLocalized(locale, {
-        zh: "生成式 UI 目录 (58)",
-        en: "GenUI Catalog (58)",
-        ja: "GenUI カタログ (58)",
-        "zh-tw": "生成式 UI 目錄 (58)",
-        ko: "GenUI 카탈로그 (58)",
-        fr: "Catalogue GenUI (58)",
-        de: "GenUI-Katalog (58)",
-        es: "Catálogo GenUI (58)",
-        pt: "Catálogo GenUI (58)",
-        ar: "فهرس GenUI ‏(58)",
+        zh: "生成式 UI 目录 (59)",
+        en: "GenUI Catalog (59)",
+        ja: "GenUI カタログ (59)",
+        "zh-tw": "生成式 UI 目錄 (59)",
+        ko: "GenUI 카탈로그 (59)",
+        fr: "Catalogue GenUI (59)",
+        de: "GenUI-Katalog (59)",
+        es: "Catálogo GenUI (59)",
+        pt: "Catálogo GenUI (59)",
+        ar: "فهرس GenUI ‏(59)",
       }),
       path: "/r/tone/catalog.json",
       href: "/r/tone/catalog.json",
@@ -260,11 +159,11 @@ export function AboutPage() {
       <div className="mx-auto max-w-4xl space-y-12">
         {/* Clean Two-Column Header */}
         <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
-          <h1 className="tone-display-heading text-[36px] text-[var(--tone-ink)] sm:text-[42px]">
+          <h1 className="tone-display-heading text-[length:calc(36px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(42px*var(--tone-font-scale,1))]">
             {messages.about.heading}
           </h1>
 
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[13px] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
             <Layers
               aria-hidden="true"
               className="size-3.5 text-[var(--tone-ink-muted)]"
@@ -281,7 +180,7 @@ export function AboutPage() {
 
         {/* Structured 3-Column Architecture Specification */}
         <section className="space-y-4">
-          <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[20px]">
+          <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
             {messages.about.architectureHeading}
           </h2>
           <div className="grid gap-4 lg:grid-cols-3">
@@ -298,7 +197,7 @@ export function AboutPage() {
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
-                    <h3 className="text-[14px] font-semibold text-[var(--tone-ink)]">
+                    <h3 className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                       {group.title}
                     </h3>
                   </div>
@@ -306,12 +205,12 @@ export function AboutPage() {
                     {group.rows.map((row) => (
                       <div
                         key={row.k}
-                        className="flex items-baseline justify-between gap-3 py-3 text-[14px]"
+                        className="flex items-baseline justify-between gap-3 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]"
                       >
                         <dt className="shrink-0 whitespace-nowrap text-[var(--tone-ink-muted)]">
                           {row.k}
                         </dt>
-                        <dd className="tone-tabular min-w-0 text-right font-mono text-[13px] font-medium [overflow-wrap:anywhere] text-[var(--tone-ink)]">
+                        <dd className="tone-tabular min-w-0 text-right font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium [overflow-wrap:anywhere] text-[var(--tone-ink)]">
                           {row.v}
                         </dd>
                       </div>
@@ -332,7 +231,7 @@ export function AboutPage() {
               strokeWidth={1.5}
               absoluteStrokeWidth
             />
-            <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[20px]">
+            <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
               {pickLocalized(locale, {
                 zh: "致谢与灵感来源",
                 en: "Acknowledgments",
@@ -360,7 +259,7 @@ export function AboutPage() {
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[14.5px] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:decoration-[var(--tone-ink)]"
+                      className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:decoration-[var(--tone-ink)]"
                     >
                       <span>{item.name}</span>
                       <ExternalLink
@@ -370,16 +269,16 @@ export function AboutPage() {
                         absoluteStrokeWidth
                       />
                     </a>
-                    <span className="text-[13.5px] font-medium text-[var(--tone-ink-secondary)]">
-                      {isZh ? item.roleZh : item.roleEn}
+                    <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+                      {pickLocalized(locale, item.role)}
                     </span>
                   </div>
-                  <span className="font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                  <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {item.license}
                   </span>
                 </div>
-                <p className="text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
-                  {isZh ? item.creditZh : item.creditEn}
+                <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-[1.65] text-[var(--tone-ink-secondary)]">
+                  {pickLocalized(locale, item.credit)}
                 </p>
               </div>
             ))}
@@ -394,7 +293,7 @@ export function AboutPage() {
               strokeWidth={1.5}
               absoluteStrokeWidth
             />
-            <h2 className="text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[20px]">
+            <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
               {pickLocalized(locale, {
                 zh: "常用链接",
                 en: "Links",
@@ -415,10 +314,10 @@ export function AboutPage() {
               className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:col-span-2"
             >
               <div className="min-w-0 space-y-0.5">
-                <span className="block text-[14px] font-medium text-[var(--tone-ink)]">
+                <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {messages.nav.showcase}
                 </span>
-                <span className="block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {getLocalizedShowcaseRoute(locale)}
                 </span>
               </div>
@@ -433,7 +332,7 @@ export function AboutPage() {
               className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:col-span-2"
             >
               <div className="min-w-0 space-y-0.5">
-                <span className="block text-[14px] font-medium text-[var(--tone-ink)]">
+                <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {pickLocalized(locale, {
                     zh: "双赛道客观横向对比（设计系统 5 家 + GenUI 运行时 5 家）",
                     en: "Objective Dual-Track Comparisons (5 Design Systems + 5 GenUI Runtimes)",
@@ -447,7 +346,7 @@ export function AboutPage() {
                     ar: "مقارنة موضوعية ثنائية المسار (5 أنظمة تصميم + 5 بيئات تشغيل GenUI)",
                   })}
                 </span>
-                <span className="block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {getLocalizedComparisonsRoute(locale)}
                 </span>
               </div>
@@ -466,10 +365,10 @@ export function AboutPage() {
                 className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
               >
                 <div className="min-w-0 space-y-0.5">
-                  <span className="block text-[14px] font-medium text-[var(--tone-ink)]">
+                  <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {ep.label}
                   </span>
-                  <span className="block truncate font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                  <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {ep.path}
                   </span>
                 </div>

@@ -324,6 +324,7 @@ export function renderGeneratedTokensCss(): string {
   --tone-leading-none: 1;
   --tone-leading-tight: 1.22;
   --tone-leading-snug: 1.38;
+  --tone-leading-body: 1.62;
   --tone-leading-normal: 1.65;
   --tone-leading-relaxed: 1.75;
 
@@ -342,7 +343,8 @@ export function renderGeneratedTokensCss(): string {
   --tone-weight-semibold: 600;
   --tone-weight-bold: 700;
 
-  /* Relative UI Font-Size Ladder (15px Default; Hard 12px Floor) */
+  /* Dynamic Optical Font Scale & Relative UI Font-Size Ladder (15px Default; Hard 12px Floor) */
+  --tone-font-scale: 1;
   --tone-ui-font-size: 15px;
   --tone-text-2xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
   --tone-text-xs: max(calc(var(--tone-ui-font-size) - 3px), 12px);
@@ -355,9 +357,9 @@ export function renderGeneratedTokensCss(): string {
   --tone-text-2xl: calc(var(--tone-ui-font-size) + 10px);
   --tone-text-3xl: calc(var(--tone-ui-font-size) + 16px);
 
-  --tone-text-display-sm: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
-  --tone-text-display-md: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
-  --tone-text-display-lg: clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem);
+  --tone-text-display-sm: calc(clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem) * var(--tone-font-scale, 1));
+  --tone-text-display-md: calc(clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem) * var(--tone-font-scale, 1));
+  --tone-text-display-lg: calc(clamp(2.5rem, 1.65rem + 3.4vw, 4.5rem) * var(--tone-font-scale, 1));
 
   /* 10. Locked Apple Continuous (G² Squircle) & 5-Step Concentric Radius Ladder */
   --tone-radius-sm: ${geo.radius.sm}px;
@@ -438,6 +440,10 @@ export function renderGeneratedTokensCss(): string {
   /* 13. Multi-Density Rhythm, Shared Component Geometry, Spacing, Z-Index & Icon Scale */
   --tone-row-py: 10px;
   --tone-card-p: 20px;
+  --tone-control-h-base: ${geo.controlHeight.default}px;
+  --tone-control-h-sm-base: ${geo.controlHeight.sm}px;
+  --tone-control-h-md-base: ${geo.controlHeight.md}px;
+  --tone-control-h-lg-base: ${geo.controlHeight.lg}px;
   --tone-control-h: ${geo.controlHeight.default}px;
   --tone-control-h-sm: ${geo.controlHeight.sm}px;
   --tone-control-h-md: ${geo.controlHeight.md}px;

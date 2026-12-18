@@ -1329,7 +1329,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI Generative UI Runtime (Vue 3 / Nuxt)",
     description:
-      "Zero-React Vue 3 Generative UI renderer (ToneSpecRenderer, ToneSpecNode, useToneSpecRuntime, and 58-component Tone Vue registry backed by all 38 Tone Vue SFCs).",
+      "Zero-React Vue 3 Generative UI renderer (ToneSpecRenderer, ToneSpecNode, useToneSpecRuntime, and 59-component Tone Vue registry backed by all 38 Tone Vue SFCs).",
     dependencies: [],
     registryDependencies: vueGenuiDeps,
     files: vueGenuiRegistryFiles,
@@ -1557,7 +1557,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI Generative UI Engine (@tone-ui/json-render)",
     description:
-      "Constrained 58-component Tone UI Generative UI catalog, compact prompt compiler, RFC 6902 streaming parser & self-healing repair stream, Chat/HITL tools, W3C WebMCP bridge, offline DevTools, Google A2UI 1.0 & AG-UI adapters, OpenUI compatibility bridge, 8 IM/Email channel compilers, and real Tone React renderer.",
+      "Constrained 59-component Tone UI Generative UI catalog, compact prompt compiler, RFC 6902 streaming parser & self-healing repair stream, Chat/HITL tools, W3C WebMCP bridge, offline DevTools, Google A2UI 1.0 & AG-UI adapters, OpenUI compatibility bridge, 8 IM/Email channel compilers, and real Tone React renderer.",
     dependencies: ["zod@^4", "lucide-react"],
     registryDependencies: fullJsonRenderPkg.registryDependencies,
     files: fullJsonRenderPkg.files,
@@ -1595,7 +1595,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI Generative UI Core (@tone-ui/json-render core)",
     description:
-      "Slim core Tone UI Generative UI runtime: 58-component catalog, compact prompt compiler, RFC 6902 streaming parser & repair stream, Chat/HITL tools, W3C WebMCP bridge, and real Tone React renderer (excludes channels, devtools, A2UI, AG-UI, and OpenUI adapters).",
+      "Slim core Tone UI Generative UI runtime: 59-component catalog, compact prompt compiler, RFC 6902 streaming parser & repair stream, Chat/HITL tools, W3C WebMCP bridge, and real Tone React renderer (excludes channels, devtools, A2UI, AG-UI, and OpenUI adapters).",
     dependencies: ["zod@^4", "lucide-react"],
     registryDependencies: jsonRenderCorePkg.registryDependencies,
     files: jsonRenderCorePkg.files,
@@ -1630,7 +1630,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI OpenUI & AG-UI Bridge (@tone-ui/json-render/openui)",
     description:
-      "Zero-React OpenUI & AG-UI compatibility bundle: 58-component Tone catalog, 4-layer OpenUI DI adapter (React 58 / Vue 38+), zero-prompt-change OpenUI ParseResult-to-ToneSpec compat bridge, and zero-dependency AG-UI SSE adapter (requires only zod@^4).",
+      "Zero-React OpenUI & AG-UI compatibility bundle: 59-component Tone catalog, 4-layer OpenUI DI adapter (React 59 / Vue 38+), zero-prompt-change OpenUI ParseResult-to-ToneSpec compat bridge, and zero-dependency AG-UI SSE adapter (requires only zod@^4).",
     dependencies: ["zod@^4"],
     files: jsonRenderOpenuiPkg.files,
     docs: 'Zero-React OpenUI & AG-UI bundle (no UI component dependencies). Import from "@/lib/tone-json-render/openui", "@/lib/tone-json-render/ag-ui", "@/lib/tone-json-render/catalog", and "@/lib/tone-json-render/core".',

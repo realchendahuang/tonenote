@@ -433,6 +433,18 @@ const TONE_SEMANTIC_SENTINELS = [
   "--tone-radius-md",
 ] as const;
 
+const TONE_TAILWIND_FONT_SCALE_BRIDGE: ReadonlyArray<readonly [twVar: string, expr: string]> = [
+  ["--text-xs", "calc(0.75rem * var(--tone-font-scale, 1))"],
+  ["--text-sm", "calc(0.875rem * var(--tone-font-scale, 1))"],
+  ["--text-base", "calc(1rem * var(--tone-font-scale, 1))"],
+  ["--text-lg", "calc(1.125rem * var(--tone-font-scale, 1))"],
+  ["--text-xl", "calc(1.25rem * var(--tone-font-scale, 1))"],
+  ["--text-2xl", "calc(1.5rem * var(--tone-font-scale, 1))"],
+  ["--text-3xl", "calc(1.875rem * var(--tone-font-scale, 1))"],
+  ["--text-4xl", "calc(2.25rem * var(--tone-font-scale, 1))"],
+  ["--text-5xl", "calc(3rem * var(--tone-font-scale, 1))"],
+];
+
 const TONE_TAILWIND_GRAVITY_TYPOGRAPHY_RADII_SHADOWS: ReadonlyArray<
   readonly [twVar: string, toneVar: string]
 > = [
@@ -526,15 +538,20 @@ export function buildToneTailwindInlineBlock(
         : `  ${twVar}: var(${toneVar});`;
     });
 
+    const fontScaleLines = defined.has("--tone-font-scale")
+      ? TONE_TAILWIND_FONT_SCALE_BRIDGE.map(([twVar, expr]) => `  ${twVar}: ${expr};`)
+      : [];
+
     const semanticColorLines = TONE_TAILWIND_GRAVITY_SEMANTIC_COLORS.filter(
       ([twVar, toneVar, fallbackVar]) => defined.has(toneVar) && twVar !== fallbackVar
     ).map(([twVar, toneVar, fallbackVar]) => `  ${twVar}: var(${toneVar}, var(${fallbackVar}));`);
 
-    if (physicsLines.length > 0 || semanticColorLines.length > 0) {
+    if (physicsLines.length > 0 || fontScaleLines.length > 0 || semanticColorLines.length > 0) {
       gravityLines.push(
         "",
         "  /* CSS Gravity Aliases: Standard Tailwind & shadcn Utilities -> Tone UI Physics */",
         ...physicsLines,
+        ...fontScaleLines,
         ...semanticColorLines
       );
     }
@@ -568,6 +585,7 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
   const hasShadowSm = defined.has("--tone-shadow-sm");
   const hasShadowMd = defined.has("--tone-shadow-md");
   const hasShadowLg = defined.has("--tone-shadow-lg");
+  const hasFontScale = defined.has("--tone-font-scale");
   const inlineBlock = buildToneTailwindInlineBlock(tokensCss, { includeGravityAliases: false });
 
   const lines: string[] = [
@@ -665,6 +683,14 @@ export function buildToneTailwindBridgeCss(tokensCss: string): string {
     "  --font-sans: var(--tone-font-sans);",
     `  --font-display: ${hasFontDisplay ? "var(--tone-font-display)" : "var(--tone-font-sans)"};`,
     "  --font-mono: var(--tone-font-mono);",
+    "  --font-weight-light: var(--tone-weight-light);",
+    "  --font-weight-normal: var(--tone-weight-regular);",
+    "  --font-weight-medium: var(--tone-weight-medium);",
+    "  --font-weight-semibold: var(--tone-weight-semibold);",
+    "  --font-weight-bold: var(--tone-weight-bold);",
+    ...(hasFontScale
+      ? TONE_TAILWIND_FONT_SCALE_BRIDGE.map(([twVar, expr]) => `  ${twVar}: ${expr};`)
+      : []),
     "  --radius-sm: var(--tone-radius-sm);",
     "  --radius-md: var(--tone-radius-md);",
     "  --radius-lg: var(--tone-radius-lg);",

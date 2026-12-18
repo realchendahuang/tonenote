@@ -31,7 +31,7 @@ import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/s
 import { ToneToolTrace } from "@registry/systems/brands/tone/modules/ui/tool-trace";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
-import { isChineseLocale } from "@/lib/i18n";
+import { type LocaleCopyFn, resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_AI_MODELS, alderMemberName } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
@@ -46,6 +46,7 @@ const LazyAgentGraphDemo = React.lazy(() =>
 );
 
 function PromptComposerDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
   const [val, setVal] = React.useState("");
   const [streaming, setStreaming] = React.useState(false);
   const [mentions, setMentions] = React.useState([
@@ -86,31 +87,31 @@ function PromptComposerDemo({ locale }: { locale: Locale }) {
         }}
         mentions={mentions}
         onRemoveMention={(id) => setMentions((m) => m.filter((item) => item.id !== id))}
-        placeholder={
-          isChineseLocale(locale) ? "输入指令，Enter 发送..." : "Ask anything, Enter to send..."
-        }
+        placeholder={t("输入指令，Enter 发送...", "Ask anything, Enter to send...")}
       />
     </div>
   );
 }
 
 function ChatMessageDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [streaming, setStreaming] = React.useState(false);
 
   return (
     <div className="w-full max-w-lg space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">qinghai-b3-ops</span>
+        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          qinghai-b3-ops
+        </span>
         <ToneSegmentedControl
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "消息输出状态" : "Message output state"}
+          ariaLabel={t("消息输出状态", "Message output state")}
           value={streaming ? "streaming" : "complete"}
           onChange={(next) => setStreaming(next === "streaming")}
           options={[
-            { value: "complete", label: isZh ? "已完成" : "Complete" },
-            { value: "streaming", label: isZh ? "流式输出" : "Streaming" },
+            { value: "complete", label: t("已完成", "Complete") },
+            { value: "streaming", label: t("流式输出", "Streaming") },
           ]}
         />
       </div>
@@ -118,11 +119,10 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
         <ToneChatMessage
           role="user"
           timestamp="14:02"
-          content={
-            isZh
-              ? "帮我整理一下今天产品评审会的核心结论和下一步待办。"
-              : "Summarize today's product review key decisions and next steps."
-          }
+          content={t(
+            "帮我整理一下今天产品评审会的核心结论和下一步待办。",
+            "Summarize today's product review key decisions and next steps."
+          )}
         />
         <ToneChatMessage
           role="assistant"
@@ -130,13 +130,15 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
           streaming={streaming}
           copyText="1. Simplified onboarding copy. 2. Dark mode contrast verified. 3. Release scheduled for Friday."
           content={
-            isZh
-              ? streaming
-                ? "整理会议纪要：已确定精简首页说明文案、统一深色模式细节，接下来生成行动清单…"
-                : "本次评审共确认 3 项结论：\n• 精简首页与引导文案，去掉生僻技术词\n• 统一深浅色卡片层级与移动端间距\n• 本周五前完成回归测试并发布上线"
-              : streaming
-                ? "Summarizing review notes: simplified homepage copy and dark mode polish, drafting action items…"
-                : "Here are the 3 key decisions from today's review:\n• Simplify onboarding copy for clarity\n• Align dark-mode surface hierarchy on mobile\n• Complete QA checks before Friday's release"
+            streaming
+              ? t(
+                  "整理会议纪要：已确定精简首页说明文案、统一深色模式细节，接下来生成行动清单…",
+                  "Summarizing review notes: simplified homepage copy and dark mode polish, drafting action items…"
+                )
+              : t(
+                  "本次评审共确认 3 项结论：\n• 精简首页与引导文案，去掉生僻技术词\n• 统一深浅色卡片层级与移动端间距\n• 本周五前完成回归测试并发布上线",
+                  "Here are the 3 key decisions from today's review:\n• Simplify onboarding copy for clarity\n• Align dark-mode surface hierarchy on mobile\n• Complete QA checks before Friday's release"
+                )
           }
         />
       </div>
@@ -145,7 +147,7 @@ function ChatMessageDemo({ locale }: { locale: Locale }) {
 }
 
 function ReasoningPanelDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [status, setStatus] = React.useState<"thinking" | "done">("done");
   return (
     <div className="w-full max-w-md space-y-3">
@@ -153,12 +155,12 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
         <ToneSegmentedControl
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "推理状态" : "Reasoning status"}
+          ariaLabel={t("推理状态", "Reasoning status")}
           value={status}
           onChange={setStatus}
           options={[
-            { value: "thinking", label: isZh ? "思考中" : "Thinking" },
-            { value: "done", label: isZh ? "已完成" : "Done" },
+            { value: "thinking", label: t("思考中", "Thinking") },
+            { value: "done", label: t("已完成", "Done") },
           ]}
         />
       </div>
@@ -167,34 +169,23 @@ function ReasoningPanelDemo({ locale }: { locale: Locale }) {
         durationSec={1.8}
         defaultOpen
         locale={locale}
-        steps={
-          isZh
-            ? [
-                "读取 qinghai-b3-telemetry.csv 负荷序列",
-                "匹配华东峰谷电价规则 tariff-rules.ts",
-                "生成储能充放电均衡建议",
-              ]
-            : [
-                "Load qinghai-b3-telemetry.csv load series",
-                "Match tariff-rules.ts peak-valley windows",
-                "Synthesize storage rebalance plan",
-              ]
-        }
+        steps={[
+          t("读取 qinghai-b3-telemetry.csv 负荷序列", "Load qinghai-b3-telemetry.csv load series"),
+          t("匹配华东峰谷电价规则 tariff-rules.ts", "Match tariff-rules.ts peak-valley windows"),
+          t("生成储能充放电均衡建议", "Synthesize storage rebalance plan"),
+        ]}
       />
     </div>
   );
 }
 
 function ApprovalCardDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
   const [status, setStatus] = React.useState<"pending" | "approved" | "rejected">("pending");
   return (
     <div className="w-full max-w-md space-y-2.5">
       <ToneApprovalCard
-        title={
-          isChineseLocale(locale)
-            ? "执行格尔木 B3 储能均衡演练"
-            : "Run Golmud B3 storage rebalance dry-run"
-        }
+        title={t("执行格尔木 B3 储能均衡演练", "Run Golmud B3 storage rebalance dry-run")}
         scope={["alder-cli rebalance --site qinghai-b3 --dry-run"]}
         status={status}
         onApprove={() => setStatus("approved")}
@@ -204,7 +195,7 @@ function ApprovalCardDemo({ locale }: { locale: Locale }) {
       {status !== "pending" ? (
         <div className="flex justify-center">
           <ToneButton size="sm" variant="secondary" onClick={() => setStatus("pending")}>
-            {isChineseLocale(locale) ? "重置为待审批" : "Reset status"}
+            {t("重置为待审批", "Reset status")}
           </ToneButton>
         </div>
       ) : null}
@@ -244,38 +235,38 @@ function DiffViewerDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function createInitialPlanSteps(isZh: boolean): ToneAgentPlanStep[] {
+function createInitialPlanSteps(t: LocaleCopyFn): ToneAgentPlanStep[] {
   return [
     {
       id: "1",
-      title: isZh ? "拉取格尔木 B3 遥测快照" : "Fetch Golmud B3 telemetry snapshot",
+      title: t("拉取格尔木 B3 遥测快照", "Fetch Golmud B3 telemetry snapshot"),
       status: "done",
     },
     {
       id: "2",
-      title: isZh ? "校准低温峰谷充放电阈值" : "Calibrate sub-zero charge thresholds",
+      title: t("校准低温峰谷充放电阈值", "Calibrate sub-zero charge thresholds"),
       status: "in_progress",
     },
     {
       id: "3",
-      title: isZh ? "校验 36 台 PCS 限幅签名" : "Verify 36 PCS limit checksums",
+      title: t("校验 36 台 PCS 限幅签名", "Verify 36 PCS limit checksums"),
       status: "pending",
     },
   ];
 }
 
 function AgentPlanCardDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
-  const [steps, setSteps] = React.useState<ToneAgentPlanStep[]>(() => createInitialPlanSteps(isZh));
+  const t = useLocaleCopy("components-blocks", locale);
+  const [steps, setSteps] = React.useState<ToneAgentPlanStep[]>(() => createInitialPlanSteps(t));
 
   React.useEffect(() => {
-    setSteps(createInitialPlanSteps(isZh));
-  }, [isZh]);
+    setSteps(createInitialPlanSteps(t));
+  }, [t]);
 
   return (
     <div className="w-full max-w-md">
       <ToneAgentPlanCard
-        title={isChineseLocale(locale) ? "执行计划" : "Execution Plan"}
+        title={t("执行计划", "Execution Plan")}
         steps={steps}
         editable
         locale={locale}
@@ -296,7 +287,8 @@ function AgentPlanCardDemo({ locale }: { locale: Locale }) {
 }
 
 function ModelSwitcherDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
   const [model, setModel] = React.useState("claude-sonnet-4.5");
   const [params, setParams] = React.useState<ToneModelParams>({
     temperature: 0.3,
@@ -308,12 +300,12 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
       ALDER_AI_MODELS.map((m) => ({
         value: m.value,
         label: m.label,
-        group: isZh ? m.groupZh : m.groupEn,
+        group: tMeta(m.groupZh, m.groupEn),
         provider: m.provider,
         contextWindow: m.contextWindow,
         badge: "badge" in m ? m.badge : undefined,
       })),
-    [isZh]
+    [tMeta]
   );
 
   const selected = models.find((m) => m.value === model) ?? models[0];
@@ -331,18 +323,16 @@ function ModelSwitcherDemo({ locale }: { locale: Locale }) {
           searchable
           locale={locale}
         />
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {selected.contextWindow} ctx
         </span>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
         <span>{selected.provider}</span>
         <div className="flex items-center gap-2">
           <span>temp {(params.temperature ?? 0.3).toFixed(1)}</span>
           <span>·</span>
-          <span>
-            {params.reasoning ? (isZh ? "推理已开" : "reasoning on") : isZh ? "直接回答" : "direct"}
-          </span>
+          <span>{params.reasoning ? t("推理已开", "reasoning on") : t("直接回答", "direct")}</span>
         </div>
       </div>
     </div>
@@ -419,7 +409,7 @@ const ARTIFACT_HUNKS: readonly ToneDiffHunk[] = [
 ];
 
 function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [downloadNote, setDownloadNote] = React.useState<string | null>(null);
 
   const versions = React.useMemo<ToneArtifactVersion[]>(
@@ -428,18 +418,20 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         id: "v1",
         label: "v1",
         timestamp: "14:06",
-        summary: isZh ? "初始静态指标卡" : "Initial metric card",
+        summary: t("初始静态指标卡", "Initial metric card"),
         filename: "latency-banner.tsx",
         language: "tsx",
         code: ARTIFACT_CODE_V1,
         hunks: ARTIFACT_HUNKS,
         outline: [
           { id: "o1", label: "LatencyBanner", level: 1, meta: "L1" },
-          { id: "o2", label: isZh ? "标题与延迟读数" : "Header & readout", level: 2, meta: "L4" },
+          { id: "o2", label: t("标题与延迟读数", "Header & readout"), level: 2, meta: "L4" },
         ],
         preview: (
           <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
-            <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              Edge P95
+            </div>
             <div className="tone-tabular mt-1 font-mono text-xl font-semibold text-[var(--tone-ink)]">
               28 ms
             </div>
@@ -450,7 +442,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         id: "v2",
         label: "v2",
         timestamp: "14:12",
-        summary: isZh ? "加入区域标注与 SLO 徽章" : "Added region label & SLO badge",
+        summary: t("加入区域标注与 SLO 徽章", "Added region label & SLO badge"),
         filename: "latency-banner.tsx",
         language: "tsx",
         code: ARTIFACT_CODE_V2,
@@ -459,7 +451,7 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
           { id: "o1", label: "LatencyBanner", level: 1, meta: "L1" },
           {
             id: "o2",
-            label: isZh ? "区域与 P95 读数" : "Region & P95 readout",
+            label: t("区域与 P95 读数", "Region & P95 readout"),
             level: 2,
             meta: "L5",
           },
@@ -469,14 +461,16 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
           <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95 · Tokyo</div>
+                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  Edge P95 · Tokyo
+                </div>
                 <div className="tone-tabular mt-0.5 font-mono text-2xl font-semibold text-[var(--tone-ink)]">
                   19 ms
                 </div>
               </div>
               <ToneBadge tone="success">SLO 99.98%</ToneBadge>
             </div>
-            <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[14px]">
+            <div className="grid grid-cols-3 gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[length:calc(14px*var(--tone-font-scale,1))]">
               <div>
                 <div className="text-[var(--tone-ink-muted)]">P50</div>
                 <div className="font-mono font-medium text-[var(--tone-ink)]">11 ms</div>
@@ -494,24 +488,24 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
         ),
       },
     ],
-    [isZh]
+    [t]
   );
 
   return (
     <div className="w-full space-y-2">
       <ToneArtifactCanvas
-        title={isZh ? "延迟监控卡片组件" : "Latency Banner Artifact"}
+        title={t("延迟监控卡片组件", "Latency Banner Artifact")}
         typeLabel="React TSX"
         versions={versions}
         defaultVersionId="v2"
         defaultViewMode="preview"
         locale={locale}
         onDownload={(_content, filename) =>
-          setDownloadNote(isZh ? `已导出 ${filename}` : `Exported ${filename}`)
+          setDownloadNote(t("已导出 {filename}", "Exported {filename}", { filename }))
         }
       />
       {downloadNote ? (
-        <div className="text-right font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="text-right font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {downloadNote}
         </div>
       ) : null}
@@ -520,22 +514,25 @@ function ArtifactCanvasDemo({ locale }: { locale: Locale }) {
 }
 
 function ChatThreadDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [branchIdx, setBranchIdx] = React.useState(2);
   const [feedbackMap, setFeedbackMap] = React.useState<Record<string, ToneChatFeedback>>({});
   const [extraCount, setExtraCount] = React.useState(0);
 
-  const branchBodies = isZh
-    ? [
-        "方案 A：直接在 SQL 查询中为 `tenant_id, created_at` 建复合索引，可将 P95 从 420ms 降至 38ms。",
-        "方案 B：在复合索引基础上增加游标分页（keyset pagination），彻底消除深翻页的 OFFSET 全表扫描。",
-        "方案 C：结合读写分离与只读副本路由，把分析类聚合查询从主库剥离，同时保留事务一致性。",
-      ]
-    : [
-        "Option A: Add a composite index on (tenant_id, created_at) to cut P95 from 420ms to 38ms.",
-        "Option B: Pair the composite index with keyset pagination to eliminate deep OFFSET scans.",
-        "Option C: Route read-heavy analytics to a replica while keeping transactional writes isolated.",
-      ];
+  const branchBodies = [
+    t(
+      "方案 A：直接在 SQL 查询中为 `tenant_id, created_at` 建复合索引，可将 P95 从 420ms 降至 38ms。",
+      "Option A: Add a composite index on (tenant_id, created_at) to cut P95 from 420ms to 38ms."
+    ),
+    t(
+      "方案 B：在复合索引基础上增加游标分页（keyset pagination），彻底消除深翻页的 OFFSET 全表扫描。",
+      "Option B: Pair the composite index with keyset pagination to eliminate deep OFFSET scans."
+    ),
+    t(
+      "方案 C：结合读写分离与只读副本路由，把分析类聚合查询从主库剥离，同时保留事务一致性。",
+      "Option C: Route read-heavy analytics to a replica while keeping transactional writes isolated."
+    ),
+  ];
 
   const activeReply = branchBodies[branchIdx - 1] ?? branchBodies[0];
 
@@ -546,9 +543,10 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       role: "user",
       author: leadAuthor,
       timestamp: "09:14",
-      content: isZh
-        ? "遥测表超过 50 万条记录后翻页变慢，怎么在不改网关接口的前提下优化？"
-        : "Telemetry pagination slows past 500k rows. How can we optimize without breaking the API?",
+      content: t(
+        "遥测表超过 50 万条记录后翻页变慢，怎么在不改网关接口的前提下优化？",
+        "Telemetry pagination slows past 500k rows. How can we optimize without breaking the API?"
+      ),
     },
     {
       id: "m2",
@@ -565,8 +563,8 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       },
       onRegenerate: () => setBranchIdx((cur) => (cur % branchBodies.length) + 1),
       meta: (
-        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-          {isZh ? "预估 37ms" : "est. 37ms"}
+        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {t("预估 37ms", "est. 37ms")}
         </span>
       ),
     },
@@ -575,9 +573,10 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       role: "user",
       author: leadAuthor,
       timestamp: "09:16",
-      content: isZh
-        ? "请给出方案 B 对应的迁移 SQL 与回滚语句。"
-        : "Share the migration SQL and rollback statement for Option B.",
+      content: t(
+        "请给出方案 B 对应的迁移 SQL 与回滚语句。",
+        "Share the migration SQL and rollback statement for Option B."
+      ),
     },
     {
       id: "m4",
@@ -587,9 +586,10 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
       feedback: feedbackMap.m4 ?? null,
       copyText:
         "CREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);",
-      content: isZh
-        ? "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。"
-        : "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY.",
+      content: t(
+        "建议在线构建避免锁表：\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\n回滚直接执行 DROP INDEX CONCURRENTLY 即可。",
+        "Build online to avoid write locks:\nCREATE INDEX CONCURRENTLY idx_telemetry_site_ts ON site_frames (site_id, recorded_at DESC, id DESC);\nRollback with DROP INDEX CONCURRENTLY."
+      ),
     },
   ];
 
@@ -600,19 +600,22 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
     timestamp: `09:${17 + i}`,
     content:
       i % 2 === 0
-        ? isZh
-          ? `补充核对第 ${i + 1} 项：staging 环境写入峰值如何？`
-          : `Follow-up #${i + 1}: what is the write peak on staging?`
-        : isZh
-          ? `staging 写入峰值约 1.2k/s，CONCURRENTLY 建索引期间 CPU 增幅低于 8%。`
-          : `Staging peaks around 1.2k writes/s; CONCURRENTLY index build stays under +8% CPU.`,
+        ? t(
+            "补充核对第 {v0} 项：staging 环境写入峰值如何？",
+            "Follow-up #{v0}: what is the write peak on staging?",
+            { v0: i + 1 }
+          )
+        : t(
+            "staging 写入峰值约 1.2k/s，CONCURRENTLY 建索引期间 CPU 增幅低于 8%。",
+            "Staging peaks around 1.2k writes/s; CONCURRENTLY index build stays under +8% CPU."
+          ),
   }));
 
   return (
     <div className="w-full space-y-2.5">
       <div className="flex justify-end">
         <ToneButton size="sm" variant="secondary" onClick={() => setExtraCount((c) => c + 2)}>
-          {isZh ? "追加对话消息" : "Append turns"}
+          {t("追加对话消息", "Append turns")}
         </ToneButton>
       </div>
       <ToneChatThread
@@ -626,7 +629,7 @@ function ChatThreadDemo({ locale }: { locale: Locale }) {
 }
 
 function ToolCallCardDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [kind, setKind] = React.useState<ToneToolCallKind>("terminal");
 
   const tabs: ReadonlyArray<{ id: ToneToolCallKind; label: string }> = [
@@ -642,7 +645,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneSegmentedControl
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "工具调用展示形态" : "Tool call layout kind"}
+          ariaLabel={t("工具调用展示形态", "Tool call layout kind")}
           value={kind}
           onChange={setKind}
           options={tabs.map((tab) => ({ value: tab.id, label: tab.label }))}
@@ -653,7 +656,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="terminal"
           toolName="run_command"
-          title={isZh ? "校验格尔木 B3 遥测流" : "Verify Golmud B3 telemetry feed"}
+          title={t("校验格尔木 B3 遥测流", "Verify Golmud B3 telemetry feed")}
           status="success"
           durationMs={612}
           command="alder-cli telemetry verify --site qinghai-b3"
@@ -671,7 +674,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="sql"
           toolName="postgres_query"
-          title={isZh ? "查询近 24h 高延迟遥测路由" : "Query slow telemetry routes (24h)"}
+          title={t("查询近 24h 高延迟遥测路由", "Query slow telemetry routes (24h)")}
           status="success"
           durationMs={84}
           query="SELECT route, p95_ms, error_rate FROM gateway_metrics ORDER BY p95_ms DESC LIMIT 3;"
@@ -692,7 +695,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="search"
           toolName="docs_search"
-          title={isZh ? "检索无障碍焦点规范" : "Search focus management guidelines"}
+          title={t("检索无障碍焦点规范", "Search focus management guidelines")}
           status="success"
           durationMs={245}
           searchQuery="base-ui dialog focus trap aria-modal"
@@ -719,7 +722,7 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
         <ToneToolCallCard
           kind="generic"
           toolName="deploy_worker"
-          title={isZh ? "推送边缘配置" : "Push edge config"}
+          title={t("推送边缘配置", "Push edge config")}
           status="success"
           durationMs={430}
           input={{ environment: "production", region: "global", canaryPercent: 25 }}
@@ -731,12 +734,12 @@ function ToolCallCardDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function createInitialContextItems(isZh: boolean): ToneContextItem[] {
+function createInitialContextItems(t: LocaleCopyFn): ToneContextItem[] {
   return [
     {
       id: "sys",
       category: "system",
-      label: isZh ? "系统规则与架构约束" : "System policy & rules",
+      label: t("系统规则与架构约束", "System policy & rules"),
       detail: "CLAUDE.md · pinned",
       tokens: 6400,
       enabled: true,
@@ -747,7 +750,7 @@ function createInitialContextItems(isZh: boolean): ToneContextItem[] {
       id: "f1",
       category: "file",
       label: "registry/systems/brands/tone/modules/ai.tsx",
-      detail: isZh ? "当前编辑文件" : "Active file",
+      detail: t("当前编辑文件", "Active file"),
       tokens: 28600,
       enabled: true,
       priority: "high",
@@ -755,8 +758,8 @@ function createInitialContextItems(isZh: boolean): ToneContextItem[] {
     {
       id: "hist",
       category: "history",
-      label: isZh ? "历史对话记录 (18 轮)" : "Conversation history (18 turns)",
-      detail: isZh ? "可压缩摘要" : "Compactable",
+      label: t("历史对话记录 (18 轮)", "Conversation history (18 turns)"),
+      detail: t("可压缩摘要", "Compactable"),
       tokens: 46200,
       enabled: true,
       priority: "normal",
@@ -764,8 +767,8 @@ function createInitialContextItems(isZh: boolean): ToneContextItem[] {
     {
       id: "tool",
       category: "tool",
-      label: isZh ? "测试输出日志 (vitest)" : "Test output log (vitest)",
-      detail: isZh ? "低优先级 · 可裁剪" : "Low priority · prunable",
+      label: t("测试输出日志 (vitest)", "Test output log (vitest)"),
+      detail: t("低优先级 · 可裁剪", "Low priority · prunable"),
       tokens: 18400,
       enabled: true,
       priority: "low",
@@ -774,10 +777,8 @@ function createInitialContextItems(isZh: boolean): ToneContextItem[] {
 }
 
 function ContextTrayDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
-  const [items, setItems] = React.useState<ToneContextItem[]>(() =>
-    createInitialContextItems(isZh)
-  );
+  const t = useLocaleCopy("components-blocks", locale);
+  const [items, setItems] = React.useState<ToneContextItem[]>(() => createInitialContextItems(t));
   const [compacting, setCompacting] = React.useState(false);
   const compactTimerRef = React.useRef<number | null>(null);
 
@@ -790,8 +791,8 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
   }, []);
 
   React.useEffect(() => {
-    setItems(createInitialContextItems(isZh));
-  }, [isZh]);
+    setItems(createInitialContextItems(t));
+  }, [t]);
 
   const handleCompact = () => {
     if (compactTimerRef.current !== null) {
@@ -806,7 +807,7 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
             ? {
                 ...item,
                 tokens: Math.max(8400, Math.round(item.tokens * 0.4)),
-                detail: isZh ? "已压缩为要点摘要" : "Compacted to summary",
+                detail: t("已压缩为要点摘要", "Compacted to summary"),
               }
             : item
         )
@@ -822,7 +823,7 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-lg space-y-2.5">
       <ToneContextTray
-        title={isZh ? "当前会话上下文" : "Session Context Budget"}
+        title={t("当前会话上下文", "Session Context Budget")}
         items={items}
         maxTokens={128000}
         compacting={compacting}
@@ -838,9 +839,9 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
         <ToneButton
           size="sm"
           variant="ghost"
-          onClick={() => setItems(createInitialContextItems(isZh))}
+          onClick={() => setItems(createInitialContextItems(t))}
         >
-          {isZh ? "重置示例条目" : "Reset items"}
+          {t("重置示例条目", "Reset items")}
         </ToneButton>
       </div>
     </div>
@@ -848,11 +849,12 @@ function ContextTrayDemo({ locale }: { locale: Locale }) {
 }
 
 function AgentGraphDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-blocks", locale);
   return (
     <React.Suspense
       fallback={
-        <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-          {isChineseLocale(locale) ? "加载拓扑画布..." : "Loading agent graph..."}
+        <div className="flex h-64 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {t("加载拓扑画布...", "Loading agent graph...")}
         </div>
       }
     >
@@ -895,12 +897,14 @@ export function Example() {
     renderDemo: (locale) => <PromptComposerDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="text-[14px] text-[var(--tone-ink-muted)]">Ask anything...</div>
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          Ask anything...
+        </div>
         <div className="mt-2 flex items-center justify-between">
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[13px]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
             @glass.tsx
           </span>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[14px] text-[var(--tone-ink-on-primary)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tone-primary)] text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-on-primary)]">
             ↑
           </span>
         </div>
@@ -942,7 +946,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChatMessageDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 text-[14px]">
+      <div className="w-52 space-y-1.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="ml-auto w-36 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] px-2.5 py-1 text-right font-medium text-[var(--tone-ink)]">
           Audit contrast
         </div>
@@ -985,8 +989,13 @@ export function Example() {
     renderDemo: (locale) => (
       <React.Suspense
         fallback={
-          <div className="flex h-36 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-            {isChineseLocale(locale) ? "加载 Markdown 渲染器..." : "Loading Markdown renderer..."}
+          <div className="flex h-36 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {resolveLocaleCopy(
+              locale,
+              "components-blocks",
+              "加载 Markdown 渲染器...",
+              "Loading Markdown renderer..."
+            )}
           </div>
         }
       >
@@ -994,7 +1003,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[13px]">
+      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="font-semibold text-[var(--tone-ink)]">### Summary</div>
         <div className="text-[var(--tone-ink-secondary)]">- registry.json</div>
         <div className="text-[var(--tone-accent-ink)]">
@@ -1041,11 +1050,15 @@ export function Example() {
     renderDemo: (locale) => <ReasoningPanelDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
+        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
           <span>Thought</span>
-          <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">1.8s</span>
+          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            1.8s
+          </span>
         </div>
-        <div className="mt-1 text-[14px] text-[var(--tone-ink-muted)]">3 steps</div>
+        <div className="mt-1 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          3 steps
+        </div>
       </div>
     ),
   },
@@ -1105,7 +1118,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
+      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex justify-between">
           <span className="text-[var(--tone-success-ink)]">✓ read_file</span>
           <span className="text-[var(--tone-ink-muted)]">38ms</span>
@@ -1153,8 +1166,13 @@ export function Example() {
     renderDemo: (locale) => (
       <React.Suspense
         fallback={
-          <div className="flex h-28 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-            {isChineseLocale(locale) ? "加载行内审阅..." : "Loading inline review..."}
+          <div className="flex h-28 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {resolveLocaleCopy(
+              locale,
+              "components-blocks",
+              "加载行内审阅...",
+              "Loading inline review..."
+            )}
           </div>
         }
       >
@@ -1162,7 +1180,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[13px]">
+      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-2 py-0.5 text-[var(--tone-danger-ink)] line-through">
           radius: 4px
         </div>
@@ -1209,12 +1227,14 @@ export function Example() {
     renderDemo: (locale) => <ApprovalCardDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="text-[14px] font-medium text-[var(--tone-ink)]">Run migration</div>
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          Run migration
+        </div>
         <div className="mt-2 flex justify-end gap-1.5">
-          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[14px]">
+          <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
             Reject
           </span>
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-0.5 text-[14px] text-[var(--tone-ink-on-primary)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2 py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-on-primary)]">
             Approve
           </span>
         </div>
@@ -1265,7 +1285,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <DiffViewerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[13px]">
+      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="bg-[var(--tone-danger-soft)] px-2.5 py-1 text-[var(--tone-danger-ink)]">
           - radius: 6px
         </div>
@@ -1361,7 +1381,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 text-left font-mono text-[13px]">
+      <div className="w-52 space-y-1.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex items-center gap-2">
           <span className="w-14 truncate text-[var(--tone-ink)]">coord</span>
           <span className="h-2 flex-1 rounded-full bg-[var(--tone-primary)]/85" />
@@ -1490,7 +1510,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[13px]">
+      <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex items-center gap-1.5 font-mono">
           <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[var(--tone-ink)]">
             [1] base-ui.com
@@ -1540,7 +1560,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AgentPlanCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
+      <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="text-[var(--tone-success-ink)]">✓ Scan exports</div>
         <div className="font-medium text-[var(--tone-ink)]">● Generate demos</div>
         <div className="text-[var(--tone-ink-muted)]">○ Typecheck</div>
@@ -1617,11 +1637,13 @@ export function Example() {
     renderDemo: (locale) => <ModelSwitcherDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[14px] font-medium text-[var(--tone-ink)]">
+        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
           <span>Claude 4.5 Sonnet</span>
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">200K ▾</span>
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            200K ▾
+          </span>
         </div>
-        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="mt-1.5 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <span>temp 0.3</span>
           <span className="text-[var(--tone-accent-ink)]">reasoning</span>
         </div>
@@ -1692,16 +1714,20 @@ export function Example() {
     renderDemo: (locale) => <ArtifactCanvasDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left">
-        <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[13px]">
+        <div className="flex items-center justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span className="font-medium text-[var(--tone-ink)]">v2 · TSX</span>
           <span className="text-[var(--tone-ink-muted)]">Preview</span>
         </div>
         <div className="flex items-center justify-between px-2.5 py-2">
           <div>
-            <div className="text-[14px] text-[var(--tone-ink-muted)]">Edge P95</div>
-            <div className="font-mono text-[14px] font-semibold text-[var(--tone-ink)]">19 ms</div>
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              Edge P95
+            </div>
+            <div className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              19 ms
+            </div>
           </div>
-          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[13px] text-[var(--tone-success-ink)]">
+          <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-success-soft)] px-1.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
             99.98%
           </span>
         </div>
@@ -1775,14 +1801,14 @@ export function Example() {
     ],
     renderDemo: (locale) => <ChatThreadDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
+      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="ml-auto w-36 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] px-2 py-1 text-[var(--tone-ink)]">
           Optimize query
         </div>
         <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[var(--tone-ink-secondary)]">
           Keyset index · 38ms
         </div>
-        <div className="flex items-center justify-between font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <span>← 2 / 3 →</span>
         </div>
       </div>
@@ -1858,7 +1884,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToolCallCardDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[13px]">
+      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex items-center justify-between border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2.5 py-1">
           <span className="truncate text-[var(--tone-success-ink)]">✓ postgres_query</span>
           <span className="text-[var(--tone-ink-muted)]">84ms</span>
@@ -1934,7 +1960,7 @@ export function Example() {
     renderDemo: (locale) => <ContextTrayDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between font-mono text-[13px]">
+        <div className="flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span className="font-medium text-[var(--tone-ink)]">Context</span>
           <span className="text-[var(--tone-ink-muted)]">99.6k / 128k</span>
         </div>
@@ -1943,7 +1969,7 @@ export function Example() {
           <span className="w-1/4 bg-[var(--tone-chart-2)]" />
           <span className="w-1/3 bg-[var(--tone-chart-3)]" />
         </div>
-        <div className="flex justify-between font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="flex justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <span>Compact</span>
           <span>Prune</span>
         </div>
@@ -2012,7 +2038,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <AgentGraphDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
+      <div className="w-56 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex items-center justify-between gap-1">
           <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-success-ink)]">
             plan

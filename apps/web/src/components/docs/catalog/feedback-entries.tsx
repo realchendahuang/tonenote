@@ -19,12 +19,12 @@ import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
 import { Check, Inbox } from "lucide-react";
 import * as React from "react";
-import { isChineseLocale } from "@/lib/i18n";
+import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import { ALDER_BRAND, ALDER_MEMBERS, ALDER_METRICS, ALDER_TIMESTAMPS } from "./demo-universe";
 import type { ComponentDocEntry } from "./types";
 
 function ProgressDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [value, setValue] = React.useState(68);
   const done = value >= 100;
 
@@ -32,34 +32,34 @@ function ProgressDemo({ locale }: { locale: Locale }) {
     <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-            {isZh ? "下发逆变器固件至 46 座场站" : "Roll out firmware to 46 stations"}
+          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+            {t("下发逆变器固件至 46 座场站", "Roll out firmware to 46 stations")}
           </div>
-          <div className="mt-0.5 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+          <div className="mt-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {ALDER_BRAND.subdomain} · v{ALDER_BRAND.releaseVersion}
           </div>
         </div>
         <ToneBadge tone={done ? "success" : "info"}>
-          {done ? (isZh ? "已完成" : "Complete") : isZh ? "进行中" : "Running"}
+          {done ? t("已完成", "Complete") : t("进行中", "Running")}
         </ToneBadge>
       </div>
       <div className="space-y-3">
         <ToneProgress
           value={value}
           tone={done ? "success" : "accent"}
-          label={isZh ? "总进度" : "Overall"}
+          label={t("总进度", "Overall")}
           showValue
         />
         <ToneProgress
           value={Math.min(100, Math.round(value * 1.15))}
           tone="neutral"
-          label={isZh ? "签名与健康核验" : "Signature verification"}
+          label={t("签名与健康核验", "Signature verification")}
           size="sm"
           showValue
         />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {value === 100
             ? `${ALDER_METRICS.fleetSyncBatch} / ${ALDER_METRICS.fleetSyncBatch}`
             : `${Math.round((value / 100) * ALDER_METRICS.fleetSyncBatch)} / ${ALDER_METRICS.fleetSyncBatch}`}
@@ -80,7 +80,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
             +15%
           </ToneButton>
           <ToneButton size="xs" variant="secondary" onClick={() => setValue(done ? 42 : 100)}>
-            {done ? (isZh ? "重置" : "Reset") : "100%"}
+            {done ? t("重置", "Reset") : "100%"}
           </ToneButton>
         </div>
       </div>
@@ -89,28 +89,30 @@ function ProgressDemo({ locale }: { locale: Locale }) {
 }
 
 function MeterDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [usage, setUsage] = React.useState(68);
   const presets = [
-    { value: 34, label: isZh ? "正常 34%" : "Healthy 34%" },
-    { value: 72, label: isZh ? "预警 72%" : "Elevated 72%" },
-    { value: 92, label: isZh ? "临限 92%" : "Critical 92%" },
+    { value: 34, label: t("正常 34%", "Healthy 34%") },
+    { value: 72, label: t("预警 72%", "Elevated 72%") },
+    { value: 92, label: t("临限 92%", "Critical 92%") },
   ] as const;
 
   return (
     <div className="w-full max-w-md rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-          {isZh ? "节点资源配额" : "Node Resource Quota"}
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          {t("节点资源配额", "Node Resource Quota")}
         </span>
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{usage} / 100 GB</span>
+        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {usage} / 100 GB
+        </span>
       </div>
       <div className="space-y-3">
         <ToneMeter
           value={usage}
           max={100}
           tone="usage"
-          label={isZh ? "持久化存储" : "Persistent volume"}
+          label={t("持久化存储", "Persistent volume")}
           showValue
         />
         <ToneMeter
@@ -118,7 +120,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
           max={100}
           tone="usage"
           size="sm"
-          label={isZh ? "构建缓存卷" : "Build cache"}
+          label={t("构建缓存卷", "Build cache")}
           showValue
         />
       </div>
@@ -127,7 +129,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
           size="sm"
           value={String(usage) as "34" | "72" | "92"}
           onChange={(next) => setUsage(Number(next))}
-          ariaLabel={isZh ? "资源用量预设" : "Usage presets"}
+          ariaLabel={t("资源用量预设", "Usage presets")}
           options={presets.map((preset) => ({
             value: String(preset.value) as "34" | "72" | "92",
             label: preset.label,
@@ -139,7 +141,7 @@ function MeterDemo({ locale }: { locale: Locale }) {
 }
 
 function SpinnerDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [busy, setBusy] = React.useState(true);
 
   return (
@@ -148,16 +150,12 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-2.5">
           <ToneSpinner size="sm" locale={locale} />
           <div>
-            <div className="text-[14px] font-medium text-[var(--tone-ink)]">
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
               {busy
-                ? isZh
-                  ? "正在校验 46 座场站遥测签名…"
-                  : "Verifying 46 station telemetry checksums…"
-                : isZh
-                  ? "队列空闲 · 等待触发"
-                  : "Queue idle · Ready"}
+                ? t("正在校验 46 座场站遥测签名…", "Verifying 46 station telemetry checksums…")
+                : t("队列空闲 · 等待触发", "Queue idle · Ready")}
             </div>
-            <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
+            <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               aldergrid-ingest · sha256
             </div>
           </div>
@@ -166,12 +164,10 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
           {busy ? (
             <span className="inline-flex items-center gap-1.5">
               <ToneSpinner size="xs" locale={locale} />
-              <span>{isZh ? "同步中" : "Syncing"}</span>
+              <span>{t("同步中", "Syncing")}</span>
             </span>
-          ) : isZh ? (
-            "开始同步"
           ) : (
-            "Sync now"
+            t("开始同步", "Sync now")
           )}
         </ToneButton>
       </div>
@@ -182,7 +178,9 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
             className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] py-2.5"
           >
             <ToneSpinner size={sz} locale={locale} />
-            <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{sz}</span>
+            <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {sz}
+            </span>
           </div>
         ))}
       </div>
@@ -191,7 +189,8 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
 }
 
 function SkeletonDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
   const [loading, setLoading] = React.useState(true);
 
   return (
@@ -201,10 +200,10 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           size="sm"
           value={loading ? "loading" : "loaded"}
           onChange={(next) => setLoading(next === "loading")}
-          ariaLabel={isZh ? "骨架屏状态" : "Skeleton state"}
+          ariaLabel={t("骨架屏状态", "Skeleton state")}
           options={[
-            { value: "loading", label: isZh ? "骨架加载态" : "Loading" },
-            { value: "loaded", label: isZh ? "已就绪内容" : "Loaded" },
+            { value: "loading", label: t("骨架加载态", "Loading") },
+            { value: "loaded", label: t("已就绪内容", "Loaded") },
           ]}
         />
       </div>
@@ -226,25 +225,26 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[13px] font-semibold text-[var(--tone-ink)] [corner-shape:round]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] [corner-shape:round]">
                   SZ
                 </span>
                 <div>
-                  <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                    {isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en}
+                  <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    {tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en)}
                   </div>
-                  <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
+                  <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     v{ALDER_BRAND.releaseVersion} ·{" "}
-                    {isZh ? ALDER_TIMESTAMPS.todayMorning.zh : ALDER_TIMESTAMPS.todayMorning.en}
+                    {tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en)}
                   </div>
                 </div>
               </div>
-              <ToneBadge tone="success">{isZh ? "已通过" : "Ready"}</ToneBadge>
+              <ToneBadge tone="success">{t("已通过", "Ready")}</ToneBadge>
             </div>
-            <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
-              {isZh
-                ? "格尔木 B3 低温充电倍率校准与 PCS 限幅检查已全部通过，可按窗下发。"
-                : "Golmud B3 sub-zero charge curve and PCS limit checks passed for rollout."}
+            <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
+              {t(
+                "格尔木 B3 低温充电倍率校准与 PCS 限幅检查已全部通过，可按窗下发。",
+                "Golmud B3 sub-zero charge curve and PCS limit checks passed for rollout."
+              )}
             </p>
           </div>
         )}
@@ -254,11 +254,12 @@ function SkeletonDemo({ locale }: { locale: Locale }) {
 }
 
 function BannerDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-data", locale);
   const [visible, setVisible] = React.useState(true);
   if (!visible) {
     return (
       <ToneButton variant="secondary" size="sm" onClick={() => setVisible(true)}>
-        {isChineseLocale(locale) ? "重新显示横幅" : "Restore banner"}
+        {t("重新显示横幅", "Restore banner")}
       </ToneButton>
     );
   }
@@ -267,27 +268,24 @@ function BannerDemo({ locale }: { locale: Locale }) {
       <ToneBanner
         locale={locale}
         tone="info"
-        title={isChineseLocale(locale) ? "版本更新可用" : "Update available"}
+        title={t("版本更新可用", "Update available")}
         dismissible
         onDismiss={() => setVisible(false)}
       >
-        {isChineseLocale(locale)
-          ? "v2.4 运行时已发布，支持按地域自动切换就近节点。"
-          : "v2.4 runtime is live with automatic region failover."}
+        {t(
+          "v2.4 运行时已发布，支持按地域自动切换就近节点。",
+          "v2.4 runtime is live with automatic region failover."
+        )}
       </ToneBanner>
-      <ToneBanner
-        locale={locale}
-        tone="warning"
-        title={isChineseLocale(locale) ? "配额提醒" : "Quota notice"}
-      >
-        {isChineseLocale(locale) ? "本月 API 用量已达 85%。" : "Monthly API usage reached 85%."}
+      <ToneBanner locale={locale} tone="warning" title={t("配额提醒", "Quota notice")}>
+        {t("本月 API 用量已达 85%。", "Monthly API usage reached 85%.")}
       </ToneBanner>
     </div>
   );
 }
 
 function ToasterDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   return (
     <ToneToaster position="bottom-right">
       <div className="flex flex-wrap items-center justify-center gap-2.5 py-6">
@@ -295,26 +293,26 @@ function ToasterDemo({ locale }: { locale: Locale }) {
           variant="secondary"
           className="h-10 px-5"
           onClick={() =>
-            toneToast.success(isZh ? "配置已保存" : "Settings saved", {
-              description: isZh ? "更改已同步至边缘节点" : "Changes synced to edge nodes",
+            toneToast.success(t("配置已保存", "Settings saved"), {
+              description: t("更改已同步至边缘节点", "Changes synced to edge nodes"),
             })
           }
         >
-          {isZh ? "触发通知" : "Show toast"}
+          {t("触发通知", "Show toast")}
         </ToneButton>
         <ToneButton
           variant="accent"
           className="h-10 px-5"
-          onClick={() => toneToast.info(isZh ? "已开始后台构建" : "Build queued")}
+          onClick={() => toneToast.info(t("已开始后台构建", "Build queued"))}
         >
-          {isZh ? "信息提示" : "Info"}
+          {t("信息提示", "Info")}
         </ToneButton>
         <ToneButton
           variant="destructive"
           className="h-10 px-5"
-          onClick={() => toneToast.error(isZh ? "部署失败，请检查日志" : "Deployment failed")}
+          onClick={() => toneToast.error(t("部署失败，请检查日志", "Deployment failed"))}
         >
-          {isZh ? "错误警告" : "Error"}
+          {t("错误警告", "Error")}
         </ToneButton>
       </div>
     </ToneToaster>
@@ -322,24 +320,25 @@ function ToasterDemo({ locale }: { locale: Locale }) {
 }
 
 function EmptyStateDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [resetCount, setResetCount] = React.useState(0);
   return (
     <ToneEmptyState
       illustration="search"
-      title={isZh ? "暂无匹配记录" : "No matching records"}
+      title={t("暂无匹配记录", "No matching records")}
       description={
         resetCount > 0
-          ? isZh
-            ? `已重置筛选条件（第 ${resetCount} 次）`
-            : `Filters reset (${resetCount}x)`
-          : isZh
-            ? "当前工作区与时间范围内没有匹配的日志记录。"
-            : "No logs match the selected workspace and time window."
+          ? t("已重置筛选条件（第 {resetCount} 次）", "Filters reset ({resetCount}x)", {
+              resetCount,
+            })
+          : t(
+              "当前工作区与时间范围内没有匹配的日志记录。",
+              "No logs match the selected workspace and time window."
+            )
       }
       action={
         <ToneButton size="sm" variant="secondary" onClick={() => setResetCount((c) => c + 1)}>
-          {isZh ? "清空筛选" : "Clear filters"}
+          {t("清空筛选", "Clear filters")}
         </ToneButton>
       }
     />
@@ -347,7 +346,7 @@ function EmptyStateDemo({ locale }: { locale: Locale }) {
 }
 
 function StatusViewDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [status, setStatus] = React.useState<"404" | "500" | "offline" | "rate-limited">("404");
   const [retries, setRetries] = React.useState(0);
   return (
@@ -360,7 +359,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
             setStatus(next);
             setRetries(0);
           }}
-          ariaLabel={isZh ? "状态类型" : "Status kind"}
+          ariaLabel={t("状态类型", "Status kind")}
           options={[
             { value: "404", label: "404" },
             { value: "500", label: "500" },
@@ -373,7 +372,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
         status={status}
         traceId={retries > 0 ? `req_94f2a8c · retry #${retries}` : "req_94f2a8c"}
         primaryAction={{
-          label: isZh ? "重试请求" : "Retry",
+          label: t("重试请求", "Retry"),
           onClick: () => setRetries((n) => n + 1),
         }}
         locale={locale}
@@ -383,7 +382,7 @@ function StatusViewDemo({ locale }: { locale: Locale }) {
 }
 
 function ProgressRingDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [value, setValue] = React.useState(78);
   const [indeterminate, setIndeterminate] = React.useState(false);
 
@@ -400,25 +399,17 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
             locale={locale}
           />
           <div>
-            <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-              {isZh ? "节点健康评分" : "Node health score"}
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("节点健康评分", "Node health score")}
             </div>
-            <div className="tone-tabular mt-0.5 text-[14px] text-[var(--tone-ink-muted)]">
+            <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               {indeterminate
-                ? isZh
-                  ? "轮询采样中..."
-                  : "Polling telemetry..."
+                ? t("轮询采样中...", "Polling telemetry...")
                 : value >= 75
-                  ? isZh
-                    ? "状态正常 · ≥ 75%"
-                    : "Healthy · ≥ 75%"
+                  ? t("状态正常 · ≥ 75%", "Healthy · ≥ 75%")
                   : value >= 40
-                    ? isZh
-                      ? "关注阈值 · 40–74%"
-                      : "Elevated · 40–74%"
-                    : isZh
-                      ? "告警阈值 · < 40%"
-                      : "Critical · < 40%"}
+                    ? t("关注阈值 · 40–74%", "Elevated · 40–74%")
+                    : t("告警阈值 · < 40%", "Critical · < 40%")}
             </div>
           </div>
         </div>
@@ -437,7 +428,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
             setIndeterminate(false);
             setValue(Number(next));
           }}
-          ariaLabel={isZh ? "环形进度预设" : "Ring progress presets"}
+          ariaLabel={t("环形进度预设", "Ring progress presets")}
           options={[
             { value: "28", label: "28%" },
             { value: "62", label: "62%" },
@@ -451,13 +442,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
           variant={indeterminate ? "primary" : "secondary"}
           onClick={() => setIndeterminate((v) => !v)}
         >
-          {indeterminate
-            ? isZh
-              ? "切回确定进度"
-              : "Determinate"
-            : isZh
-              ? "不定态"
-              : "Indeterminate"}
+          {indeterminate ? t("切回确定进度", "Determinate") : t("不定态", "Indeterminate")}
         </ToneButton>
       </div>
     </div>
@@ -465,7 +450,7 @@ function ProgressRingDemo({ locale }: { locale: Locale }) {
 }
 
 function CalloutDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [tone, setTone] = React.useState<ToneCalloutTone>("info");
   const [collapsible, setCollapsible] = React.useState(false);
 
@@ -480,35 +465,41 @@ function CalloutDemo({ locale }: { locale: Locale }) {
 
   const copyMap: Record<ToneCalloutTone, { body: string; cite?: string }> = {
     neutral: {
-      body: isZh
-        ? "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。"
-        : "Only measurable latency belongs in an SLO; everything else is an unverified assumption.",
+      body: t(
+        "只有可量化的延迟才适合写入 SLO，其余假设都需要基准测试验证。",
+        "Only measurable latency belongs in an SLO; everything else is an unverified assumption."
+      ),
       cite: "Release Runbook · v2.4",
     },
     info: {
-      body: isZh
-        ? "节点下线期间将保留现有连接最多 30 秒，确保正在进行的请求平稳完成。"
-        : "Edge nodes retain active connections for up to 30 seconds during regional drain.",
+      body: t(
+        "节点下线期间将保留现有连接最多 30 秒，确保正在进行的请求平稳完成。",
+        "Edge nodes retain active connections for up to 30 seconds during regional drain."
+      ),
     },
     success: {
-      body: isZh
-        ? "对高频轮询接口传入 ETag 请求头，数据未变更时直接返回 304 以节省带宽。"
-        : "Send ETag headers on polling endpoints to receive lightweight 304 responses when unchanged.",
+      body: t(
+        "对高频轮询接口传入 ETag 请求头，数据未变更时直接返回 304 以节省带宽。",
+        "Send ETag headers on polling endpoints to receive lightweight 304 responses when unchanged."
+      ),
     },
     warning: {
-      body: isZh
-        ? "单工作区请求速率超过每分钟 1,200 次时将触发限流，并返回 Retry-After 响应头。"
-        : "Workspaces exceeding 1,200 requests per minute receive HTTP 429 with a Retry-After header.",
+      body: t(
+        "单工作区请求速率超过每分钟 1,200 次时将触发限流，并返回 Retry-After 响应头。",
+        "Workspaces exceeding 1,200 requests per minute receive HTTP 429 with a Retry-After header."
+      ),
     },
     destructive: {
-      body: isZh
-        ? "吊销生产环境的访问令牌会立即断开在线客户端连接，请提前轮换备用令牌。"
-        : "Revoking a production key disconnects active clients immediately; rotate backup keys first.",
+      body: t(
+        "吊销生产环境的访问令牌会立即断开在线客户端连接，请提前轮换备用令牌。",
+        "Revoking a production key disconnects active clients immediately; rotate backup keys first."
+      ),
     },
     ai: {
-      body: isZh
-        ? "语义检索与推理摘要已自动接入当前知识库索引，可按段落引用原始文档。"
-        : "Semantic retrieval and generated summaries are linked to the live workspace index.",
+      body: t(
+        "语义检索与推理摘要已自动接入当前知识库索引，可按段落引用原始文档。",
+        "Semantic retrieval and generated summaries are linked to the live workspace index."
+      ),
     },
   };
 
@@ -519,10 +510,10 @@ function CalloutDemo({ locale }: { locale: Locale }) {
           size="sm"
           value={tone}
           onChange={setTone}
-          ariaLabel={isZh ? "提示框语义" : "Callout tone"}
+          ariaLabel={t("提示框语义", "Callout tone")}
           options={tones.map((item) => ({
             value: item.id,
-            label: isZh ? item.zh : item.en,
+            label: t(item.zh, item.en),
           }))}
         />
 
@@ -532,7 +523,7 @@ function CalloutDemo({ locale }: { locale: Locale }) {
           variant="outline"
           size="sm"
         >
-          {isZh ? "可折叠" : "Collapsible"}
+          {t("可折叠", "Collapsible")}
         </ToneToggle>
       </div>
 
@@ -572,20 +563,19 @@ export function Example() {
       },
       { name: "title", type: "string", descriptionZh: "提示标题。", descriptionEn: "Alert title." },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-md space-y-3">
-        <ToneAlert locale={locale} tone="info" title={isChineseLocale(locale) ? "提示" : "Info"}>
-          {isChineseLocale(locale) ? "设置保存后立即生效。" : "Changes take effect after saving."}
-        </ToneAlert>
-        <ToneAlert
-          locale={locale}
-          tone="warning"
-          title={isChineseLocale(locale) ? "注意" : "Warning"}
-        >
-          {isChineseLocale(locale) ? "此操作不可撤销。" : "This action cannot be undone."}
-        </ToneAlert>
-      </div>
-    ),
+    renderDemo: (locale) => {
+      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
+      return (
+        <div className="w-full max-w-md space-y-3">
+          <ToneAlert locale={locale} tone="info" title={t("提示", "Info")}>
+            {t("设置保存后立即生效。", "Changes take effect after saving.")}
+          </ToneAlert>
+          <ToneAlert locale={locale} tone="warning" title={t("注意", "Warning")}>
+            {t("此操作不可撤销。", "This action cannot be undone.")}
+          </ToneAlert>
+        </div>
+      );
+    },
     renderThumbnail: (locale) => (
       <div className="w-48">
         <ToneAlert locale={locale} tone="info" title="Synced">
@@ -629,7 +619,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <BannerDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[14px] text-[var(--tone-ink)]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
         <span className="font-medium">Quota at 85%</span>
         <span className="text-[var(--tone-ink-muted)]">×</span>
       </div>
@@ -670,7 +660,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <ToasterDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[14px]">
+      <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(14px*var(--tone-font-scale,1))]">
         <span className="flex items-center gap-2">
           <Check className="h-3.5 w-3.5 text-[var(--tone-success-ink)]" strokeWidth={1.5} />
           <span className="font-medium text-[var(--tone-ink)]">Policy saved</span>
@@ -796,9 +786,13 @@ export function Example() {
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <ToneSpinner locale={locale} size="sm" />
-          <span className="text-[14px] font-medium text-[var(--tone-ink)]">Syncing…</span>
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            Syncing…
+          </span>
         </div>
-        <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">87</span>
+        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          87
+        </span>
       </div>
     ),
   },
@@ -890,8 +884,10 @@ export function Example() {
         <span className="flex h-7 w-7 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]">
           <Inbox className="h-4 w-4" />
         </span>
-        <span className="text-[14px] font-medium text-[var(--tone-ink)]">No records</span>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[13px] text-[var(--tone-ink-secondary)]">
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          No records
+        </span>
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
           Reset
         </span>
       </div>
@@ -934,10 +930,14 @@ export function Example() {
     renderThumbnail: () => (
       <div className="tone-empty-well flex w-52 items-center justify-between rounded-[var(--tone-radius-lg)] px-3.5 py-2.5">
         <div className="text-left">
-          <div className="font-mono text-[15px] font-semibold text-[var(--tone-ink)]">404</div>
-          <div className="font-mono text-[13px] text-[var(--tone-ink-muted)]">req_94f2a8c</div>
+          <div className="font-mono text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+            404
+          </div>
+          <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            req_94f2a8c
+          </div>
         </div>
-        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[13px] font-medium text-[var(--tone-ink)]">
+        <span className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
           Retry
         </span>
       </div>
@@ -1010,7 +1010,9 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="flex items-center gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-2.5">
         <ToneProgressRing locale={locale} value={78} size="md" tone="completion" showValue />
-        <div className="text-left text-[14px] font-semibold text-[var(--tone-ink)]">Health</div>
+        <div className="text-left text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          Health
+        </div>
       </div>
     ),
   },
@@ -1076,8 +1078,12 @@ export function Example() {
     renderDemo: (locale) => <CalloutDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="w-52 text-left">
-        <ToneCallout locale={locale} tone="info" title={isChineseLocale(locale) ? "信息" : "Info"}>
-          {isChineseLocale(locale) ? "受速率限制保护。" : "Rate limits apply."}
+        <ToneCallout
+          locale={locale}
+          tone="info"
+          title={resolveLocaleCopy(locale, "components-data", "信息", "Info")}
+        >
+          {resolveLocaleCopy(locale, "components-data", "受速率限制保护。", "Rate limits apply.")}
         </ToneCallout>
       </div>
     ),

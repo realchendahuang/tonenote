@@ -25,7 +25,7 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneListCell } from "@registry/systems/brands/tone/modules/ui/list-cell";
 import type { Locale } from "@tonenote/core";
 import * as React from "react";
-import { isChineseLocale } from "@/lib/i18n";
+import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n";
 import {
   ALDER_BRAND,
   ALDER_MEMBERS,
@@ -36,15 +36,15 @@ import {
 import type { ComponentDocEntry } from "./types";
 
 function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [paletteKey, setPaletteKey] = React.useState("mod+k");
   const [inspectorKey, setInspectorKey] = React.useState("mod+shift+i");
 
   return (
     <div className="w-full max-w-md space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-[14px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "打开命令面板" : "Open command palette"}
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("打开命令面板", "Open command palette")}
         </div>
         <ToneShortcutRecorder
           value={paletteKey}
@@ -56,8 +56,8 @@ function ShortcutRecorderDemo({ locale }: { locale: Locale }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
-        <div className="text-[14px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "切换属性检查器" : "Toggle property inspector"}
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("切换属性检查器", "Toggle property inspector")}
         </div>
         <ToneShortcutRecorder
           value={inspectorKey}
@@ -88,7 +88,7 @@ const INITIAL_INSPECTOR_STATE: InspectorState = {
 };
 
 function PropertyInspectorDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [saved, setSaved] = React.useState<InspectorState>(INITIAL_INSPECTOR_STATE);
   const [draft, setDraft] = React.useState<InspectorState>(INITIAL_INSPECTOR_STATE);
 
@@ -102,11 +102,11 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
   const sections: TonePropertySection[] = [
     {
       id: "general",
-      title: isZh ? "基础配置" : "General",
+      title: t("基础配置", "General"),
       fields: [
         {
           id: "service",
-          label: isZh ? "服务名" : "Service",
+          label: t("服务名", "Service"),
           kind: "text",
           value: draft.service,
           mono: true,
@@ -114,27 +114,27 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
         },
         {
           id: "status",
-          label: isZh ? "运行态" : "Status",
+          label: t("运行态", "Status"),
           kind: "select",
           value: draft.status,
           dirty: draft.status !== saved.status,
           options: [
-            { value: "healthy", label: isZh ? "健康" : "Healthy", dotColor: "var(--tone-success)" },
+            { value: "healthy", label: t("健康", "Healthy"), dotColor: "var(--tone-success)" },
             {
               value: "degraded",
-              label: isZh ? "降级" : "Degraded",
+              label: t("降级", "Degraded"),
               dotColor: "var(--tone-warning)",
             },
             {
               value: "draining",
-              label: isZh ? "下线中" : "Draining",
+              label: t("下线中", "Draining"),
               dotColor: "var(--tone-danger)",
             },
           ],
         },
         {
           id: "tags",
-          label: isZh ? "标签" : "Tags",
+          label: t("标签", "Tags"),
           kind: "tags",
           value: draft.tags,
           dirty: draft.tags.join(",") !== saved.tags.join(","),
@@ -143,11 +143,11 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
     },
     {
       id: "runtime",
-      title: isZh ? "流量策略" : "Traffic Policy",
+      title: t("流量策略", "Traffic Policy"),
       fields: [
         {
           id: "timeoutMs",
-          label: isZh ? "超时上限" : "Timeout",
+          label: t("超时上限", "Timeout"),
           kind: "number",
           value: draft.timeoutMs,
           unit: "ms",
@@ -156,14 +156,14 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
         },
         {
           id: "canary",
-          label: isZh ? "灰度放量" : "Canary",
+          label: t("灰度放量", "Canary"),
           kind: "boolean",
           value: draft.canary,
           dirty: draft.canary !== saved.canary,
         },
         {
           id: "region",
-          label: isZh ? "集群" : "Cluster",
+          label: t("集群", "Cluster"),
           kind: "readonly",
           value: "ap-northeast-1",
           mono: true,
@@ -183,7 +183,10 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
       if (fieldId === "canary" && typeof nextValue === "boolean")
         return { ...prev, canary: nextValue };
       if (fieldId === "tags" && Array.isArray(nextValue)) {
-        return { ...prev, tags: nextValue.filter((t): t is string => typeof t === "string") };
+        return {
+          ...prev,
+          tags: nextValue.filter((tag): tag is string => typeof tag === "string"),
+        };
       }
       return prev;
     });
@@ -206,15 +209,15 @@ function PropertyInspectorDemo({ locale }: { locale: Locale }) {
 }
 
 function MasterDetailDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
   const [selectedId, setSelectedId] = React.useState<string | null>("t-1");
-  const active = ALDER_TICKETS.find((t) => t.id === selectedId) ?? null;
+  const active = ALDER_TICKETS.find((ticket) => ticket.id === selectedId) ?? null;
 
   return (
     <div className="w-full">
       <ToneMasterDetail
         className="h-[310px]"
-        itemIds={ALDER_TICKETS.map((t) => t.id)}
+        itemIds={ALDER_TICKETS.map((ticket) => ticket.id)}
         selectedId={selectedId}
         onSelectId={setSelectedId}
         mobileDetailTitle={active ? active.code : undefined}
@@ -226,11 +229,11 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
               return (
                 <ToneListCell
                   key={ticket.id}
-                  title={isZh ? ticket.titleZh : ticket.titleEn}
+                  title={tMeta(ticket.titleZh, ticket.titleEn)}
                   description={<span className="font-mono">{ticket.code}</span>}
                   value={
-                    <span className="tone-tabular text-[13px]">
-                      {isZh ? ticket.updatedZh : ticket.updatedEn}
+                    <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">
+                      {tMeta(ticket.updatedZh, ticket.updatedEn)}
                     </span>
                   }
                   showChevron={false}
@@ -246,7 +249,7 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
             <div className="space-y-4 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                  <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {active.code}
                   </span>
                   <ToneBadge
@@ -261,17 +264,17 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
                     {active.status}
                   </ToneBadge>
                 </div>
-                <span className="text-[14px] text-[var(--tone-ink-muted)]">
+                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {alderMemberName(active.ownerId, locale)}
                 </span>
               </div>
-              <h4 className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? active.titleZh : active.titleEn}
+              <h4 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {tMeta(active.titleZh, active.titleEn)}
               </h4>
-              <p className="text-[14px] leading-relaxed text-[var(--tone-ink-secondary)]">
-                {isZh ? active.summaryZh : active.summaryEn}
+              <p className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
+                {tMeta(active.summaryZh, active.summaryEn)}
               </p>
-              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+              <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 scope: {active.scope}
               </div>
             </div>
@@ -282,60 +285,66 @@ function MasterDetailDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
-  const locale: Locale = isZh ? "zh" : "en";
+function createInitialNotifications(
+  locale: Locale,
+  t: LocaleCopyFn,
+  tMeta: LocaleCopyFn
+): ToneNotificationItem[] {
   return [
     {
       id: "n1",
       category: "approval",
       actor: alderMemberName("zhiyao", locale),
-      title: isZh ? "请求审批格尔木 B3 固件 3.4.2" : "Requested approval for firmware 3.4.2",
-      body: isZh
-        ? "包含低温充电倍率限幅与 36 台 PCS 控制器同步策略。"
-        : "Includes sub-zero C-rate throttling across 36 PCS units.",
-      timestamp: isZh ? ALDER_TIMESTAMPS.justNow.zh : ALDER_TIMESTAMPS.justNow.en,
+      title: t("请求审批格尔木 B3 固件 3.4.2", "Requested approval for firmware 3.4.2"),
+      body: t(
+        "包含低温充电倍率限幅与 36 台 PCS 控制器同步策略。",
+        "Includes sub-zero C-rate throttling across 36 PCS units."
+      ),
+      timestamp: tMeta(ALDER_TIMESTAMPS.justNow.zh, ALDER_TIMESTAMPS.justNow.en),
       read: false,
-      actionLabel: isZh ? "批准下发" : "Approve",
+      actionLabel: t("批准下发", "Approve"),
     },
     {
       id: "n2",
       category: "mention",
       actor: alderMemberName("mina", locale),
-      title: isZh ? "在 AG-214 中提到了你" : "Mentioned you in AG-214",
-      body: isZh
-        ? "请确认 -12°C 阈值曲线与北海道风场安全回退阈值是否一致。"
-        : "Please confirm -12°C threshold matches Hokkaido safety fallback.",
-      timestamp: isZh ? ALDER_TIMESTAMPS.todayMorning.zh : ALDER_TIMESTAMPS.todayMorning.en,
+      title: t("在 AG-214 中提到了你", "Mentioned you in AG-214"),
+      body: t(
+        "请确认 -12°C 阈值曲线与北海道风场安全回退阈值是否一致。",
+        "Please confirm -12°C threshold matches Hokkaido safety fallback."
+      ),
+      timestamp: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
       read: false,
     },
     {
       id: "n3",
       category: "system",
-      title: isZh ? "场站遥测巡检全部通过" : "Station telemetry checks passed",
-      body: isZh ? "46 座场站 · 0 异常 · 37 ms P95" : "46 stations · 0 faults · 37 ms P95",
-      timestamp: isZh ? ALDER_TIMESTAMPS.yesterday.zh : ALDER_TIMESTAMPS.yesterday.en,
+      title: t("场站遥测巡检全部通过", "Station telemetry checks passed"),
+      body: t("46 座场站 · 0 异常 · 37 ms P95", "46 stations · 0 faults · 37 ms P95"),
+      timestamp: tMeta(ALDER_TIMESTAMPS.yesterday.zh, ALDER_TIMESTAMPS.yesterday.en),
       read: true,
     },
     {
       id: "n4",
       category: "update",
-      title: isZh ? "鹿特丹港区网关证书已自动续期" : "Rotterdam gateway TLS cert renewed",
-      timestamp: isZh ? ALDER_TIMESTAMPS.nov28.zh : ALDER_TIMESTAMPS.nov28.en,
+      title: t("鹿特丹港区网关证书已自动续期", "Rotterdam gateway TLS cert renewed"),
+      timestamp: tMeta(ALDER_TIMESTAMPS.nov28.zh, ALDER_TIMESTAMPS.nov28.en),
       read: true,
     },
   ];
 }
 
 function NotificationCenterDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
   const [items, setItems] = React.useState<ToneNotificationItem[]>(() =>
-    createInitialNotifications(isZh)
+    createInitialNotifications(locale, t, tMeta)
   );
   const [quietHours, setQuietHours] = React.useState(false);
 
   React.useEffect(() => {
-    setItems(createInitialNotifications(isZh));
-  }, [isZh]);
+    setItems(createInitialNotifications(locale, t, tMeta));
+  }, [locale, t, tMeta]);
 
   const enriched = items.map((item) =>
     item.id === "n1" && item.actionLabel
@@ -357,17 +366,17 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-md">
       <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
-        <div className="text-[14px] font-semibold text-[var(--tone-ink)]">
-          {isZh ? ALDER_BRAND.studioZh : ALDER_BRAND.studioEn}
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          {tMeta(ALDER_BRAND.studioZh, ALDER_BRAND.studioEn)}
         </div>
         <div className="flex items-center gap-2">
           {unread === 0 ? (
             <ToneButton
               size="sm"
               variant="ghost"
-              onClick={() => setItems(createInitialNotifications(isZh))}
+              onClick={() => setItems(createInitialNotifications(locale, t, tMeta))}
             >
-              {isZh ? "重置" : "Reset"}
+              {t("重置", "Reset")}
             </ToneButton>
           ) : null}
           <ToneNotificationCenter
@@ -387,15 +396,16 @@ function NotificationCenterDemo({ locale }: { locale: Locale }) {
 }
 
 function ActivityFeedDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
 
   const items = React.useMemo<ToneActivityFeedItem[]>(
     () => [
       {
         id: "a1",
-        dateGroup: isZh ? "今天" : "Today",
-        actor: isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en,
-        action: isZh ? "更新了低温充电倍率限幅" : "updated sub-zero C-rate cap",
+        dateGroup: t("今天", "Today"),
+        actor: tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en),
+        action: t("更新了低温充电倍率限幅", "updated sub-zero C-rate cap"),
         target: "qinghai-b3-pcs",
         scope: "dispatch",
         tone: "info",
@@ -412,9 +422,9 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
       },
       {
         id: "a2",
-        dateGroup: isZh ? "今天" : "Today",
+        dateGroup: t("今天", "Today"),
         actor: "Telemetry Sync",
-        action: isZh ? "完成华东储能场站遥测核验" : "verified storage telemetry batch",
+        action: t("完成华东储能场站遥测核验", "verified storage telemetry batch"),
         target: "qinghai-b3.aldergrid.org",
         scope: "telemetry",
         tone: "success",
@@ -423,16 +433,16 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
       },
       {
         id: "a3",
-        dateGroup: isZh ? "昨天" : "Yesterday",
-        actor: isZh ? ALDER_MEMBERS[2].zh : ALDER_MEMBERS[2].en,
-        action: isZh ? "吊销了过期边缘网关密钥" : "revoked expired ingest key",
+        dateGroup: t("昨天", "Yesterday"),
+        actor: tMeta(ALDER_MEMBERS[2].zh, ALDER_MEMBERS[2].en),
+        action: t("吊销了过期边缘网关密钥", "revoked expired ingest key"),
         target: "ag_stg_19e4",
         scope: "security",
         tone: "warning",
         timestamp: "16:42",
       },
     ],
-    [isZh]
+    [t, tMeta]
   );
 
   return (
@@ -442,14 +452,13 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
-  const locale: Locale = isZh ? "zh" : "en";
+function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCard[] {
   return [
     {
       id: "k1",
       columnId: "todo",
       code: "AG-219",
-      title: isZh ? "补充逆变器离线 90 秒二次确认防抖" : "Add 90s inverter offline alert debounce",
+      title: t("补充逆变器离线 90 秒二次确认防抖", "Add 90s inverter offline alert debounce"),
       priority: "medium",
       assignee: alderMemberName("linqi", locale),
       tags: ["telemetry", "alerts"],
@@ -458,7 +467,7 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
       id: "k2",
       columnId: "doing",
       code: "AG-214",
-      title: isZh ? "校准格尔木 B3 低温充电倍率阈值" : "Calibrate Golmud B3 sub-zero C-rate",
+      title: t("校准格尔木 B3 低温充电倍率阈值", "Calibrate Golmud B3 sub-zero C-rate"),
       priority: "high",
       assignee: alderMemberName("zhiyao", locale),
       tags: ["storage", "pcs"],
@@ -467,7 +476,7 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
       id: "k3",
       columnId: "doing",
       code: "AG-227",
-      title: isZh ? "验证北海道风场固件签名回滚通道" : "Verify Hokkaido wind rollback signing",
+      title: t("验证北海道风场固件签名回滚通道", "Verify Hokkaido wind rollback signing"),
       priority: "urgent",
       assignee: alderMemberName("mina", locale),
       tags: ["firmware"],
@@ -476,7 +485,7 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
       id: "k4",
       columnId: "done",
       code: "AG-223",
-      title: isZh ? "核对鹿特丹港区微网峰谷电价切换日志" : "Audit Rotterdam tariff switch logs",
+      title: t("核对鹿特丹港区微网峰谷电价切换日志", "Audit Rotterdam tariff switch logs"),
       priority: "low",
       assignee: alderMemberName("alexandrina", locale),
       tags: ["audit"],
@@ -485,23 +494,25 @@ function createInitialKanbanCards(isZh: boolean): ToneKanbanCard[] {
 }
 
 function KanbanBoardDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [selectedId, setSelectedId] = React.useState<string | null>("k2");
-  const [cards, setCards] = React.useState<ToneKanbanCard[]>(() => createInitialKanbanCards(isZh));
+  const [cards, setCards] = React.useState<ToneKanbanCard[]>(() =>
+    createInitialKanbanCards(locale, t)
+  );
 
   React.useEffect(() => {
-    setCards(createInitialKanbanCards(isZh));
-  }, [isZh]);
+    setCards(createInitialKanbanCards(locale, t));
+  }, [locale, t]);
 
   const columns: ToneKanbanColumn[] = [
-    { id: "todo", title: isZh ? "待规划" : "Backlog", dotColor: "var(--tone-ink-muted)" },
+    { id: "todo", title: t("待规划", "Backlog"), dotColor: "var(--tone-ink-muted)" },
     {
       id: "doing",
-      title: isZh ? "进行中" : "In Progress",
+      title: t("进行中", "In Progress"),
       dotColor: "var(--tone-accent)",
       wipLimit: 3,
     },
-    { id: "done", title: isZh ? "已完成" : "Done", dotColor: "var(--tone-success)" },
+    { id: "done", title: t("已完成", "Done"), dotColor: "var(--tone-success)" },
   ];
 
   return (
@@ -574,38 +585,38 @@ const INHERITED_PERMISSIONS: TonePermissionMap = {
 };
 
 function PermissionMatrixDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [matrix, setMatrix] = React.useState<TonePermissionMap>(INITIAL_PERMISSIONS);
 
   const resources = React.useMemo<TonePermissionResource[]>(
     () => [
       {
         id: "reg:read",
-        group: isZh ? "遥测" : "Telemetry",
-        label: isZh ? "读取场站实时遥测" : "Read station telemetry",
+        group: t("遥测", "Telemetry"),
+        label: t("读取场站实时遥测", "Read station telemetry"),
       },
       {
         id: "reg:publish",
-        group: isZh ? "调度" : "Dispatch",
-        label: isZh ? "下发充放电限幅策略" : "Push charge policies",
+        group: t("调度", "Dispatch"),
+        label: t("下发充放电限幅策略", "Push charge policies"),
       },
       {
         id: "deploy:preview",
-        group: isZh ? "固件" : "Firmware",
-        label: isZh ? "创建灰度演练窗口" : "Stage firmware dry-run",
+        group: t("固件", "Firmware"),
+        label: t("创建灰度演练窗口", "Stage firmware dry-run"),
       },
       {
         id: "deploy:prod",
-        group: isZh ? "固件" : "Firmware",
-        label: isZh ? "推送生产逆变器集群" : "Roll out to fleet",
+        group: t("固件", "Firmware"),
+        label: t("推送生产逆变器集群", "Roll out to fleet"),
       },
       {
         id: "keys:manage",
-        group: isZh ? "安全" : "Security",
-        label: isZh ? "轮换与吊销网关密钥" : "Rotate & revoke ingest keys",
+        group: t("安全", "Security"),
+        label: t("轮换与吊销网关密钥", "Rotate & revoke ingest keys"),
       },
     ],
-    [isZh]
+    [t]
   );
 
   return (
@@ -622,35 +633,35 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
   );
 }
 
-function createInitialApiKeys(isZh: boolean): ToneApiKeyItem[] {
+function createInitialApiKeys(t: LocaleCopyFn, tMeta: LocaleCopyFn): ToneApiKeyItem[] {
   return [
     {
       id: "key-1",
-      name: isZh ? "边缘遥测写入网关" : "Edge Telemetry Ingest",
+      name: t("边缘遥测写入网关", "Edge Telemetry Ingest"),
       prefix: "ag_live_7d3c",
       secret: "ag_live_7d3c9b41e0a8f215d60e",
       scope: "read-write",
-      lastUsed: isZh ? ALDER_TIMESTAMPS.todayMorning.zh : ALDER_TIMESTAMPS.todayMorning.en,
+      lastUsed: tMeta(ALDER_TIMESTAMPS.todayMorning.zh, ALDER_TIMESTAMPS.todayMorning.en),
       expiresAt: "2027-06-15",
       status: "active",
     },
     {
       id: "key-2",
-      name: isZh ? "季度研报只读通道" : "Quarterly Report Reader",
+      name: t("季度研报只读通道", "Quarterly Report Reader"),
       prefix: "ag_read_41f8",
       secret: "ag_read_41f877b29e0411ac9b20",
       scope: "read-only",
-      lastUsed: isZh ? ALDER_TIMESTAMPS.yesterday.zh : ALDER_TIMESTAMPS.yesterday.en,
+      lastUsed: tMeta(ALDER_TIMESTAMPS.yesterday.zh, ALDER_TIMESTAMPS.yesterday.en),
       expiresAt: "2026-12-28",
       status: "expiring",
     },
     {
       id: "key-3",
-      name: isZh ? "测试场站模拟器" : "Staging Site Simulator",
+      name: t("测试场站模拟器", "Staging Site Simulator"),
       prefix: "ag_stg_19e4",
       secret: "ag_stg_19e433f8901c22e47d11",
       scope: "read-only",
-      lastUsed: isZh ? ALDER_TIMESTAMPS.nov28.zh : ALDER_TIMESTAMPS.nov28.en,
+      lastUsed: tMeta(ALDER_TIMESTAMPS.nov28.zh, ALDER_TIMESTAMPS.nov28.en),
       expiresAt: "2026-11-30",
       status: "expired",
     },
@@ -658,12 +669,13 @@ function createInitialApiKeys(isZh: boolean): ToneApiKeyItem[] {
 }
 
 function ApiKeyListDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
-  const [keys, setKeys] = React.useState<ToneApiKeyItem[]>(() => createInitialApiKeys(isZh));
+  const t = useLocaleCopy("components-blocks", locale);
+  const tMeta = useLocaleCopy("components-meta", locale);
+  const [keys, setKeys] = React.useState<ToneApiKeyItem[]>(() => createInitialApiKeys(t, tMeta));
 
   React.useEffect(() => {
-    setKeys(createInitialApiKeys(isZh));
-  }, [isZh]);
+    setKeys(createInitialApiKeys(t, tMeta));
+  }, [t, tMeta]);
 
   return (
     <div className="w-full">
@@ -683,7 +695,7 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
             prefix: `tk_live_${suffix.slice(0, 4)}`,
             secret: `tk_live_${suffix}c49e10ab`,
             scope,
-            lastUsed: isZh ? "刚刚" : "Just now",
+            lastUsed: t("刚刚", "Just now"),
             expiresAt: "2027-12-06",
             status: "active",
           };
@@ -699,7 +711,7 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
                 ...k,
                 prefix: `tk_live_${nextHex.slice(0, 4)}`,
                 secret: `tk_live_${nextHex}a81d44f0`,
-                lastUsed: isZh ? "刚轮换" : "Rotated now",
+                lastUsed: t("刚轮换", "Rotated now"),
                 status: "active",
               };
             })
@@ -712,7 +724,7 @@ function ApiKeyListDemo({ locale }: { locale: Locale }) {
 }
 
 function PricingTableDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-blocks", locale);
   const [activeTierId, setActiveTierId] = React.useState<string | null>(null);
 
   const tiers = React.useMemo<TonePricingTier[]>(
@@ -722,87 +734,69 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
         name: "Starter",
         monthlyPrice: 0,
         yearlyPrice: 0,
-        unit: isZh ? "/月" : "/mo",
+        unit: t("/月", "/mo"),
         ctaLabel:
-          activeTierId === "starter"
-            ? isZh
-              ? "当前方案"
-              : "Selected"
-            : isZh
-              ? "免费开始"
-              : "Start free",
-        features: isZh
-          ? ["全部开源基础组件", "CLI 本地源码安装", "社区讨论支持"]
-          : ["All open-source UI primitives", "CLI source install", "Community support"],
+          activeTierId === "starter" ? t("当前方案", "Selected") : t("免费开始", "Start free"),
+        features: [
+          t("全部开源基础组件", "All open-source UI primitives"),
+          t("CLI 本地源码安装", "CLI source install"),
+          t("社区讨论支持", "Community support"),
+        ],
       },
       {
         id: "pro",
         name: "Pro",
         monthlyPrice: 39,
         yearlyPrice: 29,
-        unit: isZh ? "/席位/月" : "/seat/mo",
-        badge: isZh ? "推荐" : "Popular",
+        unit: t("/席位/月", "/seat/mo"),
+        badge: t("推荐", "Popular"),
         featured: true,
         ctaLabel:
-          activeTierId === "pro"
-            ? isZh
-              ? "已选择 Pro"
-              : "Selected"
-            : isZh
-              ? "升级 Pro"
-              : "Upgrade to Pro",
-        features: isZh
-          ? ["含 AI / 图表 / SaaS 全部专业套件", "私有组件库与多品牌主题", "远程 MCP 文档索引"]
-          : [
-              "Full AI, Charts & SaaS suites",
-              "Private registry & brand themes",
-              "Remote MCP docs index",
-            ],
+          activeTierId === "pro" ? t("已选择 Pro", "Selected") : t("升级 Pro", "Upgrade to Pro"),
+        features: [
+          t("含 AI / 图表 / SaaS 全部专业套件", "Full AI, Charts & SaaS suites"),
+          t("私有组件库与多品牌主题", "Private registry & brand themes"),
+          t("远程 MCP 文档索引", "Remote MCP docs index"),
+        ],
       },
       {
         id: "enterprise",
         name: "Enterprise",
-        monthlyPrice: isZh ? "定制" : "Custom",
-        yearlyPrice: isZh ? "定制" : "Custom",
+        monthlyPrice: t("定制", "Custom"),
+        yearlyPrice: t("定制", "Custom"),
         ctaLabel:
           activeTierId === "enterprise"
-            ? isZh
-              ? "已选择"
-              : "Selected"
-            : isZh
-              ? "联系架构团队"
-              : "Contact sales",
-        features: isZh
-          ? ["SSO / SCIM 权限矩阵同步", "私有化镜像与审计日志", "专属设计工程顾问"]
-          : [
-              "SSO / SCIM permission sync",
-              "Self-hosted mirror & audit logs",
-              "Dedicated design engineering",
-            ],
+            ? t("已选择", "Selected")
+            : t("联系架构团队", "Contact sales"),
+        features: [
+          t("SSO / SCIM 权限矩阵同步", "SSO / SCIM permission sync"),
+          t("私有化镜像与审计日志", "Self-hosted mirror & audit logs"),
+          t("专属设计工程顾问", "Dedicated design engineering"),
+        ],
       },
     ],
-    [activeTierId, isZh]
+    [activeTierId, t]
   );
 
   const comparisonRows = React.useMemo<TonePricingComparisonRow[]>(
     () => [
       {
         id: "r1",
-        label: isZh ? "垂直业务套件" : "Vertical suites",
+        label: t("垂直业务套件", "Vertical suites"),
         values: { starter: false, pro: true, enterprise: true },
       },
       {
         id: "r2",
-        label: isZh ? "私有组件注册表" : "Private registry",
+        label: t("私有组件注册表", "Private registry"),
         values: { starter: false, pro: "3 workspaces", enterprise: "Unlimited" },
       },
       {
         id: "r3",
-        label: isZh ? "审计日志留存" : "Audit log retention",
+        label: t("审计日志留存", "Audit log retention"),
         values: { starter: "7d", pro: "90d", enterprise: "365d+" },
       },
     ],
-    [isZh]
+    [t]
   );
 
   return (
@@ -811,7 +805,7 @@ function PricingTableDemo({ locale }: { locale: Locale }) {
         tiers={tiers}
         comparisonRows={comparisonRows}
         defaultBilling="yearly"
-        yearlySavingsLabel={isZh ? "年付省 25%" : "Save 25%"}
+        yearlySavingsLabel={t("年付省 25%", "Save 25%")}
         locale={locale}
         onSelectTier={(tier) => setActiveTierId(tier.id)}
       />
@@ -870,8 +864,10 @@ export function Example() {
     renderDemo: (locale) => <ShortcutRecorderDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <span className="text-[14px] text-[var(--tone-ink-muted)]">Palette</span>
-        <span className="inline-flex items-center gap-1 font-mono text-[13px]">
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          Palette
+        </span>
+        <span className="inline-flex items-center gap-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
             ⌘
           </kbd>
@@ -950,8 +946,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <PropertyInspectorDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
-        <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">
+      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
+        <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
           edge-gateway
         </div>
         <div className="flex justify-between">
@@ -1025,8 +1021,8 @@ export function Example() {
     ],
     renderDemo: (locale) => <MasterDetailDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
-        <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[13px]">
+      <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))]">
+        <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
             AG-214
           </div>
@@ -1094,8 +1090,10 @@ export function Example() {
     renderDemo: (locale) => <NotificationCenterDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="flex w-48 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-        <span className="text-[14px] font-medium text-[var(--tone-ink)]">Notifications</span>
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1.5 font-mono text-[13px] font-semibold text-[var(--tone-ink-on-accent)]">
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          Notifications
+        </span>
+        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-accent)] px-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink-on-accent)]">
           2
         </span>
       </div>
@@ -1152,12 +1150,16 @@ export function Example() {
     ],
     renderDemo: (locale) => <ActivityFeedDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[14px]">
+      <div className="w-48 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="flex justify-between text-[var(--tone-ink)]">
-          <span className="text-[14px] font-medium">Shen Zhiyao</span>
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">09:14</span>
+          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
+            Shen Zhiyao
+          </span>
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            09:14
+          </span>
         </div>
-        <div className="flex items-center gap-1.5 font-mono text-[13px]">
+        <div className="flex items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-danger-soft)] px-1.5 text-[var(--tone-danger-ink)] line-through">
             0.65C
           </span>
@@ -1316,7 +1318,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PermissionMatrixDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[13px]">
+      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="grid grid-cols-3 pb-1 text-[var(--tone-ink-muted)]">
           <span>Scope</span>
           <span className="text-center">Admin</span>
@@ -1389,9 +1391,11 @@ export function Example() {
     ],
     renderDemo: (locale) => <ApiKeyListDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[13px]">
+      <div className="w-52 space-y-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex items-center justify-between">
-          <span className="font-sans text-[14px] font-medium text-[var(--tone-ink)]">Edge CI</span>
+          <span className="font-sans text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+            Edge CI
+          </span>
           <span className="text-[var(--tone-success-ink)]">● active</span>
         </div>
         <div className="text-[var(--tone-ink-muted)]">tk_live_9f2a••••</div>
@@ -1459,7 +1463,7 @@ export function Example() {
     ],
     renderDemo: (locale) => <PricingTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="grid w-52 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-center font-mono text-[13px]">
+      <div className="grid w-52 grid-cols-3 gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 text-center font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] py-1.5 text-[var(--tone-ink-muted)]">
           $0
         </div>

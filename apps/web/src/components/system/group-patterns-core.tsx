@@ -63,7 +63,7 @@ import {
   useCopyToken,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
-import { isChineseLocale } from "@/lib/i18n";
+import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n/content-engine";
 
 /* ==========================================================================
  * 23 · Charting Data (数据可视化)
@@ -126,7 +126,7 @@ function buildChartPolyline(key: "current" | "baseline" | "secondary"): string {
 type ChartSeriesFocus = "all" | "current" | "secondary" | "baseline";
 
 function ChartingTopic({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-patterns", locale);
   const [seriesFocus, setSeriesFocus] = React.useState<ChartSeriesFocus>("all");
   const [activeMonthIdx, setActiveMonthIdx] = React.useState<number>(5);
   const [hoveredCell, setHoveredCell] = React.useState<{
@@ -144,31 +144,31 @@ function ChartingTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-chart-1..3",
       value: "3 Warm Neutrals",
-      note: isZh ? "基准与背景序列优先用暖灰" : "Warm neutrals for baselines",
+      note: t("基准与背景序列优先用暖灰", "Warm neutrals for baselines"),
       swatch: "var(--tone-chart-2)",
     },
     {
       token: "--tone-chart-4..8",
       value: "5 OKLCH Semantic Inks",
-      note: isZh ? "红橙/翡翠/琥珀/靛蓝/钴蓝五色序列" : "Tomato, Jade, Amber, Indigo, Blue",
+      note: t("红橙/翡翠/琥珀/靛蓝/钴蓝五色序列", "Tomato, Jade, Amber, Indigo, Blue"),
       swatch: "var(--tone-chart-4)",
     },
     {
       token: "--tone-chart-seq-1..5",
       value: "5-Step Sequential",
-      note: isZh ? "热力矩阵与密度梯度" : "Heatmap & density progression",
+      note: t("热力矩阵与密度梯度", "Heatmap & density progression"),
       swatch: "var(--tone-chart-seq-4)",
     },
     {
       token: "--tone-chart-div-pos / neg",
       value: "Teal / Crimson",
-      note: isZh ? "发散涨跌配 +/- 符号双编码" : "Diverging deltas with +/- signs",
+      note: t("发散涨跌配 +/- 符号双编码", "Diverging deltas with +/- signs"),
       swatch: "var(--tone-chart-div-pos)",
     },
     {
       token: "--tone-border-subtle",
       value: "1px Gridline",
-      note: isZh ? "极淡横向网格线，去掉多余装饰" : "Faint horizontal gridlines only",
+      note: t("极淡横向网格线，去掉多余装饰", "Faint horizontal gridlines only"),
       swatch: "var(--tone-border-subtle)",
     },
   ];
@@ -178,29 +178,27 @@ function ChartingTopic({ locale }: { locale: Locale }) {
       <SystemControlBar>
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl
-            ariaLabel={isZh ? "高亮图表序列" : "Focus chart series"}
+            ariaLabel={t("高亮图表序列", "Focus chart series")}
             size="sm"
             value={seriesFocus}
             onChange={setSeriesFocus}
             options={[
-              { value: "all", label: isZh ? "全部序列" : "All series" },
-              { value: "current", label: isZh ? "当期" : "Current" },
-              { value: "secondary", label: isZh ? "原生端" : "Native" },
-              { value: "baseline", label: isZh ? "对比基线" : "Baseline" },
+              { value: "all", label: t("全部序列", "All series") },
+              { value: "current", label: t("当期", "Current") },
+              { value: "secondary", label: t("原生端", "Native") },
+              { value: "baseline", label: t("对比基线", "Baseline") },
             ]}
           />
         </div>
-        <ToneBadge tone="neutral">
-          {isZh ? "线型 + 符号双编码" : "Line + shape dual encoding"}
-        </ToneBadge>
+        <ToneBadge tone="neutral">{t("线型 + 符号双编码", "Line + shape dual encoding")}</ToneBadge>
       </SystemControlBar>
 
       <SystemStageFrame
         id="charting-stage"
-        tocLabel={isZh ? "图表色阶与双编码" : "Chart palettes & dual encoding"}
+        tocLabel={t("图表色阶与双编码", "Chart palettes & dual encoding")}
         actions={
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-            {isZh ? activePoint.zh : activePoint.en} ·{" "}
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {t(activePoint.zh, activePoint.en)} ·{" "}
             <strong className="font-semibold text-[var(--tone-ink)]">{activePoint.current}k</strong>
           </span>
         }
@@ -210,28 +208,28 @@ function ChartingTopic({ locale }: { locale: Locale }) {
           <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "活跃组件使用趋势" : "Active adoption"}
+                <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("活跃组件使用趋势", "Active adoption")}
                 </div>
-                <div className="tone-tabular mt-1 flex flex-wrap items-center gap-3 text-[14px] text-[var(--tone-ink-muted)]">
+                <div className="tone-tabular mt-1 flex flex-wrap items-center gap-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-0.5 w-4 rounded-full bg-[var(--tone-chart-4)]" />
-                    <span>{isZh ? "当期" : "Current"}</span>
-                    <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span>{t("当期", "Current")}</span>
+                    <span className="tone-tabular text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {activePoint.current}k
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-0.5 w-4 border-t-[1.5px] border-dotted border-[var(--tone-chart-5)]" />
-                    <span>{isZh ? "原生端" : "Native"}</span>
-                    <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span>{t("原生端", "Native")}</span>
+                    <span className="tone-tabular text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {activePoint.secondary}k
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-0.5 w-4 border-t-[1.5px] border-dashed border-[var(--tone-chart-2)]" />
-                    <span>{isZh ? "对比基线" : "Baseline"}</span>
-                    <span className="tone-tabular text-[13.5px] font-medium text-[var(--tone-ink)]">
+                    <span>{t("对比基线", "Baseline")}</span>
+                    <span className="tone-tabular text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                       {activePoint.baseline}k
                     </span>
                   </span>
@@ -247,7 +245,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                 viewBox="0 0 400 162"
                 className="h-44 w-full min-w-[300px]"
                 role="img"
-                aria-label={isZh ? "三序列趋势对比图" : "Three-series trend chart"}
+                aria-label={t("三序列趋势对比图", "Three-series trend chart")}
               >
                 {/* Minimal horizontal gridlines */}
                 {[0, 40, 80, 120].map((tick) => {
@@ -334,9 +332,14 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                       key={pt.id}
                       tabIndex={0}
                       role="button"
-                      aria-label={
-                        isZh ? `${pt.zh}：当期 ${pt.current}k` : `${pt.en}: ${pt.current}k`
-                      }
+                      aria-label={(() => {
+                        const label = t(pt.zh, pt.en);
+                        return t("{zh}：当期 {current}k", "{en}: {current}k", {
+                          zh: label,
+                          en: label,
+                          current: pt.current,
+                        });
+                      })()}
                       onMouseEnter={() => setActiveMonthIdx(idx)}
                       onFocus={() => setActiveMonthIdx(idx)}
                       onClick={() => setActiveMonthIdx(idx)}
@@ -392,7 +395,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         fontWeight={isActive ? 600 : 400}
                         className="tone-tabular"
                       >
-                        {isZh ? pt.zh : pt.en}
+                        {t(pt.zh, pt.en)}
                       </text>
                     </g>
                   );
@@ -402,8 +405,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
 
             {/* 8-Step Categorical Click-to-Copy Swatch Bar */}
             <div className="mt-3 border-t border-[var(--tone-border-subtle)] pt-3">
-              <div className="mb-2 text-[14px] font-medium text-[var(--tone-ink-muted)]">
-                {isZh ? "分类色板" : "Categorical"}
+              <div className="mb-2 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+                {t("分类色板", "Categorical")}
               </div>
               <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
                 {CATEGORICAL_SWATCHES.map((sw) => {
@@ -419,7 +422,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                         style={{ backgroundColor: `var(${sw.token})` }}
                         className="h-6 w-full rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-strong)] transition-transform duration-[var(--tone-dur-micro)] ring-inset group-hover:-translate-y-0.5"
                       />
-                      <span className="tone-tabular block truncate text-[13px] text-[var(--tone-ink-muted)]">
+                      <span className="tone-tabular block truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                         {copied ? "✓" : `c-${sw.step}`}
                       </span>
                     </button>
@@ -434,21 +437,22 @@ function ChartingTopic({ locale }: { locale: Locale }) {
             {/* Sequential Heatmap */}
             <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "每周活跃度" : "Weekly activity"}
+                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("每周活跃度", "Weekly activity")}
                 </span>
                 {hoveredCell ? (
-                  <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-                    {`${isZh ? "第" : "W"}${hoveredCell.week + 1}${isZh ? "周" : ""} · ${hoveredCell.level}/5`}
+                  <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {`${t("第", "W")}${hoveredCell.week + 1}${t("周", "")} · ${hoveredCell.level}/5`}
                   </span>
                 ) : null}
               </div>
 
               <div className="space-y-1.5">
-                <div className="grid grid-cols-7 gap-1.5 text-center text-[13px] text-[var(--tone-ink-muted)]">
-                  {(isZh ? HEATMAP_DAYS_ZH : HEATMAP_DAYS_EN).map((d, i) => (
-                    <span key={`${d}-${i}`}>{d}</span>
-                  ))}
+                <div className="grid grid-cols-7 gap-1.5 text-center text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {HEATMAP_DAYS_ZH.map((zh, i) => {
+                    const en = HEATMAP_DAYS_EN[i]!;
+                    return <span key={`${en}-${i}`}>{t(zh, en)}</span>;
+                  })}
                 </div>
                 <div className="space-y-1.5">
                   {HEATMAP_WEEKS.map((week, wIdx) => (
@@ -462,15 +466,15 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                           onClick={() => copy(`seq-${level}`, `var(--tone-chart-seq-${level})`)}
                           style={{ backgroundColor: `var(--tone-chart-seq-${level})` }}
                           className="tone-focus flex h-7 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] ring-1 ring-[var(--tone-border-subtle)] transition-transform duration-[var(--tone-dur-micro)] ring-inset hover:scale-[1.04]"
-                          aria-label={
-                            isZh
-                              ? `第 ${wIdx + 1} 周第 ${dIdx + 1} 天 · 强度 ${level}`
-                              : `Week ${wIdx + 1} Day ${dIdx + 1} Level ${level}`
-                          }
+                          aria-label={t(
+                            "第 {v0} 周第 {v1} 天 · 强度 {level}",
+                            "Week {v0} Day {v1} Level {level}",
+                            { v0: wIdx + 1, v1: dIdx + 1, level }
+                          )}
                         >
                           <span
                             className={[
-                              "tone-tabular text-[13px] font-medium",
+                              "tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium",
                               level === 5
                                 ? "text-[var(--tone-ink-on-accent)]"
                                 : level === 4
@@ -488,8 +492,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
               </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
-                <span className="text-[13px] text-[var(--tone-ink-muted)]">
-                  {isZh ? "低" : "Low"}
+                <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t("低", "Low")}
                 </span>
                 <div className="flex items-center gap-1">
                   {SEQUENTIAL_SWATCHES.map((step) => (
@@ -503,8 +507,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                     />
                   ))}
                 </div>
-                <span className="text-[13px] text-[var(--tone-ink-muted)]">
-                  {isZh ? "高" : "High"}
+                <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t("高", "High")}
                 </span>
               </div>
             </div>
@@ -512,8 +516,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
             {/* Diverging Delta Bars */}
             <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-6">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                  {isZh ? "核心指标变化" : "Key metric changes"}
+                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("核心指标变化", "Key metric changes")}
                 </span>
               </div>
 
@@ -525,13 +529,13 @@ function ChartingTopic({ locale }: { locale: Locale }) {
 
                   return (
                     <div key={m.id} className="space-y-1">
-                      <div className="flex items-center justify-between gap-2 text-[13.5px]">
+                      <div className="flex items-center justify-between gap-2 text-[length:calc(13.5px*var(--tone-font-scale,1))]">
                         <span className="truncate font-medium text-[var(--tone-ink-secondary)]">
-                          {isZh ? m.zh : m.en}
+                          {t(m.zh, m.en)}
                         </span>
                         <span
                           className={[
-                            "tone-tabular inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold",
+                            "tone-tabular inline-flex shrink-0 items-center gap-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold",
                             isPos
                               ? "text-[var(--tone-success-ink)]"
                               : "text-[var(--tone-danger-ink)]",
@@ -592,7 +596,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                 })}
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[14px] text-[var(--tone-ink-muted)]">
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     style={{
@@ -602,11 +606,11 @@ function ChartingTopic({ locale }: { locale: Locale }) {
                     }}
                     className="h-2.5 w-2.5 rounded-[2px]"
                   />
-                  <span>{isZh ? "下降" : "Down"}</span>
+                  <span>{t("下降", "Down")}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--tone-chart-div-pos)]" />
-                  <span>{isZh ? "上升" : "Up"}</span>
+                  <span>{t("上升", "Up")}</span>
                 </span>
               </div>
             </div>
@@ -614,7 +618,7 @@ function ChartingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
 }
@@ -623,45 +627,50 @@ function ChartingTopic({ locale }: { locale: Locale }) {
  * 24 · Entering Data & Forms (数据输入与表单)
  * ========================================================================== */
 
-function validateWorkEmail(value: string, isZh: boolean): string | null {
+function validateWorkEmail(value: string, t: LocaleCopyFn): string | null {
   const trimmed = value.trim();
   if (!trimmed) {
-    return isZh
-      ? "请输入工作邮箱 — 用于接收团队邀请，例如 alex@studio.dev"
-      : "Work email required — used for team invites, e.g. alex@studio.dev";
+    return t(
+      "请输入工作邮箱 — 用于接收团队邀请，例如 alex@studio.dev",
+      "Work email required — used for team invites, e.g. alex@studio.dev"
+    );
   }
   if (!trimmed.includes("@")) {
-    return isZh
-      ? "缺少 @ 符号 — 请输入完整邮箱地址，例如 alex@studio.dev"
-      : "Missing @ symbol — enter a full email such as alex@studio.dev";
+    return t(
+      "缺少 @ 符号 — 请输入完整邮箱地址，例如 alex@studio.dev",
+      "Missing @ symbol — enter a full email such as alex@studio.dev"
+    );
   }
   const parts = trimmed.split("@");
   const domain = parts[1] ?? "";
   if (!parts[0] || !domain.includes(".") || domain.endsWith(".")) {
-    return isZh
-      ? "域名格式不完整 — 补全有效后缀（如 .com / .dev）即可通过"
-      : "Incomplete domain — add a valid domain suffix such as .com or .dev";
+    return t(
+      "域名格式不完整 — 补全有效后缀（如 .com / .dev）即可通过",
+      "Incomplete domain — add a valid domain suffix such as .com or .dev"
+    );
   }
   return null;
 }
 
-function validateSlug(value: string, isZh: boolean): string | null {
+function validateSlug(value: string, t: LocaleCopyFn): string | null {
   const trimmed = value.trim();
   if (trimmed.length < 3) {
-    return isZh
-      ? "标识过短 — 至少输入 3 个字符（如 tone-core）"
-      : "Slug too short — enter at least 3 characters (e.g. tone-core)";
+    return t(
+      "标识过短 — 至少输入 3 个字符（如 tone-core）",
+      "Slug too short — enter at least 3 characters (e.g. tone-core)"
+    );
   }
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(trimmed)) {
-    return isZh
-      ? "含非法字符 — 仅支持小写字母、数字与单个连字符，请改为如 tone-studio"
-      : "Invalid characters — use lowercase letters, digits, and hyphens (e.g. tone-studio)";
+    return t(
+      "含非法字符 — 仅支持小写字母、数字与单个连字符，请改为如 tone-studio",
+      "Invalid characters — use lowercase letters, digits, and hyphens (e.g. tone-studio)"
+    );
   }
   return null;
 }
 
 function EnteringDataTopic({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-patterns", locale);
   const [markerStyle, setMarkerStyle] = React.useState<"optional" | "asterisk">("optional");
   const [email, setEmail] = React.useState("");
   const [slugVal, setSlugVal] = React.useState("");
@@ -678,8 +687,8 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
     role: string;
   } | null>(null);
 
-  const rawEmailErr = validateWorkEmail(email, isZh);
-  const rawSlugErr = validateSlug(slugVal, isZh);
+  const rawEmailErr = validateWorkEmail(email, t);
+  const rawSlugErr = validateSlug(slugVal, t);
 
   // Reward Early, Punish Late: only show errors after blur/submit; clear live onChange once valid.
   const emailError = emailTouched ? rawEmailErr : null;
@@ -727,25 +736,25 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-danger",
       value: "Radix Red",
-      note: isZh ? "失焦或提交后显示的错误框" : "Error border revealed onBlur/onSubmit",
+      note: t("失焦或提交后显示的错误框", "Error border revealed onBlur/onSubmit"),
       swatch: "var(--tone-danger)",
     },
     {
       token: "--tone-success-ink",
       value: "Radix Jade",
-      note: isZh ? "校验通过后即时给出回执" : "Immediate confirmation once valid",
+      note: t("校验通过后即时给出回执", "Immediate confirmation once valid"),
       swatch: "var(--tone-success-ink)",
     },
     {
       token: "--tone-input-trough",
       value: "Inset Surface",
-      note: isZh ? "输入框凹槽区分可编辑区域" : "Subtle trough for editable inputs",
+      note: t("输入框凹槽区分可编辑区域", "Subtle trough for editable inputs"),
       swatch: "var(--tone-bg-surface)",
     },
     {
       token: "--tone-control-h",
       value: "36px (default)",
-      note: isZh ? "输入框与下拉、按钮严格同高" : "Unified height across form controls",
+      note: t("输入框与下拉、按钮严格同高", "Unified height across form controls"),
     },
   ];
 
@@ -760,29 +769,29 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
             options={[
               {
                 value: "optional",
-                label: isZh ? "只标选填项" : "Mark optional",
+                label: t("只标选填项", "Mark optional"),
               },
               {
                 value: "asterisk",
-                label: isZh ? "必填加红星" : "Asterisk on all",
+                label: t("必填加红星", "Asterisk on all"),
               },
             ]}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ToneButton variant="secondary" size="xs" onClick={handleFillInvalid}>
-            {isZh ? "填入无效样本" : "Fill Invalid"}
+            {t("填入无效样本", "Fill Invalid")}
           </ToneButton>
           <ToneButton variant="ghost" size="xs" onClick={handleReset}>
             <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{isZh ? "重置" : "Reset"}</span>
+            <span>{t("重置", "Reset")}</span>
           </ToneButton>
         </div>
       </SystemControlBar>
 
       <SystemStageFrame
         id="data-entry-form"
-        tocLabel={isZh ? "表单校验与录入" : "Validation & data entry"}
+        tocLabel={t("表单校验与录入", "Validation & data entry")}
       >
         <form onSubmit={handleSubmit} noValidate className="mx-auto max-w-xl space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -790,11 +799,11 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
               name="work-email"
               label={
                 <span className="inline-flex items-center gap-1.5">
-                  <span>{isZh ? "工作邮箱" : "Work email"}</span>
+                  <span>{t("工作邮箱", "Work email")}</span>
                   {emailRecovered && (
-                    <span className="inline-flex items-center gap-0.5 text-[13.5px] font-medium text-[var(--tone-success-ink)]">
+                    <span className="inline-flex items-center gap-0.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-success-ink)]">
                       <Check size={12} strokeWidth={2} absoluteStrokeWidth />
-                      {isZh ? "已修正" : "Fixed"}
+                      {t("已修正", "Fixed")}
                     </span>
                   )}
                 </span>
@@ -812,14 +821,14 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
                   const next = e.target.value;
                   setEmail(next);
                   setSubmitted(null);
-                  if (emailTouched && validateWorkEmail(next, isZh)) {
+                  if (emailTouched && validateWorkEmail(next, t)) {
                     setEmailWasInvalid(true);
                   }
                 }}
                 onBlur={() => {
                   if (email.length > 0 || emailTouched) {
                     setEmailTouched(true);
-                    if (validateWorkEmail(email, isZh)) setEmailWasInvalid(true);
+                    if (validateWorkEmail(email, t)) setEmailWasInvalid(true);
                   }
                 }}
               />
@@ -829,11 +838,11 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
               name="workspace-slug"
               label={
                 <span className="inline-flex items-center gap-1.5">
-                  <span>{isZh ? "工作区标识" : "Workspace slug"}</span>
+                  <span>{t("工作区标识", "Workspace slug")}</span>
                   {slugRecovered && (
-                    <span className="inline-flex items-center gap-0.5 text-[13.5px] font-medium text-[var(--tone-success-ink)]">
+                    <span className="inline-flex items-center gap-0.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-success-ink)]">
                       <Check size={12} strokeWidth={2} absoluteStrokeWidth />
-                      {isZh ? "已修正" : "Fixed"}
+                      {t("已修正", "Fixed")}
                     </span>
                   )}
                 </span>
@@ -841,9 +850,7 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
               required={markerStyle === "asterisk"}
               hint={
                 !slugError
-                  ? isZh
-                    ? "小写字母、数字与连字符"
-                    : "Lowercase letters, digits, hyphens"
+                  ? t("小写字母、数字与连字符", "Lowercase letters, digits, hyphens")
                   : undefined
               }
               error={slugError}
@@ -857,14 +864,14 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
                   const next = e.target.value;
                   setSlugVal(next);
                   setSubmitted(null);
-                  if (slugTouched && validateSlug(next, isZh)) {
+                  if (slugTouched && validateSlug(next, t)) {
                     setSlugWasInvalid(true);
                   }
                 }}
                 onBlur={() => {
                   if (slugVal.length > 0 || slugTouched) {
                     setSlugTouched(true);
-                    if (validateSlug(slugVal, isZh)) setSlugWasInvalid(true);
+                    if (validateSlug(slugVal, t)) setSlugWasInvalid(true);
                   }
                 }}
               />
@@ -874,7 +881,7 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ToneField
               name="team-role"
-              label={isZh ? "团队职能" : "Team role"}
+              label={t("团队职能", "Team role")}
               required={markerStyle === "asterisk"}
             >
               <ToneSelect
@@ -885,22 +892,22 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
                 }}
                 locale={locale}
                 options={[
-                  { value: "design", label: isZh ? "设计系统" : "Design Systems" },
-                  { value: "eng", label: isZh ? "前端工程" : "Frontend Engineering" },
-                  { value: "product", label: isZh ? "产品规划" : "Product Management" },
+                  { value: "design", label: t("设计系统", "Design Systems") },
+                  { value: "eng", label: t("前端工程", "Frontend Engineering") },
+                  { value: "product", label: t("产品规划", "Product Management") },
                 ]}
               />
             </ToneField>
 
             <ToneField
               name="billing-note"
-              label={isZh ? "账单备注" : "Billing note"}
-              optionalLabel={markerStyle === "optional" ? (isZh ? "选填" : "Optional") : undefined}
+              label={t("账单备注", "Billing note")}
+              optionalLabel={markerStyle === "optional" ? t("选填", "Optional") : undefined}
             >
               <ToneInput
                 value={note}
                 locale={locale}
-                placeholder={isZh ? "例如：成本中心 #204" : "e.g. Cost center #204"}
+                placeholder={t("例如：成本中心 #204", "e.g. Cost center #204")}
                 onChange={(e) => setNote(e.target.value)}
               />
             </ToneField>
@@ -908,14 +915,14 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
 
           <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--tone-border-subtle)] pt-4">
             <ToneButton type="submit" variant="primary" size="sm">
-              {isZh ? "创建工作区" : "Create workspace"}
+              {t("创建工作区", "Create workspace")}
             </ToneButton>
           </div>
 
           {submitted && (
             <ToneBadge
               tone="success"
-              className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-[13.5px]"
+              className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))]"
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <CheckCircle2
@@ -924,17 +931,17 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
                   absoluteStrokeWidth
                   className="shrink-0"
                 />
-                <span className="truncate text-[13.5px]">
+                <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))]">
                   {submitted.slug} · {submitted.email}
                 </span>
               </span>
-              <span>{isZh ? "已创建" : "Created"}</span>
+              <span>{t("已创建", "Created")}</span>
             </ToneBadge>
           )}
         </form>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
 }
@@ -945,38 +952,35 @@ function EnteringDataTopic({ locale }: { locale: Locale }) {
 
 type FeedbackTierId = "inline" | "banner" | "toast" | "inbox";
 
-function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
+function createInitialNotifications(t: LocaleCopyFn): ToneNotificationItem[] {
   return [
     {
       id: "n-1",
-      title: isZh ? "林溪 在「组件库」里提到了你" : "Lin mentioned you in Components",
-      body: isZh
-        ? "暗色模式下的边线对比度已经调好，麻烦确认一下。"
-        : "The dark-mode border contrast is fixed — please take a look.",
+      title: t("林溪 在「组件库」里提到了你", "Lin mentioned you in Components"),
+      body: t(
+        "暗色模式下的边线对比度已经调好，麻烦确认一下。",
+        "The dark-mode border contrast is fixed — please take a look."
+      ),
       category: "mention",
-      timestamp: isZh ? "2 分钟前" : "2m ago",
+      timestamp: t("2 分钟前", "2m ago"),
       read: false,
-      actor: isZh ? "林溪" : "Lin",
+      actor: t("林溪", "Lin"),
     },
     {
       id: "n-2",
-      title: isZh ? "等你确认：同步到 Figma" : "Waiting on you: sync to Figma",
-      body: isZh
-        ? "最新改动已打包完成，确认后会同步到团队库。"
-        : "Latest changes are ready to sync.",
+      title: t("等你确认：同步到 Figma", "Waiting on you: sync to Figma"),
+      body: t("最新改动已打包完成，确认后会同步到团队库。", "Latest changes are ready to sync."),
       category: "approval",
-      timestamp: isZh ? "18 分钟前" : "18m ago",
+      timestamp: t("18 分钟前", "18m ago"),
       read: false,
       actor: "CI",
     },
     {
       id: "n-3",
-      title: isZh ? "v1.0 已通过全部检查" : "v1.0 passed every check",
-      body: isZh
-        ? "81 个组件在亮色与暗色下都已验收。"
-        : "All 81 components verified in light and dark.",
+      title: t("v1.0 已通过全部检查", "v1.0 passed every check"),
+      body: t("81 个组件在亮色与暗色下都已验收。", "All 81 components verified in light and dark."),
       category: "system",
-      timestamp: isZh ? "1 小时前" : "1h ago",
+      timestamp: t("1 小时前", "1h ago"),
       read: true,
       actor: "Tone",
     },
@@ -984,7 +988,7 @@ function createInitialNotifications(isZh: boolean): ToneNotificationItem[] {
 }
 
 function FeedbackStageInner({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-patterns", locale);
   const { toast } = useToneToast();
   const [activeTier, setActiveTier] = React.useState<FeedbackTierId>("inline");
   const [inlineErrorActive, setInlineErrorActive] = React.useState(true);
@@ -993,24 +997,24 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
   const [undoCount, setUndoCount] = React.useState(0);
   const [quietHours, setQuietHours] = React.useState(false);
   const [notifications, setNotifications] = React.useState<ToneNotificationItem[]>(() =>
-    createInitialNotifications(isZh)
+    createInitialNotifications(t)
   );
 
   React.useEffect(() => {
-    setNotifications(createInitialNotifications(isZh));
-  }, [isZh]);
+    setNotifications(createInitialNotifications(t));
+  }, [t]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const triggerToastWithUndo = () => {
     setActiveTier("toast");
     toast({
-      title: isZh ? "已归档 1 份草稿" : "Archived 1 draft",
-      description: isZh ? "几秒后才消失，期间可以撤销" : "Stays long enough to undo",
+      title: t("已归档 1 份草稿", "Archived 1 draft"),
+      description: t("几秒后才消失，期间可以撤销", "Stays long enough to undo"),
       tone: "success",
       duration: 4500,
       action: {
-        label: isZh ? "撤销" : "Undo",
+        label: t("撤销", "Undo"),
         onClick: () => {
           setUndoCount((c) => c + 1);
         },
@@ -1034,14 +1038,15 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
     setNotifications((prev) => [
       {
         id: `n-${Date.now()}`,
-        title: isZh ? "新评论：视觉规范评审" : "New comment: Visual spec review",
-        body: isZh
-          ? "第三版封面已经上传，方便的时候看一下。"
-          : "The third cover draft is uploaded — have a look when you can.",
+        title: t("新评论：视觉规范评审", "New comment: Visual spec review"),
+        body: t(
+          "第三版封面已经上传，方便的时候看一下。",
+          "The third cover draft is uploaded — have a look when you can."
+        ),
         category: "update",
-        timestamp: isZh ? "刚刚" : "Just now",
+        timestamp: t("刚刚", "Just now"),
         read: false,
-        actor: isZh ? "陈舟" : "Chen",
+        actor: t("陈舟", "Chen"),
       },
       ...prev,
     ]);
@@ -1050,31 +1055,31 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
   const scopeRows = [
     {
       id: "inline" as const,
-      tier: isZh ? "就地提示" : "Inline",
-      scope: isZh ? "字段或卡片旁" : "Next to a field",
-      urgency: isZh ? "直到改好" : "Until fixed",
-      rule: isZh ? "紧贴出错的输入框" : "Points at the input",
+      tier: t("就地提示", "Inline"),
+      scope: t("字段或卡片旁", "Next to a field"),
+      urgency: t("直到改好", "Until fixed"),
+      rule: t("紧贴出错的输入框", "Points at the input"),
     },
     {
       id: "banner" as const,
-      tier: isZh ? "页顶提醒" : "Page banner",
-      scope: isZh ? "整个页面" : "Whole page",
-      urgency: isZh ? "常驻，可手动关闭" : "Stays until dismissed",
-      rule: isZh ? "存储空间、离线、维护中" : "Quota, offline, maintenance",
+      tier: t("页顶提醒", "Page banner"),
+      scope: t("整个页面", "Whole page"),
+      urgency: t("常驻，可手动关闭", "Stays until dismissed"),
+      rule: t("存储空间、离线、维护中", "Quota, offline, maintenance"),
     },
     {
       id: "toast" as const,
-      tier: isZh ? "轻提示" : "Toast",
-      scope: isZh ? "操作结果" : "Action result",
-      urgency: isZh ? "几秒后自动消失" : "Fades in seconds",
-      rule: isZh ? "成功确认与撤销" : "Confirmations and undo",
+      tier: t("轻提示", "Toast"),
+      scope: t("操作结果", "Action result"),
+      urgency: t("几秒后自动消失", "Fades in seconds"),
+      rule: t("成功确认与撤销", "Confirmations and undo"),
     },
     {
       id: "inbox" as const,
-      tier: isZh ? "通知中心" : "Inbox",
-      scope: isZh ? "异步消息" : "Async messages",
-      urgency: isZh ? "有未读才提醒" : "Badge only when unread",
-      rule: isZh ? "提及、审批、构建结果" : "Mentions, approvals, builds",
+      tier: t("通知中心", "Inbox"),
+      scope: t("异步消息", "Async messages"),
+      urgency: t("有未读才提醒", "Badge only when unread"),
+      rule: t("提及、审批、构建结果", "Mentions, approvals, builds"),
     },
   ];
 
@@ -1088,21 +1093,21 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
             onClick={triggerInline}
           >
             <AlertCircle size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{isZh ? "就地报错" : "Inline error"}</span>
+            <span>{t("就地报错", "Inline error")}</span>
           </ToneButton>
           <ToneButton
             size="xs"
             variant={activeTier === "banner" ? "primary" : "secondary"}
             onClick={triggerBanner}
           >
-            <span>{isZh ? "页顶提醒" : "Page banner"}</span>
+            <span>{t("页顶提醒", "Page banner")}</span>
           </ToneButton>
           <ToneButton
             size="xs"
             variant={activeTier === "toast" ? "primary" : "secondary"}
             onClick={triggerToastWithUndo}
           >
-            <span>{isZh ? "轻提示 + 撤销" : "Toast with undo"}</span>
+            <span>{t("轻提示 + 撤销", "Toast with undo")}</span>
           </ToneButton>
           <ToneButton
             size="xs"
@@ -1110,23 +1115,23 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
             onClick={pushUnreadNotification}
           >
             <Bell size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-            <span>{isZh ? "未读通知" : "Inbox item"}</span>
+            <span>{t("未读通知", "Inbox item")}</span>
           </ToneButton>
         </div>
         {undoCount > 0 && (
           <ToneBadge tone="success" className="tone-tabular">
-            {isZh ? `已撤销 ${undoCount} 次` : `Undone ×${undoCount}`}
+            {t("已撤销 {undoCount} 次", "Undone ×{undoCount}", { undoCount })}
           </ToneBadge>
         )}
       </SystemControlBar>
 
       <SystemStageFrame
         id="feedback-tiers"
-        tocLabel={isZh ? "反馈层级与通知" : "Feedback tiers & notifications"}
+        tocLabel={t("反馈层级与通知", "Feedback tiers & notifications")}
         actions={
           <div className="flex items-center gap-2">
             <ToneBadge tone={unreadCount > 0 ? "accent" : "neutral"} className="tone-tabular">
-              {isZh ? `未读 ${unreadCount}` : `${unreadCount} unread`}
+              {t("未读 {unreadCount}", "{unreadCount} unread", { unreadCount })}
             </ToneBadge>
             <ToneNotificationCenter
               items={notifications}
@@ -1155,7 +1160,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
               locale={locale}
               dismissible
               onDismiss={() => setBannerVisible(false)}
-              title={isZh ? "存储空间已用到 92%" : "Storage at 92%"}
+              title={t("存储空间已用到 92%", "Storage at 92%")}
               action={
                 <ToneButton
                   size="xs"
@@ -1163,24 +1168,25 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                   onClick={() => {
                     setBannerVisible(false);
                     toast({
-                      title: isZh ? "已清理 1.4 GB 过期产物" : "Cleared 1.4 GB stale artifacts",
+                      title: t("已清理 1.4 GB 过期产物", "Cleared 1.4 GB stale artifacts"),
                       tone: "info",
                     });
                   }}
                 >
-                  {isZh ? "清理缓存" : "Clean cache"}
+                  {t("清理缓存", "Clean cache")}
                 </ToneButton>
               }
             >
-              {isZh
-                ? "存储空间快满了，清理后可以继续上传。"
-                : "Almost full — clear some space to keep uploading."}
+              {t(
+                "存储空间快满了，清理后可以继续上传。",
+                "Almost full — clear some space to keep uploading."
+              )}
             </ToneBanner>
           ) : (
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[13.5px] text-[var(--tone-ink-muted)]">
-              <span>{isZh ? "页顶提醒已关闭" : "Banner dismissed"}</span>
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span>{t("页顶提醒已关闭", "Banner dismissed")}</span>
               <ToneButton size="xs" variant="ghost" onClick={triggerBanner}>
-                {isZh ? "重新显示" : "Restore"}
+                {t("重新显示", "Restore")}
               </ToneButton>
             </div>
           )}
@@ -1190,12 +1196,13 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
             <div className="space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] md:col-span-7">
               <ToneField
                 name="webhook-endpoint"
-                label={isZh ? "通知回调地址" : "Notification endpoint"}
+                label={t("通知回调地址", "Notification endpoint")}
                 error={
                   inlineErrorActive
-                    ? isZh
-                      ? "需要以 https:// 开头，否则通知无法送达"
-                      : "Must start with https:// or notifications won't be delivered"
+                    ? t(
+                        "需要以 https:// 开头，否则通知无法送达",
+                        "Must start with https:// or notifications won't be delivered"
+                      )
                     : null
                 }
               >
@@ -1212,13 +1219,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
               </ToneField>
               <div className="flex items-center justify-end gap-2">
                 <ToneButton size="xs" variant="secondary" onClick={triggerInline}>
-                  {inlineErrorActive
-                    ? isZh
-                      ? "改用 HTTPS"
-                      : "Use HTTPS"
-                    : isZh
-                      ? "制造错误"
-                      : "Force error"}
+                  {inlineErrorActive ? t("改用 HTTPS", "Use HTTPS") : t("制造错误", "Force error")}
                 </ToneButton>
               </div>
             </div>
@@ -1229,34 +1230,26 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                 locale={locale}
                 title={
                   inlineErrorActive
-                    ? isZh
-                      ? "地址还需要修改"
-                      : "One fix needed"
-                    : isZh
-                      ? "地址已可用"
-                      : "Endpoint ready"
+                    ? t("地址还需要修改", "One fix needed")
+                    : t("地址已可用", "Endpoint ready")
                 }
               >
                 {inlineErrorActive
-                  ? isZh
-                    ? "把 http:// 换成 https:// 才能保存。"
-                    : "Switch http:// to https:// to save."
-                  : isZh
-                    ? "现在可以保存了。"
-                    : "You can save now."}
+                  ? t("把 http:// 换成 https:// 才能保存。", "Switch http:// to https:// to save.")
+                  : t("现在可以保存了。", "You can save now.")}
               </ToneCallout>
             </div>
           </div>
 
           {/* Scope & Urgency Matrix */}
           <div className="tone-scrollbar overflow-x-auto rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)]">
-            <table className="w-full min-w-[520px] border-collapse text-left text-[14px]">
+            <table className="w-full min-w-[520px] border-collapse text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
               <thead>
-                <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[14px] text-[var(--tone-ink-muted)]">
-                  <th className="px-3 py-2.5 font-medium">{isZh ? "方式" : "Type"}</th>
-                  <th className="px-3 py-2.5 font-medium">{isZh ? "出现位置" : "Where"}</th>
-                  <th className="px-3 py-2.5 font-medium">{isZh ? "停留时间" : "How long"}</th>
-                  <th className="px-3 py-2.5 font-medium">{isZh ? "适用场景" : "Use for"}</th>
+                <tr className="border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <th className="px-3 py-2.5 font-medium">{t("方式", "Type")}</th>
+                  <th className="px-3 py-2.5 font-medium">{t("出现位置", "Where")}</th>
+                  <th className="px-3 py-2.5 font-medium">{t("停留时间", "How long")}</th>
+                  <th className="px-3 py-2.5 font-medium">{t("适用场景", "Use for")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--tone-border-subtle)]">
@@ -1289,7 +1282,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
                           : "hover:bg-[var(--tone-bg-hover)]",
                       ].join(" ")}
                     >
-                      <td className="px-3 py-2.5 text-[14px] font-semibold text-[var(--tone-ink)]">
+                      <td className="px-3 py-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                         {row.tier}
                       </td>
                       <td className="px-3 py-2.5 text-[var(--tone-ink-secondary)]">{row.scope}</td>
@@ -1308,31 +1301,31 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
 }
 
 function FeedbackTopic({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-patterns", locale);
 
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-info / --tone-info-soft",
       value: "Radix Blue",
-      note: isZh ? "中性系统通知与同步回执" : "Neutral informational banners & toasts",
+      note: t("中性系统通知与同步回执", "Neutral informational banners & toasts"),
       swatch: "var(--tone-info)",
     },
     {
       token: "--tone-warning / --tone-warning-soft",
       value: "Radix Amber",
-      note: isZh ? "配额提醒与可恢复警告" : "Quota warnings & recoverable alerts",
+      note: t("配额提醒与可恢复警告", "Quota warnings & recoverable alerts"),
       swatch: "var(--tone-warning)",
     },
     {
       token: "--tone-danger / --tone-danger-soft",
       value: "Radix Red",
-      note: isZh ? "阻断性错误（Inline / Banner）" : "Blocking errors (Inline / Banner)",
+      note: t("阻断性错误（Inline / Banner）", "Blocking errors (Inline / Banner)"),
       swatch: "var(--tone-danger)",
     },
     {
       token: "--tone-z-toast",
       value: "70",
-      note: isZh ? "Toast 堆叠高于弹窗与弹层" : "Toast stack sits above dialogs & popovers",
+      note: t("Toast 堆叠高于弹窗与弹层", "Toast stack sits above dialogs & popovers"),
     },
   ];
 
@@ -1341,7 +1334,7 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
       <ToneToaster position="inline">
         <FeedbackStageInner locale={locale} />
       </ToneToaster>
-      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
 }
@@ -1351,7 +1344,7 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
  * ========================================================================== */
 
 function LoadingTopic({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-patterns", locale);
 
   // 1. Optimistic UI (<150ms)
   const [starred, setStarred] = React.useState(false);
@@ -1397,9 +1390,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
       optimisticTimer.current = window.setTimeout(() => {
         setStarred(prevStarred);
         setStarCount(prevCount);
-        setRollbackMsg(
-          isZh ? "请求超时，已自动退回原状态" : "Request failed — rolled back cleanly"
-        );
+        setRollbackMsg(t("请求超时，已自动退回原状态", "Request failed — rolled back cleanly"));
       }, 650);
     }
   };
@@ -1453,45 +1444,35 @@ function LoadingTopic({ locale }: { locale: Locale }) {
   };
 
   const progressStage = exportCanceled
-    ? isZh
-      ? "已取消"
-      : "Canceled"
+    ? t("已取消", "Canceled")
     : progress >= 100
-      ? isZh
-        ? "导出就绪"
-        : "Bundle ready"
+      ? t("导出就绪", "Bundle ready")
       : progress >= 70
-        ? isZh
-          ? "正在校验文件完整性…"
-          : "Checking file integrity…"
+        ? t("正在校验文件完整性…", "Checking file integrity…")
         : progress > 0
-          ? isZh
-            ? "正在整理导出文件…"
-            : "Preparing your export…"
-          : isZh
-            ? "等待启动"
-            : "Idle";
+          ? t("正在整理导出文件…", "Preparing your export…")
+          : t("等待启动", "Idle");
 
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "< 150ms",
       value: "Optimistic UI",
-      note: isZh ? "收藏、开关、排序立即响应" : "Instant response with failure rollback",
+      note: t("收藏、开关、排序立即响应", "Instant response with failure rollback"),
     },
     {
       token: "150ms – 3s",
       value: "Width-Locked Loading",
-      note: isZh ? "加载中宽度锁定" : "Width locked while loading",
+      note: t("加载中宽度锁定", "Width locked while loading"),
     },
     {
       token: "Initial Fetch (~200ms)",
       value: "Isomorphic Skeleton",
-      note: isZh ? "占位高度与真实内容一致" : "Placeholders match the real layout",
+      note: t("占位高度与真实内容一致", "Placeholders match the real layout"),
     },
     {
       token: "> 3s Determinate",
       value: "Progress / Ring",
-      note: isZh ? "百分比 + 当前步骤 + 取消" : "Percent, current step and cancel",
+      note: t("百分比 + 当前步骤 + 取消", "Percent, current step and cancel"),
     },
   ];
 
@@ -1500,42 +1481,38 @@ function LoadingTopic({ locale }: { locale: Locale }) {
       <SystemControlBar>
         <ToneButton size="xs" variant="primary" onClick={handleRunAll}>
           <RefreshCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-          <span>{isZh ? "全部演示" : "Run all"}</span>
+          <span>{t("全部演示", "Run all")}</span>
         </ToneButton>
       </SystemControlBar>
 
       <SystemStageFrame
         id="loading-thresholds"
-        tocLabel={isZh ? "加载阈值与骨架屏" : "Loading tiers & skeletons"}
+        tocLabel={t("加载阈值与骨架屏", "Loading tiers & skeletons")}
       >
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {/* Tier 1: <150ms Optimistic UI */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "即时响应（失败再回滚）· < 150ms" : "Optimistic · < 150ms"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("即时响应（失败再回滚）· < 150ms", "Optimistic · < 150ms")}
               </span>
             </div>
 
             <div className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3 py-2.5">
               <div className="min-w-0">
-                <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
+                <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   tokens-v1-spec.md
                 </div>
                 <div
                   aria-live="polite"
-                  className="min-h-[20px] text-[13.5px] text-[var(--tone-ink-muted)]"
+                  className="min-h-[20px] text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
                 >
                   {rollbackMsg ? (
                     <span className="text-[var(--tone-danger-ink)]">{rollbackMsg}</span>
                   ) : starred ? (
-                    isZh ? (
-                      "已加入收藏"
-                    ) : (
-                      "Bookmarked"
-                    )
+                    t("已加入收藏", "Bookmarked")
                   ) : (
-                    <span>{isZh ? "即时响应 · 0ms 延迟" : "Instant update · 0ms"}</span>
+                    <span>{t("即时响应 · 0ms 延迟", "Instant update · 0ms")}</span>
                   )}
                 </div>
               </div>
@@ -1558,15 +1535,15 @@ function LoadingTopic({ locale }: { locale: Locale }) {
             <ToneSwitch
               checked={simulateRollback}
               onCheckedChange={setSimulateRollback}
-              label={isZh ? "失败回滚" : "Roll back"}
+              label={t("失败回滚", "Roll back")}
             />
           </div>
 
           {/* Tier 2: 150ms-3s Fixed-width Button Loading */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "按钮加载 · 150ms–3s" : "Button loading · 150ms–3s"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("按钮加载 · 150ms–3s", "Button loading · 150ms–3s")}
               </span>
             </div>
 
@@ -1578,21 +1555,19 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                   loading={btnLoading}
                   onClick={handleWidthLockedSave}
                 >
-                  {isZh ? "发布变更" : "Publish update"}
+                  {t("发布变更", "Publish update")}
                 </ToneButton>
                 <ToneButton variant="secondary" size="sm" onClick={handleWidthLockedSave}>
-                  {isZh ? "预览变更" : "Preview"}
+                  {t("预览变更", "Preview")}
                 </ToneButton>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[13.5px] text-[var(--tone-ink-muted)]">
-              <span>{isZh ? "加载时锁定宽度" : "Width stays locked"}</span>
+            <div className="flex items-center justify-between text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span>{t("加载时锁定宽度", "Width stays locked")}</span>
               <span className="tone-tabular">
                 {btnSavedCount > 0
-                  ? isZh
-                    ? `已发布 ${btnSavedCount} 次`
-                    : `Published ×${btnSavedCount}`
+                  ? t("已发布 {btnSavedCount} 次", "Published ×{btnSavedCount}", { btnSavedCount })
                   : "0px shift"}
               </span>
             </div>
@@ -1601,8 +1576,8 @@ function LoadingTopic({ locale }: { locale: Locale }) {
           {/* Tier 3: Isomorphic Skeleton <-> Real Card */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "骨架屏" : "Skeleton"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("骨架屏", "Skeleton")}
               </span>
             </div>
 
@@ -1622,18 +1597,18 @@ function LoadingTopic({ locale }: { locale: Locale }) {
               ) : (
                 <>
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <ToneAvatar name={isZh ? "沈砚" : "Shen Yan"} size="md" status="online" />
+                    <ToneAvatar name={t("沈砚", "Shen Yan")} size="md" status="online" />
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[14.5px] font-semibold text-[var(--tone-ink)]">
-                        {isZh ? "沈砚 · 设计系统负责人" : "Shen Yan · Design Lead"}
+                      <div className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                        {t("沈砚 · 设计系统负责人", "Shen Yan · Design Lead")}
                       </div>
-                      <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
-                        {isZh ? "更新了 14 阶暖灰色" : "Updated the 14-step sand ramp"}
+                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {t("更新了 14 阶暖灰色", "Updated the 14-step sand ramp")}
                       </div>
                     </div>
                   </div>
                   <ToneBadge tone="success" className="shrink-0">
-                    {isZh ? "已同步" : "Synced"}
+                    {t("已同步", "Synced")}
                   </ToneBadge>
                 </>
               )}
@@ -1643,10 +1618,10 @@ function LoadingTopic({ locale }: { locale: Locale }) {
               <ToneSwitch
                 checked={skeletonMode}
                 onCheckedChange={setSkeletonMode}
-                label={isZh ? "锁定骨架" : "Hold skeleton"}
+                label={t("锁定骨架", "Hold skeleton")}
               />
               <ToneButton size="xs" variant="secondary" onClick={handleRefetchSkeleton}>
-                {isZh ? "重新加载" : "Reload"}
+                {t("重新加载", "Reload")}
               </ToneButton>
             </div>
           </div>
@@ -1654,8 +1629,8 @@ function LoadingTopic({ locale }: { locale: Locale }) {
           {/* Tier 4: Quantifiable Progress / ProgressRing */}
           <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "具体进度 · > 3s" : "Determinate · > 3s"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("具体进度 · > 3s", "Determinate · > 3s")}
               </span>
             </div>
 
@@ -1668,7 +1643,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 locale={locale}
               />
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="truncate text-[13.5px] font-medium text-[var(--tone-ink)]">
+                <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {progressStage}
                 </div>
                 <ToneProgress
@@ -1686,13 +1661,7 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 disabled={runningExport}
                 onClick={handleStartProgress}
               >
-                {progress >= 100
-                  ? isZh
-                    ? "重新导出"
-                    : "Export again"
-                  : isZh
-                    ? "开始导出"
-                    : "Start export"}
+                {progress >= 100 ? t("重新导出", "Export again") : t("开始导出", "Start export")}
               </ToneButton>
               <ToneButton
                 size="xs"
@@ -1700,14 +1669,14 @@ function LoadingTopic({ locale }: { locale: Locale }) {
                 disabled={!runningExport}
                 onClick={handleCancelProgress}
               >
-                {isZh ? "取消任务" : "Cancel"}
+                {t("取消任务", "Cancel")}
               </ToneButton>
             </div>
           </div>
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
 }
@@ -1719,11 +1688,12 @@ function LoadingTopic({ locale }: { locale: Locale }) {
 type ReleaseStatus = "draft" | "review" | "ready";
 
 function ModalityTopic({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
-  const defaultReviewer = isZh ? "陈舟" : "Chen Zhou";
-  const defaultNotes = isZh
-    ? "已完成明暗双模式对比度审计与移动端 390px 验收。"
-    : "Light/dark contrast audit and 390px mobile pass complete.";
+  const t = useLocaleCopy("system-patterns", locale);
+  const defaultReviewer = t("陈舟", "Chen Zhou");
+  const defaultNotes = t(
+    "已完成明暗双模式对比度审计与移动端 390px 验收。",
+    "Light/dark contrast audit and 390px mobile pass complete."
+  );
   const [status, setStatus] = React.useState<ReleaseStatus>("review");
   const [reviewer, setReviewer] = React.useState(defaultReviewer);
   const [notes, setNotes] = React.useState(defaultNotes);
@@ -1752,18 +1722,14 @@ function ModalityTopic({ locale }: { locale: Locale }) {
       setFullscreenOpen(false);
       setLastEvent(
         reason === "esc"
-          ? isZh
-            ? "已按 Esc 退出全屏"
-            : "Left fullscreen via Esc"
-          : isZh
-            ? "已退出全屏"
-            : "Left fullscreen"
+          ? t("已按 Esc 退出全屏", "Left fullscreen via Esc")
+          : t("已退出全屏", "Left fullscreen")
       );
       window.requestAnimationFrame(() => {
         fullscreenTriggerRef.current?.focus();
       });
     },
-    [isZh]
+    [t]
   );
 
   const fullscreenPanelRef = React.useRef<HTMLDivElement | null>(null);
@@ -1788,22 +1754,22 @@ function ModalityTopic({ locale }: { locale: Locale }) {
     {
       token: "Popover · --tone-z-popover",
       value: "60 · Non-Modal",
-      note: isZh ? "轻量浮层就地调整，不打断当前页面" : "Lightweight anchored edit",
+      note: t("轻量浮层就地调整，不打断当前页面", "Lightweight anchored edit"),
     },
     {
       token: "Sheet · --tone-z-modal",
       value: "50 · Side Context",
-      note: isZh ? "侧滑抽屉，保留主画布参照" : "Side drawer preserving canvas",
+      note: t("侧滑抽屉，保留主画布参照", "Side drawer preserving canvas"),
     },
     {
       token: "Dialog · role=dialog",
       value: "50 · Blocking",
-      note: isZh ? "明确决策与焦点陷阱" : "Explicit blocking decision",
+      note: t("明确决策与焦点陷阱", "Explicit blocking decision"),
     },
     {
       token: "Fullscreen Focus",
       value: "Inset 0 · Esc Exit",
-      note: isZh ? "长时专注编辑，退出归还焦点" : "Distraction-free focus + Esc return",
+      note: t("长时专注编辑，退出归还焦点", "Distraction-free focus + Esc return"),
     },
   ];
 
@@ -1811,10 +1777,12 @@ function ModalityTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       <SystemStageFrame
         id="modality-spectrum"
-        tocLabel={isZh ? "打断程度对照" : "Modality spectrum"}
+        tocLabel={t("打断程度对照", "Modality spectrum")}
         actions={
           lastEvent ? (
-            <span className="text-[14px] text-[var(--tone-ink-muted)]">{lastEvent}</span>
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {lastEvent}
+            </span>
           ) : undefined
         }
       >
@@ -1824,16 +1792,18 @@ function ModalityTopic({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
-                    {isZh ? "桤木电网 v2.4 发布检查单" : "Alder Grid v2.4 Release Checklist"}
+                  <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    {t("桤木电网 v2.4 发布检查单", "Alder Grid v2.4 Release Checklist")}
                   </span>
                   <ToneBadge tone={statusMeta[status].tone}>
-                    {isZh ? statusMeta[status].labelZh : statusMeta[status].labelEn}
+                    {t(statusMeta[status].labelZh, statusMeta[status].labelEn)}
                   </ToneBadge>
                 </div>
-                <p className="text-[14px] text-[var(--tone-ink-secondary)]">{notes}</p>
-                <div className="flex items-center gap-2 pt-1 text-[13.5px] text-[var(--tone-ink-muted)]">
-                  <span>{isZh ? "负责人：" : "Owner:"}</span>
+                <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                  {notes}
+                </p>
+                <div className="flex items-center gap-2 pt-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <span>{t("负责人：", "Owner:")}</span>
                   <span className="font-medium text-[var(--tone-ink)]">{reviewer}</span>
                 </div>
               </div>
@@ -1847,15 +1817,15 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                 onOpenChange={(open) => {
                   setPopoverOpen(open);
                   if (!open) {
-                    setLastEvent(isZh ? "浮层已关闭" : "Popover closed");
+                    setLastEvent(t("浮层已关闭", "Popover closed"));
                   }
                 }}
                 locale={locale}
-                title={isZh ? "切换状态" : "Change status"}
+                title={t("切换状态", "Change status")}
                 trigger={
                   <ToneButton size="sm" variant="secondary">
                     <Tag size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    <span>{isZh ? "浮层" : "Popover"}</span>
+                    <span>{t("浮层", "Popover")}</span>
                   </ToneButton>
                 }
               >
@@ -1868,19 +1838,19 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                         setStatus(opt);
                         setPopoverOpen(false);
                         setLastEvent(
-                          isZh
-                            ? `状态改成了「${statusMeta[opt].labelZh}」`
-                            : `Status is now "${statusMeta[opt].labelEn}"`
+                          t("状态改成了「{v0}」", 'Status is now "{v0}"', {
+                            v0: t(statusMeta[opt].labelZh, statusMeta[opt].labelEn),
+                          })
                         );
                       }}
                       className={[
-                        "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[13.5px] transition-colors",
+                        "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2.5 py-2 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
                         status === opt
                           ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
                           : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]",
                       ].join(" ")}
                     >
-                      <span>{isZh ? statusMeta[opt].labelZh : statusMeta[opt].labelEn}</span>
+                      <span>{t(statusMeta[opt].labelZh, statusMeta[opt].labelEn)}</span>
                       {status === opt && (
                         <Check
                           size={13}
@@ -1897,7 +1867,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                     <ToneKbd>Esc</ToneKbd>
                   </span>
                   <ToneButton size="xs" variant="ghost" onClick={() => setPopoverOpen(false)}>
-                    {isZh ? "完成" : "Done"}
+                    {t("完成", "Done")}
                   </ToneButton>
                 </TonePopoverFooter>
               </TonePopover>
@@ -1908,11 +1878,11 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                 variant="secondary"
                 onClick={() => {
                   setSheetOpen(true);
-                  setLastEvent(isZh ? "侧滑面板已打开" : "Side panel opened");
+                  setLastEvent(t("侧滑面板已打开", "Side panel opened"));
                 }}
               >
                 <PanelRight size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "侧滑面板" : "Side panel"}</span>
+                <span>{t("侧滑面板", "Side panel")}</span>
               </ToneButton>
 
               {/* 3. Blocking Dialog */}
@@ -1921,11 +1891,11 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                 variant="secondary"
                 onClick={() => {
                   setDialogOpen(true);
-                  setLastEvent(isZh ? "确认弹窗已打开" : "Dialog opened");
+                  setLastEvent(t("确认弹窗已打开", "Dialog opened"));
                 }}
               >
                 <Square size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "确认弹窗" : "Dialog"}</span>
+                <span>{t("确认弹窗", "Dialog")}</span>
               </ToneButton>
 
               {/* 4. Fullscreen Focus */}
@@ -1935,11 +1905,11 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                 variant="primary"
                 onClick={() => {
                   setFullscreenOpen(true);
-                  setLastEvent(isZh ? "已进入全屏" : "Entered fullscreen");
+                  setLastEvent(t("已进入全屏", "Entered fullscreen"));
                 }}
               >
                 <Maximize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "全屏" : "Fullscreen"}</span>
+                <span>{t("全屏", "Fullscreen")}</span>
               </ToneButton>
             </div>
           </div>
@@ -1951,33 +1921,33 @@ function ModalityTopic({ locale }: { locale: Locale }) {
         open={sheetOpen}
         onClose={() => {
           setSheetOpen(false);
-          setLastEvent(isZh ? "侧滑面板已关闭" : "Side panel closed");
+          setLastEvent(t("侧滑面板已关闭", "Side panel closed"));
         }}
         side="right"
         locale={locale}
-        title={isZh ? "编辑评审信息" : "Edit review details"}
+        title={t("编辑评审信息", "Edit review details")}
         footer={
           <ToneButton
             size="sm"
             variant="primary"
             onClick={() => {
               setSheetOpen(false);
-              setLastEvent(isZh ? "已保存修改" : "Changes saved");
+              setLastEvent(t("已保存修改", "Changes saved"));
             }}
           >
-            {isZh ? "应用变更" : "Apply changes"}
+            {t("应用变更", "Apply changes")}
           </ToneButton>
         }
       >
         <div className="space-y-4">
-          <ToneField label={isZh ? "负责人" : "Owner"}>
+          <ToneField label={t("负责人", "Owner")}>
             <ToneInput
               value={reviewer}
               locale={locale}
               onChange={(e) => setReviewer(e.target.value)}
             />
           </ToneField>
-          <ToneField label={isZh ? "发布说明" : "Release notes"}>
+          <ToneField label={t("发布说明", "Release notes")}>
             <ToneInput value={notes} locale={locale} onChange={(e) => setNotes(e.target.value)} />
           </ToneField>
         </div>
@@ -1988,12 +1958,12 @@ function ModalityTopic({ locale }: { locale: Locale }) {
         open={dialogOpen}
         onClose={() => {
           setDialogOpen(false);
-          setLastEvent(isZh ? "确认弹窗已关闭" : "Dialog dismissed");
+          setLastEvent(t("确认弹窗已关闭", "Dialog dismissed"));
         }}
         locale={locale}
         maxWidth="sm"
-        title={isZh ? "标记 v2.4 为可发布？" : "Mark v2.4 ready to ship?"}
-        description={isZh ? "确认后这张卡片会标为可发布。" : "This card will be marked ready."}
+        title={t("标记 v2.4 为可发布？", "Mark v2.4 ready to ship?")}
+        description={t("确认后这张卡片会标为可发布。", "This card will be marked ready.")}
         footer={
           <>
             <ToneButton
@@ -2001,10 +1971,10 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               variant="secondary"
               onClick={() => {
                 setDialogOpen(false);
-                setLastEvent(isZh ? "已取消" : "Canceled");
+                setLastEvent(t("已取消", "Canceled"));
               }}
             >
-              {isZh ? "取消" : "Cancel"}
+              {t("取消", "Cancel")}
             </ToneButton>
             <ToneButton
               size="sm"
@@ -2012,17 +1982,17 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               onClick={() => {
                 setStatus("ready");
                 setDialogOpen(false);
-                setLastEvent(isZh ? "已标记为可发布" : "Marked ready");
+                setLastEvent(t("已标记为可发布", "Marked ready"));
               }}
             >
-              {isZh ? "确认可发布" : "Mark ready"}
+              {t("确认可发布", "Mark ready")}
             </ToneButton>
           </>
         }
       >
-        <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-3 text-[14px] text-[var(--tone-ink-secondary)]">
+        <div className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-3 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
           <div className="font-medium text-[var(--tone-ink)]">
-            {isZh ? "负责人：" : "Owner: "}
+            {t("负责人：", "Owner: ")}
             {reviewer}
           </div>
           <div className="mt-1">{notes}</div>
@@ -2035,7 +2005,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
           ref={fullscreenPanelRef}
           role="dialog"
           aria-modal="true"
-          aria-label={isZh ? "全屏写作页" : "Fullscreen editor"}
+          aria-label={t("全屏写作页", "Fullscreen editor")}
           style={{ zIndex: fullscreenZIndex }}
           className="fixed inset-0 flex flex-col bg-[var(--tone-bg)]"
         >
@@ -2046,15 +2016,15 @@ function ModalityTopic({ locale }: { locale: Locale }) {
             className="flex items-center justify-between gap-3 rounded-none border-x-0 border-t-0 px-4 py-3 sm:px-6"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <ToneBadge tone="accent">{isZh ? "全屏专注" : "Focus mode"}</ToneBadge>
-              <span className="truncate text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "Tone UI v1.0 发布检查单" : "Tone UI v1.0 Release Checklist"}
+              <ToneBadge tone="accent">{t("全屏专注", "Focus mode")}</ToneBadge>
+              <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("Tone UI v1.0 发布检查单", "Tone UI v1.0 Release Checklist")}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="hidden items-center gap-1 text-[14px] text-[var(--tone-ink-muted)] sm:inline-flex">
+              <span className="hidden items-center gap-1 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] sm:inline-flex">
                 <ToneKbd>Esc</ToneKbd>
-                <span>{isZh ? "退出" : "Exit"}</span>
+                <span>{t("退出", "Exit")}</span>
               </span>
               <ToneButton
                 ref={fullscreenExitRef}
@@ -2063,16 +2033,16 @@ function ModalityTopic({ locale }: { locale: Locale }) {
                 onClick={() => closeFullscreen("button")}
               >
                 <Minimize2 size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{isZh ? "退出全屏" : "Exit fullscreen"}</span>
+                <span>{t("退出全屏", "Exit fullscreen")}</span>
               </ToneButton>
             </div>
           </ToneGlass>
 
           <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-4 px-5 py-8">
-            <ToneField label={isZh ? "发布说明" : "Release notes"}>
+            <ToneField label={t("发布说明", "Release notes")}>
               <ToneInput value={notes} locale={locale} onChange={(e) => setNotes(e.target.value)} />
             </ToneField>
-            <ToneField label={isZh ? "负责人" : "Owner"}>
+            <ToneField label={t("负责人", "Owner")}>
               <ToneInput
                 value={reviewer}
                 locale={locale}
@@ -2081,14 +2051,14 @@ function ModalityTopic({ locale }: { locale: Locale }) {
             </ToneField>
             <div className="flex items-center justify-end gap-2 pt-2">
               <ToneButton size="sm" variant="primary" onClick={() => closeFullscreen("button")}>
-                {isZh ? "保存并返回画布" : "Save & return"}
+                {t("保存并返回画布", "Save & return")}
               </ToneButton>
             </div>
           </div>
         </div>
       )}
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
 }
@@ -2200,7 +2170,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 }
 
 function SearchingTopic({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("system-patterns", locale);
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState<CommandCategory>("all");
   const [activeIndex, setActiveIndex] = React.useState(0);
@@ -2227,7 +2197,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
   }, [query, category]);
 
   const executeItem = (item: MiniCommandItem) => {
-    const label = isZh ? item.titleZh : item.titleEn;
+    const label = t(item.titleZh, item.titleEn);
     setExecutedLabel(label);
     const trimmed = query.trim();
     if (trimmed && !recentQueries.includes(trimmed)) {
@@ -2264,24 +2234,24 @@ function SearchingTopic({ locale }: { locale: Locale }) {
     {
       token: "--tone-dur-instant",
       value: "0ms",
-      note: isZh ? "↑/↓ 键盘游标高亮零延迟切换" : "0ms highlight on ↑/↓ keyboard cursor",
+      note: t("↑/↓ 键盘游标高亮零延迟切换", "0ms highlight on ↑/↓ keyboard cursor"),
     },
     {
       token: "--tone-accent-soft / ink",
       value: "Match Highlight",
-      note: isZh ? "高亮匹配的关键词" : "Subtle semantic query match highlight",
+      note: t("高亮匹配的关键词", "Subtle semantic query match highlight"),
       swatch: "var(--tone-accent-soft)",
     },
     {
       token: "--tone-bg-selected",
       value: "Active Row",
-      note: isZh ? "当前键盘选中项底色" : "Focused command row surface",
+      note: t("当前键盘选中项底色", "Focused command row surface"),
       swatch: "var(--tone-bg-selected)",
     },
     {
       token: "isComposing guard",
       value: "IME Safe",
-      note: isZh ? "中文选字回车不误触发执行" : "Blocks premature Enter during CJK IME",
+      note: t("中文选字回车不误触发执行", "Blocks premature Enter during CJK IME"),
     },
   ];
 
@@ -2305,7 +2275,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
               inputRef.current?.focus();
             }}
           >
-            {isZh ? "搜索 glass" : "Search glass"}
+            {t("搜索 glass", "Search glass")}
           </ToneButton>
           <ToneButton
             size="xs"
@@ -2316,16 +2286,16 @@ function SearchingTopic({ locale }: { locale: Locale }) {
               inputRef.current?.focus();
             }}
           >
-            {isZh ? "无结果恢复" : "Zero-result state"}
+            {t("无结果恢复", "Zero-result state")}
           </ToneButton>
           {(query || category !== "all") && (
             <ToneButton size="xs" variant="ghost" onClick={resetSearch}>
               <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              <span>{isZh ? "清空" : "Clear"}</span>
+              <span>{t("清空", "Clear")}</span>
             </ToneButton>
           )}
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--tone-ink-muted)]">
+        <span className="inline-flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <ToneKbd>↑</ToneKbd>
           <ToneKbd>↓</ToneKbd>
           <ToneKbd>↵</ToneKbd>
@@ -2335,10 +2305,10 @@ function SearchingTopic({ locale }: { locale: Locale }) {
 
       <SystemStageFrame
         id="search-command"
-        tocLabel={isZh ? "搜索与命令面板" : "Search & command palette"}
+        tocLabel={t("搜索与命令面板", "Search & command palette")}
         actions={
-          <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-            {isZh ? `${filtered.length} 项` : `${filtered.length} results`}
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {t("{length} 项", "{length} results", { length: filtered.length })}
           </span>
         }
       >
@@ -2357,17 +2327,18 @@ function SearchingTopic({ locale }: { locale: Locale }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={
-                isZh ? "搜索命令、页面或 --tone 变量…" : "Search actions, pages, or --tone tokens…"
-              }
-              aria-label={isZh ? "搜索命令" : "Search commands"}
-              className="tone-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[14px]"
+              placeholder={t(
+                "搜索命令、页面或 --tone 变量…",
+                "Search actions, pages, or --tone tokens…"
+              )}
+              aria-label={t("搜索命令", "Search commands")}
+              className="tone-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label={isZh ? "清空输入" : "Clear query"}
+                aria-label={t("清空输入", "Clear query")}
                 className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -2380,20 +2351,20 @@ function SearchingTopic({ locale }: { locale: Locale }) {
           {/* Category Filter Chips + Recent Queries */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
             <ToneSegmentedControl
-              ariaLabel={isZh ? "命令分类筛选" : "Filter command category"}
+              ariaLabel={t("命令分类筛选", "Filter command category")}
               size="sm"
               value={category}
               onChange={setCategory}
               options={categories.map((cat) => ({
                 value: cat.id,
-                label: isZh ? cat.zh : cat.en,
+                label: t(cat.zh, cat.en),
               }))}
             />
 
             {!query && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[13px] text-[var(--tone-ink-muted)]">
-                  {isZh ? "最近：" : "Recent:"}
+                <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t("最近：", "Recent:")}
                 </span>
                 {recentQueries.map((rq) => (
                   <button
@@ -2403,7 +2374,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                       setQuery(rq);
                       inputRef.current?.focus();
                     }}
-                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[13px] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
                   >
                     {rq}
                   </button>
@@ -2417,12 +2388,12 @@ function SearchingTopic({ locale }: { locale: Locale }) {
             {filtered.length > 0 ? (
               <ul
                 role="listbox"
-                aria-label={isZh ? "匹配命令" : "Matching commands"}
+                aria-label={t("匹配命令", "Matching commands")}
                 className="space-y-0.5"
               >
                 {filtered.map((item, idx) => {
                   const isActive = idx === activeIndex;
-                  const title = isZh ? item.titleZh : item.titleEn;
+                  const title = t(item.titleZh, item.titleEn);
                   return (
                     <li key={item.id} role="option" aria-selected={isActive}>
                       <button
@@ -2448,10 +2419,10 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                             {renderCommandIcon(item.icon)}
                           </span>
                           <span className="min-w-0">
-                            <span className="block truncate text-[14px] font-medium">
+                            <span className="block truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
                               <HighlightMatch text={title} query={query} />
                             </span>
-                            <span className="block truncate text-[13px] text-[var(--tone-ink-muted)]">
+                            <span className="block truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                               <HighlightMatch text={item.meta} query={query} />
                             </span>
                           </span>
@@ -2478,11 +2449,11 @@ function SearchingTopic({ locale }: { locale: Locale }) {
               <ToneEmptyState
                 compact
                 icon={<Search size={17} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />}
-                title={isZh ? `未找到与 “${query}” 匹配的结果` : `No matches for "${query}"`}
+                title={t("未找到与 “{query}” 匹配的结果", 'No matches for "{query}"', { query })}
                 action={
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     <ToneButton size="xs" variant="primary" onClick={resetSearch}>
-                      {isZh ? "清除筛选与关键词" : "Clear filters"}
+                      {t("清除筛选与关键词", "Clear filters")}
                     </ToneButton>
                     <ToneButton
                       size="xs"
@@ -2512,7 +2483,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
 
           {/* Execution Footer Receipt */}
           {executedLabel ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2 text-[14px] text-[var(--tone-ink-muted)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
                 <CheckCircle2
                   size={13}
@@ -2521,7 +2492,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
                   className="shrink-0 text-[var(--tone-success)]"
                 />
                 <span className="truncate text-[var(--tone-ink)]">
-                  {isZh ? `已执行：${executedLabel}` : `Executed: ${executedLabel}`}
+                  {t("已执行：{executedLabel}", "Executed: {executedLabel}", { executedLabel })}
                 </span>
               </span>
             </div>
@@ -2529,7 +2500,7 @@ function SearchingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={isZh ? "参考变量" : "Reference Tokens"} tokens={tokens} />
+      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
 }

@@ -778,3 +778,91 @@ public fun ToneSegmentedControlView(ctx: ToneRenderContext) {
         }
     }
 }
+
+@Composable
+public fun ToneColorPickerView(ctx: ToneRenderContext) {
+    val colors = ToneTheme.colors
+    val label = ctx.props.str("label")
+    val disabled = ctx.props.bool("disabled", false)
+    val valueProp = ctx.props["value"]?.asStringOrNull()
+    val defaultValue = ctx.props.str("defaultValue", "#0B7FFF")
+    val formatProp = ctx.props["format"]?.asStringOrNull()
+    val defaultFormat = ctx.props.str("defaultFormat", "hex")
+    val formats = ctx.props["formats"]?.let { el ->
+        if (el is kotlinx.serialization.json.JsonArray) {
+            el.mapNotNull { it.asStringOrNull()?.lowercase() }
+                .filter { it == "hex" || it == "rgb" || it == "oklch" }
+                .distinct()
+        } else {
+            emptyList()
+        }
+    }.orEmpty().ifEmpty { listOf("hex", "rgb", "oklch") }
+
+    var localValue by remember(ctx.elementKey) { mutableStateOf(valueProp ?: defaultValue) }
+    var localFormat by remember(ctx.elementKey) { mutableStateOf(formatProp ?: defaultFormat) }
+    val activeValue = valueProp ?: localValue
+    val activeFormat = (formatProp ?: localFormat).let { if (it in formats) it else formats.first() }
+    val fieldShape = RoundedCornerShape(ToneTokens.Radius.md)
+    val pillShape = RoundedCornerShape(ToneTokens.Radius.pill)
+
+    Column(verticalArrangement = Arrangement.spacedBy(ToneTokens.Spacing.space2)) {
+        if (!label.isNullOrBlank()) {
+            Text(
+                text = label,
+                color = if (disabled) colors.inkDisabled else colors.ink,
+                fontSize = ToneTokens.Typography.sizeSm,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        if (formats.size > 1) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(pillShape)
+                    .background(colors.recessed, pillShape)
+                    .border(1.dp, colors.border, pillShape)
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                for (fmt in formats) {
+                    val selected = fmt == activeFormat
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(pillShape)
+                            .background(if (selected) colors.surface else colors.recessed.copy(alpha = 0f), pillShape)
+                            .clickable(enabled = !disabled) {
+                                localFormat = fmt
+                                ctx.bind("format", JsonPrimitive(fmt))
+                                ctx.emit("formatChange", jsonObj("format" to JsonPrimitive(fmt)))
+                            }
+                            .padding(vertical = ToneTokens.Spacing.space1),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = fmt.uppercase(),
+                            color = if (selected) colors.ink else colors.inkMuted,
+                            fontSize = ToneTokens.Typography.sizeXs,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+        }
+        OutlinedTextField(
+            value = activeValue,
+            onValueChange = { next ->
+                localValue = next
+                ctx.bind("value", JsonPrimitive(next))
+                ctx.emit("change", jsonObj("value" to JsonPrimitive(next)))
+            },
+            enabled = !disabled,
+            singleLine = true,
+            shape = fieldShape,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!ctx.fieldError.isNullOrBlank()) {
+            Text(text = ctx.fieldError, color = colors.dangerInk, fontSize = ToneTokens.Typography.sizeXs)
+        }
+    }
+}

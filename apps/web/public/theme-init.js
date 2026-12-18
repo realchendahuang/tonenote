@@ -78,12 +78,30 @@
       root.removeAttribute("data-tone-mode");
     }
 
-    // Early zero-FOUC theme hydration for persisted or URL-shared canvas/accent/font.
+    // Early zero-FOUC theme hydration for persisted or URL-shared canvas/accent/font/scale/density/weight/radius.
     // Injected via <style id="tone-dynamic-theme"> (never root.style) so inline styles stay 0
     // and print/high-contrast media queries remain intact until full OKLCH derivation mounts.
+    const VALID_SIZES = createNullMap({
+      12: true,
+      13: true,
+      14: true,
+      15: true,
+      16: true,
+      17: true,
+      18: true,
+      19: true,
+      20: true,
+    });
+    const VALID_WEIGHTS = createNullMap({ light: true, normal: true, bold: true });
+    const VALID_RADII = createNullMap({ none: true, sm: true, md: true, lg: true, full: true });
+
     let accent = "obsidian";
     let canvas = "neutral";
     let font = "misans";
+    let fontSize = "15";
+    let density = "default";
+    let fontWeight = "normal";
+    let radius = "md";
     try {
       const rawCfg = safeStorageGet("tone-ui-theme-config");
       if (rawCfg) {
@@ -107,6 +125,27 @@
         ) {
           font = parsed.font;
         }
+        if (parsed && typeof parsed.fontSize === "string" && hasOwn(VALID_SIZES, parsed.fontSize)) {
+          fontSize = parsed.fontSize;
+        }
+        if (
+          parsed &&
+          (parsed.density === "compact" ||
+            parsed.density === "default" ||
+            parsed.density === "spacious")
+        ) {
+          density = parsed.density;
+        }
+        if (
+          parsed &&
+          typeof parsed.fontWeight === "string" &&
+          hasOwn(VALID_WEIGHTS, parsed.fontWeight)
+        ) {
+          fontWeight = parsed.fontWeight;
+        }
+        if (parsed && typeof parsed.radius === "string" && hasOwn(VALID_RADII, parsed.radius)) {
+          radius = parsed.radius;
+        }
       }
     } catch {
       // Ignore malformed stored theme config.
@@ -116,9 +155,38 @@
       const ua = params.get("accent");
       const uc = params.get("canvas");
       const uf = params.get("font");
+      const us = params.get("size");
+      const ud = params.get("density");
+      const uw = params.get("weight");
+      const ur = params.get("radius");
       if (ua) accent = ua;
       if (uc === "sand" || uc === "neutral" || uc === "slate" || uc === "paper") canvas = uc;
       if (uf === "misans" || uf === "harmony" || uf === "oppo" || uf === "system") font = uf;
+      if (us && hasOwn(VALID_SIZES, us)) fontSize = us;
+      if (ud === "compact" || ud === "default" || ud === "spacious") density = ud;
+      if (uw && hasOwn(VALID_WEIGHTS, uw)) fontWeight = uw;
+      if (ur && hasOwn(VALID_RADII, ur)) radius = ur;
+    }
+
+    if (fontSize !== "15") {
+      root.setAttribute("data-tone-font-size", fontSize);
+    } else {
+      root.removeAttribute("data-tone-font-size");
+    }
+    if (density !== "default") {
+      root.setAttribute("data-tone-density", density);
+    } else {
+      root.removeAttribute("data-tone-density");
+    }
+    if (fontWeight !== "normal") {
+      root.setAttribute("data-tone-font-weight", fontWeight);
+    } else {
+      root.removeAttribute("data-tone-font-weight");
+    }
+    if (radius !== "md") {
+      root.setAttribute("data-tone-radius", radius);
+    } else {
+      root.removeAttribute("data-tone-radius");
     }
 
     // Synced with packages/tokens/src/schema/palettes.ts (verified by theme-init.test.ts).

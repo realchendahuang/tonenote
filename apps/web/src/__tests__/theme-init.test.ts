@@ -186,4 +186,44 @@ describe("apps/web/public/theme-init.js — Zero-Drift, Storage Resilience & Sec
       win.close();
     }
   });
+
+  it("hydrates global fontSize (12..20), density, fontWeight (light|normal|bold), and radius (none..full) attributes from URL and localStorage with zero FOUC", () => {
+    const win = runThemeInit({
+      url: "https://tonenote.chendahuang.com/en?size=20&density=compact&weight=light&radius=none",
+    });
+    expect(win.document.documentElement.getAttribute("data-tone-font-size")).toBe("20");
+    expect(win.document.documentElement.getAttribute("data-tone-density")).toBe("compact");
+    expect(win.document.documentElement.getAttribute("data-tone-font-weight")).toBe("light");
+    expect(win.document.documentElement.getAttribute("data-tone-radius")).toBe("none");
+    win.close();
+
+    const storedWin = runThemeInit({
+      url: "https://tonenote.chendahuang.com/zh",
+      storage: {
+        "tone-ui-theme-config": JSON.stringify({
+          accent: "obsidian",
+          canvas: "neutral",
+          font: "misans",
+          fontSize: "12",
+          density: "spacious",
+          fontWeight: "bold",
+          radius: "full",
+        }),
+      },
+    });
+    expect(storedWin.document.documentElement.getAttribute("data-tone-font-size")).toBe("12");
+    expect(storedWin.document.documentElement.getAttribute("data-tone-density")).toBe("spacious");
+    expect(storedWin.document.documentElement.getAttribute("data-tone-font-weight")).toBe("bold");
+    expect(storedWin.document.documentElement.getAttribute("data-tone-radius")).toBe("full");
+    storedWin.close();
+
+    // Rejects prototype-chain & out-of-range size/weight/radius params safely
+    const invalidWin = runThemeInit({
+      url: "https://tonenote.chendahuang.com/en?size=constructor&weight=__proto__&radius=toString",
+    });
+    expect(invalidWin.document.documentElement.getAttribute("data-tone-font-size")).toBeNull();
+    expect(invalidWin.document.documentElement.getAttribute("data-tone-font-weight")).toBeNull();
+    expect(invalidWin.document.documentElement.getAttribute("data-tone-radius")).toBeNull();
+    invalidWin.close();
+  });
 });

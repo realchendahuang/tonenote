@@ -330,7 +330,8 @@ function collectWeComNode(
 
     case "Input":
     case "Textarea":
-    case "Slider": {
+    case "Slider":
+    case "ColorPicker": {
       const label = asOptionalString(p.label) ?? node.elementKey;
       ctx.registerControlBinding(node, "value", label);
       const val = asOptionalString(p.value) ?? asOptionalString(p.placeholder) ?? "—";

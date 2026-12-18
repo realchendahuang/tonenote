@@ -41,7 +41,7 @@ import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
 import type { Locale } from "@tonenote/core";
 import { Activity, Check } from "lucide-react";
 import * as React from "react";
-import { isChineseLocale } from "@/lib/i18n";
+import { resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
 import {
   ALDER_BRAND,
   ALDER_ENDPOINTS,
@@ -57,15 +57,25 @@ const LazyVirtualDataGridDemo = React.lazy(() =>
 );
 
 function renderSiteCodeCell(r: AlderSiteRow) {
-  return <span className="font-mono text-[13px]">{r.code}</span>;
+  return (
+    <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">{r.code}</span>
+  );
 }
 
 function renderSiteFirmwareCell(r: AlderSiteRow) {
-  return <span className="font-mono text-[13px] text-[var(--tone-ink-muted)]">{r.firmware}</span>;
+  return (
+    <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+      {r.firmware}
+    </span>
+  );
 }
 
 function renderSiteUptimeCell(r: AlderSiteRow) {
-  return <span className="tone-tabular text-[13px]">{r.uptime}</span>;
+  return (
+    <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">
+      {r.uptime}
+    </span>
+  );
 }
 
 function renderSiteStatusCell(r: AlderSiteRow) {
@@ -73,33 +83,34 @@ function renderSiteStatusCell(r: AlderSiteRow) {
 }
 
 function DataTableDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-data", locale);
   const columns = React.useMemo<ToneDataTableColumn<AlderSiteRow>[]>(
     () => [
       {
         id: "code",
-        header: isChineseLocale(locale) ? "场站代号" : "Station",
+        header: t("场站代号", "Station"),
         sortable: true,
         sortValue: (r) => r.code,
         cell: renderSiteCodeCell,
       },
       {
         id: "firmware",
-        header: isChineseLocale(locale) ? "固件" : "Firmware",
+        header: t("固件", "Firmware"),
         cell: renderSiteFirmwareCell,
       },
       {
         id: "uptime",
-        header: isChineseLocale(locale) ? "在线率" : "Uptime",
+        header: t("在线率", "Uptime"),
         align: "right",
         cell: renderSiteUptimeCell,
       },
       {
         id: "status",
-        header: isChineseLocale(locale) ? "状态" : "Status",
+        header: t("状态", "Status"),
         cell: renderSiteStatusCell,
       },
     ],
-    [locale]
+    [t]
   );
 
   return (
@@ -109,7 +120,7 @@ function DataTableDemo({ locale }: { locale: Locale }) {
         columns={columns}
         getRowId={(r) => r.id}
         searchKeys={["code", "firmware"]}
-        searchPlaceholder={isChineseLocale(locale) ? "筛选场站或固件..." : "Filter stations..."}
+        searchPlaceholder={t("筛选场站或固件...", "Filter stations...")}
         selectable
         locale={locale}
       />
@@ -118,15 +129,15 @@ function DataTableDemo({ locale }: { locale: Locale }) {
 }
 
 function RollingNumberDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [val, setVal] = React.useState<number>(ALDER_METRICS.arbitrageNetUsd);
   const [delta, setDelta] = React.useState<number>(ALDER_METRICS.arbitrageDeltaNum);
 
   return (
     <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[14px] font-medium text-[var(--tone-ink-muted)]">
-          {isZh ? "峰谷套利净值" : "Peak-Valley Arbitrage Net"}
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+          {t("峰谷套利净值", "Peak-Valley Arbitrage Net")}
         </span>
         <ToneBadge tone={delta >= 0 ? "success" : "destructive"}>
           <ToneRollingNumber
@@ -142,8 +153,8 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
         <ToneRollingNumber locale={locale} value={val} prefix="$" decimals={0} />
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-3">
-        <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
-          {isZh ? "格尔木 B3 · USD" : "Golmud B3 · USD"}
+        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          {t("格尔木 B3 · USD", "Golmud B3 · USD")}
         </span>
         <div className="inline-flex items-center gap-1.5">
           <ToneButton
@@ -165,7 +176,7 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
               setDelta(ALDER_METRICS.arbitrageDeltaNum);
             }}
           >
-            {isZh ? "重置" : "Reset"}
+            {t("重置", "Reset")}
           </ToneButton>
           <ToneButton
             variant="secondary"
@@ -185,23 +196,23 @@ function RollingNumberDemo({ locale }: { locale: Locale }) {
 }
 
 function BarChartDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [orientation, setOrientation] = React.useState<"vertical" | "horizontal">("vertical");
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "季度请求分布" : "Quarterly Throughput"}
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("季度请求分布", "Quarterly Throughput")}
         </span>
         <ToneSegmentedControl
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "柱状图方向" : "Bar chart orientation"}
+          ariaLabel={t("柱状图方向", "Bar chart orientation")}
           value={orientation}
           onChange={setOrientation}
           options={[
-            { value: "vertical", label: isZh ? "纵向柱" : "Vertical" },
-            { value: "horizontal", label: isZh ? "横向条" : "Horizontal" },
+            { value: "vertical", label: t("纵向柱", "Vertical") },
+            { value: "horizontal", label: t("横向条", "Horizontal") },
           ]}
         />
       </div>
@@ -220,23 +231,23 @@ function BarChartDemo({ locale }: { locale: Locale }) {
 }
 
 function LineAreaChartDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [smooth, setSmooth] = React.useState(true);
   return (
     <div className="w-full max-w-xl space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "近 7 日边缘请求与缓存命中" : "7-Day Requests & Cache Hits"}
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("近 7 日边缘请求与缓存命中", "7-Day Requests & Cache Hits")}
         </span>
         <ToneSegmentedControl
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "折线平滑模式" : "Line smoothing mode"}
+          ariaLabel={t("折线平滑模式", "Line smoothing mode")}
           value={smooth ? "smooth" : "linear"}
           onChange={(next) => setSmooth(next === "smooth")}
           options={[
-            { value: "smooth", label: isZh ? "平滑曲线" : "Smooth" },
-            { value: "linear", label: isZh ? "折线" : "Linear" },
+            { value: "smooth", label: t("平滑曲线", "Smooth") },
+            { value: "linear", label: t("折线", "Linear") },
           ]}
         />
       </div>
@@ -261,21 +272,21 @@ const HEATMAP_DATA = Array.from({ length: 84 }, (_, idx) => {
 });
 
 function ComboChartDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [curve, setCurve] = React.useState<ToneChartCurve>("smooth");
   const [stackedBars, setStackedBars] = React.useState(false);
 
   return (
     <div className="w-full space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "月度请求量与转化率双轴对比" : "Monthly Volume vs Conversion Rate"}
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("月度请求量与转化率双轴对比", "Monthly Volume vs Conversion Rate")}
         </span>
         <div className="flex items-center gap-2">
           <ToneSegmentedControl
             size="sm"
             locale={locale}
-            ariaLabel={isZh ? "折线插值曲线" : "Line curve mode"}
+            ariaLabel={t("折线插值曲线", "Line curve mode")}
             value={curve}
             onChange={setCurve}
             options={[
@@ -290,7 +301,7 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
             pressed={stackedBars}
             onPressedChange={setStackedBars}
           >
-            {isZh ? "堆叠柱" : "Stacked"}
+            {t("堆叠柱", "Stacked")}
           </ToneToggle>
         </div>
       </div>
@@ -300,8 +311,8 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
         stackedBars={stackedBars}
         locale={locale}
         labels={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
-        leftAxisLabel={isZh ? "安装量" : "Installs"}
-        rightAxisLabel={isZh ? "留存 %" : "Ret %"}
+        leftAxisLabel={t("安装量", "Installs")}
+        rightAxisLabel={t("留存 %", "Ret %")}
         leftValueFormatter={(v) => `${v}k`}
         rightValueFormatter={(v) => `${v.toFixed(1)}%`}
         barSeries={[
@@ -316,7 +327,7 @@ function ComboChartDemo({ locale }: { locale: Locale }) {
         lineSeries={[
           {
             id: "retention",
-            label: isZh ? "7 日留存" : "7d Retention",
+            label: t("7 日留存", "7d Retention"),
             data: [61.2, 64.8, 66.5, 69.1, 72.4, 74.8],
             colorVar: "var(--tone-chart-3)",
           },
@@ -379,53 +390,53 @@ function MatrixHeatmapDemo({ locale }: { locale: Locale }) {
 }
 
 function FunnelChartDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [compare, setCompare] = React.useState(true);
 
   const stages = React.useMemo<ToneFunnelStage[]>(
     () => [
       {
         id: "docs",
-        label: isZh ? "浏览组件文档" : "Docs Visit",
+        label: t("浏览组件文档", "Docs Visit"),
         value: 18400,
         compareValue: compare ? 15200 : undefined,
       },
       {
         id: "cli",
-        label: isZh ? "运行 CLI 安装" : "CLI Install",
+        label: t("运行 CLI 安装", "CLI Install"),
         value: 9240,
         compareValue: compare ? 7180 : undefined,
       },
       {
         id: "preview",
-        label: isZh ? "启动本地预览" : "Local Preview",
+        label: t("启动本地预览", "Local Preview"),
         value: 5610,
         compareValue: compare ? 4290 : undefined,
       },
       {
         id: "deploy",
-        label: isZh ? "生产构建上线" : "Production Build",
+        label: t("生产构建上线", "Production Build"),
         value: 2890,
         compareValue: compare ? 2040 : undefined,
       },
     ],
-    [compare, isZh]
+    [compare, t]
   );
 
   return (
     <div className="w-full max-w-lg space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[14px] font-medium text-[var(--tone-ink)]">
-          {isZh ? "开发者上手转化漏斗" : "Developer Onboarding Funnel"}
+        <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {t("开发者上手转化漏斗", "Developer Onboarding Funnel")}
         </span>
         <ToneToggle variant="outline" size="sm" pressed={compare} onPressedChange={setCompare}>
-          {isZh ? "对比上月" : "Compare MoM"}
+          {t("对比上月", "Compare MoM")}
         </ToneToggle>
       </div>
       <ToneFunnelChart
         stages={stages}
-        primaryLabel={isZh ? "本月" : "Current"}
-        compareLabel={isZh ? "上月" : "Previous"}
+        primaryLabel={t("本月", "Current")}
+        compareLabel={t("上月", "Previous")}
         locale={locale}
       />
     </div>
@@ -433,7 +444,7 @@ function FunnelChartDemo({ locale }: { locale: Locale }) {
 }
 
 function RadialGaugeDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [variant, setVariant] = React.useState<"semi" | "full">("semi");
   const [value, setValue] = React.useState(76);
 
@@ -443,19 +454,19 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
         <ToneSegmentedControl
           size="sm"
           locale={locale}
-          ariaLabel={isZh ? "仪表盘形态" : "Gauge style"}
+          ariaLabel={t("仪表盘形态", "Gauge style")}
           value={variant}
           onChange={setVariant}
           options={[
-            { value: "semi", label: isZh ? "半圆弧" : "Semi" },
-            { value: "full", label: isZh ? "全圆环" : "Full" },
+            { value: "semi", label: t("半圆弧", "Semi") },
+            { value: "full", label: t("全圆环", "Full") },
           ]}
         />
         <ToneSegmentedControl
           size="sm"
           locale={locale}
           className="font-mono"
-          ariaLabel={isZh ? "预设负载值" : "Preset load value"}
+          ariaLabel={t("预设负载值", "Preset load value")}
           value={String(value)}
           onChange={(next) => setValue(Number(next))}
           options={[
@@ -473,19 +484,13 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
         variant={variant}
         size={196}
         thickness={14}
-        label={isZh ? "节点 CPU 负载" : "Cluster CPU"}
+        label={t("节点 CPU 负载", "Cluster CPU")}
         sublabel={
           value >= 85
-            ? isZh
-              ? "负载告警"
-              : "Critical load"
+            ? t("负载告警", "Critical load")
             : value >= 65
-              ? isZh
-                ? "偏高"
-                : "Elevated"
-              : isZh
-                ? "运行健康"
-                : "Healthy"
+              ? t("偏高", "Elevated")
+              : t("运行健康", "Healthy")
         }
         valueFormatter={(v) => `${Math.round(v)}%`}
         thresholds={[
@@ -499,7 +504,7 @@ function RadialGaugeDemo({ locale }: { locale: Locale }) {
 }
 
 function ChartCardDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
   const [windowRange, setWindowRange] = React.useState<"7d" | "30d">("7d");
   const [exportMsg, setExportMsg] = React.useState<string | null>(null);
 
@@ -513,7 +518,7 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full space-y-2">
       <ToneChartCard
-        title={isZh ? "并网清洁出力" : "Clean Grid Dispatch"}
+        title={t("并网清洁出力", "Clean Grid Dispatch")}
         metric={
           windowRange === "7d" ? ALDER_METRICS.yesterdayMwhLabel : ALDER_METRICS.monthMwhLabel
         }
@@ -525,7 +530,7 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
             size="sm"
             locale={locale}
             className="font-mono"
-            ariaLabel={isZh ? "时间窗口" : "Time range"}
+            ariaLabel={t("时间窗口", "Time range")}
             value={windowRange}
             onChange={setWindowRange}
             options={[
@@ -536,10 +541,10 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
         }
         tableData={{
           headers: [
-            isZh ? "时段" : "Bucket",
-            isZh ? "并网出力 (MWh)" : "Dispatch (MWh)",
-            isZh ? "储能消纳 (MWh)" : "Stored (MWh)",
-            isZh ? "消纳率" : "Capture",
+            t("时段", "Bucket"),
+            t("并网出力 (MWh)", "Dispatch (MWh)"),
+            t("储能消纳 (MWh)", "Stored (MWh)"),
+            t("消纳率", "Capture"),
           ],
           rows: labels.map((lbl, idx) => [
             lbl,
@@ -550,12 +555,14 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
         }}
         onExportCsv={() =>
           setExportMsg(
-            isZh ? `已导出 qinghai-b3-${windowRange}.csv` : `Exported qinghai-b3-${windowRange}.csv`
+            t("已导出 qinghai-b3-{windowRange}.csv", "Exported qinghai-b3-{windowRange}.csv", {
+              windowRange,
+            })
           )
         }
         footer={
           exportMsg ? (
-            <div className="flex items-center justify-end text-[13px] text-[var(--tone-ink-muted)]">
+            <div className="flex items-center justify-end text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               <span className="font-mono text-[var(--tone-success-ink)]">{exportMsg}</span>
             </div>
           ) : null
@@ -566,8 +573,8 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
           labels={labels}
           locale={locale}
           series={[
-            { id: "req", label: isZh ? "并网出力" : "Dispatch", data: requests, area: true },
-            { id: "hit", label: isZh ? "储能消纳" : "Stored", data: cached, dashed: true },
+            { id: "req", label: t("并网出力", "Dispatch"), data: requests, area: true },
+            { id: "hit", label: t("储能消纳", "Stored"), data: cached, dashed: true },
           ]}
         />
       </ToneChartCard>
@@ -578,7 +585,7 @@ function ChartCardDemo({ locale }: { locale: Locale }) {
 const SYNC_LABELS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"];
 
 function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("components-data", locale);
 
   return (
     <div className="w-full">
@@ -586,8 +593,8 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "请求吞吐 (RPS)" : "Throughput (RPS)"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("请求吞吐 (RPS)", "Throughput (RPS)")}
               </span>
             </div>
             <ToneLineAreaChart
@@ -607,8 +614,8 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
           </div>
           <div className="rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-                {isZh ? "P95 延迟 (ms)" : "P95 Latency (ms)"}
+              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("P95 延迟 (ms)", "P95 Latency (ms)")}
               </span>
             </div>
             <ToneBarChart
@@ -670,37 +677,39 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = isChineseLocale(locale);
+      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
+      const tMeta = (zh: string, en: string) =>
+        resolveLocaleCopy(locale, "components-meta", zh, en);
       const members = [ALDER_MEMBERS[0], ALDER_MEMBERS[1], ALDER_MEMBERS[3]];
       return (
         <div className="w-full max-w-sm rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
           <div className="flex items-center justify-between gap-2 pb-3">
-            <span className="text-[14px] font-semibold text-[var(--tone-ink)]">
-              {isZh ? "并网值班工程师" : "On-Call Dispatchers"}
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("并网值班工程师", "On-Call Dispatchers")}
             </span>
             <ToneAvatarGroup
               max={4}
               size="sm"
-              items={ALDER_MEMBERS.map((m) => ({ name: isZh ? m.zh : m.en }))}
+              items={ALDER_MEMBERS.map((m) => ({ name: tMeta(m.zh, m.en) }))}
             />
           </div>
           <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
             {members.map((m) => {
-              const displayName = isZh ? m.zh : m.en;
+              const displayName = tMeta(m.zh, m.en);
               return (
                 <div key={m.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <ToneAvatar name={displayName} size="md" status={m.status} />
                     <div className="min-w-0">
-                      <div className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
+                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                         {displayName}
                       </div>
-                      <div className="truncate text-[14px] text-[var(--tone-ink-muted)]">
-                        {isZh ? m.roleZh : m.roleEn}
+                      <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                        {tMeta(m.roleZh, m.roleEn)}
                       </div>
                     </div>
                   </div>
-                  <span className="shrink-0 font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                  <span className="shrink-0 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {m.status}
                   </span>
                 </div>
@@ -711,20 +720,23 @@ export function Example() {
       );
     },
     renderThumbnail: (locale) => {
-      const isZh = isChineseLocale(locale);
-      const lead = isZh ? ALDER_MEMBERS[0].zh : ALDER_MEMBERS[0].en;
+      const tMeta = (zh: string, en: string) =>
+        resolveLocaleCopy(locale, "components-meta", zh, en);
+      const lead = tMeta(ALDER_MEMBERS[0].zh, ALDER_MEMBERS[0].en);
       return (
         <div className="flex w-52 items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <ToneAvatar name={lead} size="sm" status="online" />
-            <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">{lead}</span>
+            <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {lead}
+            </span>
           </div>
           <ToneAvatarGroup
             max={2}
             size="xs"
             items={[
-              { name: isZh ? ALDER_MEMBERS[1].zh : ALDER_MEMBERS[1].en },
-              { name: isZh ? ALDER_MEMBERS[2].zh : ALDER_MEMBERS[2].en },
+              { name: tMeta(ALDER_MEMBERS[1].zh, ALDER_MEMBERS[1].en) },
+              { name: tMeta(ALDER_MEMBERS[2].zh, ALDER_MEMBERS[2].en) },
             ]}
           />
         </div>
@@ -798,14 +810,16 @@ export function Example() {
           <ToneTableBody>
             {ALDER_ENDPOINTS.map((row) => (
               <ToneTableRow key={row.ep}>
-                <ToneTableCell className="font-mono text-[13px]">{row.ep}</ToneTableCell>
-                <ToneTableCell className="font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                <ToneTableCell className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
+                  {row.ep}
+                </ToneTableCell>
+                <ToneTableCell className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {row.method}
                 </ToneTableCell>
                 <ToneTableCell>
                   <ToneBadge tone="success">{row.status}</ToneBadge>
                 </ToneTableCell>
-                <ToneTableCell className="tone-tabular text-right text-[13px]">
+                <ToneTableCell className="tone-tabular text-right text-[length:calc(13px*var(--tone-font-scale,1))]">
                   {row.p95}
                 </ToneTableCell>
               </ToneTableRow>
@@ -815,18 +829,18 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[14px]">
+      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="grid grid-cols-3 border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5 font-medium text-[var(--tone-ink-muted)]">
           <span>Route</span>
           <span>Code</span>
           <span className="text-right">P95</span>
         </div>
-        <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 font-mono text-[13px]">
+        <div className="grid grid-cols-3 border-b border-[var(--tone-border-subtle)] px-2.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span>/v1/sites</span>
           <span className="text-[var(--tone-success-ink)]">200</span>
           <span className="text-right">37ms</span>
         </div>
-        <div className="grid grid-cols-3 px-2.5 py-1.5 font-mono text-[13px]">
+        <div className="grid grid-cols-3 px-2.5 py-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span>/v1/health</span>
           <span className="text-[var(--tone-success-ink)]">200</span>
           <span className="text-right">19ms</span>
@@ -888,12 +902,12 @@ export function Example() {
     ],
     renderDemo: (locale) => <DataTableDemo locale={locale} />,
     renderThumbnail: () => (
-      <div className="w-52 space-y-1.5 text-[14px]">
+      <div className="w-52 space-y-1.5 text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="flex items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[var(--tone-ink-muted)]">
           <span>Filter...</span>
-          <span className="tone-tabular text-[13px]">5</span>
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">5</span>
         </div>
-        <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[13px]">
+        <div className="divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <div className="flex justify-between px-2.5 py-1">
             <span>qinghai-b3</span>
             <span className="text-[var(--tone-success-ink)]">3.4.2</span>
@@ -956,8 +970,13 @@ export function Example() {
     renderDemo: (locale) => (
       <React.Suspense
         fallback={
-          <div className="flex h-64 w-full items-center justify-center text-[14px] text-[var(--tone-ink-muted)]">
-            {isChineseLocale(locale) ? "加载虚拟表格..." : "Loading virtual grid..."}
+          <div className="flex h-64 w-full items-center justify-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            {resolveLocaleCopy(
+              locale,
+              "components-data",
+              "加载虚拟表格...",
+              "Loading virtual grid..."
+            )}
           </div>
         }
       >
@@ -965,7 +984,7 @@ export function Example() {
       </React.Suspense>
     ),
     renderThumbnail: () => (
-      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[13px]">
+      <div className="w-52 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="flex justify-between border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[var(--tone-ink-muted)]">
           <span>200 rows</span>
           <span className="text-[var(--tone-accent-ink)]">60fps</span>
@@ -1022,45 +1041,61 @@ export function Example() {
         descriptionEn: "Desktop column count.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-xl">
-        <ToneDescriptions
-          title={isChineseLocale(locale) ? "格尔木 B3 场站遥测配置" : "Golmud B3 station metadata"}
-          columns={2}
-          bordered
-          items={[
-            {
-              label: isChineseLocale(locale) ? "固件版本" : "Firmware",
-              value: ALDER_BRAND.releaseVersion,
-              mono: true,
-            },
-            {
-              label: isChineseLocale(locale) ? "所在区域" : "Region",
-              value: ALDER_BRAND.region,
-              mono: true,
-            },
-            {
-              label: isChineseLocale(locale) ? "运行网关" : "Gateway",
-              value: isChineseLocale(locale) ? ALDER_BRAND.runtimeZh : ALDER_BRAND.runtimeEn,
-            },
-            {
-              label: isChineseLocale(locale) ? "校验摘要" : "Checksum",
-              value: ALDER_BRAND.commitHash,
-              mono: true,
-            },
-          ]}
-        />
-      </div>
-    ),
+    renderDemo: (locale) => {
+      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
+      return (
+        <div className="w-full max-w-xl">
+          <ToneDescriptions
+            title={t("格尔木 B3 场站遥测配置", "Golmud B3 station metadata")}
+            columns={2}
+            bordered
+            items={[
+              {
+                label: t("固件版本", "Firmware"),
+                value: ALDER_BRAND.releaseVersion,
+                mono: true,
+              },
+              {
+                label: t("所在区域", "Region"),
+                value: ALDER_BRAND.region,
+                mono: true,
+              },
+              {
+                label: t("运行网关", "Gateway"),
+                value: resolveLocaleCopy(
+                  locale,
+                  "components-meta",
+                  ALDER_BRAND.runtimeZh,
+                  ALDER_BRAND.runtimeEn
+                ),
+              },
+              {
+                label: t("校验摘要", "Checksum"),
+                value: ALDER_BRAND.commitHash,
+                mono: true,
+              },
+            ]}
+          />
+        </div>
+      );
+    },
     renderThumbnail: () => (
       <div className="grid w-48 grid-cols-2 gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
         <div>
-          <div className="text-[14px] text-[var(--tone-ink-muted)]">Firmware</div>
-          <div className="tone-tabular text-[13px] font-semibold text-[var(--tone-ink)]">3.4.2</div>
+          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            Firmware
+          </div>
+          <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+            3.4.2
+          </div>
         </div>
         <div>
-          <div className="text-[14px] text-[var(--tone-ink-muted)]">Site</div>
-          <div className="font-mono text-[13px] font-semibold text-[var(--tone-ink)]">b3-west</div>
+          <div className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            Site
+          </div>
+          <div className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+            b3-west
+          </div>
         </div>
       </div>
     ),
@@ -1106,14 +1141,14 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
         <ToneKpiCard
-          label={isChineseLocale(locale) ? "在线逆变器" : "Online Inverters"}
+          label={resolveLocaleCopy(locale, "components-data", "在线逆变器", "Online Inverters")}
           value={ALDER_METRICS.onlineInverters}
           delta={ALDER_METRICS.onlineInvertersDelta}
           deltaTone="success"
           icon={<Activity className="h-4 w-4" />}
         />
         <ToneKpiCard
-          label={isChineseLocale(locale) ? "遥测 P95 延迟" : "Telemetry P95"}
+          label={resolveLocaleCopy(locale, "components-data", "遥测 P95 延迟", "Telemetry P95")}
           value={ALDER_METRICS.telemetryP95Ms}
           suffix=" ms"
           delta={ALDER_METRICS.telemetryP95Delta}
@@ -1170,9 +1205,9 @@ export function Example() {
     renderDemo: (locale) => <RollingNumberDemo locale={locale} />,
     renderThumbnail: (locale) => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5 text-left">
-        <div className="flex items-center justify-between text-[14px] text-[var(--tone-ink-muted)]">
-          <span>{isChineseLocale(locale) ? "套利净值" : "Arbitrage"}</span>
-          <span className="tone-tabular text-[13px] font-medium text-[var(--tone-success-ink)]">
+        <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          <span>{resolveLocaleCopy(locale, "components-data", "套利净值", "Arbitrage")}</span>
+          <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-success-ink)]">
             {ALDER_METRICS.arbitrageDeltaLabel}
           </span>
         </div>
@@ -1216,44 +1251,39 @@ export function Example() {
         descriptionEn: "Optional class name.",
       },
     ],
-    renderDemo: (locale) => (
-      <div className="w-full max-w-md">
-        <ToneTimeline
-          items={[
-            {
-              id: "1",
-              title: isChineseLocale(locale)
-                ? "格尔木 B3 固件 3.4.2 已生效"
-                : "Golmud B3 firmware 3.4.2 live",
-              time: isChineseLocale(locale) ? "今天 09:14" : "Today 09:14",
-              detail: "7d3c9b4 · cn-northwest-1",
-              tone: "success",
-            },
-            {
-              id: "2",
-              title: isChineseLocale(locale)
-                ? "46 座储能场站遥测校验完成"
-                : "46 storage stations verified",
-              time: isChineseLocale(locale) ? "今天 09:08" : "Today 09:08",
-              detail: isChineseLocale(locale)
-                ? "1,482 台逆变器 · 37 ms P95"
-                : "1,482 inverters · 37 ms P95",
-              tone: "info",
-            },
-            {
-              id: "3",
-              title: isChineseLocale(locale)
-                ? "低温充电限幅策略已归档"
-                : "Sub-zero charge policy archived",
-              time: isChineseLocale(locale) ? "昨天 16:42" : "Yesterday 16:42",
-              tone: "neutral",
-            },
-          ]}
-        />
-      </div>
-    ),
+    renderDemo: (locale) => {
+      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
+      return (
+        <div className="w-full max-w-md">
+          <ToneTimeline
+            items={[
+              {
+                id: "1",
+                title: t("格尔木 B3 固件 3.4.2 已生效", "Golmud B3 firmware 3.4.2 live"),
+                time: t("今天 09:14", "Today 09:14"),
+                detail: "7d3c9b4 · cn-northwest-1",
+                tone: "success",
+              },
+              {
+                id: "2",
+                title: t("46 座储能场站遥测校验完成", "46 storage stations verified"),
+                time: t("今天 09:08", "Today 09:08"),
+                detail: t("1,482 台逆变器 · 37 ms P95", "1,482 inverters · 37 ms P95"),
+                tone: "info",
+              },
+              {
+                id: "3",
+                title: t("低温充电限幅策略已归档", "Sub-zero charge policy archived"),
+                time: t("昨天 16:42", "Yesterday 16:42"),
+                tone: "neutral",
+              },
+            ]}
+          />
+        </div>
+      );
+    },
     renderThumbnail: () => (
-      <div className="w-48 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-left text-[14px]">
+      <div className="w-48 space-y-2 border-l border-[var(--tone-border-strong)] pl-3 text-left text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="flex items-center gap-1.5">
           <Check
             className="h-3.5 w-3.5 shrink-0 text-[var(--tone-success-ink)]"
@@ -1329,7 +1359,7 @@ export function Example() {
       </div>
     ),
     renderThumbnail: () => (
-      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-2.5 text-left font-mono text-[13px]">
+      <div className="w-52 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-recessed)] p-2.5 text-left font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
         <div className="text-[var(--tone-accent-ink)]">&lt;ToneButton</div>
         <div className="pl-2 text-[var(--tone-ink-muted)]">variant=&quot;primary&quot; /&gt;</div>
       </div>
@@ -1370,32 +1400,36 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = isChineseLocale(locale);
+      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
       return (
         <div className="w-full max-w-lg rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneProse size="sm" className="w-full">
-            <h3>{isZh ? "主从库零停机切换复盘" : "Zero-downtime primary cutover"}</h3>
+            <h3>{t("主从库零停机切换复盘", "Zero-downtime primary cutover")}</h3>
             <p>
-              {isZh
-                ? "周一凌晨完成东京区域主库迁移，读写流量在 18 秒内平滑切换至新集群，核心接口 P99 延迟保持在 32ms 以内。"
-                : "Completed the Tokyo primary migration early Monday. Read and write traffic drained cleanly to the standby cluster in 18 seconds while P99 latency held under 32ms."}
+              {t(
+                "周一凌晨完成东京区域主库迁移，读写流量在 18 秒内平滑切换至新集群，核心接口 P99 延迟保持在 32ms 以内。",
+                "Completed the Tokyo primary migration early Monday. Read and write traffic drained cleanly to the standby cluster in 18 seconds while P99 latency held under 32ms."
+              )}
             </p>
             <ul>
               <li>
-                {isZh
-                  ? "切换前先预热只读副本连接池，避开冷启动抖动"
-                  : "Pre-warmed connection pools on read replicas prior to promotion"}
+                {t(
+                  "切换前先预热只读副本连接池，避开冷启动抖动",
+                  "Pre-warmed connection pools on read replicas prior to promotion"
+                )}
               </li>
               <li>
-                {isZh
-                  ? "旧主节点保留 30 分钟只读窗口，方便核对校验和"
-                  : "Kept the previous primary in read-only mode for 30 minutes to verify checksums"}
+                {t(
+                  "旧主节点保留 30 分钟只读窗口，方便核对校验和",
+                  "Kept the previous primary in read-only mode for 30 minutes to verify checksums"
+                )}
               </li>
             </ul>
             <blockquote>
-              {isZh
-                ? "先测清回滚路径的耗时上限，再决定是否收紧维护窗口。"
-                : "Measure the rollback path ceiling first; only then tighten the maintenance window."}
+              {t(
+                "先测清回滚路径的耗时上限，再决定是否收紧维护窗口。",
+                "Measure the rollback path ceiling first; only then tighten the maintenance window."
+              )}
             </blockquote>
             <pre>
               <code>{`target_region = "ap-northeast-1"\nmax_drain_seconds = 30`}</code>
@@ -1406,8 +1440,10 @@ export function Example() {
     },
     renderThumbnail: () => (
       <div className="w-52 space-y-1 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3 text-left">
-        <div className="text-[14px] font-semibold text-[var(--tone-ink)]">Aa Incident Note</div>
-        <div className="text-[14px] leading-snug text-[var(--tone-ink-muted)]">
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+          Aa Incident Note
+        </div>
+        <div className="text-[length:calc(14px*var(--tone-font-scale,1))] leading-snug text-[var(--tone-ink-muted)]">
           Clean section hierarchy
         </div>
       </div>
@@ -1608,11 +1644,11 @@ export function Example() {
       },
     ],
     renderDemo: (locale) => {
-      const isZh = isChineseLocale(locale);
+      const t = (zh: string, en: string) => resolveLocaleCopy(locale, "components-data", zh, en);
       const rows = [
         {
           id: "rps",
-          label: isZh ? "边缘吞吐" : "Edge RPS",
+          label: t("边缘吞吐", "Edge RPS"),
           value: "14.8k/s",
           delta: "+8.2%",
           variant: "line" as const,
@@ -1620,7 +1656,7 @@ export function Example() {
         },
         {
           id: "cache",
-          label: isZh ? "缓存命中" : "Cache Hit",
+          label: t("缓存命中", "Cache Hit"),
           value: "96.4%",
           delta: "+1.9%",
           variant: "area" as const,
@@ -1628,7 +1664,7 @@ export function Example() {
         },
         {
           id: "queue",
-          label: isZh ? "构建队列" : "Build Queue",
+          label: t("构建队列", "Build Queue"),
           value: "24",
           delta: "-12%",
           variant: "bars" as const,
@@ -1640,12 +1676,16 @@ export function Example() {
           {rows.map((row) => (
             <div key={row.id} className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">
-                <div className="text-[14px] font-medium text-[var(--tone-ink)]">{row.label}</div>
+                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {row.label}
+                </div>
                 <div className="mt-0.5 flex items-baseline gap-2 font-mono">
-                  <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
+                  <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                     {row.value}
                   </span>
-                  <span className="text-[13px] text-[var(--tone-success-ink)]">{row.delta}</span>
+                  <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
+                    {row.delta}
+                  </span>
                 </div>
               </div>
               <ToneSparkline
@@ -1662,7 +1702,7 @@ export function Example() {
     },
     renderThumbnail: () => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-        <div className="mb-1 flex items-center justify-between font-mono text-[13px]">
+        <div className="mb-1 flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span className="text-[var(--tone-ink-muted)]">RPS</span>
           <span className="font-semibold text-[var(--tone-ink)]">14.8k</span>
         </div>
@@ -1713,14 +1753,14 @@ export function Example() {
       <div className="w-full max-w-xl">
         <ToneHeatmapGrid
           data={HEATMAP_DATA}
-          unitLabel={isChineseLocale(locale) ? "次提交" : "commits"}
+          unitLabel={resolveLocaleCopy(locale, "components-data", "次提交", "commits")}
           locale={locale}
         />
       </div>
     ),
     renderThumbnail: () => (
       <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5">
-        <div className="mb-1.5 flex items-center justify-between font-mono text-[13px] text-[var(--tone-ink-muted)]">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           <span>Activity</span>
           <span>84d</span>
         </div>
@@ -1776,7 +1816,7 @@ export function Example() {
       <div className="w-full max-w-md">
         <ToneBreakdownBar
           locale={locale}
-          title={isChineseLocale(locale) ? "资源占比" : "Storage Breakdown"}
+          title={resolveLocaleCopy(locale, "components-data", "资源占比", "Storage Breakdown")}
           segments={[
             { id: "code", label: "Source", value: 46 },
             { id: "assets", label: "Assets", value: 31 },
@@ -2154,7 +2194,7 @@ export function Example() {
     renderDemo: (locale) => <ChartCardDemo locale={locale} />,
     renderThumbnail: () => (
       <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2.5 text-left">
-        <div className="flex items-center justify-between text-[13px]">
+        <div className="flex items-center justify-between text-[length:calc(13px*var(--tone-font-scale,1))]">
           <span className="tone-tabular font-semibold text-[var(--tone-ink)]">418.6 MWh</span>
           <span className="tone-tabular font-medium text-[var(--tone-success-ink)]">+6.42%</span>
         </div>

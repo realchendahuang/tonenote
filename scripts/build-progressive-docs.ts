@@ -305,17 +305,16 @@ function buildStartMd(origin: string, version: string): string {
 
 > Base: \`${origin}\` · **NEVER** load \`tokens.css\` or \`docs/<slug>.md\` — pull L1/L2 cards on demand.
 
-## 0. 6 P0 Supreme Principles (Always Obey · Veto Power)
-> **Conflict Precedence**: P0 vetoes decoration, filler copy, or extra chrome.
-1. **P0-01 Subtract First**: Every element must earn its place; remove non-essentials first.
-2. **P0-02 Zero Filler Copy**: Clear titles/controls need zero subtitles, explanations, or \`01 ·\`/ALL-CAPS eyebrows; \`<Verb> <Object>\` CTAs.
-3. **P0-03 Task First**: First real work row above fold; compact header; zero welcome banners; each metric once.
-4. **P0-04 Space Over Chrome**: Group by space/alignment/fills; zero nested card borders; one \`[data-tone-density]\`.
-5. **P0-05 Silent Defaults**: Auto-inferred defaults (timezone/currency/prefs) live in Settings; conditional fields on demand.
-6. **P0-06 Single Focus & 90/9/1**: One primary CTA; 90% \`--tone-bg\`, 9% ink, \`<=1%\` accent; zero \`#hex\`, Tailwind palettes, or pastel boxes.
+## 0. 6 P0 Supreme Principles (Conflict Precedence · Veto)
+1. **P0-01 Occam's Razor**: Every element & concept must earn its place; remove non-essentials first.
+2. **P0-02 Separation of Concerns**: One clear concern per screen; showcase vs workspace separate.
+3. **P0-03 Essential First**: Real work & frequent controls above fold; silent defaults in Settings; advanced on demand.
+4. **P0-04 Space & Surfaces**: Group via space/alignment; zero nested card borders; opaque panels, overlay-only \`ToneGlass\`.
+5. **P0-05 Single Focus**: One primary CTA; 90% \`--tone-bg\`, 9% ink, \`<=1%\` accent; zero \`#hex\` or pastel boxes.
+6. **P0-06 Clear Recognition**: Clear affordances & visible choices; zero filler subtitles/eyebrows/dummy copy; \`<Verb> <Object>\`.
 
-## P1-07..12 Technical Floor
-- \`>=12px\`, \`400/500/600\` weights; overlay-only \`ToneGlass\`; Apple G² \`--tone-radius-*\`; \`Tone*\`/\`.tone-app\` (Base UI \`render\`, no \`@radix-ui/*\`/\`asChild\`); \`.tone-focus\`, no \`transition-all\`, \`--tone-ease-exit\`, IME \`isComposing\`, WCAG AA + \`--tone-ink-on-accent\`.
+## P1-07..10 Interaction & Inclusion
+- \`P1-07\` conventions & single-aesthetic \`Tone*\`/\`.tone-app\` (Base UI \`render\`, no \`@radix-ui/*\`); \`P1-08\` \`<=250ms\`, no \`transition-all\`, \`--tone-ease-exit\`, tabular numerals; \`P1-09\` Undo \`ToneToast\` (no \`confirm\`), recovery errors; \`P1-10\` \`>=12px\`, \`400/500/600\`, \`.tone-focus\`, \`>=44px\`, IME \`isComposing\`, WCAG AA.
 
 ## Task Triage (1 Path)
 - **Micro-edit** (named copy/count/spacing/variant): edit directly — skip 4-Phase & critic.
@@ -362,13 +361,13 @@ function buildLiteMd(
 
 > Safe menu for fast/small models: 15 components, 10 tokens, or \`.tone-app\` floor. Base: \`${origin}\`
 
-## 0. P0 Supreme Principles (Always Obey · Veto Power)
-1. **P0-01 Subtract First**: Cut any element not essential to comprehension or action.
-2. **P0-02 Zero Filler Copy**: Clear titles/controls need zero subtitles, explanations, or ALL-CAPS eyebrows; \`<Verb> <Object>\` CTAs.
-3. **P0-03 Task First**: First work row above fold; compact header; zero welcome banners; each metric once.
-4. **P0-04 Space Over Chrome**: Group by space/alignment/fills; zero nested card borders; one density per page.
-5. **P0-05 Silent Defaults**: Auto-inferred defaults (timezone/currency/prefs) live in Settings; conditional fields on demand.
-6. **P0-06 Single Focus & 90/9/1**: One primary CTA; 90% neutral ground, 9% ink, \`<=1%\` accent; zero pastel boxes or purple glows.
+## 0. P0 Supreme Principles (Veto Power)
+1. **P0-01 Occam's Razor**: Cut any element or concept not essential to comprehension or action.
+2. **P0-02 Separation of Concerns**: One clear concern per screen; keep showcase vs workspace separate.
+3. **P0-03 Essential First**: Real work & frequent controls above fold; silent defaults in Settings; advanced on demand.
+4. **P0-04 Space & Surfaces**: Group by space/alignment; zero nested card borders; opaque panels, overlay-only glass.
+5. **P0-05 Single Focus**: One primary CTA; 90% neutral ground, 9% ink, \`<=1%\` accent; zero pastel boxes or glows.
+6. **P0-06 Clear Recognition**: Clear affordances & visible choices; zero filler subtitles/eyebrows; \`<Verb> <Object>\` CTAs.
 
 ## 1. Bare-HTML CSS Floor
 Load \`${origin}/packs/tone/tone.css\` + \`<div class="tone-app">\`. Bare \`h1-h4\`, \`button\`, \`input\`, \`select\`, \`textarea\`, \`table\`, \`dialog\` inherit Tone surfaces, \`400/500/600\`, \`>=12px\`, focus rings, Light/Dark, and nested-card healing.
@@ -447,9 +446,9 @@ Proceed strictly in order: **Shared UI -> App shell & nav -> Feature pages -> Ov
 function buildGenUiGuideMd(origin: string): string {
   return `# Tone UI — Constrained Generative UI (\`@tone-ui/json-render\`)
 
-> 58-component zero-drift GenUI runtime · Base: \`${origin}\` · Catalogs: \`/r/tone/{catalog,a2ui-catalog,openui-library}.json\`
+> 59-component zero-drift GenUI runtime · Base: \`${origin}\` · Catalogs: \`/r/tone/{catalog,a2ui-catalog,openui-library}.json\`
 
-## 1. 58-Component Catalog & Compact Prompt
+## 1. 59-Component Catalog & Compact Prompt
 - **8 Groups**: \`layout\` (6), \`feedback\` (10), \`input\` (9), \`navigation\` (3), \`data\` (6), \`charts\` (11), \`overlay\` (4), \`ai\` (9).
 - **Compact Prompt**: \`catalog.prompt({ includeGroups, includeComponents })\` outputs single-line TS signatures with feature-gated pruning; \`toneCoreCatalog\` (26 core components) fits in ~2.2K tokens.
 
@@ -466,16 +465,16 @@ function buildGenUiGuideMd(origin: string): string {
 
 ## 4. Modular Install (\`shadcn\` v3 -> \`@/lib/tone-json-render/*\`)
 Install full \`/r/tone/json-render.json\` or modular slices via \`npx shadcn@latest add ${origin}/r/tone/<item>\`:
-- \`json-render-core.json\` — Core runtime, 58 catalog/registry, renderer, chat/HITL, WebMCP (\`@/lib/tone-json-render/{core,renderer,chat,webmcp}\`)
+- \`json-render-core.json\` — Core runtime, 59 catalog/registry, renderer, chat/HITL, WebMCP (\`@/lib/tone-json-render/{core,renderer,chat,webmcp}\`)
 - \`json-render-openui.json\` — OpenUI + AG-UI bridges, \`zod\` only (\`@/lib/tone-json-render/{openui,ag-ui}\`)
 - \`json-render-protocols.json\` — Google A2UI 1.0 + AG-UI SSE (\`@/lib/tone-json-render/{a2ui,ag-ui}\`)
 - \`json-render-channels.json\` — 8 IM/Email compilers, zero React deps (\`@/lib/tone-json-render/channels\`)
 - \`json-render-devtools.json\` — Offline \`ToneGenUIDevtools\` (\`@/lib/tone-json-render/devtools\`)
 
 ## 5. Multi-Protocol, Channels & Cross-Platform
-- **OpenUI (4-Layer Zero Hard Dep)**: \`createToneOpenUILibrary\` DI factory (React 58 + Vue 38+ with real \`.ref\` slot unions) + zero-prompt-change \`fromOpenUIParseResult\` + \`examples/openui-tone-ui/\`.
+- **OpenUI (4-Layer Zero Hard Dep)**: \`createToneOpenUILibrary\` DI factory (React 59 + Vue 38+ with real \`.ref\` slot unions) + zero-prompt-change \`fromOpenUIParseResult\` + \`examples/openui-tone-ui/\`.
 - **AG-UI & A2UI 1.0**: Zero-dep \`createToneAgUiAdapter\` (SSE + \`STATE_DELTA\` + \`argsEmittedSoFar\` dedup) and bidirectional multi-surface \`createToneA2UIAdapter\`.
-- **8 IM/Email Channels & Native**: Feishu 2.0, DingTalk, WeCom, Slack, Discord V2, Teams 1.5, Telegram (64B codec), Radix Sand Email; plus \`@tone-ui/vue/genui\`, Vanilla \`mountToneSpec\`, and 58-comp \`packages/native-{swift,kotlin,miniprogram}/\`.
+- **8 IM/Email Channels & Native**: Feishu 2.0, DingTalk, WeCom, Slack, Discord V2, Teams 1.5, Telegram (64B codec), Radix Sand Email; plus \`@tone-ui/vue/genui\`, Vanilla \`mountToneSpec\`, and 59-comp \`packages/native-{swift,kotlin,miniprogram}/\`.
 `;
 }
 
@@ -531,25 +530,25 @@ If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\`
 2. **3-Second Thumbnail**: Shrink hero to \`480px\` (\`180px\` mobile) 3s + text-masked 3s — focal subject or primary action unclear. *(Workspaces: surface order & anomaly focus.)*
 3. **Skin-Swap**: Swapping product name leaves hero equally valid.
 4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholders, or fake saves.
-5. **P0 Filler / Chrome / Push-Down (\`P0-01..05\`)**: Explanatory subtitles/filler under clear titles/controls, nested bordered cards (\`outer -> inner -> icon box + pill\`), or welcome slogans / auto-inferred default banners (timezone, currency) pushing real work off the first screen.
+5. **P0 Filler / Chrome / Concept Mixing (\`P0-01..06\`)**: Explanatory subtitles/filler under clear titles/controls, unrelated concerns crammed into one screen, nested bordered cards (\`outer -> inner -> icon box + pill\`), or welcome slogans / auto-inferred default banners (timezone, currency) pushing real work off the first screen.
 
 ## 2. 8-Item Binary Rubric (YES / NO)
 | # | Gate | Binary Check |
 | :--- | :--- | :--- |
-| **1** | **Tokens & 90/9/1** | \`--tone-bg\`/\`--tone-bg-surface\`/\`--tone-ink\`, 1 CTA (\`P0-06\`), \`<=1%\` accent, zero Tailwind palettes/\`#hex\`? |
+| **1** | **Tokens & 90/9/1** | \`--tone-bg\`/\`--tone-bg-surface\`/\`--tone-ink\`, 1 CTA (\`P0-05\`), \`<=1%\` accent, zero Tailwind palettes/\`#hex\`? |
 | **2** | **Typography** | Tone sans/CJK active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` UI numbers, zero serif? |
-| **3** | **P0 Copy & Defaults** | Zero filler subtitles, repetition, ALL-CAPS eyebrows/\`01 ·\`, or auto-default banners (\`P0-02/05\`)? |
-| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than raw HTML? |
-| **5** | **Space & Chrome** | First work row above fold (\`P0-03\`), zero nested cards (\`P0-04\`), \`16px\` card vs \`22px\` overlay, overlay-only glass? |
-| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` haze, \`--tone-ink-on-accent\` on fills? |
-| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` taps, faster exits? |
+| **3** | **P0 Copy & Defaults** | Zero filler subtitles, repetition, ALL-CAPS eyebrows/\`01 ·\`, or auto-default banners (\`P0-03/06\`)? |
+| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than raw HTML (\`P1-07\`)? |
+| **5** | **Space & Focus** | One concern per screen (\`P0-02\`), first work row above fold (\`P0-03\`), zero nested cards (\`P0-04\`), overlay-only glass? |
+| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` haze, \`--tone-ink-on-accent\` on fills (\`P1-10\`)? |
+| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` taps, faster exits (\`P1-08/10\`)? |
 | **8** | **Proof** | Zero unmigrated files; Light/Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
 
 ## 3. Beyond-Machine Craft
-- **Subtract First (\`P0-01\`)**: Ask what to remove before adding borders, badges, or copy.
-- **Math Then Eye (\`P1-09\`)**: 2–3 vertical anchor lines, widow-free CJK breaks, \`1.5px\` optical balance.
-- **Stage & Defaults (\`P0-03/05\`)**: First data row above fold; conditional fields on demand only.
-- **Human Final Call (\`P1-12\`)**: Surface facts, user cost, and 1 small test. Static shots only -> \`未验证动效\`.
+- **Occam's Razor (\`P0-01\`)**: Ask what element or concept to remove before adding borders, badges, or copy.
+- **Separation of Concerns (\`P0-02\`)**: Split unrelated concepts onto dedicated views rather than cramming them into one page.
+- **Essential First, Advanced on Demand (\`P0-03\`)**: First data row above fold; conditional/advanced fields revealed on demand.
+- **Forgiving Recovery (\`P1-09\`)**: Prefer Undo for reversible actions; explain consequences clearly for destructive ones; never leave dead-end errors. Static shots only -> \`未验证动效\`.
 
 ## 4. Modes & Output Format
 - **Mode A (New/Redesign · 1–10)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp; \`7\`: 1 blocker; \`5–6\`: template/broken (**start with \`重做：<block + reason>\`**); \`1–4\`: blocked. Add \`离下一档还差什么\`.
@@ -850,7 +849,7 @@ const dialog = useTonePrimitive(ToneDialogPrimitive, { options: { defaultOpen: f
 - **HarmonyOS ArkUI (ArkTS)**: \`${origin}/r/tone/native/ToneTokens.ets\`
 - **WeChat / UniApp / Taro (WXSS)**: \`${origin}/r/tone/native/tone.wxss\`
 - **CLI Export**: \`tone.mjs tokens swiftui|compose|flutter|react-native|arkui|miniprogram --out <file>\`
-- **Native 58-Component GenUI Packages**: \`packages/native-swift/\`, \`packages/native-kotlin/\`, \`packages/native-miniprogram/\` (guide: \`${origin}/r/tone/guides/genui.md\`).
+- **Native 59-Component GenUI Packages**: \`packages/native-swift/\`, \`packages/native-kotlin/\`, \`packages/native-miniprogram/\` (guide: \`${origin}/r/tone/guides/genui.md\`).
 
 ## 2. Platform Parity Mapping
 | Concept | SwiftUI / Compose | Flutter / React Native | HarmonyOS ArkUI / WXSS |
@@ -1271,22 +1270,22 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 
     layout: `# Tone UI Rules — Layout, Geometry, Glass & Above-the-Fold Discipline
 
-> P0 Axioms: \`P0-01\` Subtract First · \`P0-03\` Task First · \`P0-04\` Space Over Chrome · \`P0-05\` Silent Defaults · \`P0-06\` Single Focus. Rules: \`TONE-007\`, \`TONE-018\`, \`TONE-020\`–\`TONE-024\`. Token values at \`${origin}/r/tone/tokens/elevation.md\`.
+> P0 Axioms: \`P0-01\` Occam's Razor · \`P0-02\` Separation of Concerns · \`P0-03\` Essential First, Advanced on Demand · \`P0-04\` Space Over Chrome & Honest Surfaces · \`P0-05\` Single Focus. Rules: \`TONE-007\`, \`TONE-018\`, \`TONE-020\`–\`TONE-024\`. Token values at \`${origin}/r/tone/tokens/elevation.md\`.
 
-## Above-the-Fold Task Discipline (\`P0-03\` · \`P0-06\`)
-- **Product Workspaces (Tools / Admin / Lists)**: The first viewport (\`1440×900\`) **MUST** show the first row of real content or workspace directly. Compress title, scope, status, and global filters into a compact header bar; **never** burn first-screen space on welcome banners, marketing slogans, or manuals. Keep showcase and daily workspace separate; show each metric once so summary totals reconcile with line items; keep **one primary CTA per view** and demote secondary actions.
+## Separation of Concerns & Above-the-Fold Task Discipline (\`P0-02\` · \`P0-03\` · \`P0-05\`)
+- **Product Workspaces (Tools / Admin / Lists)**: Give each view one clear concern and put the first row of real content directly above the fold (\`1440×900\`). Compress title, scope, status, and global filters into a compact header bar; **never** burn first-screen space on welcome banners, marketing slogans, or unrelated billing/admin panels. Keep showcase and daily workspace separate; show each metric once; keep **one primary CTA per view** and demote secondary actions.
 - **Brand / Persuasion Pages**: Pick the hero skeleton before writing copy (avoid reflexive 50/50 left-text / right-box splits); keep title, real product slice (\`input -> artifact\`), and single primary CTA interlocked above the fold.
 
 ## Space Over Nested Borders (\`P0-01\` · \`P0-04\` \`MUST NOT\` Wireframe Nesting)
 - Every container, icon box, badge, and divider must earn its place — delete anything removable without hurting comprehension or action.
-- Separate sections with whitespace, typographic weight, and soft tonal fills (\`--tone-bg-subtle\` vs \`--tone-bg-surface\`).
+- Separate sections with proximity, whitespace, typographic weight, and soft tonal fills (\`--tone-bg-subtle\` vs \`--tone-bg-surface\`).
 - **NEVER** stack \`background -> outer card -> inner card -> icon box + pill\` nested bordered chrome. Inside \`.tone-app\`, nested \`.tone-card .tone-card\` auto-heals to borderless \`--tone-bg-subtle\`.
 
-## Silent Defaults & On-Demand Disclosure (\`P0-05\`)
+## Silent Defaults & On-Demand Disclosure (\`P0-03\`)
 - Auto-inferred routine defaults (timezone, currency, locale, standard environment prefs) **MUST** apply silently and live in Settings — never take a hint banner or collapsed card row in primary onboarding or main workflows.
-- Conditional fields and secondary record details stay hidden until triggered (\`ToneSheet\`, detail pane, or mode selection).
+- Conditional fields and advanced controls stay neatly folded until triggered (\`ToneCollapse\`, \`ToneSheet\`, detail pane, or mode selection).
 
-## Concentric Apple G² Squircle Geometry & Overlay-Only Glass (\`P1-07\` · \`P1-09\`)
+## Concentric Apple G² Squircle Geometry & Overlay-Only Glass (\`P0-04\`)
 - Rectangular cards (\`16px\` \`--tone-radius-lg\`), inputs (\`10px\` \`--tone-radius-md\`), and overlays (\`22px\` \`--tone-radius-xl\`) use \`--tone-corner-shape: superellipse(1.75)\`; nested radii obey \`R_inner = max(2px, R_outer - pad)\`; pills/avatars stay true \`round\`.
 - Keep layout cards, sidebars, tables, and forms opaque neutral (\`--tone-bg-surface\`); reserve 3-primitive \`ToneGlass\` strictly for overlays (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`).
 
@@ -1298,9 +1297,9 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 
     copy: `# Tone UI Rules — Copy Diet, Adjective Translation & Realistic Data
 
-> P0 Axioms: \`P0-01\` Subtract First · \`P0-02\` Zero Filler Copy · \`P0-05\` Silent Defaults. Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
+> P0 Axioms: \`P0-01\` Occam's Razor · \`P0-03\` Essential First, Advanced on Demand · \`P0-06\` Recognition Over Recall & Clear Copy. Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
 
-## 1. Zero Filler Copy & Subtract First (\`P0-01\` · \`P0-02\` · \`P0-05\` \`MUST NOT\`)
+## 1. Clear Copy & Occam's Razor (\`P0-01\` · \`P0-03\` · \`P0-06\` \`MUST NOT\`)
 - **Self-Explanatory Means Zero Subtitle**: When a heading or control is already clear, emit **zero subtitles, zero explanatory sentences, and zero synonymous repetition** (e.g. if the title says "Workspace mode", never add a "Mode" label or *"Choose how you work and give it a name…"*). Keep helper copy strictly for real constraints, risks, or irreversible effects.
 - **Delete AI-Slop Chrome**: **NEVER** stack ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`, \`01 · OVERVIEW\`), \`<p className="text-xs">\`, filler subtitles (*"Manage your workspace preferences here"*, *"在这里管理您的…"*), or informational rows announcing auto-inferred defaults (timezone, currency).
 - **Actions & Errors**: Use concrete \`<Verb> <Object>\` (\`Save changes\`, \`Delete site\`, \`保存变更\`) — never vague \`OK\`/\`Submit\`. Errors state **what happened + why + how to fix**. Empty states pair 1 factual line + 1 primary action. Format numbers via \`formatToneNumber\` (\`−\`, \`—\`).
@@ -1316,7 +1315,7 @@ Never justify a design choice with vague adjectives — translate to observable 
 | **丝滑 / Smooth** | Name exact transition (\`sibling 180ms/0px\`, \`forward 180ms/14px\`, \`ToneCollapse\`, \`90ms/230ms\` press) — never generic \`transition\` |
 | **科技感 / AI** | De-Purpled Engineering Calm: monochrome Radix Sand + \`Cpu\`/\`Terminal\` \`1.5px\` icons + inspectable traces & \`ToneApprovalCard\` |
 
-## 3. Realistic Data & Single Coherent Scenario (\`P1-12\`)
+## 3. Realistic Data & Single Coherent Scenario (\`P0-06\` · \`P1-09\`)
 - **Ban**: round dummies (\`1,000\`, \`+10%\`, \`$50,000\`), clichés (\`Acme\`, \`Lorem\`, \`张三/李四\`, \`name@company.com\`), uniform \`2h ago\` timestamps, generic \`Learn more\`, or self-referential UI-library demos.
 - **Prefer**: non-round metrics (\`1,482\`, \`+1.83%\`, \`37 ms\`), mixed timestamps (\`Just now\`, \`Yesterday 16:42\`, \`Nov 28\`), short + long names to stress truncation, and one coherent fictional universe across the page (reference: \`Alder Grid\` / \`桤木电网\`, \`aldergrid.org\`).
 `,

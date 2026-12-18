@@ -2035,7 +2035,6 @@ function main() {
         "apps/web/public/robots.txt",
         "apps/web/public/sitemap.xml",
         "apps/web/public/og/tone.svg",
-        "apps/web/public/og/skill.svg",
         "apps/web/public/api/systems.json",
         "apps/web/public/_redirects",
         "apps/web/public/_headers",

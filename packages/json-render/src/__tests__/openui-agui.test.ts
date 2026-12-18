@@ -71,8 +71,8 @@ function chunkString(text: string, size: number): string[] {
 describe("Layer 1 — OpenUI Library Adapter (React 58 + Vue 37+)", () => {
   it("defines all 58 canonical Tone UI components across 8 unique groups", () => {
     expect(TONE_OPENUI_GROUPS).toHaveLength(8);
-    expect(TONE_OPENUI_COMPONENT_NAMES).toHaveLength(58);
-    expect(new Set(TONE_OPENUI_COMPONENT_NAMES).size).toBe(58);
+    expect(TONE_OPENUI_COMPONENT_NAMES).toHaveLength(59);
+    expect(new Set(TONE_OPENUI_COMPONENT_NAMES).size).toBe(59);
     expect(TONE_OPENUI_VUE_CORE_COMPONENTS.length).toBeGreaterThanOrEqual(37);
     expect(TONE_OPENUI_RULES.length).toBeGreaterThanOrEqual(5);
 
@@ -80,7 +80,7 @@ describe("Layer 1 — OpenUI Library Adapter (React 58 + Vue 37+)", () => {
     expect(groupCounts).toEqual([
       ["Layout", 6],
       ["Feedback", 10],
-      ["Inputs", 9],
+      ["Inputs", 10],
       ["Navigation", 3],
       ["Data", 6],
       ["Charts", 11],
@@ -118,8 +118,8 @@ describe("Layer 1 — OpenUI Library Adapter (React 58 + Vue 37+)", () => {
       { root: "Card" }
     );
 
-    expect(defineSpy).toHaveBeenCalledTimes(58);
-    expect(Object.keys(lib.components)).toHaveLength(58);
+    expect(defineSpy).toHaveBeenCalledTimes(59);
+    expect(Object.keys(lib.components)).toHaveLength(59);
     expect(lib.root).toBe("Card");
     expect(lib.id).toBe("tone-ui");
     expect(reactiveSpy).toHaveBeenCalled();
@@ -280,10 +280,10 @@ describe("Layer 1 — OpenUI Library Adapter (React 58 + Vue 37+)", () => {
     const roundTripped = JSON.parse(JSON.stringify(manifest)) as typeof manifest;
 
     expect(roundTripped.schemaVersion).toBe("1.0");
-    expect(roundTripped.componentCount).toBe(58);
+    expect(roundTripped.componentCount).toBe(59);
     expect(roundTripped.componentGroups).toHaveLength(8);
     expect(roundTripped.root).toBe("Card");
-    expect(Object.keys(roundTripped.components)).toHaveLength(58);
+    expect(Object.keys(roundTripped.components)).toHaveLength(59);
     expect(roundTripped.components.Card!.positionalParams[0]!.name).toBe("children");
     expect(roundTripped.components.BarChart!.signature).toContain("BarChart(");
     expect(roundTripped.components.ApprovalCard!.category).toBe("ai");
@@ -1173,7 +1173,7 @@ describe("Layer 3 — Zero-Dependency AG-UI SSE & Runtime Adapter", () => {
 describe("Layer 4 — Official OpenUI Tone UI Example Template", () => {
   it("exports CLI-compatible library & promptOptions with zero @openuidev/* or @ag-ui/* dependencies", () => {
     expect(exampleLibrary.root).toBe("Card");
-    expect(Object.keys(exampleLibrary.components)).toHaveLength(58);
+    expect(Object.keys(exampleLibrary.components)).toHaveLength(59);
     expect(examplePromptOptions.additionalRules?.length).toBeGreaterThan(0);
 
     const promptText = exampleLibrary.prompt(examplePromptOptions);
@@ -1183,8 +1183,8 @@ describe("Layer 4 — Official OpenUI Tone UI Example Template", () => {
 
     const spec = exampleLibrary.toSpec();
     expect(spec.root).toBe("Card");
-    expect(Object.keys(spec.components)).toHaveLength(58);
-    expect(toneOpenUILibraryManifest.componentCount).toBe(58);
+    expect(Object.keys(spec.components)).toHaveLength(59);
+    expect(toneOpenUILibraryManifest.componentCount).toBe(59);
 
     // Verify migration helper works end-to-end
     const migrated = migrateOpenUIResultToToneSpec({

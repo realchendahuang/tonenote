@@ -43,7 +43,7 @@ import {
   useIsCompactViewport,
   useKineticNumber,
 } from "@/components/home/scene-kit";
-import { isChineseLocale } from "@/lib/i18n";
+import { isChineseLocale, useLocaleCopy } from "@/lib/i18n";
 import { preloadFontPresetStylesheets, useGallery } from "@/state/gallery-store";
 
 export { GeometryScene } from "@/components/home/scene-geometry";
@@ -61,7 +61,7 @@ const COLOR_BEAT_PRESETS: ReadonlyArray<{ accent: string; canvas: ToneCanvasId }
 ];
 
 export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const { mode, themeConfig, derivedTheme, updateThemeConfig, previewThemeConfig } = useGallery();
   const isDark = mode === "dark";
   const motionMode = useToneMotionMode();
@@ -170,7 +170,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         >
           <span
             dir="ltr"
-            className="tone-display-heading tone-tabular inline-block self-start text-[52px] leading-none text-[var(--tone-ink)] sm:text-[84px]"
+            className="tone-display-heading tone-tabular inline-block self-start text-[length:calc(52px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(84px*var(--tone-font-scale,1))]"
           >
             90%
           </span>
@@ -179,13 +179,13 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
             <div className="flex items-baseline gap-3">
               <span
                 dir="ltr"
-                className="tone-display-heading tone-tabular text-[36px] leading-none text-[var(--tone-ink)] sm:text-[56px]"
+                className="tone-display-heading tone-tabular text-[length:calc(36px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(56px*var(--tone-font-scale,1))]"
               >
                 <ToneRollingNumber
                   value={Number(contrast.ratio.toFixed(2))}
                   decimals={2}
                   suffix=":1"
-                  suffixClassName="text-[20px] font-medium text-[var(--tone-ink-muted)] sm:text-[28px]"
+                  suffixClassName="text-[length:calc(20px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] sm:text-[length:calc(28px*var(--tone-font-scale,1))]"
                   locale={locale}
                 />
               </span>
@@ -193,14 +193,14 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
                 initial={false}
                 animate={{ backgroundColor: accentSoftBg, color: accentInk }}
                 transition={colorTx}
-                className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-1 font-mono text-[13px] font-medium text-[var(--tone-accent-ink)]"
+                className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-accent-soft)] px-2.5 py-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]"
               >
                 {contrastLevel}
               </motion.span>
             </div>
             <span
               dir="ltr"
-              className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]"
+              className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
             >
               {accentHex}
             </span>
@@ -216,7 +216,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         >
           <span
             dir="ltr"
-            className="tone-tabular font-display text-[22px] leading-none font-semibold sm:text-[30px]"
+            className="tone-tabular font-display text-[length:calc(22px*var(--tone-font-scale,1))] leading-none font-semibold sm:text-[length:calc(30px*var(--tone-font-scale,1))]"
           >
             9%
           </span>
@@ -230,7 +230,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         >
           <span
             dir="ltr"
-            className="tone-tabular font-display text-[18px] leading-none font-semibold"
+            className="tone-tabular font-display text-[length:calc(18px*var(--tone-font-scale,1))] leading-none font-semibold"
           >
             1%
           </span>
@@ -242,7 +242,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
-            aria-label={isZh ? "强调色" : "Accent"}
+            aria-label={t("强调色", "Accent")}
             className="flex flex-wrap items-center gap-1.5 sm:gap-2"
             onPointerLeave={clearHover}
           >
@@ -252,7 +252,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
                 isDark && preset.calibrated?.dark.accent
                   ? preset.calibrated.dark.accent
                   : preset.hex;
-              const label = isZh ? preset.labelZh : preset.labelEn;
+              const label = t(preset.labelZh, preset.labelEn);
 
               return (
                 <button
@@ -303,7 +303,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
               showCopy={false}
               swatches={[]}
               locale={locale}
-              aria-label={isZh ? "自定义 OKLCH 色彩" : "Custom OKLCH color"}
+              aria-label={t("自定义 OKLCH 色彩", "Custom OKLCH color")}
               className="w-[144px]"
             />
           </div>
@@ -311,7 +311,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
 
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<ToneCanvasId>
-            ariaLabel={isZh ? "画布" : "Canvas"}
+            ariaLabel={t("画布", "Canvas")}
             size="sm"
             value={activeCanvas}
             onChange={(canvas) => {
@@ -321,7 +321,7 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
             }}
             options={TONE_CANVAS_PRESETS.map((c) => ({
               value: c.id,
-              label: isZh ? c.labelZh : c.labelEn,
+              label: t(c.labelZh, c.labelEn),
             }))}
           />
         </div>
@@ -360,6 +360,7 @@ function resolveTypographySpecimenStack(fontId: ToneFontPresetId, isZh: boolean)
 
 export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const { themeConfig, updateThemeConfig } = useGallery();
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -511,12 +512,12 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                       fontFeatureSettings: "normal",
                       fontVariationSettings: `"wght" ${tier.weight}`,
                     }}
-                    className={`tone-tabular text-[24px] tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[34px] ${tier.cls}`}
+                    className={`tone-tabular text-[length:calc(24px*var(--tone-font-scale,1))] tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(34px*var(--tone-font-scale,1))] ${tier.cls}`}
                   >
-                    {isZh ? "永 Aa" : "Aa 永"}
+                    {t("永 Aa", "Aa 永")}
                   </span>
                   <span
-                    className={`font-mono text-[13px] transition-colors duration-[var(--tone-dur-micro)] ${
+                    className={`font-mono text-[length:calc(13px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] ${
                       isSelected ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"
                     }`}
                   >
@@ -532,7 +533,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
       <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[auto_1fr] sm:gap-10">
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<ToneFontPresetId>
-            ariaLabel={isZh ? "字体" : "Typeface"}
+            ariaLabel={t("字体", "Typeface")}
             size="sm"
             value={themeConfig.font}
             onChange={handleFontChange}
@@ -540,13 +541,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
               const compact = COMPACT_FONT_LABELS[preset.id];
               return {
                 value: preset.id,
-                label: isCompact
-                  ? isZh
-                    ? compact.zh
-                    : compact.en
-                  : isZh
-                    ? preset.labelZh
-                    : preset.labelEn,
+                label: isCompact ? t(compact.zh, compact.en) : t(preset.labelZh, preset.labelEn),
               };
             })}
           />
@@ -554,7 +549,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
 
         <div className="sm:ml-auto sm:w-64">
           <ToneSlider
-            aria-label={isZh ? "可变字重" : "Variable weight"}
+            aria-label={t("可变字重", "Variable weight")}
             min={400}
             max={600}
             step={1}
@@ -581,7 +576,7 @@ type GlassStageClarity = Extract<ToneGlassClarity, "clear" | "regular" | "froste
 const REFRACTION_STRIPS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const { mode, toggleMode } = useGallery();
   const isDark = mode === "dark";
   const motionMode = useToneMotionMode();
@@ -787,7 +782,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
           className="pointer-events-none absolute inset-0 grid grid-cols-[0.62fr_1fr_0.62fr] sm:-inset-x-10 sm:-inset-y-6 sm:grid-cols-[1.05fr_0.9fr_1.05fr]"
         >
           <div className="relative flex flex-col justify-between bg-[var(--tone-primary)] p-4 text-[var(--tone-ink-on-primary)] sm:p-14">
-            <span className="tone-display-heading tone-tabular text-[30px] leading-none sm:text-[136px]">
+            <span className="tone-display-heading tone-tabular text-[length:calc(30px*var(--tone-font-scale,1))] leading-none sm:text-[length:calc(136px*var(--tone-font-scale,1))]">
               01
             </span>
             <div className="flex items-end justify-between gap-2 sm:gap-4">
@@ -817,7 +812,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               ))}
             </div>
             <div className="relative z-10 flex size-28 items-center justify-center rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-accent)] shadow-[var(--tone-shadow-lg)] sm:size-64">
-              <span className="tone-display-heading tone-tabular text-[40px] leading-none text-[var(--tone-ink-on-accent)] sm:text-[108px]">
+              <span className="tone-display-heading tone-tabular text-[length:calc(40px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink-on-accent)] sm:text-[length:calc(108px*var(--tone-font-scale,1))]">
                 135°
               </span>
             </div>
@@ -834,7 +829,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 <span className="h-24 w-4 rounded-full bg-[var(--tone-accent)]" />
                 <span className="h-24 w-4 rounded-full bg-[var(--tone-border-strong)]" />
               </div>
-              <span className="tone-display-heading tone-tabular ml-auto text-[30px] leading-none text-[var(--tone-ink)] sm:text-[136px]">
+              <span className="tone-display-heading tone-tabular ml-auto text-[length:calc(30px*var(--tone-font-scale,1))] leading-none text-[var(--tone-ink)] sm:text-[length:calc(136px*var(--tone-font-scale,1))]">
                 03
               </span>
             </div>
@@ -911,10 +906,10 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                 <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)] shadow-[var(--tone-shadow-xs)]">
                   <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                 </span>
-                <span className="inline-flex h-7 flex-1 items-center justify-center rounded-full bg-[var(--tone-bg-surface)] px-3 font-mono text-[12px] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+                <span className="inline-flex h-7 flex-1 items-center justify-center rounded-full bg-[var(--tone-bg-surface)] px-3 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
                   {clarity} · 135°
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[12px] text-[var(--tone-ink)]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                   <Command className="size-3" strokeWidth={1.5} absoluteStrokeWidth />K
                 </span>
               </div>
@@ -948,9 +943,11 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
                           <span
                             className={`size-2.5 rounded-full border border-[var(--tone-border-strong)] ${row.swatch}`}
                           />
-                          <span className="font-mono text-[13px] font-medium">{row.id}</span>
+                          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium">
+                            {row.id}
+                          </span>
                         </span>
-                        <span className="font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                        <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           {row.key}
                         </span>
                       </button>
@@ -965,7 +962,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
 
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <ToneTabs<LensAnchor>
-          ariaLabel={isZh ? "浮层位置" : "Glass position"}
+          ariaLabel={t("浮层位置", "Glass position")}
           value={anchor}
           onChange={handleSelectAnchor}
           items={[
@@ -977,7 +974,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
 
         <div className="flex items-center gap-3">
           <ToneSegmentedControl<GlassStageClarity>
-            ariaLabel={isZh ? "玻璃通透度" : "Glass clarity"}
+            ariaLabel={t("玻璃通透度", "Glass clarity")}
             size="sm"
             value={clarity}
             onChange={(next) => {
@@ -985,9 +982,9 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
               setClarity(next);
             }}
             options={[
-              { value: "clear", label: isZh ? "澄透" : "Clear" },
-              { value: "regular", label: isZh ? "标准" : "Regular" },
-              { value: "frosted", label: isZh ? "雾面" : "Frosted" },
+              { value: "clear", label: t("澄透", "Clear") },
+              { value: "regular", label: t("标准", "Regular") },
+              { value: "frosted", label: t("雾面", "Frosted") },
             ]}
           />
 
@@ -995,7 +992,7 @@ export function MaterialScene({ locale, beat = 0, direction = 1 }: HomeSceneProp
             ref={modeToggleRef}
             type="button"
             onClick={() => toggleMode(modeToggleRef.current)}
-            aria-label={isDark ? (isZh ? "浅色" : "Light") : isZh ? "深色" : "Dark"}
+            aria-label={isDark ? t("浅色", "Light") : t("深色", "Dark")}
             className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
           >
             {isDark ? (
@@ -1078,7 +1075,7 @@ const SPRING_BY_KEY: Record<SpringPresetKey, ToneTransition> = {
 };
 
 export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const { mode, toggleMode } = useGallery();
   const isDark = mode === "dark";
   const motionMode = useToneMotionMode();
@@ -1255,7 +1252,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
               >
                 <div className="flex w-full items-center justify-between gap-3">
                   <span
-                    className={`tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:text-[13px] ${
+                    className={`tone-tabular inline-flex items-center rounded-[var(--tone-radius-sm)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:text-[length:calc(13px*var(--tone-font-scale,1))] ${
                       isSelected
                         ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)]"
                         : "text-[var(--tone-ink)]"
@@ -1264,7 +1261,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                     {tier.id}
                   </span>
 
-                  <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                  <span className="tone-tabular font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {tier.shadowTag}
                   </span>
                 </div>
@@ -1298,11 +1295,11 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                 className="tone-focus flex w-full cursor-pointer items-center gap-3 rounded-[var(--tone-radius-md)] px-2 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:gap-5 sm:px-3"
               >
                 <span
-                  className={`w-[54px] shrink-0 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:w-[68px] ${
+                  className={`w-[54px] shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:w-[68px] ${
                     isActive ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"
                   }`}
                 >
-                  {isZh ? track.labelZh : track.labelEn}
+                  {t(track.labelZh, track.labelEn)}
                 </span>
 
                 <div
@@ -1329,7 +1326,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
                 </div>
 
                 <span
-                  className={`tone-tabular w-[48px] shrink-0 text-right font-mono text-[12px] transition-colors duration-[var(--tone-dur-micro)] sm:w-[56px] ${
+                  className={`tone-tabular w-[48px] shrink-0 text-right font-mono text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] sm:w-[56px] ${
                     isActive ? "text-[var(--tone-ink)]" : "text-[var(--tone-ink-muted)]"
                   }`}
                 >
@@ -1345,13 +1342,13 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
       <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<SpringPresetKey>
-            ariaLabel={isZh ? "弹簧物理" : "Spring physics"}
+            ariaLabel={t("弹簧物理", "Spring physics")}
             size="sm"
             value={activeSpring}
             onChange={handleSelectSpring}
             options={SPRING_TRACKS.map((track) => ({
               value: track.id,
-              label: isZh ? track.labelZh : track.labelEn,
+              label: t(track.labelZh, track.labelEn),
             }))}
           />
         </div>
@@ -1360,7 +1357,7 @@ export function ElevationScene({ locale, beat = 0, direction = 1 }: HomeScenePro
           ref={modeToggleRef}
           type="button"
           onClick={() => toggleMode(modeToggleRef.current)}
-          aria-label={isDark ? (isZh ? "浅色" : "Light") : isZh ? "深色" : "Dark"}
+          aria-label={isDark ? t("浅色", "Light") : t("深色", "Dark")}
           className="tone-touch-target tone-focus tone-pressable inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)]"
         >
           {isDark ? (

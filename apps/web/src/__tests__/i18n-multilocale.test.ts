@@ -149,7 +149,6 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
       SystemPage: Noop,
       AboutPage: LocaleProbe,
       AiPage: Noop,
-      SkillPage: Noop,
       ShowcasePage: Noop,
       ComparisonsPage: Noop,
     };
@@ -213,12 +212,20 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     expect(pickLocalized("ko", { en: "Tokens", zh: "变量" })).toBe("Tokens");
     expect(pickLocalized("zh-tw", { en: "Tokens", zh: "变量" })).toBe("变量");
 
-    expect(hasFullPageLocalization("en", "about")).toBe(true);
-    expect(hasFullPageLocalization("zh", "about")).toBe(true);
-    expect(hasFullPageLocalization("ar", "home")).toBe(true);
-    expect(hasFullPageLocalization("ar", "about")).toBe(false);
-    expect(hasFullPageLocalization("ar", "components")).toBe(false);
-    expect(hasFullPageLocalization("de", "system")).toBe(false);
+    for (const code of ACTIVE_SITE_LOCALES) {
+      for (const bucket of [
+        "home",
+        "components",
+        "system",
+        "ai",
+        "showcase",
+        "comparisons",
+        "about",
+        "other",
+      ] as const) {
+        expect(hasFullPageLocalization(code, bucket)).toBe(true);
+      }
+    }
   });
 
   it("redirects ?lang= and mixed-case /zh-TW routes while preserving query params and #hash", async () => {
@@ -229,7 +236,6 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
       SystemPage: Noop,
       AboutPage: Noop,
       AiPage: Noop,
-      SkillPage: Noop,
       ShowcasePage: Noop,
       ComparisonsPage: Noop,
     };
@@ -261,5 +267,16 @@ describe("Multi-locale core registry & routing architecture (all 10 locales incl
     expect(caseRouter.state.location.pathname).toBe("/zh-tw/about");
     expect(caseRouter.state.location.searchStr).toContain("mode=dark");
     expect(caseRouter.state.location.hash).toBe("links");
+
+    const skillHistory = createMemoryHistory({
+      initialEntries: ["/zh/skill"],
+    });
+    const skillRouter = createAppRouter({
+      history: skillHistory,
+      eagerPages: stubPages,
+      isServer: false,
+    });
+    await skillRouter.load();
+    expect(skillRouter.state.location.pathname).toBe("/zh/ai");
   });
 });

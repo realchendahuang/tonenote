@@ -42,11 +42,10 @@ import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { type HomeSceneProps, useIsCompactViewport } from "@/components/home/scene-kit";
 import { SiteCopyButton } from "@/components/site/code";
 import { SYSTEM_TOPICS } from "@/components/system/system-topics";
-import { isChineseLocale } from "@/lib/i18n";
+import { type LocaleCopyFn, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
-  getLocalizedSkillRoute,
   getLocalizedSystemRoute,
 } from "@/lib/locale-url";
 import { preloadRouteSection } from "@/routes/route-loaders";
@@ -204,23 +203,23 @@ const CHART_SNAPSHOTS: Record<
   },
 };
 
-function buildDonutSegments(triple: DonutTriple, isZh: boolean) {
+function buildDonutSegments(triple: DonutTriple, t: LocaleCopyFn) {
   return [
     {
       id: "canvas",
-      label: isZh ? "留白" : "Canvas",
+      label: t("留白", "Canvas"),
       value: triple[0],
       colorVar: "var(--tone-chart-2)",
     },
     {
       id: "ink",
-      label: isZh ? "墨色" : "Ink",
+      label: t("墨色", "Ink"),
       value: triple[1],
       colorVar: "var(--tone-chart-1)",
     },
     {
       id: "accent",
-      label: isZh ? "点睛" : "Accent",
+      label: t("点睛", "Accent"),
       value: triple[2],
       colorVar: "var(--tone-accent)",
     },
@@ -228,7 +227,7 @@ function buildDonutSegments(triple: DonutTriple, isZh: boolean) {
 }
 
 export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const pillTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -342,8 +341,8 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
   const activeDonutTriple =
     activeIndex !== null ? (snap.donutByMoment[activeIndex] ?? snap.donut) : snap.donut;
   const activeDonutSegments = React.useMemo(
-    () => buildDonutSegments(activeDonutTriple, isZh),
-    [activeDonutTriple, isZh]
+    () => buildDonutSegments(activeDonutTriple, t),
+    [activeDonutTriple, t]
   );
 
   return (
@@ -399,11 +398,11 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
               }`}
             >
               <div className="flex w-full items-center justify-between gap-2">
-                <span className="text-[12px] font-medium tracking-[0.02em] text-[var(--tone-ink-muted)]">
-                  {isZh ? "可用率" : "SLA"}
+                <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium tracking-[0.02em] text-[var(--tone-ink-muted)]">
+                  {t("可用率", "SLA")}
                 </span>
                 <span
-                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     activeIndex !== null
                       ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
@@ -433,11 +432,11 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
               }`}
             >
               <div className="flex w-full items-center justify-between gap-2">
-                <span className="text-[12px] font-medium tracking-[0.02em] text-[var(--tone-ink-muted)]">
-                  {isZh ? "构成占比" : "Mix"}
+                <span className="text-[length:calc(12px*var(--tone-font-scale,1))] font-medium tracking-[0.02em] text-[var(--tone-ink-muted)]">
+                  {t("构成占比", "Mix")}
                 </span>
                 <span
-                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
+                  className={`tone-tabular inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] ${
                     activeIndex !== null
                       ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
                       : "bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-muted)]"
@@ -452,7 +451,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                   size={isCompact ? 102 : 148}
                   thickness={isCompact ? 13 : 17}
                   centerValue={
-                    <span className="inline-flex items-baseline text-[16px] sm:text-[18px]">
+                    <span className="inline-flex items-baseline text-[length:calc(16px*var(--tone-font-scale,1))] sm:text-[length:calc(18px*var(--tone-font-scale,1))]">
                       <ToneRollingNumber value={activeDonutTriple[0]} />
                       <span className="text-[var(--tone-ink-muted)]">/</span>
                       <ToneRollingNumber value={activeDonutTriple[1]} />
@@ -470,7 +469,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <ToneSegmentedControl<ChartHorizon>
-            ariaLabel={isZh ? "时间范围" : "Time horizon"}
+            ariaLabel={t("时间范围", "Time horizon")}
             size="sm"
             value={horizon}
             onChange={(next) => {
@@ -489,7 +488,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
 
           <div
             role="group"
-            aria-label={isZh ? "轻触任意时刻" : "Inspect any moment"}
+            aria-label={t("轻触任意时刻", "Inspect any moment")}
             className="inline-flex max-w-full items-center gap-0.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-0.5 shadow-[var(--tone-shadow-xs)]"
           >
             {CHART_LABELS.map((lbl, idx) => {
@@ -500,11 +499,10 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                   key={lbl}
                   type="button"
                   aria-pressed={isPinned}
-                  aria-label={
-                    isZh
-                      ? `${isPinned ? "取消锁定" : "查看"}时刻 ${lbl}`
-                      : `${isPinned ? "Unpin" : "Inspect"} moment ${lbl}`
-                  }
+                  aria-label={t("{v0}时刻 {lbl}", "{v0} moment {lbl}", {
+                    v0: isPinned ? t("取消锁定", "Unpin") : t("查看", "Inspect"),
+                    lbl,
+                  })}
                   onPointerEnter={(e) => {
                     if (e.pointerType !== "touch") {
                       clearTimers();
@@ -519,7 +517,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                     }
                   }}
                   onClick={() => handleToggleMoment(idx)}
-                  className={`tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[12px] transition-colors duration-[var(--tone-dur-micro)] sm:min-w-[34px] sm:px-2.5 sm:text-[13px] ${
+                  className={`tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] sm:min-w-[34px] sm:px-2.5 sm:text-[length:calc(13px*var(--tone-font-scale,1))] ${
                     isActive
                       ? "font-semibold text-[var(--tone-ink-on-primary)]"
                       : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -676,7 +674,7 @@ const TELEMETRY_HEATMAPS: Record<TelemetryWindow, ReadonlyArray<ToneHeatmapCell>
 };
 
 export function TelemetryScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const isCompact = useIsCompactViewport();
@@ -776,7 +774,7 @@ export function TelemetryScene({ locale, beat = 0, direction = 1 }: HomeScenePro
         <div className="w-full max-w-[256px] sm:max-w-[832px]">
           <ToneHeatmapGrid
             data={visibleHeatmap}
-            unitLabel={isZh ? "次校验" : "audits"}
+            unitLabel={t("次校验", "audits")}
             locale={locale}
           />
         </div>
@@ -785,7 +783,7 @@ export function TelemetryScene({ locale, beat = 0, direction = 1 }: HomeScenePro
       {/* Quiet Window Control */}
       <div className="flex justify-start">
         <ToneSegmentedControl<TelemetryWindow>
-          ariaLabel={isZh ? "统计窗口" : "Telemetry window"}
+          ariaLabel={t("统计窗口", "Telemetry window")}
           size="sm"
           value={windowKey}
           onChange={(next) => {
@@ -855,7 +853,7 @@ function buildGovernanceNodes(phase: GovernanceTreePhase): ReadonlyArray<ToneAge
 }
 
 export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const swapTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -936,11 +934,10 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   className="shrink-0"
                 />
                 <ToneThinkingShimmer
-                  text={
-                    isZh
-                      ? "正在推导 OKLCH 对比度与 52 条三层规则…"
-                      : "Deriving OKLCH contrast & 52 rules…"
-                  }
+                  text={t(
+                    "正在推导 OKLCH 对比度与 52 条三层规则…",
+                    "Deriving OKLCH contrast & 52 rules…"
+                  )}
                   className="truncate"
                 />
               </motion.div>
@@ -961,7 +958,7 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   className="shrink-0 text-[var(--tone-success-ink)]"
                 />
                 <span className="tone-tabular truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                  {isZh ? "三层校验通过 · 52/52 · 1.18s" : "Verified · 52/52 · 1.18s"}
+                  {t("三层校验通过 · 52/52 · 1.18s", "Verified · 52/52 · 1.18s")}
                 </span>
               </motion.div>
             ) : (
@@ -974,7 +971,7 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                 className="flex min-w-0 items-center gap-2"
               >
                 <span className="tone-tabular truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]">
-                  {isZh ? "已暂缓写入 · tokens.css" : "Paused · tokens.css"}
+                  {t("已暂缓写入 · tokens.css", "Paused · tokens.css")}
                 </span>
               </motion.div>
             )}
@@ -1034,7 +1031,7 @@ export function AiGovernanceScene({ locale, beat = 0, direction = 1 }: HomeScene
                   setApprovalStatus("pending");
                   setTreePhase("active");
                 }}
-                aria-label={isZh ? "重置审批" : "Reset approval"}
+                aria-label={t("重置审批", "Reset approval")}
                 className="tone-touch-target tone-focus tone-pressable inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
               >
                 <RotateCw className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1061,7 +1058,7 @@ const SKILL_INSTALL_CMD = "npx skills add realchendahuang/tonenote";
 const WORKBENCH_MAX_TOKENS = 128_000;
 
 export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const [prompt, setPrompt] = React.useState("");
@@ -1193,7 +1190,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
       {/* Live AI-Native Workbench Stage */}
       <div className="flex flex-col gap-3.5 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-card)] sm:gap-5 sm:p-8 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-2.5 sm:pb-3">
-          <span className="truncate font-mono text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+          <span className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
             {tokenTelemetry.modelLabel}
           </span>
           <ToneTokenMeter
@@ -1223,7 +1220,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             setStreaming(false);
           }}
           streaming={streaming}
-          placeholder={isZh ? "输入指令，回车运行审计…" : "Type a prompt and press Enter…"}
+          placeholder={t("输入指令，回车运行审计…", "Type a prompt and press Enter…")}
           models={AI_MODELS}
           model={model}
           onModelChange={(next) => {
@@ -1241,17 +1238,17 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
         <div className="flex max-w-full min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] py-1 pr-1 pl-3.5">
           <span
             aria-hidden="true"
-            className="font-mono text-[13px] text-[var(--tone-ink-muted)] select-none"
+            className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] select-none"
           >
             $
           </span>
-          <code className="tone-no-scrollbar min-w-0 overflow-x-auto font-mono text-[13px] whitespace-nowrap text-[var(--tone-ink)]">
+          <code className="tone-no-scrollbar min-w-0 overflow-x-auto font-mono text-[length:calc(13px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink)]">
             {SKILL_INSTALL_CMD}
           </code>
           <SiteCopyButton text={SKILL_INSTALL_CMD} locale={locale} className="shrink-0" />
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-[14px] font-medium">
+        <div className="flex flex-wrap items-center gap-4 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium">
           <Link
             to={getLocalizedComponentsRoute(locale)}
             onPointerEnter={() => preloadRouteSection("components")}
@@ -1259,7 +1256,7 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <span>
-              {COMPONENT_CATALOG_INDEX.length} {isZh ? "组件" : "Components"}
+              {COMPONENT_CATALOG_INDEX.length} {t("组件", "Components")}
             </span>
             <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           </Link>
@@ -1270,17 +1267,8 @@ export function AiWorkbenchScene({ locale, beat = 0 }: HomeSceneProps) {
             className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
           >
             <span>
-              {SYSTEM_TOPICS.length} {isZh ? "规范" : "Specs"}
+              {SYSTEM_TOPICS.length} {t("规范", "Specs")}
             </span>
-            <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-          </Link>
-          <Link
-            to={getLocalizedSkillRoute(locale)}
-            onPointerEnter={() => preloadRouteSection("skill")}
-            onFocus={() => preloadRouteSection("skill")}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-          >
-            <span>Skill</span>
             <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           </Link>
           <Link

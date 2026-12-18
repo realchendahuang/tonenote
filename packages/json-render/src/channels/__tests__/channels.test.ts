@@ -280,7 +280,7 @@ const COMPLEX_OPS_SPEC: ToneSpec = {
 
 describe("Channel core security helpers & 58-component roster", () => {
   it("exposes all 58 canonical Tone UI components and all 8 channel compilers", () => {
-    expect(TONE_CHANNEL_COMPONENTS.size).toBe(58);
+    expect(TONE_CHANNEL_COMPONENTS.size).toBe(59);
     const ids: ToneChannelId[] = [
       "feishu",
       "dingtalk",
@@ -1037,6 +1037,8 @@ describe("All 58 Tone UI components smoke-compile cleanly across all 8 channels"
         return { label: name, checked: true };
       case "Slider":
         return { label: "Threshold", value: 40, min: 0, max: 100 };
+      case "ColorPicker":
+        return { label: "Accent Color", value: "#F76B15", defaultFormat: "hex" };
       case "Select":
       case "SegmentedControl":
         return {

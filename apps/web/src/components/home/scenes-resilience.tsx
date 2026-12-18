@@ -16,7 +16,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Check, XCircle } from "lucide-rea
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import type { HomeSceneProps } from "@/components/home/scene-kit";
-import { isChineseLocale } from "@/lib/i18n";
+import { isChineseLocale, useLocaleCopy } from "@/lib/i18n";
 
 /* ==========================================================================
  * Scene 22 — Accessibility System Preferences, Multilingual & RTL Mirroring
@@ -71,6 +71,7 @@ const SCRIPT_COPY: Record<ScriptId, ScriptCopy> = {
 
 export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
   const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const globalReduced = motionMode !== "normal";
   const swapTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -264,7 +265,7 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <div className="tone-no-scrollbar max-w-full overflow-x-auto">
             <ToneSegmentedControl<ScriptId>
-              ariaLabel={isZh ? "语言与排版方向" : "Script and direction"}
+              ariaLabel={t("语言与排版方向", "Script and direction")}
               size="sm"
               locale={locale}
               value={script}
@@ -281,7 +282,7 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
           </div>
 
           <ToneSegmentedControl<FontScaleId>
-            ariaLabel={isZh ? "字号" : "Font size"}
+            ariaLabel={t("字号", "Font size")}
             size="sm"
             locale={locale}
             value={fontScale}
@@ -304,7 +305,7 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
               markInteracted();
               setReduceTransparency(next);
             }}
-            label={isZh ? "降低透明度" : "Solid surface"}
+            label={t("降低透明度", "Solid surface")}
             locale={locale}
           />
           <ToneSwitch
@@ -313,7 +314,7 @@ export function ResilienceI18nScene({ locale, beat = 0, direction = 1 }: HomeSce
               markInteracted();
               setReduceMotion(next);
             }}
-            label={isZh ? "减弱动态" : "Reduce motion"}
+            label={t("减弱动态", "Reduce motion")}
             locale={locale}
           />
         </div>
@@ -563,7 +564,7 @@ const AUDIT_RULES_SPECIMEN: ReadonlyArray<AuditRuleSpecimen> = [
 ];
 
 export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSceneProps) {
-  const isZh = isChineseLocale(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const swapTx = useToneMotionTransition(TONE_SPRING_SNAPPY);
@@ -606,7 +607,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
       <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] ring-1 ring-[var(--tone-border)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         <div className="border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5 sm:px-5 sm:py-3">
           <ToneSegmentedControl<PlatformTarget>
-            ariaLabel={isZh ? "目标平台" : "Target platform"}
+            ariaLabel={t("目标平台", "Target platform")}
             size="sm"
             locale={locale}
             value={platform}
@@ -617,7 +618,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
             }}
             options={PLATFORM_DELIVERY_SPECS.map((spec) => ({
               value: spec.id,
-              label: isZh ? spec.labelZh : spec.labelEn,
+              label: t(spec.labelZh, spec.labelEn),
             }))}
           />
         </div>
@@ -625,11 +626,11 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
         {/* Quiet Live Preview Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-              {isZh ? "季度报告" : "Quarterly Report"}
+            <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("季度报告", "Quarterly Report")}
             </span>
             <ToneBadge tone="success" size="sm">
-              {previewPublished ? (isZh ? "已发布" : "Published") : isZh ? "就绪" : "Ready"}
+              {previewPublished ? t("已发布", "Published") : t("就绪", "Ready")}
             </ToneBadge>
           </div>
 
@@ -638,7 +639,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
             size="xs"
             onClick={() => setPreviewPublished((prev) => !prev)}
           >
-            {previewPublished ? (isZh ? "撤回" : "Undo") : isZh ? "发布" : "Publish"}
+            {previewPublished ? t("撤回", "Undo") : t("发布", "Publish")}
           </ToneButton>
         </div>
 
@@ -650,7 +651,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
             animate={{ opacity: 1, x: 0 }}
             exit={reduced ? undefined : { opacity: 0, transition: exitTx }}
             transition={reduced ? { duration: 0 } : swapTx}
-            className="tone-scrollbar m-0 flex-1 overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.7] sm:px-5 sm:py-5 sm:text-[13px]"
+            className="tone-scrollbar m-0 flex-1 overflow-x-auto px-4 py-4 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] leading-[1.7] sm:px-5 sm:py-5 sm:text-[length:calc(13px*var(--tone-font-scale,1))]"
           >
             <code>
               {activeSpec.lines.map((line, lineIdx) => (
@@ -673,7 +674,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
       <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-card)] ring-1 ring-[var(--tone-border)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]">
         <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5 sm:px-5 sm:py-3">
           <ToneSegmentedControl<AuditViewMode>
-            ariaLabel={isZh ? "检查结果切换" : "Audit sample mode"}
+            ariaLabel={t("检查结果切换", "Audit sample mode")}
             size="sm"
             locale={locale}
             value={auditMode}
@@ -682,8 +683,8 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
               setAuditMode(next);
             }}
             options={[
-              { value: "compliant", label: isZh ? "合规" : "Pass" },
-              { value: "drift", label: isZh ? "违规" : "Drift" },
+              { value: "compliant", label: t("合规", "Pass") },
+              { value: "drift", label: t("违规", "Drift") },
             ]}
           />
 
@@ -706,7 +707,7 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
               />
             )}
             <span
-              className={`tone-tabular text-[14px] font-semibold ${
+              className={`tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold ${
                 isCompliant ? "text-[var(--tone-ink)]" : "text-[var(--tone-danger-ink)]"
               }`}
             >
@@ -743,13 +744,13 @@ export function PlatformsAuditScene({ locale, beat = 0, direction = 1 }: HomeSce
                     />
                   )}
                 </span>
-                <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                  {isZh ? rule.titleZh : rule.titleEn}
+                <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {t(rule.titleZh, rule.titleEn)}
                 </span>
               </div>
 
               <span
-                className={`tone-tabular shrink-0 font-mono text-[12px] font-medium ${
+                className={`tone-tabular shrink-0 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] font-medium ${
                   isCompliant ? "text-[var(--tone-ink-muted)]" : "text-[var(--tone-danger-ink)]"
                 }`}
               >

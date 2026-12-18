@@ -14,7 +14,7 @@ import * as React from "react";
 import { AppShell } from "@/components/app-shell";
 import { column } from "@/components/site/frame";
 import { PlainLink } from "@/components/site/plain-link";
-import { getGalleryCopy, isChineseLocale } from "@/lib/i18n";
+import { getGalleryCopy, pickLocalized } from "@/lib/i18n";
 import {
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
@@ -33,7 +33,6 @@ import {
   loadComponentsPage,
   loadOverviewPage,
   loadShowcasePage,
-  loadSkillPage,
   loadSystemPage,
   type ResolvedRoutePageCache,
 } from "@/routes/route-loaders";
@@ -44,7 +43,6 @@ const LazyComponentsPage = React.lazy(loadComponentsPage);
 const LazySystemPage = React.lazy(loadSystemPage);
 const LazyAboutPage = React.lazy(loadAboutPage);
 const LazyAiPage = React.lazy(loadAiPage);
-const LazySkillPage = React.lazy(loadSkillPage);
 const LazyShowcasePage = React.lazy(loadShowcasePage);
 const LazyComparisonsPage = React.lazy(loadComparisonsPage);
 
@@ -71,7 +69,6 @@ export interface AppRoutePages {
   SystemPage: React.ComponentType<{ topicSlug?: string }>;
   AboutPage: React.ComponentType;
   AiPage: React.ComponentType;
-  SkillPage: React.ComponentType;
   ShowcasePage: React.ComponentType;
   ComparisonsPage: React.ComponentType;
 }
@@ -82,7 +79,6 @@ const DEFAULT_LAZY_PAGES: AppRoutePages = {
   SystemPage: createSyncFirstPage("SystemPage", LazySystemPage),
   AboutPage: createSyncFirstPage("AboutPage", LazyAboutPage),
   AiPage: createSyncFirstPage("AiPage", LazyAiPage),
-  SkillPage: createSyncFirstPage("SkillPage", LazySkillPage),
   ShowcasePage: createSyncFirstPage("ShowcasePage", LazyShowcasePage),
   ComparisonsPage: createSyncFirstPage("ComparisonsPage", LazyComparisonsPage),
 };
@@ -92,10 +88,22 @@ function SiteMotionRoot({ children }: { children: React.ReactNode }) {
 }
 
 function RouteLoadingFallback() {
+  const { locale } = useGallery();
   return (
     <div
       role="status"
-      aria-label="Loading"
+      aria-label={pickLocalized(locale, {
+        en: "Loading",
+        zh: "加载中",
+        "zh-tw": "載入中",
+        ja: "読み込み中",
+        ko: "불러오는 중",
+        fr: "Chargement",
+        de: "Wird geladen",
+        es: "Cargando",
+        pt: "Carregando",
+        ar: "جارٍ التحميل",
+      })}
       style={{ fontFamily: "var(--tone-font-mono)" }}
       className="tone-vt-main flex min-h-[45vh] w-full items-center justify-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]"
     >
@@ -122,7 +130,6 @@ function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
     typeof window !== "undefined"
       ? resolveLocaleFromLocation(window.location.pathname, window.location.search)
       : "en";
-  const isZh = isChineseLocale(locale);
   const chunkError = isChunkLoadError(error);
 
   return (
@@ -135,21 +142,57 @@ function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
       </p>
       <h1 className="tone-display-heading mt-3 text-[28px] leading-[1.15] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[36px]">
         {chunkError
-          ? isZh
-            ? "页面资源已更新，请刷新重载"
-            : "Page assets updated — reload to continue"
-          : isZh
-            ? "页面渲染出现异常"
-            : "Something went wrong rendering this page"}
+          ? pickLocalized(locale, {
+              en: "Page assets updated — reload to continue",
+              zh: "页面资源已更新，请刷新重载",
+              "zh-tw": "頁面資源已更新，請重新載入以繼續",
+              ja: "ページのリソースが更新されました — 再読み込みして続行してください",
+              ko: "페이지 리소스가 업데이트되었습니다 — 새로고침이 필요합니다",
+              fr: "Les ressources de la page ont été mises à jour — rechargez pour continuer",
+              de: "Seitenressourcen aktualisiert — zum Fortfahren neu laden",
+              es: "Recursos de la página actualizados — recarga para continuar",
+              pt: "Recursos da página atualizados — recarregue para continuar",
+              ar: "تم تحديث موارد الصفحة — أعِد التحميل للمتابعة",
+            })
+          : pickLocalized(locale, {
+              en: "Something went wrong rendering this page",
+              zh: "页面渲染出现异常",
+              "zh-tw": "頁面繪製發生異常",
+              ja: "このページの表示中に問題が発生しました",
+              ko: "이 페이지를 표시하는 중 오류가 발생했습니다",
+              fr: "Une erreur est survenue lors de l'affichage de cette page",
+              de: "Beim Darstellen dieser Seite ist ein Fehler aufgetreten",
+              es: "Ocurrió un error al mostrar esta página",
+              pt: "Ocorreu um erro ao exibir esta página",
+              ar: "حدث خطأ أثناء عرض هذه الصفحة",
+            })}
       </h1>
       <p className="mt-3 max-w-md text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
         {chunkError
-          ? isZh
-            ? "当前标签页引用的静态分包已过期或网络中断，刷新即可加载最新版本。"
-            : "A static chunk failed to load after a deploy or network drop. Reload to fetch the latest bundle."
-          : isZh
-            ? "你可以尝试重新加载当前视图，或刷新页面恢复。"
-            : "Try retrying the current view or reloading the page."}
+          ? pickLocalized(locale, {
+              en: "A static chunk failed to load after a deploy or network drop. Reload to fetch the latest bundle.",
+              zh: "当前标签页引用的静态分包已过期或网络中断，刷新即可加载最新版本。",
+              "zh-tw": "目前分頁參照的靜態資源已過期或網路中斷，重新載入即可取得最新版本。",
+              ja: "デプロイやネットワーク切断により静的チャンクを読み込めませんでした。再読み込みすると最新バージョンを取得します。",
+              ko: "배포 또는 네트워크 연결 중단으로 정적 청크를 불러오지 못했습니다. 페이지를 새로고침하면 최신 번들을 가져옵니다.",
+              fr: "Un bloc statique n'a pas pu être chargé après un déploiement ou une coupure réseau. Rechargez la page pour récupérer la dernière version.",
+              de: "Nach einer Bereitstellung oder Netzwerkunterbrechung konnte ein statisches Paket nicht geladen werden. Laden Sie die Seite neu, um die aktuelle Version abzurufen.",
+              es: "No se pudo cargar un bloque estático tras un despliegue o una caída de red. Recarga para obtener la última versión.",
+              pt: "Não foi possível carregar um pacote estático após uma atualização ou queda de rede. Recarregue para obter a versão mais recente.",
+              ar: "تعذّر تحميل حزمة ثابتة بعد التحديث أو انقطاع الشبكة. أعِد تحميل الصفحة لجلب أحدث إصدار.",
+            })
+          : pickLocalized(locale, {
+              en: "Try retrying the current view or reloading the page.",
+              zh: "你可以尝试重新加载当前视图，或刷新页面恢复。",
+              "zh-tw": "您可以嘗試重試目前檢視，或重新載入頁面以恢復。",
+              ja: "現在のビューを再試行するか、ページを再読み込みしてください。",
+              ko: "현재 화면을 다시 시도하거나 페이지를 새로고침해 주시기 바랍니다.",
+              fr: "Essayez de recharger cette vue ou d'actualiser la page.",
+              de: "Versuchen Sie, die aktuelle Ansicht erneut zu laden oder die Seite zu aktualisieren.",
+              es: "Intenta volver a cargar esta vista o recargar la página.",
+              pt: "Tente recarregar esta visualização ou atualizar a página.",
+              ar: "جرّب إعادة محاولة العرض الحالي أو إعادة تحميل الصفحة.",
+            })}
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
         <button
@@ -161,14 +204,36 @@ function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
           }}
           className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
         >
-          {isZh ? "刷新页面" : "Reload page"}
+          {pickLocalized(locale, {
+            en: "Reload page",
+            zh: "刷新页面",
+            "zh-tw": "重新載入頁面",
+            ja: "ページを再読み込み",
+            ko: "페이지 새로고침",
+            fr: "Recharger la page",
+            de: "Seite neu laden",
+            es: "Recargar página",
+            pt: "Recarregar página",
+            ar: "إعادة تحميل الصفحة",
+          })}
         </button>
         <button
           type="button"
           onClick={() => reset()}
           className="tone-focus tone-pressable inline-flex h-9 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
         >
-          {isZh ? "重试视图" : "Retry view"}
+          {pickLocalized(locale, {
+            en: "Retry view",
+            zh: "重试视图",
+            "zh-tw": "重試檢視",
+            ja: "ビューを再試行",
+            ko: "화면 다시 시도",
+            fr: "Réessayer la vue",
+            de: "Ansicht erneut laden",
+            es: "Reintentar vista",
+            pt: "Tentar novamente",
+            ar: "إعادة المحاولة",
+          })}
         </button>
       </div>
     </main>
@@ -296,7 +361,6 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     SystemPage,
     AboutPage,
     AiPage,
-    SkillPage,
     ShowcasePage,
     ComparisonsPage,
   } = pages;
@@ -377,14 +441,22 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     component: () => <AiPage />,
   });
 
+  const redirectLegacyToAi = (
+    location: { searchStr: string; hash: string },
+    rawLang: string | undefined
+  ) => {
+    const targetLang = normalizeLocaleInput(rawLang) ?? defaultTargetLang;
+    throw buildLocalizedRedirect("/ai", targetLang, location.searchStr, location.hash);
+  };
+
+  // Legacy standalone /skill page merged into /ai (aligned with static 301)
   const skillRoute = createRoute({
     getParentRoute: () => parentRoute,
     path: "/skill",
     validateSearch: validateHomeSearch,
     beforeLoad: ({ location, search }) => {
-      redirectLegacyLang(location, search.lang);
+      redirectLegacyToAi(location, search.lang);
     },
-    component: () => <SkillPage />,
   });
 
   const showcaseRoute = createRoute({

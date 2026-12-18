@@ -4,6 +4,40 @@ import type { SiteMessages } from "./i18n/types";
 import { ZH_MESSAGES } from "./i18n/zh";
 
 export type { SiteMessages } from "./i18n/types";
+export {
+  CATALOG_CHUNK_TO_CONTENT_SECTION,
+  CONTENT_SECTION_MANIFEST,
+  CONTENT_SECTIONS,
+  ContentLocaleProvider,
+  DISAMBIGUATION_SEPARATOR,
+  ensureContentLocale,
+  ensureContentLocales,
+  EXTRA_CONTENT_LOCALES,
+  getContentVersion,
+  getLoadedContentDictionary,
+  getLoadedContentPairCount,
+  hasLoadedContentDictionary,
+  interpolateCopy,
+  isContentSectionId,
+  isExtraContentLocale,
+  listAvailableContentPairs,
+  makeDisambiguatedKey,
+  needsContentLocale,
+  preloadAllContentDictionaries,
+  registerContentDictionary,
+  resolveExtraContentLocale,
+  resolveLocaleCopy,
+  subscribeContentDictionaries,
+  SYSTEM_GROUP_TO_CONTENT_SECTION,
+  useLocaleCopy,
+  type ContentDictionary,
+  type ContentDictionaryModule,
+  type ContentSectionId,
+  type ContentSectionMeta,
+  type CopyVars,
+  type ExtraContentLocale,
+  type LocaleCopyFn,
+} from "./i18n/content-engine";
 
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf"]);
 
@@ -180,20 +214,16 @@ export type SitePageBucket =
   | "components"
   | "system"
   | "ai"
-  | "skill"
   | "showcase"
   | "comparisons"
   | "about"
   | "other";
 
 /**
- * Indicates whether a given route bucket currently has full native copy in the active locale.
- * Routes returning `false` render a subtle, dismissible fallback notice in `AppShell`.
+ * Indicates whether a given route bucket has full native copy in the active locale.
+ * All 10 active locales (`en`, `zh`, `ja`, `zh-tw`, `ko`, `fr`, `de`, `es`, `pt`, `ar`)
+ * ship 100% handcrafted native copy across every route bucket.
  */
-export function hasFullPageLocalization(locale: Locale, bucket: SitePageBucket): boolean {
-  if (locale === "en" || locale === "zh") return true;
-  if (locale === "ja") {
-    return bucket === "home" || bucket === "showcase" || bucket === "other";
-  }
-  return bucket === "home" || bucket === "other";
+export function hasFullPageLocalization(_locale: Locale, _bucket: SitePageBucket): boolean {
+  return true;
 }

@@ -83,6 +83,7 @@ const DEFAULT_BINDABLE_PROPS: Readonly<Record<string, readonly string[]>> = {
   Checkbox: ["checked"],
   Switch: ["checked"],
   Slider: ["value"],
+  ColorPicker: ["value", "format"],
   SegmentedControl: ["value"],
   Tabs: ["value"],
   Accordion: ["value"],
