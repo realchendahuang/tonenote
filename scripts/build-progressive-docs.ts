@@ -303,37 +303,33 @@ function buildStartMd(origin: string, version: string): string {
   const displayVer = `v${version.split(".").slice(0, 2).join(".")}`;
   return `# Tone UI (${displayVer}) — L0 Start Router
 
-> Pure-static Brand House Design System · Base: \`${origin}\`
+> Base: \`${origin}\` · **NEVER** load \`tokens.css\` or \`docs/<slug>.md\` — pull L1/L2 cards on demand.
 
-## Anti-Bloat Rule
-**NEVER** load 170 KB \`tokens.css\` or 20–90 KB \`docs/<slug>.md\`. Pull slim L1/L2 cards (\`tokens/core.md\`, \`api/<slug>.md\`, \`recipes/*.md\`) on demand.
+## 0. 6 P0 Supreme Principles (Always Obey · Veto Power)
+> **Conflict Precedence**: P0 vetoes decoration, filler copy, or extra chrome.
+1. **P0-01 Subtract First**: Every element must earn its place; remove non-essentials first.
+2. **P0-02 Zero Filler Copy**: Clear titles/controls need zero subtitles, explanations, or \`01 ·\`/ALL-CAPS eyebrows; \`<Verb> <Object>\` CTAs.
+3. **P0-03 Task First**: First real work row above fold; compact header; zero welcome banners; each metric once.
+4. **P0-04 Space Over Chrome**: Group by space/alignment/fills; zero nested card borders; one \`[data-tone-density]\`.
+5. **P0-05 Silent Defaults**: Auto-inferred defaults (timezone/currency/prefs) live in Settings; conditional fields on demand.
+6. **P0-06 Single Focus & 90/9/1**: One primary CTA; 90% \`--tone-bg\`, 9% ink, \`<=1%\` accent; zero \`#hex\`, Tailwind palettes, or pastel boxes.
 
-## 5 Immutable Redlines
-1. **90/9/1 Radix Sand**: \`--tone-bg\` ground, \`--tone-bg-surface\` cards, <=1% accent; zero Tailwind default palettes or \`#hex\`.
-2. **Typography & Copy**: \`>=12px\` floor, \`400/500/600\` weights; zero ALL-CAPS eyebrows, \`01 ·\`, \`<p className="text-xs">\`, or filler subtitles.
-3. **Space Over Borders**: Zero nested card borders; 3-primitive \`ToneGlass\` strictly on overlays; Apple G² squircles (\`--tone-radius-*\`).
-4. **Real Controls**: Use \`Tone*\` or \`.tone-app\` / \`.tone-*\`; React uses Base UI \`render\` (zero \`@radix-ui/*\` / \`asChild\`).
-5. **Physics & A11y**: \`.tone-focus\`, zero \`transition-all\`, accelerating \`--tone-ease-exit\`, IME \`isComposing\`, WCAG AA & \`--tone-ink-on-accent\`.
+## P1-07..12 Technical Floor
+- \`>=12px\`, \`400/500/600\` weights; overlay-only \`ToneGlass\`; Apple G² \`--tone-radius-*\`; \`Tone*\`/\`.tone-app\` (Base UI \`render\`, no \`@radix-ui/*\`/\`asChild\`); \`.tone-focus\`, no \`transition-all\`, \`--tone-ease-exit\`, IME \`isComposing\`, WCAG AA + \`--tone-ink-on-accent\`.
 
-## Task Triage Router (Pick 1 Path)
-- **Micro-edit** (named copy/count/spacing/variant): edit directly, eyeball neighbors, optional \`audit\` — skip 4-Phase & critic.
-- **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` -> \`/r/tone/guides/review-dispatch.md\` (small models: \`/r/tone/lite.md\`).
-- **Align existing app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\`.
-- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(report only; zero edits; never pre-read \`critic\`/\`ux-walkthrough\`)*.
-- **Component internals**: L3 \`/r/tone/docs/<slug>.md\` + \`/packs/tone/DESIGN.md\`.
+## Task Triage (1 Path)
+- **Micro-edit** (named copy/count/spacing/variant): edit directly — skip 4-Phase & critic.
+- **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` -> \`/r/tone/guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
+- **Align app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\`.
+- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(no edits; never pre-read \`critic\`/\`ux-walkthrough\`)*.
+- **Internals**: \`/r/tone/docs/<slug>.md\` + \`/packs/tone/DESIGN.md\`.
 
-## L1 Lookup Cards
-- **GenUI**: \`/r/tone/guides/genui.md\` (58-comp JSON render, OpenUI/AG-UI/A2UI)
-- **Stacks**: \`/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md\`
-- **Intents**: \`/r/tone/index/intents.md\` · **Index**: \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
-- **Tokens**: \`/r/tone/tokens/{core,typography,elevation,motion}.md\` (start: \`core.md\`)
-- **Rules**: \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
-- **L2 API**: \`/r/tone/api/<slug>.md\` (~1.8 KB; L3: \`/r/tone/docs/<slug>.md\`)
-
-## CLI & Inspector
-- **Install**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
-- **CLI**: \`tone.mjs check-update|start|scan|fix|api|audit --align --receipt|verify --motion|compare\`
-- **Inspector**: \`${origin}/packs/tone/tone-inspector.js\`
+## L1/L2 & CLI
+- **Guides/Stacks**: \`/r/tone/guides/genui.md\` · \`/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md\`
+- **Index**: \`/r/tone/index/intents.md\` · \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
+- **Tokens/Rules**: \`/r/tone/tokens/{core,typography,elevation,motion}.md\` · \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
+- **API/Inspector**: \`/r/tone/api/<slug>.md\` · \`${origin}/packs/tone/tone-inspector.js\`
+- **CLI**: \`curl -fsSL ${origin}/skill/install.sh | sh\` · \`tone.mjs start|scan|fix|api|audit --align|verify --motion\`
 `;
 }
 
@@ -364,45 +360,49 @@ function buildLiteMd(
 
   return `# Tone UI — L0 Lite Floor ("The Golden 15")
 
-> Narrow safe menu for fast or small models. Pick ONLY from these 15 components, 10 tokens, or the \`.tone-app\` bare-HTML CSS floor. Base: \`${origin}\`
+> Safe menu for fast/small models: 15 components, 10 tokens, or \`.tone-app\` floor. Base: \`${origin}\`
 
-## 1. Zero-Effort Bare-HTML CSS Floor (Works Everywhere)
-Load \`${origin}/packs/tone/tone.css\` and wrap your root in \`<div class="tone-app">\`.
-Bare \`h1–h4\`, \`button\`, \`input\`, \`select\`, \`textarea\`, \`table\`, \`dialog\` auto-inherit Tone UI surfaces, 400/500/600 weights, \`>=12px\` floor, focus rings, Light/Dark polarity, and nested-card self-healing.
-Layout slot helpers: \`.tone-page\`, \`.tone-stack\`, \`.tone-section\`, \`.tone-section-header\`, \`.tone-settings-group\`, \`.tone-settings-row\`, \`.tone-metric-grid\`, \`.tone-toolbar\`, \`.tone-empty-state\`.
+## 0. P0 Supreme Principles (Always Obey · Veto Power)
+1. **P0-01 Subtract First**: Cut any element not essential to comprehension or action.
+2. **P0-02 Zero Filler Copy**: Clear titles/controls need zero subtitles, explanations, or ALL-CAPS eyebrows; \`<Verb> <Object>\` CTAs.
+3. **P0-03 Task First**: First work row above fold; compact header; zero welcome banners; each metric once.
+4. **P0-04 Space Over Chrome**: Group by space/alignment/fills; zero nested card borders; one density per page.
+5. **P0-05 Silent Defaults**: Auto-inferred defaults (timezone/currency/prefs) live in Settings; conditional fields on demand.
+6. **P0-06 Single Focus & 90/9/1**: One primary CTA; 90% neutral ground, 9% ink, \`<=1%\` accent; zero pastel boxes or purple glows.
 
-## 2. The 10 Essential Semantic Tokens
+## 1. Bare-HTML CSS Floor
+Load \`${origin}/packs/tone/tone.css\` + \`<div class="tone-app">\`. Bare \`h1-h4\`, \`button\`, \`input\`, \`select\`, \`textarea\`, \`table\`, \`dialog\` inherit Tone surfaces, \`400/500/600\`, \`>=12px\`, focus rings, Light/Dark, and nested-card healing.
+Slots: \`.tone-page\`, \`.tone-stack\`, \`.tone-section\`, \`.tone-settings-group\`, \`.tone-settings-row\`, \`.tone-metric-grid\`, \`.tone-toolbar\`, \`.tone-empty-state\`.
+
+## 2. The 10 Essential Tokens
 | Token | Light | Dark | Role |
 | :--- | :--- | :--- | :--- |
 ${tokenRows}
 
-Geometry shortcuts: \`--tone-radius-md\` (\`10px\`), \`--tone-radius-lg\` (\`16px\`), \`--tone-shadow-card\`.
+Geometry: \`--tone-radius-md\` (\`10px\`), \`--tone-radius-lg\` (\`16px\`), \`--tone-shadow-card\`.
 
-## 3. The Golden 15 Components (1-Line Shortest Correct Usage)
-Fetch exact props on demand at \`/r/tone/api/<slug>.md\`. Never invent props or use \`@radix-ui/*\`.
+## 3. The Golden 15 Components
+Props at \`/r/tone/api/<slug>.md\`. Never invent props or use \`@radix-ui/*\`.
 
-1. **[\`button\`](/r/tone/api/button.md)**: \`<ToneButton variant="primary" loading={busy}>Save changes</ToneButton>\`
-2. **[\`input\`](/r/tone/api/input.md)**: \`<ToneInput value={q} onChange={onChange} clearable placeholder="Search" />\`
-3. **[\`field\`](/r/tone/api/field.md)**: \`<ToneField label="Project name" required error={err}><ToneInput /></ToneField>\`
-4. **[\`select\`](/r/tone/api/select.md)**: \`<ToneSelect value={role} onValueChange={setRole} options={[{ value: "admin", label: "Admin" }]} />\`
-5. **[\`switch\`](/r/tone/api/switch.md)**: \`<ToneSwitch checked={on} onCheckedChange={setOn} label="Email alerts" />\`
+1. **[\`button\`](/r/tone/api/button.md)**: \`<ToneButton variant="primary" loading={busy}>Save</ToneButton>\`
+2. **[\`input\`](/r/tone/api/input.md)**: \`<ToneInput value={q} onChange={onChange} clearable />\`
+3. **[\`field\`](/r/tone/api/field.md)**: \`<ToneField label="Site" required error={err}><ToneInput /></ToneField>\`
+4. **[\`select\`](/r/tone/api/select.md)**: \`<ToneSelect value={role} onValueChange={setRole} options={opts} />\`
+5. **[\`switch\`](/r/tone/api/switch.md)**: \`<ToneSwitch checked={on} onCheckedChange={setOn} label="Alerts" />\`
 6. **[\`checkbox\`](/r/tone/api/checkbox.md)**: \`<ToneCheckbox checked={ok} onCheckedChange={setOk} label="Require SSO" />\`
 7. **[\`card\`](/r/tone/api/card.md)**: \`<ToneCard><ToneCardHeader><ToneCardTitle>Billing</ToneCardTitle></ToneCardHeader><ToneCardContent>{body}</ToneCardContent></ToneCard>\`
 8. **[\`badge\`](/r/tone/api/badge.md)**: \`<ToneBadge tone="success">Active</ToneBadge>\`
-9. **[\`tabs\`](/r/tone/api/tabs.md)**: \`<ToneTabs items={[{ value: "general", label: "General" }]} value={tab} onChange={setTab} />\`
-10. **[\`dialog\`](/r/tone/api/dialog.md)**: \`<ToneDialog open={open} onClose={close} title="Invite member" footer={<ToneButton>Send</ToneButton>}>{form}</ToneDialog>\`
-11. **[\`dropdown-menu\`](/r/tone/api/dropdown-menu.md)**: \`<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={[{ id: "edit", label: "Edit", onSelect }]} />\`
+9. **[\`tabs\`](/r/tone/api/tabs.md)**: \`<ToneTabs items={items} value={tab} onChange={setTab} />\`
+10. **[\`dialog\`](/r/tone/api/dialog.md)**: \`<ToneDialog open={open} onClose={close} title="Invite" footer={<ToneButton>Send</ToneButton>}>{form}</ToneDialog>\`
+11. **[\`dropdown-menu\`](/r/tone/api/dropdown-menu.md)**: \`<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={items} />\`
 12. **[\`table\`](/r/tone/api/table.md)**: \`<ToneTable><ToneTableHeader>...</ToneTableHeader><ToneTableBody>...</ToneTableBody></ToneTable>\`
 13. **[\`kpi-card\`](/r/tone/api/kpi-card.md)**: \`<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" />\`
-14. **[\`empty-state\`](/r/tone/api/empty-state.md)**: \`<ToneEmptyState title="No sites matched" action={<ToneButton>Add site</ToneButton>} />\`
+14. **[\`empty-state\`](/r/tone/api/empty-state.md)**: \`<ToneEmptyState title="No sites" action={<ToneButton>Add site</ToneButton>} />\`
 15. **[\`toaster\`](/r/tone/api/toaster.md)**: \`<ToneToaster />\` + \`toneToast.success("Saved")\`
 
-## 4. Constrained JSON Option (\`@tone-ui/json-render\`)
-Skip hand-written JSX altogether: output a validated JSON Spec against \`${origin}/r/tone/catalog.json\` and render with \`npx shadcn@latest add ${origin}/r/tone/json-render.json\`.
-
-## 5. Next Steps
-- **Copy full screens**: \`${origin}/r/tone/recipes/index.md\`
-- **Visual check in any browser**: \`${origin}/packs/tone/tone-inspector.js\`
+## 4. GenUI & Next
+- **JSON (\`@tone-ui/json-render\`)**: \`${origin}/r/tone/catalog.json\` · \`/r/tone/json-render.json\`
+- **Screens**: \`${origin}/r/tone/recipes/index.md\` · **Inspector**: \`${origin}/packs/tone/tone-inspector.js\`
 `;
 }
 
@@ -473,7 +473,7 @@ Install full \`/r/tone/json-render.json\` or modular slices via \`npx shadcn@lat
 - \`json-render-devtools.json\` — Offline \`ToneGenUIDevtools\` (\`@/lib/tone-json-render/devtools\`)
 
 ## 5. Multi-Protocol, Channels & Cross-Platform
-- **OpenUI (4-Layer Zero Hard Dep)**: \`createToneOpenUILibrary\` DI factory (React 58 + Vue 37+ with real \`.ref\` slot unions) + zero-prompt-change \`fromOpenUIParseResult\` + \`examples/openui-tone-ui/\`.
+- **OpenUI (4-Layer Zero Hard Dep)**: \`createToneOpenUILibrary\` DI factory (React 58 + Vue 38+ with real \`.ref\` slot unions) + zero-prompt-change \`fromOpenUIParseResult\` + \`examples/openui-tone-ui/\`.
 - **AG-UI & A2UI 1.0**: Zero-dep \`createToneAgUiAdapter\` (SSE + \`STATE_DELTA\` + \`argsEmittedSoFar\` dedup) and bidirectional multi-surface \`createToneA2UIAdapter\`.
 - **8 IM/Email Channels & Native**: Feishu 2.0, DingTalk, WeCom, Slack, Discord V2, Teams 1.5, Telegram (64B codec), Radix Sand Email; plus \`@tone-ui/vue/genui\`, Vanilla \`mountToneSpec\`, and 58-comp \`packages/native-{swift,kotlin,miniprogram}/\`.
 `;
@@ -520,46 +520,47 @@ function buildReviewDispatchGuideMd(origin: string): string {
 function buildCriticGuideMd(origin: string): string {
   return `# Tone UI — Independent Critic Manual (Reviewer-Only)
 
-> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author **MUST NOT** pre-read this file. **Report findings only — never edit files.** Separate visible defects from taste; if clean, say so.
+> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author **MUST NOT** pre-read this file. **Report only — never edit files.** Separate visible defects from taste; if clean, say so.
 
-## 0. Read Intent First
-State in 1 sentence who the screen serves and its main job before judging (never judge a workspace like a landing page).
+## 0. Read Intent & P0 Precedence
+State in 1 sentence who the screen serves and its main job (never judge a workspace like a landing page). **P0 Precedence**: \`P0-01..P0-06\` veto any decoration, filler copy, or extra chrome.
 
 ## 1. Hard Vetoes (BEFORE Scoring & 8-Item Gate)
-If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\` (static \`MUST: 0\` cannot override):
-1. **Unreadable Text**: Real copy at 100% size blurred, clipped, overlapped, or low-contrast (esp. Dark).
-2. **3-Second Thumbnail**: Shrink hero to \`480px\` desktop (\`180px\` mobile) 3s + text-masked 3s — focal subject or primary action unclear. *(Workspaces: judge surface order & anomaly focus.)*
-3. **Skin-Swap**: Swapping product name leaves hero equally valid (workspaces: domain focus; persuasion: real product slice).
-4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholders, or fake "Saved" claims.
+If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\` (\`MUST: 0\` cannot override):
+1. **Unreadable Text**: Real copy blurred, clipped, overlapped, or low-contrast (esp. Dark).
+2. **3-Second Thumbnail**: Shrink hero to \`480px\` (\`180px\` mobile) 3s + text-masked 3s — focal subject or primary action unclear. *(Workspaces: surface order & anomaly focus.)*
+3. **Skin-Swap**: Swapping product name leaves hero equally valid.
+4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholders, or fake saves.
+5. **P0 Filler / Chrome / Push-Down (\`P0-01..05\`)**: Explanatory subtitles/filler under clear titles/controls, nested bordered cards (\`outer -> inner -> icon box + pill\`), or welcome slogans / auto-inferred default banners (timezone, currency) pushing real work off the first screen.
 
-## 2. Tone UI 8-Item Binary Rubric (YES / NO)
+## 2. 8-Item Binary Rubric (YES / NO)
 | # | Gate | Binary Check |
 | :--- | :--- | :--- |
-| **1** | **Tokens** | \`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-ink\` w/ Light/Dark polarity; zero Tailwind palettes or \`#hex\`/\`rgb()\`? |
-| **2** | **Typography** | Tone sans/CJK fonts active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` for UI numbers, zero serif? |
-| **3** | **Copy Diet** | Zero ALL-CAPS eyebrows, \`01 ·\`, \`<p className="text-xs">\`, filler subtitles, or empty filler? |
-| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than hand-styled raw HTML? |
-| **5** | **Geometry** | Tone radii/shadows (\`16px\` card vs \`22px\` overlay), zero nested borders, 3-primitive \`ToneGlass\` on overlays only? |
-| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` double-dimming, \`--tone-ink-on-accent\` on fills? |
-| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` tap targets, faster exits? |
-| **8** | **Proof** | Zero unmigrated files; Light & Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
+| **1** | **Tokens & 90/9/1** | \`--tone-bg\`/\`--tone-bg-surface\`/\`--tone-ink\`, 1 CTA (\`P0-06\`), \`<=1%\` accent, zero Tailwind palettes/\`#hex\`? |
+| **2** | **Typography** | Tone sans/CJK active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` UI numbers, zero serif? |
+| **3** | **P0 Copy & Defaults** | Zero filler subtitles, repetition, ALL-CAPS eyebrows/\`01 ·\`, or auto-default banners (\`P0-02/05\`)? |
+| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than raw HTML? |
+| **5** | **Space & Chrome** | First work row above fold (\`P0-03\`), zero nested cards (\`P0-04\`), \`16px\` card vs \`22px\` overlay, overlay-only glass? |
+| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` haze, \`--tone-ink-on-accent\` on fills? |
+| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` taps, faster exits? |
+| **8** | **Proof** | Zero unmigrated files; Light/Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
 
-## 3. Beyond-Machine Craft Habits
-- **Subtract First**: When a block feels off, ask what can be removed before adding borders, badges, or copy.
-- **Math Then Eye**: Align on 2–3 vertical lines, then verify CJK widow breaks, baselines, and \`1.5px\` optical balance at real size.
-- **Stage-Matched Polish**: First real data row above the fold; keep drafts lean and save micro-polish for key screens.
-- **Human Final Call**: Surface facts, user cost, and 1 small test; leave trade-offs to the human. Static shots only -> \`未验证动效\`.
+## 3. Beyond-Machine Craft
+- **Subtract First (\`P0-01\`)**: Ask what to remove before adding borders, badges, or copy.
+- **Math Then Eye (\`P1-09\`)**: 2–3 vertical anchor lines, widow-free CJK breaks, \`1.5px\` optical balance.
+- **Stage & Defaults (\`P0-03/05\`)**: First data row above fold; conditional fields on demand only.
+- **Human Final Call (\`P1-12\`)**: Surface facts, user cost, and 1 small test. Static shots only -> \`未验证动效\`.
 
 ## 4. Modes & Output Format
-- **Mode A (New / Redesign · 1–10)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp hierarchy & working flows; \`7\`: compliant w/ 1 blocker; \`5–6\`: template feel or broken flow (**start with \`重做：<block + reason>\`**); \`1–4\`: blocked/unreadable. Add \`离下一档还差什么\`.
-- **Mode B (Existing Alignment / Any-Stack Review · Unscored)**: Respect locked brand/stack; list top 3 subtraction/clarity fixes; **never score or suggest rebranding**.
-- **Output** (concise, max 5 defects, plain words):
-  1. \`意图：<1 sentence confirming who it serves and its core job>\`.
-  2. Top 3–5 items: \`[N] 位置：事实 → 用户代价 → 目标（原则）\` (or \`重做：…\` first).
+- **Mode A (New/Redesign · 1–10)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp; \`7\`: 1 blocker; \`5–6\`: template/broken (**start with \`重做：<block + reason>\`**); \`1–4\`: blocked. Add \`离下一档还差什么\`.
+- **Mode B (Alignment / Any-Stack · Unscored)**: Respect locked brand/stack; top 3 subtraction/clarity fixes; **never score or rebrand**.
+- **Output** (max 5 defects, plain words):
+  1. \`意图：<1 sentence: audience & core job>\`.
+  2. Top 3–5: \`[N] 位置：事实 → 用户代价 → 目标（原则）\` (or \`重做：…\` first).
   3. \`值得追问：\` 1–2 questions *(Mode B / Path D)*.
-  4. \`10 分钟实验：\` 1 concrete test small enough to try in ten minutes.
+  4. \`10 分钟实验：\` 1 small testable change.
   5. \`保留：<1–2 strong choices edits must not flatten>\`.
-  6. \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` scorecard + (Mode A) \`Score: X/10\` (or \`不可发布\`).
+  6. \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` + (Mode A) \`Score: X/10\` (or \`不可发布\`).
 `;
 }
 
@@ -1270,17 +1271,22 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 
     layout: `# Tone UI Rules — Layout, Geometry, Glass & Above-the-Fold Discipline
 
-> Rules: \`TONE-007\`, \`TONE-018\`, \`TONE-020\`, \`TONE-021\`, \`TONE-022\`, \`TONE-023\`, \`TONE-024\`. Token values at \`${origin}/r/tone/tokens/elevation.md\`.
+> P0 Axioms: \`P0-01\` Subtract First · \`P0-03\` Task First · \`P0-04\` Space Over Chrome · \`P0-05\` Silent Defaults · \`P0-06\` Single Focus. Rules: \`TONE-007\`, \`TONE-018\`, \`TONE-020\`–\`TONE-024\`. Token values at \`${origin}/r/tone/tokens/elevation.md\`.
 
-## Above-the-Fold Task Discipline
-- **Product Workspaces (Tools / Admin / Lists)**: The first viewport (\`1440×900\`) **MUST** show the first row of real content or workspace directly. Compress title, scope, status, and global filters into a compact header bar; **never** burn first-screen space on marketing slogans or paragraphs explaining what the page does. Show each metric once so summary totals reconcile with line items; place secondary record details in a \`ToneSheet\` or detail pane instead of stacking mini-cards.
+## Above-the-Fold Task Discipline (\`P0-03\` · \`P0-06\`)
+- **Product Workspaces (Tools / Admin / Lists)**: The first viewport (\`1440×900\`) **MUST** show the first row of real content or workspace directly. Compress title, scope, status, and global filters into a compact header bar; **never** burn first-screen space on welcome banners, marketing slogans, or manuals. Keep showcase and daily workspace separate; show each metric once so summary totals reconcile with line items; keep **one primary CTA per view** and demote secondary actions.
 - **Brand / Persuasion Pages**: Pick the hero skeleton before writing copy (avoid reflexive 50/50 left-text / right-box splits); keep title, real product slice (\`input -> artifact\`), and single primary CTA interlocked above the fold.
 
-## Space Over Nested Borders (\`MUST NOT\` Wireframe Nesting)
+## Space Over Nested Borders (\`P0-01\` · \`P0-04\` \`MUST NOT\` Wireframe Nesting)
+- Every container, icon box, badge, and divider must earn its place — delete anything removable without hurting comprehension or action.
 - Separate sections with whitespace, typographic weight, and soft tonal fills (\`--tone-bg-subtle\` vs \`--tone-bg-surface\`).
-- **NEVER** stack bordered cards inside bordered frames inside bordered toolbars. Inside \`.tone-app\`, nested \`.tone-card .tone-card\` auto-heals to borderless \`--tone-bg-subtle\`.
+- **NEVER** stack \`background -> outer card -> inner card -> icon box + pill\` nested bordered chrome. Inside \`.tone-app\`, nested \`.tone-card .tone-card\` auto-heals to borderless \`--tone-bg-subtle\`.
 
-## Concentric Apple G² Squircle Geometry & Overlay-Only Glass
+## Silent Defaults & On-Demand Disclosure (\`P0-05\`)
+- Auto-inferred routine defaults (timezone, currency, locale, standard environment prefs) **MUST** apply silently and live in Settings — never take a hint banner or collapsed card row in primary onboarding or main workflows.
+- Conditional fields and secondary record details stay hidden until triggered (\`ToneSheet\`, detail pane, or mode selection).
+
+## Concentric Apple G² Squircle Geometry & Overlay-Only Glass (\`P1-07\` · \`P1-09\`)
 - Rectangular cards (\`16px\` \`--tone-radius-lg\`), inputs (\`10px\` \`--tone-radius-md\`), and overlays (\`22px\` \`--tone-radius-xl\`) use \`--tone-corner-shape: superellipse(1.75)\`; nested radii obey \`R_inner = max(2px, R_outer - pad)\`; pills/avatars stay true \`round\`.
 - Keep layout cards, sidebars, tables, and forms opaque neutral (\`--tone-bg-surface\`); reserve 3-primitive \`ToneGlass\` strictly for overlays (\`.tone-glass-bar\`, \`.tone-glass-floating\`, \`.tone-glass-pill-active\`).
 
@@ -1292,10 +1298,11 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 
     copy: `# Tone UI Rules — Copy Diet, Adjective Translation & Realistic Data
 
-> Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
+> P0 Axioms: \`P0-01\` Subtract First · \`P0-02\` Zero Filler Copy · \`P0-05\` Silent Defaults. Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
 
-## 1. Delete AI-Slop Copy (\`MUST NOT\`)
-- **NEVER** stack ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`, \`01 · OVERVIEW\`), \`<p className="text-xs">\`, or faint explanatory filler subtitles (*"Manage your workspace preferences here"*, *"在这里管理您的…"*).
+## 1. Zero Filler Copy & Subtract First (\`P0-01\` · \`P0-02\` · \`P0-05\` \`MUST NOT\`)
+- **Self-Explanatory Means Zero Subtitle**: When a heading or control is already clear, emit **zero subtitles, zero explanatory sentences, and zero synonymous repetition** (e.g. if the title says "Workspace mode", never add a "Mode" label or *"Choose how you work and give it a name…"*). Keep helper copy strictly for real constraints, risks, or irreversible effects.
+- **Delete AI-Slop Chrome**: **NEVER** stack ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`, \`01 · OVERVIEW\`), \`<p className="text-xs">\`, filler subtitles (*"Manage your workspace preferences here"*, *"在这里管理您的…"*), or informational rows announcing auto-inferred defaults (timezone, currency).
 - **Actions & Errors**: Use concrete \`<Verb> <Object>\` (\`Save changes\`, \`Delete site\`, \`保存变更\`) — never vague \`OK\`/\`Submit\`. Errors state **what happened + why + how to fix**. Empty states pair 1 factual line + 1 primary action. Format numbers via \`formatToneNumber\` (\`−\`, \`—\`).
 
 ## 2. Ambiguous Adjective Translation (\`MUST\`)
@@ -1309,7 +1316,7 @@ Never justify a design choice with vague adjectives — translate to observable 
 | **丝滑 / Smooth** | Name exact transition (\`sibling 180ms/0px\`, \`forward 180ms/14px\`, \`ToneCollapse\`, \`90ms/230ms\` press) — never generic \`transition\` |
 | **科技感 / AI** | De-Purpled Engineering Calm: monochrome Radix Sand + \`Cpu\`/\`Terminal\` \`1.5px\` icons + inspectable traces & \`ToneApprovalCard\` |
 
-## 3. Realistic Data & Single Coherent Scenario
+## 3. Realistic Data & Single Coherent Scenario (\`P1-12\`)
 - **Ban**: round dummies (\`1,000\`, \`+10%\`, \`$50,000\`), clichés (\`Acme\`, \`Lorem\`, \`张三/李四\`, \`name@company.com\`), uniform \`2h ago\` timestamps, generic \`Learn more\`, or self-referential UI-library demos.
 - **Prefer**: non-round metrics (\`1,482\`, \`+1.83%\`, \`37 ms\`), mixed timestamps (\`Just now\`, \`Yesterday 16:42\`, \`Nov 28\`), short + long names to stress truncation, and one coherent fictional universe across the page (reference: \`Alder Grid\` / \`桤木电网\`, \`aldergrid.org\`).
 `,

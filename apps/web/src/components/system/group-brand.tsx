@@ -8,11 +8,33 @@ import { ToneGlass } from "@registry/systems/brands/tone/modules/glass";
 import { TONE_ICON_STROKE } from "@registry/systems/brands/tone/modules/icons";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
+import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { deriveToneOklchTheme, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
-import { ArrowUpRight, Check, Clock, Download, Play, Plus } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  deriveToneOklchTheme,
+  TONE_BRAND_HOUSE,
+  TONE_P0_PRINCIPLES,
+  TONE_P1_PRINCIPLES,
+  TONE_PRINCIPLES_CHARTER,
+  type Locale,
+  type TonePrinciple,
+  type TonePrincipleId,
+} from "@tonenote/core";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  Download,
+  FileText,
+  Globe,
+  Play,
+  Plus,
+  Settings,
+} from "lucide-react";
 import * as React from "react";
 import {
   SystemControlBar,
@@ -21,80 +43,458 @@ import {
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
 import { isChineseLocale } from "@/lib/i18n";
+import { getLocalizedSkillRoute, getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 /* ==========================================================================
- * 01 · Principles (设计原则) — Editorial, Quiet, Visual-First
+ * 01 · Principles (设计原则) — 12 Core Principles (6 P0 Supreme + 6 P1 Craft)
  * ========================================================================== */
 
-type PrincipleFolder = "inbox" | "today" | "archive";
+type PrincipleSpecimenMode = "avoid" | "better";
+
+function P0SpecimenStage({
+  principleId,
+  mode,
+  locale,
+}: {
+  principleId: TonePrincipleId;
+  mode: PrincipleSpecimenMode;
+  locale: Locale;
+}) {
+  const isZh = isChineseLocale(locale);
+  const [backupEnabled, setBackupEnabled] = React.useState(true);
+  const [savedName, setSavedName] = React.useState(false);
+  const [customDomainOn, setCustomDomainOn] = React.useState(false);
+  const [domainValue, setDomainValue] = React.useState("docs.aldergrid.com");
+  const [queueCount, setQueueCount] = React.useState(3);
+  const [released, setReleased] = React.useState(false);
+
+  switch (principleId) {
+    case "subtract-first":
+      if (mode === "avoid") {
+        return (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)]">
+                  <Settings
+                    size={16}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
+                      {isZh ? "自动备份" : "Automatic backups"}
+                    </span>
+                    <ToneBadge tone="neutral">{isZh ? "核心" : "Core"}</ToneBadge>
+                    <ToneBadge tone="neutral">{isZh ? "推荐开启" : "Recommended"}</ToneBadge>
+                  </div>
+                  <div className="mt-0.5 text-[13px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "保障数据安全与日常归档同步" : "Keep workspace snapshots archived"}
+                  </div>
+                </div>
+              </div>
+              <ToneSwitch
+                checked={backupEnabled}
+                onCheckedChange={setBackupEnabled}
+                ariaLabel={isZh ? "自动备份" : "Automatic backups"}
+              />
+            </div>
+            <div className="border-t border-[var(--tone-border)] pt-2.5 text-[12.5px] text-[var(--tone-ink-muted)]">
+              {isZh
+                ? "状态：已启用 · 类型：云端快照 · 策略：标准"
+                : "Status: Active · Type: Snapshot · Tier: Standard"}
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-[15px] font-medium text-[var(--tone-ink)]">
+              {isZh ? "自动备份" : "Automatic backups"}
+            </div>
+            <div className="tone-tabular mt-0.5 text-[13.5px] text-[var(--tone-ink-muted)]">
+              {backupEnabled
+                ? isZh
+                  ? "每日 03:00 同步至归档库"
+                  : "Syncs daily at 03:00"
+                : isZh
+                  ? "已暂停定时同步"
+                  : "Scheduled sync paused"}
+            </div>
+          </div>
+          <ToneSwitch
+            checked={backupEnabled}
+            onCheckedChange={setBackupEnabled}
+            ariaLabel={isZh ? "自动备份" : "Automatic backups"}
+          />
+        </div>
+      );
+
+    case "zero-filler-copy":
+      if (mode === "avoid") {
+        return (
+          <div className="space-y-3">
+            <div>
+              <div className="text-[12px] tracking-[0.06em] text-[var(--tone-ink-muted)]">
+                {isZh ? "01 · 工作区配置面板" : "01 · SETTINGS"}
+              </div>
+              <div className="mt-1 text-[16px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "工作区设置" : "Workspace Settings"}
+              </div>
+              <div className="mt-1 text-[13.5px] text-[var(--tone-ink-muted)]">
+                {isZh
+                  ? "在这里配置您的工作区名称、团队偏好与基础选项"
+                  : "Configure your workspace name, preferences, and options here"}
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <ToneButton variant="secondary" size="sm">
+                {isZh ? "提交" : "Submit"}
+              </ToneButton>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[16px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {isZh ? "工作区名称" : "Workspace name"}
+              </div>
+              <div className="mt-1 text-[13.5px] text-[var(--tone-ink-muted)]">
+                {isZh
+                  ? "改名后，原有共享链接会自动跳转。"
+                  : "Existing share links redirect automatically after renaming."}
+              </div>
+            </div>
+            <ToneButton
+              variant={savedName ? "secondary" : "primary"}
+              size="sm"
+              onClick={() => setSavedName((v) => !v)}
+            >
+              {savedName ? (
+                <>
+                  <Check
+                    size={14}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                  <span>{isZh ? "已保存名称" : "Name saved"}</span>
+                </>
+              ) : (
+                <span>{isZh ? "保存变更" : "Save changes"}</span>
+              )}
+            </ToneButton>
+          </div>
+        </div>
+      );
+
+    case "task-content-first": {
+      const rows = [
+        {
+          title: isZh ? "春季发版核验清单" : "Spring release checklist",
+          meta: isZh ? "刚刚" : "Just now",
+        },
+        {
+          title: isZh ? "深色对比度复测" : "Dark-mode contrast re-check",
+          meta: isZh ? "14 分钟前" : "14m ago",
+        },
+        {
+          title: isZh ? "双语字体子集包" : "Bilingual font subset",
+          meta: isZh ? "今天 09:40" : "Today 09:40",
+        },
+      ];
+
+      if (mode === "avoid") {
+        return (
+          <div className="space-y-3">
+            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4">
+              <div className="text-[16px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "欢迎回到协同工作台" : "Welcome back to your workspace"}
+              </div>
+              <div className="mt-1 text-[13.5px] text-[var(--tone-ink-secondary)]">
+                {isZh
+                  ? "查看最新动态、管理团队发布流并保持高效协作。"
+                  : "Track team momentum, review releases, and stay aligned every day."}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <ToneButton variant="primary" size="xs">
+                  {isZh ? "快速上手" : "Get started"}
+                </ToneButton>
+                <ToneButton variant="secondary" size="xs">
+                  {isZh ? "阅读指南" : "Read guide"}
+                </ToneButton>
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-[var(--tone-border-subtle)] pt-2.5 text-[13px] text-[var(--tone-ink-muted)]">
+              <span className="truncate">{rows[0]!.title}</span>
+              <span className="shrink-0">
+                {isZh ? "真实列表被挤到折页下" : "Rows pushed below fold"}
+              </span>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[14.5px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "待审阅" : "Review queue"}
+              </span>
+              <span className="tone-tabular text-[13px] text-[var(--tone-ink-muted)]">
+                {queueCount}
+              </span>
+            </div>
+            <ToneButton
+              variant="primary"
+              size="xs"
+              onClick={() => setQueueCount((n) => (n >= 5 ? 3 : n + 1))}
+            >
+              <Plus
+                size={13}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+              <span>{isZh ? "新建清单" : "New item"}</span>
+            </ToneButton>
+          </div>
+
+          <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border-subtle)]">
+            {rows.map((row) => (
+              <div
+                key={row.title}
+                className="flex items-center justify-between gap-3 py-2.5 text-[14px]"
+              >
+                <span className="truncate font-medium text-[var(--tone-ink)]">{row.title}</span>
+                <span className="tone-tabular shrink-0 text-[13px] text-[var(--tone-ink-muted)]">
+                  {row.meta}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    case "space-over-chrome":
+      if (mode === "avoid") {
+        return (
+          <div className="rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3">
+            <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3">
+                  <div className="text-[12.5px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "可用率" : "Availability"}
+                  </div>
+                  <div className="tone-tabular mt-1 text-[18px] font-semibold text-[var(--tone-ink)]">
+                    99.94%
+                  </div>
+                </div>
+                <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3">
+                  <div className="text-[12.5px] text-[var(--tone-ink-muted)]">
+                    {isZh ? "P95 延迟" : "P95 latency"}
+                  </div>
+                  <div className="tone-tabular mt-1 text-[18px] font-semibold text-[var(--tone-ink)]">
+                    142 ms
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-[var(--tone-border)]">
+          <div className="sm:pr-5">
+            <div className="text-[13px] text-[var(--tone-ink-muted)]">
+              {isZh ? "30 日可用率" : "30-day availability"}
+            </div>
+            <div className="tone-tabular mt-1 text-[22px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              99.94%
+            </div>
+          </div>
+          <div className="sm:pl-5">
+            <div className="text-[13px] text-[var(--tone-ink-muted)]">
+              {isZh ? "P95 响应延迟" : "P95 latency"}
+            </div>
+            <div className="tone-tabular mt-1 text-[22px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+              142 ms
+            </div>
+          </div>
+        </div>
+      );
+
+    case "silent-defaults":
+      if (mode === "avoid") {
+        return (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[13px] text-[var(--tone-ink-secondary)]">
+              <Globe
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+                className="shrink-0 text-[var(--tone-ink-muted)]"
+              />
+              <span className="truncate">
+                {isZh
+                  ? "已自动匹配：Asia/Shanghai · CNY · 跟随系统外观"
+                  : "Auto-detected: Asia/Shanghai · CNY · System appearance"}
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-[13px] font-medium text-[var(--tone-ink-secondary)]">
+                {isZh ? "自定义域名（选填，未开启时禁用）" : "Custom domain (optional, disabled)"}
+              </div>
+              <ToneInput
+                size="sm"
+                disabled
+                value=""
+                placeholder={isZh ? "开启后可填写" : "Enable first to edit"}
+                aria-label={isZh ? "禁用中的自定义域名" : "Disabled custom domain"}
+              />
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="text-[14.5px] font-medium text-[var(--tone-ink)]">
+                {isZh ? "绑定自定义域名" : "Use custom domain"}
+              </div>
+              <div className="mt-0.5 text-[13px] text-[var(--tone-ink-muted)]">
+                {isZh
+                  ? "时区与语言默认静默生效，可在系统设置调整。"
+                  : "Timezone and locale apply silently in Settings."}
+              </div>
+            </div>
+            <ToneSwitch
+              checked={customDomainOn}
+              onCheckedChange={setCustomDomainOn}
+              ariaLabel={isZh ? "绑定自定义域名" : "Use custom domain"}
+            />
+          </div>
+
+          <ToneCollapse open={customDomainOn} innerClassName="pt-1">
+            <ToneInput
+              size="sm"
+              locale={locale}
+              value={domainValue}
+              onChange={(e) => setDomainValue(e.target.value)}
+              aria-label={isZh ? "自定义域名" : "Custom domain"}
+              placeholder="docs.example.com"
+            />
+          </ToneCollapse>
+        </div>
+      );
+
+    case "single-focus-restraint":
+    default:
+      if (mode === "avoid") {
+        return (
+          <div className="space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[15px] font-semibold text-[var(--tone-ink)]">
+                {isZh ? "发版管道 · v1.2.4" : "Release · v1.2.4"}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <ToneBadge tone="info">{isZh ? "已构建" : "Built"}</ToneBadge>
+                <ToneBadge tone="warning">{isZh ? "1 项待确认" : "1 check"}</ToneBadge>
+                <ToneBadge tone="success">{isZh ? "测试通过" : "Tests OK"}</ToneBadge>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ToneButton variant="primary" size="xs">
+                {isZh ? "立即升级" : "Upgrade"}
+              </ToneButton>
+              <ToneButton variant="primary" size="xs">
+                {isZh ? "发布版本" : "Publish"}
+              </ToneButton>
+              <ToneButton variant="primary" size="xs">
+                {isZh ? "导出构建" : "Export"}
+              </ToneButton>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-[15px] font-semibold text-[var(--tone-ink)]">
+              {isZh ? "发布 v1.2.4" : "Release v1.2.4"}
+            </div>
+            <div className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--tone-accent-ink)]">
+              {released ? (
+                <Check
+                  size={14}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+              ) : (
+                <AlertTriangle
+                  size={14}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  aria-hidden="true"
+                />
+              )}
+              <span>
+                {released
+                  ? isZh
+                    ? "已发布至生产环境"
+                    : "Published to production"
+                  : isZh
+                    ? "1 项变更日志待确认"
+                    : "1 changelog entry pending"}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <ToneButton variant="ghost" size="sm" onClick={() => setReleased(false)}>
+              {isZh ? "查看日志" : "View diff"}
+            </ToneButton>
+            <ToneButton
+              variant={released ? "secondary" : "primary"}
+              size="sm"
+              onClick={() => setReleased((v) => !v)}
+            >
+              {released ? (isZh ? "已发布" : "Published") : isZh ? "发布版本" : "Publish release"}
+            </ToneButton>
+          </div>
+        </div>
+      );
+  }
+}
 
 function PrinciplesTopic({ locale }: { locale: Locale }) {
   const isZh = isChineseLocale(locale);
-  const [published, setPublished] = React.useState(false);
-  const [folder, setFolder] = React.useState<PrincipleFolder>("inbox");
+  const [selectedP0Id, setSelectedP0Id] = React.useState<TonePrincipleId>(
+    TONE_P0_PRINCIPLES[0]!.id
+  );
+  const [specimenMode, setSpecimenMode] = React.useState<PrincipleSpecimenMode>("better");
   const [extraDocs, setExtraDocs] = React.useState(0);
 
-  const folderDocs: Record<
-    PrincipleFolder,
-    readonly { titleZh: string; titleEn: string; timeZh: string; timeEn: string; dot: boolean }[]
-  > = {
-    inbox: [
-      {
-        titleZh: "春季版本发布说明",
-        titleEn: "Spring release notes",
-        timeZh: "刚刚",
-        timeEn: "Now",
-        dot: true,
-      },
-      {
-        titleZh: "移动端导航细节调整",
-        titleEn: "Mobile navigation polish",
-        timeZh: "昨天",
-        timeEn: "Yesterday",
-        dot: false,
-      },
-      {
-        titleZh: "用户访谈纪要",
-        titleEn: "Customer interview notes",
-        timeZh: "3 天前",
-        timeEn: "3d ago",
-        dot: false,
-      },
-    ],
-    today: [
-      {
-        titleZh: "深色模式对比度核验",
-        titleEn: "Dark-mode contrast verification",
-        timeZh: "10 分钟前",
-        timeEn: "10m ago",
-        dot: true,
-      },
-      {
-        titleZh: "双语字体预载清单",
-        titleEn: "Bilingual font preload checklist",
-        timeZh: "今天 09:14",
-        timeEn: "Today 09:14",
-        dot: false,
-      },
-    ],
-    archive: [
-      {
-        titleZh: "v11 令牌迁移归档",
-        titleEn: "v11 token migration archive",
-        timeZh: "上月",
-        timeEn: "Last month",
-        dot: false,
-      },
-      {
-        titleZh: "触控热区评审记录",
-        titleEn: "Touch target review log",
-        timeZh: "2 个月前",
-        timeEn: "2mo ago",
-        dot: false,
-      },
-    ],
-  };
+  const activeP0: TonePrinciple =
+    TONE_P0_PRINCIPLES.find((item) => item.id === selectedP0Id) ?? TONE_P0_PRINCIPLES[0]!;
 
   const workspaceRows = [
     ...(extraDocs > 0
@@ -143,9 +543,9 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
       swatch: "var(--tone-accent)",
     },
     {
-      token: "--tone-text-display-sm",
-      value: "clamp(1.75rem..2.5rem)",
-      note: isZh ? "展示页大标题字号" : "Display heading scale",
+      token: "TONE_P0_PRINCIPLES",
+      value: `${TONE_P0_PRINCIPLES.length} P0 + ${TONE_P1_PRINCIPLES.length} P1`,
+      note: isZh ? "@tonenote/core 12 条设计原则单一真源" : "Single source of 12 principles",
     },
     {
       token: "TONE_BRAND_HOUSE",
@@ -156,148 +556,180 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-w-0 space-y-14">
-      {/* 01 — Let content lead */}
+      {/* 01 — Supreme Principles (P0) */}
       <section
-        id="let-content-lead"
-        data-system-toc={isZh ? "让内容成为主角" : "Let content lead"}
-        className="scroll-mt-24 space-y-4"
+        id="supreme-principles"
+        data-system-toc={isZh ? "最高设计公理（P0）" : "Supreme Principles (P0)"}
+        className="scroll-mt-24 space-y-5"
       >
-        <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
-          {isZh ? "让内容成为主角" : "Let content lead"}
-        </h2>
-
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-6 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-10">
-          <div className="mx-auto max-w-[580px] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-7 shadow-[var(--tone-shadow-xs)] sm:p-9">
-            <div className="flex items-center justify-between gap-4">
-              <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
-                {isZh ? "设计周记 · 04" : "Journal · 04"}
-              </span>
-              <span
-                className={[
-                  "inline-flex items-center gap-1.5 text-[13.5px] font-medium",
-                  published ? "text-[var(--tone-success-ink)]" : "text-[var(--tone-accent-ink)]",
-                ].join(" ")}
-              >
-                {published ? (
-                  <Check
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Clock
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    aria-hidden="true"
-                  />
-                )}
-                {published ? (isZh ? "已发布" : "Published") : isZh ? "已定稿" : "Ready"}
-              </span>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              <div className="text-[20px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                {isZh ? "安静的界面更容易被记住" : "Quiet interfaces last longer"}
-              </div>
-              <p className="text-[15px] leading-[1.75] text-[var(--tone-ink-secondary)]">
-                {isZh
-                  ? "大面积留白让视线自然停在文字上，只有一处颜色轻轻亮起。"
-                  : "Generous neutral space lets the eye rest on the words, with a single point of color."}
-              </p>
-            </div>
-
-            <div className="mt-7 flex items-center justify-between gap-3 pt-1">
-              <span className="tone-tabular text-[13.5px] text-[var(--tone-ink-muted)]">
-                {isZh ? "3 分钟阅读" : "3 min read"}
-              </span>
-              <ToneButton
-                variant={published ? "secondary" : "primary"}
-                size="xs"
-                onClick={() => setPublished((v) => !v)}
-              >
-                {published ? (
-                  <>
-                    <Check className="size-3" />
-                    <span>{isZh ? "已发布" : "Published"}</span>
-                  </>
-                ) : (
-                  <span>{isZh ? "发布" : "Publish"}</span>
-                )}
-              </ToneButton>
-            </div>
-          </div>
+        <div className="space-y-3">
+          <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
+            {isZh ? "最高设计公理（P0）" : "Supreme Principles (P0)"}
+          </h2>
+          <p className="max-w-[68ch] border-l-2 border-[var(--tone-accent)] pl-4 text-[14.5px] leading-[1.7] text-[var(--tone-ink-secondary)]">
+            {isZh ? TONE_PRINCIPLES_CHARTER.zh : TONE_PRINCIPLES_CHARTER.en}
+          </p>
         </div>
-      </section>
 
-      {/* 02 — Space over borders */}
-      <section
-        id="space-over-borders"
-        data-system-toc={isZh ? "留白代替边框" : "Space over borders"}
-        className="scroll-mt-24 space-y-4"
-      >
-        <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
-          {isZh ? "留白代替边框" : "Space over borders"}
-        </h2>
-
-        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-6 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-10">
-          <div className="mx-auto grid max-w-[700px] grid-cols-1 gap-5 sm:grid-cols-[180px_1fr]">
-            <nav className="space-y-1 py-1" aria-label={isZh ? "视图筛选" : "Views"}>
-              {(
-                [
-                  { id: "inbox", label: isZh ? "收件箱" : "Inbox" },
-                  { id: "today", label: isZh ? "今天" : "Today" },
-                  { id: "archive", label: isZh ? "已归档" : "Archive" },
-                ] as const
-              ).map((item) => {
-                const active = folder === item.id;
+        <div className="overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-5 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-7">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[236px_1fr] lg:items-start">
+            {/* 6 P0 Axiom Index */}
+            <div
+              role="group"
+              aria-label={isZh ? "选择 P0 最高设计公理" : "Select a P0 supreme principle"}
+              className="grid grid-cols-2 gap-1.5 lg:flex lg:flex-col lg:gap-1"
+            >
+              {TONE_P0_PRINCIPLES.map((item) => {
+                const active = item.id === activeP0.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setFolder(item.id)}
+                    aria-pressed={active}
+                    onClick={() => setSelectedP0Id(item.id)}
                     className={[
-                      "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[14px] transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus tone-touch-target flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-3 py-2 text-left transition-colors duration-[var(--tone-dur-micro)]",
                       active
                         ? "tone-nav-item-active"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                     ].join(" ")}
                   >
-                    <span>{item.label}</span>
-                    <span className="tone-tabular text-[12px] text-[var(--tone-ink-muted)]">
-                      {folderDocs[item.id].length}
+                    <span className="min-w-0 truncate text-[14px] font-medium">
+                      {isZh ? item.zhName : item.enName}
+                    </span>
+                    <span className="tone-tabular shrink-0 text-[12px] text-[var(--tone-ink-muted)]">
+                      {item.code}
                     </span>
                   </button>
                 );
               })}
-            </nav>
+            </div>
 
-            <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-6 shadow-[var(--tone-shadow-xs)]">
-              <div className="space-y-4">
-                {folderDocs[folder].map((row) => (
-                  <div key={row.titleEn} className="flex items-center justify-between gap-4">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        aria-hidden="true"
-                        className={[
-                          "size-1.5 shrink-0 rounded-full",
-                          row.dot ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
-                        ].join(" ")}
-                      />
-                      <span className="truncate text-[14px] font-medium text-[var(--tone-ink)]">
-                        {isZh ? row.titleZh : row.titleEn}
-                      </span>
-                    </div>
-                    <span className="shrink-0 text-[13.5px] text-[var(--tone-ink-muted)]">
-                      {isZh ? row.timeZh : row.timeEn}
-                    </span>
+            {/* Active P0 Rule + Interactive Specimen Stage */}
+            <div className="min-w-0 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-xs)] sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-baseline gap-2.5">
+                  <span className="tone-tabular shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                    {activeP0.code}
+                  </span>
+                  <h3 className="truncate text-[18px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                    {isZh ? activeP0.zhName : activeP0.enName}
+                  </h3>
+                </div>
+
+                <ToneSegmentedControl<PrincipleSpecimenMode>
+                  ariaLabel={isZh ? "切换反例与正例对比" : "Switch between Avoid and Tone UI"}
+                  size="sm"
+                  value={specimenMode}
+                  onChange={setSpecimenMode}
+                  options={[
+                    { value: "avoid", label: isZh ? "反例" : "Avoid" },
+                    { value: "better", label: isZh ? "正例" : "Tone UI" },
+                  ]}
+                />
+              </div>
+
+              <p className="mt-3 text-[14.5px] leading-[1.7] text-[var(--tone-ink-secondary)]">
+                {isZh ? activeP0.zhRule : activeP0.enRule}
+              </p>
+
+              {/* Live Visual Micro-Specimen (borderless recessed well — zero nested card borders) */}
+              <div className="mt-5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4 sm:p-5">
+                <P0SpecimenStage principleId={activeP0.id} mode={specimenMode} locale={locale} />
+              </div>
+
+              {/* Concise Avoid / Better Criteria & Check Reference */}
+              <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[var(--tone-border-subtle)] pt-4 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <div className="text-[12.5px] font-medium text-[var(--tone-ink-muted)]">
+                    {isZh ? "避免" : "Avoid"}
                   </div>
-                ))}
+                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                    {isZh ? activeP0.zhBad : activeP0.enBad}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[12.5px] font-medium text-[var(--tone-ink)]">
+                    {isZh ? "标准" : "Tone UI"}
+                  </div>
+                  <p className="text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                    {isZh ? activeP0.zhGood : activeP0.enGood}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-3 text-[13px] text-[var(--tone-ink-muted)]">
+                <span className="min-w-0">{isZh ? activeP0.zhCheck : activeP0.enCheck}</span>
+                <span className="tone-tabular shrink-0">{activeP0.rules.join(" · ")}</span>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 02 — Craft & Resilience Rules (P1) */}
+      <section
+        id="craft-rules"
+        data-system-toc={isZh ? "工艺与韧性准则（P1）" : "Craft & Resilience (P1)"}
+        className="scroll-mt-24 space-y-5"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="tone-display-heading text-[22px] leading-[1.2] text-[var(--tone-ink)] sm:text-[26px]">
+            {isZh ? "工艺与韧性准则（P1）" : "Craft & Resilience (P1)"}
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-4 text-[13.5px] font-medium">
+            <Link
+              to={getLocalizedSystemTopicRoute(locale)}
+              params={{ topic: "redlines" }}
+              className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            >
+              <span>{isZh ? "品质基准" : "Craft Standards"}</span>
+              <ArrowUpRight
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+            </Link>
+            <Link
+              to={getLocalizedSkillRoute(locale)}
+              className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+            >
+              <span>{isZh ? "52 项自动检查" : "52 Auto Checks"}</span>
+              <ArrowUpRight
+                size={14}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </div>
+
+        <div className="divide-y divide-[var(--tone-border-subtle)] border-y border-[var(--tone-border-subtle)]">
+          {TONE_P1_PRINCIPLES.map((item) => (
+            <div
+              key={item.id}
+              className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[72px_180px_1fr] sm:items-baseline sm:gap-5"
+            >
+              <span className="tone-tabular text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                {item.code}
+              </span>
+              <h3 className="text-[15px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                {isZh ? item.zhName : item.enName}
+              </h3>
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-[14px] leading-[1.65] text-[var(--tone-ink-secondary)]">
+                  {isZh ? item.zhRule : item.enRule}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--tone-ink-muted)]">
+                  <span>{isZh ? item.zhCheck : item.enCheck}</span>
+                  <span className="tone-tabular shrink-0">{item.rules.join(" · ")}</span>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -334,7 +766,7 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                     {TONE_BRAND_HOUSE.systemName}
                   </span>
                 </div>
-                <ToneButton variant="primary" size="xs" render={<a href="#let-content-lead" />}>
+                <ToneButton variant="primary" size="xs" render={<a href="#supreme-principles" />}>
                   <span>{isZh ? "浏览" : "Explore"}</span>
                   <ArrowUpRight className="size-3" />
                 </ToneButton>
@@ -370,13 +802,16 @@ function PrinciplesTopic({ locale }: { locale: Locale }) {
                       className="flex items-center justify-between gap-3 text-[14px]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span
+                        <FileText
+                          size={14}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
                           aria-hidden="true"
                           className={[
-                            "size-1.5 shrink-0 rounded-full",
+                            "shrink-0",
                             row.active
-                              ? "bg-[var(--tone-accent)]"
-                              : "bg-[var(--tone-border-strong)]",
+                              ? "text-[var(--tone-accent)]"
+                              : "text-[var(--tone-ink-muted)]",
                           ].join(" ")}
                         />
                         <span className="truncate font-medium text-[var(--tone-ink)]">

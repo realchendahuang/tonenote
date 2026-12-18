@@ -53,10 +53,24 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(start.text).toContain("/r/tone/tokens/{core,typography,elevation,motion}.md");
     expect(start.text).toContain("https://tonenote.chendahuang.com/packs/tone/tone-inspector.js");
     expect(start.text).toMatch(/NEVER.*tokens\.css/i);
+    for (const p0 of [
+      "P0-01",
+      "P0-02",
+      "P0-03",
+      "P0-04",
+      "P0-05",
+      "P0-06",
+      "Conflict Precedence",
+    ]) {
+      expect(start.text, `start.md missing "${p0}"`).toContain(p0);
+    }
 
     const lite = readToneFile("lite.md");
     expect(lite.bytes).toBeGreaterThan(1000);
     expect(lite.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.liteMaxBytes);
+    for (const p0 of ["P0-01", "P0-02", "P0-03", "P0-04", "P0-05", "P0-06"]) {
+      expect(lite.text, `lite.md missing "${p0}"`).toContain(p0);
+    }
     expect(lite.text).toContain(".tone-app");
     expect(lite.text).toContain("@tone-ui/json-render");
     expect(lite.text).toContain("/r/tone/catalog.json");
@@ -118,6 +132,8 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(critic).toContain("不可发布");
     expect(critic).toContain("重做");
     expect(critic).toContain("保留：");
+    expect(critic).toContain("P0-01");
+    expect(critic).toContain("P0 Filler / Chrome / Push-Down");
     expect(critic).toContain("| **8** |");
 
     const ux = readToneFile("guides/ux-walkthrough.md").text;
@@ -171,9 +187,18 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       const doc = readToneFile(`rules/${slug}.md`);
       expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
     }
-    expect(readToneFile("rules/copy.md").text).toContain("Alder Grid");
+    const copyRule = readToneFile("rules/copy.md").text;
+    expect(copyRule).toContain("Alder Grid");
+    expect(copyRule).toContain("P0-01");
+    expect(copyRule).toContain("P0-02");
+    expect(copyRule).toContain("P0-05");
     expect(readToneFile("rules/typography.md").text).toContain("CJK Widow Prevention");
-    expect(readToneFile("rules/layout.md").text).toContain("Above-the-Fold Task Discipline");
+    const layoutRule = readToneFile("rules/layout.md").text;
+    expect(layoutRule).toContain("Above-the-Fold Task Discipline");
+    expect(layoutRule).toContain("P0-03");
+    expect(layoutRule).toContain("P0-04");
+    expect(layoutRule).toContain("P0-05");
+    expect(layoutRule).toContain("P0-06");
     expect(readToneFile("rules/motion.md").text).toContain("39.8%");
     expect(readToneFile("rules/motion.md").text).toContain("TONE-MOT-001");
 
@@ -341,6 +366,28 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       expect(skillMd, `SKILL.md missing "${required}"`).toContain(required);
     }
     expect(skillMd).not.toMatch(/Remote MCP|\/mcp\b/i);
+    expect(skillMd).toContain("## 0. Supreme Design Principles (P0 — Always Obey)");
+    expect(skillMd.indexOf("## 0. Supreme Design Principles")).toBeLessThan(
+      skillMd.indexOf("## Before Starting")
+    );
+    for (const code of [
+      "P0-01",
+      "P0-02",
+      "P0-03",
+      "P0-04",
+      "P0-05",
+      "P0-06",
+      "P1-07",
+      "P1-08",
+      "P1-09",
+      "P1-10",
+      "P1-11",
+      "P1-12",
+    ]) {
+      expect(skillMd, `SKILL.md missing "${code}"`).toContain(code);
+      expect(designMd, `DESIGN.md missing "${code}"`).toContain(code);
+    }
+    expect(designMd).toContain("Conflict Precedence");
 
     expect(designMd).toContain("Progressive Disclosure");
     expect(designMd).toContain("CSS Gravity Floor");

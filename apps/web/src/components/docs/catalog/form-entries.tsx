@@ -2767,11 +2767,30 @@ export function Example() {
         descriptionEn: "Callback fired with the color formatted in the active format.",
       },
       {
-        name: "format",
+        name: "defaultFormat",
         type: '"hex" | "rgb" | "oklch"',
         defaultValue: '"hex"',
-        descriptionZh: "受控色值输出格式标签页。",
-        descriptionEn: "Controlled color format tab.",
+        descriptionZh: "非受控初始色值输出格式标签页。",
+        descriptionEn: "Uncontrolled initial color format tab.",
+      },
+      {
+        name: "format",
+        type: '"hex" | "rgb" | "oklch"',
+        descriptionZh: "受控色值输出格式标签页，需配合 onFormatChange 使用。",
+        descriptionEn: "Controlled color format tab; pair with onFormatChange.",
+      },
+      {
+        name: "onFormatChange",
+        type: "(format: ToneColorFormat) => void",
+        descriptionZh: "色值输出格式切换回调。",
+        descriptionEn: "Callback fired when the active color format tab changes.",
+      },
+      {
+        name: "formats",
+        type: 'ReadonlyArray<"hex" | "rgb" | "oklch">',
+        defaultValue: '["hex", "rgb", "oklch"]',
+        descriptionZh: "限定可选色值格式列表；仅传一项时自动隐藏格式切换栏。",
+        descriptionEn: "Restrict available format tabs; single-item hides the format switcher.",
       },
       {
         name: "showAlpha",

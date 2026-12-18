@@ -29,6 +29,7 @@ const CSS_COMPONENT_ORDER = [
   "typography.css",
   "overlays.css",
   "interactive.css",
+  "color-picker.css",
 ] as const;
 
 const CSS_BRIDGE_FILES = ["vitepress.css", "starlight.css", "fumadocs.css"] as const;
@@ -1328,7 +1329,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI Generative UI Runtime (Vue 3 / Nuxt)",
     description:
-      "Zero-React Vue 3 Generative UI renderer (ToneSpecRenderer, ToneSpecNode, useToneSpecRuntime, and 58-component Tone Vue registry backed by all 37 Tone Vue SFCs).",
+      "Zero-React Vue 3 Generative UI renderer (ToneSpecRenderer, ToneSpecNode, useToneSpecRuntime, and 58-component Tone Vue registry backed by all 38 Tone Vue SFCs).",
     dependencies: [],
     registryDependencies: vueGenuiDeps,
     files: vueGenuiRegistryFiles,
@@ -1629,7 +1630,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI OpenUI & AG-UI Bridge (@tone-ui/json-render/openui)",
     description:
-      "Zero-React OpenUI & AG-UI compatibility bundle: 58-component Tone catalog, 4-layer OpenUI DI adapter (React 58 / Vue 37+), zero-prompt-change OpenUI ParseResult-to-ToneSpec compat bridge, and zero-dependency AG-UI SSE adapter (requires only zod@^4).",
+      "Zero-React OpenUI & AG-UI compatibility bundle: 58-component Tone catalog, 4-layer OpenUI DI adapter (React 58 / Vue 38+), zero-prompt-change OpenUI ParseResult-to-ToneSpec compat bridge, and zero-dependency AG-UI SSE adapter (requires only zod@^4).",
     dependencies: ["zod@^4"],
     files: jsonRenderOpenuiPkg.files,
     docs: 'Zero-React OpenUI & AG-UI bundle (no UI component dependencies). Import from "@/lib/tone-json-render/openui", "@/lib/tone-json-render/ag-ui", "@/lib/tone-json-render/catalog", and "@/lib/tone-json-render/core".',

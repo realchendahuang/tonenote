@@ -1862,8 +1862,10 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
   const isZh = isChineseLocale(locale);
   const [amount, setAmount] = React.useState("128.50");
   const [mode, setMode] = React.useState<"sidebar" | "default">("sidebar");
+  const [confirmedAmount, setConfirmedAmount] = React.useState<string | null>(null);
 
   const handleInput = (key: string) => {
+    setConfirmedAmount(null);
     setAmount((prev) => {
       if (key === "." && prev.includes(".")) return prev;
       if (prev.length >= 9) return prev;
@@ -1874,9 +1876,16 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
   return (
     <div className="w-full max-w-[340px] space-y-2.5">
       <div className="flex items-center justify-between rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 py-3">
-        <span className="tone-tabular text-[22px] font-semibold text-[var(--tone-ink)]">
-          ¥{amount || "0"}
-        </span>
+        <div className="min-w-0">
+          <span className="tone-tabular text-[22px] font-semibold text-[var(--tone-ink)]">
+            ¥{amount || "0"}
+          </span>
+          {confirmedAmount ? (
+            <span className="block text-[12px] text-[var(--tone-success-ink)]">
+              {isZh ? `已确认支付 ¥${confirmedAmount}` : `Confirmed ¥${confirmedAmount}`}
+            </span>
+          ) : null}
+        </div>
         <ToneButton
           variant="ghost"
           size="xs"
@@ -1891,8 +1900,11 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
         extraKey="."
         confirmLabel={isZh ? "支付" : "Pay"}
         onInput={handleInput}
-        onDelete={() => setAmount((prev) => prev.slice(0, -1))}
-        onConfirm={() => {}}
+        onDelete={() => {
+          setConfirmedAmount(null);
+          setAmount((prev) => prev.slice(0, -1));
+        }}
+        onConfirm={() => setConfirmedAmount(amount || "0")}
         locale={locale}
       />
     </div>
@@ -1902,6 +1914,7 @@ function NumberKeyboardDemo({ locale }: { locale: Locale }) {
 function ListCellDemo({ locale }: { locale: Locale }) {
   const isZh = isChineseLocale(locale);
   const [wlan, setWlan] = React.useState(true);
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
     <div className="w-full max-w-sm space-y-4">
@@ -1915,13 +1928,13 @@ function ListCellDemo({ locale }: { locale: Locale }) {
           leadingIcon={<Globe size={15} strokeWidth={1.5} absoluteStrokeWidth />}
           title={isZh ? "语言与地区" : "Language"}
           value={isZh ? "简体中文" : "English"}
-          onClick={() => {}}
+          onClick={() => setLastAction(isZh ? "已打开「语言与地区」" : "Opened Language")}
         />
         <ToneListCell
           leadingIcon={<Shield size={15} strokeWidth={1.5} absoluteStrokeWidth />}
           title={isZh ? "隐私与安全" : "Privacy"}
           value={isZh ? "面容 ID" : "Face ID"}
-          onClick={() => {}}
+          onClick={() => setLastAction(isZh ? "已打开「隐私与安全」" : "Opened Privacy")}
         />
       </ToneListGroup>
       <ToneListGroup>
@@ -1929,9 +1942,10 @@ function ListCellDemo({ locale }: { locale: Locale }) {
           title={isZh ? "退出登录" : "Sign Out"}
           destructive
           showChevron={false}
-          onClick={() => {}}
+          onClick={() => setLastAction(isZh ? "已触发退出确认" : "Triggered Sign Out")}
         />
       </ToneListGroup>
+      {lastAction ? <p className="text-sm text-[var(--tone-ink-muted)]">{lastAction}</p> : null}
     </div>
   );
 }

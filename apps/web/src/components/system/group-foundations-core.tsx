@@ -9,6 +9,7 @@ import {
   ToneCardTitle,
 } from "@registry/systems/brands/tone/modules/ui/card";
 import { ToneCheckbox } from "@registry/systems/brands/tone/modules/ui/checkbox";
+import { ToneColorPicker } from "@registry/systems/brands/tone/modules/ui/color-picker";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
@@ -30,6 +31,12 @@ import {
   type Locale,
   type TonePaletteFamilyId,
 } from "@tonenote/core";
+import {
+  clampRgb,
+  converter as culoriConverter,
+  formatHex as culoriFormatHex,
+  parse as culoriParse,
+} from "culori";
 import {
   ArrowRight,
   Check,
@@ -210,6 +217,8 @@ const DARK_SCOPE_VARS: Record<string, string> = {
  * 05 · Tokens & Theming (Token 与换肤)
  * ========================================================================== */
 
+const toCuloriRgb = culoriConverter("rgb");
+
 type TokenTier = "primitive" | "semantic" | "component";
 
 function TokensTopic({ locale }: { locale: Locale }) {
@@ -219,7 +228,6 @@ function TokensTopic({ locale }: { locale: Locale }) {
   const isDark = mode === "dark";
   const { copiedKey, copy } = useCopyToken();
 
-  const [customHex, setCustomHex] = React.useState(themeConfig.accent);
   const [activeTier, setActiveTier] = React.useState<TokenTier>("semantic");
   const [projectName, setProjectName] = React.useState("Tone Workspace");
   const [rollout, setRollout] = React.useState(68);
@@ -240,10 +248,6 @@ function TokensTopic({ locale }: { locale: Locale }) {
   const [activeFamilyId, setActiveFamilyId] = React.useState<TonePaletteFamilyId>(() =>
     findPaletteFamilyForPreset(derived.presetId)
   );
-
-  React.useEffect(() => {
-    setCustomHex(derived.accentHex);
-  }, [derived.accentHex]);
 
   React.useEffect(() => {
     if (derived.presetId) {
@@ -298,11 +302,12 @@ function TokensTopic({ locale }: { locale: Locale }) {
     };
   }, [themeConfig.accent, themeConfig.canvas]);
 
-  const handleHexChange = (raw: string) => {
-    setCustomHex(raw);
-    const trimmed = raw.trim();
-    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
-      updateThemeConfig({ accent: trimmed.toLowerCase() });
+  const handleColorPickerChange = (nextColor: string) => {
+    const parsed = culoriParse(nextColor.trim());
+    const rgb = parsed ? clampRgb(toCuloriRgb(parsed)) : undefined;
+    const nextHex = rgb ? culoriFormatHex(rgb) : undefined;
+    if (nextHex && /^#[0-9a-f]{6}$/i.test(nextHex)) {
+      updateThemeConfig({ accent: nextHex.toLowerCase() });
     }
   };
 
@@ -472,26 +477,19 @@ function TokensTopic({ locale }: { locale: Locale }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Custom HEX OKLCH Live Deriver */}
-          <div className="tone-field-surface flex h-8 items-center gap-1.5 px-2">
-            <label className="relative flex size-4 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full ring-1 ring-[var(--tone-border)]">
-              <input
-                type="color"
-                value={derived.accentHex}
-                onChange={(e) => handleHexChange(e.target.value)}
-                aria-label={isZh ? "自定义品牌 HEX 色" : "Custom brand HEX color"}
-                className="absolute -inset-2 h-8 w-8 cursor-pointer border-0 bg-transparent p-0"
-              />
-            </label>
-            <input
-              type="text"
-              value={customHex}
-              onChange={(e) => handleHexChange(e.target.value)}
-              aria-label={isZh ? "输入自定义 HEX" : "Enter custom HEX"}
-              spellCheck={false}
-              className="tone-input-focus w-[84px] bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase outline-none sm:w-[76px] sm:text-[13px]"
-            />
-          </div>
+          {/* Custom OKLCH Live Deriver powered by ToneColorPicker */}
+          <ToneColorPicker
+            size="sm"
+            value={derived.accentHex.toUpperCase()}
+            onChange={handleColorPickerChange}
+            defaultFormat="hex"
+            showAlpha={false}
+            showCopy={false}
+            swatches={[]}
+            locale={locale}
+            aria-label={isZh ? "自定义品牌色彩" : "Custom brand color"}
+            className="w-[168px]"
+          />
 
           <ToneBadge tone={activeInkWcag.passesAA ? "success" : "warning"}>
             WCAG {activeInkWcag.grade} {activeInkWcag.formatted}

@@ -21,7 +21,7 @@ metadata:
   version: "1.2.1"
   systemId: "TN-BRAND-111"
   ssot: "https://tonenote.chendahuang.com"
-  contentHash: "7e85827a100eef33"
+  contentHash: "11ef0bb7f1aeb9e6"
   syncScript: "scripts/tone.mjs"
   compatibility: >-
     Host-neutral pure-static Markdown & URL workflow (Claude Code, Cursor, Codex, Windsurf,
@@ -38,6 +38,19 @@ metadata:
 > **Single Source of Truth & Anti-Bloat Rule (`MUST`)**: `https://tonenote.chendahuang.com` is the ONLY authoritative source for Tone UI rules, tokens, and Props APIs. **NEVER** dump 170 KB `tokens.css`, 60+ KB `DESIGN.md`, or 20–190 KB L3 `docs/<slug>.md` into context — triage the task first, start at L0 (`start.md` / `lite.md`), and pull only the exact L1/L2 cards required for the active batch.
 
 Resolve `<skill-dir>` as the directory containing this `SKILL.md`.
+
+## 0. Supreme Design Principles (P0 — Always Obey)
+
+> **Conflict Precedence (`MUST`)**: The 6 P0 axioms below hold supreme priority over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
+
+1. **P0-01 · Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place — if removing it does not hurt comprehension or action, delete it.
+2. **P0-02 · Zero Filler Copy**: When a title or control is self-explanatory, zero subtitles, zero explanatory sentences, zero synonymous repetition, zero ALL-CAPS eyebrows (`01 ·`). Keep only real constraints/risks; buttons name `<Verb> <Object>`.
+3. **P0-03 · Task & Content First**: Workspaces put the first row of real work/data above the fold with a compact header; zero welcome banners/manuals; keep showcase vs workspace separate; show each metric once.
+4. **P0-04 · Space Over Chrome**: Group with space, alignment, and soft tonal fills; zero nested bordered cards (`outer -> inner -> icon box + pill`); keep one `[data-tone-density]` per page.
+5. **P0-05 · Silent Defaults**: Auto-inferred routine defaults (timezone, currency, preferences) apply silently in Settings — never take a banner or collapsed card row in primary flows; conditional fields & secondary details appear strictly on demand.
+6. **P0-06 · Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, `<= 1%` accent; reserve color for focus & exceptions, zero pastel status boxes or purple glows.
+
+*Backed by 6 **P1 Craft & Resilience Rules** (`P1-07` Surface Honesty · `P1-08` Type & Hierarchy · `P1-09` Shape & Precision · `P1-10` Calm Motion · `P1-11` Accessibility · `P1-12` Real Craft & Sovereignty) enforced via the 52-rule gate below.*
 
 ## Before Starting: Non-Blocking Update Check, Data Boundary & Host Tools
 

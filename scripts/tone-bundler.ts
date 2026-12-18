@@ -205,6 +205,7 @@ const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "tooltip",
   "hover-card",
   "dropdown-menu",
+  "locale-switcher",
   "context-menu",
   "menubar",
   "navigation-menu",
@@ -1487,6 +1488,11 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Lightbox & Image Compare",
     description:
       "Portal-isolated full-screen media lightbox (ToneLightbox / Lightbox) with refined glass HUD plus Before/After hairline comparison slider (ToneImageCompare / ImageCompare).",
+  },
+  "locale-switcher": {
+    title: "Tone UI Locale Switcher",
+    description:
+      "Sculpted language and locale switcher (ToneLocaleSwitcher / LocaleSwitcher) pairing monochrome script-glyph keycaps (简, Aa, あ, 한, ع) with centered glass dialog, anchored non-modal dropdown popover, compact menu, spring-gliding segmented pill, and inline grid variants.",
   },
   mark: {
     title: "Tone UI Brand Mark & Seal Dot",

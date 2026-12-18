@@ -10,6 +10,7 @@ import {
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneColorPicker } from "@registry/systems/brands/tone/modules/ui/color-picker";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
   deriveToneOklchTheme,
@@ -23,16 +24,12 @@ import {
   type TonePaletteFamilyId,
 } from "@tonenote/core";
 import {
-  AlertTriangle,
-  Check,
-  Copy,
-  Dices,
-  Link2,
-  Pipette,
-  RotateCcw,
-  Terminal,
-  X,
-} from "lucide-react";
+  clampRgb,
+  converter as culoriConverter,
+  formatHex as culoriFormatHex,
+  parse as culoriParse,
+} from "culori";
+import { AlertTriangle, Check, Copy, Dices, Link2, RotateCcw, Terminal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
 import { CLOSE_STUDIO_PANELS_EVENT } from "@/components/language-switcher";
@@ -80,15 +77,7 @@ const STATIC_THEME_PRESET_IDS = new Set([
   "crimson",
 ]);
 
-interface EyeDropperCtor {
-  new (): { open: () => Promise<{ sRGBHex: string }> };
-}
-
-function getEyeDropperCtor(): EyeDropperCtor | null {
-  if (typeof window === "undefined") return null;
-  const ctor = (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper;
-  return typeof ctor === "function" ? ctor : null;
-}
+const toCuloriRgb = culoriConverter("rgb");
 
 function findVisibleStudioTrigger(panel: StudioPanelKind): HTMLElement | null {
   if (typeof document === "undefined") return null;
@@ -134,11 +123,9 @@ export function GlobalThemeStudio({
     findPaletteFamilyForPreset(derivedTheme.presetId)
   );
   const [hoveredPreset, setHoveredPreset] = React.useState<ToneAccentPreset | null>(null);
-  const [customHex, setCustomHex] = React.useState(derivedTheme.accentHex);
   const [copiedType, setCopiedType] = React.useState<"css" | "cli" | "link" | "font-cli" | null>(
     null
   );
-  const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
   const fontPanelRef = React.useRef<HTMLDivElement | null>(null);
   const colorPanelRef = React.useRef<HTMLDivElement | null>(null);
   const hoverTimerRef = React.useRef<number | null>(null);
@@ -152,14 +139,6 @@ export function GlobalThemeStudio({
     themeConfig.accent !== DEFAULT_TONE_THEME_CONFIG.accent ||
     themeConfig.canvas !== DEFAULT_TONE_THEME_CONFIG.canvas;
   const isFontCustomized = themeConfig.font !== DEFAULT_TONE_THEME_CONFIG.font;
-
-  React.useEffect(() => {
-    setHasEyeDropper(Boolean(getEyeDropperCtor()));
-  }, []);
-
-  React.useEffect(() => {
-    setCustomHex(derivedTheme.accentHex);
-  }, [derivedTheme.accentHex]);
 
   React.useEffect(() => {
     if (derivedTheme.presetId) {
@@ -324,7 +303,8 @@ export function GlobalThemeStudio({
       if (
         fontPanelRef.current?.contains(target) ||
         colorPanelRef.current?.contains(target) ||
-        target.closest("[data-tone-studio-panel]")
+        target.closest("[data-tone-studio-panel]") ||
+        target.closest("[data-tone-portal-layer]")
       ) {
         return;
       }
@@ -411,9 +391,10 @@ export function GlobalThemeStudio({
 
   const handleColorPickerInput = React.useCallback(
     (raw: string) => {
-      const normalized = raw.trim().toLowerCase();
-      setCustomHex(raw);
-      if (!/^#[0-9a-f]{6}$/.test(normalized)) return;
+      const parsed = culoriParse(raw.trim());
+      const rgb = parsed ? clampRgb(toCuloriRgb(parsed)) : undefined;
+      const normalized = rgb ? culoriFormatHex(rgb)?.toLowerCase() : undefined;
+      if (!normalized || !/^#[0-9a-f]{6}$/.test(normalized)) return;
       pendingColorHexRef.current = normalized;
       if (colorPickerRafRef.current === null) {
         colorPickerRafRef.current = window.requestAnimationFrame(() => {
@@ -430,28 +411,6 @@ export function GlobalThemeStudio({
     },
     [commitPendingColor, previewThemeConfig]
   );
-
-  const handleHexChange = (raw: string) => {
-    setCustomHex(raw);
-    const trimmed = raw.trim();
-    if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
-      updateThemeConfig({ accent: trimmed.toLowerCase() });
-    }
-  };
-
-  const handlePickEyeDropper = async () => {
-    const Ctor = getEyeDropperCtor();
-    if (!Ctor) return;
-    try {
-      const picker = new Ctor();
-      const result = await picker.open();
-      if (result?.sRGBHex && /^#[0-9a-fA-F]{6}$/.test(result.sRGBHex)) {
-        updateThemeConfig({ accent: result.sRGBHex.toLowerCase() });
-      }
-    } catch {
-      // User cancelled EyeDropper.
-    }
-  };
 
   const handleCopy = async (kind: "css" | "cli" | "link" | "font-cli") => {
     let text = "";
@@ -903,47 +862,27 @@ export function GlobalThemeStudio({
                 </div>
               </div>
 
-              {/* Section 3 · Unified Custom HEX + Contrast + Export Footer */}
+              {/* Section 3 · Unified Custom Color Picker + Contrast + Export Footer */}
               <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/35 px-3.5 py-3">
-                {/* Integrated HEX + EyeDropper + Quiet Contrast Readout */}
-                <div className="flex h-9 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control-soft)] bg-[var(--tone-bg-input)] px-2.5 shadow-[var(--tone-input-trough)] transition-[border-color,box-shadow] duration-[var(--tone-dur-micro)] focus-within:border-[var(--tone-control-accent)] focus-within:shadow-[var(--tone-shadow-input-focus)] hover:border-[var(--tone-border-control)] pointer-coarse:h-11">
-                  <label
-                    title={messages.themeStudio.customHex}
-                    className="relative size-4 shrink-0 cursor-pointer overflow-hidden rounded-[4px] ring-1 ring-[var(--tone-border-strong)] pointer-coarse:size-5"
-                  >
-                    <input
-                      type="color"
-                      value={
-                        /^#[0-9a-fA-F]{6}$/.test(customHex) ? customHex : derivedTheme.accentHex
-                      }
-                      onChange={(e) => handleColorPickerInput(e.target.value)}
-                      onBlur={commitPendingColor}
+                {/* ToneColorPicker + Quiet Contrast Readout */}
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <ToneColorPicker
+                      size="sm"
+                      value={derivedTheme.accentHex.toUpperCase()}
+                      onChange={handleColorPickerInput}
+                      defaultFormat="hex"
+                      showAlpha={false}
+                      showCopy={false}
+                      swatches={[]}
+                      locale={locale}
                       aria-label={messages.themeStudio.colorPicker}
-                      className="absolute -inset-2 size-8 cursor-pointer border-0 bg-transparent p-0"
+                      className="min-w-0"
                     />
-                  </label>
-                  <input
-                    type="text"
-                    value={customHex}
-                    onChange={(e) => handleHexChange(e.target.value)}
-                    spellCheck={false}
-                    aria-label="HEX"
-                    className="tone-input-focus w-full min-w-0 bg-transparent font-mono text-[16px] text-[var(--tone-ink)] uppercase outline-none sm:text-[13px]"
-                  />
-                  {hasEyeDropper ? (
-                    <button
-                      type="button"
-                      onClick={() => void handlePickEyeDropper()}
-                      aria-label={messages.themeStudio.screenEyedropper}
-                      title={messages.themeStudio.screenEyedropperTitle}
-                      className="tone-focus inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)] pointer-coarse:size-9"
-                    >
-                      <Pipette className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                    </button>
-                  ) : null}
+                  </div>
                   <span
                     title={`WCAG 2.1 ${displayInkWcag.grade} ${displayInkWcag.formatted} · APCA-W3 Lc ${displayInkLc}`}
-                    className="tone-tabular shrink-0 border-l border-[var(--tone-border)] pl-2 font-mono text-[13px] text-[var(--tone-ink-muted)]"
+                    className="tone-tabular inline-flex h-[var(--tone-control-h-sm)] shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[13px] text-[var(--tone-ink-muted)]"
                   >
                     {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
                   </span>

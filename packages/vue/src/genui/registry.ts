@@ -1,5 +1,5 @@
 /**
- * Vue 3 Generative UI Component Registry mapping ALL 37 real Vue 3 SFCs from
+ * Vue 3 Generative UI Component Registry mapping ALL 38 real Vue 3 SFCs from
  * `packages/vue/src/components/` plus semantic Tone CSS views for the full
  * 58-component Tone GenUI Catalog (zero hardcoded `#hex`, `--tone-*` tokens only).
  */
@@ -22,6 +22,7 @@ import ToneCallout from "../components/ToneCallout.vue";
 import ToneCard from "../components/ToneCard.vue";
 import ToneCheckbox from "../components/ToneCheckbox.vue";
 import ToneCollapse from "../components/ToneCollapse.vue";
+import ToneColorPicker from "../components/ToneColorPicker.vue";
 import ToneDialog from "../components/ToneDialog.vue";
 import ToneDrawer from "../components/ToneDrawer.vue";
 import ToneDropdownMenu from "../components/ToneDropdownMenu.vue";
@@ -49,7 +50,7 @@ import ToneTextarea from "../components/ToneTextarea.vue";
 import ToneToaster from "../components/ToneToaster.vue";
 import ToneTooltip from "../components/ToneTooltip.vue";
 
-/** All 37 real Vue 3 SFCs mounted in `@tone-ui/vue`'s GenUI registry. */
+/** All 38 real Vue 3 SFCs mounted in `@tone-ui/vue`'s GenUI registry. */
 export const TONE_VUE_SFC_MAP: Readonly<Record<string, Component>> = Object.freeze({
   ToneAccordion,
   ToneAlert,
@@ -62,6 +63,7 @@ export const TONE_VUE_SFC_MAP: Readonly<Record<string, Component>> = Object.free
   ToneCard,
   ToneCheckbox,
   ToneCollapse,
+  ToneColorPicker,
   ToneDialog,
   ToneDrawer,
   ToneDropdownMenu,
@@ -480,7 +482,7 @@ function renderChartFallback(node: ToneResolvedNode): VNode {
   );
 }
 
-// ── Complete Default Vue 3 GenUI Registry (All 37 SFCs + All 58 Catalog) ────
+// ── Complete Default Vue 3 GenUI Registry (All 38 SFCs + All 58 Catalog) ────
 
 function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
   return {
@@ -1613,7 +1615,7 @@ function createDefaultRenderers(): Record<string, ToneVueComponentRenderer> {
 }
 
 /**
- * Creates a Vue 3 GenUI registry backed by all 37 real Vue 3 SFCs plus semantic
+ * Creates a Vue 3 GenUI registry backed by all 38 real Vue 3 SFCs plus semantic
  * Tone CSS renderers for the full 58-component Catalog, with optional per-component overrides.
  */
 export function createToneVueRegistry(

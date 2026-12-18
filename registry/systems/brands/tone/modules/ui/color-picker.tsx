@@ -40,10 +40,12 @@ export interface ToneColorPickerProps {
   defaultValue?: string;
   /** Invoked whenever the user picks or commits a color, formatted in the active format (or `outputFormat`). */
   onChange?: (color: string) => void;
-  /** Controlled color format tab (`"hex" | "rgb" | "oklch"`). */
+  /** Controlled color format tab (`"hex" | "rgb" | "oklch"`). Pair with `onFormatChange`. */
   format?: ToneColorFormat;
   defaultFormat?: ToneColorFormat;
   onFormatChange?: (format: ToneColorFormat) => void;
+  /** Restrict available color format tabs (default `["hex", "rgb", "oklch"]`; single-item hides the switcher). */
+  formats?: ReadonlyArray<ToneColorFormat>;
   /** Enable alpha/opacity rail & alpha output (default `true`). */
   showAlpha?: boolean;
   /** Preset swatch palette (pass `[]` to hide swatches). */
@@ -249,6 +251,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
       format: controlledFormat,
       defaultFormat = "hex",
       onFormatChange,
+      formats: formatsProp,
       showAlpha = true,
       swatches,
       showCopy = true,
@@ -303,10 +306,34 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         .filter(Boolean)
         .join(" ") || undefined;
 
-    const isFormatControlled = controlledFormat !== undefined;
-    const [uncontrolledFormat, setUncontrolledFormat] =
-      React.useState<ToneColorFormat>(defaultFormat);
-    const activeFormat = isFormatControlled ? controlledFormat : uncontrolledFormat;
+    const availableFormats = React.useMemo<readonly ToneColorFormat[]>(() => {
+      if (!formatsProp || formatsProp.length === 0) return ["hex", "rgb", "oklch"];
+      const seen = new Set<ToneColorFormat>();
+      const list: ToneColorFormat[] = [];
+      for (const fmt of formatsProp) {
+        if ((fmt === "hex" || fmt === "rgb" || fmt === "oklch") && !seen.has(fmt)) {
+          seen.add(fmt);
+          list.push(fmt);
+        }
+      }
+      return list.length > 0 ? list : ["hex", "rgb", "oklch"];
+    }, [formatsProp]);
+
+    // Only treat `format` as strictly controlled when paired with `onFormatChange`;
+    // prevents accidental dead format tabs when callers pass `format="hex"` as an initial format.
+    const isFormatControlled = controlledFormat !== undefined && onFormatChange !== undefined;
+    const [uncontrolledFormat, setUncontrolledFormat] = React.useState<ToneColorFormat>(
+      controlledFormat ?? defaultFormat
+    );
+    React.useEffect(() => {
+      if (controlledFormat !== undefined && !isFormatControlled) {
+        setUncontrolledFormat(controlledFormat);
+      }
+    }, [controlledFormat, isFormatControlled]);
+    const rawActiveFormat = isFormatControlled ? controlledFormat : uncontrolledFormat;
+    const activeFormat = availableFormats.includes(rawActiveFormat)
+      ? rawActiveFormat
+      : availableFormats[0]!;
 
     const isControlled = controlledValue !== undefined;
     const [uncontrolledHsva, setUncontrolledHsva] = React.useState<ColorPickerHsva>(() => {
@@ -314,13 +341,21 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
       return initial ?? DEFAULT_COLOR_PICKER_HSVA;
     });
     // Preserves high-precision HSVA (e.g. hue while saturation/value is 0) only while the
-    // controlled prop matches the value just emitted by the user.
-    const lastEmittedRef = React.useRef<{ value: string; hsva: ColorPickerHsva } | null>(null);
+    // controlled prop matches the value (or its normalized HEX equivalent) just emitted by the user.
+    const lastEmittedRef = React.useRef<{
+      value: string;
+      hex: string;
+      hsva: ColorPickerHsva;
+    } | null>(null);
 
     const hsva: ColorPickerHsva = React.useMemo(() => {
       if (!isControlled) return uncontrolledHsva;
       const trimmed = controlledValue.trim().toLowerCase();
-      if (lastEmittedRef.current && lastEmittedRef.current.value.toLowerCase() === trimmed) {
+      if (
+        lastEmittedRef.current &&
+        (lastEmittedRef.current.value.toLowerCase() === trimmed ||
+          lastEmittedRef.current.hex.toLowerCase() === trimmed)
+      ) {
         return lastEmittedRef.current.hsva;
       }
       return parseColorPickerString(controlledValue) ?? DEFAULT_COLOR_PICKER_HSVA;
@@ -367,7 +402,11 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
         if (!isControlled) {
           setUncontrolledHsva(sanitized);
         } else {
-          lastEmittedRef.current = { value: out, hsva: sanitized };
+          lastEmittedRef.current = {
+            value: out,
+            hex: formatColorPickerOutput(sanitized, "hex", showAlpha),
+            hsva: sanitized,
+          };
         }
         onChange?.(out);
       },
@@ -818,65 +857,70 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
 
         {/* Format selector + monospace editable value + copy */}
         <div className="space-y-1.5">
-          <LayoutGroup id={formatPillId}>
-            <div
-              role="radiogroup"
-              aria-label={isZh ? "颜色格式" : "Color format"}
-              data-tone-glass-host=""
-              className="relative isolate grid grid-cols-3 gap-1 bg-transparent py-0.5"
-            >
-              {(["hex", "rgb", "oklch"] as const).map((fmt, fmtIdx, fmtList) => {
-                const active = activeFormat === fmt;
-                return (
-                  <button
-                    key={fmt}
-                    ref={(el) => {
-                      formatRefs.current[fmtIdx] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    tabIndex={active ? 0 : -1}
-                    aria-checked={active}
-                    onClick={() => switchFormat(fmt)}
-                    onKeyDown={(e) => {
-                      let nextIdx: number | null = null;
-                      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                        nextIdx = (fmtIdx + 1) % fmtList.length;
-                      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                        nextIdx = (fmtIdx - 1 + fmtList.length) % fmtList.length;
-                      } else if (e.key === "Home") {
-                        nextIdx = 0;
-                      } else if (e.key === "End") {
-                        nextIdx = fmtList.length - 1;
-                      }
-                      if (nextIdx !== null) {
-                        e.preventDefault();
-                        switchFormat(fmtList[nextIdx]!);
-                        formatRefs.current[nextIdx]?.focus();
-                      }
-                    }}
-                    style={{ fontFamily: "var(--tone-font-mono)" }}
-                    className={toneCn(
-                      "tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                      active
-                        ? "font-semibold text-[var(--tone-ink)]"
-                        : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="tone-color-fmt-pill"
-                        aria-hidden="true"
-                        transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
-                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
-                      />
-                    )}
-                    <span className="relative z-10">{fmt.toUpperCase()}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </LayoutGroup>
+          {availableFormats.length > 1 && (
+            <LayoutGroup id={formatPillId}>
+              <div
+                role="radiogroup"
+                aria-label={isZh ? "颜色格式" : "Color format"}
+                data-tone-glass-host=""
+                style={{
+                  gridTemplateColumns: `repeat(${availableFormats.length}, minmax(0, 1fr))`,
+                }}
+                className="relative isolate grid gap-1 bg-transparent py-0.5"
+              >
+                {availableFormats.map((fmt, fmtIdx, fmtList) => {
+                  const active = activeFormat === fmt;
+                  return (
+                    <button
+                      key={fmt}
+                      ref={(el) => {
+                        formatRefs.current[fmtIdx] = el;
+                      }}
+                      type="button"
+                      role="radio"
+                      tabIndex={active ? 0 : -1}
+                      aria-checked={active}
+                      onClick={() => switchFormat(fmt)}
+                      onKeyDown={(e) => {
+                        let nextIdx: number | null = null;
+                        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                          nextIdx = (fmtIdx + 1) % fmtList.length;
+                        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                          nextIdx = (fmtIdx - 1 + fmtList.length) % fmtList.length;
+                        } else if (e.key === "Home") {
+                          nextIdx = 0;
+                        } else if (e.key === "End") {
+                          nextIdx = fmtList.length - 1;
+                        }
+                        if (nextIdx !== null) {
+                          e.preventDefault();
+                          switchFormat(fmtList[nextIdx]!);
+                          formatRefs.current[nextIdx]?.focus();
+                        }
+                      }}
+                      style={{ fontFamily: "var(--tone-font-mono)" }}
+                      className={toneCn(
+                        "tone-focus relative h-7 cursor-pointer rounded-[var(--tone-radius-pill)] text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                        active
+                          ? "font-semibold text-[var(--tone-ink)]"
+                          : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="tone-color-fmt-pill"
+                          aria-hidden="true"
+                          transition={resolveToneTransition(TONE_SPRING_SNAPPY, motionMode)}
+                          className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
+                        />
+                      )}
+                      <span className="relative z-10">{fmt.toUpperCase()}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
+          )}
 
           <div className="flex items-center gap-1.5">
             <input

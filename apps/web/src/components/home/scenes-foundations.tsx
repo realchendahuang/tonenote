@@ -28,6 +28,12 @@ import {
   type ToneFontPresetId,
   type ToneThemeConfig,
 } from "@tonenote/core";
+import {
+  clampRgb,
+  converter as culoriConverter,
+  formatHex as culoriFormatHex,
+  parse as culoriParse,
+} from "culori";
 import { Aperture, Command, GripVertical, Moon, Search, Sun } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import * as React from "react";
@@ -45,6 +51,8 @@ export { GeometryScene } from "@/components/home/scene-geometry";
 /* ==========================================================================
  * Scene 02 — Live OKLCH Chromatic Engine (Silky Color Morphing 90 / 9 / 1)
  * ========================================================================== */
+
+const toCuloriRgb = culoriConverter("rgb");
 
 const COLOR_BEAT_PRESETS: ReadonlyArray<{ accent: string; canvas: ToneCanvasId }> = [
   { accent: "terracotta", canvas: "neutral" },
@@ -280,14 +288,17 @@ export function ColorScene({ locale, beat = 0 }: HomeSceneProps) {
           <div data-no-scene-wheel="">
             <ToneColorPicker
               value={accentHex}
-              onChange={(nextHex) => {
-                if (/^#[0-9a-f]{6}$/i.test(nextHex.trim())) {
+              onChange={(nextColor) => {
+                const parsed = culoriParse(nextColor.trim());
+                const rgb = parsed ? clampRgb(toCuloriRgb(parsed)) : undefined;
+                const nextHex = rgb ? culoriFormatHex(rgb) : undefined;
+                if (nextHex && /^#[0-9a-f]{6}$/i.test(nextHex)) {
                   cancelEntry();
                   setPreviewPatch(null);
-                  updateThemeConfig({ accent: nextHex.trim().toLowerCase() });
+                  updateThemeConfig({ accent: nextHex.toLowerCase() });
                 }
               }}
-              format="hex"
+              defaultFormat="hex"
               showAlpha={false}
               showCopy={false}
               swatches={[]}

@@ -23,6 +23,10 @@ import {
   SKILL_FOR_ITEMS,
   SKILL_HABITS,
   SKILL_NOT_FOR_ITEMS,
+  SKILL_P0_PRINCIPLES,
+  SKILL_P1_PRINCIPLES,
+  SKILL_PRINCIPLES_CHARTER,
+  type SkillHabit,
 } from "@/components/skill/skill-data";
 import { type MakeoverMode, SkillMakeoverDemo } from "@/components/skill/skill-makeover-demo";
 import { isChineseLocale } from "@/lib/i18n";
@@ -31,6 +35,7 @@ import {
   getLocalizedAiRoute,
   getLocalizedComponentsRoute,
   getLocalizedSystemRoute,
+  getLocalizedSystemTopicRoute,
 } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
@@ -135,12 +140,12 @@ export function SkillPage() {
 
   const activeHabit = SKILL_HABITS[selectedHabitIdx] ?? SKILL_HABITS[0]!;
 
-  const mobileHabitAccordionItems: ToneAccordionItem[] = SKILL_HABITS.map((habit) => ({
+  const toMobilePrincipleItem = (habit: SkillHabit): ToneAccordionItem => ({
     id: habit.id,
     title: (
       <span className="flex items-center gap-2.5">
-        <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
-          {String(habit.index + 1).padStart(2, "0")}
+        <span className="tone-tabular shrink-0 font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+          {habit.code}
         </span>
         <span className="font-medium text-[var(--tone-ink)]">
           {isZh ? habit.zhName : habit.enName}
@@ -149,7 +154,7 @@ export function SkillPage() {
     ),
     content: (
       <div className="space-y-3 text-[14px] leading-[1.6]">
-        <p className="text-[var(--tone-ink)]">{isZh ? habit.zhLine : habit.enLine}</p>
+        <p className="text-[var(--tone-ink)]">{isZh ? habit.zhRule : habit.enRule}</p>
         <div className="grid grid-cols-1 gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-3.5 sm:grid-cols-2">
           <div className="text-[var(--tone-ink-secondary)]">
             <span className="font-medium text-[var(--tone-danger-ink)]">
@@ -169,7 +174,12 @@ export function SkillPage() {
         </div>
       </div>
     ),
-  }));
+  });
+
+  const mobileP0AccordionItems: ToneAccordionItem[] =
+    SKILL_P0_PRINCIPLES.map(toMobilePrincipleItem);
+  const mobileP1AccordionItems: ToneAccordionItem[] =
+    SKILL_P1_PRINCIPLES.map(toMobilePrincipleItem);
 
   const faqAccordionItems: ToneAccordionItem[] = SKILL_FAQ_ITEMS.map((item) => ({
     id: item.id,
@@ -427,7 +437,7 @@ export function SkillPage() {
         </div>
       </FrameSection>
 
-      {/* ── Band 3: 12 Plain-Language Craft Habits (Desktop master-detail + Mobile ToneAccordion) ── */}
+      {/* ── Band 3: 12 Unified Core Principles (6 P0 Supreme Axioms + 6 P1 Craft Rules) ── */}
       <FrameSection
         id="skill-habits"
         className="scroll-mt-20 border-t border-[var(--tone-border-subtle)]"
@@ -436,65 +446,123 @@ export function SkillPage() {
         <div className="space-y-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-[22px] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[26px]">
-              {isZh ? "它按这 12 条界面常识看页面" : "The 12 craft habits it checks"}
+              {isZh ? "它按这 12 条设计原则看页面" : "The 12 principles it enforces"}
             </h2>
-            <a
-              href="/skill/review.md"
-              target="_blank"
-              rel="noreferrer"
-              className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[13px] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-            >
-              <span>/skill/review.md</span>
-              <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to={getLocalizedSystemTopicRoute(locale)}
+                params={{ topic: "principles" }}
+                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              >
+                <span>{isZh ? "完整设计原则规范" : "Full principles spec"}</span>
+                <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+              <a
+                href="/skill/review.md"
+                target="_blank"
+                rel="noreferrer"
+                className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[13px] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              >
+                <span>/skill/review.md</span>
+                <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
-          {/* Desktop 12-col interactive master-detail using Tone UI vertical nav active token */}
+          {/* Desktop 12-col interactive master-detail with explicit P0 / P1 tiers */}
           <div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
             <nav
-              aria-label={isZh ? "12 条界面常识列表" : "12 craft habits list"}
-              className="col-span-4 grid grid-cols-2 gap-1"
+              aria-label={isZh ? "12 条核心设计原则列表" : "12 core principles list"}
+              className="col-span-4 space-y-4"
             >
-              {SKILL_HABITS.map((habit) => {
-                const active = habit.index === selectedHabitIdx;
-                return (
-                  <button
-                    key={habit.id}
-                    type="button"
-                    aria-current={active ? "true" : undefined}
-                    onClick={() => setSelectedHabitIdx(habit.index)}
-                    className={`tone-focus flex h-10 cursor-pointer items-center gap-2 rounded-[var(--tone-radius-md)] px-3 text-left text-[14px] transition-colors duration-[var(--tone-dur-micro)] ${
-                      active
-                        ? "tone-nav-item-active font-medium text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                    }`}
-                  >
-                    <span className="tone-tabular font-mono text-[12px] text-[var(--tone-ink-muted)]">
-                      {String(habit.index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="truncate">{isZh ? habit.zhName : habit.enName}</span>
-                  </button>
-                );
-              })}
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-[12px] font-medium text-[var(--tone-ink)]">
+                  {isZh ? "P0 · 最高公理（始终遵循）" : "P0 · Supreme Axioms (Always Obey)"}
+                </div>
+                <div className="space-y-0.5">
+                  {SKILL_P0_PRINCIPLES.map((habit) => {
+                    const active = habit.index === selectedHabitIdx;
+                    return (
+                      <button
+                        key={habit.id}
+                        type="button"
+                        aria-current={active ? "true" : undefined}
+                        onClick={() => setSelectedHabitIdx(habit.index)}
+                        className={`tone-focus flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-3 text-left text-[14px] transition-colors duration-[var(--tone-dur-micro)] ${
+                          active
+                            ? "tone-nav-item-active font-medium text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        }`}
+                      >
+                        <span className="tone-tabular shrink-0 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                          {habit.code}
+                        </span>
+                        <span className="truncate">{isZh ? habit.zhName : habit.enName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1 border-t border-[var(--tone-border-subtle)] pt-4">
+                <div className="px-3 pb-1 text-[12px] font-medium text-[var(--tone-ink-muted)]">
+                  {isZh ? "P1 · 工艺守则（52 项自动检查）" : "P1 · Craft Rules (52 Auto Checks)"}
+                </div>
+                <div className="space-y-0.5">
+                  {SKILL_P1_PRINCIPLES.map((habit) => {
+                    const active = habit.index === selectedHabitIdx;
+                    return (
+                      <button
+                        key={habit.id}
+                        type="button"
+                        aria-current={active ? "true" : undefined}
+                        onClick={() => setSelectedHabitIdx(habit.index)}
+                        className={`tone-focus flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-[var(--tone-radius-md)] px-3 text-left text-[14px] transition-colors duration-[var(--tone-dur-micro)] ${
+                          active
+                            ? "tone-nav-item-active font-medium text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        }`}
+                      >
+                        <span className="tone-tabular shrink-0 font-mono text-[12px] text-[var(--tone-ink-muted)]">
+                          {habit.code}
+                        </span>
+                        <span className="truncate">{isZh ? habit.zhName : habit.enName}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </nav>
 
             <div className="col-span-8 min-w-0">
               <ToneCard>
-                <ToneCardHeader className="flex items-baseline justify-between gap-3">
+                <ToneCardHeader className="flex flex-wrap items-baseline justify-between gap-3">
                   <ToneCardTitle className="text-[18px] font-semibold text-[var(--tone-ink)]">
-                    <span className="tone-tabular mr-2 font-mono text-[14px] font-normal text-[var(--tone-ink-muted)]">
-                      {String(activeHabit.index + 1).padStart(2, "0")}
+                    <span className="tone-tabular mr-2.5 font-mono text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                      {activeHabit.code}
                     </span>
                     {isZh ? activeHabit.zhName : activeHabit.enName}
                   </ToneCardTitle>
                   <span className="font-mono text-[12px] text-[var(--tone-ink-muted)]">
-                    {activeHabit.enName}
+                    {activeHabit.tier === "p0"
+                      ? isZh
+                        ? "P0 · 最高公理"
+                        : "P0 · Supreme Axiom"
+                      : isZh
+                        ? "P1 · 工艺守则"
+                        : "P1 · Craft Rule"}
                   </span>
                 </ToneCardHeader>
                 <ToneCardContent className="space-y-5 pt-2">
                   <p className="text-[16px] leading-[1.65] text-[var(--tone-ink)]">
-                    {isZh ? activeHabit.zhLine : activeHabit.enLine}
+                    {isZh ? activeHabit.zhRule : activeHabit.enRule}
                   </p>
+
+                  {activeHabit.tier === "p0" ? (
+                    <p className="border-l-2 border-[var(--tone-border-strong)] pl-3.5 text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                      {isZh ? SKILL_PRINCIPLES_CHARTER.zh : SKILL_PRINCIPLES_CHARTER.en}
+                    </p>
+                  ) : null}
 
                   <div className="grid grid-cols-2 gap-4 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-4">
                     <div className="space-y-1">
@@ -515,17 +583,42 @@ export function SkillPage() {
                     </div>
                   </div>
 
-                  <div className="border-t border-[var(--tone-border-subtle)] pt-3 font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
-                    {isZh ? activeHabit.zhCheck : activeHabit.enCheck}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] pt-3">
+                    <span className="font-mono text-[12.5px] text-[var(--tone-ink-muted)]">
+                      {isZh ? activeHabit.zhCheck : activeHabit.enCheck}
+                    </span>
+                    <Link
+                      to={getLocalizedSystemTopicRoute(locale)}
+                      params={{ topic: "principles" }}
+                      className="tone-focus inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[13px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                    >
+                      <span>{isZh ? "查看交互示范" : "Interactive spec"}</span>
+                      <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
+                    </Link>
                   </div>
                 </ToneCardContent>
               </ToneCard>
             </div>
           </div>
 
-          {/* Mobile & Tablet (< lg): Clean native ToneAccordion (Quiet Hairline Flush) */}
-          <div className="lg:hidden">
-            <ToneAccordion items={mobileHabitAccordionItems} defaultValue={["restraint"]} />
+          {/* Mobile & Tablet (< lg): Clean two-tier native ToneAccordion (Quiet Hairline Flush) */}
+          <div className="space-y-6 lg:hidden">
+            <div className="space-y-2.5">
+              <div className="text-[13px] font-medium text-[var(--tone-ink)]">
+                {isZh ? "P0 · 最高公理（始终遵循）" : "P0 · Supreme Axioms (Always Obey)"}
+              </div>
+              <p className="border-l-2 border-[var(--tone-border-strong)] pl-3 text-[14px] leading-[1.6] text-[var(--tone-ink-secondary)]">
+                {isZh ? SKILL_PRINCIPLES_CHARTER.zh : SKILL_PRINCIPLES_CHARTER.en}
+              </p>
+              <ToneAccordion items={mobileP0AccordionItems} defaultValue={["subtract-first"]} />
+            </div>
+
+            <div className="space-y-2.5 border-t border-[var(--tone-border-subtle)] pt-5">
+              <div className="text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                {isZh ? "P1 · 工艺守则（52 项自动检查）" : "P1 · Craft Rules (52 Auto Checks)"}
+              </div>
+              <ToneAccordion items={mobileP1AccordionItems} />
+            </div>
           </div>
         </div>
       </FrameSection>
@@ -594,8 +687,8 @@ export function SkillPage() {
                       </div>
                       <div>
                         {isZh
-                          ? "- [位置] 肉眼可见的事实 → 用户付出的代价 → 具体改法（秩序）"
-                          : "- [Location] visible fact -> what it costs the user -> concrete fix (Order)"}
+                          ? "- [位置] 肉眼可见的事实 → 用户付出的代价 → 具体改法（留白分层 · P0-04）"
+                          : "- [Location] visible fact -> what it costs the user -> concrete fix (Space Over Chrome · P0-04)"}
                       </div>
                     </div>
                     <div>
@@ -604,8 +697,8 @@ export function SkillPage() {
                       </div>
                       <div>
                         {isZh
-                          ? "1. 让你重新看一眼优先级和取舍的 1–2 个追问（言辞）"
-                          : "1. 1–2 sharp questions that make you look again at priority (Clear Words)"}
+                          ? "1. 让你重新看一眼优先级和取舍的 1–2 个追问（零冗余文案 · P0-02）"
+                          : "1. 1–2 sharp questions that make you look again at priority (Zero Filler Copy · P0-02)"}
                       </div>
                     </div>
                     <div>

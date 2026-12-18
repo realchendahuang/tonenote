@@ -124,7 +124,7 @@ const BUILTIN_VUE_ACTIONS: Readonly<
   deleteResource: { description: "Permanently deletes a remote resource.", risk: "destructive" },
 };
 
-/** Zero-dependency fallback catalog covering all 58 Blueprint components + all 37 Vue SFCs. */
+/** Zero-dependency fallback catalog covering all 58 Blueprint components + all 38 Vue SFCs. */
 export function createToneVueCatalog(options?: {
   readonly extraComponents?: readonly string[];
   readonly extraActions?: Readonly<

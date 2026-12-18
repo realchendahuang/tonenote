@@ -47,6 +47,19 @@ metadata:
 
 > **Charter**: **Simple, not simplistic; restrained, not loud** (简约不简单，克制不放肆) — 90% pure architectural neutral ground (`--tone-bg` `#ffffff` Light / `#0a0a0b` Dark; zero olive/yellow cast), 9% monochrome ink (`--tone-primary`), max 1% accent; plain neutral cards with crisp 1px hairlines and tight directional neutral shadows (`rgba(9, 9, 11, α)`); 3-primitive overlay-only CSS glass; **hard `12px` floor, `400/500/600` weights, zero ALL-CAPS eyebrows, zero filler subtitles, zero half-migrated palettes**.
 
+## 0. Supreme Design Principles (P0 — Always Obey)
+
+> **Conflict Precedence (`MUST`)**: The 6 P0 axioms below hold supreme priority over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
+
+1. **P0-01 · Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place — if removing it does not hurt comprehension or action, delete it. When a screen feels off, remove first before adding boxes or chrome.
+2. **P0-02 · Zero Filler Copy**: When a title or control is self-explanatory, zero subtitles, zero explanatory sentences, zero synonymous repetition, zero ALL-CAPS eyebrows (`01 ·`). Keep only real constraints, risks, or irreversible effects; buttons name `<Verb> <Object>`.
+3. **P0-03 · Task & Content First**: Workspaces put the first row of real work/data above the fold with a compact header; zero welcome banners or manuals; keep showcase and daily workspace separate; show each metric once.
+4. **P0-04 · Space Over Chrome**: Group with space, alignment, and soft tonal fills; zero nested bordered cards (`background -> outer card -> inner card -> icon box + pill`); keep one `[data-tone-density]` per page.
+5. **P0-05 · Silent Defaults**: Auto-inferred routine defaults (timezone, currency, preferences) apply silently in Settings — never take a banner or collapsed card row in primary flows; conditional fields and secondary details appear strictly on demand.
+6. **P0-06 · Single Focus & 90/9/1**: Keep one primary CTA per view and demote the rest; maintain 90% pure neutral ground, 9% monochrome ink, `<= 1%` functional accent; reserve color for focus and exceptions, zero pastel status boxes or purple glows.
+
+*Backed by 6 **P1 Craft & Resilience Rules** (`P1-07` Surface Honesty · `P1-08` Type & Hierarchy · `P1-09` Shape & Precision · `P1-10` Calm Motion · `P1-11` Accessibility · `P1-12` Real Craft & Sovereignty) enforced via the 52-rule gate below and `/packs/tone/DESIGN.md` §1.*
+
 ## Before Starting: Safe Update Check, Data Boundary & Host Tools
 
 - **Non-Blocking Update Check** (<= 2s timeout, 10m throttle, 1h failure backoff, silent in `.git` checkouts; disable via `TONE_NO_UPDATE_CHECK=1`): `node <skill-dir>/scripts/tone.mjs check-update`.

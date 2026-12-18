@@ -29,8 +29,8 @@ interface CritiquePin {
 const CRITIQUE_PINS: readonly CritiquePin[] = [
   {
     id: 1,
-    habitZh: "言辞",
-    habitEn: "Clear Words",
+    habitZh: "零冗余文案",
+    habitEn: "Zero Filler Copy",
     issueZh: "编号眉标 + 凑字数副标题",
     issueEn: "Numbered eyebrow + filler subtitle",
     costZh: "浪费首屏高度，用户每次打开都要多扫两行废话",
@@ -40,8 +40,8 @@ const CRITIQUE_PINS: readonly CritiquePin[] = [
   },
   {
     id: 2,
-    habitZh: "克制",
-    habitEn: "Restraint",
+    habitZh: "真实与主权",
+    habitEn: "Real Craft",
     issueZh: "凑整假数据（1,000 / +10% / 2h ago）与空洞宣传标签",
     issueEn: "Round dummy figures (1,000 / +10% / 2h ago) & hype tag",
     costZh: "一眼模板感，上线前还容易漏掉文字截断问题",
@@ -51,8 +51,8 @@ const CRITIQUE_PINS: readonly CritiquePin[] = [
   },
   {
     id: 3,
-    habitZh: "秩序",
-    habitEn: "Order",
+    habitZh: "留白分层",
+    habitEn: "Space Over Chrome",
     issueZh: "大卡片套小卡片，边框套边框",
     issueEn: "Bordered cards nested inside another bordered card",
     costZh: "线条挤成一团，扫一眼分不清哪里是重点",
@@ -62,8 +62,8 @@ const CRITIQUE_PINS: readonly CritiquePin[] = [
   },
   {
     id: 4,
-    habitZh: "层次",
-    habitEn: "Hierarchy",
+    habitZh: "单一焦点",
+    habitEn: "Single Focus",
     issueZh: "按钮长相抢戏，文案写着模糊的「提交」",
     issueEn: "Competing buttons with vague 'Submit' copy",
     costZh: "用户看不清主动作，也不知道点下去会发生什么",

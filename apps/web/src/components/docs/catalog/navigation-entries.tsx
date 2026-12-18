@@ -15,6 +15,10 @@ import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneBreadcrumb } from "@registry/systems/brands/tone/modules/ui/breadcrumb";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCollapsible } from "@registry/systems/brands/tone/modules/ui/collapsible";
+import {
+  TONE_COMMON_LOCALES,
+  ToneLocaleSwitcher,
+} from "@registry/systems/brands/tone/modules/ui/locale-switcher";
 import { ToneMenubar } from "@registry/systems/brands/tone/modules/ui/menubar";
 import { ToneNavigationMenu } from "@registry/systems/brands/tone/modules/ui/navigation-menu";
 import { TonePagination } from "@registry/systems/brands/tone/modules/ui/pagination";
@@ -672,6 +676,94 @@ function TocDemo({ locale }: { locale: Locale }) {
           activeId={activeId}
           onActiveChange={setActiveId}
           mobileTrigger={false}
+          locale={locale}
+        />
+      </div>
+    </div>
+  );
+}
+
+function LocaleSwitcherDemo({ locale }: { locale: Locale }) {
+  const isZh = isChineseLocale(locale);
+  const [selected, setSelected] = React.useState(isZh ? "zh" : "en");
+
+  return (
+    <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+        <span className="text-[12px] font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "贴靠下拉浮层" : "Anchored Popover"}
+        </span>
+        <div className="flex items-center gap-2">
+          <ToneLocaleSwitcher
+            locales={TONE_COMMON_LOCALES}
+            value={selected}
+            onValueChange={setSelected}
+            variant="outline"
+            presentation="popover"
+            align="start"
+            locale={locale}
+          />
+          <ToneLocaleSwitcher
+            locales={TONE_COMMON_LOCALES}
+            value={selected}
+            onValueChange={setSelected}
+            variant="glyph"
+            presentation="popover"
+            align="start"
+            locale={locale}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+        <span className="text-[12px] font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "居中轻弹窗" : "Centered Dialog"}
+        </span>
+        <div className="flex items-center gap-2">
+          <ToneLocaleSwitcher
+            locales={TONE_COMMON_LOCALES}
+            value={selected}
+            onValueChange={setSelected}
+            variant="outline"
+            presentation="dialog"
+            locale={locale}
+          />
+          <ToneLocaleSwitcher
+            locales={TONE_COMMON_LOCALES}
+            value={selected}
+            onValueChange={setSelected}
+            variant="icon"
+            presentation="dialog"
+            locale={locale}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+        <span className="text-[12px] font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "原位分段直切" : "Segmented Pill"}
+        </span>
+        <ToneLocaleSwitcher
+          locales={TONE_COMMON_LOCALES}
+          value={selected}
+          onValueChange={setSelected}
+          variant="segmented"
+          align="start"
+          locale={locale}
+        />
+      </div>
+
+      <div className="flex flex-col items-start justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-3.5">
+        <span className="text-[12px] font-medium text-[var(--tone-ink-muted)]">
+          {isZh ? "紧凑单列菜单" : "Compact Menu"}
+        </span>
+        <ToneLocaleSwitcher
+          locales={TONE_COMMON_LOCALES}
+          value={selected}
+          onValueChange={setSelected}
+          variant="ghost"
+          presentation="menu"
+          align="start"
           locale={locale}
         />
       </div>
@@ -1589,5 +1681,142 @@ export function Example() {
         </div>
       </div>
     ),
+  },
+  {
+    slug: "locale-switcher",
+    name: "Locale Switcher",
+    nameZh: "语言切换器",
+    exportName: "ToneLocaleSwitcher",
+    category: "navigation",
+    registryItem: "locale-switcher",
+    keywords: [
+      "locale",
+      "language",
+      "i18n",
+      "switcher",
+      "rtl",
+      "globe",
+      "语言",
+      "语言切换",
+      "多语言",
+      "国际化",
+    ],
+    code: `import { ToneLocaleSwitcher } from "@/components/ui/locale-switcher";
+import { useState } from "react";
+
+export function Example() {
+  const [locale, setLocale] = useState("zh");
+  return (
+    <div className="flex items-center gap-2">
+      <ToneLocaleSwitcher value={locale} onValueChange={setLocale} presentation="popover" />
+      <ToneLocaleSwitcher value={locale} onValueChange={setLocale} variant="icon" presentation="dialog" />
+      <ToneLocaleSwitcher value={locale} onValueChange={setLocale} variant="segmented" />
+    </div>
+  );
+}`,
+    props: [
+      {
+        name: "locales",
+        type: "ReadonlyArray<ToneLocaleOption>",
+        defaultValue: "TONE_COMMON_LOCALES",
+        descriptionZh: "可选语言列表，自动展示原生语言名与单色键帽字形（简/Aa/あ/한/ع）。",
+        descriptionEn:
+          "Locale options rendered with native endonyms, sculpted script-glyph keycaps, and automatic lang/dir.",
+      },
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "当前受控选中的语言代码。",
+        descriptionEn: "Controlled active locale code.",
+      },
+      {
+        name: "onValueChange",
+        type: "(value: string) => void",
+        descriptionZh: "用户切换语言时触发。",
+        descriptionEn: "Callback fired when a locale is selected.",
+      },
+      {
+        name: "variant",
+        type: '"outline" | "ghost" | "icon" | "glyph" | "segmented" | "inline"',
+        defaultValue: '"outline"',
+        descriptionZh: "入口形态：描边、幽灵、纯地球图标、字形键帽、分段直切或内联网格。",
+        descriptionEn:
+          "Trigger/surface form: outline, ghost, icon globe, glyph keycap, segmented pill, or inline grid.",
+      },
+      {
+        name: "presentation",
+        type: '"dialog" | "popover" | "menu"',
+        defaultValue: '"dialog"',
+        descriptionZh: "浮层形态：居中轻弹窗、贴靠下拉卡片（非遮罩）或紧凑单列菜单。",
+        descriptionEn:
+          "Overlay presentation: centered glass dialog, anchored non-modal dropdown popover, or compact menu.",
+      },
+      {
+        name: "columns",
+        type: '"auto" | 1 | 2 | 3',
+        defaultValue: '"auto"',
+        descriptionZh: "网格列数（auto 模式下 10 语种排为无孤行 2 列，超 10 语种自动 3 列）。",
+        descriptionEn:
+          "Grid column count (auto uses balanced 2 columns up to 10 locales, 3 above).",
+      },
+      {
+        name: "showGlyph",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "是否显示前置单色原生书写字形键帽。",
+        descriptionEn: "Show leading monochrome native script-glyph keycaps.",
+      },
+      {
+        name: "showSubtitle",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否在母语名下方展示 option.subtitle 双语辅助名。",
+        descriptionEn: "Show optional secondary subtitle beneath each native endonym.",
+      },
+      {
+        name: "searchable",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "仅在超长语言列表（15+ 语种）时按需开启搜索过滤。",
+        descriptionEn: "Opt-in search input for large 15+ locale catalogs.",
+      },
+    ],
+    renderDemo: (locale) => <LocaleSwitcherDemo locale={locale} />,
+    renderThumbnail: (locale) => {
+      const zhActive = isChineseLocale(locale);
+      const previewItems = [
+        { glyph: "简", label: "简体中文", active: zhActive },
+        { glyph: "Aa", label: "English", active: !zhActive },
+        { glyph: "あ", label: "日本語", active: false },
+        { glyph: "한", label: "한국어", active: false },
+      ];
+      return (
+        <div className="w-56 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-sm)]">
+          <div className="grid grid-cols-2 gap-1">
+            {previewItems.map((item) => (
+              <div
+                key={item.glyph}
+                className={`flex items-center gap-1.5 rounded-[var(--tone-radius-md)] border px-1.5 py-1.5 text-[12px] ${
+                  item.active
+                    ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-selected)] font-semibold text-[var(--tone-ink)]"
+                    : "border-transparent text-[var(--tone-ink-secondary)]"
+                }`}
+              >
+                <span
+                  className={`inline-flex size-5 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] text-[12px] leading-none font-semibold ${
+                    item.active
+                      ? "bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
+                      : "border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                  }`}
+                >
+                  {item.glyph}
+                </span>
+                <span className="truncate">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    },
   },
 ];

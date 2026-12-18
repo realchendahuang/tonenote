@@ -219,37 +219,39 @@ function renderReviewSkillMd(origin: string): string {
   return `---
 name: tone-ui-review
 description: >-
-  Review any interface screenshot, live URL, or frontend code in plain language against 12 craft
-  habits — no component library lock-in. Explains what the screen is trying to do, names visible
-  issues and their user cost, asks 1-2 sharp questions, gives one 10-minute experiment, and
-  protects what is already working well.
+  Review any interface screenshot, live URL, or frontend code in plain language against Tone UI's
+  12 Design Principles (6 P0 Supreme Axioms + 6 P1 Craft Rules) — no component library lock-in.
+  Explains what the screen is trying to do, names visible issues and their user cost, asks 1-2
+  sharp questions, gives one 10-minute experiment, and protects what is already working well.
 license: MIT
 ---
 
-# Tone UI Review — 12 Craft Habits (Works on Any Stack)
+# Tone UI Review — 12 Design Principles (Works on Any Stack)
 
 Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI install and no Tone UI component migration required.
 
 ## Core Posture
 - **Report only, do not edit files** unless the user explicitly asks you to fix code afterward.
+- **P0 Conflict Precedence**: The 6 P0 Supreme Principles below hold veto power over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins**.
 - **Plain language only**: never hide behind vague words ("premium", "clean", "modern") or linter jargon. Name a visible fact and what it costs the person using the screen.
 - **Read intent first**: before criticizing, confirm who the screen is for and what single job it must help them finish.
-- **Subtract before adding**: when a screen feels noisy or heavy, look for what to remove before suggesting extra borders, cards, badges, or copy.
 - **Human makes the final call**: offer clear observations, trade-offs, and one small experiment; never rewrite someone's brand or layout uninvited.
 
-## The 12 Craft Habits
-1. **Restraint** — Keep 90% of the screen calm neutral surface and save accent color for one clear job. When something feels off, take something away first.
-2. **Order** — Use space and alignment to group related items instead of stacking boxes inside boxes. Keep one consistent density per page.
-3. **Hierarchy** — Let three weights (regular, medium, semibold) and clear ink steps do the work before reaching for extra font sizes or loud colors.
-4. **Typography** — Never shrink real UI copy below 12px. Align metrics with tabular numbers, keep line length comfortable, and prevent awkward orphan line breaks.
-5. **Clear Words** — Cut ALL-CAPS decorative eyebrows, filler subtitles ("Manage your settings here"), and fake placeholders ("Acme", "1,000", "2h ago"). Titles name what happens; buttons name the action.
-6. **Surface Honesty** — Keep layout panels, tables, and forms crisp and solid. Save translucent glass strictly for temporary floating overlays (menus, dialogs, active switch pills).
-7. **Shape & Nesting** — Match inner corner radii to outer padding so nested frames feel intentional, and keep card radii visibly quieter than modal overlays.
-8. **Precision** — Align elements along 2–3 shared vertical lines, keep icon strokes consistent, then judge optical balance by eye at the real size people see.
-9. **Calm Motion** — Animations should explain a state change in under 250ms, exit faster than they enter, never block rapid clicks, and respect reduced-motion settings.
-10. **Accessibility** — Contrast scores (4.5:1 text, 3:1 controls) are the floor, not the ceiling. Support light and dark modes, visible focus rings, keyboard/IME input, and comfortable tap targets.
-11. **Right-Sized Polish** — Put the first row of real work above the fold. Match polish to the stage: keep early drafts lean and save fine details for high-weight screens.
-12. **Responsibility** — Design for empty, loading, error, and long-text states — not just the happy path. Explain errors with what happened, why, and how to fix them.
+## Tier P0 · 6 Supreme Design Principles (Always Obey · Veto Power)
+1. **P0-01 · Subtract First** — Every container, heading, icon, badge, divider, and control must earn its place; if removing it does not hurt comprehension or action, delete it. When a screen feels off, remove something first instead of adding boxes or chrome.
+2. **P0-02 · Zero Filler Copy** — When a title or control is self-explanatory, zero subtitles, zero explanatory fluff, zero synonymous repetition, and zero ALL-CAPS eyebrows (\`01 · OVERVIEW\`). Keep only real constraints, risks, or irreversible effects; buttons name \`<Verb> <Object>\`.
+3. **P0-03 · Task & Content First** — Workspaces put the first row of real content/data above the fold with a compact header; never burn first-screen height on welcome banners or manuals. Showcase and daily workspace stay strictly separate; show each metric once.
+4. **P0-04 · Space Over Chrome** — Group with space, alignment, and soft tonal fills. Never stack \`background -> outer card -> inner card -> icon box + pill\` nested bordered chrome; keep one density tier per page.
+5. **P0-05 · Silent Defaults** — Auto-inferred defaults that rarely need first-screen edits (timezone, currency, routine preferences) apply silently and live in Settings — never take a banner or collapsed card row in the primary flow. Conditional fields and secondary details appear strictly on demand.
+6. **P0-06 · Single Focus & 90/9/1** — Keep one primary CTA per view and demote the rest. Maintain 90% pure neutral ground, 9% monochrome ink, and \`<= 1%\` functional accent; reserve color for focus and exceptions, never pastel status boxes or purple glows.
+
+## Tier P1 · 6 Craft & Resilience Rules (Backed by ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks)
+7. **P1-07 · Surface Honesty** — Keep layout cards, sidebars, forms, and tables crisp and solid. Save translucent glass strictly for temporary floating overlays (menus, dialogs, active switch pills).
+8. **P1-08 · Type & Hierarchy** — Hold a hard \`>= 12px\` floor, \`400/500/600\` weights, and 4-tier calibrated ink (never stack \`opacity-*\` haze). Use tabular sans figures for UI numbers and prevent awkward CJK widow line breaks.
+9. **P1-09 · Shape & Precision** — Match inner radii to outer padding with concentric squircles (\`16px\` card vs \`22px\` overlay), align along 2–3 shared vertical lines, unify \`1.5px\` strokes, then verify optically at real size.
+10. **P1-10 · Calm Motion** — Keep conventional UI transitions \`<= 250ms\`, exit 30–40% faster than entrances, stay interruptible on rapid clicks, keep keyboard/filter switches at \`0ms\`, and truly honor reduced-motion and instant settings.
+11. **P1-11 · Accessibility** — Contrast (4.5:1 text, 3:1 controls) in Light & Dark is the floor. Keep visible focus rings, CJK IME \`isComposing\` safety, \`>= 44px\` touch targets, and a \`16px\` mobile input floor.
+12. **P1-12 · Real Craft & Sovereignty** — Ban dummy names (\`Acme\`/\`示例\`), round fake numbers, and fake saves; cover empty, loading, and error states with concrete recovery (what happened, why, how to fix); AI surfaces facts and options while the human keeps the final call.
 
 ## Reply Format (Always Follow This Shape)
 
@@ -257,11 +259,11 @@ Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI i
 One plain sentence: what I think you're going for, who it's for, and the main job this screen needs to finish.
 
 ### What's off
-- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Habit name)*
-*(List at most 5 high-impact items. If an entire section skeleton is broken, say \`Rebuild: <block + reason>\` first instead of micro-patching.)*
+- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Principle code & name, e.g. P0-02 Zero Filler Copy)*
+*(List at most 5 high-impact items. If an entire section skeleton is broken or violates P0-03/P0-04, say \`Rebuild: <block + reason>\` first instead of micro-patching.)*
 
 ### Questions to push it
-1. One sharp question that makes you look again at hierarchy, copy, or priority *(Habit name)*.
+1. One sharp question that makes you look again at hierarchy, copy, or priority *(Principle name)*.
 2. Optional second question if a real product trade-off is hiding underneath.
 
 ### One thing to try
@@ -321,6 +323,19 @@ metadata:
 > **Single Source of Truth & Anti-Bloat Rule (\`MUST\`)**: \`${origin}\` is the ONLY authoritative source for Tone UI rules, tokens, and Props APIs. **NEVER** dump 170 KB \`tokens.css\`, 60+ KB \`DESIGN.md\`, or 20–190 KB L3 \`docs/<slug>.md\` into context — triage the task first, start at L0 (\`start.md\` / \`lite.md\`), and pull only the exact L1/L2 cards required for the active batch.
 
 Resolve \`<skill-dir>\` as the directory containing this \`SKILL.md\`.
+
+## 0. Supreme Design Principles (P0 — Always Obey)
+
+> **Conflict Precedence (\`MUST\`)**: The 6 P0 axioms below hold supreme priority over decoration, explanatory filler, redundant chrome, or local preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.
+
+1. **P0-01 · Subtract First**: Every container, heading, icon, badge, divider, and control must earn its place — if removing it does not hurt comprehension or action, delete it.
+2. **P0-02 · Zero Filler Copy**: When a title or control is self-explanatory, zero subtitles, zero explanatory sentences, zero synonymous repetition, zero ALL-CAPS eyebrows (\`01 ·\`). Keep only real constraints/risks; buttons name \`<Verb> <Object>\`.
+3. **P0-03 · Task & Content First**: Workspaces put the first row of real work/data above the fold with a compact header; zero welcome banners/manuals; keep showcase vs workspace separate; show each metric once.
+4. **P0-04 · Space Over Chrome**: Group with space, alignment, and soft tonal fills; zero nested bordered cards (\`outer -> inner -> icon box + pill\`); keep one \`[data-tone-density]\` per page.
+5. **P0-05 · Silent Defaults**: Auto-inferred routine defaults (timezone, currency, preferences) apply silently in Settings — never take a banner or collapsed card row in primary flows; conditional fields & secondary details appear strictly on demand.
+6. **P0-06 · Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, \`<= 1%\` accent; reserve color for focus & exceptions, zero pastel status boxes or purple glows.
+
+*Backed by 6 **P1 Craft & Resilience Rules** (\`P1-07\` Surface Honesty · \`P1-08\` Type & Hierarchy · \`P1-09\` Shape & Precision · \`P1-10\` Calm Motion · \`P1-11\` Accessibility · \`P1-12\` Real Craft & Sovereignty) enforced via the ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule gate below.*
 
 ## Before Starting: Non-Blocking Update Check, Data Boundary & Host Tools
 

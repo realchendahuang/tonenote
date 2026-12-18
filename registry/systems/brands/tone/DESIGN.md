@@ -7,7 +7,27 @@
 
 ---
 
-## 1. Brand Identity, Boundary & Design Philosophy ("Simple, not simplistic; restrained, not loud" · 简约不简单，克制不放肆)
+## 1. Brand Identity, 12-Principle Constitution & Design Philosophy ("Simple, not simplistic; restrained, not loud" · 简约不简单，克制不放肆)
+
+### 1.0 The 12-Principle Constitution (6 P0 Supreme Axioms + 6 P1 Craft & Resilience Rules)
+
+> **Conflict Precedence (`MUST`)**: The **6 P0 Supreme Axioms** (`P0-01`–`P0-06`) hold supreme priority over decoration, explanatory filler, redundant chrome, or local styling preferences. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins (hard veto)**. The **6 P1 Craft & Resilience Rules** (`P1-07`–`P1-12`) translate P0 into repeatable engineering physics backed by the 52-rule three-layer compliance gate.
+
+#### Tier P0 · Supreme Axioms (Always Obey · Veto Power)
+1. **`P0-01` · Subtract First (减法优先)** [`TONE-009`, `TONE-024`]: Every container, heading, icon, badge, divider, and control `MUST` earn its place; if removing it does not hurt comprehension or action, delete it. When a screen feels off, remove something first instead of adding boxes or chrome.
+2. **`P0-02` · Zero Filler Copy (零冗余文案)** [`TONE-009`, `TONE-013`]: When a title or control is self-explanatory, `MUST NOT` add subtitles, explanatory fluff, synonymous repetition, or ALL-CAPS eyebrows (`01 · OVERVIEW`). Keep only real constraints, risks, or irreversible effects; buttons name concrete `<Verb> <Object>`.
+3. **`P0-03` · Task & Content First (首屏直达任务)** [`TONE-VIS-STUCK-HERO`, `TONE-009`]: Product workspaces `MUST` place the first row of real work or data above the fold with a compact header; never burn first-screen height on welcome banners or manuals. Showcase and daily workspace stay strictly separate; show each metric once.
+4. **`P0-04` · Space Over Chrome (留白分层，拒绝套娃)** [`TONE-018`, `TONE-VIS-NESTED-CARD`]: Group with space, alignment, and soft tonal fills (`--tone-bg-subtle` vs `--tone-bg-surface`). `MUST NOT` stack `background -> outer card -> inner card -> icon box + pill` nested bordered chrome; keep one `[data-tone-density]` tier per page.
+5. **`P0-05` · Silent Defaults (默认静默，按需渐进)** [`TONE-009`, `TONE-018`]: Auto-inferred defaults that rarely need first-screen edits (timezone, currency, routine environment preferences) `MUST` apply silently and live in Settings — never take a banner or collapsed card row in the primary flow. Conditional fields and secondary details appear strictly on demand.
+6. **`P0-06` · Single Focus & 90/9/1 (单一焦点，克制用色)** [`TONE-006`, `TONE-024`]: Keep one primary CTA per view and demote the rest. Maintain 90% pure neutral ground, 9% monochrome ink, and `<= 1%` functional accent; reserve color strictly for focus and exceptions, never pastel status boxes or purple glows.
+
+#### Tier P1 · Craft & Resilience Rules (Backed by 52 Auto Checks)
+7. **`P1-07` · Surface Honesty (材质诚实)** [`TONE-007`, `TONE-VIS-DARK-ELEVATION`]: Solid opaque neutral panels for cards, sidebars, forms, and tables; 3-primitive CSS glass strictly on temporary floating overlays and active switcher pills.
+8. **`P1-08` · Type & Hierarchy (字阶与排版)** [`TONE-010`, `TONE-011`, `TONE-016`]: Hard `>= 12px` floor, `400/500/600` weights + 4-tier calibrated ink (never stack `opacity-*` haze); `font-sans tone-tabular` for UI numbers; widow-free CJK line breaks.
+9. **`P1-09` · Shape & Precision (几何与精度)** [`TONE-021`, `TONE-022`]: Concentric Apple G² squircle radii (`16px` card vs `22px` overlay), 2–3 shared vertical alignment lines, unified `1.5px` optical strokes, verified by eye at real size.
+10. **`P1-10` · Calm Motion (克制动效)** [`TONE-001`, `TONE-MOT-001`]: Conventional UI `<= 250ms`, 30–40% faster exits (`--tone-ease-exit`), interruptible rapid clicks, `0ms` keyboard/filter switches, true `prefers-reduced-motion` & `instant` compliance.
+11. **`P1-11` · Accessibility (全境可达)** [`TONE-VIS-CONTRAST`, `TONE-VIS-MOBILE`]: WCAG AA in Light & Dark is the floor; visible double-ring `.tone-focus`, CJK IME `isComposing` safety, `>= 44px` touch targets, `16px` mobile input floor.
+12. **`P1-12` · Real Craft & Sovereignty (真实与主权)** [`TONE-013`, `TONE-VIS-DIALOG`]: Ban dummy names (`Acme`/`示例`), round fake numbers, and fake saves; cover empty/loading/error states with concrete recovery; AI surfaces facts and options, human keeps the final call.
 
 ### 1.1 Brand vs. Product Surface Boundary & Above-the-Fold Task Discipline
 - **Brand / Marketing / Docs Surfaces** `MAY` use fluid display typography (`--tone-text-display-*`) and subtle `.tone-optical-grid` / `.tone-precision-grid` architectural backdrops, yet `MUST` obey the exact same **Overlay-Only Glass** and **Component Family Visual Charters** as product workspaces (**Dogfood-Only: zero website exemption**). Choose the hero skeleton before writing marketing copy (avoid reflexive 50/50 left-copy / right-box splits), keep title + real product slice (`input -> artifact`) + single primary CTA interlocked within the first viewport, and avoid repeating the same metric row in adjacent bands.

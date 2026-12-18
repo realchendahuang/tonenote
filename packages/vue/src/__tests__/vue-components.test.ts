@@ -18,6 +18,7 @@ import {
   ToneCard,
   ToneCheckbox,
   ToneCollapse,
+  ToneColorPicker,
   ToneDialog,
   ToneDrawer,
   ToneDropdownMenu,
@@ -642,5 +643,61 @@ describe("@tone-ui/vue SFC components (Tone DOM Contract v1)", () => {
     document.dispatchEvent(esc);
     expect(dlg.emitted("update:open")).toBeUndefined();
     dlg.unmount();
+  });
+
+  it("renders ToneColorPicker, opens popover, switches HEX/RGB/OKLCH formats, and emits updated values", async () => {
+    const picker = mount(ToneColorPicker, {
+      props: {
+        modelValue: "#F76B15",
+        defaultFormat: "hex",
+        showAlpha: false,
+      },
+      attachTo: document.body,
+    });
+
+    const trigger = picker.find(".tone-color-picker-trigger");
+    expect(trigger.text()).toContain("#F76B15");
+
+    await trigger.trigger("click");
+    await nextTick();
+
+    const radios = picker.findAll('[role="radio"]');
+    expect(radios).toHaveLength(3);
+    expect(radios[0]!.attributes("aria-checked")).toBe("true");
+
+    await radios[1]!.trigger("click");
+    await nextTick();
+    expect(radios[1]!.attributes("aria-checked")).toBe("true");
+    expect(trigger.text()).toContain("rgb(247, 107, 21)");
+    expect(picker.emitted("update:format")?.[0]).toEqual(["rgb"]);
+
+    await radios[2]!.trigger("click");
+    await nextTick();
+    expect(radios[2]!.attributes("aria-checked")).toBe("true");
+    expect(trigger.text()).toMatch(/^oklch\(/);
+
+    const input = picker.find<HTMLInputElement>(".tone-color-picker-input");
+    await input.setValue("#0B7FFF");
+    await input.trigger("keydown.enter");
+    await nextTick();
+
+    const emitted = picker.emitted("update:modelValue");
+    expect(emitted).toBeTruthy();
+    expect(emitted![emitted!.length - 1]![0]).toMatch(/^oklch\(/);
+
+    // Single-format restriction hides format switcher cleanly
+    const single = mount(ToneColorPicker, {
+      props: {
+        modelValue: "#F76B15",
+        formats: ["hex"],
+      },
+      attachTo: document.body,
+    });
+    await single.find(".tone-color-picker-trigger").trigger("click");
+    await nextTick();
+    expect(single.findAll('[role="radio"]')).toHaveLength(0);
+
+    picker.unmount();
+    single.unmount();
   });
 });

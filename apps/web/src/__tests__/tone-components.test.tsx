@@ -71,6 +71,10 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_PAGE_EXIT_TRANSITION,
 } from "../../../../registry/systems/brands/tone/modules/motion-tokens.ts";
+import {
+  TONE_COMMON_LOCALES,
+  ToneLocaleSwitcher,
+} from "../../../../registry/systems/brands/tone/modules/ui/locale-switcher.tsx";
 import { ToneMorphCard } from "../../../../registry/systems/brands/tone/modules/ui/morph-card.tsx";
 import {
   TONE_BREAKPOINTS,
@@ -3209,5 +3213,51 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     );
     expect(fixedInteractiveHtml).toContain("max-w-full");
     expect(fixedInteractiveHtml).toContain('style="width:108px"');
+  });
+
+  it("renders ToneLocaleSwitcher across outline, ghost, icon, and inline variants with clean native endonyms and zero clutter", () => {
+    const outlineHtml = renderToStaticMarkup(
+      <ToneLocaleSwitcher value="zh" locales={TONE_COMMON_LOCALES} variant="outline" />
+    );
+    expect(outlineHtml).toContain("简体中文");
+    expect(outlineHtml).toContain('lang="zh-CN"');
+    expect(outlineHtml).toContain('data-slot="locale-switcher-trigger"');
+
+    const ghostHtml = renderToStaticMarkup(
+      <ToneLocaleSwitcher value="zh" locales={TONE_COMMON_LOCALES} variant="ghost" />
+    );
+    expect(ghostHtml).toContain(">中<");
+
+    const iconHtml = renderToStaticMarkup(
+      <ToneLocaleSwitcher value="ja" locales={TONE_COMMON_LOCALES} variant="icon" />
+    );
+    expect(iconHtml).toContain('title="日本語"');
+    expect(iconHtml).not.toContain(">JA<");
+
+    const glyphHtml = renderToStaticMarkup(
+      <ToneLocaleSwitcher value="ja" locales={TONE_COMMON_LOCALES} variant="glyph" />
+    );
+    expect(glyphHtml).toContain(">あ<");
+
+    const segmentedHtml = renderToStaticMarkup(
+      <ToneLocaleSwitcher value="en" locales={TONE_COMMON_LOCALES} variant="segmented" />
+    );
+    expect(segmentedHtml).toContain('data-variant="segmented"');
+    expect(segmentedHtml).toContain(">EN<");
+    expect(segmentedHtml).toContain(">中<");
+
+    const inlineHtml = renderToStaticMarkup(
+      <ToneLocaleSwitcher value="ar" locales={TONE_COMMON_LOCALES} variant="inline" />
+    );
+    expect(inlineHtml).toContain('role="radiogroup"');
+    expect(inlineHtml).toContain("العربية");
+    expect(inlineHtml).toContain(">ع<");
+    expect(inlineHtml).toContain(">简<");
+    expect(inlineHtml).toContain(">あ<");
+    expect(inlineHtml).toContain('dir="rtl"');
+    expect(inlineHtml).toContain('data-lang-option="ar"');
+    expect(inlineHtml).toContain('aria-checked="true"');
+    // Minimalism contract: no noisy RTL pills or region headers
+    expect(inlineHtml).not.toContain(">RTL<");
   });
 });

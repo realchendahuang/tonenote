@@ -22,6 +22,7 @@ import { ToneEditorialPortalBlock } from "../../../../registry/systems/brands/to
 import {
   ToneCascader,
   ToneCheckbox,
+  ToneColorPicker,
   ToneCombobox,
   ToneCommandDialog,
   ToneDialog,
@@ -30,6 +31,7 @@ import {
   ToneInput,
   ToneLightbox,
   ToneLocaleProvider,
+  ToneLocaleSwitcher,
   ToneRating,
   ToneSelect,
   ToneSheet,
@@ -1292,5 +1294,196 @@ describe("13. ToneWheelPicker pointer drag, desktop wheel stepping, gentle track
 
     fireEvent.keyDown(listbox, { key: "End" });
     expect(onChange).toHaveBeenLastCalledWith(["12"], 0);
+  });
+});
+
+describe("ToneLocaleSwitcher centered dialog, menu, and inline selection", () => {
+  it("opens the centered dialog with script glyph tiles, switches locale on click, and stays free of search clutter by default", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    function LocaleHarness() {
+      const [val, setVal] = React.useState("zh");
+      return (
+        <ToneLocaleSwitcher
+          value={val}
+          onValueChange={(next) => {
+            setVal(next);
+            onValueChange(next);
+          }}
+          variant="outline"
+          presentation="dialog"
+          triggerDataId="test"
+          panelDataId="test"
+        />
+      );
+    }
+
+    render(<LocaleHarness />);
+    const trigger = screen.getByRole("button");
+    expect(trigger.textContent).toContain("简体中文");
+
+    await user.click(trigger);
+
+    const jaOption = await screen.findByRole("radio", { name: "日本語" });
+    expect(screen.queryByRole("textbox")).toBeNull();
+
+    await user.click(jaOption);
+    expect(onValueChange).toHaveBeenCalledWith("ja");
+    await waitFor(() => {
+      expect(trigger.textContent).toContain("日本語");
+    });
+  });
+
+  it("supports anchored menu presentation when presentation='menu' is requested", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <ToneLocaleSwitcher
+        defaultValue="en"
+        onValueChange={onValueChange}
+        variant="ghost"
+        presentation="menu"
+      />
+    );
+
+    await user.click(screen.getByRole("button"));
+    const koOption = await screen.findByRole("menuitemradio", { name: "한국어" });
+    await user.click(koOption);
+    expect(onValueChange).toHaveBeenCalledWith("ko");
+  });
+
+  it("supports anchored non-modal dropdown popover presentation", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <ToneLocaleSwitcher
+        defaultValue="zh"
+        onValueChange={onValueChange}
+        variant="glyph"
+        presentation="popover"
+      />
+    );
+
+    const trigger = screen.getByRole("button");
+    expect(trigger.textContent).toContain("简");
+    await user.click(trigger);
+
+    const deOption = await screen.findByRole("radio", { name: "Deutsch" });
+    await user.click(deOption);
+    expect(onValueChange).toHaveBeenCalledWith("de");
+    await waitFor(() => {
+      expect(trigger.textContent).toContain("ß");
+    });
+  });
+
+  it("supports segmented direct toggle without opening a modal", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <ToneLocaleSwitcher defaultValue="en" onValueChange={onValueChange} variant="segmented" />
+    );
+
+    const zhRadio = screen.getByRole("radio", { name: "中" });
+    await user.click(zhRadio);
+    expect(onValueChange).toHaveBeenCalledWith("zh");
+    expect(zhRadio.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("supports inline radiogroup switching without a popup", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(<ToneLocaleSwitcher defaultValue="en" onValueChange={onValueChange} variant="inline" />);
+    const frRadio = screen.getByRole("radio", { name: "Français" });
+    await user.click(frRadio);
+
+    expect(onValueChange).toHaveBeenCalledWith("fr");
+    expect(frRadio.getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+describe("ToneColorPicker format switching (HEX / RGB / OKLCH)", () => {
+  it("switches between HEX, RGB, and OKLCH formats and commits values in the active format", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(
+      <ToneLocaleProvider locale="en">
+        <ToneColorPicker
+          defaultValue="#F76B15"
+          defaultFormat="hex"
+          showAlpha={false}
+          showCopy={false}
+          swatches={[]}
+          onChange={onChange}
+          aria-label="Custom OKLCH color"
+        />
+      </ToneLocaleProvider>
+    );
+
+    const trigger = screen.getByRole("button", { name: "Custom OKLCH color" });
+    expect(trigger.textContent).toContain("#F76B15");
+
+    await user.click(trigger);
+
+    const hexRadio = await screen.findByRole("radio", { name: "HEX" });
+    const rgbRadio = screen.getByRole("radio", { name: "RGB" });
+    const oklchRadio = screen.getByRole("radio", { name: "OKLCH" });
+    const input = screen.getByRole<HTMLInputElement>("textbox", { name: "Color value input" });
+
+    expect(hexRadio.getAttribute("aria-checked")).toBe("true");
+    expect(input.value).toBe("#F76B15");
+
+    await user.click(rgbRadio);
+    expect(rgbRadio.getAttribute("aria-checked")).toBe("true");
+    expect(input.value).toBe("rgb(247, 107, 21)");
+    expect(trigger.textContent).toContain("rgb(247, 107, 21)");
+
+    await user.click(oklchRadio);
+    expect(oklchRadio.getAttribute("aria-checked")).toBe("true");
+    expect(input.value).toMatch(/^oklch\(/);
+
+    fireEvent.change(input, { target: { value: "rgb(11, 127, 255)" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onChange).toHaveBeenLastCalledWith(expect.stringMatching(/^oklch\(/));
+  });
+
+  it("never freezes format switching if format is passed without onFormatChange, and hides switcher for single-item formats", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ToneLocaleProvider locale="en">
+        <ToneColorPicker
+          defaultValue="#F76B15"
+          format="hex"
+          showAlpha={false}
+          aria-label="Fallback format picker"
+        />
+        <ToneColorPicker
+          defaultValue="#F76B15"
+          formats={["hex"]}
+          showAlpha={false}
+          aria-label="Hex only picker"
+        />
+      </ToneLocaleProvider>
+    );
+
+    const fallbackTrigger = screen.getByRole("button", { name: "Fallback format picker" });
+    await user.click(fallbackTrigger);
+
+    const rgbRadio = await screen.findByRole("radio", { name: "RGB" });
+    await user.click(rgbRadio);
+    expect(rgbRadio.getAttribute("aria-checked")).toBe("true");
+    expect(fallbackTrigger.textContent).toContain("rgb(247, 107, 21)");
+
+    // Close first popover and open hex-only picker
+    await user.click(fallbackTrigger);
+    const hexOnlyTrigger = screen.getByRole("button", { name: "Hex only picker" });
+    await user.click(hexOnlyTrigger);
+    expect(screen.queryByRole("radiogroup", { name: "Color format" })).toBeNull();
   });
 });

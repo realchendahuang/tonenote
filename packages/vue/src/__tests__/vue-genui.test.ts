@@ -14,9 +14,9 @@ import {
 
 const flushAsync = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-describe("@tone-ui/vue GenUI runtime, 37 real SFCs registry & ToneSpecRenderer", () => {
-  it("registers all 37 real Vue 3 SFCs and supports the full 58-component standard catalog", () => {
-    expect(Object.keys(TONE_VUE_SFC_MAP)).toHaveLength(37);
+describe("@tone-ui/vue GenUI runtime, 38 real SFCs registry & ToneSpecRenderer", () => {
+  it("registers all 38 real Vue 3 SFCs and supports the full 58-component standard catalog", () => {
+    expect(Object.keys(TONE_VUE_SFC_MAP)).toHaveLength(38);
 
     const standard58 = [
       // layout (6)

@@ -16,4 +16,5 @@
 @import "./components/typography.css" layer(tone.components);
 @import "./components/overlays.css" layer(tone.components);
 @import "./components/interactive.css" layer(tone.components);
+@import "./components/color-picker.css" layer(tone.components);
 @import "./components/auto-floor.css";

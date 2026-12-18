@@ -1187,9 +1187,9 @@ test.describe("Tone UI Zero-Drift Real-Browser Physical Rendering Gate", () => {
     await page.waitForTimeout(150);
     await expect(page.locator("[data-locale-fallback-notice]")).toBeVisible();
 
-    // Verify live search filter + switching to Arabic (RTL) without header remount
+    // Verify minimal header menu (zero search input bloat) + switching to Arabic (RTL) without header remount
     await page.locator('[data-lang-switcher-trigger="header"]').click();
-    await page.locator('[data-lang-switcher-panel="header"] input').fill("ar");
+    await expect(page.locator('[data-lang-switcher-panel="header"] input')).toHaveCount(0);
     const arOption = page.locator('[data-lang-switcher-panel="header"] [data-lang-option="ar"]');
     await expect(arOption).toBeVisible();
     await arOption.click();

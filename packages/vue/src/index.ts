@@ -9,6 +9,7 @@ export { default as ToneCallout } from "./components/ToneCallout.vue";
 export { default as ToneCard } from "./components/ToneCard.vue";
 export { default as ToneCheckbox } from "./components/ToneCheckbox.vue";
 export { default as ToneCollapse } from "./components/ToneCollapse.vue";
+export { default as ToneColorPicker } from "./components/ToneColorPicker.vue";
 export { default as ToneDialog } from "./components/ToneDialog.vue";
 export { default as ToneDrawer } from "./components/ToneDrawer.vue";
 export { default as ToneDropdownMenu } from "./components/ToneDropdownMenu.vue";
