@@ -1,7 +1,6 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
-  "14": "14 件",
   "Light mark": "ライトマーク",
   "Dark mark": "ダークマーク",
   Monochrome: "モノクローム",
@@ -31,6 +30,7 @@ const dict: ContentDictionary = {
   "No snapshots yet": "スナップショットはまだありません",
   "Create snapshot": "スナップショットを作成",
   "Snapshot created": "スナップショットを作成しました",
+  "Search\u0000搜索": "検索",
   "No matches yet": "一致する項目がありません",
   "Reset filter": "フィルターをリセット",
   "Filters cleared": "フィルターをリセットしました",
@@ -106,202 +106,122 @@ const dict: ContentDictionary = {
   Interaction: "インタラクション",
   "Play motion\u0000演示交互": "インタラクションを再生",
   "Ten craft benchmarks": "10 のクラフト基準",
+  "When a screen feels crowded, try deleting something first.":
+    "画面が窮屈に感じたら、まず要素をひとつ減らしてみてください。",
+  "Boxed title icons, filler pills, and repeated footer rows all compete for attention. If removing an element leaves comprehension and action intact, leave it out.":
+    "見出し前の枠付きアイコン、埋め草のピル、重複するフッター行はすべて視線を奪います。取り除いても理解と操作が損なわれないなら、置かないのが正解です。",
+  "Layout & Spacing": "レイアウトと余白",
+  "Give each screen one clear job, and separate unrelated concepts.":
+    "1 画面にひとつの明確な役割を担わせ、無関係な概念は別ページへ切り分けます。",
+  "Mixing an active editor with billing upsells and member roles forces constant context switching. Keep writing, team management, and billing in their own views.":
+    "執筆画面に課金バナーやメンバー権限を混在させると、思考の切り替えを絶えず強いられます。執筆・メンバー管理・請求はそれぞれ独立したビューに収めます。",
+  Settings: "設定と環境設定",
+  "Keep frequent controls up front, apply defaults silently, and fold advanced options.":
+    "頻繁に使う操作を手前に置き、既定値は静かに適用し、詳細オプションは折り畳みます。",
+  "Dumping every low-frequency setting and auto-detected banner onto the first screen creates noise. Keep daily controls reachable, apply routine defaults quietly in Settings, and fold advanced fields until needed.":
+    "低頻度の設定や自動検出バナーをすべてファーストビューに並べると画面が煩雑になります。日常の操作は手前に保ち、自明な既定値は設定画面へ静かに収め、高度な項目は必要なときだけ開きます。",
+  Materials: "マテリアルとグラス",
+  "Group with space and alignment; keep reading panels solid and glass on overlays.":
+    "余白と整列で情報をまとめ、本文パネルは不透明に、グラスはオーバーレイだけに留めます。",
+  "Nested bordered boxes chop content into noisy frames. Use consistent spacing and hairline dividers on opaque reading panels, and save translucent glass strictly for floating overlays.":
+    "枠付きカードを重ねると画面が細切れになります。不透明な本文パネルの上で一貫した余白と極細の区切り線を用い、半透明グラスは浮遊オーバーレイだけに限定します。",
+  Color: "カラー",
+  "Highlight one primary action per view and save color for focus and alerts.":
+    "1 画面の主操作はひとつに絞り、色は焦点と警告だけに残します。",
+  "Follow a 90 / 9 / 1 color budget: ninety percent neutral ground, nine percent monochrome ink, and under one percent color for a single primary CTA or real warning.":
+    "90 / 9 / 1 の配色規律に従い、90% をニュートラルな下地、9% をモノクロームインク、1% 未満の色を唯一の主操作や本来の警告に充てます。",
+  "Writing & Format": "ライティングと表記",
+  "Show visible choices instead of codes, and label every action plainly.":
+    "コードの暗記ではなく見える選択肢を並べ、すべての操作を率直な名前で示します。",
+  "Put real choices directly in front of the user instead of asking for memorized codes. Cut numbered eyebrows and repetitive subtitles, and name every button with its exact action.":
+    "コードを思い出させるのではなく、実際の選択肢をそのまま手前に提示します。番号付きアイブロウや見出しを繰り返すだけのサブタイトルを削り、各ボタンに実行される具体的な動作名を記します。",
+  Keyboards: "キーボードとショートカット",
+  "Follow familiar shortcuts and keep button placement and wording consistent.":
+    "馴染みあるショートカットを尊重し、ボタンの配置と語彙を全画面で統一します。",
+  "Honor shared shortcuts like ⌘K for search and Esc to close. Inside the app, keep secondary-left/primary-right button order fixed and separate reversible 'Remove' from permanent 'Delete'.":
+    "検索の ⌘K や閉じる Esc など共通の習慣を尊重します。アプリ内では「左に副操作・右に主操作」の並びを固定し、戻せる「除外」と永久的な「削除」を明確に書き分けます。",
+  Motion: "モーション",
+  "Keep routine transitions under 250ms and use tabular numerals for live numbers.":
+    "日常的な遷移は 250ms 未満に抑え、動く数値には等幅数字を使います。",
+  "A half-second transition on a frequent control feels laggy. Keep motion under 250ms with faster exits and clean interruption, and set live counters in tabular-nums so digits never jitter.":
+    "頻繁に押すコントロールの 0.5 秒アニメーションは重く感じます。遷移は 250ms 未満かつ退場をより速く、連打時も滑らかに割り込めるようにし、ライブカウンターには tabular-nums を指定して桁揺れを防ぎます。",
+  "Feedback & Alerts": "フィードバックとアラート",
+  "Use Undo for reversible actions; reserve confirmation dialogs for permanent loss.":
+    "戻せる操作には「元に戻す」を添え、確認ダイアログは永久的な削除だけに限定します。",
+  "Let harmless reversible edits happen right away with an Undo button instead of a nagging modal. Save confirmation dialogs for permanent loss with clear consequences.":
+    "アーカイブのように簡単に戻せる操作は煩わしいモーダルで遮らず、即座に実行して「元に戻す」を提示します。確認ダイアログは取り返しのつかない削除だけに絞り、影響を明快に伝えます。",
   Accessibility: "アクセシビリティ",
+  "Mouse, keyboard, mobile touch, and CJK IME should all work reliably.":
+    "マウス・キーボード・タッチ操作、そして日本語 IME まで等しく確実に動くこと。",
+  "Meet contrast in light and dark modes, preserve clear keyboard focus rings, size mobile touch targets to at least 44px, and check isComposing before submitting on Enter.":
+    "ライト／ダーク双方でコントラスト基準を満たし、明瞭なフォーカスリングと 44px 以上のモバイルタップ領域を確保します。Enter 送信前には必ず isComposing で IME 変換中かを確認します。",
+  "Flip to back": "裏面を見る",
+  "Flip back to front": "表面に戻す",
+  "Remember to raise mobile button targets to 44px.":
+    "モバイルのタップ領域を 44px 以上に引き上げるのを忘れずに。",
+  "Recommended\u0000推荐": "推奨",
   Avoid: "アンチパターン",
-  "Tone UI": "Tone UI",
+  "Daily auto-backup": "毎日の自動バックアップ",
+  "Backs up locally every day at 06:30": "毎日 06:30 にローカルへ自動バックアップ",
+  "Automatic backup paused": "自動バックアップを一時停止中",
+  "Recommended: Daily auto-backup": "推奨例：毎日の自動バックアップ",
   Core: "コア",
-  Recommended: "推奨",
+  "Recommended\u0000推荐开启": "推奨（オン）",
+  "Keep your daily notes safely synced": "日々のメモをクラウドへ安全に同期します",
+  "Avoid: Daily auto-backup": "アンチパターン：毎日の自動バックアップ",
   "Status: Active · Type: Snapshot · Tier: Standard":
     "ステータス：稼働中 · 種別：スナップショット · プラン：標準",
-  "Auto-detected: UTC+8 · English · System theme": "自動設定済み：UTC+9 · 日本語 · システム外観",
-  "Custom domain (disabled until enabled)": "カスタムドメイン（有効化まで無効）",
-  "Avoid: disabled custom domain": "避けたい例：無効状態のカスタムドメイン",
-  "Custom domain": "カスタムドメイン",
-  "3,840": "3,840 字",
-  "Words written": "累計文字数",
-  "1 check": "確認待ち 1 件",
-  "Sent to 1,482 subscribers": "1,482 名の購読者に配信しました",
-  Published: "公開済み",
-  Submit: "送信",
-  "Sluggish 520ms": "鈍重な 520ms",
-  "Margin note #04": "余白メモ #04",
-  "Hide note": "メモを閉じる",
-  "Toggle note": "メモを開く",
-  Open: "開いています",
-  Closed: "閉じています",
-  "Crisp 160ms": "軽快な 160ms",
-  Proportional: "プロポーショナル",
-  Tabular: "等幅数字",
-  "44px + IME safe · Try it": "44px タップ領域 + IME 保護 · 試す",
-  Save: "保存",
-  "Latest: ": "最新：",
-  Yesterday: "昨日",
-  "3d ago": "3 日前",
-  "Pure-neutral page ground": "ニュートラルなページ背景",
-  "Primary ink": "プライマリインク",
-  "Pure ink default accent (6 presets)": "モノクロームインク既定アクセント（6 プリセット）",
-  "Brand name constant": "ブランド名定数",
-  "Craft Standards": "クラフト基準",
-  "52 Auto Checks": "52 項目の自動チェック",
-  "Switch between showcase and workspace": "ショーケースとワークスペースを切り替え",
-  Showcase: "ショーケース",
-  Workspace: "ワークスペース",
-  "Back to 01": "01 に戻る",
-  New: "新規",
-  "Single Focus & 90/9/1": "単一フォーカスと 90/9/1",
-  "Search\u0000搜索": "検索",
-  "Do not multiply entities beyond necessity. When a screen feels busy, remove before adding.":
-    "必要以上に要素を増やさない。画面が煩雑に感じたら、足す前にまず削る。",
-  "Clearing a desk rarely starts with buying another organizer; it starts with putting away what you do not need right now. Interfaces fall into the same trap: afraid of looking sparse, we add boxed icons, filler pills, repeated status rows, and duplicate concepts for the same task.":
-    "机の片付けは収納ケースを買い足すことからではなく、今いらないものをしまうことから始まります。UI も同じ罠に陥りがちです。殺風景に見えないようにと、見出し前の枠付きアイコンや「コア」「推奨」といった埋め草のピル、重複したステータス行、さらには同じ目的の入口をいくつも増やしてしまいます。",
-  "Occam's Razor trims both visual clutter and conceptual bloat. Every extra box, badge, or invented term taxes attention. Run a simple test: if removing an element leaves understanding and action intact, it never belonged on the screen.":
-    "オッカムの剃刀は視覚的なノイズだけでなく、概念の肥大もそぎ落とします。余計な枠やバッジ、造語をひとつ増やすたびに、読み手の注意は分散します。単純な検証を試してみてください。それを取り除いても理解と操作が損なわれないなら、最初から画面に置く必要はなかったのです。",
-  "Removing the boxed icon, filler badges, and repeated footer leaves a calmer, clearer control.":
-    "枠付きアイコン、埋め草バッジ、重複フッターを削ぎ落とし、名称・同期時刻・スイッチだけを残すことで、視線が静かに定まります。",
-  "Layout & Spacing": "レイアウトと余白",
-  "Give each screen one clear concern, and separate unrelated concepts onto their own pages.":
-    "1 画面にひとつの関心事を担わせ、無関係な概念は別ページへ切り分ける。",
-  "The human mind works best holding one mental model at a time. Even a visually minimal screen becomes tiring when active writing sits beside a billing upsell banner and a member permission list—forcing the reader to switch gears constantly.":
-    "人の頭は一度にひとつのメンタルモデルを扱うときに最も冴えます。見た目がどれほどミニマルでも、執筆画面の横に課金アップグレードのバナーが並び、下にメンバー権限一覧がぶら下がっていれば、思考の切り替えを強いられ、使うほど疲弊してしまいます。",
-  "Separation of concerns keeps each view faithful to one job: write in the editor, manage roles in Members, handle plans in Billing, and keep marketing showcases distinct from daily workspaces. Open a page, and its purpose is unmistakable.":
-    "関心事の分離は至ってシンプルです。執筆画面では書くことに集中し、権限はメンバー管理へ、プランは請求画面へ分け、製品紹介のショーケースと日常のワークスペースも明確に隔てます。どのページを開いても、その場の役割がひと目で伝わります。",
-  "Left mixes writing, billing upsells, and member controls; right separates each concern onto its own view—try switching tabs.":
-    "左は執筆・課金バナー・メンバー管理を 1 画面に混在させた例、右は関心事ごとにビューを分けた例です。タブを切り替えて違いを確かめてみてください。",
-  Settings: "設定と環境設定",
-  "Simple, not simplistic—keep frequent controls up front, apply defaults quietly, and fold advanced options until needed.":
-    "シンプルであっても簡素にしない——日常の操作は手前に置き、既定値は静かに効かせ、高度な設定は必要なときまで収めておく。",
-  "Simplicity is often confused with stripping features down until experts hit a wall—or, at the other extreme, dumping every low-frequency setting, disabled field, and auto-detected timezone banner onto the first screen.":
-    "「シンプルさ」は、機能を削り落として熟練者を行き詰まらせることと混同されがちです。逆に、めったに使わない設定や無効状態の入力欄、自動検出したタイムゾーンの案内バナーまでファーストビューに並べてしまい、最初の一歩を迷わせる極端な例も少なくありません。",
-  "The right balance puts daily essentials up front while letting routine defaults apply quietly in Settings. Advanced and conditional controls stay neatly folded until you ask for them—calm on the surface, capable underneath.":
-    "理想的な均衡は、毎日使う核となる操作を手前に置き、タイムゾーンや言語など自明な既定値は設定画面へ静かに収めることです。独自ドメインや高度なオプションは必要になるまで折り畳んでおくことで、表層の穏やかさと奥行きのある機能性を両立できます。",
-  "Everyday controls stay immediately reachable while routine defaults stay quiet; open 'Advanced options' on the right to see depth without clutter.":
-    "日常の調整はすぐ手に届き、自明な既定値は静かに適用されます。右側の「詳細オプション」を開くと、煩雑さを増やさずに備えた奥行きを体感できます。",
-  Materials: "マテリアルとグラス",
-  "Organize with proximity, alignment, and clear type; keep reading panels solid and reserve glass for floating overlays.":
-    "近接・整列・明快なタイポグラフィで秩序をつくり、本文パネルは不透明に保ち、グラスは浮遊オーバーレイだけに留める。",
-  "Proximity is one of the quietest tools in visual design: items placed close together naturally belong together, while generous space separates groups without heavy borders. Stacking bordered cards inside bordered cards only traps content behind extra lines.":
-    "近接はビジュアルデザインの中で最も静かな道具です。近くに置いた要素は自然とひとまとまりに見え、ゆとりある余白が濃い枠線なしにグループを分けます。枠付きカードの中にさらに枠付きカードを重ねると、情報が余計な線に閉じ込められてしまいます。",
-  "Materials deserve the same honesty. Cards, sidebars, and tables belong on crisp opaque paper with concentric radii and shared vertical rails; translucent glass is reserved strictly for temporary floating bars, dialogs, and active switcher capsules.":
-    "マテリアルにも同じ誠実さが求められます。カード・サイドバー・テーブルは同心角丸と揃った垂直基準線を備えた不透明なペーパー面に置き、半透明のグラスは一時的なフローティングバーやダイアログ、アクティブな切替ピルだけに厳格に限定します。",
-  "Replace nested frames and bleed-through cards with solid paper, open spacing, and glass reserved solely for the floating chapter pill.":
-    "入れ子の枠と背景が透けるカードを廃し、不透明なペーパー面と開放的な余白へ整え、グラスは上部に浮かぶ章ピルだけに限定しています。",
-  Color: "カラー",
-  "Keep one primary action per view; let 90% neutral ground and 9% monochrome ink carry the screen so color stays meaningful.":
-    "1 画面の主操作はひとつに絞り、90% のニュートラル面と 9% のモノクロームインクで画面を支え、色の意味を際立たせる。",
-  "When three solid primary buttons compete side by side next to a row of colorful badges, every element shouts at once and the reader pauses to figure out what actually matters. Too many highlights cancel one another out.":
-    "塗りつぶしの主ボタンが 3 つ並び、その横にカラフルなバッジがずらりと連なると、すべての要素が同時に叫び出し、本当に大切な操作が埋もれてしまいます。強調が多すぎると、互いに打ち消し合ってしまうのです。",
-  "Tone UI follows a 90 / 9 / 1 color budget: ninety percent calm neutral ground, nine percent monochrome ink hierarchy, and under one percent functional color for the single primary action or a genuine warning. Demote the rest, and the next step is clear.":
-    "Tone UI は 90 / 9 / 1 の配色規律を守ります。90% を静かなニュートラル下地、9% を階調のあるモノクロームインクに委ね、1% 未満の機能色だけを唯一の主操作や本来の警告に用います。残りのボタンを静かに降格すれば、次の一手は迷わず定まります。",
-  "Three competing primary buttons slow the decision; monochrome restraint with one clear primary CTA settles the eye immediately.":
-    "3 つの主ボタンが競合すると判断が鈍ります。モノクロームの節度と唯一の主ボタン「第 14 号を公開」に絞ることで、視線が瞬時に落ち着きます。",
-  "Writing & Format": "ライティングと表記",
-  "Controls should look like what they do, choices should be visible rather than memorized, and copy should speak plainly.":
-    "コントロールは役割が伝わる姿にし、選択肢は記憶させず目に見える形で並べ、文言は率直に語る。",
-  "People are far better at recognizing a clear option than recalling a code from memory. Asking someone to type an opaque layout ID—or hiding whether a control is clickable—forces unnecessary guesswork. Put real choices right in front of the eye.":
-    "人はコードを思い出すより、目の前の選択肢を見分ける方がずっと得意です。謎めいたレイアウト番号を入力させたり、押せるのか分からない見た目にしてしまうと、不要な推測を強いることになります。実際の選択肢をそのまま手前に提示してください。",
-  "The same clarity applies to copy: skip all-caps numbered eyebrows, cut subtitles that merely repeat the heading, avoid cliché placeholders, and label every button with the concrete action it performs.":
-    "文言も同様です。大文字の番号付きアイブロウや見出しを繰り返すだけのサブタイトルを削り、形骸化したプレースホルダーを避け、すべてのボタンに実行される具体的な動作名をそのまま記します。",
-  "Left asks you to memorize a code and click a vague 'Submit'; right shows visible choices and names the exact action.":
-    "左はコードの暗記と曖昧な「送信」ボタンを求める例、右は選択肢を可視化して「レイアウトを保存」と具体的な操作を示す例です。",
-  Keyboards: "キーボードとショートカット",
-  "Honor familiar conventions from the outside world, and keep vocabulary, placement, and component language consistent inside.":
-    "世の中で定着した操作習慣を尊重し、プロダクト内では語彙・配置・コンポーネント言語を一貫させる。",
-  "People spend most of their time in other apps (Jakob's Law), so they bring shared habits with them: ⌘K opens search, Esc dismisses overlays, and the top-left emblem leads home. Respecting those conventions removes friction before a single word is read.":
-    "ユーザーの大半の時間は他のアプリで費やされています（ヤコブの法則）。そのため ⌘K で検索、Esc でオーバーレイを閉じる、左上のロゴでホームへ戻るといった共通の習慣を自然と携えています。これらを尊重するだけで、説明を読む前から迷いが消えます。",
-  "Inside your own product, consistency builds muscle memory: stick to one component style across every page, keep secondary and primary button order steady, and separate reversible 'Remove' from permanent 'Delete'. Learn one screen, and the rest feel familiar.":
-    "プロダクト内部の一貫性は身体記憶を育てます。全画面で同じコンポーネント言語を使い、副操作と主操作の並び順を固定し、戻せる「除外」と永久的な「削除」を明確に書き分けます。ひとつの画面に慣れれば、他の画面も迷わず扱えます。",
-  "Left flips button placement and mixes terms; right pairs standard shortcuts with steady button order and clear wording.":
-    "左はボタン順序が画面ごとに入れ替わり用語も混在した例、右は標準ショートカットと一貫した配置・明確な語彙を揃えた例です。",
-  Motion: "モーション",
-  "Acknowledge every action right away, keep routine motion within 250ms and interruptible, and never leave people waiting.":
-    "すべての操作に即座に応答し、日常のモーションは 250ms 以内で割り込み可能に保ち、ユーザーを待たせない。",
-  "On controls you click dozens of times a day, a half-second animation is not elegance—it feels sluggish. Keep routine motion under 250ms, exit faster than you enter, let rapid clicks interrupt smoothly, and keep keyboard or filter jumps at 0ms.":
-    "一日に何十回も押すコントロールに 0.5 秒のアニメーションは優雅ではなく、単にもたつきに感じられます。日常のモーションは 250ms 未満、退場は登場より軽快にし、連打時は滑らかに割り込めるようにします。キーボード移動やフィルター切替は 0ms の即時応答を保ちます。",
-  "Good feedback stays steady too: lock button widths while loading, and set live counters in tabular numerals so digits never wobble sideways as they tick. Responsiveness is a quiet way of respecting someone's time.":
-    "優れたフィードバックは揺らがないことも大切です。読み込み中はボタン幅を固定し、ライブカウンターには等幅数字（tabular-nums）を用いて桁変化による横揺れを防ぎます。軽快さと安定は、相手の時間への静かな敬意です。",
-  "Click both toggle buttons rapidly to feel 520ms drag versus 160ms snap, and start the timer below to compare proportional vs. tabular numerals.":
-    "左右のトグルボタンを連打して 520ms のもたつきと 160ms のキレを比べ、下のタイマーでプロポーショナル数字と等幅数字の安定性を確認してみてください。",
-  "Feedback & Alerts": "フィードバックとアラート",
-  "People misclick—prefer undo for reversible actions, explain consequences before irreversible ones, and give empty or error states a clear path forward.":
-    "人は押し間違えるもの——戻せる操作は「元に戻す」を優先し、不可逆な操作だけ事前に影響を説明し、空状態やエラーには次の一手を添える。",
-  "Everyone misclicks. Interrupting harmless reversible actions like archiving a draft with a nagging confirmation box trains people to click 'OK' on autopilot—eroding protection when real danger appears.":
-    "誰にでも誤操作はあります。下書きのアーカイブのように簡単に戻せる操作まで毎回確認ダイアログで遮っていると、人は反射的に「OK」を押す癖がつき、本当に危険な場面で警告が機能しなくなってしまいます。",
-  "Treat reversible and irreversible actions differently: let routine edits happen immediately with a calm Undo path, and save confirmation dialogs for permanent loss with plain consequences. When a list is empty or a request fails, explain why and offer a concrete next step.":
-    "可逆な操作と不可逆な操作は明確に扱いを分けます。日常の編集は即座に実行して穏やかな「元に戻す」導線を添え、確認ダイアログは永久削除など取り返しのつかない操作に限定して影響を端的に伝えます。空リストや通信エラーでも理由と具体的な対処手段を示し、行き止まりを作りません。",
-  "Click 'Archive' on the right to see immediate execution with a calm Undo bar instead of an interrupting dialog.":
-    "右側の「アーカイブ」を押すと、邪魔な確認ダイアログを出さず即座に実行し、いつでも戻せる穏やかな「元に戻す」バーを提示します。",
-  "Stay legible in light and dark, keep keyboard focus unmistakable, size touch targets generously, and guard CJK IME input.":
-    "ライト／ダーク双方で明瞭に読め、キーボードフォーカスを一目で示し、十分なタップ領域と日本語 IME の安全性を守る。",
-  "Dependable interfaces work outside ideal desk setups—in dim rooms, on a moving train with one thumb, with a keyboard alone, or while composing CJK text where pressing Enter confirms a character rather than submitting the form.":
-    "信頼できるインターフェースは、理想的なデスク環境の外でも揺らぎません。薄暗い部屋、揺れる電車内での片手操作、キーボードのみの操作、あるいは変換確定の Enter が送信とぶつかりやすい日本語・中国語 IME 入力まで、すべて日常の現実です。",
-  "Bake accessibility into the baseline: calibrated Light and Dark contrast, a >= 12px floor with comfortable 14–15px body text, clear double-ring keyboard focus, >= 44px touch targets, and IME-safe Enter handling.":
-    "アクセシビリティを標準の土台に組み込みます。ライト／ダーク双方で校正されたコントラスト、12px 以上の下限と読みやすい 14–15px 本文、明瞭な二重リングのキーボードフォーカス、44px 以上のタップ領域、そして isComposing 判定による IME 安全な Enter 処理を備えます。",
-  "Click the note input on the right, try CJK IME composition or Tab focus—Enter waits until composition completes before saving.":
-    "右側のメモ欄をクリックし、日本語 IME 変換中の Enter や Tab フォーカスを試してみてください。変換確定までは誤って保存されません。",
-  "Whitespace is not empty; it is where the eye rests.":
-    "余白は空白ではない。視線がひと息つく場所である。",
-  "Morning excerpt archive": "朝の読書抜粋アーカイブ",
-  "Keep your daily highlights synced safely": "日々のハイライトをクラウドへ安全に同期します",
-  "Avoid example: Morning excerpt archive": "アンチパターン：朝の読書抜粋アーカイブ",
-  "Archives daily at 06:30 to your library": "毎日 06:30 にライブラリへ自動アーカイブ",
-  "Automatic archiving paused": "自動アーカイブを一時停止中",
-  "Tone UI example: Morning excerpt archive": "Tone UI 例：朝の読書抜粋アーカイブ",
-  "Mixed concerns": "関心事の混在 · 1 画面に 3 用途",
-  "Upgrade to Pro for unlimited seats": "Pro にアップグレードしてメンバー上限を解除",
-  Upgrade: "アップグレード",
-  "Late-autumn tea hills in Hangzhou": "晩秋の杭州茶畑ノート",
-  "Mid-paragraph, distracted by unrelated panels…": "段落の途中で、無関係なパネルに視線が奪われる…",
-  "Roles: Lin (Editor) · Zhou (Reviewer)": "権限：林（編集）· 周（校閲）",
-  Manage: "管理",
-  "One concern per page": "1 ページ 1 関心事",
-  "Switch dedicated concept views": "専用ビューを切り替え",
+  "Switch view": "ビューを切り替え",
   Write: "執筆",
   Members: "メンバー",
   Billing: "請求",
-  "Morning mist clears along the stone path. This view stays dedicated solely to writing.":
-    "朝霧が石段の向こうへ晴れていく。この画面は執筆そのものだけに徹します。",
+  "v1.4 changelog draft": "v1.4 更新履歴の下書き",
+  "This view stays dedicated to writing; team permissions and billing live in their own pages.":
+    "このビューは執筆だけに専念します。メンバー権限と請求管理はそれぞれの専用ページに収めています。",
   "Lin Lan": "林 嵐",
-  Editor: "編集者",
+  Admin: "管理者",
   "Zhou Mo": "周 黙",
-  Proofreader: "校閲担当",
-  "Independent plan · Annual": "インディペンデントプラン · 年額",
+  Editor: "編集者",
+  "Team plan · Annual": "チームプラン · 年額",
   "Renews Mar 18, 2027": "次回更新：2027 年 3 月 18 日",
   Invoices: "請求書",
-  "Everything dumped up front": "全項目を初画面に羅列",
-  "RSS TTL: 300s": "RSS TTL：300s",
-  "Webhook: None": "Webhook：未設定",
-  "Essentials first, advanced folded": "基本を手前に、詳細は折り畳む",
-  "Reading rhythm": "閲覧の行間リズム",
-  "Choose reading rhythm": "閲覧の行間リズムを選択",
+  "Upgrade to Pro for unlimited seats": "Pro にアップグレードしてメンバー上限を解除",
+  Upgrade: "アップグレード",
+  "Writing gets interrupted by billing banners and role settings…":
+    "執筆中に課金バナーや権限設定が視界を遮る…",
+  "Roles: Lin (Admin) · Zhou (Editor)": "権限：林（管理者）· 周（編集者）",
+  Manage: "管理",
+  "Line spacing": "行間",
+  "Choose line spacing": "行間を選択",
   Standard: "標準",
   Relaxed: "ゆったり",
-  "Advanced options (domain & RSS)": "詳細オプション（独自ドメインと RSS）",
-  "Timezone and locale apply silently and remain editable in Settings.":
-    "タイムゾーンと言語は静かに適用され、設定画面からいつでも変更できます。",
-  "Nested chrome & noisy bleed": "入れ子の枠線・背景の透け",
-  "Essays read": "今月の精読",
+  "Advanced (custom domain)": "詳細オプション（カスタムドメイン）",
+  "Custom domain": "カスタムドメイン",
+  "Auto-detected: UTC+8 · English · System theme": "自動設定済み：UTC+9 · 日本語 · システム外観",
+  "RSS TTL: 300s": "RSS TTL：300s",
+  "Webhook: None": "Webhook：未設定",
+  "Custom domain (disabled until enabled)": "カスタムドメイン（有効化まで無効）",
+  "Avoid: disabled custom domain": "避けたい例：無効状態のカスタムドメイン",
+  "Monthly stats": "今月の統計",
+  "Floating · Sec. 3": "フローティング · 第 3 節",
+  Completed: "今月の完了",
+  "14": "14 件",
+  "Words written": "累計文字数",
+  "3,840": "3,840 字",
   Words: "執筆文字数",
   "Letting grid lines bleed through reading cards distracts the eye.":
     "本文カードの背後にグリッド線が透けると、読む視線が絶えず乱されます。",
-  "Flat paper & overlay-only glass": "不透明ペーパー・グラスはオーバーレイのみ",
-  "Reading room log": "書斎の読み書き記録",
-  "Floating · Ch. 3": "フローティング · 第 3 章",
-  "Moss Quarterly · Issue 14": "季刊『苔』· 第 14 号",
-  Typeset: "組版済み",
-  Proofed: "校正完了",
-  "Blast email": "一斉配信",
-  "Publish issue": "号を公開",
-  "Export PDF": "PDF を書き出し",
-  "1 citation page left to verify": "引用ページの確認残り 1 件",
-  "Review diff": "差分を確認",
-  "Publish Issue 14": "第 14 号を公開",
-  "Recall-heavy & filler copy": "記憶頼み・冗長な補足文",
-  "01 · LAYOUT SETTINGS": "01 · LAYOUT SETTINGS",
-  "Layout settings": "レイアウト設定",
-  "Configure your layout preferences here": "ここでレイアウト設定を構成します",
-  "Enter layout code (1-3)": "レイアウトコードを入力 (1-3)",
-  "Avoid: opaque layout code input": "アンチパターン：意味不明なレイアウトコード入力",
-  "Visible choices & clear CTA": "見える選択肢・具体的なボタン名",
+  "Sent to 1,482 subscribers": "1,482 名の購読者に配信しました",
+  "1 release note item to verify": "確認待ちのリリースノート 1 件",
+  "View diff": "差分を見る",
+  Published: "公開済み",
+  "Publish v1.4": "v1.4 を公開",
+  Built: "ビルド済み",
+  "1 check": "確認待ち 1 件",
+  "Tests pass": "テスト合格",
+  "Notify team": "チームへ通知",
+  Publish: "公開",
+  "Export zip": "ZIP を書き出し",
   "Page layout": "ページレイアウト",
   "Choose page layout": "ページレイアウトを選択",
   Compact: "コンパクト",
@@ -310,77 +230,88 @@ const dict: ContentDictionary = {
   "Applies only to this reading view.": "この閲覧ビューにのみ適用されます。",
   Saved: "保存しました",
   "Save layout": "レイアウトを保存",
-  "Inconsistent order & terms": "一貫しない順序と語彙",
-  "Dialog A": "ダイアログ A",
-  Confirm: "確定",
-  Cancel: "キャンセル",
-  "Dialog B": "ダイアログ B",
-  Close: "閉じる",
-  Delete: "削除",
-  "Familiar shortcuts & steady order": "定番ショートカット・統一された順序と語彙",
+  "01 · LAYOUT SETTINGS": "01 · LAYOUT SETTINGS",
+  "Layout settings": "レイアウト設定",
+  "Configure your layout preferences here": "ここでレイアウト設定を構成します",
+  "Enter layout code (1-3)": "レイアウトコードを入力 (1-3)",
+  "Avoid: opaque layout code input": "アンチパターン：意味不明なレイアウトコード入力",
+  Submit: "送信",
   "Search\u0000全局搜索": "全体検索",
   Dismiss: "閉じる",
   "Secondary left, primary right": "左に副操作、右に主操作",
+  Cancel: "キャンセル",
   "Delete permanently": "完全に削除",
+  "Dialog A": "ダイアログ A",
+  Confirm: "確定",
+  "Dialog B": "ダイアログ B",
+  Close: "閉じる",
+  Delete: "削除",
   Pause: "一時停止",
-  "Run timer": "タイマーを開始",
-  "Nagging confirmation": "些細な操作にも確認ダイアログ",
-  "Late-autumn tea hills note": "晩秋の茶畑メモ",
+  Timer: "タイマー",
+  "160ms · Tabular": "160ms · 等幅",
+  "520ms · Proportional": "520ms · 比例",
+  "Margin note #04": "余白メモ #04",
+  "Hide note": "メモを閉じる",
+  "Toggle note": "メモを開く",
+  Open: "開いています",
+  Closed: "閉じています",
+  "Archived 'v1.4 changelog draft'": "「v1.4 更新履歴の下書き」をアーカイブしました",
+  Undo: "元に戻す",
   Archive: "アーカイブ",
   "Are you sure you want to archive?": "本当にアーカイブしますか？",
   OK: "OK",
-  "Clicking Archive triggers an unnecessary confirmation box.":
-    "すぐ戻せる「アーカイブ」を押しただけで、不要な確認ダイアログに遮られます。",
-  "Act immediately + Undo": "即時実行＋「元に戻す」導線",
-  "Archived 'Late-autumn tea hills note'": "「晩秋の茶畑メモ」をアーカイブしました",
-  Undo: "元に戻す",
-  "Misclicked? Hit Undo to bring it straight back.":
-    "押し間違えても「元に戻す」ですぐ元の位置に戻せます。",
-  "Reversible actions never nag; dialogs stay reserved for permanent loss.":
-    "可逆な操作は遮らず、確認ダイアログは永久的な削除だけに限定します。",
-  "Cramped taps & IME traps": "狭いタップ領域と IME 誤送信",
+  "Add a quick note, press Enter…": "簡単なメモを入力し、Enter で保存…",
+  "Quick note input": "メモ入力欄",
+  Save: "保存",
+  "IME composition detected; waiting until you confirm the phrase.":
+    "IME 変換中を検知しました。変換確定まで送信を待機します。",
+  "Latest: ": "最新：",
   "28px mobile tap target": "28px の狭いモバイルタップ領域",
   "Unguarded CJK IME Enter": "未保護の CJK IME Enter 送信",
   "Pressing Enter to confirm a CJK phrase submits raw pinyin":
     "変換確定の Enter で未確定の文字がそのまま送信されます",
-  "Jot a short reading note, press Enter…": "短い読書メモを入力し、Enter で保存…",
-  "Reading note input": "読書メモ入力欄",
-  "IME composition detected—waiting until you confirm the phrase.":
-    "IME 変換中を検知しました。変換確定まで送信を待機します。",
-  "Untitled draft {extraDocs}": "無題の下書き {extraDocs}",
-  "Just now": "たった今",
-  "Breathing room in CJK typography": "日本語・中国語組版の呼吸感",
-  "Reader interview notes": "読者インタビュー記録",
+  "Untitled doc {extraDocs}": "無題のドキュメント {extraDocs}",
+  "1m ago": "1 分前",
+  "v1.4 release checklist": "v1.4 リリースチェックリスト",
+  "12m ago": "12 分前",
+  "Mobile input sizing notes": "モバイル入力欄のサイズ調整メモ",
+  Yesterday: "昨日",
+  "User interview notes": "ユーザーインタビュー記録",
+  "3d ago": "3 日前",
+  "Pure-neutral page ground": "ニュートラルなページ背景",
+  "Primary ink": "プライマリインク",
+  "Pure ink default accent (6 presets)": "モノクロームインク既定アクセント（6 プリセット）",
   "Single source of 10 principles": "10 原則の単一ソース",
-  "Simple, not simplistic; restrained, not loud.":
-    "簡潔であって簡素ではない。節度があり、饒舌ではない。",
-  "Good software feels like a well-kept study: it rarely tries to impress at first glance, yet after hours inside it your eyes stay rested and every control sits where you expect. The ten principles below are practical rulers rather than wall slogans—each paired with a live comparison you can try right away.":
-    "優れたソフトウェアは整えられた書斎に似ています。第一印象で目を奪おうとはせずとも、何時間過ごしても目が疲れず、すべての操作が自然な位置に収まっています。以下の 10 原則は掲げるだけの標語ではなく、日々の設計で効く実践的な物差しです。それぞれにすぐ試せる対比デモを添えています。",
-  "Part I · Structure (01–03)": "第 I 部 · 構造（01–03）",
-  "Part I: Mental Model & Structure (01–03)": "第 I 部：メンタルモデルと構造（01–03）",
-  "Decide what to cut, what to separate, and what to fold away before styling a single pixel.":
-    "1 ピクセル描く前に、何を削り、何を分け、何を折り畳むかを定めます。",
-  "Part II · Visual Order (04–06)": "第 II 部 · 視覚秩序（04–06）",
-  "Part II: Visual Order & Clarity (04–06)": "第 II 部：視覚秩序と明快さ（04–06）",
-  "Together, the first six axioms (P0) hold veto power whenever ornament, filler copy, or extra chrome competes with clarity.":
-    "最初の 6 つの公理（P0）は最優先の判断基準です。装飾や冗長な文言、過剰なクロームが明快さと衝突するとき、常に明快さが優先されます。",
-  "Part III · Interaction (07–10)": "第 III 部 · インタラクション（07–10）",
-  "Part III: Interaction & Inclusion (07–10)": "第 III 部：インタラクションと包摂性（07–10）",
-  "Once structure and hierarchy settle, lasting comfort comes from familiarity, speed, forgiveness, and universal access.":
-    "構造と階層が定まったあと、長く使い続けられる心地よさを支えるのは、馴染みやすさ・軽快さ・やり直せる寛容さ、そして誰もが使える安心感です。",
-  "Epilogue · Showcase & Workspace": "結語 · ショーケースとワークスペース",
-  "Epilogue: Keep showcases and workspaces distinct":
-    "結語：ショーケースとワークスペースを切り分ける",
-  "One final boundary ties all ten principles together: public pages can breathe like a gallery with display type and open space, while daily workspaces should stay compact like a quiet study where real work sits first. Same craft, distinct roles.":
-    "10 原則を束ねる最後の境界線があります。公開ページはギャラリーのように大きな書体と伸びやかな余白で空気を伝え、日常のワークスペースは静かな書斎のようにコンパクトに保ち、実際の作業を最前面へ置きます。同じクラフト精神のまま、役割を明確に分けます。",
-  "Simple, calm, and deliberate.": "簡潔で、穏やかで、意図的であること。",
-  "Recent drafts": "最近の下書き",
-  "All {length} principles stay synchronized with @tonenote/core and the automated compliance auditor.":
-    "全 {length} 原則は @tonenote/core および自動準拠監査ツールと常時同期しています。",
+  "Brand name constant": "ブランド名定数",
+  "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
+    "優れたソフトウェアは、何時間使い続けても心地よさが変わりません。下の各カードは表面に推奨設計を示しています。カードをクリックすると裏返り、アンチパターンを比較できます。",
+  "Structure · 01–03": "構造設計 · 01–03",
+  "Structure (01–03)": "構造設計（01–03）",
+  "Decide what to cut, separate, and fold away before styling.":
+    "スタイルを整える前に、削るもの・分けるもの・折り畳むものを決めます。",
+  "Visual Order · 04–06": "視覚秩序 · 04–06",
+  "Visual Order (04–06)": "視覚秩序（04–06）",
+  "These first six rules take top priority whenever ornament conflicts with clarity.":
+    "最初の 6 原則は最優先の基準です。装飾と明快さが衝突したときは、必ずこの 6 つに従います。",
+  "Interaction · 07–10": "インタラクション · 07–10",
+  "Interaction & Access (07–10)": "インタラクションとアクセシビリティ（07–10）",
+  "Craft Standards": "クラフト基準",
+  "52 Auto Checks": "52 項目の自動チェック",
+  "Boundary · Showcase & Workspace": "境界 · ショーケースとワークスペース",
+  "Keep showcases and workspaces separate": "ショーケースとワークスペースを切り分ける",
+  "Marketing pages can use larger headings and open space to introduce a product, while daily workspaces stay compact so real work comes first. Both share the same tokens with distinct density.":
+    "紹介ページでは大きな見出しと伸びやかな余白で製品を伝え、日常のワークスペースはコンパクトに保って実際の作業を最前面に置きます。どちらも同じトークンを共有しつつ、情報密度を用途ごとに切り分けます。",
+  Showcase: "ショーケース",
+  Workspace: "ワークスペース",
+  "Simple, calm, and focused.": "簡潔で、穏やかで、本質に集中する。",
+  "Back to 01": "01 に戻る",
+  "Recent docs": "最近のドキュメント",
+  New: "新規",
   "Occam's Razor": "オッカムの剃刀",
   "Separation of Concerns": "関心事の分離",
   "Essential First, Advanced on Demand": "基本を手前に、詳細は必要時に",
   "Space Over Chrome & Honest Surfaces": "枠より余白と誠実なサーフェス",
+  "Single Focus & 90/9/1": "単一フォーカスと 90/9/1",
   "Recognition Over Recall & Clear Copy": "記憶より認識と明快な文言",
   "Conventions & Consistency": "慣習の尊重と一貫性",
   "Instant Feedback & Calm Motion": "即応フィードバックと静かなモーション",

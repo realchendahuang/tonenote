@@ -106,174 +106,120 @@ const dict: ContentDictionary = {
   Interaction: "互動",
   "Play motion\u0000演示交互": "示範互動",
   "Ten craft benchmarks": "十項品質基準",
-  "Do not multiply entities beyond necessity. When a screen feels busy, remove before adding.":
-    "如無必要，勿增實體。畫面顯得雜亂時，先想能拿掉什麼，再決定要不要加。",
-  "Clearing a desk rarely starts with buying another organizer; it starts with putting away what you do not need right now. Interfaces fall into the same trap: afraid of looking sparse, we add boxed icons, filler pills, repeated status rows, and duplicate concepts for the same task.":
-    "收拾書桌的人都有同感：桌面會亂，往往不是因為少買一個收納盒，而是擺了太多此刻用不著的東西。做介面也一樣——總怕使用者看不懂，順手在標題前套一個框線圖示，旁邊貼兩枚「核心」「推薦」膠囊，底下再補一行重複的狀態列，甚至替同一件小事造出兩三個相似入口。",
-  "Occam's Razor trims both visual clutter and conceptual bloat. Every extra box, badge, or invented term taxes attention. Run a simple test: if removing an element leaves understanding and action intact, it never belonged on the screen.":
-    "奧卡姆剃刀不只刪減視覺裝飾，更節制概念膨脹。每多一個多餘外框、徽章或自造名詞，使用者的注意力就多被分走一分。不妨做一次簡單的減法檢驗：拿掉之後，若資訊依然完整、操作依舊清楚，那它本來就不必存在。",
-  "Removing the boxed icon, filler badges, and repeated footer leaves a calmer, clearer control.":
-    "拿掉圖示框、湊字數徽章與重複底列，只留名稱、同步時間與開關，視線反而更安定。",
+  "When a screen feels crowded, try deleting something first.":
+    "畫面顯得雜亂時，先試著刪掉一個元素。",
+  "Boxed title icons, filler pills, and repeated footer rows all compete for attention. If removing an element leaves comprehension and action intact, leave it out.":
+    "標題前的框線圖示、湊字數的標籤與重複的底列都會分散視線。拿掉之後若資訊依然完整、操作依舊清楚，它本來就不必放上去。",
   "Layout & Spacing": "版面配置與間距",
-  "Give each screen one clear concern, and separate unrelated concepts onto their own pages.":
-    "一頁只承載一種概念，把不同維度的事情分到各自頁面。",
-  "The human mind works best holding one mental model at a time. Even a visually minimal screen becomes tiring when active writing sits beside a billing upsell banner and a member permission list—forcing the reader to switch gears constantly.":
-    "人腦同一時間只擅長握住一套心智模型。一個頁面即使畫得再素淨，只要一邊讓你專心寫作，旁邊嵌著升級促銷橫幅，底下又掛著團隊成員權限，讀者就得在幾件毫不相干的事情間反覆切換頻道，越用越疲憊。",
-  "Separation of concerns keeps each view faithful to one job: write in the editor, manage roles in Members, handle plans in Billing, and keep marketing showcases distinct from daily workspaces. Open a page, and its purpose is unmistakable.":
-    "關注點分離的道理很樸素：寫作頁就安安靜靜寫字，成員頁管理權限，帳單頁檢視訂閱；官網展廳負責傳達品牌氣質，日常工作台讓人一開啟就能投入工作。彼此劃清邊界，使用者推開每一扇門，心裡都明白這間屋子只辦這一件事。",
-  "Left mixes writing, billing upsells, and member controls; right separates each concern onto its own view—try switching tabs.":
-    "左側將寫作、升級橫幅與成員開關混在同一畫面；右側依概念分頁安頓，可點擊分頁切換感受。",
+  "Give each screen one clear job, and separate unrelated concepts.":
+    "一頁只處理一件事，無關的概念分到各自頁面。",
+  "Mixing an active editor with billing upsells and member roles forces constant context switching. Keep writing, team management, and billing in their own views.":
+    "寫作頁旁塞滿方案促銷、底下又掛著成員權限，只會迫使人在截然不同的任務間反覆切換。編輯歸編輯、成員歸成員、帳單歸帳單，邊界清楚用起來才省心。",
   Settings: "設定與偏好",
-  "Simple, not simplistic—keep frequent controls up front, apply defaults quietly, and fold advanced options until needed.":
-    "簡約不是簡陋——常用的直接擺在眼前，預設項靜默生效，高階功能妥善收納待用。",
-  "Simplicity is often confused with stripping features down until experts hit a wall—or, at the other extreme, dumping every low-frequency setting, disabled field, and auto-detected timezone banner onto the first screen.":
-    "許多人誤將「簡約」理解成把功能砍光，結果新手看似清爽，熟手卻處處受限；另一種極端則是把十幾個低頻參數、灰掉的停用欄位，以及「已自動為您偵測 UTC+8」的提示條全攤在首屏，讓人一進來無從下手。",
-  "The right balance puts daily essentials up front while letting routine defaults apply quietly in Settings. Advanced and conditional controls stay neatly folded until you ask for them—calm on the surface, capable underneath.":
-    "真正的好分寸叫「高頻外露，高階收納」：80% 每天要用的核心內容與開關直接留在首屏，時區、語言這類常識預設項在背景靜默生效並收入設定頁；自訂網域、進階樣式等能力則優雅收摺在可展開的區域。表面從容，內裡毫不缺席。",
-  "Everyday controls stay immediately reachable while routine defaults stay quiet; open 'Advanced options' on the right to see depth without clutter.":
-    "常用排版手邊即可調整，時區等預設項靜默生效；點開右側「高階選項」，體驗簡約而不簡陋。",
+  "Keep frequent controls up front, apply defaults silently, and fold advanced options.":
+    "常用的直接放外面，預設項背景生效，高階設定收摺按需展開。",
+  "Dumping every low-frequency setting and auto-detected banner onto the first screen creates noise. Keep daily controls reachable, apply routine defaults quietly in Settings, and fold advanced fields until needed.":
+    "把十幾個低頻參數和「已自動偵測 UTC+8」提示條堆在首屏，表單會變得冗長雜亂。高頻選項直接擺在手邊，常識預設項收進設定頁靜默生效，自訂網域等高階欄位需要時再展開填寫。",
   Materials: "材質與玻璃",
-  "Organize with proximity, alignment, and clear type; keep reading panels solid and reserve glass for floating overlays.":
-    "靠留白、對齊與字階建立秩序；內文落在實心紙面上，玻璃只留給浮層。",
-  "Proximity is one of the quietest tools in visual design: items placed close together naturally belong together, while generous space separates groups without heavy borders. Stacking bordered cards inside bordered cards only traps content behind extra lines.":
-    "視覺心理學裡有一條最樸素的親密性規律：靠得近的元素，眼睛自然把它們看成一組；拉開一點留白，界線就自然浮現。動輒在底色上套外框、外框裡再套灰框、灰框裡又套描邊小卡，只會把整塊資訊切碎成滿螢幕線條。",
-  "Materials deserve the same honesty. Cards, sidebars, and tables belong on crisp opaque paper with concentric radii and shared vertical rails; translucent glass is reserved strictly for temporary floating bars, dialogs, and active switcher capsules.":
-    "材質同樣講究誠實。承載內文、表格與資料的卡片，就該是一張踏實、不透明的紙面，搭配同心圓角與對齊基準線讓字跡清朗耐看；半透明玻璃材質只留給浮在半空、隨時收合的導覽列、對話框與切換膠囊，絕不讓底層紋理透進內文干擾閱讀。",
-  "Replace nested frames and bleed-through cards with solid paper, open spacing, and glass reserved solely for the floating chapter pill.":
-    "撤去套娃邊框與透底干擾，內文安穩落在實心紙面上，玻璃材質只用於上方輕浮的章節膠囊。",
+  "Group with space and alignment; keep reading panels solid and glass on overlays.":
+    "靠留白與對齊分組；內文維持實心底色，毛玻璃只留給浮層。",
+  "Nested bordered boxes chop content into noisy frames. Use consistent spacing and hairline dividers on opaque reading panels, and save translucent glass strictly for floating overlays.":
+    "外框套灰框再套描邊小卡，會把視線切得支離破碎。拆掉多餘巢狀外框，以一致間距與細分隔線建立層次；內文與表格維持實心不透明背景，半透明玻璃只用於懸浮導覽與浮層膠囊。",
   Color: "色彩體系",
-  "Keep one primary action per view; let 90% neutral ground and 9% monochrome ink carry the screen so color stays meaningful.":
-    "一屏只讓一個主操作站出來；九成中性底色、九分墨色，把色彩留給焦點與異常。",
-  "When three solid primary buttons compete side by side next to a row of colorful badges, every element shouts at once and the reader pauses to figure out what actually matters. Too many highlights cancel one another out.":
-    "當工具列上並排站著三個實心主按鈕，旁邊又掛滿紅黃藍綠的狀態徽章時，每個元素都在拉你的袖子，結果反而讓人停下來猶豫。重點太多，就等於沒有重點。",
-  "Tone UI follows a 90 / 9 / 1 color budget: ninety percent calm neutral ground, nine percent monochrome ink hierarchy, and under one percent functional color for the single primary action or a genuine warning. Demote the rest, and the next step is clear.":
-    "Tone UI 恪守「90 / 9 / 1」的用色分寸：九成是如素紙般安靜的中性底色，九分是層次分明的黑白墨階，只留不到一成的功能色彩給真正需要留意的警示或唯一主行動。其餘按鈕安靜降階，視線不必費力尋找，自然落到該落之處。",
-  "Three competing primary buttons slow the decision; monochrome restraint with one clear primary CTA settles the eye immediately.":
-    "三個並排主按鈕讓人猶豫；退回黑白墨階、只留一個「發布第 14 期」主按鈕，決定立刻輕鬆。",
+  "Highlight one primary action per view and save color for focus and alerts.":
+    "每個區域只凸顯一個主按鈕，色彩留給焦點與異常警示。",
+  "Follow a 90 / 9 / 1 color budget: ninety percent neutral ground, nine percent monochrome ink, and under one percent color for a single primary CTA or real warning.":
+    "遵循 90 / 9 / 1 色彩比例：90% 中性底色、9% 黑白灰文字與線條，不到 1% 的彩色留給唯一的主要操作或真實警示。其餘按鈕降階處理，主次一眼分明。",
   "Writing & Format": "文案與格式",
-  "Controls should look like what they do, choices should be visible rather than memorized, and copy should speak plainly.":
-    "控制項長得像它能做的事，選項擺在手邊不考記性，文字直說重點不湊廢話。",
-  "People are far better at recognizing a clear option than recalling a code from memory. Asking someone to type an opaque layout ID—or hiding whether a control is clickable—forces unnecessary guesswork. Put real choices right in front of the eye.":
-    "人眼擅長「認出來」，不擅長「憑空背出來」。若要使用者自己硬記一串神祕代號填進框裡，或讓按鈕長得像一般文字、停用框看起來像可點，都是在平白消耗腦力。把可選方案清清楚楚擺在眼前，讓人看一眼就能選，比任何說明文件都管用。",
-  "The same clarity applies to copy: skip all-caps numbered eyebrows, cut subtitles that merely repeat the heading, avoid cliché placeholders, and label every button with the concrete action it performs.":
-    "文案也是同樣道理：刪去「01 · 設定面板」這類全大寫編號眉標，刪去複述標題的副文案，也別用敷衍的假預留字。說明文字只留給真正影響後果的提醒，按鈕則老老實實寫出「儲存版式」「刪除草稿」這類具體動賓短語。",
-  "Left asks you to memorize a code and click a vague 'Submit'; right shows visible choices and names the exact action.":
-    "左側得靠背代號、讀冗餘副標題再點含糊的「送出」；右側一眼認出可選版式，直點「儲存版式」。",
+  "Show visible choices instead of codes, and label every action plainly.":
+    "把選項直接擺出來供點選，按鈕清楚寫明具體動作。",
+  "Put real choices directly in front of the user instead of asking for memorized codes. Cut numbered eyebrows and repetitive subtitles, and name every button with its exact action.":
+    "別讓使用者憑空背代號，直接將可選版式擺在眼前。刪去「01 · 設定面板」這類編號眉標與複述標題的副文案，按鈕直接寫明「儲存版式」「刪除草稿」。",
   Keyboards: "鍵盤與快速鍵",
-  "Honor familiar conventions from the outside world, and keep vocabulary, placement, and component language consistent inside.":
-    "對外尊重大家用熟的常識，對內維持用詞、位置與元件風格始終如一。",
-  "People spend most of their time in other apps (Jakob's Law), so they bring shared habits with them: ⌘K opens search, Esc dismisses overlays, and the top-left emblem leads home. Respecting those conventions removes friction before a single word is read.":
-    "使用者大部分時間都在操作其他網站與軟體（Jakob 定律），早已養成共同習慣：按 ⌘K 呼出搜尋、按 Esc 關閉浮層、點左上角標誌返回首頁。除非有充分理由，否則不必為了標新立異去改動這些通用常識。",
-  "Inside your own product, consistency builds muscle memory: stick to one component style across every page, keep secondary and primary button order steady, and separate reversible 'Remove' from permanent 'Delete'. Learn one screen, and the rest feel familiar.":
-    "在產品內部，一致性帶來的是安心與肌肉記憶：全站採用同一套元件風格，不把底線分頁與膠囊切換器混著擺；次要與主要按鈕的順序始終固定；「移出列表」與「永久刪除」用詞嚴格區分。學會一處，便通全站。",
-  "Left flips button placement and mixes terms; right pairs standard shortcuts with steady button order and clear wording.":
-    "左側按鈕順序左右互換、移出與刪除混用；右側遵循通用快速鍵常識，且全站用詞與位置一致。",
+  "Follow familiar shortcuts and keep button placement and wording consistent.":
+    "沿用大家熟悉的快速鍵習慣，全站按鈕位置與用詞保持一致。",
+  "Honor shared shortcuts like ⌘K for search and Esc to close. Inside the app, keep secondary-left/primary-right button order fixed and separate reversible 'Remove' from permanent 'Delete'.":
+    "直接沿用 ⌘K 搜尋、Esc 關閉彈窗等通用習慣。在產品內部固定左次右主的按鈕順序，嚴格區分「移出列表」與「永久刪除」，學會一處即可全站通用。",
   Motion: "動態效果",
-  "Acknowledge every action right away, keep routine motion within 250ms and interruptible, and never leave people waiting.":
-    "點下去立刻有回應，常規動效收在 250 毫秒內、隨時可中斷，不讓人乾等。",
-  "On controls you click dozens of times a day, a half-second animation is not elegance—it feels sluggish. Keep routine motion under 250ms, exit faster than you enter, let rapid clicks interrupt smoothly, and keep keyboard or filter jumps at 0ms.":
-    "每天要點上百次的按鈕與註記，半秒的慢動畫不是優雅，而是拖泥帶水。常規互動收在 250 毫秒以內，收合比展開更俐落三分，連續快點時隨時能轉向中斷；鍵盤切換與表格篩選更是維持 0 毫秒即時落定。",
-  "Good feedback stays steady too: lock button widths while loading, and set live counters in tabular numerals so digits never wobble sideways as they tick. Responsiveness is a quiet way of respecting someone's time.":
-    "回饋也藏在細節的穩定裡：按鈕進入載入狀態時鎖住寬度不左右晃動；即時跳動的計時器或指標採用等寬數字（tabular-nums），數字再怎麼變化都如錶盤般紋絲不動。速度與穩定，本質上是對使用者時間的尊重。",
-  "Click both toggle buttons rapidly to feel 520ms drag versus 160ms snap, and start the timer below to compare proportional vs. tabular numerals.":
-    "連續點擊左右「展開註記」感受 520ms 與 160ms 的手速差，也可啟動下方計時器對照等寬數字的穩定度。",
+  "Keep routine transitions under 250ms and use tabular numerals for live numbers.":
+    "常規互動動效收在 250ms 內，跳動的數字採用等寬對齊。",
+  "A half-second transition on a frequent control feels laggy. Keep motion under 250ms with faster exits and clean interruption, and set live counters in tabular-nums so digits never jitter.":
+    "高頻點擊的控制項放半秒動畫只會顯得卡頓。將過渡收在 250ms 內、收合比展開更快，連點隨時可中斷；計時器與動態指標一律啟用 tabular-nums，數字跳動時保持對齊不晃動。",
   "Feedback & Alerts": "回饋與通知",
-  "People misclick—prefer undo for reversible actions, explain consequences before irreversible ones, and give empty or error states a clear path forward.":
-    "人難免點錯——可逆操作優先提供「復原」，不可逆前講清後果，空狀態與錯誤都給出路。",
-  "Everyone misclicks. Interrupting harmless reversible actions like archiving a draft with a nagging confirmation box trains people to click 'OK' on autopilot—eroding protection when real danger appears.":
-    "人不是機器，總會手滑、改主意或在匆忙間點錯按鈕。如果連「封存一篇草稿」這種隨時能找回的小事都要跳出確認框反覆盤問，久而久之大家反而會下意識一律按「確定」，真正遇上高風險時確認框就失效了。",
-  "Treat reversible and irreversible actions differently: let routine edits happen immediately with a calm Undo path, and save confirmation dialogs for permanent loss with plain consequences. When a list is empty or a request fails, explain why and offer a concrete next step.":
-    "更溫和也更安全的做法是分清輕重：日常可逆動作直接俐落執行，同時遞上一條「復原」退路；唯有永久刪除這類無法挽回的操作，才停下來把後果講透再請使用者確認。同樣，遇上空列表或網路錯誤時，平靜說明發生了什麼並附上直接補救按鈕，不讓人卡在死胡同裡。",
-  "Click 'Archive' on the right to see immediate execution with a calm Undo bar instead of an interrupting dialog.":
-    "點右側「封存」直接生效並附上「復原」退路，不靠惱人彈窗攔截；點復原即可隨時原樣還原。",
+  "Use Undo for reversible actions; reserve confirmation dialogs for permanent loss.":
+    "可逆操作直接生效並提供「復原」，不可逆操作前再彈窗講清後果。",
+  "Let harmless reversible edits happen right away with an Undo button instead of a nagging modal. Save confirmation dialogs for permanent loss with clear consequences.":
+    "封存草稿這類隨時可還原的小事不必彈窗攔截，直接執行並附上「復原」按鈕。唯有永久刪除這類無法挽回的操作，才彈窗把後果講清楚。",
   Accessibility: "無障礙",
-  "Stay legible in light and dark, keep keyboard focus unmistakable, size touch targets generously, and guard CJK IME input.":
-    "明暗模式皆清晰，鍵盤焦點明確指路，觸控留足目標區域，中文輸入法選字不誤送。",
-  "Dependable interfaces work outside ideal desk setups—in dim rooms, on a moving train with one thumb, with a keyboard alone, or while composing CJK text where pressing Enter confirms a character rather than submitting the form.":
-    "真正好用的產品，不會只在「光線完美、大螢幕、配滑鼠」的理想條件下才順手。深夜關燈後的暗室、搖晃車廂裡單手滑手機的拇指、習慣純鍵盤操作的開發者，或是剛打完注音／拼音正按 Enter 選字的中文寫作者，都是每天真實發生的使用情境。",
-  "Bake accessibility into the baseline: calibrated Light and Dark contrast, a >= 12px floor with comfortable 14–15px body text, clear double-ring keyboard focus, >= 44px touch targets, and IME-safe Enter handling.":
-    "將無障礙寫進預設底線：明暗雙模維持充足的文字與控制項對比度，內文守住 14–15px 舒展字級與校準墨階；鍵盤 Tab 呈現清晰雙環焦點；觸控按鈕留足 44px 目標區域；表單辨識中文輸入法組字狀態（isComposing），絕不在選字按 Enter 時提前誤送。",
-  "Click the note input on the right, try CJK IME composition or Tab focus—Enter waits until composition completes before saving.":
-    "點進右側筆記框，試著用中文輸入法打字按 Enter 選字（或按 Tab 查看雙環焦點），它不會在組字完成前提前送出。",
-  "Whitespace is not empty; it is where the eye rests.": "留白不是空的，它是讓眼睛歇腳的地方。",
+  "Mouse, keyboard, mobile touch, and CJK IME should all work reliably.":
+    "滑鼠、鍵盤、手機觸控與中文輸入法，都必須同樣順手可靠。",
+  "Meet contrast in light and dark modes, preserve clear keyboard focus rings, size mobile touch targets to at least 44px, and check isComposing before submitting on Enter.":
+    "深淺雙模對比度皆須達標，鍵盤 Tab 具備清晰雙環焦點，行動端按鈕觸控目標至少 44px，表單回應 Enter 前先檢查中文輸入法是否仍在組字（isComposing）。",
+  "Flip to back": "翻至背面",
+  "Flip back to front": "翻回正面",
+  "Remember to raise mobile button targets to 44px.": "記得把行動端按鈕觸控目標調高到 44px。",
+  "Recommended\u0000推荐": "推薦",
   Avoid: "反例",
-  "Tone UI": "推薦做法",
-  "Morning excerpt archive": "晨間書摘封存",
+  "Daily auto-backup": "每日自動備份",
+  "Backs up locally every day at 06:30": "每天 06:30 自動備份至本機",
+  "Automatic backup paused": "已暫停自動備份",
+  "Recommended: Daily auto-backup": "正例：每日自動備份",
   Core: "核心",
-  Recommended: "建議開啟",
-  "Keep your daily highlights synced safely": "確保您的日常摘錄安全同步至雲端",
-  "Avoid example: Morning excerpt archive": "反例：晨間書摘封存",
+  "Recommended\u0000推荐开启": "建議開啟",
+  "Keep your daily notes safely synced": "確保您的日常筆記安全同步至雲端",
+  "Avoid: Daily auto-backup": "反例：每日自動備份",
   "Status: Active · Type: Snapshot · Tier: Standard": "狀態：運作中 · 類型：本機快照 · 層級：標準",
-  "Archives daily at 06:30 to your library": "每日 06:30 封存至本機手記庫",
-  "Automatic archiving paused": "已暫停自動封存",
-  "Tone UI example: Morning excerpt archive": "正例：晨間書摘封存",
-  "Mixed concerns": "概念混裝 · 一屏三件事",
-  "Upgrade to Pro for unlimited seats": "限時升級專業版，解鎖無限協作者",
-  Upgrade: "前往升級",
-  "Late-autumn tea hills in Hangzhou": "立冬後的杭州茶山筆記",
-  "Mid-paragraph, distracted by unrelated panels…": "正寫到第三段，視線老被上下無關面板打斷…",
-  "Roles: Lin (Editor) · Zhou (Reviewer)": "成員權限：林嵐（編輯）· 周默（審校）",
-  Manage: "管理成員",
-  "One concern per page": "分頁安頓 · 一頁一概念",
-  "Switch dedicated concept views": "切換不同概念頁面",
+  "Switch view": "切換頁面",
   Write: "寫作",
   Members: "成員",
   Billing: "訂閱",
-  "Morning mist clears along the stone path. This view stays dedicated solely to writing.":
-    "清晨的霧剛散開，山道旁的石階還帶著露水。這一頁只留稿紙本身，其餘雜務各自歸位。",
+  "v1.4 changelog draft": "v1.4 更新日誌草稿",
+  "This view stays dedicated to writing; team permissions and billing live in their own pages.":
+    "這一頁只放編輯器與文件內文，成員權限與帳單管理各自歸入專屬頁面。",
   "Lin Lan": "林嵐",
-  Editor: "主編",
+  Admin: "管理員",
   "Zhou Mo": "周默",
-  Proofreader: "文字審校",
-  "Independent plan · Annual": "獨立出版方案 · 年繳",
+  Editor: "主編",
+  "Team plan · Annual": "團隊版 · 年繳",
   "Renews Mar 18, 2027": "下次續訂：2027 年 3 月 18 日",
   Invoices: "檢視帳單",
-  "Everything dumped up front": "全攤首屏 · 預設項也佔行",
+  "Upgrade to Pro for unlimited seats": "限時升級專業版，解鎖無限協作者",
+  Upgrade: "前往升級",
+  "Writing gets interrupted by billing banners and role settings…":
+    "正專心寫內文，上下卻塞滿付費橫幅與成員設定…",
+  "Roles: Lin (Admin) · Zhou (Editor)": "成員權限：林嵐（管理員）· 周默（編輯）",
+  Manage: "管理成員",
+  "Line spacing": "閱讀行距",
+  "Choose line spacing": "切換閱讀行距",
+  Standard: "標準",
+  Relaxed: "舒展",
+  "Advanced (custom domain)": "高階選項（自訂網域）",
+  "Custom domain": "自訂網域",
   "Auto-detected: UTC+8 · English · System theme": "已自動偵測：UTC+8 · 繁體中文 · 跟隨系統外觀",
   "RSS TTL: 300s": "RSS 快取：300s",
   "Webhook: None": "Webhook：未設定",
   "Custom domain (disabled until enabled)": "自訂網域（啟用前為停用狀態）",
   "Avoid: disabled custom domain": "反例：停用中的自訂網域",
-  "Essentials first, advanced folded": "常用在外 · 高階可展",
-  "Reading rhythm": "閱讀行距",
-  "Choose reading rhythm": "切換閱讀行距",
-  Standard: "標準",
-  Relaxed: "舒展",
-  "Advanced options (domain & RSS)": "高階選項（自訂網域與 RSS）",
-  "Custom domain": "自訂網域",
-  "Timezone and locale apply silently and remain editable in Settings.":
-    "時區與語言已靜默生效，需要時隨時可至系統設定修改。",
-  "Nested chrome & noisy bleed": "套娃邊框 · 內文透底",
-  "Essays read": "本月精讀",
+  "Monthly stats": "本月統計",
+  "Floating · Sec. 3": "懸浮目錄 · 第 3 節",
+  Completed: "本月完成",
   "14": "14 項",
-  Words: "落筆成稿",
+  "Words written": "累計字數",
   "3,840": "3,840 字",
+  Words: "落筆成稿",
   "Letting grid lines bleed through reading cards distracts the eye.":
     "內文卡片若強行透出背景網格紋路，視線總會被背後線條牽扯。",
-  "Flat paper & overlay-only glass": "留白分明 · 玻璃歸浮層",
-  "Reading room log": "書房讀寫紀錄",
-  "Floating · Ch. 3": "浮層目錄 · 第 3 章",
-  "Words written": "累計字數",
-  "Moss Quarterly · Issue 14": "青苔季刊 · 第 14 期",
-  Typeset: "已排版",
-  "1 check": "1 項待核對",
-  Proofed: "校對完成",
-  "Blast email": "立即群發",
-  "Publish issue": "發布季刊",
-  "Export PDF": "匯出印前版",
   "Sent to 1,482 subscribers": "已發送給 1,482 位訂閱者",
-  "1 citation page left to verify": "1 處引文頁碼待核對",
-  "Review diff": "檢視修訂",
+  "1 release note item to verify": "1 項變更紀錄待核對",
+  "View diff": "檢視變更",
   Published: "已發布",
-  "Publish Issue 14": "發布第 14 期",
-  "Recall-heavy & filler copy": "考記性 · 冗餘副標題",
-  "01 · LAYOUT SETTINGS": "01 · 版式設定面板",
-  "Layout settings": "版式設定",
-  "Configure your layout preferences here": "在此設定您的版式偏好選項",
-  "Enter layout code (1-3)": "輸入版式代號 (1-3)",
-  "Avoid: opaque layout code input": "反例：晦澀版式代號輸入",
-  Submit: "送出",
-  "Visible choices & clear CTA": "選項可見 · 動賓明確",
+  "Publish v1.4": "發布 v1.4",
+  Built: "已建置",
+  "1 check": "1 項待核對",
+  "Tests pass": "測試通過",
+  "Notify team": "通知團隊",
+  Publish: "發布版本",
+  "Export zip": "匯出壓縮檔",
   "Page layout": "頁面版式",
   "Choose page layout": "選擇頁面版式",
   Compact: "緊湊",
@@ -282,95 +228,83 @@ const dict: ContentDictionary = {
   "Applies only to this reading view.": "切換後僅套用於目前閱讀檢視。",
   Saved: "已儲存版式",
   "Save layout": "儲存版式",
-  "Inconsistent order & terms": "位置亂跳 · 用詞含混",
-  "Dialog A": "A 頁對話框",
-  Confirm: "確認移除",
-  Cancel: "取消",
-  "Dialog B": "B 頁對話框",
-  Close: "關閉",
-  Delete: "刪除項目",
-  "Familiar shortcuts & steady order": "通用習慣 · 位置與詞彙統一",
+  "01 · LAYOUT SETTINGS": "01 · 版式設定面板",
+  "Layout settings": "版式設定",
+  "Configure your layout preferences here": "在此設定您的版式偏好選項",
+  "Enter layout code (1-3)": "輸入版式代號 (1-3)",
+  "Avoid: opaque layout code input": "反例：晦澀版式代號輸入",
+  Submit: "送出",
   "Search\u0000全局搜索": "全域搜尋",
   Dismiss: "關閉浮層",
   "Secondary left, primary right": "左次右主 · 移出與刪除分明",
+  Cancel: "取消",
   "Delete permanently": "永久刪除",
-  "Sluggish 520ms": "520ms 拖沓過渡",
+  "Dialog A": "A 頁對話框",
+  Confirm: "確認移除",
+  "Dialog B": "B 頁對話框",
+  Close: "關閉",
+  Delete: "刪除項目",
+  Pause: "暫停計時",
+  Timer: "計時",
+  "160ms · Tabular": "160ms · 等寬",
+  "520ms · Proportional": "520ms · 比例",
   "Margin note #04": "頁邊註記 #04",
   "Hide note": "收合註記",
   "Toggle note": "展開註記",
   Open: "已展開",
   Closed: "已收合",
-  "Crisp 160ms": "160ms 跟手回應",
-  Proportional: "比例數字",
-  Tabular: "等寬數字",
-  Pause: "暫停計時",
-  "Run timer": "啟動計時器對照",
-  "Nagging confirmation": "小事也要彈窗盤問",
-  "Late-autumn tea hills note": "立冬後的杭州茶山筆記",
+  "Archived 'v1.4 changelog draft'": "已封存「v1.4 更新日誌草稿」",
+  Undo: "復原",
   Archive: "封存",
   "Are you sure you want to archive?": "確定要封存這則草稿嗎？",
   OK: "確定",
-  "Clicking Archive triggers an unnecessary confirmation box.":
-    "點一下「封存」，明明隨時可找回，卻先被確認框攔住。",
-  "Act immediately + Undo": "直接執行 · 遞上復原退路",
-  "Archived 'Late-autumn tea hills note'": "已封存〈立冬後的杭州茶山筆記〉",
-  Undo: "復原",
-  "Misclicked? Hit Undo to bring it straight back.": "手滑也沒關係，點「復原」立刻原樣回來。",
-  "Reversible actions never nag; dialogs stay reserved for permanent loss.":
-    "可逆動作零攔截；唯有永久刪除才彈窗說明後果。",
-  "Cramped taps & IME traps": "常見暗坑 · 難點且誤送",
+  "Add a quick note, press Enter…": "寫一則速記，按 Enter 儲存…",
+  "Quick note input": "速記輸入框",
+  Save: "儲存",
+  "IME composition detected; waiting until you confirm the phrase.":
+    "偵測到中文輸入法正在組字，待確認詞彙後再送出。",
+  "Latest: ": "最新一筆：",
   "28px mobile tap target": "手機按鈕僅 28px 高",
   "Unguarded CJK IME Enter": "未防護中文輸入法選字 Enter",
   "Pressing Enter to confirm a CJK phrase submits raw pinyin":
     "想打「留白」，按 Enter 選字卻將組字過程提前送出",
-  "44px + IME safe · Try it": "44px 觸控目標 + 輸入法防護",
-  "Jot a short reading note, press Enter…": "寫一句讀書摘錄，按 Enter 記下…",
-  "Reading note input": "讀書摘錄輸入框",
-  Save: "儲存",
-  "IME composition detected—waiting until you confirm the phrase.":
-    "偵測到中文輸入法正在組字，待確認詞彙後再送出。",
-  "Latest: ": "最新一筆：",
-  "Untitled draft {extraDocs}": "未命名稿件草案 {extraDocs}",
-  "Just now": "剛剛",
-  "Breathing room in CJK typography": "中文排版的呼吸感",
+  "Untitled doc {extraDocs}": "未命名文件 {extraDocs}",
+  "1m ago": "1 分鐘前",
+  "v1.4 release checklist": "v1.4 發布清單",
+  "12m ago": "12 分鐘前",
+  "Mobile input sizing notes": "行動端輸入框尺寸筆記",
   Yesterday: "昨天",
-  "Reader interview notes": "讀者訪談紀錄",
+  "User interview notes": "使用者訪談紀錄",
   "3d ago": "3 天前",
   "Pure-neutral page ground": "純淨中性頁面底色",
   "Primary ink": "主文字墨色",
   "Pure ink default accent (6 presets)": "純墨預設強調色（可切換 6 組預設）",
   "Single source of 10 principles": "@tonenote/core 10 條設計原則單一真源",
   "Brand name constant": "品牌名稱常數",
-  "Simple, not simplistic; restrained, not loud.": "簡約不簡單，克制不放肆。",
-  "Good software feels like a well-kept study: it rarely tries to impress at first glance, yet after hours inside it your eyes stay rested and every control sits where you expect. The ten principles below are practical rulers rather than wall slogans—each paired with a live comparison you can try right away.":
-    "好的介面像一間收拾俐落的書房：第一眼未必張揚搶眼，但在裡頭待上一整天，眼睛不累，找功能、點按鈕處處順手。以下這十條原則不是貼在牆上的教條，而是做介面時反覆管用的十把尺——每一條下方皆附上一組可即時操作的對照，看一眼、試一下，就能體會它為何站得住腳。",
-  "Part I · Structure (01–03)": "上篇 · 心智架構（01–03）",
-  "Part I: Mental Model & Structure (01–03)": "上篇：心智架構（01–03）",
-  "Decide what to cut, what to separate, and what to fold away before styling a single pixel.":
-    "在動手調整任何像素之前，先定「刪、分、藏」三件事：不造多餘實體，不將無關概念混裝一屏，讓高頻能力觸手可及、高階功能優雅待用。",
-  "Part II · Visual Order (04–06)": "中篇 · 視覺與直覺（04–06）",
-  "Part II: Visual Order & Clarity (04–06)": "中篇：視覺與直覺（04–06）",
-  "Together, the first six axioms (P0) hold veto power whenever ornament, filler copy, or extra chrome competes with clarity.":
-    "前六條（P0）擁有最高裁決權——凡是裝飾、贅詞或個人偏好與之衝突，一律讓路給清晰與秩序。",
-  "Part III · Interaction (07–10)": "下篇 · 互動與易用（07–10）",
-  "Part III: Interaction & Inclusion (07–10)": "下篇：互動與易用（07–10）",
-  "Once structure and hierarchy settle, lasting comfort comes from familiarity, speed, forgiveness, and universal access.":
-    "結構與層級定妥之後，決定一個人願不願意長久使用下去的，是順手、輕快、寬容失誤，以及對各種使用情境的周全照顧。",
+  "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
+    "好用的介面講究耐看與順手。下方每張範例卡片正面預設呈現推薦做法，點擊整張卡片即可翻至背面檢視反例。",
+  "Structure · 01–03": "結構取捨 · 01–03",
+  "Structure (01–03)": "結構取捨（01–03）",
+  "Decide what to cut, separate, and fold away before styling.":
+    "先定刪、分、藏三件事，再動手調樣式。",
+  "Visual Order · 04–06": "視覺與直覺 · 04–06",
+  "Visual Order (04–06)": "視覺與直覺（04–06）",
+  "These first six rules take top priority whenever ornament conflicts with clarity.":
+    "前六條優先序最高。每當裝飾與清晰衝突時，一律以這六條為準。",
+  "Interaction · 07–10": "互動與易用 · 07–10",
+  "Interaction & Access (07–10)": "互動與易用（07–10）",
   "Craft Standards": "品質基準",
   "52 Auto Checks": "52 項自動檢查",
-  "Epilogue · Showcase & Workspace": "結語 · 展廳與書房",
-  "Epilogue: Keep showcases and workspaces distinct": "結語：展廳歸展廳，書房歸書房",
-  "One final boundary ties all ten principles together: public pages can breathe like a gallery with display type and open space, while daily workspaces should stay compact like a quiet study where real work sits first. Same craft, distinct roles.":
-    "走完這十條，最後留一道清晰邊界：官網與介紹頁可以像展廳，用舒展的大字與留白傳遞氣質；每天開啟投入工作的台面則應像一間安靜的書房，將裝飾收斂，把真實內容直接攤在眼前。兩者同出一脈，卻各司其職。",
-  "Switch between showcase and workspace": "切換官網與工作台範例",
+  "Boundary · Showcase & Workspace": "邊界 · 官網與工作台",
+  "Keep showcases and workspaces separate": "官網與工作台分開設計",
+  "Marketing pages can use larger headings and open space to introduce a product, while daily workspaces stay compact so real work comes first. Both share the same tokens with distinct density.":
+    "官網可保留更大的標題字級與留白來介紹產品；每天高頻使用的工作台則應保持緊湊，一開啟就能直接投入工作。兩者沿用同一套基礎 Token，各自依場景切換資訊密度。",
   Showcase: "官網",
   Workspace: "工作台",
-  "Simple, calm, and deliberate.": "簡約不簡單，克制不放肆。",
+  "Simple, calm, and focused.": "簡約克制，聚焦內容。",
   "Back to 01": "回到第 1 條",
-  "Recent drafts": "近期文稿",
+  "Recent docs": "近期文件",
   New: "新增",
-  "All {length} principles stay synchronized with @tonenote/core and the automated compliance auditor.":
-    "全文共 {length} 條原則，與 @tonenote/core 真源及自動化合規稽核工具同步維護。",
   "Occam's Razor": "奧卡姆剃刀",
   "Separation of Concerns": "關注點分離",
   "Essential First, Advanced on Demand": "高頻外露，高階收納",

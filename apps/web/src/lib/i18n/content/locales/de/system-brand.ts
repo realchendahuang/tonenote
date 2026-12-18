@@ -108,179 +108,124 @@ const dict: ContentDictionary = {
   Interaction: "Interaktion",
   "Play motion\u0000演示交互": "Interaktion testen",
   "Ten craft benchmarks": "Zehn Qualitätsstandards",
-  "Do not multiply entities beyond necessity. When a screen feels busy, remove before adding.":
-    "Entitäten nicht ohne Notwendigkeit vermehren. Wirkt ein Bildschirm unruhig, zuerst entfernen, dann ergänzen.",
-  "Clearing a desk rarely starts with buying another organizer; it starts with putting away what you do not need right now. Interfaces fall into the same trap: afraid of looking sparse, we add boxed icons, filler pills, repeated status rows, and duplicate concepts for the same task.":
-    "Einen Schreibtisch aufzuräumen beginnt selten mit dem Kauf einer neuen Ablage — sondern damit, wegzuräumen, was gerade nicht gebraucht wird. Oberflächen tappen in dieselbe Falle: Aus Angst, karg zu wirken, häufen wir gerahmte Icons, Füll-Kapseln, doppelte Statuszeilen und redundante Konzepte für dieselbe Aufgabe an.",
-  "Occam's Razor trims both visual clutter and conceptual bloat. Every extra box, badge, or invented term taxes attention. Run a simple test: if removing an element leaves understanding and action intact, it never belonged on the screen.":
-    "Ockhams Rasiermesser beschneidet sowohl visuellen Ballast als auch begriffliche Aufblähung. Jeder zusätzliche Rahmen, jedes Badge und jeder neue Begriff kostet Aufmerksamkeit. Eine schlichte Gegenprobe genügt: Bleiben Verständnis und Handlungsfähigkeit ohne ein Element unverändert, gehört es nicht auf den Bildschirm.",
-  "Removing the boxed icon, filler badges, and repeated footer leaves a calmer, clearer control.":
-    "Ohne Icon-Kasten, Füll-Badges und doppelte Fußzeile bleibt ein ruhigeres, klareres Steuerelement.",
+  "When a screen feels crowded, try deleting something first.":
+    "Wirkt ein Bildschirm überladen, streichen Sie zuerst ein Element.",
+  "Boxed title icons, filler pills, and repeated footer rows all compete for attention. If removing an element leaves comprehension and action intact, leave it out.":
+    "Gerahmte Titel-Icons, Füll-Kapseln und doppelte Fußzeilen kämpfen um Aufmerksamkeit. Bleiben Verständnis und Bedienung ohne ein Element intakt, lassen Sie es weg.",
   "Layout & Spacing": "Layout & Abstände",
-  "Give each screen one clear concern, and separate unrelated concepts onto their own pages.":
-    "Jeder Ansicht genau ein Anliegen geben und unabhängige Konzepte auf eigene Seiten trennen.",
-  "The human mind works best holding one mental model at a time. Even a visually minimal screen becomes tiring when active writing sits beside a billing upsell banner and a member permission list—forcing the reader to switch gears constantly.":
-    "Der menschliche Geist arbeitet am klarsten mit einem mentalen Modell zur Zeit. Selbst eine gestalterisch reduzierte Oberfläche ermüdet, sobald konzentriertes Schreiben neben einem Upgrade-Banner und einer Rollenliste steht — und der Nutzer fortwährend umdenken muss.",
-  "Separation of concerns keeps each view faithful to one job: write in the editor, manage roles in Members, handle plans in Billing, and keep marketing showcases distinct from daily workspaces. Open a page, and its purpose is unmistakable.":
-    "Trennung der Zuständigkeiten hält jede Ansicht bei einer klaren Aufgabe: Schreiben im Editor, Rollen unter Mitglieder, Tarife unter Abrechnung — und Produkt-Showcases getrennt vom täglichen Arbeitsbereich. Öffnen Sie eine Seite, ist ihr Zweck sofort eindeutig.",
-  "Left mixes writing, billing upsells, and member controls; right separates each concern onto its own view—try switching tabs.":
-    "Links vermischen sich Schreiben, Upgrade-Banner und Mitgliederverwaltung; rechts erhält jedes Konzept eine eigene Ansicht — wechseln Sie zum Vergleich die Tabs.",
+  "Give each screen one clear job, and separate unrelated concepts.":
+    "Jeder Ansicht eine klare Aufgabe geben und unabhängige Konzepte trennen.",
+  "Mixing an active editor with billing upsells and member roles forces constant context switching. Keep writing, team management, and billing in their own views.":
+    "Wenn ein aktiver Editor neben Upgrade-Bannern und Mitgliederrollen steht, erzwingt das ständige Kontextwechsel. Trennen Sie Schreiben, Teamverwaltung und Abrechnung in eigene Ansichten.",
   Settings: "Einstellungen",
-  "Simple, not simplistic—keep frequent controls up front, apply defaults quietly, and fold advanced options until needed.":
-    "Schlicht, nicht simpel — Häufiges direkt zur Hand, Standards still aktiv, Erweitertes bei Bedarf ausklappbar.",
-  "Simplicity is often confused with stripping features down until experts hit a wall—or, at the other extreme, dumping every low-frequency setting, disabled field, and auto-detected timezone banner onto the first screen.":
-    "Einfachheit wird oft damit verwechselt, Funktionen so weit zusammenzustreichen, bis erfahrene Nutzer an Grenzen stoßen — oder umgekehrt jeden seltenen Parameter, jedes deaktivierte Feld und jedes Zeitzonen-Banner direkt auf dem ersten Bildschirm auszubreiten.",
-  "The right balance puts daily essentials up front while letting routine defaults apply quietly in Settings. Advanced and conditional controls stay neatly folded until you ask for them—calm on the surface, capable underneath.":
-    "Die richtige Balance stellt das täglich Wesentliche nach vorn, während Routine-Standards still in den Einstellungen wirken. Erweiterte und bedingte Optionen ruhen sauber eingeklappt, bis Sie sie anfordern — ruhig an der Oberfläche, leistungsfähig darunter.",
-  "Everyday controls stay immediately reachable while routine defaults stay quiet; open 'Advanced options' on the right to see depth without clutter.":
-    "Alltägliche Regler bleiben unmittelbar erreichbar, während Standards still greifen; öffnen Sie rechts „Erweiterte Optionen“ für Tiefe ohne Unruhe.",
+  "Keep frequent controls up front, apply defaults silently, and fold advanced options.":
+    "Häufige Regler direkt vorn halten, Standards still anwenden und Erweitertes einklappen.",
+  "Dumping every low-frequency setting and auto-detected banner onto the first screen creates noise. Keep daily controls reachable, apply routine defaults quietly in Settings, and fold advanced fields until needed.":
+    "Wer jeden seltenen Parameter und jedes Zeitzonen-Banner direkt auf dem ersten Bildschirm ausbreitet, erzeugt Unruhe. Halten Sie tägliche Regler griffbereit, lassen Sie Standards still in den Einstellungen wirken und klappen Sie erweiterte Felder bei Bedarf aus.",
   Materials: "Materialien & Glas",
-  "Organize with proximity, alignment, and clear type; keep reading panels solid and reserve glass for floating overlays.":
-    "Ordnung durch Nähe, Ausrichtung und klare Typografie schaffen; Leseflächen bleiben opak, Glas gehört nur auf schwebende Overlays.",
-  "Proximity is one of the quietest tools in visual design: items placed close together naturally belong together, while generous space separates groups without heavy borders. Stacking bordered cards inside bordered cards only traps content behind extra lines.":
-    "Nähe gehört zu den ruhigsten Mitteln der Gestaltung: Eng beieinander Stehendes gehört sichtbar zusammen, großzügiger Weißraum trennt Gruppen ohne schwere Linien. Rahmenkarten in Rahmenkarten zu stapeln sperrt Inhalte lediglich hinter überflüssigen Kanten ein.",
-  "Materials deserve the same honesty. Cards, sidebars, and tables belong on crisp opaque paper with concentric radii and shared vertical rails; translucent glass is reserved strictly for temporary floating bars, dialogs, and active switcher capsules.":
-    "Dieselbe Ehrlichkeit gilt für Materialien. Karten, Seitenleisten und Tabellen ruhen auf klar opakem Papier mit konzentrischen Radien und gemeinsamen vertikalen Achsen; transluzentes Glas bleibt strikt temporären schwebenden Leisten, Dialogen und aktiven Umschalt-Kapseln vorbehalten.",
-  "Replace nested frames and bleed-through cards with solid paper, open spacing, and glass reserved solely for the floating chapter pill.":
-    "Verschachtelte Rahmen und durchscheinende Karten weichen opakem Papier, offenem Weißraum und Glas ausschließlich auf der schwebenden Kapitel-Kapsel.",
+  "Group with space and alignment; keep reading panels solid and glass on overlays.":
+    "Mit Abstand und Ausrichtung gruppieren; Leseflächen bleiben opak, Glas nur auf Overlays.",
+  "Nested bordered boxes chop content into noisy frames. Use consistent spacing and hairline dividers on opaque reading panels, and save translucent glass strictly for floating overlays.":
+    "Verschachtelte Rahmenkarten zerschneiden Inhalte in unruhige Kästchen. Nutzen Sie einheitliche Abstände und feine Trennlinien auf opaken Leseflächen und reservieren Sie Glas strikt für schwebende Overlays.",
   Color: "Farbe",
-  "Keep one primary action per view; let 90% neutral ground and 9% monochrome ink carry the screen so color stays meaningful.":
-    "Nur eine Hauptaktion je Ansicht hervorheben; 90 % neutraler Grund und 9 % monochromes Ink tragen die Fläche, damit Farbe bedeutsam bleibt.",
-  "When three solid primary buttons compete side by side next to a row of colorful badges, every element shouts at once and the reader pauses to figure out what actually matters. Too many highlights cancel one another out.":
-    "Stehen drei kräftige Primärschaltflächen nebeneinander neben einer Reihe bunter Badges, ruft jedes Element gleichzeitig um Aufmerksamkeit — und der Blick stockt. Zu viele Hervorhebungen heben sich gegenseitig auf.",
-  "Tone UI follows a 90 / 9 / 1 color budget: ninety percent calm neutral ground, nine percent monochrome ink hierarchy, and under one percent functional color for the single primary action or a genuine warning. Demote the rest, and the next step is clear.":
-    "Tone UI folgt der 90/9/1-Farbdisziplin: neunzig Prozent ruhiger neutraler Untergrund, neun Prozent abgestufte monochrome Text- und Linienhierarchie und unter ein Prozent funktionale Farbe für genau eine Hauptaktion oder eine echte Warnung. Stufen Sie alles Übrige zurück, wird der nächste Schritt sofort klar.",
-  "Three competing primary buttons slow the decision; monochrome restraint with one clear primary CTA settles the eye immediately.":
-    "Drei konkurrierende Hauptschaltflächen verzögern die Entscheidung; monochrome Zurückhaltung mit genau einer klaren Hauptaktion beruhigt den Blick sofort.",
+  "Highlight one primary action per view and save color for focus and alerts.":
+    "Pro Ansicht eine Hauptaktion hervorheben und Farbe für Fokus und Hinweise sparen.",
+  "Follow a 90 / 9 / 1 color budget: ninety percent neutral ground, nine percent monochrome ink, and under one percent color for a single primary CTA or real warning.":
+    "Folgen Sie der 90/9/1-Farbdisziplin: 90 % neutraler Untergrund, 9 % monochromes Ink und unter 1 % Farbe für genau eine Hauptaktion oder eine echte Warnung.",
   "Writing & Format": "Text & Formatierung",
-  "Controls should look like what they do, choices should be visible rather than memorized, and copy should speak plainly.":
-    "Steuerelemente zeigen, was sie tun; Optionen sind sichtbar statt auswendig zu lernen; Texte sprechen Klartext.",
-  "People are far better at recognizing a clear option than recalling a code from memory. Asking someone to type an opaque layout ID—or hiding whether a control is clickable—forces unnecessary guesswork. Put real choices right in front of the eye.":
-    "Menschen erkennen eine klare Option weit schneller, als sie einen Code aus dem Gedächtnis abrufen. Wer Nutzer zwingt, kryptische Layout-IDs einzutippen — oder verbirgt, ob ein Element klickbar ist — erzeugt unnötiges Rätselraten. Zeigen Sie echte Wahlmöglichkeiten direkt vor Augen.",
-  "The same clarity applies to copy: skip all-caps numbered eyebrows, cut subtitles that merely repeat the heading, avoid cliché placeholders, and label every button with the concrete action it performs.":
-    "Dieselbe Klarheit gilt für Sprache: verzichten Sie auf nummerierte Großbuchstaben-Dachzeilen, streichen Sie Untertitel, die nur die Überschrift wiederholen, meiden Sie Schein-Platzhalter und benennen Sie jede Schaltfläche nach ihrer konkreten Aktion.",
-  "Left asks you to memorize a code and click a vague 'Submit'; right shows visible choices and names the exact action.":
-    "Links verlangt das Auswendiglernen eines Codes und ein vages „Absenden“; rechts zeigt alle Optionen offen und nennt die genaue Aktion.",
+  "Show visible choices instead of codes, and label every action plainly.":
+    "Optionen sichtbar zeigen statt Codes abzufragen, und jede Aktion klar benennen.",
+  "Put real choices directly in front of the user instead of asking for memorized codes. Cut numbered eyebrows and repetitive subtitles, and name every button with its exact action.":
+    "Zeigen Sie echte Wahlmöglichkeiten direkt vor Augen statt auswendig gelernter Codes. Streichen Sie nummerierte Dachzeilen und wiederholende Untertitel und benennen Sie jede Schaltfläche nach ihrer genauen Aktion.",
   Keyboards: "Tastatur & Kürzel",
-  "Honor familiar conventions from the outside world, and keep vocabulary, placement, and component language consistent inside.":
-    "Vertraute Konventionen von außen achten und Begriffe, Anordnung sowie Komponentensprache im Inneren konsequent halten.",
-  "People spend most of their time in other apps (Jakob's Law), so they bring shared habits with them: ⌘K opens search, Esc dismisses overlays, and the top-left emblem leads home. Respecting those conventions removes friction before a single word is read.":
-    "Nutzer verbringen den Großteil ihrer Zeit in anderen Anwendungen (Jakobs Gesetz) und bringen feste Gewohnheiten mit: ⌘K öffnet die Suche, Esc schließt Overlays, das Zeichen oben links führt zur Startseite. Wer diese Konventionen achtet, beseitigt Reibung noch vor dem ersten gelesenen Wort.",
-  "Inside your own product, consistency builds muscle memory: stick to one component style across every page, keep secondary and primary button order steady, and separate reversible 'Remove' from permanent 'Delete'. Learn one screen, and the rest feel familiar.":
-    "Im eigenen Produkt schafft Konsequenz verlässliche Routine: ein durchgängiger Komponentenstil über alle Seiten, feste Reihenfolge von Neben- und Hauptaktion sowie klare Trennung zwischen umkehrbarem „Entfernen“ und dauerhaftem „Löschen“. Wer eine Ansicht versteht, findet sich überall zurecht.",
-  "Left flips button placement and mixes terms; right pairs standard shortcuts with steady button order and clear wording.":
-    "Links springt die Tastenfolge und vermischt Begriffe; rechts vereint vertraute Tastenkürzel mit stabiler Anordnung und präziser Sprache.",
+  "Follow familiar shortcuts and keep button placement and wording consistent.":
+    "Vertraute Tastenkürzel respektieren sowie Position und Wortwahl durchgängig halten.",
+  "Honor shared shortcuts like ⌘K for search and Esc to close. Inside the app, keep secondary-left/primary-right button order fixed and separate reversible 'Remove' from permanent 'Delete'.":
+    "Übernehmen Sie gewohnte Kürzel wie ⌘K für die Suche und Esc zum Schließen. Halten Sie innerhalb der App die Reihenfolge Sekundär links / Primär rechts konstant und trennen Sie umkehrbares „Entfernen“ von dauerhaftem „Löschen“.",
   Motion: "Motion & Dynamik",
-  "Acknowledge every action right away, keep routine motion within 250ms and interruptible, and never leave people waiting.":
-    "Jede Eingabe sofort bestätigen, Standard-Motion unter 250 ms und unterbrechbar halten — niemanden warten lassen.",
-  "On controls you click dozens of times a day, a half-second animation is not elegance—it feels sluggish. Keep routine motion under 250ms, exit faster than you enter, let rapid clicks interrupt smoothly, and keep keyboard or filter jumps at 0ms.":
-    "Bei Bedienelementen, die täglich dutzendfach geklickt werden, ist eine halbe Sekunde Animation keine Eleganz, sondern Trägheit. Halten Sie Standardübergänge unter 250 ms, blenden Sie schneller aus als ein, erlauben Sie nahtloses Unterbrechen und führen Sie Tastatur- oder Filtersprünge in 0 ms aus.",
-  "Good feedback stays steady too: lock button widths while loading, and set live counters in tabular numerals so digits never wobble sideways as they tick. Responsiveness is a quiet way of respecting someone's time.":
-    "Gutes Feedback bleibt zudem ruhig: Schaltflächen behalten beim Laden ihre exakte Breite, und laufende Zähler nutzen Tabellenziffern, damit keine Ziffer seitlich zuckt. Reaktionsschnelle und Stabilität sind eine stille Form von Respekt vor der Zeit der Nutzer.",
-  "Click both toggle buttons rapidly to feel 520ms drag versus 160ms snap, and start the timer below to compare proportional vs. tabular numerals.":
-    "Klicken Sie beide Schalter rasch nacheinander, um 520 ms Trägheit gegen 160 ms Präzision zu spüren, und starten Sie unten den Timer für den Ziffernvergleich.",
+  "Keep routine transitions under 250ms and use tabular numerals for live numbers.":
+    "Standardübergänge unter 250 ms halten und Tabellenziffern für laufende Zahlen nutzen.",
+  "A half-second transition on a frequent control feels laggy. Keep motion under 250ms with faster exits and clean interruption, and set live counters in tabular-nums so digits never jitter.":
+    "Eine halbe Sekunde Übergang auf einem häufig geklickten Steuerelement wirkt träge. Halten Sie Motion unter 250 ms mit schnellerem Ausblenden und sauberem Unterbrechen, und setzen Sie Zähler in tabular-nums, damit Ziffern nie springen.",
   "Feedback & Alerts": "Feedback & Hinweise",
-  "People misclick—prefer undo for reversible actions, explain consequences before irreversible ones, and give empty or error states a clear path forward.":
-    "Fehlklicks geschehen — bei umkehrbaren Aktionen Rückgängig bevorzugen, vor unumkehrbaren Folgen klar benennen und in Leer- wie Fehlerzuständen einen Ausweg bieten.",
-  "Everyone misclicks. Interrupting harmless reversible actions like archiving a draft with a nagging confirmation box trains people to click 'OK' on autopilot—eroding protection when real danger appears.":
-    "Jeder verklickt sich einmal. Wer harmlose, umkehrbare Schritte wie das Archivieren eines Entwurfs mit lästigen Rückfragen unterbricht, trainiert reflexhaftes Klicken auf „OK“ — und schwächt den Schutz genau dort, wo echte Gefahr droht.",
-  "Treat reversible and irreversible actions differently: let routine edits happen immediately with a calm Undo path, and save confirmation dialogs for permanent loss with plain consequences. When a list is empty or a request fails, explain why and offer a concrete next step.":
-    "Behandeln Sie umkehrbare und endgültige Aktionen unterschiedlich: Routineschritte greifen sofort mit ruhigem Rückgängig-Pfad; Bestätigungsdialoge bleiben dauerhaftem Verlust mit klar benannten Folgen vorbehalten. Ist eine Liste leer oder schlägt eine Anfrage fehl, erklären Sie kurz die Ursache und bieten einen konkreten nächsten Schritt.",
-  "Click 'Archive' on the right to see immediate execution with a calm Undo bar instead of an interrupting dialog.":
-    "Klicken Sie rechts auf „Archivieren“, um sofortige Ausführung mit ruhiger Rückgängig-Leiste statt eines störenden Dialogs zu erleben.",
+  "Use Undo for reversible actions; reserve confirmation dialogs for permanent loss.":
+    "Bei umkehrbaren Aktionen Rückgängig bieten; Bestätigungsdialoge nur für dauerhaften Verlust.",
+  "Let harmless reversible edits happen right away with an Undo button instead of a nagging modal. Save confirmation dialogs for permanent loss with clear consequences.":
+    "Führen Sie harmlose, umkehrbare Schritte direkt mit einer Rückgängig-Schaltfläche aus statt eines lästigen Dialogs. Bestätigungsdialoge bleiben dauerhaftem Verlust mit klar benannten Folgen vorbehalten.",
   Accessibility: "Barrierefreiheit",
-  "Stay legible in light and dark, keep keyboard focus unmistakable, size touch targets generously, and guard CJK IME input.":
-    "In Hell und Dunkel klar lesbar bleiben, Tastaturfokus unmissverständlich zeigen, Tippflächen großzügig bemessen und CJK-IME-Eingaben schützen.",
-  "Dependable interfaces work outside ideal desk setups—in dim rooms, on a moving train with one thumb, with a keyboard alone, or while composing CJK text where pressing Enter confirms a character rather than submitting the form.":
-    "Verlässliche Oberflächen funktionieren auch jenseits idealer Schreibtischbedingungen — in abgedunkelten Räumen, einhändig im Zug, rein per Tastatur oder während einer CJK-IME-Eingabe, bei der Enter ein Zeichen bestätigt statt das Formular abzusenden.",
-  "Bake accessibility into the baseline: calibrated Light and Dark contrast, a >= 12px floor with comfortable 14–15px body text, clear double-ring keyboard focus, >= 44px touch targets, and IME-safe Enter handling.":
-    "Verankern Sie Barrierefreiheit als Standard: kalibrierte Kontraste in Hell und Dunkel, 12 px Untergrenze bei 14–15 px Fließtext, klarer doppelter Tastatur-Fokusring, mindestens 44 px Tippfläche und IME-sichere Enter-Verarbeitung.",
-  "Click the note input on the right, try CJK IME composition or Tab focus—Enter waits until composition completes before saving.":
-    "Klicken Sie rechts in das Notizfeld und testen Sie IME-Komposition oder Tab-Fokus — Enter wartet mit dem Speichern, bis die Eingabe abgeschlossen ist.",
-  "Whitespace is not empty; it is where the eye rests.":
-    "Weißraum ist nicht leer — er ist der Ort, an dem das Auge ruht.",
+  "Mouse, keyboard, mobile touch, and CJK IME should all work reliably.":
+    "Maus, Tastatur, Touch und CJK-IME müssen gleichermaßen zuverlässig funktionieren.",
+  "Meet contrast in light and dark modes, preserve clear keyboard focus rings, size mobile touch targets to at least 44px, and check isComposing before submitting on Enter.":
+    "Erfüllen Sie Kontraste im hellen und dunklen Modus, zeigen Sie klare Tastatur-Fokusringe, bemessen Sie mobile Tippflächen auf mindestens 44 px und prüfen Sie isComposing vor dem Absenden mit Enter.",
+  "Flip to back": "Auf Rückseite drehen",
+  "Flip back to front": "Auf Vorderseite drehen",
+  "Remember to raise mobile button targets to 44px.":
+    "Mobile Schaltflächen-Tippflächen auf mindestens 44 px erhöhen.",
+  "Recommended\u0000推荐": "Empfohlen",
   Avoid: "Vermeiden",
-  "Tone UI": "Tone UI",
-  "Morning excerpt archive": "Morgendliches Auszugsarchiv",
+  "Daily auto-backup": "Tägliches Auto-Backup",
+  "Backs up locally every day at 06:30": "Sichert täglich um 06:30 Uhr lokal",
+  "Automatic backup paused": "Automatisches Backup pausiert",
+  "Recommended: Daily auto-backup": "Empfohlen: Tägliches Auto-Backup",
   Core: "Kern",
-  Recommended: "Empfohlen",
-  "Keep your daily highlights synced safely":
-    "Halten Sie Ihre täglichen Auszüge sicher in der Cloud synchron",
-  "Avoid example: Morning excerpt archive": "Negativbeispiel: Morgendliches Auszugsarchiv",
+  "Recommended\u0000推荐开启": "Empfohlen",
+  "Keep your daily notes safely synced":
+    "Sichern Sie Ihre täglichen Notizen zuverlässig in der Cloud",
+  "Avoid: Daily auto-backup": "Vermeiden: Tägliches Auto-Backup",
   "Status: Active · Type: Snapshot · Tier: Standard":
     "Status: Aktiv · Typ: Snapshot · Stufe: Standard",
-  "Archives daily at 06:30 to your library": "Archiviert täglich um 06:30 Uhr in Ihre Bibliothek",
-  "Automatic archiving paused": "Automatisches Archivieren pausiert",
-  "Tone UI example: Morning excerpt archive": "Positivbeispiel: Morgendliches Auszugsarchiv",
-  "Mixed concerns": "Vermischte Konzepte",
-  "Upgrade to Pro for unlimited seats": "Auf Pro upgraden für unbegrenzte Plätze",
-  Upgrade: "Upgraden",
-  "Late-autumn tea hills in Hangzhou": "Spätherbstliche Teehügel in Hangzhou",
-  "Mid-paragraph, distracted by unrelated panels…":
-    "Mitten im Absatz, abgelenkt von fremden Bereichen…",
-  "Roles: Lin (Editor) · Zhou (Reviewer)": "Rollen: Lin (Redaktion) · Zhou (Korrektorat)",
-  Manage: "Verwalten",
-  "One concern per page": "Ein Konzept pro Seite",
-  "Switch dedicated concept views": "Zwischen eigenen Konzept-Ansichten wechseln",
+  "Switch view": "Ansicht wechseln",
   Write: "Schreiben",
   Members: "Mitglieder",
   Billing: "Abrechnung",
-  "Morning mist clears along the stone path. This view stays dedicated solely to writing.":
-    "Der Morgennebel lichtet sich über dem Steinpfad. Diese Ansicht gehört allein dem Schreiben.",
+  "v1.4 changelog draft": "v1.4-Änderungsprotokoll (Entwurf)",
+  "This view stays dedicated to writing; team permissions and billing live in their own pages.":
+    "Diese Ansicht gehört allein dem Schreiben; Teamrechte und Abrechnung liegen auf eigenen Seiten.",
   "Lin Lan": "Lin Lan",
-  Editor: "Redaktion",
+  Admin: "Admin",
   "Zhou Mo": "Zhou Mo",
-  Proofreader: "Korrektorat",
-  "Independent plan · Annual": "Independent-Tarif · Jährlich",
+  Editor: "Redaktion",
+  "Team plan · Annual": "Team-Tarif · Jährlich",
   "Renews Mar 18, 2027": "Verlängert am 18. März 2027",
   Invoices: "Rechnungen",
-  "Everything dumped up front": "Alles direkt vorn ausgebreitet",
+  "Upgrade to Pro for unlimited seats": "Auf Pro upgraden für unbegrenzte Plätze",
+  Upgrade: "Upgraden",
+  "Writing gets interrupted by billing banners and role settings…":
+    "Schreiben wird von Upgrade-Bannern und Rolleneinstellungen unterbrochen…",
+  "Roles: Lin (Admin) · Zhou (Editor)": "Rollen: Lin (Admin) · Zhou (Redaktion)",
+  Manage: "Verwalten",
+  "Line spacing": "Zeilenabstand",
+  "Choose line spacing": "Zeilenabstand wählen",
+  Standard: "Standard",
+  Relaxed: "Entspannt",
+  "Advanced (custom domain)": "Erweitert (eigene Domain)",
+  "Custom domain": "Eigene Domain",
   "Auto-detected: UTC+8 · English · System theme":
     "Automatisch erkannt: UTC+1 · Deutsch · System-Theme",
   "RSS TTL: 300s": "RSS-Cache: 300 s",
   "Webhook: None": "Webhook: Keiner",
   "Custom domain (disabled until enabled)": "Eigene Domain (erst nach Aktivierung bearbeitbar)",
   "Avoid: disabled custom domain": "Negativbeispiel: deaktivierte eigene Domain",
-  "Essentials first, advanced folded": "Wesentliches vorn, Erweitertes eingeklappt",
-  "Reading rhythm": "Leserhythmus",
-  "Choose reading rhythm": "Leserhythmus wählen",
-  Standard: "Standard",
-  Relaxed: "Entspannt",
-  "Advanced options (domain & RSS)": "Erweiterte Optionen (Domain & RSS)",
-  "Custom domain": "Eigene Domain",
-  "Timezone and locale apply silently and remain editable in Settings.":
-    "Zeitzone und Sprache wirken stillschweigend und bleiben jederzeit in den Einstellungen änderbar.",
-  "Nested chrome & noisy bleed": "Verschachtelte Rahmen & unruhiges Durchscheinen",
-  "Essays read": "Gelesene Essays",
+  "Monthly stats": "Monatsstatistik",
+  "Floating · Sec. 3": "Schwebend · Abschn. 3",
+  Completed: "Erledigt",
   "14": "14",
-  Words: "Wörter",
+  "Words written": "Geschriebene Wörter",
   "3,840": "3.840",
+  Words: "Wörter",
   "Letting grid lines bleed through reading cards distracts the eye.":
     "Wenn Rasterlinien durch Lesekarten scheinen, lenkt das den Blick ab.",
-  "Flat paper & overlay-only glass": "Ruhiges Papier & reines Overlay-Glas",
-  "Reading room log": "Lesezimmer-Protokoll",
-  "Floating · Ch. 3": "Schwebend · Kap. 3",
-  "Words written": "Geschriebene Wörter",
-  "Moss Quarterly · Issue 14": "Moss Quarterly · Ausgabe 14",
-  Typeset: "Gesetzt",
-  "1 check": "1 Prüfung",
-  Proofed: "Korrigiert",
-  "Blast email": "Rundmail senden",
-  "Publish issue": "Ausgabe veröffentlichen",
-  "Export PDF": "PDF exportieren",
   "Sent to 1,482 subscribers": "An 1.482 Abonnenten gesendet",
-  "1 citation page left to verify": "1 Zitat-Seitenzahl noch zu prüfen",
-  "Review diff": "Diff prüfen",
+  "1 release note item to verify": "1 Release-Hinweis zu prüfen",
+  "View diff": "Diff ansehen",
   Published: "Veröffentlicht",
-  "Publish Issue 14": "Ausgabe 14 veröffentlichen",
-  "Recall-heavy & filler copy": "Gedächtnislast & Fülltext",
-  "01 · LAYOUT SETTINGS": "01 · LAYOUT-EINSTELLUNGEN",
-  "Layout settings": "Layout-Einstellungen",
-  "Configure your layout preferences here": "Konfigurieren Sie hier Ihre Layout-Voreinstellungen",
-  "Enter layout code (1-3)": "Layout-Code eingeben (1–3)",
-  "Avoid: opaque layout code input": "Negativbeispiel: kryptisches Layout-Code-Feld",
-  Submit: "Absenden",
-  "Visible choices & clear CTA": "Sichtbare Optionen & klare Aktion",
+  "Publish v1.4": "v1.4 veröffentlichen",
+  Built: "Gebaut",
+  "1 check": "1 Prüfung",
+  "Tests pass": "Tests bestanden",
+  "Notify team": "Team informieren",
+  Publish: "Veröffentlichen",
+  "Export zip": "ZIP exportieren",
   "Page layout": "Seitenlayout",
   "Choose page layout": "Seitenlayout wählen",
   Compact: "Kompakt",
@@ -289,60 +234,53 @@ const dict: ContentDictionary = {
   "Applies only to this reading view.": "Gilt ausschließlich für diese Leseansicht.",
   Saved: "Gespeichert",
   "Save layout": "Layout speichern",
-  "Inconsistent order & terms": "Wechselnde Reihenfolge & unklare Begriffe",
-  "Dialog A": "Dialog A",
-  Confirm: "Bestätigen",
-  Cancel: "Abbrechen",
-  "Dialog B": "Dialog B",
-  Close: "Schließen",
-  Delete: "Löschen",
-  "Familiar shortcuts & steady order": "Vertraute Kürzel & feste Ordnung",
+  "01 · LAYOUT SETTINGS": "01 · LAYOUT-EINSTELLUNGEN",
+  "Layout settings": "Layout-Einstellungen",
+  "Configure your layout preferences here": "Konfigurieren Sie hier Ihre Layout-Voreinstellungen",
+  "Enter layout code (1-3)": "Layout-Code eingeben (1–3)",
+  "Avoid: opaque layout code input": "Negativbeispiel: kryptisches Layout-Code-Feld",
+  Submit: "Absenden",
   "Search\u0000全局搜索": "Schnellsuche",
   Dismiss: "Schließen",
   "Secondary left, primary right": "Sekundär links, Primär rechts",
+  Cancel: "Abbrechen",
   "Delete permanently": "Dauerhaft löschen",
-  "Sluggish 520ms": "Träge 520 ms",
+  "Dialog A": "Dialog A",
+  Confirm: "Bestätigen",
+  "Dialog B": "Dialog B",
+  Close: "Schließen",
+  Delete: "Löschen",
+  Pause: "Pause",
+  Timer: "Timer",
+  "160ms · Tabular": "160 ms · Tabellarisch",
+  "520ms · Proportional": "520 ms · Proportional",
   "Margin note #04": "Randnotiz #04",
   "Hide note": "Notiz schließen",
   "Toggle note": "Notiz öffnen",
   Open: "Geöffnet",
   Closed: "Geschlossen",
-  "Crisp 160ms": "Präzise 160 ms",
-  Proportional: "Proportional",
-  Tabular: "Tabellarisch",
-  Pause: "Pause",
-  "Run timer": "Timer starten",
-  "Nagging confirmation": "Unnötige Rückfrage",
-  "Late-autumn tea hills note": "Notiz: Spätherbstliche Teehügel",
+  "Archived 'v1.4 changelog draft'": "„v1.4-Änderungsprotokoll (Entwurf)“ archiviert",
+  Undo: "Rückgängig",
   Archive: "Archivieren",
   "Are you sure you want to archive?": "Möchten Sie diesen Entwurf wirklich archivieren?",
   OK: "OK",
-  "Clicking Archive triggers an unnecessary confirmation box.":
-    "Ein Klick auf „Archivieren“ löst eine unnötige Bestätigungsabfrage aus.",
-  "Act immediately + Undo": "Sofort ausführen + Rückgängig",
-  "Archived 'Late-autumn tea hills note'": "„Notiz: Spätherbstliche Teehügel“ archiviert",
-  Undo: "Rückgängig",
-  "Misclicked? Hit Undo to bring it straight back.":
-    "Verklickt? Mit „Rückgängig“ holen Sie den Eintrag sofort zurück.",
-  "Reversible actions never nag; dialogs stay reserved for permanent loss.":
-    "Umkehrbare Aktionen fragen nie nach; Dialoge bleiben dauerhaftem Verlust vorbehalten.",
-  "Cramped taps & IME traps": "Enge Tippflächen & IME-Fallen",
+  "Add a quick note, press Enter…": "Kurznotiz eingeben und Enter drücken…",
+  "Quick note input": "Eingabefeld für Kurznotiz",
+  Save: "Speichern",
+  "IME composition detected; waiting until you confirm the phrase.":
+    "IME-Komposition erkannt — es wird gewartet, bis die Eingabe bestätigt ist.",
+  "Latest: ": "Zuletzt: ",
   "28px mobile tap target": "Nur 28 px hohe mobile Tippfläche",
   "Unguarded CJK IME Enter": "Ungeschütztes CJK-IME-Enter",
   "Pressing Enter to confirm a CJK phrase submits raw pinyin":
     "Enter zur Bestätigung eines CJK-Ausdrucks sendet rohe Eingaben ab",
-  "44px + IME safe · Try it": "44 px + IME-sicher · Ausprobieren",
-  "Jot a short reading note, press Enter…": "Kurze Lesenotiz eingeben und Enter drücken…",
-  "Reading note input": "Eingabefeld für Lesenotiz",
-  Save: "Speichern",
-  "IME composition detected—waiting until you confirm the phrase.":
-    "IME-Komposition erkannt — es wird gewartet, bis Sie den Ausdruck bestätigen.",
-  "Latest: ": "Zuletzt: ",
-  "Untitled draft {extraDocs}": "Unbenannter Entwurf {extraDocs}",
-  "Just now": "Gerade eben",
-  "Breathing room in CJK typography": "Atemraum in der CJK-Typografie",
+  "Untitled doc {extraDocs}": "Unbenanntes Dokument {extraDocs}",
+  "1m ago": "vor 1 Min.",
+  "v1.4 release checklist": "v1.4-Release-Checkliste",
+  "12m ago": "vor 12 Min.",
+  "Mobile input sizing notes": "Notizen zu mobilen Eingabefeldern",
   Yesterday: "Gestern",
-  "Reader interview notes": "Notizen aus Leserinterviews",
+  "User interview notes": "Notizen aus Nutzerinterviews",
   "3d ago": "vor 3 T.",
   "Pure-neutral page ground": "Rein neutraler Seitenhintergrund",
   "Primary ink": "Primäre Textfarbe (Ink)",
@@ -350,38 +288,30 @@ const dict: ContentDictionary = {
   "Single source of 10 principles":
     "Single Source of Truth für 10 Designprinzipien in @tonenote/core",
   "Brand name constant": "Markennamen-Konstante",
-  "Simple, not simplistic; restrained, not loud.":
-    "Schlicht, nicht simpel; zurückhaltend, nicht laut.",
-  "Good software feels like a well-kept study: it rarely tries to impress at first glance, yet after hours inside it your eyes stay rested and every control sits where you expect. The ten principles below are practical rulers rather than wall slogans—each paired with a live comparison you can try right away.":
-    "Gute Software fühlt sich an wie ein wohlgeordnetes Arbeitszimmer: Sie drängt sich nicht auf den ersten Blick auf, doch nach Stunden darin bleiben die Augen ausgeruht und jedes Steuerelement liegt genau dort, wo Sie es erwarten. Die folgenden zehn Prinzipien sind praktische Maßstäbe statt Wandparolen — jedes begleitet von einem direkten Vergleich zum Ausprobieren.",
-  "Part I · Structure (01–03)": "Teil I · Struktur (01–03)",
-  "Part I: Mental Model & Structure (01–03)": "Teil I: Mentales Modell & Struktur (01–03)",
-  "Decide what to cut, what to separate, and what to fold away before styling a single pixel.":
-    "Entscheiden Sie vor dem ersten gestylten Pixel, was wegfällt, was getrennt wird und was eingeklappt ruht.",
-  "Part II · Visual Order (04–06)": "Teil II · Visuelle Ordnung (04–06)",
-  "Part II: Visual Order & Clarity (04–06)": "Teil II: Visuelle Ordnung & Klarheit (04–06)",
-  "Together, the first six axioms (P0) hold veto power whenever ornament, filler copy, or extra chrome competes with clarity.":
-    "Zusammen besitzen die ersten sechs Axiome (P0) Vetorecht, sobald Dekor, Fülltext oder überflüssige Rahmen mit Klarheit konkurrieren.",
-  "Part III · Interaction (07–10)": "Teil III · Interaktion (07–10)",
-  "Part III: Interaction & Inclusion (07–10)": "Teil III: Interaktion & Zugänglichkeit (07–10)",
-  "Once structure and hierarchy settle, lasting comfort comes from familiarity, speed, forgiveness, and universal access.":
-    "Sobald Struktur und Hierarchie stehen, entsteht dauerhafter Komfort durch Vertrautheit, Geschwindigkeit, Fehlertoleranz und Zugänglichkeit für alle.",
+  "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
+    "Gute Software bleibt Stunde um Stunde angenehm. Jede Karte unten zeigt auf der Vorderseite die empfohlene Lösung — klicken Sie auf die Karte, um auf der Rückseite das Gegenbeispiel zu prüfen.",
+  "Structure · 01–03": "Struktur · 01–03",
+  "Structure (01–03)": "Struktur (01–03)",
+  "Decide what to cut, separate, and fold away before styling.":
+    "Vor dem ersten Styling festlegen, was wegfällt, getrennt oder eingeklappt wird.",
+  "Visual Order · 04–06": "Visuelle Ordnung · 04–06",
+  "Visual Order (04–06)": "Visuelle Ordnung (04–06)",
+  "These first six rules take top priority whenever ornament conflicts with clarity.":
+    "Diese ersten sechs Regeln haben höchste Priorität, sobald Dekor mit Klarheit kollidiert.",
+  "Interaction · 07–10": "Interaktion · 07–10",
+  "Interaction & Access (07–10)": "Interaktion & Zugänglichkeit (07–10)",
   "Craft Standards": "Qualitätsstandards",
   "52 Auto Checks": "52 automatische Prüfungen",
-  "Epilogue · Showcase & Workspace": "Epilog · Showcase & Arbeitsbereich",
-  "Epilogue: Keep showcases and workspaces distinct":
-    "Epilog: Showcase und Arbeitsbereich klar trennen",
-  "One final boundary ties all ten principles together: public pages can breathe like a gallery with display type and open space, while daily workspaces should stay compact like a quiet study where real work sits first. Same craft, distinct roles.":
-    "Eine letzte Grenze verbindet alle zehn Prinzipien: Öffentliche Seiten dürfen wie eine Galerie mit großen Schriften und viel Weißraum atmen, während tägliche Arbeitsbereiche kompakt wie ein ruhiges Arbeitszimmer bleiben, in dem die eigentliche Arbeit zuerst steht. Dasselbe Handwerk, klare Rollen.",
-  "Switch between showcase and workspace": "Zwischen Showcase und Arbeitsbereich wechseln",
+  "Boundary · Showcase & Workspace": "Abgrenzung · Showcase & Arbeitsbereich",
+  "Keep showcases and workspaces separate": "Showcase und Arbeitsbereich klar trennen",
+  "Marketing pages can use larger headings and open space to introduce a product, while daily workspaces stay compact so real work comes first. Both share the same tokens with distinct density.":
+    "Produktseiten dürfen größere Überschriften und viel Weißraum nutzen, während tägliche Arbeitsbereiche kompakt bleiben, damit die eigentliche Arbeit zuerst steht. Beide teilen dieselben Tokens mit unterschiedlicher Dichte.",
   Showcase: "Showcase",
   Workspace: "Arbeitsbereich",
-  "Simple, calm, and deliberate.": "Schlicht, ruhig und bewusst.",
+  "Simple, calm, and focused.": "Klar, ruhig und fokussiert.",
   "Back to 01": "Zurück zu 01",
-  "Recent drafts": "Zuletzt bearbeitet",
+  "Recent docs": "Zuletzt verwendet",
   New: "Neu",
-  "All {length} principles stay synchronized with @tonenote/core and the automated compliance auditor.":
-    "Alle {length} Prinzipien bleiben synchron mit @tonenote/core und der automatischen Konformitätsprüfung.",
   "Occam's Razor": "Ockhams Rasiermesser",
   "Separation of Concerns": "Trennung der Zuständigkeiten",
   "Essential First, Advanced on Demand": "Wesentliches vorn, Tiefe auf Abruf",

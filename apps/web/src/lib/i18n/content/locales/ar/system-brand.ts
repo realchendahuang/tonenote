@@ -107,177 +107,121 @@ const dict: ContentDictionary = {
   Interaction: "التفاعل",
   "Play motion\u0000演示交互": "عرض التفاعل",
   "Ten craft benchmarks": "عشرة معايير للحِرفية",
-  "Do not multiply entities beyond necessity. When a screen feels busy, remove before adding.":
-    "لا تكثّر الكيانات دون ضرورة. عندما تبدو الشاشة مزدحمة، احذف قبل أن تضيف.",
-  "Clearing a desk rarely starts with buying another organizer; it starts with putting away what you do not need right now. Interfaces fall into the same trap: afraid of looking sparse, we add boxed icons, filler pills, repeated status rows, and duplicate concepts for the same task.":
-    "نادراً ما يبدأ ترتيب المكتب بشراء منظّم جديد، بل بإبعاد ما لا تحتاجه الآن. وتقع الواجهات في الفخ نفسه: خشية أن تبدو خالية، نضيف أيقونات مؤطّرة وشارات زائدة وصفوف حالة مكررة ومفاهيم مزدوجة للمهمة نفسها.",
-  "Occam's Razor trims both visual clutter and conceptual bloat. Every extra box, badge, or invented term taxes attention. Run a simple test: if removing an element leaves understanding and action intact, it never belonged on the screen.":
-    "يشذّب نصل أوكام الفوضى البصرية وتضخّم المفاهيم معاً. فكل صندوق أو شارة أو مصطلح زائد يقتطع من انتباه القارئ. أجرِ اختباراً بسيطاً: إذا بقي الفهم والإجراء سليمين بعد إزالة عنصر ما، فلم يكن له مكان على الشاشة أصلاً.",
-  "Removing the boxed icon, filler badges, and repeated footer leaves a calmer, clearer control.":
-    "إزالة الأيقونة المؤطّرة والشارات الزائدة والشريط السفلي المتكرر تترك أداة تحكّم أهدأ وأوضح.",
+  "When a screen feels crowded, try deleting something first.":
+    "عندما تبدو الشاشة مزدحمة، جرّب حذف عنصر أولاً.",
+  "Boxed title icons, filler pills, and repeated footer rows all compete for attention. If removing an element leaves comprehension and action intact, leave it out.":
+    "أيقونات العناوين المؤطّرة والشارات الزائدة والصفوف السفلية المتكررة تتنافس كلها على الانتباه. إن بقي الفهم والإجراء سليمين بعد إزالة عنصر ما، فاستغنِ عنه.",
   "Layout & Spacing": "التخطيط والتباعد",
-  "Give each screen one clear concern, and separate unrelated concepts onto their own pages.":
-    "امنح كل شاشة اهتماماً واحداً واضحاً، وافصل المفاهيم غير المترابطة في صفحاتها المستقلة.",
-  "The human mind works best holding one mental model at a time. Even a visually minimal screen becomes tiring when active writing sits beside a billing upsell banner and a member permission list—forcing the reader to switch gears constantly.":
-    "يعمل العقل البشري بأفضل كفاءة حين يحتفظ بنموذج ذهني واحد في اللحظة نفسها. حتى الشاشة البسيطة بصرياً تصبح مرهقة عندما تجاور الكتابة لافتة ترقية اشتراك وقائمة صلاحيات الأعضاء—مما يجبر القارئ على تبديل سياقه باستمرار.",
-  "Separation of concerns keeps each view faithful to one job: write in the editor, manage roles in Members, handle plans in Billing, and keep marketing showcases distinct from daily workspaces. Open a page, and its purpose is unmistakable.":
-    "يُبقي فصل الاهتمامات كل عرض مخلصاً لمهمة واحدة: اكتب في المحرّر، وأدِر الصلاحيات في الأعضاء، وتابع الخطط في الفوترة، وافصل صفحات العرض عن مساحات العمل اليومية. تفتح الصفحة فيتّضح غرضها من اللحظة الأولى.",
-  "Left mixes writing, billing upsells, and member controls; right separates each concern onto its own view—try switching tabs.":
-    "يمزج المثال الأول بين الكتابة وعروض الترقية وإدارة الأعضاء في شاشة واحدة، بينما يفصل المثال المقابل كل اهتمام في عرض مستقل—جرّب التبديل بين علامات التبويب.",
+  "Give each screen one clear job, and separate unrelated concepts.":
+    "امنح كل شاشة مهمة واحدة واضحة، وافصل المفاهيم غير المترابطة.",
+  "Mixing an active editor with billing upsells and member roles forces constant context switching. Keep writing, team management, and billing in their own views.":
+    "مزج محرّر الكتابة مع عروض الترقية وصلاحيات الأعضاء يفرض تبديلاً مستمراً للسياق. اجعل الكتابة وإدارة الفريق والفوترة لكلٍّ منها صفحته المستقلة.",
   Settings: "الإعدادات والتفضيلات",
-  "Simple, not simplistic—keep frequent controls up front, apply defaults quietly, and fold advanced options until needed.":
-    "بسيط بلا تبسيط مخلّ—ضع الأدوات المتكررة في المقدّمة، وطبّق الإعدادات الافتراضية بصمت، واطوِ الخيارات المتقدّمة حتى الحاجة إليها.",
-  "Simplicity is often confused with stripping features down until experts hit a wall—or, at the other extreme, dumping every low-frequency setting, disabled field, and auto-detected timezone banner onto the first screen.":
-    "كثيراً ما يُخلط بين البساطة وتجريد المنتج من قدراته حتى يصطدم الخبير بجدار—أو على النقيض تماماً، تكديس كل إعداد نادر وحقل معطّل وشريط تنبيه للمنطقة الزمنية في الشاشة الأولى.",
-  "The right balance puts daily essentials up front while letting routine defaults apply quietly in Settings. Advanced and conditional controls stay neatly folded until you ask for them—calm on the surface, capable underneath.":
-    "يضع التوازن السليم الأساسيات اليومية في الواجهة، ويترك الإعدادات الروتينية تعمل بصمت داخل الإعدادات. أما الخيارات المتقدّمة والشرطية فتبقى مطوية بأناقة حتى تطلبها—هدوء على السطح، وقدرة كاملة في العمق.",
-  "Everyday controls stay immediately reachable while routine defaults stay quiet; open 'Advanced options' on the right to see depth without clutter.":
-    "تبقى أدوات الاستخدام اليومي في متناول اليد بينما تعمل الإعدادات الروتينية بصمت؛ افتح «خيارات متقدّمة» في المثال المقابل لتلمس العمق دون ازدحام.",
+  "Keep frequent controls up front, apply defaults silently, and fold advanced options.":
+    "أبقِ الأدوات المتكررة في المقدّمة، وطبّق الإعدادات الافتراضية بصمت، واطوِ الخيارات المتقدّمة.",
+  "Dumping every low-frequency setting and auto-detected banner onto the first screen creates noise. Keep daily controls reachable, apply routine defaults quietly in Settings, and fold advanced fields until needed.":
+    "تكديس الإعدادات النادرة ولافتات الاكتشاف التلقائي في الشاشة الأولى يصنع ضجيجاً. أبقِ أدوات الاستخدام اليومي في متناول اليد، وطبّق الإعدادات الروتينية بصمت في الإعدادات، واطوِ الحقول المتقدّمة حتى الحاجة إليها.",
   Materials: "الخامات والزجاج",
-  "Organize with proximity, alignment, and clear type; keep reading panels solid and reserve glass for floating overlays.":
-    "نظّم المحتوى بالتقارب والمحاذاة والطباعة الواضحة؛ أبقِ لوحات القراءة مصمتة، وقصر الزجاج على الطبقات العائمة.",
-  "Proximity is one of the quietest tools in visual design: items placed close together naturally belong together, while generous space separates groups without heavy borders. Stacking bordered cards inside bordered cards only traps content behind extra lines.":
-    "التقارب من أهدأ أدوات التصميم البصري: العناصر المتجاورة تنتظم تلقائياً في مجموعة واحدة، والمساحة الرحبة تفصل المجموعات دون حدود ثقيلة. أما تكديس البطاقات المؤطّرة داخل بعضها فلا يفعل سوى حبس المحتوى خلف خطوط زائدة.",
-  "Materials deserve the same honesty. Cards, sidebars, and tables belong on crisp opaque paper with concentric radii and shared vertical rails; translucent glass is reserved strictly for temporary floating bars, dialogs, and active switcher capsules.":
-    "وتستحق الخامات الصدق نفسه. فالبطاقات والأشرطة الجانبية والجداول مكانها على أسطح ورقية مصمتة بأنصاف أقطار متحدة المركز ومحاور محاذاة مشتركة؛ بينما يقتصر الزجاج الشفاف حصراً على الأشرطة العائمة المؤقتة ومربعات الحوار وكبسولات التبديل النشطة.",
-  "Replace nested frames and bleed-through cards with solid paper, open spacing, and glass reserved solely for the floating chapter pill.":
-    "استبدل الإطارات المتداخلة والبطاقات المتسرّبة بأسطح مصمتة ومساحات مفتوحة، مع قصر الزجاج على شريط الفصول العائم وحده.",
+  "Group with space and alignment; keep reading panels solid and glass on overlays.":
+    "جمّع المحتوى بالتباعد والمحاذاة؛ أبقِ لوحات القراءة مصمتة، وقصر الزجاج على الطبقات العائمة.",
+  "Nested bordered boxes chop content into noisy frames. Use consistent spacing and hairline dividers on opaque reading panels, and save translucent glass strictly for floating overlays.":
+    "الصناديق المتداخلة ذات الحدود تقطّع المحتوى إلى إطارات مزعجة. استخدم تباعداً منتظماً وفواصل رفيعة على لوحات قراءة مصمتة، وقصر الزجاج الشفاف حصراً على الطبقات العائمة.",
   Color: "الألوان",
-  "Keep one primary action per view; let 90% neutral ground and 9% monochrome ink carry the screen so color stays meaningful.":
-    "اجعل لكل شاشة إجراءً رئيسياً واحداً؛ ودع 90% خلفية محايدة و9% حبراً أحادي اللون تحمل الواجهة ليبقى للون معناه.",
-  "When three solid primary buttons compete side by side next to a row of colorful badges, every element shouts at once and the reader pauses to figure out what actually matters. Too many highlights cancel one another out.":
-    "حين تتزاحم ثلاثة أزرار رئيسية مصمتة جنباً إلى جنب بجوار صف من الشارات الملوّنة، يصرخ كل عنصر في الوقت نفسه فيتوقف القارئ متردداً. الإفراط في الإبراز يُلغي الإبراز نفسه.",
-  "Tone UI follows a 90 / 9 / 1 color budget: ninety percent calm neutral ground, nine percent monochrome ink hierarchy, and under one percent functional color for the single primary action or a genuine warning. Demote the rest, and the next step is clear.":
-    "يلتزم Tone UI بميزانية الألوان 90 / 9 / 1: تسعون بالمئة خلفية محايدة هادئة، وتسعة بالمئة تدرّج حبر أحادي اللون، وأقل من واحد بالمئة لوناً وظيفياً للإجراء الرئيسي الوحيد أو لتحذير حقيقي. خفّض حضور الباقي فتتضح الخطوة التالية فوراً.",
-  "Three competing primary buttons slow the decision; monochrome restraint with one clear primary CTA settles the eye immediately.":
-    "تُبطئ ثلاثة أزرار رئيسية متنافسة اتخاذ القرار؛ بينما يريح الانضباط أحادي اللون مع زر رئيسي واحد العين فوراً.",
+  "Highlight one primary action per view and save color for focus and alerts.":
+    "أبرز إجراءً رئيسياً واحداً لكل عرض، وادّخر اللون للتركيز والتنبيهات.",
+  "Follow a 90 / 9 / 1 color budget: ninety percent neutral ground, nine percent monochrome ink, and under one percent color for a single primary CTA or real warning.":
+    "التزم بميزانية الألوان 90 / 9 / 1: تسعون بالمئة خلفية محايدة، وتسعة بالمئة حبر أحادي اللون، وأقل من واحد بالمئة لوناً لإجراء رئيسي واحد أو تحذير فعلي.",
   "Writing & Format": "الكتابة والتنسيق",
-  "Controls should look like what they do, choices should be visible rather than memorized, and copy should speak plainly.":
-    "ينبغي أن توحي عناصر التحكم بوظيفتها، وأن تكون الخيارات مرئية لا محفوظة غيباً، وأن تتحدث النصوص بوضوح مباشر.",
-  "People are far better at recognizing a clear option than recalling a code from memory. Asking someone to type an opaque layout ID—or hiding whether a control is clickable—forces unnecessary guesswork. Put real choices right in front of the eye.":
-    "يبرع الإنسان في التعرّف على خيار واضح أكثر بكثير من استدعاء رمز من الذاكرة. مطالبة المستخدم بكتابة معرّف مبهم—أو إخفاء قابلية عنصر للنقر—تفرض تخميناً لا مبرر له. ضع الخيارات الحقيقية أمام العين مباشرة.",
-  "The same clarity applies to copy: skip all-caps numbered eyebrows, cut subtitles that merely repeat the heading, avoid cliché placeholders, and label every button with the concrete action it performs.":
-    "وينطبق الوضوح نفسه على الصياغة: استغنِ عن التسميات العلوية المرقّمة والفقرات الفرعية التي تعيد صياغة العنوان، وتجنّب النصوص الوهمية المبتذلة، وسمِّ كل زر بالإجراء المحدّد الذي ينفّذه.",
-  "Left asks you to memorize a code and click a vague 'Submit'; right shows visible choices and names the exact action.":
-    "يطلب المثال الأول حفظ رمز مبهم والنقر على «إرسال» الغامض، بينما يعرض المثال المقابل خيارات مرئية ويسمّي الإجراء الدقيق.",
+  "Show visible choices instead of codes, and label every action plainly.":
+    "اعرض خيارات مرئية بدلاً من الرموز، وسمِّ كل إجراء بوضوح مباشر.",
+  "Put real choices directly in front of the user instead of asking for memorized codes. Cut numbered eyebrows and repetitive subtitles, and name every button with its exact action.":
+    "ضع الخيارات الحقيقية أمام المستخدم مباشرة بدلاً من مطالبته بحفظ رموز مبهمة. احذف التسميات العلوية المرقّمة والفقرات الفرعية المكرّرة، وسمِّ كل زر بالإجراء الدقيق الذي ينفّذه.",
   Keyboards: "لوحة المفاتيح والاختصارات",
-  "Honor familiar conventions from the outside world, and keep vocabulary, placement, and component language consistent inside.":
-    "احترم الأعراف المألوفة في العالم الخارجي، وحافظ على اتساق المفردات والمواضع ولغة المكوّنات داخل المنتج.",
-  "People spend most of their time in other apps (Jakob's Law), so they bring shared habits with them: ⌘K opens search, Esc dismisses overlays, and the top-left emblem leads home. Respecting those conventions removes friction before a single word is read.":
-    "يقضي المستخدمون معظم وقتهم في تطبيقات أخرى (قانون Jakob)، فيحملون معهم عادات مشتركة: ⌘K يفتح البحث، وEsc يغلق الطبقات العائمة، وشعار البداية العلوي يعود إلى الرئيسية. احترام هذه الأعراف يزيل الاحتكاك قبل قراءة كلمة واحدة.",
-  "Inside your own product, consistency builds muscle memory: stick to one component style across every page, keep secondary and primary button order steady, and separate reversible 'Remove' from permanent 'Delete'. Learn one screen, and the rest feel familiar.":
-    "وداخل منتجك، يبني الاتساق ذاكرة عضلية: التزم بلغة مكوّنات واحدة في كل صفحة، وثبّت ترتيب الأزرار الثانوية والرئيسية، وافصل بين «إزالة» القابلة للاسترجاع و«حذف» الدائم. من يتقن شاشة واحدة يألف بقية التطبيق فوراً.",
-  "Left flips button placement and mixes terms; right pairs standard shortcuts with steady button order and clear wording.":
-    "يعكس المثال الأول مواضع الأزرار ويخلط المصطلحات، بينما يجمع المثال المقابل بين الاختصارات القياسية وترتيب الأزرار الثابت والصياغة الدقيقة.",
+  "Follow familiar shortcuts and keep button placement and wording consistent.":
+    "التزم بالاختصارات المألوفة وحافظ على اتساق مواضع الأزرار وصياغتها.",
+  "Honor shared shortcuts like ⌘K for search and Esc to close. Inside the app, keep secondary-left/primary-right button order fixed and separate reversible 'Remove' from permanent 'Delete'.":
+    "احترم الاختصارات المألوفة مثل ⌘K للبحث وEsc للإغلاق. وداخل التطبيق ثبّت ترتيب الزر الثانوي عند البداية والرئيسي عند النهاية، وافصل بين «إزالة» القابلة للاسترجاع و«حذف» الدائم.",
   Motion: "الحركة",
-  "Acknowledge every action right away, keep routine motion within 250ms and interruptible, and never leave people waiting.":
-    "استجب لكل فعل فوراً، وأبقِ الحركة الروتينية دون 250ms وقابلة للمقاطعة، ولا تترك المستخدم ينتظر.",
-  "On controls you click dozens of times a day, a half-second animation is not elegance—it feels sluggish. Keep routine motion under 250ms, exit faster than you enter, let rapid clicks interrupt smoothly, and keep keyboard or filter jumps at 0ms.":
-    "في العناصر التي تُنقر عشرات المرات يومياً، ليست حركة النصف ثانية أناقة بل تثاقلاً. أبقِ الحركة الروتينية دون 250ms، واجعل الخروج أسرع من الدخول، واسمح للنقرات السريعة بالمقاطعة بسلاسة، وأبقِ انتقالات لوحة المفاتيح والتصفية عند 0ms.",
-  "Good feedback stays steady too: lock button widths while loading, and set live counters in tabular numerals so digits never wobble sideways as they tick. Responsiveness is a quiet way of respecting someone's time.":
-    "وتتجلّى الاستجابة الجيدة في الثبات أيضاً: ثبّت عرض الأزرار أثناء التحميل، واعرض العدّادات الحية بأرقام جدولية متساوية العرض كي لا تهتز الأرقام أفقياً أثناء تغيّرها. سرعة الاستجابة احترام هادئ لوقت المستخدم.",
-  "Click both toggle buttons rapidly to feel 520ms drag versus 160ms snap, and start the timer below to compare proportional vs. tabular numerals.":
-    "انقر زري التبديل بسرعة لتشعر بالفارق بين بطء 520ms وخفّة 160ms، وشغّل المؤقّت أدناه لمقارنة الأرقام التناسبية بالجدولية.",
+  "Keep routine transitions under 250ms and use tabular numerals for live numbers.":
+    "أبقِ الانتقالات الروتينية دون 250ms واستخدم الأرقام الجدولية للقيم الحية.",
+  "A half-second transition on a frequent control feels laggy. Keep motion under 250ms with faster exits and clean interruption, and set live counters in tabular-nums so digits never jitter.":
+    "انتقال بنصف ثانية على أداة تُنقر باستمرار يبدو متثاقلاً. أبقِ الحركة دون 250ms مع خروج أسرع وقابلية مقاطعة سلسة، واضبط العدّادات الحية بـ tabular-nums كي لا تهتز الأرقام.",
   "Feedback & Alerts": "الاستجابة والتنبيهات",
-  "People misclick—prefer undo for reversible actions, explain consequences before irreversible ones, and give empty or error states a clear path forward.":
-    "الخطأ البشري وارد—قدّم التراجع للإجراءات القابلة للعكس، ووضّح العواقب قبل الإجراءات الدائمة، ووفّر مساراً واضحاً في الحالات الفارغة والأخطاء.",
-  "Everyone misclicks. Interrupting harmless reversible actions like archiving a draft with a nagging confirmation box trains people to click 'OK' on autopilot—eroding protection when real danger appears.":
-    "كل مستخدم قد ينقر خطأً. مقاطعة إجراء غير ضار وقابل للعكس—كأرشفة مسودة—بمربع تأكيد مزعج تعوّد الناس على النقر على «موافق» آلياً، فتفقد الحماية جدواها عند الخطر الحقيقي.",
-  "Treat reversible and irreversible actions differently: let routine edits happen immediately with a calm Undo path, and save confirmation dialogs for permanent loss with plain consequences. When a list is empty or a request fails, explain why and offer a concrete next step.":
-    "عامِل الإجراءات القابلة للعكس والدائمة بطريقتين مختلفتين: نفّذ التعديلات الروتينية فوراً مع خيار تراجع هادئ، وادّخر حوارات التأكيد لحالات الفقد الدائم مع شرح واضح للعواقب. وعندما تفرغ قائمة أو يفشل طلب، وضّح السبب وقدّم خطوة عملية تالية.",
-  "Click 'Archive' on the right to see immediate execution with a calm Undo bar instead of an interrupting dialog.":
-    "انقر «أرشفة» في المثال المقابل لتجربة التنفيذ الفوري مع شريط تراجع هادئ بدلاً من نافذة تأكيد مقاطِعة.",
+  "Use Undo for reversible actions; reserve confirmation dialogs for permanent loss.":
+    "استخدم التراجع للإجراءات القابلة للعكس، وادّخر حوارات التأكيد للفقد الدائم.",
+  "Let harmless reversible edits happen right away with an Undo button instead of a nagging modal. Save confirmation dialogs for permanent loss with clear consequences.":
+    "دع التعديلات غير الضارة والقابلة للعكس تُنفَّذ فوراً مع زر «تراجع» بدلاً من نافذة مزعجة. وخصّص حوارات التأكيد لحالات الفقد الدائم مع توضيح العواقب بوضوح.",
   Accessibility: "إمكانية الوصول",
-  "Stay legible in light and dark, keep keyboard focus unmistakable, size touch targets generously, and guard CJK IME input.":
-    "حافظ على وضوح القراءة في الفاتح والداكن، واجعل تركيز لوحة المفاتيح جليّاً، ومساحات اللمس رحبة، وإدخال CJK IME محمياً.",
-  "Dependable interfaces work outside ideal desk setups—in dim rooms, on a moving train with one thumb, with a keyboard alone, or while composing CJK text where pressing Enter confirms a character rather than submitting the form.":
-    "تعمل الواجهات الموثوقة خارج ظروف المكتب المثالية—في غرفة خافتة، أو بيد واحدة في قطار متحرك، أو بلوحة المفاتيح وحدها، أو أثناء تركيب نصوص CJK حيث يؤكد مفتاح Enter اختيار الحرف لا إرسال النموذج.",
-  "Bake accessibility into the baseline: calibrated Light and Dark contrast, a >= 12px floor with comfortable 14–15px body text, clear double-ring keyboard focus, >= 44px touch targets, and IME-safe Enter handling.":
-    "اجعل إمكانية الوصول جزءاً من الأساس: تباين معاير في الفاتح والداكن، وحد أدنى >= 12px مع متن مريح بقياس 14–15px، وحلقة تركيز مزدوجة واضحة، ومساحات لمس >= 44px، ومعالجة آمنة لمفتاح Enter أثناء IME.",
-  "Click the note input on the right, try CJK IME composition or Tab focus—Enter waits until composition completes before saving.":
-    "انقر حقل الملاحظات في المثال المقابل وجرّب تركيب CJK IME أو التنقّل بـ Tab—ينتظر Enter اكتمال التركيب قبل الحفظ.",
-  "Whitespace is not empty; it is where the eye rests.":
-    "المساحة البيضاء ليست فراغاً؛ بل هي الموضع الذي تستريح فيه العين.",
+  "Mouse, keyboard, mobile touch, and CJK IME should all work reliably.":
+    "ينبغي أن تعمل الفأرة ولوحة المفاتيح واللمس ومحرّر CJK IME جميعها بسلاسة وموثوقية.",
+  "Meet contrast in light and dark modes, preserve clear keyboard focus rings, size mobile touch targets to at least 44px, and check isComposing before submitting on Enter.":
+    "حقّق التباين في الوضعين الفاتح والداكن، وحافظ على حلقات تركيز واضحة للوحة المفاتيح، واجعل مساحات اللمس على الجوال لا تقل عن 44px، وتحقق من isComposing قبل الإرسال بمفتاح Enter.",
+  "Flip to back": "اقلب إلى الوجه الخلفي",
+  "Flip back to front": "اقلب للعودة إلى الوجه الأمامي",
+  "Remember to raise mobile button targets to 44px.": "تذكّر رفع مساحة اللمس لأزرار الجوال إلى 44px.",
+  "Recommended\u0000推荐": "مُوصى به",
   Avoid: "تجنّب",
-  "Tone UI": "Tone UI",
-  "Morning excerpt archive": "أرشيف مقتطفات الصباح",
+  "Daily auto-backup": "النسخ الاحتياطي التلقائي اليومي",
+  "Backs up locally every day at 06:30": "يُجري نسخاً احتياطياً محلياً كل يوم الساعة 06:30",
+  "Automatic backup paused": "تم إيقاف النسخ الاحتياطي التلقائي مؤقتاً",
+  "Recommended: Daily auto-backup": "مُوصى به: النسخ الاحتياطي التلقائي اليومي",
   Core: "أساسي",
-  Recommended: "مُوصى به",
-  "Keep your daily highlights synced safely": "حافظ على مزامنة مقتطفاتك اليومية بأمان في السحابة",
-  "Avoid example: Morning excerpt archive": "مثال يجب تجنّبه: أرشيف مقتطفات الصباح",
+  "Recommended\u0000推荐开启": "مُوصى بتفعيله",
+  "Keep your daily notes safely synced": "حافظ على مزامنة ملاحظاتك اليومية بأمان في السحابة",
+  "Avoid: Daily auto-backup": "تجنّب: النسخ الاحتياطي التلقائي اليومي",
   "Status: Active · Type: Snapshot · Tier: Standard":
     "الحالة: نشط · النوع: لقطة محلية · الفئة: قياسي",
-  "Archives daily at 06:30 to your library": "يؤرشف يومياً الساعة 06:30 في مكتبتك المحلية",
-  "Automatic archiving paused": "تم إيقاف الأرشفة التلقائية مؤقتاً",
-  "Tone UI example: Morning excerpt archive": "مثال Tone UI: أرشيف مقتطفات الصباح",
-  "Mixed concerns": "مفاهيم مختلطة في شاشة واحدة",
-  "Upgrade to Pro for unlimited seats": "قم بالترقية إلى Pro لمقاعد غير محدودة",
-  Upgrade: "ترقية",
-  "Late-autumn tea hills in Hangzhou": "تلال الشاي في أواخر الخريف في هانغتشو",
-  "Mid-paragraph, distracted by unrelated panels…":
-    "في منتصف الفقرة، والانتباه مشتّت بلوحات لا صلة لها بالكتابة…",
-  "Roles: Lin (Editor) · Zhou (Reviewer)": "الأدوار: Lin (محرّر) · Zhou (مراجع)",
-  Manage: "إدارة",
-  "One concern per page": "اهتمام واحد لكل صفحة",
-  "Switch dedicated concept views": "تبديل العروض المخصّصة لكل مفهوم",
+  "Switch view": "تبديل العرض",
   Write: "الكتابة",
   Members: "الأعضاء",
   Billing: "الفوترة",
-  "Morning mist clears along the stone path. This view stays dedicated solely to writing.":
-    "ينقشع ضباب الصباح على امتداد الممر الحجري. تبقى هذه الصفحة مكرّسة للكتابة وحدها.",
+  "v1.4 changelog draft": "مسودة سجل تغييرات v1.4",
+  "This view stays dedicated to writing; team permissions and billing live in their own pages.":
+    "تبقى هذه الصفحة مكرّسة للكتابة، بينما تسكن صلاحيات الفريق والفوترة في صفحاتها المستقلة.",
   "Lin Lan": "لين لان",
-  Editor: "رئيس التحرير",
+  Admin: "مشرف",
   "Zhou Mo": "تشو مو",
-  Proofreader: "مدقّق لغوي",
-  "Independent plan · Annual": "الخطة المستقلة · سنوية",
+  Editor: "رئيس التحرير",
+  "Team plan · Annual": "خطة الفريق · سنوية",
   "Renews Mar 18, 2027": "تُجدَّد في 18 مارس 2027",
   Invoices: "الفواتير",
-  "Everything dumped up front": "كل شيء مكدّس في الشاشة الأولى",
-  "Auto-detected: UTC+8 · English · System theme": "اكتشاف تلقائي: UTC+8 · العربية · سمة النظام",
-  "Custom domain (disabled until enabled)": "نطاق مخصّص (معطّل حتى يتم تفعيله)",
-  "Avoid: disabled custom domain": "تجنّب: حقل نطاق مخصّص معطّل",
-  "RSS TTL: 300s": "ذاكرة RSS: 300s",
-  "Webhook: None": "Webhook: غير مضبوط",
-  "Essentials first, advanced folded": "الأساسيات أولاً والمتقدّم مطوي",
-  "Reading rhythm": "إيقاع القراءة",
-  "Choose reading rhythm": "اختر إيقاع القراءة",
+  "Upgrade to Pro for unlimited seats": "قم بالترقية إلى Pro لمقاعد غير محدودة",
+  Upgrade: "ترقية",
+  "Writing gets interrupted by billing banners and role settings…":
+    "تنقطع الكتابة بسبب لافتات الفوترة وإعدادات الصلاحيات…",
+  "Roles: Lin (Admin) · Zhou (Editor)": "الأدوار: Lin (مشرف) · Zhou (محرّر)",
+  Manage: "إدارة",
+  "Line spacing": "تباعد الأسطر",
+  "Choose line spacing": "اختر تباعد الأسطر",
   Standard: "قياسي",
   Relaxed: "مريح",
-  "Advanced options (domain & RSS)": "خيارات متقدّمة (النطاق وRSS)",
+  "Advanced (custom domain)": "خيارات متقدّمة (نطاق مخصّص)",
   "Custom domain": "النطاق المخصّص",
-  "Timezone and locale apply silently and remain editable in Settings.":
-    "تعمل المنطقة الزمنية واللغة بصمت وتظلان قابلتين للتعديل في الإعدادات.",
-  "Nested chrome & noisy bleed": "إطارات متداخلة وتسرّب بصري مزعج",
-  "Essays read": "مقالات مقروءة",
+  "Auto-detected: UTC+8 · English · System theme": "اكتشاف تلقائي: UTC+8 · العربية · سمة النظام",
+  "RSS TTL: 300s": "ذاكرة RSS: 300s",
+  "Webhook: None": "Webhook: غير مضبوط",
+  "Custom domain (disabled until enabled)": "نطاق مخصّص (معطّل حتى يتم تفعيله)",
+  "Avoid: disabled custom domain": "تجنّب: حقل نطاق مخصّص معطّل",
+  "Monthly stats": "إحصاءات الشهر",
+  "Floating · Sec. 3": "شريط عائم · القسم 3",
+  Completed: "المكتمل هذا الشهر",
   "14": "14",
+  "Words written": "إجمالي الكلمات",
   "3,840": "3,840",
   Words: "كلمات",
   "Letting grid lines bleed through reading cards distracts the eye.":
     "السماح لخطوط الشبكة بالتسرّب عبر بطاقات القراءة يشتّت العين.",
-  "Flat paper & overlay-only glass": "ورق مصمت وزجاج للطبقات العائمة فقط",
-  "Reading room log": "سجل غرفة القراءة",
-  "Floating · Ch. 3": "شريط عائم · الفصل 3",
-  "Words written": "إجمالي الكلمات",
-  "Moss Quarterly · Issue 14": "فصلية Moss · العدد 14",
-  Typeset: "مُنسَّق",
-  "1 check": "فحص واحد معلّق",
-  Proofed: "مُدقَّق",
-  "Blast email": "إرسال جماعي",
-  "Publish issue": "نشر العدد",
-  "Export PDF": "تصدير PDF",
   "Sent to 1,482 subscribers": "أُرسل إلى 1,482 مشتركاً",
-  "1 citation page left to verify": "صفحة اقتباس واحدة بانتظار التحقق",
-  "Review diff": "مراجعة الفروقات",
+  "1 release note item to verify": "عنصر واحد في ملاحظات الإصدار يحتاج إلى مراجعة",
+  "View diff": "عرض الفروقات",
   Published: "منشور",
-  "Publish Issue 14": "نشر العدد 14",
-  "Recall-heavy & filler copy": "اعتماد على التذكّر وحشو نصي",
-  "01 · LAYOUT SETTINGS": "01 · إعدادات التخطيط",
-  "Layout settings": "إعدادات التخطيط",
-  "Configure your layout preferences here": "اضبط تفضيلات التخطيط الخاصة بك من هنا",
-  "Enter layout code (1-3)": "أدخل رمز التخطيط (1-3)",
-  "Avoid: opaque layout code input": "تجنّب: حقل رمز تخطيط مبهم",
-  Submit: "إرسال",
-  "Visible choices & clear CTA": "خيارات مرئية وإجراء واضح",
+  "Publish v1.4": "نشر v1.4",
+  Built: "تم البناء",
+  "1 check": "فحص واحد معلّق",
+  "Tests pass": "الاختبارات ناجحة",
+  "Notify team": "إشعار الفريق",
+  Publish: "نشر الإصدار",
+  "Export zip": "تصدير ZIP",
   "Page layout": "تخطيط الصفحة",
   "Choose page layout": "اختر تخطيط الصفحة",
   Compact: "مضغوط",
@@ -286,97 +230,83 @@ const dict: ContentDictionary = {
   "Applies only to this reading view.": "ينطبق على عرض القراءة هذا فقط.",
   Saved: "تم الحفظ",
   "Save layout": "حفظ التخطيط",
-  "Inconsistent order & terms": "ترتيب ومصطلحات غير متسقة",
-  "Dialog A": "مربع حوار أ",
-  Confirm: "تأكيد",
-  Cancel: "إلغاء",
-  "Dialog B": "مربع حوار ب",
-  Close: "إغلاق",
-  Delete: "حذف",
-  "Familiar shortcuts & steady order": "اختصارات مألوفة وترتيب ثابت",
+  "01 · LAYOUT SETTINGS": "01 · إعدادات التخطيط",
+  "Layout settings": "إعدادات التخطيط",
+  "Configure your layout preferences here": "اضبط تفضيلات التخطيط الخاصة بك من هنا",
+  "Enter layout code (1-3)": "أدخل رمز التخطيط (1-3)",
+  "Avoid: opaque layout code input": "تجنّب: حقل رمز تخطيط مبهم",
+  Submit: "إرسال",
   "Search\u0000全局搜索": "بحث شامل",
   Dismiss: "إغلاق الطبقة",
   "Secondary left, primary right": "ترتيب ثابت للأزرار · تمييز واضح بين الإزالة والحذف",
+  Cancel: "إلغاء",
   "Delete permanently": "حذف نهائي",
-  "Sluggish 520ms": "انتقال بطيء 520ms",
+  "Dialog A": "مربع حوار أ",
+  Confirm: "تأكيد",
+  "Dialog B": "مربع حوار ب",
+  Close: "إغلاق",
+  Delete: "حذف",
+  Pause: "إيقاف مؤقت",
+  Timer: "المؤقّت",
+  "160ms · Tabular": "160ms · جدولية",
+  "520ms · Proportional": "520ms · تناسبية",
   "Margin note #04": "حاشية جانبية #04",
   "Hide note": "إخفاء الملاحظة",
   "Toggle note": "عرض الملاحظة",
   Open: "مفتوح",
   Closed: "مغلق",
-  "Crisp 160ms": "استجابة خاطفة 160ms",
-  Pause: "إيقاف مؤقت",
-  "Run timer": "تشغيل المؤقّت",
-  Proportional: "تناسبية",
-  Tabular: "جدولية",
-  "Nagging confirmation": "تأكيد متكرر مزعج",
-  "Late-autumn tea hills note": "ملاحظة تلال الشاي في أواخر الخريف",
+  "Archived 'v1.4 changelog draft'": "تمت أرشفة «مسودة سجل تغييرات v1.4»",
+  Undo: "تراجع",
   Archive: "أرشفة",
   "Are you sure you want to archive?": "هل أنت متأكد من رغبتك في الأرشفة؟",
   OK: "موافق",
-  "Clicking Archive triggers an unnecessary confirmation box.":
-    "النقر على «أرشفة» يفتح مربع تأكيد غير ضروري رغم إمكانية الاستعادة بسهولة.",
-  "Act immediately + Undo": "تنفيذ فوري مع خيار التراجع",
-  "Archived 'Late-autumn tea hills note'": "تمت أرشفة «ملاحظة تلال الشاي في أواخر الخريف»",
-  Undo: "تراجع",
-  "Misclicked? Hit Undo to bring it straight back.":
-    "نقرت بالخطأ؟ اضغط «تراجع» لاستعادتها فوراً كما كانت.",
-  "Reversible actions never nag; dialogs stay reserved for permanent loss.":
-    "الإجراءات القابلة للعكس لا تُقاطع المستخدم؛ وتُخصَّص مربعات الحوار للفقد الدائم فقط.",
-  "Cramped taps & IME traps": "مساحات لمس ضيّقة ومطبات IME",
+  "Add a quick note, press Enter…": "أضف ملاحظة سريعة واضغط Enter…",
+  "Quick note input": "حقل الملاحظة السريعة",
+  Save: "حفظ",
+  "IME composition detected; waiting until you confirm the phrase.":
+    "تم رصد تركيب IME قيد التنفيذ؛ بانتظار تأكيد العبارة قبل الإرسال.",
+  "Latest: ": "الأحدث: ",
   "28px mobile tap target": "مساحة لمس ضيّقة 28px على الجوال",
   "Unguarded CJK IME Enter": "مفتاح Enter غير محمي أثناء CJK IME",
   "Pressing Enter to confirm a CJK phrase submits raw pinyin":
     "الضغط على Enter لتأكيد عبارة CJK يُرسل النص الخام قبل اكتمال التركيب",
-  "44px + IME safe · Try it": "44px + حماية IME · جرّبها",
-  "Jot a short reading note, press Enter…": "دوّن ملاحظة قراءة قصيرة واضغط Enter…",
-  "Reading note input": "حقل ملاحظة القراءة",
-  Save: "حفظ",
-  "IME composition detected—waiting until you confirm the phrase.":
-    "تم رصد تركيب IME قيد التنفيذ—بانتظار تأكيد العبارة قبل الحفظ.",
-  "Latest: ": "الأحدث: ",
-  "Untitled draft {extraDocs}": "مسودة بلا عنوان {extraDocs}",
-  "Just now": "الآن",
-  "Breathing room in CJK typography": "مساحة التنفّس في طباعة CJK",
+  "Untitled doc {extraDocs}": "مستند بلا عنوان {extraDocs}",
+  "1m ago": "منذ دقيقة",
+  "v1.4 release checklist": "قائمة إطلاق v1.4",
+  "12m ago": "منذ 12 دقيقة",
+  "Mobile input sizing notes": "ملاحظات مقاسات حقول الجوال",
   Yesterday: "أمس",
-  "Reader interview notes": "ملاحظات مقابلات القرّاء",
+  "User interview notes": "ملاحظات مقابلات المستخدمين",
   "3d ago": "منذ 3 أيام",
   "Pure-neutral page ground": "خلفية صفحة محايدة نقية",
   "Primary ink": "حبر النص الأساسي",
   "Pure ink default accent (6 presets)": "لون تمييز افتراضي بالحبر الخالص (6 إعدادات مسبقة)",
   "Single source of 10 principles": "المصدر الوحيد لمبادئ التصميم الـ 10 في @tonenote/core",
   "Brand name constant": "ثابت اسم العلامة التجارية",
-  "Simple, not simplistic; restrained, not loud.": "بسيط لا مُخلّ، متّزن لا صاخب.",
-  "Good software feels like a well-kept study: it rarely tries to impress at first glance, yet after hours inside it your eyes stay rested and every control sits where you expect. The ten principles below are practical rulers rather than wall slogans—each paired with a live comparison you can try right away.":
-    "تشبه البرمجيات المتقَنة غرفة دراسة مرتّبة بعناية: نادراً ما تسعى لإبهارك من النظرة الأولى، لكنك تقضي فيها ساعات طويلة وعيناك مرتاحتان وكل أداة في الموضع الذي تتوقعه. المبادئ العشرة التالية مساطر عملية لا شعارات معلّقة—وكل مبدأ مقترن بمقارنة تفاعلية يمكنك تجربتها فوراً.",
-  "Part I · Structure (01–03)": "الجزء الأول · البنية (01–03)",
-  "Part I: Mental Model & Structure (01–03)": "الجزء الأول: النموذج الذهني والبنية (01–03)",
-  "Decide what to cut, what to separate, and what to fold away before styling a single pixel.":
-    "قرّر ما تحذفه وما تفصله وما تطويه جانباً قبل تنسيق بكسل واحد.",
-  "Part II · Visual Order (04–06)": "الجزء الثاني · النظام البصري (04–06)",
-  "Part II: Visual Order & Clarity (04–06)": "الجزء الثاني: النظام البصري والوضوح (04–06)",
-  "Together, the first six axioms (P0) hold veto power whenever ornament, filler copy, or extra chrome competes with clarity.":
-    "تملك المسلّمات الست الأولى (P0) مجتمعةً حق النقض القاطع كلما تزاحمت الزخرفة أو الحشو النصي أو الإطارات الزائدة مع الوضوح.",
-  "Part III · Interaction (07–10)": "الجزء الثالث · التفاعل (07–10)",
-  "Part III: Interaction & Inclusion (07–10)": "الجزء الثالث: التفاعل والشمولية (07–10)",
-  "Once structure and hierarchy settle, lasting comfort comes from familiarity, speed, forgiveness, and universal access.":
-    "بعد استقرار البنية والتسلسل الهرمي، تنبع الراحة الدائمة من الألفة والسرعة والتسامح مع الأخطاء وإتاحة الاستخدام للجميع.",
+  "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
+    "تبقى البرمجيات المتقَنة مريحة ساعة بعد أخرى. تعرض كل بطاقة أدناه التصميم الموصى به على الوجه الأمامي؛ انقر البطاقة لقلبها ومعاينة المثال المضاد.",
+  "Structure · 01–03": "البنية · 01–03",
+  "Structure (01–03)": "البنية (01–03)",
+  "Decide what to cut, separate, and fold away before styling.":
+    "قرّر ما تحذفه وما تفصله وما تطويه جانباً قبل ضبط التنسيق.",
+  "Visual Order · 04–06": "النظام البصري · 04–06",
+  "Visual Order (04–06)": "النظام البصري (04–06)",
+  "These first six rules take top priority whenever ornament conflicts with clarity.":
+    "تحظى هذه القواعد الست الأولى بالأولوية القصوى كلما تعارضت الزخرفة مع الوضوح.",
+  "Interaction · 07–10": "التفاعل · 07–10",
+  "Interaction & Access (07–10)": "التفاعل والإتاحة (07–10)",
   "Craft Standards": "معايير الحِرفية",
   "52 Auto Checks": "52 فحصاً آلياً",
-  "Epilogue · Showcase & Workspace": "خاتمة · العرض التسويقي ومساحة العمل",
-  "Epilogue: Keep showcases and workspaces distinct":
-    "خاتمة: حافظ على التمايز بين صفحات العرض ومساحات العمل",
-  "One final boundary ties all ten principles together: public pages can breathe like a gallery with display type and open space, while daily workspaces should stay compact like a quiet study where real work sits first. Same craft, distinct roles.":
-    "يربط حدّ فاصل أخير المبادئ العشرة كلها: للصفحات العامة أن تتنفّس كمعرض بعناوين بارزة ومساحات رحبة، بينما تبقى مساحات العمل اليومية مضغوطة كغرفة دراسة هادئة يتصدّرها العمل الفعلي. الحِرفية نفسها، بأدوار متمايزة.",
-  "Switch between showcase and workspace": "التبديل بين صفحة العرض ومساحة العمل",
+  "Boundary · Showcase & Workspace": "الحد الفاصل · العرض التسويقي ومساحة العمل",
+  "Keep showcases and workspaces separate": "افصل صفحات العرض عن مساحات العمل",
+  "Marketing pages can use larger headings and open space to introduce a product, while daily workspaces stay compact so real work comes first. Both share the same tokens with distinct density.":
+    "يمكن لصفحات العرض استخدام عناوين أكبر ومساحات أرحب لتقديم المنتج، بينما تبقى مساحات العمل اليومية مضغوطة ليتصدّر العمل الفعلي. يشترك الجانبان في الرموز نفسها مع كثافة مخصّصة لكل سياق.",
   Showcase: "صفحة العرض",
   Workspace: "مساحة العمل",
-  "Simple, calm, and deliberate.": "بسيط، هادئ، ومقصود بعناية.",
+  "Simple, calm, and focused.": "بسيط، هادئ، ومركّز.",
   "Back to 01": "العودة إلى المبدأ 01",
-  "Recent drafts": "المسودات الأخيرة",
+  "Recent docs": "المستندات الأخيرة",
   New: "جديد",
-  "All {length} principles stay synchronized with @tonenote/core and the automated compliance auditor.":
-    "تبقى جميع المبادئ الـ {length} متزامنة مع @tonenote/core ومدقّق الامتثال الآلي.",
   "Occam's Razor": "نصل أوكام",
   "Separation of Concerns": "فصل الاهتمامات",
   "Essential First, Advanced on Demand": "الأساسيات أولاً والمتقدّم عند الطلب",

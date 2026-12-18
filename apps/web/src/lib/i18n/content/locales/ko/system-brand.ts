@@ -107,176 +107,46 @@ const dict: ContentDictionary = {
   Interaction: "인터랙션",
   "Play motion\u0000演示交互": "인터랙션 재생",
   "Ten craft benchmarks": "10가지 품질 기준",
-  "Do not multiply entities beyond necessity. When a screen feels busy, remove before adding.":
-    "필요 이상으로 요소를 늘리지 않습니다. 화면이 번잡해 보일 때는 더하기 전에 먼저 덜어냅니다.",
-  "Clearing a desk rarely starts with buying another organizer; it starts with putting away what you do not need right now. Interfaces fall into the same trap: afraid of looking sparse, we add boxed icons, filler pills, repeated status rows, and duplicate concepts for the same task.":
-    "책상을 정리할 때는 새 정리함을 사기보다 당장 필요 없는 물건을 치우는 일부터 시작합니다. 인터페이스도 마찬가지입니다. 화면이 비어 보일까 염려해 제목 앞에 박스형 아이콘을 얹고, 의미 없는 장식 배지와 반복되는 상태 줄을 붙이며, 같은 작업에 비슷한 개념을 여러 개 만들어 둡니다.",
-  "Occam's Razor trims both visual clutter and conceptual bloat. Every extra box, badge, or invented term taxes attention. Run a simple test: if removing an element leaves understanding and action intact, it never belonged on the screen.":
-    "오컴의 면도날은 시각적 잡음뿐 아니라 개념의 비대화도 덜어냅니다. 불필요한 상자, 배지, 새 용어가 늘어날수록 사용자의 주의력이 분산됩니다. 간단한 기준으로 점검하십시오. 요소를 제거해도 이해와 조작에 지장이 없다면 그 요소는 처음부터 화면에 필요 없던 것입니다.",
-  "Removing the boxed icon, filler badges, and repeated footer leaves a calmer, clearer control.":
-    "박스형 아이콘, 장식 배지, 반복되는 하단 줄을 덜어내고 이름과 동기화 시간, 스위치만 남기니 시선이 한결 안정됩니다.",
   "Layout & Spacing": "레이아웃 및 간격",
-  "Give each screen one clear concern, and separate unrelated concepts onto their own pages.":
-    "한 화면에는 하나의 명확한 관심사만 담고, 성격이 다른 개념은 별도의 페이지로 분리합니다.",
-  "The human mind works best holding one mental model at a time. Even a visually minimal screen becomes tiring when active writing sits beside a billing upsell banner and a member permission list—forcing the reader to switch gears constantly.":
-    "사람의 인지 구조는 한 번에 하나의 멘탈 모델에 집중할 때 가장 편안합니다. 아무리 미니멀하게 꾸민 화면이라도 글쓰기 옆에 요금제 업그레이드 배너와 팀원 권한 목록이 뒤섞여 있으면, 사용자는 계속 맥락을 전환해야 해서 금세 피로해집니다.",
-  "Separation of concerns keeps each view faithful to one job: write in the editor, manage roles in Members, handle plans in Billing, and keep marketing showcases distinct from daily workspaces. Open a page, and its purpose is unmistakable.":
-    "관심사의 분리는 각 화면이 본연의 역할에 충실하도록 합니다. 편집기에서는 글쓰기에, 멤버 화면에서는 권한 관리에, 결제 화면에서는 구독 관리에 집중하며, 마케팅 쇼케이스와 일상 워크스페이스를 명확히 구분합니다. 페이지를 열자마자 목적이 단번에 드러납니다.",
-  "Left mixes writing, billing upsells, and member controls; right separates each concern onto its own view—try switching tabs.":
-    "왼쪽은 글쓰기, 업그레이드 배너, 멤버 제어가 한 화면에 뒤섞여 있고, 오른쪽은 개념별로 뷰를 분리했습니다. 탭을 전환해 차이를 확인해 보십시오.",
   Settings: "설정 및 환경설정",
-  "Simple, not simplistic—keep frequent controls up front, apply defaults quietly, and fold advanced options until needed.":
-    "단순하되 빈약하지 않게—자주 쓰는 기능은 전면에 두고, 기본값은 조용히 적용하며, 고급 옵션은 필요할 때까지 정돈해 둡니다.",
-  "Simplicity is often confused with stripping features down until experts hit a wall—or, at the other extreme, dumping every low-frequency setting, disabled field, and auto-detected timezone banner onto the first screen.":
-    "단순함을 기능 삭제로 오해하면 숙련자가 곧장 한계에 부딪힙니다. 반대로 모든 저빈도 설정, 비활성 입력란, 자동 감지된 시간대 안내 배너까지 첫 화면에 전부 펼쳐 놓으면 처음 들어온 사용자가 어디서부터 시작해야 할지 막막해집니다.",
-  "The right balance puts daily essentials up front while letting routine defaults apply quietly in Settings. Advanced and conditional controls stay neatly folded until you ask for them—calm on the surface, capable underneath.":
-    "이상적인 균형은 매일 쓰는 핵심 기능을 전면에 배치하고, 시간대나 언어 같은 일상적 기본값은 설정에 조용히 반영하는 것입니다. 고급 옵션과 조건부 제어는 사용자가 요청할 때만 깔끔하게 펼칩니다. 겉은 차분하지만 필요한 역량은 모두 갖추고 있습니다.",
-  "Everyday controls stay immediately reachable while routine defaults stay quiet; open 'Advanced options' on the right to see depth without clutter.":
-    "자주 쓰는 제어는 손닿는 곳에 두고 기본값은 조용히 적용했습니다. 오른쪽 '고급 옵션'을 열어 복잡함 없는 깊이를 확인해 보십시오.",
   Materials: "머티리얼 및 글래스",
-  "Organize with proximity, alignment, and clear type; keep reading panels solid and reserve glass for floating overlays.":
-    "근접성, 정렬, 명료한 타이포그래피로 질서를 세우고, 읽기 패널은 불투명하게 유지하며 글래스는 플로팅 오버레이에만 사용합니다.",
-  "Proximity is one of the quietest tools in visual design: items placed close together naturally belong together, while generous space separates groups without heavy borders. Stacking bordered cards inside bordered cards only traps content behind extra lines.":
-    "근접성은 시각 디자인에서 가장 고요하면서도 강력한 도구입니다. 가까이 놓인 항목은 자연스레 한 묶음으로 인식되고, 넉넉한 여백은 두꺼운 테두리 없이도 그룹을 구분합니다. 테두리 카드 안에 또 다른 카드를 겹쳐 쌓으면 콘텐츠가 선들 사이에 갇히고 맙니다.",
-  "Materials deserve the same honesty. Cards, sidebars, and tables belong on crisp opaque paper with concentric radii and shared vertical rails; translucent glass is reserved strictly for temporary floating bars, dialogs, and active switcher capsules.":
-    "머티리얼 역시 정직해야 합니다. 카드, 사이드바, 테이블은 동심 모서리 반경과 공통 수직 정렬선을 갖춘 불투명한 종이 같은 표면에 놓여야 합니다. 반투명 글래스는 임시 플로팅 바, 다이얼로그, 활성 스위처 캡슐에만 엄격히 제한합니다.",
-  "Replace nested frames and bleed-through cards with solid paper, open spacing, and glass reserved solely for the floating chapter pill.":
-    "중첩된 프레임과 배경이 비치는 카드를 덜어내고, 불투명한 표면과 넉넉한 여백을 적용해 글래스는 상단 플로팅 목차 캡슐에만 남겼습니다.",
   Color: "색상",
-  "Keep one primary action per view; let 90% neutral ground and 9% monochrome ink carry the screen so color stays meaningful.":
-    "화면당 핵심 액션은 하나만 강조하고, 90% 뉴트럴 캔버스와 9% 모노크롬 잉크로 화면을 받쳐 색상의 의미를 살립니다.",
-  "When three solid primary buttons compete side by side next to a row of colorful badges, every element shouts at once and the reader pauses to figure out what actually matters. Too many highlights cancel one another out.":
-    "세 개의 솔리드 기본 버튼이 알록달록한 상태 배지들과 나란히 경쟁하면, 모든 요소가 동시에 목소리를 높여 사용자가 무엇이 중요한지 멈춰 서게 됩니다. 강조가 과하면 결국 아무것도 강조되지 않습니다.",
-  "Tone UI follows a 90 / 9 / 1 color budget: ninety percent calm neutral ground, nine percent monochrome ink hierarchy, and under one percent functional color for the single primary action or a genuine warning. Demote the rest, and the next step is clear.":
-    "Tone UI는 90 / 9 / 1 컬러 비율을 따릅니다. 90%의 차분한 뉴트럴 캔버스, 9%의 모노크롬 잉크 위계 위에 1% 미만의 기능적 색상만 단일 핵심 액션이나 실제 경고에 사용합니다. 나머지 버튼을 한 단계 낮추면 다음 행동이 자연스럽게 드러납니다.",
-  "Three competing primary buttons slow the decision; monochrome restraint with one clear primary CTA settles the eye immediately.":
-    "나란히 경쟁하는 세 개의 기본 버튼은 결정을 늦춥니다. 모노크롬 절제 위에 단 하나의 핵심 CTA만 남기면 시선이 즉시 정리됩니다.",
   "Writing & Format": "라이팅 및 서식",
-  "Controls should look like what they do, choices should be visible rather than memorized, and copy should speak plainly.":
-    "컨트롤은 기능이 한눈에 드러나야 하며, 선택지는 외우게 하기보다 눈앞에 보여주고, 문구는 군더더기 없이 직설적으로 씁니다.",
-  "People are far better at recognizing a clear option than recalling a code from memory. Asking someone to type an opaque layout ID—or hiding whether a control is clickable—forces unnecessary guesswork. Put real choices right in front of the eye.":
-    "사람은 기억에서 코드를 떠올리는 것보다 눈앞의 선택지를 알아보는 데 훨씬 능숙합니다. 알 수 없는 레이아웃 코드를 직접 입력하게 하거나 클릭 가능 여부를 모호하게 숨기면 불필요한 추측만 늘어납니다. 실제 선택지를 바로 보여 주십시오.",
-  "The same clarity applies to copy: skip all-caps numbered eyebrows, cut subtitles that merely repeat the heading, avoid cliché placeholders, and label every button with the concrete action it performs.":
-    "문구에도 같은 명료함을 적용합니다. 대문자 번호 아이브로우와 제목을 반복하는 부제를 덜어내고, 상투적인 예시 문구를 피하며, 모든 버튼에는 실제로 실행되는 구체적 동작을 적습니다.",
-  "Left asks you to memorize a code and click a vague 'Submit'; right shows visible choices and names the exact action.":
-    "왼쪽은 코드를 외워 입력한 뒤 모호한 '제출'을 눌러야 하지만, 오른쪽은 선택지를 바로 보여 주고 '레이아웃 저장'처럼 정확한 동작을 밝힙니다.",
   Keyboards: "키보드 및 단축키",
-  "Honor familiar conventions from the outside world, and keep vocabulary, placement, and component language consistent inside.":
-    "외부의 익숙한 관례를 존중하고, 제품 내부에서는 용어, 배치, 컴포넌트 언어를 끝까지 일관되게 유지합니다.",
-  "People spend most of their time in other apps (Jakob's Law), so they bring shared habits with them: ⌘K opens search, Esc dismisses overlays, and the top-left emblem leads home. Respecting those conventions removes friction before a single word is read.":
-    "사용자는 대부분의 시간을 다른 앱에서 보냅니다(제이콥의 법칙). ⌘K로 검색을 열고, Esc로 오버레이를 닫으며, 좌상단 마크로 홈에 돌아가는 습관을 자연스레 가져옵니다. 이 관례를 존중하면 설명을 읽기도 전에 마찰이 사라집니다.",
-  "Inside your own product, consistency builds muscle memory: stick to one component style across every page, keep secondary and primary button order steady, and separate reversible 'Remove' from permanent 'Delete'. Learn one screen, and the rest feel familiar.":
-    "제품 내부의 일관성은 근육 기억을 만듭니다. 모든 페이지에서 동일한 컴포넌트 언어를 유지하고, 보조 버튼과 기본 버튼의 순서를 고정하며, 되돌릴 수 있는 '제거'와 영구적인 '삭제'를 명확히 구분합니다. 한 화면을 익히면 나머지 화면도 즉시 익숙해집니다.",
-  "Left flips button placement and mixes terms; right pairs standard shortcuts with steady button order and clear wording.":
-    "왼쪽은 버튼 순서가 뒤바뀌고 용어가 혼재되어 있지만, 오른쪽은 표준 단축키와 일관된 버튼 배치, 명확한 용어를 유지합니다.",
   Motion: "모션",
-  "Acknowledge every action right away, keep routine motion within 250ms and interruptible, and never leave people waiting.":
-    "모든 조작에 즉시 반응하고, 일상적 모션은 250ms 이내에서 언제든 중단 가능하게 유지해 사용자를 기다리게 하지 않습니다.",
-  "On controls you click dozens of times a day, a half-second animation is not elegance—it feels sluggish. Keep routine motion under 250ms, exit faster than you enter, let rapid clicks interrupt smoothly, and keep keyboard or filter jumps at 0ms.":
-    "하루에 수십 번 누르는 컨트롤에 반 초짜리 애니메이션은 우아함이 아니라 지연으로 느껴집니다. 일상적 모션은 250ms 이내로 유지하되 퇴장은 진입보다 빠르게 처리하고, 연타 시 매끄럽게 중단되며, 키보드 이동이나 필터 전환은 0ms로 즉시 반영합니다.",
-  "Good feedback stays steady too: lock button widths while loading, and set live counters in tabular numerals so digits never wobble sideways as they tick. Responsiveness is a quiet way of respecting someone's time.":
-    "좋은 피드백은 흔들림 없이 안정적입니다. 로딩 중 버튼 너비를 고정하고 실시간 카운터에 고정폭 숫자(tabular-nums)를 적용해 숫자가 바뀔 때 좌우로 떨리지 않게 합니다. 기민한 응답성은 사용자의 시간을 존중하는 가장 조용한 방식입니다.",
-  "Click both toggle buttons rapidly to feel 520ms drag versus 160ms snap, and start the timer below to compare proportional vs. tabular numerals.":
-    "양쪽 토글 버튼을 빠르게 연타해 520ms의 둔중함과 160ms의 기민함을 비교하고, 아래 타이머를 실행해 가변폭 숫자와 고정폭 숫자의 안정성을 확인해 보십시오.",
   "Feedback & Alerts": "피드백 및 알림",
-  "People misclick—prefer undo for reversible actions, explain consequences before irreversible ones, and give empty or error states a clear path forward.":
-    "사람은 누구나 실수할 수 있습니다. 되돌릴 수 있는 작업은 실행 취소를 우선 제공하고, 되돌릴 수 없는 작업은 결과를 먼저 설명하며, 빈 상태와 오류에는 명확한 다음 경로를 제시합니다.",
-  "Everyone misclicks. Interrupting harmless reversible actions like archiving a draft with a nagging confirmation box trains people to click 'OK' on autopilot—eroding protection when real danger appears.":
-    "누구나 잘못 클릭할 수 있습니다. 초안 보관처럼 언제든 되돌릴 수 있는 작업마다 확인 다이얼로그로 흐름을 끊으면, 사용자는 습관적으로 '확인'을 누르게 되어 정작 위험한 순간에 안전장치가 무력해집니다.",
-  "Treat reversible and irreversible actions differently: let routine edits happen immediately with a calm Undo path, and save confirmation dialogs for permanent loss with plain consequences. When a list is empty or a request fails, explain why and offer a concrete next step.":
-    "가역적 작업과 비가역적 작업은 다르게 다룹니다. 일상적 변경은 즉시 실행하되 차분한 실행 취소 경로를 제공하고, 확인 다이얼로그는 영구 손실이 따르는 작업에만 남겨 결과를 명확히 안내합니다. 목록이 비었거나 요청이 실패했을 때도 원인과 구체적인 복구 동작을 함께 제시합니다.",
-  "Click 'Archive' on the right to see immediate execution with a calm Undo bar instead of an interrupting dialog.":
-    "오른쪽 '보관'을 누르면 흐름을 끊는 확인창 대신 즉시 실행되며 차분한 실행 취소 바가 나타납니다.",
   Accessibility: "접근성",
-  "Stay legible in light and dark, keep keyboard focus unmistakable, size touch targets generously, and guard CJK IME input.":
-    "라이트·다크 모드 모두 선명한 가독성을 유지하고, 키보드 포커스를 뚜렷하게 표시하며, 충분한 터치 영역과 CJK 입력기 보호를 기본으로 갖춥니다.",
-  "Dependable interfaces work outside ideal desk setups—in dim rooms, on a moving train with one thumb, with a keyboard alone, or while composing CJK text where pressing Enter confirms a character rather than submitting the form.":
-    "신뢰할 수 있는 인터페이스는 이상적인 책상 환경 밖에서도 안정적으로 동작합니다. 어두운 방, 흔들리는 지하철에서 한 손으로 조작할 때, 키보드만으로 탐색할 때, 혹은 한글·CJK 문자를 조합하며 Enter로 글자를 확정할 때도 의도대로 반응해야 합니다.",
-  "Bake accessibility into the baseline: calibrated Light and Dark contrast, a >= 12px floor with comfortable 14–15px body text, clear double-ring keyboard focus, >= 44px touch targets, and IME-safe Enter handling.":
-    "접근성은 기본 사양에 녹아 있어야 합니다. 보정된 라이트·다크 대비, 최소 12px 하한과 편안한 14–15px 본문 크기, 뚜렷한 이중 포커스 링, 44px 이상 터치 영역, 그리고 IME 조합 중 오제출을 막는 Enter 처리를 기본으로 제공합니다.",
-  "Click the note input on the right, try CJK IME composition or Tab focus—Enter waits until composition completes before saving.":
-    "오른쪽 메모 입력창을 클릭해 한글·CJK 조합이나 Tab 포커스를 시험해 보십시오. Enter 키는 문자 조합이 끝날 때까지 저장을 기다립니다.",
-  "Whitespace is not empty; it is where the eye rests.":
-    "여백은 빈 공간이 아니라 시선이 쉬어 가는 자리입니다.",
   Avoid: "지양",
-  "Tone UI": "Tone UI",
-  "Morning excerpt archive": "아침 발췌록 자동 보관",
   Core: "핵심",
-  Recommended: "권장 활성화",
-  "Keep your daily highlights synced safely": "매일 기록한 발췌 내용을 안전하게 동기화합니다",
-  "Avoid example: Morning excerpt archive": "지양 사례: 아침 발췌록 자동 보관",
   "Status: Active · Type: Snapshot · Tier: Standard": "상태: 활성 · 유형: 로컬 스냅샷 · 등급: 표준",
-  "Archives daily at 06:30 to your library": "매일 06:30에 로컬 라이브러리에 보관합니다",
-  "Automatic archiving paused": "자동 보관이 일시 중지되었습니다",
-  "Tone UI example: Morning excerpt archive": "Tone UI 사례: 아침 발췌록 자동 보관",
-  "Mixed concerns": "관심사 혼재",
-  "Upgrade to Pro for unlimited seats": "Pro로 업그레이드해 무제한 좌석을 이용하십시오",
-  Upgrade: "업그레이드",
-  "Late-autumn tea hills in Hangzhou": "늦가을 항저우 차밭 기록",
-  "Mid-paragraph, distracted by unrelated panels…":
-    "세 번째 문단을 쓰는 도중 무관한 패널에 시선이 흩어집니다…",
-  "Roles: Lin (Editor) · Zhou (Reviewer)": "역할: 린(편집자) · 저우(검토자)",
-  Manage: "멤버 관리",
-  "One concern per page": "페이지당 하나의 관심사",
-  "Switch dedicated concept views": "개념별 전용 뷰 전환",
   Write: "글쓰기",
   Members: "멤버",
   Billing: "구독 및 결제",
-  "Morning mist clears along the stone path. This view stays dedicated solely to writing.":
-    "아침 안개가 돌길을 따라 걷힙니다. 이 화면은 오직 글쓰기 자체에만 집중하도록 비워 두었습니다.",
   "Lin Lan": "린란",
-  Editor: "편집장",
   "Zhou Mo": "저우모",
-  Proofreader: "교정 담당",
-  "Independent plan · Annual": "인디펜던트 요금제 · 연간 결제",
+  Editor: "편집자",
   "Renews Mar 18, 2027": "다음 갱신일: 2027년 3월 18일",
   Invoices: "청구서 보기",
-  "Everything dumped up front": "모든 설정을 첫 화면에 나열",
-  "Auto-detected: UTC+8 · English · System theme": "자동 감지됨: UTC+9 · 한국어 · 시스템 테마",
-  "Custom domain (disabled until enabled)": "사용자 지정 도메인 (활성화 전 비활성)",
-  "Avoid: disabled custom domain": "지양 사례: 비활성 상태의 사용자 지정 도메인",
-  "RSS TTL: 300s": "RSS 캐시 TTL: 300s",
-  "Webhook: None": "Webhook: 미설정",
-  "Essentials first, advanced folded": "핵심은 전면에, 고급 설정은 접어 두기",
-  "Reading rhythm": "읽기 행간",
-  "Choose reading rhythm": "읽기 행간 선택",
+  "Upgrade to Pro for unlimited seats": "Pro로 업그레이드해 무제한 좌석을 이용하십시오",
+  Upgrade: "업그레이드",
+  Manage: "멤버 관리",
   Standard: "표준",
   Relaxed: "여유롭게",
-  "Advanced options (domain & RSS)": "고급 옵션 (도메인 및 RSS)",
   "Custom domain": "사용자 지정 도메인",
-  "Timezone and locale apply silently and remain editable in Settings.":
-    "시간대와 언어는 조용히 적용되며 언제든 설정에서 변경할 수 있습니다.",
-  "Nested chrome & noisy bleed": "중첩 프레임 및 배경 비침",
-  "Essays read": "이번 달 정독",
+  "Auto-detected: UTC+8 · English · System theme": "자동 감지됨: UTC+9 · 한국어 · 시스템 테마",
+  "RSS TTL: 300s": "RSS 캐시 TTL: 300s",
+  "Webhook: None": "Webhook: 미설정",
+  "Custom domain (disabled until enabled)": "사용자 지정 도메인 (활성화 전 비활성)",
+  "Avoid: disabled custom domain": "지양 사례: 비활성 상태의 사용자 지정 도메인",
   "14": "14건",
-  Words: "작성 단어",
+  "Words written": "누적 단어 수",
   "3,840": "3,840",
+  Words: "작성 단어",
   "Letting grid lines bleed through reading cards distracts the eye.":
     "읽기 카드 너머로 배경 격자선이 비치면 시선이 계속 분산됩니다.",
-  "Flat paper & overlay-only glass": "솔리드 표면 및 오버레이 전용 글래스",
-  "Reading room log": "서재 독서 기록",
-  "Words written": "누적 단어 수",
-  "Floating · Ch. 3": "플로팅 목차 · 3장",
-  "Moss Quarterly · Issue 14": "이끼 계간지 · 제14호",
-  Typeset: "조판 완료",
-  "1 check": "확인 1건",
-  Proofed: "교정 완료",
-  "Blast email": "이메일 발송",
-  "Publish issue": "호수 발행",
-  "Export PDF": "PDF 내보내기",
   "Sent to 1,482 subscribers": "구독자 1,482명에게 발송했습니다",
-  "1 citation page left to verify": "확인할 인용 쪽수 1건 남음",
-  "Review diff": "변경 내용 보기",
   Published: "배포 완료",
-  "Publish Issue 14": "제14호 발행",
-  "Recall-heavy & filler copy": "기억 의존 및 군더더기 문구",
-  "01 · LAYOUT SETTINGS": "01 · 레이아웃 설정",
-  "Layout settings": "레이아웃 설정",
-  "Configure your layout preferences here": "이곳에서 레이아웃 환경설정을 구성합니다",
-  "Enter layout code (1-3)": "레이아웃 코드 입력 (1-3)",
-  "Avoid: opaque layout code input": "지양 사례: 불투명한 레이아웃 코드 입력",
-  Submit: "제출",
-  "Visible choices & clear CTA": "가시적 선택지 및 명확한 CTA",
+  "1 check": "확인 1건",
   "Page layout": "페이지 레이아웃",
   "Choose page layout": "페이지 레이아웃 선택",
   Compact: "조밀",
@@ -285,98 +155,51 @@ const dict: ContentDictionary = {
   "Applies only to this reading view.": "현재 읽기 뷰에만 적용됩니다.",
   Saved: "저장됨",
   "Save layout": "레이아웃 저장",
-  "Inconsistent order & terms": "일관성 없는 순서 및 용어",
-  "Dialog A": "다이얼로그 A",
-  Confirm: "확인",
-  Cancel: "취소",
-  "Dialog B": "다이얼로그 B",
-  Close: "닫기",
-  Delete: "삭제",
-  "Familiar shortcuts & steady order": "익숙한 단축키 및 일관된 배치",
+  "01 · LAYOUT SETTINGS": "01 · 레이아웃 설정",
+  "Layout settings": "레이아웃 설정",
+  "Configure your layout preferences here": "이곳에서 레이아웃 환경설정을 구성합니다",
+  "Enter layout code (1-3)": "레이아웃 코드 입력 (1-3)",
+  "Avoid: opaque layout code input": "지양 사례: 불투명한 레이아웃 코드 입력",
+  Submit: "제출",
   "Search\u0000全局搜索": "전역 검색",
   Dismiss: "닫기",
   "Secondary left, primary right": "보조 버튼 왼쪽, 기본 버튼 오른쪽",
+  Cancel: "취소",
   "Delete permanently": "영구 삭제",
-  "Sluggish 520ms": "느린 520ms 전환",
+  "Dialog A": "다이얼로그 A",
+  Confirm: "확인",
+  "Dialog B": "다이얼로그 B",
+  Close: "닫기",
+  Delete: "삭제",
+  Pause: "일시 정지",
   "Margin note #04": "여백 메모 #04",
   "Hide note": "메모 접기",
   "Toggle note": "메모 펼치기",
   Open: "열림",
   Closed: "닫힘",
-  "Crisp 160ms": "기민한 160ms 응답",
-  Proportional: "가변폭 숫자",
-  Tabular: "고정폭 숫자",
-  Pause: "일시 정지",
-  "Run timer": "타이머 실행",
-  "Nagging confirmation": "과도한 확인 다이얼로그",
-  "Late-autumn tea hills note": "늦가을 차밭 메모",
+  Undo: "실행 취소",
   Archive: "보관",
   "Are you sure you want to archive?": "이 초안을 보관하시겠습니까?",
   OK: "확인",
-  "Clicking Archive triggers an unnecessary confirmation box.":
-    "언제든 복원할 수 있는 '보관'을 누를 때마다 불필요한 확인창이 흐름을 끊습니다.",
-  "Act immediately + Undo": "즉시 실행 및 실행 취소",
-  "Archived 'Late-autumn tea hills note'": "'늦가을 차밭 메모'를 보관했습니다",
-  Undo: "실행 취소",
-  "Misclicked? Hit Undo to bring it straight back.":
-    "실수로 눌렀다면 '실행 취소'로 바로 되돌릴 수 있습니다.",
-  "Reversible actions never nag; dialogs stay reserved for permanent loss.":
-    "되돌릴 수 있는 작업은 묻지 않고 실행하며, 다이얼로그는 영구 손실 작업에만 사용합니다.",
-  "Cramped taps & IME traps": "좁은 터치 영역 및 IME 오동작",
+  Save: "저장",
+  "Latest: ": "최근 항목: ",
   "28px mobile tap target": "28px에 불과한 모바일 터치 영역",
   "Unguarded CJK IME Enter": "IME 조합 미보호 Enter",
   "Pressing Enter to confirm a CJK phrase submits raw pinyin":
     "한글·CJK 조합 중 Enter를 누르면 미완성 문자가 그대로 전송됩니다",
-  "44px + IME safe · Try it": "44px 터치 영역 + IME 보호 · 직접 입력",
-  "Jot a short reading note, press Enter…": "짧은 독서 메모를 적고 Enter…",
-  "Reading note input": "독서 메모 입력창",
-  Save: "저장",
-  "IME composition detected—waiting until you confirm the phrase.":
-    "IME 문자 조합 중입니다—입력을 확정한 뒤 저장합니다.",
-  "Latest: ": "최근 항목: ",
-  "Untitled draft {extraDocs}": "제목 없는 초안 {extraDocs}",
-  "Just now": "방금 전",
-  "Breathing room in CJK typography": "CJK 타이포그래피의 여백과 호흡",
   Yesterday: "어제",
-  "Reader interview notes": "독자 인터뷰 기록",
   "3d ago": "3일 전",
   "Pure-neutral page ground": "순수 뉴트럴 페이지 캔버스",
   "Primary ink": "기본 잉크",
   "Pure ink default accent (6 presets)": "순수 잉크 기본 강조 색상 (6개 프리셋)",
   "Single source of 10 principles": "@tonenote/core의 10가지 디자인 원칙 단일 원천",
   "Brand name constant": "브랜드 이름 상수",
-  "Simple, not simplistic; restrained, not loud.":
-    "단순하되 빈약하지 않게, 절제하되 메마르지 않게.",
-  "Good software feels like a well-kept study: it rarely tries to impress at first glance, yet after hours inside it your eyes stay rested and every control sits where you expect. The ten principles below are practical rulers rather than wall slogans—each paired with a live comparison you can try right away.":
-    "좋은 소프트웨어는 정갈하게 정돈된 서재와 같습니다. 첫눈에 요란한 인상을 주려 애쓰지 않지만, 몇 시간을 머물러도 눈이 편안하고 모든 컨트롤이 자연스레 예상한 자리에 놓여 있습니다. 아래 열 가지 원칙은 벽에 걸어 두는 구호가 아니라 실무에서 되풀이해 쓰이는 자입니다. 각 원칙마다 직접 눌러 비교할 수 있는 라이브 데모를 함께 담았습니다.",
-  "Part I · Structure (01–03)": "1부 · 구조와 멘탈 모델 (01–03)",
-  "Part I: Mental Model & Structure (01–03)": "1부: 멘탈 모델과 구조 (01–03)",
-  "Decide what to cut, what to separate, and what to fold away before styling a single pixel.":
-    "픽셀 하나를 스타일링하기 전에 무엇을 덜어내고, 무엇을 나누고, 무엇을 접어 둘지 먼저 결정합니다.",
-  "Part II · Visual Order (04–06)": "2부 · 시각적 질서 (04–06)",
-  "Part II: Visual Order & Clarity (04–06)": "2부: 시각적 질서와 명료함 (04–06)",
-  "Together, the first six axioms (P0) hold veto power whenever ornament, filler copy, or extra chrome competes with clarity.":
-    "앞선 여섯 가지 원칙(P0)은 최우선 거부권을 가집니다. 장식, 군더더기 문구, 과도한 프레임이 명료함과 충돌할 때는 언제나 이 기준을 따릅니다.",
-  "Part III · Interaction (07–10)": "3부 · 인터랙션과 보편성 (07–10)",
-  "Part III: Interaction & Inclusion (07–10)": "3부: 인터랙션과 포용성 (07–10)",
-  "Once structure and hierarchy settle, lasting comfort comes from familiarity, speed, forgiveness, and universal access.":
-    "구조와 위계가 자리 잡은 뒤 오래 머물고 싶은 편안함을 만드는 것은 익숙함, 기민한 속도, 실수에 대한 관용, 그리고 보편적 접근성입니다.",
   "Craft Standards": "품질 기준",
   "52 Auto Checks": "52개 자동 검증",
-  "Epilogue · Showcase & Workspace": "에필로그 · 쇼케이스와 워크스페이스",
-  "Epilogue: Keep showcases and workspaces distinct":
-    "에필로그: 쇼케이스와 워크스페이스의 경계를 지킵니다",
-  "One final boundary ties all ten principles together: public pages can breathe like a gallery with display type and open space, while daily workspaces should stay compact like a quiet study where real work sits first. Same craft, distinct roles.":
-    "열 가지 원칙을 하나로 묶는 마지막 경계입니다. 공개 소개 페이지는 전시 공간처럼 큰 서체와 넓은 여백으로 호흡할 수 있지만, 매일 사용하는 워크스페이스는 조용한 서재처럼 군더더기를 걷어내고 실제 작업을 첫 화면에 올려야 합니다. 같은 품질 기준 아래 각자의 역할을 분명히 합니다.",
-  "Switch between showcase and workspace": "쇼케이스와 워크스페이스 예시 전환",
   Showcase: "쇼케이스",
   Workspace: "워크스페이스",
-  "Simple, calm, and deliberate.": "간결하고 차분하며 의도가 분명합니다.",
   "Back to 01": "01번으로 돌아가기",
-  "Recent drafts": "최근 초안",
   New: "새로 만들기",
-  "All {length} principles stay synchronized with @tonenote/core and the automated compliance auditor.":
-    "{length}가지 원칙은 모두 @tonenote/core 단일 원천 및 자동 준수 감사 도구와 동기화됩니다.",
   "Occam's Razor": "오컴의 면도날",
   "Separation of Concerns": "관심사의 분리",
   "Essential First, Advanced on Demand": "핵심은 전면에, 고급은 필요할 때",
@@ -387,6 +210,113 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "즉각적 피드백과 절제된 모션",
   "Forgiveness & Safe Recovery": "실수 관용과 안전한 복구",
   "Accessible by Default": "기본값으로서의 접근성",
+  "When a screen feels crowded, try deleting something first.":
+    "화면이 복잡해 보인다면 먼저 요소 하나를 덜어내 보십시오.",
+  "Boxed title icons, filler pills, and repeated footer rows all compete for attention. If removing an element leaves comprehension and action intact, leave it out.":
+    "제목 앞 박스형 아이콘, 장식 배지, 반복되는 하단 줄은 모두 시선을 분산시킵니다. 제거해도 이해와 조작이 온전하다면 처음부터 두지 마십시오.",
+  "Give each screen one clear job, and separate unrelated concepts.":
+    "한 화면에는 하나의 명확한 역할만 담고, 성격이 다른 개념은 분리합니다.",
+  "Mixing an active editor with billing upsells and member roles forces constant context switching. Keep writing, team management, and billing in their own views.":
+    "편집 화면에 결제 업그레이드 배너와 멤버 권한이 뒤섞이면 계속 맥락을 전환해야 합니다. 글쓰기, 팀 관리, 구독 관리를 각자의 화면에 나누어 두십시오.",
+  "Keep frequent controls up front, apply defaults silently, and fold advanced options.":
+    "자주 쓰는 컨트롤은 전면에 두고, 기본값은 조용히 적용하며, 고급 옵션은 접어 둡니다.",
+  "Dumping every low-frequency setting and auto-detected banner onto the first screen creates noise. Keep daily controls reachable, apply routine defaults quietly in Settings, and fold advanced fields until needed.":
+    "저빈도 설정과 자동 감지 안내 배너를 첫 화면에 모두 늘어놓으면 잡음만 커집니다. 일상적 컨트롤은 바로 닿는 곳에 두고, 일반 기본값은 설정에 조용히 반영하며, 고급 항목은 필요할 때 펼칩니다.",
+  "Group with space and alignment; keep reading panels solid and glass on overlays.":
+    "여백과 정렬로 그룹을 나누고, 읽기 패널은 불투명하게, 글래스는 오버레이에만 사용합니다.",
+  "Nested bordered boxes chop content into noisy frames. Use consistent spacing and hairline dividers on opaque reading panels, and save translucent glass strictly for floating overlays.":
+    "중첩된 테두리 상자는 콘텐츠를 산만한 프레임으로 잘라놓습니다. 불투명한 읽기 패널 위에 일관된 간격과 가는 구분선을 사용하고, 반투명 글래스는 플로팅 오버레이에만 엄격히 제한합니다.",
+  "Highlight one primary action per view and save color for focus and alerts.":
+    "화면당 핵심 액션은 하나만 강조하고, 색상은 초점과 알림에 아껴 둡니다.",
+  "Follow a 90 / 9 / 1 color budget: ninety percent neutral ground, nine percent monochrome ink, and under one percent color for a single primary CTA or real warning.":
+    "90 / 9 / 1 컬러 비율을 따릅니다. 90% 뉴트럴 캔버스, 9% 모노크롬 잉크 위에 1% 미만의 색상만 단일 핵심 CTA나 실제 경고에 사용합니다.",
+  "Show visible choices instead of codes, and label every action plainly.":
+    "암기할 코드 대신 선택지를 직접 보여 주고, 모든 액션에 명확한 라벨을 붙입니다.",
+  "Put real choices directly in front of the user instead of asking for memorized codes. Cut numbered eyebrows and repetitive subtitles, and name every button with its exact action.":
+    "코드를 외워 입력하게 하지 말고 실제 선택지를 눈앞에 배치하십시오. 번호 아이브로우와 제목을 되풀이하는 부제는 덜어내고, 모든 버튼에 실행할 정확한 동작을 적습니다.",
+  "Follow familiar shortcuts and keep button placement and wording consistent.":
+    "익숙한 단축키를 따르고 버튼 배치와 용어를 일관되게 유지합니다.",
+  "Honor shared shortcuts like ⌘K for search and Esc to close. Inside the app, keep secondary-left/primary-right button order fixed and separate reversible 'Remove' from permanent 'Delete'.":
+    "검색용 ⌘K와 닫기용 Esc 같은 보편적 단축키를 존중합니다. 앱 내부에서는 왼쪽 보조·오른쪽 기본 버튼 순서를 고정하고, 되돌릴 수 있는 '제거'와 영구적인 '삭제'를 구분합니다.",
+  "Keep routine transitions under 250ms and use tabular numerals for live numbers.":
+    "일상적 전환은 250ms 이내로 유지하고 실시간 숫자에는 고정폭 숫자를 사용합니다.",
+  "A half-second transition on a frequent control feels laggy. Keep motion under 250ms with faster exits and clean interruption, and set live counters in tabular-nums so digits never jitter.":
+    "자주 누르는 컨트롤에 반 초짜리 전환은 느리게 느껴집니다. 모션은 250ms 이내로 유지하되 퇴장은 더 빠르게, 중단도 매끄럽게 처리하며, 실시간 카운터에 tabular-nums를 적용해 숫자 흔들림을 막습니다.",
+  "Use Undo for reversible actions; reserve confirmation dialogs for permanent loss.":
+    "되돌릴 수 있는 작업에는 실행 취소를, 영구 손실 작업에만 확인 다이얼로그를 사용합니다.",
+  "Let harmless reversible edits happen right away with an Undo button instead of a nagging modal. Save confirmation dialogs for permanent loss with clear consequences.":
+    "언제든 복원할 수 있는 가벼운 변경은 확인창 대신 즉시 실행하고 실행 취소 버튼을 제공합니다. 확인 다이얼로그는 영구 손실이 따르는 작업에만 남겨 결과를 명확히 알립니다.",
+  "Mouse, keyboard, mobile touch, and CJK IME should all work reliably.":
+    "마우스, 키보드, 모바일 터치, CJK 입력기 모두 안정적으로 동작해야 합니다.",
+  "Meet contrast in light and dark modes, preserve clear keyboard focus rings, size mobile touch targets to at least 44px, and check isComposing before submitting on Enter.":
+    "라이트·다크 모드 모두 대비 기준을 충족하고 선명한 키보드 포커스 링을 유지합니다. 모바일 터치 영역은 최소 44px을 확보하고 Enter 제출 전 isComposing 상태를 확인합니다.",
+  "Flip to back": "뒷면 보기",
+  "Flip back to front": "앞면으로 돌리기",
+  "Remember to raise mobile button targets to 44px.":
+    "모바일 버튼 터치 영역을 44px로 상향 조정합니다.",
+  "Recommended\u0000推荐": "권장",
+  "Daily auto-backup": "매일 자동 백업",
+  "Backs up locally every day at 06:30": "매일 06:30에 로컬로 자동 백업합니다",
+  "Automatic backup paused": "자동 백업이 일시 중지되었습니다",
+  "Recommended: Daily auto-backup": "권장 사례: 매일 자동 백업",
+  "Recommended\u0000推荐开启": "권장 활성화",
+  "Keep your daily notes safely synced": "매일 작성한 노트를 안전하게 동기화합니다",
+  "Avoid: Daily auto-backup": "지양 사례: 매일 자동 백업",
+  "Switch view": "화면 전환",
+  "v1.4 changelog draft": "v1.4 변경 로그 초안",
+  "This view stays dedicated to writing; team permissions and billing live in their own pages.":
+    "이 화면은 글쓰기에만 집중합니다. 팀 권한과 결제는 각자의 전용 페이지에서 관리합니다.",
+  Admin: "관리자",
+  "Team plan · Annual": "팀 요금제 · 연간 결제",
+  "Writing gets interrupted by billing banners and role settings…":
+    "글을 쓰는 도중 결제 배너와 권한 설정이 흐름을 끊습니다…",
+  "Roles: Lin (Admin) · Zhou (Editor)": "역할: 린(관리자) · 저우(편집자)",
+  "Line spacing": "읽기 행간",
+  "Choose line spacing": "읽기 행간 선택",
+  "Advanced (custom domain)": "고급 옵션 (사용자 지정 도메인)",
+  "Monthly stats": "월간 통계",
+  "Floating · Sec. 3": "플로팅 목차 · 3절",
+  Completed: "완료 항목",
+  "1 release note item to verify": "검토가 필요한 릴리스 노트 항목 1건",
+  "View diff": "변경 내용 보기",
+  "Publish v1.4": "v1.4 배포",
+  Built: "빌드 완료",
+  "Tests pass": "테스트 통과",
+  "Notify team": "팀에 알림",
+  Publish: "배포",
+  "Export zip": "ZIP 내보내기",
+  Timer: "타이머",
+  "160ms · Tabular": "160ms · 고정폭",
+  "520ms · Proportional": "520ms · 가변폭",
+  "Archived 'v1.4 changelog draft'": "'v1.4 변경 로그 초안'을 보관했습니다",
+  "Add a quick note, press Enter…": "메모를 입력하고 Enter…",
+  "Quick note input": "빠른 메모 입력창",
+  "IME composition detected; waiting until you confirm the phrase.":
+    "IME 문자 조합 중입니다. 입력을 확정한 뒤 전송합니다.",
+  "Untitled doc {extraDocs}": "제목 없는 문서 {extraDocs}",
+  "1m ago": "1분 전",
+  "v1.4 release checklist": "v1.4 릴리스 점검표",
+  "12m ago": "12분 전",
+  "Mobile input sizing notes": "모바일 입력창 크기 메모",
+  "User interview notes": "사용자 인터뷰 기록",
+  "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
+    "좋은 소프트웨어는 몇 시간을 써도 편안합니다. 아래 각 카드는 앞면에 권장 설계를 담고 있으며, 카드를 클릭해 뒤집으면 지양 사례를 비교할 수 있습니다.",
+  "Structure · 01–03": "구조 취사 · 01–03",
+  "Structure (01–03)": "구조 취사 (01–03)",
+  "Decide what to cut, separate, and fold away before styling.":
+    "스타일을 다듬기 전에 무엇을 덜어내고, 나누고, 접어 둘지 먼저 결정합니다.",
+  "Visual Order · 04–06": "시각적 질서 · 04–06",
+  "Visual Order (04–06)": "시각적 질서 (04–06)",
+  "These first six rules take top priority whenever ornament conflicts with clarity.":
+    "앞선 여섯 가지 원칙이 최우선입니다. 장식과 명료함이 충돌할 때는 언제나 이 기준을 먼저 따릅니다.",
+  "Interaction · 07–10": "인터랙션 · 07–10",
+  "Interaction & Access (07–10)": "인터랙션 및 접근성 (07–10)",
+  "Boundary · Showcase & Workspace": "경계 · 쇼케이스와 워크스페이스",
+  "Keep showcases and workspaces separate": "쇼케이스와 워크스페이스를 분리합니다",
+  "Marketing pages can use larger headings and open space to introduce a product, while daily workspaces stay compact so real work comes first. Both share the same tokens with distinct density.":
+    "소개 페이지는 큰 제목과 넉넉한 여백으로 제품을 알릴 수 있지만, 매일 쓰는 워크스페이스는 군더더기를 줄여 실제 작업이 먼저 보이도록 해야 합니다. 두 공간은 동일한 토큰을 공유하되 목적에 맞는 밀도를 유지합니다.",
+  "Simple, calm, and focused.": "간결하고 차분하며 본질에 집중합니다.",
+  "Recent docs": "최근 문서",
 };
 
 export default dict;
