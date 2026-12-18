@@ -26,6 +26,7 @@ import { getSiteMessages, pickLocalized, useLocaleCopy } from "@/lib/i18n";
 import {
   getLocalizedAboutRoute,
   getLocalizedAiRoute,
+  getLocalizedComparisonsGenuiRoute,
   getLocalizedComparisonsRoute,
   getLocalizedComponentsRoute,
   getLocalizedHomeRoute,
@@ -924,7 +925,7 @@ export function GlobalCommandMenu({
           pt: "Comparativo de runtimes GenUI (OpenUI / A2UI / AG-UI)",
           ar: "مقارنة بيئات تشغيل GenUI ‏(OpenUI / A2UI / AG-UI)",
         }),
-        hint: `/${locale}/comparisons#genui-comparisons`,
+        hint: `/${locale}/comparisons/genui`,
         keywords: [
           "compare",
           "comparisons",
@@ -944,7 +945,7 @@ export function GlobalCommandMenu({
           "比較",
           "生成式",
         ],
-        onSelect: () => navigateHref(`${getLocalizedComparisonsRoute(locale)}#genui-comparisons`),
+        onSelect: () => navigateHref(getLocalizedComparisonsGenuiRoute(locale)),
       },
       {
         id: "page-about",

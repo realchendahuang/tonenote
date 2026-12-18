@@ -112,6 +112,8 @@ const AUDIT_ROUTES = [
   "/zh/showcase",
   "/en/comparisons",
   "/zh/comparisons",
+  "/en/comparisons/genui",
+  "/zh/comparisons/genui",
   "/ja",
   "/ja/about",
   "/zh-tw",
@@ -149,6 +151,8 @@ const MOBILE_SPOT_ROUTES = [
   "/zh/showcase",
   "/en/comparisons",
   "/zh/comparisons",
+  "/en/comparisons/genui",
+  "/zh/comparisons/genui",
 ] as const;
 
 async function applyThemeMode(page: Page, mode: "light" | "dark"): Promise<void> {

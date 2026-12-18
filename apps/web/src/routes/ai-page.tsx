@@ -1,6 +1,5 @@
 import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
-import { Link } from "@tanstack/react-router";
 import {
   TONE_AUDIT_RULES_CATALOG,
   TONE_MOTION_AUDIT_RULES_CATALOG,
@@ -8,12 +7,11 @@ import {
   TONE_VISUAL_AUDIT_RULES_CATALOG,
   type Locale,
 } from "@tonenote/core";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import * as React from "react";
 import { SiteCopyButton } from "@/components/site/code";
 import { column } from "@/components/site/frame";
 import { useLocaleCopy } from "@/lib/i18n";
-import { getLocalizedComparisonsRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 const CANONICAL_SITE_ORIGIN = "https://tonenote.chendahuang.com";
@@ -1268,18 +1266,9 @@ export function AiPage() {
               <div className="space-y-12">
                 {/* 1. Categorized Static Endpoints */}
                 <section className="min-w-0 space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                      {t("静态端点", "Static Endpoints")}
-                    </h2>
-                    <Link
-                      to={getLocalizedComparisonsRoute(locale)}
-                      className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-                    >
-                      <span>{t("双赛道客观横向对比", "Objective Comparisons")}</span>
-                      <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                    </Link>
-                  </div>
+                  <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                    {t("静态端点", "Static Endpoints")}
+                  </h2>
 
                   <div className="tone-no-scrollbar max-w-full overflow-x-auto">
                     <ToneSegmentedControl<EndpointCategory>

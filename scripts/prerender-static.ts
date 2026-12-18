@@ -19,7 +19,7 @@ import { pathToFileURL } from "node:url";
 import { transformSync } from "esbuild";
 import { assertPathInsideDir, isDirectExecution } from "./_shared/fs.ts";
 import {
-  buildWebSiteJsonLd,
+  buildPageJsonLd,
   CANONICAL_PRODUCTION_ORIGIN,
   escapeXml,
   listAllStaticRoutes,
@@ -65,7 +65,7 @@ export function injectPageMetaAndHtml(
   const safeOgImage = escapeXml(meta.ogImageUrl);
   const safeRobots = escapeXml(meta.robots);
   const safeMarkdownUrl = escapeXml(meta.markdownAlternateUrl);
-  const jsonLd = buildWebSiteJsonLd(meta, CANONICAL_PRODUCTION_ORIGIN);
+  const jsonLd = buildPageJsonLd(meta, CANONICAL_PRODUCTION_ORIGIN);
 
   const hreflangTags =
     meta.status === 200

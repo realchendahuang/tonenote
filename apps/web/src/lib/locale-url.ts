@@ -18,6 +18,7 @@ export type LocalizedAboutRoute = `/${Locale}/about`;
 export type LocalizedAiRoute = `/${Locale}/ai`;
 export type LocalizedShowcaseRoute = `/${Locale}/showcase`;
 export type LocalizedComparisonsRoute = `/${Locale}/comparisons`;
+export type LocalizedComparisonsGenuiRoute = `/${Locale}/comparisons/genui`;
 
 const CASE_INSENSITIVE_LOCALE_PREFIX_REGEX = new RegExp(ACTIVE_LOCALE_PREFIX_REGEX.source, "i");
 
@@ -69,6 +70,10 @@ export function getLocalizedShowcaseRoute(locale: Locale): LocalizedShowcaseRout
 
 export function getLocalizedComparisonsRoute(locale: Locale): LocalizedComparisonsRoute {
   return `/${locale}/comparisons`;
+}
+
+export function getLocalizedComparisonsGenuiRoute(locale: Locale): LocalizedComparisonsGenuiRoute {
+  return `/${locale}/comparisons/genui`;
 }
 
 /**

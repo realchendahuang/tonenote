@@ -6,7 +6,7 @@ import { COMPONENT_CATALOG_INDEX } from "@/components/docs/catalog-index";
 import { column } from "@/components/site/frame";
 import { ACKNOWLEDGMENTS } from "@/data/acknowledgments-i18n";
 import { getSiteMessages, pickLocalized } from "@/lib/i18n";
-import { getLocalizedComparisonsRoute, getLocalizedShowcaseRoute } from "@/lib/locale-url";
+import { getLocalizedShowcaseRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
 export function AboutPage() {
@@ -319,35 +319,6 @@ export function AboutPage() {
                 </span>
                 <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   {getLocalizedShowcaseRoute(locale)}
-                </span>
-              </div>
-              <ArrowRight
-                className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
-            </Link>
-            <Link
-              to={getLocalizedComparisonsRoute(locale)}
-              className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:col-span-2"
-            >
-              <div className="min-w-0 space-y-0.5">
-                <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {pickLocalized(locale, {
-                    zh: "双赛道客观横向对比（设计系统 5 家 + GenUI 运行时 5 家）",
-                    en: "Objective Dual-Track Comparisons (5 Design Systems + 5 GenUI Runtimes)",
-                    ja: "2 軸の客観比較（デザインシステム 5 選 + GenUI ランタイム 5 選）",
-                    "zh-tw": "雙賽道客觀橫向比較（設計系統 5 家 + GenUI 執行環境 5 家）",
-                    ko: "듀얼 트랙 객관적 비교 (디자인 시스템 5종 + GenUI 런타임 5종)",
-                    fr: "Comparatifs objectifs (5 Design Systems + 5 Runtimes GenUI)",
-                    de: "Objektiver Doppel-Vergleich (5 Designsysteme + 5 GenUI-Runtimes)",
-                    es: "Comparativa objetiva (5 sistemas de diseño + 5 runtimes GenUI)",
-                    pt: "Comparativo objetivo (5 design systems + 5 runtimes GenUI)",
-                    ar: "مقارنة موضوعية ثنائية المسار (5 أنظمة تصميم + 5 بيئات تشغيل GenUI)",
-                  })}
-                </span>
-                <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {getLocalizedComparisonsRoute(locale)}
                 </span>
               </div>
               <ArrowRight

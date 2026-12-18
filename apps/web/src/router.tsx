@@ -70,7 +70,7 @@ export interface AppRoutePages {
   AboutPage: React.ComponentType;
   AiPage: React.ComponentType;
   ShowcasePage: React.ComponentType;
-  ComparisonsPage: React.ComponentType;
+  ComparisonsPage: React.ComponentType<{ track?: "design-system" | "genui" }>;
 }
 
 const DEFAULT_LAZY_PAGES: AppRoutePages = {
@@ -476,7 +476,17 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     beforeLoad: ({ location, search }) => {
       redirectLegacyLang(location, search.lang);
     },
-    component: () => <ComparisonsPage />,
+    component: () => <ComparisonsPage track="design-system" />,
+  });
+
+  const comparisonsGenuiRoute = createRoute({
+    getParentRoute: () => parentRoute,
+    path: "/comparisons/genui",
+    validateSearch: validateHomeSearch,
+    beforeLoad: ({ location, search }) => {
+      redirectLegacyLang(location, search.lang);
+    },
+    component: () => <ComparisonsPage track="genui" />,
   });
 
   const redirectLegacyToSystem = (
@@ -544,6 +554,7 @@ function createStorefrontBranch<TParent extends AnyRoute>(
     skillRoute,
     showcaseRoute,
     comparisonsRoute,
+    comparisonsGenuiRoute,
     brandsIndexRoute,
     themesIndexRoute,
     brandDetailRoute,

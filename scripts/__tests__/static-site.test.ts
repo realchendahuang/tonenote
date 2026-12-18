@@ -8,7 +8,16 @@ import { COMPONENT_CATALOG_INDEX } from "../../apps/web/src/components/docs/cata
 import { TONE_AUDIT_RULES_CATALOG } from "../../packages/core/src/audit.ts";
 import { ACTIVE_SITE_LOCALES } from "../../packages/core/src/locales.ts";
 import { SYSTEM_TOPIC_SEO_I18N } from "../site-meta-i18n.ts";
-import { listAllStaticRoutes, resolvePageMeta, SYSTEM_TOPIC_SEO } from "../site-meta.ts";
+import {
+  buildPageJsonLd,
+  hasIndexablePageLocalization,
+  listAllStaticRoutes,
+  renderLlmsTxt,
+  renderSitemapXml,
+  renderStaticRedirects,
+  resolvePageMeta,
+  SYSTEM_TOPIC_SEO,
+} from "../site-meta.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const PUBLIC_DIR = join(ROOT, "apps/web/public");
@@ -265,7 +274,8 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(existsSync(join(PUBLIC_DIR, "r/tone/docs/liquid-action-button.md"))).toBe(false);
     expect(existsSync(join(PUBLIC_DIR, "r/tone/api/liquid-action-button.md"))).toBe(false);
 
-    // Sitemap enumerates all 40 topics & all active catalog components across all active locales (EN, ZH, JA)
+    // Sitemap enumerates all 40 topics & all active catalog components across all 10 localized locales,
+    // while indexing only genuinely localized EN/ZH editions for bilingual comparison tracks.
     const sitemap = readFileSync(join(PUBLIC_DIR, "sitemap.xml"), "utf-8");
     expect(SYSTEM_TOPIC_SEO.length).toBe(40);
     expect(COMPONENT_CATALOG_INDEX.length).toBeGreaterThanOrEqual(185);
@@ -274,11 +284,21 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(sitemap).not.toContain("<loc>https://tonenote.chendahuang.com/en/skill</loc>");
     expect(sitemap).not.toContain("<loc>https://tonenote.chendahuang.com/zh/skill</loc>");
     expect(sitemap).toContain("https://tonenote.chendahuang.com/skill/review.md");
-    expect(sitemap).toContain("https://tonenote.chendahuang.com/en/comparisons");
-    expect(sitemap).toContain("https://tonenote.chendahuang.com/zh/comparisons");
-    expect(sitemap).toContain("https://tonenote.chendahuang.com/ja/comparisons");
+    expect(sitemap).toContain("<loc>https://tonenote.chendahuang.com/en/comparisons</loc>");
+    expect(sitemap).toContain("<loc>https://tonenote.chendahuang.com/zh/comparisons</loc>");
+    expect(sitemap).toContain("<loc>https://tonenote.chendahuang.com/en/comparisons/genui</loc>");
+    expect(sitemap).toContain("<loc>https://tonenote.chendahuang.com/zh/comparisons/genui</loc>");
+    expect(sitemap).not.toContain("<loc>https://tonenote.chendahuang.com/ja/comparisons</loc>");
+    expect(sitemap).not.toContain("<loc>https://tonenote.chendahuang.com/fr/comparisons</loc>");
+    expect(sitemap).not.toContain(
+      "<loc>https://tonenote.chendahuang.com/ja/comparisons/genui</loc>"
+    );
+    expect(sitemap).not.toContain(
+      "<loc>https://tonenote.chendahuang.com/ar/comparisons/genui</loc>"
+    );
     expect(sitemap).toContain('hreflang="ja"');
     expect(sitemap).toContain("https://tonenote.chendahuang.com/r/tone/comparisons.md");
+    expect(sitemap).toContain("https://tonenote.chendahuang.com/r/tone/comparisons-genui.md");
     for (const topic of SYSTEM_TOPIC_SEO) {
       expect(sitemap).toContain(`https://tonenote.chendahuang.com/en/system/${topic.slug}`);
       expect(sitemap).toContain(`https://tonenote.chendahuang.com/zh/system/${topic.slug}`);
@@ -322,6 +342,7 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(redirects).toContain("/en/skill /en/ai 301");
     expect(redirects).toContain("/zh/skill /zh/ai 301");
     expect(redirects).toContain("/comparisons /en/comparisons 301");
+    expect(redirects).toContain("/comparisons/genui /en/comparisons/genui 301");
     expect(redirects).toContain("/api/systems /api/systems.json 200");
   });
 
@@ -507,7 +528,7 @@ export function BadPanel() {
     const routes = listAllStaticRoutes();
     const localeCount = ACTIVE_SITE_LOCALES.length;
     const expectedRouteCount =
-      2 + localeCount * (7 + SYSTEM_TOPIC_SEO.length + COMPONENT_CATALOG_INDEX.length);
+      2 + localeCount * (8 + SYSTEM_TOPIC_SEO.length + COMPONENT_CATALOG_INDEX.length);
     expect(routes.length).toBe(expectedRouteCount);
     if (!existsSync(join(CLIENT_DIST, "en/index.html"))) {
       return;
@@ -521,12 +542,26 @@ export function BadPanel() {
       expect(existsSync(htmlPath), `Missing prerendered HTML: ${route.outputRelPath}`).toBe(true);
     }
 
+    const enHomeHtml = readFileSync(join(CLIENT_DIST, "en/index.html"), "utf-8");
+    expect(enHomeHtml).toContain('"@type":"SoftwareApplication"');
+    expect(enHomeHtml).toContain('"@type":"FAQPage"');
+    expect(enHomeHtml).toContain('"@type":"BreadcrumbList"');
+
+    const enAiHtml = readFileSync(join(CLIENT_DIST, "en/ai/index.html"), "utf-8");
+    expect(enAiHtml).toContain('"@type":"SoftwareApplication"');
+    expect(enAiHtml).toContain('"@type":"FAQPage"');
+    expect(enAiHtml).toContain('"@type":"BreadcrumbList"');
+
     const buttonHtml = readFileSync(join(CLIENT_DIST, "en/components/button/index.html"), "utf-8");
-    expect(buttonHtml).toContain("<title>Button — Components | Tone UI</title>");
+    expect(buttonHtml).toContain(
+      "<title>Button — React 19, Base UI &amp; Tailwind v4 Component | Tone UI</title>"
+    );
     expect(buttonHtml).toContain(
       'rel="canonical" href="https://tonenote.chendahuang.com/en/components/button"'
     );
     expect(buttonHtml).toContain('href="https://tonenote.chendahuang.com/r/tone/api/button.md"');
+    expect(buttonHtml).toContain('"@type":"SoftwareSourceCode"');
+    expect(buttonHtml).toContain('"@type":"BreadcrumbList"');
     expect(buttonHtml).toContain('hreflang="zh-CN"');
     expect(buttonHtml).toContain('hreflang="ja"');
     expect(buttonHtml).toContain('hreflang="zh-TW"');
@@ -577,25 +612,82 @@ export function BadPanel() {
     expect(zhColorHtml).toContain('data-tone-async-stylesheet="true"');
     expect(zhColorHtml).not.toContain("onload=");
     expect(zhColorHtml).toContain("色彩");
+    expect(zhColorHtml).toContain('"@type":"TechArticle"');
+    expect(zhColorHtml).toContain('"@type":"BreadcrumbList"');
     expect(zhColorHtml).not.toContain('aria-label="Loading specification"');
 
     const enComparisonsHtml = readFileSync(join(CLIENT_DIST, "en/comparisons/index.html"), "utf-8");
     expect(enComparisonsHtml).toContain(
-      "<title>Comparisons: Tone UI vs. shadcn/ui, Base UI, Oil UI &amp; Impeccable — Tone UI</title>"
+      "<title>Base UI vs Radix UI &amp; shadcn/ui — React 19 Design System Comparison | Tone UI</title>"
     );
+    expect(enComparisonsHtml).toContain('name="robots" content="index,follow"');
     expect(enComparisonsHtml).toContain(
       'rel="canonical" href="https://tonenote.chendahuang.com/en/comparisons"'
     );
     expect(enComparisonsHtml).toContain(
       'href="https://tonenote.chendahuang.com/r/tone/comparisons.md"'
     );
+    expect(enComparisonsHtml).toContain('"@type":"TechArticle"');
+    expect(enComparisonsHtml).toContain('"@type":"BreadcrumbList"');
     expect(enComparisonsHtml).toContain('hreflang="zh-CN"');
+    expect(enComparisonsHtml).not.toContain('hreflang="ja"');
     expect(enComparisonsHtml).not.toContain('aria-label="Loading"');
 
     const zhComparisonsHtml = readFileSync(join(CLIENT_DIST, "zh/comparisons/index.html"), "utf-8");
     expect(zhComparisonsHtml).toContain('<html lang="zh-CN"');
-    expect(zhComparisonsHtml).toContain("什么场景不要选 Tone UI");
+    expect(zhComparisonsHtml).toContain(
+      "<title>Base UI vs Radix UI 与 shadcn/ui：React 19 设计系统选型对比 ｜ Tone UI</title>"
+    );
+    expect(zhComparisonsHtml).toContain('"@type":"TechArticle"');
     expect(zhComparisonsHtml).not.toContain('aria-label="Loading"');
+
+    const enComparisonsGenUiHtml = readFileSync(
+      join(CLIENT_DIST, "en/comparisons/genui/index.html"),
+      "utf-8"
+    );
+    expect(enComparisonsGenUiHtml).toContain(
+      "<title>OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Generative UI Comparison | Tone UI</title>"
+    );
+    expect(enComparisonsGenUiHtml).toContain('name="robots" content="index,follow"');
+    expect(enComparisonsGenUiHtml).toContain(
+      'rel="canonical" href="https://tonenote.chendahuang.com/en/comparisons/genui"'
+    );
+    expect(enComparisonsGenUiHtml).toContain(
+      'href="https://tonenote.chendahuang.com/r/tone/comparisons-genui.md"'
+    );
+    expect(enComparisonsGenUiHtml).toContain('"@type":"TechArticle"');
+    expect(enComparisonsGenUiHtml).toContain('"@type":"BreadcrumbList"');
+    expect(enComparisonsGenUiHtml).toContain('hreflang="zh-CN"');
+    expect(enComparisonsGenUiHtml).not.toContain('hreflang="fr"');
+    expect(enComparisonsGenUiHtml).not.toContain('aria-label="Loading"');
+
+    const zhComparisonsGenUiHtml = readFileSync(
+      join(CLIENT_DIST, "zh/comparisons/genui/index.html"),
+      "utf-8"
+    );
+    expect(zhComparisonsGenUiHtml).toContain('<html lang="zh-CN"');
+    expect(zhComparisonsGenUiHtml).toContain(
+      "<title>OpenUI vs Google A2UI vs AG-UI vs json-render：生成式 UI 协议横评 ｜ Tone UI</title>"
+    );
+    expect(zhComparisonsGenUiHtml).toContain('"@type":"TechArticle"');
+    expect(zhComparisonsGenUiHtml).not.toContain('aria-label="Loading"');
+
+    const jaComparisonsHtml = readFileSync(join(CLIENT_DIST, "ja/comparisons/index.html"), "utf-8");
+    expect(jaComparisonsHtml).toContain('name="robots" content="noindex,follow"');
+    expect(jaComparisonsHtml).toContain(
+      'rel="canonical" href="https://tonenote.chendahuang.com/en/comparisons"'
+    );
+    expect(jaComparisonsHtml).not.toContain('hreflang="ja"');
+
+    const frComparisonsGenUiHtml = readFileSync(
+      join(CLIENT_DIST, "fr/comparisons/genui/index.html"),
+      "utf-8"
+    );
+    expect(frComparisonsGenUiHtml).toContain('name="robots" content="noindex,follow"');
+    expect(frComparisonsGenUiHtml).toContain(
+      'rel="canonical" href="https://tonenote.chendahuang.com/en/comparisons/genui"'
+    );
+    expect(frComparisonsGenUiHtml).not.toContain('hreflang="fr"');
 
     const enShowcaseHtml = readFileSync(join(CLIENT_DIST, "en/showcase/index.html"), "utf-8");
     expect(enShowcaseHtml).toContain("<title>Showcase — Tone UI</title>");
@@ -620,7 +712,131 @@ export function BadPanel() {
     expect(notFoundHtml).toContain("Page not found");
   });
 
-  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /components/$name, and all 40 /system/$topic routes", () => {
+  it("enforces selective localization indexing, high-intent SEO metadata, rich @graph JSON-LD, and /comparisons/genui routing", () => {
+    expect(hasIndexablePageLocalization("en", "comparisons")).toBe(true);
+    expect(hasIndexablePageLocalization("zh", "comparisons")).toBe(true);
+    for (const loc of ["ja", "zh-tw", "ko", "fr", "de", "es", "pt", "ar"] as const) {
+      expect(hasIndexablePageLocalization(loc, "comparisons")).toBe(false);
+      expect(hasIndexablePageLocalization(loc, "components")).toBe(true);
+      expect(hasIndexablePageLocalization(loc, "system")).toBe(true);
+    }
+
+    const parseGraph = (url: string) => {
+      const meta = resolvePageMeta(new URL(url));
+      const parsed = JSON.parse(buildPageJsonLd(meta)) as {
+        "@context": string;
+        "@graph": Array<Record<string, unknown>>;
+      };
+      return { meta, graph: parsed["@graph"] };
+    };
+
+    // 1. Unlocalized comparison editions emit noindex,follow + EN canonical + EN/ZH-only hreflang
+    for (const path of ["/ja/comparisons", "/fr/comparisons/genui", "/ar/comparisons/genui"]) {
+      const { meta, graph } = parseGraph(`https://tonenote.chendahuang.com${path}`);
+      expect(meta.status).toBe(200);
+      expect(meta.robots).toBe("noindex,follow");
+      const expectedCanonicalSuffix = path.endsWith("/genui")
+        ? "/en/comparisons/genui"
+        : "/en/comparisons";
+      expect(meta.canonicalUrl).toBe(`https://tonenote.chendahuang.com${expectedCanonicalSuffix}`);
+      expect(meta.alternates.map((a) => a.locale)).toEqual(["en", "zh"]);
+      expect(graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(false);
+    }
+
+    // 2. Sitemap, redirects, and llms.txt stay aligned with /comparisons and /comparisons/genui
+    const generatedSitemap = renderSitemapXml("2026-12-18T00:00:00Z");
+    expect(generatedSitemap).toContain(
+      "<loc>https://tonenote.chendahuang.com/en/comparisons</loc>"
+    );
+    expect(generatedSitemap).toContain(
+      "<loc>https://tonenote.chendahuang.com/zh/comparisons</loc>"
+    );
+    expect(generatedSitemap).toContain(
+      "<loc>https://tonenote.chendahuang.com/en/comparisons/genui</loc>"
+    );
+    expect(generatedSitemap).toContain(
+      "<loc>https://tonenote.chendahuang.com/zh/comparisons/genui</loc>"
+    );
+    expect(generatedSitemap).not.toContain(
+      "<loc>https://tonenote.chendahuang.com/ja/comparisons</loc>"
+    );
+    expect(generatedSitemap).not.toContain(
+      "<loc>https://tonenote.chendahuang.com/fr/comparisons/genui</loc>"
+    );
+
+    const redirects = renderStaticRedirects();
+    expect(redirects).toContain("/comparisons /en/comparisons 301");
+    expect(redirects).toContain("/comparisons/genui /en/comparisons/genui 301");
+
+    const llms = renderLlmsTxt();
+    expect(llms).toContain("https://tonenote.chendahuang.com/en/comparisons");
+    expect(llms).toContain("https://tonenote.chendahuang.com/en/comparisons/genui");
+    expect(llms).toContain("https://tonenote.chendahuang.com/r/tone/comparisons.md");
+    expect(llms).toContain("https://tonenote.chendahuang.com/r/tone/comparisons-genui.md");
+
+    // 3. Component detail pages emit upgraded high-intent titles + SoftwareSourceCode + BreadcrumbList
+    const enDatePicker = parseGraph("https://tonenote.chendahuang.com/en/components/date-picker");
+    expect(enDatePicker.meta.title).toBe(
+      "Date Picker — React 19, Base UI & Tailwind v4 Component | Tone UI"
+    );
+    expect(enDatePicker.graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+    const sourceCodeNode = enDatePicker.graph.find((n) => n["@type"] === "SoftwareSourceCode");
+    expect(sourceCodeNode).toBeDefined();
+    expect(sourceCodeNode?.license).toBe("https://opensource.org/licenses/MIT");
+    expect(sourceCodeNode?.codeRepository).toBe("https://github.com/realchendahuang/tonenote");
+    expect(sourceCodeNode?.programmingLanguage).toContain("TypeScript");
+    expect(sourceCodeNode?.targetProduct).toBeDefined();
+
+    const zhDatePicker = parseGraph("https://tonenote.chendahuang.com/zh/components/date-picker");
+    expect(zhDatePicker.meta.title).toContain("React 19 & Base UI 组件 ｜ Tone UI");
+
+    // 4. System topic & comparison pages emit TechArticle + BreadcrumbList + exact markdown alternates
+    const enTokens = parseGraph("https://tonenote.chendahuang.com/en/system/tokens");
+    expect(enTokens.meta.title).toContain("Design System");
+    expect(enTokens.graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+    const tokensArticle = enTokens.graph.find((n) => n["@type"] === "TechArticle");
+    expect(tokensArticle).toBeDefined();
+    expect(tokensArticle?.dateModified).toBeTruthy();
+    expect(tokensArticle?.author).toBeDefined();
+    expect(tokensArticle?.about).toBeDefined();
+
+    const enComp = parseGraph("https://tonenote.chendahuang.com/en/comparisons");
+    expect(enComp.meta.title).toBe(
+      "Base UI vs Radix UI & shadcn/ui — React 19 Design System Comparison | Tone UI"
+    );
+    expect(enComp.meta.markdownAlternateUrl).toBe(
+      "https://tonenote.chendahuang.com/r/tone/comparisons.md"
+    );
+    expect(enComp.graph.some((n) => n["@type"] === "TechArticle")).toBe(true);
+    expect(enComp.graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+
+    const zhGenUi = parseGraph("https://tonenote.chendahuang.com/zh/comparisons/genui");
+    expect(zhGenUi.meta.title).toBe(
+      "OpenUI vs Google A2UI vs AG-UI vs json-render：生成式 UI 协议横评 ｜ Tone UI"
+    );
+    expect(zhGenUi.meta.markdownAlternateUrl).toBe(
+      "https://tonenote.chendahuang.com/r/tone/comparisons-genui.md"
+    );
+    expect(zhGenUi.graph.some((n) => n["@type"] === "TechArticle")).toBe(true);
+    expect(zhGenUi.graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+
+    // 5. Home and /ai emit SoftwareApplication + FAQPage + BreadcrumbList
+    for (const url of [
+      "https://tonenote.chendahuang.com/en",
+      "https://tonenote.chendahuang.com/zh/ai",
+    ]) {
+      const { graph } = parseGraph(url);
+      expect(graph.some((n) => n["@type"] === "BreadcrumbList")).toBe(true);
+      expect(graph.some((n) => n["@type"] === "SoftwareApplication")).toBe(true);
+      const faq = graph.find((n) => n["@type"] === "FAQPage") as
+        | { mainEntity?: unknown[] }
+        | undefined;
+      expect(faq).toBeDefined();
+      expect(faq?.mainEntity?.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 40 /system/$topic routes", () => {
     expect(ACTIVE_SITE_LOCALES).toHaveLength(10);
     const nonEnLocales = ACTIVE_SITE_LOCALES.filter((l) => l !== "en");
     const zhTwForbiddenSimplified =
@@ -631,11 +847,12 @@ export function BadPanel() {
     const i18nSlugs = Object.keys(SYSTEM_TOPIC_SEO_I18N).sort();
     expect(i18nSlugs).toEqual(seoSlugs);
 
-    // 2. Verify /ai, /showcase, /comparisons, and representative /components/$name routes across all 10 locales
+    // 2. Verify /ai, /showcase, /comparisons, /comparisons/genui, and representative /components/$name routes across all 10 locales
     const coreSections = [
       "/ai",
       "/showcase",
       "/comparisons",
+      "/comparisons/genui",
       "/components/button",
       "/components/dialog",
       "/components/data-table",

@@ -24,7 +24,7 @@ export interface ResolvedRoutePageCache {
   AboutPage?: React.ComponentType;
   AiPage?: React.ComponentType;
   ShowcasePage?: React.ComponentType;
-  ComparisonsPage?: React.ComponentType;
+  ComparisonsPage?: React.ComponentType<{ track?: "design-system" | "genui" }>;
 }
 
 const RESOLVED_ROUTE_PAGES: ResolvedRoutePageCache = {};
@@ -126,7 +126,7 @@ export async function ensureRouteContentLocales(locale: Locale, pathname: string
     await ensureContentLocale(locale, "ai");
     return;
   }
-  if (stripped === "/comparisons") {
+  if (stripped === "/comparisons" || stripped === "/comparisons/genui") {
     await ensureContentLocale(locale, "comparisons");
     return;
   }
@@ -226,7 +226,7 @@ export async function preloadInitialRoute(pathname: string, searchStr = ""): Pro
       tasks.push(loadAiPage());
     } else if (stripped === "/showcase") {
       tasks.push(loadShowcasePage());
-    } else if (stripped === "/comparisons") {
+    } else if (stripped === "/comparisons" || stripped === "/comparisons/genui") {
       tasks.push(loadComparisonsPage());
     } else if (stripped === "/about") {
       tasks.push(loadAboutPage());

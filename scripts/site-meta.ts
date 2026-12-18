@@ -36,6 +36,7 @@ import {
 import {
   buildAiPageSeo,
   buildComponentDetailSeo,
+  COMPARISONS_GENUI_PAGE_SEO,
   COMPARISONS_PAGE_SEO,
   type FullLocaleTextMap,
   resolveSystemTopicSeo,
@@ -43,6 +44,9 @@ import {
 } from "./site-meta-i18n.ts";
 
 export const CANONICAL_PRODUCTION_ORIGIN = "https://tonenote.chendahuang.com";
+export const SITE_META_DATE_MODIFIED = "2026-12-18";
+export const TONE_UI_GITHUB_REPO = "https://github.com/realchendahuang/tonenote";
+export const TONE_UI_MIT_LICENSE_URL = "https://opensource.org/licenses/MIT";
 
 export interface SystemTopicSeoEntry {
   readonly slug: string;
@@ -420,6 +424,73 @@ export const SYSTEM_TOPIC_SEO_MAP = new Map<string, SystemTopicSeoEntry>(
   SYSTEM_TOPIC_SEO.map((entry) => [entry.slug, entry])
 );
 
+export type StaticSeoRouteBucket =
+  | "home"
+  | "system"
+  | "components"
+  | "ai"
+  | "showcase"
+  | "comparisons"
+  | "about";
+
+/**
+ * Determines whether a `(locale, bucket)` pair ships full native copy and
+ * should be indexed independently (`index,follow`, self-canonical, emitted in
+ * `sitemap.xml` and `hreflang`).
+ *
+ * - Core routes (`/`, `/system*`, `/components*`, `/ai`, `/showcase`, `/about`)
+ *   ship full 10-locale native copy via the static content engine.
+ * - `/comparisons` and `/comparisons/genui` ship concise bilingual (`en` / `zh`)
+ *   editorial matrices; the other 8 locales remain statically prerendered for
+ *   smooth locale switching, but emit `noindex,follow` + canonical pointing to
+ *   `/en/...` and are omitted from `sitemap.xml` and `hreflang`.
+ */
+export function hasIndexablePageLocalization(
+  locale: Locale,
+  bucket: StaticSeoRouteBucket
+): boolean {
+  if (bucket === "comparisons") {
+    return locale === "en" || locale === "zh";
+  }
+  return true;
+}
+
+export function getIndexableLocalesForBucket(bucket: StaticSeoRouteBucket): readonly Locale[] {
+  return ACTIVE_SITE_LOCALES.filter((locale) => hasIndexablePageLocalization(locale, bucket));
+}
+
+export type PageSeoKind =
+  | "home"
+  | "system-index"
+  | "system-topic"
+  | "components-index"
+  | "component-detail"
+  | "ai"
+  | "showcase"
+  | "comparisons"
+  | "comparisons-genui"
+  | "about"
+  | "not-found";
+
+export interface PageBreadcrumbItem {
+  readonly name: string;
+  readonly url: string;
+}
+
+export interface PageComponentSchemaMeta {
+  readonly slug: string;
+  readonly name: string;
+  readonly exportName: string;
+  readonly registryItem: string;
+  readonly category: string;
+}
+
+export interface PageArticleSchemaMeta {
+  readonly headline: string;
+  readonly about: readonly string[];
+  readonly dateModified: string;
+}
+
 export interface PageMetaAlternate {
   readonly locale: Locale;
   readonly hreflang: string;
@@ -429,6 +500,8 @@ export interface PageMetaAlternate {
 export interface PageMeta {
   status: 200 | 404;
   robots: string;
+  locale: Locale;
+  pageKind: PageSeoKind;
   htmlLang: string;
   dir: ToneLocaleDirection;
   ogLocale: string;
@@ -441,6 +514,9 @@ export interface PageMeta {
   alternates: readonly PageMetaAlternate[];
   ogImageUrl: string;
   markdownAlternateUrl: string;
+  breadcrumbs: readonly PageBreadcrumbItem[];
+  componentMeta?: PageComponentSchemaMeta;
+  articleMeta?: PageArticleSchemaMeta;
 }
 
 export interface StaticRouteEntry {
@@ -482,6 +558,10 @@ export function listAllStaticRoutes(): StaticRouteEntry[] {
       routePath: `/${locale}/comparisons`,
       outputRelPath: `${locale}/comparisons/index.html`,
     });
+    routes.push({
+      routePath: `/${locale}/comparisons/genui`,
+      outputRelPath: `${locale}/comparisons/genui/index.html`,
+    });
     routes.push({ routePath: `/${locale}/about`, outputRelPath: `${locale}/about/index.html` });
   }
   routes.push({ routePath: "/404", outputRelPath: "404.html", isNotFound: true });
@@ -509,20 +589,26 @@ function resolveMarkdownAlternateUrl(normalizedSection: string, origin: string):
   if (normalizedSection === "/comparisons") {
     return `${origin}/r/tone/comparisons.md`;
   }
+  if (normalizedSection === "/comparisons/genui") {
+    return `${origin}/r/tone/comparisons-genui.md`;
+  }
   return `${origin}/r/tone/start.md`;
 }
 
 function buildLocalizedAlternates(
   origin: string,
-  sectionSuffix: string
+  sectionSuffix: string,
+  bucket: StaticSeoRouteBucket
 ): {
   alternates: readonly PageMetaAlternate[];
   enAlternateUrl: string;
   zhAlternateUrl: string;
   defaultAlternateUrl: string;
   canonicalFor: (locale: Locale) => string;
+  robotsFor: (locale: Locale) => "index,follow" | "noindex,follow";
 } {
-  const alternates: PageMetaAlternate[] = ACTIVE_SITE_LOCALES.map((code) => {
+  const indexableLocales = getIndexableLocalesForBucket(bucket);
+  const alternates: PageMetaAlternate[] = indexableLocales.map((code) => {
     const meta = getToneLocaleMeta(code);
     return {
       locale: code,
@@ -532,18 +618,114 @@ function buildLocalizedAlternates(
   });
   const enAlternateUrl = `${origin}/en${sectionSuffix}`;
   const zhAlternateUrl = `${origin}/zh${sectionSuffix}`;
+  const defaultAlternateUrl = `${origin}/${DEFAULT_SITE_LOCALE}${sectionSuffix}`;
   return {
     alternates,
     enAlternateUrl,
     zhAlternateUrl,
-    defaultAlternateUrl: `${origin}/${DEFAULT_SITE_LOCALE}${sectionSuffix}`,
-    canonicalFor: (locale: Locale) => `${origin}/${locale}${sectionSuffix}`,
+    defaultAlternateUrl,
+    canonicalFor: (locale: Locale) =>
+      hasIndexablePageLocalization(locale, bucket)
+        ? `${origin}/${locale}${sectionSuffix}`
+        : defaultAlternateUrl,
+    robotsFor: (locale: Locale) =>
+      hasIndexablePageLocalization(locale, bucket) ? "index,follow" : "noindex,follow",
   };
 }
 
 function pickSeoText(locale: Locale, texts: FullLocaleTextMap): string {
   return texts[locale];
 }
+
+const BREADCRUMB_LABELS: Record<
+  "system" | "components" | "ai" | "showcase" | "comparisons" | "genui" | "about",
+  FullLocaleTextMap
+> = {
+  system: {
+    en: "System",
+    zh: "系统",
+    ja: "システム",
+    "zh-tw": "系統",
+    ko: "시스템",
+    fr: "Système",
+    de: "System",
+    es: "Sistema",
+    pt: "Sistema",
+    ar: "النظام",
+  },
+  components: {
+    en: "Components",
+    zh: "组件",
+    ja: "コンポーネント",
+    "zh-tw": "元件",
+    ko: "컴포넌트",
+    fr: "Composants",
+    de: "Komponenten",
+    es: "Componentes",
+    pt: "Componentes",
+    ar: "المكوّنات",
+  },
+  ai: {
+    en: "For AI",
+    zh: "给 AI 用",
+    ja: "AI 向け",
+    "zh-tw": "給 AI 用",
+    ko: "AI 가이드",
+    fr: "Pour l'IA",
+    de: "Für KI",
+    es: "Para IA",
+    pt: "Para IA",
+    ar: "للذكاء الاصطناعي",
+  },
+  showcase: {
+    en: "Showcase",
+    zh: "作品展",
+    ja: "ショーケース",
+    "zh-tw": "作品展",
+    ko: "쇼케이스",
+    fr: "Vitrine",
+    de: "Showcase",
+    es: "Muestras",
+    pt: "Vitrine",
+    ar: "المعرض",
+  },
+  comparisons: {
+    en: "Comparisons",
+    zh: "选型对比",
+    ja: "比較",
+    "zh-tw": "選型比較",
+    ko: "비교",
+    fr: "Comparatifs",
+    de: "Vergleich",
+    es: "Comparativa",
+    pt: "Comparativo",
+    ar: "المقارنة",
+  },
+  genui: {
+    en: "Generative UI",
+    zh: "生成式 UI 协议",
+    ja: "生成 UI プロトコル",
+    "zh-tw": "生成式 UI 協議",
+    ko: "생성형 UI",
+    fr: "UI Générative",
+    de: "Generative UI",
+    es: "UI Generativa",
+    pt: "UI Generativa",
+    ar: "الواجهات التوليدية",
+  },
+  about: {
+    en: "About",
+    zh: "关于",
+    ja: "概要",
+    "zh-tw": "關於",
+    ko: "소개",
+    fr: "À propos",
+    de: "Über",
+    es: "Acerca de",
+    pt: "Sobre",
+    ar: "حول",
+  },
+};
 
 export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_ORIGIN): PageMeta {
   const defaultOgImageUrl = `${origin}/og-image.png`;
@@ -561,27 +743,30 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
   const strippedRaw = stripToneLocalePrefix(url.pathname) || "/";
   const normalizedSection = strippedRaw.replace(/\/+$/, "") || "/";
   const markdownAlternateUrl = resolveMarkdownAlternateUrl(normalizedSection, origin);
+  const homeCrumb: PageBreadcrumbItem = { name: "Tone UI", url: `${origin}/${locale}` };
 
   if (normalizedSection === "/system") {
-    const alt = buildLocalizedAlternates(origin, "/system");
+    const alt = buildLocalizedAlternates(origin, "/system", "system");
     const topicCount = SYSTEM_TOPIC_SEO.length;
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "system-index",
       htmlLang,
       dir,
       ogLocale,
       title: pickSeoText(locale, {
-        en: "System — Tone UI",
-        zh: "系统 ｜ Tone UI",
-        ja: "システム ｜ Tone UI",
-        "zh-tw": "系統 ｜ Tone UI",
-        ko: "시스템 — Tone UI",
-        fr: "Système — Tone UI",
-        de: "System — Tone UI",
-        es: "Sistema — Tone UI",
-        pt: "Sistema — Tone UI",
-        ar: "النظام — Tone UI",
+        en: "Design System & CSS Tokens Architecture — Tone UI",
+        zh: "设计系统规范与 CSS Tokens ｜ Tone UI",
+        ja: "デザインシステム・CSS Tokens 仕様 ｜ Tone UI",
+        "zh-tw": "設計系統規範與 CSS Tokens ｜ Tone UI",
+        ko: "디자인 시스템 및 CSS Tokens — Tone UI",
+        fr: "Design System et CSS Tokens — Tone UI",
+        de: "Designsystem & CSS Tokens — Tone UI",
+        es: "Design System y CSS Tokens — Tone UI",
+        pt: "Design System e CSS Tokens — Tone UI",
+        ar: "نظام التصميم ورموز CSS — Tone UI",
       }),
       description: pickSeoText(locale, {
         en: `Tone UI complete design system across 5 groups and ${topicCount} interactive specifications: Brand, Visual Foundations, Inputs, Experience Patterns, Accessibility & Cross-Platform Delivery.`,
@@ -602,6 +787,10 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        { name: pickSeoText(locale, BREADCRUMB_LABELS.system), url: `${origin}/${locale}/system` },
+      ],
     };
   }
 
@@ -610,11 +799,14 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
     const topicSlug = systemTopicMatch[1]!.toLowerCase();
     const topic = SYSTEM_TOPIC_SEO_MAP.get(topicSlug);
     if (topic) {
-      const alt = buildLocalizedAlternates(origin, `/system/${topic.slug}`);
+      const alt = buildLocalizedAlternates(origin, `/system/${topic.slug}`, "system");
       const topicSeo = resolveSystemTopicSeo(topic, locale);
+      const topicHeading = topicSeo.title.split(/\s+—\s+/)[0] || topic.enTitle;
       return {
         status: 200,
-        robots: "index,follow",
+        robots: alt.robotsFor(locale),
+        locale,
+        pageKind: "system-topic",
         htmlLang,
         dir,
         ogLocale,
@@ -627,29 +819,44 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         alternates: alt.alternates,
         ogImageUrl: defaultOgImageUrl,
         markdownAlternateUrl,
+        breadcrumbs: [
+          homeCrumb,
+          {
+            name: pickSeoText(locale, BREADCRUMB_LABELS.system),
+            url: `${origin}/${locale}/system`,
+          },
+          { name: topicHeading, url: `${origin}/${locale}/system/${topic.slug}` },
+        ],
+        articleMeta: {
+          headline: topicSeo.title,
+          about: [topic.enTitle, "Tone UI Design System", "Tailwind CSS v4", "CSS Design Tokens"],
+          dateModified: SITE_META_DATE_MODIFIED,
+        },
       };
     }
   }
 
   if (normalizedSection === "/components") {
-    const alt = buildLocalizedAlternates(origin, "/components");
+    const alt = buildLocalizedAlternates(origin, "/components", "components");
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "components-index",
       htmlLang,
       dir,
       ogLocale,
       title: pickSeoText(locale, {
-        en: "Components — Tone UI",
-        zh: "组件 ｜ Tone UI",
-        ja: "コンポーネント ｜ Tone UI",
-        "zh-tw": "元件 ｜ Tone UI",
-        ko: "컴포넌트 — Tone UI",
-        fr: "Composants — Tone UI",
-        de: "Komponenten — Tone UI",
-        es: "Componentes — Tone UI",
-        pt: "Componentes — Tone UI",
-        ar: "المكوّنات — Tone UI",
+        en: "React 19, Base UI & Tailwind v4 Components — Tone UI",
+        zh: "React 19 与 Base UI 组件库 ｜ Tone UI",
+        ja: "React 19・Base UI コンポーネント ｜ Tone UI",
+        "zh-tw": "React 19 與 Base UI 元件庫 ｜ Tone UI",
+        ko: "React 19 · Base UI 컴포넌트 — Tone UI",
+        fr: "Composants React 19 & Base UI — Tone UI",
+        de: "React 19 & Base UI Komponenten — Tone UI",
+        es: "Componentes React 19 y Base UI — Tone UI",
+        pt: "Componentes React 19 e Base UI — Tone UI",
+        ar: "مكوّنات React 19 وBase UI — Tone UI",
       }),
       description: pickSeoText(locale, {
         en: "Tone UI L1–L4 React component system built on @base-ui/react & Tailwind CSS v4 with tactile springs, pure CSS refined glass, and shadcn CLI install.",
@@ -671,6 +878,13 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.components),
+          url: `${origin}/${locale}/components`,
+        },
+      ],
     };
   }
 
@@ -679,11 +893,15 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
     const rawSlug = componentDetailMatch[1]!.toLowerCase();
     const comp = findComponentIndexEntry(rawSlug);
     if (comp) {
-      const alt = buildLocalizedAlternates(origin, `/components/${comp.slug}`);
+      const alt = buildLocalizedAlternates(origin, `/components/${comp.slug}`, "components");
       const compSeo = buildComponentDetailSeo(comp);
+      const compCrumbName =
+        locale === "zh" && comp.nameZh !== comp.name ? `${comp.nameZh} (${comp.name})` : comp.name;
       return {
         status: 200,
-        robots: "index,follow",
+        robots: alt.robotsFor(locale),
+        locale,
+        pageKind: "component-detail",
         htmlLang,
         dir,
         ogLocale,
@@ -696,16 +914,33 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
         alternates: alt.alternates,
         ogImageUrl: defaultOgImageUrl,
         markdownAlternateUrl,
+        breadcrumbs: [
+          homeCrumb,
+          {
+            name: pickSeoText(locale, BREADCRUMB_LABELS.components),
+            url: `${origin}/${locale}/components`,
+          },
+          { name: compCrumbName, url: `${origin}/${locale}/components/${comp.slug}` },
+        ],
+        componentMeta: {
+          slug: comp.slug,
+          name: comp.name,
+          exportName: comp.exportName,
+          registryItem: comp.registryItem,
+          category: comp.category,
+        },
       };
     }
   }
 
   if (normalizedSection === "/ai") {
-    const alt = buildLocalizedAlternates(origin, "/ai");
+    const alt = buildLocalizedAlternates(origin, "/ai", "ai");
     const aiSeo = buildAiPageSeo(TONE_TOTAL_AUDIT_RULE_COUNT);
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "ai",
       htmlLang,
       dir,
       ogLocale,
@@ -718,14 +953,20 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        { name: pickSeoText(locale, BREADCRUMB_LABELS.ai), url: `${origin}/${locale}/ai` },
+      ],
     };
   }
 
   if (normalizedSection === "/showcase") {
-    const alt = buildLocalizedAlternates(origin, "/showcase");
+    const alt = buildLocalizedAlternates(origin, "/showcase", "showcase");
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "showcase",
       htmlLang,
       dir,
       ogLocale,
@@ -738,18 +979,28 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.showcase),
+          url: `${origin}/${locale}/showcase`,
+        },
+      ],
     };
   }
 
   if (normalizedSection === "/comparisons") {
-    const alt = buildLocalizedAlternates(origin, "/comparisons");
+    const alt = buildLocalizedAlternates(origin, "/comparisons", "comparisons");
+    const title = pickSeoText(locale, COMPARISONS_PAGE_SEO.title);
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "comparisons",
       htmlLang,
       dir,
       ogLocale,
-      title: pickSeoText(locale, COMPARISONS_PAGE_SEO.title),
+      title,
       description: pickSeoText(locale, COMPARISONS_PAGE_SEO.description),
       canonicalUrl: alt.canonicalFor(locale),
       zhAlternateUrl: alt.zhAlternateUrl,
@@ -758,14 +1009,84 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.comparisons),
+          url: `${origin}/${locale}/comparisons`,
+        },
+      ],
+      articleMeta: {
+        headline: title,
+        about: [
+          "Tone UI",
+          "Base UI",
+          "Radix UI",
+          "shadcn/ui",
+          "Oil UI",
+          "Impeccable",
+          "React 19",
+          "Tailwind CSS v4",
+        ],
+        dateModified: SITE_META_DATE_MODIFIED,
+      },
+    };
+  }
+
+  if (normalizedSection === "/comparisons/genui") {
+    const alt = buildLocalizedAlternates(origin, "/comparisons/genui", "comparisons");
+    const title = pickSeoText(locale, COMPARISONS_GENUI_PAGE_SEO.title);
+    return {
+      status: 200,
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "comparisons-genui",
+      htmlLang,
+      dir,
+      ogLocale,
+      title,
+      description: pickSeoText(locale, COMPARISONS_GENUI_PAGE_SEO.description),
+      canonicalUrl: alt.canonicalFor(locale),
+      zhAlternateUrl: alt.zhAlternateUrl,
+      enAlternateUrl: alt.enAlternateUrl,
+      defaultAlternateUrl: alt.defaultAlternateUrl,
+      alternates: alt.alternates,
+      ogImageUrl: defaultOgImageUrl,
+      markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.comparisons),
+          url: `${origin}/${locale}/comparisons`,
+        },
+        {
+          name: pickSeoText(locale, BREADCRUMB_LABELS.genui),
+          url: `${origin}/${locale}/comparisons/genui`,
+        },
+      ],
+      articleMeta: {
+        headline: title,
+        about: [
+          "Generative UI",
+          "OpenUI",
+          "Google A2UI",
+          "AG-UI",
+          "Vercel json-render",
+          "@tone-ui/json-render",
+          "Tone UI",
+        ],
+        dateModified: SITE_META_DATE_MODIFIED,
+      },
     };
   }
 
   if (normalizedSection === "/about") {
-    const alt = buildLocalizedAlternates(origin, "/about");
+    const alt = buildLocalizedAlternates(origin, "/about", "about");
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "about",
       htmlLang,
       dir,
       ogLocale,
@@ -801,14 +1122,20 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [
+        homeCrumb,
+        { name: pickSeoText(locale, BREADCRUMB_LABELS.about), url: `${origin}/${locale}/about` },
+      ],
     };
   }
 
   if (normalizedSection === "/") {
-    const alt = buildLocalizedAlternates(origin, "");
+    const alt = buildLocalizedAlternates(origin, "", "home");
     return {
       status: 200,
-      robots: "index,follow",
+      robots: alt.robotsFor(locale),
+      locale,
+      pageKind: "home",
       htmlLang,
       dir,
       ogLocale,
@@ -833,13 +1160,16 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
       alternates: alt.alternates,
       ogImageUrl: defaultOgImageUrl,
       markdownAlternateUrl,
+      breadcrumbs: [homeCrumb],
     };
   }
 
-  const alt = buildLocalizedAlternates(origin, "");
+  const alt = buildLocalizedAlternates(origin, "", "home");
   return {
     status: 404,
     robots: "noindex,nofollow",
+    locale,
+    pageKind: "not-found",
     htmlLang,
     dir,
     ogLocale,
@@ -874,24 +1204,238 @@ export function resolvePageMeta(url: URL, origin: string = CANONICAL_PRODUCTION_
     alternates: alt.alternates,
     ogImageUrl: defaultOgImageUrl,
     markdownAlternateUrl,
+    breadcrumbs: [],
   };
+}
+
+interface FaqEntry {
+  readonly question: string;
+  readonly answer: string;
+}
+
+function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): readonly FaqEntry[] {
+  const isZh = locale === "zh";
+  if (pageKind === "ai") {
+    if (isZh) {
+      return [
+        {
+          question: "如何在 Claude Code、Cursor、Codex 或 Antigravity 中安装 Tone UI Agent Skill？",
+          answer:
+            "执行 npx skills add realchendahuang/tonenote 或 curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh，脚本会按 /.well-known/skills/index.json 校验 SHA-256 并同步离线 CLI tone.mjs。",
+        },
+        {
+          question: "Tone UI 如何避免在 AI 编程时撑爆上下文窗口？",
+          answer:
+            "采用 L0–L3 渐进式披露：代理先读 2.3 KB 的 L0 入口 start.md，再按当前任务只拉取约 3 KB 的单组件 L2 卡片 api/<slug>.md，不整包灌入 170 KB 的 tokens.css 或完整组件源码。",
+        },
+        {
+          question: "Tone UI 的 52 条三层合规门禁检查哪些内容？",
+          answer:
+            "包含 24 条离线静态规则（TONE-001–TONE-024，拦截硬编码色值、transition-all、Radix UI 与语义极性错误）、16 条原生 CDP 视觉门禁（TONE-VIS-*）与 12 条动效安全门禁（TONE-MOT-001–012）。",
+        },
+        {
+          question: "@tone-ui/json-render 如何对接 OpenUI、Google A2UI 与 AG-UI？",
+          answer:
+            "提供 59 个受约束组件白名单与模块化注册表（json-render-core / openui / protocols / channels），支持将校验后的生成式 UI 规范编译至 React、Vue、原生端及 8 路 IM/邮件渠道。",
+        },
+      ];
+    }
+    return [
+      {
+        question: "How do I install the Tone UI Agent Skill in Claude Code, Cursor, or Codex?",
+        answer:
+          "Run `npx skills add realchendahuang/tonenote` or `curl -fsSL https://tonenote.chendahuang.com/skill/install.sh | sh`. Both verify SHA-256 checksums against `/.well-known/skills/index.json` and install the zero-dependency `tone.mjs` CLI.",
+      },
+      {
+        question: "How does Tone UI prevent AI context window bloat?",
+        answer:
+          "Tone UI uses progressive disclosure (L0–L3): coding agents read the ~2.3 KB L0 entrypoint (`start.md`) first and pull only ~3 KB per-component L2 API cards (`api/<slug>.md`) instead of loading full CSS or TSX source files.",
+      },
+      {
+        question: "What does the 52-rule Tone UI compliance audit verify?",
+        answer:
+          "It runs 24 offline static AST/CSS rules (`TONE-001`–`TONE-024`), 16 native CDP runtime visual checks (`TONE-VIS-*` for contrast, alignment, and dark elevation), and 12 runtime motion safety checks (`TONE-MOT-001`–`012`).",
+      },
+      {
+        question: "How does @tone-ui/json-render work with OpenUI, Google A2UI, and AG-UI?",
+        answer:
+          "It ships a constrained 59-component allowlist with modular registries (`json-render-core`, `json-render-openui`, `json-render-protocols`, `json-render-channels`) that compile validated specs across React, Vue, native platforms, and 8 IM/Email channels.",
+      },
+    ];
+  }
+
+  if (isZh) {
+    return [
+      {
+        question: "Tone UI 是什么？它和 shadcn/ui、Base UI、Radix UI 有什么区别？",
+        answer:
+          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供完整 90/9/1 暖中性 Token、Apple G² 圆角、3 种浮层纯 CSS 玻璃、弹簧动效与 52 条合规门禁。",
+      },
+      {
+        question: "如何在现有 React 19、Vue 3 或纯 HTML 项目中接入 Tone UI？",
+        answer:
+          "React 项目可用 `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json` 按需安装；Vue 3 可通过 `/r/tone-vue/registry.json` 安装；原生 HTML、Astro 或 Svelte 5 可直接引入 `tone.css` 与 `tone-vanilla.js`。",
+      },
+      {
+        question: "Tone UI 是否支持自定义品牌色、深色模式与多端原生 Token 导出？",
+        answer:
+          "支持。通过 `tone.mjs theme` 可从任意品牌色派生符合 WCAG 与 APCA 对比度的浅/深色 OKLCH 主题，并同步导出 SwiftUI、Jetpack Compose、Flutter、React Native、HarmonyOS ArkUI 与微信小程序 WXSS。",
+      },
+      {
+        question: "Tone UI 如何配合 AI 编程代理与生成式 UI（GenUI）使用？",
+        answer:
+          "站点纯静态托管 `llms.txt`、L0–L2 精简文档、52 条离线/CDP 门禁 Skill 与 59 组件 `@tone-ui/json-render` 引擎，兼容 OpenUI、Google A2UI 与 AG-UI 协议。",
+      },
+    ];
+  }
+
+  return [
+    {
+      question: "What is Tone UI and how does it differ from shadcn/ui and Radix UI?",
+      answer:
+        "Tone UI is an MIT-licensed React 19 design system built on @base-ui/react (zero Radix UI) and Tailwind CSS v4. Distributed via the shadcn v3 CLI, it adds 90/9/1 Radix Sand neutral tokens, Apple G² squircles, 3 overlay-only pure CSS glass primitives, tactile springs, and a 52-rule compliance audit.",
+    },
+    {
+      question: "How do I install Tone UI in React, Vue 3, or Vanilla HTML projects?",
+      answer:
+        "Install React components on demand with `pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/<slug>.json`, Vue 3 SFCs via `/r/tone-vue/registry.json`, or load `tone.css` and `tone-vanilla.js` for Vanilla HTML, Astro, and Svelte 5.",
+    },
+    {
+      question: "Does Tone UI support OKLCH brand theming, dark mode, and native mobile tokens?",
+      answer:
+        "Yes. `tone.mjs theme` derives WCAG/APCA-verified light and warm-obsidian dark OKLCH palettes from any accent hex, and static bridges export tokens to SwiftUI, Jetpack Compose, Flutter, React Native, HarmonyOS ArkUI, and WeChat WXSS.",
+    },
+    {
+      question: "How does Tone UI support AI coding agents and Generative UI protocols?",
+      answer:
+        "Tone UI publishes pure-static progressive-disclosure docs (`llms.txt`, `start.md`, `api/<slug>.md`), a 52-rule Agent Skill (`npx skills add realchendahuang/tonenote`), and `@tone-ui/json-render` with OpenUI, Google A2UI, and AG-UI adapters.",
+    },
+  ];
 }
 
 export function buildWebSiteJsonLd(
   meta: PageMeta,
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
+  const isIndexable = meta.status === 200 && meta.robots === "index,follow";
+  const graph: Array<Record<string, unknown>> = [
+    {
+      "@type": "WebSite",
+      "@id": `${origin}/#website`,
+      name: "Tone UI",
+      url: meta.canonicalUrl || `${origin}/`,
+      inLanguage: meta.htmlLang,
+      description: meta.description,
+      license: TONE_UI_MIT_LICENSE_URL,
+    },
+  ];
+
+  if (isIndexable && meta.breadcrumbs.length > 0) {
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: meta.breadcrumbs.map((crumb, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: crumb.name,
+        item: crumb.url,
+      })),
+    });
+  }
+
+  if (isIndexable && meta.pageKind === "component-detail" && meta.componentMeta) {
+    const comp = meta.componentMeta;
+    graph.push({
+      "@type": "SoftwareSourceCode",
+      name: `Tone UI ${comp.name} (${comp.exportName})`,
+      description: meta.description,
+      url: meta.canonicalUrl,
+      inLanguage: meta.htmlLang,
+      programmingLanguage: ["TypeScript", "TSX", "CSS"],
+      runtimePlatform: "React 19, @base-ui/react, Tailwind CSS v4",
+      license: TONE_UI_MIT_LICENSE_URL,
+      codeRepository: TONE_UI_GITHUB_REPO,
+      targetProduct: {
+        "@type": "SoftwareApplication",
+        name: "Tone UI",
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "Web",
+        softwareVersion: TONE_UI_DISPLAY_VERSION,
+        url: `${origin}/`,
+      },
+    });
+  }
+
+  if (
+    isIndexable &&
+    (meta.pageKind === "system-topic" ||
+      meta.pageKind === "comparisons" ||
+      meta.pageKind === "comparisons-genui") &&
+    meta.articleMeta
+  ) {
+    const article = meta.articleMeta;
+    graph.push({
+      "@type": "TechArticle",
+      headline: article.headline,
+      description: meta.description,
+      url: meta.canonicalUrl,
+      inLanguage: meta.htmlLang,
+      dateModified: article.dateModified,
+      author: {
+        "@type": "Organization",
+        name: "Tone UI",
+        url: `${origin}/`,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "Tone UI",
+        url: `${origin}/`,
+      },
+      about: article.about,
+      license: TONE_UI_MIT_LICENSE_URL,
+    });
+  }
+
+  if (isIndexable && (meta.pageKind === "home" || meta.pageKind === "ai")) {
+    graph.push({
+      "@type": "SoftwareApplication",
+      name: "Tone UI",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Web, iOS, Android, HarmonyOS, WeChat Mini Program",
+      softwareVersion: TONE_UI_DISPLAY_VERSION,
+      url: `${origin}/`,
+      description: meta.description,
+      license: TONE_UI_MIT_LICENSE_URL,
+      codeRepository: TONE_UI_GITHUB_REPO,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    });
+
+    const faqs = getPageFaqEntries(meta.pageKind, meta.locale);
+    graph.push({
+      "@type": "FAQPage",
+      inLanguage: meta.htmlLang,
+      mainEntity: faqs.map((entry) => ({
+        "@type": "Question",
+        name: entry.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: entry.answer,
+        },
+      })),
+    });
+  }
+
   const payload = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Tone UI",
-    url: meta.canonicalUrl || `${origin}/`,
-    inLanguage: meta.htmlLang,
-    description: meta.description,
-    license: "https://opensource.org/licenses/MIT",
+    "@graph": graph,
   };
   return JSON.stringify(payload).replace(/</g, "\\u003c");
 }
+
+export const buildPageJsonLd = buildWebSiteJsonLd;
 
 function getSystemCluster(system: SystemManifestIndexEntry): ThemeClusterId | undefined {
   if (system.cluster && (THEME_CLUSTER_IDS as readonly string[]).includes(system.cluster)) {
@@ -924,7 +1468,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **L2 Per-Component Compact API Card (~3 KB each)**: ${origin}/r/tone/api/<slug>.md
 - **L1/L2 Task & Blind-Review Guides**: ${origin}/r/tone/guides/align.md · ${origin}/r/tone/guides/review-dispatch.md · ${origin}/r/tone/guides/critic.md · ${origin}/r/tone/guides/ux-walkthrough.md · ${origin}/r/tone/guides/workdir.md · ${origin}/r/tone/guides/genui.md
 - **L2 Stack Guides (React / Vue / Svelte / HTML / Docs & Solid / Desktop / Native)**: ${origin}/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md
-- **Objective Comparisons (Design Systems & GenUI Runtimes)**: ${origin}/r/tone/comparisons.md · ${origin}/r/tone/comparisons-genui.md
+- **Objective Comparisons (Design Systems & GenUI Protocols)**: ${origin}/en/comparisons · ${origin}/en/comparisons/genui · ${origin}/r/tone/comparisons.md · ${origin}/r/tone/comparisons-genui.md
 - **Compact Component & Architecture Directory (${catalogCount} Catalog Components)**: ${origin}/r/tone/llms.txt
 
 ## Primary Static Endpoints & Registries
@@ -1024,7 +1568,8 @@ ${examples}`;
 | L2 | \`${origin}/r/tone/api/<slug>.md\` | ~3 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
 | L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`html\`, \`docs\`, \`desktop\`, and \`native\` |
 | L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit), \`review-dispatch\` (blind review), \`critic\` (visual audit), \`ux-walkthrough\`, \`workdir\` (\`.tone/\`), and \`genui\` (GenUI 2.0 / OpenUI / AG-UI / A2UI / channels) |
-| L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~12 KB | Objective 5-way Generative UI runtime comparison (Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
+| L2 | \`${origin}/r/tone/comparisons.md\` | ~10 KB | Objective React 19 design system comparison (${origin}/en/comparisons: Tone UI vs. Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable) |
+| L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~12 KB | Objective 5-way Generative UI protocol comparison (${origin}/en/comparisons/genui: Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
 | L3 | \`${origin}/packs/tone/DESIGN.md\` | ~60 KB | Complete reference bible (load only when deep specification details are needed) |
 
 ## Multi-Framework Delivery Tiers
@@ -1052,26 +1597,33 @@ export function renderSitemapXml(
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
   const lastmod = generatedAt.slice(0, 10);
-  const localizedPages: Array<{ path: string; priority: string }> = [
-    { path: "", priority: "1.0" },
-    { path: "/system", priority: "0.95" },
+  const localizedPages: Array<{
+    path: string;
+    priority: string;
+    bucket: StaticSeoRouteBucket;
+  }> = [
+    { path: "", priority: "1.0", bucket: "home" },
+    { path: "/system", priority: "0.95", bucket: "system" },
     ...SYSTEM_TOPIC_SEO.map((topic) => ({
       path: `/system/${topic.slug}`,
       priority: "0.9",
+      bucket: "system" as const,
     })),
-    { path: "/components", priority: "0.95" },
+    { path: "/components", priority: "0.95", bucket: "components" },
     ...COMPONENT_CATALOG_INDEX.map((item) => ({
       path: `/components/${item.slug}`,
       priority: "0.85",
+      bucket: "components" as const,
     })),
-    { path: "/ai", priority: "0.95" },
-    { path: "/showcase", priority: "0.9" },
-    { path: "/comparisons", priority: "0.85" },
-    { path: "/about", priority: "0.85" },
+    { path: "/ai", priority: "0.95", bucket: "ai" },
+    { path: "/showcase", priority: "0.9", bucket: "showcase" },
+    { path: "/comparisons", priority: "0.85", bucket: "comparisons" },
+    { path: "/comparisons/genui", priority: "0.85", bucket: "comparisons" },
+    { path: "/about", priority: "0.85", bucket: "about" },
   ];
 
-  const localizedEntries = localizedPages.flatMap(({ path, priority }) => {
-    const alt = buildLocalizedAlternates(origin, path);
+  const localizedEntries = localizedPages.flatMap(({ path, priority, bucket }) => {
+    const alt = buildLocalizedAlternates(origin, path, bucket);
     const alternates = [
       ...alt.alternates.map(
         (item) =>
@@ -1410,6 +1962,7 @@ export function renderStaticRedirects(): string {
     ...ACTIVE_SITE_LOCALES.map((code) => `/${code}/skill /${code}/ai 301`),
     "/showcase /en/showcase 301",
     "/comparisons /en/comparisons 301",
+    "/comparisons/genui /en/comparisons/genui 301",
     "/about /en/about 301",
     "/api/systems /api/systems.json 200",
     "",

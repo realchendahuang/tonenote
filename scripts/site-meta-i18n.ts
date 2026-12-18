@@ -25,25 +25,25 @@ export type SystemTopicExtraLocaleMap = Readonly<Record<ExtraSeoLocale, Localize
 export function formatSystemTopicTitle(locale: Locale, topicTitle: string): string {
   switch (locale) {
     case "en":
-      return `${topicTitle} — System | Tone UI`;
+      return `${topicTitle} — Design System & Tailwind v4 Spec | Tone UI`;
     case "zh":
-      return `${topicTitle} — 系统 ｜ Tone UI`;
+      return `${topicTitle} — 设计系统规范与 CSS Tokens ｜ Tone UI`;
     case "ja":
-      return `${topicTitle} — システム ｜ Tone UI`;
+      return `${topicTitle} — デザインシステム仕様・CSS Tokens ｜ Tone UI`;
     case "zh-tw":
-      return `${topicTitle} — 系統 ｜ Tone UI`;
+      return `${topicTitle} — 設計系統規範與 CSS Tokens ｜ Tone UI`;
     case "ko":
-      return `${topicTitle} — 시스템 | Tone UI`;
+      return `${topicTitle} — 디자인 시스템 규격 · CSS Tokens | Tone UI`;
     case "fr":
-      return `${topicTitle} — Système | Tone UI`;
+      return `${topicTitle} — Spécification Design System & CSS Tokens | Tone UI`;
     case "de":
-      return `${topicTitle} — System | Tone UI`;
+      return `${topicTitle} — Designsystem & CSS Tokens Spezifikation | Tone UI`;
     case "es":
-      return `${topicTitle} — Sistema | Tone UI`;
+      return `${topicTitle} — Especificación Design System y CSS Tokens | Tone UI`;
     case "pt":
-      return `${topicTitle} — Sistema | Tone UI`;
+      return `${topicTitle} — Especificação Design System e CSS Tokens | Tone UI`;
     case "ar":
-      return `${topicTitle} — النظام | Tone UI`;
+      return `${topicTitle} — مواصفات نظام التصميم ورموز CSS | Tone UI`;
   }
 }
 
@@ -52,31 +52,31 @@ export function buildComponentDetailSeo(comp: {
   readonly nameZh: string;
   readonly exportName: string;
 }): { readonly title: FullLocaleTextMap; readonly description: FullLocaleTextMap } {
-  const zhDisplay = comp.nameZh === comp.name ? comp.name : `${comp.nameZh} (${comp.name})`;
+  const zhPrefix = comp.nameZh === comp.name ? `${comp.name} ` : `${comp.nameZh}（${comp.name}）`;
   return {
     title: {
-      en: `${comp.name} — Components | Tone UI`,
-      zh: `${zhDisplay} — 组件 ｜ Tone UI`,
-      ja: `${comp.name} — コンポーネント ｜ Tone UI`,
-      "zh-tw": `${comp.name} — 元件 ｜ Tone UI`,
-      ko: `${comp.name} — 컴포넌트 | Tone UI`,
-      fr: `${comp.name} — Composants | Tone UI`,
-      de: `${comp.name} — Komponenten | Tone UI`,
-      es: `${comp.name} — Componentes | Tone UI`,
-      pt: `${comp.name} — Componentes | Tone UI`,
-      ar: `${comp.name} — المكوّنات | Tone UI`,
+      en: `${comp.name} — React 19, Base UI & Tailwind v4 Component | Tone UI`,
+      zh: `${zhPrefix}— React 19 & Base UI 组件 ｜ Tone UI`,
+      ja: `${comp.name} — React 19・Base UI コンポーネント ｜ Tone UI`,
+      "zh-tw": `${comp.name} — React 19 與 Base UI 元件 ｜ Tone UI`,
+      ko: `${comp.name} — React 19 · Base UI 컴포넌트 | Tone UI`,
+      fr: `${comp.name} — Composant React 19 & Base UI | Tone UI`,
+      de: `${comp.name} — React 19 & Base UI Komponente | Tone UI`,
+      es: `${comp.name} — Componente React 19 y Base UI | Tone UI`,
+      pt: `${comp.name} — Componente React 19 e Base UI | Tone UI`,
+      ar: `${comp.name} — مكوّن React 19 وBase UI | Tone UI`,
     },
     description: {
-      en: `Live preview, installation command, and Props API for Tone UI ${comp.name} (${comp.exportName}).`,
-      zh: `Tone UI ${comp.nameZh}（${comp.name} / ${comp.exportName}）实时预览、安装命令与 Props API。`,
-      ja: `Tone UI ${comp.name}（${comp.exportName}）のライブプレビュー、インストールコマンド、Props API。`,
-      "zh-tw": `Tone UI ${comp.name}（${comp.exportName}）元件即時預覽、安裝指令與 Props API 規格。`,
-      ko: `Tone UI ${comp.name}(${comp.exportName}) 컴포넌트 라이브 프리뷰, 설치 명령어 및 Props API.`,
-      fr: `Aperçu interactif, commande d'installation et API Props du composant Tone UI ${comp.name} (${comp.exportName}).`,
-      de: `Live-Vorschau, Installationsbefehl und Props-API für die Tone-UI-Komponente ${comp.name} (${comp.exportName}).`,
-      es: `Vista previa interactiva, comando de instalación y API de Props para el componente Tone UI ${comp.name} (${comp.exportName}).`,
-      pt: `Pré-visualização interativa, comando de instalação e API de Props do componente Tone UI ${comp.name} (${comp.exportName}).`,
-      ar: `معاينة تفاعلية وأمر التثبيت وواجهة Props API لمكوّن ${comp.name} (${comp.exportName}) في Tone UI.`,
+      en: `Live preview, shadcn CLI install, and Props API for Tone UI ${comp.name} (${comp.exportName}) — a React 19, @base-ui/react & Tailwind CSS v4 component.`,
+      zh: `Tone UI ${comp.nameZh}（${comp.name} / ${comp.exportName}）实时预览、shadcn CLI 安装命令与 Props API，基于 React 19、@base-ui/react 与 Tailwind CSS v4。`,
+      ja: `Tone UI ${comp.name}（${comp.exportName}）のライブプレビュー、shadcn CLI 導入コマンド、Props API（React 19・@base-ui/react・Tailwind CSS v4 対応）。`,
+      "zh-tw": `Tone UI ${comp.name}（${comp.exportName}）元件即時預覽、shadcn CLI 安裝指令與 Props API 規格，基於 React 19、@base-ui/react 與 Tailwind CSS v4。`,
+      ko: `Tone UI ${comp.name}(${comp.exportName}) 컴포넌트 라이브 프리뷰, shadcn CLI 설치 명령어 및 Props API(React 19 · @base-ui/react · Tailwind CSS v4).`,
+      fr: `Aperçu interactif, installation shadcn CLI et API Props du composant Tone UI ${comp.name} (${comp.exportName}) pour React 19, @base-ui/react et Tailwind CSS v4.`,
+      de: `Live-Vorschau, shadcn-CLI-Installation und Props-API für die Tone-UI-Komponente ${comp.name} (${comp.exportName}) auf React 19, @base-ui/react & Tailwind CSS v4.`,
+      es: `Vista previa interactiva, instalación con shadcn CLI y API de Props para el componente Tone UI ${comp.name} (${comp.exportName}) en React 19, @base-ui/react y Tailwind CSS v4.`,
+      pt: `Pré-visualização interativa, instalação via shadcn CLI e API de Props para o componente Tone UI ${comp.name} (${comp.exportName}) em React 19, @base-ui/react e Tailwind CSS v4.`,
+      ar: `معاينة تفاعلية وتثبيت عبر shadcn CLI وواجهة Props API لمكوّن ${comp.name} (${comp.exportName}) في Tone UI لـ React 19 و@base-ui/react وTailwind CSS v4.`,
     },
   };
 }
@@ -149,29 +149,60 @@ export const COMPARISONS_PAGE_SEO: {
   readonly description: FullLocaleTextMap;
 } = {
   title: {
-    en: "Comparisons: Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable — Tone UI",
-    zh: "横向对比：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI",
-    ja: "比較：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI",
-    "zh-tw": "橫向比較：Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable ｜ Tone UI",
-    ko: "비교: Tone UI vs shadcn/ui, Base UI, Oil UI, Impeccable — Tone UI",
-    fr: "Comparatifs : Tone UI vs shadcn/ui, Base UI, Oil UI et Impeccable — Tone UI",
-    de: "Vergleich: Tone UI vs. shadcn/ui, Base UI, Oil UI & Impeccable — Tone UI",
-    es: "Comparativa: Tone UI vs. shadcn/ui, Base UI, Oil UI e Impeccable — Tone UI",
-    pt: "Comparativo: Tone UI vs. shadcn/ui, Base UI, Oil UI e Impeccable — Tone UI",
-    ar: "المقارنة: Tone UI مقابل shadcn/ui وBase UI وOil UI وImpeccable — Tone UI",
+    en: "Base UI vs Radix UI & shadcn/ui — React 19 Design System Comparison | Tone UI",
+    zh: "Base UI vs Radix UI 与 shadcn/ui：React 19 设计系统选型对比 ｜ Tone UI",
+    ja: "Base UI vs Radix UI・shadcn/ui：React 19 デザインシステム比較 ｜ Tone UI",
+    "zh-tw": "Base UI vs Radix UI 與 shadcn/ui：React 19 設計系統選型比較 ｜ Tone UI",
+    ko: "Base UI vs Radix UI & shadcn/ui — React 19 디자인 시스템 비교 | Tone UI",
+    fr: "Base UI vs Radix UI & shadcn/ui — Comparatif Design System React 19 | Tone UI",
+    de: "Base UI vs. Radix UI & shadcn/ui — React 19 Designsystem-Vergleich | Tone UI",
+    es: "Base UI vs Radix UI y shadcn/ui — Comparativa Design System React 19 | Tone UI",
+    pt: "Base UI vs Radix UI e shadcn/ui — Comparativo Design System React 19 | Tone UI",
+    ar: "مقارنة Base UI وRadix UI وshadcn/ui — أنظمة تصميم React 19 | Tone UI",
   },
   description: {
-    en: "Dual-track objective comparisons: Design Systems & Skills (Tone UI vs. shadcn/ui, Base UI, Oil UI, Impeccable) and Generative UI Runtimes (@tone-ui/json-render vs. OpenUI, Vercel json-render, Google A2UI, AG-UI).",
-    zh: "双赛道客观横向对比：设计系统与 AI Skill（Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable）以及生成式 UI 运行时（@tone-ui/json-render vs OpenUI、Vercel json-render、Google A2UI、AG-UI）。",
-    ja: "2 軸の客観比較：デザインシステム（Tone UI vs shadcn/ui・Base UI・Oil UI・Impeccable）および Generative UI ランタイム（@tone-ui/json-render vs OpenUI・A2UI・AG-UI）。",
+    en: "Objective React 19 & Tailwind CSS v4 comparison of Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable), and Tone UI—covering architecture layers, design tokens, compliance gates, and when to choose each.",
+    zh: "客观对比 Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI、Impeccable）与 Tone UI 在 React 19 与 Tailwind CSS v4 中的架构分层、Token 体系、合规门禁与明确选型边界。",
+    ja: "React 19・Tailwind CSS v4 環境における Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI・Impeccable）、Tone UI のアーキテクチャ階層、トークン設計、品質ゲートと選定基準を客観比較。",
     "zh-tw":
-      "雙軌客觀橫向比較：設計系統與 AI Skill（Tone UI vs shadcn/ui、Base UI、Oil UI、Impeccable），以及生成式 UI 執行環境（@tone-ui/json-render vs OpenUI、Vercel json-render、Google A2UI、AG-UI）。",
-    ko: "두 축의 객관적 비교: 디자인 시스템 및 AI Skill(Tone UI vs shadcn/ui, Base UI, Oil UI, Impeccable)과 생성형 UI 런타임(@tone-ui/json-render vs OpenUI, Vercel json-render, Google A2UI, AG-UI).",
-    fr: "Comparatif objectif sur deux axes : design systems et AI Skills (Tone UI vs shadcn/ui, Base UI, Oil UI, Impeccable) et moteurs d'interface générative (@tone-ui/json-render vs OpenUI, Vercel json-render, Google A2UI, AG-UI).",
-    de: "Objektiver Zwei-Spuren-Vergleich: Designsysteme & AI Skills (Tone UI vs. shadcn/ui, Base UI, Oil UI, Impeccable) sowie Generative-UI-Laufzeiten (@tone-ui/json-render vs. OpenUI, Vercel json-render, Google A2UI, AG-UI).",
-    es: "Comparativa objetiva en dos ejes: sistemas de diseño y AI Skills (Tone UI vs. shadcn/ui, Base UI, Oil UI, Impeccable) y motores de UI generativa (@tone-ui/json-render vs. OpenUI, Vercel json-render, Google A2UI, AG-UI).",
-    pt: "Comparativo objetivo em dois eixos: design systems e AI Skills (Tone UI vs. shadcn/ui, Base UI, Oil UI, Impeccable) e runtimes de UI generativa (@tone-ui/json-render vs. OpenUI, Vercel json-render, Google A2UI, AG-UI).",
-    ar: "مقارنة موضوعية على مسارين: أنظمة التصميم ومهارات AI (مقارنة Tone UI مع shadcn/ui وBase UI وOil UI وImpeccable) ومحركات الواجهات التوليدية (@tone-ui/json-render مقابل OpenUI وVercel json-render وGoogle A2UI وAG-UI).",
+      "客觀比較 Base UI、Radix UI、shadcn/ui、AI UI Skill（Oil UI、Impeccable）與 Tone UI 在 React 19 與 Tailwind CSS v4 中的架構分層、Token 體系、稽核門禁與明確選型邊界。",
+    ko: "React 19 및 Tailwind CSS v4 환경에서 Base UI, Radix UI, shadcn/ui, AI UI Skill(Oil UI, Impeccable), Tone UI의 아키텍처 계층, 디자인 토큰, 검증 게이트 및 선택 기준을 객관적으로 비교합니다.",
+    fr: "Comparatif objectif React 19 & Tailwind CSS v4 entre Base UI, Radix UI, shadcn/ui, les AI UI Skills (Oil UI, Impeccable) et Tone UI : couches d'architecture, tokens, audits et critères de choix.",
+    de: "Objektiver Vergleich von Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable) und Tone UI für React 19 & Tailwind CSS v4: Architekturschichten, Design-Tokens, Prüf-Gates und Auswahlkriterien.",
+    es: "Comparativa objetiva en React 19 y Tailwind CSS v4 entre Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable) y Tone UI: capas de arquitectura, tokens, auditoría y criterios de selección.",
+    pt: "Comparativo objetivo em React 19 e Tailwind CSS v4 entre Base UI, Radix UI, shadcn/ui, AI UI Skills (Oil UI, Impeccable) e Tone UI: camadas de arquitetura, tokens, auditoria e critérios de escolha.",
+    ar: "مقارنة موضوعية لـ Base UI وRadix UI وshadcn/ui ومهارات AI UI (Oil UI وImpeccable) مع Tone UI في React 19 وTailwind CSS v4: طبقات المعمارية ورموز التصميم وبوابات التدقيق وحدود الاختيار.",
+  },
+};
+
+export const COMPARISONS_GENUI_PAGE_SEO: {
+  readonly title: FullLocaleTextMap;
+  readonly description: FullLocaleTextMap;
+} = {
+  title: {
+    en: "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Generative UI Comparison | Tone UI",
+    zh: "OpenUI vs Google A2UI vs AG-UI vs json-render：生成式 UI 协议横评 ｜ Tone UI",
+    ja: "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render：生成 UI プロトコル比較 ｜ Tone UI",
+    "zh-tw": "OpenUI vs Google A2UI vs AG-UI vs json-render：生成式 UI 協議橫評 ｜ Tone UI",
+    ko: "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — 생성형 UI 프로토콜 비교 | Tone UI",
+    fr: "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Comparatif UI Générative | Tone UI",
+    de: "OpenUI vs. Google A2UI vs. AG-UI vs. Vercel json-render — Generative-UI-Vergleich | Tone UI",
+    es: "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Comparativa UI Generativa | Tone UI",
+    pt: "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Comparativo UI Generativa | Tone UI",
+    ar: "مقارنة OpenUI وGoogle A2UI وAG-UI وVercel json-render — بروتوكولات الواجهات التوليدية | Tone UI",
+  },
+  description: {
+    en: "Objective protocol and runtime comparison of OpenUI, Google A2UI, AG-UI, Vercel json-render, and @tone-ui/json-render—covering component allowlists, streaming transport, state sync, multi-channel output, and selection boundaries.",
+    zh: "客观横评 OpenUI、Google A2UI、AG-UI、Vercel json-render 与 @tone-ui/json-render 的协议边界、受约束组件白名单、流式传输、状态同步、多端与 IM/邮件通道编译及选型建议。",
+    ja: "OpenUI、Google A2UI、AG-UI、Vercel json-render、@tone-ui/json-render のプロトコル階層、許可コンポーネント目録、ストリーミング転送、状態同期、マルチチャネル出力と選定基準を客観比較。",
+    "zh-tw":
+      "客觀橫評 OpenUI、Google A2UI、AG-UI、Vercel json-render 與 @tone-ui/json-render 的協議分層、受約束元件目錄、串流傳輸、狀態同步、多端與即時通訊通道編譯及選型邊界。",
+    ko: "OpenUI, Google A2UI, AG-UI, Vercel json-render, @tone-ui/json-render의 프로토콜 계층, 허용 컴포넌트 카탈로그, 스트리밍 전송, 상태 동기화, 멀티채널 컴파일 및 선택 기준을 객관적으로 비교합니다.",
+    fr: "Comparatif objectif d'OpenUI, Google A2UI, AG-UI, Vercel json-render et @tone-ui/json-render : couches protocolaires, catalogues de composants, transport en flux, synchronisation d'état et diffusion multicanale.",
+    de: "Objektiver Protokoll- und Laufzeitvergleich von OpenUI, Google A2UI, AG-UI, Vercel json-render und @tone-ui/json-render: Komponenten-Allowlists, Streaming-Transport, State-Sync und Multi-Channel-Ausgabe.",
+    es: "Comparativa objetiva de protocolos y runtimes entre OpenUI, Google A2UI, AG-UI, Vercel json-render y @tone-ui/json-render: catálogos de componentes, streaming, sincronización de estado y salida multicanal.",
+    pt: "Comparativo objetivo de protocolos e runtimes entre OpenUI, Google A2UI, AG-UI, Vercel json-render e @tone-ui/json-render: catálogos de componentes, streaming, sincronização de estado e saída multicanal.",
+    ar: "مقارنة موضوعية لبروتوكولات ومحركات OpenUI وGoogle A2UI وAG-UI وVercel json-render و@tone-ui/json-render: قوائم المكوّنات المعتمدة والبث المتدفق ومزامنة الحالة والإخراج متعدد القنوات.",
   },
 };
 

@@ -13,6 +13,8 @@ const CORE_ROUTES = [
   "/zh/showcase",
   "/en/comparisons",
   "/zh/comparisons",
+  "/en/comparisons/genui",
+  "/zh/comparisons/genui",
   "/en/about",
 ] as const;
 
