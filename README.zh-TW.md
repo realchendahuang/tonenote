@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
-    <img src="./apps/web/public/logo.svg" width="60" height="60" alt="Tone UI" />
+    <img src="./apps/web/public/logo.svg" width="56" height="56" alt="Tone UI" />
   </picture>
 </a>
 
@@ -28,16 +28,6 @@ _給人與 AI 的一套安靜設計系統。_
 </p>
 
 <p>
-  <a href="https://tonenote.chendahuang.com/zh-tw">線上官網 →</a> ·
-  <a href="https://tonenote.chendahuang.com/zh-tw/components">元件庫</a> ·
-  <a href="https://tonenote.chendahuang.com/zh-tw/system/principles">11 條原則</a> ·
-  <a href="https://tonenote.chendahuang.com/zh-tw/ai">給 AI 用</a>
-</p>
-
-<p>
-  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
-    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
   <a href="https://github.com/realchendahuang/tonenote/releases">
     <img src="https://img.shields.io/github/v/release/realchendahuang/tonenote?style=flat-square&color=09090b&label=release" alt="Latest Release" />
   </a>
@@ -50,13 +40,24 @@ _給人與 AI 的一套安靜設計系統。_
 
 <a href="https://tonenote.chendahuang.com/zh-tw">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
-    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI — 不要紫色漸層，不要湊數副標題。" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-before-after-zh-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-before-after-zh-light.webp" />
+    <img src="./docs/assets/hero-before-after-zh-light.webp" alt="改前：常見 AI 紫色漸層帳單卡片，檢出 7 條 MUST 違規。改後：安靜克制的 Tone UI 帳單介面，0 錯誤且 AAA 19.9:1 對比度。" width="100%" />
   </picture>
 </a>
 
 </div>
+
+```bash
+npx skills add realchendahuang/tonenote
+```
+
+<p align="center">
+  <a href="https://tonenote.chendahuang.com/zh-tw">線上官網 →</a> ·
+  <a href="https://tonenote.chendahuang.com/zh-tw/components">194 項元件</a> ·
+  <a href="https://tonenote.chendahuang.com/zh-tw/system/principles">11 條原則</a> ·
+  <a href="https://tonenote.chendahuang.com/zh-tw/ai">給 AI 用</a>
+</p>
 
 ---
 
@@ -100,46 +101,94 @@ _給人與 AI 的一套安靜設計系統。_
 
 ## 它看起來是這樣
 
-|                            淺色                             |                            深色                            |
-| :---------------------------------------------------------: | :--------------------------------------------------------: |
-|  ![元件庫淺色](./docs/assets/preview-components-light.png)  |  ![元件庫深色](./docs/assets/preview-components-dark.png)  |
-|                    _194 項互動元件展示_                     |                _安靜克制的深色層次，零眩光_                |
-| ![設計原則淺色](./docs/assets/preview-principles-light.png) | ![設計原則深色](./docs/assets/preview-principles-dark.png) |
-|                     _正反例互動翻轉卡_                      |                 _5 大分組、27 項設計規範_                  |
-|   ![Tokens 淺色](./docs/assets/preview-system-light.png)    |   ![Tokens 深色](./docs/assets/preview-system-dark.png)    |
-|             _預設純墨單色 · AAA 19.9:1 對比度_              |            _深色 AAA 18.9:1 與即時 OKLCH 配色_             |
-|     ![給 AI 用淺色](./docs/assets/preview-ai-light.png)     |     ![給 AI 用深色](./docs/assets/preview-ai-dark.png)     |
-|                 _只載入任務真正需要的脈絡_                  |             _離線檢驗與可一鍵複製的情境提示詞_             |
+_以下截圖會自動跟隨你目前的 GitHub 亮色或暗色主題切換。_
+
+<a href="https://tonenote.chendahuang.com/zh-tw/showcase">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-showcase-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-showcase-light.webp" />
+    <img src="./docs/assets/preview-zh-showcase-light.webp" alt="用 Tone UI 打造的真實作品與網站" width="100%" />
+  </picture>
+</a>
+
+<p align="center"><sub>使用或借鑑 Tone 風格的真實作品 · <a href="https://tonenote.chendahuang.com/zh-tw/showcase">瀏覽作品展 →</a></sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-components-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-components-light.webp" />
+        <img src="./docs/assets/preview-zh-components-light.webp" alt="194 項互動元件展示" width="100%" />
+      </picture>
+      <br /><sub>194 項互動元件展示</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-principles-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-principles-light.webp" />
+        <img src="./docs/assets/preview-zh-principles-light.webp" alt="正反例互動翻轉卡與 27 項設計規範" width="100%" />
+      </picture>
+      <br /><sub>正反例翻轉卡 · 5 大分組、27 項規範</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-system-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-system-light.webp" />
+        <img src="./docs/assets/preview-zh-system-light.webp" alt="預設純墨單色與即時 OKLCH 配色" width="100%" />
+      </picture>
+      <br /><sub>亮色 AAA 19.9:1 / 暗色 18.9:1 · 即時 OKLCH</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-zh-ai-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-zh-ai-light.webp" />
+        <img src="./docs/assets/preview-zh-ai-light.webp" alt="只載入任務真正需要的脈絡與離線檢驗" width="100%" />
+      </picture>
+      <br /><sub>只載入任務真正需要的脈絡 · 離線檢驗</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 它默默為你守住的小細節
+## 交件之前，先替自己檢查一遍
+
+52 項自動化檢測會替你留意對比度、層層嵌套的框線、生硬卡頓的動效、手機端觸控熱區與制式套話文案。以下是對上方那張**「改前」**範例實際執行離線稽核的結果，以及清理完成後的樣子：
+
+```text
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
+[tone-ui audit] FAIL · 1 file(s) · Clean: 0 · Remaining: 1 · MUST: 7 · SHOULD: 0
+  [MUST] TONE-001:3  transition-all
+  [MUST] TONE-003:5  font-bold (weights locked to 400 / 500 / 600)
+  [MUST] TONE-004:7  outline-none without :focus-visible recovery
+  [MUST] TONE-009:5  text-[11px], text-[10px] (12px floor)
+  [MUST] TONE-011:3  from-purple-600, to-indigo-600, bg-white
+  [MUST] TONE-013:6  "Manage your settings here", "john@acme.com"
+  [MUST] TONE-015:8  bg-[#6d28d9]
+
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
+[tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
+```
 
 - **白晝與深夜，都剛剛好。** 預設純白（`#ffffff`）與不刺眼的曜石黑（`#0a0a0b`），也可以隨手切換為暖沙、冷石或紙張質感，搭配純墨單色或 5 套溫潤校準的強調色。
 - **從第一天起，就為中英文雙語排印而生。** 內建自託管 Instrument Sans、Inter、IBM Plex Mono，以及可自由切換的 MiSans、HarmonyOS Sans、OPPO Sans，行距、字重與留白都恰如其分，久看不累。
-- **交件之前，先替你檢查一遍。** 52 項自動化檢測會幫你留意對比度、層層嵌套的框線、生硬卡頓的動效、手機端觸控熱區與制式套話文案，不讓趕進度或 AI 的一時失手悄悄破壞整頁的平靜。
 - **同一份氣質，帶往每一塊螢幕。** 無論是 React 19、Vue 3、零建置 HTML 與文件網站，或是 iOS、Android、Flutter、React Native、HarmonyOS 與微信小程序，都能保持一致的手感與神韻。
 
 ---
 
-## 30 秒，輕鬆開始
+## 搭配你的技術堆疊使用
 
-### 搭配你的 AI 程式設計代理使用
-
-支援 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode 與 DeepSeek Harness。
-
-```bash
-npx skills add realchendahuang/tonenote
-```
-
-安裝完成後，照平常的語氣說出你想做的介面：
+在頁首安裝好 Skill 之後（支援 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode 與 DeepSeek Harness），照平常的語氣說出你想做的介面即可：
 
 ```text
 請用 Tone UI 幫我打造一個支援淺色與深色雙模式的帳單與團隊成員設定頁。
 請遵循 11 條設計原則，完成後一併驗證整個頁面。
 ```
 
-### 在 React + Tailwind CSS 中使用
+也可以直接透過 `shadcn` v3 Registry 安裝 React 19 元件：
 
 ```bash
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
@@ -248,18 +297,6 @@ pnpm run deploy                         # 完整建置、檢驗與 Cloudflare �
 ## 致謝
 
 感謝一路啟發我們的開源專案與創作者：[Oil UI](https://github.com/oil-oil/oil-ui)、[Base UI](https://base-ui.com)、[shadcn/ui](https://ui.shadcn.com)、[shadcn-vue](https://www.shadcn-vue.com)、[components.build](https://www.components.build)、[Radix Colors](https://www.radix-ui.com/colors)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)、[Emil Kowalski](https://emilkowal.ski)、[Rauno Freiberg](https://rauno.me)、[Vercel `json-render`](https://github.com/vercel-labs/json-render)、[`skills.sh`](https://skills.sh)、[Impeccable](https://github.com/pbakaus/impeccable)、[Tailwind CSS v4](https://tailwindcss.com)、[Motion](https://motion.dev)、[Lucide](https://lucide.dev)，以及 **Instrument Sans**、**Inter**、**IBM Plex Mono**、**MiSans VF**、**HarmonyOS Sans**、**OPPO Sans 4.0**。（[完整致謝 ↗](https://tonenote.chendahuang.com/zh-tw/about#acknowledgments)）
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-  </picture>
-</a>
 
 ---
 

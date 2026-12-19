@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
-    <img src="./apps/web/public/logo.svg" width="60" height="60" alt="Tone UI" />
+    <img src="./apps/web/public/logo.svg" width="56" height="56" alt="Tone UI" />
   </picture>
 </a>
 
@@ -28,16 +28,6 @@ _Um sistema de design silencioso para pessoas e agentes de código._
 </p>
 
 <p>
-  <a href="https://tonenote.chendahuang.com/pt">Site online →</a> ·
-  <a href="https://tonenote.chendahuang.com/pt/components">Componentes</a> ·
-  <a href="https://tonenote.chendahuang.com/pt/system/principles">11 princípios</a> ·
-  <a href="https://tonenote.chendahuang.com/pt/ai">Para IA</a>
-</p>
-
-<p>
-  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
-    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
   <a href="https://github.com/realchendahuang/tonenote/releases">
     <img src="https://img.shields.io/github/v/release/realchendahuang/tonenote?style=flat-square&color=09090b&label=release" alt="Última versão" />
   </a>
@@ -50,13 +40,24 @@ _Um sistema de design silencioso para pessoas e agentes de código._
 
 <a href="https://tonenote.chendahuang.com/pt">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
-    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI — Sem gradientes roxos. Sem subtítulos de enfeite." width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-before-after-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-before-after-light.webp" />
+    <img src="./docs/assets/hero-before-after-light.webp" alt="Antes: cartão de cobrança típico de IA com gradiente roxo e 7 erros de auditoria (MUST). Depois: tela de cobrança calma em Tone UI, com 0 erros e contraste AAA 19.9:1." width="100%" />
   </picture>
 </a>
 
 </div>
+
+```bash
+npx skills add realchendahuang/tonenote
+```
+
+<p align="center">
+  <a href="https://tonenote.chendahuang.com/pt">Site online →</a> ·
+  <a href="https://tonenote.chendahuang.com/pt/components">194 componentes</a> ·
+  <a href="https://tonenote.chendahuang.com/pt/system/principles">11 princípios</a> ·
+  <a href="https://tonenote.chendahuang.com/pt/ai">Para IA</a>
+</p>
 
 ---
 
@@ -100,46 +101,94 @@ Foi por isso que criamos o **Tone UI (v1.3)**. Transformamos o que resta depois 
 
 ## Como é na prática
 
-|                               Claro                                |                               Escuro                               |
-| :----------------------------------------------------------------: | :----------------------------------------------------------------: |
-| ![Componentes (claro)](./docs/assets/preview-components-light.png) | ![Componentes (escuro)](./docs/assets/preview-components-dark.png) |
-|           _194 demonstrações interativas de componentes_           |          _Profundidade escura e serena, zero ofuscamento_          |
-| ![Princípios (claro)](./docs/assets/preview-principles-light.png)  | ![Princípios (escuro)](./docs/assets/preview-principles-dark.png)  |
-|              _Cartões interativos de Fazer / Evitar_               |        _27 especificações do sistema de design em 5 grupos_        |
-|     ![Tokens (claro)](./docs/assets/preview-system-light.png)      |     ![Tokens (escuro)](./docs/assets/preview-system-dark.png)      |
-|         _Monocromático por padrão · contraste AAA 19.9:1_          |         _Modo escuro · AAA 18.9:1 e paletas OKLCH ao vivo_         |
-|       ![Para IA (claro)](./docs/assets/preview-ai-light.png)       |       ![Para IA (escuro)](./docs/assets/preview-ai-dark.png)       |
-|           _Carrega apenas o que a tarefa realmente pede_           |        _Verificações offline e prompts prontos para copiar_        |
+_Cada captura se adapta automaticamente ao tema claro ou escuro do seu GitHub._
+
+<a href="https://tonenote.chendahuang.com/pt/showcase">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-showcase-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-showcase-light.webp" />
+    <img src="./docs/assets/preview-showcase-light.webp" alt="Apps reais construídos com Tone UI" width="100%" />
+  </picture>
+</a>
+
+<p align="center"><sub>Sites e apps reais construídos com Tone UI · <a href="https://tonenote.chendahuang.com/pt/showcase">Explorar vitrine →</a></sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-components-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-components-light.webp" />
+        <img src="./docs/assets/preview-components-light.webp" alt="194 demonstrações interativas de componentes" width="100%" />
+      </picture>
+      <br /><sub>194 demonstrações interativas de componentes</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-principles-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-principles-light.webp" />
+        <img src="./docs/assets/preview-principles-light.webp" alt="Cartões de Fazer / Evitar e 27 especificações" width="100%" />
+      </picture>
+      <br /><sub>Cartões de Fazer / Evitar · 27 especificações em 5 grupos</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-system-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-system-light.webp" />
+        <img src="./docs/assets/preview-system-light.webp" alt="Padrão monocromático com contraste AAA e paletas OKLCH ao vivo" width="100%" />
+      </picture>
+      <br /><sub>AAA 19.9:1 claro / 18.9:1 escuro · paletas OKLCH ao vivo</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-ai-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-ai-light.webp" />
+        <img src="./docs/assets/preview-ai-light.webp" alt="Divulgação progressiva para agentes de código" width="100%" />
+      </picture>
+      <br /><sub>Carrega apenas o que a tarefa pede · verificações offline</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Detalhes silenciosos que ficam com você
+## Ele verifica o próprio trabalho
+
+Cinquenta e duas verificações automatizadas ficam atentas a contraste, caixas aninhadas, movimento brusco, áreas de toque e textos clichês antes de qualquer entrega. Aqui está uma execução offline real contra o cartão **Antes** acima — e outra logo depois da limpeza:
+
+```text
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
+[tone-ui audit] FAIL · 1 file(s) · Clean: 0 · Remaining: 1 · MUST: 7 · SHOULD: 0
+  [MUST] TONE-001:3  transition-all
+  [MUST] TONE-003:5  font-bold (weights locked to 400 / 500 / 600)
+  [MUST] TONE-004:7  outline-none without :focus-visible recovery
+  [MUST] TONE-009:5  text-[11px], text-[10px] (12px floor)
+  [MUST] TONE-011:3  from-purple-600, to-indigo-600, bg-white
+  [MUST] TONE-013:6  "Manage your settings here", "john@acme.com"
+  [MUST] TONE-015:8  bg-[#6d28d9]
+
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
+[tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
+```
 
 - **Confortável ao meio-dia e à meia-noite.** Branco puro e nítido (`#ffffff`) e obsidiana sem ofuscamento (`#0a0a0b`) por padrão, com opções de areia quente, ardósia fria e papel, além de 5 paletas de destaque calibradas.
 - **Feito para inglês e chinês desde o primeiro dia.** Instrument Sans, Inter e IBM Plex Mono auto-hospedadas, além de fontes chinesas selecionáveis (MiSans, HarmonyOS Sans, OPPO Sans), ajustadas para que espaçamento, peso e ritmo simplesmente pareçam certos.
-- **Cuida dos desvios antes da entrega.** 52 verificações automatizadas ficam atentas a contraste, caixas aninhadas, movimento brusco, áreas de toque no celular e textos clichês — para que a velocidade e os agentes de código não desfaçam a calma em silêncio.
 - **Um só espírito, em todas as telas.** Bibliotecas completas para React 19 e Vue 3, CSS sem etapa de build para HTML e sites de documentação, Generative UI restrita e exportações de tokens equivalentes para iOS, Android, Flutter, React Native, HarmonyOS e WeChat Mini Programs.
 
 ---
 
-## Comece em 30 segundos
+## Use na sua stack
 
-### Com seu agente de código de IA
-
-Funciona com Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode e DeepSeek Harness.
-
-```bash
-npx skills add realchendahuang/tonenote
-```
-
-Depois, é só pedir o que você quer construir:
+Com a Skill instalada acima (Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode e DeepSeek Harness), é só pedir:
 
 ```text
 Crie uma página de cobrança e configurações de equipe com o Tone UI nos modos claro e escuro.
 Siga os 11 princípios de design e verifique a página antes de concluir.
 ```
 
-### Com React e Tailwind CSS
+Ou instale os componentes React 19 diretamente pelo registry `shadcn` v3:
 
 ```bash
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
@@ -248,18 +297,6 @@ pnpm run deploy                         # Build completo, verificações e deplo
 ## Agradecimentos
 
 Apoiados com leveza nos ombros de [Oil UI](https://github.com/oil-oil/oil-ui), [Base UI](https://base-ui.com), [shadcn/ui](https://ui.shadcn.com), [shadcn-vue](https://www.shadcn-vue.com), [components.build](https://www.components.build), [Radix Colors](https://www.radix-ui.com/colors), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines), [Emil Kowalski](https://emilkowal.ski), [Rauno Freiberg](https://rauno.me), [Vercel `json-render`](https://github.com/vercel-labs/json-render), [`skills.sh`](https://skills.sh), [Impeccable](https://github.com/pbakaus/impeccable), [Tailwind CSS v4](https://tailwindcss.com), [Motion](https://motion.dev), [Lucide](https://lucide.dev), **Instrument Sans**, **Inter**, **IBM Plex Mono**, **MiSans VF**, **HarmonyOS Sans** e **OPPO Sans 4.0**. ([Créditos completos ↗](https://tonenote.chendahuang.com/pt/about#acknowledgments))
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-  </picture>
-</a>
 
 ---
 

@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
-    <img src="./apps/web/public/logo.svg" width="60" height="60" alt="Tone UI" />
+    <img src="./apps/web/public/logo.svg" width="56" height="56" alt="Tone UI" />
   </picture>
 </a>
 
@@ -28,16 +28,6 @@ _사람과 코딩 에이전트를 위한 고요한 디자인 시스템._
 </p>
 
 <p>
-  <a href="https://tonenote.chendahuang.com/ko">사이트 보기 →</a> ·
-  <a href="https://tonenote.chendahuang.com/ko/components">컴포넌트</a> ·
-  <a href="https://tonenote.chendahuang.com/ko/system/principles">11가지 원칙</a> ·
-  <a href="https://tonenote.chendahuang.com/ko/ai">AI 연동</a>
-</p>
-
-<p>
-  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
-    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
   <a href="https://github.com/realchendahuang/tonenote/releases">
     <img src="https://img.shields.io/github/v/release/realchendahuang/tonenote?style=flat-square&color=09090b&label=release" alt="Latest Release" />
   </a>
@@ -50,13 +40,24 @@ _사람과 코딩 에이전트를 위한 고요한 디자인 시스템._
 
 <a href="https://tonenote.chendahuang.com/ko">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
-    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI — 보라색 그라데이션도, 구색 맞추기식 부제도 없습니다." width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-before-after-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-before-after-light.webp" />
+    <img src="./docs/assets/hero-before-after-light.webp" alt="변경 전: 점검 오류 7건이 나온 흔한 AI 보라색 그라데이션 결제 카드. 변경 후: 오류 0건, AAA 19.9:1 명도 대비의 차분한 Tone UI 결제 화면." width="100%" />
   </picture>
 </a>
 
 </div>
+
+```bash
+npx skills add realchendahuang/tonenote
+```
+
+<p align="center">
+  <a href="https://tonenote.chendahuang.com/ko">사이트 보기 →</a> ·
+  <a href="https://tonenote.chendahuang.com/ko/components">194개 컴포넌트</a> ·
+  <a href="https://tonenote.chendahuang.com/ko/system/principles">11가지 원칙</a> ·
+  <a href="https://tonenote.chendahuang.com/ko/ai">AI 연동</a>
+</p>
 
 ---
 
@@ -100,46 +101,94 @@ _사람과 코딩 에이전트를 위한 고요한 디자인 시스템._
 
 ## 이런 느낌입니다
 
-|                             라이트                             |                            다크                             |
-| :------------------------------------------------------------: | :---------------------------------------------------------: |
-| ![컴포넌트 라이트](./docs/assets/preview-components-light.png) | ![컴포넌트 다크](./docs/assets/preview-components-dark.png) |
-|           _직접 눌러 볼 수 있는 컴포넌트 데모 194종_           |               _눈부심 없이 차분한 다크 깊이_                |
-|   ![원칙 라이트](./docs/assets/preview-principles-light.png)   |   ![원칙 다크](./docs/assets/preview-principles-dark.png)   |
-|               _권장 / 지양 사례 인터랙티브 카드_               |             _5개 그룹, 27개 디자인 시스템 규격_             |
-|     ![토큰 라이트](./docs/assets/preview-system-light.png)     |     ![토큰 다크](./docs/assets/preview-system-dark.png)     |
-|              _기본 무채색 · AAA 19.9:1 명도 대비_              |       _다크 모드 · AAA 18.9:1 및 실시간 OKLCH 팔레트_       |
-|     ![AI 연동 라이트](./docs/assets/preview-ai-light.png)      |     ![AI 연동 다크](./docs/assets/preview-ai-dark.png)      |
-|             _지금 작업에 필요한 내용만 불러옵니다_             |          _오프라인 검증과 바로 복사하는 프롬프트_           |
+_각 스크린샷은 GitHub 라이트·다크 테마에 맞춰 자동으로 바뀝니다._
+
+<a href="https://tonenote.chendahuang.com/ko/showcase">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-showcase-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-showcase-light.webp" />
+    <img src="./docs/assets/preview-showcase-light.webp" alt="Tone UI로 만든 실제 앱" width="100%" />
+  </picture>
+</a>
+
+<p align="center"><sub>Tone UI로 만든 실제 사이트와 앱 · <a href="https://tonenote.chendahuang.com/ko/showcase">쇼케이스 보기 →</a></sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-components-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-components-light.webp" />
+        <img src="./docs/assets/preview-components-light.webp" alt="직접 눌러 볼 수 있는 컴포넌트 데모 194종" width="100%" />
+      </picture>
+      <br /><sub>직접 눌러 볼 수 있는 컴포넌트 데모 194종</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-principles-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-principles-light.webp" />
+        <img src="./docs/assets/preview-principles-light.webp" alt="권장 / 지양 사례 카드와 27개 디자인 규격" width="100%" />
+      </picture>
+      <br /><sub>권장 / 지양 카드 · 5개 그룹 27개 디자인 규격</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-system-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-system-light.webp" />
+        <img src="./docs/assets/preview-system-light.webp" alt="기본 무채색과 AAA 명도 대비, 실시간 OKLCH 팔레트" width="100%" />
+      </picture>
+      <br /><sub>AAA 19.9:1 라이트 / 18.9:1 다크 · 실시간 OKLCH 팔레트</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-ai-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-ai-light.webp" />
+        <img src="./docs/assets/preview-ai-light.webp" alt="코딩 에이전트를 위한 점진적 정보 공개" width="100%" />
+      </picture>
+      <br /><sub>작업에 필요한 내용만 불러옵니다 · 오프라인 검증</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 곁에 오래 남는 조용한 디테일
+## 스스로 점검합니다
+
+배포 전에 52가지 자동 점검이 명도 대비, 중첩된 테두리, 거슬리는 모션, 터치 영역, 상투적인 문구를 살핍니다. 위 **변경 전** 카드에 오프라인 감사를 실제로 돌린 결과와, 정리한 뒤 다시 돌린 결과입니다.
+
+```text
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
+[tone-ui audit] FAIL · 1 file(s) · Clean: 0 · Remaining: 1 · MUST: 7 · SHOULD: 0
+  [MUST] TONE-001:3  transition-all
+  [MUST] TONE-003:5  font-bold (weights locked to 400 / 500 / 600)
+  [MUST] TONE-004:7  outline-none without :focus-visible recovery
+  [MUST] TONE-009:5  text-[11px], text-[10px] (12px floor)
+  [MUST] TONE-011:3  from-purple-600, to-indigo-600, bg-white
+  [MUST] TONE-013:6  "Manage your settings here", "john@acme.com"
+  [MUST] TONE-015:8  bg-[#6d28d9]
+
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
+[tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
+```
 
 - **한낮에도, 한밤중에도 편안합니다.** 기본은 맑은 순백(`#ffffff`)과 눈부심 없는 흑요석(`#0a0a0b`)입니다. 취향에 따라 따뜻한 모래빛, 차분한 슬레이트, 종이 캔버스와 균형 있게 다듬은 강조색 팔레트 5종을 고를 수 있습니다.
 - **처음부터 영어와 중국어 조판을 함께 고려했습니다.** Instrument Sans, Inter, IBM Plex Mono를 자체 호스팅하고 MiSans, HarmonyOS Sans, OPPO Sans 중 원하는 중문 서체를 고를 수 있도록 구성해, 자간과 굵기, 호흡이 자연스럽게 어우러집니다.
-- **배포 전에 흐트러짐을 먼저 살펴봅니다.** 52가지 자동 점검이 명도 대비, 중첩된 테두리, 거슬리는 모션, 모바일 터치 영역, 상투적인 문구를 꼼꼼히 살핍니다. 속도를 높이거나 코딩 에이전트와 함께 작업해도 고요함이 쉽게 무너지지 않습니다.
 - **하나의 결로 모든 화면을 잇습니다.** React 19 및 Vue 3 라이브러리, 별도 빌드 없이 쓰는 HTML·문서 사이트용 CSS, 제약을 갖춘 Generative UI는 물론 iOS, Android, Flutter, React Native, HarmonyOS, 위챗 미니프로그램용 토큰 내보내기까지 지원합니다.
 
 ---
 
-## 30초 만에 시작하기
+## 쓰는 스택에 맞춰 시작하기
 
-### AI 코딩 에이전트와 함께
-
-Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, DeepSeek Harness에서 사용할 수 있습니다.
-
-```bash
-npx skills add realchendahuang/tonenote
-```
-
-설치한 뒤 만들고 싶은 화면을 평소처럼 요청하시면 됩니다.
+위에서 Skill을 설치했다면(Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, DeepSeek Harness) 바로 요청하시면 됩니다.
 
 ```text
 Tone UI로 라이트 모드와 다크 모드를 모두 지원하는 결제 및 팀 설정 페이지를 만들어 주세요.
 11가지 디자인 원칙을 지키고, 작업을 마치기 전에 페이지 상태를 직접 검증해 주세요.
 ```
 
-### React 및 Tailwind CSS와 함께
+또는 `shadcn` v3 레지스트리로 React 19 컴포넌트를 직접 설치할 수도 있습니다.
 
 ```bash
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
@@ -248,18 +297,6 @@ pnpm run deploy                         # 전체 빌드, 검증 및 Cloudflare �
 ## 감사의 말
 
 [Oil UI](https://github.com/oil-oil/oil-ui), [Base UI](https://base-ui.com), [shadcn/ui](https://ui.shadcn.com), [shadcn-vue](https://www.shadcn-vue.com), [components.build](https://www.components.build), [Radix Colors](https://www.radix-ui.com/colors), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines), [Emil Kowalski](https://emilkowal.ski), [Rauno Freiberg](https://rauno.me), [Vercel `json-render`](https://github.com/vercel-labs/json-render), [`skills.sh`](https://skills.sh), [Impeccable](https://github.com/pbakaus/impeccable), [Tailwind CSS v4](https://tailwindcss.com), [Motion](https://motion.dev), [Lucide](https://lucide.dev), **Instrument Sans**, **Inter**, **IBM Plex Mono**, **MiSans VF**, **HarmonyOS Sans**, **OPPO Sans 4.0**의 어깨 위에 조용히 서서 만들었습니다. ([전체 크레딧 보기 ↗](https://tonenote.chendahuang.com/ko/about#acknowledgments))
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-  </picture>
-</a>
 
 ---
 

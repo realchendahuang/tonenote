@@ -3469,13 +3469,21 @@ function main() {
       fail("Missing packages/cli/src/hosts.mjs for 1:1 host parity check");
     }
 
-    // S4. Top-Level Documentation Retired-Term Blacklist Gate
-    const topLevelDocs = [
+    // S4. Top-Level Documentation Retired-Term Blacklist & 10-Locale README Sync Gate
+    const localizedReadmes = [
       "README.md",
       "README.zh-CN.md",
-      "CONTRIBUTING.md",
-      "CONTRIBUTING.zh-CN.md",
+      "README.zh-TW.md",
+      "README.ja.md",
+      "README.ko.md",
+      "README.de.md",
+      "README.fr.md",
+      "README.es.md",
+      "README.pt.md",
+      "README.ar.md",
     ] as const;
+    const localizedReadmeSet = new Set<string>(localizedReadmes);
+    const topLevelDocs = [...localizedReadmes, "CONTRIBUTING.md", "CONTRIBUTING.zh-CN.md"] as const;
     const retiredDocTerms: ReadonlyArray<{ label: string; pattern: RegExp }> = [
       { label: "apps/web/worker/", pattern: /apps\/web\/worker\// },
       { label: "Remote MCP", pattern: /\bRemote MCP\b/i },
@@ -3489,7 +3497,12 @@ function main() {
     ];
     for (const docRel of topLevelDocs) {
       const docAbs = join(ROOT, docRel);
-      if (!existsSync(docAbs)) continue;
+      if (!existsSync(docAbs)) {
+        if (localizedReadmeSet.has(docRel)) {
+          fail(`Missing localized README "${docRel}"`);
+        }
+        continue;
+      }
       const docText = readFileSync(docAbs, "utf-8");
       for (const term of retiredDocTerms) {
         if (term.pattern.test(docText)) {
@@ -3498,13 +3511,23 @@ function main() {
           );
         }
       }
-      if (
-        (docRel === "README.md" || docRel === "README.zh-CN.md") &&
-        !docText.includes(TONE_UI_DISPLAY_VERSION)
-      ) {
-        fail(
-          `Top-level doc "${docRel}": must reference current display version "${TONE_UI_DISPLAY_VERSION}"`
-        );
+      if (localizedReadmeSet.has(docRel)) {
+        if (!docText.includes(TONE_UI_DISPLAY_VERSION)) {
+          fail(
+            `Top-level doc "${docRel}": must reference current display version "${TONE_UI_DISPLAY_VERSION}"`
+          );
+        }
+        for (const peer of localizedReadmes) {
+          if (peer !== docRel && !docText.includes(`./${peer}`)) {
+            fail(`Localized README "${docRel}": missing language link "./${peer}"`);
+          }
+        }
+        for (const assetMatch of docText.matchAll(/\.\/docs\/assets\/[A-Za-z0-9._-]+/g)) {
+          const assetRel = assetMatch[0].slice(2);
+          if (!existsSync(join(ROOT, assetRel))) {
+            fail(`Localized README "${docRel}": broken asset reference "./${assetRel}"`);
+          }
+        }
       }
     }
 

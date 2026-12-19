@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
-    <img src="./apps/web/public/logo.svg" width="60" height="60" alt="Tone UI" />
+    <img src="./apps/web/public/logo.svg" width="56" height="56" alt="Tone UI" />
   </picture>
 </a>
 
@@ -27,17 +27,7 @@ _نظام تصميم هادئ للإنسان ووكلاء البرمجة._
   <strong>العربية</strong>
 </p>
 
-<p dir="rtl">
-  <a href="https://tonenote.chendahuang.com/ar">الموقع الرسمي ←</a> ·
-  <a href="https://tonenote.chendahuang.com/ar/components">المكوّنات</a> ·
-  <a href="https://tonenote.chendahuang.com/ar/system/principles">المبادئ الـ11</a> ·
-  <a href="https://tonenote.chendahuang.com/ar/ai">للذكاء الاصطناعي</a>
-</p>
-
 <p dir="ltr">
-  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
-    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
   <a href="https://github.com/realchendahuang/tonenote/releases">
     <img src="https://img.shields.io/github/v/release/realchendahuang/tonenote?style=flat-square&color=09090b&label=release" alt="Latest Release" />
   </a>
@@ -50,13 +40,24 @@ _نظام تصميم هادئ للإنسان ووكلاء البرمجة._
 
 <a href="https://tonenote.chendahuang.com/ar">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
-    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI — لا تدرّجات بنفسجية. لا عناوين فرعية للحشو." width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-before-after-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-before-after-light.webp" />
+    <img src="./docs/assets/hero-before-after-light.webp" alt="قبل: بطاقة فوترة تقليدية بتدرّج بنفسجي من إنتاج الذكاء الاصطناعي فيها 7 أخطاء تدقيق (MUST). بعد: واجهة فوترة هادئة بنظام Tone UI دون أي أخطاء وتباين AAA 19.9:1." width="100%" />
   </picture>
 </a>
 
 </div>
+
+```bash
+npx skills add realchendahuang/tonenote
+```
+
+<p align="center" dir="rtl">
+  <a href="https://tonenote.chendahuang.com/ar">الموقع الرسمي ←</a> ·
+  <a href="https://tonenote.chendahuang.com/ar/components">194 مكوّنًا</a> ·
+  <a href="https://tonenote.chendahuang.com/ar/system/principles">المبادئ الـ11</a> ·
+  <a href="https://tonenote.chendahuang.com/ar/ai">للذكاء الاصطناعي</a>
+</p>
 
 ---
 
@@ -102,50 +103,102 @@ _نظام تصميم هادئ للإنسان ووكلاء البرمجة._
 
 ## كيف تبدو التجربة
 
-|                                  فاتح                                  |                                 داكن                                  |
-| :--------------------------------------------------------------------: | :-------------------------------------------------------------------: |
-| ![المكوّنات — الوضع الفاتح](./docs/assets/preview-components-light.png) | ![المكوّنات — الوضع الداكن](./docs/assets/preview-components-dark.png) |
-|                    _194 عرضًا تفاعليًّا حيًّا للمكوّنات_                     |                        _عمق داكن هادئ بلا وهج_                         |
-| ![المبادئ — الوضع الفاتح](./docs/assets/preview-principles-light.png)  | ![المبادئ — الوضع الداكن](./docs/assets/preview-principles-dark.png)  |
-|                    _بطاقات «افعل / تجنّب» التفاعلية_                    |               _27 مواصفة ضمن نظام التصميم في 5 مجموعات_               |
-|    ![الرموز — الوضع الفاتح](./docs/assets/preview-system-light.png)    |    ![الرموز — الوضع الداكن](./docs/assets/preview-system-dark.png)    |
-|               _أحادي اللون افتراضيًّا · تباين AAA 19.9:1_                |          _الوضع الداكن · تباين AAA 18.9:1 وألوان OKLCH حيّة_           |
-| ![للذكاء الاصطناعي — الوضع الفاتح](./docs/assets/preview-ai-light.png)  | ![للذكاء الاصطناعي — الوضع الداكن](./docs/assets/preview-ai-dark.png)  |
-|                    _لا يُحمِّل إلا ما تحتاجه المهمة فعلًا_                    |                _فحوصات دون اتصال وموجّهات جاهزة للنسخ_                 |
-
----
-
-## تفاصيل هادئة تبقى معك
-
-- **مريح في الظهيرة وفي منتصف الليل.** أبيض نقي حادّ (`#ffffff`) وأسود أوبسيديان بلا وهج (`#0a0a0b`) افتراضيًّا، مع خيارات لخلفيات الرمل الدافئ والإردواز البارد وملمس الورق، بالإضافة إلى 5 لوحات ألوان إبراز معايرة بدقة.
-- **مبني للإنجليزية والصينية منذ اليوم الأول.** خطوط مستضافة ذاتيًّا (`Instrument Sans` و`Inter` و`IBM Plex Mono`) وخطوط صينية قابلة للاختيار (`MiSans` و`HarmonyOS Sans` و`OPPO Sans`)، ضُبطت بحيث تنسجم المسافات والأوزان والإيقاع بسلاسة.
-- **يراقب الانحراف قبل أن تُطلق عملك.** 52 فحصًا آليًّا تتابع التباين، والصناديق المتداخلة، والحركة المزعجة، ومساحات اللمس على الجوّال، والنصوص المبتذلة — حتى لا يبدّد التسرّع أو وكلاء البرمجة هدوء الواجهة في صمت.
-- **روح واحدة على كل شاشة.** مكتبتان كاملتان لـ `React 19` و`Vue 3`، وملف `CSS` بلا خطوة بناء لصفحات HTML ومواقع التوثيق، وواجهة توليدية مقنّنة (`Generative UI`)، وتصدير رموز تصميم متطابقة لمنصّات `iOS` و`Android` و`Flutter` و`React Native` و`HarmonyOS` وبرامج `WeChat` المصغّرة.
-
----
-
-## ابدأ خلال 30 ثانية
-
-### مع وكيل البرمجة لديك
-
-يعمل مع `Claude Code` و`Cursor` و`Codex` و`Antigravity` و`Windsurf` و`Cline` و`Roo Code` و`OpenCode` و`DeepSeek Harness`.
+_تتكيّف كل لقطة شاشة تلقائيًّا مع مظهر GitHub الفاتح أو الداكن لديك._
 
 </div>
 
-```bash
-npx skills add realchendahuang/tonenote
+<a href="https://tonenote.chendahuang.com/ar/showcase">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-showcase-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-showcase-light.webp" />
+    <img src="./docs/assets/preview-showcase-light.webp" alt="تطبيقات حقيقية مبنية بنظام Tone UI" width="100%" />
+  </picture>
+</a>
+
+<p align="center" dir="rtl"><sub>مواقع وتطبيقات حقيقية مبنية بنظام Tone UI · <a href="https://tonenote.chendahuang.com/ar/showcase">استكشف المعرض ←</a></sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center" dir="rtl">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-components-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-components-light.webp" />
+        <img src="./docs/assets/preview-components-light.webp" alt="194 عرضًا تفاعليًّا حيًّا للمكوّنات" width="100%" />
+      </picture>
+      <br /><sub>194 عرضًا تفاعليًّا حيًّا للمكوّنات</sub>
+    </td>
+    <td width="50%" align="center" dir="rtl">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-principles-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-principles-light.webp" />
+        <img src="./docs/assets/preview-principles-light.webp" alt="بطاقات «افعل / تجنّب» التفاعلية و27 مواصفة" width="100%" />
+      </picture>
+      <br /><sub>بطاقات «افعل / تجنّب» · 27 مواصفة في 5 مجموعات</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" dir="rtl">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-system-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-system-light.webp" />
+        <img src="./docs/assets/preview-system-light.webp" alt="أحادي اللون افتراضيًّا بتباين AAA ولوحات OKLCH حيّة" width="100%" />
+      </picture>
+      <br /><sub>تباين AAA 19.9:1 فاتح / 18.9:1 داكن · لوحات OKLCH حيّة</sub>
+    </td>
+    <td width="50%" align="center" dir="rtl">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-ai-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-ai-light.webp" />
+        <img src="./docs/assets/preview-ai-light.webp" alt="كشف تدريجي لوكلاء البرمجة" width="100%" />
+      </picture>
+      <br /><sub>لا يُحمِّل إلا ما تحتاجه المهمة · فحوصات دون اتصال</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+<div dir="rtl">
+
+## يفحص عمله بنفسه
+
+52 فحصًا آليًّا تتابع التباين، والصناديق المتداخلة، والحركة المزعجة، ومساحات اللمس، والنصوص المبتذلة قبل إطلاق أي شيء. إليك تشغيلًا حقيقيًّا دون اتصال على بطاقة **«قبل»** أعلاه، ثم بعد تنظيفها:
+
+</div>
+
+```text
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
+[tone-ui audit] FAIL · 1 file(s) · Clean: 0 · Remaining: 1 · MUST: 7 · SHOULD: 0
+  [MUST] TONE-001:3  transition-all
+  [MUST] TONE-003:5  font-bold (weights locked to 400 / 500 / 600)
+  [MUST] TONE-004:7  outline-none without :focus-visible recovery
+  [MUST] TONE-009:5  text-[11px], text-[10px] (12px floor)
+  [MUST] TONE-011:3  from-purple-600, to-indigo-600, bg-white
+  [MUST] TONE-013:6  "Manage your settings here", "john@acme.com"
+  [MUST] TONE-015:8  bg-[#6d28d9]
+
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
+[tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
 ```
 
 <div dir="rtl">
 
-ثم اطلب ببساطة ما تريد بناءه:
+- **مريح في الظهيرة وفي منتصف الليل.** أبيض نقي حادّ (`#ffffff`) وأسود أوبسيديان بلا وهج (`#0a0a0b`) افتراضيًّا، مع خيارات لخلفيات الرمل الدافئ والإردواز البارد وملمس الورق، بالإضافة إلى 5 لوحات ألوان إبراز معايرة بدقة.
+- **مبني للإنجليزية والصينية منذ اليوم الأول.** خطوط مستضافة ذاتيًّا (`Instrument Sans` و`Inter` و`IBM Plex Mono`) وخطوط صينية قابلة للاختيار (`MiSans` و`HarmonyOS Sans` و`OPPO Sans`)، ضُبطت بحيث تنسجم المسافات والأوزان والإيقاع بسلاسة.
+- **روح واحدة على كل شاشة.** مكتبتان كاملتان لـ `React 19` و`Vue 3`، وملف `CSS` بلا خطوة بناء لصفحات HTML ومواقع التوثيق، وواجهة توليدية مقنّنة (`Generative UI`)، وتصدير رموز تصميم متطابقة لمنصّات `iOS` و`Android` و`Flutter` و`React Native` و`HarmonyOS` وبرامج `WeChat` المصغّرة.
+
+---
+
+## استخدمه مع تقنياتك
+
+بعد تثبيت المهارة أعلاه (`Claude Code` و`Cursor` و`Codex` و`Antigravity` و`Windsurf` و`Cline` و`Roo Code` و`OpenCode` و`DeepSeek Harness`)، اطلب ببساطة:
 
 ```text
 ابنِ صفحة للفوترة وإعدادات الفريق باستخدام Tone UI في الوضعين الفاتح والداكن.
 التزم بمبادئ التصميم الـ11، وتحقّق من الصفحة قبل الانتهاء.
 ```
 
-### مع React وTailwind CSS
+أو ثبّت مكوّنات `React 19` مباشرة عبر سجل `shadcn` v3:
 
 </div>
 
@@ -283,19 +336,7 @@ pnpm run deploy                         # Full build, checks & Cloudflare deploy
 
 يستند برفق إلى أكتاف [Oil UI](https://github.com/oil-oil/oil-ui)، و[Base UI](https://base-ui.com)، و[shadcn/ui](https://ui.shadcn.com)، و[shadcn-vue](https://www.shadcn-vue.com)، و[components.build](https://www.components.build)، و[Radix Colors](https://www.radix-ui.com/colors)، و[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)، و[Emil Kowalski](https://emilkowal.ski)، و[Rauno Freiberg](https://rauno.me)، و[Vercel `json-render`](https://github.com/vercel-labs/json-render)، و[`skills.sh`](https://skills.sh)، و[Impeccable](https://github.com/pbakaus/impeccable)، و[Tailwind CSS v4](https://tailwindcss.com)، و[Motion](https://motion.dev)، و[Lucide](https://lucide.dev)، وخطوط **Instrument Sans** و**Inter** و**IBM Plex Mono** و**MiSans VF** و**HarmonyOS Sans** و**OPPO Sans 4.0**. ([قائمة الشكر الكاملة ↗](https://tonenote.chendahuang.com/ar/about#acknowledgments))
 
----
-
-## تاريخ النجوم
-
 </div>
-
-<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-    <img alt="مخطّط تاريخ النجوم" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-  </picture>
-</a>
 
 ---
 

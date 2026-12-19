@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
-    <img src="./apps/web/public/logo.svg" width="60" height="60" alt="Tone UI" />
+    <img src="./apps/web/public/logo.svg" width="56" height="56" alt="Tone UI" />
   </picture>
 </a>
 
@@ -28,16 +28,6 @@ _人とコーディングエージェントのための、静かなデザイン�
 </p>
 
 <p>
-  <a href="https://tonenote.chendahuang.com/ja">公式サイト →</a> ·
-  <a href="https://tonenote.chendahuang.com/ja/components">コンポーネント</a> ·
-  <a href="https://tonenote.chendahuang.com/ja/system/principles">11 の原則</a> ·
-  <a href="https://tonenote.chendahuang.com/ja/ai">AI 向け</a>
-</p>
-
-<p>
-  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
-    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
   <a href="https://github.com/realchendahuang/tonenote/releases">
     <img src="https://img.shields.io/github/v/release/realchendahuang/tonenote?style=flat-square&color=09090b&label=release" alt="Latest Release" />
   </a>
@@ -50,13 +40,24 @@ _人とコーディングエージェントのための、静かなデザイン�
 
 <a href="https://tonenote.chendahuang.com/ja">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
-    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI — 紫のグラデーションはいらない。飾りだけの副題も。" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-before-after-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-before-after-light.webp" />
+    <img src="./docs/assets/hero-before-after-light.webp" alt="Before：7 件の必須エラーを含む典型的な AI 生成の紫グラデーション請求カード。After：エラー 0 件・AAA 19.9:1 コントラストを備えた静かな Tone UI の請求画面。" width="100%" />
   </picture>
 </a>
 
 </div>
+
+```bash
+npx skills add realchendahuang/tonenote
+```
+
+<p align="center">
+  <a href="https://tonenote.chendahuang.com/ja">公式サイト →</a> ·
+  <a href="https://tonenote.chendahuang.com/ja/components">194 のコンポーネント</a> ·
+  <a href="https://tonenote.chendahuang.com/ja/system/principles">11 の原則</a> ·
+  <a href="https://tonenote.chendahuang.com/ja/ai">AI 向け</a>
+</p>
 
 ---
 
@@ -100,46 +101,94 @@ _人とコーディングエージェントのための、静かなデザイン�
 
 ## たたずまい
 
-|                                ライト                                |                               ダーク                                |
-| :------------------------------------------------------------------: | :-----------------------------------------------------------------: |
-| ![コンポーネント ライト](./docs/assets/preview-components-light.png) | ![コンポーネント ダーク](./docs/assets/preview-components-dark.png) |
-|                _実際に触れる 194 のコンポーネント例_                 |              _まぶしさを抑えた、静かなダークの奥行き_               |
-|  ![デザイン原則 ライト](./docs/assets/preview-principles-light.png)  |  ![デザイン原則 ダーク](./docs/assets/preview-principles-dark.png)  |
-|                 _めくって確かめる良い例・避けたい例_                 |               _5 つのグループにわたる 27 の設計仕様_                |
-|       ![Tokens ライト](./docs/assets/preview-system-light.png)       |       ![Tokens ダーク](./docs/assets/preview-system-dark.png)       |
-|            _既定のモノクローム · AAA 19.9:1 コントラスト_            |           _ダークモード · AAA 18.9:1 とライブ OKLCH 配色_           |
-|        ![AI 向け ライト](./docs/assets/preview-ai-light.png)         |        ![AI 向け ダーク](./docs/assets/preview-ai-dark.png)         |
-|              _その作業に本当に必要なものだけを読み込む_              |             _オフライン検証とそのまま使えるプロンプト_              |
+_各スクリーンショットは、GitHub のライト・ダークテーマに合わせて自動で切り替わります。_
+
+<a href="https://tonenote.chendahuang.com/ja/showcase">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-showcase-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-showcase-light.webp" />
+    <img src="./docs/assets/preview-showcase-light.webp" alt="Tone UI でつくられた実サイトとアプリ" width="100%" />
+  </picture>
+</a>
+
+<p align="center"><sub>Tone UI でつくられた実サイトとアプリ · <a href="https://tonenote.chendahuang.com/ja/showcase">Showcase をひらく →</a></sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-components-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-components-light.webp" />
+        <img src="./docs/assets/preview-components-light.webp" alt="実際に触れる 194 のコンポーネント例" width="100%" />
+      </picture>
+      <br /><sub>実際に触れる 194 のコンポーネント例</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-principles-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-principles-light.webp" />
+        <img src="./docs/assets/preview-principles-light.webp" alt="良い例・避けたい例のカードと 27 の設計仕様" width="100%" />
+      </picture>
+      <br /><sub>良い例・避けたい例カード · 5 グループ 27 の設計仕様</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-system-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-system-light.webp" />
+        <img src="./docs/assets/preview-system-light.webp" alt="AAA コントラストを備えた既定のモノクロームとライブ OKLCH 配色" width="100%" />
+      </picture>
+      <br /><sub>AAA 19.9:1 ライト / 18.9:1 ダーク · ライブ OKLCH 配色</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-ai-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-ai-light.webp" />
+        <img src="./docs/assets/preview-ai-light.webp" alt="コーディングエージェント向けの段階的読み込み" width="100%" />
+      </picture>
+      <br /><sub>作業に必要なものだけを読み込む · オフライン検証</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 静かに効き続ける細部
+## 届ける前に、自分で確かめる
+
+52 項目の自動チェックが、コントラスト、二重三重の枠線、落ち着いた動きに反するアニメーション、タップ領域、ありがちな決まり文句を出荷前に見張ります。以下は上の **Before** カードに対して実際にオフライン実行した出力と、整えたあとの再検証結果です。
+
+```text
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
+[tone-ui audit] FAIL · 1 file(s) · Clean: 0 · Remaining: 1 · MUST: 7 · SHOULD: 0
+  [MUST] TONE-001:3  transition-all
+  [MUST] TONE-003:5  font-bold (weights locked to 400 / 500 / 600)
+  [MUST] TONE-004:7  outline-none without :focus-visible recovery
+  [MUST] TONE-009:5  text-[11px], text-[10px] (12px floor)
+  [MUST] TONE-011:3  from-purple-600, to-indigo-600, bg-white
+  [MUST] TONE-013:6  "Manage your settings here", "john@acme.com"
+  [MUST] TONE-015:8  bg-[#6d28d9]
+
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
+[tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
+```
 
 - **昼の光にも、深夜の画面にも馴染む。** 既定は澄んだ純白（`#ffffff`）とまぶしさを抑えた黒（`#0a0a0b`）。暖かな砂、涼やかな石、紙の質感といったキャンバスへ切り替えられ、調整済みの 5 つのアクセント配色も選べます。
 - **欧文と中国語の組版を、最初から丁寧に。** セルフホストの Instrument Sans、Inter、IBM Plex Mono に加え、選べる中国語書体（MiSans、HarmonyOS Sans、OPPO Sans）を備え、字間・ウェイト・行のリズムまで心地よく整えています。
-- **届ける前に、崩れに気づいてくれる。** 52 項目の自動チェックが、コントラスト、二重三重の枠線、落ち着いた動きに反するアニメーション、モバイルのタップ領域、ありがちな決まり文句を見張ります。急いでいるときも、コーディングエージェントが書き換えるときも、静けさを静かに守り抜きます。
 - **ひとつの佇まいを、あらゆる画面へ。** React 19 と Vue 3 の本格的なライブラリ、ビルド不要の HTML やドキュメントサイト向け CSS、制約付きの Generative UI、そして iOS・Android・Flutter・React Native・HarmonyOS・WeChat ミニプログラム向けの同じ基準のトークン出力まで揃えています。
 
 ---
 
-## 30 秒ではじめる
+## お使いの環境ではじめる
 
-### AI コーディングエージェントと使う
-
-Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode、DeepSeek Harness に対応しています。
-
-```bash
-npx skills add realchendahuang/tonenote
-```
-
-あとは、つくりたいものをいつもの言葉で伝えるだけです。
+上で Skill を入れておけば（Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode、DeepSeek Harness）、あとはいつもの言葉で伝えるだけです。
 
 ```text
 Tone UI を使って、ライトとダークの両モードに対応した請求・チーム設定ページをつくってください。
 11 のデザイン原則に従い、仕上げにページを検証してください。
 ```
 
-### React + Tailwind CSS で使う
+または、`shadcn` v3 registry から React 19 コンポーネントを直接追加できます。
 
 ```bash
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
@@ -248,18 +297,6 @@ pnpm run deploy                         # フルビルド、検証、Cloudflare 
 ## 謝辞
 
 [Oil UI](https://github.com/oil-oil/oil-ui)、[Base UI](https://base-ui.com)、[shadcn/ui](https://ui.shadcn.com)、[shadcn-vue](https://www.shadcn-vue.com)、[components.build](https://www.components.build)、[Radix Colors](https://www.radix-ui.com/colors)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)、[Emil Kowalski](https://emilkowal.ski)、[Rauno Freiberg](https://rauno.me)、[Vercel `json-render`](https://github.com/vercel-labs/json-render)、[`skills.sh`](https://skills.sh)、[Impeccable](https://github.com/pbakaus/impeccable)、[Tailwind CSS v4](https://tailwindcss.com)、[Motion](https://motion.dev)、[Lucide](https://lucide.dev)、そして **Instrument Sans**、**Inter**、**IBM Plex Mono**、**MiSans VF**、**HarmonyOS Sans**、**OPPO Sans 4.0** の静かな支えの上に成り立っています。（[すべての謝辞 ↗](https://tonenote.chendahuang.com/ja/about#acknowledgments)）
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-  </picture>
-</a>
 
 ---
 

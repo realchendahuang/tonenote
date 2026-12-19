@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/logo-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/logo.svg" />
-    <img src="./apps/web/public/logo.svg" width="60" height="60" alt="Tone UI" />
+    <img src="./apps/web/public/logo.svg" width="56" height="56" alt="Tone UI" />
   </picture>
 </a>
 
@@ -28,16 +28,6 @@
 </p>
 
 <p>
-  <a href="https://tonenote.chendahuang.com/en">Live Site →</a> ·
-  <a href="https://tonenote.chendahuang.com/en/components">Components</a> ·
-  <a href="https://tonenote.chendahuang.com/en/system/principles">11 Principles</a> ·
-  <a href="https://tonenote.chendahuang.com/en/ai">For AI</a>
-</p>
-
-<p>
-  <a href="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml">
-    <img src="https://github.com/realchendahuang/tonenote/actions/workflows/ci.yml/badge.svg" alt="CI" />
-  </a>
   <a href="https://github.com/realchendahuang/tonenote/releases">
     <img src="https://img.shields.io/github/v/release/realchendahuang/tonenote?style=flat-square&color=09090b&label=release" alt="Latest Release" />
   </a>
@@ -50,13 +40,24 @@
 
 <a href="https://tonenote.chendahuang.com/en">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-overview-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-overview-light.png" />
-    <img src="./docs/assets/preview-overview-light.png" alt="Tone UI — No purple gradients. No filler subtitles." width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-before-after-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-before-after-light.webp" />
+    <img src="./docs/assets/hero-before-after-light.webp" alt="Before: typical AI purple-gradient billing card with 7 audit errors. After: calm Tone UI billing view with 0 errors and AAA 19.9:1 contrast." width="100%" />
   </picture>
 </a>
 
 </div>
+
+```bash
+npx skills add realchendahuang/tonenote
+```
+
+<p align="center">
+  <a href="https://tonenote.chendahuang.com/en">Live Site →</a> ·
+  <a href="https://tonenote.chendahuang.com/en/components">194 Components</a> ·
+  <a href="https://tonenote.chendahuang.com/en/system/principles">11 Principles</a> ·
+  <a href="https://tonenote.chendahuang.com/en/ai">For AI</a>
+</p>
 
 ---
 
@@ -100,46 +101,94 @@ That's why we built **Tone UI (v1.3)**. We distilled the choices left after cutt
 
 ## What It Feels Like
 
-| Light | Dark |
-| :---: | :---: |
-| ![Components Light](./docs/assets/preview-components-light.png) | ![Components Dark](./docs/assets/preview-components-dark.png) |
-| *194 live interactive component demos* | *Quiet dark depth, zero glare* |
-| ![Principles Light](./docs/assets/preview-principles-light.png) | ![Principles Dark](./docs/assets/preview-principles-dark.png) |
-| *Interactive Do / Avoid cards* | *27 design system specs across 5 groups* |
-| ![Tokens Light](./docs/assets/preview-system-light.png) | ![Tokens Dark](./docs/assets/preview-system-dark.png) |
-| *Monochrome by default · AAA 19.9:1 contrast* | *Dark mode · AAA 18.9:1 & live OKLCH palettes* |
-| ![For AI Light](./docs/assets/preview-ai-light.png) | ![For AI Dark](./docs/assets/preview-ai-dark.png) |
-| *Loads only what the task actually needs* | *Offline checks & ready-to-copy prompts* |
+*Each screenshot adapts automatically to your GitHub Light or Dark theme.*
+
+<a href="https://tonenote.chendahuang.com/en/showcase">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-showcase-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-showcase-light.webp" />
+    <img src="./docs/assets/preview-showcase-light.webp" alt="Real apps built with Tone UI" width="100%" />
+  </picture>
+</a>
+
+<p align="center"><sub>Real sites and apps built with Tone UI · <a href="https://tonenote.chendahuang.com/en/showcase">Explore Showcase →</a></sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-components-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-components-light.webp" />
+        <img src="./docs/assets/preview-components-light.webp" alt="194 interactive component demos" width="100%" />
+      </picture>
+      <br /><sub>194 live interactive component demos</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-principles-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-principles-light.webp" />
+        <img src="./docs/assets/preview-principles-light.webp" alt="Do / Avoid flip cards & 27 specs" width="100%" />
+      </picture>
+      <br /><sub>Do / Avoid cards · 27 design specs in 5 groups</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-system-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-system-light.webp" />
+        <img src="./docs/assets/preview-system-light.webp" alt="Monochrome default with AAA contrast and live OKLCH palettes" width="100%" />
+      </picture>
+      <br /><sub>AAA 19.9:1 Light / 18.9:1 Dark · live OKLCH palettes</sub>
+    </td>
+    <td width="50%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/preview-ai-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="./docs/assets/preview-ai-light.webp" />
+        <img src="./docs/assets/preview-ai-light.webp" alt="Progressive disclosure for coding agents" width="100%" />
+      </picture>
+      <br /><sub>Loads only what the task needs · offline checks</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Quiet Details That Stay With You
+## It Checks Its Own Work
+
+Fifty-two automated checks watch over contrast, nested boxes, jarring motion, touch targets, and cliché copy before anything ships. Here is a real offline run against the **Before** card above, and again after cleaning it up:
+
+```text
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingBad.tsx
+[tone-ui audit] FAIL · 1 file(s) · Clean: 0 · Remaining: 1 · MUST: 7 · SHOULD: 0
+  [MUST] TONE-001:3  transition-all
+  [MUST] TONE-003:5  font-bold (weights locked to 400 / 500 / 600)
+  [MUST] TONE-004:7  outline-none without :focus-visible recovery
+  [MUST] TONE-009:5  text-[11px], text-[10px] (12px floor)
+  [MUST] TONE-011:3  from-purple-600, to-indigo-600, bg-white
+  [MUST] TONE-013:6  "Manage your settings here", "john@acme.com"
+  [MUST] TONE-015:8  bg-[#6d28d9]
+
+$ node ~/.agents/skills/tone-ui/scripts/tone.mjs audit BillingClean.tsx
+[tone-ui audit] PASS · 1 file(s) · Clean: 1 · Remaining: 0 · MUST: 0 · SHOULD: 0
+```
 
 - **Easy at noon and at midnight.** Crisp pure white (`#ffffff`) and glare-free obsidian (`#0a0a0b`) by default, with optional warm sand, cool slate, and paper canvases plus 5 calibrated accent palettes.
 - **Built for both English and Chinese from day one.** Self-hosted Instrument Sans, Inter, IBM Plex Mono, and selectable Chinese typefaces (MiSans, HarmonyOS Sans, OPPO Sans), tuned so spacing, weight, and rhythm simply feel right.
-- **It watches out for drift before you ship.** 52 automated checks keep an eye on contrast, nested boxes, jarring motion, mobile touch targets, and cliché copy — so speed and coding agents never quietly undo the calm.
 - **One spirit, every screen.** Full React 19 and Vue 3 libraries, zero-build CSS for HTML and docs sites, constrained Generative UI, and matching token exports for iOS, Android, Flutter, React Native, HarmonyOS, and WeChat Mini Programs.
 
 ---
 
-## Begin in 30 Seconds
+## Use With Your Stack
 
-### With your AI coding agent
-
-Works with Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, and DeepSeek Harness.
-
-```bash
-npx skills add realchendahuang/tonenote
-```
-
-Then just ask for what you want to build:
+With the Skill installed above (Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, DeepSeek Harness), just ask:
 
 ```text
 Build a billing and team settings page with Tone UI in Light and Dark mode.
 Follow the 11 design principles, and verify the page before finishing.
 ```
 
-### With React & Tailwind CSS
+Or install React 19 components directly via the `shadcn` v3 registry:
 
 ```bash
 pnpm dlx shadcn@latest add https://tonenote.chendahuang.com/r/tone/base.json
@@ -248,18 +297,6 @@ pnpm run deploy                         # Full build, checks & Cloudflare deploy
 ## Acknowledgments
 
 Standing gently on the shoulders of [Oil UI](https://github.com/oil-oil/oil-ui), [Base UI](https://base-ui.com), [shadcn/ui](https://ui.shadcn.com), [shadcn-vue](https://www.shadcn-vue.com), [components.build](https://www.components.build), [Radix Colors](https://www.radix-ui.com/colors), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines), [Emil Kowalski](https://emilkowal.ski), [Rauno Freiberg](https://rauno.me), [Vercel `json-render`](https://github.com/vercel-labs/json-render), [`skills.sh`](https://skills.sh), [Impeccable](https://github.com/pbakaus/impeccable), [Tailwind CSS v4](https://tailwindcss.com), [Motion](https://motion.dev), [Lucide](https://lucide.dev), **Instrument Sans**, **Inter**, **IBM Plex Mono**, **MiSans VF**, **HarmonyOS Sans**, and **OPPO Sans 4.0**. ([Full credits ↗](https://tonenote.chendahuang.com/en/about#acknowledgments))
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/#realchendahuang/tonenote&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=realchendahuang/tonenote&type=Date" />
-  </picture>
-</a>
 
 ---
 
