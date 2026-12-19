@@ -94,7 +94,7 @@ const CALLOUT_TONE_MAP: Record<ToneCalloutTone, CalloutToneMeta> = {
 };
 
 /**
- * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface` (calm warm-sand
+ * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface` (calm architectural neutral
  * neutral paper + 1px border + 1.5px semantic icon, zero pastel wash, zero left stripe) and
  * zero-reflow `ToneCollapse` disclosure.
  */

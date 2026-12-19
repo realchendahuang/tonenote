@@ -1409,8 +1409,11 @@ export function defineToneCatalog<
 }
 
 const TONE_CATALOG_RULES: readonly string[] = [
-  "Never put glass blur surfaces on ordinary layout cards; use `default` or `subtle` Card variants.",
-  "Reserve `destructive` tone/variant and `risk: destructive` actions strictly for irreversible operations or active errors.",
+  "Occam's Razor, Intuition First & Clear Copy (P0-01/P0-06/P0-07): emit only elements needed for the task; let layout and universal icons speak before adding text (keep aria-label); omit filler subtitles under self-explanatory titles, ALL-CAPS eyebrows (`01 ·`), and dummy placeholders (`Acme`, `Lorem`, `1,000`); label actions as concrete `<Verb> <Object>`.",
+  "Separation & Progressive Disclosure (P0-02/P0-03): keep one concern per surface, place real work/data first, and tuck rare/advanced options inside Accordion, Collapsible, or Sheet.",
+  "Space & Honest Surfaces (P0-04): separate sections with whitespace over nested bordered cards; never put glass blur surfaces on ordinary layout cards (use `default` or `subtle` Card variants).",
+  "Single Focus & 90/9/1 (P0-05): keep one primary CTA per surface; reserve `destructive` tone/variant and `risk: destructive` actions strictly for irreversible operations or active errors (fail-closed approval).",
+  "Conventions, Motion, Recovery & A11y (P1-08..11): distinguish `Delete` (irreversible) vs `Remove` (unlink), format numeric metrics for tabular alignment, pair empty/error states with a clear recovery action, and write accessible labels with >= 12px calm hierarchy.",
   'Bind editable controls (Input, Textarea, Switch, Checkbox, Slider, Select, SegmentedControl, Tabs, Accordion, Collapsible) with `{ $bindState: "/path" }` so dependent views stay live.',
   "Never emit unknown component names, raw HTML tags, `dangerouslySetInnerHTML`, `javascript:` URLs, or inline `on*` prop keys.",
 ];
@@ -2160,7 +2163,7 @@ const toneDefaultActions = {
  */
 export const toneCoreCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "1.2.1",
+  version: "1.3.0",
   description:
     "Tone UI (TN-BRAND-111) compact core constrained catalog backed by 26 real Tone React components and semantic --tone-* tokens.",
   rules: TONE_CATALOG_RULES,
@@ -2177,7 +2180,7 @@ export type ToneCoreCatalog = typeof toneCoreCatalog;
  */
 export const toneCatalog = defineToneCatalog({
   name: "Tone UI Generative Catalog",
-  version: "1.2.1",
+  version: "1.3.0",
   description:
     "Tone UI (TN-BRAND-111) production constrained catalog backed by all 58 real Tone React components and semantic --tone-* tokens.",
   rules: TONE_CATALOG_RULES,

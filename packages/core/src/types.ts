@@ -1,7 +1,7 @@
 import type { ThemeClusterId } from "./clusters.ts";
 import type { ToneSiteLocale } from "./locales.ts";
 
-export const TONE_UI_VERSION = "1.2.1" as const;
+export const TONE_UI_VERSION = "1.3.0" as const;
 export const TONE_UI_DISPLAY_VERSION =
   `v${TONE_UI_VERSION.split(".").slice(0, 2).join(".")}` as const;
 

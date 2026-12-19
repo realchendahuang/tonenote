@@ -95,7 +95,7 @@ const dict: ContentDictionary = {
   "Copied link to {label}": "Link para {label} copiado",
   "Copy direct link to {label}": "Copiar link direto para {label}",
   "Copy link (#{id})": "Copiar link (#{id})",
-  "6 P0 axioms · 4 P1 rules": "6 axiomas P0 · 4 regras P1",
+  "7 P0 axioms · 4 P1 rules": "7 axiomas P0 · 4 regras P1",
   "G² squircle mark · 0.25× clearspace": "Marca squircle G² · 0.25× de respiro",
   "40px grid · 1.5px art · dark dim": "Grid de 40px · arte de 1.5px · escurecimento no dark",
   "10 craft benchmarks": "10 parâmetros de acabamento",
@@ -143,7 +143,7 @@ const dict: ContentDictionary = {
   "Base UI render · data-slot · source-owned":
     "Render do Base UI · data-slot · propriedade do código-fonte",
   "Principles & Craft": "Princípios e Qualidade",
-  "6 P0 axioms · 4 P1 rules · 10 benchmarks": "6 axiomas P0 · 4 regras P1 · 10 benchmarks",
+  "7 P0 axioms · 4 P1 rules · 10 benchmarks": "7 axiomas P0 · 4 regras P1 · 10 benchmarks",
   "Brand & Graphics": "Marca e Gráficos",
   "G² mark 0.25× clearspace · 40px grid & dim":
     "Marca G² com área de respiro 0.25× · grade de 40px e escurecimento",

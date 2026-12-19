@@ -35,6 +35,7 @@ import {
   type ToneNoteGalleryIndex,
   type ToneNoteManifestIndex,
 } from "../packages/core/src/index.ts";
+import { TONE_PRINCIPLES, TONE_PRINCIPLES_CHARTER } from "../packages/core/src/principles.ts";
 import { TONE_FONT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import { isDirectExecution, pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 import { escapeMdCell } from "./_shared/markdown.ts";
@@ -1690,12 +1691,8 @@ function buildToneLlmsTxt(
 3. **Pull Slim L2 Component APIs & Golden Recipes (Zero Full-Source Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/api/<name>.md\` (<= 3.5 KB with canonical import path, complete union enums & Props; CLI hard cap: <= 4 APIs / 10 KB per turn) or copy complete screens from [recipes/index.md](${CANONICAL_ORIGIN}/r/tone/recipes/index.md). Install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`. Load L3 full TSX source at \`/r/tone/docs/<name>.md\` **only** when editing component internals (\`tone.mjs doc <slug> --internals\`). For fast machine search, query [slug-index.json](${CANONICAL_ORIGIN}/r/tone/slug-index.json) (~25 KB compact; full AST at [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json)).
 4. **Offline Compliance Gate & GitHub Source**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt\` until 0 MUST violations (\`TONE-001\`–\`${lastAuditRuleId}\`). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
-## 5 Core Architectural Principles ("简约不简单，克制不放肆")
-1. **90/9/1 Color Restraint (Pure Architectural Neutral × Pure Ink / Archival Accents)**: Keep 90% of every layout crisp neutral (\`--tone-bg\`, \`--tone-bg-surface\`, \`--tone-border\`), 9% monochrome hierarchy (\`--tone-primary\`, 4-tier WCAG/APCA ink ladder, \`--tone-border-control\` ≥ 3:1), and max 1% functional accent (\`/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json\` or local \`tone.mjs theme --accent "#RRGGBB"\`).
-2. **Apple G² Continuous Corners & Concentric Radii**: Rectangular surfaces default to \`--tone-corner-shape: superellipse(1.75)\` with nested radii obeying \`R_inner = max(2px, R_outer - pad)\`; pills and avatars stay true \`round\`.
-3. **Space Over Nested Borders; Pure CSS Glass Strictly on Overlays**: Separate layout sections with whitespace and tonal fills — never stack bordered boxes inside bordered boxes. Reserve \`<ToneGlass>\` strictly for floating headers, dialogs, popovers, and docks with \`data-tone-surface="solid"\` degradation.
-4. **Zero Redundant Explanatory Copy, 3-Tier Weight Charter & 12px Floor**: Curated cross-OS bilingual typography pairs \`Instrument Sans\` (Display), \`Inter v4.1 opsz\` (UI), **MiSans VF** default (plus switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, and **System Native** at \`100%\` natural scale, global \`antialiased\`, language-aware \`0em\` CJK tracking via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\`), and \`IBM Plex Mono\` (strictly code/hex/versions/kbd/OTP; ordinary UI numbers use \`font-sans tone-tabular\`). Single-line Switch/Checkbox/Radio options stay \`400\`; never sub-12px micro-text, Songti/serif, or \`Cal Sans\`. Never pad faint explanatory subtitles or micro ALL-CAPS eyebrows.
-5. **Tactile Micro-Physics & Accessibility**: Width-locked button loading, tactile press feedback (\`active:scale-[0.98]\`), double-ring \`:focus-visible\` (\`--tone-shadow-focus\`) with global fallback, explicit transitions (never \`transition-all\`), IME \`isComposing\` guards, and full three-state motion (\`normal\` / \`reduced\` / \`instant\`).
+## ${TONE_PRINCIPLES.length} Core Design Principles (${TONE_PRINCIPLES_CHARTER.zh} · SSOT: ${CANONICAL_ORIGIN}/r/tone/principles.json)
+${TONE_PRINCIPLES.map((p) => `${p.index + 1}. **${p.code} ${p.enName} (${p.zhName})**: ${p.enRule}`).join("\n")}
 
 ## Foundations & Full Domain Kits (${modularDocLines.length} Docs)
 ${modularDocLines.join("\n")}

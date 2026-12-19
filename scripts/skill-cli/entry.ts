@@ -38,6 +38,7 @@ import {
   TONE_INIT_RULE_DESTINATION_ORDER,
   type ToneInitRuleDestination,
 } from "../../packages/core/src/hosts.ts";
+import { TONE_PRINCIPLES, TONE_PRINCIPLES_CHARTER } from "../../packages/core/src/principles.ts";
 import {
   deriveToneOklchTheme,
   resolveToneFontPreset,
@@ -1608,6 +1609,66 @@ async function cmdLite(flags: CliFlags): Promise<number> {
   });
 }
 
+async function cmdPrinciples(positional: string[], flags: CliFlags): Promise<number> {
+  const filterRaw = positional[0]?.trim().toLowerCase() ?? "";
+  let selected = [...TONE_PRINCIPLES];
+  if (filterRaw === "p0" || filterRaw === "p1") {
+    selected = selected.filter((p) => p.tier === filterRaw);
+  } else if (filterRaw) {
+    selected = selected.filter(
+      (p) =>
+        p.code.toLowerCase() === filterRaw ||
+        p.id.toLowerCase() === filterRaw ||
+        String(p.index + 1) === filterRaw ||
+        p.enName.toLowerCase().includes(filterRaw) ||
+        p.zhName.includes(positional[0]!.trim())
+    );
+    if (selected.length === 0) {
+      throw new Error(
+        `Unknown principle "${positional[0]}". Try: p0, p1, P0-01..P1-11, or an id like occams-razor.`
+      );
+    }
+  }
+
+  if (flags.json) {
+    process.stdout.write(
+      `${JSON.stringify(
+        {
+          version: TONE_UI_VERSION,
+          charter: TONE_PRINCIPLES_CHARTER,
+          principles: selected,
+        },
+        null,
+        2
+      )}\n`
+    );
+    return 0;
+  }
+
+  const lines: string[] = [
+    `# Tone UI ${TONE_UI_DISPLAY_VERSION} — 11 Core Design Principles (Offline SSOT)`,
+    "",
+    `> ${TONE_PRINCIPLES_CHARTER.en}`,
+    `> ${TONE_PRINCIPLES_CHARTER.zh}`,
+    "",
+  ];
+  for (const p of selected) {
+    lines.push(`## ${p.index + 1}. ${p.code} · ${p.enName} (${p.zhName})`);
+    lines.push(`- **Rule**: ${p.enRule}`);
+    lines.push(`- **原则**: ${p.zhRule}`);
+    lines.push(`- **Avoid**: ${p.enBad}`);
+    lines.push(`- **Rules**: \`${p.rules.join("`, `")}\``);
+    lines.push("");
+  }
+  const output = `${lines.join("\n").trimEnd()}\n`;
+  process.stdout.write(
+    flags.raw
+      ? output
+      : `${output}\n[tone-ui principles] ${selected.length}/${TONE_PRINCIPLES.length} principle(s) · offline SSOT · ${Buffer.byteLength(output, "utf8")} B\n`
+  );
+  return 0;
+}
+
 async function cmdIndex(positional: string[], flags: CliFlags): Promise<number> {
   const requested = positional.length > 0 ? positional : ["intents"];
   const validated: string[] = [];
@@ -2533,10 +2594,11 @@ function buildProjectGuardrailBlock(origin: string, scriptRef: string): string {
     "<!-- tone-ui:start -->",
     `## Tone UI ${TONE_UI_DISPLAY_VERSION} Guardrails (SSOT: ${origin})`,
     "",
-    "- **P0 (Veto)**: `P0-01` Occam's Razor (cut non-essentials) · `P0-02` One concern/screen · `P0-03` Real work above fold, silent defaults · `P0-04` Space over nested card borders, overlay-only glass · `P0-05` One CTA, 90/9/1 (`--tone-bg`/ink/`<=1%` accent), zero `#hex`/pastel slop · `P0-06` Zero filler subtitles/ALL-CAPS eyebrows (`01 ·`)/`Acme`; `<Verb> <Object>`.",
-    `- **Bounded Progressive Context**: Start with \`node ${scriptRef} start\` (<=2KB) or \`lite\` (<=4KB); pull active-batch cards via \`index|stack|rule|tokens|api\` (caps: <=2 L1/8KB, <=4 APIs/10KB, 1 recipe/turn). Never dump \`tokens.css\` or L3 \`docs/*.md\`.`,
-    "- **Redlines**: `--tone-*` tokens only, `400/500/600` weights, `>=12px` floor, zero `transition-all`, zero `@radix-ui/*`/`asChild`, zero raw hand-styled controls (`TONE-019`) or nested cards (`TONE-020`).",
-    `- **Hard Gate**: Run \`node ${scriptRef} audit src/ --align --receipt\` until \`PASS\` (\`MUST: 0\`, \`TONE-001\`–\`${lastRuleId}\`, zero-migration = 0) and \`verify --review-pack --motion\` when browser is available.`,
+    "- **P0 (Veto)**: `P0-01` Cut non-essentials · `P0-02` 1 concern/screen · `P0-03` Work first; silent defaults · `P0-04` Space > borders; overlay glass · `P0-05` 1 CTA; 90/9/1 · `P0-06` Icons/form before prose · `P0-07` No filler/`01 ·`/`Acme`; `<Verb> <Obj>`.",
+    "- **P1 (Floor)**: `P1-08` `⌘K`/`Esc`/`Delete`≠`Remove` · `P1-09` `<=250ms` top-align `tabular-nums` · `P1-10` No `alert`/`confirm`, Undo · `P1-11` AA `>=12px` `.tone-focus` `44px` `16px` IME.",
+    `- **Context**: Run \`node ${scriptRef} start\` | \`lite\` | \`principles\` (caps: <=2 L1/8KB, <=4 APIs/10KB, 1 recipe). Never dump \`tokens.css\`/\`docs/*\`.`,
+    "- **Redlines**: `--tone-*` only, `400/500/600`, `>=12px`, no `transition-all`/`@radix-ui/*`/`asChild`, no raw controls (`TONE-019`) or nested cards (`TONE-020`).",
+    `- **Gate**: \`node ${scriptRef} audit src/ --align --receipt\` (\`MUST: 0\`, \`TONE-001\`–\`${lastRuleId}\`) + \`verify --review-pack --motion\`.`,
     "<!-- tone-ui:end -->",
   ].join("\n");
 }
@@ -3094,6 +3156,7 @@ function buildHelpLines(): string[] {
     "Progressive Disclosure (ETag-cached · Bounded-Context v2):",
     "  node tone.mjs start [--raw] [--json]                                         # L0 router (<=2 KB)",
     "  node tone.mjs lite [--raw] [--json]                                          # L0 Golden-15 floor (<=4 KB)",
+    "  node tone.mjs principles [p0|p1|<code|id>] [--raw] [--json]                 # Offline 11-principle SSOT",
     "  node tone.mjs index [intents|layout|forms|data|feedback|navigation|ai|blocks] # L1 catalog (<=2/turn, 8 KB)",
     "  node tone.mjs stack <react|vue|svelte|html|docs|desktop|native>              # L1 stack guide (<=2/turn, 8 KB)",
     "  node tone.mjs rule <color|typography|layout|copy|motion|a11y...>             # L1 rule sheet (<=2/turn, 8 KB)",
@@ -3151,6 +3214,7 @@ function printCommandHelp(command: string): void {
 const KNOWN_COMMANDS = [
   "start",
   "lite",
+  "principles",
   "index",
   "stack",
   "rule",
@@ -3188,6 +3252,7 @@ async function main(): Promise<number> {
   }
   if (command === "start") return await cmdStart(flags);
   if (command === "lite") return await cmdLite(flags);
+  if (command === "principles") return await cmdPrinciples(positional, flags);
   if (command === "index") return await cmdIndex(positional, flags);
   if (command === "stack") return await cmdStack(positional, flags);
   if (command === "rule") return await cmdRule(positional, flags);

@@ -161,7 +161,7 @@ export function createBuiltinGenUiCatalog() {
   }
   return {
     name: "Tone UI Built-in Offline Catalog",
-    version: "1.2.1",
+    version: "1.3.0",
     description: "Standard 59-component Tone GenUI built-in offline catalog.",
     components,
     actions: BUILTIN_GENUI_ACTIONS,

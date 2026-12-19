@@ -281,7 +281,7 @@ const dict: ContentDictionary = {
   "Pure-neutral page ground": "ニュートラルなページ背景",
   "Primary ink": "プライマリインク",
   "Pure ink default accent (6 presets)": "モノクロームインク既定アクセント（6 プリセット）",
-  "Single source of 10 principles": "10 原則の単一ソース",
+  "Single source of 11 principles": "11 原則の単一ソース",
   "Brand name constant": "ブランド名定数",
   "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
     "優れたソフトウェアは、何時間使い続けても心地よさが変わりません。下の各カードは表面に推奨設計を示しています。カードをクリックすると裏返り、アンチパターンを比較できます。",
@@ -289,12 +289,12 @@ const dict: ContentDictionary = {
   "Structure (01–03)": "構造設計（01–03）",
   "Decide what to cut, separate, and fold away before styling.":
     "スタイルを整える前に、削るもの・分けるもの・折り畳むものを決めます。",
-  "Visual Order · 04–06": "視覚秩序 · 04–06",
-  "Visual Order (04–06)": "視覚秩序（04–06）",
-  "These first six rules take top priority whenever ornament conflicts with clarity.":
-    "最初の 6 原則は最優先の基準です。装飾と明快さが衝突したときは、必ずこの 6 つに従います。",
-  "Interaction · 07–10": "インタラクション · 07–10",
-  "Interaction & Access (07–10)": "インタラクションとアクセシビリティ（07–10）",
+  "Visual Order · 04–07": "視覚秩序 · 04–07",
+  "Visual Order (04–07)": "視覚秩序（04–07）",
+  "These first seven rules take top priority whenever ornament conflicts with clarity.":
+    "最初の 7 原則は最優先の基準です。装飾と明快さが衝突したときは、必ずこの 7 つに従います。",
+  "Interaction · 08–11": "インタラクション · 08–11",
+  "Interaction & Access (08–11)": "インタラクションとアクセシビリティ（08–11）",
   "Craft Standards": "クラフト基準",
   "52 Auto Checks": "52 項目の自動チェック",
   "Boundary · Showcase & Workspace": "境界 · ショーケースとワークスペース",
@@ -312,12 +312,17 @@ const dict: ContentDictionary = {
   "Essential First, Advanced on Demand": "基本を手前に、詳細は必要時に",
   "Space Over Chrome & Honest Surfaces": "枠より余白と誠実なサーフェス",
   "Single Focus & 90/9/1": "単一フォーカスと 90/9/1",
+  "Intuition First": "直感優先",
+  "If layout or an icon lets people click on instinct, leave the explanation out.":
+    "レイアウトやアイコンで直感的に押せてしまうなら、説明は省く。",
+  "Good controls work on instinct without a manual. Let placement, shape, and familiar icons do the talking; save words for concepts people cannot guess or actions with real risk.":
+    "良いコントロールはマニュアルなしで直感的に使えます。配置と形状、見慣れたアイコンに語らせ、言葉は推測できない概念や実際のリスクを伴う操作にだけ残します。",
   "Recognition Over Recall & Clear Copy": "記憶より認識と明快な文言",
   "Conventions & Consistency": "慣習の尊重と一貫性",
   "Instant Feedback & Calm Motion": "即応フィードバックと静かなモーション",
   "Forgiveness & Safe Recovery": "誤操作への寛容さと安全な回復",
   "Accessible by Default": "既定のアクセシビリティ",
-  "10 principles in @tonenote/core": "@tonenote/core の 10 条のデザイン原則定義",
+  "11 principles in @tonenote/core": "@tonenote/core の 11 条のデザイン原則定義",
   Structure: "構造の取捨",
   "Visual Order": "視覚と直感",
   "Interaction & Access": "インタラクションと使いやすさ",
@@ -518,12 +523,62 @@ const dict: ContentDictionary = {
   "Just sent": "送信しました",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "中国語の語句を入力しようとしたら、Enterで生のピンインが先に送信された",
-  "Ten design principles": "十のデザイン原則",
+  "Eleven design principles": "十一のデザイン原則",
   "Pure ink default accent ({count} preset families)":
     "純墨の既定アクセント（{count} 種のプリセット）",
-  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
-    "繰り返し磨き上げる中で得た経験を、この10のデザイン原則にまとめました。より良いプロダクトづくりの助けになれば幸いです。",
+  "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build.":
+    "繰り返し磨き上げる中で得た経験を、この11のデザイン原則にまとめました。より良いプロダクトづくりの助けになれば幸いです。",
   "{count} Auto Checks": "{count} 件の自動チェック",
+  Hide: "説明を閉じる",
+  "Flight status data is provided by third-party feeds. In case of weather, airline rescheduling, or network delays, always follow official airport announcements.":
+    "フライト状況は第三者データサービスから提供されています。天候、航空会社の運航調整、ネットワーク遅延などにより表示時刻にずれが生じる場合があります。空港での場内放送および航空会社の公式発表を優先してください。",
+  Claimed: "受取済み",
+  "Spent ¥{spent} / ¥8,000 budget": "本日の支出 ¥{spent} / 予算 ¥8,000",
+  "Add +¥500": "記録 +¥500",
+  "Avoid: travel preference": "NG例：移動の好み",
+  "FX refresh": "為替レートの更新頻度",
+  "Voice guide": "音声ナビ",
+  "Insurance policy ID": "海外保険証券番号",
+  "Companion contact": "同行者の緊急連絡先",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset. Catch the early train to Arashiyama tomorrow.":
+    "昼食後に二年坂を下り、茶屋で抹茶を一杯。夕暮れは鴨川へ向かいました。明日は早起きして嵐山行きの電車に乗りましょう。",
+  "¥100 claimed": "¥100 クーポン受取済み",
+  "Added to order": "注文に追加済み",
+  "Link copied": "リンクをコピーしました",
+  "Mode code": "交通コード",
+  "Invalid code. Enter T1, W2, or C3.":
+    "無効なコードです。T1、W2、C3 のいずれかを入力してください。",
+  "Configuration saved": "設定を保存しました",
+  "Deleted Ginkaku-ji": "「銀閣寺」を削除しました",
+  "Entire trip cleared": "旅程をすべてクリアしました",
+  "Remove\u0000移除": "削除",
+  "Randen tram to Arashiyama": "嵐山行き嵐電",
+  "Removed Philosopher's Path from today": "本日の行程から「哲学の道」を削除しました",
+  "Confirm action": "操作を確認",
+  "Are you sure you want to remove Philosopher's Path? This action cannot be undone.":
+    "本日の行程から「哲学の道」を削除してもよろしいですか？この操作は元に戻せません。",
+  "Write note…": "メモを入力…",
+  Go: "送信",
+  "Fushimi Inari · Senbon Torii": "伏見稲荷 · 千本鳥居",
+  "Remove bookmark": "ブックマークを解除",
+  Bookmark: "ブックマーク",
+  "Playback progress": "再生位置",
+  "Previous segment": "前のセグメント",
+  "Next segment": "次のセグメント",
+  Unmute: "ミュート解除",
+  Mute: "ミュート",
+  "Fushimi Inari Audio Guide": "伏見稲荷 音声ガイド",
+  "Use the buttons below to control playback or drag the bar to seek":
+    "下のボタンで再生を操作するか、バーをドラッグして聴きたい位置へ移動できます",
+  "Drag to seek playback": "ドラッグして再生位置を調整",
+  "Drag slider to adjust progress": "スライダーをドラッグして再生位置を調整",
+  Prev: "前へ",
+  "Click to pause": "クリックで一時停止",
+  "Click to play": "クリックで再生",
+  Next: "次へ",
+  "Click to unmute": "クリックでミュート解除",
+  "Click to mute": "クリックでミュート",
+  "Save track": "この区間を保存",
 };
 
 export default dict;

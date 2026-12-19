@@ -63,9 +63,9 @@ export const SYSTEM_TOPIC_SEO: readonly SystemTopicSeoEntry[] = [
     zhTitle: "设计原则与品质基准",
     enTitle: "Principles & Craft",
     zhDescription:
-      "Tone UI 十条核心设计原则（6 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、浮层玻璃边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
+      "Tone UI 十一条核心设计原则（7 条 P0 公理与 4 条 P1 底线）与 10 项精选品质基准：90/9/1 色彩分配、同心圆角、浮层玻璃边界、三档字重、等宽数字、锁宽加载、动词文案、双环焦点、≤250ms 动效与深色顶高光。",
     enDescription:
-      "Tone UI's 10 core design principles (6 P0 axioms, 4 P1 rules) paired with 10 curated craft benchmarks covering 90/9/1 color balance, concentric radii, overlay glass boundaries, three-tier weights, tabular figures, width-locked loading, concrete copy, focus rings, <=250ms motion, and dark top specular elevation.",
+      "Tone UI's 11 core design principles (7 P0 axioms, 4 P1 rules) paired with 10 curated craft benchmarks covering 90/9/1 color balance, concentric radii, overlay glass boundaries, three-tier weights, tabular figures, width-locked loading, concrete copy, focus rings, <=250ms motion, and dark top specular elevation.",
   },
   {
     slug: "identity",

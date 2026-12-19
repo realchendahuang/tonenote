@@ -528,7 +528,7 @@ class ToneGenUICoreTest {
     @Test
     fun jsonPointerEnforcesDepthLimitStrictIndicesAndPreventsSparseOom() {
         assertEquals(10_000, MAX_ARRAY_INDEX)
-        assertEquals("1.2.1", ToneCatalog.Standard.version)
+        assertEquals("1.3.0", ToneCatalog.Standard.version)
 
         val tooDeep = "/" + List(MAX_SPEC_DEPTH + 1) { "a" }.joinToString("/")
         assertFailsWith<IllegalArgumentException> { parseJsonPointer(tooDeep) }

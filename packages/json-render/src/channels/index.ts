@@ -10,7 +10,7 @@
  * 5. Discord Components V2 (`discordChannelCompiler` + `createDiscordStreamDebouncer`)
  * 6. Microsoft Teams Adaptive Cards 1.5 (`teamsChannelCompiler`)
  * 7. Telegram Bot Rich Message + Inline Keyboard (`telegramChannelCompiler` + 64B callback codec)
- * 8. Email Inline-CSS Static HTML (`emailChannelCompiler` backed by Radix Sand single-source palettes)
+ * 8. Email Inline-CSS Static HTML (`emailChannelCompiler` backed by Pure Architectural Neutral single-source palettes)
  */
 
 // Core Anti-LCD engine, store, interaction loop, security helpers & debouncer

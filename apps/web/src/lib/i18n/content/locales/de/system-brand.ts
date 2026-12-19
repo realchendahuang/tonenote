@@ -285,8 +285,8 @@ const dict: ContentDictionary = {
   "Pure-neutral page ground": "Rein neutraler Seitenhintergrund",
   "Primary ink": "Primäre Textfarbe (Ink)",
   "Pure ink default accent (6 presets)": "Monochromes Ink als Standardakzent (6 Vorlagen)",
-  "Single source of 10 principles":
-    "Single Source of Truth für 10 Designprinzipien in @tonenote/core",
+  "Single source of 11 principles":
+    "Single Source of Truth für 11 Designprinzipien in @tonenote/core",
   "Brand name constant": "Markennamen-Konstante",
   "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
     "Gute Software bleibt Stunde um Stunde angenehm. Jede Karte unten zeigt auf der Vorderseite die empfohlene Lösung — klicken Sie auf die Karte, um auf der Rückseite das Gegenbeispiel zu prüfen.",
@@ -294,12 +294,12 @@ const dict: ContentDictionary = {
   "Structure (01–03)": "Struktur (01–03)",
   "Decide what to cut, separate, and fold away before styling.":
     "Vor dem ersten Styling festlegen, was wegfällt, getrennt oder eingeklappt wird.",
-  "Visual Order · 04–06": "Visuelle Ordnung · 04–06",
-  "Visual Order (04–06)": "Visuelle Ordnung (04–06)",
-  "These first six rules take top priority whenever ornament conflicts with clarity.":
-    "Diese ersten sechs Regeln haben höchste Priorität, sobald Dekor mit Klarheit kollidiert.",
-  "Interaction · 07–10": "Interaktion · 07–10",
-  "Interaction & Access (07–10)": "Interaktion & Zugänglichkeit (07–10)",
+  "Visual Order · 04–07": "Visuelle Ordnung · 04–07",
+  "Visual Order (04–07)": "Visuelle Ordnung (04–07)",
+  "These first seven rules take top priority whenever ornament conflicts with clarity.":
+    "Diese ersten sieben Regeln haben höchste Priorität, sobald Dekor mit Klarheit kollidiert.",
+  "Interaction · 08–11": "Interaktion · 08–11",
+  "Interaction & Access (08–11)": "Interaktion & Zugänglichkeit (08–11)",
   "Craft Standards": "Qualitätsstandards",
   "52 Auto Checks": "52 automatische Prüfungen",
   "Boundary · Showcase & Workspace": "Abgrenzung · Showcase & Arbeitsbereich",
@@ -322,7 +322,7 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "Sofortiges Feedback & ruhige Motion",
   "Forgiveness & Safe Recovery": "Fehlertoleranz & sichere Rückkehr",
   "Accessible by Default": "Barrierefrei als Standard",
-  "10 principles in @tonenote/core": "10 Prinzipien in @tonenote/core",
+  "11 principles in @tonenote/core": "11 Prinzipien in @tonenote/core",
   Structure: "Struktur",
   "Visual Order": "Visuelle Ordnung",
   "Interaction & Access": "Interaktion & Zugang",
@@ -523,12 +523,66 @@ const dict: ContentDictionary = {
   "Just sent": "Gerade gesendet",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "CJK-Eingabe versucht; Enter hat Pinyin zu früh gesendet",
-  "Ten design principles": "Zehn Designprinzipien",
+  "Eleven design principles": "Elf Designprinzipien",
   "Pure ink default accent ({count} preset families)":
     "Reine Tinte als Standardakzent ({count} Preset-Familien)",
-  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
-    "Wir haben unsere Erfahrungen aus wiederholtem Verfeinern in zehn Designprinzipien gebündelt – in der Hoffnung, dass sie dabei helfen, leichter gute Produkte zu bauen.",
+  "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build.":
+    "Wir haben unsere Erfahrungen aus wiederholtem Verfeinern in elf Designprinzipien gebündelt – in der Hoffnung, dass sie dabei helfen, leichter gute Produkte zu bauen.",
   "{count} Auto Checks": "{count} Auto-Prüfungen",
+  Hide: "Ausblenden",
+  "Flight status data is provided by third-party feeds. In case of weather, airline rescheduling, or network delays, always follow official airport announcements.":
+    "Flugstatusdaten stammen von Drittanbietern. Bei Wettereinflüssen, Umbuchungen der Fluggesellschaft oder Netzwerkverzögerungen gelten stets die offiziellen Durchsagen am Flughafen.",
+  Claimed: "Gesichert",
+  "Spent ¥{spent} / ¥8,000 budget": "Ausgegeben ¥{spent} / ¥8.000 Budget",
+  "Add +¥500": "Erfassen +¥500",
+  "Avoid: travel preference": "Zu vermeiden: Reisevorliebe",
+  "FX refresh": "Wechselkurs-Aktualisierung",
+  "Voice guide": "Sprachnavigation",
+  "Insurance policy ID": "Versicherungsschein-Nr.",
+  "Companion contact": "Notfallkontakt der Begleitung",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset. Catch the early train to Arashiyama tomorrow.":
+    "Nach dem Mittagessen ging es die Ninenzaka hinunter, mit einem Halt auf Matcha in einem Teehaus, bevor es zum Sonnenuntergang an den Kamogawa ging. Morgen früh den Zug nach Arashiyama nehmen.",
+  "¥100 claimed": "¥100-Gutschein gesichert",
+  "Added to order": "Zur Bestellung hinzugefügt",
+  "Link copied": "Link kopiert",
+  "Mode code": "Moduscode",
+  "Invalid code. Enter T1, W2, or C3.": "Ungültiger Code. Bitte T1, W2 oder C3 eingeben.",
+  "Configuration saved": "Konfiguration gespeichert",
+  "Deleted Ginkaku-ji": "Ginkaku-ji gelöscht",
+  "Entire trip cleared": "Gesamte Reise gelöscht",
+  "Remove\u0000移除": "Entfernen",
+  "Randen tram to Arashiyama": "Randen-Tram nach Arashiyama",
+  "Removed Philosopher's Path from today": "Philosophenweg aus dem heutigen Plan entfernt",
+  "Confirm action": "Aktion bestätigen",
+  "Are you sure you want to remove Philosopher's Path? This action cannot be undone.":
+    "Möchten Sie den Philosophenweg wirklich entfernen? Diese Aktion kann nicht rückgängig gemacht werden.",
+  "Write note…": "Notiz schreiben…",
+  Go: "Los",
+  "Intuition First": "Intuition zuerst",
+  "If layout or an icon lets people click on instinct, leave the explanation out.":
+    "Lässt sich ein Layout oder Symbol intuitiv bedienen, lassen Sie die Erklärung weg.",
+  "Good controls work on instinct without a manual. Let placement, shape, and familiar icons do the talking; save words for concepts people cannot guess or actions with real risk.":
+    "Gute Bedienelemente funktionieren intuitiv, ohne Handbuch. Lassen Sie Platzierung, Form und vertraute Symbole sprechen; sparen Sie Worte für Konzepte, die man nicht erraten kann, oder Aktionen mit echtem Risiko.",
+  "Fushimi Inari · Senbon Torii": "Fushimi Inari · Senbon Torii",
+  "Remove bookmark": "Lesezeichen entfernen",
+  Bookmark: "Lesezeichen",
+  "Playback progress": "Wiedergabefortschritt",
+  "Previous segment": "Vorheriger Abschnitt",
+  "Next segment": "Nächster Abschnitt",
+  Unmute: "Ton einschalten",
+  Mute: "Ton ausschalten",
+  "Fushimi Inari Audio Guide": "Audioführer Fushimi Inari",
+  "Use the buttons below to control playback or drag the bar to seek":
+    "Nutzen Sie die Schaltflächen unten zur Wiedergabesteuerung oder ziehen Sie den Balken zum Springen.",
+  "Drag to seek playback": "Zum Springen in der Wiedergabe ziehen",
+  "Drag slider to adjust progress": "Regler ziehen, um den Fortschritt anzupassen",
+  Prev: "Zurück",
+  "Click to pause": "Zum Pausieren klicken",
+  "Click to play": "Zum Abspielen klicken",
+  Next: "Weiter",
+  "Click to unmute": "Zum Einschalten des Tons klicken",
+  "Click to mute": "Zum Stummschalten klicken",
+  "Save track": "Titel speichern",
 };
 
 export default dict;

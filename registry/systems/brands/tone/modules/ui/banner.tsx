@@ -23,7 +23,7 @@ export interface ToneBannerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Full-width page-level announcement banner on calm warm-sand neutral paper with 1.5px optical
+ * Full-width page-level announcement banner on calm architectural neutral paper with 1.5px optical
  * semantic icons (exception-only hue on warning/destructive), action slot, and dismissible state.
  */
 export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(function ToneBanner(

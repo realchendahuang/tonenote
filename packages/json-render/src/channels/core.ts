@@ -328,7 +328,7 @@ export function createDefaultChannelCatalog(
 
   return {
     name: "Tone Channel Default Catalog",
-    version: "1.2.1",
+    version: "1.3.0",
     actions,
     functions: BUILTIN_TONE_FUNCTIONS,
     hasComponent(name: string): boolean {

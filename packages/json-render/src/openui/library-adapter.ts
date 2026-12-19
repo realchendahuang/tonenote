@@ -215,7 +215,7 @@ export const TONE_OPENUI_VUE_CORE_COMPONENTS: readonly string[] = [
 ];
 
 export const TONE_OPENUI_RULES: readonly string[] = [
-  "Tone UI (TN-BRAND-111) aesthetic: Radix Sand warm-neutral surfaces, Pure Ink Monochrome hierarchy, and 90/9/1 color restraint.",
+  "Tone UI (TN-BRAND-111) aesthetic: Pure Architectural Neutral surfaces, Pure Ink Monochrome hierarchy, and 90/9/1 color restraint.",
   "Never place glass blur surfaces on ordinary layout Cards; use Card variant 'default' or 'subtle'.",
   "Never emit raw HTML tags, inline event handlers (onClick/onChange), dangerouslySetInnerHTML, or unsafe URL schemes (javascript:, data:, vbscript:).",
   "Every data table, timeline, and chart must pass inline array props (columns/rows/labels/series/segments/items) rather than fragmented per-cell nodes.",
@@ -249,7 +249,7 @@ sources = SourcesBar([{ id: "s1", index: 1, title: "Migration Runbook", domain: 
 
 export const TONE_OPENUI_PROMPT_OPTIONS: OpenUIPromptOptions = {
   preamble:
-    "You are generating declarative UI using Tone UI (TN-BRAND-111) components — calm, high-density Radix Sand surfaces with Pure Ink Monochrome contrast.",
+    "You are generating declarative UI using Tone UI (TN-BRAND-111) components — calm, high-density Pure Architectural Neutral surfaces with Pure Ink Monochrome contrast.",
   additionalRules: [...TONE_OPENUI_RULES],
   examples: [...TONE_OPENUI_EXAMPLES],
 };
@@ -1606,7 +1606,7 @@ export function exportToneOpenUILibraryManifest(
     schemaVersion: "1.0",
     id: options.id ?? "tone-ui",
     name: options.name ?? sourceCatalog.name ?? "Tone UI OpenUI Library",
-    version: options.version ?? sourceCatalog.version ?? "1.2.1",
+    version: options.version ?? sourceCatalog.version ?? "1.3.0",
     root: lib.root ?? Object.keys(components)[0] ?? "Card",
     generatedBy: "@tone-ui/json-render/openui",
     componentCount: Object.keys(components).length,

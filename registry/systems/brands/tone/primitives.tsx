@@ -8544,7 +8544,7 @@ export interface ToneBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: ToneBadgeSize;
   /**
    * Optical `1.5px` linear micro-icon replacing legacy status dots:
-   * - Omit (`undefined`): semantic tones auto-render their canonical `1.5px` linear icon chromelessly; bare `neutral` renders a quiet monochrome warm-sand metadata chip.
+   * - Omit (`undefined`): semantic tones auto-render their canonical `1.5px` linear icon chromelessly; bare `neutral` renders a quiet monochrome neutral metadata chip.
    * - Pass a React element (e.g. `<Link2 />`, `<Clock />`, `<ToneSpinner />`): renders chromeless iconic inline with your icon.
    * - Pass `null`: forces plain text without an icon.
    */
@@ -9657,7 +9657,7 @@ export interface ToneBannerProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Full-width page-level announcement banner on calm warm-sand neutral paper with 1.5px optical
+ * Full-width page-level announcement banner on calm architectural neutral paper with 1.5px optical
  * semantic icons (exception-only hue on warning/destructive), action slot, and dismissible state.
  */
 export const ToneBanner = React.forwardRef<HTMLDivElement, ToneBannerProps>(function ToneBanner(
@@ -9921,7 +9921,7 @@ const CALLOUT_TONE_MAP: Record<ToneCalloutTone, CalloutToneMeta> = {
 };
 
 /**
- * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface` (calm warm-sand
+ * Unified inline notice & knowledge-base callout sharing `.tone-alert-surface` (calm architectural neutral
  * neutral paper + 1px border + 1.5px semantic icon, zero pastel wash, zero left stripe) and
  * zero-reflow `ToneCollapse` disclosure.
  */
@@ -28096,7 +28096,7 @@ export interface ToneTimelineProps {
 }
 
 /**
- * Chronological vertical event stream with calm warm-sand paper nodes & 1.5px optical linear icons
+ * Chronological vertical event stream with calm architectural neutral paper nodes & 1.5px optical linear icons
  * (zero pastel wash circles, zero meaningless dots), optional badges, spring list updates, and
  * optional bounded mount stagger (`animateOnMount`).
  */
@@ -42558,7 +42558,7 @@ export function ToneMark({
       ) : (
         <>
           <path d={TONE_MARK_SQUIRCLE_PATH} transform="translate(1 1)" fill="var(--tone-primary)" />
-          <g transform="translate(4.48 4.48) scale(0.72)">
+          <g transform="translate(3.84 3.84) scale(0.76)">
             <path
               d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z"
               fill={inkFill}

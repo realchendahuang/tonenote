@@ -1,6 +1,6 @@
 # ToneGenUI (`packages/native-swift`)
 
-Native Swift Package Manager (SwiftPM) Generative UI engine and 59-component SwiftUI renderer for **Tone UI (`TN-BRAND-111`, v1.2.1)**.
+Native Swift Package Manager (SwiftPM) Generative UI engine and 59-component SwiftUI renderer for **Tone UI (`TN-BRAND-111`, v1.3.0)**.
 
 - **Platforms**: macOS 14+ / iOS 17+ (Swift 6 strict concurrency ready)
 - **Zero third-party dependencies**: Pure Swift Foundation (`ToneGenUICore`) + Native SwiftUI (`ToneGenUI`)

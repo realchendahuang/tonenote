@@ -192,7 +192,7 @@ const dict: ContentDictionary = {
   "Pure-neutral page ground": "순수 뉴트럴 페이지 캔버스",
   "Primary ink": "기본 잉크",
   "Pure ink default accent (6 presets)": "순수 잉크 기본 강조 색상 (6개 프리셋)",
-  "Single source of 10 principles": "@tonenote/core의 10가지 디자인 원칙 단일 원천",
+  "Single source of 11 principles": "@tonenote/core의 11가지 디자인 원칙 단일 원천",
   "Brand name constant": "브랜드 이름 상수",
   "Craft Standards": "품질 기준",
   "52 Auto Checks": "52개 자동 검증",
@@ -205,6 +205,11 @@ const dict: ContentDictionary = {
   "Essential First, Advanced on Demand": "핵심은 전면에, 고급은 필요할 때",
   "Space Over Chrome & Honest Surfaces": "여백 중심 계층과 정직한 표면",
   "Single Focus & 90/9/1": "단일 초점과 90/9/1",
+  "Intuition First": "직관 우선",
+  "If layout or an icon lets people click on instinct, leave the explanation out.":
+    "레이아웃이나 아이콘만으로 직관적으로 누를 수 있다면 설명은 빼도 됩니다.",
+  "Good controls work on instinct without a manual. Let placement, shape, and familiar icons do the talking; save words for concepts people cannot guess or actions with real risk.":
+    "좋은 컨트롤은 설명서 없이도 직관적으로 작동합니다. 배치와 형태, 익숙한 아이콘이 말하게 하고, 말은 짐작하기 어려운 개념이나 실제 위험이 따르는 동작에만 남겨 두십시오.",
   "Recognition Over Recall & Clear Copy": "회상보다 인식, 명료한 문구",
   "Conventions & Consistency": "관례 존중과 일관성",
   "Instant Feedback & Calm Motion": "즉각적 피드백과 절제된 모션",
@@ -305,12 +310,12 @@ const dict: ContentDictionary = {
   "Structure (01–03)": "구조 취사 (01–03)",
   "Decide what to cut, separate, and fold away before styling.":
     "스타일을 다듬기 전에 무엇을 덜어내고, 나누고, 접어 둘지 먼저 결정합니다.",
-  "Visual Order · 04–06": "시각적 질서 · 04–06",
-  "Visual Order (04–06)": "시각적 질서 (04–06)",
-  "These first six rules take top priority whenever ornament conflicts with clarity.":
-    "앞선 여섯 가지 원칙이 최우선입니다. 장식과 명료함이 충돌할 때는 언제나 이 기준을 먼저 따릅니다.",
-  "Interaction · 07–10": "인터랙션 · 07–10",
-  "Interaction & Access (07–10)": "인터랙션 및 접근성 (07–10)",
+  "Visual Order · 04–07": "시각적 질서 · 04–07",
+  "Visual Order (04–07)": "시각적 질서 (04–07)",
+  "These first seven rules take top priority whenever ornament conflicts with clarity.":
+    "앞선 일곱 가지 원칙이 최우선입니다. 장식과 명료함이 충돌할 때는 언제나 이 기준을 먼저 따릅니다.",
+  "Interaction · 08–11": "인터랙션 · 08–11",
+  "Interaction & Access (08–11)": "인터랙션 및 접근성 (08–11)",
   "Boundary · Showcase & Workspace": "경계 · 쇼케이스와 워크스페이스",
   "Keep showcases and workspaces separate": "쇼케이스와 워크스페이스를 분리합니다",
   "Marketing pages can use larger headings and open space to introduce a product, while daily workspaces stay compact so real work comes first. Both share the same tokens with distinct density.":
@@ -319,7 +324,7 @@ const dict: ContentDictionary = {
   "Recent docs": "최근 문서",
   "Interaction\u0000交互": "인터랙션",
   "Interaction\u0000交互与易用": "인터랙션 및 접근성",
-  "10 principles in @tonenote/core": "@tonenote/core에 정의된 디자인 원칙 10가지",
+  "11 principles in @tonenote/core": "@tonenote/core에 정의된 디자인 원칙 11가지",
   Structure: "구조 취사",
   "Visual Order": "시각적 질서",
   "Interaction & Access": "인터랙션 및 접근성",
@@ -514,12 +519,61 @@ const dict: ContentDictionary = {
   "Just sent": "방금 전송됨",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "중문 조합 중 Enter가 눌려 병음이 그대로 전송됨",
-  "Ten design principles": "10가지 디자인 원칙",
+  "Eleven design principles": "11가지 디자인 원칙",
   "Pure ink default accent ({count} preset families)":
     "순수 먹색 기본 강조색 ({count}개 프리셋 전환 가능)",
-  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
-    "거듭 다듬으며 쌓은 경험을 열 가지 디자인 원칙으로 정리했습니다. 더 좋은 제품을 만드는 데 작은 보탬이 되길 바랍니다.",
+  "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build.":
+    "거듭 다듬으며 쌓은 경험을 열한 가지 디자인 원칙으로 정리했습니다. 더 좋은 제품을 만드는 데 작은 보탬이 되길 바랍니다.",
   "{count} Auto Checks": "{count}개 자동 검사",
+  Hide: "접기",
+  "Flight status data is provided by third-party feeds. In case of weather, airline rescheduling, or network delays, always follow official airport announcements.":
+    "항공편 운항 정보는 제3자 데이터 서비스에서 제공됩니다. 기상 상황, 항공사 스케줄 조정 또는 네트워크 지연으로 안내 시각에 차이가 있을 수 있으니, 공항 현장 안내 방송과 항공사 공식 공지를 기준으로 삼아 주세요.",
+  Claimed: "수령 완료",
+  "Spent ¥{spent} / ¥8,000 budget": "지출 ¥{spent} / 예산 ¥8,000",
+  "Add +¥500": "+¥500 기록",
+  "Avoid: travel preference": "지양: 이동 선호 선택",
+  "FX refresh": "환율 갱신 주기",
+  "Voice guide": "음성 안내",
+  "Insurance policy ID": "해외여행자 보험 증권번호",
+  "Companion contact": "동행인 비상 연락처",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset. Catch the early train to Arashiyama tomorrow.":
+    "점심 후 니넨자카를 따라 내려가다 찻집에 들러 말차 한 잔으로 쉬어 갔고, 해질녘에는 가모가와로 향해 노을을 봤다. 내일은 일찍 일어나 아라시야마 토롯코 열차를 타야 한다.",
+  "¥100 claimed": "¥100 쿠폰 수령 완료",
+  "Added to order": "주문에 추가됨",
+  "Link copied": "링크가 복사되었습니다",
+  "Mode code": "교통 수단 코드",
+  "Invalid code. Enter T1, W2, or C3.": "잘못된 코드입니다. T1, W2, C3 중 하나를 입력하세요.",
+  "Configuration saved": "설정이 저장되었습니다",
+  "Deleted Ginkaku-ji": "「긴카쿠지」 삭제됨",
+  "Entire trip cleared": "전체 일정이 비워졌습니다",
+  "Remove\u0000移除": "삭제",
+  "Randen tram to Arashiyama": "아라시야마행 란덴 전차",
+  "Removed Philosopher's Path from today": "오늘 일정에서 「철학의 길」을 삭제했습니다",
+  "Confirm action": "작업 확인",
+  "Are you sure you want to remove Philosopher's Path? This action cannot be undone.":
+    "오늘 일정에서 「철학의 길」을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+  "Write note…": "메모 작성…",
+  Go: "이동",
+  "Fushimi Inari · Senbon Torii": "후시미 이나리 · 센본 도리이",
+  "Remove bookmark": "북마크 해제",
+  Bookmark: "북마크",
+  "Playback progress": "재생 위치",
+  "Previous segment": "이전 구간",
+  "Next segment": "다음 구간",
+  Unmute: "음소거 해제",
+  Mute: "음소거",
+  "Fushimi Inari Audio Guide": "후시미 이나리 오디오 가이드",
+  "Use the buttons below to control playback or drag the bar to seek":
+    "아래 버튼으로 재생을 조작하거나 바를 끌어 원하는 위치로 이동하세요",
+  "Drag to seek playback": "끌어서 재생 위치 이동",
+  "Drag slider to adjust progress": "슬라이더를 끌어 재생 위치를 조정합니다",
+  Prev: "이전",
+  "Click to pause": "클릭하면 일시 정지",
+  "Click to play": "클릭하면 재생",
+  Next: "다음",
+  "Click to unmute": "클릭하면 음소거 해제",
+  "Click to mute": "클릭하면 음소거",
+  "Save track": "이 구간 저장",
 };
 
 export default dict;

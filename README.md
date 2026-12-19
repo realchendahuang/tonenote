@@ -63,7 +63,7 @@
 
 ---
 
-**Tone UI (`TN-BRAND-111`, v1.2)** is a 100% MIT open-source, **pure-static** Brand House design system compiled from one TypeScript schema (`packages/tokens/src/schema/`). It stops AI-generated UI from drifting into default Tailwind slop — delivering consistent, calm product interfaces for both human teams and coding agents across Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, and DeepSeek Harness.
+**Tone UI (`TN-BRAND-111`, v1.3)** is a 100% MIT open-source, **pure-static** Brand House design system compiled from one TypeScript schema (`packages/tokens/src/schema/`). It stops AI-generated UI from drifting into default Tailwind slop — delivering consistent, calm product interfaces for both human teams and coding agents across Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, OpenCode, and DeepSeek Harness.
 
 ---
 

@@ -720,8 +720,8 @@ describe("Telegram Bot Rich Message + 64-byte callback_data codec", () => {
   });
 });
 
-describe("Email Inline-CSS HTML compiler (Radix Sand palettes + XSS/URL defenses)", () => {
-  it("renders light and dark themes using single-source Radix Sand palettes & rich components", () => {
+describe("Email Inline-CSS HTML compiler (Pure Architectural Neutral palettes + XSS/URL defenses)", () => {
+  it("renders light and dark themes using single-source neutral palettes & rich components", () => {
     const light = compileToEmailHtml(COMPLEX_OPS_SPEC, {
       theme: "light",
       actionBaseUrl: "https://app.tonenote.dev/actions",

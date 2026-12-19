@@ -281,7 +281,7 @@ const dict: ContentDictionary = {
   "Pure-neutral page ground": "خلفية صفحة محايدة نقية",
   "Primary ink": "حبر النص الأساسي",
   "Pure ink default accent (6 presets)": "لون تمييز افتراضي بالحبر الخالص (6 إعدادات مسبقة)",
-  "Single source of 10 principles": "المصدر الوحيد لمبادئ التصميم الـ 10 في @tonenote/core",
+  "Single source of 11 principles": "المصدر الوحيد لمبادئ التصميم الـ 11 في @tonenote/core",
   "Brand name constant": "ثابت اسم العلامة التجارية",
   "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
     "تبقى البرمجيات المتقَنة مريحة ساعة بعد أخرى. تعرض كل بطاقة أدناه التصميم الموصى به على الوجه الأمامي؛ انقر البطاقة لقلبها ومعاينة المثال المضاد.",
@@ -289,12 +289,12 @@ const dict: ContentDictionary = {
   "Structure (01–03)": "البنية (01–03)",
   "Decide what to cut, separate, and fold away before styling.":
     "قرّر ما تحذفه وما تفصله وما تطويه جانباً قبل ضبط التنسيق.",
-  "Visual Order · 04–06": "النظام البصري · 04–06",
-  "Visual Order (04–06)": "النظام البصري (04–06)",
-  "These first six rules take top priority whenever ornament conflicts with clarity.":
-    "تحظى هذه القواعد الست الأولى بالأولوية القصوى كلما تعارضت الزخرفة مع الوضوح.",
-  "Interaction · 07–10": "التفاعل · 07–10",
-  "Interaction & Access (07–10)": "التفاعل والإتاحة (07–10)",
+  "Visual Order · 04–07": "النظام البصري · 04–07",
+  "Visual Order (04–07)": "النظام البصري (04–07)",
+  "These first seven rules take top priority whenever ornament conflicts with clarity.":
+    "تحظى هذه القواعد السبع الأولى بالأولوية القصوى كلما تعارضت الزخرفة مع الوضوح.",
+  "Interaction · 08–11": "التفاعل · 08–11",
+  "Interaction & Access (08–11)": "التفاعل والإتاحة (08–11)",
   "Craft Standards": "معايير الحِرفية",
   "52 Auto Checks": "52 فحصاً آلياً",
   "Boundary · Showcase & Workspace": "الحد الفاصل · العرض التسويقي ومساحة العمل",
@@ -317,7 +317,7 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "استجابة فورية وحركة هادئة",
   "Forgiveness & Safe Recovery": "التسامح مع الأخطاء والاستعادة الآمنة",
   "Accessible by Default": "إتاحة شاملة افتراضياً",
-  "10 principles in @tonenote/core": "تعريف 10 مبادئ تصميم في @tonenote/core",
+  "11 principles in @tonenote/core": "تعريف 11 مبدأ تصميم في @tonenote/core",
   Structure: "المفاضلات الهيكلية",
   "Visual Order": "البصريات والحدس",
   "Interaction & Access": "التفاعل وسهولة الاستخدام",
@@ -516,12 +516,66 @@ const dict: ContentDictionary = {
   "Just sent": "أُرسل للتو",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "أرسل Enter حروف البينيين قبل إتمام اختيار الكلمة",
-  "Ten design principles": "عشرة مبادئ تصميم",
+  "Eleven design principles": "أحد عشر مبدأً للتصميم",
   "Pure ink default accent ({count} preset families)":
     "لون التمييز الافتراضي بالحبر النقي ({count} مجموعات جاهزة)",
-  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
-    "لخّصنا خلاصة تجربتنا بعد جولات متكررة من التنقيح في عشرة مبادئ تصميم، آملين أن تساعد على بناء منتجات جيدة بسهولة أكبر.",
+  "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build.":
+    "لخّصنا خلاصة تجربتنا بعد جولات متكررة من التنقيح في أحد عشر مبدأً للتصميم، آملين أن تساعد على بناء منتجات جيدة بسهولة أكبر.",
   "{count} Auto Checks": "{count} فحصاً تلقائياً",
+  Hide: "إخفاء",
+  "Flight status data is provided by third-party feeds. In case of weather, airline rescheduling, or network delays, always follow official airport announcements.":
+    "بيانات حالة الرحلات مصدرها خدمات بيانات خارجية. في حال تغيّر التوقيت بسبب الطقس أو إعادة جدولة شركة الطيران أو تأخر الشبكة، يُرجى الاعتماد على إعلانات المطار الرسمية وإشعارات شركة الطيران.",
+  Claimed: "تم الاستلام",
+  "Spent ¥{spent} / ¥8,000 budget": "المصروف ¥{spent} / الميزانية ¥8,000",
+  "Add +¥500": "إضافة +¥500",
+  "Avoid: travel preference": "تجنّب: تفضيل السفر",
+  "FX refresh": "تحديث سعر الصرف",
+  "Voice guide": "الإرشاد الصوتي",
+  "Insurance policy ID": "رقم بوليصة التأمين",
+  "Companion contact": "جهة اتصال المرافق",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset. Catch the early train to Arashiyama tomorrow.":
+    "بعد الغداء مشينا نزولًا في نينين-زاكا، وتوقفنا في مقهى شاي لتناول الماتشا، ثم اتجهنا إلى كاموغاوا لمشاهدة الغروب. لا تنسَ الاستيقاظ مبكرًا غدًا لأخذ القطار إلى أراراشياما.",
+  "¥100 claimed": "تم استلام قسيمة ¥100",
+  "Added to order": "أُضيف إلى الطلب",
+  "Link copied": "تم نسخ الرابط",
+  "Mode code": "رمز وسيلة النقل",
+  "Invalid code. Enter T1, W2, or C3.": "رمز غير صالح. أدخل T1 أو W2 أو C3.",
+  "Configuration saved": "تم حفظ الإعدادات",
+  "Deleted Ginkaku-ji": "تم حذف «جينكاكو-جي»",
+  "Entire trip cleared": "تم مسح الرحلة بالكامل",
+  "Remove\u0000移除": "إزالة",
+  "Randen tram to Arashiyama": "ترام راندن إلى أراراشياما",
+  "Removed Philosopher's Path from today": "تمت إزالة «مسار الفيلسوف» من جدول اليوم",
+  "Confirm action": "تأكيد الإجراء",
+  "Are you sure you want to remove Philosopher's Path? This action cannot be undone.":
+    "هل أنت متأكد من إزالة «مسار الفيلسوف» من جدول اليوم؟ لا يمكن التراجع عن هذا الإجراء.",
+  "Write note…": "اكتب ملاحظة…",
+  Go: "إرسال",
+  "Intuition First": "الحدس أولاً",
+  "If layout or an icon lets people click on instinct, leave the explanation out.":
+    "إذا كان التخطيط أو الأيقونة يجعل الناس ينقرون بحدسهم، فاستغنِ عن الشرح.",
+  "Good controls work on instinct without a manual. Let placement, shape, and familiar icons do the talking; save words for concepts people cannot guess or actions with real risk.":
+    "الأدوات الجيدة تُستخدم بالحدس دون دليل. دع الموضع والشكل والأيقونات المألوفة تتحدّث؛ واحفظ الكلمات للمفاهيم التي لا يمكن تخمينها أو للإجراءات ذات المخاطر الحقيقية.",
+  "Fushimi Inari · Senbon Torii": "فوشيمي إيناري · سينبون توري",
+  "Remove bookmark": "إزالة الإشارة المرجعية",
+  Bookmark: "إشارة مرجعية",
+  "Playback progress": "تقدّم التشغيل",
+  "Previous segment": "المقطع السابق",
+  "Next segment": "المقطع التالي",
+  Unmute: "إلغاء الكتم",
+  Mute: "كتم الصوت",
+  "Fushimi Inari Audio Guide": "الدليل الصوتي لفوشيمي إيناري",
+  "Use the buttons below to control playback or drag the bar to seek":
+    "استخدم الأزرار أدناه للتحكم في التشغيل أو اسحب الشريط للتنقّل",
+  "Drag to seek playback": "اسحب للتنقّل في التشغيل",
+  "Drag slider to adjust progress": "اسحب المؤشّر لضبط موضع التقدّم",
+  Prev: "السابق",
+  "Click to pause": "انقر للإيقاف المؤقت",
+  "Click to play": "انقر للتشغيل",
+  Next: "التالي",
+  "Click to unmute": "انقر لإلغاء الكتم",
+  "Click to mute": "انقر لكتم الصوت",
+  "Save track": "حفظ المقطع",
 };
 
 export default dict;

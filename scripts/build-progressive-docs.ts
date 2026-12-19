@@ -20,6 +20,7 @@
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { TONE_PRINCIPLES } from "../packages/core/src/principles.ts";
 import { extractCssRootAndDarkVars } from "./_shared/css.ts";
 import { pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 import { escapeMdCell } from "./_shared/markdown.ts";
@@ -324,30 +325,46 @@ export function classifyProgressiveIndexCategory(
 
 function buildStartMd(origin: string, version: string): string {
   const displayVer = `v${version.split(".").slice(0, 2).join(".")}`;
+  const p0Compact: Record<string, string> = {
+    "P0-01": "Cut non-essentials.",
+    "P0-02": "1 concern/screen.",
+    "P0-03": "Work first; silent defaults.",
+    "P0-04": "Space > borders; overlay glass.",
+    "P0-05": "1 CTA; 90/9/1; no glow.",
+    "P0-06": "Icons/form before prose.",
+    "P0-07": "No filler/`01 ·`/`Acme`; `<Verb> <Obj>`.",
+  };
+  const p1Compact: Record<string, string> = {
+    "P1-08": "`⌘K`/`Esc`/`Delete`≠`Remove`",
+    "P1-09": "`<=250ms` top-align `tabular-nums`",
+    "P1-10": "No `alert`/`confirm`, Undo",
+    "P1-11": "AA `>=12px` `.tone-focus` `44px` `16px` IME",
+  };
+  const p0Lines = TONE_PRINCIPLES.filter((p) => p.tier === "p0")
+    .map((p) => `${p.index + 1}. **${p.code} ${p.enName}**: ${p0Compact[p.code] ?? p.enRule}`)
+    .join("\n");
+  const p1Line = TONE_PRINCIPLES.filter((p) => p.tier === "p1")
+    .map((p) => `**${p.code}** ${p1Compact[p.code] ?? p.enName}`)
+    .join(" · ");
+
   return `# Tone UI (${displayVer}) — L0 Start Router
 
-> Base: \`${origin}\` · **NEVER** load \`tokens.css\` or \`docs/<slug>.md\` — pull L1/L2 cards on demand.
+> ${origin} · **NEVER** dump \`tokens.css\`/\`docs/*\`. SSOT: \`tone.mjs principles\`.
 
 ## P0 Conflict Precedence (Veto)
-1. **P0-01 Occam's Razor**: Cut any non-essential element.
-2. **P0-02 Separation of Concerns**: One concern per screen; showcase vs workspace separate.
-3. **P0-03 Essential First**: Real work above fold; silent defaults in Settings; advanced on demand.
-4. **P0-04 Space & Surfaces**: Space over borders; zero nested cards; opaque panels, overlay-only \`ToneGlass\`.
-5. **P0-05 Single Focus**: One CTA; 90% \`--tone-bg\`, 9% ink, \`<=1%\` accent; zero \`#hex\`/pastel boxes.
-6. **P0-06 Clear Copy**: Clear affordances; zero filler subtitles/eyebrows/dummies; \`<Verb> <Object>\`.
-- *P1-07..10*: \`Tone*\`/\`.tone-app\` (Base UI \`render\`, zero \`@radix-ui/*\`); \`<=250ms\` calm motion; Undo \`ToneToast\`; \`>=12px\`, \`400/500/600\`, \`.tone-focus\`, WCAG AA.
+${p0Lines}
+- ${p1Line}
 
-## Task Triage (Pick 1 Path)
-- **Micro-edit**: Edit directly (+ \`api/<slug>.md\`); skip 4-Phase & critic.
-- **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` (<=4/turn) -> \`/r/tone/guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
+## Task Triage
+- **Micro-edit**: Edit (+ \`api/<slug>.md\`); skip 4-Phase/critic.
+- **New screen**: \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` (<=4) -> \`/r/tone/guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
 - **Align app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\` + \`/r/tone/stacks/<id>.md\`.
-- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(no edits; critic needs \`--role reviewer\`)*.
+- **Audit**: \`/r/tone/guides/review-dispatch.md\` *(\`--role reviewer\`)*.
 - **Internals**: \`/r/tone/docs/<slug>.md\` (\`--internals\`) + \`/packs/tone/DESIGN.md\`.
 
-## L1/L2 Endpoints & CLI
-- **L1**: \`/r/tone/guides/genui.md\` · \`/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md\` · \`/r/tone/index/intents.md\` · \`/r/tone/tokens/{core,typography,elevation,motion}.md\` · \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
-- **L2/Gate**: \`/r/tone/api/<slug>.md\` · \`${origin}/packs/tone/tone-inspector.js\` · \`tone.mjs index|stack|rule|tokens|api|recipe|audit --align|verify --motion\`
-- **Next**: Run \`tone.mjs index intents\` (or fetch \`/r/tone/recipes/index.md\`).
+## Endpoints
+- **L1**: \`/r/tone/guides/genui.md\` · \`stacks/{react,vue,svelte,html,docs,desktop,native}.md\` · \`/r/tone/index/intents.md\` · \`/r/tone/tokens/{core,typography,elevation,motion}.md\` · \`rules/{color,typography,layout,copy,motion,a11y}.md\`
+- **L2/Gate**: \`/r/tone/api/<slug>.md\` · \`${origin}/packs/tone/tone-inspector.js\` · \`tone.mjs principles|index|stack|rule|tokens|api|recipe|audit --align|verify --motion\`
 `;
 }
 
@@ -380,9 +397,9 @@ function buildLiteMd(
 
 > Fast-model menu: 15 components, 10 tokens, or \`.tone-app\` floor. Base: \`${origin}\`
 
-## 0. P0 Principles (Veto)
-1. **P0-01** Cut non-essential elements. 2. **P0-02** One concern/screen; showcase vs workspace separate. 3. **P0-03** Real work above fold; silent defaults; advanced on demand.
-4. **P0-04** Space over nested borders; opaque panels, overlay-only glass. 5. **P0-05** One CTA; 90/9/1; zero pastel/glows. 6. **P0-06** Clear affordances; zero filler subtitles/eyebrows; \`<Verb> <Object>\`.
+## 0. 11 Principles (P0 Veto · P1 Floor — \`/r/tone/principles.json\`)
+1. **P0-01** Cut non-essentials. 2. **P0-02** 1 concern/screen. 3. **P0-03** Work first; silent defaults. 4. **P0-04** Space > borders; overlay glass. 5. **P0-05** 1 CTA; 90/9/1. 6. **P0-06** Icons/form first. 7. **P0-07** No filler/\`01 ·\`; \`<Verb> <Obj>\`.
+8. **P1-08** \`⌘K\`/\`Esc\`/\`Delete\`≠\`Remove\`. 9. **P1-09** \`<=250ms\`, top-align, \`tabular-nums\`. 10. **P1-10** No \`alert\`/\`confirm\`, Undo. 11. **P1-11** AA, \`>=12px\`, \`.tone-focus\`, \`44px\`, \`16px\` mobile, IME.
 
 ## 1. Bare-HTML Floor
 Load \`${origin}/packs/tone/tone.css\` + \`<div class="tone-app">\`. Bare \`h1-h4\`, \`button\`, \`input\`, \`select\`, \`textarea\`, \`table\`, \`dialog\` inherit Tone surfaces, \`400/500/600\`, \`>=12px\`, focus rings, Light/Dark & nested-card healing. Slots: \`.tone-page\`, \`.tone-stack\`, \`.tone-settings-group\`, \`.tone-metric-grid\`, \`.tone-toolbar\`, \`.tone-empty-state\`.
@@ -407,7 +424,7 @@ Geometry: \`--tone-radius-md\` (\`10px\`), \`--tone-radius-lg\` (\`16px\`), \`--
 10. [\`dialog\`](/r/tone/api/dialog.md): \`<ToneDialog open={open} onClose={close} title="Invite" footer={<ToneButton>Send</ToneButton>}>{form}</ToneDialog>\`
 11. [\`dropdown-menu\`](/r/tone/api/dropdown-menu.md): \`<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={items} />\`
 12. [\`table\`](/r/tone/api/table.md): \`<ToneTable><ToneTableHeader>...</ToneTableHeader><ToneTableBody>...</ToneTableBody></ToneTable>\`
-13. [\`kpi-card\`](/r/tone/api/kpi-card.md): \`<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" />\`
+13. [\`kpi-card\`](/r/tone/api/kpi-card.md): \`<ToneKpiCard label="Published docs" value="1,482" delta="+1.83%" />\`
 14. [\`empty-state\`](/r/tone/api/empty-state.md): \`<ToneEmptyState title="No sites" action={<ToneButton>Add site</ToneButton>} />\`
 15. [\`toaster\`](/r/tone/api/toaster.md): \`<ToneToaster />\` + \`toneToast.success("Saved")\`
 
@@ -422,7 +439,7 @@ function buildAlignGuideMd(origin: string): string {
 
 ## Phase 1 — Foundation + Full Inventory (Before Page Edits)
 1. **CSS & Self-Hosted Fonts**: Load \`${origin}/packs/tone/tone.css\` + \`tailwind-v4.css\`, install self-hosted fonts via \`npx shadcn@latest add ${origin}/r/tone/fonts.json\` (never hotlink \`tonenote.chendahuang.com/fonts/*\`), add \`tone-app\` on root.
-2. **Enumerate Every UI/Style File**: Run \`tone.mjs scan src/ --write-plan\` (auto-writes \`.tone/.gitignore\`) then \`tone.mjs fix src/ --write\` for mechanical Tailwind-to-Tone cleanup. Zero-shell: write a numbered \`[ ]\` file checklist first.
+2. **Enumerate Every UI/Style File**: Run \`tone.mjs principles\` (if unfamiliar) + \`tone.mjs scan src/ --write-plan\` (auto-writes \`.tone/.gitignore\`) then \`tone.mjs fix src/ --write\` for mechanical Tailwind-to-Tone cleanup. Zero-shell: write a numbered \`[ ]\` file checklist first.
 
 ## Phase 2 — Anchor Page (Prove Standard Once)
 Migrate 1 primary screen 100% end-to-end:
@@ -451,11 +468,11 @@ Order: **Shared UI -> App shell & nav -> Feature pages -> Overlays**.
 function buildGenUiGuideMd(origin: string): string {
   return `# Tone UI — Constrained Generative UI (\`@tone-ui/json-render\`)
 
-> 59-component zero-drift GenUI runtime · Base: \`${origin}\` · Catalogs: \`/r/tone/{catalog,a2ui-catalog,openui-library}.json\`
+> 59-component zero-drift GenUI runtime · Base: \`${origin}\` · Catalogs: \`/r/tone/{catalog,a2ui-catalog,openui-library}.json\` · Principles: \`/r/tone/principles.json\`
 
 ## 1. 59-Component Catalog & Compact Prompt
 - **8 Groups**: \`layout\` (6), \`feedback\` (10), \`input\` (9), \`navigation\` (3), \`data\` (6), \`charts\` (11), \`overlay\` (4), \`ai\` (9).
-- **Compact Prompt**: \`catalog.prompt({ includeGroups, includeComponents })\` outputs single-line TS signatures with feature-gated pruning; \`toneCoreCatalog\` (26 core components) fits in ~2.2K tokens.
+- **Compact Prompt**: \`catalog.prompt({ includeGroups, includeComponents })\` embeds the 11-principle Tone rules and single-line TS signatures with feature-gated pruning; \`toneCoreCatalog\` (26 core components) fits in ~2.2K tokens.
 
 ## 2. Streaming, Fault Isolation & User-Edit Shield
 - **Flat Element Map + RFC 6902 JSONL**: \`{ root, elements, state }\` streamed via \`add\`/\`replace\`/\`remove\` patches or Markdown \`tone-ui\` fences; unarrived children skip silently.
@@ -525,7 +542,7 @@ function buildCriticGuideMd(origin: string): string {
 > **REVIEWER-ONLY (\`Generator != Critic\`)**: Author **MUST NOT** pre-read. **Report only — never edit files.** Separate visible defects from taste; if clean, say so.
 
 ## 0. Read Intent & P0 Precedence
-State in 1 sentence who the screen serves and its main job. **P0 Precedence**: \`P0-01..P0-06\` veto any decoration, filler copy, or extra chrome.
+State in 1 sentence who the screen serves and its main job. **P0 Precedence**: \`P0-01..P0-07\` veto any decoration, filler copy, or extra chrome.
 
 ## 1. Hard Vetoes (BEFORE Scoring & 8-Item Gate)
 If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\` (\`MUST: 0\` cannot override):
@@ -533,22 +550,22 @@ If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\`
 2. **3-Second Thumbnail**: Shrink hero to \`480px\` (\`180px\` mobile) 3s + text-masked 3s — focal subject or primary action unclear. *(Workspaces: surface order & anomaly focus.)*
 3. **Skin-Swap**: Swapping product name leaves hero equally valid.
 4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, or fake saves.
-5. **P0 Filler / Chrome / Concept Mixing (\`P0-01..06\`)**: Explanatory subtitles under clear titles, unrelated concerns crammed onto one screen, nested bordered cards, or welcome slogans / auto-default banners pushing real work off the first screen.
+5. **P0 Filler / Chrome / Concept Mixing (\`P0-01..07\`)**: Explanatory subtitles under clear titles, prose repeating universal icons, unrelated concerns crammed onto one screen, nested bordered cards, or welcome slogans / auto-default banners pushing real work off the first screen.
 
 ## 2. 8-Item Binary Rubric (YES / NO)
 | # | Gate | Binary Check |
 | :--- | :--- | :--- |
 | **1** | **Tokens & 90/9/1** | \`--tone-bg\`/\`--tone-bg-surface\`/\`--tone-ink\`, 1 CTA (\`P0-05\`), \`<=1%\` accent, zero Tailwind palettes/\`#hex\`? |
 | **2** | **Typography** | Tone sans/CJK active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` UI numbers, zero serif? |
-| **3** | **P0 Copy & Defaults** | Zero filler subtitles, repetition, ALL-CAPS eyebrows/\`01 ·\`, or auto-default banners (\`P0-03/06\`)? |
-| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor over raw HTML (\`P1-07\`)? |
+| **3** | **P0 Copy & Defaults** | Zero filler subtitles, icon-explaining prose, ALL-CAPS eyebrows/\`01 ·\`, or auto-default banners (\`P0-03/06/07\`)? |
+| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor over raw HTML (\`P1-08\`)? |
 | **5** | **Space & Focus** | One concern/screen (\`P0-02\`), first work row above fold (\`P0-03\`), zero nested cards (\`P0-04\`), overlay-only glass? |
-| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` haze, \`--tone-ink-on-accent\` on fills (\`P1-10\`)? |
-| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` taps, faster exits? |
+| **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` haze, \`--tone-ink-on-accent\` on fills (\`P1-11\`)? |
+| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, top-anchored tabs/panels (no anchor jump), pause tilt on inner controls, IME \`isComposing\`, \`>=44px\` taps, \`16px\` mobile inputs, faster exits (\`P1-09/11\`)? |
 | **8** | **Proof** | Zero unmigrated files; Light/Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
 
 ## 3. Modes & Output Format
-- **Craft**: Ask what to cut (\`P0-01\`), split mixed concerns (\`P0-02\`), keep Undo/recovery clear (\`P1-09\`). Static shots only -> \`未验证动效\`.
+- **Craft**: Ask what to cut (\`P0-01\`), split mixed concerns (\`P0-02\`), keep Undo/recovery clear (\`P1-10\`). Static shots only -> \`未验证动效\`.
 - **Mode A (New/Redesign · 1–10)**: \`9–10\` benchmark; \`8\` crisp; \`7\` 1 blocker; \`5–6\` template/broken (**start with \`重做：<block + reason>\`**); \`1–4\` blocked. Add \`离下一档还差什么\`.
 - **Mode B (Alignment · Unscored)**: Respect locked brand/stack; top 3 subtraction fixes; **never score/rebrand**.
 - **Output** (max 5 defects): (1) \`意图：…\`, (2) Top 3–5 \`[N] 位置：事实 → 用户代价 → 目标（原则）\` (or \`重做：…\` first), (3) \`值得追问：\` 1–2 *(Mode B/Path D)*, (4) \`10 分钟实验：\` 1 testable tweak, (5) \`保留：<1–2 strong choices>\`, (6) \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` + (Mode A) \`Score: X/10\` (or \`不可发布\`).
@@ -1251,9 +1268,9 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 
     copy: `# Tone UI Rules — Copy Diet, Adjective Translation & Realistic Data
 
-> P0 Axioms: \`P0-01\` Occam's Razor · \`P0-03\` Essential First, Advanced on Demand · \`P0-06\` Recognition Over Recall & Clear Copy. Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
+> P0 Axioms: \`P0-01\` Occam's Razor · \`P0-03\` Essential First, Advanced on Demand · \`P0-06\` Intuition First · \`P0-07\` Recognition Over Recall & Clear Copy. Rules: \`TONE-009\`, \`TONE-013\`. Run a dedicated subtraction pass after building every screen.
 
-## 1. Clear Copy & Occam's Razor (\`P0-01\` · \`P0-03\` · \`P0-06\` \`MUST NOT\`)
+## 1. Clear Copy & Occam's Razor (\`P0-01\` · \`P0-03\` · \`P0-06\` · \`P0-07\` \`MUST NOT\`)
 - **Self-Explanatory Means Zero Subtitle**: When a heading or control is already clear, emit **zero subtitles, zero explanatory sentences, and zero synonymous repetition** (e.g. if the title says "Workspace mode", never add a "Mode" label or *"Choose how you work and give it a name…"*). Keep helper copy strictly for real constraints, risks, or irreversible effects.
 - **Delete AI-Slop Chrome**: **NEVER** stack ALL-CAPS wide-tracked eyebrows (\`uppercase tracking-wider/widest\`, \`01 · OVERVIEW\`), \`<p className="text-xs">\`, filler subtitles (*"Manage your workspace preferences here"*, *"在这里管理您的…"*), or informational rows announcing auto-inferred defaults (timezone, currency).
 - **Actions & Errors**: Use concrete \`<Verb> <Object>\` (\`Save changes\`, \`Delete site\`, \`保存变更\`) — never vague \`OK\`/\`Submit\`. Errors state **what happened + why + how to fix**. Empty states pair 1 factual line + 1 primary action. Format numbers via \`formatToneNumber\` (\`−\`, \`—\`).
@@ -1269,7 +1286,7 @@ Never justify a design choice with vague adjectives — translate to observable 
 | **丝滑 / Smooth** | Name exact transition (\`sibling 180ms/0px\`, \`forward 180ms/14px\`, \`ToneCollapse\`, \`90ms/230ms\` press) — never generic \`transition\` |
 | **科技感 / AI** | De-Purpled Engineering Calm: monochrome architectural neutral + \`Cpu\`/\`Terminal\` \`1.5px\` icons + inspectable traces & \`ToneApprovalCard\` |
 
-## 3. Realistic Data & Single Coherent Scenario (\`P0-06\` · \`P1-09\`)
+## 3. Realistic Data & Single Coherent Scenario (\`P0-07\` · \`P1-10\`)
 - **Ban**: round dummies (\`1,000\`, \`+10%\`, \`$50,000\`), clichés (\`Acme\`, \`Lorem\`, \`张三/李四\`, \`name@company.com\`), uniform \`2h ago\` timestamps, generic \`Learn more\`, or self-referential UI-library demos.
 - **Prefer**: non-round metrics (\`1,482\`, \`+1.83%\`, \`37 ms\`), mixed timestamps (\`Just now\`, \`Yesterday 16:42\`, \`Nov 28\`), short + long names to stress truncation, and one coherent fictional universe across the page (reference: \`ToneNote\`, \`tonenote.app\`).
 `,
@@ -1387,30 +1404,35 @@ import { ToneSettingsSection } from "${imp("settings-section")}";
 import { ToneSwitch } from "${imp("switch")}";
 import { toneToast } from "${imp("toaster")}";
 
-const REGION_OPTIONS = [
+const COLLECTION_OPTIONS = [
   { value: "handbook", label: "Product Handbook" },
   { value: "release-notes", label: "Release Notes" },
   { value: "api-reference", label: "API Reference" },
 ];
 
-export function SiteSettingsPage() {
+export function WorkspaceSettingsPage() {
   const [name, setName] = React.useState("ToneNote · Handbook");
-  const [region, setRegion] = React.useState("handbook");
+  const [collection, setCollection] = React.useState("handbook");
   const [digest, setDigest] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 300));
-    setSaving(false);
-    toneToast.success("Site configuration saved");
+    try {
+      await new Promise((r) => setTimeout(r, 300));
+      toneToast.success("Workspace settings saved");
+    } catch {
+      toneToast.error("Could not save settings. Keep your edits and try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <form onSubmit={handleSave} className="mx-auto max-w-[780px] space-y-6 px-4 py-8">
       <TonePageHeader
-        title="Site settings"
+        title="Workspace settings"
         actions={
           <ToneButton type="submit" variant="primary" loading={saving}>
             Save changes
@@ -1424,16 +1446,16 @@ export function SiteSettingsPage() {
             <ToneInput value={name} onChange={(e) => setName(e.target.value)} />
           </ToneField>
           <ToneField label="Default collection">
-            <ToneSelect value={region} onValueChange={setRegion} options={REGION_OPTIONS} />
+            <ToneSelect value={collection} onValueChange={setCollection} options={COLLECTION_OPTIONS} />
           </ToneField>
         </div>
       </ToneSettingsSection>
 
-      <ToneSettingsSection title="Dispatch alerts">
+      <ToneSettingsSection title="Digest alerts">
         <ToneSwitch
           checked={digest}
           onCheckedChange={setDigest}
-          label="Daily peak-shaving dispatch brief"
+          label="Weekly handbook digest"
         />
       </ToneSettingsSection>
     </form>
@@ -1468,22 +1490,22 @@ import { ToneKpiCard } from "${imp("kpi-card")}";
 import { TonePageHeader } from "${imp("page-header")}";
 import { ToneTabs } from "${imp("tabs")}";
 
-interface SiteTelemetryRow {
+interface SpaceTelemetryRow {
   id: string;
-  site: string;
-  region: string;
+  space: string;
+  group: string;
   status: "online" | "degraded";
   latencyMs: number;
 }
 
-const ROWS: SiteTelemetryRow[] = [
-  { id: "handbook-v2", site: "Handbook v2.4", region: "Core", status: "online", latencyMs: 37 },
-  { id: "release-notes", site: "Release Notes Q3", region: "Docs", status: "degraded", latencyMs: 142 },
+const ROWS: SpaceTelemetryRow[] = [
+  { id: "handbook-v2", space: "Handbook v2.4", group: "Core", status: "online", latencyMs: 37 },
+  { id: "release-notes", space: "Release Notes Q3", group: "Docs", status: "degraded", latencyMs: 142 },
 ];
 
-const COLUMNS: ToneDataTableColumn<SiteTelemetryRow>[] = [
-  { id: "site", header: "Site", sortable: true, cell: (r) => r.site },
-  { id: "region", header: "Region", cell: (r) => r.region },
+const COLUMNS: ToneDataTableColumn<SpaceTelemetryRow>[] = [
+  { id: "space", header: "Space", sortable: true, cell: (r) => r.space },
+  { id: "group", header: "Group", cell: (r) => r.group },
   {
     id: "status",
     header: "Status",
@@ -1503,13 +1525,13 @@ const COLUMNS: ToneDataTableColumn<SiteTelemetryRow>[] = [
   },
 ];
 
-export function GridTelemetryDashboardPage() {
+export function DocsTelemetryDashboardPage() {
   const [range, setRange] = React.useState<"7d" | "30d">("7d");
 
   return (
     <main className="mx-auto max-w-[1120px] space-y-6 px-4 py-8">
       <TonePageHeader
-        title="Grid telemetry"
+        title="Docs telemetry"
         actions={
           <div className="flex items-center gap-2">
             <ToneTabs
@@ -1528,14 +1550,14 @@ export function GridTelemetryDashboardPage() {
       <section className="grid gap-4 sm:grid-cols-3">
         <ToneKpiCard label="Published docs" value={1482} delta="+1.83%" deltaTone="success" />
         <ToneKpiCard label="Monthly reads" value="418.6K" delta="+6.42%" deltaTone="success" />
-        <ToneKpiCard label="Review velocity" value="$48,390" delta="+3.17%" deltaTone="success" />
+        <ToneKpiCard label="Search p95" value="37 ms" delta="−4.12%" deltaTone="neutral" />
       </section>
 
       <ToneDataTable
         data={ROWS}
         columns={COLUMNS}
         getRowId={(r) => r.id}
-        searchKeys={["site", "region"]}
+        searchKeys={["space", "group"]}
         searchPlaceholder="Filter documentation spaces"
       />
     </main>
@@ -1572,7 +1594,7 @@ const ITEMS = [
   { id: "TN-219", title: "Ship 90s autosave debounce", owner: "Alex Kowalski", state: "Done" },
 ];
 
-export function DispatchTicketsPage() {
+export function SupportTicketsPage() {
   const [nav, setNav] = React.useState("tickets");
   const [q, setQ] = React.useState("");
   const [sel, setSel] = React.useState(ITEMS[0]!.id);
@@ -1585,7 +1607,7 @@ export function DispatchTicketsPage() {
     >
       <div className="grid gap-6 p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-3">
-          <ToneInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" clearable onClear={() => setQ("")} />
+          <ToneInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tickets" clearable onClear={() => setQ("")} />
           <ul className="space-y-1">
             {rows.map((item) => (
               <li key={item.id}>
@@ -1604,16 +1626,15 @@ export function DispatchTicketsPage() {
         </div>
         {active ? (
           <ToneCard>
-            <ToneCardHeader className="flex items-center justify-between">
+            <ToneCardHeader>
               <ToneCardTitle>{active.title}</ToneCardTitle>
-              <ToneButton variant="secondary" size="sm">Close</ToneButton>
             </ToneCardHeader>
             <ToneCardContent>
               <ToneDescriptions items={[{ label: "ID", value: <span className="tone-mono">{active.id}</span> }, { label: "Owner", value: active.owner }, { label: "State", value: active.state }]} />
             </ToneCardContent>
           </ToneCard>
         ) : (
-          <ToneEmptyState title="No tickets" action={<ToneButton onClick={() => setQ("")}>Reset</ToneButton>} />
+          <ToneEmptyState title="No matching tickets" action={<ToneButton onClick={() => setQ("")}>Clear search</ToneButton>} />
         )}
       </div>
     </ToneAppShell>
@@ -1670,7 +1691,7 @@ export function SignInPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--tone-bg)] px-4">
-      <ToneCard className="w-full max-w-[400px]" radius="xl">
+      <ToneCard className="w-full max-w-[400px]">
         <ToneCardHeader>
           <ToneCardTitle className="text-[20px] font-semibold text-[var(--tone-ink)]">
             Sign in to ToneNote
@@ -1748,7 +1769,7 @@ const ROLES = [
   { value: "admin", label: "Admin" },
 ];
 
-export function SiteOperatorModals() {
+export function WorkspaceMemberModals() {
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -1758,19 +1779,19 @@ export function SiteOperatorModals() {
   return (
     <div className="flex items-center gap-2">
       <ToneButton variant="primary" onClick={() => setInviteOpen(true)}>
-        Invite operator
+        Invite member
       </ToneButton>
-      <ToneButton variant="destructive" onClick={() => setDeleteOpen(true)}>
-        Delete site
+      <ToneButton variant="secondary" onClick={() => setDeleteOpen(true)}>
+        Delete workspace
       </ToneButton>
 
       <ToneDialog
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Invite site operator"
+        title="Invite workspace member"
         footer={
           <div className="flex justify-end gap-2">
-            <ToneButton variant="ghost" onClick={() => setInviteOpen(false)}>
+            <ToneButton variant="secondary" onClick={() => setInviteOpen(false)}>
               Cancel
             </ToneButton>
             <ToneButton variant="primary" onClick={() => setInviteOpen(false)}>
@@ -1808,7 +1829,7 @@ export function SiteOperatorModals() {
         onConfirm={() => setDeleteOpen(false)}
         title="Delete workspace?"
         message="This permanently removes published notes and revision history for handbook-v2 and cannot be undone."
-        confirmLabel="Delete site"
+        confirmLabel="Delete workspace"
         destructive
       />
     </div>
@@ -1869,7 +1890,7 @@ export function ToneNoteLandingHero() {
 
       <section className="grid gap-4 sm:grid-cols-3">
         {PILLARS.map((pillar) => (
-          <ToneCard key={pillar.title} radius="xl">
+          <ToneCard key={pillar.title}>
             <ToneCardHeader>
               <ToneCardTitle className="text-[16px] font-semibold">{pillar.title}</ToneCardTitle>
             </ToneCardHeader>
@@ -1908,7 +1929,7 @@ const CURATED_USAGE_SNIPPETS: Readonly<Record<string, string>> = {
   "dropdown-menu": `<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={[{ id: "edit", label: "Edit", onSelect }]} />`,
   table: `<ToneTable>\n  <ToneTableHeader><ToneTableRow><ToneTableHead>Collection</ToneTableHead></ToneTableRow></ToneTableHeader>\n  <ToneTableBody><ToneTableRow><ToneTableCell>Handbook v2.4</ToneTableCell></ToneTableRow></ToneTableBody>\n</ToneTable>`,
   "data-table": `<ToneDataTable data={rows} columns={columns} getRowId={(r) => r.id} searchKeys={["site"]} />`,
-  "kpi-card": `<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" deltaTone="success" />`,
+  "kpi-card": `<ToneKpiCard label="Published docs" value="1,482" delta="+1.83%" deltaTone="success" />`,
   "empty-state": `<ToneEmptyState title="No items yet" action={<ToneButton>Create item</ToneButton>} />`,
   toaster: `<ToneToaster />\n// Trigger anywhere:\ntoneToast.success("Saved");`,
   "app-shell": `<ToneAppShell sidebar={<ToneSidebarNav groups={groups} activeId={id} onSelect={setId} />}>{children}</ToneAppShell>`,

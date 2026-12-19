@@ -214,42 +214,42 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
     ja: {
       title: "デザイン原則とクラフト基準",
       description:
-        "Tone UI の 10 の中核デザイン原則（P0 公理 6 件・P1 原則 4 件）と厳選 10 項目のクラフト基準：90/9/1 配色、同心角丸、オーバーレイ限定グラス、3 段階ウェイト、等幅数字、幅固定ローディング、動詞コピー、二重フォーカスリング、250ms 以下のモーション。",
+        "Tone UI の 11 の中核デザイン原則（P0 公理 7 件・P1 原則 4 件）と厳選 10 項目のクラフト基準：90/9/1 配色、同心角丸、オーバーレイ限定グラス、3 段階ウェイト、等幅数字、幅固定ローディング、動詞コピー、二重フォーカスリング、250ms 以下のモーション。",
     },
     "zh-tw": {
       title: "設計原則與品質基準",
       description:
-        "Tone UI 十條核心設計原則（6 條 P0 公理與 4 條 P1 底線）及 10 項精選品質基準：90/9/1 色彩分配、同心圓角、浮層玻璃邊界、三檔字重、等寬數字、鎖寬載入、動詞文案、雙環焦點、≤250ms 動效與深色頂高光。",
+        "Tone UI 十一條核心設計原則（7 條 P0 公理與 4 條 P1 底線）及 10 項精選品質基準：90/9/1 色彩分配、同心圓角、浮層玻璃邊界、三檔字重、等寬數字、鎖寬載入、動詞文案、雙環焦點、≤250ms 動效與深色頂高光。",
     },
     ko: {
       title: "디자인 원칙 및 품질 기준",
       description:
-        "Tone UI의 10가지 핵심 디자인 원칙(P0 공리 6개·P1 원칙 4개)과 핵심 10대 품질 기준: 90/9/1 색상 균형, 동심 모서리 반경, 오버레이 전용 글래스, 3단계 서체 굵기, 고정폭 숫자, 너비 고정 로딩, 동사형 카피, 이중 포커스 링, 250ms 이하 모션.",
+        "Tone UI의 11가지 핵심 디자인 원칙(P0 공리 7개·P1 원칙 4개)과 핵심 10대 품질 기준: 90/9/1 색상 균형, 동심 모서리 반경, 오버레이 전용 글래스, 3단계 서체 굵기, 고정폭 숫자, 너비 고정 로딩, 동사형 카피, 이중 포커스 링, 250ms 이하 모션.",
     },
     fr: {
       title: "Principes de design et standards de finition",
       description:
-        "Les 10 principes clés de Tone UI (6 axiomes P0, 4 règles P1) associés à 10 standards de finition : équilibre 90/9/1, rayons concentriques, verre réservé aux surcouches, trois graisses, chiffres tabulaires, chargement à largeur fixe, anneaux de focus et mouvement ≤250 ms.",
+        "Les 11 principes clés de Tone UI (7 axiomes P0, 4 règles P1) associés à 10 standards de finition : équilibre 90/9/1, rayons concentriques, verre réservé aux surcouches, trois graisses, chiffres tabulaires, chargement à largeur fixe, anneaux de focus et mouvement ≤250 ms.",
     },
     de: {
       title: "Designprinzipien & Qualitätsstandards",
       description:
-        "Die 10 zentralen Designprinzipien von Tone UI (6 P0-Axiome, 4 P1-Regeln) kombiniert mit 10 Qualitätsstandards: 90/9/1-Farbbalance, konzentrische Radien, Overlay-Glasgrenzen, drei Schriftstärken, Tabellenziffern, breitenstabile Ladezustände, Fokusringe und Motion ≤250 ms.",
+        "Die 11 zentralen Designprinzipien von Tone UI (7 P0-Axiome, 4 P1-Regeln) kombiniert mit 10 Qualitätsstandards: 90/9/1-Farbbalance, konzentrische Radien, Overlay-Glasgrenzen, drei Schriftstärken, Tabellenziffern, breitenstabile Ladezustände, Fokusringe und Motion ≤250 ms.",
     },
     es: {
       title: "Principios de diseño y estándares de calidad",
       description:
-        "Los 10 principios clave de Tone UI (6 axiomas P0, 4 reglas P1) junto a 10 estándares de calidad: balance 90/9/1, radios concéntricos, vidrio solo en capas flotantes, tres pesos tipográficos, cifras tabulares, carga de ancho fijo, anillos de foco y movimiento ≤250 ms.",
+        "Los 11 principios clave de Tone UI (7 axiomas P0, 4 reglas P1) junto a 10 estándares de calidad: balance 90/9/1, radios concéntricos, vidrio solo en capas flotantes, tres pesos tipográficos, cifras tabulares, carga de ancho fijo, anillos de foco y movimiento ≤250 ms.",
     },
     pt: {
       title: "Princípios de design e padrões de acabamento",
       description:
-        "Os 10 princípios centrais do Tone UI (6 axiomas P0, 4 regras P1) aliados a 10 padrões de acabamento: equilíbrio 90/9/1, raios concêntricos, vidro apenas em sobreposições, três pesos, algarismos tabulares, carregamento de largura fixa, anéis de foco e movimento ≤250 ms.",
+        "Os 11 princípios centrais do Tone UI (7 axiomas P0, 4 regras P1) aliados a 10 padrões de acabamento: equilíbrio 90/9/1, raios concêntricos, vidro apenas em sobreposições, três pesos, algarismos tabulares, carregamento de largura fixa, anéis de foco e movimento ≤250 ms.",
     },
     ar: {
       title: "مبادئ التصميم ومعايير الحِرفية",
       description:
-        "مبادئ التصميم الـ 10 في Tone UI (6 مسلّمات P0 و4 قواعد P1) مقترنة بـ 10 معايير حِرفية تشمل توازن 90/9/1 وأنصاف الأقطار متحدة المركز وزجاج الطبقات العائمة والأرقام الجدولية وتثبيت العرض وحلقات التركيز وحركة ≤250ms.",
+        "مبادئ التصميم الـ 11 في Tone UI (7 مسلّمات P0 و4 قواعد P1) مقترنة بـ 10 معايير حِرفية تشمل توازن 90/9/1 وأنصاف الأقطار متحدة المركز وزجاج الطبقات العائمة والأرقام الجدولية وتثبيت العرض وحلقات التركيز وحركة ≤250ms.",
     },
   },
   identity: {

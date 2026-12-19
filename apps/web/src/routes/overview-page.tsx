@@ -35,7 +35,7 @@ interface RailSectionItem {
 
 const RAIL_SECTIONS: readonly RailSectionItem[] = TONE_PRINCIPLES.map((principle, idx) => ({
   id: principle.id,
-  act: (idx < 3 ? 1 : idx < 6 ? 2 : 3) as 1 | 2 | 3,
+  act: (idx < 3 ? 1 : idx < 7 ? 2 : 3) as 1 | 2 | 3,
   zhName: principle.zhName,
   enName: principle.enName,
 }));
@@ -124,12 +124,16 @@ function HomeHero({ locale }: { locale: Locale }) {
       <h1
         className={`tone-display-heading max-w-[920px] text-[var(--tone-ink)] ${
           isCjk
-            ? "text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.28] sm:text-[length:calc(36px*var(--tone-font-scale,1))] lg:text-[length:calc(46px*var(--tone-font-scale,1))]"
-            : "text-[length:calc(30px*var(--tone-font-scale,1))] leading-[1.12] sm:text-[length:calc(40px*var(--tone-font-scale,1))] lg:text-[length:calc(52px*var(--tone-font-scale,1))]"
+            ? "text-[length:calc(26px*var(--tone-font-scale,1))] leading-[1.28] sm:text-[length:calc(32px*var(--tone-font-scale,1))] lg:text-[length:calc(38px*var(--tone-font-scale,1))]"
+            : "text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.14] sm:text-[length:calc(36px*var(--tone-font-scale,1))] lg:text-[length:calc(44px*var(--tone-font-scale,1))]"
         }`}
       >
         {t("愿天下没有靛紫渐变，也没有废话副标题。", "No purple gradients. No filler subtitles.")}
       </h1>
+
+      <p className="mt-3.5 text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.6] font-normal text-[var(--tone-ink-secondary)] sm:mt-4 sm:text-[length:calc(16px*var(--tone-font-scale,1))]">
+        {t("Tone UI · AI native 设计系统", "Tone UI · AI native design system")}
+      </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7">
         <ToneButton

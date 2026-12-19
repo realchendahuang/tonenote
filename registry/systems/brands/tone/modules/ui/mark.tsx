@@ -42,7 +42,7 @@ export function ToneMark({
       ) : (
         <>
           <path d={TONE_MARK_SQUIRCLE_PATH} transform="translate(1 1)" fill="var(--tone-primary)" />
-          <g transform="translate(4.48 4.48) scale(0.72)">
+          <g transform="translate(3.84 3.84) scale(0.76)">
             <path
               d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z"
               fill={inkFill}

@@ -11,7 +11,7 @@ export default function Cover({
 }) {
   const isDark = mode === "dark";
 
-  // Self-contained Radix Sand monochrome architectural palette + pure CSS refined overlay glass
+  // Self-contained Pure Architectural Neutral palette + pure CSS refined overlay glass
   // (covers render outside `[data-tn-brand="tone"]` scope, so styles are pure literals — no CSS custom properties)
   const groundBg = isDark ? "#111110" : "#fdfdfc";
   const stageBg = isDark ? "#1c1c1a" : "#f3f3f2";
@@ -24,7 +24,7 @@ export default function Cover({
   const primaryBg = isDark ? "#f0f0ec" : "#1a1a17";
   const primaryFg = isDark ? "#111110" : "#fdfdfc";
 
-  // Radix Sand neutral control track + Radix Tomato 9 functional accent
+  // Neutral control track + Radix Tomato 9 functional accent
   const trackBg = isDark ? "#2e2d2a" : "#d0cfc9";
   const accent = "#e54d2e";
 

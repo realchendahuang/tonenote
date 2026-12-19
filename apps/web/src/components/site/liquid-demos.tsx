@@ -1022,7 +1022,7 @@ function InputDemo({ locale }: { locale: Locale }) {
                   )
                 : null
             }
-            placeholder="acme-core"
+            placeholder="tonenote-core"
           />
         </div>
 
@@ -1645,7 +1645,7 @@ export function FormInputDemo() {
     <div className="w-full max-w-sm space-y-4">
       <ToneInput
         leadingIcon={<Globe className="size-3.5" />}
-        defaultValue="docs.acme.dev"
+        defaultValue="docs.tonenote.app"
         clearable
       />
       <ToneInput

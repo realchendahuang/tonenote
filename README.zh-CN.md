@@ -63,7 +63,7 @@ _简约不简单，克制不放肆 —— Radix Sand 90/9/1 · 纯墨单色与 O
 
 ---
 
-**Tone UI（`TN-BRAND-111`, v1.2）** 是 100% MIT 开源、**纯静态**（零后端运行时）的品牌设计系统，由单一 TypeScript 真源（`packages/tokens/src/schema/`）确定性编译驱动。它帮助人类团队与 AI 编程代理告别默认 Tailwind“塑料感”与页面漂移，兼容 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode 与 DeepSeek Harness。
+**Tone UI（`TN-BRAND-111`, v1.3）** 是 100% MIT 开源、**纯静态**（零后端运行时）的品牌设计系统，由单一 TypeScript 真源（`packages/tokens/src/schema/`）确定性编译驱动。它帮助人类团队与 AI 编程代理告别默认 Tailwind“塑料感”与页面漂移，兼容 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode 与 DeepSeek Harness。
 
 ---
 

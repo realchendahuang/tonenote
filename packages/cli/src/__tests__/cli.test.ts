@@ -1281,7 +1281,7 @@ describe("@tonenote/cli", () => {
           "slugindex",
           JSON.stringify({
             schemaVersion: "2.0.0",
-            version: "1.2.1",
+            version: "1.3.0",
             contentHash: remoteHash,
             items: {},
           }),
@@ -1293,7 +1293,7 @@ describe("@tonenote/cli", () => {
           "rmap",
           JSON.stringify({
             schemaVersion: "1.0.0",
-            version: "1.2.1",
+            version: "1.3.0",
             contentHash: remoteHash,
             levels: {},
           }),

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { buildToneUiAgentGuide } from "../../../cli/src/cli.mjs";
 import {
+  auditBrandComplianceRules,
   TONE_AUDIT_RULES_CATALOG,
   TONE_MOTION_AUDIT_RULES_CATALOG,
   TONE_P0_PRINCIPLES,
@@ -18,6 +20,7 @@ const EXPECTED_IDS: readonly TonePrincipleId[] = [
   "progressive-disclosure",
   "space-and-material",
   "single-focus-restraint",
+  "intuition-first",
   "recognition-and-clarity",
   "consistency-and-conventions",
   "responsive-feedback",
@@ -32,30 +35,31 @@ const EXPECTED_CODES = [
   "P0-04",
   "P0-05",
   "P0-06",
-  "P1-07",
+  "P0-07",
   "P1-08",
   "P1-09",
   "P1-10",
+  "P1-11",
 ] as const;
 
 describe("@tonenote/core design principles SSOT", () => {
-  it("exports 6 P0 supreme axioms + 4 P1 interaction & inclusion rules = 10 unique ordered principles", () => {
-    expect(TONE_PRINCIPLES).toHaveLength(10);
-    expect(TONE_P0_PRINCIPLES).toHaveLength(6);
+  it("exports 7 P0 supreme axioms + 4 P1 interaction & inclusion rules = 11 unique ordered principles", () => {
+    expect(TONE_PRINCIPLES).toHaveLength(11);
+    expect(TONE_P0_PRINCIPLES).toHaveLength(7);
     expect(TONE_P1_PRINCIPLES).toHaveLength(4);
 
-    expect(TONE_PRINCIPLES.slice(0, 6)).toEqual(TONE_P0_PRINCIPLES);
-    expect(TONE_PRINCIPLES.slice(6)).toEqual(TONE_P1_PRINCIPLES);
+    expect(TONE_PRINCIPLES.slice(0, 7)).toEqual(TONE_P0_PRINCIPLES);
+    expect(TONE_PRINCIPLES.slice(7)).toEqual(TONE_P1_PRINCIPLES);
 
     const ids = TONE_PRINCIPLES.map((p) => p.id);
     const codes = TONE_PRINCIPLES.map((p) => p.code);
     const indices = TONE_PRINCIPLES.map((p) => p.index);
 
     expect(ids).toEqual(EXPECTED_IDS);
-    expect(new Set(ids).size).toBe(10);
+    expect(new Set(ids).size).toBe(11);
     expect(codes).toEqual([...EXPECTED_CODES]);
-    expect(new Set(codes).size).toBe(10);
-    expect(indices).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(new Set(codes).size).toBe(11);
+    expect(indices).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it("provides non-empty bilingual charter and complete bilingual fields & rule refs for every principle", () => {
@@ -64,7 +68,7 @@ describe("@tonenote/core design principles SSOT", () => {
 
     for (const principle of TONE_PRINCIPLES) {
       const tier: TonePrincipleTier = principle.tier;
-      const expectedTier: TonePrincipleTier = principle.index < 6 ? "p0" : "p1";
+      const expectedTier: TonePrincipleTier = principle.index < 7 ? "p0" : "p1";
       expect(tier).toBe(expectedTier);
 
       const textFields: readonly (keyof TonePrinciple)[] = [
@@ -115,5 +119,55 @@ describe("@tonenote/core design principles SSOT", () => {
       unmapped,
       `Unmapped audit rules missing from TONE_PRINCIPLES: ${unmapped.join(", ")}`
     ).toEqual([]);
+  });
+
+  it("keeps CLI agent guide (zh/en) aligned with all 10 principle codes and enforces P0/P1 static guards", () => {
+    const zhGuide = buildToneUiAgentGuide("zh");
+    const enGuide = buildToneUiAgentGuide("en");
+    for (const principle of TONE_PRINCIPLES) {
+      expect(zhGuide, `zh guide missing ${principle.code}`).toContain(principle.code);
+      expect(zhGuide, `zh guide missing ${principle.zhName}`).toContain(principle.zhName);
+      expect(enGuide, `en guide missing ${principle.code}`).toContain(principle.code);
+    }
+
+    const dummyHit = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Demo.tsx",
+      code: `<ToneInput placeholder="Acme Studio" />`,
+    });
+    expect(dummyHit.violations.some((v) => v.ruleId === "TONE-013")).toBe(true);
+
+    const cardRadiusHit = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Demo.tsx",
+      code: `<ToneCard radius="xl">Hi</ToneCard>`,
+    });
+    expect(cardRadiusHit.violations.some((v) => v.ruleId === "TONE-021")).toBe(true);
+
+    const blockingDialogHit = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Demo.tsx",
+      code: `function run() { if (window.confirm("Delete?")) remove(); }`,
+    });
+    expect(blockingDialogHit.violations.some((v) => v.ruleId === "TONE-019")).toBe(true);
+
+    const imeUnsafeHit = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Demo.tsx",
+      code: `<input onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }} />`,
+    });
+    expect(imeUnsafeHit.violations.some((v) => v.ruleId === "TONE-019")).toBe(true);
+
+    const imeSafeHit = auditBrandComplianceRules({
+      slug: "tone",
+      mode: "align",
+      filePath: "src/Demo.tsx",
+      code: `<input onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) handleSend(); }} />`,
+    });
+    expect(imeSafeHit.violations.some((v) => v.ruleId === "TONE-019")).toBe(false);
   });
 });

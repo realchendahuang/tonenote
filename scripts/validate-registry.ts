@@ -21,6 +21,7 @@ import {
   TONE_INIT_HOST_TARGETS,
   TONE_INSTALL_SH_LINK_ROOTS,
 } from "../packages/core/src/hosts.ts";
+import { TONE_PRINCIPLES } from "../packages/core/src/principles.ts";
 import { TONE_ACCENT_PRESETS } from "../packages/core/src/theme-engine.ts";
 import {
   TONE_UI_DISPLAY_VERSION,
@@ -2559,9 +2560,9 @@ function main() {
               principles?: Array<{ code?: string; rules?: string[] }>;
             };
             const list = principlesDoc.principles ?? [];
-            if (list.length !== 10) {
+            if (list.length !== TONE_PRINCIPLES.length) {
               fail(
-                `Registry "r/tone/principles.json": expected 10 principles (got ${String(list.length)})`
+                `Registry "r/tone/principles.json": expected ${TONE_PRINCIPLES.length} principles (got ${String(list.length)})`
               );
             }
             for (const p of list) {

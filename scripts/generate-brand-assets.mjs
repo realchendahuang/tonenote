@@ -112,7 +112,7 @@ ${MONOLITH_T_PATHS("#1a1a17", "#bc5215")}
 `;
 
 const LOGO_DARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-${MONOLITH_T_PATHS("#f0f0ec", "#da702c")}
+${MONOLITH_T_PATHS("#f4f4ef", "#e07630")}
 </svg>
 `;
 
@@ -122,31 +122,39 @@ const LOGO_MONO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 3
     transform="translate(1 1)"
     fill="#111110"
   />
-  <g transform="translate(4.48 4.48) scale(0.72)">
+  <g transform="translate(3.84 3.84) scale(0.76)">
 ${MONOLITH_T_PATHS("#fdfdfc", "#fdfdfc")}
   </g>
 </svg>
 `;
 
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <style>
-    .ink { fill: #1a1a17; }
-    .accent { fill: #bc5215; }
-    @media (prefers-color-scheme: dark) {
-      .ink { fill: #f0f0ec; }
-      .accent { fill: #da702c; }
-    }
-  </style>
-  <path class="ink" d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z" />
-  <rect class="accent" x="21.5" y="6" width="6.5" height="6" rx="1.5" />
+/**
+ * High-contrast app & browser icon framed in a solid dark Apple G² squircle
+ * with a crisp hairline edge so it never vanishes against pure-black OR pure-white
+ * tab bars, bookmarks, PWA surfaces, or dark cards — even when OS/browser themes diverge.
+ */
+const ICON_SQUIRCLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <path
+    d="${SQUIRCLE_30_PATH}"
+    transform="translate(1 1)"
+    fill="#141413"
+    stroke="#ffffff"
+    stroke-opacity="0.14"
+    stroke-width="0.6"
+  />
+  <g transform="translate(3.84 3.84) scale(0.76)">
+${MONOLITH_T_PATHS("#f4f4ef", "#e07630")}
+  </g>
 </svg>
 `;
 
+const FAVICON_SVG = ICON_SQUIRCLE_SVG;
+
 /** Full-bleed dark square for iOS home screen (iOS applies its own continuous squircle mask). */
 const APPLE_TOUCH_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" fill="#111110" />
-  <g transform="translate(4.48 4.48) scale(0.72)">
-${MONOLITH_T_PATHS("#f0f0ec", "#da702c")}
+  <rect width="32" height="32" fill="#141413" />
+  <g transform="translate(3.52 3.52) scale(0.78)">
+${MONOLITH_T_PATHS("#f4f4ef", "#e07630")}
   </g>
 </svg>
 `;
@@ -302,7 +310,7 @@ function main() {
     const icoSizes = [16, 32, 48];
     const frames = icoSizes.map((size) => {
       const pngPath = join(tmpDir, `icon-${size}.png`);
-      renderPngFromSvg(logoSvgPath, pngPath, size, size);
+      renderPngFromSvg(faviconSvgPath, pngPath, size, size);
       return { size, data: readFileSync(pngPath) };
     });
 
@@ -310,8 +318,8 @@ function main() {
     writeFileSync(join(PUBLIC_DIR, "favicon.ico"), icoBuf);
 
     renderPngFromSvg(appleSvgPath, join(PUBLIC_DIR, "apple-touch-icon.png"), 180, 180);
-    renderPngFromSvg(logoSvgPath, join(PUBLIC_DIR, "icon-192.png"), 192, 192);
-    renderPngFromSvg(logoSvgPath, join(PUBLIC_DIR, "icon-512.png"), 512, 512);
+    renderPngFromSvg(faviconSvgPath, join(PUBLIC_DIR, "icon-192.png"), 192, 192);
+    renderPngFromSvg(faviconSvgPath, join(PUBLIC_DIR, "icon-512.png"), 512, 512);
     renderPngFromSvg(ogSvgPath, join(PUBLIC_DIR, "og-image.png"), 1200, 630);
 
     console.log(

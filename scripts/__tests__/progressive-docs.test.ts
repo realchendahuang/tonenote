@@ -419,10 +419,11 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "P0-04",
       "P0-05",
       "P0-06",
-      "P1-07",
+      "P0-07",
       "P1-08",
       "P1-09",
       "P1-10",
+      "P1-11",
     ]) {
       expect(skillMd, `SKILL.md missing "${code}"`).toContain(code);
       expect(designMd, `DESIGN.md missing "${code}"`).toContain(code);

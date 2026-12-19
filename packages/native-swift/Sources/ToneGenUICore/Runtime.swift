@@ -84,7 +84,7 @@ public struct ToneCatalog: Sendable {
 
     public init(
         name: String,
-        version: String = "1.2.1",
+        version: String = "1.3.0",
         description: String = "Tone UI (TN-BRAND-111) Generative UI Catalog",
         components: [String: ToneComponentDefinition],
         actions: [String: ToneActionDefinition],
@@ -666,7 +666,7 @@ public struct ToneCatalog: Sendable {
 
         return ToneCatalog(
             name: "Tone UI Generative Catalog",
-            version: "1.2.1",
+            version: "1.3.0",
             description: "Tone UI (TN-BRAND-111) 59-component constrained Generative UI catalog.",
             components: componentMap,
             actions: actionMap

@@ -618,6 +618,7 @@ const dict: ContentDictionary = {
     "مبادئ التصميم التي ينبغي للذكاء الاصطناعي اتباعها دائمًا",
   "Download\u0000落盘下载": "تنزيل إلى القرص",
   "No purple gradients. No filler subtitles.": "لا تدرّجات بنفسجية. لا عناوين فرعية بلا فائدة.",
+  "Tone UI · AI native design system": "Tone UI · نظام تصميم AI native",
 };
 
 export default dict;

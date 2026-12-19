@@ -16,6 +16,39 @@ All notable changes to **Tone UI** (`tonenote`) are documented in this file.
 
 ---
 
+## [1.3.0] — 2026-12-19 — 11-Principle SSOT (`P0-06` Intuition First), Pure Architectural Neutral Default, 10-Locale Engine, Offline `tone.mjs principles` & Stronger Static Compliance Guards
+
+### Added
+
+- **11-Principle Single Source of Truth (`7 P0 + 4 P1`: `P0-01`–`P0-07`, `P1-08`–`P1-11`)**:
+  - Added **`P0-06 · Intuition First (直觉优先)`** to `@tonenote/core` (`packages/core/src/principles.ts`), shifting `recognition-and-clarity` to `P0-07` and `P1-08`–`P1-11`, synced across `/system/principles`, homepage flip cards, `/r/tone/principles.json`, `SKILL.md`, `DESIGN.md`, `review.md`, `start.md`, `lite.md`, `r/tone/llms.txt`, `skill.mjs`, `entry.ts`, and all 10 site locales.
+  - Added offline **`tone.mjs principles [p0|p1|<code|id>] [--raw] [--json]`** CLI subcommand backed directly by bundled `TONE_PRINCIPLES` (zero network required).
+  - Auto-generated `review.md` and `r/tone/llms.txt` (upgraded from 5 hardcoded rules to 11 SSOT rules) and `start.md` directly from `TONE_PRINCIPLES`, eliminating copy drift across AI delivery artifacts.
+- **10-Locale Content Engine & GenUI Comparison Route**:
+  - Shipped full 10-locale content infrastructure (`zh`, `en`, `zh-tw`, `ja`, `ko`, `de`, `fr`, `es`, `pt`, `ar` with RTL support), consolidated `/skill` into `/ai`, and split `/comparisons/genui` with enhanced SEO/JSON-LD.
+
+### Changed
+
+- **Pure Architectural Neutral Default Palette & Refined Brand Mark**:
+  - Switched the default canvas to zero-mud Pure Architectural Neutral (`#ffffff` Light / `#0a0a0b` Dark) with crisp contact shadows and Dark `1px` top specular rims; kept `sand`, `slate`, and `paper` as optional OKLCH presets.
+  - Updated `ToneMark` geometric logo geometry and regenerated all brand icons/favicons (`logo-*.svg`, `favicon.*`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`).
+- **GenUI Prompts, Recipes & Terminology Cleanup**:
+  - Embedded the 11-principle Tone rules directly into `@tone-ui/json-render` `TONE_CATALOG_RULES` (`catalog.prompt()`).
+  - Cleaned all 6 golden recipes (`settings`, `dashboard`, `list-detail`, `auth`, `modal-form`, `landing`) and `lite.md`: removed stale energy-grid domain copy (`Net arbitrage`, `peak-shaving`, `Grid telemetry`), invalid `<ToneCard radius="xl">`, dead `Close` button, vague `Reset` CTA, and mixed `site`/`workspace` wording.
+  - Replaced stale `Radix Sand` / `warm-sand` / `Architectural Sand` references across bundler descriptions, native exporters, OpenUI adapter, and Email compiler, and removed cliché placeholders (`Acme Studio`, `name@company.com`, `acme-core`, `docs.acme.dev`).
+- **Site & Agent CLI Parity**:
+  - Updated `buildToneUiAgentGuide` (`zh`/`en`) and `buildProjectGuardrailBlock` (`tone.mjs init --gate`) to include all 4 P1 rules (`P1-08`–`P1-11`) while staying within the `1250B` `AGENTS.md` budget; fixed `/skill/review.md` link from `/skill` to `/ai`.
+
+### Security & Static Compliance
+
+- **Strengthened 3 Existing Static Audit Rules (52-Rule Catalog Unchanged)**:
+  - `TONE-013`: added cliché placeholder detection (`Acme`, `Lorem ipsum`, `示例标题`, `name@company.com`).
+  - `TONE-021`: banned non-card `<ToneCard radius="none|sm|xl|2xl|3xl|full">` (only `md | lg` allowed).
+  - `TONE-019`: added blocking `window.alert`/`confirm`/`prompt()` detection and CJK IME `isComposing` Enter-to-submit checks on input components.
+- Resolved `Lock C · Dogfood-Only` and `site-compliance.test.ts` findings on `principles-essay.tsx` counterexample cards (`font-serif`, focus recovery, `16px` mobile input floor).
+
+---
+
 ## [1.2.1] — 2026-12-16 — Light Canvas De-Dirt Calibration
 
 ### Changed

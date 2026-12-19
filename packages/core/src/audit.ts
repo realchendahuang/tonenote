@@ -106,7 +106,7 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
     level: "MUST",
     pattern: "ai-slop-redundant-copy",
     summary:
-      "Ban AI-slop microcopy: 12px <p> captions, 01 · numbered eyebrows, uppercase tracked headers, and show-and-tell filler subtitles",
+      "Ban AI-slop microcopy: 12px <p> captions, 01 · numbered eyebrows, uppercase tracked headers, show-and-tell filler subtitles, and cliché dummy placeholders (Acme / Lorem ipsum / 示例标题 / name@company.com)",
   },
   {
     id: "TONE-014",
@@ -145,7 +145,7 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
     level: "SHOULD",
     pattern: "styled-raw-native-control",
     summary:
-      "Adopt Tone* components or .tone-* contract classes instead of heavily hand-styled raw native <button>/<input>/<select>/<textarea>",
+      "Adopt Tone* components over heavily hand-styled native controls and blocking window.alert/confirm/prompt dialogs, and guard Enter-to-submit inputs with CJK IME isComposing checks",
   },
   {
     id: "TONE-020",
@@ -159,7 +159,7 @@ export const TONE_AUDIT_RULES_CATALOG: readonly AuditRuleCatalogEntry[] = [
     level: "MUST",
     pattern: "banned-hodgepodge-variant",
     summary:
-      "Ban retired multi-skin variants and backdoor props across Button, Card, Badge, Accordion, Tabs/Segmented/ToggleGroup/Toolbar, Input/Select, Glass, and Dialog/Popover",
+      "Ban retired multi-skin variants, non-card ToneCard radii (only md|lg allowed), and backdoor props across Button, Card, Badge, Accordion, Tabs/Segmented/ToggleGroup/Toolbar, Input/Select, Glass, and Dialog/Popover",
   },
   {
     id: "TONE-022",
@@ -1101,6 +1101,14 @@ const BANNED_BUTTON_VARIANTS = new Set([
   "danger",
 ]);
 const BANNED_CARD_VARIANTS = new Set(["glass", "soft", "outline"]);
+const BANNED_CARD_RADII = new Set(["none", "sm", "xl", "2xl", "3xl", "full"]);
+const IME_TEXT_INPUT_TAGS = new Set([
+  "input",
+  "textarea",
+  "ToneInput",
+  "ToneTextarea",
+  "TonePromptComposer",
+]);
 const BANNED_BADGE_TONES = new Set(["default", "secondary", "outline", "seal", "danger"]);
 const BANNED_ACCORDION_VARIANTS = new Set(["glass", "cards", "bordered"]);
 const SWITCHER_FAMILY_TAGS = new Set([
@@ -2323,6 +2331,24 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       );
     }
 
+    // 5. Cliché dummy placeholder copy (Acme / Lorem ipsum / 示例标题 / name@company.com)
+    if (!isPrimitiveImpl) {
+      const dummyPlaceholderRe =
+        /(?:>|(?:placeholder|title|label|value)\s*=\s*["'])\s*([^<"'{\n]{0,40}(?:\bAcme(?:\s+(?:Inc|Corp|Studio|Co))?\b|\bLorem\s+ipsum\b|示例标题|name@company\.com)[^<"'{\n]{0,40})/i;
+      const dummyMatch = dummyPlaceholderRe.exec(codeClean);
+      if (dummyMatch) {
+        const line = lineNumberAt(codeClean, dummyMatch.index);
+        recordSlop013(
+          {
+            line,
+            snippet: lineSnippetAt(codeClean, line),
+            matches: [dummyMatch[1]!.trim()],
+          },
+          "Replace cliché dummy placeholders (`Acme`, `Lorem ipsum`, `示例标题`, `name@company.com`) with realistic, domain-coherent data."
+        );
+      }
+    }
+
     if (slopLoc) {
       pushViolation(
         "TONE-013",
@@ -2665,6 +2691,9 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
           if (attr.normalizedName === "variant") {
             const bad = findBannedAttrValue(attr, BANNED_CARD_VARIANTS);
             if (bad) recordHodgepodge(attr.index, `<ToneCard variant="${bad}">`);
+          } else if (attr.normalizedName === "radius") {
+            const bad = findBannedAttrValue(attr, BANNED_CARD_RADII);
+            if (bad) recordHodgepodge(attr.index, `<ToneCard radius="${bad}">`);
           } else if (attr.normalizedName === "elevated") {
             recordHodgepodge(attr.index, `<ToneCard elevated>`);
           }
@@ -3007,31 +3036,91 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
       );
     }
 
-    // TONE-019: Heavily hand-styled raw native controls without Tone* component or .tone-* contract
+    // TONE-019: Heavily hand-styled raw native controls, blocking window.alert/confirm/prompt,
+    // and Enter-to-submit text inputs missing CJK IME `isComposing` guard.
     // Official Tone UI primitives (`/* @tone-ui-primitive */` or repo module paths) intentionally wrap native controls.
-    if (!isPrimitiveImpl && signals.rawStyledControls.length > 0) {
-      const firstCtrl = signals.rawStyledControls[0]!;
-      const uniqueTags = [...new Set(signals.rawStyledControls.map((c) => `<${c.tag}>`))];
-      const suggestionMap: Record<RawStyledControlHit["tag"], string> = {
-        button: "`<ToneButton>` / `.tone-btn`",
-        input: "`<ToneInput>` / `.tone-input`",
-        select: "`<ToneSelect>` / `.tone-select`",
-        textarea: "`<ToneTextarea>` / `.tone-textarea`",
-      };
-      const suggestions = [
-        ...new Set(signals.rawStyledControls.map((c) => suggestionMap[c.tag])),
-      ].join(", ");
-      pushViolation(
-        "TONE-019",
-        alignLevel,
-        "styled-raw-native-control",
-        `${alignLevel} adopt Tone UI components or contract classes (${suggestions}) instead of heavily hand-styling raw native ${uniqueTags.join(", ")} controls.`,
-        {
-          line: firstCtrl.line,
-          snippet: firstCtrl.snippet,
-          matches: uniqueTags,
+    if (!isPrimitiveImpl) {
+      const nativeControlParts: string[] = [];
+      const nativeControlMatches: string[] = [];
+      let nativeControlLine: number | undefined;
+      let nativeControlSnippet: string | undefined;
+
+      if (signals.rawStyledControls.length > 0) {
+        const firstCtrl = signals.rawStyledControls[0]!;
+        nativeControlLine = firstCtrl.line;
+        nativeControlSnippet = firstCtrl.snippet;
+        const uniqueTags = [...new Set(signals.rawStyledControls.map((c) => `<${c.tag}>`))];
+        const suggestionMap: Record<RawStyledControlHit["tag"], string> = {
+          button: "`<ToneButton>` / `.tone-btn`",
+          input: "`<ToneInput>` / `.tone-input`",
+          select: "`<ToneSelect>` / `.tone-select`",
+          textarea: "`<ToneTextarea>` / `.tone-textarea`",
+        };
+        const suggestions = [
+          ...new Set(signals.rawStyledControls.map((c) => suggestionMap[c.tag])),
+        ].join(", ");
+        nativeControlParts.push(
+          `adopt Tone UI components or contract classes (${suggestions}) instead of heavily hand-styling raw native ${uniqueTags.join(", ")} controls`
+        );
+        nativeControlMatches.push(...uniqueTags);
+      }
+
+      if (codeClean) {
+        const blockingDialogRe = /\bwindow\.(alert|confirm|prompt)\s*\(/g;
+        const blockingMatch = blockingDialogRe.exec(codeClean);
+        if (blockingMatch) {
+          const line = lineNumberAt(codeClean, blockingMatch.index);
+          if (nativeControlLine === undefined) {
+            nativeControlLine = line;
+            nativeControlSnippet = lineSnippetAt(codeClean, line);
+          }
+          const callLabel = `window.${blockingMatch[1]}()`;
+          nativeControlParts.push(
+            `replace blocking \`${callLabel}\` with \`ToneToast\` (Undo), \`ToneAlertDialog\`, or \`ToneDialog\``
+          );
+          nativeControlMatches.push(callLabel);
         }
-      );
+
+        for (const tag of jsxOpeningTags) {
+          if (!IME_TEXT_INPUT_TAGS.has(tag.tagName)) continue;
+          for (const attr of tag.attrs) {
+            if (attr.normalizedName !== "onKeyDown") continue;
+            const body = attr.rawValue;
+            if (
+              /\.key\s*===\s*["']Enter["']/.test(body) &&
+              /\b(?:submit|onSubmit|send|onSend|handleSend|handleSubmit|addTag|commit)\b/i.test(
+                body
+              ) &&
+              !/\b(?:isComposing|useToneIme|createToneIme|keyCode\s*===?\s*229|229)\b/.test(body)
+            ) {
+              const line = lineNumberAt(codeClean, attr.index);
+              if (nativeControlLine === undefined) {
+                nativeControlLine = line;
+                nativeControlSnippet = lineSnippetAt(codeClean, line);
+              }
+              const hit = `<${tag.tagName} onKeyDown>`;
+              nativeControlParts.push(
+                `guard CJK IME composition (\`e.nativeEvent.isComposing\`) before submitting on \`Enter\` inside \`${hit}\``
+              );
+              if (!nativeControlMatches.includes(hit)) nativeControlMatches.push(hit);
+            }
+          }
+        }
+      }
+
+      if (nativeControlParts.length > 0) {
+        pushViolation(
+          "TONE-019",
+          alignLevel,
+          "styled-raw-native-control",
+          `${alignLevel} ${nativeControlParts.join("; ")}.`,
+          {
+            line: nativeControlLine,
+            snippet: nativeControlSnippet,
+            matches: nativeControlMatches,
+          }
+        );
+      }
     }
 
     // TONE-020: Nested bordered rounded containers (border-in-border wireframe clutter)

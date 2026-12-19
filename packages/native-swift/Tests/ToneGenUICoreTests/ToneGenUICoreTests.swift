@@ -629,7 +629,7 @@ final class ToneGenUICoreTests: XCTestCase {
 
     func testJsonPointerSecurityBoundsAndStrictIndexParsing() throws {
         XCTAssertEqual(ToneSecurityLimits.maxArrayIndex, 10_000)
-        XCTAssertEqual(ToneCatalog.standard.version, "1.2.1")
+        XCTAssertEqual(ToneCatalog.standard.version, "1.3.0")
 
         // Pointer depth > maxSpecDepth (32) must throw maxDepthExceeded
         let tooDeepPointer = "/" + Array(repeating: "a", count: ToneSecurityLimits.maxSpecDepth + 1).joined(separator: "/")

@@ -282,7 +282,7 @@ const dict: ContentDictionary = {
   "Pure-neutral page ground": "Fundo de página neutro puro",
   "Primary ink": "Tinta principal",
   "Pure ink default accent (6 presets)": "Destaque padrão em tinta pura (6 predefinições)",
-  "Single source of 10 principles": "Fonte única dos 10 princípios",
+  "Single source of 11 principles": "Fonte única dos 11 princípios",
   "Brand name constant": "Constante do nome da marca",
   "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample.":
     "Bom software continua confortável hora após hora. Cada cartão abaixo exibe a prática recomendada na frente; clique no cartão para virá-lo e inspecionar o contraexemplo.",
@@ -290,12 +290,12 @@ const dict: ContentDictionary = {
   "Structure (01–03)": "Estrutura (01–03)",
   "Decide what to cut, separate, and fold away before styling.":
     "Decida o que cortar, separar e recolher antes de estilizar.",
-  "Visual Order · 04–06": "Ordem visual · 04–06",
-  "Visual Order (04–06)": "Ordem visual (04–06)",
-  "These first six rules take top priority whenever ornament conflicts with clarity.":
-    "Estas seis primeiras regras têm prioridade máxima sempre que o ornamento conflitar com a clareza.",
-  "Interaction · 07–10": "Interação · 07–10",
-  "Interaction & Access (07–10)": "Interação e acesso (07–10)",
+  "Visual Order · 04–07": "Ordem visual · 04–07",
+  "Visual Order (04–07)": "Ordem visual (04–07)",
+  "These first seven rules take top priority whenever ornament conflicts with clarity.":
+    "Estas sete primeiras regras têm prioridade máxima sempre que o ornamento conflitar com a clareza.",
+  "Interaction · 08–11": "Interação · 08–11",
+  "Interaction & Access (08–11)": "Interação e acesso (08–11)",
   "Craft Standards": "Padrões de acabamento",
   "52 Auto Checks": "52 verificações automáticas",
   "Boundary · Showcase & Workspace": "Fronteira · Vitrine e bancada",
@@ -318,7 +318,7 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "Feedback imediato e movimento sereno",
   "Forgiveness & Safe Recovery": "Tolerância a erros e recuperação segura",
   "Accessible by Default": "Acessível por padrão",
-  "10 principles in @tonenote/core": "10 princípios em @tonenote/core",
+  "11 principles in @tonenote/core": "11 princípios em @tonenote/core",
   Structure: "Estrutura",
   "Visual Order": "Ordem visual",
   "Interaction & Access": "Interação e acesso",
@@ -517,12 +517,66 @@ const dict: ContentDictionary = {
   "Just sent": "Recém-enviado",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "Tentou digitar CJK; Enter enviou o pinyin cedo demais",
-  "Ten design principles": "Dez princípios de design",
+  "Eleven design principles": "Onze princípios de design",
   "Pure ink default accent ({count} preset families)":
     "Destaque tinta pura padrão ({count} famílias de predefinições)",
-  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
-    "Condensamos a experiência de rodadas repetidas de refinamento em dez princípios de design, esperando que ajudem a criar bons produtos com mais facilidade.",
+  "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build.":
+    "Condensamos a experiência de rodadas repetidas de refinamento em onze princípios de design, esperando que ajudem a criar bons produtos com mais facilidade.",
   "{count} Auto Checks": "{count} verificações auto",
+  Hide: "Ocultar",
+  "Flight status data is provided by third-party feeds. In case of weather, airline rescheduling, or network delays, always follow official airport announcements.":
+    "Os dados de status de voo vêm de fontes de terceiros. Em caso de clima adverso, remarcação pela companhia aérea ou instabilidade de rede, siga sempre os avisos oficiais do aeroporto.",
+  Claimed: "Resgatado",
+  "Spent ¥{spent} / ¥8,000 budget": "Gasto ¥{spent} / orçamento ¥8.000",
+  "Add +¥500": "Adicionar +¥500",
+  "Avoid: travel preference": "Evitar: preferência de viagem",
+  "FX refresh": "Atualização do câmbio",
+  "Voice guide": "Guia por voz",
+  "Insurance policy ID": "Número da apólice de seguro",
+  "Companion contact": "Contato do acompanhante",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset. Catch the early train to Arashiyama tomorrow.":
+    "Depois do almoço, descemos a Ninenzaka, paramos numa casa de chá para tomar matcha e seguimos para o rio Kamogawa ver o pôr do sol. Amanhã, pegue o trem cedo para Arashiyama.",
+  "¥100 claimed": "¥100 resgatados",
+  "Added to order": "Adicionado ao pedido",
+  "Link copied": "Link copiado",
+  "Mode code": "Código do transporte",
+  "Invalid code. Enter T1, W2, or C3.": "Código inválido. Informe T1, W2 ou C3.",
+  "Configuration saved": "Configuração salva",
+  "Deleted Ginkaku-ji": "Ginkaku-ji excluído",
+  "Entire trip cleared": "Roteiro inteiro apagado",
+  "Remove\u0000移除": "Remover",
+  "Randen tram to Arashiyama": "Tram Randen para Arashiyama",
+  "Removed Philosopher's Path from today": "Caminho do Filósofo removido de hoje",
+  "Confirm action": "Confirmar ação",
+  "Are you sure you want to remove Philosopher's Path? This action cannot be undone.":
+    "Tem certeza de que deseja remover o Caminho do Filósofo? Esta ação não pode ser desfeita.",
+  "Write note…": "Escrever nota…",
+  Go: "Ir",
+  "Intuition First": "Intuição primeiro",
+  "If layout or an icon lets people click on instinct, leave the explanation out.":
+    "Se o layout ou um ícone permitem que as pessoas cliquem por instinto, dispense a explicação.",
+  "Good controls work on instinct without a manual. Let placement, shape, and familiar icons do the talking; save words for concepts people cannot guess or actions with real risk.":
+    "Bons controles funcionam por instinto, sem manual. Deixe posição, forma e ícones familiares falarem por si; reserve palavras para conceitos que as pessoas não conseguem adivinhar ou ações com risco real.",
+  "Fushimi Inari · Senbon Torii": "Fushimi Inari · Senbon Torii",
+  "Remove bookmark": "Remover marcador",
+  Bookmark: "Marcador",
+  "Playback progress": "Progresso da reprodução",
+  "Previous segment": "Segmento anterior",
+  "Next segment": "Próximo segmento",
+  Unmute: "Ativar som",
+  Mute: "Silenciar",
+  "Fushimi Inari Audio Guide": "Guia de áudio de Fushimi Inari",
+  "Use the buttons below to control playback or drag the bar to seek":
+    "Use os botões abaixo para controlar a reprodução ou arraste a barra para avançar",
+  "Drag to seek playback": "Arraste para avançar na reprodução",
+  "Drag slider to adjust progress": "Arraste o controle deslizante para ajustar o progresso",
+  Prev: "Anterior",
+  "Click to pause": "Clique para pausar",
+  "Click to play": "Clique para reproduzir",
+  Next: "Próximo",
+  "Click to unmute": "Clique para ativar o som",
+  "Click to mute": "Clique para silenciar",
+  "Save track": "Salvar faixa",
 };
 
 export default dict;

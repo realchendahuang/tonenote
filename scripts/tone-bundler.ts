@@ -1273,7 +1273,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   alert: {
     title: "Tone UI Alert",
     description:
-      "Inline semantic alert (ToneAlert / Alert) on calm warm-sand neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons across neutral, info, success, warning, destructive, and ai tones.",
+      "Inline semantic alert (ToneAlert / Alert) on calm architectural neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons across neutral, info, success, warning, destructive, and ai tones.",
   },
   "animated-list": {
     title: "Tone UI Animated List",
@@ -1293,7 +1293,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   badge: {
     title: "Tone UI Badge",
     description:
-      "Chromeless 1.5px iconic stroke status indicator and warm-sand neutral metadata chip (ToneBadge / Badge) across 7 pure semantic tones (neutral, accent, info, success, warning, destructive, ai) — zero pastel boxes, zero legacy status dots.",
+      "Chromeless 1.5px iconic stroke status indicator and architectural neutral metadata chip (ToneBadge / Badge) across 7 pure semantic tones (neutral, accent, info, success, warning, destructive, ai) — zero pastel boxes, zero legacy status dots.",
   },
   banner: {
     title: "Tone UI Banner",
@@ -1323,12 +1323,12 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   callout: {
     title: "Tone UI Callout",
     description:
-      "Semantic notice callout block (ToneCallout / Callout) on calm warm-sand neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons and optional zero-reflow collapse across neutral, info, success, warning, destructive, and ai tones.",
+      "Semantic notice callout block (ToneCallout / Callout) on calm architectural neutral paper (.tone-alert-surface: --tone-bg-subtle + 1px --tone-border, zero pastel washes, zero left stripe) with 15px 1.5px optical linear icons and optional zero-reflow collapse across neutral, info, success, warning, destructive, and ai tones.",
   },
   card: {
     title: "Tone UI Card",
     description:
-      "Architectural Sand paper card (ToneCard / Card) locked to default and subtle opaque surfaces with canonical .tone-card styling (16px radius-lg, dark top specular highlight, and automatic nested-card self-healing).",
+      "Pure Architectural Neutral paper card (ToneCard / Card) locked to default and subtle opaque surfaces with canonical .tone-card styling (16px radius-lg, dark top specular highlight, and automatic nested-card self-healing).",
   },
   carousel: {
     title: "Tone UI Carousel",

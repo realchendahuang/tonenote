@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
- * Tone UI (TN-BRAND-111 v1.2.1) Jetpack Compose Native Design Tokens.
+ * Tone UI (TN-BRAND-111 v1.3.0) Jetpack Compose Native Design Tokens.
  *
  * 100% aligned with `packages/core/src/export-native/compose.ts` and
  * `packages/tokens/src/schema/palettes.ts` (Radix Sand Light & Dark warm-neutral surfaces,

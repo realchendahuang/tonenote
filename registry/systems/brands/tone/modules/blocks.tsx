@@ -294,7 +294,7 @@ export function ToneAuthGlassBlock({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
+                  placeholder="zhiyao@tonenote.app"
                   autoComplete="email"
                 />
               </ToneField>
@@ -2622,7 +2622,7 @@ export function ToneOnboardingWizardBlock({
                 <ToneInput
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
-                  placeholder="Acme Studio"
+                  placeholder="ToneNote Studio"
                 />
               </ToneField>
 

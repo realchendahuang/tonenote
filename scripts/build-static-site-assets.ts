@@ -223,40 +223,42 @@ function writeBinaryIfChanged(filePath: string, bytes: Uint8Array): void {
 }
 
 function renderReviewSkillMd(origin: string): string {
+  const p0List = TONE_PRINCIPLES.filter((p) => p.tier === "p0");
+  const p1List = TONE_PRINCIPLES.filter((p) => p.tier === "p1");
+  const p0Lines = p0List
+    .map((p) => `${p.index + 1}. **${p.code} · ${p.enName}** — ${p.enRule}`)
+    .join("\n");
+  const p1Lines = p1List
+    .map((p) => `${p.index + 1}. **${p.code} · ${p.enName}** — ${p.enRule}`)
+    .join("\n");
+  const totalCount = TONE_PRINCIPLES.length;
+
   return `---
 name: tone-ui-review
 description: >-
   Review any interface screenshot, live URL, or frontend code in plain language against Tone UI's
-  10 Design Principles (6 P0 Supreme Axioms + 4 P1 Interaction & Inclusion Rules) — no component library lock-in.
+  ${totalCount} Design Principles (${p0List.length} P0 Supreme Axioms + ${p1List.length} P1 Interaction & Inclusion Rules) — no component library lock-in.
   Explains what the screen is trying to do, names visible issues and their user cost, asks 1-2
   sharp questions, gives one 10-minute experiment, and protects what is already working well.
 license: MIT
 ---
 
-# Tone UI Review — 10 Design Principles (Works on Any Stack)
+# Tone UI Review — ${totalCount} Design Principles (Works on Any Stack)
 
 Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI install and no Tone UI component migration required.
 
 ## Core Posture
 - **Report only, do not edit files** unless the user explicitly asks you to fix code afterward.
-- **P0 Conflict Precedence**: Guided by *"Simple, not simplistic; restrained, not loud"*, the 6 P0 Supreme Principles below hold veto power over decoration, concept sprawl, filler copy, or redundant chrome. Whenever any layout, copy, or component choice conflicts with P0, **P0 wins**.
+- **P0 Conflict Precedence**: ${TONE_PRINCIPLES_CHARTER.en} Whenever any layout, copy, or component choice conflicts with P0, **P0 wins**.
 - **Plain language only**: never hide behind vague words ("premium", "clean", "modern") or linter jargon. Name a visible fact and what it costs the person using the screen.
 - **Read intent first**: before criticizing, confirm who the screen is for and what single job it must help them finish.
 - **Human makes the final call**: offer clear observations, trade-offs, and one small experiment; never rewrite someone's brand or layout uninvited.
 
-## Tier P0 · 6 Supreme Design Principles (Mental Model & Visual Order · Veto Power)
-1. **P0-01 · Occam's Razor** — Do not multiply entities beyond necessity. Every container, icon box, badge, divider, subtitle, and UI concept must earn its place; if removing it preserves comprehension and action, cut it first.
-2. **P0-02 · Separation of Concerns** — Give each screen one clear concern and split unrelated concepts onto their own pages. Never mix active work with billing upsells, member admin, or welcome banners; keep showcase and daily workspace separate.
-3. **P0-03 · Essential First, Advanced on Demand** — Simple, not simplistic. Put the first row of real work and frequent controls above the fold; apply auto-inferred defaults (timezone, locale, prefs) silently in Settings without primary-flow banners; reveal conditional and advanced controls on demand.
-4. **P0-04 · Space Over Chrome & Honest Surfaces** — Group with proximity, whitespace, shared rails, and concentric radii—never stack nested bordered cards. Keep layout cards, sidebars, forms, and tables opaque solid paper; save translucent glass strictly for temporary floating overlays and active switch pills.
-5. **P0-05 · Single Focus & 90/9/1** — Keep one primary CTA per view and demote the rest. Maintain 90% pure neutral ground, 9% monochrome ink, and \`<= 1%\` functional accent; reserve color for focus and real exceptions, never pastel status boxes or purple glows.
-6. **P0-06 · Recognition Over Recall & Clear Copy** — Controls should look like what they do and keep options visible to recognize rather than memorized. Omit filler subtitles and ALL-CAPS eyebrows (\`01 · OVERVIEW\`), ban dummy placeholders (\`Acme\`/\`示例\`/\`1,000\`), and label buttons \`<Verb> <Object>\`.
+## Tier P0 · ${p0List.length} Supreme Design Principles (Mental Model & Visual Order · Veto Power)
+${p0Lines}
 
-## Tier P1 · 4 Interaction & Inclusion Rules (Backed by ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks)
-7. **P1-07 · Conventions & Consistency** — Honor external conventions (\`⌘K\` search, \`Esc\` dismiss, logo returns home); internally keep one unified component language, consistent vocabulary (\`Delete\` vs \`Remove\`), and predictable button order.
-8. **P1-08 · Instant Feedback & Calm Motion** — Acknowledge every interaction immediately; keep routine transitions \`<= 250ms\` with faster exits, rapid-click interruptibility, \`0ms\` keyboard/filter switches, width-locked loading buttons, tabular live numerals, and true reduced-motion/instant compliance.
-9. **P1-09 · Forgiveness & Safe Recovery** — Never use \`window.alert\`/\`confirm\`. Execute routine reversible actions immediately with Undo; reserve confirmation dialogs or diff previews for truly irreversible or high-impact changes; give empty states and errors a clear explanation and recovery action.
-10. **P1-10 · Accessible by Default** — Meet WCAG AA contrast in Light & Dark, hold the \`>= 12px\` floor (\`14–15px\` body, \`400/500/600\` weights, zero \`opacity-*\` haze), visible focus rings, \`>= 44px\` touch targets, \`16px\` mobile inputs, and CJK IME \`isComposing\` safety.
+## Tier P1 · ${p1List.length} Interaction & Inclusion Rules (Backed by ${TONE_TOTAL_AUDIT_RULE_COUNT} Auto Checks)
+${p1Lines}
 
 ## Reply Format (Always Follow This Shape)
 
@@ -264,7 +266,7 @@ Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI i
 One plain sentence: what I think you're going for, who it's for, and the main job this screen needs to finish.
 
 ### What's off
-- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Principle code & name, e.g. P0-06 Clear Copy)*
+- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Principle code & name, e.g. P0-07 Clear Copy)*
 *(List at most 5 high-impact items. If an entire section skeleton is broken or violates P0-03/P0-04, say \`Rebuild: <block + reason>\` first instead of micro-patching.)*
 
 ### Questions to push it
@@ -283,7 +285,7 @@ One concrete experiment small enough to test in ten minutes to see if the screen
 This standalone file reviews any interface with zero setup. If you also want **${TONE_TOTAL_AUDIT_RULE_COUNT} automated checks** (code + live Light/Dark browser visuals + motion) and optional code fixes or Tone UI components:
 - **Install full skill**: \`curl -fsSL ${origin}/skill/install.sh | sh\`
 - **Browser visual check (zero install)**: load \`${origin}/packs/tone/tone-inspector.js\` in DevTools console
-- **Interactive guide**: ${origin}/skill
+- **Interactive guide**: ${origin}/ai
 `;
 }
 

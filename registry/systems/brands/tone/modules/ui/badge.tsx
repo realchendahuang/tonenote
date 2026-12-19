@@ -22,7 +22,7 @@ export interface ToneBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: ToneBadgeSize;
   /**
    * Optical `1.5px` linear micro-icon replacing legacy status dots:
-   * - Omit (`undefined`): semantic tones auto-render their canonical `1.5px` linear icon chromelessly; bare `neutral` renders a quiet monochrome warm-sand metadata chip.
+   * - Omit (`undefined`): semantic tones auto-render their canonical `1.5px` linear icon chromelessly; bare `neutral` renders a quiet monochrome neutral metadata chip.
    * - Pass a React element (e.g. `<Link2 />`, `<Clock />`, `<ToneSpinner />`): renders chromeless iconic inline with your icon.
    * - Pass `null`: forces plain text without an icon.
    */

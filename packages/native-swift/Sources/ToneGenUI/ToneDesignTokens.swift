@@ -6,7 +6,7 @@ import AppKit
 #endif
 
 // ============================================================================
-// Tone UI (TN-BRAND-111 v1.2.1) — SwiftUI Native Design Tokens & Overlay Glass
+// Tone UI (TN-BRAND-111 v1.3.0) — SwiftUI Native Design Tokens & Overlay Glass
 // Aligned 1:1 with `packages/core/src/export-native/swiftui.ts` & `ToneTokens.swift`
 // Warm-Neutral Radix Sand Light & Dark Adaptive sRGB Palette + Concentric Radii
 // ============================================================================

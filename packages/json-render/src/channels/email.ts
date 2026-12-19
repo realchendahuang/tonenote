@@ -2,7 +2,7 @@
  * Email Inline-CSS safe static HTML compiler (`theme: "light" | "dark"`).
  *
  * Single-source palette guarantee:
- * - Directly imports Radix Sand canvas & semantic status palettes from
+ * - Directly imports Pure Architectural Neutral canvas & semantic status palettes from
  *   `packages/tokens/src/schema/palettes.ts` (zero hand-typed color drift).
  * - Strictly honors Tone polarity discipline (`onPrimary` on inverting primary,
  *   `onSolid` on non-inverting status surfaces).
@@ -781,7 +781,7 @@ export function compileToEmailHtml(
       `<tr><td style="padding:20px 24px 10px 24px;">`,
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${bodyRows}</table>`,
       `</td></tr>`,
-      `<tr><td style="padding:12px 24px 18px 24px;border-top:1px solid ${palette.canvas.border};font-family:${FONT_SANS};font-size:12px;color:${palette.canvas.inkFaint};">Rendered with Tone UI (Radix Sand · ${theme})</td></tr>`,
+      `<tr><td style="padding:12px 24px 18px 24px;border-top:1px solid ${palette.canvas.border};font-family:${FONT_SANS};font-size:12px;color:${palette.canvas.inkFaint};">Rendered with Tone UI (Neutral · ${theme})</td></tr>`,
       `</table>`,
       `</td></tr></table>`,
       `</body>`,
@@ -873,7 +873,7 @@ export function emailPrompt(options?: ToneChannelPromptOptions): string {
   return buildChannelPrompt(
     {
       channel: "email",
-      title: "Email Inline-CSS Static HTML (Radix Sand)",
+      title: "Email Inline-CSS Static HTML (Pure Architectural Neutral)",
       nativePrimitives: [
         "100% Table layout + Inline CSS",
         "KpiCard grid",
@@ -910,7 +910,7 @@ export function emailPrompt(options?: ToneChannelPromptOptions): string {
       ],
       constraints: [
         "Email is non-interactive at rest; prefer read-rich digests (`KpiCard`, `DataTable`, `BarChart`, `BreakdownBar`, `Callout`, `Timeline`, `DiffViewer`, `CodeBlock`) with safe HTTPS CTA buttons.",
-        "Never include `<script>` or raw HTML strings in text props — every string is escaped and styled exclusively from the Radix Sand palette.",
+        "Never include `<script>` or raw HTML strings in text props — every string is escaped and styled exclusively from the Tone UI neutral palette.",
       ],
     },
     options

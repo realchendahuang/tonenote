@@ -81,7 +81,7 @@ export const toneOpenUILibraryManifest: ToneOpenUILibraryManifest = exportToneOp
   {
     id: "tone-ui",
     name: "Tone UI (TN-BRAND-111) OpenUI Library",
-    version: "1.2.1",
+    version: "1.3.0",
     root: "Card",
   }
 );

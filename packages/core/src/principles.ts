@@ -1,8 +1,8 @@
 /* ==========================================================================
- * Tone UI · 10 Core Design Principles — Single Source of Truth
+ * Tone UI · 11 Core Design Principles — Single Source of Truth
  *
  * Charter: "Simple, not simplistic; restrained, not loud" (简约不简单，克制不放肆).
- * 6 P0 Supreme Axioms (Mental Model & Visual Order · veto power) +
+ * 7 P0 Supreme Axioms (Mental Model & Visual Order · veto power) +
  * 4 P1 Interaction & Inclusion Rules (backed by 52 automated checks).
  * Consumed by `/system/principles`, registry docs, CLI audits, and AI prompts.
  * ========================================================================== */
@@ -15,6 +15,7 @@ export type TonePrincipleId =
   | "progressive-disclosure"
   | "space-and-material"
   | "single-focus-restraint"
+  | "intuition-first"
   | "recognition-and-clarity"
   | "consistency-and-conventions"
   | "responsive-feedback"
@@ -40,8 +41,8 @@ export interface TonePrinciple {
 }
 
 export const TONE_PRINCIPLES_CHARTER: { readonly zh: string; readonly en: string } = {
-  zh: "简约不简单，克制不放肆。P0（01–06）管视觉秩序与信息组织；P1（07–10）管交互契约与无障碍。",
-  en: "Simple, not simplistic; restrained, not loud. The first six P0 axioms govern mental models and visual order with veto power; the four P1 rules govern interaction craft and inclusive access.",
+  zh: "简约不简单，克制不放肆。P0（01–07）管视觉秩序与信息组织；P1（08–11）管交互契约与无障碍。",
+  en: "Simple, not simplistic; restrained, not loud. The first seven P0 axioms govern mental models and visual order with veto power; the four P1 rules govern interaction craft and inclusive access.",
 } as const;
 
 export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
@@ -185,9 +186,33 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     ],
   },
   {
-    id: "recognition-and-clarity",
+    id: "intuition-first",
     index: 5,
     code: "P0-06",
+    tier: "p0",
+    zhName: "直觉优先",
+    enName: "Intuition First",
+    zhRule:
+      "能靠设计和图标一眼点到的，就别用文字解释。好设计靠人的直觉，不需要附说明书；文字是最后手段，只有图标容易让人猜错、或涉及不可逆风险时，才用文字说清（读屏语义 aria-label 仍需保留）。",
+    enRule:
+      "If layout, form, or a universal icon lets people see and act on instinct, do not explain it in words. Text is the last resort—save it for abstract concepts people cannot guess and irreversible risks (keep aria-label for screen readers).",
+    zhBad: "在放大镜旁写「搜索」，在折角旁标「点击翻转」，在滑块底下垫一行「拖动以调节音量」。",
+    enBad:
+      "Writing 'Search' beside a magnifying glass, 'Click to flip' beside a curled corner, or 'Drag to adjust volume' beneath a slider.",
+    zhGood:
+      "靠形状、位置和大家一看就懂的通用图标直接传达用法，界面干净利落、伸手就点（同时保留无障碍 aria-label）。",
+    enGood:
+      "Let shape, placement, and familiar 1.5px icons carry the action effortlessly, reserving text strictly for ambiguity or risk while preserving aria-label.",
+    zhCheck:
+      "检查是否存在用文字复述图标/形状含义的冗余说明；关联规则：TONE-013 / TONE-024 / TONE-VIS-STATUS-SLOP。",
+    enCheck:
+      "Remove helper sentences that repeat what icons or affordances already show. Related rules: TONE-013 / TONE-024 / TONE-VIS-STATUS-SLOP.",
+    rules: ["TONE-013", "TONE-024", "TONE-VIS-STATUS-SLOP"],
+  },
+  {
+    id: "recognition-and-clarity",
+    index: 6,
+    code: "P0-07",
     tier: "p0",
     zhName: "清晰可辨",
     enName: "Recognition Over Recall & Clear Copy",
@@ -211,8 +236,8 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
   },
   {
     id: "consistency-and-conventions",
-    index: 6,
-    code: "P1-07",
+    index: 7,
+    code: "P1-08",
     tier: "p1",
     zhName: "习惯一致",
     enName: "Conventions & Consistency",
@@ -243,8 +268,8 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
   },
   {
     id: "responsive-feedback",
-    index: 7,
-    code: "P1-08",
+    index: 8,
+    code: "P1-09",
     tier: "p1",
     zhName: "即时反馈",
     enName: "Instant Feedback & Calm Motion",
@@ -280,8 +305,8 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
   },
   {
     id: "forgiving-recovery",
-    index: 8,
-    code: "P1-09",
+    index: 9,
+    code: "P1-10",
     tier: "p1",
     zhName: "容错可逆",
     enName: "Forgiveness & Safe Recovery",
@@ -305,8 +330,8 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
   },
   {
     id: "accessible-by-default",
-    index: 9,
-    code: "P1-10",
+    index: 10,
+    code: "P1-11",
     tier: "p1",
     zhName: "人人可用",
     enName: "Accessible by Default",

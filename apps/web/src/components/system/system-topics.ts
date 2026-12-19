@@ -151,8 +151,8 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
     order: 1,
     titleZh: "设计原则与品质基准",
     titleEn: "Principles & Craft",
-    specZh: "6 条 P0 公理 · 4 条 P1 底线 · 10 项基准",
-    specEn: "6 P0 axioms · 4 P1 rules · 10 benchmarks",
+    specZh: "7 条 P0 公理 · 4 条 P1 底线 · 10 项基准",
+    specEn: "7 P0 axioms · 4 P1 rules · 10 benchmarks",
     platforms: ALL_PLATFORMS,
     iconName: "Compass",
     keywords: [
@@ -161,6 +161,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "occams razor",
       "separation of concerns",
       "progressive disclosure",
+      "intuition first",
       "recognition over recall",
       "jakobs law",
       "forgiveness",

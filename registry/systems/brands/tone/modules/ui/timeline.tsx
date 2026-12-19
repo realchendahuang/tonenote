@@ -34,7 +34,7 @@ export interface ToneTimelineProps {
 }
 
 /**
- * Chronological vertical event stream with calm warm-sand paper nodes & 1.5px optical linear icons
+ * Chronological vertical event stream with calm architectural neutral paper nodes & 1.5px optical linear icons
  * (zero pastel wash circles, zero meaningless dots), optional badges, spring list updates, and
  * optional bounded mount stagger (`animateOnMount`).
  */

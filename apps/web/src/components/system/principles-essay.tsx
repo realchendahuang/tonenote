@@ -9,6 +9,7 @@ import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { Link } from "@tanstack/react-router";
 import {
@@ -24,6 +25,7 @@ import {
 import {
   AlertTriangle,
   ArrowUpRight,
+  Bookmark,
   Calendar,
   Car,
   Check,
@@ -40,8 +42,13 @@ import {
   Plus,
   RotateCcw,
   RotateCw,
+  Share2,
+  SkipBack,
+  SkipForward,
   Ticket,
   TrainFront,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -56,7 +63,7 @@ import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { getLocalizedAiRoute, getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 
 /* ==========================================================================
- * 01 · Principles (设计原则) — 10 Core Principles with 4D Tactile Flip Cards
+ * 01 · Principles (设计原则) — 11 Core Principles with 4D Tactile Flip Cards
  *
  * Each principle shows the recommended design on the front of a tactile
  * double-sided 3D card; clicking anywhere on the card flips it smoothly
@@ -116,6 +123,15 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.",
     deepDiveSlug: "color",
+  },
+  "intuition-first": {
+    zhThesis: "能靠设计和图标一眼点到的，就别用文字解释。",
+    enThesis: "If layout or an icon lets people click on instinct, leave the explanation out.",
+    zhBody:
+      "好设计靠人的直觉，不需要附说明书。能用位置、样子和通用图标直接看懂的，就别再补一句说明；真要靠文字教用户怎么用，说明设计本身还没到位。",
+    enBody:
+      "Good controls work on instinct without a manual. Let placement, shape, and familiar icons do the talking; save words for concepts people cannot guess or actions with real risk.",
+    deepDiveSlug: "icons",
   },
   "recognition-and-clarity": {
     zhThesis: "把选项直接摆出来让人选，按钮写清点下去会干嘛。",
@@ -490,7 +506,7 @@ function TactileFlipCard({
         visibility: showBack ? "visible" : "hidden",
       }}
       className={[
-        "relative col-start-1 row-start-1 flex min-w-0 flex-col justify-between overflow-hidden rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] transition-shadow duration-[var(--tone-dur-micro)]",
+        "relative col-start-1 row-start-1 flex min-w-0 flex-col justify-between overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] transition-shadow duration-[var(--tone-dur-micro)]",
         isPeel ? "px-5 pt-6 pb-11 sm:px-6 sm:pt-7 sm:pb-11" : "p-5 sm:p-6",
         minHeightClass,
         hovered ? "shadow-[var(--tone-shadow-md)]" : "shadow-[var(--tone-shadow-sm)]",
@@ -593,7 +609,7 @@ function TactileFlipCard({
 }
 
 /* ==========================================================================
- * 10 Interactive Double-Sided Flip Cards
+ * 11 Interactive Double-Sided Flip Cards
  * ========================================================================== */
 
 function PrincipleFigure({
@@ -609,29 +625,52 @@ function PrincipleFigure({
 
   // 01 — Occam's Razor (Kyoto Trip · Night Before Departure)
   const [flightAlertOn, setFlightAlertOn] = React.useState(true);
+  const [badFlightAlertOn, setBadFlightAlertOn] = React.useState(true);
+  const [badLearnMoreOpen, setBadLearnMoreOpen] = React.useState(false);
 
   // 02 — Separation of Concerns (Kyoto Trip · Day 1)
   const [tripTab, setTripTab] = React.useState<"itinerary" | "stay" | "expenses">("itinerary");
   const [doorCodeOpen, setDoorCodeOpen] = React.useState(false);
+  const [badCouponClaimed, setBadCouponClaimed] = React.useState(false);
+  const [badDoorCodeOpen, setBadDoorCodeOpen] = React.useState(false);
+  const [badExtraExpense, setBadExtraExpense] = React.useState(0);
 
   // 03 — Progressive Disclosure (Kyoto Trip · Travel Preferences)
   const [travelPace, setTravelPace] = React.useState<"transit" | "walk">("transit");
   const [advancedOpen, setAdvancedOpen] = React.useState(false);
   const [passportVal, setPassportVal] = React.useState("E4829****");
+  const [badTravelPace, setBadTravelPace] = React.useState<"transit" | "walk">("transit");
+  const [badFxMinutes, setBadFxMinutes] = React.useState<"15" | "60">("15");
+  const [badVoiceOn, setBadVoiceOn] = React.useState(true);
+  const [badPolicyId, setBadPolicyId] = React.useState("");
 
   // 05 — Single Focus & 90/9/1 (Kyoto Trip · Extend Machiya Stay)
   const [machiyaBooked, setMachiyaBooked] = React.useState(false);
   const [policyPreview, setPolicyPreview] = React.useState(false);
+  const [badMachiyaAction, setBadMachiyaAction] = React.useState<
+    "coupon" | "book" | "share" | null
+  >(null);
 
-  // 06 — Recognition & Clarity (Kyoto Trip · Route to Arashiyama)
+  // 06 — Intuition First (Kyoto Trip · Audio Guide Controls)
+  const [guidePlaying, setGuidePlaying] = React.useState(false);
+  const [guideProgress, setGuideProgress] = React.useState(34);
+  const [guideBookmarked, setGuideBookmarked] = React.useState(false);
+  const [guideMuted, setGuideMuted] = React.useState(false);
+  const [guideShared, setGuideShared] = React.useState(false);
+
+  // 07 — Recognition & Clarity (Kyoto Trip · Route to Arashiyama)
   const [routeMode, setRouteMode] = React.useState<"train" | "walk" | "taxi">("train");
   const [routeSaved, setRouteSaved] = React.useState(false);
+  const [badModeCode, setBadModeCode] = React.useState("");
+  const [badModeFeedback, setBadModeFeedback] = React.useState<"idle" | "error" | "ok">("idle");
 
   // 07 — Consistency & Conventions (Kyoto Trip · Remove Stop vs Delete Trip)
   const [stopRemoved, setStopRemoved] = React.useState(false);
   const [stopKept, setStopKept] = React.useState(false);
   const [deleteWarning, setDeleteWarning] = React.useState(false);
   const [deleteBlocked, setDeleteBlocked] = React.useState(false);
+  const [badStopDeleted, setBadStopDeleted] = React.useState(false);
+  const [badTripRemoved, setBadTripRemoved] = React.useState(false);
 
   // 08 — Responsive Feedback (Kyoto Station · Randen Platform + Countdown)
   const [slowOpen, setSlowOpen] = React.useState(false);
@@ -664,7 +703,7 @@ function PrincipleFigure({
   }, [principleId, clockRunning, clockInView, instantLike]);
 
   // 09 — Forgiving Recovery (Kyoto Trip · Rainy Afternoon Skip)
-  const [nagConfirmOpen, setNagConfirmOpen] = React.useState(true);
+  const [nagConfirmOpen, setNagConfirmOpen] = React.useState(false);
   const [nagRemoved, setNagRemoved] = React.useState(false);
   const [skippedStop, setSkippedStop] = React.useState(false);
 
@@ -677,6 +716,8 @@ function PrincipleFigure({
     ),
   ]);
   const [imeGuardNote, setImeGuardNote] = React.useState(false);
+  const [badNoteInput, setBadNoteInput] = React.useState("");
+  const [badSavedNotes, setBadSavedNotes] = React.useState<string[]>(() => ["yachuanwanfeng"]);
 
   const frontLabel = t("推荐", "Recommended");
   const backLabel = t("反例", "Avoid");
@@ -711,12 +752,12 @@ function PrincipleFigure({
             </div>
           }
           backContent={
-            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 sm:p-4">
+            <div className="rounded-[var(--tone-radius-md)] border-2 border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-md)] sm:p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)]">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] text-[var(--tone-info-ink)]">
                     <Plane
-                      size={16}
+                      size={17}
                       strokeWidth={TONE_ICON_STROKE}
                       absoluteStrokeWidth
                       aria-hidden="true"
@@ -727,9 +768,9 @@ function PrincipleFigure({
                       <span className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                         {t("航班延误提醒", "Flight delay alerts")}
                       </span>
-                      <ToneBadge tone="neutral">{t("出行必备", "Essential")}</ToneBadge>
-                      <ToneBadge tone="neutral">{t("推荐开启", "Recommended")}</ToneBadge>
-                      <ToneBadge tone="neutral">{t("实时", "Live")}</ToneBadge>
+                      <ToneBadge tone="info">{t("出行必备", "Essential")}</ToneBadge>
+                      <ToneBadge tone="warning">{t("推荐开启", "Recommended")}</ToneBadge>
+                      <ToneBadge tone="success">{t("实时", "Live")}</ToneBadge>
                     </div>
                     <div className="mt-1 text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.5] text-[var(--tone-ink-muted)]">
                       {t(
@@ -740,15 +781,15 @@ function PrincipleFigure({
                   </div>
                 </div>
                 <ToneSwitch
-                  checked={flightAlertOn}
-                  onCheckedChange={setFlightAlertOn}
+                  checked={badFlightAlertOn}
+                  onCheckedChange={setBadFlightAlertOn}
                   ariaLabel={t("反例：航班延误提醒", "Avoid: Flight delay alerts")}
                 />
               </div>
 
               <div className="tone-tabular mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--tone-border)] pt-2.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                 <span>
-                  {flightAlertOn
+                  {badFlightAlertOn
                     ? t(
                         "航班：CA927 · 状态：监控中 · 渠道：推送 · 策略：标准",
                         "Flight: CA927 · Status: Active · Channel: Push · Tier: Standard"
@@ -758,16 +799,36 @@ function PrincipleFigure({
                         "Flight: CA927 · Status: Paused · Channel: Push · Tier: Standard"
                       )}
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-0.5 text-[var(--tone-ink-secondary)]">
-                  <span>{t("查看说明", "Learn more")}</span>
+                <button
+                  type="button"
+                  aria-expanded={badLearnMoreOpen}
+                  onClick={() => setBadLearnMoreOpen((v) => !v)}
+                  className="tone-focus inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-info-ink)] hover:underline"
+                >
+                  <span>
+                    {badLearnMoreOpen ? t("收起说明", "Hide") : t("查看说明", "Learn more")}
+                  </span>
                   <ChevronRight
                     size={12}
                     strokeWidth={TONE_ICON_STROKE}
                     absoluteStrokeWidth
                     aria-hidden="true"
+                    className={
+                      badLearnMoreOpen
+                        ? "rotate-90 transition-transform duration-[var(--tone-dur-micro)]"
+                        : "transition-transform duration-[var(--tone-dur-micro)]"
+                    }
                   />
-                </span>
+                </button>
               </div>
+              {badLearnMoreOpen ? (
+                <div className="mt-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 py-2 text-[length:calc(12px*var(--tone-font-scale,1))] leading-[1.55] text-[var(--tone-ink-muted)]">
+                  {t(
+                    "航班动态信息来源于第三方数据服务，如因天气、航司调度或网络延迟造成提示时间偏差，请以机场现场广播及航司官方通知为准。",
+                    "Flight status data is provided by third-party feeds. In case of weather, airline rescheduling, or network delays, always follow official airport announcements."
+                  )}
+                </div>
+              ) : null}
             </div>
           }
         />
@@ -953,42 +1014,100 @@ function PrincipleFigure({
             </div>
           }
           backContent={
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))]">
-                <span className="truncate text-[var(--tone-ink-secondary)]">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))]">
+                <span className="font-medium text-[var(--tone-warning-ink)]">
                   {t(
                     "限时特惠：京都自驾租车 8 折含全险",
                     "Promo: 20% off Kyoto rental cars with insurance"
                   )}
                 </span>
-                <span className="shrink-0 font-medium text-[var(--tone-ink)]">
-                  {t("立即领券", "Claim")}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setBadCouponClaimed(true)}
+                  className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-warning)] bg-[var(--tone-bg-surface)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-warning-ink)]"
+                >
+                  {badCouponClaimed ? t("已领取", "Claimed") : t("立即领券", "Claim")}
+                </button>
               </div>
-              <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2.5">
-                <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("今日行程", "Today's plan")}
+              <div className="divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3">
+                <div className="flex items-center gap-2.5 py-1.5">
+                  <img
+                    src="/images/principles/kyoto-kiyomizu.webp"
+                    alt={t("清水寺", "Kiyomizu-dera")}
+                    width={640}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[30px] w-[40px] shrink-0 rounded-[var(--tone-radius-sm)] object-cover"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    {t("清水寺", "Kiyomizu-dera")}
+                  </span>
+                  <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    09:30
+                  </span>
                 </div>
-                <div className="tone-tabular mt-1 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t(
-                    "09:30 清水寺 · 14:00 南禅寺水路阁…",
-                    "09:30 Kiyomizu-dera · 14:00 Nanzen-ji…"
-                  )}
+                <div className="flex items-center gap-2.5 py-1.5">
+                  <img
+                    src="/images/principles/kyoto-nanzenji.webp"
+                    alt={t("南禅寺水路阁", "Nanzen-ji Aqueduct")}
+                    width={640}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[30px] w-[40px] shrink-0 rounded-[var(--tone-radius-sm)] object-cover"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    {t("南禅寺水路阁", "Nanzen-ji Aqueduct")}
+                  </span>
+                  <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    14:00
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 py-1.5">
+                  <img
+                    src="/images/principles/kyoto-kamogawa.webp"
+                    alt={t("鸭川晚步", "Kamogawa River walk")}
+                    width={640}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[30px] w-[40px] shrink-0 rounded-[var(--tone-radius-sm)] object-cover"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    {t("鸭川晚步", "Kamogawa River walk")}
+                  </span>
+                  <span className="tone-tabular shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    17:30
+                  </span>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                 <span className="truncate">
                   {t("入住：鸭川町屋 15:00 后办理", "Check-in: Kamogawa Machiya after 15:00")}
                 </span>
-                <span className="shrink-0 text-[var(--tone-ink-secondary)]">
-                  {t("门锁密码", "Door code")}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setBadDoorCodeOpen((v) => !v)}
+                  className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                >
+                  {badDoorCodeOpen ? "4829#" : t("门锁密码", "Door code")}
+                </button>
               </div>
-              <div className="tone-tabular flex items-center justify-between gap-2 border-t border-[var(--tone-border)] pt-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                <span>{t("今日花费 ¥2,950 / 预算 ¥8,000", "Spent ¥2,950 / ¥8,000 budget")}</span>
-                <span className="shrink-0 text-[var(--tone-ink-secondary)]">
-                  {t("记一笔", "Add expense")}
+              <div className="tone-tabular flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-1.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                <span>
+                  {t("今日花费 ¥{spent} / 预算 ¥8,000", "Spent ¥{spent} / ¥8,000 budget", {
+                    spent: (2950 + badExtraExpense).toLocaleString("en-US"),
+                  })}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setBadExtraExpense((v) => v + 500)}
+                  className="tone-focus shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+                >
+                  {t("记一笔 +¥500", "Add +¥500")}
+                </button>
               </div>
             </div>
           }
@@ -1106,13 +1225,13 @@ function PrincipleFigure({
           }
           backContent={
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              <div className="flex items-center gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-info-border)] bg-[var(--tone-info-soft)] px-3 py-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-info-ink)]">
                 <Globe
                   size={14}
                   strokeWidth={TONE_ICON_STROKE}
                   absoluteStrokeWidth
                   aria-hidden="true"
-                  className="shrink-0 text-[var(--tone-ink-muted)]"
+                  className="shrink-0"
                 />
                 <span className="truncate">
                   {t(
@@ -1121,33 +1240,61 @@ function PrincipleFigure({
                   )}
                 </span>
               </div>
-              <div className="tone-tabular grid grid-cols-2 gap-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
-                  {t("汇率刷新：15 分钟", "FX refresh: 15 min")}
-                </div>
-                <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
-                  {t("离线缓存：200 MB", "Map cache: 200 MB")}
-                </div>
-                <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
-                  {t("保险单号：未填写", "Policy ID: Empty")}
-                </div>
-                <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
-                  {t("导航语音：默认", "Voice guide: Default")}
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {t("出行偏好", "Getting around")}
+                </span>
+                <ToneSegmentedControl<"transit" | "walk">
+                  size="sm"
+                  locale={locale}
+                  ariaLabel={t("反例：选择出行偏好", "Avoid: travel preference")}
+                  value={badTravelPace}
+                  onChange={setBadTravelPace}
+                  options={[
+                    { value: "transit", label: t("电车优先", "Transit first") },
+                    { value: "walk", label: t("步行优先", "Walk more") },
+                  ]}
+                />
               </div>
-              <ToneInput
-                size="sm"
-                disabled
-                value=""
-                placeholder={t(
-                  "同行人紧急联系（单人行程不可编辑）",
-                  "Companion contact (disabled on solo trips)"
-                )}
-                aria-label={t(
-                  "反例：单人行程里灰掉的同行人输入框",
-                  "Avoid: disabled companion field"
-                )}
-              />
+              <div className="tone-tabular grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[length:calc(12px*var(--tone-font-scale,1))]">
+                  <span className="text-[var(--tone-ink-secondary)]">
+                    {t("汇率刷新频率", "FX refresh")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setBadFxMinutes((v) => (v === "15" ? "60" : "15"))}
+                    className="tone-focus cursor-pointer rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-1.5 py-0.5 text-[var(--tone-ink)]"
+                  >
+                    {badFxMinutes === "15" ? "15m" : "60m"}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5 text-[length:calc(12px*var(--tone-font-scale,1))]">
+                  <span className="text-[var(--tone-ink-secondary)]">
+                    {t("导航语音播报", "Voice guide")}
+                  </span>
+                  <ToneSwitch
+                    checked={badVoiceOn}
+                    onCheckedChange={setBadVoiceOn}
+                    ariaLabel={t("导航语音播报", "Voice guide")}
+                  />
+                </div>
+                <ToneInput
+                  size="sm"
+                  locale={locale}
+                  value={badPolicyId}
+                  onChange={(e) => setBadPolicyId(e.target.value)}
+                  placeholder={t("境外险保单号", "Insurance policy ID")}
+                  aria-label={t("境外险保单号", "Insurance policy ID")}
+                />
+                <ToneInput
+                  size="sm"
+                  disabled
+                  value=""
+                  placeholder={t("同行人紧急联系", "Companion contact")}
+                  aria-label={t("同行人紧急联系", "Companion contact")}
+                />
+              </div>
             </div>
           }
         />
@@ -1212,27 +1359,7 @@ function PrincipleFigure({
           }
           backContent={
             <div className="space-y-3">
-              <div className="rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2">
-                <div className="grid grid-cols-2 gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-2">
-                  <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5">
-                    <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {t("已走行程", "Stops")}
-                    </div>
-                    <div className="tone-tabular mt-0.5 text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      <bdi dir="ltr">{t("5 / 12 处", "5 / 12")}</bdi>
-                    </div>
-                  </div>
-                  <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5">
-                    <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {t("剩余预算", "Budget left")}
-                    </div>
-                    <div className="tone-tabular mt-0.5 text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      ¥5,050
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="relative flex min-h-[148px] items-end overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] sm:min-h-[168px]">
+              <div className="relative aspect-[16/9] max-h-[260px] w-full overflow-hidden rounded-[var(--tone-radius-md)] border-2 border-[var(--tone-border-strong)] shadow-[var(--tone-shadow-md)]">
                 <img
                   src="/images/principles/kyoto-lane.webp"
                   alt=""
@@ -1241,20 +1368,42 @@ function PrincipleFigure({
                   height={540}
                   loading="lazy"
                   decoding="async"
-                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_22%]"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_58%]"
                 />
-                <div
-                  style={{
-                    backgroundColor: "color-mix(in srgb, var(--tone-bg-surface) 44%, transparent)",
-                  }}
-                  className="relative w-full px-3.5 py-4"
-                >
-                  <p className="text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.65] font-medium text-[var(--tone-ink)]">
-                    {t(
-                      "午后沿石坂走过二年坂，路过茶屋歇脚喝了碗抹茶，傍晚再去鸭川看日落。",
-                      "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset."
-                    )}
-                  </p>
+                <div className="absolute inset-0 flex items-center justify-center p-4">
+                  <ToneGlass
+                    tier="floating"
+                    rounded="md"
+                    className="w-full max-w-[92%] border border-[var(--tone-border-strong)] p-3.5 text-[var(--tone-ink)] shadow-[var(--tone-shadow-md)]"
+                  >
+                    <p className="text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.6] font-medium">
+                      {t(
+                        "午后沿石坂走过二年坂，路过茶屋歇脚喝了碗抹茶，傍晚再去鸭川看日落。明天记得早起去岚山坐小火车。",
+                        "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset. Catch the early train to Arashiyama tomorrow."
+                      )}
+                    </p>
+                  </ToneGlass>
+                </div>
+              </div>
+
+              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
+                <div className="grid grid-cols-2 gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-2">
+                  <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                    <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {t("已走行程", "Stops visited")}
+                    </div>
+                    <div className="tone-tabular mt-0.5 text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                      <bdi dir="ltr">{t("5 / 12 处", "5 / 12")}</bdi>
+                    </div>
+                  </div>
+                  <div className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 shadow-[var(--tone-shadow-xs)]">
+                    <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {t("剩余预算", "Budget left")}
+                    </div>
+                    <div className="tone-tabular mt-0.5 text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                      ¥5,050
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1344,33 +1493,347 @@ function PrincipleFigure({
             </div>
           }
           backContent={
-            <div className="space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("鸭川町屋 · 续住一晚", "Kamogawa Machiya · +1 night")}
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <ToneBadge tone="info">{t("热门房源", "Popular")}</ToneBadge>
-                  <ToneBadge tone="warning">{t("仅剩 1 间", "1 left")}</ToneBadge>
-                  <ToneBadge tone="success">{t("免费取消", "Free cancel")}</ToneBadge>
-                  <ToneBadge tone="destructive">{t("限时特惠", "Flash deal")}</ToneBadge>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3.5">
+                <img
+                  src="/images/principles/kyoto-machiya.webp"
+                  alt={t("京都鸭川町屋和室", "Kamogawa Machiya tatami room in Kyoto")}
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[62px] w-[82px] shrink-0 rounded-[var(--tone-radius-md)] object-cover"
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                    {t("鸭川町屋 · 续住一晚", "Kamogawa Machiya · +1 night")}
+                  </div>
+                  <div className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {t("10 月 16 日（周五）· ¥980", "Fri, Oct 16 · ¥980")}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <ToneBadge tone="info">{t("热门房源", "Popular")}</ToneBadge>
+                    <ToneBadge tone="warning">{t("仅剩 1 间", "1 left")}</ToneBadge>
+                    <ToneBadge tone="success">{t("免费取消", "Free cancel")}</ToneBadge>
+                    <ToneBadge tone="destructive">{t("限时特惠", "Flash deal")}</ToneBadge>
+                  </div>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <ToneButton variant="primary" size="xs">
-                  {t("领券立减", "Get coupon")}
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => setBadMachiyaAction("coupon")}
+                  className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-md)] border border-[var(--tone-warning)] bg-[var(--tone-warning-soft)] px-3 py-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-warning-ink)] shadow-[var(--tone-shadow-xs)]"
+                >
+                  {badMachiyaAction === "coupon"
+                    ? t("已领 ¥100 券", "¥100 claimed")
+                    : t("领券立减", "Get coupon")}
+                </button>
+                <ToneButton
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => setBadMachiyaAction("book")}
+                >
+                  {badMachiyaAction === "book"
+                    ? t("已加入订单", "Added to order")
+                    : t("立即预订", "Book now")}
                 </ToneButton>
-                <ToneButton variant="primary" size="xs">
-                  {t("立即预订", "Book now")}
+                <button
+                  type="button"
+                  onClick={() => setBadMachiyaAction("share")}
+                  className="tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-md)] border border-[var(--tone-info)] bg-[var(--tone-info-soft)] px-3 py-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-info-ink)] shadow-[var(--tone-shadow-xs)]"
+                >
+                  {badMachiyaAction === "share"
+                    ? t("链接已复制", "Link copied")
+                    : t("分享给朋友", "Share")}
+                </button>
+              </div>
+            </div>
+          }
+        />
+      );
+
+    case "intuition-first": {
+      const totalSeconds = 252; // 04:12
+      const elapsedSeconds = Math.round((guideProgress / 100) * totalSeconds);
+      const formatGuideTime = (secs: number) =>
+        `${padTwo(Math.floor(secs / 60))}:${padTwo(secs % 60)}`;
+      const currentGuideTime = formatGuideTime(elapsedSeconds);
+      const totalGuideTime = formatGuideTime(totalSeconds);
+
+      return (
+        <TactileFlipCard
+          locale={locale}
+          frontLabel={frontLabel}
+          backLabel={backLabel}
+          frontContent={
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    {t("伏见稻荷 · 千本鸟居", "Fushimi Inari · Senbon Torii")}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={
+                      guideBookmarked ? t("取消收藏", "Remove bookmark") : t("收藏", "Bookmark")
+                    }
+                    aria-pressed={guideBookmarked}
+                    onClick={() => setGuideBookmarked((v) => !v)}
+                  >
+                    <Bookmark
+                      size={16}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      fill={guideBookmarked ? "currentColor" : "none"}
+                      aria-hidden="true"
+                    />
+                  </ToneButton>
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={guideShared ? t("链接已复制", "Link copied") : t("分享", "Share")}
+                    onClick={() => setGuideShared((v) => !v)}
+                  >
+                    {guideShared ? (
+                      <Check
+                        size={16}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Share2
+                        size={16}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    )}
+                  </ToneButton>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <ToneSlider
+                  min={0}
+                  max={100}
+                  value={guideProgress}
+                  onValueChange={setGuideProgress}
+                  formatValue={(v) => formatGuideTime(Math.round((v / 100) * totalSeconds))}
+                  aria-label={t("播放进度", "Playback progress")}
+                />
+                <div className="tone-tabular flex items-center justify-between text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <span>{currentGuideTime}</span>
+                  <span>{totalGuideTime}</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("上一段", "Previous segment")}
+                    onClick={() => setGuideProgress((p) => Math.max(0, p - 20))}
+                  >
+                    <SkipBack
+                      size={16}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  </ToneButton>
+                  <ToneButton
+                    variant="primary"
+                    size="icon"
+                    aria-label={guidePlaying ? t("暂停", "Pause") : t("播放", "Play")}
+                    onClick={() => setGuidePlaying((v) => !v)}
+                    className="rounded-full"
+                  >
+                    {guidePlaying ? (
+                      <Pause
+                        size={16}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Play
+                        size={16}
+                        strokeWidth={TONE_ICON_STROKE}
+                        absoluteStrokeWidth
+                        aria-hidden="true"
+                      />
+                    )}
+                  </ToneButton>
+                  <ToneButton
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("下一段", "Next segment")}
+                    onClick={() => setGuideProgress((p) => Math.min(100, p + 20))}
+                  >
+                    <SkipForward
+                      size={16}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  </ToneButton>
+                </div>
+
+                <ToneButton
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={guideMuted ? t("取消静音", "Unmute") : t("静音", "Mute")}
+                  aria-pressed={guideMuted}
+                  onClick={() => setGuideMuted((v) => !v)}
+                >
+                  {guideMuted ? (
+                    <VolumeX
+                      size={16}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Volume2
+                      size={16}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  )}
                 </ToneButton>
-                <ToneButton variant="primary" size="xs">
-                  {t("分享给朋友", "Share")}
+              </div>
+            </div>
+          }
+          backContent={
+            <div className="space-y-3">
+              <div>
+                <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("伏见稻荷 · 千本鸟居语音导览", "Fushimi Inari Audio Guide")}
+                </div>
+                <p className="mt-0.5 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t(
+                    "点击下方按钮控制播放，或拖动进度条跳到想听的位置",
+                    "Use the buttons below to control playback or drag the bar to seek"
+                  )}
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <ToneSlider
+                  min={0}
+                  max={100}
+                  value={guideProgress}
+                  onValueChange={setGuideProgress}
+                  aria-label={t("拖动调整播放进度", "Drag to seek playback")}
+                />
+                <div className="flex items-center justify-between gap-2 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  <span>{t("拖动滑块以调节当前播放进度", "Drag slider to adjust progress")}</span>
+                  <span className="tone-tabular shrink-0">
+                    {currentGuideTime} / {totalGuideTime}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <ToneButton
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => setGuideProgress((p) => Math.max(0, p - 20))}
+                >
+                  <SkipBack
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                  <span>{t("上一段", "Prev")}</span>
+                </ToneButton>
+                <ToneButton
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => setGuidePlaying((v) => !v)}
+                >
+                  {guidePlaying ? (
+                    <Pause
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Play
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    {guidePlaying
+                      ? t("点击暂停", "Click to pause")
+                      : t("点击播放", "Click to play")}
+                  </span>
+                </ToneButton>
+                <ToneButton
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => setGuideProgress((p) => Math.min(100, p + 20))}
+                >
+                  <span>{t("下一段", "Next")}</span>
+                  <SkipForward
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    aria-hidden="true"
+                  />
+                </ToneButton>
+                <ToneButton variant="secondary" size="xs" onClick={() => setGuideMuted((v) => !v)}>
+                  {guideMuted ? (
+                    <VolumeX
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Volume2
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>
+                    {guideMuted ? t("点击开声", "Click to unmute") : t("点击静音", "Click to mute")}
+                  </span>
+                </ToneButton>
+                <ToneButton
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => setGuideBookmarked((v) => !v)}
+                >
+                  <Bookmark
+                    size={13}
+                    strokeWidth={TONE_ICON_STROKE}
+                    absoluteStrokeWidth
+                    fill={guideBookmarked ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                  <span>{t("收藏本段", "Save track")}</span>
                 </ToneButton>
               </div>
             </div>
           }
         />
       );
+    }
 
     case "recognition-and-clarity": {
       const routeDetails: Record<"train" | "walk" | "taxi", { note: string; cta: string }> = {
@@ -1498,6 +1961,17 @@ function PrincipleFigure({
           }
           backContent={
             <div className="space-y-3">
+              <div className="overflow-hidden rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)]">
+                <img
+                  src="/images/principles/kyoto-arashiyama.webp"
+                  alt={t("去岚山怎么走", "Route to Arashiyama")}
+                  width={960}
+                  height={540}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[144px] w-full object-cover object-center sm:h-[160px]"
+                />
+              </div>
               <div>
                 <div className="text-[length:calc(12px*var(--tone-font-scale,1))] tracking-[0.06em] text-[var(--tone-ink-muted)]">
                   {t("01 · 路线配置面板", "01 · ROUTE CONFIG")}
@@ -1512,19 +1986,48 @@ function PrincipleFigure({
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <ToneInput
-                  size="sm"
-                  disabled
-                  value=""
-                  placeholder={t("输入交通代号（T1 / W2 / C3）", "Enter mode code (T1 / W2 / C3)")}
-                  aria-label={t("反例：输入交通代号", "Avoid: opaque travel code input")}
-                  className="flex-1"
-                />
-                <ToneButton variant="secondary" size="sm">
-                  {t("提交", "Submit")}
-                </ToneButton>
-              </div>
+              <form
+                className="space-y-1.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const code = badModeCode.trim().toUpperCase();
+                  if (code === "T1" || code === "W2" || code === "C3") {
+                    setBadModeFeedback("ok");
+                  } else {
+                    setBadModeFeedback("error");
+                  }
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <ToneInput
+                    size="sm"
+                    locale={locale}
+                    value={badModeCode}
+                    onChange={(e) => {
+                      setBadModeCode(e.target.value);
+                      if (badModeFeedback !== "idle") setBadModeFeedback("idle");
+                    }}
+                    placeholder={t(
+                      "输入交通代号（T1 / W2 / C3）",
+                      "Enter mode code (T1 / W2 / C3)"
+                    )}
+                    aria-label={t("交通代号", "Mode code")}
+                    className="flex-1"
+                  />
+                  <ToneButton type="submit" variant="secondary" size="sm">
+                    {t("提交", "Submit")}
+                  </ToneButton>
+                </div>
+                {badModeFeedback === "error" ? (
+                  <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-danger-ink)]">
+                    {t("无效代号，请输入 T1 / W2 / C3", "Invalid code. Enter T1, W2, or C3.")}
+                  </div>
+                ) : badModeFeedback === "ok" ? (
+                  <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-success-ink)]">
+                    {t("已保存配置", "Configuration saved")}
+                  </div>
+                ) : null}
+              </form>
             </div>
           }
         />
@@ -1660,42 +2163,102 @@ function PrincipleFigure({
             </div>
           }
           backContent={
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+                <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
                   Ctrl+Alt+S
                 </kbd>
                 <span>{t("搜索", "Search")}</span>
-                <span aria-hidden="true">·</span>
-                <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  Backspace
+                <span aria-hidden="true" className="text-[var(--tone-ink-muted)]">
+                  ·
+                </span>
+                <kbd className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-1.5 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                  Ctrl+Q
                 </kbd>
-                <span>{t("退出", "Exit")}</span>
+                <span>{t("关弹窗", "Dismiss")}</span>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-                <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  {t("景点弹窗 · 银阁寺", "Stop dialog · Ginkaku-ji")}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <ToneButton variant="primary" size="xs">
-                    {t("确认删除", "Delete")}
-                  </ToneButton>
-                  <ToneButton variant="ghost" size="xs">
-                    {t("取消", "Cancel")}
-                  </ToneButton>
+
+              <div className="divide-y divide-[var(--tone-border)] rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span className="inline-flex min-w-0 items-center gap-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    <MapPin
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--tone-ink-muted)]"
+                    />
+                    <span className="truncate">
+                      {badStopDeleted
+                        ? t("已删除「银阁寺」", "Deleted Ginkaku-ji")
+                        : t("银阁寺 · 暂不去", "Ginkaku-ji · skip today")}
+                    </span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {badStopDeleted ? (
+                      <ToneButton
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => setBadStopDeleted(false)}
+                      >
+                        {t("重置", "Reset")}
+                      </ToneButton>
+                    ) : (
+                      <>
+                        <ToneButton
+                          variant="primary"
+                          size="xs"
+                          onClick={() => setBadStopDeleted(true)}
+                        >
+                          {t("确认删除", "Delete")}
+                        </ToneButton>
+                        <ToneButton variant="ghost" size="xs">
+                          {t("取消", "Cancel")}
+                        </ToneButton>
+                      </>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-                <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  {t("行程弹窗 · 整趟行程", "Trip dialog · entire trip")}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <ToneButton variant="ghost" size="xs">
-                    {t("关闭", "Close")}
-                  </ToneButton>
-                  <ToneButton variant="destructive" size="xs">
-                    {t("移除行程", "Remove")}
-                  </ToneButton>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span className="inline-flex min-w-0 items-center gap-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                    <Calendar
+                      size={14}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--tone-ink-muted)]"
+                    />
+                    <span className="truncate">
+                      {badTripRemoved
+                        ? t("整趟行程已清空", "Entire trip cleared")
+                        : t("京都五日独行 · 整趟行程", "Kyoto 5-day trip · all data")}
+                    </span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {badTripRemoved ? (
+                      <ToneButton
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => setBadTripRemoved(false)}
+                      >
+                        {t("重置", "Reset")}
+                      </ToneButton>
+                    ) : (
+                      <>
+                        <ToneButton variant="ghost" size="xs">
+                          {t("关闭", "Close")}
+                        </ToneButton>
+                        <ToneButton
+                          variant="destructive"
+                          size="xs"
+                          onClick={() => setBadTripRemoved(true)}
+                        >
+                          {t("移除", "Remove")}
+                        </ToneButton>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1805,9 +2368,20 @@ function PrincipleFigure({
               <div className="space-y-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                      {t("岚电换乘指引", "Randen tram platform")}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src="/images/principles/kyoto-randen.webp"
+                        alt={t("岚电换乘指引", "Randen tram platform")}
+                        width={640}
+                        height={480}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-[46px] w-[62px] shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] object-cover"
+                      />
+                      <span className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                        {t("岚电换乘指引", "Randen tram platform")}
+                      </span>
+                    </div>
                     <ToneButton
                       variant="secondary"
                       size="xs"
@@ -1829,8 +2403,8 @@ function PrincipleFigure({
                     <div className="min-h-0">
                       <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
                         {t(
-                          "四条大宫站 · 3 号站台（拖了 650ms 才慢吞吞展开）。",
-                          "Shijo-Omiya · Platform 3 (sluggish 650ms ease-in-out)."
+                          "四条大宫站 · 3 号站台（往岚山方向），上车直接刷 ICOCA。",
+                          "Shijo-Omiya · Platform 3 (for Arashiyama). Tap ICOCA on boarding."
                         )}
                       </div>
                     </div>
@@ -1845,16 +2419,13 @@ function PrincipleFigure({
                         {t("距离发车 · 往岚山", "Departs for Arashiyama")}
                       </div>
                       <div className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {t(
-                          "比例数字，宽度不断跳动",
-                          "Proportional digits shift width as they tick"
-                        )}
+                        {t("往岚山方向电车", "Randen tram to Arashiyama")}
                       </div>
                     </div>
                   </div>
                   <span
                     style={{ fontVariantNumeric: "proportional-nums" }}
-                    className="text-[length:calc(24px*var(--tone-font-scale,1))] leading-none font-semibold text-[var(--tone-ink)]"
+                    className="font-sans text-[length:calc(24px*var(--tone-font-scale,1))] leading-none font-semibold text-[var(--tone-ink)]"
                   >
                     {formatted}
                   </span>
@@ -1948,66 +2519,96 @@ function PrincipleFigure({
             )
           }
           backContent={
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {nagRemoved
-                    ? t(
-                        "已移除「哲学之道」（每次都弹确认框）",
-                        "Removed Philosopher's Path (after a modal)"
-                      )
-                    : t("15:00 · 哲学之道", "15:00 · Philosopher's Path")}
-                </span>
-                {nagRemoved ? (
+            <div className="relative min-h-[112px]">
+              {nagRemoved ? (
+                <div className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5">
+                  <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {t("已从今日行程移除「哲学之道」", "Removed Philosopher's Path from today")}
+                  </span>
                   <ToneButton
                     variant="secondary"
                     size="xs"
                     onClick={() => {
                       setNagRemoved(false);
-                      setNagConfirmOpen(true);
+                      setNagConfirmOpen(false);
                     }}
                   >
                     {t("恢复", "Restore")}
                   </ToneButton>
-                ) : (
-                  <ToneButton variant="secondary" size="xs" onClick={() => setNagConfirmOpen(true)}>
+                </div>
+              ) : (
+                <div className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 py-1 sm:flex-nowrap sm:gap-4">
+                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                    <img
+                      src="/images/principles/kyoto-philosopher-path.webp"
+                      alt={t("15:00 · 哲学之道", "15:00 · Philosopher's Path")}
+                      width={640}
+                      height={480}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-[54px] w-[72px] shrink-0 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] object-cover sm:h-[68px] sm:w-[90px]"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[length:calc(14.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                        {t("15:00 · 哲学之道", "15:00 · Philosopher's Path")}
+                      </div>
+                      <div className="mt-1 flex items-start gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.45] text-[var(--tone-ink-muted)]">
+                        <CloudRain
+                          size={13}
+                          strokeWidth={TONE_ICON_STROKE}
+                          absoluteStrokeWidth
+                          aria-hidden="true"
+                          className="mt-0.5 shrink-0"
+                        />
+                        <span>
+                          {t("午后飘起小雨，想先跳过这一站", "Light rain outside · skip for now")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <ToneButton
+                    variant="secondary"
+                    size="xs"
+                    className="shrink-0"
+                    onClick={() => setNagConfirmOpen(true)}
+                  >
                     {t("划掉", "Skip")}
                   </ToneButton>
-                )}
-              </div>
-              {nagConfirmOpen && !nagRemoved ? (
-                <div className="space-y-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3">
-                  <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                    {t(
-                      "确定要从今日行程中移除「哲学之道」吗？",
-                      "Are you sure you want to remove this stop?"
-                    )}
-                  </div>
-                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    {t("请再次确认此操作。", "Please confirm this action.")}
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <ToneButton variant="ghost" size="xs" onClick={() => setNagConfirmOpen(false)}>
-                      {t("取消", "Cancel")}
-                    </ToneButton>
-                    <ToneButton
-                      variant="primary"
-                      size="xs"
-                      onClick={() => {
-                        setNagRemoved(true);
-                        setNagConfirmOpen(false);
-                      }}
-                    >
-                      {t("确定移除", "OK")}
-                    </ToneButton>
-                  </div>
                 </div>
-              ) : !nagRemoved ? (
-                <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t(
-                    "点「划掉」试试，每次都要弹窗盘问。",
-                    "Click Skip to see the unnecessary modal."
-                  )}
+              )}
+
+              {nagConfirmOpen && !nagRemoved ? (
+                <div className="absolute inset-0 z-10 flex items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-scrim)] p-2">
+                  <div className="w-full max-w-[360px] space-y-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-lg)]">
+                    <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                      {t("确认操作", "Confirm action")}
+                    </div>
+                    <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] leading-[1.5] text-[var(--tone-ink-secondary)]">
+                      {t(
+                        "您确定要从今日行程中移除「哲学之道」吗？此操作无法撤销。",
+                        "Are you sure you want to remove Philosopher's Path? This action cannot be undone."
+                      )}
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <ToneButton
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => setNagConfirmOpen(false)}
+                      >
+                        {t("取消", "Cancel")}
+                      </ToneButton>
+                      <ToneButton
+                        variant="primary"
+                        size="xs"
+                        onClick={() => {
+                          setNagRemoved(true);
+                          setNagConfirmOpen(false);
+                        }}
+                      >
+                        {t("确定移除", "OK")}
+                      </ToneButton>
+                    </div>
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -2095,29 +2696,52 @@ function PrincipleFigure({
           }
           backContent={
             <div className="space-y-3">
-              <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2">
-                <span className="min-w-0 flex-1 truncate text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("写一句随笔（字小又挤，手机难按）…", "Write a note (tiny, cramped input)…")}
-                </span>
-                <div
-                  aria-hidden="true"
-                  className="tone-tabular inline-flex h-[24px] shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
+              <form
+                className="flex items-center gap-1.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const trimmed = badNoteInput.trim();
+                  if (!trimmed) return;
+                  setBadSavedNotes((prev) => [trimmed, ...prev].slice(0, 2));
+                  setBadNoteInput("");
+                }}
+              >
+                <input
+                  type="text"
+                  value={badNoteInput}
+                  onChange={(e) => setBadNoteInput(e.target.value)}
+                  placeholder={t("写点什么…", "Write note…")}
+                  className="h-[24px] min-w-0 flex-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2 text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-muted)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--tone-border)] sm:text-[length:calc(12px*var(--tone-font-scale,1))]"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex h-[24px] shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--tone-border)]"
                 >
-                  {t("发 · 24px", "Go · 24px")}
-                </div>
-              </div>
-              <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.6]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[var(--tone-ink)]">yachuanwanfeng</span>
-                  <span className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    {t("刚刚发出", "Just sent")}
-                  </span>
-                </div>
-                <div className="mt-1 text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t(
-                    "想打「鸭川晚风」，回车选词直接把拼音发出去了",
-                    "Tried typing a CJK phrase; Enter sent raw pinyin early"
-                  )}
+                  {t("发", "Go")}
+                </button>
+              </form>
+              <div className="flex items-center gap-3 border-t border-[var(--tone-border)] pt-3">
+                <img
+                  src="/images/principles/kyoto-kamogawa.webp"
+                  alt={t("鸭川晚步", "Kamogawa River walk")}
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[42px] w-[56px] shrink-0 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
+                      {badSavedNotes[0]}
+                    </span>
+                    <span className="shrink-0 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {t("刚刚发出", "Just sent")}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {t("鸭川随笔：", "Journal: ").replace(/[:：]\s*$/, "")}
+                  </div>
                 </div>
               </div>
             </div>
@@ -2231,7 +2855,7 @@ export function PrinciplesTopic({
   const isHome = variant === "home";
 
   const part1 = TONE_P0_PRINCIPLES.slice(0, 3);
-  const part2 = TONE_P0_PRINCIPLES.slice(3, 6);
+  const part2 = TONE_P0_PRINCIPLES.slice(3, 7);
   const part3 = TONE_P1_PRINCIPLES;
 
   const workspaceRows = [
@@ -2287,7 +2911,7 @@ export function PrinciplesTopic({
     {
       token: "TONE_PRINCIPLES",
       value: `${TONE_P0_PRINCIPLES.length} P0 + ${TONE_P1_PRINCIPLES.length} P1`,
-      note: t("@tonenote/core 10 条设计原则定义", "10 principles in @tonenote/core"),
+      note: t("@tonenote/core 11 条设计原则定义", "11 principles in @tonenote/core"),
     },
     {
       token: "TONE_BRAND_HOUSE",
@@ -2306,12 +2930,12 @@ export function PrinciplesTopic({
             className="space-y-2 border-t border-[var(--tone-border-subtle)] pt-10 sm:pt-12"
           >
             <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.28] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
-              {t("十条设计原则", "Ten design principles")}
+              {t("十一条设计原则", "Eleven design principles")}
             </h2>
             <p className="text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.82] [text-wrap:pretty] text-[var(--tone-ink-secondary)]">
               {t(
-                "我们把反复打磨中攒下的经验，整理成了这十条设计原则，希望能帮大家更容易做出好用的产品。",
-                "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build."
+                "我们把反复打磨中攒下的经验，整理成了这十一条设计原则，希望能帮大家更容易做出好用的产品。",
+                "We distilled our experience from repeated refinement into eleven design principles—hoping they help make better products a little easier to build."
               )}
             </p>
           </header>
@@ -2369,8 +2993,8 @@ export function PrinciplesTopic({
           </h2>
           <p className="text-[length:calc(14.5px*var(--tone-font-scale,1))] leading-[1.75] text-[var(--tone-ink-secondary)]">
             {t(
-              "前六条优先级最高。装饰和清晰冲突时，先按这六条定。",
-              "These first six rules take top priority whenever ornament conflicts with clarity."
+              "前七条优先级最高。装饰和清晰冲突时，先按这七条定。",
+              "These first seven rules take top priority whenever ornament conflicts with clarity."
             )}
           </p>
         </div>
