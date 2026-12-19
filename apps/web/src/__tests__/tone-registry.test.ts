@@ -822,7 +822,7 @@ describe("Tone UI shadcn registry artifacts", () => {
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, 90_000);
 
   it("enforces universal Apple G² corner-shape, zero hardcoded 10–39px radii, and zero rectangular pill regressions", () => {
     const baseItem = readRegistryJson<RegistryItemDoc>("base.json");

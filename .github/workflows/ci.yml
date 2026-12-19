@@ -141,3 +141,12 @@ jobs:
 
       - name: Run golden visual snapshot regression gate
         run: pnpm run verify:snapshots
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
