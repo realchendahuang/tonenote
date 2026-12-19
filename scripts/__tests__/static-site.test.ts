@@ -5,10 +5,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPONENT_CATALOG_INDEX } from "../../apps/web/src/components/docs/catalog-index.ts";
-import { LEGACY_SYSTEM_TOPIC_ALIASES } from "../../apps/web/src/components/system/system-topics.ts";
+import {
+  LEGACY_SYSTEM_TOPIC_ALIASES,
+  SYSTEM_TOPICS,
+} from "../../apps/web/src/components/system/system-topics.ts";
 import { TONE_AUDIT_RULES_CATALOG } from "../../packages/core/src/audit.ts";
 import { ACTIVE_SITE_LOCALES } from "../../packages/core/src/locales.ts";
 import {
+  renderBareSystemTopicRedirects,
   renderFullStaticRedirects,
   renderLegacySystemTopicRedirects,
 } from "../build-static-site-assets.ts";
@@ -784,7 +788,14 @@ export function BadPanel() {
     expect(redirects).not.toContain("/system/*");
     expect(redirects).not.toContain("/system/redlines");
 
-    // Legacy /system/<alias> 301s are appended purely as static rules by build-static-site-assets.ts
+    // Bare canonical /system/<topic> 301s and legacy /system/<alias> 301s are appended purely as static rules
+    const bareTopicRules = renderBareSystemTopicRedirects();
+    expect(bareTopicRules).toContain("/system/tokens /en/system/tokens 301");
+    expect(bareTopicRules).toContain("/system/color /en/system/color 301");
+    expect(bareTopicRules).toHaveLength(
+      SYSTEM_TOPICS.filter((topic) => !(topic.slug in LEGACY_SYSTEM_TOPIC_ALIASES)).length
+    );
+
     const aliasRules = renderLegacySystemTopicRedirects();
     expect(aliasRules).toContain("/system/redlines /en/system/principles 301");
     expect(aliasRules).toContain("/zh/system/dark-mode /zh/system/color 301");
@@ -798,9 +809,12 @@ export function BadPanel() {
       .map((line) => line.trim())
       .filter((line) => line.length > 0 && !line.startsWith("#"));
     expect(fullRuleLines.length).toBeLessThanOrEqual(2000);
+    const seenSources = new Set<string>();
     for (const rule of fullRuleLines) {
       const source = rule.split(/\s+/, 1)[0] ?? "";
       expect(source.includes("*") || source.includes(":")).toBe(false);
+      expect(seenSources.has(source), `Duplicate redirect source: ${source}`).toBe(false);
+      seenSources.add(source);
     }
 
     // Cloudflare Workers Assets counts every rule after the first dynamic (* or :param) rule

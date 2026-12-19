@@ -20,7 +20,10 @@ import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import * as esbuild from "esbuild";
 import ts from "typescript";
-import { LEGACY_SYSTEM_TOPIC_ALIASES } from "../apps/web/src/components/system/system-topics.ts";
+import {
+  LEGACY_SYSTEM_TOPIC_ALIASES,
+  SYSTEM_TOPICS,
+} from "../apps/web/src/components/system/system-topics.ts";
 import {
   ACTIVE_SITE_LOCALES,
   createZipArchive,
@@ -673,10 +676,27 @@ export function renderLegacySystemTopicRedirects(): string[] {
   return rules;
 }
 
+export function renderBareSystemTopicRedirects(): string[] {
+  const rules: string[] = [];
+  for (const topic of SYSTEM_TOPICS) {
+    if (topic.slug in LEGACY_SYSTEM_TOPIC_ALIASES) continue;
+    rules.push(`/system/${topic.slug} /${DEFAULT_SITE_LOCALE}/system/${topic.slug} 301`);
+  }
+  return rules;
+}
+
 export function renderFullStaticRedirects(): string {
   const base = renderStaticRedirects().trimEnd();
+  const bareTopicRules = renderBareSystemTopicRedirects();
   const aliasRules = renderLegacySystemTopicRedirects();
-  return [base, "# Legacy /system/<alias> 301 redirects", ...aliasRules, ""].join("\n");
+  return [
+    base,
+    "# Bare canonical /system/<topic> 301 redirects",
+    ...bareTopicRules,
+    "# Legacy /system/<alias> 301 redirects",
+    ...aliasRules,
+    "",
+  ].join("\n");
 }
 
 export interface BuildStaticSiteAssetsOptions {
