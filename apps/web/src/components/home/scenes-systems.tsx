@@ -517,7 +517,7 @@ export function ChartsScene({ locale, beat = 0 }: HomeSceneProps) {
                     }
                   }}
                   onClick={() => handleToggleMoment(idx)}
-                  className={`tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] sm:min-w-[34px] sm:px-2.5 sm:text-[length:calc(13px*var(--tone-font-scale,1))] ${
+                  className={`tone-focus tone-tabular relative inline-flex h-7 min-w-[30px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2 text-[length:calc(12px*var(--tone-font-scale,1))] sm:min-w-[34px] sm:px-2.5 sm:text-[length:calc(13px*var(--tone-font-scale,1))] ${
                     isActive
                       ? "bg-[var(--tone-primary)] font-semibold text-[var(--tone-ink-on-primary)]"
                       : "font-medium text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"

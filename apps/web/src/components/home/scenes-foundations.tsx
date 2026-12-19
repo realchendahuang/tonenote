@@ -455,7 +455,7 @@ export function TypographyScene({ locale, beat = 0, direction = 1 }: HomeScenePr
                 letterSpacing: `${trackingEm.toFixed(4)}em`,
               }}
               className={`tone-display-heading relative leading-[1.08] whitespace-nowrap text-[var(--tone-ink)] ${
-                isZh ? "text-[clamp(22px,4.2vw,68px)]" : "text-[clamp(20px,4vw,68px)]"
+                isZh ? "text-[clamp(22px,3.8vw,64px)]" : "text-[clamp(20px,3.5vw,60px)]"
               }`}
             >
               {isZh ? (

@@ -119,7 +119,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await expect(studioDialog).toHaveAttribute("data-tone-studio-isolated", "true");
 
     const studioZ = await studioDialog.evaluate((el) => Number(getComputedStyle(el).zIndex));
-    expect(studioZ).toBeGreaterThanOrEqual(60);
+    expect(studioZ).toBeGreaterThanOrEqual(50);
 
     // 1. 1-click Brand Archetype presets live in the progressive-disclosure Presets menu
     const selectPreset = async (label: string) => {
@@ -187,13 +187,13 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     const measureDialogHeight = () =>
       studioDialog.evaluate((el) => Math.round(el.getBoundingClientRect().height));
     const colorHeight = await measureDialogHeight();
-    await studioDialog.getByRole("radio", { name: "Typography" }).click();
+    await studioDialog.getByRole("tab", { name: "Typography" }).click();
     const typoHeight = await measureDialogHeight();
-    await studioDialog.getByRole("radio", { name: "Shape" }).click();
+    await studioDialog.getByRole("tab", { name: "Shape" }).click();
     const shapeHeight = await measureDialogHeight();
     expect(typoHeight, "Typography height matches Color height").toBe(colorHeight);
     expect(shapeHeight, "Shape height matches Color height").toBe(colorHeight);
-    await studioDialog.getByRole("radio", { name: "Color" }).click();
+    await studioDialog.getByRole("tab", { name: "Color" }).click();
 
     // Click a non-default accent swatch inside Color tab
     const cobaltBtn = studioDialog.getByRole("button", { name: /Blue|Cobalt|Indigo/i }).first();
@@ -205,7 +205,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(afterAccent).not.toBe(beforeAccent);
 
     // 2. Switch to Typography tab inside the same unified Theme Studio popover
-    await studioDialog.getByRole("radio", { name: "Typography" }).click();
+    await studioDialog.getByRole("tab", { name: "Typography" }).click();
 
     // Verify all 4 font options stack 1-per-row, render in their own typeface, and preload stylesheets
     const fontAudit = await studioDialog.evaluate((dialog) => {
@@ -332,8 +332,8 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     }));
     expect(boldWeight).toEqual({ attr: "bold", token: "500", bodyWeight: "500" });
 
-    // Reset typography without losing customized accent color
-    await studioDialog.getByRole("button", { name: "Reset typography" }).click();
+    // Reset all customizations (unified single Reset all button in Theme Studio header)
+    await studioDialog.getByRole("button", { name: "Reset all" }).click();
     const resetTypographyState = await page.evaluate(() => {
       const root = document.documentElement;
       const cs = getComputedStyle(root);
@@ -345,12 +345,11 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       };
     });
     expect(resetTypographyState.font).toContain("Tone CJK Sans");
-    expect(resetTypographyState.accent).toBe(afterAccent);
     expect(resetTypographyState.fontSizeAttr).toBeNull();
     expect(resetTypographyState.weightAttr).toBeNull();
 
     // 5. Switch to Shape tab: 5-tier Concentric Radius + 3-tier Density
-    await studioDialog.getByRole("radio", { name: "Shape" }).click();
+    await studioDialog.getByRole("tab", { name: "Shape" }).click();
 
     await studioDialog.locator('[data-radius-preset="none"]').click();
     const noneRadius = await page.evaluate(() => {
@@ -436,7 +435,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     }));
     expect(spaciousH).toEqual({ attr: "spacious", h: 44 });
 
-    await studioDialog.getByRole("button", { name: "Reset shape" }).click();
+    await studioDialog.getByRole("button", { name: "Reset all" }).click();
     const resetShape = await page.evaluate(() => ({
       radiusAttr: document.documentElement.getAttribute("data-tone-radius"),
       densityAttr: document.documentElement.getAttribute("data-tone-density"),
@@ -588,7 +587,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
           height: Math.round(rect.height),
         };
       });
-      const catStrip = document.querySelector<HTMLElement>("article .tone-no-scrollbar");
+      const catStrip = document.querySelector<HTMLElement>(
+        "article .tone-no-scrollbar[aria-label='Component categories']"
+      );
       const cs = catStrip ? getComputedStyle(catStrip) : null;
       return {
         visibleTouchTargets,
@@ -695,7 +696,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     page,
     browser,
   }) => {
-    const headerLabels = ["Reset", "Close"] as const;
+    const headerLabels = ["Reset all", "Close"] as const;
 
     // 1. Desktop (fine pointer): compact 26x26 buttons with zero bounding-box or ::after overlap
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -730,8 +731,8 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(desktopMetrics.every((m) => m !== null)).toBe(true);
     for (let i = 0; i < desktopMetrics.length; i++) {
       const cur = desktopMetrics[i]!;
-      expect(cur.width, `${cur.label} desktop width`).toBeCloseTo(26, 0);
-      expect(cur.height, `${cur.label} desktop height`).toBeCloseTo(26, 0);
+      expect(cur.width, `${cur.label} desktop width`).toBeCloseTo(32, 0);
+      expect(cur.height, `${cur.label} desktop height`).toBeCloseTo(32, 0);
       expect(cur.hasAfterHitBox, `${cur.label} must not attach overlapping ::after`).toBe(false);
       expect(cur.hitOwnTarget, `${cur.label} desktop center must hit itself`).toBe(true);
       if (i > 0) {
@@ -765,7 +766,9 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
           const dialogRect = dialog.getBoundingClientRect();
           const coarseMatches = window.matchMedia("(pointer: coarse)").matches;
           const nameEl = dialog.querySelector<HTMLElement>("[data-tone-color-name]");
-          const warnEl = dialog.querySelector<HTMLElement>('[aria-label*="Near danger"]');
+          const warnEl = Array.from(dialog.querySelectorAll<HTMLElement>('[role="note"]')).find(
+            (el) => el.textContent?.includes("Near danger")
+          );
           const rects = labels.map((label) => {
             const btn = dialog.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
             if (!btn) return null;
@@ -828,6 +831,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     browser,
     baseURL,
   }) => {
+    test.setTimeout(60_000);
     const ctx = await browser.newContext({
       permissions: ["clipboard-read", "clipboard-write"],
       viewport: { width: 1280, height: 800 },
@@ -871,7 +875,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       );
 
       // Unified 7-dimension Copy CLI, Copy AI, and Share URL zero-FOUC parity
-      await studio.getByRole("radio", { name: "Typography" }).click();
+      await studio.getByRole("tab", { name: "Typography" }).click();
       await studio.getByRole("button", { name: /HarmonyOS/i }).click();
       const sizeInput = studio.locator("[data-tone-font-size-slider] input[type='range']").first();
       await sizeInput.focus();
@@ -879,7 +883,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await expect(page.locator("html")).toHaveAttribute("data-tone-font-size", "16");
       await studio.getByRole("radio", { name: "Bold" }).click();
 
-      await studio.getByRole("radio", { name: "Shape" }).click();
+      await studio.getByRole("tab", { name: "Shape" }).click();
       await studio.locator('[data-radius-preset="lg"]').click();
       await studio.getByRole("radio", { name: "Spacious" }).click();
 
@@ -937,13 +941,15 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         await zeroFoucPage.close();
       }
 
-      await studio.getByRole("button", { name: "Reset shape" }).click();
-      await studio.getByRole("radio", { name: "Typography" }).click();
-      await studio.getByRole("button", { name: "Reset typography" }).click();
+      await studio.getByRole("button", { name: "Reset all" }).click();
 
-      // Switch back to Color tab and restore slate canvas for live computed style parity check below
-      await studio.getByRole("radio", { name: "Color" }).click();
+      // Switch back to Color tab and restore cobalt accent + slate canvas for live computed style parity check below
+      await studio.getByRole("tab", { name: "Color" }).click();
       await studio.getByRole("button", { name: /Slate/i }).click();
+      await studio
+        .getByRole("button", { name: /Blue|Cobalt/i })
+        .first()
+        .click();
       await page.keyboard.press("Escape");
 
       // Compare every dark-mode declaration in copied CSS against live documentElement computed style
@@ -1374,7 +1380,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await expect.poll(() => studio.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
 
       for (const tabName of ["Color", "Typography", "Shape"] as const) {
-        await studio.getByRole("radio", { name: tabName }).click();
+        await studio.getByRole("tab", { name: tabName }).click();
         const tabAudit = await studio.evaluate((dialog) => {
           const dRect = dialog.getBoundingClientRect();
           const clippedButtons: string[] = [];

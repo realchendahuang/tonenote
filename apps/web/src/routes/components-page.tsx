@@ -922,7 +922,7 @@ function ComponentIndexGallery() {
                 size="sm"
                 value={selectedCategory}
                 onChange={handleCategoryChange}
-                className="tone-no-scrollbar tone-scroll-fade-r max-w-full flex-nowrap overflow-x-auto py-0.5 pe-6 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:pe-0"
+                className="tone-no-scrollbar tone-scroll-fade-r max-w-full flex-nowrap overflow-x-auto py-1 pe-6 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:pe-0"
                 options={[
                   { value: "all", label: t("全部", "All") },
                   ...visibleCategories.map(({ category, total }) => ({

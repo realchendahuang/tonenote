@@ -87,10 +87,10 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     await expect(studioDialog).toHaveAttribute("data-tone-studio-isolated", "true");
     await expect(studioDialog.locator("[data-theme-presets-trigger]")).toBeVisible();
     await expect(studioDialog.locator("[data-theme-copy-trigger]")).toBeVisible();
-    await studioDialog.getByRole("radio", { name: "Typography" }).click();
+    await studioDialog.getByRole("tab", { name: "Typography" }).click();
     await expect(studioDialog.locator("[data-font-preset]").first()).toBeVisible();
     await expect(studioDialog.locator("[data-tone-font-size-slider]")).toBeVisible();
-    await studioDialog.getByRole("radio", { name: "Shape" }).click();
+    await studioDialog.getByRole("tab", { name: "Shape" }).click();
     await expect(studioDialog.locator("[data-radius-preset]").first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(studioDialog).toBeHidden();
