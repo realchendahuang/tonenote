@@ -5,8 +5,13 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { COMPONENT_CATALOG_INDEX } from "../../apps/web/src/components/docs/catalog-index.ts";
+import { LEGACY_SYSTEM_TOPIC_ALIASES } from "../../apps/web/src/components/system/system-topics.ts";
 import { TONE_AUDIT_RULES_CATALOG } from "../../packages/core/src/audit.ts";
 import { ACTIVE_SITE_LOCALES } from "../../packages/core/src/locales.ts";
+import {
+  renderFullStaticRedirects,
+  renderLegacySystemTopicRedirects,
+} from "../build-static-site-assets.ts";
 import { SYSTEM_TOPIC_SEO_I18N } from "../site-meta-i18n.ts";
 import {
   buildPageJsonLd,
@@ -170,8 +175,11 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(distSkillText).toContain("tone_ui_*");
     expect(distSkillText).toContain("Micro-Edit");
     expect(distSkillText).toContain("guide review-dispatch");
-    expect(distSkillText).toContain("verify http://localhost:3000 --review-pack --sheet --motion");
-    expect(distSkillText).toContain("compare .tone/verify");
+    expect(distSkillText).toContain("verify --review-pack --motion");
+    expect(distSkillText).toContain("compare");
+    expect(Buffer.byteLength(distSkillText, "utf-8")).toBeLessThanOrEqual(4096);
+    const fmFull = distSkillText.match(/^---\n[\s\S]*?\n---\n/)?.[0] ?? "";
+    expect(Buffer.byteLength(fmFull, "utf-8")).toBeLessThanOrEqual(1100);
 
     const installShText = readFileSync(INSTALL_SH_PATH, "utf-8");
     for (const hostDir of [
@@ -274,10 +282,10 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(existsSync(join(PUBLIC_DIR, "r/tone/docs/liquid-action-button.md"))).toBe(false);
     expect(existsSync(join(PUBLIC_DIR, "r/tone/api/liquid-action-button.md"))).toBe(false);
 
-    // Sitemap enumerates all 40 topics & all active catalog components across all 10 localized locales,
+    // Sitemap enumerates all 27 topics & all active catalog components across all 10 localized locales,
     // while indexing only genuinely localized EN/ZH editions for bilingual comparison tracks.
     const sitemap = readFileSync(join(PUBLIC_DIR, "sitemap.xml"), "utf-8");
-    expect(SYSTEM_TOPIC_SEO.length).toBe(40);
+    expect(SYSTEM_TOPIC_SEO.length).toBe(27);
     expect(COMPONENT_CATALOG_INDEX.length).toBeGreaterThanOrEqual(185);
     expect(sitemap).toContain("https://tonenote.chendahuang.com/en/showcase");
     expect(sitemap).toContain("https://tonenote.chendahuang.com/zh/showcase");
@@ -319,31 +327,36 @@ describe("Tone UI Pure-Static Architecture (Zero-Worker, Zero-SSR)", () => {
     expect(headers).toContain("Access-Control-Allow-Origin: *");
     expect(headers).toContain("Content-Security-Policy:");
 
-    // _redirects covers legacy compat + native canonical 301s + bare-route 301s + /api/systems rewrite
+    // _redirects keeps only canonical native 301s + bare-route 301s + /api/systems rewrite (zero legacy compat debt)
     const redirects = readFileSync(join(PUBLIC_DIR, "_redirects"), "utf-8");
-    expect(redirects).toContain("/_r/* /r/:splat 301");
-    expect(redirects).toContain("/_packs/* /packs/:splat 301");
-    expect(redirects).toContain(
-      "/packs/tone/native/Tokens.swift /r/tone/native/ToneTokens.swift 301"
-    );
     expect(redirects).toContain(
       "/packs/tone/native/ToneTokens.swift /r/tone/native/ToneTokens.swift 301"
     );
-    expect(redirects).toContain("/packs/tone/native/Theme.kt /r/tone/native/ToneTheme.kt 301");
     expect(redirects).toContain("/packs/tone/native/ToneTheme.kt /r/tone/native/ToneTheme.kt 301");
-    expect(redirects).toContain("/packs/tone/native/tokens.wxss /r/tone/native/tone.wxss 301");
     expect(redirects).toContain("/packs/tone/native/tone.wxss /r/tone/native/tone.wxss 301");
-    expect(redirects).toContain("/brands/* /en/system 301");
-    expect(redirects).toContain("/components/* /en/components/:splat 301");
-    expect(redirects).toContain("/docs /en/components 301");
-    expect(redirects).toContain("/docs/* /en/components/:splat 301");
+    expect(redirects).toContain(
+      "/packs/tone/native/ToneTokens.dart /r/tone/native/ToneTokens.dart 301"
+    );
+    expect(redirects).toContain(
+      "/packs/tone/native/ToneTokens.rn.ts /r/tone/native/ToneTokens.rn.ts 301"
+    );
+    expect(redirects).toContain(
+      "/packs/tone/native/ToneTokens.ets /r/tone/native/ToneTokens.ets 301"
+    );
+    expect(redirects).toContain("/system /en/system 301");
+    expect(redirects).toContain("/components /en/components 301");
+    expect(redirects).toContain("/ai /en/ai 301");
     expect(redirects).toContain("/showcase /en/showcase 301");
-    expect(redirects).toContain("/skill /en/ai 301");
-    expect(redirects).toContain("/en/skill /en/ai 301");
-    expect(redirects).toContain("/zh/skill /zh/ai 301");
     expect(redirects).toContain("/comparisons /en/comparisons 301");
     expect(redirects).toContain("/comparisons/genui /en/comparisons/genui 301");
+    expect(redirects).toContain("/about /en/about 301");
     expect(redirects).toContain("/api/systems /api/systems.json 200");
+    expect(redirects).not.toContain("/_r/*");
+    expect(redirects).not.toContain("/_packs/*");
+    expect(redirects).not.toContain("/brands");
+    expect(redirects).not.toContain("/docs");
+    expect(redirects).not.toContain("/skill");
+    expect(redirects).not.toContain("/r/dahuang");
   });
 
   it(`ships valid offline esbuild-compiled tone.mjs with init, theme, and ${TONE_AUDIT_RULES_CATALOG.length}-rule offline audit`, () => {
@@ -765,8 +778,53 @@ export function BadPanel() {
     );
 
     const redirects = renderStaticRedirects();
+    const redirectLines = redirects.split("\n");
     expect(redirects).toContain("/comparisons /en/comparisons 301");
     expect(redirects).toContain("/comparisons/genui /en/comparisons/genui 301");
+    expect(redirects).not.toContain("/system/*");
+    expect(redirects).not.toContain("/system/redlines");
+
+    // Legacy /system/<alias> 301s are appended purely as static rules by build-static-site-assets.ts
+    const aliasRules = renderLegacySystemTopicRedirects();
+    expect(aliasRules).toContain("/system/redlines /en/system/principles 301");
+    expect(aliasRules).toContain("/zh/system/dark-mode /zh/system/color 301");
+    expect(aliasRules).toContain("/en/system/inputs /en/system/states 301");
+    expect(aliasRules).toHaveLength(
+      Object.keys(LEGACY_SYSTEM_TOPIC_ALIASES).length * (1 + ACTIVE_SITE_LOCALES.length)
+    );
+    const fullRedirects = renderFullStaticRedirects();
+    const fullRuleLines = fullRedirects
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith("#"));
+    expect(fullRuleLines.length).toBeLessThanOrEqual(2000);
+    for (const rule of fullRuleLines) {
+      const source = rule.split(/\s+/, 1)[0] ?? "";
+      expect(source.includes("*") || source.includes(":")).toBe(false);
+    }
+
+    // Cloudflare Workers Assets counts every rule after the first dynamic (* or :param) rule
+    // against the 100-rule dynamic quota, so all static rules must precede all dynamic rules.
+    const ruleLines = redirectLines
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith("#"));
+    let seenDynamic = false;
+    let staticRuleCount = 0;
+    let dynamicRuleCount = 0;
+    for (const rule of ruleLines) {
+      const source = rule.split(/\s+/, 1)[0] ?? "";
+      const isDynamic = source.includes("*") || source.includes(":");
+      if (isDynamic) {
+        seenDynamic = true;
+        dynamicRuleCount += 1;
+      } else {
+        expect(seenDynamic, `Static rule must precede all dynamic rules: ${rule}`).toBe(false);
+        staticRuleCount += 1;
+      }
+    }
+    expect(staticRuleCount).toBeLessThanOrEqual(2000);
+    expect(dynamicRuleCount).toBeLessThanOrEqual(100);
+    expect(staticRuleCount + dynamicRuleCount).toBe(ruleLines.length);
 
     const llms = renderLlmsTxt();
     expect(llms).toContain("https://tonenote.chendahuang.com/en/comparisons");
@@ -836,13 +894,13 @@ export function BadPanel() {
     }
   });
 
-  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 40 /system/$topic routes", () => {
+  it("provides native 10-locale SEO titles and descriptions for /ai, /showcase, /comparisons, /comparisons/genui, /components/$name, and all 27 /system/$topic routes", () => {
     expect(ACTIVE_SITE_LOCALES).toHaveLength(10);
     const nonEnLocales = ACTIVE_SITE_LOCALES.filter((l) => l !== "en");
     const zhTwForbiddenSimplified =
       /(?:组件|默认|交互|屏幕|数据|代码|信息|支持|菜单|搜索|链接|优化|打印|光标|布局)/;
 
-    // 1. Verify SYSTEM_TOPIC_SEO_I18N has exact 1:1 coverage with SYSTEM_TOPIC_SEO (40 topics)
+    // 1. Verify SYSTEM_TOPIC_SEO_I18N has exact 1:1 coverage with SYSTEM_TOPIC_SEO (27 topics)
     const seoSlugs = SYSTEM_TOPIC_SEO.map((t) => t.slug).sort();
     const i18nSlugs = Object.keys(SYSTEM_TOPIC_SEO_I18N).sort();
     expect(i18nSlugs).toEqual(seoSlugs);
@@ -896,7 +954,7 @@ export function BadPanel() {
       }
     }
 
-    // 3. Verify all 40 /system/$topic routes across all 10 locales
+    // 3. Verify all 27 /system/$topic routes across all 10 locales
     for (const topic of SYSTEM_TOPIC_SEO) {
       const enMeta = resolvePageMeta(
         new URL(`https://tonenote.chendahuang.com/en/system/${topic.slug}`)

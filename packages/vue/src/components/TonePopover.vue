@@ -37,15 +37,51 @@ const triggerWrapRef = ref<HTMLElement | null>(null);
 const contentRef = ref<HTMLElement | null>(null);
 const hasFocusableChild = ref(true);
 const contentId = useId();
+const effectiveSide = ref<"top" | "right" | "bottom" | "left">(props.side);
+const alignEnd = ref(false);
 let exitHandle: ToneExitHandle | null = null;
 
+function computePlacement() {
+  effectiveSide.value = props.side;
+  alignEnd.value = false;
+  if (typeof window === "undefined" || !rootRef.value) return;
+  const rect = rootRef.value.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0 && rect.top === 0 && rect.bottom === 0) return;
+  const minWidth = 200;
+  const minHeight = 160;
+  if (props.side === "bottom" && window.innerHeight - rect.bottom < minHeight && rect.top > minHeight) {
+    effectiveSide.value = "top";
+  } else if (props.side === "top" && rect.top < minHeight && window.innerHeight - rect.bottom > minHeight) {
+    effectiveSide.value = "bottom";
+  } else if (props.side === "right" && window.innerWidth - rect.right < minWidth && rect.left > minWidth) {
+    effectiveSide.value = "left";
+  } else if (props.side === "left" && rect.left < minWidth && window.innerWidth - rect.right > minWidth) {
+    effectiveSide.value = "right";
+  }
+  if (effectiveSide.value === "top" || effectiveSide.value === "bottom") {
+    if (window.innerWidth - rect.left < minWidth && rect.right >= minWidth) {
+      alignEnd.value = true;
+    }
+  }
+}
+
+watch(
+  () => props.side,
+  (next) => {
+    effectiveSide.value = next;
+    if (open.value) computePlacement();
+  }
+);
+
 const positionStyle = computed<CSSProperties>(() => {
-  switch (props.side) {
+  const horizAnchor: CSSProperties = alignEnd.value ? { right: "0" } : { left: "0" };
+  switch (effectiveSide.value) {
     case "top":
       return {
         position: "absolute",
         bottom: "calc(100% + 6px)",
-        left: "0",
+        ...horizAnchor,
+        maxWidth: "calc(100vw - 1.5rem)",
         zIndex: "var(--tone-z-popover, 60)",
       };
     case "left":
@@ -53,6 +89,7 @@ const positionStyle = computed<CSSProperties>(() => {
         position: "absolute",
         right: "calc(100% + 6px)",
         top: "0",
+        maxWidth: "calc(100vw - 1.5rem)",
         zIndex: "var(--tone-z-popover, 60)",
       };
     case "right":
@@ -60,6 +97,7 @@ const positionStyle = computed<CSSProperties>(() => {
         position: "absolute",
         left: "calc(100% + 6px)",
         top: "0",
+        maxWidth: "calc(100vw - 1.5rem)",
         zIndex: "var(--tone-z-popover, 60)",
       };
     case "bottom":
@@ -67,7 +105,8 @@ const positionStyle = computed<CSSProperties>(() => {
       return {
         position: "absolute",
         top: "calc(100% + 6px)",
-        left: "0",
+        ...horizAnchor,
+        maxWidth: "calc(100vw - 1.5rem)",
         zIndex: "var(--tone-z-popover, 60)",
       };
   }
@@ -137,6 +176,7 @@ watch(open, (next) => {
   exitHandle?.cancel();
   exitHandle = null;
   if (next) {
+    computePlacement();
     rendered.value = true;
     visualState.value = "open";
     if (typeof document !== "undefined") {
@@ -221,7 +261,7 @@ onUnmounted(() => {
         ref="contentRef"
         class="tone-popover-content tone-popup-motion"
         :data-state="visualState"
-        :data-side="side"
+        :data-side="effectiveSide"
         data-tone-glass="floating"
       >
         <slot :close="() => closePopover(true)" />

@@ -451,6 +451,20 @@ const dict: ContentDictionary = {
   Jade: "يشم",
   Iris: "سوسن",
   Red: "قرمزي",
+  "Secondary buttons & panel edges": "حدود أزرار الثانوية وحواف اللوحات عند التمرير",
+  "Control (≥3:1)": "حدود عناصر التحكم",
+  "Checkboxes, radios & form controls": "حدود مربعات الاختيار والأزرار الدائرية وعناصر النموذج",
+  "WCAG 1.4.11 ≥3:1 control border": "حدود عناصر التحكم وفق WCAG 1.4.11 ≥3:1",
+  "Strong\u0000控件描边": "حدود عناصر التحكم",
+  "Strong\u0000强化描边": "حدود بارزة",
+  "Dark Mode": "الوضع الداكن",
+  "Dark Mode Tokens": "متغيّرات الوضع الداكن",
+  Density: "الكثافة",
+  "Density Tokens": "متغيّرات الكثافة",
+  "Elevation & Shadows": "الظلال والارتفاع",
+  "Elevation Tokens": "متغيّرات الظلال والارتفاع",
+  "Layering & Z-Index": "الطبقات ومؤشر Z",
+  "Layering Tokens": "متغيّرات الطبقات",
 };
 
 export default dict;

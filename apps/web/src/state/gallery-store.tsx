@@ -220,6 +220,51 @@ function readInitialThemeConfig(): Required<ToneThemeConfig> {
   return { accent, canvas, font, fontSize, density, fontWeight, radius };
 }
 
+function clearThemeUrlParams(keys: readonly string[]) {
+  if (typeof window === "undefined" || keys.length === 0) return;
+  try {
+    const url = new URL(window.location.href);
+    let changed = false;
+    for (const key of keys) {
+      if (url.searchParams.has(key)) {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`
+      );
+    }
+  } catch {
+    // Ignore history API failures in restricted environments.
+  }
+}
+
+const ALL_THEME_URL_KEYS = [
+  "accent",
+  "canvas",
+  "font",
+  "size",
+  "density",
+  "weight",
+  "radius",
+] as const;
+
+function mapThemePatchToUrlKeys(patch: Partial<ToneThemeConfig>): string[] {
+  const keys: string[] = [];
+  if (patch.accent !== undefined) keys.push("accent");
+  if (patch.canvas !== undefined) keys.push("canvas");
+  if (patch.font !== undefined) keys.push("font");
+  if (patch.fontSize !== undefined) keys.push("size");
+  if (patch.density !== undefined) keys.push("density");
+  if (patch.fontWeight !== undefined) keys.push("weight");
+  if (patch.radius !== undefined) keys.push("radius");
+  return keys;
+}
+
 const DYNAMIC_THEME_STYLE_ID = "tone-dynamic-theme";
 
 function buildDynamicThemeCss(derived: DerivedToneTheme): string {
@@ -528,6 +573,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, [hasExplicitMode]);
 
   const updateThemeConfig = React.useCallback((patch: Partial<ToneThemeConfig>) => {
+    clearThemeUrlParams(mapThemePatchToUrlKeys(patch));
     setThemeConfig((prev) => {
       const next: Required<ToneThemeConfig> = {
         accent: patch.accent ?? prev.accent,
@@ -580,6 +626,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resetThemeConfig = React.useCallback(() => {
+    clearThemeUrlParams(ALL_THEME_URL_KEYS);
     setThemeConfig(DEFAULT_TONE_THEME_CONFIG);
     try {
       window.localStorage.removeItem(THEME_STORAGE_KEY);
@@ -589,6 +636,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setMode = React.useCallback((nextMode: SiteColorMode) => {
+    clearThemeUrlParams(["mode"]);
     if (nextMode === modeRef.current) return;
     transitionModeCleanly(() => {
       applyModeToDocument(
@@ -602,6 +650,7 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleMode = React.useCallback((_anchor?: HTMLElement | null) => {
+    clearThemeUrlParams(["mode"]);
     const nextMode: SiteColorMode = modeRef.current === "dark" ? "light" : "dark";
     transitionModeCleanly(() => {
       applyModeToDocument(
@@ -616,12 +665,14 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
 
   const setLocale = React.useCallback(
     (nextLocale: Locale) => {
+      const { pathname: currentPath, searchStr, hash } = router.state.location;
+      const currentLocale = resolveLocaleFromLocation(currentPath, searchStr);
+      if (nextLocale === currentLocale) return;
       try {
         window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
       } catch {
         // Ignore storage write failures.
       }
-      const { pathname: currentPath, searchStr, hash } = router.state.location;
       const targetHref = buildLocalizedHref(currentPath, nextLocale, searchStr, hash);
       void Promise.all([
         ensureSiteMessages(nextLocale),

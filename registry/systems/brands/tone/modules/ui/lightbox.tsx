@@ -541,7 +541,7 @@ export function ToneLightbox({
                         disabled={!canPrev}
                         onClick={() => goTo(safeIdx - 1)}
                         aria-label={isZh ? "上一张" : "Previous"}
-                        className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ChevronLeft size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                       </button>
@@ -551,7 +551,7 @@ export function ToneLightbox({
                         disabled={!canNext}
                         onClick={() => goTo(safeIdx + 1)}
                         aria-label={isZh ? "下一张" : "Next"}
-                        className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                        className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                       >
                         <ChevronRight
                           size={15}
@@ -569,7 +569,7 @@ export function ToneLightbox({
                     disabled={zoom <= LIGHTBOX_MIN_ZOOM}
                     onClick={() => stepZoom(-LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "缩小" : "Zoom out"}
-                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ZoomOut size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -579,7 +579,7 @@ export function ToneLightbox({
                     data-slot="lightbox-action"
                     onClick={resetTransform}
                     aria-label={isZh ? "重置 1:1 比例" : "Reset zoom to 1:1"}
-                    className="tone-focus tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus tone-tabular inline-flex h-8 min-w-[52px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] px-2 text-[length:var(--tone-text-sm)] font-medium transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     {zoom === 1 && rotation % 360 === 0 ? "1:1" : `${Math.round(zoom * 100)}%`}
                   </button>
@@ -590,7 +590,7 @@ export function ToneLightbox({
                     disabled={zoom >= LIGHTBOX_MAX_ZOOM}
                     onClick={() => stepZoom(LIGHTBOX_ZOOM_STEP)}
                     aria-label={isZh ? "放大" : "Zoom in"}
-                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
+                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ZoomIn size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -602,7 +602,7 @@ export function ToneLightbox({
                     data-slot="lightbox-action"
                     onClick={rotateRight}
                     aria-label={isZh ? "顺时针旋转 90°" : "Rotate 90 degrees"}
-                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                    className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                   >
                     <RotateCw size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -613,7 +613,7 @@ export function ToneLightbox({
                       data-slot="lightbox-action"
                       onClick={handleDownload}
                       aria-label={isZh ? "下载原图" : "Download image"}
-                      className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors hover:bg-[var(--tone-bg-hover)]"
+                      className="tone-focus inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
                     >
                       <Download size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>

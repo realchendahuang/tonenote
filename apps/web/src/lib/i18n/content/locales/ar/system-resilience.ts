@@ -309,6 +309,10 @@ const dict: ContentDictionary = {
     "يتضمّن محرّك تصريف Anti-LCD لـ 8 قنوات مراسلة وبريد (Feishu وDingTalk وWeCom وSlack وDiscord وTeams وTelegram وEmail)",
   "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
     "ملف llms.txt بلا خادم مع أداة CLI ثلاثية الطبقات بـ 52 قاعدة (24 ساكنة و16 بصرية و12 للحركة عبر CDP دون Playwright) وجسر W3C WebMCP",
+  "Auto-extracted from TypeScript AST and JSDoc.":
+    "يُستخرج تلقائيًا من AST و JSDoc الخاصة بـ TypeScript.",
+  "RTL & I18n Tokens": "متغيّرات RTL والتدويل",
+  "Privacy & Trust Tokens": "متغيّرات الخصوصية والثقة",
 };
 
 export default dict;

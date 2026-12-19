@@ -2467,13 +2467,18 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         )!;
         expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("12345");
 
-        // Long-press pointerDown deletes initial digit, then interval ticks delete 2 more using fresh closure
+        // Holding pointerDown waits 420ms before first delete (prevents accidental inline scroll delete),
+        // then interval ticks delete 2 more digits using fresh closure.
         act(() => {
           deleteBtn.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
         });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("12345");
+        act(() => {
+          vi.advanceTimersByTime(420);
+        });
         expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("1234");
         act(() => {
-          vi.advanceTimersByTime(420 + 75);
+          vi.advanceTimersByTime(75);
         });
         expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("123");
         act(() => {
@@ -2482,19 +2487,18 @@ describe("@tone-ui/json-render: production catalog, A2UI 1.0 export, real Tone U
         expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("12");
         act(() => {
           deleteBtn.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+          // Trailing click synthesized after long-press release must not double-delete
+          deleteBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
+        expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("12");
 
-        // Keyboard Enter and Space trigger delete cleanly
+        // Standard click (tap / mouse / VoiceOver / TalkBack / native button Enter/Space) deletes cleanly
         act(() => {
-          deleteBtn.dispatchEvent(
-            new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
-          );
+          deleteBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
         expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("1");
         act(() => {
-          deleteBtn.dispatchEvent(
-            new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true })
-          );
+          deleteBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
         expect(container.querySelector('[data-testid="pin"]')?.textContent).toBe("");
       } finally {

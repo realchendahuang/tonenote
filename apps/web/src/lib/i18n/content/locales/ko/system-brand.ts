@@ -317,6 +317,15 @@ const dict: ContentDictionary = {
     "소개 페이지는 큰 제목과 넉넉한 여백으로 제품을 알릴 수 있지만, 매일 쓰는 워크스페이스는 군더더기를 줄여 실제 작업이 먼저 보이도록 해야 합니다. 두 공간은 동일한 토큰을 공유하되 목적에 맞는 밀도를 유지합니다.",
   "Simple, calm, and focused.": "간결하고 차분하며 본질에 집중합니다.",
   "Recent docs": "최근 문서",
+  "Interaction\u0000交互": "인터랙션",
+  "Interaction\u0000交互与易用": "인터랙션 및 접근성",
+  "10 principles in @tonenote/core": "@tonenote/core에 정의된 디자인 원칙 10가지",
+  Structure: "구조 취사",
+  "Visual Order": "시각적 질서",
+  "Interaction & Access": "인터랙션 및 접근성",
+  "Graphics & Empty States": "그래픽과 빈 상태",
+  "Graphics Tokens": "그래픽 변수",
+  "Craft Standards Tokens": "제작 기준 변수",
 };
 
 export default dict;

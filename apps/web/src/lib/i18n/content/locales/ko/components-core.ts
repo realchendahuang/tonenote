@@ -207,6 +207,18 @@ const dict: ContentDictionary = {
     "슬라이드를 자동으로 전환합니다. 호버, 포커스 또는 동작 줄이기 설정 시 자동 일시정지됩니다.",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "인디케이터 점을 트랙 아래 또는 하단 오버레이 글래스 캡슐로 표시합니다.",
+  Shipped: "출시됨",
+  "Audio Player": "오디오 파형 플레이어",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "오디오 소스 URL. 생략하면 결정적 파형 데모 시계 모드로 동작합니다.",
+  "Track title shown in standard size.": "표준 크기로 표시되는 트랙 제목.",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "정규화된 파형 막대 진폭 배열([0.12, 1] 범위).",
+  "Compact inline bar or standard card layout.": "컴팩트 인라인 캡슐 또는 표준 카드 레이아웃.",
+  "Semantic tint for play button and elapsed waveform.": "재생 버튼과 재생된 파형의 시맨틱 색조.",
+  "Playback speeds cycled by the speed button.": "배속 버튼으로 순환하는 재생 속도 단계.",
+  "Design Review Memo": "디자인 리뷰 음성 메모",
+  "Zhiyao Lin · 48 kHz": "린즈야오 · 48 kHz",
 };
 
 export default dict;

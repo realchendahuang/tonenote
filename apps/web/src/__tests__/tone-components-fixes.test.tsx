@@ -191,11 +191,12 @@ describe("2. Shared pill-scrub hook: idle zero-listeners, touch-pan-y, and dedup
     const pointerMoveCalls = addSpy.mock.calls.filter(([eventName]) => eventName === "pointermove");
     expect(pointerMoveCalls).toHaveLength(0);
 
-    const tablists = screen.getAllByRole("tablist");
-    for (const list of tablists) {
-      expect(list.className).toContain("touch-pan-y");
-      expect(list.className).not.toContain("touch-none");
-    }
+    const [tabsList, dockList] = screen.getAllByRole("tablist");
+    expect(tabsList?.className).toContain("overflow-x-auto");
+    expect(tabsList?.className).not.toContain("touch-pan-y");
+    expect(tabsList?.className).not.toContain("touch-none");
+    expect(dockList?.className).toContain("touch-pan-y");
+    expect(dockList?.className).not.toContain("touch-none");
 
     const radiogroup = screen.getByRole("radiogroup");
     expect(radiogroup.className).toContain("touch-pan-y");

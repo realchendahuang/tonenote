@@ -12,7 +12,7 @@ import { ToneMark } from "@registry/systems/brands/tone/modules/ui/mark";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { deriveToneOklchTheme, TONE_BRAND_HOUSE, type Locale } from "@tonenote/core";
-import { Download, Play } from "lucide-react";
+import { Check, Download, Play } from "lucide-react";
 import * as React from "react";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
 import {
@@ -145,7 +145,7 @@ const BACKDROP_STYLES: Record<
   },
 };
 
-function IdentityTopic({ locale }: { locale: Locale }) {
+function IdentityTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
   const t = useLocaleCopy("system-brand", locale);
   const [backdrop, setBackdrop] = React.useState<IdentityBackdrop>("light");
   const [showGuides, setShowGuides] = React.useState(false);
@@ -212,7 +212,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
               color: surface.fg,
               boxShadow: `0 0 0 1px ${surface.ring}`,
             }}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--tone-radius-xl)] px-5 py-6 transition-colors duration-[var(--tone-dur-control)] sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--tone-radius-lg)] px-5 py-6 transition-colors duration-[var(--tone-dur-control)] sm:px-6"
           >
             <div className="flex items-center">
               <div
@@ -282,7 +282,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
                   color: asset.fg,
                   boxShadow: `0 0 0 1px ${asset.ring}`,
                 }}
-                className="tone-focus tone-pressable tone-press-card group flex min-w-0 flex-col justify-between gap-5 rounded-[var(--tone-radius-xl)] p-4 transition-transform"
+                className="tone-focus tone-pressable tone-press-card group flex min-w-0 flex-col justify-between gap-5 rounded-[var(--tone-radius-lg)] p-4 transition-transform"
               >
                 <div className="flex items-center justify-center pt-3 pb-1">
                   <div
@@ -318,7 +318,7 @@ function IdentityTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* Min-Size Ladder: 16 / 24 / 32 / 48px */}
-          <div className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] px-5 py-5 shadow-[var(--tone-shadow-xs)]">
+          <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] px-5 py-5 shadow-[var(--tone-shadow-xs)]">
             <div className="grid grid-cols-2 items-end gap-4 sm:grid-cols-4">
               {[
                 { px: 16, tagZh: "最小图标", tagEn: "Minimum", variant: "surface" as const },
@@ -347,6 +347,8 @@ function IdentityTopic({ locale }: { locale: Locale }) {
           </div>
         </div>
       </SystemStageFrame>
+
+      {children ? <div className="min-w-0 space-y-5 pt-5">{children}</div> : null}
 
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
@@ -416,7 +418,7 @@ const EMPTY_VARIANT_OPTIONS: readonly {
   },
 ];
 
-function GraphicsTopic({ locale }: { locale: Locale }) {
+function GraphicsTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-brand", locale);
   const { mode } = useGallery();
   const [gridMode, setGridMode] = React.useState<GridMode>("optical");
@@ -461,178 +463,205 @@ function GraphicsTopic({ locale }: { locale: Locale }) {
     },
   ];
 
+  const controlBar = (
+    <SystemControlBar>
+      <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <ToneSegmentedControl
+          ariaLabel={t("选择背景网格", "Select backdrop grid")}
+          size="sm"
+          value={gridMode}
+          onChange={setGridMode}
+          options={[
+            { value: "none", label: t("无网格", "None") },
+            { value: "optical", label: t("淡网格", "Soft grid") },
+            { value: "precision", label: t("细网格", "Fine grid") },
+          ]}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-3.5">
+        <ToneSwitch
+          checked={shadowBorder}
+          onCheckedChange={setShadowBorder}
+          label={t("边缘描边", "Edge outline")}
+        />
+        <ToneSwitch
+          checked={darkBackdrop}
+          onCheckedChange={setDarkBackdrop}
+          label={t("暗底压暗", "Dark dim")}
+        />
+        <ToneSwitch
+          checked={reticle}
+          onCheckedChange={setReticle}
+          label={t("四角标记", "Corner marks")}
+        />
+      </div>
+    </SystemControlBar>
+  );
+
+  const stageContent = (
+    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+      {/* Left: Product Screenshot Frame on Configurable Grid & Reticle Stage */}
+      {/* tone-compliance-ignore:start */}
+      <div
+        data-tone-mode={darkBackdrop ? "dark" : "light"}
+        className={[
+          "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-lg)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-control)] lg:col-span-7",
+          darkBackdrop ? "bg-[#0a0a0b]" : "bg-[#fafafa]",
+          gridMode === "precision" ? "tone-precision-grid" : "",
+          reticle ? "tone-crosshair-corners" : "",
+        ].join(" ")}
+      >
+        {gridMode === "optical" ? (
+          <div aria-hidden="true" className="tone-optical-grid absolute inset-0" />
+        ) : null}
+
+        {/* Simulated High-Key Product Screenshot Card */}
+        <div
+          style={{
+            boxShadow: shadowBorder
+              ? darkBackdrop
+                ? "0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 28px -8px rgba(0,0,0,0.55)"
+                : "0 0 0 1px rgba(9, 9, 11, 0.08), 0 4px 12px -4px rgba(9, 9, 11, 0.07)"
+              : "none",
+            filter: darkBackdrop ? "brightness(0.94)" : "none",
+          }}
+          className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#09090b] transition-[box-shadow,filter] duration-[var(--tone-dur-surface)]"
+        >
+          {/* Mock Window Header */}
+          <div className="flex items-center justify-between border-b border-[#e8e8eb] bg-[#fafafa] px-3.5 py-2">
+            <div className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-[#d4d4d8]" />
+              <span className="size-2 rounded-full bg-[#d4d4d8]" />
+              <span className="size-2 rounded-full bg-[#d4d4d8]" />
+            </div>
+            <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
+              tonenote.app/workspace
+            </span>
+            <span className="size-2 rounded-full bg-[#bc5215]" />
+          </div>
+
+          {/* Mock White-Canvas App Screenshot Interior */}
+          <div className="grid grid-cols-12 gap-3 p-3.5">
+            <div className="col-span-4 space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
+              <div className="h-2 w-12 rounded-full bg-[#09090b]/80" />
+              <div className="h-1.5 w-full rounded-full bg-[#e4e4e7]" />
+              <div className="h-1.5 w-3/4 rounded-full bg-[#bc5215]/30" />
+              <div className="h-1.5 w-4/5 rounded-full bg-[#e4e4e7]" />
+            </div>
+            <div className="col-span-8 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div className="h-2.5 w-24 rounded-full bg-[#09090b]" />
+                <div className="h-4 w-12 rounded-[4px] bg-[#09090b]" />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-[6px] bg-[#fafafa] p-2">
+                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
+                    {t("文档", "Docs")}
+                  </div>
+                  <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#09090b]">
+                    12
+                  </div>
+                </div>
+                <div className="rounded-[6px] bg-[#fafafa] p-2">
+                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
+                    {t("已完成", "Done")}
+                  </div>
+                  <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#1a7e64]">
+                    86%
+                  </div>
+                </div>
+                <div className="rounded-[6px] bg-[#fafafa] p-2">
+                  <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
+                    {t("本周", "This week")}
+                  </div>
+                  <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#09090b]">
+                    +3
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* tone-compliance-ignore:end */}
+
+      {/* Right: Monochrome Geometric Empty-State Illustration Card */}
+      <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
+        <ToneEmptyState
+          compact
+          illustration={emptyVariant}
+          title={t(activeEmpty.titleZh, activeEmpty.titleEn)}
+          description={emptyActionNote ?? undefined}
+          action={
+            <ToneButton
+              variant="primary"
+              size="xs"
+              onClick={() => setEmptyActionNote(t(activeEmpty.doneZh, activeEmpty.doneEn))}
+            >
+              {t(activeEmpty.ctaZh, activeEmpty.ctaEn)}
+            </ToneButton>
+          }
+        />
+
+        <div className="grid grid-cols-4 gap-1.5">
+          {EMPTY_VARIANT_OPTIONS.map((option) => {
+            const active = emptyVariant === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setEmptyVariant(option.value);
+                  setEmptyActionNote(null);
+                }}
+                className={[
+                  "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors",
+                  active
+                    ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                    : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                ].join(" ")}
+              >
+                <ToneEmptyIllustration variant={option.value} className="h-7 w-10" />
+                <span className="truncate">{t(option.zh, option.en)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <section
+        id="graphics-framing"
+        data-system-toc={t("图形与空态", "Graphics & Empty States")}
+        className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+      >
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("图形与空态", "Graphics & Empty States")}
+        </h2>
+        {controlBar}
+        <SystemStageFrame id="graphics-framing-stage">{stageContent}</SystemStageFrame>
+        <SystemSpecFooter
+          id="reference-tokens-graphics"
+          tokensTitle={t("图形与图片变量", "Graphics Tokens")}
+          tokens={tokens}
+        />
+      </section>
+    );
+  }
+
   return (
     <div className="min-w-0 space-y-5">
-      <SystemControlBar>
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
-          <ToneSegmentedControl
-            ariaLabel={t("选择背景网格", "Select backdrop grid")}
-            size="sm"
-            value={gridMode}
-            onChange={setGridMode}
-            options={[
-              { value: "none", label: t("无网格", "None") },
-              { value: "optical", label: t("淡网格", "Soft grid") },
-              { value: "precision", label: t("细网格", "Fine grid") },
-            ]}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-3.5">
-          <ToneSwitch
-            checked={shadowBorder}
-            onCheckedChange={setShadowBorder}
-            label={t("边缘描边", "Edge outline")}
-          />
-          <ToneSwitch
-            checked={darkBackdrop}
-            onCheckedChange={setDarkBackdrop}
-            label={t("暗底压暗", "Dark dim")}
-          />
-          <ToneSwitch
-            checked={reticle}
-            onCheckedChange={setReticle}
-            label={t("四角标记", "Corner marks")}
-          />
-        </div>
-      </SystemControlBar>
-
+      {controlBar}
       <SystemStageFrame
         id="graphics-framing"
         tocLabel={t("截图框架与空态", "Screenshot frame & empty state")}
       >
-        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Left: Product Screenshot Frame on Configurable Grid & Reticle Stage */}
-          {/* tone-compliance-ignore:start */}
-          <div
-            data-tone-mode={darkBackdrop ? "dark" : "light"}
-            className={[
-              "relative flex min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-[var(--tone-radius-xl)] p-5 shadow-[var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-control)] lg:col-span-7",
-              darkBackdrop ? "bg-[#0a0a0b]" : "bg-[#fafafa]",
-              gridMode === "precision" ? "tone-precision-grid" : "",
-              reticle ? "tone-crosshair-corners" : "",
-            ].join(" ")}
-          >
-            {gridMode === "optical" ? (
-              <div aria-hidden="true" className="tone-optical-grid absolute inset-0" />
-            ) : null}
-
-            {/* Simulated High-Key Product Screenshot Card */}
-            <div
-              style={{
-                boxShadow: shadowBorder
-                  ? darkBackdrop
-                    ? "0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 28px -8px rgba(0,0,0,0.55)"
-                    : "0 0 0 1px rgba(9, 9, 11, 0.08), 0 4px 12px -4px rgba(9, 9, 11, 0.07)"
-                  : "none",
-                filter: darkBackdrop ? "brightness(0.94)" : "none",
-              }}
-              className="relative z-10 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[#ffffff] text-[#09090b] transition-[box-shadow,filter] duration-[var(--tone-dur-surface)]"
-            >
-              {/* Mock Window Header */}
-              <div className="flex items-center justify-between border-b border-[#e8e8eb] bg-[#fafafa] px-3.5 py-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="size-2 rounded-full bg-[#d4d4d8]" />
-                  <span className="size-2 rounded-full bg-[#d4d4d8]" />
-                  <span className="size-2 rounded-full bg-[#d4d4d8]" />
-                </div>
-                <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                  tonenote.app/workspace
-                </span>
-                <span className="size-2 rounded-full bg-[#bc5215]" />
-              </div>
-
-              {/* Mock White-Canvas App Screenshot Interior */}
-              <div className="grid grid-cols-12 gap-3 p-3.5">
-                <div className="col-span-4 space-y-1.5 rounded-[var(--tone-radius-sm)] bg-[#fafafa] p-2">
-                  <div className="h-2 w-12 rounded-full bg-[#09090b]/80" />
-                  <div className="h-1.5 w-full rounded-full bg-[#e4e4e7]" />
-                  <div className="h-1.5 w-3/4 rounded-full bg-[#bc5215]/30" />
-                  <div className="h-1.5 w-4/5 rounded-full bg-[#e4e4e7]" />
-                </div>
-                <div className="col-span-8 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="h-2.5 w-24 rounded-full bg-[#09090b]" />
-                    <div className="h-4 w-12 rounded-[4px] bg-[#09090b]" />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-[6px] bg-[#fafafa] p-2">
-                      <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                        {t("文档", "Docs")}
-                      </div>
-                      <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#09090b]">
-                        12
-                      </div>
-                    </div>
-                    <div className="rounded-[6px] bg-[#fafafa] p-2">
-                      <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                        {t("已完成", "Done")}
-                      </div>
-                      <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#1a7e64]">
-                        86%
-                      </div>
-                    </div>
-                    <div className="rounded-[6px] bg-[#fafafa] p-2">
-                      <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[#505056]">
-                        {t("本周", "This week")}
-                      </div>
-                      <div className="tone-tabular text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[#09090b]">
-                        +3
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* tone-compliance-ignore:end */}
-
-          {/* Right: Monochrome Geometric Empty-State Illustration Card */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
-            <ToneEmptyState
-              compact
-              illustration={emptyVariant}
-              title={t(activeEmpty.titleZh, activeEmpty.titleEn)}
-              description={emptyActionNote ?? undefined}
-              action={
-                <ToneButton
-                  variant="primary"
-                  size="xs"
-                  onClick={() => setEmptyActionNote(t(activeEmpty.doneZh, activeEmpty.doneEn))}
-                >
-                  {t(activeEmpty.ctaZh, activeEmpty.ctaEn)}
-                </ToneButton>
-              }
-            />
-
-            <div className="grid grid-cols-4 gap-1.5">
-              {EMPTY_VARIANT_OPTIONS.map((option) => {
-                const active = emptyVariant === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setEmptyVariant(option.value);
-                      setEmptyActionNote(null);
-                    }}
-                    className={[
-                      "tone-focus flex cursor-pointer flex-col items-center gap-1 rounded-[var(--tone-radius-md)] border px-2 py-2 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors",
-                      active
-                        ? "border-[var(--tone-border-control)] bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                        : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    <ToneEmptyIllustration variant={option.value} className="h-7 w-10" />
-                    <span className="truncate">{t(option.zh, option.en)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        {stageContent}
       </SystemStageFrame>
-
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
@@ -669,7 +698,7 @@ function CraftBenchmarkCard({
   return (
     <div
       className={[
-        "flex min-w-0 flex-col justify-between gap-3.5 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4.5 shadow-[var(--tone-shadow-xs)]",
+        "flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]",
         spanFull ? "md:col-span-2" : "",
       ].join(" ")}
     >
@@ -678,21 +707,27 @@ function CraftBenchmarkCard({
           {t(titleZh, titleEn)}
         </span>
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="tone-tabular rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
+          <ToneBadge tone="neutral" className="tone-tabular">
             {specBadge}
-          </span>
+          </ToneBadge>
           {action}
         </div>
       </div>
 
-      <div className="flex min-h-[84px] min-w-0 items-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
+      <div className="flex min-h-[72px] min-w-0 items-center pt-1">
         <div className="w-full min-w-0">{specimen}</div>
       </div>
     </div>
   );
 }
 
-function RedlinesTopic({ locale }: { locale: Locale }) {
+export function RedlinesSection({
+  locale,
+  embedded = false,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+}) {
   const t = useLocaleCopy("system-brand", locale);
   const [category, setCategory] = React.useState<CraftCategory>("all");
   const [loadingDemo, setLoadingDemo] = React.useState(false);
@@ -738,7 +773,13 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
               {t("发布版本", "Ship release")}
             </ToneButton>
             <span className="tone-tabular inline-flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-              <span className="size-2 rounded-full bg-[var(--tone-accent)]" />
+              <Check
+                size={13}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                aria-hidden="true"
+                className="text-[var(--tone-accent)]"
+              />
               <span>{t("单一视觉焦点", "Single focal accent")}</span>
             </span>
           </div>
@@ -755,8 +796,8 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       specBadge: "16 − 6 = 10px",
       locale,
       specimen: (
-        <div className="rounded-[16px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)]/55 p-[6px]">
-          <div className="flex h-10 items-center justify-between rounded-[10px] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 shadow-[var(--tone-shadow-xs)]">
+        <div className="rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-[6px]">
+          <div className="flex h-10 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 shadow-[var(--tone-shadow-xs)]">
             <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
               {t("外 16px · 内 10px", "Outer 16px · Inner 10px")}
             </span>
@@ -863,14 +904,15 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       specBadge: "0px shift",
       locale,
       action: (
-        <button
-          type="button"
+        <ToneButton
+          variant="ghost"
+          size="icon-sm"
           aria-label={t("演示宽度锁定加载", "Replay width-locked loading")}
           onClick={triggerLoading}
-          className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+          className="size-7"
         >
-          <Play className="size-3" />
-        </button>
+          <Play className="size-3" strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        </ToneButton>
       ),
       specimen: (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -933,14 +975,14 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       locale,
       specimen: (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
+          <ToneButton
+            variant="secondary"
+            size="sm"
             onClick={() => setFocusPreview((v) => !v)}
             style={focusPreview ? { boxShadow: "var(--tone-shadow-focus)" } : undefined}
-            className="tone-focus inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-shadow duration-[var(--tone-dur-micro)]"
           >
             {t("键盘焦点环", "Keyboard focus")}
-          </button>
+          </ToneButton>
           <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {t("2px 间隙 + 4px 焦点环", "2px gap + 4px ring")}
           </span>
@@ -957,14 +999,15 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
       specBadge: "160ms / 110ms",
       locale,
       action: (
-        <button
-          type="button"
+        <ToneButton
+          variant="ghost"
+          size="icon-sm"
           aria-label={t("播放动效", "Play motion")}
           onClick={() => setMotionMoved((v) => !v)}
-          className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors hover:bg-[var(--tone-bg-subtle)] hover:text-[var(--tone-ink)]"
+          className="size-7"
         >
-          <Play className="size-3" />
-        </button>
+          <Play className="size-3" strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+        </ToneButton>
       ),
       specimen: (
         <div className="flex items-center justify-between gap-3">
@@ -1041,50 +1084,77 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
 
   const hasMotionCards = category === "all" || category === "interaction";
 
+  const controlBar = (
+    <SystemControlBar>
+      <div className="tone-no-scrollbar max-w-full overflow-x-auto">
+        <ToneSegmentedControl
+          ariaLabel={t("筛选分类", "Filter by category")}
+          size="sm"
+          value={category}
+          onChange={setCategory}
+          options={[
+            { value: "all", label: t("全部", "All") },
+            { value: "visual", label: t("视觉", "Visual") },
+            { value: "type", label: t("排版与文案", "Type & Copy") },
+            { value: "interaction", label: t("交互", "Interaction") },
+          ]}
+        />
+      </div>
+      {hasMotionCards ? (
+        <ToneButton
+          variant="secondary"
+          size="xs"
+          onClick={() => {
+            triggerLoading();
+            setMotionMoved((v) => !v);
+          }}
+        >
+          <Play className="size-3" />
+          <span>{t("演示交互", "Play motion")}</span>
+        </ToneButton>
+      ) : null}
+    </SystemControlBar>
+  );
+
+  const benchmarkGrid = (
+    <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+      {visibleCards.map((card, idx) => (
+        <CraftBenchmarkCard
+          key={card.index}
+          {...card}
+          spanFull={visibleCards.length % 2 === 1 && idx === visibleCards.length - 1}
+        />
+      ))}
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <section
+        id="craft-benchmarks"
+        data-system-toc={t("品质基准", "Craft Standards")}
+        className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+      >
+        <h2 className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-[1.24] text-[var(--tone-ink)] sm:text-[length:calc(25px*var(--tone-font-scale,1))]">
+          {t("品质基准", "Craft Standards")}
+        </h2>
+        {controlBar}
+        <SystemStageFrame id="craft-benchmarks-stage">{benchmarkGrid}</SystemStageFrame>
+        <SystemSpecFooter
+          id="reference-tokens-redlines"
+          tokensTitle={t("品质基准变量", "Craft Standards Tokens")}
+          tokens={tokens}
+        />
+      </section>
+    );
+  }
+
   return (
     <div className="min-w-0 space-y-5">
-      <SystemControlBar>
-        <div className="tone-no-scrollbar max-w-full overflow-x-auto">
-          <ToneSegmentedControl
-            ariaLabel={t("筛选分类", "Filter by category")}
-            size="sm"
-            value={category}
-            onChange={setCategory}
-            options={[
-              { value: "all", label: t("全部", "All") },
-              { value: "visual", label: t("视觉", "Visual") },
-              { value: "type", label: t("排版与文案", "Type & Copy") },
-              { value: "interaction", label: t("交互", "Interaction") },
-            ]}
-          />
-        </div>
-        {hasMotionCards ? (
-          <ToneButton
-            variant="secondary"
-            size="xs"
-            onClick={() => {
-              triggerLoading();
-              setMotionMoved((v) => !v);
-            }}
-          >
-            <Play className="size-3" />
-            <span>{t("演示交互", "Play motion")}</span>
-          </ToneButton>
-        ) : null}
-      </SystemControlBar>
-
+      {controlBar}
       <SystemStageFrame id="craft-benchmarks" tocLabel={t("十项品质基准", "Ten craft benchmarks")}>
-        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
-          {visibleCards.map((card, idx) => (
-            <CraftBenchmarkCard
-              key={card.index}
-              {...card}
-              spanFull={visibleCards.length % 2 === 1 && idx === visibleCards.length - 1}
-            />
-          ))}
-        </div>
+        {benchmarkGrid}
       </SystemStageFrame>
-
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
@@ -1097,19 +1167,21 @@ function RedlinesTopic({ locale }: { locale: Locale }) {
 export function BrandGroupTopic({
   slug,
   locale,
+  embedded: _embedded,
 }: {
   slug: string;
   locale: Locale;
+  embedded?: boolean;
 }): React.ReactElement | null {
   switch (slug) {
     case "principles":
       return <PrinciplesTopic locale={locale} />;
     case "identity":
-      return <IdentityTopic locale={locale} />;
-    case "graphics":
-      return <GraphicsTopic locale={locale} />;
-    case "redlines":
-      return <RedlinesTopic locale={locale} />;
+      return (
+        <IdentityTopic locale={locale}>
+          <GraphicsTopic locale={locale} embedded />
+        </IdentityTopic>
+      );
     default:
       return null;
   }

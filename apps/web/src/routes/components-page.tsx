@@ -8,9 +8,11 @@ import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
+import { ToneSpinner } from "@registry/systems/brands/tone/modules/ui/spinner";
 import { Link } from "@tanstack/react-router";
 import { TONE_COMPONENT_CONTRACTS, type Locale } from "@tonenote/core";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -41,6 +43,7 @@ import { SiteInstallCommand } from "@/components/site/code";
 import { DocPreviewFrame, DocsShell, DocsToc } from "@/components/site/docs-shell";
 import { LIQUID_GLASS_SHOWCASE } from "@/components/site/liquid-glass-catalog";
 import { PlainLink } from "@/components/site/plain-link";
+import { copyTextWithFallback } from "@/components/system/system-stage-primitives";
 import {
   CATALOG_CHUNK_TO_CONTENT_SECTION,
   ensureContentLocale,
@@ -528,7 +531,7 @@ function LiveTileStage({
 }
 
 const DOC_H2 =
-  "scroll-mt-24 pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]";
+  "scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] pt-6 text-[length:var(--tone-text-xl-plus)] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]";
 
 const META_PILL_CLS =
   "tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]";
@@ -552,7 +555,7 @@ function CopyAiSourcePill({
   locale: Locale;
 }) {
   const t = useLocaleCopy("components-meta", locale);
-  const [status, setStatus] = React.useState<"idle" | "loading" | "done">("idle");
+  const [status, setStatus] = React.useState<"idle" | "loading" | "done" | "error">("idle");
   const timerRef = React.useRef<number>(0);
 
   React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
@@ -589,42 +592,77 @@ function CopyAiSourcePill({
             "2. Component index & registry item: {origin}/r/tone/llms.txt · {origin2}/r/tone/{registryItem}.json",
             { origin, origin2: origin, registryItem }
           );
-      payload = t(
-        "请使用 Tone UI 的 {componentName}（{exportName}）组件实现当前界面：\n1. 规范：{origin}/packs/tone/SKILL.md\n{refLine}\n\n```tsx\n{fallbackCode}\n```",
-        "Implement this UI with Tone UI's {componentName} ({exportName}):\n1. Rules: {origin}/packs/tone/SKILL.md\n{refLine}\n\n```tsx\n{fallbackCode}\n```",
-        { componentName, exportName, origin, refLine, fallbackCode }
-      );
+      const trimmedCode = fallbackCode.trim();
+      if (trimmedCode) {
+        payload = t(
+          "请使用 Tone UI 的 {componentName}（{exportName}）组件实现当前界面：\n1. 规范：{origin}/packs/tone/SKILL.md\n{refLine}\n\n```tsx\n{fallbackCode}\n```",
+          "Implement this UI with Tone UI's {componentName} ({exportName}):\n1. Rules: {origin}/packs/tone/SKILL.md\n{refLine}\n\n```tsx\n{fallbackCode}\n```",
+          { componentName, exportName, origin, refLine, fallbackCode: trimmedCode }
+        );
+      } else {
+        payload = t(
+          "请使用 Tone UI 的 {componentName}（{exportName}）组件实现当前界面：\n1. 规范：{origin}/packs/tone/SKILL.md\n{refLine}\n3. Registry：{origin}/r/tone/{registryItem}.json",
+          "Implement this UI with Tone UI's {componentName} ({exportName}):\n1. Rules: {origin}/packs/tone/SKILL.md\n{refLine}\n3. Registry: {origin}/r/tone/{registryItem}.json",
+          { componentName, exportName, origin, refLine, registryItem }
+        );
+      }
     }
 
-    try {
-      await navigator.clipboard.writeText(payload);
-    } catch {
-      setStatus("idle");
-      return;
-    }
-    setStatus("done");
+    const ok = await copyTextWithFallback(payload);
+    setStatus(ok ? "done" : "error");
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setStatus("idle"), 1600);
   };
 
   const done = status === "done";
+  const loading = status === "loading";
+  const failed = status === "error";
   return (
     <button
       type="button"
       onClick={() => void handleCopy()}
-      disabled={status === "loading"}
+      disabled={loading}
+      aria-busy={loading || undefined}
       className={META_PILL_CLS}
     >
-      <span aria-hidden="true" className="icon-swap">
-        <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth data-shown={!done} />
-        <Check
-          className="size-3.5 text-[var(--tone-success-ink)]"
-          strokeWidth={1.5}
-          absoluteStrokeWidth
-          data-shown={done}
+      {loading ? (
+        <ToneSpinner
+          size="sm"
+          role="presentation"
+          aria-hidden="true"
+          className="size-3.5 shrink-0"
         />
+      ) : (
+        <span aria-hidden="true" className="icon-swap">
+          <Copy
+            className="size-3.5"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            data-shown={!done && !failed}
+          />
+          <Check
+            className="size-3.5 text-[var(--tone-success-ink)]"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            data-shown={done}
+          />
+          <AlertCircle
+            className="size-3.5 text-[var(--tone-danger-ink)]"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            data-shown={failed}
+          />
+        </span>
+      )}
+      <span>
+        {loading
+          ? t("正在复制…", "Copying…")
+          : done
+            ? t("已复制", "Copied")
+            : failed
+              ? t("复制失败", "Copy failed")
+              : t("复制给 AI", "Copy for AI")}
       </span>
-      <span>{done ? t("已复制", "Copied") : t("复制给 AI", "Copy for AI")}</span>
     </button>
   );
 }
@@ -634,12 +672,66 @@ function ComponentIndexGallery() {
   const t = useLocaleCopy("components-meta", locale);
   const detailRoute = getLocalizedComponentDetailRoute(locale);
 
-  const [query, setQuery] = React.useState("");
-  const [selectedCategory, setSelectedCategory] = React.useState<"all" | ComponentCategoryId>(
-    "all"
+  const VALID_CATEGORY_IDS = React.useMemo(
+    () => new Set<string>(COMPONENT_CATEGORIES.map((c) => c.id)),
+    []
   );
-  const [viewMode, setViewMode] = React.useState<"preview" | "index">("preview");
+
+  const readFiltersFromUrl = React.useCallback(() => {
+    if (typeof window === "undefined") {
+      return {
+        q: "",
+        cat: "all" as "all" | ComponentCategoryId,
+        view: "preview" as "preview" | "index",
+      };
+    }
+    const params = new URLSearchParams(window.location.search);
+    const rawQ = params.get("q") ?? "";
+    const rawCat = params.get("cat") ?? "all";
+    const rawView = params.get("view") ?? "preview";
+    return {
+      q: rawQ,
+      cat: (VALID_CATEGORY_IDS.has(rawCat) ? rawCat : "all") as "all" | ComponentCategoryId,
+      view: (rawView === "index" ? "index" : "preview") as "preview" | "index",
+    };
+  }, [VALID_CATEGORY_IDS]);
+
+  const [query, setQuery] = React.useState(() => readFiltersFromUrl().q);
+  const [selectedCategory, setSelectedCategory] = React.useState<"all" | ComponentCategoryId>(
+    () => readFiltersFromUrl().cat
+  );
+  const [viewMode, setViewMode] = React.useState<"preview" | "index">(
+    () => readFiltersFromUrl().view
+  );
   const [, setChunkVersion] = React.useState(0);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (query.trim()) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    if (selectedCategory !== "all") url.searchParams.set("cat", selectedCategory);
+    else url.searchParams.delete("cat");
+    if (viewMode !== "preview") url.searchParams.set("view", viewMode);
+    else url.searchParams.delete("view");
+    const next = `${url.pathname}${url.search}${url.hash}`;
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== current) {
+      window.history.replaceState(window.history.state, "", next);
+    }
+  }, [query, selectedCategory, viewMode]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      const next = readFiltersFromUrl();
+      setQuery(next.q);
+      setSelectedCategory(next.cat);
+      setViewMode(next.view);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [readFiltersFromUrl]);
 
   React.useEffect(() => {
     document.title = t("组件 ｜ Tone UI", "Components — Tone UI");
@@ -735,9 +827,28 @@ function ComponentIndexGallery() {
 
   const hasActiveFilters = Boolean(query.trim()) || selectedCategory !== "all";
 
+  const scrollCatalogTopIfPast = React.useCallback(() => {
+    if (typeof window === "undefined") return;
+    const el = document.getElementById("system-catalog");
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < 110) {
+      const reduced =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.getAttribute("data-tone-motion") === "instant";
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    }
+  }, []);
+
+  const handleCategoryChange = (next: "all" | ComponentCategoryId) => {
+    setSelectedCategory(next);
+    window.requestAnimationFrame(scrollCatalogTopIfPast);
+  };
+
   const resetFilters = () => {
     setQuery("");
     setSelectedCategory("all");
+    window.requestAnimationFrame(scrollCatalogTopIfPast);
   };
 
   return (
@@ -803,14 +914,14 @@ function ComponentIndexGallery() {
             <SyncFirstSpecimenBentoWall locale={locale} onPreloadSlug={preloadComponentSlug} />
           ) : null}
 
-          {/* Single-Row Clean Category Switcher — Unified Zero-Track Airy Liquid Droplet Glass */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 pb-1 sm:pb-2">
+          {/* Sticky Category Switcher — Restrained Overlay Glass Bar on Scroll */}
+          <div className="tone-glass-bar sticky top-[calc(4rem+var(--tone-safe-top)+8px)] z-[var(--tone-z-sticky)] flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] px-2.5 py-1.5">
             <ToneSegmentedControl<"all" | ComponentCategoryId>
               ariaLabel={t("组件分类", "Component categories")}
               size="sm"
               value={selectedCategory}
-              onChange={setSelectedCategory}
-              className="tone-no-scrollbar flex-nowrap overflow-x-auto py-1 sm:flex-wrap sm:overflow-visible sm:py-0.5"
+              onChange={handleCategoryChange}
+              className="tone-no-scrollbar tone-scroll-fade-r flex-nowrap overflow-x-auto py-0.5 pe-6 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:pe-0"
               options={[
                 { value: "all", label: t("全部", "All") },
                 ...visibleCategories.map(({ category, total }) => ({
@@ -843,7 +954,7 @@ function ComponentIndexGallery() {
           <section
             id="system-catalog"
             aria-label={t("组件目录", "Component catalog")}
-            className="min-w-0"
+            className="min-w-0 scroll-mt-[calc(7.5rem+var(--tone-safe-top)+0.5rem)]"
           >
             {matchedCount === 0 ? (
               <div className="space-y-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-stage)] px-6 py-14 text-center text-sm text-[var(--tone-ink-muted)]">
@@ -891,7 +1002,7 @@ function ComponentIndexGallery() {
                               </span>
                             </div>
                             <ArrowRight
-                              className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                              className="tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                               strokeWidth={1.5}
                               absoluteStrokeWidth
                             />
@@ -931,13 +1042,20 @@ function ComponentIndexGallery() {
                                 params={{ name: item.slug }}
                                 onPointerEnter={() => preloadComponentSlug(item.slug)}
                                 onFocus={() => preloadComponentSlug(item.slug)}
-                                className="tone-focus group/link flex items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3"
+                                className="tone-focus group/link flex min-h-[44px] items-center justify-between gap-3 border-t border-[var(--tone-border-subtle)] px-4 py-3 transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-subtle)]"
                               >
-                                <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                                  {t(item.nameZh, item.name)}
+                                <span className="flex min-w-0 items-baseline gap-2">
+                                  <span className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                                    {t(item.nameZh, item.name)}
+                                  </span>
+                                  {locale !== "en" ? (
+                                    <span className="hidden truncate font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink-muted)] sm:inline">
+                                      {item.name}
+                                    </span>
+                                  ) : null}
                                 </span>
                                 <ArrowRight
-                                  className="size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover/link:translate-x-0.5 group-hover/link:text-[var(--tone-ink)]"
+                                  className="tone-rtl-flip size-3.5 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover/link:translate-x-0.5 group-hover/link:text-[var(--tone-ink)]"
                                   strokeWidth={1.5}
                                   absoluteStrokeWidth
                                 />
@@ -1230,53 +1348,62 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
       </PlainLink>
 
       <nav aria-label={t("组件目录", "Component catalog")} className="space-y-2">
-        {mobileGroups.map(({ category, items }) => {
-          const isCollapsed = !query.trim() && (collapsedCats[category.id] ?? false);
-          return (
-            <div key={category.id} className="space-y-1">
-              <button
-                type="button"
-                onClick={() => toggleCategory(category.id)}
-                className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]"
-              >
-                <span>{t(category.labelZh, category.labelEn)}</span>
-                <ChevronDown
-                  className={`size-3 transition-transform duration-[var(--tone-dur-micro)] ${isCollapsed ? "-rotate-90" : ""}`}
-                  strokeWidth={1.5}
-                  absoluteStrokeWidth
-                />
-              </button>
+        {mobileGroups.length === 0 ? (
+          <div className="space-y-2.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-6 text-center text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
+            <p>{t("没有匹配的组件", "No matching components")}</p>
+            <ToneButton size="sm" variant="secondary" onClick={() => setQuery("")}>
+              {t("清除搜索", "Clear search")}
+            </ToneButton>
+          </div>
+        ) : (
+          mobileGroups.map(({ category, items }) => {
+            const isCollapsed = !query.trim() && (collapsedCats[category.id] ?? false);
+            return (
+              <div key={category.id} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => toggleCategory(category.id)}
+                  className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-muted)]"
+                >
+                  <span>{t(category.labelZh, category.labelEn)}</span>
+                  <ChevronDown
+                    className={`size-3 transition-transform duration-[var(--tone-dur-micro)] ${isCollapsed ? "-rotate-90" : ""}`}
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
+                </button>
 
-              <ToneCollapse open={!isCollapsed}>
-                <ul className="space-y-0.5 pt-0.5">
-                  {items.map((item) => {
-                    const active = item.slug === indexEntry.slug;
-                    return (
-                      <li key={item.slug}>
-                        <Link
-                          to={detailRoute}
-                          params={{ name: item.slug }}
-                          activeOptions={{ exact: true }}
-                          onClick={onSelectItem}
-                          onPointerEnter={() => preloadComponentSlug(item.slug)}
-                          onFocus={() => preloadComponentSlug(item.slug)}
-                          aria-current={active ? "page" : undefined}
-                          className={`tone-focus flex items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ${
-                            active
-                              ? "tone-nav-item-active"
-                              : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                          }`}
-                        >
-                          <span className="truncate">{t(item.nameZh, item.name)}</span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </ToneCollapse>
-            </div>
-          );
-        })}
+                <ToneCollapse open={!isCollapsed}>
+                  <ul className="space-y-0.5 pt-0.5">
+                    {items.map((item) => {
+                      const active = item.slug === indexEntry.slug;
+                      return (
+                        <li key={item.slug}>
+                          <Link
+                            to={detailRoute}
+                            params={{ name: item.slug }}
+                            activeOptions={{ exact: true }}
+                            onClick={onSelectItem}
+                            onPointerEnter={() => preloadComponentSlug(item.slug)}
+                            onFocus={() => preloadComponentSlug(item.slug)}
+                            aria-current={active ? "page" : undefined}
+                            className={`tone-focus flex items-center rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ${
+                              active
+                                ? "tone-nav-item-active"
+                                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                            }`}
+                          >
+                            <span className="truncate">{t(item.nameZh, item.name)}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </ToneCollapse>
+              </div>
+            );
+          })
+        )}
       </nav>
     </div>
   );
@@ -1347,7 +1474,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     aria-label={`${t("上一个", "Previous")}: ${t(prevEntry.nameZh, prevEntry.name)}`}
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ArrowLeft className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+                    <ArrowLeft
+                      className="tone-rtl-flip size-4"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                    />
                   </PlainLink>
                 )}
                 {nextEntry && (
@@ -1359,13 +1490,17 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     aria-label={`${t("下一个", "Next")}: ${t(nextEntry.nameZh, nextEntry.name)}`}
                     className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
-                    <ArrowRight className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
+                    <ArrowRight
+                      className="tone-rtl-flip size-4"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                    />
                   </PlainLink>
                 )}
               </div>
             </div>
 
-            <div className="tone-no-print -ml-2 flex flex-wrap items-center gap-0.5">
+            <div className="tone-no-print -ml-2 flex flex-wrap items-center gap-x-2 gap-y-1">
               <CopyAiSourcePill
                 componentName={indexEntry.name}
                 exportName={indexEntry.exportName}
@@ -1375,34 +1510,26 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 locale={locale}
               />
               {verifiedDocPath ? (
-                <>
-                  <span aria-hidden="true" className="text-[var(--tone-border-strong)] select-none">
-                    ·
-                  </span>
-                  <a
-                    href={verifiedDocPath}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={META_PILL_CLS}
-                  >
-                    <FileText
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                    <span>{resolvedRegistryItem}.md</span>
-                    <ArrowUpRight
-                      className="size-3 opacity-70"
-                      strokeWidth={1.5}
-                      absoluteStrokeWidth
-                    />
-                  </a>
-                </>
+                <a
+                  href={verifiedDocPath}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={META_PILL_CLS}
+                >
+                  <FileText
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
+                  <span>{resolvedRegistryItem}.md</span>
+                  <ArrowUpRight
+                    className="size-3 opacity-70"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
+                </a>
               ) : null}
-              <span aria-hidden="true" className="text-[var(--tone-border-strong)] select-none">
-                ·
-              </span>
               <a
                 href={manifestItemMeta?.githubUrl ?? GITHUB_TONE_MODULES_URL}
                 target="_blank"
@@ -1417,7 +1544,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           </header>
 
           {/* Live Preview & Code Frame */}
-          <section id="preview" className="scroll-mt-24">
+          <section id="preview" className="scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]">
             <DocPreviewFrame
               key={indexEntry.slug}
               filename={`${indexEntry.slug}.tsx`}
@@ -1430,8 +1557,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   <FlagshipComponent locale={locale} />
                 ) : activeDocEntry ? (
                   <div
-                    className={`relative isolate flex w-full items-center justify-center ${
-                      POPUP_STAGE_SLUGS.has(indexEntry.slug) ? "min-h-[320px] items-start pt-6" : ""
+                    className={`relative isolate flex w-full justify-center ${
+                      POPUP_STAGE_SLUGS.has(indexEntry.slug)
+                        ? "min-h-[320px] items-start pt-6"
+                        : "items-center"
                     }`}
                   >
                     {hasGridBackdrop && CenteredHairlineGrid ? <CenteredHairlineGrid /> : null}
@@ -1480,14 +1609,21 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   className={META_PILL_CLS}
                 >
                   <span>{t(target.nameZh, target.name)}</span>
-                  <ArrowRight className="size-3" strokeWidth={1.5} absoluteStrokeWidth />
+                  <ArrowRight
+                    className="tone-rtl-flip size-3"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
                 </PlainLink>
               ))}
             </div>
           ) : null}
 
           {/* Installation */}
-          <section id="installation" className="flex scroll-mt-24 flex-col gap-3">
+          <section
+            id="installation"
+            className="flex scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] flex-col gap-3"
+          >
             <h2 className={DOC_H2}>{t("安装", "Installation")}</h2>
             <SiteInstallCommand
               registryUrl={registryUrl}
@@ -1498,7 +1634,10 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           </section>
 
           {/* API / Props Reference Table */}
-          <section id="api" className="flex scroll-mt-24 flex-col gap-3">
+          <section
+            id="api"
+            className="flex scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)] flex-col gap-3"
+          >
             <h2 className={DOC_H2}>API</h2>
 
             <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
@@ -1512,37 +1651,54 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--tone-border-subtle)]">
-                    {visibleProps.map((prop) => {
-                      const desc =
-                        prop.descriptionZh && prop.descriptionEn
-                          ? tEntry(prop.descriptionZh, prop.descriptionEn)
-                          : prop.descriptionEn
-                            ? tEntry(prop.descriptionEn, prop.descriptionEn)
-                            : prop.descriptionZh;
-                      return (
-                        <tr key={prop.name} className="align-top">
-                          <td className="px-4 py-3.5">
-                            <code className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                              {prop.name}
-                              {prop.required ? (
-                                <span className="ml-0.5 text-[var(--tone-danger-ink)]">*</span>
+                    {visibleProps.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="px-4 py-8 text-center text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
+                        >
+                          {t("此组件暂无可配置属性", "No configurable props documented.")}
+                        </td>
+                      </tr>
+                    ) : (
+                      visibleProps.map((prop) => {
+                        const desc =
+                          prop.descriptionZh && prop.descriptionEn
+                            ? tEntry(prop.descriptionZh, prop.descriptionEn)
+                            : prop.descriptionEn
+                              ? tEntry(prop.descriptionEn, prop.descriptionEn)
+                              : prop.descriptionZh;
+                        return (
+                          <tr key={prop.name} className="align-top">
+                            <td className="px-4 py-3.5">
+                              <code className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                                {prop.name}
+                                {prop.required ? (
+                                  <span
+                                    aria-label={t("必填", "Required")}
+                                    title={t("必填", "Required")}
+                                    className="ml-0.5 text-[var(--tone-danger-ink)]"
+                                  >
+                                    *
+                                  </span>
+                                ) : null}
+                              </code>
+                              {desc ? (
+                                <p className="mt-1 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
+                                  {desc}
+                                </p>
                               ) : null}
-                            </code>
-                            {desc ? (
-                              <p className="mt-1 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
-                                {desc}
-                              </p>
-                            ) : null}
-                          </td>
-                          <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
-                            {prop.type}
-                          </td>
-                          <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
-                            {prop.defaultValue ?? "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
+                            </td>
+                            <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-info-ink)]">
+                              {prop.type}
+                            </td>
+                            <td className="px-4 py-3.5 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
+                              {prop.defaultValue ?? "—"}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -1579,7 +1735,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                  <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  <ArrowLeft
+                    className="tone-rtl-flip size-3.5"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
                   <span>{t("上一个", "Previous")}</span>
                 </span>
                 <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -1592,7 +1752,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
-                  <ArrowLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  <ArrowLeft
+                    className="tone-rtl-flip size-3.5"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
                   <span>{t("返回", "Back")}</span>
                 </span>
                 <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
@@ -1611,7 +1775,11 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <span>{t("下一个", "Next")}</span>
-                  <ArrowRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                  <ArrowRight
+                    className="tone-rtl-flip size-3.5"
+                    strokeWidth={1.5}
+                    absoluteStrokeWidth
+                  />
                 </span>
                 <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {t(nextEntry.nameZh, nextEntry.name)}

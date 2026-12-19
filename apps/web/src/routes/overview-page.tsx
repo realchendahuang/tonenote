@@ -1,179 +1,74 @@
-import { TONE_SPRING_SNAPPY } from "@registry/systems/brands/tone/modules/motion-tokens";
+import {
+  TONE_INSTANT_TRANSITION,
+  TONE_SPRING_SNAPPY,
+} from "@registry/systems/brands/tone/modules/motion-tokens";
 import {
   useToneMotionMode,
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
-import { Link } from "@tanstack/react-router";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
+import { Link, useNavigate } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { ArrowUpRight, Check, Link2 } from "lucide-react";
-import { motion } from "motion/react";
-import * as React from "react";
-import { GeometryScene } from "@/components/home/scene-geometry";
 import {
-  type HomeSceneProps,
-  SCENE_CATALOG,
-  type SceneCatalogEntry,
-  type SceneId,
-} from "@/components/home/scene-kit";
+  Accessibility,
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Cpu,
+  Eye,
+  Layers,
+  LayoutPanelLeft,
+  Link2,
+  Palette,
+  RotateCcw,
+  Scissors,
+  Shapes,
+  SlidersHorizontal,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import * as React from "react";
+import { SCENE_CATALOG, type SceneId } from "@/components/home/scene-kit";
+import {
+  PRINCIPLE_HOME_CARDS,
+  PrincipleHomeScene,
+  type PrincipleHomeCardMeta,
+  type PrincipleIconName,
+} from "@/components/home/scenes-principles";
 import { getSystemTopic } from "@/components/system/system-topics";
 import {
   highlightAnchorTarget,
   stabilizeAnchorPosition,
   useCopySectionLink,
 } from "@/lib/deep-link";
-import { getSiteMessages, pickLocalized, resolveLocaleCopy, useLocaleCopy } from "@/lib/i18n";
+import { getSiteMessages, useLocaleCopy } from "@/lib/i18n";
 import {
-  ensureExtraSceneTranslations,
-  getExtraSceneCopy,
-  needsExtraSceneTranslations,
-  subscribeExtraSceneTranslations,
-} from "@/lib/i18n/scenes-loader";
-import { getLocalizedSystemTopicRoute } from "@/lib/locale-url";
+  getLocalizedAiRoute,
+  getLocalizedComponentsRoute,
+  getLocalizedSystemTopicRoute,
+} from "@/lib/locale-url";
 import { preloadRouteSection } from "@/routes/route-loaders";
 import { useGallery } from "@/state/gallery-store";
 
-const loadFoundationsScenes = () => import("@/components/home/scenes-foundations");
-const loadControlsScenes = () => import("@/components/home/scenes-controls");
-const loadFluidScenes = () => import("@/components/home/scenes-fluid");
-const loadSystemsScenes = () => import("@/components/home/scenes-systems");
-const loadOrderScenes = () => import("@/components/home/scenes-order");
-const loadResilienceScenes = () => import("@/components/home/scenes-resilience");
 const loadSystemAtlasSection = () => import("@/components/home/scene-system-atlas");
 
-const LazyColorScene = React.lazy(() =>
-  loadFoundationsScenes().then((m) => ({ default: m.ColorScene }))
-);
-const LazyTypographyScene = React.lazy(() =>
-  loadFoundationsScenes().then((m) => ({ default: m.TypographyScene }))
-);
-const LazyMaterialScene = React.lazy(() =>
-  loadFoundationsScenes().then((m) => ({ default: m.MaterialScene }))
-);
-const LazyElevationScene = React.lazy(() =>
-  loadFoundationsScenes().then((m) => ({ default: m.ElevationScene }))
-);
-const LazyDarkDensityScene = React.lazy(() =>
-  loadOrderScenes().then((m) => ({ default: m.DarkDensityScene }))
-);
-
-const LazyIconsScene = React.lazy(() =>
-  loadControlsScenes().then((m) => ({ default: m.IconsScene }))
-);
-const LazyInstrumentsScene = React.lazy(() =>
-  loadControlsScenes().then((m) => ({ default: m.InstrumentsScene }))
-);
-const LazyTactileScene = React.lazy(() =>
-  loadControlsScenes().then((m) => ({ default: m.TactileScene }))
-);
-const LazyKeypadScene = React.lazy(() =>
-  loadControlsScenes().then((m) => ({ default: m.KeypadScene }))
-);
-const LazyInputsScene = React.lazy(() =>
-  loadControlsScenes().then((m) => ({ default: m.InputsScene }))
-);
-
-const LazyFluidDockScene = React.lazy(() =>
-  loadFluidScenes().then((m) => ({ default: m.FluidDockScene }))
-);
-const LazyFluidTrayScene = React.lazy(() =>
-  loadFluidScenes().then((m) => ({ default: m.FluidTrayScene }))
-);
-const LazySpatialScene = React.lazy(() =>
-  loadFluidScenes().then((m) => ({ default: m.SpatialScene }))
-);
-const LazyGesturesScene = React.lazy(() =>
-  loadFluidScenes().then((m) => ({ default: m.GesturesScene }))
-);
-const LazyTransitionsLoadingScene = React.lazy(() =>
-  loadOrderScenes().then((m) => ({ default: m.TransitionsLoadingScene }))
-);
-const LazyFeedbackAcousticsScene = React.lazy(() =>
-  loadOrderScenes().then((m) => ({ default: m.FeedbackAcousticsScene }))
-);
-
-const LazyChartsScene = React.lazy(() =>
-  loadSystemsScenes().then((m) => ({ default: m.ChartsScene }))
-);
-const LazyTelemetryScene = React.lazy(() =>
-  loadSystemsScenes().then((m) => ({ default: m.TelemetryScene }))
-);
-const LazyAiGovernanceScene = React.lazy(() =>
-  loadSystemsScenes().then((m) => ({ default: m.AiGovernanceScene }))
-);
-const LazyAiWorkbenchScene = React.lazy(() =>
-  loadSystemsScenes().then((m) => ({ default: m.AiWorkbenchScene }))
-);
-
-const LazyResilienceI18nScene = React.lazy(() =>
-  loadResilienceScenes().then((m) => ({ default: m.ResilienceI18nScene }))
-);
-const LazyPlatformsAuditScene = React.lazy(() =>
-  loadResilienceScenes().then((m) => ({ default: m.PlatformsAuditScene }))
-);
 const LazySystemAtlasSection = React.lazy(() =>
   loadSystemAtlasSection().then((m) => ({ default: m.SystemAtlasSection }))
 );
 
-const ORDER_SCENE_IDS = new Set<SceneId>([
-  "dark-density",
-  "transitions-loading",
-  "feedback-acoustics",
-]);
-
-function preloadSceneByIndex(idx: number): void {
-  if (idx >= SCENE_CATALOG.length) {
-    void loadSystemAtlasSection();
-    return;
-  }
-  const entry = SCENE_CATALOG[idx];
-  if (!entry || entry.id === "geometry") return;
-  if (ORDER_SCENE_IDS.has(entry.id)) {
-    void loadOrderScenes();
-    return;
-  }
-  switch (entry.act) {
-    case 1:
-      void loadFoundationsScenes();
-      break;
-    case 2:
-      void loadControlsScenes();
-      break;
-    case 3:
-      void loadFluidScenes();
-      break;
-    case 4:
-      void loadSystemsScenes();
-      break;
-    case 5:
-      void loadResilienceScenes();
-      break;
-  }
-}
-
-const SCENE_COMPONENTS: Record<SceneId, React.ComponentType<HomeSceneProps>> = {
-  geometry: GeometryScene,
-  color: LazyColorScene,
-  typography: LazyTypographyScene,
-  material: LazyMaterialScene,
-  elevation: LazyElevationScene,
-  "dark-density": LazyDarkDensityScene,
-  icons: LazyIconsScene,
-  instruments: LazyInstrumentsScene,
-  tactile: LazyTactileScene,
-  keypad: LazyKeypadScene,
-  inputs: LazyInputsScene,
-  "fluid-dock": LazyFluidDockScene,
-  "fluid-tray": LazyFluidTrayScene,
-  spatial: LazySpatialScene,
-  gestures: LazyGesturesScene,
-  "transitions-loading": LazyTransitionsLoadingScene,
-  "feedback-acoustics": LazyFeedbackAcousticsScene,
-  charts: LazyChartsScene,
-  telemetry: LazyTelemetryScene,
-  "ai-governance": LazyAiGovernanceScene,
-  "ai-workbench": LazyAiWorkbenchScene,
-  "resilience-i18n": LazyResilienceI18nScene,
-  "platforms-audit": LazyPlatformsAuditScene,
+const PRINCIPLE_ICONS: Record<PrincipleIconName, LucideIcon> = {
+  Scissors,
+  LayoutPanelLeft,
+  SlidersHorizontal,
+  Layers,
+  Palette,
+  Eye,
+  Shapes,
+  Zap,
+  RotateCcw,
+  Accessibility,
 };
 
 const SCENE_HASH_ALIASES: Record<string, SceneId> = {
@@ -188,26 +83,28 @@ const SCENE_HASH_ALIASES: Record<string, SceneId> = {
   platforms: "platforms-audit",
 };
 
-const CARD_SUPER_CORNER_STYLE = {
-  cornerShape: "superellipse(1.75)",
-} as React.CSSProperties;
-
 function isAtlasHash(rawHash: string): boolean {
   const hash = rawHash.replace(/^#/, "");
   return hash === "system-atlas" || hash === "atlas";
 }
 
-function resolveSceneFromHash(rawHash: string): number {
+function resolvePrincipleFromHash(rawHash: string): number {
   const hash = rawHash.replace(/^#/, "");
   if (!hash) return -1;
-  if (hash === "start") return SCENE_CATALOG.length - 1;
+  return PRINCIPLE_HOME_CARDS.findIndex((card) => card.id === hash);
+}
+
+function resolveLegacySceneFromHash(rawHash: string) {
+  const hash = rawHash.replace(/^#/, "");
+  if (!hash) return undefined;
+  if (hash === "start") return SCENE_CATALOG[SCENE_CATALOG.length - 1];
   const canonicalId = SCENE_HASH_ALIASES[hash] ?? hash;
-  return SCENE_CATALOG.findIndex((scene) => scene.id === canonicalId);
+  return SCENE_CATALOG.find((scene) => scene.id === canonicalId);
 }
 
 function SceneLoadingFallback() {
   return (
-    <div className="flex min-h-[260px] w-full items-center justify-center sm:min-h-[380px]">
+    <div className="flex min-h-[200px] w-full items-center justify-center">
       <span
         aria-hidden="true"
         className="tone-spinner size-4 rounded-full border-[1.5px] border-[var(--tone-border-strong)] border-t-[var(--tone-accent)]"
@@ -216,276 +113,283 @@ function SceneLoadingFallback() {
   );
 }
 
-interface DesignSpecimenCardProps {
-  scene: SceneCatalogEntry;
-  sceneId: SceneId;
-  index: number;
-  hasActGap: boolean;
-  locale: Locale;
-  extraScenesTick: number;
-  mounted: boolean;
-  onRequestMount: (idx: number) => void;
-  registerCardRef: (idx: number, node: HTMLElement | null) => void;
+/* ==========================================================================
+ * Homepage Front Door Hero — Pure Ink, Single Primary CTA, Zero Filler
+ * ========================================================================== */
+
+function HomeHero({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("home", locale);
+  const isCjk = locale === "zh" || locale === "zh-tw" || locale === "ja";
+
+  return (
+    <header className="mx-auto flex w-full max-w-[1024px] flex-col items-center px-4 pt-12 pb-8 text-center sm:px-6 sm:pt-16 sm:pb-10 lg:px-8 lg:pt-20 lg:pb-12">
+      <h1
+        className={`tone-display-heading max-w-[920px] text-[var(--tone-ink)] ${
+          isCjk
+            ? "text-[length:calc(28px*var(--tone-font-scale,1))] leading-[1.28] sm:text-[length:calc(36px*var(--tone-font-scale,1))] lg:text-[length:calc(46px*var(--tone-font-scale,1))]"
+            : "text-[length:calc(30px*var(--tone-font-scale,1))] leading-[1.12] sm:text-[length:calc(40px*var(--tone-font-scale,1))] lg:text-[length:calc(52px*var(--tone-font-scale,1))]"
+        }`}
+      >
+        {t("愿天下没有靛紫渐变，也没有废话副标题。", "No purple gradients. No filler subtitles.")}
+      </h1>
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7">
+        <ToneButton
+          variant="primary"
+          size="lg"
+          render={
+            <Link
+              to={getLocalizedAiRoute(locale)}
+              onPointerEnter={() => preloadRouteSection("ai")}
+              onFocus={() => preloadRouteSection("ai")}
+            />
+          }
+        >
+          <Cpu size={16} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+          <span>{t("接入 AI", "Use with AI")}</span>
+          <ArrowRight size={15} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
+        </ToneButton>
+
+        <ToneButton
+          variant="ghost"
+          size="lg"
+          render={
+            <Link
+              to={getLocalizedComponentsRoute(locale)}
+              onPointerEnter={() => preloadRouteSection("components")}
+              onFocus={() => preloadRouteSection("components")}
+            />
+          }
+        >
+          <span>{t("查看组件", "Browse components")}</span>
+        </ToneButton>
+      </div>
+    </header>
+  );
 }
 
-const DesignSpecimenCard = React.memo(function DesignSpecimenCard({
-  scene,
-  sceneId,
+/* ==========================================================================
+ * Self-Contained Principle Card — 16px Squircle + Explicit Do / Don't Switch
+ * ========================================================================== */
+
+type FaceMode = "front" | "back";
+
+const PrincipleSpecimenCard = React.memo(function PrincipleSpecimenCard({
+  card,
   index,
-  hasActGap,
   locale,
-  extraScenesTick: _extraScenesTick,
-  mounted,
-  onRequestMount,
   registerCardRef,
-}: DesignSpecimenCardProps) {
+}: {
+  card: PrincipleHomeCardMeta;
+  index: number;
+  locale: Locale;
+  registerCardRef: (idx: number, node: HTMLElement | null) => void;
+}) {
   const t = useLocaleCopy("home", locale);
-  // Subscribe to system-meta chunk loading so spec badges re-render cleanly when ready
   useLocaleCopy("system-meta", locale);
-  const localRef = React.useRef<HTMLElement | null>(null);
+  const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
+
+  const [flipped, setFlipped] = React.useState(false);
 
   const setRefs = React.useCallback(
     (node: HTMLElement | null) => {
-      localRef.current = node;
       registerCardRef(index, node);
     },
     [index, registerCardRef]
   );
 
-  // Pre-mount scenes smoothly as they approach the viewport so vertical scrolling stays jank-free
-  React.useEffect(() => {
-    if (mounted) return;
-    const node = localRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
-      onRequestMount(index);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            preloadSceneByIndex(index);
-            preloadSceneByIndex(index + 1);
-            onRequestMount(index);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { rootMargin: "700px 0px" }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [index, mounted, onRequestMount]);
-
-  const ActiveScene = SCENE_COMPONENTS[sceneId];
-  const isCjkHeadline = locale === "zh" || locale === "zh-tw" || locale === "ja";
-  const extraCopy = getExtraSceneCopy(locale, scene.id);
-  const label =
-    extraCopy?.label ??
-    pickLocalized(locale, {
-      zh: scene.labelZh,
-      en: scene.labelEn,
-      ja: scene.labelJa,
-    });
-  const lead =
-    extraCopy?.lead ??
-    pickLocalized(locale, {
-      zh: scene.captionLeadZh,
-      en: scene.captionLeadEn,
-      ja: scene.captionLeadJa,
-    });
-  const tail =
-    extraCopy?.tail ??
-    pickLocalized(locale, {
-      zh: scene.captionTailZh,
-      en: scene.captionTailEn,
-      ja: scene.captionTailJa,
-    });
-  const needsEnSpace = !isCjkHeadline && !lead.endsWith("—");
-  const specTopic = getSystemTopic(scene.systemTopic);
-  const specTitle = specTopic
-    ? resolveLocaleCopy(locale, "system-meta", specTopic.titleZh, specTopic.titleEn)
-    : null;
+  const Icon = PRINCIPLE_ICONS[card.iconName];
+  const name = t(card.zhName, card.enName);
+  const face: FaceMode = flipped ? "back" : "front";
+  const statement = flipped
+    ? t(card.zhBackSentence, card.enBackSentence)
+    : t(card.zhSentence, card.enSentence);
   const { copiedId, copySectionLink } = useCopySectionLink();
-  const isCopied = copiedId === sceneId;
+  const isCopied = copiedId === card.id;
+  const specTopic = getSystemTopic(card.systemTopic);
+  const specLabel = specTopic ? t(specTopic.titleZh, specTopic.titleEn) : t("规范", "Spec");
+
+  const switchTransition = reduced
+    ? TONE_INSTANT_TRANSITION
+    : { duration: 0.18, ease: [0.23, 1, 0.32, 1] as const };
 
   return (
     <article
       ref={setRefs}
-      id={sceneId}
-      data-scene-card={sceneId}
-      data-scene-act={scene.act}
+      id={card.id}
+      data-scene-card={card.id}
+      data-scene-act={card.act}
       data-scene-index={index}
-      aria-label={label}
-      style={CARD_SUPER_CORNER_STYLE}
-      className={`min-w-0 scroll-mt-20 rounded-[24px] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 pt-5 pb-5 sm:rounded-[32px] sm:px-8 sm:pt-8 sm:pb-8 lg:rounded-[36px] lg:px-12 lg:pt-11 lg:pb-11 xl:px-14 xl:pt-12 xl:pb-12 ${
-        hasActGap ? "mt-4 sm:mt-7 lg:mt-9" : ""
-      }`}
+      data-card-flipped={flipped ? "true" : "false"}
+      aria-label={name}
+      className={[
+        "tone-poster-card group/card flex min-w-0 scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] flex-col justify-between overflow-hidden rounded-[var(--tone-radius-lg)] border transition-colors",
+        flipped
+          ? "border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-recessed)]"
+          : "border-[var(--tone-border)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-card)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]",
+      ].join(" ")}
     >
-      {/* Pure Editorial Headline — One Sentence, Zero Chrome Clutter */}
-      <h2
-        className={`mb-5 max-w-[1040px] font-display font-medium sm:mb-7 lg:mb-9 ${
-          isCjkHeadline
-            ? "text-[length:calc(21px*var(--tone-font-scale,1))] leading-[1.36] tracking-[-0.02em] sm:text-[length:calc(28px*var(--tone-font-scale,1))] sm:leading-[1.26] sm:text-balance lg:text-[length:calc(34px*var(--tone-font-scale,1))] lg:leading-[1.22] xl:text-[length:calc(38px*var(--tone-font-scale,1))] xl:leading-[1.18]"
-            : "text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.26] tracking-[-0.025em] text-balance sm:text-[length:calc(28px*var(--tone-font-scale,1))] sm:leading-[1.18] lg:text-[length:calc(34px*var(--tone-font-scale,1))] lg:leading-[1.15] xl:text-[length:calc(40px*var(--tone-font-scale,1))] xl:leading-[1.12]"
-        }`}
-      >
-        <span className="text-[var(--tone-ink)]">{lead}</span>
-        {needsEnSpace ? " " : null}
-        <span
-          className={
-            isCjkHeadline
-              ? "mt-0.5 block text-[var(--tone-ink-muted)] sm:mt-0 sm:inline"
-              : "text-[var(--tone-ink-muted)]"
-          }
-        >
-          {tail}
-        </span>
-      </h2>
+      {/* Single Clean Card Header: Icon + Code + Name | Unified Do/Don't Switch + Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--tone-border-subtle)] px-5 py-3.5 sm:px-6">
+        <h3 className="flex min-w-0 items-center gap-2 text-[length:var(--tone-text-base)] font-semibold tracking-[-0.01em] text-[var(--tone-ink)]">
+          <Icon
+            aria-hidden="true"
+            className="size-4 shrink-0 text-[var(--tone-ink-muted)]"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+          />
+          <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-ink-muted)]">
+            {card.code}
+          </span>
+          <span className="truncate">{name}</span>
+        </h3>
 
-      {/* Open Full-Width Interactive Component Stage */}
-      <div className="min-w-0">
-        {mounted ? (
-          sceneId === "geometry" ? (
-            <GeometryScene locale={locale} beat={0} direction={1} />
-          ) : (
-            <React.Suspense fallback={<SceneLoadingFallback />}>
-              <ActiveScene locale={locale} beat={0} direction={1} />
-            </React.Suspense>
-          )
-        ) : (
-          <SceneLoadingFallback />
-        )}
+        <div
+          data-no-flip="true"
+          onClick={(e) => e.stopPropagation()}
+          className="flex w-full shrink-0 items-center justify-between gap-1 sm:w-auto sm:justify-end"
+        >
+          <ToneSegmentedControl<FaceMode>
+            ariaLabel={t("切换正例与反例", "Switch between good and anti-pattern")}
+            size="sm"
+            locale={locale}
+            value={face}
+            onChange={(next) => setFlipped(next === "back")}
+            options={[
+              { value: "front", label: t("正例", "Do") },
+              { value: "back", label: t("反例", "Don't") },
+            ]}
+          />
+
+          <div className="tone-poster-icon-actions ms-1 flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                copySectionLink(card.id, { updateHash: true });
+              }}
+              data-scene-permalink={card.id}
+              aria-label={
+                isCopied
+                  ? t("已复制「{label}」链接", "Copied link to {label}", { label: name })
+                  : t("复制「{label}」链接", "Copy link to {label}", { label: name })
+              }
+              title={isCopied ? t("已复制", "Copied") : t("复制链接", "Copy link")}
+              className={[
+                "tone-focus tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                isCopied ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-faint)]",
+              ].join(" ")}
+            >
+              <span aria-hidden="true" className="icon-swap inline-grid size-4 place-items-center">
+                <Link2
+                  className="size-4"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                  data-shown={!isCopied}
+                />
+                <Check
+                  className="size-4"
+                  strokeWidth={1.5}
+                  absoluteStrokeWidth
+                  data-shown={isCopied}
+                />
+              </span>
+            </button>
+
+            <Link
+              to={getLocalizedSystemTopicRoute(locale)}
+              params={{ topic: card.systemTopic }}
+              hash={card.systemTopic === "principles" ? card.id : undefined}
+              data-scene-spec-link={card.systemTopic}
+              onClick={(e) => e.stopPropagation()}
+              onPointerEnter={() => preloadRouteSection("system")}
+              onFocus={() => preloadRouteSection("system")}
+              aria-label={t("查看「{label}」规范", "Open {label} specification", {
+                label: specLabel,
+              })}
+              title={specLabel}
+              className="tone-focus tone-touch-target group inline-flex size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            >
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 shrink-0 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                strokeWidth={1.5}
+                absoluteStrokeWidth
+              />
+            </Link>
+          </div>
+        </div>
       </div>
 
-      {/* Quiet Permalink & Spec Deep-Link — Restrained Footer Edge */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:mt-5">
-        <button
-          type="button"
-          onClick={() => copySectionLink(sceneId, { updateHash: true })}
-          data-scene-permalink={sceneId}
-          aria-label={t("复制「{label}」直达链接", "Copy direct link to {label}", { label })}
+      {/* Live Interactive Specimen Stage */}
+      <div className="flex min-w-0 flex-1 flex-col justify-center px-5 py-6 sm:px-8 sm:py-7">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={face}
+            initial={reduced ? false : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 1 } : { opacity: 0, y: -3 }}
+            transition={switchTransition}
+            className="w-full min-w-0"
+          >
+            <PrincipleHomeScene id={card.id} locale={locale} face={face} />
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* Quiet Single-Line Takeaway (No Giant Duplicate Headline) */}
+      <div className="border-t border-[var(--tone-border-subtle)] px-5 py-3 sm:px-6">
+        <p
           className={[
-            "tone-focus tone-touch-target inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]",
-            isCopied ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-secondary)]",
+            "text-[length:var(--tone-text-caption)] leading-[1.45]",
+            flipped ? "text-[var(--tone-danger-ink)]" : "text-[var(--tone-ink-muted)]",
           ].join(" ")}
         >
-          <span aria-hidden="true" className="icon-swap inline-grid size-3.5 place-items-center">
-            <Link2
-              className="size-3.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-              data-shown={!isCopied}
-            />
-            <Check
-              className="size-3.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-              data-shown={isCopied}
-            />
-          </span>
-          <span>
-            {isCopied ? t("已复制直达链接", "Link copied") : t("直达链接", "Direct link")}
-          </span>
-        </button>
-
-        {specTitle ? (
-          <Link
-            to={getLocalizedSystemTopicRoute(locale)}
-            params={{ topic: scene.systemTopic }}
-            data-scene-spec-link={scene.systemTopic}
-            onPointerEnter={() => preloadRouteSection("system")}
-            onFocus={() => preloadRouteSection("system")}
-            className="tone-focus group inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-          >
-            <span>{specTitle}</span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="size-3.5 shrink-0 transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              strokeWidth={1.5}
-              absoluteStrokeWidth
-            />
-          </Link>
-        ) : null}
+          {statement}
+        </p>
       </div>
     </article>
   );
 });
 
-export function OverviewPage() {
+export function OverviewPage(): React.ReactElement {
   const { locale } = useGallery();
+  const navigate = useNavigate();
   const messages = getSiteMessages(locale);
+  const t = useLocaleCopy("home", locale);
   const motionMode = useToneMotionMode();
+  const reduced = motionMode !== "normal";
   const indicatorTransition = useToneMotionTransition(TONE_SPRING_SNAPPY);
 
   const [activeIdx, setActiveIdx] = React.useState(0);
-  // Scene 01 mounts synchronously (zero SSR fallback); Scene 02 mounts immediately after hydration
-  // so the peeking top edge of Card 02 renders crisply on first paint.
-  const [mountedIndices, setMountedIndices] = React.useState<ReadonlySet<number>>(
-    () => new Set([0])
-  );
-  const [atlasMounted, setAtlasMounted] = React.useState(false);
-  const [extraScenesTick, setExtraScenesTick] = React.useState(0);
-
-  React.useEffect(() => {
-    if (!needsExtraSceneTranslations(locale)) return;
-    const unsubscribe = subscribeExtraSceneTranslations(() => setExtraScenesTick((t) => t + 1));
-    void ensureExtraSceneTranslations(locale);
-    return unsubscribe;
-  }, [locale]);
+  const [atlasMounted, setAtlasMounted] = React.useState(() => {
+    if (typeof window === "undefined") return false;
+    return isAtlasHash(window.location.hash);
+  });
 
   const cardRefs = React.useRef<Array<HTMLElement | null>>([]);
   const atlasAnchorRef = React.useRef<HTMLDivElement | null>(null);
   const railRef = React.useRef<HTMLElement | null>(null);
   const railScrubPointerIdRef = React.useRef<number | null>(null);
-  const activeIdxRef = React.useRef(activeIdx);
-  activeIdxRef.current = activeIdx;
-
-  React.useEffect(() => {
-    document.title = "Tone UI";
-  }, []);
+  const railScrubStartYRef = React.useRef<number>(0);
+  const railScrubDraggedRef = React.useRef<boolean>(false);
+  const railScrubLastIdxRef = React.useRef<number>(-1);
+  const pendingAnchorScrollRef = React.useRef<number | null>(null);
+  const cleanupStabilizeRef = React.useRef<(() => void) | null>(null);
 
   const registerCardRef = React.useCallback((idx: number, node: HTMLElement | null) => {
     cardRefs.current[idx] = node;
   }, []);
 
-  const mountScene = React.useCallback((idx: number) => {
-    setMountedIndices((prev) => {
-      if (prev.has(idx)) return prev;
-      const next = new Set(prev);
-      next.add(idx);
-      return next;
-    });
-  }, []);
-
-  const mountSceneRange = React.useCallback((centerIdx: number) => {
-    preloadSceneByIndex(centerIdx);
-    preloadSceneByIndex(centerIdx + 1);
-    setMountedIndices((prev) => {
-      const candidates = [centerIdx - 1, centerIdx, centerIdx + 1].filter(
-        (i) => i >= 0 && i < SCENE_CATALOG.length
-      );
-      if (candidates.every((i) => prev.has(i))) return prev;
-      const next = new Set(prev);
-      for (const i of candidates) next.add(i);
-      return next;
-    });
-  }, []);
-
-  // Immediately hydrate Card 02 (peeking in viewport) on client mount
   React.useEffect(() => {
-    preloadSceneByIndex(1);
-    mountScene(1);
-  }, [mountScene]);
+    document.title = t("Tone UI · AI-Native 设计系统", "Tone UI — AI-Native Design System");
+  }, [t]);
 
-  // Pre-mount bottom 40-topic System Atlas finale as it nears the viewport
   React.useEffect(() => {
     if (atlasMounted) return;
     const node = atlasAnchorRef.current;
     if (!node || typeof IntersectionObserver === "undefined") {
-      void loadSystemAtlasSection();
       setAtlasMounted(true);
       return;
     }
@@ -501,192 +405,168 @@ export function OverviewPage() {
           }
         }
       },
-      { rootMargin: "700px 0px" }
+      { rootMargin: "900px 0px" }
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, [atlasMounted]);
 
-  const stabilizeStopRef = React.useRef<(() => void) | null>(null);
-
   React.useEffect(() => {
-    return () => {
-      stabilizeStopRef.current?.();
-    };
-  }, []);
+    let rafId = 0;
 
-  const scrollToScene = React.useCallback(
-    (idx: number, instant = false, highlight = false) => {
-      const clamped = Math.max(0, Math.min(SCENE_CATALOG.length - 1, idx));
-      mountSceneRange(clamped);
-      setActiveIdx(clamped);
-      const target = cardRefs.current[clamped];
-      if (!target) return;
-      target.scrollIntoView({
-        behavior: instant || motionMode !== "normal" ? "auto" : "smooth",
-        block: "center",
-      });
-      if (highlight) {
-        highlightAnchorTarget(target);
-        stabilizeStopRef.current?.();
-        stabilizeStopRef.current = stabilizeAnchorPosition(
-          () => cardRefs.current[clamped] ?? null,
-          {
-            block: "center",
-            windowMs: 900,
-          }
-        );
-      }
-    },
-    [motionMode, mountSceneRange]
-  );
+    const updateActive = () => {
+      rafId = 0;
+      const anchorY = window.innerHeight * 0.34;
+      let bestIdx = 0;
+      let bestDist = Number.POSITIVE_INFINITY;
 
-  const scrollToAtlas = React.useCallback(
-    (instant = false, highlight = false) => {
-      void loadSystemAtlasSection();
-      setAtlasMounted(true);
-      setActiveIdx(SCENE_CATALOG.length - 1);
-      const target = atlasAnchorRef.current;
-      if (!target) return;
-      target.scrollIntoView({
-        behavior: instant || motionMode !== "normal" ? "auto" : "smooth",
-        block: "start",
-      });
-      if (highlight) {
-        highlightAnchorTarget(target);
-        stabilizeStopRef.current?.();
-        stabilizeStopRef.current = stabilizeAnchorPosition(() => atlasAnchorRef.current, {
-          block: "start",
-          windowMs: 900,
-        });
-      }
-    },
-    [motionMode]
-  );
-
-  // Deep-link hash navigation (e.g. #color, #dark-density, #ai-workbench, #system-atlas, #start)
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const syncFromHash = (instant: boolean) => {
-      if (isAtlasHash(window.location.hash)) {
-        scrollToAtlas(instant, true);
-        return;
-      }
-      const idx = resolveSceneFromHash(window.location.hash);
-      if (idx >= 0) {
-        scrollToScene(idx, instant, true);
-      }
-    };
-    syncFromHash(true);
-    const onHashChange = () => syncFromHash(false);
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, [scrollToAtlas, scrollToScene]);
-
-  // Track which card is closest to the upper-middle focal line during natural scrolling
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    let rafId: number | null = null;
-
-    const updateActiveFromScroll = () => {
-      rafId = null;
-      const focalY = window.innerHeight * 0.42;
-      let nearestIdx = 0;
-      let minDist = Number.POSITIVE_INFINITY;
-
-      for (let i = 0; i < SCENE_CATALOG.length; i++) {
-        const node = cardRefs.current[i];
-        if (!node) continue;
-        const rect = node.getBoundingClientRect();
-        const centerY = rect.top + rect.height / 2;
-        const dist = Math.abs(centerY - focalY);
-        if (dist < minDist) {
-          minDist = dist;
-          nearestIdx = i;
+      for (let i = 0; i < PRINCIPLE_HOME_CARDS.length; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + Math.min(rect.height * 0.42, 240);
+        const dist = Math.abs(center - anchorY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
         }
       }
 
-      if (nearestIdx !== activeIdxRef.current) {
-        setActiveIdx(nearestIdx);
-      }
+      setActiveIdx((prev) => (prev === bestIdx ? prev : bestIdx));
     };
 
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateActiveFromScroll);
-      }
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateActive);
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    updateActive();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, []);
 
-  // Right-edge vertical vernier rail scrubbing (centered inside the 48px xl outer gutter)
+  const scrollToCard = React.useCallback(
+    (idx: number, instant = false) => {
+      const clamped = Math.max(0, Math.min(PRINCIPLE_HOME_CARDS.length - 1, idx));
+      setActiveIdx(clamped);
+
+      const node = cardRefs.current[clamped];
+      if (!node) return;
+      node.scrollIntoView({
+        behavior: instant || reduced ? "auto" : "smooth",
+        block: "start",
+      });
+    },
+    [reduced]
+  );
+
+  React.useEffect(() => {
+    const cancelPendingScroll = () => {
+      if (pendingAnchorScrollRef.current !== null) {
+        window.clearTimeout(pendingAnchorScrollRef.current);
+        pendingAnchorScrollRef.current = null;
+      }
+      cleanupStabilizeRef.current?.();
+      cleanupStabilizeRef.current = null;
+    };
+
+    const syncFromHash = () => {
+      cancelPendingScroll();
+      const rawHash = window.location.hash;
+      if (!rawHash) return;
+
+      if (isAtlasHash(rawHash)) {
+        void loadSystemAtlasSection();
+        setAtlasMounted(true);
+        pendingAnchorScrollRef.current = window.setTimeout(() => {
+          pendingAnchorScrollRef.current = null;
+          const el = document.getElementById("system-atlas") ?? atlasAnchorRef.current;
+          if (!el) return;
+          el.scrollIntoView({ behavior: "auto", block: "start" });
+          highlightAnchorTarget(el);
+        }, 80);
+        return;
+      }
+
+      const principleIdx = resolvePrincipleFromHash(rawHash);
+      if (principleIdx >= 0) {
+        const card = PRINCIPLE_HOME_CARDS[principleIdx]!;
+        setActiveIdx(principleIdx);
+        pendingAnchorScrollRef.current = window.setTimeout(() => {
+          pendingAnchorScrollRef.current = null;
+          const el = document.getElementById(card.id) ?? cardRefs.current[principleIdx];
+          if (!el) return;
+          cleanupStabilizeRef.current = stabilizeAnchorPosition(() => el, {
+            block: "start",
+          });
+          highlightAnchorTarget(el);
+        }, 60);
+        return;
+      }
+
+      const legacyScene = resolveLegacySceneFromHash(rawHash);
+      if (legacyScene) {
+        void navigate({
+          to: getLocalizedSystemTopicRoute(locale),
+          params: { topic: legacyScene.systemTopic },
+          hash: legacyScene.id,
+          replace: true,
+        });
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelPendingScroll();
+      window.removeEventListener("hashchange", syncFromHash);
+    };
+  }, [locale, navigate]);
+
   const scrubRailToClientY = React.useCallback(
     (clientY: number) => {
       const rail = railRef.current;
       if (!rail) return;
-      const buttons = rail.querySelectorAll<HTMLButtonElement>("button[data-rail-index]");
-      if (buttons.length === 0) return;
-
-      let matchedIdx = -1;
-      let nearestIdx = 0;
-      let minDist = Number.POSITIVE_INFINITY;
-
-      for (let i = 0; i < buttons.length; i++) {
-        const button = buttons[i]!;
-        const rect = button.getBoundingClientRect();
-        const rawIdx = Number(button.dataset.railIndex);
-        const sceneIdx = Number.isInteger(rawIdx) ? rawIdx : i;
-        if (clientY >= rect.top && clientY <= rect.bottom) {
-          matchedIdx = sceneIdx;
-          break;
-        }
-        const centerY = (rect.top + rect.bottom) / 2;
-        const dist = Math.abs(clientY - centerY);
-        if (dist < minDist) {
-          minDist = dist;
-          nearestIdx = sceneIdx;
-        }
-      }
-
-      const idx = matchedIdx >= 0 ? matchedIdx : nearestIdx;
-      if (idx !== activeIdxRef.current) {
-        scrollToScene(idx, true);
+      const rect = rail.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      const idx = Math.min(
+        PRINCIPLE_HOME_CARDS.length - 1,
+        Math.round(ratio * (PRINCIPLE_HOME_CARDS.length - 1))
+      );
+      if (railScrubLastIdxRef.current !== idx) {
+        railScrubLastIdxRef.current = idx;
+        scrollToCard(idx, true);
       }
     },
-    [scrollToScene]
+    [scrollToCard]
   );
 
   const onRailPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
     railScrubPointerIdRef.current = e.pointerId;
+    railScrubStartYRef.current = e.clientY;
+    railScrubDraggedRef.current = false;
+    railScrubLastIdxRef.current = -1;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // Ignore synthetic pointer capture issues.
     }
-    const targetButton =
-      e.target instanceof HTMLElement
-        ? e.target.closest<HTMLButtonElement>("button[data-rail-index]")
-        : null;
-    if (targetButton) {
-      const parsed = Number(targetButton.dataset.railIndex);
-      if (Number.isInteger(parsed) && parsed >= 0 && parsed < SCENE_CATALOG.length) {
-        scrollToScene(parsed, false);
-        return;
-      }
-    }
-    scrubRailToClientY(e.clientY);
   };
 
   const onRailPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (railScrubPointerIdRef.current !== e.pointerId) return;
+    if (!railScrubDraggedRef.current && Math.abs(e.clientY - railScrubStartYRef.current) < 6) {
+      return;
+    }
+    railScrubDraggedRef.current = true;
     scrubRailToClientY(e.clientY);
   };
 
@@ -704,39 +584,29 @@ export function OverviewPage() {
 
   return (
     <main className="tone-vt-main flex flex-1 flex-col bg-[var(--tone-bg)]">
-      <h1 className="sr-only">Tone UI</h1>
+      <HomeHero locale={locale} />
 
-      {/* ── Full-Width Responsive 23-Card 5-Act Seamless Rounded Exhibition Stream + System Atlas ── */}
+      {/* Single-Column Sequential Deck: One Principle Per Row, Centered for Focus */}
       <section
         aria-label={messages.overview.sectionAria}
-        className="mx-auto w-full max-w-[1760px] px-3 pt-2 pb-16 sm:px-5 sm:pt-4 sm:pb-20 lg:px-8 lg:pt-5 lg:pb-24 xl:px-12"
+        className="mx-auto w-full max-w-[1024px] px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24"
       >
-        <div className="flex w-full flex-col gap-4 sm:gap-6 lg:gap-7">
-          {SCENE_CATALOG.map((scene, idx) => {
-            const prevAct = idx > 0 ? SCENE_CATALOG[idx - 1]!.act : scene.act;
-            const hasActGap = idx > 0 && scene.act !== prevAct;
-            return (
-              <DesignSpecimenCard
-                key={scene.id}
-                scene={scene}
-                sceneId={scene.id}
-                index={idx}
-                hasActGap={hasActGap}
-                locale={locale}
-                extraScenesTick={extraScenesTick}
-                mounted={mountedIndices.has(idx)}
-                onRequestMount={mountScene}
-                registerCardRef={registerCardRef}
-              />
-            );
-          })}
+        <div className="flex flex-col gap-6 sm:gap-7">
+          {PRINCIPLE_HOME_CARDS.map((card, idx) => (
+            <PrincipleSpecimenCard
+              key={card.id}
+              card={card}
+              index={idx}
+              locale={locale}
+              registerCardRef={registerCardRef}
+            />
+          ))}
 
-          {/* Bottom 40-Topic System Atlas Finale */}
           <div
             ref={atlasAnchorRef}
             id={atlasMounted ? undefined : "system-atlas"}
             data-system-atlas-slot="true"
-            className="mt-4 scroll-mt-20 sm:mt-7 lg:mt-9"
+            className="mt-4 scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] sm:mt-6"
           >
             {atlasMounted ? (
               <React.Suspense fallback={<SceneLoadingFallback />}>
@@ -749,7 +619,7 @@ export function OverviewPage() {
         </div>
       </section>
 
-      {/* Wide-Screen Floating 23-Tick 5-Act Quick Index Rail */}
+      {/* Wide-Screen Floating Index Rail */}
       <nav
         ref={railRef}
         aria-label={messages.overview.railAria}
@@ -759,48 +629,38 @@ export function OverviewPage() {
         onPointerCancel={onRailPointerEnd}
         className="tone-no-print fixed end-3 top-1/2 z-10 hidden -translate-y-1/2 touch-none flex-col items-center select-none xl:flex"
       >
-        {SCENE_CATALOG.map((scene, idx) => {
+        {PRINCIPLE_HOME_CARDS.map((card, idx) => {
           const active = idx === activeIdx;
-          const prevAct = idx > 0 ? SCENE_CATALOG[idx - 1]!.act : scene.act;
-          const hasActGap = idx > 0 && scene.act !== prevAct;
-          const extraCopy = getExtraSceneCopy(locale, scene.id);
-          const label =
-            extraCopy?.label ??
-            pickLocalized(locale, {
-              zh: scene.labelZh,
-              en: scene.labelEn,
-              ja: scene.labelJa,
-            });
-          const caption =
-            extraCopy?.caption ??
-            pickLocalized(locale, {
-              zh: scene.captionZh,
-              en: scene.captionEn,
-              ja: scene.captionJa,
-            });
+          const prevAct = idx > 0 ? PRINCIPLE_HOME_CARDS[idx - 1]!.act : card.act;
+          const hasActGap = idx > 0 && card.act !== prevAct;
+          const name = t(card.zhName, card.enName);
           return (
             <button
-              key={scene.id}
+              key={card.id}
               type="button"
               data-rail-index={idx}
-              aria-label={label}
+              aria-label={name}
               aria-current={active ? "location" : undefined}
-              title={`${String(idx + 1).padStart(2, "0")} · ${caption}`}
-              onPointerEnter={() => preloadSceneByIndex(idx)}
-              onFocus={() => preloadSceneByIndex(idx)}
-              onClick={() => scrollToScene(idx, false)}
-              className={`tone-focus group inline-flex w-6 cursor-pointer items-center justify-center rounded-full py-[3px] ${
-                hasActGap ? "mt-2" : ""
+              title={name}
+              onClick={() => {
+                if (railScrubDraggedRef.current) {
+                  railScrubDraggedRef.current = false;
+                  return;
+                }
+                scrollToCard(idx, false);
+              }}
+              className={`tone-focus group inline-flex w-6 cursor-pointer items-center justify-center rounded-full py-[4px] ${
+                hasActGap ? "mt-2.5" : ""
               }`}
             >
               <motion.span
                 initial={false}
-                animate={{ height: active ? 18 : 4 }}
+                animate={{ height: active ? 20 : 5 }}
                 transition={indicatorTransition}
                 className={`block w-[3px] rounded-full transition-colors duration-[var(--tone-dur-micro)] ${
                   active
-                    ? "h-[18px] bg-[var(--tone-ink)]"
-                    : "h-[4px] bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
+                    ? "h-[20px] bg-[var(--tone-ink)]"
+                    : "h-[5px] bg-[var(--tone-border-strong)] group-hover:bg-[var(--tone-ink-muted)]"
                 }`}
               />
             </button>

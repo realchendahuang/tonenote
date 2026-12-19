@@ -55,15 +55,38 @@ export function ToneCopyButton({
     };
   }, []);
 
-  const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(value).catch(() => {});
+  const handleCopy = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e);
+    let ok = false;
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        ok = true;
+      } catch {
+        ok = false;
+      }
     }
+    if (!ok && typeof document !== "undefined") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) return;
     triggerToneHaptic("selection");
     if (sound) triggerToneSound("confirm");
     setCopied(true);
     onCopied?.();
-    onClick?.(e);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => setCopied(false), 1600);
   };

@@ -237,21 +237,21 @@ function ToneRadioGroupInner<T extends string = string>(
               render={<button type="button" />}
               nativeButton={true}
               className={toneCn(
-                "tone-control-row tone-pressable tone-focus rounded-[var(--tone-radius-sm)] text-left text-[length:var(--tone-text-caption)]",
+                "tone-control-row tone-pressable tone-focus group -mx-1.5 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left text-[length:var(--tone-text-caption)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 opt.description ? "font-medium" : "font-normal",
                 itemDisabled
                   ? "cursor-not-allowed text-[var(--tone-ink-disabled)]"
-                  : "cursor-pointer text-[var(--tone-ink)]"
+                  : "cursor-pointer text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
               )}
             >
               <span
                 className={toneCn(
-                  "tone-control-row-leading inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
+                  "tone-control-row-leading inline-flex h-[var(--tone-radio-size,16px)] w-[var(--tone-radio-size,16px)] shrink-0 items-center justify-center rounded-full border transition-[border-color,background-color,box-shadow] duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                   checked
-                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))]"
+                    ? "border-[var(--tone-control-accent,var(--tone-accent))] bg-[var(--tone-control-accent,var(--tone-accent))] shadow-[var(--tone-bevel-solid)]"
                     : hasError
                       ? "border-[var(--tone-danger)] bg-[var(--tone-bg-surface)]"
-                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)]"
+                      : "border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-input-trough)] group-hover:border-[var(--tone-border-strong)]"
                 )}
               >
                 <Radio.Indicator keepMounted className="inline-flex items-center justify-center">

@@ -248,6 +248,11 @@ const PRIMITIVES_UI_PRIORITY_ORDER: ReadonlyArray<string> = [
   "rich-text-editor",
   "color-picker",
   "toc",
+  "audio-player",
+  "qr-code",
+  "signature-pad",
+  "transfer",
+  "tour",
   "carousel",
   "wheel-picker",
   "mobile-nav-stack",
@@ -1646,6 +1651,31 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
     title: "Tone UI Arc Slider",
     description:
       "Tactile curved arc slider (ToneArcSlider / ArcSlider) with radial precision ticks, pointer drag, full WAI-ARIA keyboard control, and monochrome/accent/warm tones.",
+  },
+  "audio-player": {
+    title: "Tone UI Audio Player",
+    description:
+      "Interactive waveform audio player (ToneAudioPlayer / AudioPlayer) with pointer/keyboard scrub, playback speed cycling, tabular time readouts, and compact or card layouts.",
+  },
+  "qr-code": {
+    title: "Tone UI QR Code",
+    description:
+      "Zero-dependency ISO/IEC 18004 SVG QR code generator (ToneQrCode / QrCode) with rounded, dot, and square module styles, center logo slot, and crisp SVG export.",
+  },
+  "signature-pad": {
+    title: "Tone UI Signature Pad",
+    description:
+      "Pressure-aware Bezier handwriting canvas (ToneSignaturePad / SignaturePad) supporting mouse, touch, and stylus with undo, clear, Light/Dark ink sync, and PNG export.",
+  },
+  transfer: {
+    title: "Tone UI Transfer",
+    description:
+      "Dual-pane searchable transfer list (ToneTransfer / Transfer) for moving items between available and selected sets with bulk select and keyboard navigation.",
+  },
+  tour: {
+    title: "Tone UI Tour",
+    description:
+      "Spotlight coachmark onboarding overlay (ToneTour / Tour) with SVG cutout scrim, floating glass step card, keyboard navigation, and target tracking.",
   },
   "preset-tile": {
     title: "Tone UI Preset Tile",

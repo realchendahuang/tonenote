@@ -500,12 +500,16 @@ describe("Anti-Laziness Core Engine (audit TONE-018..020, codemod, align, receip
         [["recipe", "--raw"], "Golden Recipes"],
         [["recipe", "settings", "--raw"], "Settings Recipe"],
         [["guide", "align", "--raw"], "Alignment Guide"],
-        [["guide", "critic", "--raw"], "Independent Critic"],
+        [["guide", "critic", "--role", "reviewer", "--raw"], "Independent Critic"],
       ] as const) {
         const res = await runCliAsync(args, env);
         expect(res.status, `command ${args.join(" ")} failed: ${res.stderr}`).toBe(0);
         expect(res.stdout).toContain(expectedText);
       }
+
+      const criticWithoutRole = await runCliAsync(["guide", "critic", "--raw"], env);
+      expect(criticWithoutRole.status).toBe(2);
+      expect(criticWithoutRole.stderr).toContain("--role reviewer");
 
       // 2. scan --write-plan + fix (dry-run vs --write) + audit --align --receipt
       writeFileSync(

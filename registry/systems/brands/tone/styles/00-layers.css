@@ -1,6 +1,6 @@
 /* ==========================================================================
- * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
- * - Crisp warm-neutral Radix Sand ground (#fafaf9 Light, #111110 Dark)
+ * Tone UI — Pure Architectural Neutral 14-Step Ladder · Modern Bilingual Sans · 90/9/1 Restraint
+ * - Crisp zero-mud pure architectural neutral ground (#ffffff Light, #0a0a0b Dark; optional sand/slate/paper presets)
  * - Pure CSS overlay glass reserved strictly for floating controls & navigation
  * - Modern Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
  *   + Curated CJK Variable Presets (MiSans VF default · HarmonyOS Sans · OPPO Sans 4.0 · System Native)
@@ -8,7 +8,7 @@
  * - Zero remote font URLs in tokens.css: host apps bundle self-hosted fonts via `/r/tone/fonts.json` (or `/r/tone/fonts-{misans,harmony,oppo,system}.json`)
  * - Tailwind CSS v4 integration: import tokens into Tailwind's `components` layer so unlayered or
  *   Tailwind `@layer utilities` classes (`p-*`, `bg-*`, `rounded-*`) always override Tone recipes:
- *     @import "./styles/tone-tokens.css" layer(components);
+ *     @import "./styles/tokens.css" layer(components);
  * ========================================================================== */
 
 @layer tone.tokens, tone.base, tone.components, tone.utilities;

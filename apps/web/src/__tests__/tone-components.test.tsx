@@ -71,11 +71,16 @@ import {
   TONE_EXIT_TRANSITION,
   TONE_PAGE_EXIT_TRANSITION,
 } from "../../../../registry/systems/brands/tone/modules/motion-tokens.ts";
+import { ToneAudioPlayer } from "../../../../registry/systems/brands/tone/modules/ui/audio-player.tsx";
 import {
   TONE_COMMON_LOCALES,
   ToneLocaleSwitcher,
 } from "../../../../registry/systems/brands/tone/modules/ui/locale-switcher.tsx";
 import { ToneMorphCard } from "../../../../registry/systems/brands/tone/modules/ui/morph-card.tsx";
+import { ToneQrCode } from "../../../../registry/systems/brands/tone/modules/ui/qr-code.tsx";
+import { ToneSignaturePad } from "../../../../registry/systems/brands/tone/modules/ui/signature-pad.tsx";
+import { ToneTour } from "../../../../registry/systems/brands/tone/modules/ui/tour.tsx";
+import { ToneTransfer } from "../../../../registry/systems/brands/tone/modules/ui/transfer.tsx";
 import {
   TONE_BREAKPOINTS,
   TONE_INSTANT_TRANSITION,
@@ -1611,7 +1616,7 @@ describe("Tone UI 19 new P0 foundation primitives & extracted single-file compon
         <ToneTransitionPanel activeKey="p1">
           <div>面板一</div>
         </ToneTransitionPanel>
-        <TonePageTransition transitionKey="/system/transitions" kind="forward">
+        <TonePageTransition transitionKey="/system/motion" kind="forward">
           <div>页面转场内容</div>
         </TonePageTransition>
         <ToneAnimatedList>
@@ -2740,7 +2745,7 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(responsiveMarkup).toContain("var(--tone-keyboard-inset)");
     expect(responsiveMarkup).toContain("var(--tone-safe-left)");
     expect(responsiveMarkup).toContain("85dvh");
-    expect(responsiveMarkup).toContain("75dvh");
+    expect(responsiveMarkup).toContain("100dvh-2rem-var(--tone-keyboard-inset)");
   });
 
   it("verifies integrated stack engines (Shiki sync CSS vars, Myers diff, Standard Schema errors, React Flow, Embla, culori, dnd-kit)", () => {
@@ -3130,7 +3135,7 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(resolveToneNavDirection("/zh/components", "/zh/components/button")).toBe("forward");
     expect(resolveToneNavDirection("/system/motion", "/system")).toBe("back");
     expect(resolveToneNavDirection("/en/components/button", "/en/components")).toBe("back");
-    expect(resolveToneNavDirection("/system/motion", "/system/transitions")).toBe("sibling");
+    expect(resolveToneNavDirection("/system/motion", "/system/shape")).toBe("sibling");
 
     // 4. resolveToneTransition separates normal / reduced (120ms) / instant (0ms)
     expect(resolveToneTransition(TONE_SPRING_SNAPPY, "normal")).toBe(TONE_SPRING_SNAPPY);
@@ -3259,5 +3264,60 @@ describe("Tone UI zero-coverage slices: bilingual rendering & architectural cont
     expect(inlineHtml).toContain('aria-checked="true"');
     // Minimalism contract: no noisy RTL pills or region headers
     expect(inlineHtml).not.toContain(">RTL<");
+  });
+});
+
+describe("ToneAudioPlayer, ToneQrCode, ToneSignaturePad, ToneTransfer & ToneTour", () => {
+  it("renders waveform scrubber, SVG QR matrix, signature canvas, dual-pane transfer, and safe closed tour", () => {
+    const audioHtml = renderToStaticMarkup(
+      <ToneAudioPlayer title="Design Sync" subtitle="48 kHz" duration={90} locale="zh" />
+    );
+    expect(audioHtml).toContain('data-slot="audio-player"');
+    expect(audioHtml).toContain('role="slider"');
+    expect(audioHtml).toContain("00:00 / 01:30");
+    expect(audioHtml).toContain("1×");
+
+    const qrHtml = renderToStaticMarkup(
+      <ToneQrCode
+        value="https://tonenote.chendahuang.com"
+        moduleStyle="dots"
+        downloadable
+        locale="zh"
+      />
+    );
+    expect(qrHtml).toContain('data-slot="qr-code"');
+    expect(qrHtml).toContain('role="img"');
+    expect(qrHtml).toContain("<circle");
+    expect(qrHtml).toContain("导出 SVG");
+
+    const sigHtml = renderToStaticMarkup(<ToneSignaturePad locale="zh" />);
+    expect(sigHtml).toContain('data-slot="signature-pad"');
+    expect(sigHtml).toContain("<canvas");
+    expect(sigHtml).toContain("在此手写签名");
+
+    const transferHtml = renderToStaticMarkup(
+      <ToneTransfer
+        locale="zh"
+        defaultValue={["b"]}
+        items={[
+          { id: "a", label: "令牌发布" },
+          { id: "b", label: "视觉体检" },
+        ]}
+      />
+    );
+    expect(transferHtml).toContain('data-slot="transfer"');
+    expect(transferHtml).toContain('data-slot="transfer-source"');
+    expect(transferHtml).toContain('data-slot="transfer-target"');
+    expect(transferHtml).toContain("令牌发布");
+    expect(transferHtml).toContain("视觉体检");
+
+    const closedTourHtml = renderToStaticMarkup(
+      <ToneTour
+        open={false}
+        onOpenChange={() => {}}
+        steps={[{ id: "s1", title: "Step 1", description: "Intro" }]}
+      />
+    );
+    expect(closedTourHtml).toBe("");
   });
 });

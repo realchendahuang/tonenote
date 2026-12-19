@@ -300,7 +300,25 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
       : [];
 
     const charCount = plainText.length;
-    const wordCount = plainText.trim() ? plainText.trim().split(/\s+/).length : 0;
+    const wordCount = (() => {
+      const trimmed = plainText.trim();
+      if (!trimmed) return 0;
+      if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+        const seg = new Intl.Segmenter(isZh ? "zh" : undefined, { granularity: "word" });
+        let count = 0;
+        for (const part of seg.segment(trimmed)) {
+          if (part.isWordLike) count += 1;
+        }
+        return count;
+      }
+      const cjk = trimmed.match(
+        /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/g
+      );
+      const nonCjk = trimmed
+        .replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]/g, " ")
+        .trim();
+      return (cjk?.length ?? 0) + (nonCjk ? nonCjk.split(/\s+/).length : 0);
+    })();
     const resolvedMinHeight = typeof minHeight === "number" ? `${minHeight}px` : minHeight;
     const toolbarBtnRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const [toolbarFocusIdx, setToolbarFocusIdx] = React.useState(0);
@@ -369,7 +387,7 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={action.onRun}
                     className={toneCn(
-                      "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex h-7 w-7 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--tone-radius-sm)]",
+                      "tone-focus tone-pressable tone-press-icon tone-touch-target relative inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)]",
                       action.active
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -391,7 +409,13 @@ export const ToneRichTextEditor = React.forwardRef<HTMLDivElement, ToneRichTextE
             </div>
           )}
 
-          <div style={{ minHeight: resolvedMinHeight }} className="cursor-text">
+          <div
+            style={{ minHeight: resolvedMinHeight }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget && editable) editor?.commands.focus("end");
+            }}
+            className="cursor-text"
+          >
             <EditorContent editor={editor} />
           </div>
           {resolvedName && (

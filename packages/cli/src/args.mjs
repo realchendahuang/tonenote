@@ -176,8 +176,8 @@ Download ToneNote context pack files atomically into a local directory and recor
 Options:
   --dir <path>                   Destination directory (default: .tonenote/<slug>)
   --cjk                          Record CJK mixed typography preference in lockfile and agent guidance
-  --format <fmt>                 Preset: all | core | tailwind | shadcn | dtcg | figma |
-                                 swiftui | compose | wxss | native (default: all)
+  --format <fmt>                 Preset: all | core | css | vanilla | tailwind | shadcn | dtcg |
+                                 figma | swiftui | compose | wxss | native (default: all)
   --scenes <all|none|csv>        Download example scenes under examples/*.tsx
                                  (default: all when --format all, none for other formats)
   --force                        Overwrite files if destination directory is non-empty
@@ -195,7 +195,9 @@ using marker blocks (never clobbering existing user rules).
 Options:
   --agent <targets>              Agent targets: agents | claude | cursor | codex | antigravity |
                                  windsurf | cline | roo | opencode | auto | all
-                                 (comma-separated allowed; default: auto-detect or cursor,claude)
+                                 (claude -> CLAUDE.md, antigravity -> .agents/skills/tonenote-<slug>/SKILL.md,
+                                  windsurf -> .windsurfrules, cursor -> .cursor/rules/tonenote-<slug>.mdc,
+                                  others -> AGENTS.md; comma-separated; default: auto-detect or cursor,claude)
   --dir <path>                   Pack destination directory (default: .tonenote/<slug>)
   --cjk                          Enable CJK mixed typography guardrails in generated agent rules
   --format <fmt>                 Pack format preset (default: all)
@@ -228,9 +230,11 @@ All content outside the marker block is preserved untouched. Zero network calls 
 
 Options:
   --file <path>                  Single target file path (default: AGENTS.md; mutually exclusive with --target)
-  --target <targets>             Host targets aligned with tone.mjs init:
+  --target <targets>             Host targets (writes Tone UI rule blocks; paths differ from "tonenote init --agent"):
                                  agents | claude | cursor | codex | antigravity | windsurf |
-                                 cline | roo | opencode | auto | all (comma-separated allowed)
+                                 cline | roo | opencode | auto | all (comma-separated allowed;
+                                 claude -> .claude/rules/tone-ui.md, windsurf -> .windsurf/rules/tone-ui.md,
+                                 cursor -> .cursor/rules/tone-ui.mdc, others incl. antigravity -> AGENTS.md)
   --lang <zh|en>                 Guide language: zh | en (default: en)
   --dry-run                      Print resulting file content without writing to disk
   --json                         Output machine-readable JSON summary
@@ -355,6 +359,123 @@ const BOOLEAN_FLAGS = new Set([
   "-v",
 ]);
 
+const COMMAND_ALLOWED_FLAGS = {
+  list: new Set([
+    "--kind",
+    "--category",
+    "--cluster",
+    "--mode",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  search: new Set([
+    "--kind",
+    "--category",
+    "--cluster",
+    "--mode",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  info: new Set(["--origin", "--timeout", "--allow-insecure-http", "--json", "--help", "-h"]),
+  add: new Set([
+    "--framework",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  skill: new Set([
+    "--global",
+    "-g",
+    "--dir",
+    "--cjk",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  pull: new Set([
+    "--dir",
+    "--cjk",
+    "--format",
+    "--scenes",
+    "--force",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  init: new Set([
+    "--agent",
+    "--dir",
+    "--cjk",
+    "--format",
+    "--scenes",
+    "--force",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  status: new Set([
+    "--dir",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--trust-lock-origin",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  "init-agent": new Set(["--file", "--target", "--lang", "--dry-run", "--json", "--help", "-h"]),
+  genui: new Set([
+    "--catalog",
+    "--groups",
+    "--components",
+    "--format",
+    "--mode",
+    "--lang",
+    "--stream",
+    "--repair-prompt",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+  update: new Set([
+    "--dir",
+    "--origin",
+    "--timeout",
+    "--allow-insecure-http",
+    "--trust-lock-origin",
+    "--format",
+    "--scenes",
+    "--cjk",
+    "--force",
+    "--json",
+    "--help",
+    "-h",
+  ]),
+};
+
 /**
  * @param {readonly string[]} argv
  * @returns {{ command: string | undefined; args: string[]; options: ParsedCliOptions }}
@@ -362,6 +483,8 @@ const BOOLEAN_FLAGS = new Set([
 export function parseArgs(argv) {
   /** @type {string[]} */
   const positionals = [];
+  /** @type {string[]} */
+  const seenFlags = [];
   /** @type {ParsedCliOptions} */
   const options = {
     origin: DEFAULT_ORIGIN,
@@ -428,6 +551,7 @@ export function parseArgs(argv) {
       if (inlineValue !== undefined) {
         throw new CliUsageError(`Flag ${flag} does not accept a value.`);
       }
+      seenFlags.push(flag);
       if (flag === "--global" || flag === "-g") options.global = true;
       else if (flag === "--dry-run") options.dryRun = true;
       else if (flag === "--stream") options.stream = true;
@@ -452,9 +576,11 @@ export function parseArgs(argv) {
         value = next;
         i++;
       }
-      if (!value.trim()) {
+      const isPathFlag = flag === "--dir" || flag === "--file" || flag === "--catalog";
+      if (isPathFlag ? value.length === 0 : !value.trim()) {
         throw new CliUsageError(`Flag ${flag} requires a non-empty value.`);
       }
+      seenFlags.push(flag);
       if (flag === "--origin") {
         options.origin = value.trim();
         options.originExplicit = true;
@@ -475,13 +601,13 @@ export function parseArgs(argv) {
       } else if (flag === "--mode") {
         options.mode = value.trim().toLowerCase();
       } else if (flag === "--dir") {
-        options.dir = value.trim();
+        options.dir = value;
       } else if (flag === "--file") {
-        options.file = value.trim();
+        options.file = value;
       } else if (flag === "--lang") {
         options.lang = value.trim().toLowerCase();
       } else if (flag === "--catalog") {
-        options.catalog = value.trim();
+        options.catalog = value;
       } else if (flag === "--groups") {
         options.groups = options.groups ? `${options.groups},${value.trim()}` : value.trim();
       } else if (flag === "--components") {
@@ -518,5 +644,19 @@ export function parseArgs(argv) {
 
   const command = positionals[0];
   const args = positionals.slice(1);
+  if (command && !options.help && !options.version) {
+    const allowed = Object.prototype.hasOwnProperty.call(COMMAND_ALLOWED_FLAGS, command)
+      ? COMMAND_ALLOWED_FLAGS[/** @type {keyof typeof COMMAND_ALLOWED_FLAGS} */ (command)]
+      : null;
+    if (allowed) {
+      for (const flag of seenFlags) {
+        if (!allowed.has(flag)) {
+          throw new CliUsageError(
+            `Option "${flag}" is not supported by "tonenote ${command}". Run "tonenote ${command} --help" for valid options.`
+          );
+        }
+      }
+    }
+  }
   return { command, args, options };
 }

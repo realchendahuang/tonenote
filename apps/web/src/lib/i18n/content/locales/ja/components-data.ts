@@ -307,6 +307,18 @@ const dict: ContentDictionary = {
   "Region\u0000区域": "リージョン",
   Latency: "レイテンシ",
   Requests: "リクエスト数",
+  "Module style": "モジュール形状",
+  Rounded: "角丸",
+  Dots: "ドット",
+  Square: "スクエア",
+  "QR Code": "ベクターQRコード",
+  "Text or URL encoded into the QR matrix.": "QR行列にエンコードするURLまたはテキスト。",
+  "Rendered SVG size in pixels.": "レンダリングサイズ（ピクセル）。",
+  "Module geometry style: rounded, dots, or square.":
+    "モジュールの形状スタイル：角丸、ドット、スクエア。",
+  "Optional center logo rendered inside an automatic quiet zone.":
+    "中央に自動クワイエットゾーン付きで描画されるオプションのロゴ。",
+  "Show an Export SVG download action.": "高品質SVGのエクスポートボタンを提供するか。",
 };
 
 export default dict;

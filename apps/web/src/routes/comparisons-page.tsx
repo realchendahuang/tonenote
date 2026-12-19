@@ -793,7 +793,10 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                   <table className="w-full min-w-[820px] border-collapse text-left text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55]">
                     <thead>
                       <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
-                        <th scope="col" className="w-[14%] px-3.5 py-2.5 font-semibold">
+                        <th
+                          scope="col"
+                          className="sticky start-0 z-10 w-[14%] border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 font-semibold"
+                        >
                           {tCopy("维度", "Dimension")}
                         </th>
                         <th scope="col" className="w-[20%] px-3.5 py-2.5 font-semibold">
@@ -820,11 +823,11 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                       {GENUI_MATRIX.map((row) => (
                         <tr
                           key={row.dimension.en}
-                          className="align-top transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
+                          className="group/row align-top transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
                         >
                           <th
                             scope="row"
-                            className="px-3.5 py-2.5 font-medium text-[var(--tone-ink)]"
+                            className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] group-hover/row:bg-[var(--tone-bg-subtle)]"
                           >
                             {t(row.dimension)}
                           </th>
@@ -854,7 +857,10 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                   <table className="w-full min-w-[780px] border-collapse text-left text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55]">
                     <thead>
                       <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
-                        <th scope="col" className="w-[15%] px-3.5 py-2.5 font-semibold">
+                        <th
+                          scope="col"
+                          className="sticky start-0 z-10 w-[15%] border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 font-semibold"
+                        >
                           {tCopy("维度", "Dimension")}
                         </th>
                         <th scope="col" className="w-[21%] px-3.5 py-2.5 font-semibold">
@@ -878,11 +884,11 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                       {DESIGN_SYSTEM_MATRIX.map((row) => (
                         <tr
                           key={row.dimension.en}
-                          className="align-top transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
+                          className="group/row align-top transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
                         >
                           <th
                             scope="row"
-                            className="px-3.5 py-2.5 font-medium text-[var(--tone-ink)]"
+                            className="sticky start-0 z-10 border-e border-[var(--tone-border-subtle)] bg-[var(--tone-bg-surface)] px-3.5 py-2.5 font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] group-hover/row:bg-[var(--tone-bg-subtle)]"
                           >
                             {t(row.dimension)}
                           </th>

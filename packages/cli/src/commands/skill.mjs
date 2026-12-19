@@ -202,7 +202,13 @@ async function syncSkillArtifact({
  * @param {string} canonicalDir
  * @returns {Promise<string[]>}
  */
-async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
+/**
+ * @param {string} homeDir
+ * @param {string} canonicalDir
+ * @param {(text: string) => void} [warn]
+ * @returns {Promise<string[]>}
+ */
+async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir, warn) {
   const agentRoots = GLOBAL_SKILL_HOST_ROOTS.map((rel) => path.join(homeDir, ...rel.split("/")));
   /** @type {string[]} */
   const linked = [];
@@ -224,6 +230,9 @@ async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
     } else if (existingKind === "dir") {
       const backup = `${targetLink}.bak.${Date.now()}`;
       await rename(targetLink, backup);
+      if (warn) {
+        warn(`Note: Backed up existing skill directory "${targetLink}" -> "${backup}".\n`);
+      }
     }
     try {
       await symlink(canonicalDir, targetLink, process.platform === "win32" ? "junction" : "dir");
@@ -236,6 +245,11 @@ async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
       const copiedScriptPath = path.join(targetLink, "scripts", "tone.mjs");
       await atomicWriteUtf8(copiedScriptPath, scriptJs);
       await chmod(copiedScriptPath, 0o755).catch(() => {});
+      if (warn) {
+        warn(
+          `Note: Symlink unavailable; copied SKILL.md and scripts/tone.mjs into "${targetLink}".\n`
+        );
+      }
       linked.push(targetLink);
     }
   }
@@ -251,6 +265,7 @@ async function linkDetectedGlobalSkillRoots(homeDir, canonicalDir) {
  *   homeDir: string;
  *   cacheDir?: string;
  *   stdout: (text: string) => void;
+ *   stderr?: (text: string) => void;
  *   timeoutMs: number;
  * }} ctx
  * @returns {Promise<number>}
@@ -263,6 +278,7 @@ export async function handleSkill({
   homeDir,
   cacheDir,
   stdout,
+  stderr,
   timeoutMs,
 }) {
   const subcommand = (args[0] ?? "status").trim().toLowerCase();
@@ -270,6 +286,10 @@ export async function handleSkill({
     throw new CliUsageError(
       `Unknown skill subcommand "${subcommand}". Expected one of: install, sync, status.`
     );
+  }
+
+  if (options.dir && options.global) {
+    throw new CliUsageError("Flags --dir and --global cannot be combined in skill command.");
   }
 
   const origin = normalizeOrigin(options.origin, {
@@ -304,9 +324,13 @@ export async function handleSkill({
 
     const statusLabel = !installed
       ? "not-installed"
-      : remoteHash && state.contentHash && remoteHash !== state.contentHash
-        ? "outdated"
-        : "up-to-date";
+      : !remoteHash
+        ? "offline"
+        : !state.contentHash
+          ? "unknown"
+          : remoteHash !== state.contentHash
+            ? "outdated"
+            : "up-to-date";
 
     const report = {
       installed,
@@ -342,10 +366,9 @@ export async function handleSkill({
 
   const skillMdPath = path.join(skillDir, "SKILL.md");
   const scriptPath = path.join(skillDir, "scripts", "tone.mjs");
-  // Pure-static /packs/tone/SKILL.md embeds EN+CJK rules directly (no ?cjk=1 query string).
-  const cachedSkillFile = path.join(resolvedCacheDir, "SKILL.md");
-  const cachedLlmsFile = path.join(resolvedCacheDir, "llms.txt");
-  const cachedManifestFile = path.join(resolvedCacheDir, "manifest.json");
+  const cachedStartFile = path.join(resolvedCacheDir, "start.md");
+  const cachedSlugIndexFile = path.join(resolvedCacheDir, "slug-index.json");
+  const cachedRetrievalMapFile = path.join(resolvedCacheDir, "retrieval-map.json");
 
   const previousHash = state.contentHash;
   // Fetch /.well-known/skills/index.json first to enforce SHA-256 verification on executable scripts/tone.mjs
@@ -371,66 +394,70 @@ export async function handleSkill({
   const expectedSkillMdSha256 =
     typeof skillChecksums["SKILL.md"] === "string" ? skillChecksums["SKILL.md"] : undefined;
 
-  const [bootstrapSkill, bootstrapScript, packSkill, llmsRes, manifestRes] = await Promise.all([
-    syncSkillArtifact({
-      fetchFn,
-      url: `${origin}/.well-known/skills/${LIVE_SKILL_NAME}/SKILL.md`,
-      label: "bootstrap SKILL.md",
-      destPath: skillMdPath,
-      state,
-      key: "bootstrap-skill",
-      timeoutMs,
-      expectedSha256: expectedSkillMdSha256,
-    }),
-    syncSkillArtifact({
-      fetchFn,
-      url: `${origin}/.well-known/skills/${LIVE_SKILL_NAME}/scripts/tone.mjs`,
-      label: "tone.mjs sync script",
-      destPath: scriptPath,
-      state,
-      key: "bootstrap-script",
-      timeoutMs,
-      executable: true,
-      expectedSha256: expectedScriptSha256,
-      requireSha256: true,
-    }),
-    syncSkillArtifact({
-      fetchFn,
-      url: `${origin}/packs/tone/SKILL.md`,
-      label: "live SKILL.md constitution",
-      destPath: cachedSkillFile,
-      state,
-      key: "pack-skill",
-      timeoutMs,
-    }),
-    syncSkillArtifact({
-      fetchFn,
-      url: `${origin}/r/tone/llms.txt`,
-      label: "llms.txt index",
-      destPath: cachedLlmsFile,
-      state,
-      key: "llms-txt",
-      timeoutMs,
-    }),
-    syncSkillArtifact({
-      fetchFn,
-      url: `${origin}/r/tone/manifest.json`,
-      label: "manifest.json",
-      destPath: cachedManifestFile,
-      state,
-      key: "manifest-json",
-      timeoutMs,
-    }),
-  ]);
+  const [bootstrapSkill, bootstrapScript, startRes, slugIndexRes, retrievalMapRes] =
+    await Promise.all([
+      syncSkillArtifact({
+        fetchFn,
+        url: `${origin}/.well-known/skills/${LIVE_SKILL_NAME}/SKILL.md`,
+        label: "bootstrap SKILL.md",
+        destPath: skillMdPath,
+        state,
+        key: "bootstrap-skill",
+        timeoutMs,
+        expectedSha256: expectedSkillMdSha256,
+      }),
+      syncSkillArtifact({
+        fetchFn,
+        url: `${origin}/.well-known/skills/${LIVE_SKILL_NAME}/scripts/tone.mjs`,
+        label: "tone.mjs sync script",
+        destPath: scriptPath,
+        state,
+        key: "bootstrap-script",
+        timeoutMs,
+        executable: true,
+        expectedSha256: expectedScriptSha256,
+        requireSha256: true,
+      }),
+      syncSkillArtifact({
+        fetchFn,
+        url: `${origin}/r/tone/start.md`,
+        label: "L0 start.md router",
+        destPath: cachedStartFile,
+        state,
+        key: "progressive:start",
+        timeoutMs,
+      }),
+      syncSkillArtifact({
+        fetchFn,
+        url: `${origin}/r/tone/slug-index.json`,
+        label: "compact slug-index.json",
+        destPath: cachedSlugIndexFile,
+        state,
+        key: "slug-index-json",
+        timeoutMs,
+      }),
+      syncSkillArtifact({
+        fetchFn,
+        url: `${origin}/r/tone/retrieval-map.json`,
+        label: "progressive retrieval-map.json",
+        destPath: cachedRetrievalMapFile,
+        state,
+        key: "retrieval-map-json",
+        timeoutMs,
+      }),
+    ]);
 
   let nextHash = previousHash;
   try {
-    const parsedManifest = JSON.parse(manifestRes.text);
-    if (parsedManifest && typeof parsedManifest.contentHash === "string") {
-      nextHash = parsedManifest.contentHash;
+    const parsedIndex = JSON.parse(slugIndexRes.text);
+    if (parsedIndex && typeof parsedIndex.contentHash === "string") {
+      nextHash = parsedIndex.contentHash;
     }
   } catch {
-    // Keep previous hash if manifest JSON does not expose contentHash.
+    // Fallback to retrieval-map or skills index hash.
+  }
+  if (!nextHash && typeof skillIndexJson?.contentHash === "string") {
+    nextHash = skillIndexJson.contentHash;
   }
 
   state.origin = origin;
@@ -444,7 +471,7 @@ export async function handleSkill({
   /** @type {string[]} */
   let linkedPaths = [];
   if (subcommand === "install" && !isCustomDir) {
-    linkedPaths = await linkDetectedGlobalSkillRoots(resolvedHome, skillDir);
+    linkedPaths = await linkDetectedGlobalSkillRoots(resolvedHome, skillDir, stderr);
   }
 
   const summary = {
@@ -459,9 +486,9 @@ export async function handleSkill({
     statuses: {
       bootstrapSkill: bootstrapSkill.status,
       bootstrapScript: bootstrapScript.status,
-      packSkill: packSkill.status,
-      llms: llmsRes.status,
-      manifest: manifestRes.status,
+      start: startRes.status,
+      slugIndex: slugIndexRes.status,
+      retrievalMap: retrievalMapRes.status,
     },
   };
 

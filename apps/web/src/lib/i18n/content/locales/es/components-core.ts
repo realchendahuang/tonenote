@@ -208,6 +208,21 @@ const dict: ContentDictionary = {
     "Avance automático de diapositivas, con pausa al pasar el cursor, enfocar o activar movimiento reducido.",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "Mostrar los puntos indicadores debajo de la pista o como cápsula de vidrio de capa.",
+  Shipped: "Publicado",
+  "Audio Player": "Reproductor de audio",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "URL de la fuente de audio; si se omite, se usa un reloj de vista previa determinista.",
+  "Track title shown in standard size.": "Título de la pista mostrado en tamaño estándar.",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "Amplitudes normalizadas de las barras de la forma de onda en [0.12, 1].",
+  "Compact inline bar or standard card layout.":
+    "Barra compacta en línea o diseño de tarjeta estándar.",
+  "Semantic tint for play button and elapsed waveform.":
+    "Tinte semántico para el botón de reproducción y la forma de onda reproducida.",
+  "Playback speeds cycled by the speed button.":
+    "Velocidades de reproducción que alterna el botón de velocidad.",
+  "Design Review Memo": "Nota de revisión de diseño",
+  "Zhiyao Lin · 48 kHz": "Zhiyao Lin · 48 kHz",
 };
 
 export default dict;

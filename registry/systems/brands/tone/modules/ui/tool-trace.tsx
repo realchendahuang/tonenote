@@ -62,7 +62,7 @@ export function ToneToolTrace({
         data-slot="tool-trace-trigger"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="group tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left transition-colors hover:bg-[var(--tone-bg-hover)]"
+        className="group tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-1.5 py-1 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Terminal
@@ -104,7 +104,7 @@ export function ToneToolTrace({
             motionMode,
             TONE_INSTANT_TRANSITION
           )}
-          className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors group-hover:text-[var(--tone-ink)]"
+          className="inline-flex shrink-0 text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] group-hover:text-[var(--tone-ink)]"
         >
           <ChevronDown size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
         </motion.span>

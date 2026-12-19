@@ -279,7 +279,7 @@ export function TonePromptComposer({
                             commitTriggerSelection(idx);
                           }}
                           className={toneCn(
-                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
+                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                             active
                               ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -321,7 +321,7 @@ export function TonePromptComposer({
                             commitTriggerSelection(idx);
                           }}
                           className={toneCn(
-                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors",
+                            "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] px-2.5 py-1.5 text-left transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                             active
                               ? "tone-nav-item-active"
                               : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)]"
@@ -395,7 +395,7 @@ export function TonePromptComposer({
                     data-slot="composer-chip-remove"
                     aria-label={isZh ? `移除附件 ${att.name}` : `Remove attachment ${att.name}`}
                     onClick={() => onRemoveAttachment(att.id)}
-                    className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>
@@ -432,7 +432,7 @@ export function TonePromptComposer({
                       data-slot="composer-chip-remove"
                       aria-label={isZh ? `移除 ${m.label}` : `Remove ${m.label}`}
                       onClick={() => onRemoveMention(m.id)}
-                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                     >
                       <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>

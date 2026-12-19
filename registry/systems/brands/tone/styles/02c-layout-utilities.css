@@ -6,6 +6,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: 4.5rem;
   scrollbar-width: thin;
   scrollbar-color: var(--tone-border-strong) transparent;
 }
@@ -102,19 +103,21 @@ html::-webkit-scrollbar-thumb:hover {
   mask-image: linear-gradient(to right, #000000 0%, #000000 calc(100% - 28px), transparent 100%);
 }
 
-/* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target) */
+/* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target on Coarse Pointers) */
 .tone-touch-target {
   position: relative;
 }
 
-.tone-touch-target::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, 44px);
-  height: max(100%, 44px);
-  transform: translate(-50%, -50%);
+@media (hover: none), (pointer: coarse) {
+  .tone-touch-target::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* Mobile Safe-Area, Container Query & Touch Utilities */

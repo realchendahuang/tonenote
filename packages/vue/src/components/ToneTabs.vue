@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createToneIndicatorTracker } from "@tonenote/core/motion";
 import { triggerToneSound } from "@tonenote/core/sound";
-import { nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from "vue";
 
 export interface ToneTabItem {
   value: string;
@@ -49,18 +49,34 @@ function selectTab(value: string, focusIndex?: number) {
   }
 }
 
+const tabStopIndex = computed(() => {
+  const activeIdx = props.items.findIndex((item) => !item.disabled && item.value === props.modelValue);
+  if (activeIdx >= 0) return activeIdx;
+  return props.items.findIndex((item) => !item.disabled);
+});
+
+function isRtlContext(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  if (el.closest('[dir="rtl"]')) return true;
+  if (el.closest('[dir="ltr"]')) return false;
+  return typeof window !== "undefined" && window.getComputedStyle(el).direction === "rtl";
+}
+
 function handleKeyDown(e: KeyboardEvent, idx: number) {
   const enabledIndices = props.items
     .map((item, i) => (item.disabled ? -1 : i))
     .filter((i) => i >= 0);
   if (enabledIndices.length === 0) return;
 
-  const pos = enabledIndices.indexOf(idx);
+  const rtl = isRtlContext(listRef.value);
+  const pos = Math.max(0, enabledIndices.indexOf(idx));
   let targetIdx = -1;
   if (e.key === "ArrowRight") {
-    targetIdx = enabledIndices[(pos + 1) % enabledIndices.length]!;
+    targetIdx =
+      enabledIndices[(pos + (rtl ? -1 : 1) + enabledIndices.length) % enabledIndices.length]!;
   } else if (e.key === "ArrowLeft") {
-    targetIdx = enabledIndices[(pos - 1 + enabledIndices.length) % enabledIndices.length]!;
+    targetIdx =
+      enabledIndices[(pos + (rtl ? 1 : -1) + enabledIndices.length) % enabledIndices.length]!;
   } else if (e.key === "Home") {
     targetIdx = enabledIndices[0]!;
   } else if (e.key === "End") {
@@ -89,7 +105,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
         :aria-selected="modelValue === item.value ? 'true' : 'false'"
         :aria-controls="`${baseId}-panel-${item.value}`"
         :data-state="modelValue === item.value ? 'active' : 'inactive'"
-        :tabindex="modelValue === item.value ? 0 : -1"
+        :tabindex="tabStopIndex === idx ? 0 : -1"
         @click="selectTab(item.value)"
         @keydown="handleKeyDown($event, idx)"
       >

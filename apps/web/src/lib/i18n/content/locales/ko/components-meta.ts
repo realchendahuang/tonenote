@@ -505,6 +505,15 @@ const dict: ContentDictionary = {
   "Archived\u0000已归档项目": "프로젝트가 보관되었습니다",
   "Delete project": "프로젝트 삭제",
   "Delete requested": "삭제 확인이 요청되었습니다",
+  "Audio Player": "오디오 파형 플레이어",
+  "Signature Pad": "손글씨 서명 패드",
+  Transfer: "이중 목록 이동",
+  Tour: "기능 투어",
+  "QR Code": "벡터 QR 코드",
+  Tactile: "촉각 진동",
+  Silent: "무음 모드",
+  "Audit dark contrast\u0000检查深色对比度": "다크 대비 점검",
+  "Audit dark contrast\u0000核验深色对比度": "다크 대비 검증",
 };
 
 export default dict;

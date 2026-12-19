@@ -26,6 +26,7 @@ import {
 import { ToneDescriptions } from "@registry/systems/brands/tone/modules/ui/descriptions";
 import { ToneKpiCard } from "@registry/systems/brands/tone/modules/ui/kpi-card";
 import { ToneProse } from "@registry/systems/brands/tone/modules/ui/prose";
+import { ToneQrCode, type ToneQrCodeStyle } from "@registry/systems/brands/tone/modules/ui/qr-code";
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import {
@@ -640,6 +641,35 @@ function ChartSyncProviderDemo({ locale }: { locale: Locale }) {
   );
 }
 
+function QrCodeDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-data", locale);
+  const [moduleStyle, setModuleStyle] = React.useState<ToneQrCodeStyle>("rounded");
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <ToneSegmentedControl<ToneQrCodeStyle>
+        size="sm"
+        locale={locale}
+        ariaLabel={t("码点形态", "Module style")}
+        value={moduleStyle}
+        onChange={setModuleStyle}
+        options={[
+          { value: "rounded", label: t("圆角", "Rounded") },
+          { value: "dots", label: t("点阵", "Dots") },
+          { value: "square", label: t("锐角", "Square") },
+        ]}
+      />
+      <ToneQrCode
+        value="https://tonenote.chendahuang.com"
+        size={168}
+        moduleStyle={moduleStyle}
+        downloadable
+        locale={locale}
+        caption="tonenote.chendahuang.com"
+      />
+    </div>
+  );
+}
+
 export const DATA_ENTRIES: readonly ComponentDocEntry[] = [
   {
     slug: "avatar",
@@ -798,7 +828,7 @@ export function Example() {
     ],
     renderDemo: () => (
       <div className="w-full">
-        <ToneTable>
+        <ToneTable wrapperClassName="tone-scroll-fade-r sm:[mask-image:none]">
           <ToneTableHeader>
             <ToneTableRow>
               <ToneTableHead>Endpoint</ToneTableHead>
@@ -2271,6 +2301,71 @@ export function Example() {
           <ToneSparkline data={[18, 24, 34, 28]} variant="bars" width={66} height={28} />
         </div>
       </div>
+    ),
+  },
+  {
+    slug: "qr-code",
+    name: "QR Code",
+    nameZh: "矢量二维码",
+    exportName: "ToneQrCode",
+    category: "data",
+    registryItem: "qr-code",
+    keywords: ["qr", "qrcode", "scan", "barcode", "share", "svg", "二维码", "扫码"],
+    code: `import { ToneQrCode } from "@/components/ui/qr-code";
+
+export function Example() {
+  return (
+    <ToneQrCode
+      value="https://tonenote.chendahuang.com"
+      size={168}
+      moduleStyle="rounded"
+      downloadable
+    />
+  );
+}`,
+    props: [
+      {
+        name: "value",
+        type: "string",
+        descriptionZh: "编码进二维码的 URL 或文本内容。",
+        descriptionEn: "Text or URL encoded into the QR matrix.",
+      },
+      {
+        name: "size",
+        type: "number",
+        defaultValue: "168",
+        descriptionZh: "渲染边长（像素）。",
+        descriptionEn: "Rendered SVG size in pixels.",
+      },
+      {
+        name: "moduleStyle",
+        type: '"rounded" | "dots" | "square"',
+        defaultValue: '"rounded"',
+        descriptionZh: "码点几何风格：圆角、点阵或锐角像素。",
+        descriptionEn: "Module geometry style: rounded, dots, or square.",
+      },
+      {
+        name: "logo",
+        type: "React.ReactNode",
+        descriptionZh: "可选中心标识插槽（自动留出安全静区）。",
+        descriptionEn: "Optional center logo rendered inside an automatic quiet zone.",
+      },
+      {
+        name: "downloadable",
+        type: "boolean",
+        defaultValue: "false",
+        descriptionZh: "是否提供一键导出高清 SVG 按钮。",
+        descriptionEn: "Show an Export SVG download action.",
+      },
+    ],
+    renderDemo: (locale) => <QrCodeDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <ToneQrCode
+        value="https://tonenote.chendahuang.com"
+        size={96}
+        moduleStyle="rounded"
+        locale={locale}
+      />
     ),
   },
 ];

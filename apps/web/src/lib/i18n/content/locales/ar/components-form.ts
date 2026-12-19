@@ -274,6 +274,30 @@ const dict: ContentDictionary = {
   "Loading rich text editor...": "جارٍ تحميل محرّر النصوص المنسّقة…",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>تم تثبيت نافذة الإطلاق ليوم الخميس. ستُطرَح التحديثات على جميع <strong>العقد الطرفية</strong> تدريجياً حسب المنطقة.</p>",
+  "Signature Pad": "لوحة التوقيع اليدوي",
+  "Canvas height in pixels.": "ارتفاع اللوحة بالبكسل.",
+  "Base stroke width scaled dynamically by pointer pressure.":
+    "عرض الحد الأساسي للخط، يتغيّر ديناميكيًا حسب ضغط المؤشر.",
+  "Show subtle dashed signature baseline.": "إظهار خط أساس خفيف متقطع للتوقيع.",
+  "Emits PNG data URL after each stroke or null when cleared.":
+    "يُصدر رابط بيانات PNG بعد كل خط، أو null عند المسح.",
+  "Sign here": "وقّع هنا",
+  Transfer: "نقل ثنائي الأعمدة",
+  "Complete list of transferable items.": "القائمة الكاملة للعناصر القابلة للنقل.",
+  "Controlled target item IDs.": "معرّفات العناصر المحددة في اللوحة اليمنى (نمط متحكَّم به).",
+  "Initial target item IDs.": "معرّفات العناصر المحددة الابتدائية (نمط غير متحكَّم به).",
+  "Callback fired when target IDs change.": "دالة استدعاء تُنفَّذ عند تغيّر معرّفات العناصر المنقولة.",
+  "Source and target pane titles.": "عنوانا اللوحتين: المصدر والهدف.",
+  "Enable inline search input in both panes.": "تفعيل حقل بحث مضمّن في كلتا اللوحتين.",
+  Available: "الأذونات المتاحة",
+  Assigned: "المُسنَدة",
+  "Token Publish": "نشر الرموز",
+  "Visual Gate": "فحص بصري",
+  "Edge Deploy": "نشر الإنتاج",
+  "Billing Admin": "إدارة الفواتير",
+  Webhooks: "خطافات الويب",
+  Pool: "متاح",
+  Used: "محدَّد",
 };
 
 export default dict;

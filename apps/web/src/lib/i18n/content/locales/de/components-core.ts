@@ -209,6 +209,21 @@ const dict: ContentDictionary = {
     "Automatischer Folienwechsel; pausiert bei Hover, Fokus oder reduzierter Bewegung.",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "Zeigt Indikatorpunkte unterhalb der Spur oder in einer Overlay-Glaskapsel.",
+  Shipped: "Veröffentlicht",
+  "Audio Player": "Audio-Wellenform-Player",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "Audioquell-URL; wenn weggelassen, läuft eine deterministische Vorschau-Uhr.",
+  "Track title shown in standard size.": "Titel des Titels in Standardgröße.",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "Normalisierte Amplituden der Wellenformbalken in [0.12, 1].",
+  "Compact inline bar or standard card layout.":
+    "Kompakte Inline-Leiste oder Standardkarten-Layout.",
+  "Semantic tint for play button and elapsed waveform.":
+    "Semantischer Farbton für Wiedergabeschaltfläche und abgespielte Wellenform.",
+  "Playback speeds cycled by the speed button.":
+    "Wiedergabegeschwindigkeiten, die durch die Geschwindigkeitsschaltfläche durchgeschaltet werden.",
+  "Design Review Memo": "Design-Review-Sprachnotiz",
+  "Zhiyao Lin · 48 kHz": "Zhiyao Lin · 48 kHz",
 };
 
 export default dict;

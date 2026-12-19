@@ -39,9 +39,22 @@ export default defineConfig(({ isSsrBuild }) => ({
       }
     : {
         outDir: "dist/client",
+        // Keep entry shell stable (`/app/index.js` + `/app/style.css` with ETag revalidation)
+        // and omit volatile per-chunk `<link rel="modulepreload">` lists from prerendered HTML
+        // so editing one route never invalidates all 2,372 static HTML pages on Cloudflare deploy.
+        modulePreload: false,
         rolldownOptions: {
           onwarn: handleRolldownWarning,
           output: {
+            entryFileNames: "app/[name].js",
+            chunkFileNames: "assets/[name]-[hash].js",
+            assetFileNames: (assetInfo) => {
+              const names = assetInfo.names ?? (assetInfo.name ? [assetInfo.name] : []);
+              if (names.some((name) => name === "index.css" || name.endsWith("/index.css"))) {
+                return "app/style.css";
+              }
+              return "assets/[name]-[hash][extname]";
+            },
             codeSplitting: {
               groups: [
                 {

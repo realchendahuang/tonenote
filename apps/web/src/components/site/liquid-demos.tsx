@@ -833,13 +833,13 @@ function DialogDemo({ locale }: { locale: Locale }) {
           />
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3">
-          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-4 py-3 sm:px-5">
+          <span className="max-w-full min-w-0 truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {savedNotice
               ? t("已保存", "Saved")
               : t("当前：{workspaceName}", "Current: {workspaceName}", { workspaceName })}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="ms-auto flex shrink-0 items-center gap-2">
             <ToneButton variant="secondary" size="sm" onClick={() => setDraft(workspaceName)}>
               {t("取消", "Cancel")}
             </ToneButton>

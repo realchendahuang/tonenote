@@ -587,6 +587,7 @@ export function ToneDataTable<T extends RowData>({
                 <div
                   key={rowId}
                   data-slot="card"
+                  role={onRowClick ? "button" : undefined}
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={
                     onRowClick
@@ -621,7 +622,7 @@ export function ToneDataTable<T extends RowData>({
                       : undefined
                   }
                   className={toneCn(
-                    "tone-card min-w-0 p-3.5 text-[var(--tone-ink)] transition-colors",
+                    "tone-card min-w-0 p-3.5 text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                     isSelected && "border-[var(--tone-primary)] bg-[var(--tone-bg-selected)]",
                     onRowClick && "tone-hover-card tone-focus cursor-pointer"
                   )}
@@ -818,7 +819,20 @@ export function ToneDataTable<T extends RowData>({
                     <tr
                       key={rowId}
                       tabIndex={onRowClick ? 0 : undefined}
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
+                      onClick={
+                        onRowClick
+                          ? (e) => {
+                              const target = e.target as HTMLElement;
+                              if (
+                                target !== e.currentTarget &&
+                                target.closest("button, a, input, select, textarea")
+                              ) {
+                                return;
+                              }
+                              onRowClick(row);
+                            }
+                          : undefined
+                      }
                       onKeyDown={
                         onRowClick
                           ? (e) => {

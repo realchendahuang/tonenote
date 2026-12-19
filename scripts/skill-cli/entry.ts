@@ -10,12 +10,14 @@
  * derivation (`deriveToneOklchTheme`) — 100% offline, zero IDE lock-in.
  * ========================================================================== */
 
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmod, readdir, readFile, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import {
   analyzeProjectAlignment,
   buildAlignmentReceipt,
@@ -50,6 +52,7 @@ import {
   type ToneRadiusId,
 } from "../../packages/core/src/theme-engine.ts";
 import { TONE_UI_DISPLAY_VERSION, TONE_UI_VERSION } from "../../packages/core/src/types.ts";
+import { TONE_DEFAULT_CANVAS_SCHEMA } from "../../packages/tokens/src/schema/palettes.ts";
 import { buildComparePage } from "./compare-builder.ts";
 import { checkHtmlInlineScripts } from "./inline-js-check.ts";
 import { runSpringCommand } from "./spring-cmd.ts";
@@ -126,6 +129,7 @@ interface CacheState {
 }
 
 interface CliFlags {
+  help: boolean;
   quiet: boolean;
   json: boolean;
   raw: boolean;
@@ -147,6 +151,9 @@ interface CliFlags {
   mask: boolean;
   strict: boolean;
   dryRun: boolean;
+  allowOverflow: boolean;
+  internals: boolean;
+  stdoutForce: boolean;
   motion: boolean;
   motionAudit?: boolean;
   motionActions: string[];
@@ -178,12 +185,15 @@ interface CliFlags {
   brief: string;
   round: string;
   lang: string;
+  role: string;
+  section: string;
   steps: string[];
   zoom?: number;
   fontWaitMs?: number;
   waitMs?: number;
   concurrency?: number;
   timeoutScale?: number;
+  maxBytes?: number;
   limit: number;
 }
 
@@ -306,9 +316,38 @@ function parseOptionalNumber(raw: string, flagName: string): number {
   return value;
 }
 
+function parsePositiveInt(raw: string, flagName: string): number {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error(`Invalid positive integer "${raw}" for ${flagName}`);
+  }
+  const value = Number(trimmed);
+  if (!Number.isSafeInteger(value) || value <= 0) {
+    throw new Error(`Invalid positive integer "${raw}" for ${flagName}`);
+  }
+  return value;
+}
+
+const VALID_PACKAGE_MANAGERS = ["pnpm", "npm", "bun", "yarn"] as const;
+type TonePackageManager = (typeof VALID_PACKAGE_MANAGERS)[number];
+
+function resolvePackageManager(rawPm: string, fallback: TonePackageManager): TonePackageManager {
+  const normalized = (rawPm || fallback).trim().toLowerCase();
+  if ((VALID_PACKAGE_MANAGERS as readonly string[]).includes(normalized)) {
+    return normalized as TonePackageManager;
+  }
+  const suggestion = findClosestChoice(normalized, VALID_PACKAGE_MANAGERS);
+  throw new Error(
+    `Unsupported --pm "${rawPm}".${suggestion ? ` Did you mean "${suggestion}"?` : ""} Valid: ${VALID_PACKAGE_MANAGERS.join(", ")}`
+  );
+}
+
+const execFileAsync = promisify(execFile);
+
 function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
   const positional: string[] = [];
   const flags: CliFlags = {
+    help: false,
     quiet: false,
     json: false,
     raw: false,
@@ -330,6 +369,9 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     mask: false,
     strict: false,
     dryRun: false,
+    allowOverflow: false,
+    internals: false,
+    stdoutForce: false,
     motion: false,
     motionActions: [],
     motionTimelines: [],
@@ -343,7 +385,7 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     density: "",
     weight: "",
     radius: "",
-    pm: "pnpm",
+    pm: "",
     out: "",
     root: "",
     modes: "",
@@ -359,8 +401,10 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     brief: "",
     round: "",
     lang: "",
+    role: "",
+    section: "",
     steps: [],
-    limit: 20,
+    limit: 10,
   };
 
   let endOfOptions = false;
@@ -381,7 +425,8 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
       return argv[++i]!;
     };
 
-    if (arg === "--quiet" || arg === "-q") flags.quiet = true;
+    if (arg === "--help" || arg === "-h") flags.help = true;
+    else if (arg === "--quiet" || arg === "-q") flags.quiet = true;
     else if (arg === "--json") flags.json = true;
     else if (arg === "--raw") flags.raw = true;
     else if (arg === "--no-self-update") flags.noSelfUpdate = true;
@@ -402,6 +447,9 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     else if (arg === "--mask") flags.mask = true;
     else if (arg === "--strict") flags.strict = true;
     else if (arg === "--dry-run") flags.dryRun = true;
+    else if (arg === "--allow-overflow") flags.allowOverflow = true;
+    else if (arg === "--internals") flags.internals = true;
+    else if (arg === "--stdout-force") flags.stdoutForce = true;
     else if (arg === "--motion") flags.motion = true;
     else if (arg === "--motion-audit") {
       flags.motion = true;
@@ -506,9 +554,19 @@ function parseFlags(argv: string[]): { positional: string[]; flags: CliFlags } {
     else if (arg.startsWith("--round=")) flags.round = arg.slice("--round=".length);
     else if (arg === "--lang") flags.lang = takeValue("--lang");
     else if (arg.startsWith("--lang=")) flags.lang = arg.slice("--lang=".length);
-    else if (arg === "--limit") flags.limit = Number(takeValue("--limit")) || 20;
-    else if (arg.startsWith("--limit=")) flags.limit = Number(arg.slice("--limit=".length)) || 20;
-    else if (arg.startsWith("--")) {
+    else if (arg === "--role") flags.role = takeValue("--role");
+    else if (arg.startsWith("--role=")) flags.role = arg.slice("--role=".length);
+    else if (arg === "--section") flags.section = takeValue("--section");
+    else if (arg.startsWith("--section=")) flags.section = arg.slice("--section=".length);
+    else if (arg === "--max-bytes") {
+      flags.maxBytes = parseOptionalNumber(takeValue("--max-bytes"), "--max-bytes");
+    } else if (arg.startsWith("--max-bytes=")) {
+      flags.maxBytes = parseOptionalNumber(arg.slice("--max-bytes=".length), "--max-bytes");
+    } else if (arg === "--limit") {
+      flags.limit = parsePositiveInt(takeValue("--limit"), "--limit");
+    } else if (arg.startsWith("--limit=")) {
+      flags.limit = parsePositiveInt(arg.slice("--limit=".length), "--limit");
+    } else if (arg.startsWith("-") && arg !== "-") {
       throw new Error(`Unknown option "${arg}". Run with --help for usage.`);
     } else positional.push(arg);
   }
@@ -696,11 +754,16 @@ async function cmdCheckUpdate(flags: CliFlags): Promise<number> {
   return res.exitCode;
 }
 
+interface ManifestItemMeta {
+  title?: string;
+  description?: string;
+  layer?: string;
+  category?: string;
+  docUrl?: string;
+}
+
 interface ManifestDoc {
-  items?: Record<
-    string,
-    { title?: string; description?: string; layer?: string; category?: string; docUrl?: string }
-  >;
+  items?: Record<string, ManifestItemMeta | string[]>;
   exports?: Record<string, string>;
   components?: Array<{
     name?: string;
@@ -713,31 +776,94 @@ interface ManifestDoc {
   }>;
 }
 
-function normalizeSlugIndexToManifestDoc(parsed: ManifestDoc): ManifestDoc {
+interface NormalizedManifestDoc {
+  items: Record<string, ManifestItemMeta>;
+  components: Array<{
+    name: string;
+    registryItem: string;
+    layer: string;
+    category: string;
+    description: string;
+    props?: Array<{ name?: string }>;
+  }>;
+}
+
+function normalizeSlugIndexToManifestDoc(parsed: ManifestDoc): NormalizedManifestDoc {
+  const rawItems = parsed.items || {};
+  const items: Record<string, ManifestItemMeta> = {};
+  const components: NormalizedManifestDoc["components"] = [];
+
+  for (const [slug, val] of Object.entries(rawItems)) {
+    if (Array.isArray(val)) {
+      const [layer = "L1", category = "ui", description = "", ...exportNames] = val;
+      items[slug] = { title: slug, layer, category, description };
+      if (exportNames.length === 0) {
+        components.push({ name: slug, registryItem: slug, layer, category, description });
+      } else {
+        for (const expName of exportNames) {
+          components.push({ name: expName, registryItem: slug, layer, category, description });
+        }
+      }
+    } else if (val && typeof val === "object") {
+      items[slug] = val;
+    }
+  }
+
   if (Array.isArray(parsed.components) && parsed.components.length > 0) {
-    return parsed;
+    for (const c of parsed.components) {
+      if (!c.name || !c.registryItem) continue;
+      components.push({
+        name: c.name,
+        registryItem: c.registryItem,
+        layer: c.layer || items[c.registryItem]?.layer || "L1",
+        category: c.category || items[c.registryItem]?.category || "ui",
+        description: c.description || items[c.registryItem]?.description || "",
+        ...(c.props ? { props: c.props } : {}),
+      });
+    }
+  } else if (parsed.exports && typeof parsed.exports === "object") {
+    for (const [exportName, itemSlug] of Object.entries(parsed.exports)) {
+      const itemMeta = items[itemSlug];
+      components.push({
+        name: exportName,
+        registryItem: itemSlug,
+        layer: itemMeta?.layer || "L1",
+        category: itemMeta?.category || "ui",
+        description: itemMeta?.description || itemMeta?.title || "",
+      });
+    }
   }
-  const items = parsed.items || {};
-  const exportsMap = parsed.exports || {};
-  const components: NonNullable<ManifestDoc["components"]> = [];
-  for (const [exportName, itemSlug] of Object.entries(exportsMap)) {
-    const itemMeta = items[itemSlug];
-    components.push({
-      name: exportName,
-      registryItem: itemSlug,
-      layer: itemMeta?.layer || "L1",
-      category: itemMeta?.category || "ui",
-      description: itemMeta?.description || itemMeta?.title || "",
-    });
+
+  return { items, components };
+}
+
+function resolveSlugOrExport(
+  rawName: string,
+  items: Record<string, ManifestItemMeta>,
+  components: NormalizedManifestDoc["components"]
+): string | null {
+  const clean = rawName.trim().replace(/\.(?:md|json)$/i, "");
+  const lower = clean.toLowerCase();
+  if (items[lower]) return lower;
+  const byExport = components.find((c) => {
+    const cname = c.name.toLowerCase();
+    return (
+      cname === lower || cname === `tone${lower}` || (lower.startsWith("tone") && cname === lower)
+    );
+  });
+  if (byExport?.registryItem && items[byExport.registryItem]) {
+    return byExport.registryItem;
   }
-  return { ...parsed, items, components };
+  const stripped = lower.startsWith("tone-") ? lower.slice(5) : lower;
+  if (items[stripped]) return stripped;
+  return null;
 }
 
 async function loadManifest(
   origin: string,
   cacheDir: string,
   state: CacheState
-): Promise<ManifestDoc> {
+): Promise<NormalizedManifestDoc> {
   try {
     const res = await fetchWithEtag({
       url: `${origin}/r/tone/slug-index.json`,
@@ -759,6 +885,45 @@ async function loadManifest(
   }
 }
 
+function estimateTokens(text: string): number {
+  let cjk = 0;
+  let other = 0;
+  for (const ch of text) {
+    if (ch.charCodeAt(0) > 0x2e80) cjk++;
+    else other++;
+  }
+  return Math.ceil(cjk / 1.5 + other / 3.8);
+}
+
+const PROGRESSIVE_BUDGETS = {
+  apiMaxItems: 4,
+  apiMaxBytes: 10_240,
+  recipeMaxItems: 1,
+  recipeMaxBytes: 8_192,
+  l1MaxItems: 2,
+  l1MaxBytes: 8_192,
+  l3MaxBytes: 16_384,
+  tokensStdoutMaxBytes: 16_384,
+  searchDefaultLimit: 10,
+  searchMaxLimit: 30,
+} as const;
+
+interface BudgetSummary {
+  level: "L0" | "L1" | "L2" | "L3";
+  delivered: number;
+  requested: number;
+  bytes: number;
+  maxBytes: number;
+  estTokens: number;
+  truncated: number;
+  truncatedSlugs: string[];
+  nextCommand: string | null;
+}
+
+function formatBudgetComment(b: BudgetSummary): string {
+  return `<!-- tone-budget: level=${b.level} items=${b.delivered}/${b.requested} bytes=${b.bytes}/${b.maxBytes} est_tokens=${b.estTokens} truncated=${b.truncated} -->`;
+}
+
 async function cmdSearch(positional: string[], flags: CliFlags): Promise<number> {
   const origin = normalizeOrigin(flags.origin);
   const cacheDir = resolveCacheDir();
@@ -766,20 +931,41 @@ async function cmdSearch(positional: string[], flags: CliFlags): Promise<number>
   const manifest = await loadManifest(origin, cacheDir, state);
   const query = positional.join(" ").trim().toLowerCase();
   const layer = flags.layer.trim().toUpperCase();
-  const limit = Math.max(1, Math.min(100, flags.limit || 20));
+  const limit = Math.max(
+    1,
+    Math.min(
+      PROGRESSIVE_BUDGETS.searchMaxLimit,
+      flags.limit || PROGRESSIVE_BUDGETS.searchDefaultLimit
+    )
+  );
 
-  const components = Array.isArray(manifest.components) ? manifest.components : [];
   const tokens = query ? query.split(/\s+/).filter(Boolean) : [];
-  const matches = components.filter((comp) => {
-    if (layer && (comp.layer || "").toUpperCase() !== layer) return false;
+  // Aggregate by registryItem slug so sub-exports (ToneCardHeader/Title/Content) never flood slots.
+  const grouped = new Map<
+    string,
+    { slug: string; layer: string; category: string; description: string; exports: string[] }
+  >();
+  for (const [slug, meta] of Object.entries(manifest.items)) {
+    const itemLayer = (meta.layer || "L1").toUpperCase();
+    if (layer && itemLayer !== layer) continue;
+    grouped.set(slug, {
+      slug,
+      layer: meta.layer || "L1",
+      category: meta.category || "ui",
+      description: meta.description || meta.title || "",
+      exports: [],
+    });
+  }
+  for (const comp of manifest.components) {
+    const entry = grouped.get(comp.registryItem);
+    if (entry && comp.name && !entry.exports.includes(comp.name)) {
+      entry.exports.push(comp.name);
+    }
+  }
+
+  const matches = [...grouped.values()].filter((entry) => {
     if (tokens.length === 0) return true;
-    const hay = [
-      comp.name,
-      comp.registryItem,
-      comp.category,
-      comp.description,
-      ...(Array.isArray(comp.props) ? comp.props.map((p) => p.name) : []),
-    ]
+    const hay = [entry.slug, entry.category, entry.description, ...entry.exports]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
@@ -787,63 +973,175 @@ async function cmdSearch(positional: string[], flags: CliFlags): Promise<number>
   });
 
   const sliced = matches.slice(0, limit);
+  const nextSlugs = sliced.slice(0, PROGRESSIVE_BUDGETS.apiMaxItems).map((m) => m.slug);
+  const nextCommand =
+    nextSlugs.length > 0 ? `node ${SCRIPT_PATH} api ${nextSlugs.join(" ")}` : null;
+
   if (flags.json) {
     process.stdout.write(
-      `${JSON.stringify({ total: matches.length, returned: sliced.length, components: sliced }, null, 2)}\n`
+      `${JSON.stringify(
+        {
+          total: matches.length,
+          returned: sliced.length,
+          maxLimit: PROGRESSIVE_BUDGETS.searchMaxLimit,
+          items: sliced,
+          nextCommand,
+        },
+        null,
+        2
+      )}\n`
     );
     return 0;
   }
 
   process.stdout.write(
-    `Found ${matches.length} component(s)${query ? ` for "${query}"` : ""}${layer ? ` in ${layer}` : ""} (showing ${sliced.length}):\n`
+    `Found ${matches.length} component slug(s)${query ? ` for "${query}"` : ""}${layer ? ` in ${layer}` : ""} (showing ${sliced.length}, deduped by slug):\n`
   );
   for (const c of sliced) {
+    const expPreview = c.exports.slice(0, 3).join(", ");
+    const expMore = c.exports.length > 3 ? ` +${c.exports.length - 3}` : "";
     process.stdout.write(
-      `  - ${c.name} [${c.layer || "L1"}] -> item: ${c.registryItem} (${c.category || "ui"})\n    ${c.description || ""}\n`
+      `  - ${c.slug} [${c.layer}/${c.category}]${expPreview ? ` (${expPreview}${expMore})` : ""} — ${c.description}\n`
+    );
+  }
+  if (nextCommand) {
+    process.stdout.write(
+      `\nNext (<= ${PROGRESSIVE_BUDGETS.apiMaxItems} APIs/turn): ${nextCommand}\n`
     );
   }
   return 0;
 }
 
+function sliceL3DocSection(markdown: string, section: string): string {
+  const clean = section.trim().toLowerCase();
+  if (!clean) return markdown;
+  const sourceIdx = markdown.search(/^##\s+Source Code\b/m);
+  if (clean === "source") {
+    return sourceIdx >= 0 ? markdown.slice(sourceIdx) : markdown;
+  }
+  if (clean === "meta") {
+    const firstH2 = markdown.search(/^##\s+/m);
+    return firstH2 > 0 ? markdown.slice(0, firstH2).trimEnd() : markdown.slice(0, 2048);
+  }
+  if (clean === "props") {
+    const withoutSource = sourceIdx >= 0 ? markdown.slice(0, sourceIdx).trimEnd() : markdown;
+    return withoutSource;
+  }
+  throw new Error(`Unsupported --section "${section}". Valid: meta, props, source`);
+}
+
 async function cmdDoc(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
-    throw new Error("Usage: tone.mjs doc <slug-or-export...> [--raw]");
+    throw new Error(
+      "Usage: tone.mjs doc <slug> --internals [--section meta|props|source] [--max-bytes 16384] [--raw]"
+    );
   }
   const origin = normalizeOrigin(flags.origin);
   const cacheDir = resolveCacheDir();
   const state = await loadState(cacheDir);
-  const manifest = await loadManifest(origin, cacheDir, state);
-  const items = manifest.items || {};
-  const components = Array.isArray(manifest.components) ? manifest.components : [];
-
-  for (let i = 0; i < positional.length; i++) {
-    const rawName = positional[i]!.trim().replace(/\.md$/i, "");
-    let slug = rawName;
-    if (!items[slug]) {
-      const byExport = components.find(
-        (c) => (c.name || "").toLowerCase() === rawName.toLowerCase()
-      );
-      if (byExport?.registryItem && items[byExport.registryItem]) {
-        slug = byExport.registryItem;
-      }
-    }
-    const safeSlug = sanitizeSlug(slug, "doc slug");
-    const url = `${origin}/r/tone/docs/${safeSlug}.md`;
-    const cacheFile = path.join(cacheDir, "docs", `${safeSlug}.md`);
-    const res = await fetchWithEtag({ url, cacheFile, state, key: `doc:${safeSlug}` });
-    if (i > 0) process.stdout.write("\n---\n\n");
-    if (!flags.raw) {
-      process.stdout.write(`<!-- tone-ui doc: ${safeSlug} (${res.status}) ${url} -->\n`);
-    }
-    process.stdout.write(`${res.text.trimEnd()}\n`);
+  let items: Record<string, ManifestItemMeta> = {};
+  let components: NormalizedManifestDoc["components"] = [];
+  try {
+    const manifest = await loadManifest(origin, cacheDir, state);
+    items = manifest.items;
+    components = manifest.components;
+  } catch {
+    // Allow direct slug fetch even if index is unavailable.
   }
+
+  const resolvedSlugs: string[] = [];
+  for (const raw of positional) {
+    const mapped = resolveSlugOrExport(raw, items, components) ?? raw.trim().replace(/\.md$/i, "");
+    const safe = sanitizeSlug(mapped, "doc slug");
+    if (!resolvedSlugs.includes(safe)) resolvedSlugs.push(safe);
+  }
+
+  if (!flags.internals) {
+    const first = resolvedSlugs[0]!;
+    process.stderr.write(
+      `[tone-ui L3 lock] Full-source L3 docs (20–203 KB) are locked to Path E internals.\n` +
+        `  Use slim L2 API (~2 KB) instead: node ${SCRIPT_PATH} api ${resolvedSlugs.slice(0, PROGRESSIVE_BUDGETS.apiMaxItems).join(" ")}\n` +
+        `  Editing component internals? Re-run with: node ${SCRIPT_PATH} doc ${first} --internals [--section meta|props|source]\n`
+    );
+    return 2;
+  }
+
+  const maxItems = flags.allowOverflow ? resolvedSlugs.length : 1;
+  const maxBytes =
+    flags.maxBytes && flags.maxBytes > 0
+      ? flags.maxBytes
+      : flags.allowOverflow
+        ? Number.MAX_SAFE_INTEGER
+        : PROGRESSIVE_BUDGETS.l3MaxBytes;
+
+  const targetSlugs = resolvedSlugs.slice(0, maxItems);
+  const truncatedSlugs = resolvedSlugs.slice(maxItems);
+  const slug = targetSlugs[0]!;
+  const url = `${origin}/r/tone/docs/${slug}.md`;
+  const cacheFile = path.join(cacheDir, "docs", `${slug}.md`);
+  const res = await fetchWithEtag({ url, cacheFile, state, key: `doc:${slug}` });
   await saveState(cacheDir, state);
+
+  let body = sliceL3DocSection(res.text.trimEnd(), flags.section);
+  const fullBytes = Buffer.byteLength(body, "utf8");
+  let clipped = false;
+  if (fullBytes > maxBytes) {
+    // Clip cleanly on UTF-8 boundary
+    const buf = Buffer.from(body, "utf8");
+    body = `${buf
+      .subarray(0, maxBytes)
+      .toString("utf8")
+      .replace(/\uFFFD+$/, "")
+      .trimEnd()}\n\n<!-- truncated ${fullBytes - maxBytes} B of L3 source -->`;
+    clipped = true;
+  }
+
+  const deliveredBytes = Buffer.byteLength(body, "utf8");
+  const budget: BudgetSummary = {
+    level: "L3",
+    delivered: targetSlugs.length,
+    requested: resolvedSlugs.length,
+    bytes: deliveredBytes,
+    maxBytes: Number.isFinite(maxBytes) ? maxBytes : deliveredBytes,
+    estTokens: estimateTokens(body),
+    truncated: truncatedSlugs.length + (clipped ? 1 : 0),
+    truncatedSlugs,
+    nextCommand:
+      truncatedSlugs.length > 0
+        ? `node ${SCRIPT_PATH} doc ${truncatedSlugs[0]} --internals`
+        : clipped && !flags.section
+          ? `node ${SCRIPT_PATH} doc ${slug} --internals --section source`
+          : null,
+  };
+
+  if (flags.json) {
+    process.stdout.write(
+      `${JSON.stringify({ slug, url, status: res.status, section: flags.section || "all", clipped, fullBytes, budget, content: body }, null, 2)}\n`
+    );
+    return 0;
+  }
+
+  if (!flags.raw) {
+    process.stdout.write(`${formatBudgetComment(budget)}\n`);
+    process.stdout.write(`<!-- tone-ui doc: ${slug} (${res.status}) ${url} -->\n`);
+  }
+  process.stdout.write(`${body}\n`);
+  if (clipped || truncatedSlugs.length > 0) {
+    process.stdout.write(
+      `\n[tone-ui budget] L3 cap ${Math.round(PROGRESSIVE_BUDGETS.l3MaxBytes / 1024)} KB applied (delivered ${deliveredBytes} B of ${fullBytes} B${truncatedSlugs.length ? `; ${truncatedSlugs.length} extra slug(s) deferred` : ""}).\n`
+    );
+    if (budget.nextCommand) {
+      process.stdout.write(`Next: ${budget.nextCommand}\n`);
+    }
+  }
   return 0;
 }
 
 async function cmdAdd(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
-    throw new Error("Usage: tone.mjs add <name...> [--accent terracotta] [--pm pnpm|npm|bun]");
+    throw new Error(
+      "Usage: tone.mjs add <name...> [--accent terracotta] [--canvas neutral] [--pm pnpm|npm|bun|yarn]"
+    );
   }
   const origin = normalizeOrigin(flags.origin);
   const cacheDir = resolveCacheDir();
@@ -854,26 +1152,27 @@ async function cmdAdd(positional: string[], flags: CliFlags): Promise<number> {
 
   const resolved: string[] = [];
   for (const rawName of positional) {
-    const clean = rawName.trim().replace(/\.json$/i, "");
-    if (items[clean]) {
-      resolved.push(clean);
-      continue;
-    }
-    const byExport = components.find((c) => (c.name || "").toLowerCase() === clean.toLowerCase());
-    if (byExport?.registryItem && items[byExport.registryItem]) {
-      resolved.push(byExport.registryItem);
+    const mapped = resolveSlugOrExport(rawName, items, components);
+    if (mapped) {
+      resolved.push(mapped);
       continue;
     }
     throw new Error(`Unknown Tone UI component "${rawName}". Run "tone.mjs search ${rawName}".`);
   }
 
   const unique = [...new Set(resolved)];
-  const runner = flags.pm === "npm" ? "npx" : flags.pm === "bun" ? "bunx" : "pnpm dlx";
+  const pm = resolvePackageManager(flags.pm, "pnpm");
+  const runner =
+    pm === "npm" ? "npx" : pm === "bun" ? "bunx" : pm === "yarn" ? "yarn dlx" : "pnpm dlx";
   const urls = unique.map((name) => `${origin}/r/tone/${name}.json`);
   let customThemeNote = "";
   if (flags.accent) {
     const lowerAccent = flags.accent.trim().toLowerCase();
-    if (STATIC_THEME_PRESETS.has(lowerAccent) && (!flags.canvas || flags.canvas === "sand")) {
+    const defaultCanvas = TONE_DEFAULT_CANVAS_SCHEMA.id;
+    if (
+      STATIC_THEME_PRESETS.has(lowerAccent) &&
+      (!flags.canvas || flags.canvas === defaultCanvas)
+    ) {
       urls.unshift(`${origin}/r/tone/themes/${lowerAccent}.json`);
     } else {
       customThemeNote = `node ${SCRIPT_PATH} theme --accent "${flags.accent}"${flags.canvas ? ` --canvas ${flags.canvas}` : ""} --out src/styles/tone-theme-override.css`;
@@ -894,8 +1193,62 @@ async function cmdAdd(positional: string[], flags: CliFlags): Promise<number> {
   return 0;
 }
 
+const L1_TOKEN_CARDS = ["core", "typography", "elevation", "motion"] as const;
+const L1_INDEX_CARDS = [
+  "intents",
+  "layout",
+  "forms",
+  "data",
+  "feedback",
+  "navigation",
+  "ai",
+  "blocks",
+] as const;
+const L1_STACK_CARDS = ["react", "vue", "svelte", "html", "docs", "desktop", "native"] as const;
+const L1_RULE_CARDS = ["color", "typography", "layout", "copy", "motion", "a11y"] as const;
+const L1_GUIDE_CARDS = [
+  "align",
+  "genui",
+  "review-dispatch",
+  "critic",
+  "ux-walkthrough",
+  "workdir",
+] as const;
+
 async function cmdTokens(positional: string[], flags: CliFlags): Promise<number> {
-  const format = (positional[0] || "css").trim().toLowerCase();
+  const first = (positional[0] || "core").trim().toLowerCase();
+  const isExportMode = first === "export";
+  const rawFormat = isExportMode ? (positional[1] || "css").trim().toLowerCase() : first;
+
+  // Default & L1 compact token cards (`core`, `typography`, `elevation`, `motion`)
+  if (!isExportMode && (L1_TOKEN_CARDS as readonly string[]).includes(rawFormat)) {
+    const requested = positional.length > 0 ? positional : ["core"];
+    const validated: string[] = [];
+    for (const raw of requested) {
+      const slug = sanitizeSlug(raw, "token card");
+      if (!(L1_TOKEN_CARDS as readonly string[]).includes(slug)) {
+        const hint = findClosestChoice(slug, L1_TOKEN_CARDS);
+        throw new Error(
+          `Unknown L1 token card "${raw}".${hint ? ` Did you mean "${hint}"?` : ""} Valid cards: ${L1_TOKEN_CARDS.join(", ")} (or use "tokens export <format> --out <file>").`
+        );
+      }
+      if (!validated.includes(slug)) validated.push(slug);
+    }
+    return await cmdFetchBudgetedCards({
+      command: "tokens",
+      level: "L1",
+      slugs: validated,
+      urlPathFor: (slug) => `/r/tone/tokens/${slug}.md`,
+      cacheRelFor: (slug) => path.join("tokens-l1", `${slug}.md`),
+      cacheKeyFor: (slug) => `l1:tokens:${slug}`,
+      labelPrefix: "tokens",
+      maxItems: PROGRESSIVE_BUDGETS.l1MaxItems,
+      maxBytes: PROGRESSIVE_BUDGETS.l1MaxBytes,
+      jsonKey: "cards",
+      flags,
+    });
+  }
+
   const origin = normalizeOrigin(flags.origin);
   const cacheDir = resolveCacheDir();
   const state = await loadState(cacheDir);
@@ -918,24 +1271,33 @@ async function cmdTokens(positional: string[], flags: CliFlags): Promise<number>
     fumadocs: `${origin}/packs/tone/bridges/fumadocs.css`,
   };
 
-  const url = endpointMap[format];
+  const url = endpointMap[rawFormat];
   if (!url) {
     throw new Error(
-      `Unsupported tokens format "${format}". Valid: ${Object.keys(endpointMap).join(", ")}`
+      `Unsupported tokens target "${rawFormat}". L1 cards: ${L1_TOKEN_CARDS.join(", ")} | Raw export (--out <file>): ${Object.keys(endpointMap).join(", ")}`
     );
   }
 
-  const cacheFile = path.join(cacheDir, "tokens", `${format}.txt`);
-  const res = await fetchWithEtag({ url, cacheFile, state, key: `tokens:${format}` });
+  const cacheFile = path.join(cacheDir, "tokens", `${rawFormat}.txt`);
+  const res = await fetchWithEtag({ url, cacheFile, state, key: `tokens:${rawFormat}` });
   await saveState(cacheDir, state);
+  const bytes = Buffer.byteLength(res.text, "utf8");
 
   if (flags.out) {
     const outPath = path.resolve(process.cwd(), flags.out);
     await atomicWriteFile(outPath, res.text);
-    process.stdout.write(
-      `Wrote ${format} tokens (${Buffer.byteLength(res.text, "utf8")} B, ${res.status}) -> ${outPath}\n`
-    );
+    process.stdout.write(`Wrote ${rawFormat} tokens (${bytes} B, ${res.status}) -> ${outPath}\n`);
     return 0;
+  }
+
+  if (bytes > PROGRESSIVE_BUDGETS.tokensStdoutMaxBytes && !flags.stdoutForce) {
+    process.stderr.write(
+      `[tone-ui budget] Refusing to dump ${bytes} B (${rawFormat}, ~${estimateTokens(res.text)} tok) to stdout (cap: ${PROGRESSIVE_BUDGETS.tokensStdoutMaxBytes} B).\n` +
+        `  Write to disk instead: node ${SCRIPT_PATH} tokens export ${rawFormat} --out <file>\n` +
+        `  Need semantic tokens in context? Run: node ${SCRIPT_PATH} tokens core (1.4 KB L1 card)\n` +
+        `  Bypass stdout cap intentionally (pipes/redirects): add --stdout-force\n`
+    );
+    return 2;
   }
 
   process.stdout.write(res.text);
@@ -946,7 +1308,7 @@ const VALID_CANVAS_IDS = ["sand", "neutral", "slate", "paper"] as const;
 
 async function cmdTheme(flags: CliFlags): Promise<number> {
   const accent = (flags.accent || "obsidian").trim();
-  const rawCanvas = (flags.canvas || "sand").trim().toLowerCase();
+  const rawCanvas = (flags.canvas || TONE_DEFAULT_CANVAS_SCHEMA.id).trim().toLowerCase();
   if (!(VALID_CANVAS_IDS as readonly string[]).includes(rawCanvas)) {
     const suggestion = findClosestChoice(rawCanvas, VALID_CANVAS_IDS);
     throw new Error(
@@ -994,15 +1356,21 @@ async function cmdTheme(flags: CliFlags): Promise<number> {
     radius,
   });
 
+  const cssOut = `${derived.css.trimEnd()}\n`;
+  let outPath: string | null = null;
+  if (flags.out) {
+    outPath = path.resolve(process.cwd(), flags.out);
+    await atomicWriteFile(outPath, cssOut);
+  }
+
   if (flags.json) {
-    process.stdout.write(`${JSON.stringify(derived, null, 2)}\n`);
+    process.stdout.write(
+      `${JSON.stringify(outPath ? { ...derived, outPath } : derived, null, 2)}\n`
+    );
     return 0;
   }
 
-  const cssOut = `${derived.css.trimEnd()}\n`;
-  if (flags.out) {
-    const outPath = path.resolve(process.cwd(), flags.out);
-    await atomicWriteFile(outPath, cssOut);
+  if (outPath) {
     const extraMeta = [
       fontSize !== "15" ? `${fontSize}px` : "",
       density !== "default" ? density : "",
@@ -1034,9 +1402,11 @@ export function sanitizeSlug(raw: string, label = "slug"): string {
 
 async function cmdFetchProgressiveDoc(opts: {
   label: string;
+  level: "L0" | "L1" | "L2";
   urlPath: string;
   cacheRelPath: string;
   cacheKey: string;
+  maxBytes: number;
   flags: CliFlags;
 }): Promise<number> {
   const origin = normalizeOrigin(opts.flags.origin);
@@ -1051,6 +1421,18 @@ async function cmdFetchProgressiveDoc(opts: {
     key: opts.cacheKey,
   });
   await saveState(cacheDir, state);
+  const bytes = Buffer.byteLength(res.text, "utf8");
+  const budget: BudgetSummary = {
+    level: opts.level,
+    delivered: 1,
+    requested: 1,
+    bytes,
+    maxBytes: opts.maxBytes,
+    estTokens: estimateTokens(res.text),
+    truncated: 0,
+    truncatedSlugs: [],
+    nextCommand: null,
+  };
 
   if (opts.flags.json) {
     process.stdout.write(
@@ -1060,7 +1442,8 @@ async function cmdFetchProgressiveDoc(opts: {
           url,
           status: res.status,
           offline: res.offline,
-          bytes: Buffer.byteLength(res.text, "utf8"),
+          bytes,
+          budget,
           content: res.text,
         },
         null,
@@ -1071,18 +1454,144 @@ async function cmdFetchProgressiveDoc(opts: {
   }
 
   if (!opts.flags.raw) {
+    process.stdout.write(`${formatBudgetComment(budget)}\n`);
     process.stdout.write(`<!-- tone-ui ${opts.label} (${res.status}) ${url} -->\n`);
   }
   process.stdout.write(`${res.text.trimEnd()}\n`);
   return 0;
 }
 
+/**
+ * BudgetedOutputGuard: enforces strict per-turn item and byte hard ceilings on
+ * L1/L2 progressive doc commands and emits deterministic Next-Hop commands when
+ * a request overflows the turn budget.
+ */
+async function cmdFetchBudgetedCards(opts: {
+  command: string;
+  level: "L1" | "L2";
+  slugs: string[];
+  urlPathFor: (slug: string) => string;
+  cacheRelFor: (slug: string) => string;
+  cacheKeyFor: (slug: string) => string;
+  labelPrefix: string;
+  maxItems: number;
+  maxBytes: number;
+  jsonKey: "cards" | "recipes";
+  extraArgsForNext?: string;
+  flags: CliFlags;
+}): Promise<number> {
+  const origin = normalizeOrigin(opts.flags.origin);
+  const cacheDir = resolveCacheDir();
+  const state = await loadState(cacheDir);
+  const allowOverflow = opts.flags.allowOverflow;
+  const maxItems = allowOverflow ? opts.slugs.length : opts.maxItems;
+  const maxBytes =
+    opts.flags.maxBytes && opts.flags.maxBytes > 0
+      ? opts.flags.maxBytes
+      : allowOverflow
+        ? Number.MAX_SAFE_INTEGER
+        : opts.maxBytes;
+
+  const collected: Array<{
+    slug: string;
+    name: string;
+    url: string;
+    status: string;
+    bytes: number;
+    content: string;
+  }> = [];
+  const deferred: string[] = [];
+  let usedBytes = 0;
+
+  for (let i = 0; i < opts.slugs.length; i++) {
+    const slug = opts.slugs[i]!;
+    if (collected.length >= maxItems) {
+      deferred.push(slug);
+      continue;
+    }
+    const url = `${origin}${opts.urlPathFor(slug)}`;
+    const cacheFile = path.join(cacheDir, opts.cacheRelFor(slug));
+    const res = await fetchWithEtag({
+      url,
+      cacheFile,
+      state,
+      key: opts.cacheKeyFor(slug),
+    });
+    const text = res.text.trimEnd();
+    const itemBytes = Buffer.byteLength(text, "utf8");
+    // Always deliver at least 1 card so the turn makes forward progress; defer once adding the next card overflows maxBytes.
+    if (collected.length > 0 && usedBytes + itemBytes > maxBytes) {
+      deferred.push(...opts.slugs.slice(i));
+      break;
+    }
+    usedBytes += itemBytes;
+    collected.push({ slug, name: slug, url, status: res.status, bytes: itemBytes, content: text });
+  }
+  await saveState(cacheDir, state);
+
+  const nextBatch = deferred.slice(0, opts.maxItems);
+  const remainingAfterNext = deferred.slice(opts.maxItems);
+  const extra = opts.extraArgsForNext ? ` ${opts.extraArgsForNext}` : "";
+  const nextCommand =
+    nextBatch.length > 0
+      ? `node ${SCRIPT_PATH} ${opts.command} ${nextBatch.join(" ")}${extra}`
+      : null;
+
+  const combinedText = collected.map((c) => c.content).join("\n");
+  const budget: BudgetSummary = {
+    level: opts.level,
+    delivered: collected.length,
+    requested: opts.slugs.length,
+    bytes: usedBytes,
+    maxBytes: Number.isFinite(maxBytes) ? maxBytes : usedBytes,
+    estTokens: estimateTokens(combinedText),
+    truncated: deferred.length,
+    truncatedSlugs: deferred,
+    nextCommand,
+  };
+
+  if (opts.flags.json) {
+    process.stdout.write(`${JSON.stringify({ budget, [opts.jsonKey]: collected }, null, 2)}\n`);
+    return 0;
+  }
+
+  if (!opts.flags.raw) {
+    process.stdout.write(`${formatBudgetComment(budget)}\n`);
+  }
+  for (let i = 0; i < collected.length; i++) {
+    const item = collected[i]!;
+    if (i > 0) process.stdout.write("\n---\n\n");
+    if (!opts.flags.raw) {
+      process.stdout.write(
+        `<!-- tone-ui ${opts.labelPrefix}: ${item.slug} (${item.status}) ${item.url} -->\n`
+      );
+    }
+    process.stdout.write(`${item.content}\n`);
+  }
+  if (deferred.length > 0 && !opts.flags.raw) {
+    const capKb = (budget.maxBytes / 1024).toFixed(1).replace(/\.0$/, "");
+    const usedKb = (budget.bytes / 1024).toFixed(1);
+    process.stdout.write(
+      `\n[tone-ui budget] Delivered ${budget.delivered}/${budget.requested} ${opts.labelPrefix} card(s) (${usedKb} KB / ~${budget.estTokens} tok; cap ${opts.maxItems} items / ${capKb} KB per turn).\n`
+    );
+    if (nextCommand) {
+      process.stdout.write(`Next batch (run in next turn):\n  ${nextCommand}\n`);
+    }
+    if (remainingAfterNext.length > 0) {
+      process.stdout.write(`Remaining after next batch: ${remainingAfterNext.join(", ")}\n`);
+    }
+  }
+  return 0;
+}
+
 async function cmdStart(flags: CliFlags): Promise<number> {
   return await cmdFetchProgressiveDoc({
     label: "start",
+    level: "L0",
     urlPath: "/r/tone/start.md",
     cacheRelPath: "start.md",
     cacheKey: "progressive:start",
+    maxBytes: 2048,
     flags,
   });
 }
@@ -1090,116 +1599,229 @@ async function cmdStart(flags: CliFlags): Promise<number> {
 async function cmdLite(flags: CliFlags): Promise<number> {
   return await cmdFetchProgressiveDoc({
     label: "lite",
+    level: "L0",
     urlPath: "/r/tone/lite.md",
     cacheRelPath: "lite.md",
     cacheKey: "progressive:lite",
+    maxBytes: 4096,
+    flags,
+  });
+}
+
+async function cmdIndex(positional: string[], flags: CliFlags): Promise<number> {
+  const requested = positional.length > 0 ? positional : ["intents"];
+  const validated: string[] = [];
+  for (const raw of requested) {
+    const slug = sanitizeSlug(raw, "index name");
+    if (!(L1_INDEX_CARDS as readonly string[]).includes(slug)) {
+      const hint = findClosestChoice(slug, L1_INDEX_CARDS);
+      throw new Error(
+        `Unsupported index "${raw}".${hint ? ` Did you mean "${hint}"?` : ""} Valid: ${L1_INDEX_CARDS.join(", ")}`
+      );
+    }
+    if (!validated.includes(slug)) validated.push(slug);
+  }
+  return await cmdFetchBudgetedCards({
+    command: "index",
+    level: "L1",
+    slugs: validated,
+    urlPathFor: (slug) => `/r/tone/index/${slug}.md`,
+    cacheRelFor: (slug) => path.join("index", `${slug}.md`),
+    cacheKeyFor: (slug) => `l1:index:${slug}`,
+    labelPrefix: "index",
+    maxItems: PROGRESSIVE_BUDGETS.l1MaxItems,
+    maxBytes: PROGRESSIVE_BUDGETS.l1MaxBytes,
+    jsonKey: "cards",
+    flags,
+  });
+}
+
+async function cmdStack(positional: string[], flags: CliFlags): Promise<number> {
+  if (positional.length === 0) {
+    throw new Error(`Usage: tone.mjs stack <${L1_STACK_CARDS.join("|")}> [--raw] [--json]`);
+  }
+  const validated: string[] = [];
+  for (const raw of positional) {
+    const slug = sanitizeSlug(raw, "stack name");
+    if (!(L1_STACK_CARDS as readonly string[]).includes(slug)) {
+      const hint = findClosestChoice(slug, L1_STACK_CARDS);
+      throw new Error(
+        `Unsupported stack "${raw}".${hint ? ` Did you mean "${hint}"?` : ""} Valid: ${L1_STACK_CARDS.join(", ")}`
+      );
+    }
+    if (!validated.includes(slug)) validated.push(slug);
+  }
+  return await cmdFetchBudgetedCards({
+    command: "stack",
+    level: "L1",
+    slugs: validated,
+    urlPathFor: (slug) => `/r/tone/stacks/${slug}.md`,
+    cacheRelFor: (slug) => path.join("stacks", `${slug}.md`),
+    cacheKeyFor: (slug) => `l1:stack:${slug}`,
+    labelPrefix: "stack",
+    maxItems: PROGRESSIVE_BUDGETS.l1MaxItems,
+    maxBytes: PROGRESSIVE_BUDGETS.l1MaxBytes,
+    jsonKey: "cards",
+    flags,
+  });
+}
+
+async function cmdRule(positional: string[], flags: CliFlags): Promise<number> {
+  if (positional.length === 0) {
+    throw new Error(`Usage: tone.mjs rule <${L1_RULE_CARDS.join("|")}...> [--raw] [--json]`);
+  }
+  const validated: string[] = [];
+  for (const raw of positional) {
+    const slug = sanitizeSlug(raw, "rule topic");
+    if (!(L1_RULE_CARDS as readonly string[]).includes(slug)) {
+      const hint = findClosestChoice(slug, L1_RULE_CARDS);
+      throw new Error(
+        `Unsupported rule topic "${raw}".${hint ? ` Did you mean "${hint}"?` : ""} Valid: ${L1_RULE_CARDS.join(", ")}`
+      );
+    }
+    if (!validated.includes(slug)) validated.push(slug);
+  }
+  return await cmdFetchBudgetedCards({
+    command: "rule",
+    level: "L1",
+    slugs: validated,
+    urlPathFor: (slug) => `/r/tone/rules/${slug}.md`,
+    cacheRelFor: (slug) => path.join("rules", `${slug}.md`),
+    cacheKeyFor: (slug) => `l1:rule:${slug}`,
+    labelPrefix: "rule",
+    maxItems: PROGRESSIVE_BUDGETS.l1MaxItems,
+    maxBytes: PROGRESSIVE_BUDGETS.l1MaxBytes,
+    jsonKey: "cards",
     flags,
   });
 }
 
 async function cmdApi(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
-    throw new Error("Usage: tone.mjs api <slug-or-export...> [--raw] [--json]");
+    throw new Error("Usage: tone.mjs api <slug-or-export...> [--max-bytes 10240] [--raw] [--json]");
   }
   const origin = normalizeOrigin(flags.origin);
   const cacheDir = resolveCacheDir();
   const state = await loadState(cacheDir);
 
-  let items: NonNullable<ManifestDoc["items"]> = {};
-  let components: NonNullable<ManifestDoc["components"]> = [];
+  let items: Record<string, ManifestItemMeta> = {};
+  let components: NormalizedManifestDoc["components"] = [];
   try {
     const manifest = await loadManifest(origin, cacheDir, state);
-    items = manifest.items || {};
-    components = Array.isArray(manifest.components) ? manifest.components : [];
+    items = manifest.items;
+    components = manifest.components;
   } catch {
-    // Allow direct slug fetch from cache/origin even if manifest.json is unavailable.
+    // Allow direct slug fetch from cache/origin even if slug-index.json is unavailable.
   }
 
-  const collected: Array<{ slug: string; url: string; status: string; content: string }> = [];
-  for (let i = 0; i < positional.length; i++) {
-    const rawName = positional[i]!.trim().replace(/\.md$/i, "");
-    let slug = rawName;
-    if (!items[slug]) {
-      const byExport = components.find(
-        (c) => (c.name || "").toLowerCase() === rawName.toLowerCase()
-      );
-      if (byExport?.registryItem && items[byExport.registryItem]) {
-        slug = byExport.registryItem;
-      }
-    }
-    const safeSlug = sanitizeSlug(slug, "component slug");
-    const url = `${origin}/r/tone/api/${safeSlug}.md`;
-    const cacheFile = path.join(cacheDir, "api", `${safeSlug}.md`);
-    const res = await fetchWithEtag({ url, cacheFile, state, key: `api:${safeSlug}` });
-    collected.push({ slug: safeSlug, url, status: res.status, content: res.text });
-
-    if (!flags.json) {
-      if (i > 0) process.stdout.write("\n---\n\n");
-      if (!flags.raw) {
-        process.stdout.write(`<!-- tone-ui api: ${safeSlug} (${res.status}) ${url} -->\n`);
-      }
-      process.stdout.write(`${res.text.trimEnd()}\n`);
+  const dedupedSlugs: string[] = [];
+  for (const rawName of positional) {
+    const mapped =
+      resolveSlugOrExport(rawName, items, components) ?? rawName.trim().replace(/\.md$/i, "");
+    const safeSlug = sanitizeSlug(mapped, "component slug");
+    if (!dedupedSlugs.includes(safeSlug)) {
+      dedupedSlugs.push(safeSlug);
     }
   }
-  await saveState(cacheDir, state);
 
-  if (flags.json) {
-    process.stdout.write(`${JSON.stringify({ cards: collected }, null, 2)}\n`);
-  }
-  return 0;
+  return await cmdFetchBudgetedCards({
+    command: "api",
+    level: "L2",
+    slugs: dedupedSlugs,
+    urlPathFor: (slug) => `/r/tone/api/${slug}.md`,
+    cacheRelFor: (slug) => path.join("api", `${slug}.md`),
+    cacheKeyFor: (slug) => `api:${slug}`,
+    labelPrefix: "api",
+    maxItems: PROGRESSIVE_BUDGETS.apiMaxItems,
+    maxBytes: PROGRESSIVE_BUDGETS.apiMaxBytes,
+    jsonKey: "cards",
+    flags,
+  });
 }
 
 async function cmdRecipe(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
     return await cmdFetchProgressiveDoc({
       label: "recipe:index",
+      level: "L1",
       urlPath: "/r/tone/recipes/index.md",
       cacheRelPath: path.join("recipes", "index.md"),
       cacheKey: "recipe:index",
+      maxBytes: 4096,
       flags,
     });
   }
 
-  const origin = normalizeOrigin(flags.origin);
-  const cacheDir = resolveCacheDir();
-  const state = await loadState(cacheDir);
-  const collected: Array<{ name: string; url: string; status: string; content: string }> = [];
-
-  for (let i = 0; i < positional.length; i++) {
-    const name = sanitizeSlug(positional[i]!, "recipe name");
-    const url = `${origin}/r/tone/recipes/${name}.md`;
-    const cacheFile = path.join(cacheDir, "recipes", `${name}.md`);
-    const res = await fetchWithEtag({ url, cacheFile, state, key: `recipe:${name}` });
-    collected.push({ name, url, status: res.status, content: res.text });
-
-    if (!flags.json) {
-      if (i > 0) process.stdout.write("\n---\n\n");
-      if (!flags.raw) {
-        process.stdout.write(`<!-- tone-ui recipe: ${name} (${res.status}) ${url} -->\n`);
-      }
-      process.stdout.write(`${res.text.trimEnd()}\n`);
-    }
+  const deduped: string[] = [];
+  for (const raw of positional) {
+    const name = sanitizeSlug(raw, "recipe name");
+    if (!deduped.includes(name)) deduped.push(name);
   }
-  await saveState(cacheDir, state);
 
-  if (flags.json) {
-    process.stdout.write(`${JSON.stringify({ recipes: collected }, null, 2)}\n`);
-  }
-  return 0;
+  return await cmdFetchBudgetedCards({
+    command: "recipe",
+    level: "L2",
+    slugs: deduped,
+    urlPathFor: (slug) => `/r/tone/recipes/${slug}.md`,
+    cacheRelFor: (slug) => path.join("recipes", `${slug}.md`),
+    cacheKeyFor: (slug) => `recipe:${slug}`,
+    labelPrefix: "recipe",
+    maxItems: PROGRESSIVE_BUDGETS.recipeMaxItems,
+    maxBytes: PROGRESSIVE_BUDGETS.recipeMaxBytes,
+    jsonKey: "recipes",
+    flags,
+  });
 }
 
 async function cmdGuide(positional: string[], flags: CliFlags): Promise<number> {
   if (positional.length === 0) {
     throw new Error(
-      "Usage: tone.mjs guide <align|review-dispatch|critic|ux-walkthrough|workdir> [--raw] [--json]"
+      `Usage: tone.mjs guide <${L1_GUIDE_CARDS.join("|")}...> [--role reviewer|ux] [--raw] [--json]`
     );
   }
-  const name = sanitizeSlug(positional[0]!, "guide name");
-  return await cmdFetchProgressiveDoc({
-    label: `guide:${name}`,
-    urlPath: `/r/tone/guides/${name}.md`,
-    cacheRelPath: path.join("guides", `${name}.md`),
-    cacheKey: `guide:${name}`,
+  const validated: string[] = [];
+  for (const raw of positional) {
+    const name = sanitizeSlug(raw, "guide name");
+    if (!(L1_GUIDE_CARDS as readonly string[]).includes(name)) {
+      const hint = findClosestChoice(name, L1_GUIDE_CARDS);
+      throw new Error(
+        `Unsupported guide "${raw}".${hint ? ` Did you mean "${hint}"?` : ""} Valid: ${L1_GUIDE_CARDS.join(", ")}`
+      );
+    }
+    if (!validated.includes(name)) validated.push(name);
+  }
+
+  // Physical Role Isolation Guard (`Generator != Critic`): block authors from accidentally pre-reading reviewer/UX rubrics.
+  const role = flags.role.trim().toLowerCase();
+  if (validated.includes("critic") && role !== "reviewer") {
+    process.stderr.write(
+      `[tone-ui role isolation] "guide critic" is REVIEWER-ONLY (Generator != Critic).\n` +
+        `  Author sessions must read: node ${SCRIPT_PATH} guide review-dispatch\n` +
+        `  Isolated blind reviewer subagent? Re-run with: node ${SCRIPT_PATH} guide critic --role reviewer\n`
+    );
+    return 2;
+  }
+  if (validated.includes("ux-walkthrough") && role !== "ux") {
+    process.stderr.write(
+      `[tone-ui role isolation] "guide ux-walkthrough" is UX-SUBAGENT-ONLY.\n` +
+        `  Author sessions must read: node ${SCRIPT_PATH} guide review-dispatch\n` +
+        `  Isolated UX subagent? Re-run with: node ${SCRIPT_PATH} guide ux-walkthrough --role ux\n`
+    );
+    return 2;
+  }
+
+  return await cmdFetchBudgetedCards({
+    command: "guide",
+    level: "L1",
+    slugs: validated,
+    urlPathFor: (slug) => `/r/tone/guides/${slug}.md`,
+    cacheRelFor: (slug) => path.join("guides", `${slug}.md`),
+    cacheKeyFor: (slug) => `guide:${slug}`,
+    labelPrefix: "guide",
+    maxItems: PROGRESSIVE_BUDGETS.l1MaxItems,
+    maxBytes: PROGRESSIVE_BUDGETS.l1MaxBytes,
+    jsonKey: "cards",
+    extraArgsForNext: role ? `--role ${role}` : undefined,
     flags,
   });
 }
@@ -1510,11 +2132,15 @@ async function cmdFix(positional: string[], flags: CliFlags): Promise<number> {
     replacements: ToneCodemodReplacement[];
   }> = [];
 
+  const skippedFiles: Array<{ path: string; reason: string }> = [];
+
   for (const absFile of files) {
     const content = await readFile(absFile, "utf8");
     const ext = path.extname(absFile).toLowerCase();
     // Never mutate Tone token definition sheets (`tokens.css` / `tone.css`)
     if (ext === ".css" && /--tone-bg\s*:/.test(content) && /--tone-ink\s*:/.test(content)) {
+      const rel = (path.relative(baseDir, absFile) || path.basename(absFile)).replace(/\\/g, "/");
+      skippedFiles.push({ path: rel, reason: "Tone token definition stylesheet" });
       continue;
     }
 
@@ -1553,6 +2179,7 @@ async function cmdFix(positional: string[], flags: CliFlags): Promise<number> {
     totalReplacements,
     replacements: allReplacements,
     files: changedFiles,
+    skippedFiles,
   };
 
   if (flags.json) {
@@ -1564,6 +2191,9 @@ async function cmdFix(positional: string[], flags: CliFlags): Promise<number> {
   process.stdout.write(
     `[tone-ui fix] ${modeLabel} · ${files.length} file(s) scanned · ${changedFiles.length} file(s) ${flags.write ? "updated" : "would change"} · ${totalReplacements} replacement(s)\n`
   );
+  for (const s of skippedFiles) {
+    process.stdout.write(`  [skipped] ${s.path} (${s.reason})\n`);
+  }
   for (const f of changedFiles) {
     process.stdout.write(`  - ${f.path} (${f.replacementCount} replacement(s))\n`);
   }
@@ -1737,7 +2367,31 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
       }
     }
 
-    for (const fileResult of alignment.files.filter((f) => f.violations.length > 0)) {
+    const dirtyAlignmentFiles = alignment.files
+      .filter((f) => f.violations.length > 0)
+      .sort(
+        (a, b) => a.score - b.score || b.mustCount - a.mustCount || a.path.localeCompare(b.path)
+      );
+    const maxDisplayFiles = flags.full ? dirtyAlignmentFiles.length : 15;
+    const shownAlignFiles = dirtyAlignmentFiles.slice(0, maxDisplayFiles);
+    if (dirtyAlignmentFiles.length > maxDisplayFiles) {
+      const ruleCounts = new Map<string, number>();
+      for (const f of dirtyAlignmentFiles) {
+        for (const v of f.violations) {
+          ruleCounts.set(v.ruleId, (ruleCounts.get(v.ruleId) ?? 0) + 1);
+        }
+      }
+      const topRules = [...ruleCounts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .slice(0, 6)
+        .map(([id, n]) => `${id}(x${n})`)
+        .join(", ");
+      process.stdout.write(
+        `\n  [compact] Showing lowest ${shownAlignFiles.length}/${dirtyAlignmentFiles.length} dirty file(s) · Top rules: ${topRules}\n`
+      );
+    }
+
+    for (const fileResult of shownAlignFiles) {
       process.stdout.write(`\n  ${fileResult.path} (score: ${fileResult.score}/100)\n`);
       for (const v of fileResult.violations) {
         const loc = v.line !== undefined ? `:${v.line}` : "";
@@ -1752,6 +2406,11 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
           process.stdout.write(`      > ${v.snippet}\n`);
         }
       }
+    }
+    if (dirtyAlignmentFiles.length > maxDisplayFiles) {
+      process.stdout.write(
+        `\n  ... ${dirtyAlignmentFiles.length - maxDisplayFiles} more dirty file(s) omitted from stdout (run "tone.mjs scan --write-plan" for .tone/alignment.json or pass --full).\n`
+      );
     }
 
     if (receipt) {
@@ -1815,7 +2474,31 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
   process.stdout.write(
     `[tone-ui audit] ${passed ? "PASS" : "FAIL"} · ${results.length} file(s) · Clean: ${cleanFiles} · Remaining: ${dirtyFiles} · MUST: ${totalMust} · SHOULD: ${totalShould} (offline · ${TONE_AUDIT_RULES_CATALOG.length} rules)\n`
   );
-  for (const fileResult of report.findings) {
+  const sortedFindings = [...report.findings].sort(
+    (a, b) =>
+      b.mustCount - a.mustCount ||
+      b.violations.length - a.violations.length ||
+      a.path.localeCompare(b.path)
+  );
+  const maxShownFindings = flags.full ? sortedFindings.length : 15;
+  const shownFindings = sortedFindings.slice(0, maxShownFindings);
+  if (sortedFindings.length > maxShownFindings) {
+    const ruleCounts = new Map<string, number>();
+    for (const f of sortedFindings) {
+      for (const v of f.violations) {
+        ruleCounts.set(v.ruleId, (ruleCounts.get(v.ruleId) ?? 0) + 1);
+      }
+    }
+    const topRules = [...ruleCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 6)
+      .map(([id, n]) => `${id}(x${n})`)
+      .join(", ");
+    process.stdout.write(
+      `\n  [compact] Showing top ${shownFindings.length}/${sortedFindings.length} dirty file(s) · Top rules: ${topRules}\n`
+    );
+  }
+  for (const fileResult of shownFindings) {
     process.stdout.write(`\n  ${fileResult.path}\n`);
     for (const v of fileResult.violations) {
       const loc = v.line !== undefined ? `:${v.line}` : "";
@@ -1828,6 +2511,11 @@ async function cmdAudit(positional: string[], flags: CliFlags): Promise<number> 
         process.stdout.write(`      > ${v.snippet}\n`);
       }
     }
+  }
+  if (sortedFindings.length > maxShownFindings) {
+    process.stdout.write(
+      `\n  ... ${sortedFindings.length - maxShownFindings} more dirty file(s) omitted (run "tone.mjs scan --write-plan" for .tone/alignment.json or pass --full).\n`
+    );
   }
   if (!passed) {
     process.stdout.write(
@@ -1843,25 +2531,12 @@ function buildProjectGuardrailBlock(origin: string, scriptRef: string): string {
     `TONE-${String(TONE_AUDIT_RULES_CATALOG.length).padStart(3, "0")}`;
   return [
     "<!-- tone-ui:start -->",
-    `## Tone UI Design System Guardrails (SSOT: ${origin})`,
+    `## Tone UI ${TONE_UI_DISPLAY_VERSION} Guardrails (SSOT: ${origin})`,
     "",
-    `When creating, styling, or refactoring ANY UI in this repository, you MUST obey Tone UI ${TONE_UI_DISPLAY_VERSION} completely:`,
-    "",
-    "### 0. 6 P0 Supreme Design Principles (Always Obey · Conflict Precedence)",
-    "> Guided by Simple, not simplistic; restrained, not loud — whenever any layout, copy, or component choice conflicts with P0, **P0 wins (veto power)**.",
-    "- **P0-01 Occam's Razor**: Do not multiply entities beyond necessity; every container, icon, badge, divider, subtitle, and UI concept must earn its place.",
-    "- **P0-02 Separation of Concerns**: Give each screen one clear concern and split unrelated concepts onto their own pages; keep showcase vs workspace separate.",
-    "- **P0-03 Essential First, Advanced on Demand**: Put the first row of real work and frequent controls above the fold; apply defaults silently in Settings; fold conditional/advanced controls until needed.",
-    "- **P0-04 Space Over Chrome & Honest Surfaces**: Group via proximity, whitespace, alignment, and soft tonal fills; zero nested bordered cards; opaque layout panels & overlay-only glass.",
-    "- **P0-05 Single Focus & 90/9/1**: One primary CTA per view; 90% pure neutral ground, 9% monochrome ink, `<= 1%` functional accent; zero pastel status boxes or purple glows.",
-    "- **P0-06 Recognition Over Recall & Clear Copy**: Clear control affordances and visible options; zero filler subtitles, zero ALL-CAPS eyebrows (`01 ·`), zero dummy copy; `<Verb> <Object>` CTAs.",
-    "",
-    "### 1. Progressive Workflow & Hard Gate",
-    `1. **Progressive Disclosure First**: Start with \`node ${scriptRef} start\` (L0) or \`lite\` (Golden-15), then pull only the exact slim L2 cards you need via \`node ${scriptRef} api <slug...>\` / \`recipe [name]\` / \`guide align\`. Never dump full source docs into context.`,
-    `2. **Zero Half-Migrations**: Enumerate every UI/style file via \`node ${scriptRef} scan src/ --write-plan\` and run \`node ${scriptRef} fix src/ --write\` before hand-tuning. Eliminate ALL Tailwind default colors/radii/shadows, hardcoded \`#hex\`/\`rgb()\`, hand-styled raw controls (\`TONE-019\`), nested bordered cards (\`TONE-020\`), hallucinated \`--tone-*\` names, and \`@radix-ui/*\` / \`asChild\`.`,
-    '3. **Mandatory Copy Diet Pass (Zero AI-Slop Microcopy)**: Run a dedicated subtraction pass before finishing. Delete ALL redundant explanatory subtitles, card/settings helper sentences (*"Manage your ... here"*, *"在这里管理您的…"*), `01 ·` numbered prefixes, ALL-CAPS wide-tracked eyebrows (`uppercase tracking-wider/widest`), and `<p className="text-xs">`. Keep `12px` strictly for compact badges, `<kbd>`, and chart ticks.',
-    "4. **4-Tier Ink, 3-Tier Weights & Overlay-Only Glass**: Use `400 / 500 / 600` weights only (never `font-bold/extrabold/black`), never stack `opacity-*` on `--tone-ink-muted/faint`, never use `transition-all`, and keep `ToneGlass` / `backdrop-blur` strictly on floating overlays (zero retired variants/skin hacks/pastel status boxes/status dots per `TONE-021`–`TONE-024`).",
-    `5. **Hard Gate & Receipt Before Reporting Done**: Run \`node ${scriptRef} audit src/ --align --receipt\` (or \`pnpm run lint:tone\`) and fix EVERY \`MUST\` violation (\`TONE-001\`–\`${lastRuleId}\`) and zero-migration file until the receipt verdict is \`PASS\`.`,
+    "- **P0 (Veto)**: `P0-01` Occam's Razor (cut non-essentials) · `P0-02` One concern/screen · `P0-03` Real work above fold, silent defaults · `P0-04` Space over nested card borders, overlay-only glass · `P0-05` One CTA, 90/9/1 (`--tone-bg`/ink/`<=1%` accent), zero `#hex`/pastel slop · `P0-06` Zero filler subtitles/ALL-CAPS eyebrows (`01 ·`)/`Acme`; `<Verb> <Object>`.",
+    `- **Bounded Progressive Context**: Start with \`node ${scriptRef} start\` (<=2KB) or \`lite\` (<=4KB); pull active-batch cards via \`index|stack|rule|tokens|api\` (caps: <=2 L1/8KB, <=4 APIs/10KB, 1 recipe/turn). Never dump \`tokens.css\` or L3 \`docs/*.md\`.`,
+    "- **Redlines**: `--tone-*` tokens only, `400/500/600` weights, `>=12px` floor, zero `transition-all`, zero `@radix-ui/*`/`asChild`, zero raw hand-styled controls (`TONE-019`) or nested cards (`TONE-020`).",
+    `- **Hard Gate**: Run \`node ${scriptRef} audit src/ --align --receipt\` until \`PASS\` (\`MUST: 0\`, \`TONE-001\`–\`${lastRuleId}\`, zero-migration = 0) and \`verify --review-pack --motion\` when browser is available.`,
     "<!-- tone-ui:end -->",
   ].join("\n");
 }
@@ -1895,18 +2570,35 @@ async function installGitPreCommitHook(
   projectRoot: string,
   scriptRef: string
 ): Promise<{ file: string; status: string }> {
-  const gitDir = path.join(projectRoot, ".git");
-  const hookPath = path.join(gitDir, "hooks", "pre-commit");
-  const displayPath = path.relative(process.cwd(), hookPath) || ".git/hooks/pre-commit";
-
+  let hookPath: string;
   try {
-    const gitStat = await stat(gitDir);
-    if (!gitStat.isDirectory()) {
-      return { file: displayPath, status: "skipped (.git is not a directory)" };
+    const { stdout } = await execFileAsync("git", ["rev-parse", "--git-path", "hooks/pre-commit"], {
+      cwd: projectRoot,
+      encoding: "utf8",
+      timeout: 5_000,
+    });
+    const raw = stdout.trim();
+    if (!raw) {
+      return { file: ".git/hooks/pre-commit", status: "skipped (empty git hook path)" };
     }
+    hookPath = path.isAbsolute(raw) ? raw : path.resolve(projectRoot, raw);
   } catch {
-    return { file: displayPath, status: "skipped (.git directory not found)" };
+    // Fallback for environments where git binary is unavailable: only trust a real .git directory
+    const gitDir = path.join(projectRoot, ".git");
+    try {
+      const gitStat = await stat(gitDir);
+      if (!gitStat.isDirectory()) {
+        return {
+          file: ".git/hooks/pre-commit",
+          status: "skipped (git unavailable and .git is not a directory)",
+        };
+      }
+      hookPath = path.join(gitDir, "hooks", "pre-commit");
+    } catch {
+      return { file: ".git/hooks/pre-commit", status: "skipped (not a git repository)" };
+    }
   }
+  const displayPath = path.relative(process.cwd(), hookPath) || hookPath;
 
   const block = buildPreCommitHookBlock(scriptRef);
   const existing = await readTextIfExists(hookPath);
@@ -2094,15 +2786,17 @@ async function cmdInit(positional: string[], flags: CliFlags): Promise<number> {
       }
 
       if (flags.gate) {
+        const pm = resolvePackageManager(flags.pm, "npm");
+        const lintCmd = `${pm} run lint:tone`;
         const prebuild = pkg.scripts["prebuild"];
         if (!prebuild) {
-          pkg.scripts["prebuild"] = "npm run lint:tone";
+          pkg.scripts["prebuild"] = lintCmd;
           pkgChanged = true;
           pkgChanges.push("added scripts.prebuild");
         } else if (prebuild.includes("lint:tone")) {
           pkgChanges.push("kept existing scripts.prebuild");
         } else {
-          pkg.scripts["prebuild"] = `${prebuild} && npm run lint:tone`;
+          pkg.scripts["prebuild"] = `${prebuild} && ${lintCmd}`;
           pkgChanged = true;
           pkgChanges.push("chained lint:tone into scripts.prebuild");
         }
@@ -2323,6 +3017,7 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
   const cacheDir = resolveCacheDir();
   const state = await loadState(cacheDir);
   let remoteHash: string | null = null;
+  let remoteError: string | null = null;
   let updateAvailable: boolean | null = null;
 
   if (flags.check) {
@@ -2333,12 +3028,18 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
       if (res.ok) {
         const index = (await res.json()) as { contentHash?: string };
         remoteHash = index.contentHash || null;
+        if (!remoteHash) {
+          remoteError = "remote index missing contentHash";
+        }
         const localHash = state.contentHash || (BUILD_HASH !== "dev" ? BUILD_HASH : null);
         updateAvailable =
           remoteHash && localHash ? remoteHash !== localHash : remoteHash ? true : null;
+      } else {
+        remoteError = `HTTP ${res.status} ${res.statusText}`.trim();
       }
-    } catch {
+    } catch (error) {
       remoteHash = null;
+      remoteError = error instanceof Error ? error.message : String(error);
     }
   }
 
@@ -2355,6 +3056,7 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
     declaredToneVars: DECLARED_TONE_VARS.size,
     contentHash: state.contentHash,
     remoteHash,
+    ...(flags.check && remoteError ? { remoteError } : {}),
     updateAvailable,
     lastSyncAt: state.lastSyncAt,
     cachedKeys: Object.keys(state.entries || {}).length,
@@ -2375,7 +3077,9 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
       `Synced hash:    ${info.contentHash || "(not synced yet)"}`,
       ...(remoteHash
         ? [`Remote hash:    ${remoteHash} (${updateAvailable ? "update available" : "up to date"})`]
-        : []),
+        : flags.check && remoteError
+          ? [`Remote hash:    (unreachable: ${remoteError})`]
+          : []),
       `Last sync:      ${info.lastSyncAt || "(never)"}`,
       `Cached items:   ${info.cachedKeys}`,
     ].join("\n") + "\n"
@@ -2383,36 +3087,62 @@ async function cmdStatus(flags: CliFlags): Promise<number> {
   return 0;
 }
 
+function buildHelpLines(): string[] {
+  return [
+    `Tone UI ${TONE_UI_DISPLAY_VERSION} Pure-Static Live-Sync Skill CLI (SSOT: ${DEFAULT_ORIGIN}, hash: ${BUILD_HASH})`,
+    "",
+    "Progressive Disclosure (ETag-cached · Bounded-Context v2):",
+    "  node tone.mjs start [--raw] [--json]                                         # L0 router (<=2 KB)",
+    "  node tone.mjs lite [--raw] [--json]                                          # L0 Golden-15 floor (<=4 KB)",
+    "  node tone.mjs index [intents|layout|forms|data|feedback|navigation|ai|blocks] # L1 catalog (<=2/turn, 8 KB)",
+    "  node tone.mjs stack <react|vue|svelte|html|docs|desktop|native>              # L1 stack guide (<=2/turn, 8 KB)",
+    "  node tone.mjs rule <color|typography|layout|copy|motion|a11y...>             # L1 rule sheet (<=2/turn, 8 KB)",
+    "  node tone.mjs tokens [core|typography|elevation|motion]                      # L1 token cards (<=2/turn, 8 KB)",
+    "  node tone.mjs guide <align|genui|review-dispatch|workdir|critic|ux-walkthrough> [--role reviewer|ux]",
+    "  node tone.mjs api <slug-or-export...> [--max-bytes 10240] [--raw] [--json]   # L2 slim APIs (<=4/turn, 10 KB)",
+    "  node tone.mjs recipe [name] [--raw] [--json]                                 # L2 golden screen (1/turn)",
+    "",
+    "Anti-Laziness Alignment, Visual Verification & Comparator:",
+    "  node tone.mjs scan [dir] [--write-plan] [--out <file>] [--json]",
+    "  node tone.mjs fix [dir] [--write] [--json]",
+    "  node tone.mjs audit <file-or-dir...> [--align] [--receipt] [--full] [--json]",
+    `  node tone.mjs init [dir] [--target ${TONE_INIT_HOST_TARGETS.join("|")}] [--pm pnpm|npm|bun|yarn] [--script] [--gate] [--git-hook] [--json]`,
+    "  node tone.mjs verify <url|html|dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--motion] [--motion-audit] [--motion-action '<op:sel>'] [--motion-timeline '<ms[@sel]>'] [--motion-scroll-film '<sel>'] [--motion-slow 10] [--engine auto|cdp|playwright] [--json]",
+    "  node tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/compare.html] [--force] [--json]",
+    "",
+    "Registry, Token Export, Physics & Sync:",
+    "  node tone.mjs sync [--quiet] [--self-update] [--json]",
+    "  node tone.mjs check-update [--update] [--force] [--json]",
+    "  node tone.mjs search [query] [--layer L0|L1|L2|L3|L4] [--limit 10] [--json]",
+    "  node tone.mjs doc <slug> --internals [--section meta|props|source] [--raw]   # L3 Path E only (<=16 KB)",
+    "  node tone.mjs add <name...> [--accent terracotta] [--canvas neutral] [--pm pnpm|npm|bun|yarn]",
+    "  node tone.mjs tokens export <css|tone-css|tailwind-v4|shadcn|dtcg|figma|swiftui|compose|miniprogram|flutter|react-native|arkui|vitepress|starlight|fumadocs> [--out <file> | --stdout-force]",
+    "  node tone.mjs theme [--accent obsidian|#d95d39] [--canvas sand|neutral|slate|paper] [--font misans|harmony|oppo|system] [--size 12..20] [--density compact|default|spacious] [--weight light|normal|bold] [--radius none|sm|md|lg|full] [--out <file>] [--json]",
+    "  node tone.mjs spring [snappy|tactile|fluid|gentle|pressRelease|all|<k,d[,m]>|r:<sec>,b:<bounce>] [--json]",
+    "  node tone.mjs status [--check] [--json]",
+    "",
+  ];
+}
+
 function printHelp(): void {
+  process.stdout.write(buildHelpLines().join("\n"));
+}
+
+function printCommandHelp(command: string): void {
+  const prefix = `  node tone.mjs ${command}`;
+  const matches = buildHelpLines().filter(
+    (line) => line.startsWith(`${prefix} `) || line === prefix
+  );
+  if (matches.length === 0) {
+    printHelp();
+    return;
+  }
   process.stdout.write(
     [
-      `Tone UI ${TONE_UI_DISPLAY_VERSION} Pure-Static Live-Sync Skill CLI (SSOT: ${DEFAULT_ORIGIN}, hash: ${BUILD_HASH})`,
+      `Usage for "${command}" (Tone UI ${TONE_UI_DISPLAY_VERSION}):`,
+      ...matches,
       "",
-      "Progressive Disclosure (ETag-cached):",
-      "  node tone.mjs start [--raw] [--json]",
-      "  node tone.mjs lite [--raw] [--json]",
-      "  node tone.mjs api <slug-or-export...> [--raw] [--json]",
-      "  node tone.mjs recipe [name...] [--raw] [--json]",
-      "  node tone.mjs guide <align|review-dispatch|critic|ux-walkthrough|workdir> [--raw] [--json]",
-      "",
-      "Anti-Laziness Alignment, Visual Verification & Comparator:",
-      "  node tone.mjs scan [dir] [--write-plan] [--out <file>] [--json]",
-      "  node tone.mjs fix [dir] [--write] [--json]",
-      "  node tone.mjs audit <file-or-dir...> [--align] [--receipt] [--json]",
-      `  node tone.mjs init [dir] [--target ${TONE_INIT_HOST_TARGETS.join("|")}] [--script] [--gate] [--git-hook] [--json]`,
-      "  node tone.mjs verify <url|html|dir> [--out .tone/verify] [--modes light,dark] [--size desktop,desktop:full,mobile] [--review-pack] [--sheet] [--compare <ref.png>] [--steps '<name>: ...'] [--motion] [--motion-audit] [--motion-action '<op:sel>'] [--motion-timeline '<ms[@sel]>'] [--motion-scroll-film '<sel>'] [--motion-slow 10] [--engine auto|cdp|playwright] [--json]",
-      "  node tone.mjs compare <html|png|verify-dir|manifest.json...> [--baseline <file>] [--themes obsidian,terracotta,...] [--mode light|dark|both] [--out .tone/compare/compare.html] [--force] [--json]",
-      "",
-      "Registry, Tokens, Physics & Sync:",
-      "  node tone.mjs sync [--quiet] [--self-update] [--json]",
-      "  node tone.mjs check-update [--update] [--force] [--json]",
-      "  node tone.mjs search [query] [--layer L0|L1|L2|L3|L4] [--limit 20] [--json]",
-      "  node tone.mjs doc <name...> [--raw]",
-      "  node tone.mjs add <name...> [--accent terracotta] [--canvas sand] [--pm pnpm|npm|bun]",
-      "  node tone.mjs tokens [css|tone-css|tailwind-v4|shadcn|dtcg|figma|swiftui|compose|miniprogram|flutter|react-native|arkui|vitepress|starlight|fumadocs] [--out <file>]",
-      "  node tone.mjs theme [--accent obsidian|#d95d39] [--canvas sand|neutral|slate|paper] [--font misans|harmony|oppo|system] [--size 12..20] [--density compact|default|spacious] [--weight light|normal|bold] [--radius none|sm|md|lg|full] [--out <file>] [--json]",
-      "  node tone.mjs spring [snappy|tactile|fluid|gentle|pressRelease|all|<k,d[,m]>|r:<sec>,b:<bounce>] [--json]",
-      "  node tone.mjs status [--check] [--json]",
+      "Run `node tone.mjs --help` for all commands.",
       "",
     ].join("\n")
   );
@@ -2421,6 +3151,9 @@ function printHelp(): void {
 const KNOWN_COMMANDS = [
   "start",
   "lite",
+  "index",
+  "stack",
+  "rule",
   "api",
   "recipe",
   "guide",
@@ -2449,8 +3182,15 @@ async function main(): Promise<number> {
     return 0;
   }
   const { positional, flags } = parseFlags(rest);
+  if (flags.help) {
+    printCommandHelp(command);
+    return 0;
+  }
   if (command === "start") return await cmdStart(flags);
   if (command === "lite") return await cmdLite(flags);
+  if (command === "index") return await cmdIndex(positional, flags);
+  if (command === "stack") return await cmdStack(positional, flags);
+  if (command === "rule") return await cmdRule(positional, flags);
   if (command === "api") return await cmdApi(positional, flags);
   if (command === "recipe") return await cmdRecipe(positional, flags);
   if (command === "guide") return await cmdGuide(positional, flags);

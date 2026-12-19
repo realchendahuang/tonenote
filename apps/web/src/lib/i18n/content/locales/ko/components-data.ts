@@ -303,6 +303,17 @@ const dict: ContentDictionary = {
   "Region\u0000区域": "리전",
   Latency: "지연 시간",
   Requests: "요청 수",
+  "Module style": "모듈 형태",
+  Rounded: "둥근형",
+  Dots: "도트",
+  Square: "사각형",
+  "QR Code": "벡터 QR 코드",
+  "Text or URL encoded into the QR matrix.": "QR 매트릭스에 인코딩할 URL 또는 텍스트.",
+  "Rendered SVG size in pixels.": "렌더링 크기(픽셀).",
+  "Module geometry style: rounded, dots, or square.": "모듈 형상 스타일: 둥근형, 도트, 사각형.",
+  "Optional center logo rendered inside an automatic quiet zone.":
+    "자동 안전 여백 안에 렌더링되는 선택적 중앙 로고.",
+  "Show an Export SVG download action.": "고해상도 SVG 내보내기 버튼을 제공할지 여부.",
 };
 
 export default dict;

@@ -6,9 +6,14 @@ import { PlainLink } from "@/components/site/plain-link";
 import { SystemOverview } from "@/components/system/system-overview";
 import { SystemShell } from "@/components/system/system-shell";
 import {
+  preloadSystemTopicScenes,
+  SystemTopicShowcase,
+} from "@/components/system/system-topic-showcase";
+import {
   getAdjacentTopics,
   getSystemGroup,
   getSystemTopic,
+  resolveSystemTopicSlug,
   type SystemTopic,
 } from "@/components/system/system-topics";
 import { useCopySectionLink, useHashScrollSync } from "@/lib/deep-link";
@@ -16,7 +21,11 @@ import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { getLocalizedComponentsRoute, getLocalizedSystemRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
 
-type SystemTopicComponent = React.ComponentType<{ slug: string; locale: Locale }>;
+type SystemTopicComponent = React.ComponentType<{
+  slug: string;
+  locale: Locale;
+  embedded?: boolean;
+}>;
 type SystemChunkId = SystemTopic["chunk"];
 
 const resolvedSystemChunks = new Map<SystemChunkId, SystemTopicComponent>();
@@ -88,13 +97,21 @@ function loadSystemChunk(chunk: SystemChunkId): Promise<SystemTopicComponent> {
   return pending;
 }
 
-function preloadSystemTopic(topic: SystemTopic): void {
-  void loadSystemChunk(topic.chunk).catch(() => {});
+function getTopicChunkIds(topic: SystemTopic): SystemChunkId[] {
+  const chunks = new Set<SystemChunkId>([topic.chunk]);
+  if (topic.extraSections) {
+    for (const sec of topic.extraSections) {
+      chunks.add(sec.chunk);
+    }
+  }
+  return Array.from(chunks);
 }
 
-function resolveSystemTopicSlug(topicSlug?: string): string | undefined {
-  if (!topicSlug) return undefined;
-  return topicSlug === "inputs" ? "states" : topicSlug;
+function preloadSystemTopic(topic: SystemTopic): void {
+  for (const chunk of getTopicChunkIds(topic)) {
+    void loadSystemChunk(chunk).catch(() => {});
+  }
+  void preloadSystemTopicScenes(topic.slug).catch(() => {});
 }
 
 export async function preloadSystemPrerenderData(topicSlug?: string): Promise<void> {
@@ -102,16 +119,19 @@ export async function preloadSystemPrerenderData(topicSlug?: string): Promise<vo
   if (!resolvedSlug) return;
   const topic = getSystemTopic(resolvedSlug);
   if (!topic) return;
-  await loadSystemChunk(topic.chunk);
+  await Promise.all([
+    ...getTopicChunkIds(topic).map((chunk) => loadSystemChunk(chunk)),
+    preloadSystemTopicScenes(topic.slug),
+  ]);
 }
 
 function TopicStageFallback() {
   return (
     <div role="status" aria-label="Loading specification" className="space-y-6">
-      <div className="tone-skeleton h-[320px] rounded-[var(--tone-radius-xl)]" />
+      <div className="tone-skeleton h-[320px] rounded-[var(--tone-radius-lg)]" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="tone-skeleton h-[180px] rounded-[var(--tone-radius-xl)] lg:col-span-7" />
-        <div className="tone-skeleton h-[180px] rounded-[var(--tone-radius-xl)] lg:col-span-5" />
+        <div className="tone-skeleton h-[180px] rounded-[var(--tone-radius-lg)] lg:col-span-7" />
+        <div className="tone-skeleton h-[180px] rounded-[var(--tone-radius-lg)] lg:col-span-5" />
       </div>
     </div>
   );
@@ -121,19 +141,23 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
   const [, setChunkTick] = React.useState(0);
   const [loadError, setLoadError] = React.useState(false);
+
+  const requiredChunks = React.useMemo(() => getTopicChunkIds(topic), [topic]);
+  const allReady = requiredChunks.every((chunk) => resolvedSystemChunks.has(chunk));
   const ResolvedComponent = resolvedSystemChunks.get(topic.chunk);
 
   useHashScrollSync({
-    ready: Boolean(ResolvedComponent),
+    ready: allReady,
     block: "start",
     highlight: true,
   });
 
   React.useEffect(() => {
     setLoadError(false);
-    if (resolvedSystemChunks.has(topic.chunk)) return;
+    const missing = requiredChunks.filter((chunk) => !resolvedSystemChunks.has(chunk));
+    if (missing.length === 0) return;
     let cancelled = false;
-    void loadSystemChunk(topic.chunk)
+    void Promise.all(missing.map((chunk) => loadSystemChunk(chunk)))
       .then(() => {
         if (!cancelled) setChunkTick((tick) => tick + 1);
       })
@@ -143,15 +167,28 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
     return () => {
       cancelled = true;
     };
-  }, [topic.chunk]);
+  }, [requiredChunks]);
 
-  if (ResolvedComponent) {
-    return <ResolvedComponent slug={topic.slug} locale={locale} />;
+  if (allReady && ResolvedComponent) {
+    if (!topic.extraSections?.length) {
+      return <ResolvedComponent slug={topic.slug} locale={locale} />;
+    }
+    return (
+      <div className="space-y-12">
+        <ResolvedComponent slug={topic.slug} locale={locale} />
+        {topic.extraSections.map((sec) => {
+          const ExtraComp = resolvedSystemChunks.get(sec.chunk);
+          return ExtraComp ? (
+            <ExtraComp key={`${sec.chunk}:${sec.slug}`} slug={sec.slug} locale={locale} embedded />
+          ) : null;
+        })}
+      </div>
+    );
   }
 
   if (loadError) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-16 text-center">
+      <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-6 py-16 text-center">
         <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {t("当前专题模块加载失败，请重试。", "Failed to load specification module.")}
         </p>
@@ -160,7 +197,8 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
           variant="secondary"
           onClick={() => {
             setLoadError(false);
-            void loadSystemChunk(topic.chunk)
+            const missing = requiredChunks.filter((chunk) => !resolvedSystemChunks.has(chunk));
+            void Promise.all(missing.map((chunk) => loadSystemChunk(chunk)))
               .then(() => setChunkTick((tick) => tick + 1))
               .catch(() => setLoadError(true));
           }}
@@ -178,7 +216,7 @@ function TopicBody({ topic, locale }: { topic: SystemTopic; locale: Locale }) {
 function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) {
   const t = useLocaleCopy("system-meta", locale);
   return (
-    <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] px-6 py-20 text-center">
       <p className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
         404
       </p>
@@ -189,18 +227,20 @@ function UnknownSystemTopic({ slug, locale }: { slug: string; locale: Locale }) 
         /system/{slug}
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-        <PlainLink
-          to={getLocalizedSystemRoute(locale)}
-          className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-on-primary)] hover:bg-[var(--tone-primary-hover)]"
+        <ToneButton
+          variant="primary"
+          size="md"
+          render={<PlainLink to={getLocalizedSystemRoute(locale)} />}
         >
           {t("返回系统总览", "System Overview")}
-        </PlainLink>
-        <PlainLink
-          to={getLocalizedComponentsRoute(locale)}
-          className="tone-focus tone-pressable inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)]"
+        </ToneButton>
+        <ToneButton
+          variant="secondary"
+          size="md"
+          render={<PlainLink to={getLocalizedComponentsRoute(locale)} />}
         >
           {t("浏览组件", "Components")}
-        </PlainLink>
+        </ToneButton>
       </div>
     </div>
   );
@@ -279,12 +319,13 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
             <h1 className="tone-display-heading text-[length:calc(32px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(40px*var(--tone-font-scale,1))]">
               {t(topic.titleZh, topic.titleEn)}
             </h1>
-            <button
-              type="button"
+            <ToneButton
+              variant="secondary"
+              size="sm"
               onClick={() => copySectionLink(undefined, { key: topic.slug })}
               data-topic-permalink={topic.slug}
               aria-label={t("复制本页直达链接", "Copy direct link to this spec")}
-              className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target shrink-0 gap-1.5"
             >
               <span
                 aria-hidden="true"
@@ -306,9 +347,11 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
               <span>
                 {copiedId === topic.slug ? t("已复制", "Copied") : t("复制链接", "Copy link")}
               </span>
-            </button>
+            </ToneButton>
           </div>
         </header>
+
+        <SystemTopicShowcase topicSlug={topic.slug} locale={locale} />
 
         <TopicBody topic={topic} locale={locale} />
       </article>

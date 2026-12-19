@@ -286,6 +286,32 @@ const dict: ContentDictionary = {
   "Loading rich text editor...": "Chargement de l'éditeur de texte riche…",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>Fenêtre de déploiement verrouillée pour jeudi. Tous les <strong>nœuds Edge</strong> seront déployés par région.</p>",
+  "Signature Pad": "Panneau de signature manuscrite",
+  "Canvas height in pixels.": "Hauteur du canevas en pixels.",
+  "Base stroke width scaled dynamically by pointer pressure.":
+    "Épaisseur de trait de base, mise à l'échelle dynamiquement selon la pression du pointeur.",
+  "Show subtle dashed signature baseline.":
+    "Afficher une fine ligne de base pointillée pour la signature.",
+  "Emits PNG data URL after each stroke or null when cleared.":
+    "Émet une data URL PNG après chaque trait, ou null après effacement.",
+  "Sign here": "Signez ici",
+  Transfer: "Liste de transfert à deux colonnes",
+  "Complete list of transferable items.": "Liste complète des éléments transférables.",
+  "Controlled target item IDs.": "ID des éléments cibles contrôlés.",
+  "Initial target item IDs.": "ID initiaux des éléments cibles.",
+  "Callback fired when target IDs change.": "Rappel déclenché lorsque les ID cibles changent.",
+  "Source and target pane titles.": "Titres des volets source et cible.",
+  "Enable inline search input in both panes.":
+    "Activer un champ de recherche intégré dans les deux volets.",
+  Available: "Disponibles",
+  Assigned: "Attribués",
+  "Token Publish": "Publication de jetons",
+  "Visual Gate": "Bilan visuel",
+  "Edge Deploy": "Déploiement en production",
+  "Billing Admin": "Administration de la facturation",
+  Webhooks: "Webhooks",
+  Pool: "Disponible",
+  Used: "Sélectionné",
 };
 
 export default dict;

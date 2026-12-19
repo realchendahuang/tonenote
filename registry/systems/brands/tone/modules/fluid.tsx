@@ -858,7 +858,7 @@ export function ToneDynamicPill({
 
                 {hasQueue && queueLength > 1 && (
                   <div
-                    className="flex shrink-0 items-center gap-0.5 border-l border-[var(--tone-border-subtle)] pl-1.5"
+                    className="flex shrink-0 items-center gap-1 border-l border-[var(--tone-border-subtle)] pl-1.5"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <span
@@ -874,7 +874,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex - 1)}
                       aria-label={isZh ? "上一个任务" : "Previous task"}
-                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
                     >
                       <ChevronUp size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -882,7 +882,7 @@ export function ToneDynamicPill({
                       type="button"
                       onClick={() => selectQueueIndex(activeQueueIndex + 1)}
                       aria-label={isZh ? "下一个任务" : "Next task"}
-                      className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
                     >
                       <ChevronDown size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>

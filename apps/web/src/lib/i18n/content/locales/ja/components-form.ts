@@ -284,6 +284,30 @@ const dict: ContentDictionary = {
   "Loading rich text editor...": "リッチテキストエディターを読み込み中…",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>木曜日のリリース枠が確定しました。すべての<strong>エッジノード</strong>でリージョン順にロールアウトを実施します。</p>",
+  "Signature Pad": "手書き署名パッド",
+  "Canvas height in pixels.": "キャンバスの高さ（ピクセル）。",
+  "Base stroke width scaled dynamically by pointer pressure.":
+    "基本ストローク幅（筆圧に応じて動的にスケール）。",
+  "Show subtle dashed signature baseline.": "下部に署名ガイド用の淡い破線を表示するか。",
+  "Emits PNG data URL after each stroke or null when cleared.":
+    "各ストローク終了時、またはクリア時にPNG DataURLを返します。",
+  "Sign here": "ここに署名",
+  Transfer: "ツインリスト転送",
+  "Complete list of transferable items.": "転送可能な全項目のリスト。",
+  "Controlled target item IDs.": "制御された右側の選択済み項目ID配列。",
+  "Initial target item IDs.": "非制御初期選択項目ID配列。",
+  "Callback fired when target IDs change.": "項目移動後のコールバック。",
+  "Source and target pane titles.": "左右ペインのタイトルタプル。",
+  "Enable inline search input in both panes.": "両ペインにインライン検索入力を有効にするか。",
+  Available: "選択可能",
+  Assigned: "割り当て済み",
+  "Token Publish": "トークン発行",
+  "Visual Gate": "ビジュアルチェック",
+  "Edge Deploy": "本番デプロイ",
+  "Billing Admin": "請求管理者",
+  Webhooks: "イベントコールバック",
+  Pool: "候補",
+  Used: "選択済み",
 };
 
 export default dict;

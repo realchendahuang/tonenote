@@ -50,6 +50,11 @@
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
   }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-card.tone-hover-card:hover {
+    box-shadow: var(--tone-specular-top), var(--tone-shadow-sm);
+  }
 }
 
 /* 2. Switch Directional Stretch-on-Press (40x22 Balanced 2px Inset, 18px Orb, 18px Travel — Single Source of Truth) */
@@ -362,7 +367,7 @@
 .tone-field-surface:is([data-popup-open], [data-state="open"], [aria-expanded="true"]) {
   outline: none;
   border-color: var(--tone-control-accent, var(--tone-accent));
-  box-shadow: var(--tone-shadow-input-focus);
+  box-shadow: var(--tone-shadow-input-focus), var(--tone-input-trough);
 }
 
 .tone-field-surface:is([aria-invalid="true"], [data-invalid="true"]) {
@@ -378,7 +383,7 @@
     [aria-expanded="true"]
   ) {
   border-color: var(--tone-danger);
-  box-shadow: var(--tone-shadow-danger-focus);
+  box-shadow: var(--tone-shadow-danger-focus), var(--tone-input-trough);
 }
 
 .tone-field-surface:disabled,
@@ -399,7 +404,7 @@
   font-weight: var(--tone-weight-medium, 500);
 }
 
-/* 7. Sole Inline Notice Surface (.tone-alert-surface — Calm Warm-Sand Neutral Paper, Zero Pastel Wash, Zero Left Stripe) */
+/* 7. Sole Inline Notice Surface (.tone-alert-surface — Calm Architectural Neutral Paper, Zero Pastel Wash, Zero Left Stripe) */
 .tone-alert-surface {
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-lg);

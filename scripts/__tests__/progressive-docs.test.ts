@@ -1,4 +1,6 @@
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -320,16 +322,57 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(totalL3Bytes / totalApiBytes).toBeGreaterThanOrEqual(5);
     expect(retrievalMap.levels.L2.apiTotalBytes).toBe(totalApiBytes);
 
-    // Spot-check L2 api/button.md includes canonical import path and expanded literal union types
+    // Spot-check L2 api/button.md includes canonical import path and COMPLETE (untruncated) literal union enums
     const buttonApi = readToneFile("api/button.md").text;
     expect(buttonApi).toContain('from "@/components/ui/button"');
-    expect(buttonApi).toContain('"primary"');
-    expect(buttonApi).toContain('"secondary"');
+    for (const v of [
+      '"primary"',
+      '"secondary"',
+      '"ghost"',
+      '"destructive"',
+      '"link"',
+      '"accent"',
+    ]) {
+      expect(buttonApi, `api/button.md missing variant ${v}`).toContain(v);
+    }
+    expect(buttonApi).toContain('"icon-lg"');
+
+    // Enforce 0 truncated string-literal unions across EVERY api/<slug>.md card
+    for (const slug of manifestSlugs) {
+      const apiText = readToneFile(`api/${slug}.md`).text;
+      expect(apiText, `api/${slug}.md contains truncated string-literal union enum`).not.toMatch(
+        /^\| `[^`]+` \| `["'][^"']+["']\s*\\\|[^`]*…` \|/m
+      );
+    }
+
+    // Compact v2 slug-index.json stays strictly within budget
+    const slugIndex = readToneFile("slug-index.json");
+    expect(slugIndex.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.slugIndexMaxBytes);
   });
 
-  it("keeps SKILL.md and DESIGN.md aligned with Progressive Disclosure, CSS floor, Inspector & CLI contracts", () => {
+  it("keeps SKILL.md and DESIGN.md aligned with Bounded-Context Progressive Disclosure v2, CSS floor, Inspector & CLI contracts", () => {
     const skillMd = readFileSync(join(TONE_PACK_DIR, "SKILL.md"), "utf-8");
+    const distSkillMd = readFileSync(
+      join(ROOT, "apps/web/public/.well-known/skills/tone-ui/SKILL.md"),
+      "utf-8"
+    );
+    const packSkillMd = readFileSync(join(ROOT, "apps/web/public/packs/tone/SKILL.md"), "utf-8");
     const designMd = readFileSync(join(TONE_PACK_DIR, "DESIGN.md"), "utf-8");
+
+    // Strict v2 single-source SKILL.md byte ceilings
+    expect(Buffer.byteLength(skillMd, "utf-8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.skillMaxBytes
+    );
+    expect(Buffer.byteLength(distSkillMd, "utf-8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.skillMaxBytes
+    );
+    expect(Buffer.byteLength(packSkillMd, "utf-8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.packSkillMaxBytes
+    );
+    const fmFull = distSkillMd.match(/^---\n[\s\S]*?\n---\n/)?.[0] ?? "";
+    expect(Buffer.byteLength(fmFull, "utf-8")).toBeLessThanOrEqual(
+      PROGRESSIVE_DOC_BUDGETS.skillFrontmatterMaxBytes
+    );
 
     for (const required of [
       "name: tone-ui",
@@ -341,27 +384,26 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       "tone_ui_*",
       "/r/tone/start.md",
       "/r/tone/lite.md",
-      "/r/tone/guides/align.md",
-      "/r/tone/guides/review-dispatch.md",
-      "/r/tone/guides/critic.md",
-      "/r/tone/guides/ux-walkthrough.md",
-      "/r/tone/guides/workdir.md",
       "/r/tone/api/<slug>.md",
       "/r/tone/retrieval-map.json",
       "https://tonenote.chendahuang.com/packs/tone/tone-inspector.js",
       ".tone-app",
       "tone.mjs check-update",
-      "tone.mjs start",
-      "tone.mjs lite",
-      "tone.mjs api",
-      "tone.mjs recipe",
-      "tone.mjs guide",
-      "tone.mjs scan",
-      "tone.mjs fix",
-      "tone.mjs audit",
-      "tone.mjs init --gate",
-      "tone.mjs verify",
-      "tone.mjs compare",
+      "index",
+      "stack",
+      "rule",
+      "tokens",
+      "api <slug...>",
+      "recipe [name]",
+      "guide review-dispatch",
+      "--role reviewer",
+      "--internals",
+      "scan --write-plan",
+      "fix --write",
+      "audit --align --receipt",
+      "init --gate",
+      "verify --review-pack --motion",
+      "compare",
     ]) {
       expect(skillMd, `SKILL.md missing "${required}"`).toContain(required);
     }
@@ -545,6 +587,212 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       }
     } finally {
       rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("enforces BudgetedOutputGuard, L1 first-class commands, role isolation, L3 lock & tokens stdout guard in compiled tone.mjs", async () => {
+    const cliPath = join(ROOT, "apps/web/public/.well-known/skills/tone-ui/scripts/tone.mjs");
+    const publicRoot = join(ROOT, "apps/web/public");
+    const cacheDir = mkdtempSync(join(tmpdir(), "tone-cli-v2-cache-"));
+    const outDir = mkdtempSync(join(tmpdir(), "tone-cli-v2-out-"));
+
+    const server = http.createServer((req, res) => {
+      const reqPath = (req.url || "/").split("?")[0]!;
+      const abs = resolve(publicRoot, `.${reqPath}`);
+      if (!abs.startsWith(publicRoot) || !existsSync(abs)) {
+        res.statusCode = 404;
+        res.end("Not Found");
+        return;
+      }
+      res.statusCode = 200;
+      res.end(readFileSync(abs));
+    });
+
+    await new Promise<void>((resolveListen) =>
+      server.listen(0, "127.0.0.1", () => resolveListen())
+    );
+    const addr = server.address();
+    const port = typeof addr === "object" && addr ? addr.port : 0;
+    const origin = `http://127.0.0.1:${port}`;
+
+    const runCli = (args: string[]) =>
+      new Promise<{ status: number | null; stdout: string; stderr: string }>(
+        (resolveRun, reject) => {
+          const child = spawn(process.execPath, [cliPath, ...args, "--origin", origin], {
+            env: { ...process.env, XDG_CACHE_HOME: cacheDir },
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+          let stdout = "";
+          let stderr = "";
+          child.stdout.on("data", (chunk: Buffer) => {
+            stdout += chunk.toString("utf-8");
+          });
+          child.stderr.on("data", (chunk: Buffer) => {
+            stderr += chunk.toString("utf-8");
+          });
+          child.on("error", reject);
+          child.on("close", (code) => resolveRun({ status: code, stdout, stderr }));
+        }
+      );
+
+    try {
+      // 1. `api` with 10 slugs (including 1 duplicate -> 9 unique): strictly caps at 4 cards & <= 10 KB, emits Next batch
+      const api10 = await runCli([
+        "api",
+        "button",
+        "button",
+        "input",
+        "select",
+        "dialog",
+        "card",
+        "table",
+        "tabs",
+        "badge",
+        "switch",
+      ]);
+      expect(api10.status).toBe(0);
+      expect(api10.stdout).toContain("<!-- tone-budget: level=L2 items=4/9");
+      expect(api10.stdout).toContain("truncated=5 -->");
+      expect(api10.stdout).toContain("Next batch (run in next turn):");
+      expect(api10.stdout).toContain("api card table tabs badge");
+      expect(Buffer.byteLength(api10.stdout, "utf-8")).toBeLessThanOrEqual(11_500);
+
+      const api10Json = await runCli([
+        "api",
+        "button",
+        "input",
+        "select",
+        "dialog",
+        "card",
+        "table",
+        "--json",
+      ]);
+      expect(api10Json.status).toBe(0);
+      const parsedApi = JSON.parse(api10Json.stdout) as {
+        budget: {
+          level: string;
+          delivered: number;
+          requested: number;
+          bytes: number;
+          maxBytes: number;
+          truncated: number;
+          truncatedSlugs: string[];
+          nextCommand: string | null;
+        };
+        cards: Array<{ slug: string }>;
+      };
+      expect(parsedApi.budget.level).toBe("L2");
+      expect(parsedApi.budget.delivered).toBe(4);
+      expect(parsedApi.budget.requested).toBe(6);
+      expect(parsedApi.budget.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.cliApiMaxBytes);
+      expect(parsedApi.budget.truncated).toBe(2);
+      expect(parsedApi.budget.truncatedSlugs).toEqual(["card", "table"]);
+      expect(parsedApi.budget.nextCommand).toContain("api card table");
+      expect(parsedApi.cards.map((c) => c.slug)).toEqual(["button", "input", "select", "dialog"]);
+
+      // 2. `recipe` caps at 1 per turn and points to next recipe
+      const recipe2 = await runCli(["recipe", "settings", "dashboard", "--json"]);
+      expect(recipe2.status).toBe(0);
+      const parsedRecipe = JSON.parse(recipe2.stdout) as {
+        budget: { delivered: number; truncated: number; nextCommand: string | null };
+        recipes: Array<{ name: string }>;
+      };
+      expect(parsedRecipe.budget.delivered).toBe(1);
+      expect(parsedRecipe.budget.truncated).toBe(1);
+      expect(parsedRecipe.recipes.map((r) => r.name)).toEqual(["settings"]);
+      expect(parsedRecipe.budget.nextCommand).toContain("recipe dashboard");
+
+      // 3. First-class L1 commands: `index`, `stack`, `rule`, `tokens` (default core.md < 1.5 KB)
+      const idxRes = await runCli(["index"]);
+      expect(idxRes.status).toBe(0);
+      expect(idxRes.stdout).toContain("Intent Router");
+
+      const stackRes = await runCli(["stack", "react"]);
+      expect(stackRes.status).toBe(0);
+      expect(stackRes.stdout).toContain("React 19 Stack Setup");
+
+      const ruleRes = await runCli(["rule", "color", "copy", "motion", "--json"]);
+      expect(ruleRes.status).toBe(0);
+      const parsedRule = JSON.parse(ruleRes.stdout) as {
+        budget: { delivered: number; truncated: number; truncatedSlugs: string[] };
+      };
+      expect(parsedRule.budget.delivered).toBe(2);
+      expect(parsedRule.budget.truncated).toBe(1);
+      expect(parsedRule.budget.truncatedSlugs).toEqual(["motion"]);
+
+      const tokensDefault = await runCli(["tokens"]);
+      expect(tokensDefault.status).toBe(0);
+      expect(tokensDefault.stdout).toContain("Core 15 Semantic Tokens");
+      expect(Buffer.byteLength(tokensDefault.stdout, "utf-8")).toBeLessThan(2048);
+
+      // 4. `tokens css` without `--out` refuses to dump 175 KB to stdout (exit 2); `--out` succeeds
+      const tokensDumpBlocked = await runCli(["tokens", "css"]);
+      expect(tokensDumpBlocked.status).toBe(2);
+      expect(tokensDumpBlocked.stderr).toContain("Refusing to dump");
+      expect(tokensDumpBlocked.stdout).toBe("");
+
+      const exportedCss = join(outDir, "tokens.css");
+      const tokensExportOk = await runCli(["tokens", "export", "css", "--out", exportedCss]);
+      expect(tokensExportOk.status).toBe(0);
+      expect(existsSync(exportedCss)).toBe(true);
+      expect(tokensExportOk.stdout).toContain("Wrote css tokens");
+
+      // 5. Role isolation on `guide critic` & `guide ux-walkthrough`
+      const criticBlocked = await runCli(["guide", "critic"]);
+      expect(criticBlocked.status).toBe(2);
+      expect(criticBlocked.stderr).toContain("REVIEWER-ONLY");
+      expect(criticBlocked.stderr).toContain("--role reviewer");
+
+      const criticAllowed = await runCli(["guide", "critic", "--role", "reviewer"]);
+      expect(criticAllowed.status).toBe(0);
+      expect(criticAllowed.stdout).toContain("Independent Critic Manual");
+
+      const uxBlocked = await runCli(["guide", "ux-walkthrough"]);
+      expect(uxBlocked.status).toBe(2);
+      expect(uxBlocked.stderr).toContain("--role ux");
+
+      const uxAllowed = await runCli(["guide", "ux-walkthrough", "--role", "ux"]);
+      expect(uxAllowed.status).toBe(0);
+      expect(uxAllowed.stdout).toContain("UX Walkthrough");
+
+      // 6. L3 `doc` lock without `--internals`; bounded <= 16 KB with `--internals`
+      const docBlocked = await runCli(["doc", "patterns"]);
+      expect(docBlocked.status).toBe(2);
+      expect(docBlocked.stderr).toContain("L3 lock");
+      expect(docBlocked.stderr).toContain("api patterns");
+
+      const docAllowed = await runCli(["doc", "patterns", "--internals", "--section", "meta"]);
+      expect(docAllowed.status).toBe(0);
+      expect(Buffer.byteLength(docAllowed.stdout, "utf-8")).toBeLessThanOrEqual(
+        PROGRESSIVE_DOC_BUDGETS.cliL3MaxBytes + 512
+      );
+
+      // 7. `search` deduplicates by registryItem slug (<= 10 default) and emits Next api command
+      const searchRes = await runCli(["search", "card", "--json"]);
+      expect(searchRes.status).toBe(0);
+      const parsedSearch = JSON.parse(searchRes.stdout) as {
+        returned: number;
+        items: Array<{ slug: string }>;
+        nextCommand: string | null;
+      };
+      expect(parsedSearch.returned).toBeLessThanOrEqual(10);
+      const uniqueSlugs = new Set(parsedSearch.items.map((i) => i.slug));
+      expect(uniqueSlugs.size).toBe(parsedSearch.items.length);
+      expect(parsedSearch.nextCommand).toContain("api ");
+
+      // 8. `init` guardrail block stays slim (<= 1,200 B)
+      const initDir = join(outDir, "init-proj");
+      mkdirSync(initDir, { recursive: true });
+      const initRes = await runCli(["init", initDir, "--target", "agents"]);
+      expect(initRes.status).toBe(0);
+      const agentsMd = readFileSync(join(initDir, "AGENTS.md"), "utf-8");
+      expect(Buffer.byteLength(agentsMd, "utf-8")).toBeLessThanOrEqual(1250);
+      expect(agentsMd).toContain("P0-01");
+      expect(agentsMd).toContain("audit src/ --align --receipt");
+    } finally {
+      server.close();
+      rmSync(cacheDir, { recursive: true, force: true });
+      rmSync(outDir, { recursive: true, force: true });
     }
   });
 });

@@ -2,7 +2,7 @@
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import uFuzzy from "@leeoniya/ufuzzy";
-import { CornerDownLeft } from "lucide-react";
+import { CornerDownLeft, X } from "lucide-react";
 import * as React from "react";
 import { toneCn } from "../cn";
 import type { ToneLocale } from "../format";
@@ -266,7 +266,28 @@ export function ToneCommandDialog({
             placeholder={resolvedPlaceholder}
             className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
           />
-          <ToneKbd>ESC</ToneKbd>
+          {query.length > 0 && (
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+              aria-label={isZh ? "清除搜索" : "Clear search"}
+              className="tone-focus inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-8 [@media(hover:none),(pointer:coarse)]:w-8"
+            >
+              <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label={isZh ? "关闭指令面板" : "Close command palette"}
+            className="tone-focus inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity hover:opacity-80 [@media(hover:none),(pointer:coarse)]:h-8 [@media(hover:none),(pointer:coarse)]:px-1"
+          >
+            <ToneKbd>ESC</ToneKbd>
+          </button>
         </div>
 
         <div
@@ -463,6 +484,8 @@ export function ToneCommandDialog({
                 ref={panelRef}
                 initialFocus={inputRef}
                 finalFocus={prevFocusRef}
+                aria-modal="true"
+                aria-label={isZh ? "指令面板" : "Command palette"}
                 data-tone-glass-host=""
                 data-tone-glass-surface="true"
                 className={toneCn(

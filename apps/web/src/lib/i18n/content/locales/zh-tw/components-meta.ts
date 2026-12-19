@@ -502,6 +502,15 @@ const dict: ContentDictionary = {
   "Archived\u0000已归档项目": "已封存專案",
   "Delete project": "刪除專案",
   "Delete requested": "已彈出刪除確認",
+  "Audio Player": "音訊波形播放器",
+  "Signature Pad": "手寫簽名板",
+  Transfer: "雙欄穿梭框",
+  Tour: "功能導覽",
+  "QR Code": "向量 QR Code",
+  Tactile: "微震開啟",
+  Silent: "靜默模式",
+  "Audit dark contrast\u0000检查深色对比度": "檢查深色對比度",
+  "Audit dark contrast\u0000核验深色对比度": "核驗深色對比度",
 };
 
 export default dict;

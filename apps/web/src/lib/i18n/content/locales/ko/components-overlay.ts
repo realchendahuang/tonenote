@@ -124,6 +124,22 @@ const dict: ContentDictionary = {
   "Split divider orientation.": "분할선 방향입니다.",
   "CSS aspect-ratio applied to the comparison frame.":
     "비교 프레임에 적용되는 CSS aspect-ratio 값입니다.",
+  "Start Tour": "투어 시작",
+  "Token Inspector": "토큰 검사기",
+  "Launch Guided Tour": "가이드 투어 시작",
+  "SVG cutout scrim tracks the target element with arrow-key stepping and Esc dismiss.":
+    "SVG 컷아웃 스크림이 대상 요소를 추적하며, 방향키로 단계를 이동하고 Esc로 닫습니다.",
+  "Inspect Live Semantic Tokens": "실시간 시맨틱 토큰 검사",
+  "Floating glass step card repositions smoothly with automatic Light/Dark legibility.":
+    "플로팅 글래스 단계 카드가 부드럽게 재배치되며 라이트/다크 모드에서 자동으로 가독성을 유지합니다.",
+  Tour: "기능 투어",
+  "Controls spotlight tour visibility.": "투어 오버레이 표시 여부를 제어합니다.",
+  "Open state change handler.": "열림 상태 변경 콜백.",
+  "Ordered tour steps with optional target selector or resolver.":
+    "순서대로 정렬된 투어 단계(target, title, description 포함).",
+  "Controlled 0-based active step index.": "제어형 현재 단계 인덱스(0부터 시작).",
+  "Padding around the spotlight cutout in pixels.": "스포트라이트 컷아웃 주변 여백(픽셀).",
+  "Spotlight Step": "포커스 안내 단계",
 };
 
 export default dict;

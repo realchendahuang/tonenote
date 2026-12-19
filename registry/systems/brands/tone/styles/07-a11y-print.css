@@ -732,7 +732,7 @@
   }
 }
 
-/* High-Contrast Accessibility Mode (Single-Source Sand Neutral Ladder + Stronger Hairlines) */
+/* High-Contrast Accessibility Mode (Single-Source Architectural Neutral Ladder + Stronger Hairlines) */
 @media (prefers-contrast: more) {
   :root {
     --tone-ink-secondary: var(--tone-neutral-900);
@@ -892,7 +892,7 @@
   }
 }
 
-/* Clean White-Paper Print Stylesheet (Single-Source Sand Neutral Ladder · Zero Zinc Drift) */
+/* Clean White-Paper Print Stylesheet (Single-Source Architectural Neutral Ladder · Zero Drift) */
 @media print {
   :root,
   .dark,

@@ -318,6 +318,15 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "Feedback imediato e movimento sereno",
   "Forgiveness & Safe Recovery": "Tolerância a erros e recuperação segura",
   "Accessible by Default": "Acessível por padrão",
+  "10 principles in @tonenote/core": "10 princípios em @tonenote/core",
+  Structure: "Estrutura",
+  "Visual Order": "Ordem visual",
+  "Interaction & Access": "Interação e acesso",
+  "Interaction\u0000交互": "Interação",
+  "Interaction\u0000交互与易用": "Interação e acessibilidade",
+  "Graphics & Empty States": "Gráficos e Estados Vazios",
+  "Graphics Tokens": "Tokens de Gráficos",
+  "Craft Standards Tokens": "Tokens de Padrões de Qualidade",
 };
 
 export default dict;

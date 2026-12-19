@@ -316,6 +316,10 @@ const dict: ContentDictionary = {
     "Enthält die 8-Kanal-Anti-LCD-IM-/E-Mail-Compiler-Engine (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, E-Mail)",
   "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
     "Serverfreie llms.txt + 52-Regeln-3-Ebenen-CLI (24 statisch + 16 visuell + 12 Motion per nativem CDP ohne Playwright) + W3C-WebMCP-Brücke",
+  "Auto-extracted from TypeScript AST and JSDoc.":
+    "Automatisch aus TypeScript-AST und JSDoc extrahiert.",
+  "RTL & I18n Tokens": "RTL- & I18n-Tokens",
+  "Privacy & Trust Tokens": "Datenschutz- & Vertrauens-Tokens",
 };
 
 export default dict;

@@ -505,6 +505,15 @@ const dict: ContentDictionary = {
   "Show all {length} props": "عرض جميع الخصائص ({length})",
   "Component pagination": "التنقّل بين المكوّنات",
   Back: "رجوع",
+  "Audio Player": "مشغّل الموجات الصوتية",
+  "Signature Pad": "لوحة التوقيع اليدوي",
+  Transfer: "نقل ثنائي الأعمدة",
+  Tour: "جولة تعريفية",
+  "QR Code": "رمز QR متجهي",
+  Tactile: "اهتزاز لمسي",
+  Silent: "الوضع الصامت",
+  "Audit dark contrast\u0000检查深色对比度": "فحص تباين الوضع الداكن",
+  "Audit dark contrast\u0000核验深色对比度": "التحقق من تباين الوضع الداكن",
 };
 
 export default dict;

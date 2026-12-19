@@ -226,6 +226,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
     const [highlightedIdx, setHighlightedIdx] = React.useState<number>(0);
     const lastNavDirRef = React.useRef<1 | -1>(1);
     const searchInputRef = React.useRef<HTMLInputElement | null>(null);
+    const sheetSearchInputRef = React.useRef<HTMLInputElement | null>(null);
     const triggerBtnRef = React.useRef<HTMLButtonElement | null>(null);
     const listboxId = React.useId();
     const errorId = React.useId();
@@ -536,7 +537,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                       disabled={effectiveDisabled}
                       aria-label={isZh ? `移除 ${opt.label}` : `Remove ${opt.label}`}
                       onClick={() => toggleVal(opt.value)}
-                      className="tone-focus tone-touch-target inline-flex cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                     >
                       <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -640,6 +641,7 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   className="shrink-0 text-[var(--tone-ink-faint)]"
                 />
                 <input
+                  ref={sheetSearchInputRef}
                   type="text"
                   role="combobox"
                   aria-expanded={open}
@@ -710,6 +712,20 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                   aria-controls={listboxId}
                   className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                 />
+                {query.length > 0 && (
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      handleQueryInput("");
+                      sheetSearchInputRef.current?.focus();
+                    }}
+                    aria-label={isZh ? "清除搜索" : "Clear search"}
+                    className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                  >
+                    <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                  </button>
+                )}
                 {loading && (
                   <ToneSpinner
                     size="xs"
@@ -929,6 +945,20 @@ export const ToneCombobox = React.forwardRef<HTMLButtonElement, ToneComboboxProp
                           }}
                           className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-faint)] sm:text-[length:var(--tone-text-caption)]"
                         />
+                        {query.length > 0 && (
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              handleQueryInput("");
+                              searchInputRef.current?.focus();
+                            }}
+                            aria-label={isZh ? "清除搜索" : "Clear search"}
+                            className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                          >
+                            <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                          </button>
+                        )}
                         {loading && (
                           <ToneSpinner
                             size="xs"

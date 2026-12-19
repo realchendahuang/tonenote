@@ -137,16 +137,26 @@ export async function ensureRouteContentLocales(locale: Locale, pathname: string
   if (stripped.startsWith("/system/")) {
     const topicMatch = stripped.match(/^\/system\/([^/]+)$/);
     const rawSlug = topicMatch?.[1];
-    const resolvedSlug = rawSlug === "inputs" ? "states" : rawSlug;
     await Promise.all([
       ensureContentLocale(locale, "system-meta"),
-      resolvedSlug
+      rawSlug
         ? import("@/components/system/system-topics").then(async (mod) => {
-            const topic = mod.getSystemTopic(resolvedSlug);
-            const groupSection = topic ? SYSTEM_GROUP_TO_CONTENT_SECTION[topic.group] : undefined;
-            if (groupSection) {
-              await ensureContentLocale(locale, groupSection);
+            const resolvedSlug = mod.resolveSystemTopicSlug(rawSlug);
+            const topic = resolvedSlug ? mod.getSystemTopic(resolvedSlug) : undefined;
+            if (!topic) return;
+            const sections = new Set<ContentSectionId>();
+            const primarySection = SYSTEM_GROUP_TO_CONTENT_SECTION[topic.group];
+            if (primarySection) sections.add(primarySection);
+            if (topic.extraSections) {
+              for (const sec of topic.extraSections) {
+                const secGroup = mod.SYSTEM_CHUNK_TO_GROUP[sec.chunk];
+                const extraSection = SYSTEM_GROUP_TO_CONTENT_SECTION[secGroup];
+                if (extraSection) sections.add(extraSection);
+              }
             }
+            await Promise.all(
+              Array.from(sections, (section) => ensureContentLocale(locale, section))
+            );
           })
         : Promise.resolve(),
     ]);

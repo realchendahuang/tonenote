@@ -204,6 +204,20 @@ const dict: ContentDictionary = {
     "スライドを自動送りします（ホバー・フォーカス・モーション低減時は自動一時停止）。",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "インジケータードットをトラック下部、または下部のオーバーレイグラスカプセル内に表示します。",
+  Shipped: "公開済み",
+  "Audio Player": "オーディオ波形プレーヤー",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "音声ソースURL。省略時は決定論的な波形プレビュークロックで動作します。",
+  "Track title shown in standard size.": "標準サイズで表示されるトラックタイトル。",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "正規化された波形バーの振幅配列（範囲 0.12～1）。",
+  "Compact inline bar or standard card layout.":
+    "コンパクトなインラインバーまたは標準カードレイアウト。",
+  "Semantic tint for play button and elapsed waveform.":
+    "再生ボタンと再生済み波形のセマンティックカラー。",
+  "Playback speeds cycled by the speed button.": "速度ボタンで切り替える再生速度の候補。",
+  "Design Review Memo": "デザインレビュー音声メモ",
+  "Zhiyao Lin · 48 kHz": "林知遥 · 48 kHz",
 };
 
 export default dict;

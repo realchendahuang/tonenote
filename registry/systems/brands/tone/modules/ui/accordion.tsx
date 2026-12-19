@@ -70,7 +70,7 @@ export const ToneAccordion = React.forwardRef<HTMLDivElement, ToneAccordionProps
                 <BaseAccordion.Trigger
                   disabled={item.disabled}
                   className={toneCn(
-                    "tone-focus group -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]",
+                    "tone-focus tone-pressable group -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-2 py-[var(--tone-row-py)] text-left text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
                     item.disabled ? "cursor-not-allowed opacity-45" : "cursor-pointer"
                   )}
                 >

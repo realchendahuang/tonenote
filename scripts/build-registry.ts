@@ -515,6 +515,10 @@ function outputsComplete(loadedSystems: LoadedSystemPack[]): boolean {
 
 function compactTypeText(raw: string, maxLen = 96): string {
   const single = raw.replace(/\s+/g, " ").trim();
+  // Preserve complete string-literal union enums (e.g. Button variants, icon names, code languages).
+  if (/^["'][^"']+["']\s*\|/.test(single)) {
+    return single;
+  }
   if (single.length <= maxLen) return single;
   return `${single.slice(0, maxLen - 1).trimEnd()}…`;
 }
@@ -1678,9 +1682,9 @@ function buildToneLlmsTxt(
 > Pure-Static, Progressive-Disclosure-First AI-Native **Brand House Design System** (Pure Web Core \`@tone-ui/tokens\` + \`@tone-ui/css\` + \`@tonenote/core\` + \`Tone DOM Contract v1\`, with **React 19 Full** \`@base-ui/react\`, **Vue 3 Core** 38 SFCs, **Vanilla Core Runtime**, **Svelte 5 CSS & Contract Blueprint**, headless runtime \`@tone-ui/sdk\`, constrained Generative UI \`@tone-ui/json-render\`, plus native **SwiftUI / Jetpack Compose / WeChat Mini Program** bridges): **Radix Colors Sand** warm-alabaster canvas (\`#fafaf9\` Light / \`#111110\` Dark) with floating white surface cards + **Pure Ink Monochrome** default accent (\`#1a1a17\` Light / \`#eeeeec\` Dark, AAA 16:1+, with static presets under \`/r/tone/themes/*.json\`) + WCAG 1.4.11 \`>= 3:1\` tactile control borders + 4-tier WCAG/APCA ink ladder + **Apple G² continuous squircle geometry** (\`--tone-corner-shape: superellipse(1.75)\`) + curated flagship bilingual typography (\`Instrument Sans\` + \`Inter v4.1 opsz\` + **MiSans VF** default / switchable **HarmonyOS Sans**, **OPPO Sans 4.0**, **System Native** via \`/r/tone/fonts-{misans,harmony,oppo,system}.json\` + \`IBM Plex Mono\`). Ships **${stats.uiComponentCount}** atomic UI primitives, **${docItems.subcomponents.length}** standalone AST-extracted kit components/blocks, **${l0LibDocs.length}** L0 runtime helpers, **${stats.modularSliceCount}** full modular kits across **L0–L4**, and **${components.length}** typed exports.
 
 ## AI Agent Workflow (Progressive Disclosure · L0 -> L1 -> L2 -> L3)
-1. **Start Small at L0 (Read First)**: Fetch [start.md](${CANONICAL_ORIGIN}/r/tone/start.md) (<= 2.5 KB router) or [lite.md](${CANONICAL_ORIGIN}/r/tone/lite.md) (<= 4.5 KB Golden-15 floor), or install the offline ${auditRuleCount}-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
+1. **Start Small at L0 (Read First)**: Fetch [start.md](${CANONICAL_ORIGIN}/r/tone/start.md) (<= 2 KB router) or [lite.md](${CANONICAL_ORIGIN}/r/tone/lite.md) (<= 4 KB Golden-15 floor), or install the offline ${auditRuleCount}-rule Skill CLI via \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\`.
 2. **Base Tokens, Pure CSS Floor & Self-Hosted Fonts**: Load [tone.css](${CANONICAL_ORIGIN}/packs/tone/tone.css) (or minified [tone.min.css](${CANONICAL_ORIGIN}/packs/tone/tone.min.css)) or [tokens.css](${CANONICAL_ORIGIN}/packs/tone/tokens.css) + [tailwind-v4.css](${CANONICAL_ORIGIN}/packs/tone/tailwind-v4.css). For Vue 3 / Svelte 5 / Vanilla, inspect [contracts.json](${CANONICAL_ORIGIN}/r/tone/contracts.json) and [tone-vue/registry.json](${CANONICAL_ORIGIN}/r/tone-vue/registry.json). Install self-hosted fonts via [fonts](${CANONICAL_ORIGIN}/r/tone/api/fonts.md) — **NEVER** hotlink \`${CANONICAL_ORIGIN}/fonts/*\`.
-3. **Pull Slim L2 Component APIs & Golden Recipes (Zero Full-Source Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/api/<name>.md\` (~1.8 KB with canonical import path, expanded union enums & Props) or copy complete screens from [recipes/index.md](${CANONICAL_ORIGIN}/r/tone/recipes/index.md). Install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`. Load L3 full TSX source at \`/r/tone/docs/<name>.md\` **only** when editing component internals. For fast machine search, query [slug-index.json](${CANONICAL_ORIGIN}/r/tone/slug-index.json) (~25 KB; full AST at [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json)).
+3. **Pull Slim L2 Component APIs & Golden Recipes (Zero Full-Source Bloat)**: Pick the exact component below and fetch \`${CANONICAL_ORIGIN}/r/tone/api/<name>.md\` (<= 3.5 KB with canonical import path, complete union enums & Props; CLI hard cap: <= 4 APIs / 10 KB per turn) or copy complete screens from [recipes/index.md](${CANONICAL_ORIGIN}/r/tone/recipes/index.md). Install via \`npx shadcn@latest add ${CANONICAL_ORIGIN}/r/tone/<name>.json\`. Load L3 full TSX source at \`/r/tone/docs/<name>.md\` **only** when editing component internals (\`tone.mjs doc <slug> --internals\`). For fast machine search, query [slug-index.json](${CANONICAL_ORIGIN}/r/tone/slug-index.json) (~25 KB compact; full AST at [manifest.json](${CANONICAL_ORIGIN}/r/tone/manifest.json)).
 4. **Offline Compliance Gate & GitHub Source**: Run \`node ~/.agents/skills/tone-ui/scripts/tone.mjs audit src/ --align --receipt\` until 0 MUST violations (\`TONE-001\`–\`${lastAuditRuleId}\`). Repository: https://github.com/realchendahuang/tonenote (source root: \`registry/systems/brands/tone/\`).
 
 ## 5 Core Architectural Principles ("简约不简单，克制不放肆")
@@ -2418,36 +2422,42 @@ function buildToneShadcnRegistry(
     };
   });
 
-  // Emit slim machine-readable slug-index.json (~25 KB compact) so tone.mjs sync/api/search/add
-  // avoid downloading the full 750 KB manifest.json on every lookup.
-  const slugIndexItems: Record<
-    string,
-    { title: string; description: string; layer: string; category: string; importPath?: string }
-  > = {};
-  for (const item of progressiveItems) {
-    const cat = classifyProgressiveIndexCategory(item, specsByRegistryItem.get(item.name) ?? []);
-    const shortDesc = item.description.replace(/\s+/g, " ").trim().slice(0, 120);
-    slugIndexItems[item.name] = {
-      title: item.title,
-      description: shortDesc,
-      layer: item.layer,
-      category: cat,
-      ...(item.importPath ? { importPath: item.importPath } : {}),
-    };
-  }
-  const slugIndexExports: Record<string, string> = {};
+  // Emit slim machine-readable slug-index.json (<= 26 KB compact) so tone.mjs sync/api/search/add
+  // avoid downloading the full 1 MB manifest.json on every lookup.
+  const rawExportsBySlug = new Map<string, string[]>();
+  const exportToSlug = new Map<string, string>();
   for (const comp of allComponents) {
     if (comp.name && comp.registryItem) {
-      slugIndexExports[comp.name] = comp.registryItem;
+      exportToSlug.set(comp.name, comp.registryItem);
     }
   }
+  for (const [expName, slug] of exportToSlug) {
+    // Omit redundant bare alias when `Tone<Name>` maps to the same slug (CLI resolves both).
+    if (!expName.startsWith("Tone") && exportToSlug.get(`Tone${expName}`) === slug) {
+      continue;
+    }
+    const list = rawExportsBySlug.get(slug) ?? [];
+    list.push(expName);
+    rawExportsBySlug.set(slug, list);
+  }
+  const slugIndexItems: Record<string, string[]> = {};
+  for (const item of progressiveItems) {
+    const cat = classifyProgressiveIndexCategory(item, specsByRegistryItem.get(item.name) ?? []);
+    const shortDesc = item.description
+      .replace(/^Tone UI\s+/i, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 48);
+    const exportsForSlug = (rawExportsBySlug.get(item.name) ?? []).sort();
+    slugIndexItems[item.name] = [item.layer, cat, shortDesc, ...exportsForSlug];
+  }
   const slugIndexDoc = {
-    schemaVersion: "1.0.0",
+    schemaVersion: "2.0.0",
     version: TONE_UI_VERSION,
     contentHash,
     componentCount: allComponents.length,
+    itemFormat: ["layer", "category", "description", "...exports"],
     items: slugIndexItems,
-    exports: slugIndexExports,
   };
   writeTextIfChanged(join(regDir, "slug-index.json"), `${JSON.stringify(slugIndexDoc)}\n`);
 
@@ -2487,10 +2497,12 @@ function writePublicPackFiles(loaded: LoadedSystemPack): void {
   writeTextIfChanged(join(slugDir, "pack.json"), `${JSON.stringify(system.manifest, null, 2)}\n`);
   writeTextIfChanged(
     join(slugDir, "SKILL.md"),
-    renderSkillMd(
-      { skillMd: system.skillMd, manifest: system.manifest },
-      { origin: CANONICAL_ORIGIN, includeCjk: appendLegacyCjk }
-    )
+    slug === "tone"
+      ? `${system.skillMd.trimEnd()}\n\n---\n- **L0 Start**: ${CANONICAL_ORIGIN}/r/tone/start.md · **Retrieval Map**: ${CANONICAL_ORIGIN}/r/tone/retrieval-map.json\n- **Install CLI**: \`curl -fsSL ${CANONICAL_ORIGIN}/skill/install.sh | sh\` · **Offline Bundle**: ${CANONICAL_ORIGIN}/packs/tone/bundle.zip\n- **Full Spec (L3, Path E only)**: ${CANONICAL_ORIGIN}/packs/tone/DESIGN.md\n`
+      : renderSkillMd(
+          { skillMd: system.skillMd, manifest: system.manifest },
+          { origin: CANONICAL_ORIGIN, includeCjk: appendLegacyCjk }
+        )
   );
   writeTextIfChanged(
     join(slugDir, "DESIGN.md"),

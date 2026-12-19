@@ -1,57 +1,96 @@
 <script setup lang="ts">
 import { triggerToneSound } from "@tonenote/core/sound";
-import { ref, useId } from "vue";
+import { computed, ref, useId } from "vue";
 
 export interface ToneAccordionItem {
   value: string;
   title: string;
   content?: string;
+  disabled?: boolean;
 }
 
 const props = withDefaults(
   defineProps<{
     items: readonly ToneAccordionItem[];
+    modelValue?: string[];
     defaultValue?: string[];
     multiple?: boolean;
   }>(),
   {
+    modelValue: undefined,
     defaultValue: () => [],
     multiple: false,
   }
 );
 
-const openValues = ref<string[]>([...props.defaultValue]);
+const emit = defineEmits<{
+  "update:modelValue": [value: string[]];
+}>();
+
+const internalValues = ref<string[]>([...props.defaultValue]);
+const triggerRefs = ref<HTMLButtonElement[]>([]);
 const baseId = useId();
+
+const openValues = computed(() =>
+  props.modelValue !== undefined ? props.modelValue : internalValues.value
+);
+
+function setValues(next: string[]) {
+  if (props.modelValue === undefined) {
+    internalValues.value = next;
+  }
+  emit("update:modelValue", next);
+}
 
 function isOpen(val: string) {
   return openValues.value.includes(val);
 }
 
-function toggle(val: string) {
+function toggle(item: ToneAccordionItem) {
+  if (item.disabled) return;
+  const val = item.value;
   if (isOpen(val)) {
-    openValues.value = openValues.value.filter((v) => v !== val);
+    setValues(openValues.value.filter((v) => v !== val));
   } else {
-    openValues.value = props.multiple ? [...openValues.value, val] : [val];
+    setValues(props.multiple ? [...openValues.value, val] : [val]);
   }
   triggerToneSound("tick");
+}
+
+function handleKeyDown(e: KeyboardEvent, idx: number) {
+  const enabled = props.items.map((item, i) => (item.disabled ? -1 : i)).filter((i) => i >= 0);
+  if (enabled.length === 0) return;
+  const pos = Math.max(0, enabled.indexOf(idx));
+  let targetIdx = -1;
+  if (e.key === "ArrowDown") targetIdx = enabled[(pos + 1) % enabled.length]!;
+  else if (e.key === "ArrowUp") targetIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!;
+  else if (e.key === "Home") targetIdx = enabled[0]!;
+  else if (e.key === "End") targetIdx = enabled[enabled.length - 1]!;
+  if (targetIdx >= 0) {
+    e.preventDefault();
+    triggerRefs.value[targetIdx]?.focus();
+  }
 }
 </script>
 
 <template>
   <div class="tone-accordion">
     <div
-      v-for="item in items"
+      v-for="(item, idx) in items"
       :key="item.value"
       class="tone-accordion-item"
       :data-state="isOpen(item.value) ? 'open' : 'closed'"
     >
       <button
+        ref="triggerRefs"
         type="button"
         class="tone-accordion-trigger"
+        :disabled="item.disabled"
         :aria-expanded="isOpen(item.value) ? 'true' : 'false'"
         :aria-controls="`${baseId}-acc-${item.value}`"
         :data-state="isOpen(item.value) ? 'open' : 'closed'"
-        @click="toggle(item.value)"
+        @click="toggle(item)"
+        @keydown="handleKeyDown($event, idx)"
       >
         <span>{{ item.title }}</span>
         <span class="tone-accordion-chevron" aria-hidden="true">

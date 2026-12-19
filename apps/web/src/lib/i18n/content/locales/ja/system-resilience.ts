@@ -305,6 +305,10 @@ const dict: ContentDictionary = {
     "8 チャネル Anti-LCD IM / メールコンパイラ（Feishu・DingTalk・WeCom・Slack・Discord・Teams・Telegram・Email）を標準搭載",
   "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
     "サーバー不要の llms.txt + 52 ルール三層 CLI（静的 24 + Playwright 不要 CDP 視覚 16 + モーション 12）+ W3C WebMCP ブリッジ",
+  "Auto-extracted from TypeScript AST and JSDoc.":
+    "ソースの TypeScript AST と JSDoc からインターフェース定義を自動抽出します。",
+  "RTL & I18n Tokens": "RTL と I18n 変数",
+  "Privacy & Trust Tokens": "プライバシーと信頼変数",
 };
 
 export default dict;

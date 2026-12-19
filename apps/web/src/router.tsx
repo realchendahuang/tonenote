@@ -615,6 +615,7 @@ export function createAppRouter(options?: {
     isServer: options?.isServer,
     defaultErrorComponent: RouteErrorFallback,
     defaultNotFoundComponent: NotFoundPage,
+    scrollRestoration: true,
     defaultViewTransition: false,
   });
 }

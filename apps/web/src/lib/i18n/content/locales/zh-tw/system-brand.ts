@@ -315,6 +315,15 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "即時回饋，輕快跟手",
   "Forgiveness & Safe Recovery": "寬容失誤，留出退路",
   "Accessible by Default": "人人可用（無障礙）",
+  "10 principles in @tonenote/core": "@tonenote/core 10 條設計原則定義",
+  Structure: "結構取捨",
+  "Visual Order": "視覺與直覺",
+  "Interaction & Access": "互動與易用",
+  "Interaction\u0000交互": "互動",
+  "Interaction\u0000交互与易用": "互動與易用",
+  "Graphics & Empty States": "圖形與空態",
+  "Graphics Tokens": "圖形與圖片變數",
+  "Craft Standards Tokens": "品質基準變數",
 };
 
 export default dict;

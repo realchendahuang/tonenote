@@ -1,6 +1,6 @@
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import type { Locale, ToneComponentContract } from "@tonenote/core";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import * as React from "react";
 import { useLocaleCopy } from "@/lib/i18n";
 
@@ -137,6 +137,34 @@ function highlightCode(code: string, lang: SiteCodeLang): React.ReactNode[] {
   return out;
 }
 
+async function copyTextWithFallback(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback for HTTP / denied permissions / WebViews.
+    }
+  }
+  if (typeof document === "undefined") return false;
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Ghost icon copy button with blur/scale cross-fade (`.icon-swap`) matching
  * liquidglass.onemorethink.dev.
@@ -151,42 +179,59 @@ export function SiteCopyButton({
   className?: string;
 }) {
   const t = useLocaleCopy("components-meta", locale);
-  const [done, setDone] = React.useState(false);
+  const [status, setStatus] = React.useState<"idle" | "copied" | "error">("idle");
   const timerRef = React.useRef<number>(0);
 
   React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      return;
-    }
-    setDone(true);
+    const ok = await copyTextWithFallback(text);
+    setStatus(ok ? "copied" : "error");
     window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setDone(false), 1400);
+    timerRef.current = window.setTimeout(() => setStatus("idle"), ok ? 1400 : 2000);
   };
+
+  const label =
+    status === "error"
+      ? t("复制失败，请手动复制", "Copy failed — please copy manually")
+      : t("复制代码", "Copy code");
 
   return (
     <>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={t("复制代码", "Copy code")}
+        aria-label={label}
+        title={status === "error" ? label : undefined}
         className={`tone-touch-target tone-focus tone-pressable inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] ${className}`}
       >
         <span aria-hidden="true" className="icon-swap">
-          <Copy className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth data-shown={!done} />
+          <Copy
+            className="size-3.5"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            data-shown={status === "idle"}
+          />
           <Check
             className="size-3.5 text-[var(--tone-success-ink)]"
             strokeWidth={1.5}
             absoluteStrokeWidth
-            data-shown={done}
+            data-shown={status === "copied"}
+          />
+          <X
+            className="size-3.5 text-[var(--tone-danger-ink)]"
+            strokeWidth={1.5}
+            absoluteStrokeWidth
+            data-shown={status === "error"}
           />
         </span>
       </button>
       <span role="status" className="sr-only">
-        {done ? t("已复制", "Copied") : ""}
+        {status === "copied"
+          ? t("已复制", "Copied")
+          : status === "error"
+            ? t("复制失败", "Copy failed")
+            : ""}
       </span>
     </>
   );
@@ -213,7 +258,7 @@ export function SiteCodeBlock({
       } ${className}`}
     >
       {title && (
-        <div className="flex h-10 items-center justify-between border-b border-[var(--tone-border)] pr-1.5 pl-4">
+        <div className="flex h-10 items-center justify-between border-b border-[var(--tone-border)] ps-4 pe-1.5">
           <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {title}
           </span>
@@ -222,9 +267,17 @@ export function SiteCodeBlock({
       )}
       <div className="relative">
         {!title && (
-          <SiteCopyButton text={code} locale={locale} className="absolute top-2 right-2 z-10" />
+          <SiteCopyButton
+            text={code}
+            locale={locale}
+            className="absolute end-2 top-2 z-10 bg-[var(--tone-bg-subtle)]"
+          />
         )}
-        <pre className="tone-scrollbar max-h-[520px] overflow-auto px-4 py-3.5 font-mono text-[length:var(--tone-text-caption)] leading-[1.7] text-[var(--tone-ink)]">
+        <pre
+          className={`tone-scrollbar max-h-[520px] overflow-auto py-3.5 font-mono text-[length:var(--tone-text-caption)] leading-[1.7] text-[var(--tone-ink)] ${
+            title ? "px-4" : "ps-4 pe-12"
+          }`}
+        >
           <code>{highlightCode(code, langOf(title))}</code>
         </pre>
       </div>
@@ -253,6 +306,47 @@ export function SiteInstallCommand({
   const t = useLocaleCopy("components-meta", locale);
   const [pm, setPm] = usePackageManagerPreference("pnpm");
   const [fw, setFw] = useFrameworkPreference("react");
+  const tabsRowRef = React.useRef<HTMLDivElement | null>(null);
+  const [tabsOverflow, setTabsOverflow] = React.useState({ start: false, end: false });
+
+  React.useEffect(() => {
+    const row = tabsRowRef.current;
+    if (!row) return;
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      if (max <= 2) {
+        setTabsOverflow((prev) =>
+          prev.start || prev.end ? { start: false, end: false } : prev
+        );
+        return;
+      }
+      const dist = Math.abs(row.scrollLeft);
+      const start = dist > 2;
+      const end = dist < max - 2;
+      setTabsOverflow((prev) =>
+        prev.start === start && prev.end === end ? prev : { start, end }
+      );
+    };
+    update();
+    row.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(row);
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      row.removeEventListener("scroll", update);
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [locale, fw, pm]);
+
+  const isRtl =
+    typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const tabsFadeMask =
+    tabsOverflow.start || tabsOverflow.end
+      ? `linear-gradient(to ${isRtl ? "left" : "right"}, ${
+          tabsOverflow.start ? "transparent 0%, #000 18px" : "#000 0%"
+        }, ${tabsOverflow.end ? "#000 calc(100% - 18px), transparent 100%" : "#000 100%"})`
+      : undefined;
 
   const origin = React.useMemo(() => {
     try {
@@ -300,59 +394,70 @@ export function SiteInstallCommand({
     <div
       className={`min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] ${className}`}
     >
-      <div className="flex min-h-11 flex-wrap items-center gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
-        {showFrameworkTabs ? (
-          <ToneSegmentedControl<FrameworkTab>
-            ariaLabel={t("目标框架", "Framework")}
-            size="sm"
-            value={effectiveFw}
-            onChange={setFw}
-            options={FRAMEWORKS.map((item) => ({
-              value: item.id,
-              label: (
-                <span className="inline-flex items-center gap-1.5 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))]">
-                  <span>{item.label}</span>
-                  {item.id === "vue" && !hasVueAdapter ? (
-                    <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 font-sans text-[length:calc(12px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
-                      {t("CSS 配方", "CSS Recipe")}
-                    </span>
-                  ) : null}
-                </span>
-              ),
-            }))}
-          />
-        ) : null}
+      <div className="flex min-h-11 items-center gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
+        <div
+          ref={tabsRowRef}
+          style={tabsFadeMask ? { maskImage: tabsFadeMask, WebkitMaskImage: tabsFadeMask } : undefined}
+          className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain py-0.5"
+        >
+          {showFrameworkTabs ? (
+            <ToneSegmentedControl<FrameworkTab>
+              ariaLabel={t("目标框架", "Framework")}
+              size="sm"
+              className="shrink-0"
+              value={effectiveFw}
+              onChange={setFw}
+              options={FRAMEWORKS.map((item) => ({
+                value: item.id,
+                label: (
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] whitespace-nowrap">
+                    <span>{item.label}</span>
+                    {item.id === "vue" && !hasVueAdapter ? (
+                      <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-muted)] px-1.5 py-0.5 font-sans text-[length:calc(12px*var(--tone-font-scale,1))] font-normal text-[var(--tone-ink-muted)]">
+                        {t("CSS 配方", "CSS Recipe")}
+                      </span>
+                    ) : null}
+                  </span>
+                ),
+              }))}
+            />
+          ) : null}
 
-        {showFrameworkTabs && isTerminalCmd ? (
-          <span aria-hidden="true" className="mx-1 my-auto h-3.5 w-px bg-[var(--tone-border)]" />
-        ) : null}
+          {showFrameworkTabs && isTerminalCmd ? (
+            <span
+              aria-hidden="true"
+              className="mx-1 my-auto h-3.5 w-px shrink-0 bg-[var(--tone-border)]"
+            />
+          ) : null}
 
-        {!showFrameworkTabs && componentSlug ? (
-          <span
-            title={t(
-              "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk",
-              "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
-            )}
-            className="inline-flex h-7 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]"
-          >
-            {t("React 19 · 无头 SDK", "React 19 · Headless SDK")}
-          </span>
-        ) : null}
+          {!showFrameworkTabs && componentSlug ? (
+            <span
+              title={t(
+                "此高级组件通过 React 19 Registry 分发；跨框架逻辑请使用 @tone-ui/sdk",
+                "Delivered via React 19 Registry; use @tone-ui/sdk for headless cross-framework primitives"
+              )}
+              className="inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink-secondary)]"
+            >
+              {t("React 19 · 无头 SDK", "React 19 · Headless SDK")}
+            </span>
+          ) : null}
 
-        {isTerminalCmd ? (
-          <ToneSegmentedControl<PackageManager>
-            ariaLabel={t("包管理器", "Package manager")}
-            size="sm"
-            value={pm}
-            onChange={setPm}
-            options={PACKAGE_MANAGERS.map((item) => ({
-              value: item,
-              label: <span className="font-mono">{item}</span>,
-            }))}
-          />
-        ) : null}
+          {isTerminalCmd ? (
+            <ToneSegmentedControl<PackageManager>
+              ariaLabel={t("包管理器", "Package manager")}
+              size="sm"
+              className="shrink-0"
+              value={pm}
+              onChange={setPm}
+              options={PACKAGE_MANAGERS.map((item) => ({
+                value: item,
+                label: <span className="font-mono whitespace-nowrap">{item}</span>,
+              }))}
+            />
+          ) : null}
+        </div>
 
-        <SiteCopyButton text={cmd} locale={locale} className="my-auto ml-auto" />
+        <SiteCopyButton text={cmd} locale={locale} className="my-auto shrink-0" />
       </div>
       <div className="flex min-w-0 items-baseline gap-3 px-4 py-3">
         {isTerminalCmd ? (

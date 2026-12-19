@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "verify:visual": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-audit.spec.ts",
     "verify:motion": "playwright test --config=playwright.visual.config.ts apps/web/e2e/motion-audit.spec.ts",
+    "verify:gate": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-audit.spec.ts apps/web/e2e/motion-audit.spec.ts",
     "verify:snapshots": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-snapshots.spec.ts",
     "verify:snapshots:update": "playwright test --config=playwright.visual.config.ts apps/web/e2e/visual-snapshots.spec.ts --update-snapshots",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json --noEmit",
@@ -32,7 +33,8 @@
     "fmt:check": "oxfmt --check",
     "check": "pnpm typecheck && pnpm lint && pnpm fmt:check && pnpm test",
     "check:full": "pnpm check && pnpm run build && pnpm run validate:registry -- --strict && pnpm run test:e2e && pnpm run verify:visual && pnpm run verify:motion && pnpm run verify:snapshots",
-    "deploy": "pnpm run build && pnpm run validate:registry -- --strict && pnpm run verify:visual && pnpm run verify:motion && pnpm --filter @tonenote/web deploy",
+    "deploy": "pnpm run build && pnpm run validate:registry -- --strict && pnpm run verify:gate && pnpm --filter @tonenote/web deploy",
+    "deploy:fast": "pnpm --filter @tonenote/web typecheck && pnpm lint && pnpm run build && pnpm --filter @tonenote/web deploy",
     "deploy:raw": "pnpm run build && pnpm --filter @tonenote/web deploy"
   },
   "devDependencies": {

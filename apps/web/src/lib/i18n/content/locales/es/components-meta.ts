@@ -508,6 +508,15 @@ const dict: ContentDictionary = {
   "Archive project": "Archivar proyecto",
   "Delete project": "Eliminar proyecto",
   "Delete requested": "Confirmación de borrado solicitada",
+  "Audio Player": "Reproductor de audio",
+  "Signature Pad": "Panel de firma",
+  Transfer: "Transferencia",
+  Tour: "Recorrido guiado",
+  "QR Code": "Código QR",
+  Tactile: "Háptica",
+  Silent: "Modo silencioso",
+  "Audit dark contrast\u0000检查深色对比度": "Comprobar contraste en modo oscuro",
+  "Audit dark contrast\u0000核验深色对比度": "Verificar contraste en modo oscuro",
 };
 
 export default dict;

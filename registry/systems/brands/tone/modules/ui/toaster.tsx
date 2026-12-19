@@ -376,11 +376,27 @@ function ToneToastRow({
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <BaseToast.Title className="truncate text-[length:var(--tone-text-caption)] font-medium">
+                <BaseToast.Title
+                  title={typeof item.title === "string" && !isAlert ? item.title : undefined}
+                  className={toneCn(
+                    "text-[length:var(--tone-text-caption)] font-medium",
+                    isAlert ? "break-words" : "truncate"
+                  )}
+                >
                   {item.title}
                 </BaseToast.Title>
                 {item.description && (
-                  <BaseToast.Description className="mt-0.5 line-clamp-2 text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]">
+                  <BaseToast.Description
+                    title={
+                      typeof item.description === "string" && !isAlert
+                        ? item.description
+                        : undefined
+                    }
+                    className={toneCn(
+                      "mt-0.5 text-[length:var(--tone-text-sm)] leading-snug text-[var(--tone-ink-muted)]",
+                      isAlert ? "break-words" : "line-clamp-2"
+                    )}
+                  >
                     {item.description}
                   </BaseToast.Description>
                 )}

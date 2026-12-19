@@ -204,7 +204,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
                       type="button"
                       onClick={() => onItemClick?.(item, sec.index)}
                       className={toneCn(
-                        "tone-focus tone-tap-highlight-none flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)]",
+                        "tone-focus tone-tap-highlight-none flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)]",
                         onItemClick ? "cursor-pointer" : "cursor-default"
                       )}
                     >
@@ -244,7 +244,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => jumpToIndex(sec.index, true)}
               className={toneCn(
-                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] [corner-shape:round] text-[length:var(--tone-text-xs)] font-semibold transition-colors",
+                "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] [corner-shape:round] text-[length:var(--tone-text-xs)] font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 isCurrent
                   ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"

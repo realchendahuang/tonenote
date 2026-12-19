@@ -455,6 +455,21 @@ const dict: ContentDictionary = {
   Jade: "Jade",
   Iris: "Iris",
   Red: "Rojo",
+  "Secondary buttons & panel edges": "Botones secundarios y bordes de panel",
+  "Control (≥3:1)": "Control (≥3:1)",
+  "Checkboxes, radios & form controls":
+    "Casillas, botones de radio y bordes de controles de formulario",
+  "WCAG 1.4.11 ≥3:1 control border": "Borde de control WCAG 1.4.11 ≥3:1",
+  "Strong\u0000控件描边": "Borde de control",
+  "Strong\u0000强化描边": "Borde fuerte",
+  "Dark Mode": "Modo oscuro",
+  "Dark Mode Tokens": "Tokens de modo oscuro",
+  Density: "Densidad",
+  "Density Tokens": "Tokens de densidad",
+  "Elevation & Shadows": "Elevación y sombras",
+  "Elevation Tokens": "Tokens de elevación",
+  "Layering & Z-Index": "Capas y z-index",
+  "Layering Tokens": "Tokens de capas",
 };
 
 export default dict;

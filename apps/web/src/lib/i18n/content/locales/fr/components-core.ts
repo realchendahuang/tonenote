@@ -208,6 +208,20 @@ const dict: ContentDictionary = {
     "Défilement automatique, mis en pause au survol, au focus ou en mouvement réduit.",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "Afficher les indicateurs sous la piste ou dans une capsule en verre dépoli.",
+  Shipped: "En production",
+  "Audio Player": "Lecteur audio à forme d'onde",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "URL de la source audio ; en son absence, une horloge de démonstration déterministe anime la forme d'onde.",
+  "Track title shown in standard size.": "Titre de la piste affiché en taille standard.",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "Amplitudes normalisées des barres de la forme d'onde, dans [0.12, 1].",
+  "Compact inline bar or standard card layout.": "Pilule compacte en ligne ou carte standard.",
+  "Semantic tint for play button and elapsed waveform.":
+    "Teinte sémantique du bouton de lecture et de la forme d'onde écoutée.",
+  "Playback speeds cycled by the speed button.":
+    "Vitesses de lecture parcourues par le bouton de vitesse.",
+  "Design Review Memo": "Note vocale de revue de design",
+  "Zhiyao Lin · 48 kHz": "Zhiyao Lin · 48 kHz",
 };
 
 export default dict;

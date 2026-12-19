@@ -228,7 +228,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
           data-tone-surface={effectiveSolid ? "solid" : undefined}
           style={previewVars}
           className={[
-            "relative min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] border p-4 sm:p-5",
+            "relative min-w-0 overflow-hidden rounded-[var(--tone-radius-lg)] border p-4 sm:p-5",
             forcedColors
               ? "border-2 border-[var(--tone-border)] bg-[var(--tone-bg)] text-[var(--tone-ink)]"
               : highContrast
@@ -428,7 +428,7 @@ function AccessibilityTopic({ locale }: { locale: Locale }) {
  * 35 · 从右到左与国际化 (RTL & I18n)
  * ========================================================================== */
 
-function RtlI18nTopic({ locale }: { locale: Locale }) {
+function RtlI18nTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-resilience", locale);
   const [isRtl, setIsRtl] = React.useState(false);
   const [stressLong, setStressLong] = React.useState(false);
@@ -526,7 +526,14 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div
+      id={embedded ? "bidi-layout" : undefined}
+      className={
+        embedded
+          ? "min-w-0 scroll-mt-24 space-y-6 border-t border-[var(--tone-border-subtle)] pt-10"
+          : "min-w-0 space-y-6"
+      }
+    >
       <SystemControlBar>
         <div className="flex flex-1 flex-wrap items-center gap-x-5 gap-y-2.5">
           <ToneSwitch
@@ -542,10 +549,13 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemControlBar>
 
-      <SystemStageFrame id="bidi-layout" label={t("双向排版", "Bidi layout")}>
+      <SystemStageFrame
+        id={embedded ? "bidi-layout-stage" : "bidi-layout"}
+        label={t("双向排版", "Bidi layout")}
+      >
         <div
           dir={isRtl ? "rtl" : "ltr"}
-          className="min-w-0 space-y-4 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5"
+          className="min-w-0 space-y-4 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] sm:p-5"
         >
           {/* 1. Navigation Header */}
           <div className="flex min-w-0 items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-3">
@@ -644,7 +654,13 @@ function RtlI18nTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      <SystemSpecFooter
+        id={embedded ? "reference-tokens-rtl-i18n" : undefined}
+        tokensTitle={
+          embedded ? t("RTL 与国际化变量", "RTL & I18n Tokens") : t("参考变量", "Reference Tokens")
+        }
+        tokens={tokens}
+      />
     </div>
   );
 }
@@ -782,7 +798,7 @@ function PrintingOfflineTopic({ locale }: { locale: Locale }) {
         {/* tone-compliance-ignore:start */}
         <div
           className={[
-            "relative min-w-0 space-y-3 rounded-[var(--tone-radius-xl)] border p-4 sm:p-5",
+            "relative min-w-0 space-y-3 rounded-[var(--tone-radius-lg)] border p-4 sm:p-5",
             isPrint
               ? "border-[#d4d4d8] bg-[#ffffff] text-[#000000] shadow-none"
               : "border-[var(--tone-border)] bg-[var(--tone-bg-stage)]",
@@ -1025,7 +1041,7 @@ const DEMO_PHONE = "+86 138 0013 8492";
 const MASKED_PHONE = "+86 138 •••• 8492";
 const REMASK_SECONDS = 10;
 
-function PrivacyTrustTopic({ locale }: { locale: Locale }) {
+function PrivacyTrustTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-resilience", locale);
   const { copiedKey, copy } = useCopyToken();
 
@@ -1093,7 +1109,14 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div
+      id={embedded ? "privacy-redaction" : undefined}
+      className={
+        embedded
+          ? "min-w-0 scroll-mt-24 space-y-6 border-t border-[var(--tone-border-subtle)] pt-10"
+          : "min-w-0 space-y-6"
+      }
+    >
       <SystemControlBar>
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <ToneButton variant="secondary" size="xs" onClick={applyMinimalPreset}>
@@ -1113,10 +1136,13 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
         </span>
       </SystemControlBar>
 
-      <SystemStageFrame id="privacy-redaction" label={t("隐私", "Privacy")}>
+      <SystemStageFrame
+        id={embedded ? "privacy-redaction-stage" : "privacy-redaction"}
+        label={t("隐私", "Privacy")}
+      >
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
           {/* 1. Masked API Key & Phone Card */}
-          <div className="min-w-0 space-y-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-7">
+          <div className="min-w-0 space-y-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 <KeyRound size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1215,7 +1241,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* 2. Contextual Permission Card */}
-          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
+          <div className="flex min-w-0 flex-col justify-between gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
@@ -1276,7 +1302,7 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
           </div>
 
           {/* 3. Reversible Telemetry & AI Access Toggles */}
-          <div className="min-w-0 divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-12">
+          <div className="min-w-0 divide-y divide-[var(--tone-border-subtle)] rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-12">
             {[
               {
                 id: "diag",
@@ -1326,7 +1352,15 @@ function PrivacyTrustTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      <SystemSpecFooter
+        id={embedded ? "reference-tokens-privacy" : undefined}
+        tokensTitle={
+          embedded
+            ? t("隐私与权限变量", "Privacy & Trust Tokens")
+            : t("参考变量", "Reference Tokens")
+        }
+        tokens={tokens}
+      />
     </div>
   );
 }
@@ -1653,7 +1687,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
         <div className="space-y-4">
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Platform Native Adaptation Rules + Direct Endpoint Links */}
-            <div className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
+            <div className="flex min-w-0 flex-col justify-between gap-4 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)] lg:col-span-5">
               <div className="space-y-2.5">
                 <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("平台适配要点", "Platform notes")}
@@ -1705,7 +1739,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
             </div>
 
             {/* Right: Real Tone Token Output Snippet */}
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-7">
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-xs)] lg:col-span-7">
               <div className="flex items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-3.5 py-2">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   <Terminal
@@ -1752,7 +1786,7 @@ function PlatformsDeliveryTopic({ locale }: { locale: Locale }) {
 }
 
 /* ==========================================================================
- * 40 · 组件架构 (Component Architecture — components.build × Tone UI)
+ * 27 · 组件架构 (Component Architecture — components.build × Tone UI)
  * ========================================================================== */
 
 type ArchDensityValue = "compact" | "default" | "spacious";
@@ -1951,8 +1985,8 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
       id: "props",
       titleZh: "Props 与类型",
       titleEn: "Props & Types",
-      detailZh: "从源码 AST 与 JSDoc 自动提取接口定义，杜绝手工文档漂移。",
-      detailEn: "Auto-extracted from TypeScript AST and JSDoc comments with zero manual drift.",
+      detailZh: "从源码 AST 与 JSDoc 自动提取接口定义。",
+      detailEn: "Auto-extracted from TypeScript AST and JSDoc.",
       artifact: "/r/tone/docs/<slug>.md",
     },
     {
@@ -1970,7 +2004,7 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
       detailZh: "聚焦推荐组合模式、语义变量边界与跨端一致性规范。",
       detailEn:
         "Canonical composition patterns, semantic token boundaries, and cross-platform standards.",
-      artifact: "/system/redlines",
+      artifact: "/system/principles#craft-benchmarks",
     },
   ];
 
@@ -3043,23 +3077,28 @@ function ComponentArchitectureTopic({ locale }: { locale: Locale }) {
 export function ResilienceGroupTopic({
   slug,
   locale,
+  embedded = false,
 }: {
   slug: string;
   locale: Locale;
+  embedded?: boolean;
 }): React.ReactElement | null {
   switch (slug) {
     case "accessibility":
-      return <AccessibilityTopic locale={locale} />;
-    case "rtl-i18n":
-      return <RtlI18nTopic locale={locale} />;
+      return (
+        <div className="space-y-12">
+          <AccessibilityTopic locale={locale} />
+          <RtlI18nTopic locale={locale} embedded />
+        </div>
+      );
     case "printing":
       return <PrintingOfflineTopic locale={locale} />;
-    case "privacy":
-      return <PrivacyTrustTopic locale={locale} />;
     case "platforms":
       return <PlatformsDeliveryTopic locale={locale} />;
     case "component-architecture":
       return <ComponentArchitectureTopic locale={locale} />;
+    case "privacy":
+      return <PrivacyTrustTopic locale={locale} embedded={embedded} />;
     default:
       return null;
   }

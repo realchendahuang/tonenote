@@ -178,13 +178,16 @@ dialog.tone-dialog-content::backdrop {
 
 .tone-toast-viewport {
   position: fixed;
-  right: 1rem;
-  bottom: 1rem;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   z-index: var(--tone-z-toast, 70);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  width: min(calc(100vw - 2rem), 24rem);
+  width: min(
+    calc(100vw - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+    24rem
+  );
   pointer-events: none;
 }
 
@@ -285,7 +288,11 @@ dialog.tone-dialog-content::backdrop {
   .tone-dialog-content,
   .tone-popover-content,
   .tone-tooltip-content,
-  .tone-toast-item {
+  .tone-toast-item,
+  .tone-sheet-content,
+  .tone-drawer-content,
+  .tone-menu-content,
+  .tone-select-content {
     background-color: var(--tone-bg-popover, var(--tone-bg-surface));
     background-image: none;
     border-color: var(--tone-border-strong);
@@ -299,7 +306,11 @@ dialog.tone-dialog-content::backdrop {
   .tone-dialog-content,
   .tone-popover-content,
   .tone-tooltip-content,
-  .tone-toast-item {
+  .tone-toast-item,
+  .tone-sheet-content,
+  .tone-drawer-content,
+  .tone-menu-content,
+  .tone-select-content {
     background-color: Canvas !important;
     background-image: none !important;
     color: CanvasText !important;
@@ -318,7 +329,11 @@ dialog.tone-dialog-content::backdrop {
 
   .tone-dialog-content,
   .tone-popover-content,
-  .tone-tooltip-content {
+  .tone-tooltip-content,
+  .tone-sheet-content,
+  .tone-drawer-content,
+  .tone-menu-content,
+  .tone-select-content {
     background-color: var(--tone-bg) !important;
     background-image: none !important;
     color: var(--tone-ink) !important;

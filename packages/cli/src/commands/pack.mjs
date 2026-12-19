@@ -10,11 +10,13 @@ import {
 import {
   CliRequestError,
   CliUsageError,
+  displayWidth,
   extractContentHashFromEtag,
   fetchOrThrow,
   fetchWithTimeout,
   formatBytes,
   normalizeOrigin,
+  padEndDisplay,
   parseScenesSpec,
   readResponseJsonBounded,
   readResponseTextBounded,
@@ -113,6 +115,20 @@ export async function ensureDirectoryWritable(targetDir, displayDir, force, allo
  */
 export function buildAgentNextStep(slug, displayDir, format, cjk) {
   const normalizedDir = toPosixDisplayPath(displayDir);
+  if (format === "css") {
+    return [
+      "Next Steps:",
+      `  1. Load "${normalizedDir}/tone.css" via <link rel="stylesheet" href="${normalizedDir}/tone.css" /> (or @import it in your global CSS).`,
+      `  2. Apply Tone semantic classes and --tone-* tokens in your HTML/templates (no build step required).`,
+    ].join("\n");
+  }
+  if (format === "vanilla") {
+    return [
+      "Next Steps:",
+      `  1. Load "${normalizedDir}/tone.css" via <link rel="stylesheet" href="${normalizedDir}/tone.css" />.`,
+      `  2. Load "${normalizedDir}/tone-vanilla.js" via <script type="module" src="${normalizedDir}/tone-vanilla.js"></script> (or call initToneVanilla() after DOMContentLoaded).`,
+    ].join("\n");
+  }
   if (format === "tailwind") {
     return [
       "Next Steps:",
@@ -369,6 +385,8 @@ export async function pullPack({
     )
   );
 
+  /** @type {Array<{ name: string; reason: string }>} */
+  const skippedOptional = [];
   /** @type {FetchedPackFile[]} */
   const optionalFetched =
     format === "all"
@@ -387,7 +405,13 @@ export async function pullPack({
                   },
                   timeoutMs
                 );
-                if (!res.ok) return null;
+                if (!res.ok) {
+                  skippedOptional.push({
+                    name: filename,
+                    reason: `HTTP ${res.status} ${res.statusText}`.trim(),
+                  });
+                  return null;
+                }
                 const content = await readResponseTextBounded(res, `${slug}/${filename}`, url);
                 return {
                   name: filename,
@@ -396,7 +420,11 @@ export async function pullPack({
                   bytes: new TextEncoder().encode(content).byteLength,
                   etag: res.headers?.get?.("etag") ?? null,
                 };
-              } catch {
+              } catch (err) {
+                skippedOptional.push({
+                  name: filename,
+                  reason: err instanceof Error ? err.message : String(err),
+                });
                 return null;
               }
             })
@@ -575,6 +603,7 @@ export async function pullPack({
     totalFiles: written.length,
     totalBytes,
     files: written,
+    skippedOptional,
   };
 }
 
@@ -625,6 +654,9 @@ export async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutM
           totalFiles: result.totalFiles,
           totalBytes: result.totalBytes,
           files: result.files,
+          ...(result.skippedOptional.length > 0
+            ? { skippedOptional: result.skippedOptional }
+            : {}),
         },
         null,
         2
@@ -643,6 +675,9 @@ export async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutM
     "",
     ...result.files.map((f) => `  ✓ ${f.name.padEnd(28)} ${formatBytes(f.bytes)}`),
     `  ✓ ${LOCKFILE_NAME.padEnd(28)} lockfile`,
+    ...result.skippedOptional.map(
+      (s) => `  [skipped] ${s.name} (${s.reason})`
+    ),
     "",
     `Total: ${result.totalFiles} file${result.totalFiles === 1 ? "" : "s"} (${formatBytes(result.totalBytes)})`,
     "",
@@ -737,23 +772,35 @@ export function formatStatusTable(rows) {
   }));
 
   const widths = {
-    slug: Math.max(headers.slug.length, ...displayRows.map((r) => r.slug.length)),
-    status: Math.max(headers.status.length, ...displayRows.map((r) => r.status.length)),
-    format: Math.max(headers.format.length, ...displayRows.map((r) => r.format.length)),
-    localHash: Math.max(headers.localHash.length, ...displayRows.map((r) => r.localHash.length)),
-    remoteHash: Math.max(headers.remoteHash.length, ...displayRows.map((r) => r.remoteHash.length)),
-    dir: Math.max(headers.dir.length, ...displayRows.map((r) => r.dir.length)),
+    slug: Math.max(displayWidth(headers.slug), ...displayRows.map((r) => displayWidth(r.slug))),
+    status: Math.max(
+      displayWidth(headers.status),
+      ...displayRows.map((r) => displayWidth(r.status))
+    ),
+    format: Math.max(
+      displayWidth(headers.format),
+      ...displayRows.map((r) => displayWidth(r.format))
+    ),
+    localHash: Math.max(
+      displayWidth(headers.localHash),
+      ...displayRows.map((r) => displayWidth(r.localHash))
+    ),
+    remoteHash: Math.max(
+      displayWidth(headers.remoteHash),
+      ...displayRows.map((r) => displayWidth(r.remoteHash))
+    ),
+    dir: Math.max(displayWidth(headers.dir), ...displayRows.map((r) => displayWidth(r.dir))),
   };
 
   /** @param {{ slug: string; status: string; format: string; localHash: string; remoteHash: string; dir: string }} r */
   const formatRow = (r) =>
     [
-      r.slug.padEnd(widths.slug),
-      r.status.padEnd(widths.status),
-      r.format.padEnd(widths.format),
-      r.localHash.padEnd(widths.localHash),
-      r.remoteHash.padEnd(widths.remoteHash),
-      r.dir.padEnd(widths.dir),
+      padEndDisplay(r.slug, widths.slug),
+      padEndDisplay(r.status, widths.status),
+      padEndDisplay(r.format, widths.format),
+      padEndDisplay(r.localHash, widths.localHash),
+      padEndDisplay(r.remoteHash, widths.remoteHash),
+      padEndDisplay(r.dir, widths.dir),
     ].join("  ");
 
   const separator = [

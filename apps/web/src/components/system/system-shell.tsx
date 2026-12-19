@@ -7,8 +7,10 @@ import {
   TONE_REDUCED_TRANSITION,
 } from "@registry/systems/brands/tone/modules/motion-tokens";
 import { useDialogA11y, useToneMotionMode } from "@registry/systems/brands/tone/modules/portal";
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
+import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
   Accessibility,
@@ -264,10 +266,10 @@ function SidebarTree({
             activeOptions={{ exact: true }}
             onClick={onNavigate}
             className={[
-              "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
               !activeTopic
-                ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
-                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                ? "tone-nav-item-active"
+                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
             ].join(" ")}
           >
             <LayoutGrid
@@ -338,10 +340,10 @@ function SidebarTree({
                             onFocus={() => onPreloadTopic?.(topic)}
                             aria-current={active ? "page" : undefined}
                             className={[
-                              "tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+                              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
                               active
-                                ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:-left-[9px] before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
-                                : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]",
+                                ? "tone-nav-item-active"
+                                : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
                             ].join(" ")}
                           >
                             <SystemTopicIcon
@@ -370,13 +372,14 @@ function SidebarTree({
             <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               {t("没有找到相关内容", "Nothing matched")}
             </p>
-            <button
-              type="button"
+            <ToneButton
+              variant="link"
+              size="sm"
               onClick={() => onFilterChange("")}
-              className="tone-focus mt-2 cursor-pointer rounded-[var(--tone-radius-sm)] text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)] hover:underline"
+              className="mt-2 h-auto p-0"
             >
               {t("清除搜索", "Clear search")}
-            </button>
+            </ToneButton>
           </div>
         )}
       </nav>
@@ -406,7 +409,8 @@ export function SystemShell({
     buildInitialGroupState(activeTopic?.group)
   );
   const [tocItems, setTocItems] = React.useState<TocItem[]>([]);
-  const activeMobilePillRef = React.useRef<HTMLAnchorElement | null>(null);
+  const [mobileOverviewGroup, setMobileOverviewGroup] = React.useState<string>("overview");
+  const mobileBarRef = React.useRef<HTMLDivElement | null>(null);
   const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
   const contentRef = React.useRef<HTMLDivElement | null>(null);
   const closeMobileDrawer = React.useCallback(() => setMobileOpen(false), []);
@@ -487,6 +491,49 @@ export function SystemShell({
     return () => observer.disconnect();
   }, [activeTopic, locale]);
 
+  // Keep active mobile overview group tab synced with `#group-*` sections while scrolling.
+  React.useEffect(() => {
+    if (activeTopic || typeof window === "undefined") return;
+    const sections = SYSTEM_GROUPS.map((g) => document.getElementById(`group-${g.id}`)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (sections.length === 0) return;
+
+    const handleScrollTop = () => {
+      if (window.scrollY < 140) {
+        setMobileOverviewGroup("overview");
+      }
+    };
+    window.addEventListener("scroll", handleScrollTop, { passive: true });
+
+    if (typeof IntersectionObserver === "undefined") {
+      return () => window.removeEventListener("scroll", handleScrollTop);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (window.scrollY < 140) {
+          setMobileOverviewGroup("overview");
+          return;
+        }
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const topEntry = visible[0];
+        if (topEntry?.target.id.startsWith("group-")) {
+          setMobileOverviewGroup(topEntry.target.id.slice("group-".length));
+        }
+      },
+      { rootMargin: "-130px 0px -65% 0px", threshold: 0 }
+    );
+    for (const el of sections) observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", handleScrollTop);
+    };
+  }, [activeTopic]);
+
   // Keep active mobile tab pill visible in horizontal scroll bar (honors reduced/instant motion).
   React.useEffect(() => {
     if (!activeTopic) return;
@@ -494,7 +541,10 @@ export function SystemShell({
       typeof window !== "undefined" &&
       (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
         document.documentElement.getAttribute("data-tone-motion") === "instant");
-    activeMobilePillRef.current?.scrollIntoView({
+    const activeBtn = mobileBarRef.current?.querySelector<HTMLElement>(
+      '[aria-checked="true"], [data-state="active"]'
+    );
+    activeBtn?.scrollIntoView({
       block: "nearest",
       inline: "center",
       behavior: reduced ? "auto" : "smooth",
@@ -506,7 +556,7 @@ export function SystemShell({
     [activeTopic]
   );
 
-  // Global ArrowLeft / ArrowRight navigation between sequential topics.
+  // Global ArrowLeft / ArrowRight navigation between sequential topics (RTL-aware).
   React.useEffect(() => {
     if (!activeTopic) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -522,7 +572,7 @@ export function SystemShell({
         return;
       }
 
-      const target = e.key === "ArrowLeft" ? prev : next;
+      const target = e.key === "ArrowLeft" ? (isRtl ? next : prev) : isRtl ? prev : next;
       if (!target) return;
 
       e.preventDefault();
@@ -534,7 +584,7 @@ export function SystemShell({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeTopic, locale, mobileOpen, next, prev, router]);
+  }, [activeTopic, isRtl, locale, mobileOpen, next, prev, router]);
 
   const toggleGroup = React.useCallback((id: SystemGroupId) => {
     setOpenGroups((prevMap) => ({ ...prevMap, [id]: !prevMap[id] }));
@@ -550,82 +600,70 @@ export function SystemShell({
       {/* Mobile Sub-Navigation: Drawer Trigger + Horizontal Group / Sibling Tab Bar */}
       <div className="tone-glass-bar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] z-[var(--tone-z-sticky)] border-b border-[var(--tone-rail)] lg:hidden">
         <div className={`${column} flex h-12 items-center gap-2 px-3 sm:px-4`}>
-          <button
-            type="button"
+          <ToneButton
+            variant="secondary"
+            size="sm"
             onClick={() => setMobileOpen(true)}
             aria-expanded={mobileOpen}
             aria-controls="system-mobile-drawer"
             aria-label={t("打开系统目录", "Open system directory")}
-            className="tone-focus tone-pressable tone-touch-target inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]"
+            className="tone-touch-target h-8 shrink-0 gap-1.5 px-2.5"
           >
             <PanelLeft className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
             <span>{t("目录", "Specs")}</span>
-          </button>
+          </ToneButton>
 
           <span aria-hidden="true" className="h-4 w-px shrink-0 bg-[var(--tone-border)]" />
 
           <div
-            data-tone-glass-host=""
-            className="tone-no-scrollbar relative isolate flex h-11 min-w-0 flex-1 items-center gap-1 overflow-x-auto px-1"
+            ref={mobileBarRef}
+            className="tone-no-scrollbar tone-scroll-fade-r flex h-11 min-w-0 flex-1 items-center overflow-x-auto px-1 pe-6"
           >
             {activeTopic ? (
-              activeGroupSiblings.map((sibling) => {
-                const isCurrent = sibling.slug === activeTopic.slug;
-                return (
-                  <Link
-                    key={sibling.slug}
-                    ref={isCurrent ? activeMobilePillRef : undefined}
-                    to={getLocalizedSystemTopicRoute(locale)}
-                    params={{ topic: sibling.slug }}
-                    activeOptions={{ exact: true }}
-                    aria-current={isCurrent ? "page" : undefined}
-                    className={[
-                      "tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)]",
-                      isCurrent
-                        ? "font-medium text-[var(--tone-ink)]"
-                        : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                    ].join(" ")}
-                  >
-                    {isCurrent ? (
-                      <span
-                        aria-hidden="true"
-                        className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
-                      />
-                    ) : null}
-                    <SystemTopicIcon
-                      name={sibling.iconName}
-                      className={[
-                        "relative z-10 size-3 shrink-0",
-                        isCurrent ? "text-[var(--tone-accent)]" : "text-[var(--tone-ink-muted)]",
-                      ].join(" ")}
-                    />
-                    <span className="relative z-10">{t(sibling.titleZh, sibling.titleEn)}</span>
-                  </Link>
-                );
-              })
+              <ToneSegmentedControl<string>
+                ariaLabel={t("同组规范切换", "Switch sibling specifications")}
+                size="sm"
+                locale={locale}
+                value={activeTopic.slug}
+                onChange={(slug) => {
+                  void router.navigate({
+                    to: getLocalizedSystemTopicRoute(locale),
+                    params: { topic: slug },
+                  });
+                }}
+                className="shrink-0 flex-nowrap"
+                options={activeGroupSiblings.map((sibling) => ({
+                  value: sibling.slug,
+                  label: t(sibling.titleZh, sibling.titleEn),
+                }))}
+              />
             ) : (
-              <>
-                <Link
-                  to={getLocalizedSystemRoute(locale)}
-                  activeOptions={{ exact: true }}
-                  className="tone-focus tone-touch-target relative inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink)]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="tone-glass-pill-active pointer-events-none absolute inset-0 rounded-[var(--tone-radius-pill)]"
-                  />
-                  <span className="relative z-10">{t("总览", "Overview")}</span>
-                </Link>
-                {SYSTEM_GROUPS.map((group) => (
-                  <a
-                    key={group.id}
-                    href={`#group-${group.id}`}
-                    className="tone-focus tone-touch-target inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(13.5px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                  >
-                    {t(group.shortZh, group.shortEn)}
-                  </a>
-                ))}
-              </>
+              <ToneSegmentedControl<string>
+                ariaLabel={t("规范分组跳转", "Jump to specification group")}
+                size="sm"
+                locale={locale}
+                value={mobileOverviewGroup}
+                onChange={(nextId) => {
+                  setMobileOverviewGroup(nextId);
+                  const reduced =
+                    motionMode !== "normal" ||
+                    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+                  if (nextId === "overview") {
+                    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+                    return;
+                  }
+                  const el = document.getElementById(`group-${nextId}`);
+                  el?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+                }}
+                className="shrink-0 flex-nowrap"
+                options={[
+                  { value: "overview", label: t("总览", "Overview") },
+                  ...SYSTEM_GROUPS.map((group) => ({
+                    value: group.id,
+                    label: t(group.shortZh, group.shortEn),
+                  })),
+                ]}
+              />
             )}
           </div>
         </div>
@@ -706,14 +744,15 @@ export function SystemShell({
                 <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                   {t("设计系统", "Design System")}
                 </span>
-                <button
-                  type="button"
+                <ToneButton
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={closeMobileDrawer}
                   aria-label={t("关闭目录", "Close directory")}
-                  className="tone-focus tone-pressable tone-press-icon tone-touch-target inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-overlay-close"
                 >
                   <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
-                </button>
+                </ToneButton>
               </div>
               <SidebarTree
                 activeTopic={activeTopic}
@@ -768,7 +807,7 @@ export function SystemShell({
                   >
                     <ArrowLeft
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
@@ -788,7 +827,7 @@ export function SystemShell({
                   >
                     <ArrowLeft
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:-translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
@@ -822,7 +861,7 @@ export function SystemShell({
                     </span>
                     <ArrowRight
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />
@@ -842,7 +881,7 @@ export function SystemShell({
                     </span>
                     <ArrowRight
                       aria-hidden="true"
-                      className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
+                      className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] group-hover:translate-x-0.5 group-hover:text-[var(--tone-ink)]"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                     />

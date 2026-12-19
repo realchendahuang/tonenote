@@ -317,6 +317,15 @@ const dict: ContentDictionary = {
   "Instant Feedback & Calm Motion": "即応フィードバックと静かなモーション",
   "Forgiveness & Safe Recovery": "誤操作への寛容さと安全な回復",
   "Accessible by Default": "既定のアクセシビリティ",
+  "10 principles in @tonenote/core": "@tonenote/core の 10 条のデザイン原則定義",
+  Structure: "構造の取捨",
+  "Visual Order": "視覚と直感",
+  "Interaction & Access": "インタラクションと使いやすさ",
+  "Interaction\u0000交互": "インタラクション",
+  "Interaction\u0000交互与易用": "インタラクションと使いやすさ",
+  "Graphics & Empty States": "グラフィックと空状態",
+  "Graphics Tokens": "グラフィック変数",
+  "Craft Standards Tokens": "品質基準変数",
 };
 
 export default dict;

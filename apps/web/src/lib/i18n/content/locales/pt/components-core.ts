@@ -205,6 +205,20 @@ const dict: ContentDictionary = {
     "Avança slides automaticamente, pausando ao passar o cursor, focar ou em movimento reduzido.",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "Exibe os pontos indicadores abaixo da trilha ou em uma cápsula de vidro flutuante.",
+  Shipped: "Publicado",
+  "Audio Player": "Player de áudio",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "URL da fonte de áudio; quando omitida, executa um relógio de prévia determinístico.",
+  "Track title shown in standard size.": "Título da faixa exibido no tamanho padrão.",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "Amplitudes normalizadas das barras da forma de onda em [0,12, 1].",
+  "Compact inline bar or standard card layout.": "Layout compacto em linha ou padrão em cartão.",
+  "Semantic tint for play button and elapsed waveform.":
+    "Tom semântico do botão de reprodução e da forma de onda já reproduzida.",
+  "Playback speeds cycled by the speed button.":
+    "Velocidades percorridas pelo botão de velocidade.",
+  "Design Review Memo": "Memorando de revisão de design",
+  "Zhiyao Lin · 48 kHz": "Zhiyao Lin · 48 kHz",
 };
 
 export default dict;

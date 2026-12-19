@@ -455,6 +455,11 @@ const dict: ContentDictionary = {
   Away: "자리 비움",
   "Audit found dark-mode --tone-ai-ink at 4.2:1, slightly below WCAG AA (4.5:1). Proposing a calibrated shift to #a699d6 while preserving calm indigo restraint.":
     "감사 결과 다크 모드의 --tone-ai-ink 대비가 4.2:1로 WCAG AA 기준(4.5:1)을 소폭 밑돕니다. 절제된 인디고 톤을 유지하면서 #a699d6으로 미세 조정할 것을 제안합니다.",
+  "Architectural neutrals for baselines": "기준선과 배경 시계열에는 아키텍처 뉴트럴 우선 적용",
+  "present renders cards; prompt collects structured receipts.":
+    "present는 카드를 렌더링하고, prompt는 폼을 모아 구조화된 영수증을 반환합니다.",
+  "Loading Strategy Tokens": "로딩 전략 변수",
+  "Undo & Confirmation Tokens": "실행 취소와 확인 변수",
 };
 
 export default dict;

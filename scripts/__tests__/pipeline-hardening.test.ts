@@ -692,10 +692,10 @@ describe("build/CLI/SEO security & zero-drift regressions", () => {
     expect(notices.join("\n")).toContain("--review-pack");
   });
 
-  it("renders /docs redirects, zh-tw Chinese SEO metadata, padded motion rule IDs, and pressRelease native spring", async () => {
+  it("renders lean static redirects, zh-tw Chinese SEO metadata, padded motion rule IDs, and pressRelease native spring", async () => {
     const redirects = renderStaticRedirects();
-    expect(redirects).toContain("/docs /en/components 301");
-    expect(redirects).toContain("/docs/* /en/components/:splat 301");
+    expect(redirects).toContain("/system /en/system 301");
+    expect(redirects).not.toContain("/docs");
 
     const zhTwTopicMeta = resolvePageMeta(
       new URL("https://tonenote.chendahuang.com/zh-tw/system/tokens")

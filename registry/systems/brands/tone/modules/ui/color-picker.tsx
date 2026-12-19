@@ -369,6 +369,7 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     const [open, setOpen] = React.useState(false);
     const [draftInput, setDraftInput] = React.useState(formattedValue);
     const [copied, setCopied] = React.useState(false);
+    const [copyFailed, setCopyFailed] = React.useState(false);
     const [hasEyeDropper, setHasEyeDropper] = React.useState(false);
     const [activeKnob, setActiveKnob] = React.useState<"sv" | "hue" | "alpha" | null>(null);
 
@@ -477,17 +478,44 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
     };
 
     const handleCopy = async () => {
-      if (typeof navigator === "undefined" || !navigator.clipboard) return;
-      try {
-        await navigator.clipboard.writeText(formattedValue);
-        triggerToneHaptic("selection");
-        triggerToneSound("tick");
-        setCopied(true);
-        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = window.setTimeout(() => setCopied(false), 1400);
-      } catch {
-        // Ignore clipboard denial
+      let ok = false;
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(formattedValue);
+          ok = true;
+        } catch {
+          ok = false;
+        }
       }
+      if (!ok && typeof document !== "undefined") {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = formattedValue;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          ta.remove();
+        } catch {
+          ok = false;
+        }
+      }
+      if (!ok) {
+        setCopied(false);
+        setCopyFailed(true);
+        if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = window.setTimeout(() => setCopyFailed(false), 1600);
+        return;
+      }
+      setCopyFailed(false);
+      triggerToneHaptic("selection");
+      triggerToneSound("tick");
+      setCopied(true);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 1400);
     };
 
     const resolvedSwatches = React.useMemo<ToneColorSwatch[]>(() => {
@@ -934,7 +962,9 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 if (e.key === "Enter") {
                   e.preventDefault();
                   commitDraftInput();
-                } else if (e.key === "Escape") {
+                } else if (e.key === "Escape" && draftInput !== formattedValue) {
+                  e.preventDefault();
+                  e.stopPropagation();
                   setDraftInput(formattedValue);
                 }
               }}
@@ -946,9 +976,25 @@ export const ToneColorPicker = React.forwardRef<HTMLButtonElement, ToneColorPick
                 type="button"
                 onClick={() => void handleCopy()}
                 aria-label={
-                  copied ? (isZh ? "已复制" : "Copied") : isZh ? "复制色值" : "Copy color"
+                  copied
+                    ? isZh
+                      ? "已复制"
+                      : "Copied"
+                    : copyFailed
+                      ? isZh
+                        ? "复制失败"
+                        : "Copy failed"
+                      : isZh
+                        ? "复制色值"
+                        : "Copy color"
                 }
-                className="tone-pressable tone-press-icon tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-control)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                title={copyFailed ? (isZh ? "复制失败" : "Copy failed") : undefined}
+                className={toneCn(
+                  "tone-pressable tone-press-icon tone-focus inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] border bg-[var(--tone-bg-surface)] hover:bg-[var(--tone-bg-hover)]",
+                  copyFailed
+                    ? "border-[var(--tone-danger)] text-[var(--tone-danger-ink)]"
+                    : "border-[var(--tone-border-control)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:text-[var(--tone-ink)]"
+                )}
               >
                 <ToneIconCopy size={13} active={copied} />
               </button>

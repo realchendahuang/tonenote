@@ -143,8 +143,8 @@ function ChartingTopic({ locale }: { locale: Locale }) {
   const tokens: readonly SystemTokenItem[] = [
     {
       token: "--tone-chart-1..3",
-      value: "3 Warm Neutrals",
-      note: t("基准与背景序列优先用暖灰", "Warm neutrals for baselines"),
+      value: "3 Architectural Neutrals",
+      note: t("基准与背景序列优先用中性灰", "Architectural neutrals for baselines"),
       swatch: "var(--tone-chart-2)",
     },
     {
@@ -1343,7 +1343,7 @@ function FeedbackTopic({ locale }: { locale: Locale }) {
  * 26 · Loading Strategies (加载策略)
  * ========================================================================== */
 
-function LoadingTopic({ locale }: { locale: Locale }) {
+function LoadingTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-patterns", locale);
 
   // 1. Optimistic UI (<150ms)
@@ -1477,7 +1477,14 @@ function LoadingTopic({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div
+      id={embedded ? "loading-thresholds" : undefined}
+      className={
+        embedded
+          ? "min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+          : "min-w-0 space-y-5"
+      }
+    >
       <SystemControlBar>
         <ToneButton size="xs" variant="primary" onClick={handleRunAll}>
           <RefreshCw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -1486,7 +1493,8 @@ function LoadingTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
-        id="loading-thresholds"
+        id={embedded ? "loading-thresholds-stage" : "loading-thresholds"}
+        label={embedded ? t("加载阈值与骨架屏", "Loading tiers & skeletons") : undefined}
         tocLabel={t("加载阈值与骨架屏", "Loading tiers & skeletons")}
       >
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
@@ -1676,7 +1684,15 @@ function LoadingTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      <SystemSpecFooter
+        id={embedded ? "reference-tokens-loading" : undefined}
+        tokensTitle={
+          embedded
+            ? t("加载策略变量", "Loading Strategy Tokens")
+            : t("参考变量", "Reference Tokens")
+        }
+        tokens={tokens}
+      />
     </div>
   );
 }
@@ -2312,40 +2328,35 @@ function SearchingTopic({ locale }: { locale: Locale }) {
           </span>
         }
       >
-        <div className="mx-auto max-w-xl overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]">
+        <div className="mx-auto max-w-xl overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-shadow-md)]">
           {/* Search Input Row */}
-          <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] px-3.5 py-2.5">
-            <Search
-              size={15}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              className="shrink-0 text-[var(--tone-ink-muted)]"
-            />
-            <input
+          <div className="border-b border-[var(--tone-border-subtle)] px-2 py-1.5">
+            <ToneInput
               ref={inputRef}
+              locale={locale}
+              surface="ghost"
+              size="sm"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
+              clearable
+              onClear={() => setQuery("")}
+              leadingIcon={
+                <Search
+                  size={15}
+                  strokeWidth={TONE_ICON_STROKE}
+                  absoluteStrokeWidth
+                  className="shrink-0 text-[var(--tone-ink-muted)]"
+                />
+              }
+              trailing={!query ? <ToneKbd>⌘K</ToneKbd> : undefined}
               placeholder={t(
                 "搜索命令、页面或 --tone 变量…",
                 "Search actions, pages, or --tone tokens…"
               )}
               aria-label={t("搜索命令", "Search commands")}
-              className="tone-focus min-w-0 flex-1 rounded-[var(--tone-radius-sm)] bg-transparent text-[16px] text-[var(--tone-ink)] placeholder:text-[var(--tone-ink-faint)] sm:text-[length:calc(14px*var(--tone-font-scale,1))]"
             />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label={t("清空输入", "Clear query")}
-                className="tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-              >
-                <X size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-              </button>
-            ) : (
-              <ToneKbd>⌘K</ToneKbd>
-            )}
           </div>
 
           {/* Category Filter Chips + Recent Queries */}
@@ -2512,9 +2523,11 @@ function SearchingTopic({ locale }: { locale: Locale }) {
 export function PatternsCoreGroupTopic({
   slug,
   locale,
+  embedded = false,
 }: {
   slug: string;
   locale: Locale;
+  embedded?: boolean;
 }): React.ReactElement | null {
   switch (slug) {
     case "charting":
@@ -2523,12 +2536,12 @@ export function PatternsCoreGroupTopic({
       return <EnteringDataTopic locale={locale} />;
     case "feedback":
       return <FeedbackTopic locale={locale} />;
-    case "loading":
-      return <LoadingTopic locale={locale} />;
     case "modality":
       return <ModalityTopic locale={locale} />;
     case "searching":
       return <SearchingTopic locale={locale} />;
+    case "loading":
+      return <LoadingTopic locale={locale} embedded={embedded} />;
     default:
       return null;
   }

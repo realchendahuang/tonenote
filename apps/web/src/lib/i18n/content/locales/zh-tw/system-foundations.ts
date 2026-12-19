@@ -449,6 +449,20 @@ const dict: ContentDictionary = {
   Jade: "青松",
   Iris: "鳶尾",
   Red: "朱砂",
+  "Secondary buttons & panel edges": "次級按鈕與面板懸停邊界",
+  "Control (≥3:1)": "控制項描邊",
+  "Checkboxes, radios & form controls": "核取方塊、選項按鈕與表單控制項邊界",
+  "WCAG 1.4.11 ≥3:1 control border": "互動控制項 ≥3:1 邊界",
+  "Strong\u0000控件描边": "控制項描邊",
+  "Strong\u0000强化描边": "強化描邊",
+  "Dark Mode": "深色模式",
+  "Dark Mode Tokens": "深色模式變數",
+  Density: "資訊密度",
+  "Density Tokens": "資訊密度變數",
+  "Elevation & Shadows": "陰影與海拔",
+  "Elevation Tokens": "陰影與海拔變數",
+  "Layering & Z-Index": "層級與堆疊",
+  "Layering Tokens": "層級與堆疊變數",
 };
 
 export default dict;

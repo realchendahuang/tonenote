@@ -203,14 +203,11 @@ export function AboutPage() {
                   </div>
                   <dl className="divide-y divide-[var(--tone-border-subtle)] px-5 py-1">
                     {group.rows.map((row) => (
-                      <div
-                        key={row.k}
-                        className="flex items-baseline justify-between gap-3 py-3 text-[length:calc(14px*var(--tone-font-scale,1))]"
-                      >
-                        <dt className="shrink-0 whitespace-nowrap text-[var(--tone-ink-muted)]">
+                      <div key={row.k} className="flex flex-col gap-0.5 py-3">
+                        <dt className="text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           {row.k}
                         </dt>
-                        <dd className="tone-tabular min-w-0 text-right font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium [overflow-wrap:anywhere] text-[var(--tone-ink)]">
+                        <dd className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium break-words text-[var(--tone-ink)]">
                           {row.v}
                         </dd>
                       </div>

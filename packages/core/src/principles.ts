@@ -40,7 +40,7 @@ export interface TonePrinciple {
 }
 
 export const TONE_PRINCIPLES_CHARTER: { readonly zh: string; readonly en: string } = {
-  zh: "简约不简单，克制不放肆。前六条（P0）管心智架构与视觉秩序，冲突时拥有最高裁决权；后四条（P1）管交互手感与无障碍底线。",
+  zh: "简约不简单，克制不放肆。P0（01–06）管视觉秩序与信息组织；P1（07–10）管交互契约与无障碍。",
   en: "Simple, not simplistic; restrained, not loud. The first six P0 axioms govern mental models and visual order with veto power; the four P1 rules govern interaction craft and inclusive access.",
 } as const;
 
@@ -53,7 +53,7 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhName: "奥卡姆剃刀",
     enName: "Occam's Razor",
     zhRule:
-      "如无必要，勿增实体。每个容器、图标、徽章、分隔线、副标题与新概念都必须承担不可替代的职责；拿掉它不影响理解与操作时，一律删除。画面或流程显得冗杂时，先做减法，不凭空造新实体。",
+      "凡删去后不影响理解与操作的界面元素与概念，一律不留。每个容器、图标、徽章、分隔线、副标题与新概念都必须承担不可替代的职责；画面或流程显得冗杂时，先做减法，不凭空造新实体。",
     enRule:
       "Do not multiply entities beyond necessity. Every container, icon box, badge, divider, subtitle, and new concept must earn its place; if removing it preserves comprehension and action, cut it before adding anything else.",
     zhBad:
@@ -76,7 +76,7 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhName: "关注点分离",
     enName: "Separation of Concerns",
     zhRule:
-      "一页只承载一种核心概念，把不同维度的事分到不同页面。不要把内容创作、账单升级、成员权限或品牌宣传硬塞进同一屏，降低用户脑中的心智负担；官网展厅与日常工作台同样保持清晰边界。",
+      "不同目的的内容各自独立，同一视图不混排无关任务。产品决定有哪些模块，设计系统规定同一视图或容器内不混杂无关任务与营销横幅，官网展厅与日常工作台同样保持清晰边界。",
     enRule:
       "Give each screen one clear concern and separate unrelated concepts onto their own pages. Never mix core work, billing upsells, member permissions, and marketing banners into one view; keep showcase pages and daily workspaces distinct.",
     zhBad:
@@ -97,10 +97,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 2,
     code: "P0-03",
     tier: "p0",
-    zhName: "高频外露，高阶收纳",
+    zhName: "渐进披露",
     enName: "Essential First, Advanced on Demand",
     zhRule:
-      "简约不是简陋。把最常用的核心内容与操作直接摆在首屏最外层；可自动推断的默认项（时区、语言、外观）静默生效并收进设置，绝不在主流程占一行提示；低频、条件化与高阶能力收在折叠区或抽屉里，需要时随手拉出。",
+      "高频操作直达眼前，默认项静默生效，低频高阶按需展开。简约不是简陋：把最常用的核心内容与操作直接摆在首屏最外层；可自动推断的默认项（时区、语言、外观）静默生效并收进设置，绝不在主流程占一行提示；低频、条件化与高阶能力收在折叠区或抽屉里。",
     enRule:
       "Simple, not simplistic. Put the first row of real work and frequent controls directly in front of the user; apply auto-inferred defaults (timezone, locale, theme) silently in Settings without primary-flow banners; reveal conditional and advanced options on demand via collapse or drawers.",
     zhBad:
@@ -122,10 +122,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 3,
     code: "P0-04",
     tier: "p0",
-    zhName: "留白分层，材质诚实",
+    zhName: "层次诚实",
     enName: "Space Over Chrome & Honest Surfaces",
     zhRule:
-      "靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏与表格保持实心不透明纸面，三原语 CSS 玻璃只留给临时浮层与激活切换胶囊，深色模式遵循单调递升、零泛灰眩光。",
+      "靠留白与对齐分层，不堆框线；材质忠于真实的上下层级。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏与表格保持实心不透明纸面，三原语 CSS 玻璃只留给临时浮层与激活切换胶囊，深色模式遵循单调递升、零泛灰眩光。",
     enRule:
       "Organize through proximity, whitespace, shared vertical rails, clear typography, and concentric squircles—never stack nested bordered cards. Keep cards, sidebars, forms, and tables opaque solid surfaces; reserve 3-primitive CSS glass strictly for temporary floating overlays and active switch pills, with monotonic dark elevation.",
     zhBad:
@@ -147,10 +147,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 4,
     code: "P0-05",
     tier: "p0",
-    zhName: "单一焦点，克制用色",
+    zhName: "单一焦点",
     enName: "Single Focus & 90/9/1",
     zhRule:
-      "每个视图只保留一个主操作 CTA，其余动作安静降阶。恪守 90% 纯净中性底色、9% 单色墨阶、≤ 1% 功能强调色；色彩只服务焦点与真实异常，杜绝粉彩状态框、闪烁状态点与紫色光晕。",
+      "同一视口只立一个主视觉焦点，色彩只标示焦点与异常。其余动作安静降阶，恪守 90% 纯净中性底色、9% 单色墨阶、≤ 1% 功能强调色；杜绝粉彩状态框、闪烁状态点与紫色光晕。",
     enRule:
       "Keep one primary CTA per view and demote secondary actions. Hold the 90/9/1 color budget—90% pure neutral ground, 9% monochrome ink, <= 1% functional accent—reserving color for focus and real exceptions rather than pastel status boxes or purple glows.",
     zhBad: "同一工具栏并排三个实心彩色按钮，整屏铺满五颜六色的状态胶囊与渐变光晕。",
@@ -169,10 +169,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 5,
     code: "P0-06",
     tier: "p0",
-    zhName: "一眼看懂，识别优于回忆",
+    zhName: "清晰可辨",
     enName: "Recognition Over Recall & Clear Copy",
     zhRule:
-      "控件的外形应当让人一眼看出它能不能点、怎么操作；做决定所需的选项直接摆在手边，不考用户记性。标题已足够清楚时不写凑字数副标题与全大写眉标（01 · OVERVIEW），禁用占位假词，按钮直写「动词 + 对象」。",
+      "控件靠外形就能看出用法，选项摆出来选，文案直说对象与动作。做决定所需的选项直接摆在手边，不考用户记性；标题已足够清楚时不写凑字数副标题与全大写眉标（01 · OVERVIEW），禁用占位假词，按钮直写「动词 + 对象」。",
     enRule:
       "Controls should communicate affordance at a glance, and choices should be visible to recognize rather than memorized. Omit filler subtitles and ALL-CAPS eyebrows when headings are self-explanatory, ban placeholder clichés (Acme / Example), and label actions as concrete <Verb> <Object>.",
     zhBad:
@@ -194,10 +194,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 6,
     code: "P1-07",
     tier: "p1",
-    zhName: "顺应习惯，一致可预期",
+    zhName: "习惯一致",
     enName: "Conventions & Consistency",
     zhRule:
-      "对外尊重用户早已用熟的通用常识（如 ⌘K 搜索、Esc 关浮层、Logo 回首页），不为了标新立异造反直觉交互；对内保持全站单一组件风格、统一术语（区分「删除」与「移出」）与稳定按钮顺序，学会一处即通全站。",
+      "对外顺应通用操作习惯，对内统一组件语言、术语与按钮顺序。尊重用户用熟的通用常识（如 ⌘K 搜索、Esc 关浮层、Logo 回首页），不为了标新立异造反直觉交互；对内保持全站单一组件风格与清晰词典（区分「删除」与「移出」），学会一处即通全站。",
     enRule:
       "Honor established external conventions (⌘K search, Esc to dismiss, logo returns home) rather than inventing quirky gestures; internally enforce one unified component aesthetic, consistent vocabulary ('Delete' irreversible vs. 'Remove' unlink), and predictable button order.",
     zhBad:
@@ -217,10 +217,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 7,
     code: "P1-08",
     tier: "p1",
-    zhName: "即时反馈，轻快跟手",
+    zhName: "即时反馈",
     enName: "Instant Feedback & Calm Motion",
     zhRule:
-      "每一次点击与状态变化都要立刻给出清晰回响。常规动效收在 250ms 以内，退出比进入更利落（--tone-ease-exit），快速连点随时可打断；键盘与筛选切换保持 0ms，按钮加载锁宽不抖动，实时数字采用等宽数字（tabular-nums），完整尊重减弱动态效果与极速模式。",
+      "每次交互立有回响，过渡轻快可打断，加载与数字不跳动。常规动效收在 250ms 以内，退出比进入更利落（--tone-ease-exit），快速连点随时可打断；键盘与筛选切换保持 0ms，按钮加载锁宽不抖动，实时数字采用等宽数字（tabular-nums），完整尊重减弱动态效果与极速模式。",
     enRule:
       "Acknowledge every interaction immediately. Keep routine transitions <= 250ms with faster exits (--tone-ease-exit) and instant interruptibility; keep keyboard and filter switches at 0ms, lock button width while loading, set live metrics in tabular-nums, and fully honor prefers-reduced-motion and instant mode.",
     zhBad:
@@ -241,10 +241,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 8,
     code: "P1-09",
     tier: "p1",
-    zhName: "宽容失误，留出退路",
+    zhName: "容错可逆",
     enName: "Forgiveness & Safe Recovery",
     zhRule:
-      "人难免手滑。日常可逆操作（归档、移出、排序）直接利落执行并附带「撤销」退路，不用烦人的二次弹窗拦截；真正不可逆的破坏动作才在确认前亮清差异与后果；空态、断网与报错都平静讲清发生了什么、为什么以及下一步如何补救。",
+      "可逆动作配撤销，不可逆动作先呈后果，空态与报错指明出路。产品决定某业务动作是否可逆，设计系统规定一旦定义完毕，对应的撤销条、确认框、空态与报错态必须遵循统一交互契约：可逆操作直接执行并附「撤销」退路，不可逆动作先呈差异与后果，空态与报错平静说明原因与补救入口。",
     enRule:
       "People misclick. Execute routine reversible actions immediately with a clear Undo path instead of nagging confirmation dialogs; reserve confirmation dialogs or diff previews for truly irreversible or high-impact changes; ensure empty states and errors explain what happened, why, and how to recover.",
     zhBad:
@@ -265,10 +265,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 9,
     code: "P1-10",
     tier: "p1",
-    zhName: "人人可用（无障碍）",
+    zhName: "人人可用",
     enName: "Accessible by Default",
     zhRule:
-      "明暗双模都以 WCAG AA 对比度为底线，严守 ≥ 12px 最小字号、14–15px 舒展正文与 400/500/600 三阶字重（不叠 opacity-* 发灰）；键盘焦点呈现清晰双环 .tone-focus，触屏留足 ≥ 44px 热区与 ≥ 16px 输入框字号，中文输入法选词严守 isComposing 防误提交。",
+      "在不同视力、设备、输入方式与语言方向下，界面同样清晰可达。明暗双模都以 WCAG AA 对比度为底线，严守 ≥ 12px 最小字号、14–15px 舒展正文与 400/500/600 三阶字重（不叠 opacity-* 发灰）；键盘焦点呈现清晰双环 .tone-focus，触屏留足 ≥ 44px 热区与 ≥ 16px 输入框字号，中文输入法选词严守 isComposing 防误提交。",
     enRule:
       "Meet WCAG AA contrast in both Light and Dark modes, enforce a hard >= 12px floor (14–15px body, 400/500/600 weights, zero opacity-* haze), render visible double-ring .tone-focus, keep >= 44px touch targets and 16px mobile inputs, and guard CJK IME Enter with isComposing.",
     zhBad:

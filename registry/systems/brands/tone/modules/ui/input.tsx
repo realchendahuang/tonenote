@@ -223,7 +223,7 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
         {(trailingSlotCount > 0 || clearable) && (
           <span
             ref={trailingRef}
-            className="absolute right-2.5 z-10 inline-flex shrink-0 items-center gap-1.5"
+            className="absolute right-2.5 z-10 inline-flex shrink-0 items-center gap-1.5 [@media(hover:none),(pointer:coarse)]:gap-2"
           >
             <AnimatePresence initial={false}>
               {canClear && (
@@ -236,7 +236,12 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                   animate={{ opacity: 1, scale: 1 }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
                   transition={microTx}
-                  className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className={toneCn(
+                    "tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    togglePassword
+                      ? "[@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                      : "tone-touch-target"
+                  )}
                 >
                   <X size={13} strokeWidth={1.5} absoluteStrokeWidth />
                 </motion.button>
@@ -255,7 +260,12 @@ export const ToneInput = React.forwardRef<HTMLInputElement, ToneInputProps>(func
                       ? "显示密码"
                       : "Show password"
                 }
-                className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className={toneCn(
+                  "tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  canClear
+                    ? "[@media(hover:none),(pointer:coarse)]:h-7 [@media(hover:none),(pointer:coarse)]:w-7"
+                    : "tone-touch-target"
+                )}
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span

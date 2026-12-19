@@ -95,9 +95,11 @@ function GlassClarityIcon({ filled }: { filled: boolean }) {
  */
 export function ArchitecturalOpticalBackdrop({
   dark = false,
+  showBars = true,
   className = "absolute inset-0 h-full w-full",
 }: {
   dark?: boolean;
+  showBars?: boolean;
   className?: string;
 }) {
   return (
@@ -117,20 +119,22 @@ export function ArchitecturalOpticalBackdrop({
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
-        <div className="flex items-end gap-1">
-          {[12, 20, 16, 26, 18].map((h, idx) => (
-            <span
-              key={idx}
-              style={{ height: `${h}px` }}
-              className={[
-                "w-1.5 rounded-t-[2px]",
-                idx === 3 ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
-              ].join(" ")}
-            />
-          ))}
+      {showBars ? (
+        <div className="absolute inset-x-3 bottom-2.5 flex items-end justify-between">
+          <div className="flex items-end gap-1">
+            {[12, 20, 16, 26, 18].map((h, idx) => (
+              <span
+                key={idx}
+                style={{ height: `${h}px` }}
+                className={[
+                  "w-1.5 rounded-t-[2px]",
+                  idx === 3 ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]",
+                ].join(" ")}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

@@ -391,7 +391,13 @@ function SettingsTopic({ locale }: { locale: Locale }) {
 
 const WORKSPACE_TARGET_NAME = "tonenote-prod";
 
-function UndoDestructiveTopic({ locale }: { locale: Locale }) {
+function UndoDestructiveTopic({
+  locale,
+  embedded = false,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+}) {
   const t = useLocaleCopy("system-patterns", locale);
 
   // Tier 1: Reversible Archive -> Instant + Undo bar (no modal!)
@@ -471,7 +477,14 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div
+      id={embedded ? "undo-destructive-tiers" : undefined}
+      className={
+        embedded
+          ? "min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+          : "min-w-0 space-y-5"
+      }
+    >
       <SystemControlBar>
         <ToneButton size="xs" variant="ghost" onClick={handleResetAll}>
           <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -480,7 +493,8 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
       </SystemControlBar>
 
       <SystemStageFrame
-        id="undo-destructive-tiers"
+        id={embedded ? "undo-destructive-tiers-stage" : "undo-destructive-tiers"}
+        label={embedded ? t("可撤销与破坏性分级", "Undo & destructive tiers") : undefined}
         tocLabel={t("可撤销与破坏性分级", "Undo & destructive tiers")}
       >
         <div className="space-y-4">
@@ -697,7 +711,15 @@ function UndoDestructiveTopic({ locale }: { locale: Locale }) {
         confirmLabel={t("删除草稿", "Delete draft")}
       />
 
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      <SystemSpecFooter
+        id={embedded ? "reference-tokens-undo-destructive" : undefined}
+        tokensTitle={
+          embedded
+            ? t("撤销与确认变量", "Undo & Confirmation Tokens")
+            : t("参考变量", "Reference Tokens")
+        }
+        tokens={tokens}
+      />
     </div>
   );
 }
@@ -1214,10 +1236,10 @@ function CollaborationTopic({ locale }: { locale: Locale }) {
                   <ToneCopyButton
                     value={shareUrl}
                     size="xs"
-                    variant="primary"
+                    variant="secondary"
                     locale={locale}
                     label={t("复制分享链接", "Copy link")}
-                    copiedLabel={t("已复制链接", "Link copied")}
+                    copiedLabel={t("已复制", "Copied")}
                   />
                 </TonePopoverFooter>
               </TonePopover>
@@ -1553,8 +1575,8 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
           title: t("对话内嵌 HITL 闭环", "In-Chat HITL Loop"),
           spec: "ToneGenUIMessage · present / prompt",
           detail: t(
-            "支持展示型 present 与收集确认型 prompt 工具调用，序列化表单回执后无缝续跑下一轮。",
-            "Supports present (display) and prompt (structured collection) tools with serialized receipts for multi-turn continuation."
+            "present 展示卡片、prompt 收集表单并回传结构化回执。",
+            "present renders cards; prompt collects structured receipts."
           ),
         },
         {
@@ -1867,21 +1889,23 @@ function GenerativeAiTopic({ locale }: { locale: Locale }) {
 export function PatternsFlowGroupTopic({
   slug,
   locale,
+  embedded = false,
 }: {
   slug: string;
   locale: Locale;
+  embedded?: boolean;
 }): React.ReactElement | null {
   switch (slug) {
     case "settings":
       return <SettingsTopic locale={locale} />;
-    case "undo-destructive":
-      return <UndoDestructiveTopic locale={locale} />;
     case "onboarding":
       return <OnboardingTopic locale={locale} />;
     case "collaboration":
       return <CollaborationTopic locale={locale} />;
     case "generative-ai":
       return <GenerativeAiTopic locale={locale} />;
+    case "undo-destructive":
+      return <UndoDestructiveTopic locale={locale} embedded={embedded} />;
     default:
       return null;
   }

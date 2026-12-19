@@ -124,6 +124,23 @@ const dict: ContentDictionary = {
   "Split divider orientation.": "分割ハンドルの向き。",
   "CSS aspect-ratio applied to the comparison frame.":
     "比較フレームに適用する CSS aspect-ratio 値。",
+  "Start Tour": "ツアー開始",
+  "Token Inspector": "トークンインスペクター",
+  "Launch Guided Tour": "インタラクティブツアーを開始",
+  "SVG cutout scrim tracks the target element with arrow-key stepping and Esc dismiss.":
+    "SVGの切り抜きマスクが対象要素に追従し、矢印キーでステップ移動、Escで終了します。",
+  "Inspect Live Semantic Tokens": "ライブのセマンティックトークンを検査",
+  "Floating glass step card repositions smoothly with automatic Light/Dark legibility.":
+    "フローティングガラスのステップカードがスムーズに位置を調整し、ライト/ダークモードで自動的に可読性を確保します。",
+  Tour: "機能ツアー",
+  "Controls spotlight tour visibility.": "ツアーオーバーレイの表示状態を制御。",
+  "Open state change handler.": "表示状態変更のコールバック。",
+  "Ordered tour steps with optional target selector or resolver.":
+    "順序付きツアーステップ（target、title、descriptionを含む）。",
+  "Controlled 0-based active step index.": "制御された現在のステップインデックス（0始まり）。",
+  "Padding around the spotlight cutout in pixels.":
+    "ハイライト切り抜き領域の周囲の余白（ピクセル）。",
+  "Spotlight Step": "スポットライトステップ",
 };
 
 export default dict;

@@ -25,20 +25,35 @@ import { pruneStaleFiles, writeTextIfChanged } from "./_shared/fs.ts";
 import { escapeMdCell } from "./_shared/markdown.ts";
 
 export const PROGRESSIVE_DOC_BUDGETS = {
-  /** STRICT <= 2.5 KB (2560 B; target <= 2400 B) */
-  startMaxBytes: 2560,
-  /** STRICT <= 4.5 KB (4608 B; target <= 4400 B) */
-  liteMaxBytes: 4608,
-  /** STRICT < 1.5 KB (1536 B; target <= 1450 B) */
+  /** Single-source slim SKILL.md ceiling (<= 4 KB) */
+  skillMaxBytes: 4096,
+  /** Slim SKILL.md YAML frontmatter ceiling (<= 1.1 KB) */
+  skillFrontmatterMaxBytes: 1100,
+  /** Online packs/tone/SKILL.md ceiling (<= 4.5 KB) */
+  packSkillMaxBytes: 4608,
+  /** Compact v2 slug-index.json ceiling (<= 26 KB) */
+  slugIndexMaxBytes: 26624,
+  /** STRICT <= 2.0 KB (2048 B) */
+  startMaxBytes: 2048,
+  /** STRICT <= 4.0 KB (4096 B) */
+  liteMaxBytes: 4096,
+  /** STRICT < 1.5 KB (1536 B) */
   coreTokensMaxBytes: 1536,
-  /** L1 guide / stack / rule / token card ceiling */
-  l1CardMaxBytes: 4096,
-  /** L1 intent & auto-generated scenario index card ceiling */
-  l1IndexMaxBytes: 4608,
-  /** L2 golden recipe ceiling */
-  recipeMaxBytes: 4608,
-  /** L2 slim api/<slug>.md ceiling (no full TSX source) */
-  apiMaxBytes: 4096,
+  /** L1 guide / stack / rule / token card ceiling (<= 3.5 KB) */
+  l1CardMaxBytes: 3584,
+  /** L1 intent & auto-generated scenario index card ceiling (<= 4.0 KB) */
+  l1IndexMaxBytes: 4096,
+  /** L2 golden recipe ceiling (<= 4.0 KB) */
+  recipeMaxBytes: 4096,
+  /** L2 slim api/<slug>.md ceiling (<= 3.5 KB, no full TSX source) */
+  apiMaxBytes: 3584,
+  /** Per-turn CLI hard caps (enforced by tone.mjs BudgetedOutputGuard) */
+  cliApiMaxItems: 4,
+  cliApiMaxBytes: 10240,
+  cliRecipeMaxItems: 1,
+  cliL1MaxItems: 2,
+  cliL1MaxBytes: 8192,
+  cliL3MaxBytes: 16384,
 } as const;
 
 export const PROGRESSIVE_INDEX_CATEGORIES = [
@@ -305,30 +320,26 @@ function buildStartMd(origin: string, version: string): string {
 
 > Base: \`${origin}\` · **NEVER** load \`tokens.css\` or \`docs/<slug>.md\` — pull L1/L2 cards on demand.
 
-## 0. 6 P0 Supreme Principles (Conflict Precedence · Veto)
-1. **P0-01 Occam's Razor**: Every element & concept must earn its place; remove non-essentials first.
-2. **P0-02 Separation of Concerns**: One clear concern per screen; showcase vs workspace separate.
-3. **P0-03 Essential First**: Real work & frequent controls above fold; silent defaults in Settings; advanced on demand.
-4. **P0-04 Space & Surfaces**: Group via space/alignment; zero nested card borders; opaque panels, overlay-only \`ToneGlass\`.
-5. **P0-05 Single Focus**: One primary CTA; 90% \`--tone-bg\`, 9% ink, \`<=1%\` accent; zero \`#hex\` or pastel boxes.
-6. **P0-06 Clear Recognition**: Clear affordances & visible choices; zero filler subtitles/eyebrows/dummy copy; \`<Verb> <Object>\`.
+## P0 Conflict Precedence (Veto)
+1. **P0-01 Occam's Razor**: Cut any non-essential element.
+2. **P0-02 Separation of Concerns**: One concern per screen; showcase vs workspace separate.
+3. **P0-03 Essential First**: Real work above fold; silent defaults in Settings; advanced on demand.
+4. **P0-04 Space & Surfaces**: Space over borders; zero nested cards; opaque panels, overlay-only \`ToneGlass\`.
+5. **P0-05 Single Focus**: One CTA; 90% \`--tone-bg\`, 9% ink, \`<=1%\` accent; zero \`#hex\`/pastel boxes.
+6. **P0-06 Clear Copy**: Clear affordances; zero filler subtitles/eyebrows/dummies; \`<Verb> <Object>\`.
+- *P1-07..10*: \`Tone*\`/\`.tone-app\` (Base UI \`render\`, zero \`@radix-ui/*\`); \`<=250ms\` calm motion; Undo \`ToneToast\`; \`>=12px\`, \`400/500/600\`, \`.tone-focus\`, WCAG AA.
 
-## P1-07..10 Interaction & Inclusion
-- \`P1-07\` conventions & single-aesthetic \`Tone*\`/\`.tone-app\` (Base UI \`render\`, no \`@radix-ui/*\`); \`P1-08\` \`<=250ms\`, no \`transition-all\`, \`--tone-ease-exit\`, tabular numerals; \`P1-09\` Undo \`ToneToast\` (no \`confirm\`), recovery errors; \`P1-10\` \`>=12px\`, \`400/500/600\`, \`.tone-focus\`, \`>=44px\`, IME \`isComposing\`, WCAG AA.
+## Task Triage (Pick 1 Path)
+- **Micro-edit**: Edit directly (+ \`api/<slug>.md\`); skip 4-Phase & critic.
+- **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` (<=4/turn) -> \`/r/tone/guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
+- **Align app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\` + \`/r/tone/stacks/<id>.md\`.
+- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(no edits; critic needs \`--role reviewer\`)*.
+- **Internals**: \`/r/tone/docs/<slug>.md\` (\`--internals\`) + \`/packs/tone/DESIGN.md\`.
 
-## Task Triage (1 Path)
-- **Micro-edit** (named copy/count/spacing/variant): edit directly — skip 4-Phase & critic.
-- **New screen**: 5-line anchor -> \`/r/tone/recipes/index.md\` + \`api/<slug>.md\` -> \`/r/tone/guides/review-dispatch.md\` (small: \`/r/tone/lite.md\`).
-- **Align app**: \`/r/tone/guides/align.md\` + \`/r/tone/guides/workdir.md\`.
-- **Read-only audit**: \`/r/tone/guides/review-dispatch.md\` *(no edits; never pre-read \`critic\`/\`ux-walkthrough\`)*.
-- **Internals**: \`/r/tone/docs/<slug>.md\` + \`/packs/tone/DESIGN.md\`.
-
-## L1/L2 & CLI
-- **Guides/Stacks**: \`/r/tone/guides/genui.md\` · \`/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md\`
-- **Index**: \`/r/tone/index/intents.md\` · \`/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md\`
-- **Tokens/Rules**: \`/r/tone/tokens/{core,typography,elevation,motion}.md\` · \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
-- **API/Inspector**: \`/r/tone/api/<slug>.md\` · \`${origin}/packs/tone/tone-inspector.js\`
-- **CLI**: \`curl -fsSL ${origin}/skill/install.sh | sh\` · \`tone.mjs start|scan|fix|api|audit --align|verify --motion\`
+## L1/L2 Endpoints & CLI
+- **L1**: \`/r/tone/guides/genui.md\` · \`/r/tone/stacks/{react,vue,svelte,html,docs,desktop,native}.md\` · \`/r/tone/index/intents.md\` · \`/r/tone/tokens/{core,typography,elevation,motion}.md\` · \`/r/tone/rules/{color,typography,layout,copy,motion,a11y}.md\`
+- **L2/Gate**: \`/r/tone/api/<slug>.md\` · \`${origin}/packs/tone/tone-inspector.js\` · \`tone.mjs index|stack|rule|tokens|api|recipe|audit --align|verify --motion\`
+- **Next**: Run \`tone.mjs index intents\` (or fetch \`/r/tone/recipes/index.md\`).
 `;
 }
 
@@ -338,16 +349,16 @@ function buildLiteMd(
   dark: Map<string, string>
 ): string {
   const core10: ReadonlyArray<readonly [string, string]> = [
-    ["--tone-bg", "Page canvas"],
-    ["--tone-bg-surface", "Elevated card / panel"],
-    ["--tone-bg-subtle", "Recessed / nested fill"],
-    ["--tone-ink", "Headings & body copy"],
-    ["--tone-ink-secondary", "Nav, tabs, form labels"],
-    ["--tone-ink-muted", "Timestamps & counts"],
-    ["--tone-border", "Quiet hairline divider"],
-    ["--tone-primary", "Primary monochrome CTA"],
-    ["--tone-accent", "1% functional accent"],
-    ["--tone-danger", "Destructive / error"],
+    ["--tone-bg", "Canvas"],
+    ["--tone-bg-surface", "Card / panel"],
+    ["--tone-bg-subtle", "Recessed fill"],
+    ["--tone-ink", "Headings & body"],
+    ["--tone-ink-secondary", "Nav & labels"],
+    ["--tone-ink-muted", "Timestamps"],
+    ["--tone-border", "Hairline"],
+    ["--tone-primary", "Primary CTA"],
+    ["--tone-accent", "1% accent"],
+    ["--tone-danger", "Error / delete"],
   ];
 
   const tokenRows = core10
@@ -357,89 +368,75 @@ function buildLiteMd(
     )
     .join("\n");
 
-  return `# Tone UI — L0 Lite Floor ("The Golden 15")
+  return `# Tone UI — L0 Lite Floor ("Golden 15")
 
-> Safe menu for fast/small models: 15 components, 10 tokens, or \`.tone-app\` floor. Base: \`${origin}\`
+> Fast-model menu: 15 components, 10 tokens, or \`.tone-app\` floor. Base: \`${origin}\`
 
-## 0. P0 Supreme Principles (Veto Power)
-1. **P0-01 Occam's Razor**: Cut any element or concept not essential to comprehension or action.
-2. **P0-02 Separation of Concerns**: One clear concern per screen; keep showcase vs workspace separate.
-3. **P0-03 Essential First**: Real work & frequent controls above fold; silent defaults in Settings; advanced on demand.
-4. **P0-04 Space & Surfaces**: Group by space/alignment; zero nested card borders; opaque panels, overlay-only glass.
-5. **P0-05 Single Focus**: One primary CTA; 90% neutral ground, 9% ink, \`<=1%\` accent; zero pastel boxes or glows.
-6. **P0-06 Clear Recognition**: Clear affordances & visible choices; zero filler subtitles/eyebrows; \`<Verb> <Object>\` CTAs.
+## 0. P0 Principles (Veto)
+1. **P0-01** Cut non-essential elements. 2. **P0-02** One concern/screen; showcase vs workspace separate. 3. **P0-03** Real work above fold; silent defaults; advanced on demand.
+4. **P0-04** Space over nested borders; opaque panels, overlay-only glass. 5. **P0-05** One CTA; 90/9/1; zero pastel/glows. 6. **P0-06** Clear affordances; zero filler subtitles/eyebrows; \`<Verb> <Object>\`.
 
-## 1. Bare-HTML CSS Floor
-Load \`${origin}/packs/tone/tone.css\` + \`<div class="tone-app">\`. Bare \`h1-h4\`, \`button\`, \`input\`, \`select\`, \`textarea\`, \`table\`, \`dialog\` inherit Tone surfaces, \`400/500/600\`, \`>=12px\`, focus rings, Light/Dark, and nested-card healing.
-Slots: \`.tone-page\`, \`.tone-stack\`, \`.tone-section\`, \`.tone-settings-group\`, \`.tone-settings-row\`, \`.tone-metric-grid\`, \`.tone-toolbar\`, \`.tone-empty-state\`.
+## 1. Bare-HTML Floor
+Load \`${origin}/packs/tone/tone.css\` + \`<div class="tone-app">\`. Bare \`h1-h4\`, \`button\`, \`input\`, \`select\`, \`textarea\`, \`table\`, \`dialog\` inherit Tone surfaces, \`400/500/600\`, \`>=12px\`, focus rings, Light/Dark & nested-card healing. Slots: \`.tone-page\`, \`.tone-stack\`, \`.tone-settings-group\`, \`.tone-metric-grid\`, \`.tone-toolbar\`, \`.tone-empty-state\`.
 
-## 2. The 10 Essential Tokens
+## 2. Core 10 Tokens
 | Token | Light | Dark | Role |
 | :--- | :--- | :--- | :--- |
 ${tokenRows}
 
 Geometry: \`--tone-radius-md\` (\`10px\`), \`--tone-radius-lg\` (\`16px\`), \`--tone-shadow-card\`.
 
-## 3. The Golden 15 Components
-Props at \`/r/tone/api/<slug>.md\`. Never invent props or use \`@radix-ui/*\`.
+## 3. Golden 15 Components (\`/r/tone/api/<slug>.md\`, zero \`@radix-ui/*\`)
+1. [\`button\`](/r/tone/api/button.md): \`<ToneButton variant="primary" loading={busy}>Save</ToneButton>\`
+2. [\`input\`](/r/tone/api/input.md): \`<ToneInput value={q} onChange={onChange} clearable />\`
+3. [\`field\`](/r/tone/api/field.md): \`<ToneField label="Site" required error={err}><ToneInput /></ToneField>\`
+4. [\`select\`](/r/tone/api/select.md): \`<ToneSelect value={role} onValueChange={setRole} options={opts} />\`
+5. [\`switch\`](/r/tone/api/switch.md): \`<ToneSwitch checked={on} onCheckedChange={setOn} label="Alerts" />\`
+6. [\`checkbox\`](/r/tone/api/checkbox.md): \`<ToneCheckbox checked={ok} onCheckedChange={setOk} label="Require SSO" />\`
+7. [\`card\`](/r/tone/api/card.md): \`<ToneCard><ToneCardHeader><ToneCardTitle>Billing</ToneCardTitle></ToneCardHeader><ToneCardContent>{body}</ToneCardContent></ToneCard>\`
+8. [\`badge\`](/r/tone/api/badge.md): \`<ToneBadge tone="success">Active</ToneBadge>\`
+9. [\`tabs\`](/r/tone/api/tabs.md): \`<ToneTabs items={items} value={tab} onChange={setTab} />\`
+10. [\`dialog\`](/r/tone/api/dialog.md): \`<ToneDialog open={open} onClose={close} title="Invite" footer={<ToneButton>Send</ToneButton>}>{form}</ToneDialog>\`
+11. [\`dropdown-menu\`](/r/tone/api/dropdown-menu.md): \`<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={items} />\`
+12. [\`table\`](/r/tone/api/table.md): \`<ToneTable><ToneTableHeader>...</ToneTableHeader><ToneTableBody>...</ToneTableBody></ToneTable>\`
+13. [\`kpi-card\`](/r/tone/api/kpi-card.md): \`<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" />\`
+14. [\`empty-state\`](/r/tone/api/empty-state.md): \`<ToneEmptyState title="No sites" action={<ToneButton>Add site</ToneButton>} />\`
+15. [\`toaster\`](/r/tone/api/toaster.md): \`<ToneToaster />\` + \`toneToast.success("Saved")\`
 
-1. **[\`button\`](/r/tone/api/button.md)**: \`<ToneButton variant="primary" loading={busy}>Save</ToneButton>\`
-2. **[\`input\`](/r/tone/api/input.md)**: \`<ToneInput value={q} onChange={onChange} clearable />\`
-3. **[\`field\`](/r/tone/api/field.md)**: \`<ToneField label="Site" required error={err}><ToneInput /></ToneField>\`
-4. **[\`select\`](/r/tone/api/select.md)**: \`<ToneSelect value={role} onValueChange={setRole} options={opts} />\`
-5. **[\`switch\`](/r/tone/api/switch.md)**: \`<ToneSwitch checked={on} onCheckedChange={setOn} label="Alerts" />\`
-6. **[\`checkbox\`](/r/tone/api/checkbox.md)**: \`<ToneCheckbox checked={ok} onCheckedChange={setOk} label="Require SSO" />\`
-7. **[\`card\`](/r/tone/api/card.md)**: \`<ToneCard><ToneCardHeader><ToneCardTitle>Billing</ToneCardTitle></ToneCardHeader><ToneCardContent>{body}</ToneCardContent></ToneCard>\`
-8. **[\`badge\`](/r/tone/api/badge.md)**: \`<ToneBadge tone="success">Active</ToneBadge>\`
-9. **[\`tabs\`](/r/tone/api/tabs.md)**: \`<ToneTabs items={items} value={tab} onChange={setTab} />\`
-10. **[\`dialog\`](/r/tone/api/dialog.md)**: \`<ToneDialog open={open} onClose={close} title="Invite" footer={<ToneButton>Send</ToneButton>}>{form}</ToneDialog>\`
-11. **[\`dropdown-menu\`](/r/tone/api/dropdown-menu.md)**: \`<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={items} />\`
-12. **[\`table\`](/r/tone/api/table.md)**: \`<ToneTable><ToneTableHeader>...</ToneTableHeader><ToneTableBody>...</ToneTableBody></ToneTable>\`
-13. **[\`kpi-card\`](/r/tone/api/kpi-card.md)**: \`<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" />\`
-14. **[\`empty-state\`](/r/tone/api/empty-state.md)**: \`<ToneEmptyState title="No sites" action={<ToneButton>Add site</ToneButton>} />\`
-15. **[\`toaster\`](/r/tone/api/toaster.md)**: \`<ToneToaster />\` + \`toneToast.success("Saved")\`
-
-## 4. GenUI & Next
-- **JSON (\`@tone-ui/json-render\`)**: \`${origin}/r/tone/catalog.json\` · \`/r/tone/json-render.json\`
-- **Screens**: \`${origin}/r/tone/recipes/index.md\` · **Inspector**: \`${origin}/packs/tone/tone-inspector.js\`
+**Next**: GenUI (\`@tone-ui/json-render\`): \`/r/tone/catalog.json\` · Screens: \`/r/tone/recipes/index.md\` · Inspector: \`${origin}/packs/tone/tone-inspector.js\`
 `;
 }
 
 function buildAlignGuideMd(origin: string): string {
-  return `# Tone UI — 4-Phase Anti-Laziness Alignment Protocol (Path C)
+  return `# Tone UI — 4-Phase Anti-Laziness Alignment (Path C)
 
-> For migrating existing apps or multi-page repos. Skip this guide for named micro-edits (Path A). Process artifacts stay in \`.tone/\` (see [workdir.md](/r/tone/guides/workdir.md)).
+> Migrate existing apps/repos. Skip for Path A micro-edits. Keep process artifacts in \`.tone/\` ([workdir.md](/r/tone/guides/workdir.md)).
 
-## Phase 1 — Foundation + Full File Inventory (Before Any Page Edit)
-1. **Load Base CSS & Self-Hosted Fonts**:
-   - Load \`${origin}/packs/tone/tone.css\` + \`tailwind-v4.css\`, install self-hosted fonts via \`npx shadcn@latest add ${origin}/r/tone/fonts.json\` (never hotlink \`tonenote.chendahuang.com/fonts/*\`), and add \`tone-app\` to the root element.
-2. **Enumerate EVERY UI/Style File in Scope**:
-   - **CLI**: run \`tone.mjs scan src/ --write-plan\` (auto-creates \`.tone/.gitignore\`) then \`tone.mjs fix src/ --write\` for mechanical Tailwind-to-Tone cleanup.
-   - **Zero-shell**: write a numbered \`[ ]\` checklist of every route, layout, component, and stylesheet before editing.
+## Phase 1 — Foundation + Full Inventory (Before Page Edits)
+1. **CSS & Self-Hosted Fonts**: Load \`${origin}/packs/tone/tone.css\` + \`tailwind-v4.css\`, install self-hosted fonts via \`npx shadcn@latest add ${origin}/r/tone/fonts.json\` (never hotlink \`tonenote.chendahuang.com/fonts/*\`), add \`tone-app\` on root.
+2. **Enumerate Every UI/Style File**: Run \`tone.mjs scan src/ --write-plan\` (auto-writes \`.tone/.gitignore\`) then \`tone.mjs fix src/ --write\` for mechanical Tailwind-to-Tone cleanup. Zero-shell: write a numbered \`[ ]\` file checklist first.
 
-## Phase 2 — Anchor Page (Prove the Standard Once)
+## Phase 2 — Anchor Page (Prove Standard Once)
 Migrate 1 primary screen 100% end-to-end:
-- Pull only slim L2 \`${origin}/r/tone/api/<slug>.md\` cards (never L3 \`docs/<slug>.md\`).
-- Replace raw hand-styled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, and modal divs with \`Tone*\` components or \`.tone-*\` DOM Contract classes.
-- Remove every Tailwind default palette (\`bg-white\`, \`bg-gray-*\`, \`text-slate-*\`), default radius/shadow (\`rounded-lg\`, \`shadow-sm\`), and hardcoded \`#hex\`/\`rgb()\`.
-- Verify Light + Dark across Desktop and Mobile before starting batch rollout.
+- Pull slim L2 \`${origin}/r/tone/api/<slug>.md\` (<= 4/turn; never L3 \`docs/<slug>.md\`).
+- Replace hand-styled \`<button>\`, \`<input>\`, \`<select>\`, \`<textarea>\`, and modal divs with \`Tone*\` or \`.tone-*\` DOM contracts.
+- Eliminate all Tailwind default palettes (\`bg-white\`, \`bg-gray-*\`, \`text-slate-*\`), default radii/shadows, and hardcoded \`#hex\`/\`rgb()\`.
+- Verify Light + Dark across Desktop & Mobile before batch rollout.
 
 ## Phase 3 — Scoped Batch Rollout (1–3 Files Per Turn)
-Proceed strictly in order: **Shared UI -> App shell & nav -> Feature pages -> Overlays**.
-- Limit each turn to **1–3 files** so attention never degrades and zero files stay half-migrated.
-- Look up unknown slugs in [intents.md](/r/tone/index/intents.md); mark each file \`[x]\` only when 100% aligned.
+Order: **Shared UI -> App shell & nav -> Feature pages -> Overlays**.
+- Limit each turn to **1–3 files**; zero half-migrated files. Lookup slugs via \`tone.mjs index intents\` ([intents.md](/r/tone/index/intents.md)).
 
-## Phase 4 — Copy Diet, Functional Reality Check & Independent Verification
-1. **Copy Diet Pass (Subtraction Only)**: Delete ALL-CAPS tracked eyebrows, \`01 ·\` prefixes, \`<p className="text-xs">\`, filler subtitles, and fake \`Acme\`/\`1,000\`/\`2h ago\` placeholders.
-2. **Functional Reality Check (4 Mandatory Checks on Interactive UI)**:
-   - **Save & Reload**: After "Saved/Exported", reload or reopen to verify persistence (otherwise visibly label local simulation).
-   - **Toast Clearance**: Trigger \`ToneToaster\`, then click the bottom-most/corner action to ensure the toast never blocks it.
-   - **Edit Pre-fill & Sync**: Open an existing record from its primary entry, verify real fields pre-fill, and confirm edits sync across list/summary/detail.
-   - **Failure & Retry**: Force one submit/sync failure, verify inline error + preserved input + duplicate-free retry. *(No live browser? State \`交互未经浏览器验证\`.)*
-3. **Static & Runtime Gate**:
-   - Run \`tone.mjs audit src/ --align --receipt\` until \`MUST: 0\` and zero-migration files = \`0\`, plus \`tone.mjs verify <url> --review-pack --motion\` (or zero-dep \`${origin}/packs/tone/tone-inspector.js\`).
-4. **Blind Review Dispatch**: Follow [review-dispatch.md](/r/tone/guides/review-dispatch.md) (unscored existing-UI alignment mode; **do not pre-read \`critic.md\`**). Confirm \`.tone/\` zero-leak checklist before finishing.
-5. **Delivery (5 Items + <= 3 Next Steps)**: Summarize (1) key decisions, (2) changed files & explicit non-goals, (3) functional/motion verification status, (4) static receipt + blind review verdict (with subagent ID or \`未独立评审\`), (5) evidence paths. End with at most **3 numbered plain-language next steps** (item 1 marked \`推荐\`, stating value and rough cost/files; omit if user already specified next steps or unattended).
+## Phase 4 — Copy Diet, Functional Reality Check & Verification
+1. **Copy Diet (Subtraction)**: Delete ALL-CAPS eyebrows, \`01 ·\` prefixes, \`<p className="text-xs">\`, filler subtitles, and \`Acme\`/\`1,000\`/\`2h ago\` dummies.
+2. **Functional Reality Check (4 Checks on Interactive UI)**:
+   - **Save & Reload**: Verify persistence after reload (or label local simulation).
+   - **Toast Clearance**: Trigger \`ToneToaster\` and confirm bottom actions stay clickable.
+   - **Edit Pre-fill & Sync**: Open an existing record, verify real pre-fill and cross-view sync.
+   - **Failure & Retry**: Force one failure; verify inline error, preserved input, duplicate-free retry. *(No browser -> \`交互未经浏览器验证\`.)*
+3. **Static & Runtime Gate**: Run \`tone.mjs audit src/ --align --receipt\` until \`MUST: 0\` & zero-migration = \`0\`, plus \`tone.mjs verify <url> --review-pack --motion\` (or \`${origin}/packs/tone/tone-inspector.js\`).
+4. **Blind Review & Delivery**: Follow [review-dispatch.md](/r/tone/guides/review-dispatch.md) (unscored mode; **never pre-read \`critic.md\`**). Confirm \`.tone/\` zero-leak; deliver 5-item summary + <= 3 numbered next steps (1st marked \`推荐\`).
+- **Next**: \`tone.mjs stack <react|vue|svelte|html>\` · \`tone.mjs scan src/ --write-plan\`
 `;
 }
 
@@ -481,56 +478,54 @@ Install full \`/r/tone/json-render.json\` or modular slices via \`npx shadcn@lat
 function buildReviewDispatchGuideMd(origin: string): string {
   return `# Tone UI — Blind Review & UX Dispatch (Author-Only)
 
-> **Role Isolation (\`MUST\`)**: Author reads **this file only**. **NEVER** pre-read [critic.md](/r/tone/guides/critic.md) or [ux-walkthrough.md](/r/tone/guides/ux-walkthrough.md) — those manuals belong strictly to isolated subagents.
+> **Role Isolation (\`MUST\`)**: Author reads **this file only**. **NEVER** pre-read [critic.md](/r/tone/guides/critic.md) or [ux-walkthrough.md](/r/tone/guides/ux-walkthrough.md) (CLI locks them behind \`--role reviewer|ux\`).
 
 ## 1. Dispatch Matrix
 | Scope | Visual Blind Review | UX Walkthrough |
 | :--- | :--- | :--- |
-| **New screen / redesign (Path B)** | Isolated reviewer, **New/Redesign Scored** (1–10 + vetoes + 8-item gate) | Parallel if core interactive flows exist |
-| **Existing alignment (Path C)** | Isolated reviewer, **Existing-UI Unscored** (respects locked brand) | Optional if workflows changed |
-| **Read-only audit (Path D)** | Scored or unscored per user request; deliver & **STOP (zero edits)** | Only if requested |
-| **Micro-edit (Path A) / static** | **Skip** — eyeball target + neighbors | **Skip** |
+| **New screen (Path B)** | Isolated reviewer, **Scored** (1–10 + vetoes + 8-item gate) | Parallel if core interactive flows exist |
+| **Existing alignment (Path C)** | Isolated reviewer, **Unscored** (respects locked brand) | Optional if workflows changed |
+| **Read-only audit (Path D)** | Scored or unscored per request; deliver & **STOP (zero edits)** | Only if requested |
+| **Micro-edit (Path A)** | **Skip** — eyeball target + neighbors | **Skip** |
 
 ## 2. Handoff Manifest (Give vs. Strictly Withhold)
-- **Visual Critic — MUST Give**: Current Light + Dark screenshots (prefer \`tone.mjs verify --review-pack\` WebP \`<=1600px\` with viewport labels), \`tone.mjs audit\` / \`${origin}/packs/tone/tone-inspector.js\` summary (with exception notes), original user task, hard constraints, and 1-line anchor goal.
-- **Visual Critic — MUST NOT Give**: **Source code, self-justification/defense prose, or prior review scores.**
-- **UX Walkthrough — MUST Give**: Live runnable URL, primary viewport, required test credentials/fixtures, and safety bounds.
-- **UX Walkthrough — MUST NOT Give**: **Source code, raw \`TASK.md\`, user scenarios, expected click paths, design rationale, or known bug lists.**
+- **Visual Critic — MUST Give**: Light + Dark shots (prefer \`tone.mjs verify --review-pack\` WebP \`<=1600px\`), \`tone.mjs audit\` / \`${origin}/packs/tone/tone-inspector.js\` summary, original task, hard constraints, and 1-line anchor goal.
+- **Visual Critic — MUST NOT Give**: **Source code, self-justification prose, or prior scores.**
+- **UX Walkthrough — MUST Give**: Live runnable URL, primary viewport, test fixtures, safety bounds.
+- **UX Walkthrough — MUST NOT Give**: **Source code, raw \`TASK.md\`, expected click paths, rationale, or bug lists.**
 
 ## 3. Dispatch Prompt Templates
-- **Visual**: \`Read ${origin}/r/tone/guides/critic.md (or cached critic.md). Run [New/Redesign Scored | Existing-UI Unscored] review on the attached screenshots and static summary. Do not edit files; do not demand exhaustive page × language × state matrices when current evidence suffices.\`
-- **UX**: \`Read ${origin}/r/tone/guides/ux-walkthrough.md. Understand the product purely from the live page, pick one core task yourself, execute it end-to-end, and report <= 3 usability blockers.\`
+- **Visual**: \`Run tone.mjs guide critic --role reviewer (or read ${origin}/r/tone/guides/critic.md). Run [New/Redesign Scored | Existing-UI Unscored] review on attached screenshots & static summary. Report only; do not edit files.\`
+- **UX**: \`Run tone.mjs guide ux-walkthrough --role ux (or read ${origin}/r/tone/guides/ux-walkthrough.md). Pick one core task from the live page, execute end-to-end, report <= 3 blockers.\`
 
 ## 4. Isolation Proof & Honest Degradation (\`MUST\`)
-- Record the **isolated executor ID** (subagent/session ID or run dir + evidence paths) in delivery notes.
-- **No isolated executor ID -> MUST state \`未独立评审\` / \`未完成独立 UX 走查\`** (never claim Independent Critic via self-review).
-- **No vision access** -> state \`未验证实际视觉\` and **forbid visual scores**.
-- **No live browser** -> downgrade UX to \`静态 UX 走查\` and **never claim flows passed**.
+- Record the **isolated executor ID** (subagent/session ID + evidence paths) in delivery notes.
+- No isolated executor ID -> MUST state \`未独立评审\` / \`未完成独立 UX 走查\`.
+- No vision access -> \`未验证实际视觉\` (forbid scores). No live browser -> \`静态 UX 走查\`.
 
-## 5. Feedback Processing & Anti-Loop Clauses
-- **First item is \`重做：…\`**: Return to the 5-line anchor and rebuild the flagged block's skeleton instead of micro-patching.
-- **Preservation Contract**: Fix defects by impact while preserving every \`保留：…\` choice so edits never flatten strong hierarchy.
-- **UX Triage**: Split findings into reproducible product bugs vs. fixture/tool limits vs. guesses; never rebut observed friction with design intent.
-- **Incremental Evidence & Refuse Screenshot Creep**: Re-shoot only changed regions/states and note reused shots; **reject** reviewer requests for wider matrices that cite no missing judgment evidence.
-- **Stop Infinite Loops**: If feedback oscillates with no visible gain, keep the strongest version, log trade-offs, and stop. After UX fixes, author runs the 4-item functional reality check directly (no mandatory second UX round).
+## 5. Feedback & Anti-Loop Clauses
+- **First item \`重做：…\`**: Rebuild the flagged block's skeleton from the 5-line anchor instead of micro-patching.
+- **Preservation Contract**: Preserve every \`保留：…\` choice while fixing defects by impact.
+- **Refuse Creep & Loops**: Re-shoot only changed regions; stop oscillating edits and log trade-offs.
+- **Next**: \`tone.mjs verify <url> --review-pack --motion\`
 `;
 }
 
 function buildCriticGuideMd(origin: string): string {
   return `# Tone UI — Independent Critic Manual (Reviewer-Only)
 
-> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author **MUST NOT** pre-read this file. **Report only — never edit files.** Separate visible defects from taste; if clean, say so.
+> **REVIEWER-ONLY (\`Generator != Critic\`)**: Author **MUST NOT** pre-read. **Report only — never edit files.** Separate visible defects from taste; if clean, say so.
 
 ## 0. Read Intent & P0 Precedence
-State in 1 sentence who the screen serves and its main job (never judge a workspace like a landing page). **P0 Precedence**: \`P0-01..P0-06\` veto any decoration, filler copy, or extra chrome.
+State in 1 sentence who the screen serves and its main job. **P0 Precedence**: \`P0-01..P0-06\` veto any decoration, filler copy, or extra chrome.
 
 ## 1. Hard Vetoes (BEFORE Scoring & 8-Item Gate)
 If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\` (\`MUST: 0\` cannot override):
 1. **Unreadable Text**: Real copy blurred, clipped, overlapped, or low-contrast (esp. Dark).
 2. **3-Second Thumbnail**: Shrink hero to \`480px\` (\`180px\` mobile) 3s + text-masked 3s — focal subject or primary action unclear. *(Workspaces: surface order & anomaly focus.)*
 3. **Skin-Swap**: Swapping product name leaves hero equally valid.
-4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, placeholders, or fake saves.
-5. **P0 Filler / Chrome / Concept Mixing (\`P0-01..06\`)**: Explanatory subtitles/filler under clear titles/controls, unrelated concerns crammed into one screen, nested bordered cards (\`outer -> inner -> icon box + pill\`), or welcome slogans / auto-inferred default banners (timezone, currency) pushing real work off the first screen.
+4. **Fake / Placeholder**: Leftover \`Acme\`, \`Lorem\`, \`示例标题\`, or fake saves.
+5. **P0 Filler / Chrome / Concept Mixing (\`P0-01..06\`)**: Explanatory subtitles under clear titles, unrelated concerns crammed onto one screen, nested bordered cards, or welcome slogans / auto-default banners pushing real work off the first screen.
 
 ## 2. 8-Item Binary Rubric (YES / NO)
 | # | Gate | Binary Check |
@@ -538,28 +533,17 @@ If **ANY** holds, list as Defect #1, append \`不可发布\`, cap score \`<= 7\`
 | **1** | **Tokens & 90/9/1** | \`--tone-bg\`/\`--tone-bg-surface\`/\`--tone-ink\`, 1 CTA (\`P0-05\`), \`<=1%\` accent, zero Tailwind palettes/\`#hex\`? |
 | **2** | **Typography** | Tone sans/CJK active, \`>=12px\`, \`400/500/600\` only, \`font-sans tone-tabular\` UI numbers, zero serif? |
 | **3** | **P0 Copy & Defaults** | Zero filler subtitles, repetition, ALL-CAPS eyebrows/\`01 ·\`, or auto-default banners (\`P0-03/06\`)? |
-| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor rather than raw HTML (\`P1-07\`)? |
-| **5** | **Space & Focus** | One concern per screen (\`P0-02\`), first work row above fold (\`P0-03\`), zero nested cards (\`P0-04\`), overlay-only glass? |
+| **4** | **Components** | Uses \`Tone*\`, \`.tone-*\` contracts, or \`.tone-app\` floor over raw HTML (\`P1-07\`)? |
+| **5** | **Space & Focus** | One concern/screen (\`P0-02\`), first work row above fold (\`P0-03\`), zero nested cards (\`P0-04\`), overlay-only glass? |
 | **6** | **Contrast** | WCAG AA (\`>=4.5:1\`, controls \`>=3:1\`), zero \`opacity-*\` haze, \`--tone-ink-on-accent\` on fills (\`P1-10\`)? |
-| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` taps, faster exits (\`P1-08/10\`)? |
+| **7** | **Motion/A11y** | \`.tone-focus\`, zero \`transition-all\`, width-locked loading, IME \`isComposing\`, \`>=44px\` taps, faster exits? |
 | **8** | **Proof** | Zero unmigrated files; Light/Dark proof via \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit/verify\`? |
 
-## 3. Beyond-Machine Craft
-- **Occam's Razor (\`P0-01\`)**: Ask what element or concept to remove before adding borders, badges, or copy.
-- **Separation of Concerns (\`P0-02\`)**: Split unrelated concepts onto dedicated views rather than cramming them into one page.
-- **Essential First, Advanced on Demand (\`P0-03\`)**: First data row above fold; conditional/advanced fields revealed on demand.
-- **Forgiving Recovery (\`P1-09\`)**: Prefer Undo for reversible actions; explain consequences clearly for destructive ones; never leave dead-end errors. Static shots only -> \`未验证动效\`.
-
-## 4. Modes & Output Format
-- **Mode A (New/Redesign · 1–10)**: Task/data integrity outranks polish. \`9–10\`: benchmark; \`8\`: crisp; \`7\`: 1 blocker; \`5–6\`: template/broken (**start with \`重做：<block + reason>\`**); \`1–4\`: blocked. Add \`离下一档还差什么\`.
-- **Mode B (Alignment / Any-Stack · Unscored)**: Respect locked brand/stack; top 3 subtraction/clarity fixes; **never score or rebrand**.
-- **Output** (max 5 defects, plain words):
-  1. \`意图：<1 sentence: audience & core job>\`.
-  2. Top 3–5: \`[N] 位置：事实 → 用户代价 → 目标（原则）\` (or \`重做：…\` first).
-  3. \`值得追问：\` 1–2 questions *(Mode B / Path D)*.
-  4. \`10 分钟实验：\` 1 small testable change.
-  5. \`保留：<1–2 strong choices edits must not flatten>\`.
-  6. \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` + (Mode A) \`Score: X/10\` (or \`不可发布\`).
+## 3. Modes & Output Format
+- **Craft**: Ask what to cut (\`P0-01\`), split mixed concerns (\`P0-02\`), keep Undo/recovery clear (\`P1-09\`). Static shots only -> \`未验证动效\`.
+- **Mode A (New/Redesign · 1–10)**: \`9–10\` benchmark; \`8\` crisp; \`7\` 1 blocker; \`5–6\` template/broken (**start with \`重做：<block + reason>\`**); \`1–4\` blocked. Add \`离下一档还差什么\`.
+- **Mode B (Alignment · Unscored)**: Respect locked brand/stack; top 3 subtraction fixes; **never score/rebrand**.
+- **Output** (max 5 defects): (1) \`意图：…\`, (2) Top 3–5 \`[N] 位置：事实 → 用户代价 → 目标（原则）\` (or \`重做：…\` first), (3) \`值得追问：\` 1–2 *(Mode B/Path D)*, (4) \`10 分钟实验：\` 1 testable tweak, (5) \`保留：<1–2 strong choices>\`, (6) \`VERDICT: PASS | FAIL\` + 8-line \`1. YES/NO\` + (Mode A) \`Score: X/10\` (or \`不可发布\`).
 `;
 }
 
@@ -595,32 +579,26 @@ function buildUxWalkthroughGuideMd(): string {
 function buildWorkdirGuideMd(): string {
   return `# Tone UI — \`.tone/\` Process Workspace & Zero-Leak Hygiene
 
-> Keep temporary process artifacts strictly separated from production deliverables. \`.tone/\` is a local working directory — never a deliverable folder or an alternate design spec.
+> Keep temporary process artifacts strictly separated from production deliverables. Never treat \`.tone/\` as a deliverable folder.
 
-## 1. Priority & Directory Rules
-- **Respect Host Conventions**: User-specified \`--out\` paths and existing project scratch conventions (e.g. \`_work/\`) take precedence. Do **not** pre-create \`.tone/\` for Path A micro-edits or direct code edits that emit no process files.
-- **Conflict & Symlink Safety**: If \`.tone\` already exists as a regular file or a symlink pointing elsewhere, **abort writing immediately** and report the conflict to the user — never overwrite or follow foreign symlinks.
-- **Auto-Isolated Internal \`.gitignore\`**: When \`.tone/\` is created (by \`tone.mjs scan --write-plan\`, \`verify\`, or \`compare\`), automatically write \`.tone/.gitignore\` if missing:
+## 1. Directory & Safety Rules
+- **Precedence**: Respect user \`--out\` paths and existing scratch dirs. Do **not** create \`.tone/\` for Path A micro-edits.
+- **Symlink Safety**: If \`.tone\` exists as a regular file or foreign symlink, abort immediately — never overwrite or follow foreign symlinks.
+- **Internal \`.gitignore\`**: When \`tone.mjs scan --write-plan\`, \`verify\`, or \`compare\` creates \`.tone/\`, auto-write \`.tone/.gitignore\`:
   \`\`\`gitignore
   *
   !.gitignore
   \`\`\`
-  - **NEVER** modify the repository's root \`.gitignore\`.
-  - If \`.tone/.gitignore\` already exists with custom rules, keep it untouched and warn that process files may appear in \`git status\`.
-- **Create Subdirectories Only On Demand** (zero empty placeholder dirs):
-  - \`.tone/alignment.json\` — batched file inventory & alignment plan
-  - \`.tone/verify/\` — Light/Dark screenshots, \`--review-pack\` WebPs, \`report.json\`
-  - \`.tone/review/\` — isolated blind-review & UX-walkthrough logs
-  - \`.tone/compare/\` — offline single-file Tone comparator HTML
-- **Secrets & History Hygiene**: Never write API keys, tokens, cookies, or unredacted user PII into \`.tone/\`. Never auto-delete prior task records without user approval.
+  - **NEVER** modify repo root \`.gitignore\`. Preserve custom \`.tone/.gitignore\` with a warning.
+- **On-Demand Subpaths**: \`.tone/alignment.json\` (plan), \`.tone/verify/\` (shots/report), \`.tone/review/\` (critic/UX logs), \`.tone/compare/\` (comparator HTML). Never write secrets/PII into \`.tone/\`.
 
-## 2. Pre-Delivery Zero-Leak Verification (5 Mandatory Checks)
-Run before declaring any Path B / C task done (do not rely solely on exit code 0):
-1. **\`git diff\`**: Contains only production code, requested docs, and intentional project updates.
-2. **\`git status\`**: Contains zero untracked screenshots, logs, or temp JSON leaking outside \`.tone/\` (\`.tone/.gitignore\` itself is safe to keep).
-3. **Zero \`.tone/\` Code Imports**: Production source, CSS, HTML, and build configs contain **zero** references to \`.tone/\`.
-4. **Clean Repo Root**: No stray screenshots, diff sheets, or cache files dropped in the repository root.
-5. **Clear Delivery Split**: Delivery summary lists formal changed files separately from \`.tone/\` evidence paths.
+## 2. Pre-Delivery Zero-Leak Checks (5 Checks)
+1. **\`git diff\`**: Only production code and requested docs.
+2. **\`git status\`**: Zero untracked screenshots/logs/temp JSON outside \`.tone/\`.
+3. **Zero \`.tone/\` Imports**: Production source/CSS/HTML contain zero \`.tone/\` references.
+4. **Clean Repo Root**: No stray shots or cache files in repo root.
+5. **Clear Split**: List formal changed files separately from \`.tone/\` evidence paths.
+- **Next**: \`tone.mjs audit src/ --align --receipt\`
 `;
 }
 
@@ -873,91 +851,58 @@ interface IntentRow {
 }
 
 const INTENT_ROWS: ReadonlyArray<IntentRow> = [
-  { zh: "按钮 / 拆分按钮", en: "Button / CTA", slugs: ["button", "split-button"] },
-  { zh: "复制 / 滑动确认", en: "Copy / slide confirm", slugs: ["copy-button", "slide-to-confirm"] },
-  { zh: "输入框 / 文本域", en: "Input / textarea", slugs: ["input", "textarea"] },
-  { zh: "表单字段 / 校验", en: "Field / form", slugs: ["field", "form"] },
-  { zh: "下拉 / 搜索多选", en: "Select / combobox", slugs: ["select", "combobox"] },
-  {
-    zh: "开关 / 勾选 / 单选",
-    en: "Switch / check / radio",
-    slugs: ["switch", "checkbox", "radio-group"],
-  },
-  {
-    zh: "滑块 / 数字 / OTP",
-    en: "Slider / number / OTP",
-    slugs: ["slider", "number-field", "otp-input"],
-  },
-  { zh: "日期 / 范围选择", en: "Date / range picker", slugs: ["date-picker", "date-range-picker"] },
-  { zh: "文件上传 / 筛选", en: "Dropzone / filter", slugs: ["file-dropzone", "filter-bar"] },
-  { zh: "行内编辑 / 富文本", en: "Inline / rich text", slugs: ["inline-edit", "rich-text-editor"] },
-  { zh: "应用框架 / 页头", en: "App shell / header", slugs: ["app-shell", "page-header"] },
-  { zh: "设置分组 / 卡片", en: "Settings / card", slugs: ["settings-section", "card"] },
-  { zh: "浮层玻璃 / 悬浮坞", en: "Overlay glass / dock", slugs: ["glass", "floating-dock"] },
-  { zh: "表格 / 数据大表", en: "Table / data table", slugs: ["table", "data-table"] },
-  { zh: "KPI 指标 / 详情表", en: "KPI / descriptions", slugs: ["kpi-card", "descriptions"] },
-  { zh: "头像 / 代码 / 键帽", en: "Avatar / code / kbd", slugs: ["avatar", "code-block", "kbd"] },
-  { zh: "图表（柱/折/环）", en: "Charts", slugs: ["chart-card", "bar-chart", "donut-chart"] },
-  { zh: "标签页 / 分段", en: "Tabs / segmented", slugs: ["tabs", "segmented-control"] },
-  { zh: "侧边栏 / 面包屑", en: "Sidebar / crumb", slugs: ["sidebar-nav", "breadcrumb"] },
-  { zh: "菜单 / ⌘K 面板", en: "Menu / ⌘K palette", slugs: ["dropdown-menu", "command-dialog"] },
-  { zh: "折叠 / 树形目录", en: "Accordion / tree", slugs: ["accordion", "tree-view"] },
-  {
-    zh: "弹窗 / 确认 / 抽屉",
-    en: "Dialog / confirm / sheet",
-    slugs: ["dialog", "confirm-dialog", "sheet"],
-  },
-  {
-    zh: "气泡 / 提示 / Toast",
-    en: "Popover / tip / toast",
-    slugs: ["popover", "tooltip", "toaster"],
-  },
-  {
-    zh: "徽标 / 提示 / 空态",
-    en: "Badge / callout / empty",
-    slugs: ["badge", "callout", "empty-state"],
-  },
-  {
-    zh: "进度 / 骨架 / 加载",
-    en: "Progress / skeleton",
-    slugs: ["progress", "skeleton", "spinner"],
-  },
-  { zh: "AI 输入 / 对话流", en: "Prompt / chat", slugs: ["prompt-composer", "chat-thread"] },
-  {
-    zh: "思考 / 审批 / Diff",
-    en: "Reasoning / approval",
-    slugs: ["reasoning-panel", "approval-card"],
-  },
-  { zh: "看板 / 主从详情", en: "Kanban / detail", slugs: ["kanban-board", "master-detail"] },
+  { zh: "按钮", en: "Button", slugs: ["button", "split-button"] },
+  { zh: "复制/滑动", en: "Copy/slide", slugs: ["copy-button", "slide-to-confirm"] },
+  { zh: "输入框", en: "Input", slugs: ["input", "textarea"] },
+  { zh: "表单校验", en: "Field/form", slugs: ["field", "form"] },
+  { zh: "下拉多选", en: "Select", slugs: ["select", "combobox"] },
+  { zh: "开关勾选", en: "Switch/check", slugs: ["switch", "checkbox", "radio-group"] },
+  { zh: "滑块/OTP", en: "Slider/OTP", slugs: ["slider", "number-field", "otp-input"] },
+  { zh: "日期选择", en: "Date", slugs: ["date-picker", "date-range-picker"] },
+  { zh: "上传筛选", en: "Upload/filter", slugs: ["file-dropzone", "filter-bar"] },
+  { zh: "行内/富文本", en: "Editor", slugs: ["inline-edit", "rich-text-editor"] },
+  { zh: "应用框架", en: "Shell", slugs: ["app-shell", "page-header"] },
+  { zh: "设置/卡片", en: "Settings/card", slugs: ["settings-section", "card"] },
+  { zh: "浮层玻璃", en: "Glass/dock", slugs: ["glass", "floating-dock"] },
+  { zh: "表格", en: "Table", slugs: ["table", "data-table"] },
+  { zh: "KPI/详情", en: "KPI/desc", slugs: ["kpi-card", "descriptions"] },
+  { zh: "头像/代码", en: "Avatar/code", slugs: ["avatar", "code-block", "kbd"] },
+  { zh: "图表", en: "Charts", slugs: ["chart-card", "bar-chart", "donut-chart"] },
+  { zh: "标签分段", en: "Tabs", slugs: ["tabs", "segmented-control"] },
+  { zh: "侧栏面包屑", en: "Sidebar/crumb", slugs: ["sidebar-nav", "breadcrumb"] },
+  { zh: "菜单/⌘K", en: "Menu/⌘K", slugs: ["dropdown-menu", "command-dialog"] },
+  { zh: "折叠/树", en: "Accordion/tree", slugs: ["accordion", "tree-view"] },
+  { zh: "弹窗抽屉", en: "Dialog/sheet", slugs: ["dialog", "confirm-dialog", "sheet"] },
+  { zh: "气泡/Toast", en: "Popover/toast", slugs: ["popover", "tooltip", "toaster"] },
+  { zh: "徽标空态", en: "Badge/empty", slugs: ["badge", "callout", "empty-state"] },
+  { zh: "进度加载", en: "Loading", slugs: ["progress", "skeleton", "spinner"] },
+  { zh: "AI对话", en: "Prompt/chat", slugs: ["prompt-composer", "chat-thread"] },
+  { zh: "思考审批", en: "Reasoning", slugs: ["reasoning-panel", "approval-card"] },
+  { zh: "看板主从", en: "Kanban/detail", slugs: ["kanban-board", "master-detail"] },
   {
     zh: "整页区块",
-    en: "Full page blocks",
+    en: "Page blocks",
     slugs: ["analytics-dashboard-block", "settings-workspace-block"],
   },
-  { zh: "移动端导航", en: "Mobile header / tabs", slugs: ["mobile-header", "bottom-tab-bar"] },
+  { zh: "移动端", en: "Mobile", slugs: ["mobile-header", "bottom-tab-bar"] },
 ];
 
 function buildIntentsMd(origin: string, validSlugs: ReadonlySet<string>): string {
   const lines: string[] = [
-    "# Tone UI — Intent → Component Router (ZH / EN)",
-    "",
-    `> Never guess names. Base: \`${origin}\``,
-    "",
-    "| 中文 | English | L2 API (`/r/tone/api/<slug>.md`) |",
-    "| :--- | :--- | :--- |",
+    "# Tone UI — Intent Router (ZH / EN)",
+    `> Base: \`${origin}\` · Pull \`<=4\` APIs/turn via \`tone.mjs api <slug...>\`.`,
+    "|ZH|EN|L2 API|",
+    "|---|---|---|",
   ];
 
   for (const row of INTENT_ROWS) {
     const valid = row.slugs.filter((s) => validSlugs.has(s));
     if (valid.length === 0) continue;
-    const links = valid.map((s) => `[${s}](/r/tone/api/${s}.md)`).join(" · ");
-    lines.push(`| ${row.zh} | ${row.en} | ${links} |`);
+    const links = valid.map((s) => `[${s}](/r/tone/api/${s}.md)`).join("·");
+    lines.push(`|${row.zh}|${row.en}|${links}|`);
   }
 
-  lines.push(
-    "",
-    "Full categories: `/r/tone/index/{layout,forms,data,feedback,navigation,ai,blocks}.md`"
-  );
+  lines.push("Next: `tone.mjs index <layout|forms|data|feedback|navigation|ai|blocks>`");
 
   return `${lines.join("\n")}\n`;
 }
@@ -1017,10 +962,11 @@ function buildCategoryIndexMd(
   ];
 
   for (const item of sorted) {
-    const purpose = compactSummary(item.description, 42);
+    const purpose = compactSummary(item.description, 32);
     lines.push(`- [${item.name}](api/${item.name}.md) — ${purpose}`);
   }
 
+  lines.push("", "Next: `tone.mjs api <slug...>` (<=4/turn)");
   return `${lines.join("\n")}\n`;
 }
 
@@ -1590,21 +1536,17 @@ export function GridTelemetryDashboardPage() {
 \`\`\`
 `,
 
-    "list-detail": `# Recipe — List-Detail Workspace (\`list-detail\`)
+    "list-detail": `# Recipe — List-Detail (\`list-detail\`)
 
 Install: \`npx shadcn@latest add ${origin}/r/tone/app-shell.json ${origin}/r/tone/sidebar-nav.json ${origin}/r/tone/input.json ${origin}/r/tone/card.json ${origin}/r/tone/descriptions.json ${origin}/r/tone/badge.json ${origin}/r/tone/button.json ${origin}/r/tone/empty-state.json\`
 APIs: [\`app-shell\`](/r/tone/api/app-shell.md) · [\`sidebar-nav\`](/r/tone/api/sidebar-nav.md) · [\`descriptions\`](/r/tone/api/descriptions.md) · [\`empty-state\`](/r/tone/api/empty-state.md)
 
-## ❌ Before (AI Slop — Never Ship)
+## ❌ Before
 \`\`\`tsx
-<div className="flex bg-gray-50">
-  <aside className="w-64 bg-white border-r border-gray-200 p-4">
-    <div className="border border-gray-200 rounded-lg p-3">Nested box</div>
-  </aside>
-</div>
+<div className="flex bg-gray-50"><aside className="w-64 bg-white border-r p-4"><div className="border rounded-lg p-3">Nested</div></aside></div>
 \`\`\`
 
-## ✅ After (Official Tone UI)
+## ✅ After
 \`\`\`tsx
 "use client";
 import * as React from "react";
@@ -1618,40 +1560,34 @@ import { ToneInput } from "${imp("input")}";
 import { ToneSidebarNav } from "${imp("sidebar-nav")}";
 
 const ITEMS = [
-  { id: "AG-214", title: "Calibrate Qinghai B3 cold-weather charge rate", owner: "Shen Zhiyao", state: "Open" },
-  { id: "AG-219", title: "Add 90s inverter offline debounce guard", owner: "Alexandrina Kowalski", state: "Done" },
+  { id: "AG-214", title: "Calibrate Qinghai B3", owner: "Shen Zhiyao", state: "Open" },
+  { id: "AG-219", title: "Inverter 90s debounce", owner: "Alex Kowalski", state: "Done" },
 ];
 
-export function DispatchTicketsWorkspacePage() {
+export function DispatchTicketsPage() {
   const [nav, setNav] = React.useState("tickets");
-  const [query, setQuery] = React.useState("");
-  const [selectedId, setSelectedId] = React.useState(ITEMS[0]!.id);
-  const visible = ITEMS.filter((i) => i.title.toLowerCase().includes(query.toLowerCase()));
-  const active = visible.find((i) => i.id === selectedId) ?? visible[0];
+  const [q, setQ] = React.useState("");
+  const [sel, setSel] = React.useState(ITEMS[0]!.id);
+  const rows = ITEMS.filter((i) => i.title.toLowerCase().includes(q.toLowerCase()));
+  const active = rows.find((i) => i.id === sel) ?? rows[0];
 
   return (
     <ToneAppShell
-      sidebar={
-        <ToneSidebarNav
-          activeId={nav}
-          onSelect={setNav}
-          groups={[{ label: "Alder Grid", items: [{ id: "tickets", label: "Tickets", badge: ITEMS.length }, { id: "reports", label: "Quarterly reports" }] }]}
-        />
-      }
+      sidebar={<ToneSidebarNav activeId={nav} onSelect={setNav} groups={[{ label: "Alder Grid", items: [{ id: "tickets", label: "Tickets", badge: ITEMS.length }] }]} />}
     >
-      <div className="grid gap-6 p-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid gap-6 p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-3">
-          <ToneInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tickets" clearable onClear={() => setQuery("")} />
+          <ToneInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" clearable onClear={() => setQ("")} />
           <ul className="space-y-1">
-            {visible.map((item) => (
+            {rows.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
-                  onClick={() => setSelectedId(item.id)}
+                  onClick={() => setSel(item.id)}
                   data-selected={active?.id === item.id}
-                  className="tone-focus flex w-full items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[14px] text-[var(--tone-ink)] transition-colors hover:bg-[var(--tone-bg-hover)] data-[selected=true]:bg-[var(--tone-bg-surface)] data-[selected=true]:shadow-[var(--tone-shadow-xs)]"
+                  className="tone-focus flex w-full items-center justify-between rounded-[var(--tone-radius-md)] px-3 py-2 text-left text-[14px] text-[var(--tone-ink)] hover:bg-[var(--tone-bg-hover)] data-[selected=true]:bg-[var(--tone-bg-surface)]"
                 >
-                  <span className="truncate font-normal">{item.title}</span>
+                  <span className="truncate">{item.title}</span>
                   <ToneBadge tone={item.state === "Done" ? "success" : "neutral"}>{item.state}</ToneBadge>
                 </button>
               </li>
@@ -1662,20 +1598,21 @@ export function DispatchTicketsWorkspacePage() {
           <ToneCard>
             <ToneCardHeader className="flex items-center justify-between">
               <ToneCardTitle>{active.title}</ToneCardTitle>
-              <ToneButton variant="secondary" size="sm">Close ticket</ToneButton>
+              <ToneButton variant="secondary" size="sm">Close</ToneButton>
             </ToneCardHeader>
             <ToneCardContent>
-              <ToneDescriptions items={[{ label: "Ticket", value: <span className="tone-mono">{active.id}</span> }, { label: "Owner", value: active.owner }, { label: "Status", value: active.state }]} />
+              <ToneDescriptions items={[{ label: "ID", value: <span className="tone-mono">{active.id}</span> }, { label: "Owner", value: active.owner }, { label: "State", value: active.state }]} />
             </ToneCardContent>
           </ToneCard>
         ) : (
-          <ToneEmptyState title="No matching tickets" action={<ToneButton onClick={() => setQuery("")}>Reset filter</ToneButton>} />
+          <ToneEmptyState title="No tickets" action={<ToneButton onClick={() => setQ("")}>Reset</ToneButton>} />
         )}
       </div>
     </ToneAppShell>
   );
 }
 \`\`\`
+Next: \`tone.mjs api app-shell sidebar-nav descriptions empty-state\`
 `,
 
     auth: `# Recipe — Sign-In Screen (\`auth\`)
@@ -2114,6 +2051,18 @@ function dedupeAliasSpecs(specs: ReadonlyArray<ProgressiveDocComponentSpec>): {
   return { canonical, aliasMap };
 }
 
+function formatPropTypeForApi(rawType: string, maxNonUnionLen = 56): string {
+  const normalized = rawType.replace(/\s+/g, " ").trim();
+  // Never truncate string-literal union enums (e.g. `"primary" | "secondary" | ...`) — truncating
+  // valid variants/sizes/tones mid-word forces AI agents to guess or fall back to L3 full source.
+  if (/^["'][^"']+["']\s*\|/.test(normalized)) {
+    return escapeMdCell(normalized);
+  }
+  const clipped =
+    normalized.length > maxNonUnionLen ? `${normalized.slice(0, maxNonUnionLen - 1)}…` : normalized;
+  return escapeMdCell(clipped);
+}
+
 export function buildSlimApiCardMd(
   item: ProgressiveDocItemSpec,
   matchedSpecs: ReadonlyArray<ProgressiveDocComponentSpec>,
@@ -2137,7 +2086,7 @@ export function buildSlimApiCardMd(
   const lines: string[] = [
     `# ${item.title} (\`${item.name}\`)`,
     "",
-    `> ${compactSummary(item.description, 150)}`,
+    `> ${compactSummary(item.description, 120)}`,
     "",
     `- **Install**: \`${installCmd}\``,
     ...(importPath && primaryExport
@@ -2185,7 +2134,7 @@ export function buildSlimApiCardMd(
         lines.push("", "| Prop | Type | Default |", "| :--- | :--- | :--- |");
         for (const prop of shown) {
           const propName = prop.required ? `\`${prop.name}*\`` : `\`${prop.name}\``;
-          const propType = `\`${escapeMdCell(prop.type.length > 56 ? `${prop.type.slice(0, 55)}…` : prop.type)}\``;
+          const propType = `\`${formatPropTypeForApi(prop.type, 56)}\``;
           const propDef = prop.defaultValue ? `\`${escapeMdCell(prop.defaultValue)}\`` : "—";
           lines.push(`| ${propName} | ${propType} | ${propDef} |`);
         }
@@ -2198,7 +2147,7 @@ export function buildSlimApiCardMd(
 
     if (compactRest.length > 0) {
       const restSummary = compactRest
-        .slice(0, 20)
+        .slice(0, 16)
         .map((s) => {
           const keys = s.props
             .slice(0, 4)
@@ -2208,7 +2157,7 @@ export function buildSlimApiCardMd(
         })
         .join(" · ");
       const overflow =
-        compactRest.length > 20 ? ` · +${compactRest.length - 20} more in L3 doc` : "";
+        compactRest.length > 16 ? ` · +${compactRest.length - 16} more in L3 doc` : "";
       lines.push(`**Also exports**: ${restSummary}${overflow}`, "");
     }
   }
@@ -2226,15 +2175,15 @@ export function buildSlimApiCardMd(
     `- ${guard1}`,
     `- ${guard2}`,
     "",
-    "## L3 Full Source (Load Only When Editing Internals)",
-    `- **Full Doc & TSX Source**: ${l3DocUrl}`,
-    `- **GitHub**: ${githubUrl}`
+    "## L3 (Path E Internals Only)",
+    `- **Source**: ${l3DocUrl} · **GitHub**: ${githubUrl}`,
+    `- **Next**: \`tone.mjs add ${item.name}\` (internals: \`tone.mjs doc ${item.name} --internals\`)`
   );
 
   let md = `${lines.join("\n").trimEnd()}\n`;
 
   // Defensive ceiling check: if a complex multi-export card ever exceeds budget, tighten deterministically
-  // until strictly within `PROGRESSIVE_DOC_BUDGETS.apiMaxBytes`.
+  // until strictly within `PROGRESSIVE_DOC_BUDGETS.apiMaxBytes` (preserving full string-literal union enums).
   if (byteSize(md) > PROGRESSIVE_DOC_BUDGETS.apiMaxBytes) {
     const primary = primaryExport ?? canonical[0];
     const snippet = synthesizeUsageSnippet(item, canonical, importPath);
@@ -2249,7 +2198,7 @@ export function buildSlimApiCardMd(
       const fallbackLines: string[] = [
         `# ${item.title} (\`${item.name}\`)`,
         "",
-        `> ${compactSummary(item.description, 130)}`,
+        `> ${compactSummary(item.description, 100)}`,
         "",
         `- **Install**: \`${installCmd}\``,
         ...(importPath && primaryExport
@@ -2273,7 +2222,7 @@ export function buildSlimApiCardMd(
               "| :--- | :--- | :--- |",
               ...primary.props.slice(0, maxProps).map((p) => {
                 const pn = p.required ? `\`${p.name}*\`` : `\`${p.name}\``;
-                const pt = `\`${escapeMdCell(p.type.length > 44 ? `${p.type.slice(0, 43)}…` : p.type)}\``;
+                const pt = `\`${formatPropTypeForApi(p.type, 44)}\``;
                 const pd = p.defaultValue ? `\`${escapeMdCell(p.defaultValue)}\`` : "—";
                 return `| ${pn} | ${pt} | ${pd} |`;
               }),
@@ -2285,17 +2234,18 @@ export function buildSlimApiCardMd(
         `- ${guard1}`,
         `- ${guard2}`,
         "",
-        "## L3 Full Source",
-        `- **Full Doc & Source**: ${l3DocUrl}`,
-        `- **GitHub**: ${githubUrl}`,
+        "## L3 (Path E Internals Only)",
+        `- **Source**: ${l3DocUrl} · **GitHub**: ${githubUrl}`,
+        `- **Next**: \`tone.mjs add ${item.name}\``,
       ];
       return `${fallbackLines.join("\n").trimEnd()}\n`;
     };
 
     const tighteningSteps: ReadonlyArray<readonly [number, number, boolean]> = [
-      [16, 10, true],
-      [10, 6, true],
-      [6, 3, true],
+      [14, 10, true],
+      [8, 6, true],
+      [6, 4, true],
+      [4, 2, true],
       [4, 0, true],
       [0, 0, true],
       [0, 0, false],

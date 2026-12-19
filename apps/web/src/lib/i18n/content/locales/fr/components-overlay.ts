@@ -126,6 +126,23 @@ const dict: ContentDictionary = {
   "Split divider orientation.": "Orientation du séparateur.",
   "CSS aspect-ratio applied to the comparison frame.":
     "Propriété CSS aspect-ratio appliquée au cadre de comparaison.",
+  "Start Tour": "Démarrer la visite",
+  "Token Inspector": "Inspecteur de jetons",
+  "Launch Guided Tour": "Lancer la visite guidée",
+  "SVG cutout scrim tracks the target element with arrow-key stepping and Esc dismiss.":
+    "Le voile évidé en SVG suit les limites de l'élément cible ; navigation par flèches et fermeture avec Échap.",
+  "Inspect Live Semantic Tokens": "Inspecter les jetons sémantiques en direct",
+  "Floating glass step card repositions smoothly with automatic Light/Dark legibility.":
+    "La carte d'étape en verre flottant se repositionne en douceur et reste lisible en mode clair comme sombre.",
+  Tour: "Visite guidée",
+  "Controls spotlight tour visibility.": "Contrôle la visibilité de la visite en surbrillance.",
+  "Open state change handler.": "Gestionnaire de changement d'état d'ouverture.",
+  "Ordered tour steps with optional target selector or resolver.":
+    "Étapes de visite ordonnées, avec sélecteur ou résolveur de cible facultatif.",
+  "Controlled 0-based active step index.": "Index de l'étape active contrôlé, basé sur 0.",
+  "Padding around the spotlight cutout in pixels.":
+    "Marge autour de la zone en surbrillance, en pixels.",
+  "Spotlight Step": "Étape de mise en avant",
 };
 
 export default dict;

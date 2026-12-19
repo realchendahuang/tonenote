@@ -431,7 +431,7 @@ textarea,
     "cv04" 1;
 }
 
-/* Quiet Neutral Showcase Stage (Light #f3f3f2 / Dark #222220) */
+/* Quiet Neutral Showcase Stage (Light #f4f4f5 / Dark #222225) */
 .tone-stage {
   position: relative;
   background-color: var(--tone-bg-stage);

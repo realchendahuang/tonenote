@@ -121,12 +121,14 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     const studioZ = await studioDialog.evaluate((el) => Number(getComputedStyle(el).zIndex));
     expect(studioZ).toBeGreaterThanOrEqual(60);
 
-    // 1. 1-click Brand Archetype presets switch all 7 dimensions atomically
-    await studioDialog.locator('[data-theme-archetype="editorial"]').click();
-    await expect(studioDialog.locator('[data-theme-archetype="editorial"]')).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    // 1. 1-click Brand Archetype presets live in the progressive-disclosure Presets menu
+    const selectPreset = async (label: string) => {
+      await studioDialog.locator("[data-theme-presets-trigger]").click();
+      await page.getByRole("menuitem", { name: label }).click();
+      await expect(studioDialog.locator("[data-theme-presets-trigger]")).toContainText(label);
+    };
+
+    await selectPreset("Editorial");
     const editorialState = await page.evaluate(() => {
       const root = document.documentElement;
       const cs = getComputedStyle(root);
@@ -145,11 +147,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(editorialState.weightAttr).toBeNull();
     expect(editorialState.radiusAttr).toBe("lg");
 
-    await studioDialog.locator('[data-theme-archetype="swiss"]').click();
-    await expect(studioDialog.locator('[data-theme-archetype="swiss"]')).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    await selectPreset("Swiss");
     const swissState = await page.evaluate(() => {
       const root = document.documentElement;
       const cs = getComputedStyle(root);
@@ -165,11 +163,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     expect(swissState.densityAttr).toBe("compact");
     expect(swissState.radiusAttr).toBe("sm");
 
-    await studioDialog.locator('[data-theme-archetype="crisp"]').click();
-    await expect(studioDialog.locator('[data-theme-archetype="crisp"]')).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    await selectPreset("Accessible");
     const crispState = await page.evaluate(() => {
       const root = document.documentElement;
       return {
@@ -187,11 +181,19 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     });
 
     // Return to default Tone archetype
-    await studioDialog.locator('[data-theme-archetype="tone"]').click();
-    await expect(studioDialog.locator('[data-theme-archetype="tone"]')).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
+    await selectPreset("Tone");
+
+    // Verify 0px dialog height jump across Color / Typography / Shape tabs
+    const measureDialogHeight = () =>
+      studioDialog.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    const colorHeight = await measureDialogHeight();
+    await studioDialog.getByRole("radio", { name: "Typography" }).click();
+    const typoHeight = await measureDialogHeight();
+    await studioDialog.getByRole("radio", { name: "Shape" }).click();
+    const shapeHeight = await measureDialogHeight();
+    expect(typoHeight, "Typography height matches Color height").toBe(colorHeight);
+    expect(shapeHeight, "Shape height matches Color height").toBe(colorHeight);
+    await studioDialog.getByRole("radio", { name: "Color" }).click();
 
     // Click a non-default accent swatch inside Color tab
     const cobaltBtn = studioDialog.getByRole("button", { name: /Blue|Cobalt|Indigo/i }).first();
@@ -693,7 +695,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     page,
     browser,
   }) => {
-    const headerLabels = ["Randomize (R)", "Copy shareable link", "Reset", "Close"] as const;
+    const headerLabels = ["Reset", "Close"] as const;
 
     // 1. Desktop (fine pointer): compact 26x26 buttons with zero bounding-box or ::after overlap
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -762,7 +764,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
         const touchAudit = await touchStudio.evaluate((dialog, labels) => {
           const dialogRect = dialog.getBoundingClientRect();
           const coarseMatches = window.matchMedia("(pointer: coarse)").matches;
-          const nameEl = dialog.querySelector<HTMLElement>("span.truncate");
+          const nameEl = dialog.querySelector<HTMLElement>("[data-tone-color-name]");
           const warnEl = dialog.querySelector<HTMLElement>('[aria-label*="Near danger"]');
           const rects = labels.map((label) => {
             const btn = dialog.querySelector<HTMLElement>(`button[aria-label="${label}"]`);
@@ -838,7 +840,12 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await page.locator("[data-theme-studio-trigger]").click();
       const studio = page.getByRole("dialog", { name: "Theme Studio" });
       await expect(studio).toBeVisible();
-      await studio.getByRole("button", { name: "Copy CSS" }).click();
+      const clickCopyItem = async (label: string) => {
+        await studio.locator("[data-theme-copy-trigger]").click();
+        await page.getByRole("menuitem", { name: label }).click();
+      };
+
+      await clickCopyItem("Copy CSS variables");
 
       const copiedCss = await page.evaluate(() => navigator.clipboard.readText());
       expect(copiedCss).toContain("--tone-bg-popover: #1b2230;");
@@ -847,7 +854,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       expect(copiedCss).toContain("--tone-glass-bar-bg: rgba(13, 17, 23, 0.82);");
 
       // Custom canvas/accent Copy CLI must emit offline tone.mjs command (never ignored static query params)
-      await studio.getByTitle("Copy shadcn CLI command").click();
+      await clickCopyItem("Copy shadcn CLI command");
       const customCli = await page.evaluate(() => navigator.clipboard.readText());
       expect(customCli).toContain("node ~/.agents/skills/tone-ui/scripts/tone.mjs theme");
       expect(customCli).toContain("--canvas slate");
@@ -857,7 +864,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
 
       // Static 6-preset (cobalt + sand + misans) Copy CLI must target pre-generated /r/tone/themes/cobalt.json
       await studio.getByRole("button", { name: /Sand/i }).click();
-      await studio.getByTitle("Copy shadcn CLI command").click();
+      await clickCopyItem("Copy shadcn CLI command");
       const staticPresetCli = await page.evaluate(() => navigator.clipboard.readText());
       expect(staticPresetCli).toBe(
         'npx shadcn@latest add "https://tonenote.chendahuang.com/r/tone/themes/cobalt.json"'
@@ -876,7 +883,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       await studio.locator('[data-radius-preset="lg"]').click();
       await studio.getByRole("radio", { name: "Spacious" }).click();
 
-      await studio.getByRole("button", { name: "Copy CLI" }).click();
+      await clickCopyItem("Copy shadcn CLI command");
       const fullCli = await page.evaluate(() => navigator.clipboard.readText());
       expect(fullCli).toContain("node ~/.agents/skills/tone-ui/scripts/tone.mjs theme");
       expect(fullCli).toContain("--font harmony");
@@ -885,7 +892,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       expect(fullCli).toContain("--weight bold");
       expect(fullCli).toContain("--radius lg");
 
-      await studio.getByRole("button", { name: "Copy AI" }).click();
+      await clickCopyItem("Copy AI agent theme prompt");
       const aiPrompt = await page.evaluate(() => navigator.clipboard.readText());
       expect(aiPrompt).toContain("Apply this Tone UI theme (7 dimensions):");
       expect(aiPrompt).toContain("- font: harmony");
@@ -896,7 +903,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
       expect(aiPrompt).toContain("--size 16 --density spacious --weight bold --radius lg");
 
       // Share URL must encode all 7 dimensions and hydrate pre-hydration (zero FOUC)
-      await studio.getByRole("button", { name: "Copy shareable link" }).click();
+      await clickCopyItem("Copy shareable theme URL");
       const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
       expect(shareUrl).toContain("font=harmony");
       expect(shareUrl).toContain("size=16");
@@ -1014,7 +1021,7 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/zh/system/layering", { waitUntil: "networkidle" });
+    await page.goto("/zh/system/shape#stacking-order", { waitUntil: "networkidle" });
     const scrim = page.locator(".tone-modal-scrim").first();
     await expect(scrim).toBeVisible();
     const scrimAudit = await scrim.evaluate((el) => {
@@ -1072,9 +1079,12 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
     await page.evaluate(() => window.localStorage.setItem("tone-ui-color-mode", "light"));
     const preHydrationPage = await context.newPage();
     try {
-      // Abort entry script across both vite dev (`/src/main.tsx`) and production preview (`/assets/index-*.js`)
+      // Abort entry script across vite dev (`/src/main.tsx`) and production preview (`/app/index.js` or `/assets/index-*.js`)
       await preHydrationPage.route(
-        (url) => /\/src\/main\.tsx(?:\?|$)|\/assets\/index-[^/]+\.js(?:\?|$)/.test(url.pathname),
+        (url) =>
+          /\/src\/main\.tsx(?:\?|$)|\/(?:app\/index|assets\/index-[^/]+)\.js(?:\?|$)/.test(
+            url.pathname
+          ),
         (route) => route.abort()
       );
       await preHydrationPage.goto("/en?accent=cobalt&canvas=slate&mode=dark", {
@@ -1387,8 +1397,8 @@ test.describe("Tone UI Official Website Live Design System Compliance", () => {
           };
         });
         expect(tabAudit.fitsViewport, `${s.name} / ${tabName}: fits viewport`).toBe(true);
-        expect(tabAudit.width, `${s.name} / ${tabName}: studio stays <= 368px`).toBeLessThanOrEqual(
-          368
+        expect(tabAudit.width, `${s.name} / ${tabName}: studio stays <= 560px`).toBeLessThanOrEqual(
+          560
         );
         expect(tabAudit.clippedButtons, `${s.name} / ${tabName}: zero clipped controls`).toEqual(
           []

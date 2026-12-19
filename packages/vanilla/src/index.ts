@@ -83,6 +83,33 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
   let closed = false;
   let timerId: number | null = null;
   let exitHandle: ToneExitHandle | null = null;
+  let remainingMs = duration;
+  let startedAt = 0;
+  let paused = false;
+
+  const pauseTimer = () => {
+    if (closed || paused || duration <= 0 || timerId === null) return;
+    paused = true;
+    window.clearTimeout(timerId);
+    timerId = null;
+    remainingMs = Math.max(0, remainingMs - (Date.now() - startedAt));
+  };
+
+  const resumeTimer = () => {
+    if (closed || !paused || duration <= 0) return;
+    paused = false;
+    if (remainingMs <= 0) {
+      close();
+      return;
+    }
+    startedAt = Date.now();
+    timerId = window.setTimeout(close, remainingMs);
+  };
+
+  const onEscape = (e: KeyboardEvent) => {
+    if (e.key === "Escape") close();
+  };
+
   const close = () => {
     if (closed) return;
     closed = true;
@@ -90,6 +117,11 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
       window.clearTimeout(timerId);
       timerId = null;
     }
+    document.removeEventListener("keydown", onEscape);
+    item.removeEventListener("mouseenter", pauseTimer);
+    item.removeEventListener("mouseleave", resumeTimer);
+    item.removeEventListener("focusin", pauseTimer);
+    item.removeEventListener("focusout", resumeTimer);
     exitHandle?.cancel();
     item.setAttribute("data-state", "closed");
     exitHandle = toneExit(item, {
@@ -128,7 +160,14 @@ export function toneToast(message: string, options?: ToneToastOptions): () => vo
 
   viewport.appendChild(item);
 
+  document.addEventListener("keydown", onEscape);
+  item.addEventListener("mouseenter", pauseTimer);
+  item.addEventListener("mouseleave", resumeTimer);
+  item.addEventListener("focusin", pauseTimer);
+  item.addEventListener("focusout", resumeTimer);
+
   if (duration > 0) {
+    startedAt = Date.now();
     timerId = window.setTimeout(close, duration);
   }
   return close;
@@ -339,11 +378,27 @@ function bindTabs(root: ParentNode, cleanups: Array<() => void>): void {
         triggerToneSound("tick");
       };
       const onKeyDown = (e: KeyboardEvent) => {
+        const enabled = triggers
+          .map((t, i) =>
+            t.hasAttribute("disabled") || t.getAttribute("aria-disabled") === "true" ? -1 : i
+          )
+          .filter((i) => i >= 0);
+        if (enabled.length === 0) return;
+        const pos = Math.max(0, enabled.indexOf(idx));
+        const rtl =
+          Boolean(list?.closest('[dir="rtl"]') ?? trigger.closest('[dir="rtl"]')) ||
+          (typeof window !== "undefined" &&
+            list !== null &&
+            window.getComputedStyle(list).direction === "rtl");
         let nextIdx = -1;
-        if (e.key === "ArrowRight") nextIdx = (idx + 1) % triggers.length;
-        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + triggers.length) % triggers.length;
-        else if (e.key === "Home") nextIdx = 0;
-        else if (e.key === "End") nextIdx = triggers.length - 1;
+        if (e.key === "ArrowRight")
+          nextIdx = enabled[(pos + (rtl ? -1 : 1) + enabled.length) % enabled.length]!;
+        else if (e.key === "ArrowLeft")
+          nextIdx = enabled[(pos + (rtl ? 1 : -1) + enabled.length) % enabled.length]!;
+        else if (e.key === "ArrowDown") nextIdx = enabled[(pos + 1) % enabled.length]!;
+        else if (e.key === "ArrowUp") nextIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!;
+        else if (e.key === "Home") nextIdx = enabled[0]!;
+        else if (e.key === "End") nextIdx = enabled[enabled.length - 1]!;
         if (nextIdx >= 0) {
           e.preventDefault();
           const next = triggers[nextIdx]!;
@@ -413,6 +468,9 @@ function bindSwitchesAndCheckboxes(root: ParentNode, cleanups: Array<() => void>
     if (!el.getAttribute("role")) {
       el.setAttribute("role", isSwitch ? "switch" : "checkbox");
     }
+    if (el.tagName !== "BUTTON" && !el.hasAttribute("tabindex")) {
+      el.tabIndex = 0;
+    }
     const syncState = (checked: boolean) => {
       el.setAttribute("aria-checked", checked ? "true" : "false");
       el.setAttribute("data-state", checked ? "checked" : "unchecked");
@@ -432,6 +490,7 @@ function bindSwitchesAndCheckboxes(root: ParentNode, cleanups: Array<() => void>
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return;
       if (e.key === " " || (isSwitch && e.key === "Enter")) {
         e.preventDefault();
         toggle();
@@ -568,10 +627,26 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
       }
     };
 
+    const onBackdropClick = (e: MouseEvent) => {
+      if (e.target !== dialog) return;
+      if (dialog.getAttribute("data-close-on-backdrop") === "false") return;
+      if (isNativeDialog) {
+        const rect = dialog.getBoundingClientRect();
+        const outside =
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom;
+        if (!outside) return;
+      }
+      closeDialog();
+    };
+
     btn.addEventListener("click", openDialog);
     if (isNativeDialog) {
       dialog.addEventListener("close", onNativeClose);
     }
+    dialog.addEventListener("click", onBackdropClick);
     const closeBtns = Array.from(dialog.querySelectorAll<HTMLElement>("[data-tone-dialog-close]"));
     for (const closeBtn of closeBtns) {
       closeBtn.addEventListener("click", closeDialog);
@@ -590,6 +665,7 @@ function bindDialogsAndPopovers(root: ParentNode, cleanups: Array<() => void>): 
       if (isNativeDialog) {
         dialog.removeEventListener("close", onNativeClose);
       }
+      dialog.removeEventListener("click", onBackdropClick);
       for (const closeBtn of closeBtns) {
         closeBtn.removeEventListener("click", closeDialog);
       }

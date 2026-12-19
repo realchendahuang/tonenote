@@ -1273,16 +1273,30 @@ describe("@tonenote/cli", () => {
       if (url.endsWith("/.well-known/skills/tone-ui/scripts/tone.mjs")) {
         return respond("bscript", scriptBody, "text/javascript");
       }
-      if (url.includes("/packs/tone/SKILL.md")) {
-        return respond("pskill", `# Tone Constitution ${remoteHash}\n`, "text/markdown");
+      if (url.endsWith("/r/tone/start.md")) {
+        return respond("start", `# Tone Start ${remoteHash}\n`, "text/markdown");
       }
-      if (url.endsWith("/r/tone/llms.txt")) {
-        return respond("llms", `# Tone llms ${remoteHash}\n`, "text/plain");
-      }
-      if (url.endsWith("/r/tone/manifest.json")) {
+      if (url.endsWith("/r/tone/slug-index.json")) {
         return respond(
-          "manifest",
-          JSON.stringify({ version: "1.0.0", contentHash: remoteHash, items: {}, components: [] }),
+          "slugindex",
+          JSON.stringify({
+            schemaVersion: "2.0.0",
+            version: "1.2.1",
+            contentHash: remoteHash,
+            items: {},
+          }),
+          "application/json"
+        );
+      }
+      if (url.endsWith("/r/tone/retrieval-map.json")) {
+        return respond(
+          "rmap",
+          JSON.stringify({
+            schemaVersion: "1.0.0",
+            version: "1.2.1",
+            contentHash: remoteHash,
+            levels: {},
+          }),
           "application/json"
         );
       }
@@ -1372,7 +1386,7 @@ describe("@tonenote/cli", () => {
       await readFile(path.join(homeDir, ".agents", "skills", "tone-ui", "SKILL.md"), "utf8")
     ).toContain("hashv2");
 
-    // 5) `skill sync --cjk` reuses static /packs/tone/SKILL.md without appending ?cjk=1
+    // 5) `skill sync --cjk` reuses pure-static progressive files without ?cjk=1 and never downloads 1MB manifest.json or llms.txt
     const syncCjk = await execCli(["skill", "sync", "--cjk", "--json"], {
       fetch: skillMockFetch,
       cwd,
@@ -1381,7 +1395,11 @@ describe("@tonenote/cli", () => {
     });
     expect(syncCjk.code).toBe(0);
     expect(skillCalls.every((url) => !url.includes("?cjk=1"))).toBe(true);
-    expect(JSON.parse(syncCjk.stdout).statuses.packSkill).toBe("not-modified");
+    expect(skillCalls.every((url) => !url.endsWith("/r/tone/manifest.json"))).toBe(true);
+    expect(skillCalls.every((url) => !url.endsWith("/r/tone/llms.txt"))).toBe(true);
+    expect(JSON.parse(syncCjk.stdout).statuses.start).toBe("not-modified");
+    expect(JSON.parse(syncCjk.stdout).statuses.slugIndex).toBe("not-modified");
+    expect(JSON.parse(syncCjk.stdout).statuses.retrievalMap).toBe("not-modified");
 
     // 6) Global skill install links ALL detected unified host roots (Codex, Antigravity config, Windsurf, Cline, Roo, OpenCode)
     const multiHome = await makeTempDir();
@@ -1569,9 +1587,9 @@ describe("@tonenote/cli", () => {
       if (url.endsWith("/.well-known/skills/tone-ui/scripts/tone.mjs")) {
         return new Response("console.log('tampered');");
       }
-      if (url.includes("/packs/tone/SKILL.md")) return new Response("# pack");
-      if (url.endsWith("/r/tone/llms.txt")) return new Response("# llms");
-      if (url.endsWith("/r/tone/manifest.json")) return new Response('{"contentHash":"h1"}');
+      if (url.endsWith("/r/tone/start.md")) return new Response("# start");
+      if (url.endsWith("/r/tone/slug-index.json")) return new Response('{"contentHash":"h1"}');
+      if (url.endsWith("/r/tone/retrieval-map.json")) return new Response('{"contentHash":"h1"}');
       return new Response("Not Found", { status: 404 });
     };
     const tamperedRes = await execCli(["skill", "install", "--global"], {
@@ -1679,5 +1697,35 @@ describe("@tonenote/cli", () => {
     expect(svelteRes.code).toBe(0);
     expect(svelteRes.stdout).toContain("@tone-ui/sdk/vanilla");
     expect(svelteRes.stdout).not.toContain("@tone-ui/sdk/svelte");
+
+    // 4. React `tonenote add` emits slim L2 /r/tone/api/<slug>.md docUrl (not L3 /r/tone/docs/)
+    const reactAddFetch: typeof globalThis.fetch = async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/r/tone/registry.json")) {
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                name: "button",
+                type: "registry:ui",
+                meta: { layer: "L1" },
+                dependencies: ["motion"],
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response("Not Found", { status: 404 });
+    };
+    const reactAddRes = await execCli(["add", "button", "--framework", "react", "--json"], {
+      fetch: reactAddFetch,
+      cwd,
+    });
+    expect(reactAddRes.code).toBe(0);
+    const reactAddJson = JSON.parse(reactAddRes.stdout) as {
+      components: Array<{ name: string; docUrl: string }>;
+    };
+    expect(reactAddJson.components[0]?.docUrl).toMatch(/\/r\/tone\/api\/button\.md$/);
   });
 });

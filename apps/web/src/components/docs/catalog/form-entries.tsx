@@ -49,6 +49,7 @@ import { ToneRadioGroup } from "@registry/systems/brands/tone/modules/ui/radio-g
 import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/rolling-number";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSelect } from "@registry/systems/brands/tone/modules/ui/select";
+import { ToneSignaturePad } from "@registry/systems/brands/tone/modules/ui/signature-pad";
 import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
 import { ToneTagInput } from "@registry/systems/brands/tone/modules/ui/tag-input";
@@ -58,6 +59,7 @@ import {
   ToneTimePicker,
 } from "@registry/systems/brands/tone/modules/ui/time-picker";
 import { ToneToggle } from "@registry/systems/brands/tone/modules/ui/toggle";
+import { ToneTransfer } from "@registry/systems/brands/tone/modules/ui/transfer";
 import {
   ToneCascader,
   ToneTreeSelect,
@@ -2953,6 +2955,208 @@ export function Example() {
           <div className="h-1.5 w-28 rounded-full bg-[var(--tone-ink)]/70" />
           <div className="h-1.5 w-20 rounded-full bg-[var(--tone-ink-muted)]/40" />
         </div>
+      </div>
+    ),
+  },
+  {
+    slug: "signature-pad",
+    name: "Signature Pad",
+    nameZh: "手写签名板",
+    exportName: "ToneSignaturePad",
+    category: "form",
+    registryItem: "signature-pad",
+    keywords: [
+      "signature",
+      "sign",
+      "canvas",
+      "draw",
+      "handwriting",
+      "contract",
+      "签名",
+      "手写",
+      "签章",
+    ],
+    code: `import { ToneSignaturePad } from "@/components/ui/signature-pad";
+
+export function Example() {
+  return (
+    <ToneSignaturePad
+      height={176}
+      onChange={(pngDataUrl) => console.log(pngDataUrl)}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "height",
+        type: "number",
+        defaultValue: "176",
+        descriptionZh: "画布高度（像素）。",
+        descriptionEn: "Canvas height in pixels.",
+      },
+      {
+        name: "strokeWidth",
+        type: "number",
+        defaultValue: "2.2",
+        descriptionZh: "基础笔触线宽（支持压感动态缩放）。",
+        descriptionEn: "Base stroke width scaled dynamically by pointer pressure.",
+      },
+      {
+        name: "showBaseline",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "是否显示底部签名基线引导。",
+        descriptionEn: "Show subtle dashed signature baseline.",
+      },
+      {
+        name: "onChange",
+        type: "(dataUrl: string | null) => void",
+        descriptionZh: "每笔结束或清空时返回高清 PNG DataURL。",
+        descriptionEn: "Emits PNG data URL after each stroke or null when cleared.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="w-full max-w-md">
+        <ToneSignaturePad locale={locale} height={168} />
+      </div>
+    ),
+    renderThumbnail: (locale) => (
+      <div className="w-48">
+        <ToneSignaturePad
+          locale={locale}
+          height={86}
+          placeholder={resolveLocaleCopy(locale, "components-form", "手写签名", "Sign here")}
+        />
+      </div>
+    ),
+  },
+  {
+    slug: "transfer",
+    name: "Transfer",
+    nameZh: "双栏穿梭框",
+    exportName: "ToneTransfer",
+    category: "form",
+    registryItem: "transfer",
+    wideStage: true,
+    keywords: [
+      "transfer",
+      "dual-list",
+      "assign",
+      "move",
+      "select",
+      "permissions",
+      "穿梭框",
+      "双栏选择",
+    ],
+    code: `import { ToneTransfer } from "@/components/ui/transfer";
+
+export function Example() {
+  return (
+    <ToneTransfer
+      items={[
+        { id: "tokens", label: "Design Tokens", description: "Read & export" },
+        { id: "deploy", label: "Production Deploy", description: "Cloudflare Pages" },
+        { id: "audit", label: "Visual Audit", description: "52-rule gate" },
+      ]}
+      defaultValue={["tokens"]}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "items",
+        type: "readonly ToneTransferItem[]",
+        descriptionZh: "全部可分配条目列表。",
+        descriptionEn: "Complete list of transferable items.",
+      },
+      {
+        name: "value",
+        type: "readonly string[]",
+        descriptionZh: "受控右侧已选条目 ID 数组。",
+        descriptionEn: "Controlled target item IDs.",
+      },
+      {
+        name: "defaultValue",
+        type: "readonly string[]",
+        defaultValue: "[]",
+        descriptionZh: "非受控初始已选条目 ID 数组。",
+        descriptionEn: "Initial target item IDs.",
+      },
+      {
+        name: "onChange",
+        type: "(nextTargetIds: string[]) => void",
+        descriptionZh: "条目转移后的回调。",
+        descriptionEn: "Callback fired when target IDs change.",
+      },
+      {
+        name: "titles",
+        type: "readonly [string, string]",
+        descriptionZh: "左右双栏标题元组。",
+        descriptionEn: "Source and target pane titles.",
+      },
+      {
+        name: "searchable",
+        type: "boolean",
+        defaultValue: "true",
+        descriptionZh: "是否在双栏内置搜索筛选框。",
+        descriptionEn: "Enable inline search input in both panes.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="w-full max-w-xl">
+        <ToneTransfer
+          locale={locale}
+          titles={[
+            resolveLocaleCopy(locale, "components-form", "可选权限", "Available"),
+            resolveLocaleCopy(locale, "components-form", "已分配", "Assigned"),
+          ]}
+          defaultValue={["tokens", "audit"]}
+          items={[
+            {
+              id: "tokens",
+              label: resolveLocaleCopy(locale, "components-form", "令牌发布", "Token Publish"),
+              description: "SSOT schema",
+            },
+            {
+              id: "audit",
+              label: resolveLocaleCopy(locale, "components-form", "视觉体检", "Visual Gate"),
+              description: "52 rules",
+            },
+            {
+              id: "deploy",
+              label: resolveLocaleCopy(locale, "components-form", "生产部署", "Edge Deploy"),
+              description: "Cloudflare",
+            },
+            {
+              id: "billing",
+              label: resolveLocaleCopy(locale, "components-form", "账单管理", "Billing Admin"),
+              description: "Invoices",
+            },
+            {
+              id: "webhooks",
+              label: resolveLocaleCopy(locale, "components-form", "事件回调", "Webhooks"),
+              description: "HMAC-SHA256",
+            },
+          ]}
+        />
+      </div>
+    ),
+    renderThumbnail: (locale) => (
+      <div className="w-52">
+        <ToneTransfer
+          locale={locale}
+          searchable={false}
+          listHeight={68}
+          defaultValue={["b"]}
+          titles={[
+            resolveLocaleCopy(locale, "components-form", "可选", "Pool"),
+            resolveLocaleCopy(locale, "components-form", "已选", "Used"),
+          ]}
+          items={[
+            { id: "a", label: "Core" },
+            { id: "b", label: "Glass" },
+          ]}
+        />
       </div>
     ),
   },

@@ -457,6 +457,11 @@ const dict: ContentDictionary = {
   Away: "離席中",
   "Audit found dark-mode --tone-ai-ink at 4.2:1, slightly below WCAG AA (4.5:1). Proposing a calibrated shift to #a699d6 while preserving calm indigo restraint.":
     "監査の結果、ダークモードの --tone-ai-ink のコントラスト比が 4.2:1 と WCAG AA（4.5:1）をわずかに下回っていました。落ち着いたインディゴ調を保ったまま #a699d6 へ微調整する変更を提案します。",
+  "Architectural neutrals for baselines": "基準と背景のシーケンスにはニュートラルグレーを優先",
+  "present renders cards; prompt collects structured receipts.":
+    "present はカードを描画し、prompt はフォームを収集して構造化されたレシートを返します。",
+  "Loading Strategy Tokens": "ローディング戦略変数",
+  "Undo & Confirmation Tokens": "取り消しと確認変数",
 };
 
 export default dict;

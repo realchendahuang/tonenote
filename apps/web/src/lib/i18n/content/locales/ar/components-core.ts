@@ -201,6 +201,18 @@ const dict: ContentDictionary = {
     "تبديل تلقائي للشرائح يتوقف مؤقتاً عند التحويم أو التركيز أو تفعيل تقليل الحركة.",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "عرض نقاط المؤشّر أسفل المسار أو ككبسولة زجاجية عائمة.",
+  Shipped: "تم الإطلاق",
+  "Audio Player": "مشغّل الموجات الصوتية",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "عنوان URL لمصدر الصوت؛ وعند تركه فارغًا يعمل معاينة حتمية بساعة تجريبية.",
+  "Track title shown in standard size.": "عنوان المقطع معروضًا بالحجم القياسي.",
+  "Normalized waveform bar amplitudes in [0.12, 1].":
+    "سعات أعمدة الموجة الصوتية المطبَّعة ضمن النطاق [0.12, 1].",
+  "Compact inline bar or standard card layout.": "تخطيط شريط مضغوط مضمّن أو بطاقة قياسية.",
+  "Semantic tint for play button and elapsed waveform.": "لون دلالي لزر التشغيل والموجة المنقضية.",
+  "Playback speeds cycled by the speed button.": "سرعات التشغيل التي يبدّلها زر السرعة.",
+  "Design Review Memo": "مذكرة مراجعة التصميم",
+  "Zhiyao Lin · 48 kHz": "لين تشيياو · 48 kHz",
 };
 
 export default dict;

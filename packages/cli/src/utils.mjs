@@ -56,6 +56,48 @@ export function normalizeOrigin(rawOrigin, opts = {}) {
 }
 
 /**
+ * Estimates terminal display column width (CJK / fullwidth codepoints count as 2).
+ * @param {string} value
+ * @returns {number}
+ */
+export function displayWidth(value) {
+  let width = 0;
+  for (const ch of value) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (
+      (code >= 0x1100 && code <= 0x115f) ||
+      (code >= 0x2e80 && code <= 0x303e) ||
+      (code >= 0x3041 && code <= 0x33ff) ||
+      (code >= 0x3400 && code <= 0x4dbf) ||
+      (code >= 0x4e00 && code <= 0xa4cf) ||
+      (code >= 0xac00 && code <= 0xd7a3) ||
+      (code >= 0xf900 && code <= 0xfaff) ||
+      (code >= 0xfe10 && code <= 0xfe6f) ||
+      (code >= 0xff00 && code <= 0xff60) ||
+      (code >= 0xffe0 && code <= 0xffe6) ||
+      (code >= 0x20000 && code <= 0x2fffd) ||
+      (code >= 0x30000 && code <= 0x3fffd)
+    ) {
+      width += 2;
+    } else {
+      width += 1;
+    }
+  }
+  return width;
+}
+
+/**
+ * Right-pads a string with spaces using CJK-aware display column width.
+ * @param {string} value
+ * @param {number} targetWidth
+ * @returns {string}
+ */
+export function padEndDisplay(value, targetWidth) {
+  const pad = targetWidth - displayWidth(value);
+  return pad > 0 ? `${value}${" ".repeat(pad)}` : value;
+}
+
+/**
  * Resolves a lockfile-recorded origin safely, refusing untrusted third-party
  * origins from cloned repositories unless explicitly authorized via `--origin`
  * or `--trust-lock-origin`.

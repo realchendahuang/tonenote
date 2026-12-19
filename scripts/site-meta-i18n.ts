@@ -99,16 +99,16 @@ export function buildAiPageSeo(totalAuditRuleCount: number): {
       ar: "للذكاء الاصطناعي — Tone UI",
     },
     description: {
-      en: `Install the Tone UI Live-Sync Agent Skill, run ${totalAuditRuleCount}-rule static + zero-Playwright CDP visual & motion gates, explore @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), OpenUI / AG-UI / A2UI 1.0 bridges, 8 IM/Email channels, and native packages.`,
-      zh: `安装 Tone UI Live-Sync Skill、执行 ${totalAuditRuleCount} 条三层门禁（静态 + 原生 CDP 视觉与动效）、体验 @tone-ui/sdk 与 GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 大 IM 与邮件渠道 / 离线 DevTools）及原生包。`,
-      ja: `Tone UI Live-Sync Agent Skill の導入、${totalAuditRuleCount} ルール静的・CDP 視覚/モーション監査、@tone-ui/sdk、GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 チャネル / オフライン DevTools）とネイティブ連携。`,
-      "zh-tw": `安裝 Tone UI Live-Sync Agent Skill、執行 ${totalAuditRuleCount} 條三層稽核（靜態 + 原生 CDP 視覺與動效）、體驗 @tone-ui/sdk 與 GenUI 2.0（OpenUI / AG-UI / A2UI 1.0 / 8 大即時通訊與郵件管道 / 離線 DevTools）及原生套件。`,
-      ko: `Tone UI Live-Sync Agent Skill 설치, ${totalAuditRuleCount}개 규칙의 정적 및 CDP 시각·모션 검증, @tone-ui/sdk, GenUI 2.0(OpenUI / AG-UI / A2UI 1.0 / 8개 메시징·이메일 채널 / 오프라인 DevTools) 및 네이티브 패키지.`,
-      fr: `Installez le skill agent Tone UI Live-Sync, exécutez l'audit en ${totalAuditRuleCount} règles (statique + CDP visuel et mouvement), explorez @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), les ponts OpenUI / AG-UI / A2UI 1.0, 8 canaux IM/e-mail et les paquets natifs.`,
-      de: `Tone UI Live-Sync Agent Skill installieren, ${totalAuditRuleCount}-Regeln-Prüfung (statisch + CDP-Visuell & Motion) ausführen sowie @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), OpenUI-/AG-UI-/A2UI-1.0-Brücken, 8 IM-/E-Mail-Kanäle und native Pakete nutzen.`,
-      es: `Instala el Agent Skill Live-Sync de Tone UI, ejecuta la auditoría de ${totalAuditRuleCount} reglas (estática + CDP visual y de movimiento) y explora @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), puentes OpenUI / AG-UI / A2UI 1.0, 8 canales IM/correo y paquetes nativos.`,
-      pt: `Instale a Agent Skill Live-Sync do Tone UI, execute a auditoria de ${totalAuditRuleCount} regras (estática + CDP visual e de movimento) e explore @tone-ui/sdk, GenUI 2.0 (@tone-ui/json-render), pontes OpenUI / AG-UI / A2UI 1.0, 8 canais IM/e-mail e pacotes nativos.`,
-      ar: `ثبّت مهارة Live-Sync Agent Skill من Tone UI وشغّل تدقيق ${totalAuditRuleCount} قاعدة (ثابت + فحص CDP بصري وحركي)، واستكشف @tone-ui/sdk وGenUI 2.0 وجسور OpenUI وAG-UI وA2UI 1.0 و8 قنوات مراسلة وبريد وحزم المنصات الأصلية.`,
+      en: `Install the <= 4 KB Tone UI Agent Skill with bounded L0–L3 progressive disclosure (<= 10 KB/turn, ~95% context saved), ${totalAuditRuleCount}-rule static + CDP visual & motion gates, @tone-ui/sdk, GenUI 2.0, and native token bridges.`,
+      zh: `安装 <= 4 KB Tone UI Agent Skill：有界 L0–L3 渐进式披露（单轮 <= 10 KB、省约 95% 上下文）、${totalAuditRuleCount} 条三层门禁（静态 + 原生 CDP 视觉与动效）、@tone-ui/sdk、GenUI 2.0 与多端原生变量。`,
+      ja: `<= 4 KB の Tone UI Agent Skill 導入、単ターン <= 10 KB の有界 L0–L3 段階的開示（約 95% コンテキスト削減）、${totalAuditRuleCount} ルール静的・CDP 視覚/モーション監査、@tone-ui/sdk、GenUI 2.0、ネイティブ連携。`,
+      "zh-tw": `安裝 <= 4 KB Tone UI Agent Skill：有界 L0–L3 漸進式揭露（單輪 <= 10 KB、省約 95% 上下文）、${totalAuditRuleCount} 條三層稽核（靜態 + 原生 CDP 視覺與動效）、@tone-ui/sdk、GenUI 2.0 與多端原生變數。`,
+      ko: `<= 4 KB Tone UI Agent Skill 설치, 턴당 <= 10 KB 유계 L0–L3 점진적 공개(컨텍스트 ~95% 절감), ${totalAuditRuleCount}개 규칙 정적·CDP 시각·모션 검증, @tone-ui/sdk, GenUI 2.0 및 네이티브 토큰 브리지.`,
+      fr: `Installez le skill agent Tone UI (<= 4 Ko) avec dévoilement progressif borné L0–L3 (<= 10 Ko/tour, ~95 % de contexte économisé), audit en ${totalAuditRuleCount} règles (statique + CDP), @tone-ui/sdk, GenUI 2.0 et ponts natifs.`,
+      de: `Tone UI Agent Skill (<= 4 KB) mit begrenzter L0–L3-Offenlegung (<= 10 KB/Turn, ~95 % Kontext gespart), ${totalAuditRuleCount}-Regeln-Prüfung (statisch + CDP), @tone-ui/sdk, GenUI 2.0 und nativen Token-Brücken.`,
+      es: `Instala el Agent Skill de Tone UI (<= 4 KB) con revelación progresiva acotada L0–L3 (<= 10 KB/turno, ~95 % de contexto ahorrado), auditoría de ${totalAuditRuleCount} reglas (estática + CDP), @tone-ui/sdk, GenUI 2.0 y puentes nativos.`,
+      pt: `Instale a Agent Skill do Tone UI (<= 4 KB) com revelação progressiva limitada L0–L3 (<= 10 KB/turno, ~95% de contexto economizado), auditoria de ${totalAuditRuleCount} regras (estática + CDP), @tone-ui/sdk, GenUI 2.0 e pontes nativas.`,
+      ar: `ثبّت مهارة Tone UI (<= 4 KB) مع الكشف التدريجي المحدود L0–L3 (<= 10 KB لكل دورة وتوفير ~95% من السياق)، وتدقيق ${totalAuditRuleCount} قاعدة (ثابت + CDP)، و@tone-ui/sdk وGenUI 2.0 وجسور المنصات الأصلية.`,
     },
   };
 }
@@ -208,179 +208,95 @@ export const COMPARISONS_GENUI_PAGE_SEO: {
 
 export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLocaleMap>> = {
   // =========================================================================
-  // Group 1 · Getting Started & Brand (4)
+  // Group 1 · Getting Started & Brand (2)
   // =========================================================================
   principles: {
     ja: {
-      title: "デザイン原則",
+      title: "デザイン原則とクラフト基準",
       description:
-        "「簡素にして単調ならず、節制して放恣ならず」を掲げる Tone UI の 10 の中核デザイン原則：オッカムの剃刀、関心事の分離、段階的開示、視覚秩序、慣例、寛容性、アクセシビリティを実例比較で解説。",
+        "Tone UI の 10 の中核デザイン原則（P0 公理 6 件・P1 原則 4 件）と厳選 10 項目のクラフト基準：90/9/1 配色、同心角丸、オーバーレイ限定グラス、3 段階ウェイト、等幅数字、幅固定ローディング、動詞コピー、二重フォーカスリング、250ms 以下のモーション。",
     },
     "zh-tw": {
-      title: "設計原則",
+      title: "設計原則與品質基準",
       description:
-        "以「簡約不簡單，克制不放肆」為總綱的 Tone UI 十條核心設計原則：奧卡姆剃刀、關注點分離、高頻外露高階收納、留白材質、90/9/1 焦點、辨識優於回憶，以及互動易用正反例對比指南。",
+        "Tone UI 十條核心設計原則（6 條 P0 公理與 4 條 P1 底線）及 10 項精選品質基準：90/9/1 色彩分配、同心圓角、浮層玻璃邊界、三檔字重、等寬數字、鎖寬載入、動詞文案、雙環焦點、≤250ms 動效與深色頂高光。",
     },
     ko: {
-      title: "디자인 원칙",
+      title: "디자인 원칙 및 품질 기준",
       description:
-        "‘단순하되 단조롭지 않게, 절제하되 방종하지 않게’를 기조로 한 Tone UI의 10가지 핵심 디자인 원칙: 오컴의 면도날, 관심사 분리, 점진적 공개, 시각적 질서, 관례, 관용성 및 접근성의 실전 비교 가이드.",
+        "Tone UI의 10가지 핵심 디자인 원칙(P0 공리 6개·P1 원칙 4개)과 핵심 10대 품질 기준: 90/9/1 색상 균형, 동심 모서리 반경, 오버레이 전용 글래스, 3단계 서체 굵기, 고정폭 숫자, 너비 고정 로딩, 동사형 카피, 이중 포커스 링, 250ms 이하 모션.",
     },
     fr: {
-      title: "Principes de design",
+      title: "Principes de design et standards de finition",
       description:
-        "Les 10 principes de design de Tone UI — guidés par « Simple sans simplisme, sobre sans austérité » — couvrant rasoir d'Ockham, séparation des préoccupations, dévoilement progressif, ordre visuel, conventions, tolérance à l'erreur et accessibilité.",
+        "Les 10 principes clés de Tone UI (6 axiomes P0, 4 règles P1) associés à 10 standards de finition : équilibre 90/9/1, rayons concentriques, verre réservé aux surcouches, trois graisses, chiffres tabulaires, chargement à largeur fixe, anneaux de focus et mouvement ≤250 ms.",
     },
     de: {
-      title: "Designprinzipien",
+      title: "Designprinzipien & Qualitätsstandards",
       description:
-        "Die 10 zentralen Designprinzipien von Tone UI — geleitet von „Einfach, nicht simpel; zurückhaltend, nicht laut“ — zu Ockhams Rasiermesser, Trennung der Belange, schrittweiser Offenlegung, visueller Ordnung, Konventionen, Fehlertoleranz und Barrierefreiheit.",
+        "Die 10 zentralen Designprinzipien von Tone UI (6 P0-Axiome, 4 P1-Regeln) kombiniert mit 10 Qualitätsstandards: 90/9/1-Farbbalance, konzentrische Radien, Overlay-Glasgrenzen, drei Schriftstärken, Tabellenziffern, breitenstabile Ladezustände, Fokusringe und Motion ≤250 ms.",
     },
     es: {
-      title: "Principios de diseño",
+      title: "Principios de diseño y estándares de calidad",
       description:
-        "Los 10 principios clave de Tone UI — guiados por «Simple, no simplista; sobrio, no estridente» — sobre la navaja de Ockham, separación de responsabilidades, revelación progresiva, orden visual, convenciones, tolerancia a errores y accesibilidad.",
+        "Los 10 principios clave de Tone UI (6 axiomas P0, 4 reglas P1) junto a 10 estándares de calidad: balance 90/9/1, radios concéntricos, vidrio solo en capas flotantes, tres pesos tipográficos, cifras tabulares, carga de ancho fijo, anillos de foco y movimiento ≤250 ms.",
     },
     pt: {
-      title: "Princípios de design",
+      title: "Princípios de design e padrões de acabamento",
       description:
-        "Os 10 princípios centrais do Tone UI — guiados por “Simples, não simplista; contido, não barulhento” — abrangendo navalha de Occam, separação de responsabilidades, revelação progressiva, ordem visual, convenções, tolerância a erros e acessibilidade.",
+        "Os 10 princípios centrais do Tone UI (6 axiomas P0, 4 regras P1) aliados a 10 padrões de acabamento: equilíbrio 90/9/1, raios concêntricos, vidro apenas em sobreposições, três pesos, algarismos tabulares, carregamento de largura fixa, anéis de foco e movimento ≤250 ms.",
     },
     ar: {
-      title: "مبادئ التصميم",
+      title: "مبادئ التصميم ومعايير الحِرفية",
       description:
-        "مبادئ التصميم الـ 10 في Tone UI — وفق شعار «بسيط دون تبسيط مخلّ، رصين دون صخب» — وتشمل نصل أوكام، وفصل الاهتمامات، والكشف التدريجي، والنظام البصري، والأعراف، والتسامح مع الأخطاء، وإمكانية الوصول مع مقارنات تفاعلية.",
+        "مبادئ التصميم الـ 10 في Tone UI (6 مسلّمات P0 و4 قواعد P1) مقترنة بـ 10 معايير حِرفية تشمل توازن 90/9/1 وأنصاف الأقطار متحدة المركز وزجاج الطبقات العائمة والأرقام الجدولية وتثبيت العرض وحلقات التركيز وحركة ≤250ms.",
     },
   },
   identity: {
     ja: {
-      title: "ブランドとアプリアイコン",
+      title: "ブランドロゴとグラフィック",
       description:
-        "文字に依存しない Apple G² エンブレム、0.25× セーフクリアスペース、最小サイズ、ロックアップ構成、ライト／ダーク／モノクロ Brand Kit 素材。",
+        "文字に依存しない Apple G² エンブレム、0.25× セーフクリアスペース、最小サイズ、ライト／ダーク／モノクロ Brand Kit 素材に加え、40px 光学グリッド、四隅クロスヘア、1.5px 単色空状態イラスト、スクリーンショット枠線とダーク時減光を規定。",
     },
     "zh-tw": {
-      title: "品牌與標誌",
+      title: "品牌標誌與圖形",
       description:
-        "不依賴字母的 Apple G² 建築徽標、0.25× 安全留白、最小尺寸、組合幾何與淺色／深色／單色 Brand Kit 素材。",
+        "不依賴字母的 Apple G² 建築徽標、0.25× 安全留白、最小尺寸與淺深／單色 Brand Kit 素材，搭配 40px 光學格線、四角定位標記、1.5px 單色空狀態插畫、淺底螢幕截圖描邊與深色模式配圖壓暗。",
     },
     ko: {
-      title: "브랜드 및 앱 아이콘",
+      title: "브랜드 로고 및 그래픽",
       description:
-        "문자에 의존하지 않는 Apple G² 엠블럼, 0.25× 안전 여백, 최소 크기, 로고 락업 규격 및 라이트·다크·모노크롬 Brand Kit 에셋.",
+        "문자에 의존하지 않는 Apple G² 엠블럼, 0.25× 안전 여백, 최소 크기 및 라이트·다크·모노크롬 Brand Kit 에셋과 함께 40px 광학 그리드, 모서리 크로스헤어, 1.5px 모노크롬 빈 상태 일러스트, 스크린샷 테두리 및 다크 모드 이미지 조도 조절을 규정합니다.",
     },
     fr: {
-      title: "Marque et icônes d'application",
+      title: "Identité de marque et graphismes",
       description:
-        "Emblème architectural Apple G² indépendant des lettres, zone de protection 0,25×, tailles minimales, assemblages et ressources Brand Kit clair, sombre et monochrome.",
+        "Emblème architectural Apple G², zone de protection 0,25× et Brand Kit clair, sombre et monochrome, associés aux grilles optiques 40 px, repères d'angle, illustrations monochromes 1,5 px, cadrage des captures et atténuation en mode sombre.",
     },
     de: {
-      title: "Marke & App-Icons",
+      title: "Markenzeichen & Grafik",
       description:
-        "Buchstabenunabhängiges Apple-G²-Emblem, 0,25×-Schutzzone, Mindestgrößen, Lockup-Geometrie sowie helle, dunkle und monochrome Brand-Kit-Assets.",
+        "Buchstabenunabhängiges Apple-G²-Emblem, 0,25×-Schutzzone und Brand-Kit-Assets für Hell/Dunkel/Mono, ergänzt durch 40-px-Raster, Eck-Fadenkreuze, monochrome 1,5-px-Grafiken, Schattenrahmen für Screenshots und Abdunkelung im Dunkelmodus.",
     },
     es: {
-      title: "Marca e iconos de aplicación",
+      title: "Marca y gráficos",
       description:
-        "Emblema arquitectónico Apple G² independiente de letras, área de resguardo 0,25×, tamaños mínimos, geometría de composición y recursos Brand Kit claros, oscuros y monocromos.",
+        "Emblema arquitectónico Apple G², resguardo 0,25× y recursos Brand Kit claros, oscuros y monocromos, junto a retículas ópticas de 40 px, marcas de esquina, ilustraciones monocromas de 1,5 px, marcos para capturas y atenuación en modo oscuro.",
     },
     pt: {
-      title: "Marca e ícones de aplicativo",
+      title: "Marca e gráficos",
       description:
-        "Emblema arquitetônico Apple G² independente de letras, área de respiro 0,25×, tamanhos mínimos, geometria de composição e ativos Brand Kit claro, escuro e monocromático.",
+        "Emblema arquitetônico Apple G², área de respiro 0,25× e ativos Brand Kit claro, escuro e monocromático, somados a grades ópticas de 40 px, miras de canto, ilustrações monocromáticas de 1,5 px, molduras para capturas e atenuação no modo escuro.",
     },
     ar: {
-      title: "الهوية وأيقونات التطبيقات",
+      title: "الهوية البصرية والرسوميات",
       description:
-        "شعار Apple G² المعماري المستقل عن الحروف، ومساحة الأمان 0.25×، والأحجام الدنيا، وهندسة التركيب، وأصول Brand Kit للفاتح والداكن والأحادي.",
-    },
-  },
-  graphics: {
-    ja: {
-      title: "グラフィックと画像",
-      description:
-        "精密グリッド背景、四隅のクロスヘア、1.5px モノクロ空状態イラスト、白背景でのスクリーンショット枠線処理、ダークモード時の画像減光ルール。",
-    },
-    "zh-tw": {
-      title: "圖形與圖片",
-      description:
-        "精密格線背景、四角定位標記、1.5px 單色空狀態插畫、淺底螢幕截圖描邊防融入背景，以及深色模式配圖壓暗規範。",
-    },
-    ko: {
-      title: "그래픽 및 이미지",
-      description:
-        "정밀 광학 그리드, 모서리 크로스헤어, 1.5px 모노크롬 빈 상태 일러스트, 밝은 배경 스크린샷 그림자 테두리 처리 및 다크 모드 이미지 조도 조절.",
-    },
-    fr: {
-      title: "Graphismes et images",
-      description:
-        "Grilles optiques de précision, repères d'angle, illustrations d'état vide monochromes 1,5 px, cadrage à bordure ombrée des captures d'écran et atténuation d'image en mode sombre.",
-    },
-    de: {
-      title: "Grafik & Bilder",
-      description:
-        "Präzise optische Raster, Eck-Fadenkreuze, monochrome 1,5-px-Leerzustandsgrafiken, Schattenrahmen für helle Screenshots und abgedunkelte Bilder im Dunkelmodus.",
-    },
-    es: {
-      title: "Gráficos e imágenes",
-      description:
-        "Retículas ópticas de precisión, marcas de esquina, ilustraciones monocromas de 1,5 px para estados vacíos, marcos con borde sombreado en capturas y atenuación de imágenes en modo oscuro.",
-    },
-    pt: {
-      title: "Gráficos e imagens",
-      description:
-        "Grades ópticas de precisão, miras de canto, ilustrações monocromáticas de 1,5 px para estados vazios, molduras com borda sombreada em capturas e atenuação de imagens no modo escuro.",
-    },
-    ar: {
-      title: "الرسوميات والصور",
-      description:
-        "شبكات بصرية دقيقة وعلامات زاوية ورسوم حالات فارغة أحادية بسمك 1.5px، وتأطير لقطات الشاشة بحدود ظلية، وخفض سطوع الصور في الوضع الداكن.",
-    },
-  },
-  redlines: {
-    ja: {
-      title: "クラフト基準",
-      description:
-        "厳選 10 項目のクラフト基準：90/9/1 配色バランス、同心角丸、オーバーレイ限定グラス、3 段階ウェイト、等幅数字、幅固定ローディング、動詞コピー、二重フォーカスリング、250ms 以下のモーション。",
-    },
-    "zh-tw": {
-      title: "品質基準",
-      description:
-        "10 項精選品質基準：90/9/1 色彩分配、同心圓角、浮層玻璃邊界、三檔字重、等寬數字、鎖寬載入、動詞文案、雙環焦點、≤250ms 動效與暖黑頂高光。",
-    },
-    ko: {
-      title: "품질 기준",
-      description:
-        "핵심 10대 품질 기준: 90/9/1 색상 균형, 동심 모서리 반경, 오버레이 전용 글래스, 3단계 서체 굵기, 고정폭 숫자, 너비 고정 로딩, 동사형 카피, 이중 포커스 링, 250ms 이하 모션.",
-    },
-    fr: {
-      title: "Standards de finition",
-      description:
-        "Dix standards de finition : équilibre chromatique 90/9/1, rayons concentriques, verre dépoli limité aux surcouches, trois graisses, chiffres tabulaires, boutons à largeur fixe, anneaux de focus et mouvement ≤250 ms.",
-    },
-    de: {
-      title: "Qualitätsstandards",
-      description:
-        "Zehn kuratierte Qualitätsstandards: 90/9/1-Farbbalance, konzentrische Radien, Overlay-Glasgrenzen, drei Schriftstärken, Tabellenziffern, breitenstabile Ladezustände, Fokusringe und Motion ≤250 ms.",
-    },
-    es: {
-      title: "Estándares de calidad",
-      description:
-        "Diez estándares de oficio: balance cromático 90/9/1, radios concéntricos, vidrio solo en capas flotantes, tres pesos tipográficos, cifras tabulares, carga de ancho fijo, anillos de foco y movimiento ≤250 ms.",
-    },
-    pt: {
-      title: "Padrões de acabamento",
-      description:
-        "Dez padrões de acabamento: equilíbrio cromático 90/9/1, raios concêntricos, vidro apenas em sobreposições, três pesos tipográficos, algarismos tabulares, carregamento de largura fixa, anéis de foco e movimento ≤250 ms.",
-    },
-    ar: {
-      title: "معايير الحِرفية",
-      description:
-        "عشرة معايير حِرفية منتقاة تشمل توازن الألوان 90/9/1 وأنصاف الأقطار متحدة المركز وحدود زجاج الطبقات العائمة والأرقام الجدولية وتثبيت العرض أثناء التحميل وحلقات التركيز وحركة ≤250ms.",
+        "شعار Apple G² المعماري ومساحة الأمان 0.25× وأصول Brand Kit الفاتحة والداكنة والأحادية، إلى جانب شبكات بصرية 40px وعلامات زاوية ورسوم أحادية 1.5px وتأطير لقطات الشاشة وخفض سطوع الصور في الوضع الداكن.",
     },
   },
 
   // =========================================================================
-  // Group 2 · Foundations (12)
+  // Group 2 · Foundations (8)
   // =========================================================================
   tokens: {
     ja: {
@@ -426,86 +342,44 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   color: {
     ja: {
-      title: "カラー",
+      title: "カラーとダークモード",
       description:
-        "90% Radix Sand 14 段階ウォームニュートラル、9% 4 段階モノクロインク階層、1% Pure Ink / OKLCH アクセント、WCAG 2.1 AA 準拠の 5 状態パレット。",
+        "90/9/1 配色規律、14 段階ニュートラル階調（Sand/Slate/Paper）、WCAG 2.1 AA 準拠の 5 状態パレットに加え、単純反転ではない暖黒階層（#0a0a0b → #121213 → #171719 → #1d1d20 → #222225）と 1px トップスペキュラーを規定。",
     },
     "zh-tw": {
-      title: "色彩",
+      title: "色彩與深色模式",
       description:
-        "90% Radix Sand 14 階暖中性灰、9% 四級文字墨階、1% 純墨單色／OKLCH 品牌強調色，以及 5 組符合 WCAG 2.1 AA 的語意狀態色。",
+        "90/9/1 色彩紀律、14 階純淨中性灰（可選暖沙／石板／紙面）、5 組 WCAG 2.1 AA 語意狀態色，以及非單純反色的深色明度遞升（#0a0a0b → #121213 → #171719 → #1d1d20 → #222225）與 1px 頂部高光邊線。",
     },
     ko: {
-      title: "색상",
+      title: "색상 및 다크 모드",
       description:
-        "90% Radix Sand 14단계 웜 뉴트럴, 9% 모노크롬 잉크 위계, 1% Pure Ink / OKLCH 브랜드 강조색과 WCAG 2.1 AA 준수 5종 시맨틱 상태 팔레트.",
+        "90/9/1 색상 규율, 14단계 뉴트럴 계층(Sand/Slate/Paper), WCAG 2.1 AA 5종 상태 팔레트와 함께 단순 반전이 아닌 옵시디언 명도 상승(#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) 및 1px 상단 스페큘러 림을 규정합니다.",
     },
     fr: {
-      title: "Couleur",
+      title: "Couleur et mode sombre",
       description:
-        "90 % de neutres chauds Radix Sand en 14 paliers, 9 % de hiérarchie d'encre monochrome, 1 % d'accent Pure Ink / OKLCH et 5 palettes d'état WCAG 2.1 AA.",
+        "Discipline chromatique 90/9/1, échelle neutre de 14 paliers (Sand/Slate/Paper), 5 palettes WCAG 2.1 AA et élévation sombre calibrée (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) avec filet supérieur de 1 px.",
     },
     de: {
-      title: "Farbe",
+      title: "Farbe & Dunkelmodus",
       description:
-        "90 % warme Radix-Sand-Neutraltöne in 14 Stufen, 9 % monochrome Tintenhierarchie, 1 % Pure-Ink-/OKLCH-Akzent sowie 5 WCAG-2.1-AA-Statuspaletten.",
+        "90/9/1-Farbdisziplin, 14-stufige Neutralleiter (Sand/Slate/Paper), 5 WCAG-2.1-AA-Statuspaletten sowie kalibrierte Dunkelmodus-Ebenen (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) mit 1-px-Oberkantenreflex.",
     },
     es: {
-      title: "Color",
+      title: "Color y modo oscuro",
       description:
-        "90 % neutros cálidos Radix Sand en 14 pasos, 9 % jerarquía de tinta monocroma, 1 % acento Pure Ink / OKLCH y 5 paletas semánticas de estado WCAG 2.1 AA.",
+        "Disciplina cromática 90/9/1, escala neutra de 14 pasos (Sand/Slate/Paper), 5 paletas WCAG 2.1 AA y elevación oscura calibrada (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) con brillo superior de 1 px.",
     },
     pt: {
-      title: "Cor",
+      title: "Cor e modo escuro",
       description:
-        "90% de neutros quentes Radix Sand em 14 degraus, 9% de hierarquia de tinta monocromática, 1% de destaque Pure Ink / OKLCH e 5 paletas semânticas WCAG 2.1 AA.",
+        "Disciplina cromática 90/9/1, escala neutra de 14 degraus (Sand/Slate/Paper), 5 paletas WCAG 2.1 AA e elevação escura calibrada (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) com filete superior de 1 px.",
     },
     ar: {
-      title: "الألوان",
+      title: "الألوان والوضع الداكن",
       description:
-        "90% محايدات Radix Sand الدافئة بـ 14 درجة، و9% تدرّج حبر أحادي للنصوص، و1% لون إبراز Pure Ink / OKLCH، و5 لوحات حالة متوافقة مع WCAG 2.1 AA.",
-    },
-  },
-  "dark-mode": {
-    ja: {
-      title: "ダークモード",
-      description:
-        "単純反転ではない暖黒サーフェス階層（#111110 → #151514 → #222220）、高度に応じた明度リフト、1px トップスペキュラー、ライト・ダーク両対応のコントラスト保証。",
-    },
-    "zh-tw": {
-      title: "深色模式",
-      description:
-        "非單純反色的暖黑分層（#111110 → #151514 → #222220）、層級愈高底色愈亮、1px 頂部高光邊線，確保淺深雙模式對比度一致達標。",
-    },
-    ko: {
-      title: "다크 모드",
-      description:
-        "단순 반전이 아닌 웜 옵시디언 표면 계층(#111110 → #151514 → #222220), 높이에 따른 명도 상승, 1px 상단 스페큘러 림과 라이트·다크 대비 일관성.",
-    },
-    fr: {
-      title: "Mode sombre",
-      description:
-        "Élévation obsidienne chaude calibrée (#111110 → #151514 → #222220), éclaircissement progressif des surfaces, filet spéculaire supérieur de 1 px et parité de contraste.",
-    },
-    de: {
-      title: "Dunkelmodus",
-      description:
-        "Kalibrierte Warm-Obsidian-Ebenen (#111110 → #151514 → #222220), gezielte Helligkeitsanhebung nach Ebene, 1-px-Oberkantenreflex und Kontrastparität in Hell und Dunkel.",
-    },
-    es: {
-      title: "Modo oscuro",
-      description:
-        "Elevación en obsidiana cálida calibrada (#111110 → #151514 → #222220), aclarado progresivo por nivel, brillo especular superior de 1 px y paridad de contraste en ambos modos.",
-    },
-    pt: {
-      title: "Modo escuro",
-      description:
-        "Elevação calibrada em obsidiana quente (#111110 → #151514 → #222220), elevação de luminância por camada, filete especular superior de 1 px e paridade de contraste.",
-    },
-    ar: {
-      title: "الوضع الداكن",
-      description:
-        "تدرّج سطوح داكنة دافئة معايرة (#111110 → #151514 → #222220) مع رفع مدروس للسطوع حسب الارتفاع وحافة علوية لامعة 1px وتكافؤ التباين بين الوضعين.",
+        "انضباط الألوان 90/9/1 وسلم محايد من 14 درجة (Sand/Slate/Paper) و5 لوحات حالة متوافقة مع WCAG 2.1 AA مع تدرّج سطوع داكن معاير (#0a0a0b → #121213 → #171719 → #1d1d20 → #222225) وحافة علوية لامعة 1px.",
     },
   },
   typography: {
@@ -552,128 +426,86 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   layout: {
     ja: {
-      title: "レイアウトと余白",
+      title: "レイアウトと情報密度",
       description:
-        "4px 基準スペーシング、6 段階レスポンシブブレイクポイント、4/8/12 カラムグリッド、コンテナ最大幅、65ch 読書幅、マルチデバイスセーフエリア。",
+        "4px 基準スペーシング、6 段階ブレイクポイント、4/8/12 カラムグリッド、65ch 読書幅、セーフエリア、および data-tone-density による 3 段階密度（30 / 36 / 44px）。",
     },
     "zh-tw": {
-      title: "版面配置與間距",
+      title: "版面配置與密度",
       description:
-        "4px 基準間距階梯、6 檔響應式斷點、4/8/12 欄格線、容器最大寬度、65ch 閱讀行寬與跨裝置安全區域。",
+        "4px 基準間距階梯、6 檔響應式斷點、4/8/12 欄格線、65ch 閱讀行寬、跨裝置安全區域，以及透過 data-tone-density 切換的三檔容器資訊密度（緊湊 30px／預設 36px／寬鬆 44px）。",
     },
     ko: {
-      title: "레이아웃 및 간격",
+      title: "레이아웃 및 밀도",
       description:
-        "4px 기준 간격 스케일, 6단계 반응형 브레이크포인트, 4/8/12칼럼 그리드, 컨테이너 최대 너비, 65ch 읽기 폭 및 멀티 플랫폼 세이프 에어리어.",
+        "4px 기준 간격 스케일, 6단계 브레이크포인트, 4/8/12칼럼 그리드, 65ch 읽기 폭, 세이프 에어리어 및 data-tone-density 기반 3단계 밀도(30 / 36 / 44px).",
     },
     fr: {
-      title: "Mise en page et espacement",
+      title: "Mise en page et densité",
       description:
-        "Échelle d'espacement en pas de 4 px, 6 points de rupture responsives, grilles 4/8/12 colonnes, largeurs maximales de conteneur, justification de lecture 65ch et zones de sécurité.",
+        "Échelle de 4 px, 6 points de rupture, grilles 4/8/12 colonnes, justification 65ch, zones de sécurité et densité à trois niveaux via data-tone-density (30 / 36 / 44 px).",
     },
     de: {
-      title: "Layout & Abstände",
+      title: "Layout & Dichte",
       description:
-        "4-px-Abstandsleiter, 6 responsive Breakpoints, 4/8/12-Spalten-Raster, Container-Grenzen, 65ch-Lesebreite und plattformübergreifende Safe Areas.",
+        "4-px-Abstandsleiter, 6 Breakpoints, 4/8/12-Spalten-Raster, 65ch-Lesebreite, Safe Areas und dreistufige Informationsdichte via data-tone-density (30 / 36 / 44 px).",
     },
     es: {
-      title: "Maquetación y espaciado",
+      title: "Maquetación y densidad",
       description:
-        "Escala de espaciado base 4 px, 6 puntos de ruptura responsivos, cuadrículas de 4/8/12 columnas, límites de contenedor, medida de lectura 65ch y áreas seguras multiplataforma.",
+        "Escala base de 4 px, 6 puntos de ruptura, cuadrículas 4/8/12, medida de lectura 65ch, áreas seguras y densidad en tres niveles mediante data-tone-density (30 / 36 / 44 px).",
     },
     pt: {
-      title: "Layout e espaçamento",
+      title: "Layout e densidade",
       description:
-        "Escala de espaçamento de 4 px, 6 breakpoints responsivos, grades de 4/8/12 colunas, limites de contêiner, medida de leitura de 65ch e áreas seguras multiplataforma.",
+        "Escala base de 4 px, 6 breakpoints, grades 4/8/12 colunas, medida de leitura 65ch, áreas seguras e densidade em três níveis via data-tone-density (30 / 36 / 44 px).",
     },
     ar: {
-      title: "التخطيط والمسافات",
+      title: "التخطيط والكثافة",
       description:
-        "سلم مسافات بقاعدة 4px و6 نقاط استجابة وشبكات 4/8/12 عموداً وحدود الحاويات وعرض قراءة 65ch ومناطق الأمان عبر المنصات.",
-    },
-  },
-  density: {
-    ja: {
-      title: "情報密度",
-      description:
-        "data-tone-density でコンテナ単位に制御する 3 段階の情報密度（コンパクト／標準／ゆったり）。要素高さ・行間リズム・カード余白を一貫管理。",
-    },
-    "zh-tw": {
-      title: "資訊密度",
-      description:
-        "透過 data-tone-density 以容器為單位切換三檔資訊密度（緊湊／預設／寬鬆），統一控管元件高度、行距節奏與卡片內距。",
-    },
-    ko: {
-      title: "정보 밀도",
-      description:
-        "data-tone-density로 컨테이너별 3단계 정보 밀도(조밀·기본·여유)를 제어해 컨트롤 높이, 행 리듬, 카드 패딩의 일관성을 유지합니다.",
-    },
-    fr: {
-      title: "Densité d'information",
-      description:
-        "Densité d'information à trois niveaux par conteneur via data-tone-density (compact, standard, aéré) harmonisant hauteurs de contrôle, rythme de lignes et marges.",
-    },
-    de: {
-      title: "Informationsdichte",
-      description:
-        "Containerbezogene dreistufige Informationsdichte via data-tone-density (kompakt, standard, großzügig) für einheitliche Höhen, Zeilenrhythmen und Kartenabstände.",
-    },
-    es: {
-      title: "Densidad de información",
-      description:
-        "Densidad de información en tres niveles por contenedor mediante data-tone-density (compacto, estándar, amplio) que alinea alturas, ritmo de filas y rellenos.",
-    },
-    pt: {
-      title: "Densidade de informação",
-      description:
-        "Densidade de informação em três níveis por contêiner via data-tone-density (compacto, padrão, espaçoso), mantendo altura de controles, ritmo de linhas e preenchimentos coerentes.",
-    },
-    ar: {
-      title: "كثافة المعلومات",
-      description:
-        "ثلاثة مستويات لكثافة المعلومات على مستوى الحاوية عبر data-tone-density (مضغوط وقياسي وواسع) لضبط ارتفاع العناصر وإيقاع الصفوف وهوامش البطاقات.",
+        "سلم مسافات 4px و6 نقاط استجابة وشبكات 4/8/12 عموداً وعرض قراءة 65ch ومناطق الأمان، مع ثلاثة مستويات كثافة عبر data-tone-density (30 / 36 / 44px).",
     },
   },
   shape: {
     ja: {
-      title: "形状とボーダー",
+      title: "形状・エレベーション・レイヤー",
       description:
-        "Apple G² 連続曲率スーパー楕円（superellipse(1.75)）、5 段階角丸ラダー、同心角丸式 R_inner = max(2px, R_outer - pad)、4 段階ヘアライン枠線。",
+        "Apple G² 連続曲率 superellipse(1.75)、同心角丸式と 4 段階ヘアライン枠線、5 段階のライト暖灰影／ダーク 1px トップスペキュラー、8 段階セマンティック Z-Index（0 → 80）とスクリム規約。",
     },
     "zh-tw": {
-      title: "圓角與邊框",
+      title: "幾何、陰影與層級",
       description:
-        "Apple G² 連續曲率 superellipse(1.75)、5 檔圓角階梯、同心圓角公式 R_inner = max(2px, R_outer - pad) 與 4 檔細線描邊。",
+        "Apple G² 連續曲率 superellipse(1.75)、同心圓角公式與 4 檔細線描邊、5 檔淺色暖灰描邊陰影／深色 1px 頂部高光層級，以及 0 → 80 八檔語意 Z-Index 堆疊與遮罩規範。",
     },
     ko: {
-      title: "형태 및 테두리",
+      title: "형태, 고도 및 레이어링",
       description:
-        "Apple G² 연속 곡률 스퀘어클(superellipse(1.75)), 5단계 반경 스케일, 동심 중첩 공식 R_inner = max(2px, R_outer - pad) 및 4단계 헤어라인 테두리.",
+        "Apple G² 연속 곡률 superellipse(1.75), 동심 반경 공식과 4단계 헤어라인 테두리, 5단계 라이트 Shadow-Border／다크 1px 상단 하이라이트, 8단계 시맨틱 Z-Index(0 → 80) 및 스크림 규칙.",
     },
     fr: {
-      title: "Formes et bordures",
+      title: "Formes, élévation et empilement",
       description:
-        "Courbure continue Apple G² (superellipse(1.75)), échelle verrouillée de 5 rayons, calcul concentrique R_inner = max(2px, R_outer - pad) et 4 niveaux de filets.",
+        "Courbure Apple G² (superellipse(1.75)), calcul concentrique et 4 filets, 5 niveaux d'élévation Shadow-Border / reflet 1 px sombre, et échelle sémantique de z-index (0 à 80) avec règles de voile.",
     },
     de: {
-      title: "Form & Rahmen",
+      title: "Form, Ebenen & Schichtung",
       description:
-        "Kontinuierliche Apple-G²-Squircle-Geometrie (superellipse(1.75)), 5-stufige Radienleiter, konzentrische Verschachtelungsformel und 4 Haarlinien-Rahmenstufen.",
+        "Apple-G²-Geometrie (superellipse(1.75)), konzentrische Verschachtelung, 4 Haarlinien, 5 Höhenstufen mit Shadow-Borders / 1-px-Oberkantenreflex und 8 semantische Z-Index-Ebenen (0 bis 80).",
     },
     es: {
-      title: "Formas y bordes",
+      title: "Formas, elevación y capas",
       description:
-        "Curvatura continua Apple G² (superellipse(1.75)), escala cerrada de 5 radios, cálculo concéntrico R_inner = max(2px, R_outer - pad) y 4 niveles de bordes finos.",
+        "Curvatura Apple G² (superellipse(1.75)), cálculo concéntrico y 4 bordes finos, 5 niveles de elevación con Shadow-Border / brillo 1 px oscuro y escala semántica de z-index (0 a 80).",
     },
     pt: {
-      title: "Formas e bordas",
+      title: "Formas, elevação e camadas",
       description:
-        "Geometria contínua Apple G² (superellipse(1.75)), escala travada de 5 raios, matemática concêntrica R_inner = max(2px, R_outer - pad) e 4 níveis de bordas finas.",
+        "Geometria Apple G² (superellipse(1.75)), matemática concêntrica e 4 bordas finas, 5 níveis de elevação com Shadow-Border / reflexo 1 px escuro e escada semântica de z-index (0 a 80).",
     },
     ar: {
-      title: "الأشكال والحدود",
+      title: "الأشكال والارتفاع وترتيب الطبقات",
       description:
-        "انحناء Apple G² المستمر (superellipse(1.75)) وسلم مقفول من 5 درجات لنصف القطر ومعادلة التمركز الداخلي و4 مستويات من الحدود الدقيقة.",
+        "انحناء Apple G² (superellipse(1.75)) ومعادلة التمركز الداخلي و4 حدود دقيقة و5 مستويات ارتفاع بحدود ظل ولمعة علوية 1px وسلم دلالي لـ z-index من 0 إلى 80 مع قواعد التظليل.",
     },
   },
   materials: {
@@ -716,90 +548,6 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
       title: "الخامات والزجاج",
       description:
         "ألواح تخطيط معتمة محايدة مقترنة بثلاثة عناصر زجاج أوّلية من CSS النقي للطبقات العائمة فقط (.tone-glass-bar و.tone-glass-floating و.tone-glass-pill-active) مع تراجع تلقائي للألوان المعتمة.",
-    },
-  },
-  elevation: {
-    ja: {
-      title: "エレベーションと影",
-      description:
-        "5 段階のエレベーション階層：ライトモードでは暖灰インクの Shadow-Border、ダークモードでは繊細な 1px トップスペキュラーで奥行きを表現。",
-    },
-    "zh-tw": {
-      title: "陰影與層級",
-      description:
-        "5 檔層級陰影：淺色模式下以暖灰描邊投影建立邊界，深色模式下以細膩 1px 頂部高光拉開立體層次。",
-    },
-    ko: {
-      title: "고도 및 그림자",
-      description:
-        "5단계 엘리베이션 시스템: 라이트 모드의 웜 잉크 Shadow-Border와 다크 모드의 섬세한 1px 상단 스페큘러 하이라이트로 층위를 구분합니다.",
-    },
-    fr: {
-      title: "Élévation et ombres",
-      description:
-        "Cinq niveaux d'élévation combinant des bordures ombrées à l'encre chaude en mode clair et un discret reflet spéculaire supérieur de 1 px en mode sombre.",
-    },
-    de: {
-      title: "Ebenen & Schatten",
-      description:
-        "Fünf Höhenstufen, die im hellen Modus warme Shadow-Borders und im dunklen Modus dezente 1-px-Oberkantenreflexe zur Tiefenstaffelung verbinden.",
-    },
-    es: {
-      title: "Elevación y sombras",
-      description:
-        "Cinco niveles de elevación que combinan bordes sombreados en tinta cálida en modo claro con un sutil brillo especular superior de 1 px en modo oscuro.",
-    },
-    pt: {
-      title: "Elevação e sombras",
-      description:
-        "Cinco níveis de elevação combinando bordas sombreadas em tinta quente no modo claro com um sutil reflexo especular superior de 1 px no modo escuro.",
-    },
-    ar: {
-      title: "الارتفاع والظلال",
-      description:
-        "خمسة مستويات ارتفاع تجمع بين حدود الظل بالحبر الدافئ في الوضع الفاتح ولمعة علوية دقيقة بسُمك 1px في الوضع الداكن.",
-    },
-  },
-  layering: {
-    ja: {
-      title: "レイヤーと Z-Index",
-      description:
-        "8 段階のセマンティック Z-Index（0 → 80）とスクリム規約。Popover(60) が常に Modal(50) の前面に表示されクリップされない設計を保証。",
-    },
-    "zh-tw": {
-      title: "堆疊層級",
-      description:
-        "8 檔語意 Z-Index（0 → 80）與遮罩規範，確保 Popover(60) 永遠疊於 Modal(50) 之上而不遭裁切。",
-    },
-    ko: {
-      title: "레이어링 및 Z-Index",
-      description:
-        "8단계 시맨틱 Z-Index(0~80)와 스크림 규칙으로 Popover(60)가 Modal(50) 위에서 잘림 없이 안전하게 겹치도록 보장합니다.",
-    },
-    fr: {
-      title: "Empilement et Z-Index",
-      description:
-        "Huit niveaux sémantiques de z-index (0 à 80) et règles de voile garantissant que les popovers (60) se superposent proprement aux modales (50) sans découpe.",
-    },
-    de: {
-      title: "Schichtung & Z-Index",
-      description:
-        "Acht semantische Z-Index-Ebenen (0 bis 80) und Scrim-Regeln sorgen dafür, dass Popover (60) sauber und ohne Clipping über Modals (50) liegen.",
-    },
-    es: {
-      title: "Capas y Z-Index",
-      description:
-        "Ocho niveles semánticos de z-index (0 a 80) y reglas de velo que garantizan que los popovers (60) se sitúen siempre sobre los modales (50) sin recortes.",
-    },
-    pt: {
-      title: "Camadas e Z-Index",
-      description:
-        "Oito níveis semânticos de z-index (0 a 80) e regras de véu que garantem que popovers (60) permaneçam acima de modais (50) sem recortes.",
-    },
-    ar: {
-      title: "ترتيب الطبقات وZ-Index",
-      description:
-        "ثماني درجات دلالية لـ z-index (من 0 إلى 80) وقواعد تظليل تضمن ظهور القوائم المنبثقة (60) فوق النوافذ الحوارية (50) دون اقتصاص.",
     },
   },
   icons: {
@@ -888,132 +636,90 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
 
   // =========================================================================
-  // Group 3 · Inputs & Interaction (7)
+  // Group 3 · Inputs & Interaction (4)
   // =========================================================================
   states: {
     ja: {
-      title: "インタラクション状態",
+      title: "インタラクション状態とローディング",
       description:
-        "8 種のコントロール状態マトリクス（rest / hover / selected / focus-visible / active / error / loading / disabled）、優先順位ルール、レイアウトずれを防ぐ幅固定ローディングボタン。",
+        "8 種のコントロール状態マトリクスと優先順位ルール、さらに所要時間別ローディング閾値（150ms 未満の楽観更新、幅固定ボタン、200ms スケルトン、確定プログレス）を規定。",
     },
     "zh-tw": {
-      title: "互動狀態",
+      title: "互動與載入狀態",
       description:
-        "完整 8 種互動狀態（rest / hover / selected / focus-visible / active / error / loading / disabled）、優先順序規則，以及載入時不抖動寬度的鎖寬按鈕。",
+        "完整 8 態互動矩陣與優先順序規則，結合依耗時分檔的載入策略：<150ms 樂觀回應、鎖寬防抖動按鈕、200ms 等尺骨架畫面與明確進度條回饋。",
     },
     ko: {
-      title: "인터랙션 상태",
+      title: "인터랙션 및 로딩 상태",
       description:
-        "8가지 컨트롤 상태 매트릭스(rest / hover / selected / focus-visible / active / error / loading / disabled), 우선순위 규칙 및 레이아웃 흔들림을 막는 너비 고정 로딩 버튼.",
+        "8가지 컨트롤 상태 매트릭스와 우선순위 규칙, 소요 시간별 로딩 임계값(150ms 미만 낙관적 업데이트, 너비 고정 버튼, 200ms 스켈레톤, 확정 진행률)을 통합 규정합니다.",
     },
     fr: {
-      title: "États d'interaction",
+      title: "États d'interaction et chargement",
       description:
-        "Matrice complète en 8 états (repos, survol, sélectionné, focus-visible, actif, erreur, chargement, désactivé), règles de priorité et boutons de chargement à largeur verrouillée.",
+        "Matrice complète en 8 états et règles de priorité associées aux seuils de chargement : mise à jour optimiste <150 ms, boutons à largeur fixe, squelettes à 200 ms et progression déterminée.",
     },
     de: {
-      title: "Interaktionszustände",
+      title: "Interaktions- & Ladezustände",
       description:
-        "Vollständige 8-Zustände-Matrix (Rest, Hover, Ausgewählt, Focus-Visible, Aktiv, Fehler, Laden, Deaktiviert), Vorrangregeln und breitenstabile Ladebuttons ohne Layoutsprung.",
+        "8-Zustände-Matrix und Vorrangregeln kombiniert mit zeitgestaffelten Ladeschwellen: optimistische Updates <150 ms, breitenstabile Ladebuttons, 200-ms-Skeletons und determinierter Fortschritt.",
     },
     es: {
-      title: "Estados de interacción",
+      title: "Estados de interacción y carga",
       description:
-        "Matriz completa de 8 estados de control, reglas de precedencia y botones con indicador de carga de ancho fijo que evitan desplazamientos de diseño.",
+        "Matriz de 8 estados y reglas de precedencia junto a umbrales de carga por duración: actualizaciones optimistas <150 ms, botones de ancho fijo, esqueletos a 200 ms y progreso determinado.",
     },
     pt: {
-      title: "Estados de interação",
+      title: "Estados de interação e carregamento",
       description:
-        "Matriz completa de 8 estados de controle, regras de precedência e botões de carregamento com largura travada que impedem saltos de layout.",
+        "Matriz de 8 estados e regras de precedência aliadas a limites de carregamento por duração: atualizações otimistas <150 ms, botões de largura travada, esqueletos em 200 ms e progresso determinado.",
     },
     ar: {
-      title: "حالات التفاعل",
+      title: "حالات التفاعل والتحميل",
       description:
-        "مصفوفة كاملة من 8 حالات لعناصر التحكم وقواعد الأولوية، وأزرار تحميل مثبّتة العرض لمنع اهتزاز التخطيط.",
-    },
-  },
-  "focus-pointer": {
-    ja: {
-      title: "フォーカスとポインター",
-      description:
-        "二重リング :focus-visible キーボードフォーカス、タッチ端末のホバー残留防止、複数選択ハイライト、コンテキストメニューのポインター手がかり。",
-    },
-    "zh-tw": {
-      title: "焦點與指標",
-      description:
-        "雙環 :focus-visible 鍵盤焦點、避免觸控裝置 hover 殘留卡住、多選高亮狀態與右鍵選單指標提示。",
-    },
-    ko: {
-      title: "포커스 및 포인터",
-      description:
-        "이중 링 :focus-visible 키보드 포커스, 터치 환경 호버 고착 방지, 다중 선택 하이라이트 및 컨텍스트 메뉴 포인터 단서.",
-    },
-    fr: {
-      title: "Focus et pointeur",
-      description:
-        "Focus clavier :focus-visible à double anneau, hygiène du survol sur écran tactile, mise en évidence de sélection multiple et indices de pointeur pour menus contextuels.",
-    },
-    de: {
-      title: "Fokus & Zeiger",
-      description:
-        "Doppelring-Tastaturfokus (:focus-visible), saubere Hover-Regeln für Touchgeräte, Mehrfachauswahl-Markierungen und Zeigerhinweise für Kontextmenüs.",
-    },
-    es: {
-      title: "Foco y puntero",
-      description:
-        "Foco de teclado :focus-visible de doble anillo, higiene de hover en pantallas táctiles, resaltado de selección múltiple y señales de puntero en menús contextuales.",
-    },
-    pt: {
-      title: "Foco e ponteiro",
-      description:
-        "Foco de teclado :focus-visible em anel duplo, higiene de hover em telas sensíveis ao toque, destaque de seleção múltipla e pistas de ponteiro em menus de contexto.",
-    },
-    ar: {
-      title: "التركيز والمؤشر",
-      description:
-        "حلقة تركيز مزدوجة :focus-visible للوحة المفاتيح، وتفادي التصاق حالة التمرير على الشاشات اللمسية، وإبراز التحديد المتعدد وإشارات القوائم السياقية.",
+        "مصفوفة من 8 حالات وقواعد الأولوية مقترنة بعتبات التحميل حسب المدة: تحديث تفاؤلي أقل من 150ms وأزرار مثبّتة العرض وهياكل عند 200ms ومؤشرات تقدم محددة.",
     },
   },
   keyboards: {
     ja: {
-      title: "キーボードとショートカット",
+      title: "キーボード・フォーカス・ポインター",
       description:
-        "グローバル規約（⌘K・/・階層 Esc・矢印キー移動）、モーダル内フォーカストラップ、日本語・中国語 IME 変換中の Enter 誤送信防止（isComposing）。",
+        "グローバルショートカット（⌘K・/・階層 Esc・矢印移動）、CJK IME 変換中（isComposing）誤送信防止、二重リング :focus-visible、タッチ端末ホバー残留防止、複数選択とコンテキストメニュー規約。",
     },
     "zh-tw": {
-      title: "鍵盤與快速鍵",
+      title: "鍵盤、焦點與指標",
       description:
-        "全域快速鍵慣例（⌘K／/／逐層 Esc 關閉／↑↓ 切換）、對話框焦點鎖定，以及中文輸入法組字（isComposing）時按 Enter 防誤送出。",
+        "全域快速鍵慣例（⌘K／/／逐層 Esc 關閉／↑↓ 切換）、CJK IME 組字（isComposing）防誤送出、雙環 :focus-visible 鍵盤焦點、觸控 hover 殘留防護、多選高亮與右鍵選單指標提示。",
     },
     ko: {
-      title: "키보드 및 단축키",
+      title: "키보드, 포커스 및 포인터",
       description:
-        "전역 단축키 규약(⌘K, /, 단계별 Esc, 방향키 탐색), 포커스 트랩 및 한글·CJK IME 조합 중(isComposing) 오제출 방지.",
+        "전역 단축키(⌘K, /, 단계별 Esc, 방향키), CJK IME 조합 중(isComposing) 오제출 방지, 이중 링 :focus-visible 포커스, 터치 호버 고착 방지, 다중 선택 및 컨텍스트 메뉴 단서.",
     },
     fr: {
-      title: "Clavier et raccourcis",
+      title: "Clavier, focus et pointeur",
       description:
-        "Conventions clavier globales (⌘K, /, fermeture Esc par niveau, navigation par flèches), piège de focus et protection isComposing pour la saisie IME CJK.",
+        "Raccourcis globaux (⌘K, /, Esc par niveau, flèches), protection isComposing pour IME CJK, focus :focus-visible à double anneau, hygiène tactile du survol, sélection multiple et menus contextuels.",
     },
     de: {
-      title: "Tastatur & Kürzel",
+      title: "Tastatur, Fokus & Zeiger",
       description:
-        "Globale Tastaturkonventionen (⌘K, /, gestuftes Esc, Pfeilnavigation), Focus-Trapping und isComposing-Schutz für CJK-IME-Eingaben.",
+        "Globale Kürzel (⌘K, /, gestuftes Esc, Pfeilnavigation), isComposing-Schutz für CJK-IME, Doppelring-:focus-visible, saubere Touch-Hover-Regeln, Mehrfachauswahl und Kontextmenü-Hinweise.",
     },
     es: {
-      title: "Teclado y atajos",
+      title: "Teclado, foco y puntero",
       description:
-        "Convenciones globales de teclado (⌘K, /, Esc por capas, navegación con flechas), captura de foco y protección isComposing para entrada IME CJK.",
+        "Atajos globales (⌘K, /, Esc por capas, flechas), protección isComposing para IME CJK, foco :focus-visible de doble anillo, higiene de hover táctil, selección múltiple y menús contextuales.",
     },
     pt: {
-      title: "Teclado e atalhos",
+      title: "Teclado, foco e ponteiro",
       description:
-        "Convenções globais de teclado (⌘K, /, Esc em camadas, navegação por setas), retenção de foco e proteção isComposing contra envio acidental em IME CJK.",
+        "Atalhos globais (⌘K, /, Esc em camadas, setas), proteção isComposing para IME CJK, foco :focus-visible em anel duplo, higiene de hover tátil, seleção múltipla e menus de contexto.",
     },
     ar: {
-      title: "لوحة المفاتيح والاختصارات",
+      title: "لوحة المفاتيح والتركيز والمؤشر",
       description:
-        "اختصارات عامة موحّدة (⌘K و/ وEsc المتدرّج والتنقل بالأسهم)، وحصر التركيز داخل النوافذ، وحماية isComposing أثناء الإدخال المركّب.",
+        "اختصارات عامة (⌘K و/ وEsc المتدرّج والأسهم)، وحماية isComposing أثناء الإدخال المركّب، وحلقة تركيز مزدوجة :focus-visible، وتفادي التصاق التمرير اللمسي، والتحديد المتعدد والقوائم السياقية.",
     },
   },
   "touch-gestures": {
@@ -1060,133 +766,49 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   motion: {
     ja: {
-      title: "モーション",
+      title: "モーションとページ遷移",
       description:
-        "単一ソースのスプリング物理と加速イグジット（通常 ≤250ms）、ゼロ依存 WAAPI motion-kit、初フレーム応答性、12 項目のランタイムモーション安全監査。",
+        "単一ソースのスプリング物理と加速退場（≤250ms・退出 35% 高速化）、12 項目のランタイム安全監査に加え、ヘッダー・サイドバー固定の空間ページ遷移（同階層 180ms/0px、階層移動 14px、View Transitions API）を規定。",
     },
     "zh-tw": {
-      title: "動態效果",
+      title: "動效與頁面轉場",
       description:
-        "單一來源物理彈簧與加速退場曲線（常規 ≤250ms）、零依賴 WAAPI motion-kit、首幀回應力與 12 項執行期動效安全檢查。",
+        "單一來源物理彈簧與加速退場曲線（≤250ms、退出提速 35%）、12 項執行期動效安檢，以及空間頁面轉場規範：頂欄與側欄固定不動、同層級 180ms 淡入（0px）、下鑽與返回輕移 14px，支援 View Transitions API。",
     },
     ko: {
-      title: "모션",
+      title: "모션 및 페이지 전환",
       description:
-        "단일 소스 스프링 물리 및 가속 퇴장 곡선(일반 ≤250ms), 무의존 WAAPI motion-kit, 첫 프레임 반응성과 12가지 런타임 모션 안전 검사.",
+        "단일 소스 스프링 물리와 가속 퇴장(≤250ms, 퇴장 35% 가속), 12가지 런타임 모션 안전 검사 및 상단바·사이드바를 고정하는 공간 전환(동급 180ms/0px, 계층 이동 14px, View Transitions API).",
     },
     fr: {
-      title: "Mouvement",
+      title: "Mouvement et transitions",
       description:
-        "Physique de ressort à source unique et sorties accélérées (≤250 ms), motion-kit WAAPI sans dépendance, réactivité dès la première image et 12 contrôles de sécurité d'animation.",
+        "Physique de ressort et sorties accélérées (≤250 ms, sorties 35 % plus rapides), 12 contrôles de sécurité d'animation et transitions spatiales avec chrome ancré, fondu pair 180 ms/0 px, glissement hiérarchique 14 px et View Transitions API.",
     },
     de: {
-      title: "Bewegung & Motion",
+      title: "Bewegung & Übergänge",
       description:
-        "Single-Source-Federphysik und beschleunigte Ausblendungen (≤250 ms), abhängigkeitsfreies WAAPI motion-kit, Erstbild-Reaktion und 12 Laufzeit-Sicherheitsprüfungen.",
+        "Single-Source-Federphysik und beschleunigte Ausblendungen (≤250 ms, 35 % schnellere Exits), 12 Sicherheitsprüfungen sowie räumliche Seitenübergänge mit fixiertem Chrome, 180 ms/0 px auf gleicher Ebene, 14 px beim Ebenenwechsel und View Transitions API.",
     },
     es: {
-      title: "Movimiento",
+      title: "Movimiento y transiciones",
       description:
-        "Física de resortes de fuente única y salidas aceleradas (≤250 ms), motion-kit WAAPI sin dependencias, respuesta en el primer fotograma y 12 controles de seguridad de animación.",
+        "Física de resortes y salidas aceleradas (≤250 ms, salidas 35 % más rápidas), 12 controles de seguridad y transiciones espaciales con barras fijas, fundido entre pares de 180 ms/0 px, desplazamiento jerárquico de 14 px y View Transitions API.",
     },
     pt: {
-      title: "Movimento",
+      title: "Movimento e transições",
       description:
-        "Física de molas de fonte única e saídas aceleradas (≤250 ms), motion-kit WAAPI sem dependências, resposta no primeiro quadro e 12 verificações de segurança em execução.",
+        "Física de molas e saídas aceleradas (≤250 ms, saídas 35% mais rápidas), 12 verificações de segurança e transições espaciais com barras fixas, fade irmão de 180 ms/0 px, deslocamento hierárquico de 14 px e View Transitions API.",
     },
     ar: {
-      title: "الحركة",
+      title: "الحركة وانتقالات الصفحات",
       description:
-        "فيزياء نابض أحادية المصدر وخروج متسارع (≤250ms)، ومكتبة WAAPI motion-kit بلا اعتمادات، واستجابة الإطار الأول، و12 فحص أمان للحركة وقت التشغيل.",
-    },
-  },
-  transitions: {
-    ja: {
-      title: "ページ遷移",
-      description:
-        "空間ナビゲーション遷移：ヘッダーとサイドバーを固定し、同階層は 180ms クロスフェード、階層移動は 14px 軽微スライド。View Transitions API とマルチプラットフォーム対応。",
-    },
-    "zh-tw": {
-      title: "頁面轉場",
-      description:
-        "空間導覽轉場規範：頂部導覽列與側邊欄固定不動、同層級頁面 180ms 淡入、下鑽與返回輕移 14px，支援 View Transitions API 與跨平台對應。",
-    },
-    ko: {
-      title: "페이지 전환",
-      description:
-        "공간 내비게이션 전환 규칙: 상단바·사이드바 고정, 동급 경로 180ms 크로스페이드, 계층 이동 14px 미세 슬라이드, View Transitions API 및 멀티 플랫폼 매핑.",
-    },
-    fr: {
-      title: "Transitions de page",
-      description:
-        "Transitions spatiales : en-tête et barre latérale ancrés sans redessin, fondu croisé de 180 ms entre pairs, glissement hiérarchique de 14 px et API View Transitions.",
-    },
-    de: {
-      title: "Seitenübergänge",
-      description:
-        "Räumliche Navigation: fixierte Kopf- und Seitenleiste ohne Neuzeichnen, 180-ms-Überblendung auf gleicher Ebene, 14-px-Ebenenwechsel und View Transitions API.",
-    },
-    es: {
-      title: "Transiciones de página",
-      description:
-        "Transiciones espaciales: barra superior y lateral fijas sin redibujo, fundido cruzado de 180 ms entre vistas pares, desplazamiento jerárquico de 14 px y View Transitions API.",
-    },
-    pt: {
-      title: "Transições de página",
-      description:
-        "Transições espaciais: cabeçalho e barra lateral fixos sem redesenho, fade cruzado de 180 ms entre rotas irmãs, deslocamento hierárquico de 14 px e View Transitions API.",
-    },
-    ar: {
-      title: "انتقالات الصفحات",
-      description:
-        "انتقالات تنقل مكاني: تثبيت الشريط العلوي والجانبي بلا إعادة رسم، وتلاشي متبادل 180ms للنظائر، وإزاحة هرمية 14px، مع دعم View Transitions API.",
-    },
-  },
-  "sound-haptics": {
-    ja: {
-      title: "サウンドと触覚",
-      description:
-        "既定ミュート・オプトイン型のゼロアセット Web Audio マイクロ音響（6 種・8–24ms・25ms スロットル）と iOS／Android ネイティブ触覚の 1:1 対応。",
-    },
-    "zh-tw": {
-      title: "音效與觸覺回饋",
-      description:
-        "預設靜音、可手動開啟的 6 種 8–24ms 零素材 Web Audio 提示音（25ms 節流防連發），並一對一對應 iOS 與 Android 原生觸覺回饋。",
-    },
-    ko: {
-      title: "사운드 및 햅틱",
-      description:
-        "기본 음소거·선택 활성화 방식의 무에셋 Web Audio 마이크로 사운드(6종, 8–24ms, 25ms 스로틀)와 iOS·Android 네이티브 햅틱 1:1 매핑.",
-    },
-    fr: {
-      title: "Son et haptique",
-      description:
-        "Micro-acoustique Web Audio opt-in sans fichier externe (6 signaux, 8–24 ms, limitation à 25 ms) associée 1:1 au retour haptique natif iOS et Android.",
-    },
-    de: {
-      title: "Ton & Haptik",
-      description:
-        "Stumme Standardeinstellung mit zuschaltbarer, assetfreier Web-Audio-Mikroakustik (6 Signale, 8–24 ms, 25-ms-Drosselung), 1:1 abgebildet auf native iOS- und Android-Haptik.",
-    },
-    es: {
-      title: "Audio y háptica",
-      description:
-        "Microacústica Web Audio opcional y sin activos externos (6 señales, 8–24 ms, límite de 25 ms) mapeada 1:1 a la respuesta háptica nativa de iOS y Android.",
-    },
-    pt: {
-      title: "Áudio e resposta tátil",
-      description:
-        "Microacústica Web Audio opcional e sem arquivos externos (6 sinais, 8–24 ms, intervalo de 25 ms) mapeada 1:1 à resposta tátil nativa de iOS e Android.",
-    },
-    ar: {
-      title: "الصوت والاهتزاز اللمسي",
-      description:
-        "مؤثرات Web Audio صوتية اختيارية بلا ملفات (6 إشارات بطول 8–24ms وحد 25ms) مرتبطة 1:1 بالاهتزاز اللمسي الأصلي على iOS وAndroid.",
+        "فيزياء نابض أحادية المصدر وخروج متسارع (≤250ms، وأسرع بنسبة 35%) و12 فحص أمان، مع انتقالات صفحات مكانية تثبّت الأشرطة (180ms/0px للنظائر وإزاحة هرمية 14px ودعم View Transitions API).",
     },
   },
 
   // =========================================================================
-  // Group 4 · Patterns (11)
+  // Group 4 · Patterns (9)
   // =========================================================================
   charting: {
     ja: {
@@ -1274,128 +896,86 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   feedback: {
     ja: {
-      title: "フィードバックと通知",
+      title: "フィードバックとマイクロ音響",
       description:
-        "4 段階のフィードバック選定基準：インライン警告（Inline Alert）、ページ上部バナー（Banner）、一時トースト（Toast）、確認ダイアログ（ConfirmDialog）。",
+        "4 段階の通知選定基準（Inline Alert・Banner・Toast・ConfirmDialog、パステル枠なし）と既定ミュート・オプトイン型の Web Audio 6 種提示音（8–24ms・25ms スロットル）および iOS/Android 触覚対応。",
     },
     "zh-tw": {
-      title: "回饋與通知",
+      title: "回饋、通知與微聲",
       description:
-        "4 類回饋選型樹：就地提示（Inline Alert）、頁頂橫幅（Banner）、輕提示（Toast）與阻斷確認對話框（ConfirmDialog）的明確邊界。",
+        "4 類回饋選型（Inline Alert／Banner／Toast／ConfirmDialog，杜絕粉彩框），搭配預設靜音、可手動開啟的 6 組 8–24ms Web Audio 提示音（25ms 節流防連發）與 iOS／Android 原生觸覺回饋對應。",
     },
     ko: {
-      title: "피드백 및 알림",
+      title: "피드백, 알림 및 마이크로 사운드",
       description:
-        "4단계 피드백 에스컬레이션 기준: 인라인 알림(Inline Alert), 상단 배너(Banner), 일시적 토스트(Toast), 차단형 확인 대화상자(ConfirmDialog).",
+        "4단계 알림 에스컬레이션(Inline Alert, Banner, Toast, ConfirmDialog, 파스텔 박스 배제)과 기본 음소거·선택형 Web Audio 6종 사운드(8–24ms, 25ms 스로틀) 및 iOS·Android 햅틱 매핑.",
     },
     fr: {
-      title: "Retours et alertes",
+      title: "Retours, alertes et acoustique",
       description:
-        "Arbre de décision en quatre niveaux clarifiant les frontières entre alerte en ligne, bannière supérieure, toast transitoire et dialogue de confirmation bloquant.",
+        "Escalade de retours à quatre niveaux (alerte en ligne, bannière, toast, ConfirmDialog, sans encadrés pastel) associée à 6 signaux Web Audio opt-in (8–24 ms, limite 25 ms) et au retour haptique iOS/Android.",
     },
     de: {
-      title: "Feedback & Hinweise",
+      title: "Feedback, Hinweise & Akustik",
       description:
-        "Vierstufiger Eskalationsbaum mit klaren Grenzen zwischen Inline-Hinweis, oberem Banner, flüchtigem Toast und blockierendem Bestätigungsdialog.",
+        "Vierstufige Feedback-Eskalation (Inline-Hinweis, Banner, Toast, ConfirmDialog ohne Pastellboxen) kombiniert mit 6 optionalen, stummen Web-Audio-Signalen (8–24 ms, 25 ms Drossel) und iOS-/Android-Haptik.",
     },
     es: {
-      title: "Avisos y alertas",
+      title: "Avisos, alertas y acústica",
       description:
-        "Árbol de decisión en cuatro niveles con límites claros entre alerta en línea, banner superior, toast transitorio y diálogo de confirmación bloqueante.",
+        "Escalonamiento de avisos en cuatro niveles (alerta en línea, banner, toast, ConfirmDialog sin cajas pastel) junto a 6 señales Web Audio opcionales (8–24 ms, límite 25 ms) y háptica iOS/Android.",
     },
     pt: {
-      title: "Feedback e alertas",
+      title: "Feedback, alertas e acústica",
       description:
-        "Árvore de escalonamento em quatro níveis definindo limites claros entre alerta inline, banner superior, toast transitório e diálogo de confirmação bloqueante.",
+        "Escalonamento de feedback em quatro níveis (alerta inline, banner, toast, ConfirmDialog sem caixas pastel) aliado a 6 sinais Web Audio opcionais (8–24 ms, limite 25 ms) e resposta tátil iOS/Android.",
     },
     ar: {
-      title: "الاستجابة والتنبيهات",
+      title: "الاستجابة والتنبيهات والمؤثرات الصوتية",
       description:
-        "شجرة تصعيد من أربع درجات ترسم حدوداً واضحة بين التنبيه المضمّن، واللافتة العلوية، والإشعار العابر (Toast)، ونافذة التأكيد الحاجزة.",
-    },
-  },
-  loading: {
-    ja: {
-      title: "ローディング戦略",
-      description:
-        "所要時間別 4 段階パターン：150ms 未満の楽観更新、幅固定ボタンスピナー、実レイアウト一致スケルトン、進捗率が分かるプログレス表示。",
-    },
-    "zh-tw": {
-      title: "載入策略",
-      description:
-        "依耗時分 4 檔處理：<150ms 樂觀回應、鎖寬按鈕載入指示、與真實版面等尺的骨架畫面，以及明確進度條回饋。",
-    },
-    ko: {
-      title: "로딩 전략",
-      description:
-        "소요 시간별 4단계 로딩 패턴: 150ms 미만 낙관적 업데이트, 너비 고정 버튼 스피너, 레이아웃 일치 스켈레톤 및 확정 진행률 표시.",
-    },
-    fr: {
-      title: "Chargement",
-      description:
-        "Stratégies de chargement par durée : mise à jour optimiste <150 ms, boutons à largeur verrouillée, squelettes fidèles à la mise en page et progression déterminée.",
-    },
-    de: {
-      title: "Ladezustände",
-      description:
-        "Zeitgestaffelte Lademuster: optimistische Updates <150 ms, breitenstabile Ladebuttons, layouttreue Skeletons und determinierte Fortschrittsanzeigen.",
-    },
-    es: {
-      title: "Estrategias de carga",
-      description:
-        "Patrones de carga según duración: actualizaciones optimistas <150 ms, botones con ancho fijo, esqueletos fieles al diseño y progreso determinado.",
-    },
-    pt: {
-      title: "Estratégias de carregamento",
-      description:
-        "Padrões de carregamento por duração: atualizações otimistas <150 ms, botões de largura travada, esqueletos fiéis ao layout e progresso determinado.",
-    },
-    ar: {
-      title: "استراتيجيات التحميل",
-      description:
-        "أنماط تحميل متدرّجة حسب المدة: تحديث تفاؤلي أقل من 150ms، ومؤشرات تحميل مثبّتة العرض، وهياكل مطابقة للتخطيط، ومؤشرات تقدم محددة.",
+        "تصعيد الاستجابة من أربعة مستويات (تنبيه مضمّن ولافتة وToast وConfirmDialog بلا صناديق باستيل) مع 6 إشارات Web Audio اختيارية صامتة افتراضياً (8–24ms وحد 25ms) مرتبطة بالاهتزاز اللمسي.",
     },
   },
   modality: {
     ja: {
-      title: "モーダルとオーバーレイ",
+      title: "モーダル・確認・リカバリ",
       description:
-        "割り込み度に応じたサーフェス選定（Popover・Sheet/Drawer・Dialog・全画面フォーカス）と一貫したフォーカストラップ・Esc 解除。",
+        "割り込み度別のサーフェス選定（Popover・Drawer・Dialog・全画面、22px グラスと Esc 解除）に加え、3 段階の破壊的操作保護（可逆トースト取り消し・キャンセル既定の ConfirmDialog・名称入力／スライド確認）。",
     },
     "zh-tw": {
-      title: "彈窗與浮層",
+      title: "彈窗、確認與容錯",
       description:
-        "依打斷程度選用氣泡卡片（Popover）、側滑抽屜（Drawer）、對話框（Dialog）或全螢幕專注模式，搭配完整焦點管理與 Esc 關閉。",
+        "依打斷程度選用 Popover／Drawer／Dialog／全螢幕專注模式（22px 浮層玻璃與 Esc 關閉），搭配三級防呆保護：可復原操作即時 Toast 復原、一般刪除預設聚焦取消、高風險操作輸入名稱或滑動確認。",
     },
     ko: {
-      title: "모달리티 및 오버레이",
+      title: "모달, 확인 및 복구",
       description:
-        "작업 중단 수준에 따른 표면 선택(Popover, Sheet/Drawer, Dialog, 전체 화면 집중)과 일관된 포커스 관리 및 Esc 닫기 규약.",
+        "중단 수준별 표면 선택(Popover, Drawer, Dialog, 전체 화면, 22px 글래스 및 Esc 닫기)과 3단계 삭제 보호(가역 토스트 실행 취소, 취소 기본 포커스 ConfirmDialog, 이름 입력·슬라이드 확인).",
     },
     fr: {
-      title: "Modalité et superpositions",
+      title: "Modalité, confirmation et récupération",
       description:
-        "Choisir la bonne surface selon le degré d'interruption — Popover, tiroir, dialogue ou vue plein écran — avec gestion du focus et fermeture Esc cohérente.",
+        "Surfaces graduées (Popover, tiroir, dialogue, plein écran avec verre 22 px et Esc) et garde-fous destructifs en trois niveaux : annulation par toast, ConfirmDialog focalisé sur Annuler et confirmation saisie ou glissée.",
     },
     de: {
-      title: "Modalität & Overlays",
+      title: "Modalität, Bestätigung & Schutz",
       description:
-        "Wahl der passenden Oberfläche nach Unterbrechungsgrad — Popover, Drawer, Dialog oder Vollbildfokus — mit sauberem Fokus-Management und Esc-Schließen.",
+        "Unterbrechungsstufen (Popover, Drawer, Dialog, Vollbild mit 22-px-Glas und Esc) kombiniert mit dreistufigem Verlustschutz: Toast-Rückgängig, ConfirmDialog mit Fokus auf Abbrechen sowie Namenseingabe oder Schieberegler.",
     },
     es: {
-      title: "Modalidad y capas flotantes",
+      title: "Modalidad, confirmación y recuperación",
       description:
-        "Selección de superficies según el nivel de interrupción — Popover, panel lateral, diálogo o vista a pantalla completa — con gestión de foco y cierre Esc.",
+        "Superficies según interrupción (Popover, panel, diálogo, pantalla completa con vidrio de 22 px y Esc) junto a protección en tres niveles: deshacer en toast, ConfirmDialog enfocado en Cancelar y confirmación escrita o deslizable.",
     },
     pt: {
-      title: "Modalidade e sobreposições",
+      title: "Modalidade, confirmação e recuperação",
       description:
-        "Escolha de superfícies por nível de interrupção — Popover, gaveta, diálogo ou foco em tela cheia — com gerenciamento de foco e fechamento por Esc.",
+        "Superfícies por interrupção (Popover, gaveta, diálogo, tela cheia com vidro de 22 px e Esc) somadas à proteção em três níveis: desfazer via toast, ConfirmDialog focado em Cancelar e confirmação digitada ou deslizante.",
     },
     ar: {
-      title: "النوافذ والطبقات العائمة",
+      title: "النوافذ والتأكيد والاستعادة",
       description:
-        "اختيار السطح المناسب حسب مستوى المقاطعة — القائمة المنبثقة أو الدرج الجانبي أو الحوار أو ملء الشاشة — مع إدارة التركيز والإغلاق بزر Esc.",
+        "أسطح متدرّجة حسب المقاطعة (Popover وDrawer وDialog وملء الشاشة بزجاج 22px وEsc) مع حماية ثلاثية: تراجع عبر Toast وتأكيد يتركّز على الإلغاء وتأكيد بالكتابة أو السحب للحذف الحرج.",
     },
   },
   searching: {
@@ -1442,86 +1022,44 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
   settings: {
     ja: {
-      title: "設定と環境設定",
+      title: "設定・プライバシー・権限",
       description:
-        "構造化された設定アーキテクチャ：即時反映トグルと下部保存バーの使い分け、未保存変更の離脱警告、隔離された危険操作ゾーン。",
+        "静かな既定値・即時トグル・保存バー・危険操作ゾーンの整理に加え、API キーや電話番号の既定マスクと自動再マスク、同意と拒否が対等な権限要求、撤回可能なテレメトリ／AI 許可スイッチ。",
     },
     "zh-tw": {
-      title: "設定與偏好",
+      title: "設定、隱私與權限",
       description:
-        "結構化設定分組方式、開關即時生效與底部儲存確認列的分界、未儲存變更提醒，以及獨立隔離的危險操作區。",
+        "預設靜默生效與即時／顯式儲存分區、獨立危險操作區，結合 API Key 與手機號碼預設遮罩並自動重新遮蔽、拒絕與同意等權的權限視窗及可隨時關閉的遙測／AI 授權開關。",
     },
     ko: {
-      title: "설정 및 환경설정",
+      title: "설정, 개인정보 및 권한",
       description:
-        "구조화된 설정 아키텍처: 즉시 저장 스위치와 하단 저장 바의 구분, 미저장 변경 알림 및 격리된 위험 작업 영역.",
+        "조용한 기본값·즉시 토글·저장 바·위험 작업 영역 구조화와 함께 API 키·전화번호 기본 마스킹 및 자동 재마스킹, 거절과 허용이 동등한 권한 요청, 철회 가능한 텔레메트리·AI 동의 스위치.",
     },
     fr: {
-      title: "Paramètres et préférences",
+      title: "Paramètres, confidentialité et droits",
       description:
-        "Architecture de paramètres structurée distinguant interrupteurs à sauvegarde immédiate, barre d'enregistrement explicite avec alerte de perte et zone sensible isolée.",
+        "Réglages séparant valeurs par défaut silencieuses, interrupteurs immédiats, barre d'enregistrement et zone sensible, avec identifiants masqués automatiquement, refus à poids égal et consentements télémétrie/IA réversibles.",
     },
     de: {
-      title: "Einstellungen",
+      title: "Einstellungen, Datenschutz & Rechte",
       description:
-        "Strukturierte Einstellungsarchitektur mit klarer Trennung von Sofort-Schaltern, expliziter Speicherleiste bei Änderungen und isolierter Gefahrenzone.",
+        "Struktur aus stillen Standardwerten, Sofort-Schaltern, Speicherleiste und Gefahrenzone, ergänzt durch automatisch remaskierte Zugangsdaten, gleichwertige Ablehnen-Buttons und widerrufbare Telemetrie-/KI-Freigaben.",
     },
     es: {
-      title: "Ajustes y preferencias",
+      title: "Ajustes, privacidad y permisos",
       description:
-        "Arquitectura de configuración estructurada que separa interruptores de guardado inmediato, barra de confirmación con aviso de cambios sin guardar y zona de peligro aislada.",
+        "Configuración que separa valores por defecto silenciosos, interruptores inmediatos, barra de guardado y zona peligrosa, junto a credenciales ocultas con reocultación, botón Rechazar equivalente y permisos reversibles de telemetría e IA.",
     },
     pt: {
-      title: "Configurações e preferências",
+      title: "Configurações, privacidade e permissões",
       description:
-        "Arquitetura de configurações estruturada que separa interruptores de salvamento imediato, barra explícita de salvamento com aviso de alterações e zona de perigo isolada.",
+        "Configurações separando padrões silenciosos, interruptores imediatos, barra de salvamento e zona de perigo, com credenciais mascaradas com remascaramento automático, Recusar equivalente e consentimentos reversíveis de telemetria e IA.",
     },
     ar: {
-      title: "الإعدادات والتفضيلات",
+      title: "الإعدادات والخصوصية والأذونات",
       description:
-        "بنية إعدادات منظّمة تفصل بين المفاتيح الفورية وشريط الحفظ الصريح مع تنبيه التغييرات غير المحفوظة ومنطقة الإجراءات الخطرة المعزولة.",
-    },
-  },
-  "undo-destructive": {
-    ja: {
-      title: "元に戻すと破壊的操作",
-      description:
-        "3 段階の安全保護：可逆操作の即時トースト取り消し、キャンセル既定フォーカスの ConfirmDialog、高リスク削除の名称入力・スライド確認。",
-    },
-    "zh-tw": {
-      title: "復原與容錯",
-      description:
-        "三級防呆保護：可復原操作立即執行並附輕提示復原、一般刪除彈出預設聚焦取消的 ConfirmDialog、高風險刪除要求輸入名稱或滑動確認。",
-    },
-    ko: {
-      title: "실행 취소 및 삭제 보호",
-      description:
-        "3단계 파괴적 작업 보호: 가역 작업의 즉시 토스트 실행 취소, 취소 기본 포커스 ConfirmDialog, 고위험 삭제의 이름 입력·슬라이드 확인.",
-    },
-    fr: {
-      title: "Annulation et actions destructrices",
-      description:
-        "Garde-fous à trois niveaux : annulation instantanée par toast pour les actions réversibles, ConfirmDialog focalisé sur Annuler et saisie ou glissement pour les suppressions critiques.",
-    },
-    de: {
-      title: "Rückgängig & Löschen",
-      description:
-        "Dreistufiger Schutz vor Datenverlust: sofortiges Toast-Rückgängig, ConfirmDialog mit Fokus auf Abbrechen sowie Namenseingabe oder Schieberegler bei kritischen Löschungen.",
-    },
-    es: {
-      title: "Deshacer y acciones destructivas",
-      description:
-        "Protección en tres niveles: deshacer instantáneo en toast para acciones reversibles, ConfirmDialog enfocado en Cancelar y confirmación escrita o deslizable en borrados críticos.",
-    },
-    pt: {
-      title: "Desfazer e ações destrutivas",
-      description:
-        "Proteção em três níveis: desfazer imediato via toast para ações reversíveis, ConfirmDialog focado em Cancelar e confirmação digitada ou deslizante em exclusões críticas.",
-    },
-    ar: {
-      title: "التراجع والإجراءات التدميرية",
-      description:
-        "حماية ثلاثية المستويات: تراجع فوري عبر Toast للإجراءات القابلة للعكس، ونافذة تأكيد يتركّز فيها زر الإلغاء، وتأكيد بالكتابة أو السحب للحذف عالي الخطورة.",
+        "إعدادات تفصل بين القيم الافتراضية الهادئة والمفاتيح الفورية وشريط الحفظ والمنطقة الخطرة، مع إخفاء بيانات الاعتماد تلقائياً وتكافؤ خياري الرفض والقبول ومفاتيح قابلة للعكس لبيانات القياس والذكاء الاصطناعي.",
     },
   },
   onboarding: {
@@ -1652,90 +1190,48 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
   },
 
   // =========================================================================
-  // Group 5 · Inclusivity, Privacy & Platforms (6)
+  // Group 5 · Resilience & Platforms (4)
   // =========================================================================
   accessibility: {
     ja: {
-      title: "アクセシビリティと OS 設定",
+      title: "アクセシビリティと多言語",
       description:
-        "WCAG 2.1 AA/AAA コントラスト、ARIA ライブリージョン（polite と alert）、視差効果を減らす・透明度を下げる・高コントラスト・強制カラーの 4 環境への自然な適応。",
+        "WCAG 2.1 AA/AAA コントラスト、ARIA ライブリージョン、5 段階 OS 環境設定への適応に加え、CSS 論理プロパティの RTL ミラーリング、方向性アイコンの選択的反転、10 言語対応と +35% テキスト伸長保護。",
     },
     "zh-tw": {
-      title: "無障礙與系統偏好",
+      title: "無障礙與多語言",
       description:
-        "WCAG 2.1 AA/AAA 對比度、ARIA 即時播報（polite 與 alert），以及減少動態效果、降低透明、高對比與強制色彩四種系統偏好優雅降級。",
+        "WCAG 2.1 AA/AAA 對比度、ARIA 即時播報與 5 層系統偏好降級，結合 CSS 邏輯屬性 RTL 鏡像、方向性圖示選擇性翻轉、10 語系適配與 +35% 文字拉長防溢位保護。",
     },
     ko: {
-      title: "접근성 및 시스템 환경설정",
+      title: "접근성 및 다국어",
       description:
-        "WCAG 2.1 AA/AAA 명도 대비, ARIA 라이브 영역(polite vs alert) 및 동작 줄이기·투명도 줄이기·고대비·강제 색상 4종 시스템 설정 대응.",
+        "WCAG 2.1 AA/AAA 명도 대비, ARIA 라이브 영역 및 5계층 OS 설정 대응과 함께 CSS 논리 속성 RTL 미러링, 방향성 아이콘 선택 반전, 10개 언어 지원 및 +35% 문장 팽창 보호.",
     },
     fr: {
-      title: "Accessibilité et préférences système",
+      title: "Accessibilité et internationalisation",
       description:
-        "Contraste WCAG 2.1 AA/AAA, régions dynamiques ARIA (polite et alert) et adaptation progressive à reduced-motion, reduced-transparency, contrast:more et forced-colors.",
+        "Contraste WCAG 2.1, régions dynamiques ARIA et 5 niveaux de préférences système, associés au miroir RTL par propriétés logiques CSS, au retournement sélectif d'icônes, à 10 langues et à la protection +35 %.",
     },
     de: {
-      title: "Barrierefreiheit & Systemvorgaben",
+      title: "Barrierefreiheit & Mehrsprachigkeit",
       description:
-        "WCAG-2.1-Kontrast, ARIA-Live-Regionen (polite vs. alert) sowie saubere Anpassung an reduced-motion, reduced-transparency, contrast:more und forced-colors.",
+        "WCAG-2.1-Kontrast, ARIA-Live-Regionen und 5 Systemvorgabe-Ebenen, ergänzt durch RTL-Spiegelung über logische CSS-Eigenschaften, selektive Icon-Spiegelung, 10 Sprachen und +35-%-Textexpansionsschutz.",
     },
     es: {
-      title: "Accesibilidad y preferencias del sistema",
+      title: "Accesibilidad e internacionalización",
       description:
-        "Contraste WCAG 2.1 AA/AAA, regiones activas ARIA (polite y alert) y degradación elegante ante reduced-motion, reduced-transparency, contrast:more y forced-colors.",
+        "Contraste WCAG 2.1, regiones activas ARIA y 5 capas de preferencias del sistema, junto al espejado RTL con propiedades lógicas CSS, inversión selectiva de iconos, 10 idiomas y protección de +35 %.",
     },
     pt: {
-      title: "Acessibilidade e preferências do sistema",
+      title: "Acessibilidade e internacionalização",
       description:
-        "Contraste WCAG 2.1 AA/AAA, regiões dinâmicas ARIA (polite e alert) e degradação elegante para reduced-motion, reduced-transparency, contrast:more e forced-colors.",
+        "Contraste WCAG 2.1, regiões dinâmicas ARIA e 5 camadas de preferências do sistema, aliados ao espelhamento RTL com propriedades lógicas CSS, inversão seletiva de ícones, 10 idiomas e proteção de +35%.",
     },
     ar: {
-      title: "إمكانية الوصول وتفضيلات النظام",
+      title: "إمكانية الوصول والتعددية اللغوية",
       description:
-        "تباين WCAG 2.1 AA/AAA ومناطق البث الحي ARIA (polite وalert) وتكيّف سلس مع تقليل الحركة وتقليل الشفافية والتباين العالي والألوان الإجبارية.",
-    },
-  },
-  "rtl-i18n": {
-    ja: {
-      title: "多言語と RTL 組版",
-      description:
-        "CSS 論理プロパティによる左右ミラーリング、方向性アイコンの選択的反転（チェックマークと時計は反転しない）、35% のテキスト伸長でも崩れないレイアウト保護。",
-    },
-    "zh-tw": {
-      title: "多語言與排版方向",
-      description:
-        "CSS 邏輯屬性自動左右鏡像、方向性圖示選擇性翻轉（勾選與時鐘保持不翻轉），以及因應德語／俄語文字拉長 35% 的版面防溢位保護。",
-    },
-    ko: {
-      title: "다국어 및 RTL 레이아웃",
-      description:
-        "CSS 논리 속성 기반 좌우 미러링, 방향성 아이콘 선택 반전(체크·시계는 유지) 및 번역 문장 35% 팽창에도 무너지지 않는 말줄임 보호.",
-    },
-    fr: {
-      title: "RTL et internationalisation",
-      description:
-        "Miroir automatique par propriétés logiques CSS, retournement sélectif des icônes directionnelles (coches et horloges préservées) et garde-fous pour +35 % d'expansion textuelle.",
-    },
-    de: {
-      title: "RTL & Lokalisierung",
-      description:
-        "Spiegelung über logische CSS-Eigenschaften, selektives Spiegeln richtungsgebundener Icons (Häkchen und Uhren bleiben unverändert) sowie Schutz für +35 % Textexpansion.",
-    },
-    es: {
-      title: "RTL e internacionalización",
-      description:
-        "Espejado con propiedades lógicas CSS, inversión selectiva de iconos direccionales (manteniendo marcas de verificación y relojes intactos) y protección ante +35 % de expansión de texto.",
-    },
-    pt: {
-      title: "RTL e internacionalização",
-      description:
-        "Espelhamento via propriedades lógicas CSS, inversão seletiva de ícones direcionais (mantendo marcas de seleção e relógios inalterados) e proteção para +35% de expansão textual.",
-    },
-    ar: {
-      title: "دعم RTL والتدويل",
-      description:
-        "عكس الاتجاه عبر الخصائص المنطقية في CSS، وقلب انتقائي للأيقونات الاتجاهية (مع إبقاء علامة الصح والساعة ثابتتين)، وحماية التخطيط عند تمدّد النصوص بنسبة +35%.",
+        "تباين WCAG 2.1 ومناطق البث الحي ARIA و5 طبقات لتفضيلات النظام، مقترنة بعكس RTL عبر الخصائص المنطقية في CSS والقلب الانتقائي للأيقونات ودعم 10 لغات وحماية التخطيط عند تمدّد النصوص بنسبة +35%.",
     },
   },
   printing: {
@@ -1778,48 +1274,6 @@ export const SYSTEM_TOPIC_SEO_I18N: Readonly<Record<string, SystemTopicExtraLoca
       title: "الطباعة والعمل دون اتصال",
       description:
         "تنسيق طباعة أبيض نظيف عبر @media print (.tone-no-print وbreak-inside: avoid) مع لافتات القراءة فقط دون اتصال وطوابير التعديل المحلية وإعادة المحاولة.",
-    },
-  },
-  privacy: {
-    ja: {
-      title: "プライバシー・権限・信頼",
-      description:
-        "API キーや電話番号の既定マスクと閲覧後の自動再マスク、同意と拒否が対等な権限プロンプト、いつでも撤回できるテレメトリ／AI 許可スイッチ。",
-    },
-    "zh-tw": {
-      title: "隱私、權限與信任",
-      description:
-        "API Key 與手機號碼預設遮罩並於檢視後自動重新遮蔽、權限視窗的拒絕與同意同等顯眼，以及隨時可關閉的遙測／AI 授權開關。",
-    },
-    ko: {
-      title: "개인정보, 권한 및 신뢰",
-      description:
-        "API 키·전화번호 기본 마스킹 및 열람 후 자동 재마스킹, 거절과 허용을 동등하게 배치한 권한 요청, 언제든 되돌릴 수 있는 텔레메트리·AI 동의 스위치.",
-    },
-    fr: {
-      title: "Confidentialité, permissions et confiance",
-      description:
-        "Identifiants masqués par défaut avec remasquage automatique, demandes d'autorisation donnant un poids égal au refus et interrupteurs réversibles de télémétrie et d'IA.",
-    },
-    de: {
-      title: "Datenschutz, Rechte & Vertrauen",
-      description:
-        "Standardmäßig maskierte Zugangsdaten mit automatischer Remaskierung, gleichwertige Ablehnen-Optionen in Berechtigungsdialogen und jederzeit widerrufbare Telemetrie-/KI-Schalter.",
-    },
-    es: {
-      title: "Privacidad, permisos y confianza",
-      description:
-        "Credenciales ocultas por defecto con reocultación automática, solicitudes de permisos con botón Rechazar del mismo peso e interruptores reversibles de telemetría e IA.",
-    },
-    pt: {
-      title: "Privacidade, permissões e confiança",
-      description:
-        "Credenciais mascaradas por padrão com remascaramento automático, solicitações de permissão com Recusar em igual destaque e interruptores reversíveis de telemetria e IA.",
-    },
-    ar: {
-      title: "الخصوصية والأذونات والثقة",
-      description:
-        "إخفاء افتراضي لبيانات الاعتماد مع إعادة إخفاء تلقائية، ومطالبات أذونات بوزن متكافئ للرفض والقبول، ومفاتيح قابلة للعكس لبيانات القياس والذكاء الاصطناعي.",
     },
   },
   platforms: {

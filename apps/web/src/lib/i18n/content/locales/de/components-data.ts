@@ -308,6 +308,18 @@ const dict: ContentDictionary = {
   "Region\u0000区域": "Region",
   Latency: "Latenz",
   Requests: "Anfragen",
+  "Module style": "Modulform",
+  Rounded: "Abgerundet",
+  Dots: "Punkte",
+  Square: "Eckig",
+  "QR Code": "Vektor-QR-Code",
+  "Text or URL encoded into the QR matrix.": "Text oder URL, der in die QR-Matrix kodiert wird.",
+  "Rendered SVG size in pixels.": "Gerenderte SVG-Größe in Pixeln.",
+  "Module geometry style: rounded, dots, or square.":
+    "Geometriestil der Module: abgerundet, Punkte oder eckig.",
+  "Optional center logo rendered inside an automatic quiet zone.":
+    "Optionales zentrales Logo, das in einer automatischen Ruhezone gerendert wird.",
+  "Show an Export SVG download action.": "Download-Aktion zum Exportieren als SVG anzeigen.",
 };
 
 export default dict;

@@ -83,6 +83,97 @@ const dict: ContentDictionary = {
   "Copy direct link to this spec": "نسخ الرابط المباشر لهذه المواصفة",
   Copied: "تم النسخ",
   "Copy link": "نسخ الرابط",
+  All: "الكل",
+  "Ground · Accent": "الخلفية الحالية · اللون المميّز",
+  Geometry: "الانحناء والزوايا المستديرة",
+  "Scale · Density": "سلّم الخطوط · الكثافة",
+  "Compliance Gate": "بوابة الأتمتة",
+  "52 rules · ≤ 250ms": "52 قاعدة · ≤ 250ms",
+  "Filter specification groups": "تصفية مجموعات المواصفات",
+  "Switch sibling specifications": "التبديل بين مواصفات المجموعة نفسها",
+  "Jump to specification group": "الانتقال إلى مجموعة المواصفات",
+  "Copied link to {label}": "تم نسخ رابط {label}",
+  "Copy direct link to {label}": "نسخ الرابط المباشر إلى {label}",
+  "Copy link (#{id})": "نسخ الرابط (#{id})",
+  "6 P0 axioms · 4 P1 rules": "6 مسلّمات P0 · 4 قواعد P1",
+  "G² squircle mark · 0.25× clearspace": "شعار G² فائق الاستدارة · 0.25× مساحة فارغة",
+  "40px grid · 1.5px art · dark dim": "شبكة بصرية 40px · رسم خطي 1.5px · تعتيم في الوضع الداكن",
+  "10 craft benchmarks": "10 معايير للفيزياء البصرية والتفاعلية",
+  "3-tier tokens · OKLCH derivation": "سلسلة دلالية من ثلاث طبقات · اشتقاق OKLCH آنيًا",
+  "90/9/1 · pure neutral · WCAG AA": "90/9/1 · أبيض نقي وحبر أسود · WCAG AA",
+  "Monotonic elevation · 1px top rim": "ارتفاع أحادي الاتجاه بالإضاءة · حافة عليا 1px",
+  "400 / 500 / 600 · 12px floor · tabular": "400 / 500 / 600 · حد أدنى 12px · أرقام متساوية العرض",
+  "4px grid · 65ch measure · 6 breakpoints": "خطوة 4px · عرض سطر 65ch · 6 نقاط توقف",
+  "Compact 30 · Default 36 · Spacious 44": "مضغوط 30px · افتراضي 36px · واسع 44px",
+  "superellipse(1.75) · 16px card · 22px overlay":
+    "superellipse(1.75) · بطاقة 16px · طبقة عائمة 22px",
+  "3 primitives · overlays & active pills only":
+    "3 عناصر أولية · فقط الطبقات العائمة والكبسولات النشطة",
+  "Pure-neutral contact shadow · zero haze": "ظل تلامس محايد نقي · صفر ضباب دافئ",
+  "0–80 semantic ladder · popover > modal":
+    "سلّم دلالي من 0 إلى 80 · الطبقة المنبثقة أعلى من النافذة الحوارية",
+  "1.5px stroke · Lucide / SF / Material": "سماكة خط 1.5px · تعيين رموز عبر المنصات الثلاث",
+  "Verb-object CTAs · zero filler · true −":
+    "أزرار بصيغة فعل + مفعول · بلا حشو · إشارة السالب الحقيقية −",
+  "8-state precedence · width-locked loading": "أولوية 8 حالات · تثبيت عرض الزر أثناء التحميل Δ0px",
+  "Double-ring focus · coarse-pointer safe": "تركيز بحلقة مزدوجة · ظهور تلقائي للمؤشر الخشن",
+  "⌘K / Esc stack · CJK IME safe": "مكدّس ⌘K / Esc · حماية IME isComposing",
+  "≥ 44px hit target · 16px mobile input": "≥ 44px منطقة اللمس · 16px الحد الأدنى لإدخال الجوال",
+  "≤ 250ms · faster exits · reduced/instant": "≤ 250ms · خروج أسرع 35% · ثلاث حالات آمنة",
+  "Anchored chrome · 0px peer · 14px drill":
+    "هيكل تنقّل مثبّت · 0px بين المستويات المتجاورة · 14px للتعمّق",
+  "Silent default · 6 zero-asset cues": "صامت افتراضيًا · 6 أصوات دقيقة بدون موارد بمدى 8–24ms",
+  "3 neutral + 5 ink · dual-encoded": "3 رمادي + 5 ألوان دلالية · ترميز مزدوج بالشكل والرمز",
+  "Blur-first validation · unified field trough":
+    "تحقق عند فقدان التركيز · إزالة الخطأ فور التصحيح · حوض موحّد",
+  "Zero pastel boxes · 1.5px icon hierarchy": "بلا إطارات باستيل · تسلسل أيقونات خطية 1.5px",
+  "150ms optimistic · 200ms skeleton guard":
+    "150ms تحديث تفاؤلي · 200ms حماية من وميض الهيكل العظمي",
+  "22px floating glass · focus restoration": "زجاج عائم 22px · استعادة التركيز بـ Esc",
+  "0ms filtering · keyboard roving · recovery":
+    "تصفية فورية 0ms · تنقّل بالكيبورد · حالة فارغة قابلة للاستعادة",
+  "Silent defaults · isolated danger zone":
+    "تطبيق صامت للخيارات الافتراضية · عزل المنطقة الخطرة في الشريط السفلي",
+  "Undo for reversible · confirm permanent":
+    "تنفيذ فوري مع تراجع للمعكوس · تأكيد مزدوج لغير المعكوس",
+  "Borderless well · one fact, one action": "بلا إطار متقطع · حقيقة واحدة مع إجراء واحد",
+  "Role scopes · presence · share links": "طبقات الصلاحيات · الحضور المباشر · مشاركة الروابط",
+  "De-purpled monochrome · approval gates": "أحادي اللون بلا بنفسجي · بوابات موافقة · بروتوكول تدفّق",
+  "5 OS preference layers · WCAG AA": "خمس طبقات تفضيلات النظام · WCAG AA",
+  "Logical CSS · RTL mirroring · 10 locales": "خصائص منطقية · انعكاس RTL · 10 لغات",
+  "White-paper print · offline retry queue":
+    "طباعة على ورق أبيض · قائمة انتظار وإعادة محاولة دون اتصال",
+  "Masked secrets · scoped consent · audit": "إخفاء الأسرار · تفويض عند الحاجة · سجل تدقيق",
+  "Web Core · 6 native bridges · 52 rules": "Web Core · 6 رموز Token أصلية · 52 قاعدة",
+  "Base UI render · data-slot · source-owned": "Base UI render · data-slot · ملكية المصدر",
+  "Principles & Craft": "المبادئ والحِرفية",
+  "6 P0 axioms · 4 P1 rules · 10 benchmarks": "6 مسلّمات P0 · 4 قواعد P1 · 10 معايير مرجعية",
+  "Brand & Graphics": "العلامة التجارية والرسومات",
+  "G² mark 0.25× clearspace · 40px grid & dim": "علامة G² بمساحة فاصلة 0.25× · شبكة 40px وتعتيم",
+  "Color & Dark Mode": "اللون والوضع الداكن",
+  "90/9/1 · WCAG AA · monotonic dark & top rim": "90/9/1 · WCAG AA · تعتيم متصاعد وحدّ علوي مضيء",
+  "Layout & Density": "التخطيط والكثافة",
+  "4px grid · 65ch · 30 / 36 / 44px density": "شبكة 4px · 65ch · كثافة 30 / 36 / 44px",
+  "Shape, Elevation & Layering": "الشكل والظل والطبقات",
+  "G² radii · neutral shadows · 0–80 z-ladder": "أنصاف أقطار G² · ظلال محايدة · سلّم z من 0 إلى 80",
+  "States & Loading": "الحالات والتحميل",
+  "8-state order · 150ms optimistic · 200ms skeleton":
+    "ترتيب 8 حالات · 150ms تفاؤلي · 200ms هيكل تحميل",
+  "Keyboard & Focus": "لوحة المفاتيح والتركيز",
+  "⌘K / Esc stack · IME safe · double-ring focus": "مكدّس ⌘K / Esc · آمن مع IME · تركيز بحلقتين",
+  "Motion & Transitions": "الحركة والانتقالات",
+  "≤ 250ms · faster exits · 0px peer / 14px drill":
+    "≤ 250ms · خروج أسرع · 0px للنظير / 14px للتعمّق",
+  "Feedback & Acoustics": "التغذية الراجعة والأصوات",
+  "Zero pastel boxes · 4 tiers · 6 silent cues": "بلا صناديق باستيل · 4 مستويات · 6 إشارات صامتة",
+  "Modality & Recovery": "النوافذ المنبثقة والاستعادة من الخطأ",
+  "22px glass · undo reversible · confirm permanent":
+    "زجاج 22px · تراجع لما هو قابل للعكس · تأكيد لما هو دائم",
+  "Settings & Privacy": "الإعدادات والخصوصية",
+  "Silent defaults · masked secrets · scoped consent":
+    "إعدادات افتراضية صامتة · أسرار مقنّعة · موافقة محدودة النطاق",
+  "Accessibility & I18n": "إمكانية الوصول والتدويل",
+  "5 OS layers · WCAG AA · RTL & 10 locales": "5 طبقات نظام · WCAG AA · RTL و10 لغات",
 };
 
 export default dict;

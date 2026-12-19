@@ -297,16 +297,8 @@ export function MotionFirstFrameLab({
         {/* Accelerating exit curve summary + live toggle */}
         <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("加速离场曲线（比进场短 30–40%）", "Accelerating exits (30–40% faster)")}
-              </div>
-              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {t(
-                  "单源 schema/motion.ts 产出，零减速长拖尾，避免阻塞下一帧交互。",
-                  "Generated from schema/motion.ts with zero decelerating tail drag."
-                )}
-              </div>
+            <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("加速离场曲线（比进场短 30–40%）", "Accelerating exits (30–40% faster)")}
             </div>
             <ToneButton size="xs" variant="secondary" onClick={() => setExitPreviewOpen((v) => !v)}>
               <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
@@ -525,70 +517,47 @@ export function MotionGuardrailsLab({
       actions={<ToneBadge tone="neutral">{active.ruleCode}</ToneBadge>}
     >
       <div className="space-y-4">
-        {/* 6 guardrail selector pills */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {GUARDRAILS.map((item) => {
-            const selected = item.id === activeId;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setActiveId(item.id)}
-                className={[
-                  "tone-focus flex cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)]",
-                  selected
-                    ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
-                    : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-surface)] hover:text-[var(--tone-ink)]",
-                ].join(" ")}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="tone-tabular text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                    {item.index}
-                  </span>
-                  <span className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium">
-                    {t(item.titleZh, item.titleEn)}
-                  </span>
-                </span>
-                <span className="font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {item.ruleCode.replace("TONE-MOT-", "M")}
-                </span>
-              </button>
-            );
-          })}
+        <div className="tone-no-scrollbar max-w-full overflow-x-auto py-0.5">
+          <ToneSegmentedControl<GuardrailId>
+            ariaLabel={t("选择动效护栏项", "Select motion guardrail")}
+            size="sm"
+            locale={locale}
+            value={activeId}
+            onChange={setActiveId}
+            className="flex-wrap"
+            options={GUARDRAILS.map((item) => ({
+              value: item.id,
+              label: t(item.titleZh, item.titleEn),
+            }))}
+          />
         </div>
 
         {/* Active Guardrail: Wrong vs Right + Interactive Mini Demo */}
         <div className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-surface)] p-4 shadow-[var(--tone-shadow-xs)]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border-subtle)] pb-3">
-            <div className="flex items-center gap-2">
-              <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-                {active.index}
-              </span>
-              <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t(active.titleZh, active.titleEn)}
-              </span>
-            </div>
+            <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t(active.titleZh, active.titleEn)}
+            </span>
             <code className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
               {active.api}
             </code>
           </div>
 
           <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-danger-soft)]/50 p-3.5">
+            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-subtle)] p-3.5">
               <div className="flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-danger-ink)]">
                 <X size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{t("避免做法", "Avoid")}</span>
+                <span>{t("反例", "Avoid")}</span>
               </div>
               <p className="mt-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
                 {t(active.avoidZh, active.avoidEn)}
               </p>
             </div>
 
-            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)]/50 p-3.5">
-              <div className="flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-success-ink)]">
+            <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-3.5">
+              <div className="flex items-center gap-1.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 <Check size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{t("推荐实现", "Recommended")}</span>
+                <span>{t("推荐", "Recommended")}</span>
               </div>
               <p className="mt-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] leading-relaxed text-[var(--tone-ink-secondary)]">
                 {t(active.recommendZh, active.recommendEn)}
@@ -808,20 +777,11 @@ export function MotionGuardrailsLab({
                 <div className="min-w-0 space-y-0.5">
                   <div className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     {marqueePaused
-                      ? t(
-                          "已手动暂停（内置按钮不会触发 :focus-within 死锁）",
-                          "Paused manually (control button avoids :focus-within lock)"
-                        )
+                      ? t("已手动暂停", "Paused manually")
                       : t(
-                          "无缝轨道循环：translate3d(calc(-50% - gap / 2), 0, 0)",
-                          "Seamless loop: translate3d(calc(-50% - gap / 2), 0, 0)"
+                          "无缝轨道循环 · calc(-50% - gap / 2)",
+                          "Seamless loop · calc(-50% - gap / 2)"
                         )}
-                  </div>
-                  <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    {t(
-                      "滚入元素在首帧前同步预隐，杜绝已见内容闪回透明重播。",
-                      "Pre-hide scroll reveals before paint to prevent scroll-flash-replay."
-                    )}
                   </div>
                 </div>
                 <ToneButton

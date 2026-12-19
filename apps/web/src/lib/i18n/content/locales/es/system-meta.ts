@@ -83,6 +83,99 @@ const dict: ContentDictionary = {
   "Copy direct link to this spec": "Copiar enlace directo a esta norma",
   Copied: "Copiado",
   "Copy link": "Copiar enlace",
+  All: "Todos",
+  "Ground · Accent": "Fondo · Acento",
+  Geometry: "Geometría",
+  "Scale · Density": "Escala · Densidad",
+  "Compliance Gate": "Compuerta de cumplimiento",
+  "52 rules · ≤ 250ms": "52 reglas · ≤ 250ms",
+  "Filter specification groups": "Filtrar grupos de especificaciones",
+  "Switch sibling specifications": "Cambiar entre especificaciones hermanas",
+  "Jump to specification group": "Ir al grupo de especificaciones",
+  "Copied link to {label}": "Enlace copiado a {label}",
+  "Copy direct link to {label}": "Copiar enlace directo a {label}",
+  "Copy link (#{id})": "Copiar enlace (#{id})",
+  "6 P0 axioms · 4 P1 rules": "6 axiomas P0 · 4 reglas P1",
+  "G² squircle mark · 0.25× clearspace": "Marca G² squircle · margen 0.25×",
+  "40px grid · 1.5px art · dark dim": "Cuadrícula 40px · trazo 1.5px · atenuación oscura",
+  "10 craft benchmarks": "10 referencias de artesanía",
+  "3-tier tokens · OKLCH derivation": "Tokens de 3 niveles · derivación OKLCH",
+  "90/9/1 · pure neutral · WCAG AA": "90/9/1 · neutro puro · WCAG AA",
+  "Monotonic elevation · 1px top rim": "Elevación monótona · borde superior 1px",
+  "400 / 500 / 600 · 12px floor · tabular": "400 / 500 / 600 · mínimo 12px · tabular",
+  "4px grid · 65ch measure · 6 breakpoints": "Cuadrícula 4px · medida 65ch · 6 puntos de corte",
+  "Compact 30 · Default 36 · Spacious 44": "Compacto 30 · Predeterminado 36 · Amplio 44",
+  "superellipse(1.75) · 16px card · 22px overlay":
+    "superellipse(1.75) · tarjeta 16px · superposición 22px",
+  "3 primitives · overlays & active pills only":
+    "3 primitivas · solo superposiciones y píldoras activas",
+  "Pure-neutral contact shadow · zero haze": "Sombra de contacto neutra pura · cero bruma",
+  "0–80 semantic ladder · popover > modal": "Escalera semántica 0–80 · popover > modal",
+  "1.5px stroke · Lucide / SF / Material": "Trazo 1.5px · Lucide / SF / Material",
+  "Verb-object CTAs · zero filler · true −": "CTA verbo-objeto · cero relleno · verdadero −",
+  "8-state precedence · width-locked loading":
+    "Precedencia de 8 estados · carga bloqueada en ancho",
+  "Double-ring focus · coarse-pointer safe": "Foco de doble anillo · seguro para puntero grueso",
+  "⌘K / Esc stack · CJK IME safe": "Pila ⌘K / Esc · compatible con IME CJK",
+  "≥ 44px hit target · 16px mobile input": "Objetivo ≥ 44px · entrada móvil 16px",
+  "≤ 250ms · faster exits · reduced/instant":
+    "≤ 250ms · salidas más rápidas · reducido/instantáneo",
+  "Anchored chrome · 0px peer · 14px drill": "Cromo anclado · 0px par · 14px perforación",
+  "Silent default · 6 zero-asset cues": "Predeterminado silencioso · 6 señales sin recursos",
+  "3 neutral + 5 ink · dual-encoded": "3 neutros + 5 tintas · doble codificación",
+  "Blur-first validation · unified field trough":
+    "Validación al perder foco · canaleta de campo unificada",
+  "Zero pastel boxes · 1.5px icon hierarchy": "Cero cajas pastel · jerarquía de iconos 1.5px",
+  "150ms optimistic · 200ms skeleton guard": "Optimista 150ms · guarda de esqueleto 200ms",
+  "22px floating glass · focus restoration": "Vidrio flotante 22px · restauración de foco",
+  "0ms filtering · keyboard roving · recovery":
+    "Filtrado 0ms · navegación por teclado · recuperación",
+  "Silent defaults · isolated danger zone": "Predeterminados silenciosos · zona de peligro aislada",
+  "Undo for reversible · confirm permanent": "Deshacer para reversible · confirmar para permanente",
+  "Borderless well · one fact, one action": "Pozo sin bordes · un hecho, una acción",
+  "Role scopes · presence · share links": "Ámbitos de rol · presencia · enlaces para compartir",
+  "De-purpled monochrome · approval gates": "Monocromo sin púrpura · compuertas de aprobación",
+  "5 OS preference layers · WCAG AA": "5 capas de preferencias del SO · WCAG AA",
+  "Logical CSS · RTL mirroring · 10 locales": "CSS lógico · espejo RTL · 10 locales",
+  "White-paper print · offline retry queue":
+    "Impresión en papel blanco · cola de reintento sin conexión",
+  "Masked secrets · scoped consent · audit":
+    "Secretos enmascarados · consentimiento acotado · auditoría",
+  "Web Core · 6 native bridges · 52 rules": "Web Core · 6 puentes nativos · 52 reglas",
+  "Base UI render · data-slot · source-owned":
+    "Render de Base UI · data-slot · propiedad del código fuente",
+  "Principles & Craft": "Principios y oficio",
+  "6 P0 axioms · 4 P1 rules · 10 benchmarks": "6 axiomas P0 · 4 reglas P1 · 10 referencias",
+  "Brand & Graphics": "Marca y gráficos",
+  "G² mark 0.25× clearspace · 40px grid & dim":
+    "Logotipo G² con margen 0.25× · retícula de 40px y oscurecimiento",
+  "Color & Dark Mode": "Color y modo oscuro",
+  "90/9/1 · WCAG AA · monotonic dark & top rim":
+    "90/9/1 · WCAG AA · oscuridad monótona y borde superior",
+  "Layout & Density": "Diseño y densidad",
+  "4px grid · 65ch · 30 / 36 / 44px density": "Retícula de 4px · 65ch · densidad 30 / 36 / 44px",
+  "Shape, Elevation & Layering": "Forma, elevación y capas",
+  "G² radii · neutral shadows · 0–80 z-ladder": "Radios G² · sombras neutras · escala z 0–80",
+  "States & Loading": "Estados y carga",
+  "8-state order · 150ms optimistic · 200ms skeleton":
+    "Orden de 8 estados · 150ms optimista · 200ms esqueleto",
+  "Keyboard & Focus": "Teclado y foco",
+  "⌘K / Esc stack · IME safe · double-ring focus":
+    "Pila ⌘K / Esc · compatible con IME · foco de doble anillo",
+  "Motion & Transitions": "Movimiento y transiciones",
+  "≤ 250ms · faster exits · 0px peer / 14px drill":
+    "≤ 250ms · salidas más rápidas · 0px entre pares / 14px en profundidad",
+  "Feedback & Acoustics": "Respuesta y acústica",
+  "Zero pastel boxes · 4 tiers · 6 silent cues":
+    "Sin cajas pastel · 4 niveles · 6 indicaciones silenciosas",
+  "Modality & Recovery": "Modalidad y recuperación",
+  "22px glass · undo reversible · confirm permanent":
+    "Cristal 22px · deshacer reversible · confirmar permanente",
+  "Settings & Privacy": "Configuración y privacidad",
+  "Silent defaults · masked secrets · scoped consent":
+    "Valores por defecto silenciosos · secretos enmascarados · consentimiento acotado",
+  "Accessibility & I18n": "Accesibilidad e i18n",
+  "5 OS layers · WCAG AA · RTL & 10 locales": "5 capas del SO · WCAG AA · RTL y 10 idiomas",
 };
 
 export default dict;

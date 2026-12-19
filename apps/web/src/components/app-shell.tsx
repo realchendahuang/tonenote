@@ -20,8 +20,10 @@ import {
   ChevronRight,
   Globe,
   Info,
+  LayoutGrid,
   Menu,
   Moon,
+  Palette,
   Scale,
   Search,
   Sun,
@@ -56,9 +58,28 @@ import {
   OPEN_FONT_STUDIO_EVENT,
   OPEN_THEME_STUDIO_EVENT,
 } from "@/lib/studio-events";
-import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
 import { preloadRouteSection, shouldSkipSpeculativePreload } from "@/routes/route-loaders";
 import { preloadFontPresetStylesheets, useGallery } from "@/state/gallery-store";
+
+function formatPlatformShortcut(text: string, isNonMac: boolean): string {
+  if (!isNonMac) return text;
+  return text.replace(/⌘⇧,/g, "Ctrl+Shift+,").replace(/⌘K/g, "Ctrl+K");
+}
+
+function useIsNonMac(): boolean {
+  const [isNonMac, setIsNonMac] = React.useState(false);
+  React.useEffect(() => {
+    if (typeof navigator === "undefined") return;
+    const platform =
+      (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+        ?.platform ??
+      navigator.platform ??
+      navigator.userAgent ??
+      "";
+    setIsNonMac(!/mac|iphone|ipad|ipod/i.test(platform));
+  }, []);
+  return isNonMac;
+}
 
 const REPO_URL = "https://github.com/realchendahuang/tonenote";
 const BLOG_URL = "https://chendahuang.com";
@@ -125,102 +146,23 @@ function SyncFirstGlobalThemeStudio(props: {
   return <LazyGlobalThemeStudio {...props} />;
 }
 
-function ThemeStudioIcon({ className = "size-4" }: { className?: string }) {
+function GitHubMark({ className = "size-4" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
-      className={`transition-transform duration-[var(--tone-dur-micro)] group-hover:scale-105 ${className}`}
+      className={className}
     >
-      {/* Top slider row */}
-      <line
-        x1="3.5"
-        y1="6"
-        x2="7.5"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth={1.5}
+      <path
         vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
+        d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
       />
-      <line
-        x1="12.5"
-        y1="6"
-        x2="20.5"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="10"
-        cy="6"
-        r="2.2"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-      />
-      {/* Middle slider row — live semantic accent knob */}
-      <line
-        x1="3.5"
-        y1="12"
-        x2="13"
-        y2="12"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
-      />
-      <line
-        x1="18.5"
-        y1="12"
-        x2="20.5"
-        y2="12"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
-      />
-      <circle cx="15.8" cy="12" r="2.65" style={{ fill: "var(--tone-accent)" }} />
-      {/* Bottom slider row */}
-      <line
-        x1="3.5"
-        y1="18"
-        x2="8.5"
-        y2="18"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
-      />
-      <line
-        x1="13.5"
-        y1="18"
-        x2="20.5"
-        y2="18"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="11"
-        cy="18"
-        r="2.2"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
-function GitHubMark({ className = "size-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+      <path vectorEffect="non-scaling-stroke" d="M9 18c-4.51 2-5-2-7-2" />
     </svg>
   );
 }
@@ -241,7 +183,7 @@ const NAV_ITEMS: ReadonlyArray<{
 ];
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-1.5 text-[length:clamp(12px,calc(12px*var(--tone-font-scale,1)),13px)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:px-2.5 min-[430px]:text-[length:clamp(12px,calc(13px*var(--tone-font-scale,1)),14px)] sm:px-3.5 md:h-9 md:px-4 md:text-[length:clamp(13px,var(--tone-text-caption),15px)] ${
+  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-2 text-[length:clamp(12px,calc(12px*var(--tone-font-scale,1)),13px)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:px-2.5 min-[430px]:text-[length:clamp(12px,calc(13px*var(--tone-font-scale,1)),14px)] sm:px-3.5 md:h-9 md:px-4 md:text-[length:clamp(13px,var(--tone-text-caption),15px)] ${
     active
       ? "text-[var(--tone-ink)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -262,6 +204,33 @@ function HeaderDock({ section }: { section: SectionId }) {
   const glideTimerRef = React.useRef<number | null>(null);
   const [hoveredId, setHoveredId] = React.useState<SectionId>(null);
   const [gliding, setGliding] = React.useState(false);
+  const [navOverflow, setNavOverflow] = React.useState({ start: false, end: false });
+
+  React.useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      if (max <= 2) {
+        setNavOverflow((prev) => (prev.start || prev.end ? { start: false, end: false } : prev));
+        return;
+      }
+      const dist = Math.abs(nav.scrollLeft);
+      const start = dist > 2;
+      const end = dist < max - 2;
+      setNavOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    };
+    update();
+    nav.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(nav);
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      nav.removeEventListener("scroll", update);
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [locale]);
 
   React.useEffect(() => {
     if (prevSectionRef.current !== section) {
@@ -324,11 +293,20 @@ function HeaderDock({ section }: { section: SectionId }) {
     if (pill) pill.style.setProperty("--tone-glint-o", "0");
   }, []);
 
+  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const fadeMask =
+    navOverflow.start || navOverflow.end
+      ? `linear-gradient(to ${isRtl ? "left" : "right"}, ${
+          navOverflow.start ? "transparent 0%, #000 20px" : "#000 0%"
+        }, ${navOverflow.end ? "#000 calc(100% - 20px), transparent 100%" : "#000 100%"})`
+      : undefined;
+
   return (
     <LayoutGroup id={`header-dock-${groupId}`}>
       <nav
         ref={navRef}
         aria-label={messages.nav.primaryAria}
+        style={fadeMask ? { maskImage: fadeMask, WebkitMaskImage: fadeMask } : undefined}
         className="tone-no-scrollbar flex h-full max-w-full min-w-0 items-center overflow-x-auto overscroll-x-contain lg:overflow-visible"
       >
         <ul
@@ -349,7 +327,14 @@ function HeaderDock({ section }: { section: SectionId }) {
             const hovered = hoveredId === item.id && !active;
             const label = messages.nav[item.id];
             return (
-              <li key={item.id} className="flex shrink-0 items-center">
+              <li
+                key={item.id}
+                className={
+                  item.id === "showcase"
+                    ? "hidden shrink-0 items-center min-[520px]:flex"
+                    : "flex shrink-0 items-center"
+                }
+              >
                 <Link
                   ref={active ? activeLinkRef : undefined}
                   to={item.to(locale)}
@@ -416,13 +401,28 @@ function MobileMenu({
   const motionMode = useToneMotionMode();
   const [open, setOpen] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const skipRestoreFocusRef = React.useRef(false);
+  const wasOpenRef = React.useRef(false);
   const closeMenu = React.useCallback(() => setOpen(false), []);
 
   const { zIndex: mobileMenuZIndex } = useDialogA11y(open, panelRef, closeMenu, {
     lockScroll: true,
-    restoreFocus: true,
+    restoreFocus: false,
     closeOnEscape: true,
   });
+
+  React.useEffect(() => {
+    if (wasOpenRef.current && !open) {
+      const skip = skipRestoreFocusRef.current;
+      skipRestoreFocusRef.current = false;
+      if (!skip && triggerRef.current?.isConnected) {
+        const trigger = triggerRef.current;
+        window.requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+      }
+    }
+    wasOpenRef.current = open;
+  }, [open]);
 
   React.useEffect(() => {
     const mq = window.matchMedia("(min-width: 64rem)");
@@ -434,7 +434,7 @@ function MobileMenu({
   const cardCls =
     "divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-card)] shadow-[var(--tone-shadow-card)] ring-1 ring-[var(--tone-border)] dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]";
   const actionRowCls =
-    "tone-focus flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 text-left text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-stage)]";
+    "tone-focus flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 text-start text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-stage)]";
   const controlRowCls =
     "flex min-h-[52px] items-center justify-between gap-3 px-4 text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)]";
   const groupCls =
@@ -456,6 +456,7 @@ function MobileMenu({
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
@@ -520,6 +521,7 @@ function MobileMenu({
                     <button
                       type="button"
                       onClick={() => {
+                        skipRestoreFocusRef.current = true;
                         setOpen(false);
                         onOpenCommand();
                       }}
@@ -545,13 +547,18 @@ function MobileMenu({
                       type="button"
                       data-theme-studio-trigger=""
                       onClick={() => {
+                        skipRestoreFocusRef.current = true;
                         setOpen(false);
                         onOpenThemeStudio();
                       }}
                       className={actionRowCls}
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
-                        <ThemeStudioIcon className="size-4 shrink-0 text-[var(--tone-ink-secondary)]" />
+                        <Palette
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
                         <span className="truncate">{messages.mobileMenu.themeStudio}</span>
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-2">
@@ -610,6 +617,31 @@ function MobileMenu({
                 <div>
                   <p className={groupCls}>{messages.mobileMenu.more}</p>
                   <div className={cardCls}>
+                    <Link
+                      to={getLocalizedShowcaseRoute(locale)}
+                      activeOptions={{ exact: true }}
+                      onClick={() => setOpen(false)}
+                      onMouseEnter={() => preloadRouteSection("showcase")}
+                      onFocus={() => preloadRouteSection("showcase")}
+                      className={`${actionRowCls} min-[520px]:hidden`}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-3">
+                        <LayoutGrid
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
+                          strokeWidth={1.5}
+                          absoluteStrokeWidth
+                        />
+                        <span className="truncate">{messages.nav.showcase}</span>
+                      </span>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)]"
+                        strokeWidth={1.5}
+                        absoluteStrokeWidth
+                      />
+                    </Link>
+
                     <Link
                       to={getLocalizedComparisonsRoute(locale)}
                       activeOptions={{ exact: true }}
@@ -723,21 +755,20 @@ function MobileMenu({
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { locale, mode, toggleMode } = useGallery();
   const messages = getSiteMessages(locale);
+  const isNonMac = useIsNonMac();
   const motionMode = useToneMotionMode();
   const sectionSettleTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.control,
     ease: TONE_EASE_OUT,
   });
-  const { pathname, hash } = useRouterState({
-    select: (state) => ({ pathname: state.location.pathname, hash: state.location.hash }),
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
   });
-  const strippedPath = normalizePathname(pathname);
   const section = resolveSection(pathname);
   const pageBucket = resolvePageBucket(pathname);
   const home = isHomePath(pathname);
   const themeBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const isFirstRenderRef = React.useRef(true);
-  const prevStrippedPathRef = React.useRef(strippedPath);
 
   React.useEffect(() => {
     isFirstRenderRef.current = false;
@@ -757,14 +788,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Reset scroll synchronously before paint on real route switches (preserve scroll on EN <-> 中文 switches and hash jumps).
-  useIsomorphicLayoutEffect(() => {
-    if (prevStrippedPathRef.current === strippedPath) return;
-    prevStrippedPathRef.current = strippedPath;
-    if (!hash && typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    }
-  }, [strippedPath, hash]);
+  // Scroll restoration is managed by TanStack Router (`scrollRestoration: true`),
+  // preserving scroll positions on browser back/forward navigation.
 
   const [scrolled, setScrolled] = React.useState(false);
   const [commandMounted, setCommandMounted] = React.useState(false);
@@ -810,11 +835,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [commandMounted]);
 
-  // Lazily mount GlobalThemeStudio only when first triggered via ⌘⇧T or custom event.
+  // Lazily mount GlobalThemeStudio only when first triggered via ⌘⇧, / Ctrl+Shift+, or custom event.
   React.useEffect(() => {
     if (themeStudioMounted) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "t" && !e.isComposing) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        (e.key === "," || e.code === "Comma") &&
+        !e.isComposing
+      ) {
         e.preventDefault();
         setStudioRequest((prev) => ({ kind: "color", seq: prev.seq + 1 }));
         setThemeStudioMounted(true);
@@ -872,7 +902,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             solidHeader ? "tone-glass-bar opacity-100" : "opacity-0"
           }`}
         />
-        <div className={`${column} flex h-16 items-center gap-2 px-3 sm:gap-4 sm:px-6`}>
+        <div className={`${column} flex h-16 items-center gap-1.5 px-2.5 sm:gap-4 sm:px-6`}>
           {/* Left: Architectural Mark (+ Wordmark on md+) */}
           <div className="flex shrink-0 items-center">
             <PlainLink
@@ -893,15 +923,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* End: Desktop Utilities (Folded into MobileMenu on < lg so tablet 768-1023px stays 100% collision-free) */}
-          <div className="flex shrink-0 items-center gap-0.5 lg:ms-auto lg:gap-1.5">
-            <div className="hidden lg:flex lg:items-center lg:gap-1.5">
+          <div className="flex shrink-0 items-center gap-0.5 lg:ms-auto lg:gap-3">
+            <div className="hidden lg:flex lg:items-center lg:gap-3">
               <button
                 type="button"
                 onClick={handleOpenCommand}
                 onPointerEnter={() => void loadGlobalCommandMenu()}
                 onFocus={() => void loadGlobalCommandMenu()}
-                aria-label={messages.header.searchAria}
-                title={messages.header.searchTitle}
+                aria-label={formatPlatformShortcut(messages.header.searchAria, isNonMac)}
+                title={formatPlatformShortcut(messages.header.searchTitle, isNonMac)}
                 className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <Search className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
@@ -916,20 +946,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={handleOpenThemeStudio}
                 onPointerEnter={() => void loadGlobalThemeStudio()}
                 onFocus={() => void loadGlobalThemeStudio()}
-                aria-label={messages.header.themeAria}
-                title={`${messages.header.themeTitlePrefix} · ${messages.header.themePalettesSuffix(TONE_ALL_ACCENT_PRESETS.length)}`}
+                aria-label={formatPlatformShortcut(messages.header.themeAria, isNonMac)}
+                title={formatPlatformShortcut(
+                  `${messages.header.themeTitlePrefix} · ${messages.header.themePalettesSuffix(TONE_ALL_ACCENT_PRESETS.length)}`,
+                  isNonMac
+                )}
                 className="group tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] data-[open=true]:bg-[var(--tone-bg-stage)] data-[open=true]:text-[var(--tone-ink)]"
               >
-                <ThemeStudioIcon />
+                <Palette className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
               </button>
-
-              <HeaderLanguageSwitcher />
 
               <button
                 ref={themeBtnRef}
                 type="button"
                 onClick={() => toggleMode(themeBtnRef.current)}
                 aria-label={
+                  mode === "dark" ? messages.header.switchToLight : messages.header.switchToDark
+                }
+                title={
                   mode === "dark" ? messages.header.switchToLight : messages.header.switchToDark
                 }
                 className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -950,13 +984,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               </button>
 
+              <HeaderLanguageSwitcher />
+
+              <span
+                aria-hidden="true"
+                className="mx-0.5 h-4 w-px shrink-0 bg-[var(--tone-border)]"
+              />
+
               <a
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
                 title="GitHub"
-                className="tone-focus tone-pressable hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
+                className="tone-touch-target tone-focus tone-pressable tone-press-icon hidden size-8 items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:inline-flex"
               >
                 <GitHubMark />
               </a>
@@ -1034,10 +1075,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <a href={REPO_URL} target="_blank" rel="noreferrer" className={footLink}>
                 GitHub
               </a>
-              <a href="/packs/tone/SKILL.md" className={footLink}>
+              <a href="/packs/tone/SKILL.md" target="_blank" rel="noreferrer" className={footLink}>
                 SKILL.md
               </a>
-              <a href="/r/tone/llms.txt" className={footLink}>
+              <a href="/r/tone/llms.txt" target="_blank" rel="noreferrer" className={footLink}>
                 llms.txt
               </a>
             </nav>

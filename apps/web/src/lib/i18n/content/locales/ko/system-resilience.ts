@@ -302,6 +302,9 @@ const dict: ContentDictionary = {
     "8개 채널 Anti-LCD IM/이메일 컴파일러 엔진(Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email)을 기본 포함합니다",
   "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
     "서버리스 llms.txt + 52개 3계층 CLI(무Playwright CDP 기반 정적 24 + 시각 16 + 모션 12) + W3C WebMCP 브리지를 제공합니다",
+  "Auto-extracted from TypeScript AST and JSDoc.": "TypeScript AST와 JSDoc에서 자동 추출합니다.",
+  "RTL & I18n Tokens": "RTL과 국제화 변수",
+  "Privacy & Trust Tokens": "개인정보와 신뢰 변수",
 };
 
 export default dict;

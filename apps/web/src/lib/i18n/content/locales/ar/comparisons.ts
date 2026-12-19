@@ -421,6 +421,227 @@ const dict: ContentDictionary = {
   "Versions and licenses verified against upstream public repositories on {GENUI_VERIFIED_DATE}.":
     "تم التحقق من الإصدارات والتراخيص مقابل المستودعات العامة الأصلية بتاريخ {GENUI_VERIFIED_DATE}.",
   "Modular Tone GenUI Install Commands": "أوامر التثبيت المعياري لـ Tone GenUI",
+  "Headless primitives\u0000无样式交互原语": "العناصر الأساسية بلا واجهة",
+  "Unstyled, accessible React 19 primitives (`@base-ui/react`, `render` prop) by MUI. Tone UI's React 19 tier builds directly on it.":
+    "عناصر React 19 أساسية عديمة الأنماط وذات إمكانية وصول (`@base-ui/react`، خاصية `render`) من MUI. تبني طبقة React 19 في Tone UI عليها مباشرة.",
+  "Headless primitives\u0000传统无样式原语": "العناصر الأساسية التقليدية بلا أنماط",
+  "Established unstyled React primitives (`@radix-ui/*`, `asChild` slot pattern) with wide legacy adoption. Tone UI has zero `@radix-ui/*` dependencies.":
+    "عناصر React أساسية تقليدية عديمة الأنماط (`@radix-ui/*`، نمط خانة `asChild`) واسعة الاعتماد تاريخيًا. لا يعتمد Tone UI على أي حزمة `@radix-ui/*`.",
+  "Registry & blocks": "نسخ المصدر وRegistry",
+  "Largest copy-paste React component ecosystem and open Registry protocol (supports Radix & Base UI). Tone UI distributes via shadcn v3 / shadcn-vue.":
+    "أكبر منظومة مكوّنات React للنسخ واللصق وبروتوكول Registry مفتوح (يدعم Radix وBase UI). يوزّع Tone UI عبر shadcn v3 / shadcn-vue.",
+  "Art-direction & polish": "التوجيه الفني والصقل",
+  "`Oil UI` explores 0→1 divergent art directions (3-way compare); `Impeccable` runs 24 style-agnostic polish commands + CI SARIF. Complementary to a fixed brand system.":
+    "يستكشف `Oil UI` اتجاهات فنية متباعدة من 0→1 (مقارنة ثلاثية)؛ ويشغّل `Impeccable` 24 أمر صقل مستقلًا عن النمط + CI SARIF. مكمّل لمنظومة علامة ثابتة.",
+  "Brand system + AI Skill": "منظومة العلامة + AI Skill",
+  "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
+    "منظومة علامة ساكنة بالكامل من ميثاق واحد (Radix Sand 90/9/1، OKLCH، Apple G²) تُجمَّع من مخطط TS واحد إلى React 19 وVue 3 وVanilla و6 جسور أصلية ومولّد GenUI ومدقّق دون اتصال.",
+  "Architectural role": "الدور المعماري",
+  "Complete Brand House + multi-stack UI + AI skill & auditor":
+    "منظومة علامة كاملة + واجهات متعددة الحزم + مهارة AI ومدقّق",
+  "Unstyled accessible React behavior primitives only":
+    "عناصر تفاعل React أساسية عديمة الأنماط وذات إمكانية وصول فقط",
+  "Copy-paste Tailwind components + Registry protocol":
+    "مكوّنات Tailwind للنسخ واللصق + بروتوكول Registry",
+  "Framework-agnostic art-direction (`Oil UI`) & polish (`Impeccable`)":
+    "توجيه فني محايد للإطار (`Oil UI`) وصقل (`Impeccable`)",
+  "Different layers": "طبقات مختلفة",
+  "Primitives & React 19": "العناصر الأساسية وReact 19",
+  "React 19 built on `@base-ui/react` (`render` prop, zero `@radix-ui/*`)":
+    "React 19 مبني على `@base-ui/react` (خاصية `render`، بلا أي `@radix-ui/*`)",
+  "Base UI: modern `render` prop · Radix: mature `asChild` ecosystem":
+    "Base UI: خاصية `render` الحديثة · Radix: منظومة `asChild` الناضجة",
+  "Supports Radix UI and Base UI styles via Registry": "يدعم أنماط Radix UI وBase UI عبر Registry",
+  "N/A (guides & prompts, no runtime primitives)":
+    "لا ينطبق (قواعد ومطالبات فقط، بلا عناصر وقت التشغيل)",
+  "**Base UI** (modern) / **Radix** (legacy)": "**Base UI** (حديث) / **Radix** (قديم)",
+  "Brand-free freedom": "حرية بلا ارتباط بعلامة",
+  "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass":
+    "منخفضة — يفرض Sand 90/9/1 وأوزان `400/500/600` وزجاج الطبقات فقط",
+  "High — arbitrary Tailwind theming": "مرتفعة — تخصيص Tailwind حر",
+  "Highest (`Oil UI` bespoke worlds; `Impeccable` adapts to any palette)":
+    "الأعلى (`Oil UI` عوالم مخصصة؛ `Impeccable` يتكيّف مع أي لوحة ألوان)",
+  "Ecosystem & blocks": "المنظومة والكتل الجاهزة",
+  "Growing (`220` React items, `38` Vue SFCs, `10` blocks)":
+    "في نمو (`220` عنصر React، `38` ملف Vue SFC، `10` كتل)",
+  "MUI-backed Base UI; large legacy Radix ecosystem":
+    "Base UI بدعم MUI؛ منظومة Radix القديمة واسعة",
+  "Largest third-party Registry & block marketplace in React":
+    "أكبر سوق طرف ثالث لـRegistry والكتل في React",
+  "`141` Oil UI gallery examples; `24` Impeccable commands":
+    "`141` مثالًا في Oil UI؛ `24` أمر Impeccable",
+  "0→1 art & arbitrary polish": "توجّه فني من 0→1 وصقل عام",
+  "Single calm charter; `tone.mjs compare` compares presets & before/after":
+    "ميثاق هادئ واحد؛ `tone.mjs compare` يقارن الإعدادات المسبقة وقبل/بعد",
+  "Theme preset preview": "معاينة الإعدادات المسبقة للألوان",
+  "`Oil UI` 3-way divergent art page · `Impeccable` `detect --sarif` on any app":
+    "`Oil UI` صفحة فنون بثلاثة اتجاهات · `Impeccable` `detect --sarif` على أي تطبيق",
+  "Multi-stack & native parity": "تكافؤ متعدد الأطر والمنصات الأصلية",
+  "One TS schema → React 19, Vue 3, Vanilla, Svelte 5, SwiftUI, Compose, WXSS":
+    "مخطط TS واحد → React 19، Vue 3، Vanilla، Svelte 5، SwiftUI، Compose، WXSS",
+  "Static & real-browser QA": "قبول ثابت وفحص في متصفح حقيقي",
+  "`{TONE_TOTAL_AUDIT_RULE_COUNT}` rules (`24` static + `16` visual + `12` motion), zero-Playwright CDP `tone.mjs` & `tone-inspector.js`":
+    "`{TONE_TOTAL_AUDIT_RULE_COUNT}` قاعدة (`24` ثابتة + `16` بصرية + `12` حركية)، و`tone.mjs` مع `tone-inspector.js` عبر CDP بلا Playwright",
+  "`Oil UI` CDP `shoot.mjs` + blind review · `Impeccable` rendered `detect`":
+    "`Oil UI` لقطة CDP عبر `shoot.mjs` + مراجعة عمياء · `Impeccable` `detect` على الصفحة المُصيَّرة",
+  "**Tone UI / Oil UI** (by scope)": "**Tone UI / Oil UI** (حسب النطاق)",
+  "AI retrieval & GenUI": "استرجاع الذكاء الاصطناعي وGenUI",
+  "L0–L3 docs, 3-file blind review, `@tone-ui/sdk`, `59`-comp `@tone-ui/json-render`":
+    "مستندات L0–L3، مراجعة عمياء بثلاثة ملفات، `@tone-ui/sdk` و`59` مكوّنًا في `@tone-ui/json-render`",
+  "`llms.txt` & MCP registry": "`llms.txt` وMCP Registry",
+  "On-demand Markdown references & commands": "مراجع وأوامر Markdown تُحمَّل عند الطلب",
+  "Long-lived SaaS workbenches, docs, and AI Studios":
+    "مساحات عمل SaaS طويلة الأمد ومستندات واستوديوهات AI",
+  "Keep visual craft calm and consistent over months across React 19, Vue 3, Vanilla HTML, and native mobile from one zero-drift TS schema.":
+    "الإبقاء على الحرفة البصرية هادئة ومتسقة على مدى أشهر عبر React 19 وVue 3 وHTML خام والجوال الأصلي، انطلاقًا من مخطط TS واحد بلا انحراف.",
+  "AI-assisted builds and repo-wide migrations with hard QA":
+    "بناء بمساعدة AI وترحيل على مستوى المستودع مع فحص صارم",
+  "Pair `tone.mjs scan/fix/audit/verify` with 3-file blind review isolation (`review-dispatch` → `critic`) so coding agents cannot grade their own output.":
+    "اقرن `tone.mjs scan/fix/audit/verify` بعزل المراجعة العمياء بثلاثة ملفات (`review-dispatch` → `critic`) حتى لا يقيّم وكلاء البرمجة مخرجاتهم بأنفسهم.",
+  "Constrained Generative UI in the same visual system":
+    "واجهة توليدية مقيّدة ضمن النظام البصري نفسه",
+  "Reuse `59` allowlisted real components, HITL approvals, WebMCP, and 8 IM/Email compilers without maintaining a second UI kit.":
+    "أعد استخدام `59` مكوّنًا حقيقيًا مدرجًا في القائمة البيضاء، وموافقات HITL، وWebMCP، و8 مُصرِّفات IM/بريد دون صيانة مجموعة واجهات ثانية.",
+  "Bilingual EN + CJK products out of the box": "منتجات ثنائية اللغة EN + CJK جاهزة للاستخدام",
+  "Self-hosted MiSans VF / HarmonyOS Sans / OPPO Sans paired with Instrument Sans, Inter `opsz`, and calibrated CJK tracking.":
+    "خطوط MiSans VF / HarmonyOS Sans / OPPO Sans مستضافة ذاتيًا مع Instrument Sans وInter `opsz`، وتباعد CJK معاير.",
+  "One-off marketing campaigns needing distinct art styles":
+    "حملات تسويقية لمرة واحدة تحتاج أساليب فنية متمايزة",
+  "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
+    "يثبّت Tone UI الرمل الدافئ المحايد `90/9/1` ويمنع زجاج البطاقات الزخرفي. استخدم **Oil UI** أو Tailwind الحر لجماليات متباعدة.",
+  "Existing proprietary brand needing only unstyled primitives":
+    "علامة تجارية قائمة تحتاج فقط عناصر أساسية بلا أنماط",
+  "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.":
+    "ثبّت `@base-ui/react` مباشرة (أو أبقِ `@radix-ui/*`) بدل مصارعة ميثاق رموز Tone UI.",
+  "Maximum marketplace of community marketing templates": "أكبر سوق لكتل المجتمع وقوالب التسويق",
+  "**shadcn/ui** has the widest ecosystem of drop-in community blocks and unrestricted Tailwind theming.":
+    "**shadcn/ui** لديه أوسع منظومة كتل مجتمعية جاهزة وتخصيص Tailwind بلا قيود.",
+  "Polishing a legacy non-Tone app with SARIF CI gates":
+    "صقل تطبيق قديم غير مبني على Tone مع بوابات SARIF CI",
+  "Tone UI's 24 static rules check `--tone-*` compliance. For style-agnostic commands or SARIF output on arbitrary codebases, pick **Impeccable**.":
+    "ترتبط قواعد Tone UI الثابتة بعقد `--tone-*`. وللأوامر المحايدة للنمط أو مخرجات SARIF على أي قاعدة برمجية، اختر **Impeccable**.",
+  "Positional DSL + runtime": "DSL بالوسائط الموضعية + وقت تشغيل",
+  "Positional-argument `OpenUI Lang` by Thesys cuts ~20–35% raw output tokens. Tone UI ships 4-layer zero-hard-dep OpenUI bridges.":
+    "`OpenUI Lang` بوسائط موضعية من Thesys يقلّل رموز الإخراج الخام بنحو 20–35%. ويوفّر Tone UI أربع طبقات من جسور OpenUI بلا اعتماديات إلزامية.",
+  "Cross-trust wire protocol": "بروتوكول بين وكلاء متعددي الثقة",
+  "Declarative multi-agent JSONL envelope (`createSurface`, `updateComponents`, `userAction`) for untrusted remote agents. Tone UI speaks A2UI bidirectionally.":
+    "مغلّف JSONL تصريحي متعدد الوكلاء (`createSurface`، `updateComponents`، `userAction`) للوكلاء البعيدين غير الموثوقين. يتحدث Tone UI لغة A2UI في الاتجاهين.",
+  "Event transport layer": "طبقة نقل أحداث الوكيل",
+  "Payload-agnostic SSE event bus (`TEXT_MESSAGE_*`, `TOOL_CALL_*`, `STATE_DELTA`) across LangGraph, Mastra, CrewAI & ADK. Orthogonal to renderers.":
+    "ناقل أحداث SSE محايد تجاه الحمولة (`TEXT_MESSAGE_*`، `TOOL_CALL_*`، `STATE_DELTA`) عبر LangGraph وMastra وCrewAI وADK. متعامد مع العارضات.",
+  "Minimal JSON renderer": "عارض JSON أدنى",
+  "Design-system-agnostic Flat Element Map + RFC 6902 JSONL renderer with the largest npm footprint in JSON rendering. Bring your own UI kit.":
+    "عارض Flat Element Map + JSONL (RFC 6902) محايد تجاه منظومة التصميم، بأكبر حضور على npm في عرض JSON. أحضر مجموعة واجهاتك.",
+  "Brand GenUI + protocol hub": "GenUI للعلامة + محور بروتوكولات",
+  "`@tone-ui/json-render` pairs `59` real Brand House components with `dirtyPaths`, repair streams, WebMCP, offline DevTools, OpenUI/A2UI/AG-UI bridges & `8` IM/Email compilers.":
+    "`@tone-ui/json-render` يجمع `59` مكوّنًا حقيقيًا من منظومة العلامة مع `dirtyPaths` وتدفقات إصلاح وWebMCP وDevTools دون اتصال وجسور OpenUI/A2UI/AG-UI و`8` مُصرِّفات IM/بريد.",
+  "Architectural layer": "الطبقة المعمارية",
+  "Brand House UI + GenUI runtime + protocol/channel hub":
+    "واجهة منظومة العلامة + وقت تشغيل GenUI + محور البروتوكولات/القنوات",
+  "Positional DSL + React/Vue runtime": "DSL بالوسائط الموضعية + وقت تشغيل React/Vue",
+  "BYO-component JSON spec renderer": "عارض مواصفات JSON بمكوّناتك الخاصة",
+  "Cross-trust multi-agent wire spec": "مواصفة بروتوكول سلكي متعددة الوكلاء عبر الثقة",
+  "Agent-to-UI SSE transport bus": "ناقل نقل SSE من الوكيل إلى الواجهة",
+  "Wire format & decoding": "تنسيق سلكي وفك ترميز مقيّد",
+  "Flat Map + RFC 6902 JSONL + Zod JSON Schema + compact TS prompt":
+    "Flat Map + RFC 6902 JSONL + JSON Schema أصلي + موجّه TS مضغوط",
+  "Custom positional DSL (`OpenUI Lang`)": "DSL موضعي مخصص (`OpenUI Lang`)",
+  "A2UI v1.0 JSONL + Draft 2020-12 Schema": "مغلف JSONL لـ A2UI v1.0 + Draft 2020-12",
+  "Typed SSE events (carries any payload)": "إطارات SSE قوية الأنواع (تحمل أي حمولة)",
+  "**Tone / Vercel / A2UI** (JSON Schema)": "**Tone / Vercel / A2UI** (فك ترميز أصلي مقيّد)",
+  "Raw output tokens": "رموز إخراج خام",
+  "Compact TS prompt (-68% input); standard minified JSONL output":
+    "إدخال مضغوط يوفّر ~68%؛ الإخراج JSONL قياسي مصغّر",
+  "Omits repeated keys — ~20–35% fewer output tokens":
+    "حذف المفاتيح المكررة — إخراج أقل بنحو 20–35%",
+  "Standard minified JSONL patches": "تصحيحات JSONL قياسية مصغّرة",
+  "Structured JSONL envelope (explicit keys)": "مغلف JSONL منظم (مفاتيح صريحة)",
+  "SSE event framing overhead only": "تكلفة تأطير أحداث SSE فقط",
+  "**OpenUI** (-20–35% output)": "**OpenUI** (إخراج أقل بنسبة 20–35%)",
+  "Ecosystem adoption": "اعتماد النظام البيئي",
+  "Newer `v1.2` modular static shadcn Registry": "سجل shadcn ثابت ومعياري أحدث `v1.2`",
+  "Fast-growing OSS + Thesys tooling": "نمو سريع مفتوح المصدر + أدوات Thesys",
+  "Largest npm footprint in JSON rendering": "أكبر بصمة تنزيل npm في سباق عرض JSON",
+  "Google A2A / ADK working group": "مجموعة عمل Google A2A / ADK",
+  "Widest agent-framework adoption": "أوسع اعتماد لدى أُطر الوكلاء",
+  "**Vercel** (render) · **AG-UI** (transport)": "**Vercel** (العرض) · **AG-UI** (النقل)",
+  "Built-in UI system": "نظام تصميم ومكوّنات مدمجة",
+  "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens":
+    "`59` React 19 + `38` Vue SFC + متغيرات Radix Sand AA",
+  "Preset `openui-ui` kit or BYO components": "مجموعة `openui-ui` الافتراضية أو مكوّنات خاصة",
+  "None built-in (BYO design system)": "لا شيء مدمج (نظام تصميم خاص)",
+  "Reference widgets only": "مكوّنات مرجعية فقط",
+  "None (transport only)": "لا شيء (طبقة نقل فقط)",
+  "Streaming & safety": "البث ومكافحة الوميض والأمان",
+  "`lastValidChildren`, `dirtyPaths`, repair stream, URL/ReDoS guard, fail-closed `destructive` HITL":
+    "`lastValidChildren`، `dirtyPaths`، إصلاح بثي، اعتراض URL/ReDoS، وموافقة بشرية `destructive`",
+  "Incremental parser + `pristine` form state": "محلل تدريجي + حماية نموذج `pristine`",
+  "Incremental JSONL + Zod validation": "JSONL تدريجي + تحقق Zod",
+  "Cross-trust allowlist + isolated surfaces": "قائمة سماح عبر الثقة + عزل Surface متعددة",
+  "Resilient SSE + RFC 6902 `STATE_DELTA`": "إطارات SSE مستقرة + مزامنة `STATE_DELTA`",
+  "**Tone UI** (runtime) · **A2UI** (spec)": "**Tone UI** (حواجز طرفية) · **A2UI** (بروتوكول)",
+  "Interop & DevTools": "التشغيل البيني وDevTools دون اتصال",
+  "OpenUI 4-layer + AG-UI + A2UI + WebMCP + 100% offline zero-telemetry DevTools":
+    "طبقات OpenUI الأربع + AG-UI + A2UI + WebMCP + DevTools دون اتصال 100% وبلا تتبع",
+  "OpenUI Lang + hosted playground / AG-UI": "OpenUI Lang + Playground عبر الإنترنت / AG-UI",
+  "AI SDK integration; no bundled inspector": "تكامل AI SDK؛ بلا لوحة دون اتصال مدمجة",
+  "A2A / ADK / AG-UI interop; zero telemetry": "تشغيل بيني A2A / ADK / AG-UI؛ بلا تتبع",
+  "Universal transport + optional CopilotKit Cloud": "ناقل نقل عام + CopilotKit Cloud اختياري",
+  "**Tone UI** (offline hub) · **AG-UI** (bus)": "**Tone UI** (مركز دون اتصال) · **AG-UI** (ناقل)",
+  "IM / Email & native": "جميع القنوات والجوال الأصلي",
+  "`8` IM/Email compilers (Feishu, Slack, Email…) + `59`-comp SwiftUI / Compose / WXSS":
+    "`8` مجمّعات بطاقات IM/بريد + حزم `59` مكوّنًا أصليًا لثلاث منصات",
+  "Web React & Vue": "Web React وVue",
+  "Web, Angular & Flutter reference": "Web / Angular / Flutter مرجعي",
+  "Multi-lang transport SDKs (no UI)": "SDKs نقل متعددة اللغات (بلا UI)",
+  "Production AI workspaces needing a real 59-component UI":
+    "من يحتاج واجهة توليدية جاهزة بـ 59 مكوّنًا بمستوى علامة تجارية",
+  "Zero visual drift across charts, KPIs, forms, diffs, and approvals with WCAG AA Light/Dark contrast and `dirtyPaths` input safety.":
+    "مصدر رموز واحد بلا انحراف بين الرسوم وKPIs والنماذج وفروق التعديل وبطاقات الموافقة، مع تباين AA فاتح/داكن وحماية من الكتابة فوقها عبر `dirtyPaths`.",
+  "Air-gapped, privacy-strict, or enterprise-audited GenUI":
+    "شبكات داخلية للقطاعين العام والخاص، وبث بلا تتبع، وتدقيق أمني صارم",
+  "100% offline `ToneGenUIDevtools` (zero CDN, zero `postinstall`, zero telemetry), prototype/URL/ReDoS hardening, and fail-closed `destructive` HITL.":
+    "`ToneGenUIDevtools` دون اتصال 100% (بلا CDN، بلا `postinstall`، بلا تتبع)، اعتراض صارم URL/ReDoS، وبوابة موافقة بشرية `destructive`.",
+  "One declarative spec across Web, 8 IM/Email channels & native":
+    "مواصفة تعريفية واحدة تصل إلى Web و8 قنوات IM/بريد وثلاث منصات أصلية",
+  "Compile `ToneSpec` to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email, plus SwiftUI, Jetpack Compose & Mini Program.":
+    "تجميع `ToneSpec` واحد إلى بطاقات تحديث فورية في Feishu وDingTalk وWeCom وSlack وDiscord وTeams وTelegram والبريد، وحزم 59 مكوّنًا أصليًا لثلاث منصات.",
+  "Multi-protocol interop with source ownership & zero lock-in":
+    "لا رهان على بروتوكول واحد، والشفرة المعيارية مملوكة للمشروع",
+  "Install only the static registry slices you need (`core`, `openui`, `protocols`, `channels`, `devtools`) to bridge OpenUI, AG-UI & A2UI.":
+    "ثبّت شرائح الشفرة الثابتة اللازمة فقط (`core` / `openui` / `protocols` / `channels` / `devtools`) دون أي ارتباط ببوابة مغلقة.",
+  "Raw output token count is your #1 constraint":
+    "ضغط رموز إخراج النموذج إلى أدنى حد هو الأولوية الأولى",
+  "**OpenUI**'s positional DSL cuts ~20–35% output tokens vs. JSONL. Run OpenUI directly (or inject Tone's 59 components via `createToneOpenUILibrary`).":
+    "لا يزال DSL الموضعي في **OpenUI** يوفّر نحو 20–35% من رموز الإخراج مقارنة بـ JSONL؛ يمكنك اختيار OpenUI مباشرة (أو تركيب مكوّنات Tone عبر `createToneOpenUILibrary`).",
+  "Mature non-Tone design system needing a bare JSON shell":
+    "لديك نظام تصميم ناضج غير Tone، وتحتاج غلاف عرض بسيطًا فقط",
+  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.":
+    "اختر **Vercel json-render** مباشرة لربط مكتبة مكوّناتك الخاصة دون فرض قيود Tone UI البصرية.",
+  "Only need an Agent-to-UI event transport bus":
+    "تحتاج فقط قناة نقل أحداث عامة من خادم الوكيل إلى الواجهة",
+  "Adopt **AG-UI** directly for LangGraph, Mastra, CrewAI, or ADK streams; add Tone UI only if you also want constrained rendering.":
+    "استخدم **AG-UI** مباشرة لتحمل تدفقات LangGraph / Mastra / CrewAI / ADK؛ وأضف Tone UI عند الحاجة إلى عرض مكوّنات مقيّد.",
+  "Neutral cross-organization wire spec for untrusted agents":
+    "بروتوكول سلكي محايد بين المؤسسات لمضيفات وكلاء غير موثوقة",
+  "Standardize external boundaries on **Google A2UI v1.0** (optionally pairing Tone UI's `createToneA2UIAdapter` on the host side).":
+    "يُعتمد **Google A2UI v1.0** مرجعًا للحدود الخارجية، ويُربط `createToneA2UIAdapter` عند الحاجة إلى عرض Tone البصري.",
+  "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Generative UI Comparison | Tone UI":
+    "OpenUI vs Google A2UI vs AG-UI vs json-render — مقارنة بروتوكولات الواجهة التوليدية | Tone UI",
+  "Base UI vs Radix UI & shadcn/ui — React 19 Design System Comparison | Tone UI":
+    "Base UI vs Radix UI وshadcn/ui — مقارنة أنظمة تصميم React 19 | Tone UI",
+  "Design Systems": "اختيار نظام التصميم",
+  "Generative UI": "بروتوكولات الواجهة التوليدية",
+  "OpenUI vs. Google A2UI, AG-UI, json-render & Tone UI":
+    "OpenUI وGoogle A2UI وAG-UI وjson-render وTone UI",
+  "Base UI vs. Radix UI, shadcn/ui & Tone UI": "Base UI وRadix UI وshadcn/ui وTone UI",
+  "Switch comparison track": "تبديل مسار المقارنة",
+  "Architectural Layers": "الموقع الطبقي",
+  Stronger: "أفضل هنا",
+  "Choose Tone UI": "مناسب لاختيار Tone UI",
+  "Pick Another Tool": "يُنصح ببديل آخر",
+  "Verified {VERIFIED_DATE} · Written by Tone UI maintainers from upstream public repos; third-party links are for cross-checking only.":
+    "تاريخ التحقق {VERIFIED_DATE} · من إعداد فريق Tone UI استنادًا إلى المستودعات العامة للمشاريع، والروابط الخارجية للتحقق المتقاطع فقط.",
 };
 
 export default dict;

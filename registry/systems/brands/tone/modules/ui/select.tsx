@@ -204,7 +204,7 @@ export const ToneSelect = React.forwardRef<HTMLButtonElement, ToneSelectProps>(f
       ? `${listboxId}-opt-${sheetActiveIdx}`
       : undefined;
 
-  const sheetTitle = mobileTitle ?? ariaLabel ?? resolvedPlaceholder;
+  const sheetTitle = mobileTitle ?? explicitAriaLabel ?? resolvedPlaceholder;
   const triggerClassName = toneCn(
     "tone-input-focus tone-field-surface relative flex w-full items-center justify-between gap-2 overflow-visible rounded-[var(--tone-radius-md)] px-3.5",
     size === "sm"

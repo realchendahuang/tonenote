@@ -159,7 +159,6 @@ function LiveSdkDemoCard({ locale }: { locale: Locale }) {
         <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           @tone-ui/sdk
         </h3>
-        <ToneBadge tone="neutral">{t("键盘 + Agent 桥", "Keyboard + Agent Bridge")}</ToneBadge>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -673,7 +672,6 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     EcosystemBridgeTab,
     {
       label: string;
-      badge: string;
       summary: string;
       installCmd: string;
       importHint: string;
@@ -682,7 +680,6 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
   > = {
     openui: {
       label: "OpenUI",
-      badge: t("React 58 + Vue 37+ · 零强依赖", "React 58 + Vue 37+ · Zero Hard Dep"),
       summary: t(
         "3 行把 Tone UI 注入 @openuidev/{react,vue}-lang，或零改 Prompt 将存量 OpenUI ParseResult 转为安全加固的 ToneSpec。",
         "Wire 58 React or 37+ Vue Tone components into @openuidev/{react,vue}-lang in 3 lines, or convert existing OpenUI ParseResult trees with zero prompt edits."
@@ -711,7 +708,6 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     },
     "ag-ui": {
       label: "AG-UI",
-      badge: t("零依赖 SSE 适配器", "Zero-Dep SSE Adapter"),
       summary: t(
         "直连 LangGraph、CopilotKit、Mastra 与 ADK 的 SSE 流，内置 RFC 6902 STATE_DELTA 与工具参数前缀去重。",
         "Connect LangGraph, CopilotKit, Mastra, or ADK SSE streams directly with built-in RFC 6902 STATE_DELTA and tool-arg prefix deduplication."
@@ -735,7 +731,6 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     },
     a2ui: {
       label: "A2UI 1.0",
-      badge: t("Google A2UI 双向桥", "Bidirectional Google A2UI"),
       summary: t(
         "支持 createSurface / updateComponents / updateDataModel 多 Surface 隔离渲染，并回传标准 userAction 载荷。",
         "Consumes createSurface / updateComponents / updateDataModel with multi-surface isolation and emits standard userAction payloads."
@@ -756,10 +751,6 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
     },
     channels: {
       label: "Channels (8)",
-      badge: t(
-        "飞书 · 钉钉 · 企微 · Slack · Discord · Teams · TG · Email",
-        "8 IM & Email Channels"
-      ),
       summary: t(
         "同一份 ToneSpec 编译为 8 大 IM/邮件原生卡片，交互回调零 LLM 原地更新（Feishu / DingTalk / WeCom / Slack / Discord / Teams / Telegram / Email）。",
         "Compile one ToneSpec to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email cards with zero-LLM in-place interaction updates."
@@ -791,12 +782,9 @@ function ProtocolEcosystemBridgeCard({ locale, origin }: { locale: Locale; origi
       className="flex min-w-0 scroll-mt-20 flex-col gap-4 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-          <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-            {t("协议与全渠道桥接", "Protocol & Ecosystem Bridge")}
-          </h3>
-          <ToneBadge tone="neutral">{active.badge}</ToneBadge>
-        </div>
+        <h3 className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("协议与全渠道桥接", "Protocol & Ecosystem Bridge")}
+        </h3>
 
         <div className="tone-no-scrollbar max-w-full overflow-x-auto">
           <ToneSegmentedControl<EcosystemBridgeTab>

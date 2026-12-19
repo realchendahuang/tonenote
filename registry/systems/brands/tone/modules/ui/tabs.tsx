@@ -178,9 +178,11 @@ export function ToneTabs<T extends string>({
           }}
           style={{ fontFamily: "var(--tone-font-sans)" }}
           className={toneCn(
-            "relative isolate inline-flex max-w-full gap-1 overflow-visible bg-transparent py-0.5 select-none",
+            "relative isolate inline-flex max-w-full gap-1 bg-transparent py-0.5 select-none",
             capsuleRadiusClass,
-            isVertical ? "shrink-0 flex-col items-stretch" : "touch-pan-y items-center",
+            isVertical
+              ? "shrink-0 flex-col items-stretch overflow-visible"
+              : "tone-no-scrollbar items-center overflow-x-auto",
             className
           )}
         >

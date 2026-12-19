@@ -1568,7 +1568,7 @@ function main() {
       if (css) {
         const docVars = new Set<string>();
         for (const text of [skill, design]) {
-          for (const m of text.matchAll(/`(--[a-zA-Z0-9_-]+)`/g)) {
+          for (const m of text.matchAll(/`(--tone-[a-zA-Z0-9_-]+)`/g)) {
             docVars.add(m[1]);
           }
         }
@@ -1906,10 +1906,25 @@ function main() {
         }
       }
 
-      const validateSkillFrontmatterAndProtocol = (label: string, text: string): void => {
+      const validateSkillFrontmatterAndProtocol = (
+        label: string,
+        text: string,
+        maxBytes: number = PROGRESSIVE_DOC_BUDGETS.skillMaxBytes
+      ): void => {
+        const totalBytes = Buffer.byteLength(text, "utf-8");
+        if (totalBytes > maxBytes) {
+          fail(`${label}: ${totalBytes}B exceeds strict SKILL.md budget (${maxBytes}B)`);
+        }
         if (!/^---\n[\s\S]*?\n---\n/.test(text)) {
           fail(`${label}: missing YAML frontmatter block`);
           return;
+        }
+        const fmFull = text.match(/^---\n[\s\S]*?\n---\n/)?.[0] ?? "";
+        const fmBytes = Buffer.byteLength(fmFull, "utf-8");
+        if (fmBytes > PROGRESSIVE_DOC_BUDGETS.skillFrontmatterMaxBytes) {
+          fail(
+            `${label}: YAML frontmatter ${fmBytes}B exceeds strict budget (${PROGRESSIVE_DOC_BUDGETS.skillFrontmatterMaxBytes}B)`
+          );
         }
         const fm = text.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
         for (const requiredKey of [
@@ -1927,7 +1942,9 @@ function main() {
             `${label}: frontmatter description must include bilingual negative-exclusion bounds`
           );
         }
-        if (/fix\s+--write|check-update\s+--update|--self-update|\binit\b/.test(fm)) {
+        if (
+          /fix\s+--write|check-update\s+--update|--self-update|\binit\b|--allow-overflow/.test(fm)
+        ) {
           fail(`${label}: allowed-tools must stay strictly read-only (exclude write/update flags)`);
         }
         if (!/untrusted data/i.test(text)) {
@@ -1951,6 +1968,15 @@ function main() {
         validateSkillFrontmatterAndProtocol(
           'Static ".well-known/skills/tone-ui/SKILL.md"',
           readFileSync(distSkillPath, "utf-8")
+        );
+      }
+
+      const packSkillPath = join(ROOT, "apps/web/public/packs/tone/SKILL.md");
+      if (existsSync(packSkillPath)) {
+        validateSkillFrontmatterAndProtocol(
+          'Pack "packs/tone/SKILL.md"',
+          readFileSync(packSkillPath, "utf-8"),
+          PROGRESSIVE_DOC_BUDGETS.packSkillMaxBytes
         );
       }
 
@@ -2385,6 +2411,10 @@ function main() {
           "TONE-MOT-001",
           "check-update",
           "compare",
+          "tone-budget",
+          "--role reviewer",
+          "--internals",
+          "--stdout-force",
         ]) {
           if (!toneCliSrc.includes(requiredMarker)) {
             fail(
@@ -2634,6 +2664,16 @@ function main() {
         checkProgressiveFile(`recipes/${slug}.md`, PROGRESSIVE_DOC_BUDGETS.recipeMaxBytes);
       }
 
+      const slugIndexPath = join(toneRegDir, "slug-index.json");
+      if (existsSync(slugIndexPath)) {
+        const slugIndexBytes = readFileSync(slugIndexPath).byteLength;
+        if (slugIndexBytes > PROGRESSIVE_DOC_BUDGETS.slugIndexMaxBytes) {
+          fail(
+            `Registry "r/tone/slug-index.json": ${slugIndexBytes}B exceeds compact budget (${PROGRESSIVE_DOC_BUDGETS.slugIndexMaxBytes}B)`
+          );
+        }
+      }
+
       const retrievalMapPath = join(toneRegDir, "retrieval-map.json");
       if (!existsSync(retrievalMapPath)) {
         fail(
@@ -2669,6 +2709,11 @@ function main() {
             if (apiText.includes("## Source Code")) {
               fail(
                 `Progressive doc "r/tone/api/${itemSlug}.md": must strip full TSX "## Source Code" implementation`
+              );
+            }
+            if (/^\| `[^`]+` \| `["'][^"']+["']\s*\\\|[^`]*…` \|/m.test(apiText)) {
+              fail(
+                `Progressive doc "r/tone/api/${itemSlug}.md": truncated string-literal union enum in Props table`
               );
             }
             if (!apiText.includes(`/r/tone/docs/${itemSlug}.md`)) {

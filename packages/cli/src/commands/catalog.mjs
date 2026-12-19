@@ -2,8 +2,10 @@ import { detectHostFramework, VALID_KINDS, VALID_MODES } from "../constants.mjs"
 import {
   CliRequestError,
   CliUsageError,
+  displayWidth,
   fetchJson,
   normalizeOrigin,
+  padEndDisplay,
   truncateText,
   validateCluster,
   validateSlug,
@@ -40,25 +42,28 @@ export function formatSystemTable(systems) {
   }));
 
   const widths = {
-    slug: Math.max(headers.slug.length, ...rows.map((r) => r.slug.length)),
-    name: Math.max(headers.name.length, ...rows.map((r) => r.name.length)),
-    kind: Math.max(headers.kind.length, ...rows.map((r) => r.kind.length)),
-    mode: Math.max(headers.mode.length, ...rows.map((r) => r.mode.length)),
-    category: Math.max(headers.category.length, ...rows.map((r) => r.category.length)),
-    cluster: Math.max(headers.cluster.length, ...rows.map((r) => r.cluster.length)),
+    slug: Math.max(displayWidth(headers.slug), ...rows.map((r) => displayWidth(r.slug))),
+    name: Math.max(displayWidth(headers.name), ...rows.map((r) => displayWidth(r.name))),
+    kind: Math.max(displayWidth(headers.kind), ...rows.map((r) => displayWidth(r.kind))),
+    mode: Math.max(displayWidth(headers.mode), ...rows.map((r) => displayWidth(r.mode))),
+    category: Math.max(
+      displayWidth(headers.category),
+      ...rows.map((r) => displayWidth(r.category))
+    ),
+    cluster: Math.max(displayWidth(headers.cluster), ...rows.map((r) => displayWidth(r.cluster))),
   };
 
   /** @param {{ slug: string; name: string; kind: string; mode: string; category: string; cluster: string }} r */
   const formatRow = (r) => {
     const cols = [
-      r.slug.padEnd(widths.slug),
-      r.name.padEnd(widths.name),
-      r.kind.padEnd(widths.kind),
-      r.mode.padEnd(widths.mode),
-      r.category.padEnd(widths.category),
+      padEndDisplay(r.slug, widths.slug),
+      padEndDisplay(r.name, widths.name),
+      padEndDisplay(r.kind, widths.kind),
+      padEndDisplay(r.mode, widths.mode),
+      padEndDisplay(r.category, widths.category),
     ];
     if (showCluster) {
-      cols.push(r.cluster.padEnd(widths.cluster));
+      cols.push(padEndDisplay(r.cluster, widths.cluster));
     }
     return cols.join("  ");
   };
@@ -266,8 +271,9 @@ export async function handleInfo({ args, options, fetchFn, stdout, timeoutMs }) 
     slug === "tone"
       ? [
           `  npx shadcn@latest add ${origin}/r/tone/base.json ${origin}/r/tone/button.json`,
+          `  L0 Start Router:      ${origin}/r/tone/start.md`,
           `  Registry Index:       ${origin}/r/tone/registry.json`,
-          `  Component Docs:       ${origin}/r/tone/docs/<name>.md`,
+          `  Slim Component APIs:  ${origin}/r/tone/api/<name>.md`,
           `  Resolve Components:   tonenote add button dialog`,
         ]
       : [];
@@ -516,7 +522,7 @@ export async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs
   }
 
   const registryUrls = resolvedItems.map((item) => `${origin}/r/tone/${item.name}.json`);
-  const docUrls = resolvedItems.map((item) => `${origin}/r/tone/docs/${item.name}.md`);
+  const docUrls = resolvedItems.map((item) => `${origin}/r/tone/api/${item.name}.md`);
   const npmDependencies = [
     ...new Set(
       resolvedItems.flatMap((item) => (Array.isArray(item.dependencies) ? item.dependencies : []))
@@ -536,7 +542,7 @@ export async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs
             type: item.type ?? "registry:ui",
             layer: item.meta?.layer ?? null,
             registryUrl: `${origin}/r/tone/${item.name}.json`,
-            docUrl: `${origin}/r/tone/docs/${item.name}.md`,
+            docUrl: `${origin}/r/tone/api/${item.name}.md`,
             dependencies: item.dependencies ?? [],
           })),
           npmDependencies,
@@ -554,14 +560,14 @@ export async function handleAdd({ args, options, fetchFn, cwd, stdout, timeoutMs
     "",
     ...resolvedItems.map((item) => {
       const layer = item.meta?.layer ? ` (${item.meta.layer})` : "";
-      return `  ✓ ${item.name.padEnd(20)}${layer}  ${origin}/r/tone/docs/${item.name}.md`;
+      return `  ✓ ${item.name.padEnd(20)}${layer}  ${origin}/r/tone/api/${item.name}.md`;
     }),
     ...(npmDependencies.length > 0 ? ["", `npm Dependencies: ${npmDependencies.join(", ")}`] : []),
     "",
     "Install with shadcn/ui CLI:",
     `  ${shadcnCommand}`,
     "",
-    `Docs: ${docUrls[0]}`,
+    `Slim API: ${docUrls[0]}`,
   ];
   stdout(`${lines.join("\n")}\n`);
   return 0;

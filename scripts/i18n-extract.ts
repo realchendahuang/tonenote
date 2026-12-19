@@ -94,6 +94,7 @@ export function resolveFileSection(relPath: string): ContentSectionId | "shallow
 
   if (
     normalized === "apps/web/src/routes/ai-page.tsx" ||
+    normalized === "apps/web/src/components/site/ai-progressive-stage.tsx" ||
     normalized === "apps/web/src/components/site/ai-sdk-demos.tsx"
   ) {
     return "ai";

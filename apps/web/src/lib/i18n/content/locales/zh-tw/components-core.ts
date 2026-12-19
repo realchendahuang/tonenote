@@ -199,6 +199,17 @@ const dict: ContentDictionary = {
     "自動輪播投影片，於滑鼠移入、聚焦或減少動態效果時自動暫停。",
   "Render indicator dots below the track or as an overlay glass capsule.":
     "將頁碼指示點繪製於軌道下方，或作為底部浮層玻璃膠囊。",
+  Shipped: "已上線",
+  "Audio Player": "音訊波形播放器",
+  "Audio source URL; runs a deterministic preview clock when omitted.":
+    "音訊來源網址；省略時進入確定性波形示範時鐘模式。",
+  "Track title shown in standard size.": "音軌標題（標準尺寸顯示）。",
+  "Normalized waveform bar amplitudes in [0.12, 1].": "正規化波形柱振幅陣列（範圍 0.12–1）。",
+  "Compact inline bar or standard card layout.": "緊湊行內膠囊或標準卡片版面配置。",
+  "Semantic tint for play button and elapsed waveform.": "播放按鈕與已播放波形的語意色調。",
+  "Playback speeds cycled by the speed button.": "倍速按鈕循環切換的倍速檔位。",
+  "Design Review Memo": "設計評審語音紀要",
+  "Zhiyao Lin · 48 kHz": "林知遙 · 48 kHz",
 };
 
 export default dict;

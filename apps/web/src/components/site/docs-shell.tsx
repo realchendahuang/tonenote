@@ -7,7 +7,7 @@ import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence"
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Locale } from "@tonenote/core";
-import { ArrowUp, ChevronRight } from "lucide-react";
+import { ArrowUp, ChevronRight, Moon, RotateCcw, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
 import {
@@ -34,9 +34,9 @@ import { useGallery } from "@/state/gallery-store";
  * ========================================================================== */
 
 const SIDEBAR_ROW = (active: boolean) =>
-  `tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] pr-2 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
+  `tone-focus relative flex h-8 items-center gap-2 rounded-[var(--tone-radius-sm)] ps-3 pe-2 transition-colors duration-[var(--tone-dur-micro)] ${
     active
-      ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
+      ? "font-medium text-[var(--tone-ink)] before:pointer-events-none before:absolute before:inset-y-1.5 before:start-0 before:w-[2px] before:rounded-full before:bg-[var(--tone-accent)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
   }`;
 
@@ -131,6 +131,7 @@ export function DocsSidebar({
   const stripped = normalizePathname(pathname);
   const onIndex = !activeSlug && stripped === "/components";
   const onSystem = stripped === "/system" || stripped.startsWith("/system/");
+  const onAi = stripped === "/ai";
 
   const systemGroups = React.useMemo(
     () =>
@@ -172,7 +173,7 @@ export function DocsSidebar({
   }, []);
 
   return (
-    <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
+    <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[248px] shrink-0 flex-col px-4 py-8 lg:flex">
       <nav
         aria-label={pickLocalized(locale, {
           en: "Documentation",
@@ -190,7 +191,7 @@ export function DocsSidebar({
       >
         {/* Group 1: Get Started */}
         <div className="flex flex-col gap-0.5">
-          <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="ps-3 pb-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {pickLocalized(locale, {
               en: "Get started",
               zh: "起步",
@@ -234,7 +235,7 @@ export function DocsSidebar({
           <Link
             to={getLocalizedAiRoute(locale)}
             activeOptions={{ exact: true }}
-            className={SIDEBAR_ROW(false)}
+            className={SIDEBAR_ROW(onAi)}
           >
             <span className="truncate">{messages.commandMenu.forAi}</span>
           </Link>
@@ -242,7 +243,7 @@ export function DocsSidebar({
 
         {/* Group 2: Core Interactive Components */}
         <div className="flex flex-col gap-0.5">
-          <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="ps-3 pb-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {pickLocalized(locale, {
               en: "Components",
               zh: "核心组件",
@@ -276,7 +277,7 @@ export function DocsSidebar({
 
         {/* Group 3: Full Tone System Catalog (Collapsible per category so sidebar stays calm) */}
         <div className="flex flex-col gap-1">
-          <div className="pb-1 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="ps-3 pb-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {pickLocalized(locale, {
               en: "Full system",
               zh: "全部组件",
@@ -300,12 +301,12 @@ export function DocsSidebar({
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleCategory(cat.id)}
-                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] pr-2 pl-3 text-left text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus flex h-8 w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] ps-3 pe-2 text-start text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <span className="truncate">{pickLocalized(locale, CATEGORY_LABELS[cat.id])}</span>
                   <ChevronRight
                     aria-hidden="true"
-                    className={`size-3 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
+                    className={`tone-rtl-flip size-3 shrink-0 text-[var(--tone-ink-faint)] transition-transform duration-[var(--tone-dur-micro)] ${
                       isOpen ? "rotate-90" : ""
                     }`}
                     strokeWidth={1.5}
@@ -314,7 +315,7 @@ export function DocsSidebar({
                 </button>
                 <ToneCollapse id={panelId} open={isOpen} innerClassName="pt-0.5">
                   {isOpen || mountedCategories[cat.id] ? (
-                    <div className="ml-3 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
+                    <div className="ms-3 flex flex-col gap-0.5 border-s border-[var(--tone-border)] ps-2">
                       {items.map((entry) => (
                         <Link
                           key={entry.slug}
@@ -338,7 +339,7 @@ export function DocsSidebar({
 
         {/* Group 4: Resources */}
         <div className="flex flex-col gap-0.5">
-          <div className="pb-1.5 pl-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
+          <div className="ps-3 pb-1.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-muted)]">
             {pickLocalized(locale, {
               en: "Resources",
               zh: "资源",
@@ -352,10 +353,20 @@ export function DocsSidebar({
               ar: "الموارد",
             })}
           </div>
-          <a href="/r/tone/llms.txt" className={SIDEBAR_ROW(false)}>
+          <a
+            href="/r/tone/llms.txt"
+            target="_blank"
+            rel="noreferrer"
+            className={SIDEBAR_ROW(false)}
+          >
             <span className="font-mono text-[length:var(--tone-text-sm)]">llms.txt</span>
           </a>
-          <a href="/r/tone/registry.json" className={SIDEBAR_ROW(false)}>
+          <a
+            href="/r/tone/registry.json"
+            target="_blank"
+            rel="noreferrer"
+            className={SIDEBAR_ROW(false)}
+          >
             <span className="font-mono text-[length:var(--tone-text-sm)]">registry.json</span>
           </a>
         </div>
@@ -379,7 +390,7 @@ export function DocsShell({
 }) {
   return (
     <div
-      className={`${column} flex min-h-[calc(100dvh-4rem)] gap-10 px-4 sm:px-6 lg:pl-0 xl:gap-14`}
+      className={`${column} flex min-h-[calc(100dvh-4rem)] gap-10 px-4 sm:px-6 lg:ps-0 xl:gap-14`}
     >
       <DocsSidebar activeSlug={activeSlug} onPreloadSlug={onPreloadSlug} />
       <main className="tone-vt-main flex min-w-0 flex-1">{children}</main>
@@ -454,12 +465,12 @@ export function DocsToc({
       </div>
       <ul
         ref={listRef}
-        className="relative flex flex-col border-l border-[var(--tone-border)] text-[length:var(--tone-text-caption)]"
+        className="relative flex flex-col border-s border-[var(--tone-border)] text-[length:var(--tone-text-caption)]"
       >
         {mark && (
           <span
             aria-hidden="true"
-            className="absolute top-0 -left-px w-[1.5px] rounded-full bg-[var(--tone-accent)] transition-[translate,height] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
+            className="absolute -start-px top-0 w-[1.5px] rounded-full bg-[var(--tone-accent)] transition-[translate,height] duration-[var(--tone-dur-control)] ease-[var(--tone-ease-out)] motion-reduce:transition-none"
             style={{ translate: `0 ${mark.y}px`, height: mark.h }}
           />
         )}
@@ -469,7 +480,7 @@ export function DocsToc({
               href={`#${item.id}`}
               data-toc={item.id}
               aria-current={active === item.id ? "location" : undefined}
-              className={`tone-focus block rounded-r-[var(--tone-radius-sm)] py-1 pl-3 transition-colors duration-[var(--tone-dur-micro)] ${
+              className={`tone-focus block rounded-e-[var(--tone-radius-sm)] py-1 ps-3 transition-colors duration-[var(--tone-dur-micro)] ${
                 active === item.id
                   ? "font-medium text-[var(--tone-ink)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -518,15 +529,52 @@ export function DocPreviewFrame({
   children: React.ReactNode;
 }) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview");
+  const [stageOverride, setStageOverride] = React.useState<"auto" | "light" | "dark">("auto");
+  const [replayKey, setReplayKey] = React.useState(0);
+  const frameRef = React.useRef<HTMLDivElement | null>(null);
+  const [hostDark, setHostDark] = React.useState(false);
   const motionMode = useToneMotionMode();
   const fadeTransition = useToneMotionTransition({
     duration: TONE_DURATIONS.micro,
     ease: TONE_EASE_OUT,
   });
 
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    const sync = () => {
+      const root = document.documentElement;
+      setHostDark(
+        root.classList.contains("dark") ||
+          root.getAttribute("data-tone-mode") === "dark" ||
+          root.getAttribute("data-theme") === "dark"
+      );
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-tone-mode", "data-theme"],
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  const effectiveDark = stageOverride === "auto" ? hostDark : stageOverride === "dark";
+  const isOverridden = stageOverride !== "auto" && effectiveDark !== hostDark;
+
+  const toggleStagePolarity = () => {
+    setStageOverride((prev) => {
+      const currDark = prev === "auto" ? hostDark : prev === "dark";
+      const nextDark = !currDark;
+      return nextDark === hostDark ? "auto" : nextDark ? "dark" : "light";
+    });
+  };
+
   return (
-    <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
-      <div className="flex h-12 items-center border-b border-[var(--tone-border)] px-3">
+    <div
+      ref={frameRef}
+      className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
+    >
+      <div className="flex h-12 items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3">
         <ToneSegmentedControl<"preview" | "code">
           ariaLabel={filename}
           size="sm"
@@ -565,6 +613,81 @@ export function DocPreviewFrame({
             },
           ]}
         />
+
+        {tab === "preview" ? (
+          <div className="tone-no-print flex items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={toggleStagePolarity}
+              aria-label={pickLocalized(locale, {
+                en: effectiveDark ? "Preview on light stage" : "Preview on dark stage",
+                zh: effectiveDark ? "切换浅色预览舞台" : "切换深色预览舞台",
+                "zh-tw": effectiveDark ? "切換淺色預覽舞台" : "切換深色預覽舞台",
+                ja: effectiveDark ? "ライトステージで表示" : "ダークステージで表示",
+                ko: effectiveDark ? "라이트 스테이지 미리보기" : "다크 스테이지 미리보기",
+                fr: effectiveDark ? "Aperçu sur fond clair" : "Aperçu sur fond sombre",
+                de: effectiveDark ? "Helle Bühnenvorschau" : "Dunkle Bühnenvorschau",
+                es: effectiveDark ? "Vista en fondo claro" : "Vista en fondo oscuro",
+                pt: effectiveDark ? "Prévia em fundo claro" : "Prévia em fundo escuro",
+                ar: effectiveDark ? "معاينة بخلفية فاتحة" : "معاينة بخلفية داكنة",
+              })}
+              title={pickLocalized(locale, {
+                en: effectiveDark ? "Light stage" : "Dark stage",
+                zh: effectiveDark ? "浅色舞台" : "深色舞台",
+                "zh-tw": effectiveDark ? "淺色舞台" : "深色舞台",
+                ja: effectiveDark ? "ライト" : "ダーク",
+                ko: effectiveDark ? "라이트" : "다크",
+                fr: effectiveDark ? "Clair" : "Sombre",
+                de: effectiveDark ? "Hell" : "Dunkel",
+                es: effectiveDark ? "Claro" : "Oscuro",
+                pt: effectiveDark ? "Claro" : "Escuro",
+                ar: effectiveDark ? "فاتح" : "داكن",
+              })}
+              className={`tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] sm:size-7 ${
+                isOverridden
+                  ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                  : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              }`}
+            >
+              {effectiveDark ? (
+                <Sun className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              ) : (
+                <Moon className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReplayKey((k) => k + 1)}
+              aria-label={pickLocalized(locale, {
+                en: "Reset preview state",
+                zh: "重置预览与重播动效",
+                "zh-tw": "重設預覽與重播動效",
+                ja: "プレビューをリセット",
+                ko: "미리보기 초기화",
+                fr: "Réinitialiser l'aperçu",
+                de: "Vorschau zurücksetzen",
+                es: "Reiniciar vista previa",
+                pt: "Redefinir prévia",
+                ar: "إعادة تعيين المعاينة",
+              })}
+              title={pickLocalized(locale, {
+                en: "Reset & replay",
+                zh: "重置并重播",
+                "zh-tw": "重設並重播",
+                ja: "リセット",
+                ko: "초기화",
+                fr: "Réinitialiser",
+                de: "Zurücksetzen",
+                es: "Reiniciar",
+                pt: "Redefinir",
+                ar: "إعادة تعيين",
+              })}
+              className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:size-7"
+            >
+              <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <motion.div
@@ -572,7 +695,13 @@ export function DocPreviewFrame({
         transition={fadeTransition}
         className={tab === "preview" ? "" : "hidden"}
       >
-        <Stage className="min-h-[340px] p-6 has-[>[data-bleed]]:px-0! sm:p-12">{children}</Stage>
+        <div
+          key={replayKey}
+          data-tone-mode={isOverridden ? (effectiveDark ? "dark" : "light") : undefined}
+          className={isOverridden ? (effectiveDark ? "dark" : "light") : undefined}
+        >
+          <Stage className="min-h-[340px] p-6 has-[>[data-bleed]]:px-0! sm:p-12">{children}</Stage>
+        </div>
       </motion.div>
 
       {tab === "code" ? (

@@ -447,6 +447,11 @@ const dict: ContentDictionary = {
   Away: "離開",
   "Audit found dark-mode --tone-ai-ink at 4.2:1, slightly below WCAG AA (4.5:1). Proposing a calibrated shift to #a699d6 while preserving calm indigo restraint.":
     "稽核發現深色模式下 --tone-ai-ink 對比度為 4.2:1，略低於 WCAG AA（4.5:1）。建議僅將深色墨階微調至 #a699d6，維持零霓虹克制紫靛色相。",
+  "Architectural neutrals for baselines": "基準與背景序列優先使用中性灰",
+  "present renders cards; prompt collects structured receipts.":
+    "present 展示卡片、prompt 收集表單並回傳結構化回執。",
+  "Loading Strategy Tokens": "載入策略變數",
+  "Undo & Confirmation Tokens": "復原與確認變數",
 };
 
 export default dict;

@@ -448,6 +448,218 @@ const dict: ContentDictionary = {
     "4 層零強依賴相容：3 行程式碼將 `59` 個 React 或 `38+` 個 Vue SFC 注入 `@openuidev/{react,vue}-lang`（`createToneOpenUILibrary`），或透過 `fromOpenUIParseResult` 零改 Prompt 遷移既有 OpenUI 應用。",
   "`v{TONE_UI_VERSION}` (`59` comps · 8 channels)": "`v{TONE_UI_VERSION}`（`59` 元件 · 8 管道）",
   "59-comp renderer, parser, HITL & WebMCP": "59 元件算繪器、串流解析、HITL 與 WebMCP",
+  "Headless primitives\u0000无样式交互原语": "無樣式互動基礎元件",
+  "Unstyled, accessible React 19 primitives (`@base-ui/react`, `render` prop) by MUI. Tone UI's React 19 tier builds directly on it.":
+    "MUI 團隊維護的無樣式 React 19 無障礙基礎元件（`@base-ui/react`，`render` 多型）；Tone UI 的 React 19 層直接建構於此。",
+  "Headless primitives\u0000传统无样式原语": "傳統無樣式基礎元件",
+  "Established unstyled React primitives (`@radix-ui/*`, `asChild` slot pattern) with wide legacy adoption. Tone UI has zero `@radix-ui/*` dependencies.":
+    "社群既有採用廣泛的傳統無樣式 React 基礎元件（`@radix-ui/*`，`asChild` 插槽模式）；Tone UI 零 `@radix-ui/*` 相依。",
+  "Registry & blocks": "原始碼複製與 Registry",
+  "Largest copy-paste React component ecosystem and open Registry protocol (supports Radix & Base UI). Tone UI distributes via shadcn v3 / shadcn-vue.":
+    "React 生態最大的原始碼複製元件與開放 Registry 協定（相容 Radix / Base UI）；Tone UI 直接沿用其發布協定。",
+  "Art-direction & polish": "發散與精修 Skill",
+  "`Oil UI` explores 0→1 divergent art directions (3-way compare); `Impeccable` runs 24 style-agnostic polish commands + CI SARIF. Complementary to a fixed brand system.":
+    "`Oil UI` 專注 0→1 多流派創意發散與比稿；`Impeccable` 提供 24 條不限風格精修指令與 CI SARIF，與固定品牌系統互補。",
+  "Brand system + AI Skill": "品牌系統 + AI Skill",
+  "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
+    "單一品牌憲章的純靜態設計系統（Radix Sand 90/9/1、OKLCH、Apple G²），由單一 TS Schema 編譯至 React 19、Vue 3、Vanilla 與 6 種原生端，並內建 GenUI 與離線稽核。",
+  "Architectural role": "架構定位",
+  "Complete Brand House + multi-stack UI + AI skill & auditor":
+    "完整品牌設計系統 + 多技術棧元件 + AI Skill 與稽核",
+  "Unstyled accessible React behavior primitives only": "僅無樣式無障礙 React 互動基礎元件",
+  "Copy-paste Tailwind components + Registry protocol": "Tailwind 原始碼複製集合 + Registry 協定",
+  "Framework-agnostic art-direction (`Oil UI`) & polish (`Impeccable`)":
+    "框架無關視覺發散（`Oil UI`）與精修（`Impeccable`）",
+  "Different layers": "不同層級",
+  "Primitives & React 19": "底層基礎元件與 React 19",
+  "React 19 built on `@base-ui/react` (`render` prop, zero `@radix-ui/*`)":
+    "基於 `@base-ui/react`（`render` 多型，零 `@radix-ui/*`）",
+  "Base UI: modern `render` prop · Radix: mature `asChild` ecosystem":
+    "Base UI：現代 `render` 多型 · Radix：成熟 `asChild` 生態",
+  "Supports Radix UI and Base UI styles via Registry": "透過 Registry 相容 Radix UI 與 Base UI",
+  "N/A (guides & prompts, no runtime primitives)": "不涉及（純規則／提示詞，無執行時基礎元件）",
+  "**Base UI** (modern) / **Radix** (legacy)": "**Base UI**（新架構）/ **Radix**（既有）",
+  "Brand-free freedom": "無品牌綁定自由度",
+  "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass":
+    "低——刻意鎖定 Sand 90/9/1、`400/500/600` 字重與浮層玻璃",
+  "High — arbitrary Tailwind theming": "高——任意 Tailwind 樣式自訂",
+  "Highest (`Oil UI` bespoke worlds; `Impeccable` adapts to any palette)":
+    "最高（`Oil UI` 派生獨立美學；`Impeccable` 適配任意體系）",
+  "Ecosystem & blocks": "社群生態與現成區塊",
+  "Growing (`220` React items, `38` Vue SFCs, `10` blocks)":
+    "成長中（`220` React 項目、`38` Vue SFC、`10` 區塊）",
+  "MUI-backed Base UI; large legacy Radix ecosystem": "Base UI 由 MUI 維護；Radix 既有社群龐大",
+  "Largest third-party Registry & block marketplace in React":
+    "React 生態最大的第三方 Registry 與區塊市場",
+  "`141` Oil UI gallery examples; `24` Impeccable commands":
+    "Oil UI `141` 範例；Impeccable `24` 條精修指令",
+  "0→1 art & arbitrary polish": "0→1 發散與通用精修",
+  "Single calm charter; `tone.mjs compare` compares presets & before/after":
+    "單一沉穩憲章；`tone.mjs compare` 做前後對比與預設橫評",
+  "Theme preset preview": "配色預設預覽",
+  "`Oil UI` 3-way divergent art page · `Impeccable` `detect --sarif` on any app":
+    "`Oil UI` 同螢幕 3 流派比稿 · `Impeccable` 任意程式碼庫 `detect --sarif`",
+  "Multi-stack & native parity": "多框架與原生單一真源",
+  "One TS schema → React 19, Vue 3, Vanilla, Svelte 5, SwiftUI, Compose, WXSS":
+    "單一 TS Schema → React 19、Vue 3、Vanilla、Svelte 5、SwiftUI、Compose、WXSS",
+  "Static & real-browser QA": "靜態與真機驗收稽核",
+  "`{TONE_TOTAL_AUDIT_RULE_COUNT}` rules (`24` static + `16` visual + `12` motion), zero-Playwright CDP `tone.mjs` & `tone-inspector.js`":
+    "`{TONE_TOTAL_AUDIT_RULE_COUNT}` 條三層稽核（`24` 靜態 + `16` 視覺 + `12` 動態），零 Playwright CDP 的 `tone.mjs` 與 `tone-inspector.js`",
+  "`Oil UI` CDP `shoot.mjs` + blind review · `Impeccable` rendered `detect`":
+    "`Oil UI` CDP 截圖盲審 · `Impeccable` 渲染頁 `detect`",
+  "**Tone UI / Oil UI** (by scope)": "**Tone UI / Oil UI**（各擅其域）",
+  "AI retrieval & GenUI": "AI 漸進揭露與 GenUI",
+  "L0–L3 docs, 3-file blind review, `@tone-ui/sdk`, `59`-comp `@tone-ui/json-render`":
+    "L0–L3 漸進文件、三檔案盲審、`@tone-ui/sdk` 與 `59` 元件 GenUI",
+  "`llms.txt` & MCP registry": "`llms.txt` 與 MCP Registry",
+  "On-demand Markdown references & commands": "按需載入參考文件與指令",
+  "Long-lived SaaS workbenches, docs, and AI Studios":
+    "長期演進的 SaaS 工作台、文件協作與 AI Studio",
+  "Keep visual craft calm and consistent over months across React 19, Vue 3, Vanilla HTML, and native mobile from one zero-drift TS schema.":
+    "用一份零漂移 TS Schema 貫通 React 19、Vue 3、Vanilla HTML 與行動端，確保多頁面長期沉穩一致。",
+  "AI-assisted builds and repo-wide migrations with hard QA":
+    "拒絕 AI 爛尾的全倉對齊與真機閉環驗收",
+  "Pair `tone.mjs scan/fix/audit/verify` with 3-file blind review isolation (`review-dispatch` → `critic`) so coding agents cannot grade their own output.":
+    "串接 `tone.mjs` 掃描、自動修復、零 Playwright CDP 視覺／動效驗證與三檔案盲審隔離，杜絕自評作弊。",
+  "Constrained Generative UI in the same visual system": "同一設計語言直接輸出正式環境級生成式 UI",
+  "Reuse `59` allowlisted real components, HITL approvals, WebMCP, and 8 IM/Email compilers without maintaining a second UI kit.":
+    "重用 `59` 個白名單真元件、高風險審批、WebMCP 與 8 路 IM／郵件卡片編譯，無須另建一套 GenUI 殼。",
+  "Bilingual EN + CJK products out of the box": "開箱即用的中英雙語自架排印",
+  "Self-hosted MiSans VF / HarmonyOS Sans / OPPO Sans paired with Instrument Sans, Inter `opsz`, and calibrated CJK tracking.":
+    "內建自架 MiSans VF / HarmonyOS Sans / OPPO Sans 預設與 Instrument Sans、Inter `opsz`，並自帶調校過的中文字距。",
+  "One-off marketing campaigns needing distinct art styles":
+    "每頁都要換一種藝術流派的行銷落地頁或創意展",
+  "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
+    "Tone UI 刻意停用重裝飾與卡片毛玻璃；需要多流派發散或 3 方向比稿，請選 **Oil UI** 或自由 Tailwind。",
+  "Existing proprietary brand needing only unstyled primitives":
+    "已有成熟品牌體系，只需要無樣式互動基礎元件",
+  "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.":
+    "直接安裝 `@base-ui/react`（或沿用 `@radix-ui/*`），不必引入 Tone UI 的暖中性 Token 約束。",
+  "Maximum marketplace of community marketing templates": "首要訴求是海量第三方社群區塊與範本生態",
+  "**shadcn/ui** has the widest ecosystem of drop-in community blocks and unrestricted Tailwind theming.":
+    "**shadcn/ui** 擁有 React 生態最龐大的第三方區塊與完全自由的主題自訂思維。",
+  "Polishing a legacy non-Tone app with SARIF CI gates":
+    "不換設計系統的老專案精修或通用 SARIF CI 攔阻",
+  "Tone UI's 24 static rules check `--tone-*` compliance. For style-agnostic commands or SARIF output on arbitrary codebases, pick **Impeccable**.":
+    "Tone UI 靜態規則綁定 `--tone-*` 語意契約；面向任意既有樣式體系做精修與 SARIF 輸出，請選 **Impeccable**。",
+  "Positional DSL + runtime": "位置參數 DSL 執行時",
+  "Positional-argument `OpenUI Lang` by Thesys cuts ~20–35% raw output tokens. Tone UI ships 4-layer zero-hard-dep OpenUI bridges.":
+    "Thesys 開放原始碼的位置參數 DSL（`OpenUI Lang`），節省約 20–35% 原始輸出 Token；Tone UI 內建 4 層零強相依相容橋。",
+  "Cross-trust wire protocol": "跨信任多 Agent 協定",
+  "Declarative multi-agent JSONL envelope (`createSurface`, `updateComponents`, `userAction`) for untrusted remote agents. Tone UI speaks A2UI bidirectionally.":
+    "面向跨信任邊界多 Agent 的宣告式線協定規格，不含正式環境級視覺體系；Tone UI 原生匯出目錄並雙向適配。",
+  "Event transport layer": "Agent 事件傳輸層",
+  "Payload-agnostic SSE event bus (`TEXT_MESSAGE_*`, `TOOL_CALL_*`, `STATE_DELTA`) across LangGraph, Mastra, CrewAI & ADK. Orthogonal to renderers.":
+    "與 UI 載荷正交的 SSE 事件傳輸標準，廣泛涵蓋 LangGraph / Mastra / CrewAI / ADK；Tone UI 零相依直連消費。",
+  "Minimal JSON renderer": "極簡無樣式渲染殼",
+  "Design-system-agnostic Flat Element Map + RFC 6902 JSONL renderer with the largest npm footprint in JSON rendering. Bring your own UI kit.":
+    "JSON 渲染賽道 npm 下載量最大的輕量渲染殼，共用 Flat Map + JSONL 模型，但刻意不內建設計系統與元件。",
+  "Brand GenUI + protocol hub": "品牌 GenUI + 協定樞紐",
+  "`@tone-ui/json-render` pairs `59` real Brand House components with `dirtyPaths`, repair streams, WebMCP, offline DevTools, OpenUI/A2UI/AG-UI bridges & `8` IM/Email compilers.":
+    "`@tone-ui/json-render` 將 `59` 個真實品牌元件與防覆寫、串流自癒、WebMCP、離線 DevTools、多協定橋及 `8` 路 IM／郵件編譯合一。",
+  "Architectural layer": "架構分層",
+  "Brand House UI + GenUI runtime + protocol/channel hub":
+    "品牌設計系統 + GenUI 執行時 + 協定／渠道樞紐",
+  "Positional DSL + React/Vue runtime": "位置參數 DSL + React/Vue 執行時",
+  "BYO-component JSON spec renderer": "元件自備的 JSON 串流渲染殼",
+  "Cross-trust multi-agent wire spec": "跨信任多 Agent 傳輸協定規格",
+  "Agent-to-UI SSE transport bus": "Agent 到前端 SSE 傳輸匯流排",
+  "Wire format & decoding": "傳輸格式與受限解碼",
+  "Flat Map + RFC 6902 JSONL + Zod JSON Schema + compact TS prompt":
+    "Flat Map + RFC 6902 JSONL + 原生 JSON Schema + 精簡 TS Prompt",
+  "Custom positional DSL (`OpenUI Lang`)": "自訂位置參數 DSL（`OpenUI Lang`）",
+  "A2UI v1.0 JSONL + Draft 2020-12 Schema": "A2UI v1.0 信封 JSONL + Draft 2020-12",
+  "Typed SSE events (carries any payload)": "強型別 SSE 事件訊框（可承載任意酬載）",
+  "**Tone / Vercel / A2UI** (JSON Schema)": "**Tone / Vercel / A2UI**（原生受限解碼）",
+  "Raw output tokens": "原始輸出 Token",
+  "Compact TS prompt (-68% input); standard minified JSONL output":
+    "精簡輸入省下約 68%；輸出為標準精簡 JSONL",
+  "Omits repeated keys — ~20–35% fewer output tokens": "省略重複鍵名——純輸出仍省約 20–35%",
+  "Standard minified JSONL patches": "標準精簡 JSONL 修補檔",
+  "Structured JSONL envelope (explicit keys)": "結構化信封 JSONL（略偏冗長）",
+  "SSE event framing overhead only": "僅有 SSE 事件訊框額外開銷",
+  "**OpenUI** (-20–35% output)": "**OpenUI**（輸出省 20–35%）",
+  "Ecosystem adoption": "生態採用度",
+  "Newer `v1.2` modular static shadcn Registry": "較新 `v1.2` 純靜態模組化 Registry",
+  "Fast-growing OSS + Thesys tooling": "開源成長快 + Thesys 生態",
+  "Largest npm footprint in JSON rendering": "JSON 渲染領域最大 npm 下載量",
+  "Google A2A / ADK working group": "Google A2A / ADK 標準工作小組",
+  "Widest agent-framework adoption": "Agent 框架側採用最廣",
+  "**Vercel** (render) · **AG-UI** (transport)": "**Vercel**（渲染）· **AG-UI**（傳輸）",
+  "Built-in UI system": "內建設計系統與元件",
+  "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens":
+    "`59` React 19 + `38` Vue SFC + Radix Sand AA Token",
+  "Preset `openui-ui` kit or BYO components": "預設 `openui-ui` 或自備元件",
+  "None built-in (BYO design system)": "無內建（自備設計系統）",
+  "Reference widgets only": "僅參考元件",
+  "None (transport only)": "無（純傳輸層）",
+  "Streaming & safety": "串流防閃爍與安全",
+  "`lastValidChildren`, `dirtyPaths`, repair stream, URL/ReDoS guard, fail-closed `destructive` HITL":
+    "`lastValidChildren`、`dirtyPaths`、串流自我修復、URL/ReDoS 攔截與高風險人工核准",
+  "Incremental parser + `pristine` form state": "增量解析 + `pristine` 表單保護",
+  "Incremental JSONL + Zod validation": "增量 JSONL + Zod 驗證",
+  "Cross-trust allowlist + isolated surfaces": "跨信任白名單 + 多 Surface 隔離",
+  "Resilient SSE + RFC 6902 `STATE_DELTA`": "穩定 SSE 訊框 + `STATE_DELTA` 同步",
+  "**Tone UI** (runtime) · **A2UI** (spec)": "**Tone UI**（端到端護欄）· **A2UI**（協定）",
+  "Interop & DevTools": "跨協定與離線 DevTools",
+  "OpenUI 4-layer + AG-UI + A2UI + WebMCP + 100% offline zero-telemetry DevTools":
+    "OpenUI 4 層 + AG-UI + A2UI + WebMCP + 100% 離線零遙測 DevTools",
+  "OpenUI Lang + hosted playground / AG-UI": "OpenUI Lang + 線上 Playground / AG-UI",
+  "AI SDK integration; no bundled inspector": "AI SDK 整合；無內建離線面板",
+  "A2A / ADK / AG-UI interop; zero telemetry": "A2A / ADK / AG-UI 互通；零遙測",
+  "Universal transport + optional CopilotKit Cloud": "通用傳輸匯流排 + 可選 CopilotKit Cloud",
+  "**Tone UI** (offline hub) · **AG-UI** (bus)": "**Tone UI**（離線樞紐）· **AG-UI**（匯流排）",
+  "IM / Email & native": "全通路與原生行動端",
+  "`8` IM/Email compilers (Feishu, Slack, Email…) + `59`-comp SwiftUI / Compose / WXSS":
+    "`8` 路 IM/郵件卡片編譯 + 三端 `59` 原生元件包",
+  "Web React & Vue": "Web React 與 Vue",
+  "Web, Angular & Flutter reference": "Web / Angular / Flutter 參考",
+  "Multi-lang transport SDKs (no UI)": "多語言傳輸 SDK（無 UI）",
+  "Production AI workspaces needing a real 59-component UI":
+    "需要開箱即用的 59 元件品牌級生成式 UI",
+  "Zero visual drift across charts, KPIs, forms, diffs, and approvals with WCAG AA Light/Dark contrast and `dirtyPaths` input safety.":
+    "圖表、KPI、表單、Diff 與核准卡片共用同一份零漂移 Token 真源，內建明暗雙模 AA 對比度與 `dirtyPaths` 防覆寫。",
+  "Air-gapped, privacy-strict, or enterprise-audited GenUI": "政企內網、零遙測與強安全稽核場景",
+  "100% offline `ToneGenUIDevtools` (zero CDN, zero `postinstall`, zero telemetry), prototype/URL/ReDoS hardening, and fail-closed `destructive` HITL.":
+    "100% 離線 `ToneGenUIDevtools`（零 CDN、零 `postinstall`、零遙測）、URL/ReDoS 強制攔截與 `destructive` 人工核准關卡。",
+  "One declarative spec across Web, 8 IM/Email channels & native":
+    "一份 Spec 同步觸達 Web、8 大 IM/郵件與三端原生",
+  "Compile `ToneSpec` to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email, plus SwiftUI, Jetpack Compose & Mini Program.":
+    "同一份 `ToneSpec` 編譯飛書、釘釘、企微、Slack、Discord、Teams、Telegram、Email 原地更新卡片及三端 59 原生元件。",
+  "Multi-protocol interop with source ownership & zero lock-in":
+    "不押寶單一協定，模組化原始碼歸屬專案",
+  "Install only the static registry slices you need (`core`, `openui`, `protocols`, `channels`, `devtools`) to bridge OpenUI, AG-UI & A2UI.":
+    "依需求安裝靜態原始碼切片（`core` / `openui` / `protocols` / `channels` / `devtools`），零閉源閘道綁定。",
+  "Raw output token count is your #1 constraint": "極限壓縮模型輸出 Token 是第一優先",
+  "**OpenUI**'s positional DSL cuts ~20–35% output tokens vs. JSONL. Run OpenUI directly (or inject Tone's 59 components via `createToneOpenUILibrary`).":
+    "**OpenUI** 位置參數 DSL 仍比 JSONL 省約 20–35% 輸出 Token；可直接選 OpenUI（或用 `createToneOpenUILibrary` 掛入 Tone 元件）。",
+  "Mature non-Tone design system needing a bare JSON shell":
+    "已有成熟非 Tone 設計系統，只需極簡渲染殼",
+  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.":
+    "直接選用 **Vercel json-render** 對接自有元件庫，不必引入 Tone UI 的視覺與規範約束。",
+  "Only need an Agent-to-UI event transport bus": "只需 Agent 後端到前端的通用事件傳輸通道",
+  "Adopt **AG-UI** directly for LangGraph, Mastra, CrewAI, or ADK streams; add Tone UI only if you also want constrained rendering.":
+    "直接使用 **AG-UI** 承載 LangGraph / Mastra / CrewAI / ADK 事件流；需要受約束元件渲染時再疊加 Tone UI。",
+  "Neutral cross-organization wire spec for untrusted agents":
+    "跨組織、互不信任多 Agent 宿主的中立傳輸協定",
+  "Standardize external boundaries on **Google A2UI v1.0** (optionally pairing Tone UI's `createToneA2UIAdapter` on the host side).":
+    "外部邊界以 **Google A2UI v1.0** 為準，宿主端如需 Tone 視覺渲染再接入 `createToneA2UIAdapter`。",
+  "OpenUI vs Google A2UI vs AG-UI vs Vercel json-render — Generative UI Comparison | Tone UI":
+    "OpenUI vs Google A2UI vs AG-UI vs json-render：生成式 UI 協定橫評 ｜ Tone UI",
+  "Base UI vs Radix UI & shadcn/ui — React 19 Design System Comparison | Tone UI":
+    "Base UI vs Radix UI 與 shadcn/ui：React 19 設計系統選型對比 ｜ Tone UI",
+  "Design Systems": "設計系統選型",
+  "Generative UI": "生成式 UI 協定",
+  "OpenUI vs. Google A2UI, AG-UI, json-render & Tone UI":
+    "OpenUI、Google A2UI、AG-UI、json-render 與 Tone UI",
+  "Base UI vs. Radix UI, shadcn/ui & Tone UI": "Base UI、Radix UI、shadcn/ui 與 Tone UI",
+  "Switch comparison track": "切換對比賽道",
+  "Architectural Layers": "分層定位",
+  Stronger: "此項更強",
+  "Choose Tone UI": "適合選 Tone UI",
+  "Pick Another Tool": "建議選其他方案",
+  "Verified {VERIFIED_DATE} · Written by Tone UI maintainers from upstream public repos; third-party links are for cross-checking only.":
+    "核驗日期 {VERIFIED_DATE} · 由 Tone UI 維護團隊依據各專案公開儲存庫撰寫，第三方連結僅供交叉核驗。",
 };
 
 export default dict;

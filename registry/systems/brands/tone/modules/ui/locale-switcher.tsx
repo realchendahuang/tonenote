@@ -431,9 +431,11 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
       const total = list.length;
       if (total <= 1) return;
       const stepCols = resolvedColumnCount === 1 ? 1 : 2;
+      const isRtl = resolveToneLocaleDirection(uiLocale) === "rtl";
+      const hDelta = isRtl ? -1 : 1;
       let nextIdx: number | null = null;
-      if (e.key === "ArrowRight") nextIdx = (idx + 1) % total;
-      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + total) % total;
+      if (e.key === "ArrowRight") nextIdx = (idx + hDelta + total) % total;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - hDelta + total) % total;
       else if (e.key === "ArrowDown") nextIdx = (idx + stepCols) % total;
       else if (e.key === "ArrowUp") nextIdx = (idx - stepCols + total) % total;
       else if (e.key === "Home") nextIdx = 0;
@@ -583,16 +585,16 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                     compact={compact}
                   />
                 ) : null}
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 text-start">
                   <span
-                    lang={opt.htmlLang ?? opt.value}
-                    dir={resolveOptionDir(opt)}
                     className={toneCn(
                       "block truncate text-[length:calc(13px*var(--tone-font-scale,1))] leading-tight",
                       selected ? "font-semibold text-[var(--tone-ink)]" : "font-medium"
                     )}
                   >
-                    {opt.label}
+                    <bdi lang={opt.htmlLang ?? opt.value} dir={resolveOptionDir(opt)}>
+                      {opt.label}
+                    </bdi>
                   </span>
                   {subtitle ? (
                     <span className="mt-0.5 block truncate text-[length:calc(12px*var(--tone-font-scale,1))] leading-tight font-normal text-[var(--tone-ink-muted)]">
@@ -979,12 +981,10 @@ export const ToneLocaleSwitcher = React.forwardRef<HTMLButtonElement, ToneLocale
                                     compact
                                   />
                                 ) : null}
-                                <span
-                                  lang={opt.htmlLang ?? opt.value}
-                                  dir={resolveOptionDir(opt)}
-                                  className="min-w-0 flex-1 truncate"
-                                >
-                                  {opt.label}
+                                <span className="min-w-0 flex-1 truncate text-start">
+                                  <bdi lang={opt.htmlLang ?? opt.value} dir={resolveOptionDir(opt)}>
+                                    {opt.label}
+                                  </bdi>
                                 </span>
                                 <Menu.RadioItemIndicator className="inline-flex shrink-0 items-center justify-center text-[var(--tone-ink)]">
                                   {showGlyph ? (

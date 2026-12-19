@@ -48,6 +48,7 @@
   color: var(--tone-ink);
   font-weight: var(--tone-weight-semibold);
   text-wrap: balance;
+  scroll-margin-top: 4.5rem;
 }
 
 .tone-prose h1 {

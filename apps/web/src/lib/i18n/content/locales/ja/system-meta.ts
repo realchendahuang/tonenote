@@ -84,6 +84,97 @@ const dict: ContentDictionary = {
   "Copy direct link to this spec": "この仕様への直リンクをコピー",
   Copied: "コピーしました",
   "Copy link": "リンクをコピー",
+  All: "すべて",
+  "Ground · Accent": "現在のベース · アクセント",
+  Geometry: "曲率と角丸",
+  "Scale · Density": "タイプスケール · 密度",
+  "Compliance Gate": "自動化ゲート",
+  "52 rules · ≤ 250ms": "52 項目のルール · ≤ 250ms",
+  "Filter specification groups": "仕様グループを絞り込む",
+  "Switch sibling specifications": "同一グループの仕様を切り替え",
+  "Jump to specification group": "仕様グループへジャンプ",
+  "Copied link to {label}": "{label} へのリンクをコピーしました",
+  "Copy direct link to {label}": "{label} への直接リンクをコピー",
+  "Copy link (#{id})": "リンクをコピー (#{id})",
+  "6 P0 axioms · 4 P1 rules": "6 つの P0 公理 · 4 つの P1 ルール",
+  "G² squircle mark · 0.25× clearspace": "G² スクワークルマーク · 0.25× の余白",
+  "40px grid · 1.5px art · dark dim": "40px 光学グリッド · 1.5px ラインアート · ダーク時は減光",
+  "10 craft benchmarks": "10 項目の視覚・インタラクション物理基準",
+  "3-tier tokens · OKLCH derivation": "3 層セマンティックチェーン · OKLCH リアルタイム派生",
+  "90/9/1 · pure neutral · WCAG AA": "90/9/1 · 純白と墨黒 · WCAG AA",
+  "Monotonic elevation · 1px top rim": "明度の単調増加 · 1px のトップハイライト",
+  "400 / 500 / 600 · 12px floor · tabular": "400 / 500 / 600 · 最小 12px · 等幅数字",
+  "4px grid · 65ch measure · 6 breakpoints":
+    "4px ステップ · 65ch の行長 · 6 段階のブレークポイント",
+  "Compact 30 · Default 36 · Spacious 44": "コンパクト 30px · デフォルト 36px · ゆったり 44px",
+  "superellipse(1.75) · 16px card · 22px overlay":
+    "superellipse(1.75) · カード 16px · オーバーレイ 22px",
+  "3 primitives · overlays & active pills only":
+    "3 つのプリミティブ · オーバーレイとアクティブピルのみ",
+  "Pure-neutral contact shadow · zero haze": "純ニュートラルの接地影 · 暖色のかすみゼロ",
+  "0–80 semantic ladder · popover > modal":
+    "0〜80 の 8 段セマンティック階層 · ポップオーバーはモーダルより手前",
+  "1.5px stroke · Lucide / SF / Material":
+    "1.5px 等幅ストローク · 3 プラットフォームの記号マッピング",
+  "Verb-object CTAs · zero filler · true −": "動詞+目的語の CTA · 飾り文言ゼロ · 真のマイナス −",
+  "8-state precedence · width-locked loading": "8 状態の優先順位 · 読み込み中もボタン幅を固定 Δ0px",
+  "Double-ring focus · coarse-pointer safe": "二重リングのフォーカス · 粗いポインタでは自動表示",
+  "⌘K / Esc stack · CJK IME safe": "⌘K / Esc スタック · IME isComposing 対応",
+  "≥ 44px hit target · 16px mobile input": "≥ 44px のヒット領域 · モバイル入力は 16px が下限",
+  "≤ 250ms · faster exits · reduced/instant": "≤ 250ms · 退出は 35% 高速化 · 3 状態対応",
+  "Anchored chrome · 0px peer · 14px drill": "固定ナビシェル · 同階層 0px · ドリルダウン 14px",
+  "Silent default · 6 zero-asset cues": "デフォルトは無音 · 6 種のアセット不要な 8〜24ms 微音",
+  "3 neutral + 5 ink · dual-encoded": "3 グレー + 5 セマンティック色 · 形状と記号で二重符号化",
+  "Blur-first validation · unified field trough":
+    "ブラー時のバリデーション · エラーは修正で即消 · 統一された凹み",
+  "Zero pastel boxes · 1.5px icon hierarchy": "パステル枠ゼロ · 1.5px ラインアイコンの階層",
+  "150ms optimistic · 200ms skeleton guard": "150ms の楽観的更新 · 200ms のスケルトンちらつき防止",
+  "22px floating glass · focus restoration": "オーバーレイのガラス 22px · Esc でフォーカス復帰",
+  "0ms filtering · keyboard roving · recovery":
+    "0ms の即時フィルタ · キーボードロービング · 復帰可能な空状態",
+  "Silent defaults · isolated danger zone": "デフォルト項目は静かに適用 · 危険領域は下部バーに隔離",
+  "Undo for reversible · confirm permanent":
+    "可逆な操作は即実行と元に戻す · 不可逆な操作は二段階確認",
+  "Borderless well · one fact, one action": "破線枠なし · 1 つの事実に 1 つのアクション",
+  "Role scopes · presence · share links": "権限レイヤー · リアルタイム在席 · リンク共有",
+  "De-purpled monochrome · approval gates":
+    "紫を排したモノクロ · 承認ゲート · ストリーミングプロトコル",
+  "5 OS preference layers · WCAG AA": "5 層の OS 設定適応 · WCAG AA",
+  "Logical CSS · RTL mirroring · 10 locales": "論理プロパティ · RTL ミラーリング · 10 言語",
+  "White-paper print · offline retry queue": "白紙印刷の強制 · オフラインキューと再試行",
+  "Masked secrets · scoped consent · audit": "シークレットのマスク · 必要時の同意 · 監査ログ",
+  "Web Core · 6 native bridges · 52 rules":
+    "Web Core · 6 プラットフォームのネイティブ Token · 52 のルール",
+  "Base UI render · data-slot · source-owned": "Base UI render · data-slot · ソース所有",
+  "Principles & Craft": "設計原則と品質基準",
+  "6 P0 axioms · 4 P1 rules · 10 benchmarks": "P0 公理 6 件 · P1 ルール 4 件 · ベンチマーク 10 件",
+  "Brand & Graphics": "ブランドとグラフィック",
+  "G² mark 0.25× clearspace · 40px grid & dim": "G² マーク 0.25× 余白 · 40px グリッドと減光",
+  "Color & Dark Mode": "カラーとダークモード",
+  "90/9/1 · WCAG AA · monotonic dark & top rim":
+    "90/9/1 · WCAG AA · ダークの単調な明度とトップリム",
+  "Layout & Density": "レイアウトと密度",
+  "4px grid · 65ch · 30 / 36 / 44px density": "4px グリッド · 65ch · 30 / 36 / 44px 密度",
+  "Shape, Elevation & Layering": "形状・エレベーション・レイヤー",
+  "G² radii · neutral shadows · 0–80 z-ladder": "G² 角丸 · ニュートラルシャドウ · 0–80 z ラダー",
+  "States & Loading": "状態とローディング",
+  "8-state order · 150ms optimistic · 200ms skeleton":
+    "8 状態の優先順位 · 150ms 楽観更新 · 200ms スケルトン",
+  "Keyboard & Focus": "キーボードとフォーカス",
+  "⌘K / Esc stack · IME safe · double-ring focus":
+    "⌘K / Esc スタック · IME 対応 · 二重リングフォーカス",
+  "Motion & Transitions": "モーションとトランジション",
+  "≤ 250ms · faster exits · 0px peer / 14px drill":
+    "≤ 250ms · 退出は高速 · 同階層 0px / ドリルダウン 14px",
+  "Feedback & Acoustics": "フィードバックと音響",
+  "Zero pastel boxes · 4 tiers · 6 silent cues": "パステル枠なし · 4 段階 · 6 つのサイレントキュー",
+  "Modality & Recovery": "モダリティとリカバリー",
+  "22px glass · undo reversible · confirm permanent": "22px ガラス · 可逆は取り消し · 不可逆は確認",
+  "Settings & Privacy": "設定とプライバシー",
+  "Silent defaults · masked secrets · scoped consent":
+    "サイレント既定値 · シークレットのマスク · スコープ付き同意",
+  "Accessibility & I18n": "アクセシビリティと I18n",
+  "5 OS layers · WCAG AA · RTL & 10 locales": "5 OS レイヤー · WCAG AA · RTL と 10 ロケール",
 };
 
 export default dict;

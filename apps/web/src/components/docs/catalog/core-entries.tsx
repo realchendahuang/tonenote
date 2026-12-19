@@ -10,6 +10,7 @@ import {
   useToneMotionTransition,
 } from "@registry/systems/brands/tone/modules/portal";
 import { ToneAspectRatio } from "@registry/systems/brands/tone/modules/ui/aspect-ratio";
+import { ToneAudioPlayer } from "@registry/systems/brands/tone/modules/ui/audio-player";
 import { ToneBadge } from "@registry/systems/brands/tone/modules/ui/badge";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneButtonGroup } from "@registry/systems/brands/tone/modules/ui/button-group";
@@ -1425,11 +1426,11 @@ export function Example() {
       </div>
     ),
     renderThumbnail: (locale) => (
-      <div className="w-40 space-y-1.5 text-left">
+      <div className="w-48 space-y-1.5 text-left">
         <ToneLabel required>
           {resolveLocaleCopy(locale, "components-core", "工作邮箱", "Work email")}
         </ToneLabel>
-        <ToneInput locale={locale} defaultValue={ALDER_MEMBERS[0].email} readOnly />
+        <ToneInput locale={locale} size="sm" defaultValue={ALDER_MEMBERS[0].email} readOnly />
       </div>
     ),
   },
@@ -1545,11 +1546,19 @@ export function Example() {
     ],
     renderDemo: (locale) => <StatefulButtonDemo locale={locale} />,
     renderThumbnail: (locale) => (
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <ToneStatefulButton
           locale={locale}
+          size="sm"
           status="idle"
           idleLabel={resolveLocaleCopy(locale, "components-core", "发布", "Publish")}
+        />
+        <ToneStatefulButton
+          locale={locale}
+          size="sm"
+          status="success"
+          idleLabel={resolveLocaleCopy(locale, "components-core", "发布", "Publish")}
+          successLabel={resolveLocaleCopy(locale, "components-core", "已上线", "Shipped")}
         />
       </div>
     ),
@@ -2293,6 +2302,104 @@ export function Example() {
           <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
           <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
         </div>
+      </div>
+    ),
+  },
+  {
+    slug: "audio-player",
+    name: "Audio Player",
+    nameZh: "音频波形播放器",
+    exportName: "ToneAudioPlayer",
+    category: "core",
+    registryItem: "audio-player",
+    keywords: [
+      "audio",
+      "voice",
+      "waveform",
+      "podcast",
+      "media",
+      "player",
+      "音频",
+      "语音",
+      "波形",
+      "播放器",
+    ],
+    code: `import { ToneAudioPlayer } from "@/components/ui/audio-player";
+
+export function Example() {
+  return (
+    <ToneAudioPlayer
+      title="Architecture Sync · Q4"
+      subtitle="Voice memo · 48 kHz"
+      duration={94}
+    />
+  );
+}`,
+    props: [
+      {
+        name: "src",
+        type: "string",
+        descriptionZh: "音频源地址；省略时进入确定性波形演示时钟模式。",
+        descriptionEn: "Audio source URL; runs a deterministic preview clock when omitted.",
+      },
+      {
+        name: "title",
+        type: "React.ReactNode",
+        descriptionZh: "音轨标题（标准尺寸展示）。",
+        descriptionEn: "Track title shown in standard size.",
+      },
+      {
+        name: "peaks",
+        type: "readonly number[]",
+        descriptionZh: "归一化波形柱振幅数组（范围 0.12–1）。",
+        descriptionEn: "Normalized waveform bar amplitudes in [0.12, 1].",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md"',
+        defaultValue: '"md"',
+        descriptionZh: "紧凑行内胶囊或标准卡片形态。",
+        descriptionEn: "Compact inline bar or standard card layout.",
+      },
+      {
+        name: "tone",
+        type: '"primary" | "accent"',
+        defaultValue: '"primary"',
+        descriptionZh: "播放按钮与已播放波形的语义色调。",
+        descriptionEn: "Semantic tint for play button and elapsed waveform.",
+      },
+      {
+        name: "playbackRates",
+        type: "readonly number[]",
+        defaultValue: "[1, 1.25, 1.5, 2]",
+        descriptionZh: "倍速按钮循环切换的倍速档位。",
+        descriptionEn: "Playback speeds cycled by the speed button.",
+      },
+    ],
+    renderDemo: (locale) => (
+      <div className="flex w-full max-w-md flex-col gap-3">
+        <ToneAudioPlayer
+          locale={locale}
+          title={resolveLocaleCopy(
+            locale,
+            "components-core",
+            "设计评审语音纪要",
+            "Design Review Memo"
+          )}
+          subtitle={resolveLocaleCopy(
+            locale,
+            "components-core",
+            "林知遥 · 48 kHz",
+            "Zhiyao Lin · 48 kHz"
+          )}
+          duration={94}
+        />
+        <ToneAudioPlayer locale={locale} size="sm" tone="accent" duration={42} />
+      </div>
+    ),
+    renderThumbnail: (locale) => (
+      <div className="w-52">
+        <ToneAudioPlayer locale={locale} size="sm" duration={64} playbackRates={[1]} />
       </div>
     ),
   },

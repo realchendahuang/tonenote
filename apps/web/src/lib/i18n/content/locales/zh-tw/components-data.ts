@@ -296,6 +296,17 @@ const dict: ContentDictionary = {
   "Region\u0000区域": "區域",
   Latency: "延遲",
   Requests: "請求數",
+  "Module style": "碼點形態",
+  Rounded: "圓角",
+  Dots: "點陣",
+  Square: "銳角",
+  "QR Code": "向量 QR Code",
+  "Text or URL encoded into the QR matrix.": "編碼進 QR Code 的 URL 或文字內容。",
+  "Rendered SVG size in pixels.": "渲染邊長（像素）。",
+  "Module geometry style: rounded, dots, or square.": "碼點幾何風格：圓角、點陣或銳角像素。",
+  "Optional center logo rendered inside an automatic quiet zone.":
+    "可選中心標誌插槽（自動留出安全靜區）。",
+  "Show an Export SVG download action.": "是否提供一鍵匯出高解析度 SVG 按鈕。",
 };
 
 export default dict;

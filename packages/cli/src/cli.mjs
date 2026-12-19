@@ -162,6 +162,7 @@ export async function runCli(argv, runtime = {}) {
         homeDir,
         cacheDir,
         stdout,
+        stderr,
         timeoutMs,
       });
     }

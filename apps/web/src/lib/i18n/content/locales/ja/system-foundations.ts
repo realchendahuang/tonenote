@@ -456,6 +456,20 @@ const dict: ContentDictionary = {
   Jade: "ジェイド",
   Iris: "アイリス",
   Red: "レッド",
+  "Secondary buttons & panel edges": "セカンダリボタンとパネルのホバー境界",
+  "Control (≥3:1)": "コントロールのストローク",
+  "Checkboxes, radios & form controls": "チェックボックス、ラジオ、フォームコントロールの境界",
+  "WCAG 1.4.11 ≥3:1 control border": "インタラクティブコントロールの ≥3:1 境界",
+  "Strong\u0000控件描边": "コントロール枠線",
+  "Strong\u0000强化描边": "強調ストローク",
+  "Dark Mode": "ダークモード",
+  "Dark Mode Tokens": "ダークモード変数",
+  Density: "密度",
+  "Density Tokens": "密度変数",
+  "Elevation & Shadows": "エレベーションとシャドウ",
+  "Elevation Tokens": "エレベーション変数",
+  "Layering & Z-Index": "レイヤーと Z インデックス",
+  "Layering Tokens": "レイヤー変数",
 };
 
 export default dict;

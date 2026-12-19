@@ -134,7 +134,7 @@ export const ToneTableRow = React.forwardRef<
     <tr
       ref={ref}
       className={toneCn(
-        "transition-colors duration-[var(--tone-dur-instant)] hover:bg-[var(--tone-bg-hover)] data-[state=selected]:bg-[var(--tone-bg-selected)]",
+        "transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] data-[state=selected]:bg-[var(--tone-bg-selected)]",
         className
       )}
       {...rest}
@@ -182,7 +182,7 @@ export const ToneTableHead = React.forwardRef<HTMLTableCellElement, ToneTableHea
           <button
             type="button"
             onClick={onSort}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-focus inline-flex cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] text-inherit transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:text-[var(--tone-ink)]"
           >
             <span>{children}</span>
             {sortDirection === "asc" || sortDirection === "desc" ? (

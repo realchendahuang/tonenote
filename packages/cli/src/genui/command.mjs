@@ -218,7 +218,7 @@ export async function handleGenUi({
       "",
       'Tip: re-run with "--repair-prompt" or "--json" for LLM-ready repair diagnostics.',
     ];
-    stdout(`${lines.join("\n")}\n`);
+    stderr(`${lines.join("\n")}\n`);
     return 1;
   }
 

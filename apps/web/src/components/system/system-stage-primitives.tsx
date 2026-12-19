@@ -1,24 +1,61 @@
+import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneCollapse } from "@registry/systems/brands/tone/modules/ui/presence";
-import { Check, ChevronDown, Copy, Link2 } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Copy, Link2 } from "lucide-react";
 import * as React from "react";
 import { useCopySectionLink } from "@/lib/deep-link";
+import { useLocaleCopy } from "@/lib/i18n/content-engine";
+
+export async function copyTextWithFallback(value: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return true;
+    }
+  } catch {
+    // Fall through to legacy execCommand fallback.
+  }
+  if (typeof document === "undefined") return false;
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = value;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export function useCopyToken(): {
   copiedKey: string | null;
+  copyErrorKey: string | null;
   copy: (key: string, value: string) => void;
 } {
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+  const [copyErrorKey, setCopyErrorKey] = React.useState<string | null>(null);
   const timerRef = React.useRef<number | null>(null);
 
   const copy = React.useCallback((key: string, value: string) => {
-    try {
-      void navigator.clipboard?.writeText(value);
-    } catch {
-      // Ignore clipboard permission errors in restricted contexts.
-    }
-    setCopiedKey(key);
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setCopiedKey(null), 1400);
+    void copyTextWithFallback(value).then((ok) => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      if (ok) {
+        setCopyErrorKey(null);
+        setCopiedKey(key);
+      } else {
+        setCopiedKey(null);
+        setCopyErrorKey(key);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopiedKey(null);
+        setCopyErrorKey(null);
+      }, 1600);
+    });
   }, []);
 
   React.useEffect(() => {
@@ -27,7 +64,7 @@ export function useCopyToken(): {
     };
   }, []);
 
-  return { copiedKey, copy };
+  return { copiedKey, copyErrorKey, copy };
 }
 
 function slugifyAnchor(input: string): string {
@@ -59,6 +96,7 @@ export function SystemStageFrame({
   const resolvedId =
     id ?? (label ? slugifyAnchor(label) || `stage-${fallbackId}` : `stage-${fallbackId}`);
   const resolvedTocLabel = tocLabel ?? label;
+  const t = useLocaleCopy("system-meta");
   const { copiedId, copySectionLink } = useCopySectionLink();
   const isCopied = copiedId === resolvedId;
 
@@ -66,7 +104,7 @@ export function SystemStageFrame({
     <section
       id={resolvedId}
       data-system-toc={resolvedTocLabel || undefined}
-      className="min-w-0 scroll-mt-24 space-y-3"
+      className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] space-y-3 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
     >
       {(label || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -75,14 +113,23 @@ export function SystemStageFrame({
               <h2 className="min-w-0 truncate text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                 {label}
               </h2>
-              <button
-                type="button"
+              <ToneButton
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => copySectionLink(resolvedId, { updateHash: true })}
-                aria-label={isCopied ? `Copied link to ${label}` : `Copy direct link to ${label}`}
-                title={isCopied ? "Link copied" : `Copy link (#${resolvedId})`}
+                aria-label={
+                  isCopied
+                    ? t("已复制 {label} 链接", "Copied link to {label}", { label })
+                    : t("复制 {label} 直达链接", "Copy direct link to {label}", { label })
+                }
+                title={
+                  isCopied
+                    ? t("已复制", "Copied")
+                    : t("复制链接 (#{id})", "Copy link (#{id})", { id: resolvedId })
+                }
                 data-section-permalink={resolvedId}
                 className={[
-                  "tone-focus tone-touch-target inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                  "size-6 shrink-0 rounded-[var(--tone-radius-sm)]",
                   isCopied
                     ? "text-[var(--tone-accent)]"
                     : "tone-hover-reveal text-[var(--tone-ink-faint)]",
@@ -105,7 +152,7 @@ export function SystemStageFrame({
                     data-shown={isCopied}
                   />
                 </span>
-              </button>
+              </ToneButton>
             </div>
           ) : (
             <span />
@@ -118,7 +165,7 @@ export function SystemStageFrame({
       ) : (
         <div
           className={[
-            "min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] p-5 ring-1 ring-[var(--tone-border-subtle)] ring-inset sm:p-7",
+            "min-w-0 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-5 sm:p-7",
             className ?? "",
           ]
             .filter(Boolean)
@@ -168,7 +215,8 @@ export function SystemTokenGrid({
   items: readonly SystemTokenItem[];
   defaultOpen?: boolean;
 }): React.ReactElement {
-  const { copiedKey, copy } = useCopyToken();
+  const t = useLocaleCopy("system-meta");
+  const { copiedKey, copyErrorKey, copy } = useCopyToken();
   const [open, setOpen] = React.useState(() => {
     if (defaultOpen) return true;
     if (typeof window !== "undefined" && window.location.hash === `#${id}`) return true;
@@ -191,7 +239,7 @@ export function SystemTokenGrid({
     <section
       id={id}
       data-system-toc={title}
-      className="min-w-0 scroll-mt-24 border-t border-[var(--tone-border-subtle)] pt-5"
+      className="min-w-0 scroll-mt-[calc(7rem+var(--tone-safe-top)+1rem)] border-t border-[var(--tone-border-subtle)] pt-5 lg:scroll-mt-[calc(4rem+var(--tone-safe-top)+1.5rem)]"
     >
       <button
         type="button"
@@ -223,12 +271,27 @@ export function SystemTokenGrid({
           {items.map((item, idx) => {
             const itemKey = `${item.token}-${idx}`;
             const copied = copiedKey === itemKey;
+            const copyFailed = copyErrorKey === itemKey;
+            const buttonLabel = copyFailed
+              ? t("复制失败：{token}", "Copy failed: {token}", { token: item.token })
+              : copied
+                ? t("已复制变量名 {token}", "Copied variable name {token}", { token: item.token })
+                : t(
+                    "复制变量名 {token}（当前值 {value}）",
+                    "Copy variable name {token} (value: {value})",
+                    {
+                      token: item.token,
+                      value: item.value,
+                    }
+                  );
             return (
               <button
                 key={itemKey}
                 type="button"
                 onClick={() => copy(itemKey, item.token)}
-                className="tone-focus group flex w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
+                aria-label={buttonLabel}
+                title={buttonLabel}
+                className="tone-focus group flex min-h-[44px] w-full min-w-0 cursor-pointer items-center justify-between gap-4 rounded-[var(--tone-radius-md)] px-2 py-2.5 text-left transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   {item.swatch ? (
@@ -252,28 +315,36 @@ export function SystemTokenGrid({
 
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="tone-tabular max-w-[170px] truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] sm:max-w-[240px]">
-                    {item.value}
+                    {copyFailed ? t("复制失败", "Failed") : item.value}
                   </span>
                   <span
                     aria-hidden="true"
                     className={[
                       "icon-swap inline-grid size-5 place-items-center rounded-[var(--tone-radius-sm)] transition-colors duration-[var(--tone-dur-micro)]",
-                      copied
-                        ? "text-[var(--tone-accent)]"
-                        : "tone-hover-reveal text-[var(--tone-ink-faint)]",
+                      copyFailed
+                        ? "text-[var(--tone-danger-ink)]"
+                        : copied
+                          ? "text-[var(--tone-accent)]"
+                          : "tone-hover-reveal text-[var(--tone-ink-faint)]",
                     ].join(" ")}
                   >
                     <Copy
                       className="size-3"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
-                      data-shown={!copied}
+                      data-shown={!copied && !copyFailed}
                     />
                     <Check
                       className="size-3.5"
                       strokeWidth={1.5}
                       absoluteStrokeWidth
                       data-shown={copied}
+                    />
+                    <AlertCircle
+                      className="size-3.5"
+                      strokeWidth={1.5}
+                      absoluteStrokeWidth
+                      data-shown={copyFailed}
                     />
                   </span>
                 </span>

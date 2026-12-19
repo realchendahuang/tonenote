@@ -46,10 +46,12 @@ Update all four places together — missing `scripts/site-meta.ts` prevents SSG 
 
 - Format, typecheck, and lint: `pnpm fmt && pnpm typecheck && pnpm lint`
 - Unit & compliance tests: `pnpm test`
-- **Mandatory real-browser physical rendering & motion gates (52-rule three-layer system · Light + Dark × Desktop + Mobile)**:
-  - `pnpm run build && pnpm run verify:visual` (16 `TONE-VIS-*` hit-stack contrast, alignment ≤ 2px, zero trigger overlap, monotonic dark elevation, zero dark glare/brightness lift, zero dead Tailwind v4 arbitrary classes, focus & collapse safety)
-  - `pnpm run verify:motion` (12 `TONE-MOT-*` pure-accident motion safety checks across `normal`, `prefers-reduced-motion: reduce`, and `data-tone-motion="instant"`)
+- **Real-browser physical rendering & motion gates (52-rule three-layer system · Light + Dark × Desktop + Mobile)**:
+  - Combined parallel gate: `pnpm run build && pnpm run verify:gate` (runs both `verify:visual` 16 `TONE-VIS-*` and `verify:motion` 12 `TONE-MOT-*` suites in parallel on one shared preview server).
+  - Individual suites: `pnpm run verify:visual` / `pnpm run verify:motion`.
 - Golden visual screenshot regression: `pnpm run verify:snapshots` (refresh intentional UI diffs with `pnpm run verify:snapshots:update`)
-- Build, gate & deploy to Cloudflare: `pnpm deploy` (runs `build && validate:registry && verify:visual && verify:motion && wrangler deploy`)
+- **Tiered Cloudflare deployment**:
+  - **Fast iteration (`pnpm run deploy:fast`)**: For copy, link, metadata, or small localized tweaks during rapid iteration — runs `typecheck + lint + build + wrangler deploy` (incremental asset upload, ~30s total).
+  - **Full gated deploy (`pnpm deploy`)**: Mandatory for layout/token/CSS/component/motion/registry architecture changes, final sign-off at the end of an iteration series, and before cutting any release (`build && validate:registry --strict && verify:gate && wrangler deploy`).
 - After deploying, verify HTTP `200` on newly added routes, `/r/tone/*.json`, `/r/tone/docs/*.md`, and `/packs/tone/SKILL.md`.
 - **Versioning & Release Scope**: Only design-system deliverable changes (tokens, CSS/components, SDK/json-render, native exports, `SKILL.md`/`DESIGN.md`, `tone.mjs` audit rules) bump SemVer (`TONE_UI_VERSION`) and cut a GitHub Release (`v1.x.y`, marked `Latest`). Documentation-site-only updates deploy continuously without bumping version. Offline binary font packs use independent `fonts-v*` tags (`--latest=false`).

@@ -28,12 +28,14 @@ function resolveIconColor(variant?: ToneToastRecord["variant"]): string {
 </script>
 
 <template>
-  <div class="tone-toast-viewport" aria-live="polite" aria-atomic="false">
+  <div class="tone-toast-viewport" aria-atomic="false">
     <div
       v-for="item in toasts"
       :key="item.id"
       class="tone-toast-item"
-      role="status"
+      :role="item.variant === 'destructive' ? 'alert' : 'status'"
+      :aria-live="item.variant === 'destructive' ? 'assertive' : 'polite'"
+      aria-atomic="true"
       data-state="open"
       data-tone-glass="floating"
       :data-variant="item.variant ?? 'default'"

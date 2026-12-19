@@ -14,11 +14,14 @@ const props = withDefaults(
   defineProps<{
     open?: boolean;
     title?: string;
+    ariaLabel?: string;
+    showClose?: boolean;
     closeOnBackdrop?: boolean;
     closeLabel?: string;
   }>(),
   {
     open: false,
+    showClose: true,
     closeOnBackdrop: true,
     closeLabel: "Close",
   }
@@ -136,16 +139,27 @@ onUnmounted(() => {
         aria-modal="true"
         tabindex="-1"
         :aria-labelledby="title ? titleId : undefined"
+        :aria-label="!title && ariaLabel ? ariaLabel : undefined"
         data-swipe-direction="down"
         :data-state="visualState"
         data-tone-glass="floating"
       >
         <div class="tone-drawer-handle" aria-hidden="true" />
-        <div v-if="title || $slots.header" class="tone-dialog-header">
-          <slot name="header">
+        <div
+          v-if="title || $slots.header || showClose"
+          class="tone-dialog-header"
+          :style="!title && !$slots.header ? { justifyContent: 'flex-end' } : undefined"
+        >
+          <slot v-if="title || $slots.header" name="header">
             <h2 :id="titleId" class="tone-dialog-title">{{ title }}</h2>
           </slot>
-          <button type="button" class="tone-overlay-close" :aria-label="closeLabel" @click="close">
+          <button
+            v-if="showClose"
+            type="button"
+            class="tone-overlay-close"
+            :aria-label="closeLabel"
+            @click="close"
+          >
             <svg
               width="14"
               height="14"

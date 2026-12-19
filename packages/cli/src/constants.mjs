@@ -266,7 +266,7 @@ export function isCjkAwarePackFile(filename) {
 
 /**
  * Automatically detects the host project's frontend framework from `package.json`.
- * Returns `"vue" | "svelte" | "react" | "vanilla" | null` (`null` when no `package.json` exists).
+ * Returns `"vue" | "svelte" | "react" | null` (`null` when no `package.json` or no known frontend framework exists).
  * @param {string} cwd
  * @returns {Promise<"react" | "vue" | "svelte" | "vanilla" | null>}
  */
@@ -276,10 +276,18 @@ export async function detectHostFramework(cwd) {
     /** @type {{ dependencies?: Record<string, string>; devDependencies?: Record<string, string> }} */
     const pkg = JSON.parse(raw);
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-    if ("vue" in deps || "nuxt" in deps || "@nuxt/kit" in deps) return "vue";
-    if ("svelte" in deps || "@sveltejs/kit" in deps) return "svelte";
-    if ("react" in deps || "next" in deps) return "react";
-    return "vanilla";
+    /** @type {Array<"vue" | "svelte" | "react">} */
+    const matches = [];
+    if ("vue" in deps || "nuxt" in deps || "@nuxt/kit" in deps) matches.push("vue");
+    if ("svelte" in deps || "@sveltejs/kit" in deps) matches.push("svelte");
+    if ("react" in deps || "next" in deps) matches.push("react");
+    if (matches.length === 0) return null;
+    if (matches.length > 1) {
+      process.stderr.write(
+        `Note: Multiple frontend frameworks detected (${matches.join(", ")}); defaulting to "${matches[0]}". Pass --framework to override.\n`
+      );
+    }
+    return matches[0];
   } catch {
     return null;
   }

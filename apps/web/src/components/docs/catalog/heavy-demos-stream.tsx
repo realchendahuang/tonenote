@@ -52,17 +52,15 @@ export function StreamMarkdownHeavyDemo({ locale }: { locale: Locale }) {
 
   React.useEffect(() => {
     if (!streaming) return;
+    if (cursor >= fullText.length) {
+      setStreaming(false);
+      return;
+    }
     const id = window.setInterval(() => {
-      setCursor((prev) => {
-        if (prev >= fullText.length) {
-          setStreaming(false);
-          return fullText.length;
-        }
-        return Math.min(fullText.length, prev + 5);
-      });
+      setCursor((prev) => Math.min(fullText.length, prev + 5));
     }, 28);
     return () => window.clearInterval(id);
-  }, [streaming, fullText.length]);
+  }, [streaming, cursor, fullText.length]);
 
   const replay = () => {
     setCursor(10);
@@ -105,7 +103,11 @@ export function InlineReviewHeavyDemo({ locale }: { locale: Locale }) {
           <ToneBadge
             tone={status === "accepted" ? "success" : status === "reverted" ? "warning" : "neutral"}
           >
-            {status}
+            {status === "accepted"
+              ? t("已采纳", "Accepted")
+              : status === "reverted"
+                ? t("已回退", "Reverted")
+                : t("待审阅", "Pending")}
           </ToneBadge>
         </div>
         <ToneInlineReview

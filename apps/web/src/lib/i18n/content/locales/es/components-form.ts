@@ -286,6 +286,33 @@ const dict: ContentDictionary = {
   "Loading rich text editor...": "Cargando editor de texto enriquecido…",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>Ventana de lanzamiento fijada para el jueves. Todos los <strong>nodos perimetrales</strong> se desplegarán por región.</p>",
+  "Signature Pad": "Panel de firma",
+  "Canvas height in pixels.": "Altura del lienzo en píxeles.",
+  "Base stroke width scaled dynamically by pointer pressure.":
+    "Grosor base del trazo, escalado dinámicamente según la presión del puntero.",
+  "Show subtle dashed signature baseline.":
+    "Muestra una línea base discontinua y discreta para la firma.",
+  "Emits PNG data URL after each stroke or null when cleared.":
+    "Emite una data URL PNG tras cada trazo o null al borrar.",
+  "Sign here": "Firme aquí",
+  Transfer: "Transferencia",
+  "Complete list of transferable items.": "Lista completa de elementos transferibles.",
+  "Controlled target item IDs.": "IDs controlados de los elementos de destino.",
+  "Initial target item IDs.": "IDs iniciales de los elementos de destino.",
+  "Callback fired when target IDs change.":
+    "Callback que se ejecuta cuando cambian los IDs de destino.",
+  "Source and target pane titles.": "Títulos de los paneles de origen y destino.",
+  "Enable inline search input in both panes.":
+    "Habilita un campo de búsqueda en línea en ambos paneles.",
+  Available: "Disponible",
+  Assigned: "Asignado",
+  "Token Publish": "Publicación de tokens",
+  "Visual Gate": "Control visual",
+  "Edge Deploy": "Despliegue en edge",
+  "Billing Admin": "Administración de facturación",
+  Webhooks: "Webhooks",
+  Pool: "Disponibles",
+  Used: "Seleccionados",
 };
 
 export default dict;

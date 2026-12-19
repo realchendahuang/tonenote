@@ -18,7 +18,7 @@ import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
 import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSwitch } from "@registry/systems/brands/tone/modules/ui/switch";
-import { TONE_ELEVATION_SCHEMA } from "@tone-ui/tokens";
+import { TONE_DEFAULT_CANVAS_SCHEMA, TONE_ELEVATION_SCHEMA } from "@tone-ui/tokens";
 import {
   computeConcentricRadius,
   deriveToneOklchTheme,
@@ -130,7 +130,7 @@ const BORDER_STEPS = [
     token: "--tone-border-subtle",
     labelZh: "极细分隔",
     labelEn: "Subtle",
-    value: "rgba(26,26,23,0.06)",
+    value: "rgba(9, 9, 11, 0.055)",
     useZh: "列表行、卡片内分隔线",
     useEn: "Table rows & internal dividers",
   },
@@ -138,25 +138,25 @@ const BORDER_STEPS = [
     token: "--tone-border",
     labelZh: "默认描边",
     labelEn: "Default",
-    value: "#E3E3E0 / #2E2D2A",
+    value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.border.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.border.toUpperCase()}`,
     useZh: "常规面板与结构轨道线",
     useEn: "Standard panels & layout rails",
   },
   {
     token: "--tone-border-strong",
-    labelZh: "控件描边",
+    labelZh: "强化描边",
     labelEn: "Strong",
-    value: "#D8D8D3 / #3E3D39",
-    useZh: "输入框、描边按钮与开关边框",
-    useEn: "Inputs, outline buttons & controls",
+    value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.borderStrong.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.borderStrong.toUpperCase()}`,
+    useZh: "次级按钮与面板悬停边界",
+    useEn: "Secondary buttons & panel edges",
   },
   {
-    token: "--tone-border-hover",
-    labelZh: "悬停描边",
-    labelEn: "Hover",
-    value: "#C5C4BE / #4F4E49",
-    useZh: "指针悬停时的边界强化",
-    useEn: "Elevated edge contrast on hover",
+    token: "--tone-border-control",
+    labelZh: "控件描边",
+    labelEn: "Control (≥3:1)",
+    value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.borderControl.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.borderControl.toUpperCase()}`,
+    useZh: "复选框、单选框与表单控件边界",
+    useEn: "Checkboxes, radios & form controls",
   },
 ] as const;
 
@@ -193,7 +193,7 @@ function readInitialShapeParams(): { curve: "g2" | "g1"; layer: ShapeLayerId } {
   }
 }
 
-function ShapeTopic({ locale }: { locale: Locale }) {
+function ShapeTopic({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
   const t = useLocaleCopy("system-foundations", locale);
   const { copiedKey, copy } = useCopyToken();
   const stageRef = React.useRef<HTMLDivElement | null>(null);
@@ -283,9 +283,9 @@ function ShapeTopic({ locale }: { locale: Locale }) {
       note: t("开关、头像、胶囊按钮", "Switches, avatars & pills"),
     },
     {
-      token: "--tone-border-strong",
-      value: "#D8D8D3 / #3E3D39",
-      note: t("交互控件默认描边", "Default interactive control border"),
+      token: "--tone-border-control",
+      value: `${TONE_DEFAULT_CANVAS_SCHEMA.light.borderControl.toUpperCase()} / ${TONE_DEFAULT_CANVAS_SCHEMA.dark.borderControl.toUpperCase()}`,
+      note: t("交互控件 ≥3:1 边界", "WCAG 1.4.11 ≥3:1 control border"),
     },
   ];
 
@@ -645,6 +645,8 @@ function ShapeTopic({ locale }: { locale: Locale }) {
         </div>
       </SystemStageFrame>
 
+      {children ? <div className="min-w-0 space-y-5 pt-5">{children}</div> : null}
+
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
@@ -833,7 +835,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
           </ToneCard>
 
           {/* Right: Clean Architectural Grid Stage with strictly the 3 Overlay-Only Glass Primitives */}
-          <div className="relative min-w-0 overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-stage)] p-4 lg:col-span-8">
+          <div className="relative min-w-0 overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] p-4 lg:col-span-8">
             <div aria-hidden="true" className="tone-optical-grid absolute inset-0" />
 
             <div className="relative z-10 space-y-3.5">
@@ -1105,7 +1107,15 @@ const ELEVATION_STEPS = [
   },
 ] as const;
 
-function ElevationTopic({ locale }: { locale: Locale }) {
+function ElevationTopic({
+  locale,
+  embedded = false,
+  children,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+  children?: React.ReactNode;
+}) {
   const t = useLocaleCopy("system-foundations", locale);
   const { copiedKey, copy } = useCopyToken();
   const [previewPolarity, setPreviewPolarity] = React.useState<"auto" | "light" | "dark">("auto");
@@ -1150,196 +1160,240 @@ function ElevationTopic({ locale }: { locale: Locale }) {
     },
   ];
 
+  const controlBar = (
+    <SystemControlBar>
+      <ToneSegmentedControl
+        size="sm"
+        value={previewPolarity}
+        onChange={setPreviewPolarity}
+        ariaLabel={t("阴影光线极性预览", "Elevation lighting polarity")}
+        options={[
+          { value: "auto", label: t("跟随当前主题", "Auto Theme") },
+          {
+            value: "light",
+            label: t("浅色描边投影", "Light Shadow-Border"),
+          },
+          {
+            value: "dark",
+            label: t("暗色 1px 顶高光", "Dark 1px Specular"),
+          },
+        ]}
+      />
+      <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+        {previewPolarity === "dark"
+          ? "--tone-specular-top · inset 0 1px 0"
+          : "--tone-shadow-border · 1px ring"}
+      </span>
+    </SystemControlBar>
+  );
+
+  const shadowStepsContent = (
+    <div
+      style={stageStyle}
+      data-tone-mode={previewPolarity === "dark" ? "dark" : undefined}
+      className="rounded-[var(--tone-radius-lg)] p-4 transition-colors sm:p-5"
+    >
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-5">
+        {ELEVATION_STEPS.map((step, idx) => {
+          const copied = copiedKey === step.token;
+          return (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => copy(step.token, `var(${step.token})`)}
+              style={{
+                boxShadow: `var(${step.token})`,
+                backgroundColor: idx >= 3 ? "var(--tone-bg-elevated)" : "var(--tone-bg-surface)",
+              }}
+              className="tone-focus group flex min-h-[152px] min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3.5 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {step.id}
+                </span>
+                {copied ? (
+                  <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-accent)]">
+                    ✓
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Real mini UI surface representation for each tier */}
+              <div className="my-2">
+                {step.id === "xs" && (
+                  <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+                    <span>{t("控件", "Action")}</span>
+                  </div>
+                )}
+                {step.id === "sm" && (
+                  <div className="space-y-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2">
+                    <div className="h-2 w-2/3 rounded-full bg-[var(--tone-ink)]/20" />
+                    <div className="h-1.5 w-1/2 rounded-full bg-[var(--tone-ink)]/12" />
+                  </div>
+                )}
+                {step.id === "soft" && (
+                  <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
+                    <Layers
+                      size={13}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="text-[var(--tone-ink-secondary)]"
+                    />
+                    <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                      {t("主舞台", "Stage")}
+                    </span>
+                  </div>
+                )}
+                {step.id === "md" && (
+                  <div className="flex items-center justify-between rounded-full bg-[var(--tone-bg)] px-2.5 py-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
+                    <span>{t("浮栏", "Dock")}</span>
+                    <Command
+                      size={12}
+                      strokeWidth={TONE_ICON_STROKE}
+                      absoluteStrokeWidth
+                      aria-hidden="true"
+                      className="text-[var(--tone-ink-muted)]"
+                    />
+                  </div>
+                )}
+                {step.id === "popover" && (
+                  <div className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
+                    <div className="flex items-center justify-between rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
+                      <span>Edit</span>
+                      <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
+                        ⌘E
+                      </span>
+                    </div>
+                    <div className="px-1.5 text-[var(--tone-ink-muted)]">Share</div>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                  {t(step.nameZh, step.nameEn)}
+                </div>
+                <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  {t(step.surfaceZh, step.surfaceEn)}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const opticsStage = (
+    <SystemStageFrame id="elevation-optics" label={t("明暗光学层次", "Light & dark optics")}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div
+          style={FORCED_LIGHT_ELEVATION_VARS}
+          className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg)] p-4 sm:p-5"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("亮色", "Light")}
+            </span>
+            <code className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              {TONE_ELEVATION_SCHEMA.light.shadowBorder}
+            </code>
+          </div>
+          <div
+            style={{
+              boxShadow: "var(--tone-shadow-md)",
+              backgroundColor: "var(--tone-bg-surface)",
+            }}
+            className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] px-4 py-3.5"
+          >
+            <div>
+              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("纯中性细边投影", "Crisp Neutral Elevation")}
+              </div>
+              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {t(
+                  "1px 细边配向下短投影，拒绝发灰雾晕",
+                  "1px hairline paired with clean directional drop"
+                )}
+              </div>
+            </div>
+            <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              shadow-md
+            </span>
+          </div>
+        </div>
+
+        <div
+          style={FORCED_DARK_ELEVATION_VARS}
+          data-tone-mode="dark"
+          className="rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg)] p-4 sm:p-5"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("暗色", "Dark")}
+            </span>
+            <code className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              --tone-specular-top
+            </code>
+          </div>
+          <div
+            style={{
+              boxShadow: "var(--tone-shadow-md)",
+              backgroundColor: "var(--tone-bg-elevated)",
+            }}
+            className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] px-4 py-3.5"
+          >
+            <div>
+              <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                {t("1px 顶部高光", "1px Top Specular")}
+              </div>
+              <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {t("抬升表面亮度并轻描顶缘", "Lifted surface with crisp top rim")}
+              </div>
+            </div>
+            <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              inset 0 1px
+            </span>
+          </div>
+        </div>
+      </div>
+    </SystemStageFrame>
+  );
+
+  if (embedded) {
+    return (
+      <div className="min-w-0 space-y-5">
+        <section
+          id="shadow-steps"
+          data-system-toc={t("阴影与海拔", "Elevation & Shadows")}
+          className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+        >
+          <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+            {t("阴影与海拔", "Elevation & Shadows")}
+          </h2>
+          {controlBar}
+          <SystemStageFrame id="shadow-steps-stage">{shadowStepsContent}</SystemStageFrame>
+          {opticsStage}
+        </section>
+        {children ? <div className="min-w-0 space-y-5 pt-5">{children}</div> : null}
+        <SystemSpecFooter
+          id="reference-tokens-elevation"
+          tokensTitle={t("阴影与海拔变量", "Elevation Tokens")}
+          tokens={tokens}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-w-0 space-y-5">
-      <SystemControlBar>
-        <ToneSegmentedControl
-          size="sm"
-          value={previewPolarity}
-          onChange={setPreviewPolarity}
-          ariaLabel={t("阴影光线极性预览", "Elevation lighting polarity")}
-          options={[
-            { value: "auto", label: t("跟随当前主题", "Auto Theme") },
-            {
-              value: "light",
-              label: t("浅色描边投影", "Light Shadow-Border"),
-            },
-            {
-              value: "dark",
-              label: t("暗色 1px 顶高光", "Dark 1px Specular"),
-            },
-          ]}
-        />
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {previewPolarity === "dark"
-            ? "--tone-specular-top · inset 0 1px 0"
-            : "--tone-shadow-border · 1px ring"}
-        </span>
-      </SystemControlBar>
-
+      {controlBar}
       <SystemStageFrame id="shadow-steps" label={t("五档阴影", "Shadow steps")}>
-        <div
-          style={stageStyle}
-          data-tone-mode={previewPolarity === "dark" ? "dark" : undefined}
-          className="rounded-[var(--tone-radius-lg)] p-4 transition-colors sm:p-5"
-        >
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-5">
-            {ELEVATION_STEPS.map((step, idx) => {
-              const copied = copiedKey === step.token;
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => copy(step.token, `var(${step.token})`)}
-                  style={{
-                    boxShadow: `var(${step.token})`,
-                    backgroundColor:
-                      idx >= 3 ? "var(--tone-bg-elevated)" : "var(--tone-bg-surface)",
-                  }}
-                  className="tone-focus group flex min-h-[152px] min-w-0 cursor-pointer flex-col justify-between rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] p-3.5 text-left transition-transform duration-[var(--tone-dur-micro)] hover:-translate-y-0.5"
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      {step.id}
-                    </span>
-                    {copied ? (
-                      <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-accent)]">
-                        ✓
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {/* Real mini UI surface representation for each tier */}
-                  <div className="my-2">
-                    {step.id === "xs" && (
-                      <div className="inline-flex h-8 items-center gap-1.5 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg)] px-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                        <Plus size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                        <span>{t("控件", "Action")}</span>
-                      </div>
-                    )}
-                    {step.id === "sm" && (
-                      <div className="space-y-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] p-2">
-                        <div className="h-2 w-2/3 rounded-full bg-[var(--tone-ink)]/20" />
-                        <div className="h-1.5 w-1/2 rounded-full bg-[var(--tone-ink)]/12" />
-                      </div>
-                    )}
-                    {step.id === "soft" && (
-                      <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-stage)] px-2.5 py-2">
-                        <span className="size-3 rounded-full bg-[var(--tone-accent)]" />
-                        <span className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                          {t("主舞台", "Stage")}
-                        </span>
-                      </div>
-                    )}
-                    {step.id === "md" && (
-                      <div className="flex items-center justify-between rounded-full bg-[var(--tone-bg)] px-2.5 py-1 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]">
-                        <span>{t("浮栏", "Dock")}</span>
-                        <span className="size-1.5 rounded-full bg-[var(--tone-accent)]" />
-                      </div>
-                    )}
-                    {step.id === "popover" && (
-                      <div className="space-y-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)] shadow-[var(--tone-shadow-xs)]">
-                        <div className="flex items-center justify-between rounded bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[var(--tone-ink)]">
-                          <span>Edit</span>
-                          <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))]">
-                            ⌘E
-                          </span>
-                        </div>
-                        <div className="px-1.5 text-[var(--tone-ink-muted)]">Share</div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                      {t(step.nameZh, step.nameEn)}
-                    </div>
-                    <div className="truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      {t(step.surfaceZh, step.surfaceEn)}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {shadowStepsContent}
       </SystemStageFrame>
-
-      {/* Light shadow-border ring vs dark top specular */}
-      <SystemStageFrame id="elevation-optics" label={t("明暗光学层次", "Light & dark optics")}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div
-            style={FORCED_LIGHT_ELEVATION_VARS}
-            className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg)] p-4 sm:p-5"
-          >
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("亮色", "Light")}
-              </span>
-              <code className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                {TONE_ELEVATION_SCHEMA.light.shadowBorder}
-              </code>
-            </div>
-            <div
-              style={{
-                boxShadow: "var(--tone-shadow-md)",
-                backgroundColor: "var(--tone-bg-surface)",
-              }}
-              className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] px-4 py-3.5"
-            >
-              <div>
-                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("纯中性细边投影", "Crisp Neutral Elevation")}
-                </div>
-                <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t(
-                    "1px 细边配向下短投影，拒绝发灰雾晕",
-                    "1px hairline paired with clean directional drop"
-                  )}
-                </div>
-              </div>
-              <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2 py-0.5 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                shadow-md
-              </span>
-            </div>
-          </div>
-
-          <div
-            style={FORCED_DARK_ELEVATION_VARS}
-            data-tone-mode="dark"
-            className="rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg)] p-4 sm:p-5"
-          >
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                {t("暗色", "Dark")}
-              </span>
-              <code className="font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                --tone-specular-top
-              </code>
-            </div>
-            <div
-              style={{
-                boxShadow: "var(--tone-shadow-md)",
-                backgroundColor: "var(--tone-bg-elevated)",
-              }}
-              className="flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] px-4 py-3.5"
-            >
-              <div>
-                <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("1px 顶部高光", "1px Top Specular")}
-                </div>
-                <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("抬升表面亮度并轻描顶缘", "Lifted surface with crisp top rim")}
-                </div>
-              </div>
-              <span className="shrink-0 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 py-0.5 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                inset 0 1px
-              </span>
-            </div>
-          </div>
-        </div>
-      </SystemStageFrame>
-
+      {opticsStage}
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
@@ -1434,7 +1488,7 @@ const Z_LAYER_SPECS: ReadonlyArray<{
   },
 ];
 
-function LayeringTopic({ locale }: { locale: Locale }) {
+function LayeringTopic({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const t = useLocaleCopy("system-foundations", locale);
   const { copiedKey, copy } = useCopyToken();
   const [activeLayer, setActiveLayer] = React.useState<ZLayerKey>("popover");
@@ -1458,326 +1512,353 @@ function LayeringTopic({ locale }: { locale: Locale }) {
     note: t(l.roleZh, l.roleEn),
   }));
 
-  return (
-    <div className="min-w-0 space-y-5">
-      <SystemControlBar>
-        <div className="flex flex-wrap items-center gap-3">
-          <ToneSwitch
-            checked={popoverOpen}
-            onCheckedChange={(v) => {
-              setPopoverOpen(v);
-              if (v) setActiveLayer("popover");
-            }}
-            label={t("展开弹窗内的菜单", "Open the menu inside the dialog")}
-          />
-          <ToneSwitch
-            checked={isolate}
-            onCheckedChange={setIsolate}
-            label={t("仅高亮选中层", "Isolate active")}
-          />
-        </div>
-        <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]">
-          {activeInfo.token} = {activeInfo.z}
-        </span>
-      </SystemControlBar>
+  const controlBar = (
+    <SystemControlBar>
+      <div className="flex flex-wrap items-center gap-3">
+        <ToneSwitch
+          checked={popoverOpen}
+          onCheckedChange={(v) => {
+            setPopoverOpen(v);
+            if (v) setActiveLayer("popover");
+          }}
+          label={t("展开弹窗内的菜单", "Open the menu inside the dialog")}
+        />
+        <ToneSwitch
+          checked={isolate}
+          onCheckedChange={setIsolate}
+          label={t("仅高亮选中层", "Isolate active")}
+        />
+      </div>
+      <span className="tone-tabular font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-accent-ink)]">
+        {activeInfo.token} = {activeInfo.z}
+      </span>
+    </SystemControlBar>
+  );
 
-      <SystemStageFrame id="stacking-order" label={t("层级顺序", "Stacking order")}>
-        <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12">
-          {/* Left Rail: 8 Semantic Z-Index Tiers */}
-          <div className="space-y-1.5 lg:col-span-5">
-            {Z_LAYER_SPECS.map((layer) => {
-              const selected = activeLayer === layer.key;
-              const copied = copiedKey === layer.token;
-              return (
+  const stageContent = (
+    <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Left Rail: 8 Semantic Z-Index Tiers */}
+      <div className="space-y-1.5 lg:col-span-5">
+        {Z_LAYER_SPECS.map((layer) => {
+          const selected = activeLayer === layer.key;
+          const copied = copiedKey === layer.token;
+          return (
+            <button
+              key={layer.key}
+              type="button"
+              onClick={() => {
+                setActiveLayer(layer.key);
+                copy(layer.token, `var(${layer.token})`);
+              }}
+              className={[
+                "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3 py-2 text-left transition-colors",
+                selected
+                  ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)]"
+                  : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] hover:border-[var(--tone-border-hover)]",
+              ].join(" ")}
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span className="tone-tabular inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] ring-1 ring-[var(--tone-border)]">
+                  {layer.z}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                    {t(layer.labelZh, layer.labelEn)}
+                  </span>
+                  <code className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {layer.token}
+                  </code>
+                </span>
+              </span>
+              {copied ? (
+                <span className="shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-accent)]">
+                  ✓
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Right: miniature layered UI */}
+      <div className="min-w-0 lg:col-span-7">
+        <div className="relative isolate h-[408px] overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-xs)] select-none">
+          {/* z=30 Global Sticky Glass Header */}
+          <button
+            type="button"
+            aria-pressed={activeLayer === "header"}
+            onClick={() => setActiveLayer("header")}
+            style={{ zIndex: 30 }}
+            className={[
+              "tone-focus tone-glass-bar absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-left transition-[opacity,box-shadow,border-color]",
+              layerHighlight("header"),
+            ].join(" ")}
+          >
+            <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+              {t("全局顶栏", "Global Header")}
+            </span>
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              z=30
+            </span>
+          </button>
+
+          {/* z=20 Sticky Table Sub-header */}
+          <button
+            type="button"
+            aria-pressed={activeLayer === "sticky"}
+            onClick={() => setActiveLayer("sticky")}
+            style={{ zIndex: 20 }}
+            className={[
+              "tone-focus absolute inset-x-3 top-12 flex h-8 cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-left transition-[opacity,box-shadow,border-color]",
+              layerHighlight("sticky"),
+            ].join(" ")}
+          >
+            <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+              {t("表格吸顶表头", "Sticky Table Header")}
+            </span>
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              z=20
+            </span>
+          </button>
+
+          {/* z=0 Base Document Flow */}
+          <button
+            type="button"
+            aria-pressed={activeLayer === "base"}
+            onClick={() => setActiveLayer("base")}
+            style={{ zIndex: 0 }}
+            className={[
+              "tone-focus absolute inset-x-3 top-[92px] bottom-16 block cursor-pointer space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-3 text-left align-top shadow-[var(--tone-shadow-xs)] transition-[opacity,box-shadow,border-color]",
+              layerHighlight("base"),
+            ].join(" ")}
+          >
+            <span className="flex items-center justify-between text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              <span>{t("正文内容", "Base Content")}</span>
+              <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">
+                z=0
+              </span>
+            </span>
+            <span className="block space-y-2 pt-1">
+              <span className="block h-2.5 w-3/4 rounded-full bg-[var(--tone-bg-stage)]" />
+              <span className="block h-2.5 w-1/2 rounded-full bg-[var(--tone-bg-subtle)]" />
+              <span className="block h-2.5 w-2/3 rounded-full bg-[var(--tone-bg-stage)]" />
+            </span>
+          </button>
+
+          {/* z=40 Floating Bottom Dock */}
+          <button
+            type="button"
+            aria-pressed={activeLayer === "dock"}
+            onClick={() => setActiveLayer("dock")}
+            style={{ zIndex: 40 }}
+            className={[
+              "tone-focus absolute bottom-3 left-3 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3 py-1.5 text-left shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
+              layerHighlight("dock"),
+            ].join(" ")}
+          >
+            <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("底部操作栏", "Bottom Action Bar")}
+            </span>
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              z=40
+            </span>
+          </button>
+
+          {/* z=50 Modal Layer (Scrim + Dialog unified at --tone-z-modal) */}
+          <div style={{ zIndex: 50 }} className="pointer-events-none absolute inset-0">
+            <div
+              aria-hidden="true"
+              className="tone-modal-scrim absolute inset-0 bg-[var(--tone-scrim)]"
+            />
+            <div
+              className={[
+                "pointer-events-auto absolute top-[96px] left-1/2 w-[258px] -translate-x-1/2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-lg)] transition-[opacity,box-shadow,border-color] sm:w-[284px]",
+                layerHighlight("modal"),
+              ].join(" ")}
+            >
+              <button
+                type="button"
+                aria-pressed={activeLayer === "modal"}
+                onClick={() => setActiveLayer("modal")}
+                className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-left"
+              >
+                <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
+                  {t("成员权限弹窗", "Role Settings Modal")}
+                </span>
+                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                  z=50
+                </span>
+              </button>
+              <div className="mt-2.5 space-y-2">
                 <button
-                  key={layer.key}
                   type="button"
                   onClick={() => {
-                    setActiveLayer(layer.key);
-                    copy(layer.token, `var(${layer.token})`);
+                    setPopoverOpen((v) => !v);
+                    setActiveLayer("popover");
                   }}
-                  className={[
-                    "tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border px-3 py-2 text-left transition-colors",
-                    selected
-                      ? "border-[var(--tone-accent)] bg-[var(--tone-bg-selected)]"
-                      : "border-[var(--tone-border-subtle)] bg-[var(--tone-bg)] hover:border-[var(--tone-border-hover)]",
-                  ].join(" ")}
+                  className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-2.5 py-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]"
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span className="tone-tabular inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)] ring-1 ring-[var(--tone-border)]">
-                      {layer.z}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                        {t(layer.labelZh, layer.labelEn)}
-                      </span>
-                      <code className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {layer.token}
-                      </code>
-                    </span>
+                  <span>
+                    {t("角色：{v0}", "Role: {v0}", {
+                      v0:
+                        modalRole === "maintainer"
+                          ? t("维护者", "Maintainer")
+                          : modalRole === "viewer"
+                            ? t("仅查看", "Viewer")
+                            : t("管理员", "Admin"),
+                    })}
                   </span>
-                  {copied ? (
-                    <span className="shrink-0 text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-accent)]">
-                      ✓
-                    </span>
-                  ) : null}
+                  <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Right: miniature layered UI */}
-          <div className="min-w-0 lg:col-span-7">
-            <div className="relative isolate h-[408px] overflow-hidden rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] shadow-[var(--tone-shadow-xs)] select-none">
-              {/* z=30 Global Sticky Glass Header */}
-              <button
-                type="button"
-                aria-pressed={activeLayer === "header"}
-                onClick={() => setActiveLayer("header")}
-                style={{ zIndex: 30 }}
-                className={[
-                  "tone-focus tone-glass-bar absolute inset-x-0 top-0 flex h-10 w-full cursor-pointer items-center justify-between border-b border-[var(--tone-border)] px-3.5 text-left transition-[opacity,box-shadow,border-color]",
-                  layerHighlight("header"),
-                ].join(" ")}
-              >
-                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                  {t("全局顶栏", "Global Header")}
-                </span>
-                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  z=30
-                </span>
-              </button>
-
-              {/* z=20 Sticky Table Sub-header */}
-              <button
-                type="button"
-                aria-pressed={activeLayer === "sticky"}
-                onClick={() => setActiveLayer("sticky")}
-                style={{ zIndex: 20 }}
-                className={[
-                  "tone-focus absolute inset-x-3 top-12 flex h-8 cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 text-left transition-[opacity,box-shadow,border-color]",
-                  layerHighlight("sticky"),
-                ].join(" ")}
-              >
-                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-                  {t("表格吸顶表头", "Sticky Table Header")}
-                </span>
-                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  z=20
-                </span>
-              </button>
-
-              {/* z=0 Base Document Flow */}
-              <button
-                type="button"
-                aria-pressed={activeLayer === "base"}
-                onClick={() => setActiveLayer("base")}
-                style={{ zIndex: 0 }}
-                className={[
-                  "tone-focus absolute inset-x-3 top-[92px] bottom-16 block cursor-pointer space-y-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-3 text-left align-top shadow-[var(--tone-shadow-xs)] transition-[opacity,box-shadow,border-color]",
-                  layerHighlight("base"),
-                ].join(" ")}
-              >
-                <span className="flex items-center justify-between text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  <span>{t("正文内容", "Base Content")}</span>
-                  <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))]">
-                    z=0
-                  </span>
-                </span>
-                <span className="block space-y-2 pt-1">
-                  <span className="block h-2.5 w-3/4 rounded-full bg-[var(--tone-bg-stage)]" />
-                  <span className="block h-2.5 w-1/2 rounded-full bg-[var(--tone-bg-subtle)]" />
-                  <span className="block h-2.5 w-2/3 rounded-full bg-[var(--tone-bg-stage)]" />
-                </span>
-              </button>
-
-              {/* z=40 Floating Bottom Dock */}
-              <button
-                type="button"
-                aria-pressed={activeLayer === "dock"}
-                onClick={() => setActiveLayer("dock")}
-                style={{ zIndex: 40 }}
-                className={[
-                  "tone-focus absolute bottom-3 left-3 flex cursor-pointer items-center gap-2 rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-bg-elevated)] px-3 py-1.5 text-left shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
-                  layerHighlight("dock"),
-                ].join(" ")}
-              >
-                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {t("底部操作栏", "Bottom Action Bar")}
-                </span>
-                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  z=40
-                </span>
-              </button>
-
-              {/* z=50 Modal Layer (Scrim + Dialog unified at --tone-z-modal) */}
-              <div style={{ zIndex: 50 }} className="pointer-events-none absolute inset-0">
-                <div
-                  aria-hidden="true"
-                  className="tone-modal-scrim absolute inset-0 bg-[var(--tone-scrim)]"
-                />
-                <div
-                  className={[
-                    "pointer-events-auto absolute top-[96px] left-1/2 w-[258px] -translate-x-1/2 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3.5 shadow-[var(--tone-shadow-lg)] transition-[opacity,box-shadow,border-color] sm:w-[284px]",
-                    layerHighlight("modal"),
-                  ].join(" ")}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={activeLayer === "modal"}
-                    onClick={() => setActiveLayer("modal")}
-                    className="tone-focus flex w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--tone-radius-sm)] text-left"
+                <div className="flex justify-end gap-1.5">
+                  <ToneButton
+                    size="xs"
+                    variant="secondary"
+                    onClick={() => {
+                      setPopoverOpen(false);
+                      setActiveLayer("modal");
+                    }}
                   >
-                    <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                      {t("成员权限弹窗", "Role Settings Modal")}
-                    </span>
-                    <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                      z=50
-                    </span>
-                  </button>
-                  <div className="mt-2.5 space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPopoverOpen((v) => !v);
-                        setActiveLayer("popover");
-                      }}
-                      className="tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)] px-2.5 py-1.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink)]"
-                    >
-                      <span>
-                        {t("角色：{v0}", "Role: {v0}", {
-                          v0:
-                            modalRole === "maintainer"
-                              ? t("维护者", "Maintainer")
-                              : modalRole === "viewer"
-                                ? t("仅查看", "Viewer")
-                                : t("管理员", "Admin"),
-                        })}
-                      </span>
-                      <ChevronDown size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                    </button>
-                    <div className="flex justify-end gap-1.5">
-                      <ToneButton
-                        size="xs"
-                        variant="secondary"
-                        onClick={() => {
-                          setPopoverOpen(false);
-                          setActiveLayer("modal");
-                        }}
-                      >
-                        {t("取消", "Cancel")}
-                      </ToneButton>
-                      <ToneButton
-                        size="xs"
-                        variant="primary"
-                        onClick={() => {
-                          setPopoverOpen(false);
-                          setActiveLayer("toast");
-                        }}
-                      >
-                        {t("保存", "Save")}
-                      </ToneButton>
-                    </div>
-                  </div>
+                    {t("取消", "Cancel")}
+                  </ToneButton>
+                  <ToneButton
+                    size="xs"
+                    variant="primary"
+                    onClick={() => {
+                      setPopoverOpen(false);
+                      setActiveLayer("toast");
+                    }}
+                  >
+                    {t("保存", "Save")}
+                  </ToneButton>
                 </div>
               </div>
-
-              {/* z=60 menu opening above the modal without clipping */}
-              {popoverOpen ? (
-                <div
-                  role="menu"
-                  aria-label={t("成员角色", "Member role")}
-                  onClick={() => setActiveLayer("popover")}
-                  style={{ zIndex: 60 }}
-                  className={[
-                    "tone-glass-floating absolute top-[168px] right-3 w-[184px] rounded-[var(--tone-radius-lg)] p-1.5 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
-                    layerHighlight("popover"),
-                  ].join(" ")}
-                >
-                  <div className="flex items-center justify-between px-2 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-accent-ink)]">
-                    <span>{t("成员角色", "Member role")}</span>
-                    <span className="tone-tabular">z=60</span>
-                  </div>
-                  {(
-                    [
-                      { id: "maintainer", zh: "维护者", en: "Maintainer" },
-                      { id: "viewer", zh: "仅查看", en: "Viewer" },
-                      { id: "admin", zh: "管理员", en: "Admin" },
-                    ] as const
-                  ).map((item) => {
-                    const selected = modalRole === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={selected}
-                        onClick={() => {
-                          setModalRole(item.id);
-                          setActiveLayer("popover");
-                        }}
-                        className={[
-                          "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
-                          selected
-                            ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
-                            : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
-                        ].join(" ")}
-                      >
-                        <span>{t(item.zh, item.en)}</span>
-                        {selected ? <Check size={12} strokeWidth={2} absoluteStrokeWidth /> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              {/* z=70 Toast Notification */}
-              <button
-                type="button"
-                aria-pressed={activeLayer === "toast"}
-                onClick={() => setActiveLayer("toast")}
-                style={{ zIndex: 70 }}
-                className={[
-                  "tone-focus absolute right-3 bottom-3 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
-                  layerHighlight("toast"),
-                ].join(" ")}
-              >
-                <Check
-                  size={13}
-                  strokeWidth={TONE_ICON_STROKE}
-                  absoluteStrokeWidth
-                  aria-hidden="true"
-                  className="shrink-0 text-[var(--tone-success-ink)]"
-                />
-                <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {t("权限已更新", "Role updated")}
-                </span>
-                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  z=70
-                </span>
-              </button>
-
-              {/* z=80 Topmost Tooltip */}
-              <button
-                type="button"
-                aria-pressed={activeLayer === "tooltip"}
-                onClick={() => setActiveLayer("tooltip")}
-                style={{ zIndex: 80 }}
-                className={[
-                  "tone-focus absolute top-[52px] right-4 flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
-                  layerHighlight("tooltip"),
-                ].join(" ")}
-              >
-                <span>{t("复制成功", "Copied")}</span>
-                <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-normal">
-                  z=80
-                </span>
-              </button>
             </div>
           </div>
-        </div>
-      </SystemStageFrame>
 
+          {/* z=60 menu opening above the modal without clipping */}
+          {popoverOpen ? (
+            <div
+              role="menu"
+              aria-label={t("成员角色", "Member role")}
+              onClick={() => setActiveLayer("popover")}
+              style={{ zIndex: 60 }}
+              className={[
+                "tone-glass-floating absolute top-[168px] right-3 w-[184px] rounded-[var(--tone-radius-xl)] p-1.5 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
+                layerHighlight("popover"),
+              ].join(" ")}
+            >
+              <div className="flex items-center justify-between px-2 py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-accent-ink)]">
+                <span>{t("成员角色", "Member role")}</span>
+                <span className="tone-tabular">z=60</span>
+              </div>
+              {(
+                [
+                  { id: "maintainer", zh: "维护者", en: "Maintainer" },
+                  { id: "viewer", zh: "仅查看", en: "Viewer" },
+                  { id: "admin", zh: "管理员", en: "Admin" },
+                ] as const
+              ).map((item) => {
+                const selected = modalRole === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={selected}
+                    onClick={() => {
+                      setModalRole(item.id);
+                      setActiveLayer("popover");
+                    }}
+                    className={[
+                      "tone-focus flex w-full cursor-pointer items-center justify-between rounded-[var(--tone-radius-sm)] px-2 py-1 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors",
+                      selected
+                        ? "bg-[var(--tone-bg-selected)] font-medium text-[var(--tone-ink)]"
+                        : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
+                    ].join(" ")}
+                  >
+                    <span>{t(item.zh, item.en)}</span>
+                    {selected ? <Check size={12} strokeWidth={2} absoluteStrokeWidth /> : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {/* z=70 Toast Notification */}
+          <button
+            type="button"
+            aria-pressed={activeLayer === "toast"}
+            onClick={() => setActiveLayer("toast")}
+            style={{ zIndex: 70 }}
+            className={[
+              "tone-focus absolute right-3 bottom-3 flex cursor-pointer items-center gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left shadow-[var(--tone-shadow-popover)] transition-[opacity,box-shadow,border-color]",
+              layerHighlight("toast"),
+            ].join(" ")}
+          >
+            <Check
+              size={13}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+              className="shrink-0 text-[var(--tone-success-ink)]"
+            />
+            <span className="text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+              {t("权限已更新", "Role updated")}
+            </span>
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+              z=70
+            </span>
+          </button>
+
+          {/* z=80 Topmost Tooltip */}
+          <button
+            type="button"
+            aria-pressed={activeLayer === "tooltip"}
+            onClick={() => setActiveLayer("tooltip")}
+            style={{ zIndex: 80 }}
+            className={[
+              "tone-focus absolute top-[52px] right-4 flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] bg-[var(--tone-primary)] px-2.5 py-1 text-left text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-shadow-md)] transition-[opacity,box-shadow,border-color]",
+              layerHighlight("tooltip"),
+            ].join(" ")}
+          >
+            <span>{t("已复制", "Copied")}</span>
+            <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] font-normal">
+              z=80
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <section
+        id="stacking-order"
+        data-system-toc={t("层级与堆叠", "Layering & Z-Index")}
+        className="min-w-0 scroll-mt-24 space-y-5 border-t border-[var(--tone-border-subtle)] pt-10"
+      >
+        <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+          {t("层级与堆叠", "Layering & Z-Index")}
+        </h2>
+        {controlBar}
+        <SystemStageFrame id="stacking-order-stage">{stageContent}</SystemStageFrame>
+        <SystemSpecFooter
+          id="reference-tokens-layering"
+          tokensTitle={t("层级与堆叠变量", "Layering Tokens")}
+          tokens={tokens}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <div className="min-w-0 space-y-5">
+      {controlBar}
+      <SystemStageFrame id="stacking-order" label={t("层级顺序", "Stacking order")}>
+        {stageContent}
+      </SystemStageFrame>
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>
   );
@@ -2535,19 +2616,23 @@ function WritingTopic({ locale }: { locale: Locale }) {
 export function FoundationsCraftGroupTopic({
   slug,
   locale,
+  embedded: _embedded,
 }: {
   slug: string;
   locale: Locale;
+  embedded?: boolean;
 }): React.ReactElement | null {
   switch (slug) {
     case "shape":
-      return <ShapeTopic locale={locale} />;
+      return (
+        <ShapeTopic locale={locale}>
+          <ElevationTopic locale={locale} embedded>
+            <LayeringTopic locale={locale} embedded />
+          </ElevationTopic>
+        </ShapeTopic>
+      );
     case "materials":
       return <MaterialsTopic locale={locale} />;
-    case "elevation":
-      return <ElevationTopic locale={locale} />;
-    case "layering":
-      return <LayeringTopic locale={locale} />;
     case "icons":
       return <IconsTopic locale={locale} />;
     case "writing":

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { triggerToneSound } from "@tonenote/core/sound";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 export interface ToneSegmentedOption {
   value: string;
@@ -23,7 +23,21 @@ const emit = defineEmits<{
   "update:modelValue": [value: string];
 }>();
 
+const groupRef = ref<HTMLElement | null>(null);
 const buttonRefs = ref<HTMLButtonElement[]>([]);
+
+const tabStopIndex = computed(() => {
+  const activeIdx = props.options.findIndex((opt) => !opt.disabled && opt.value === props.modelValue);
+  if (activeIdx >= 0) return activeIdx;
+  return props.options.findIndex((opt) => !opt.disabled);
+});
+
+function isRtlContext(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  if (el.closest('[dir="rtl"]')) return true;
+  if (el.closest('[dir="ltr"]')) return false;
+  return typeof window !== "undefined" && window.getComputedStyle(el).direction === "rtl";
+}
 
 function select(value: string, focusIdx?: number) {
   emit("update:modelValue", value);
@@ -37,10 +51,15 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
   const enabled = props.options.map((opt, i) => (opt.disabled ? -1 : i)).filter((i) => i >= 0);
   if (enabled.length === 0) return;
 
-  const pos = enabled.indexOf(idx);
+  const rtl = isRtlContext(groupRef.value);
+  const pos = Math.max(0, enabled.indexOf(idx));
   let nextIdx = -1;
-  if (e.key === "ArrowRight") nextIdx = enabled[(pos + 1) % enabled.length]!;
-  else if (e.key === "ArrowLeft") nextIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!;
+  if (e.key === "ArrowRight")
+    nextIdx = enabled[(pos + (rtl ? -1 : 1) + enabled.length) % enabled.length]!;
+  else if (e.key === "ArrowLeft")
+    nextIdx = enabled[(pos + (rtl ? 1 : -1) + enabled.length) % enabled.length]!;
+  else if (e.key === "ArrowDown") nextIdx = enabled[(pos + 1) % enabled.length]!;
+  else if (e.key === "ArrowUp") nextIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!;
   else if (e.key === "Home") nextIdx = enabled[0]!;
   else if (e.key === "End") nextIdx = enabled[enabled.length - 1]!;
 
@@ -52,7 +71,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
 </script>
 
 <template>
-  <div class="tone-segmented" role="radiogroup" :aria-label="ariaLabel">
+  <div ref="groupRef" class="tone-segmented" role="radiogroup" :aria-label="ariaLabel">
     <button
       v-for="(opt, idx) in options"
       :key="opt.value"
@@ -63,7 +82,7 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
       :disabled="opt.disabled"
       :aria-checked="modelValue === opt.value ? 'true' : 'false'"
       :data-state="modelValue === opt.value ? 'active' : 'inactive'"
-      :tabindex="modelValue === opt.value ? 0 : -1"
+      :tabindex="tabStopIndex === idx ? 0 : -1"
       @click="select(opt.value)"
       @keydown="handleKeyDown($event, idx)"
     >

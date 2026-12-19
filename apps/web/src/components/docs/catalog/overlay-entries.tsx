@@ -23,6 +23,7 @@ import { ToneRollingNumber } from "@registry/systems/brands/tone/modules/ui/roll
 import { ToneSegmentedControl } from "@registry/systems/brands/tone/modules/ui/segmented-control";
 import { ToneSheet } from "@registry/systems/brands/tone/modules/ui/sheet";
 import { ToneTooltip, ToneTooltipProvider } from "@registry/systems/brands/tone/modules/ui/tooltip";
+import { ToneTour } from "@registry/systems/brands/tone/modules/ui/tour";
 import type { Locale } from "@tonenote/core";
 import {
   Check,
@@ -744,6 +745,63 @@ function ImageCompareDemo({ locale }: { locale: Locale }) {
         orientation={orientation}
         aspectRatio="16 / 10"
         locale={locale}
+      />
+    </div>
+  );
+}
+
+function TourDemo({ locale }: { locale: Locale }) {
+  const t = useLocaleCopy("components-overlay", locale);
+  const [open, setOpen] = React.useState(false);
+  const [step, setStep] = React.useState(0);
+  const stepOneRef = React.useRef<HTMLButtonElement | null>(null);
+  const stepTwoRef = React.useRef<HTMLButtonElement | null>(null);
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <ToneButton
+          ref={stepOneRef}
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setStep(0);
+            setOpen(true);
+          }}
+        >
+          {t("开始导览", "Start Tour")}
+        </ToneButton>
+        <ToneButton ref={stepTwoRef} variant="ghost" size="sm">
+          {t("令牌检查器", "Token Inspector")}
+        </ToneButton>
+      </div>
+
+      <ToneTour
+        open={open}
+        onOpenChange={setOpen}
+        step={step}
+        onStepChange={setStep}
+        locale={locale}
+        steps={[
+          {
+            id: "launch",
+            target: () => stepOneRef.current,
+            title: t("启动交互导览", "Launch Guided Tour"),
+            description: t(
+              "SVG 镂空遮罩自动追踪目标边界，支持键盘左右箭头切换与 Esc 退出。",
+              "SVG cutout scrim tracks the target element with arrow-key stepping and Esc dismiss."
+            ),
+          },
+          {
+            id: "inspector",
+            target: () => stepTwoRef.current,
+            title: t("实时检查语义令牌", "Inspect Live Semantic Tokens"),
+            description: t(
+              "浮层玻璃导览卡随步骤平滑定位，明暗模式自动保持高对比可读性。",
+              "Floating glass step card repositions smoothly with automatic Light/Dark legibility."
+            ),
+          },
+        ]}
       />
     </div>
   );
@@ -1628,6 +1686,92 @@ export function Example() {
         <span className="absolute top-1/2 left-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink)]">
           ↔
         </span>
+      </div>
+    ),
+  },
+  {
+    slug: "tour",
+    name: "Tour",
+    nameZh: "功能导览",
+    exportName: "ToneTour",
+    category: "overlay",
+    registryItem: "tour",
+    keywords: [
+      "tour",
+      "coachmark",
+      "spotlight",
+      "onboarding",
+      "walkthrough",
+      "guide",
+      "导览",
+      "新手引导",
+    ],
+    code: `import * as React from "react";
+import { ToneTour } from "@/components/ui/tour";
+import { ToneButton } from "@/components/ui/button";
+
+export function Example() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <ToneButton id="tour-target" onClick={() => setOpen(true)}>Start Tour</ToneButton>
+      <ToneTour
+        open={open}
+        onOpenChange={setOpen}
+        steps={[
+          { id: "s1", target: "#tour-target", title: "Step 1", description: "Highlight key actions." },
+        ]}
+      />
+    </>
+  );
+}`,
+    props: [
+      {
+        name: "open",
+        type: "boolean",
+        descriptionZh: "控制导览浮层开关状态。",
+        descriptionEn: "Controls spotlight tour visibility.",
+      },
+      {
+        name: "onOpenChange",
+        type: "(open: boolean) => void",
+        descriptionZh: "开关状态变化回调。",
+        descriptionEn: "Open state change handler.",
+      },
+      {
+        name: "steps",
+        type: "readonly ToneTourStep[]",
+        descriptionZh: "按顺序排列的导览步骤（含 target、title、description）。",
+        descriptionEn: "Ordered tour steps with optional target selector or resolver.",
+      },
+      {
+        name: "step",
+        type: "number",
+        descriptionZh: "受控当前步骤索引（从 0 开始）。",
+        descriptionEn: "Controlled 0-based active step index.",
+      },
+      {
+        name: "spotlightPadding",
+        type: "number",
+        defaultValue: "8",
+        descriptionZh: "镂空高亮区四周留白（像素）。",
+        descriptionEn: "Padding around the spotlight cutout in pixels.",
+      },
+    ],
+    renderDemo: (locale) => <TourDemo locale={locale} />,
+    renderThumbnail: (locale) => (
+      <div className="tone-glass-floating flex w-48 flex-col gap-1.5 rounded-[var(--tone-radius-lg)] p-3 text-left">
+        <div className="flex items-center justify-between text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+          <span className="tone-tabular">1 / 3</span>
+          <span className="flex gap-1">
+            <span className="h-1 w-3 rounded-full bg-[var(--tone-ink)]" />
+            <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
+            <span className="h-1 w-1 rounded-full bg-[var(--tone-border-strong)]" />
+          </span>
+        </div>
+        <div className="text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+          {resolveLocaleCopy(locale, "components-overlay", "聚焦引导步骤", "Spotlight Step")}
+        </div>
       </div>
     ),
   },

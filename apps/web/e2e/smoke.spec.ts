@@ -85,7 +85,8 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
     const studioDialog = page.locator('[role="dialog"].tone-glass-floating').first();
     await expect(studioDialog).toBeVisible();
     await expect(studioDialog).toHaveAttribute("data-tone-studio-isolated", "true");
-    await expect(studioDialog.locator("[data-theme-archetype]").first()).toBeVisible();
+    await expect(studioDialog.locator("[data-theme-presets-trigger]")).toBeVisible();
+    await expect(studioDialog.locator("[data-theme-copy-trigger]")).toBeVisible();
     await studioDialog.getByRole("radio", { name: "Typography" }).click();
     await expect(studioDialog.locator("[data-font-preset]").first()).toBeVisible();
     await expect(studioDialog.locator("[data-tone-font-size-slider]")).toBeVisible();
@@ -154,6 +155,6 @@ test.describe("Tone UI live browser smoke & interaction checks", () => {
 
     await page.goto("/ar", { waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.locator("header")).toContainText("المكوّنات");
+    await expect(page.locator("header.tone-vt-persist-header")).toContainText("المكوّنات");
   });
 });

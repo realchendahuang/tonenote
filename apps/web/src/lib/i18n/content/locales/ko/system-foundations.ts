@@ -452,6 +452,20 @@ const dict: ContentDictionary = {
   Jade: "제이드",
   Iris: "아이리스",
   Red: "레드",
+  "Strong\u0000控件描边": "컨트롤 테두리",
+  "Strong\u0000强化描边": "강화 테두리",
+  "Secondary buttons & panel edges": "보조 버튼 및 패널 테두리",
+  "Control (≥3:1)": "컨트롤 테두리 (≥3:1)",
+  "Checkboxes, radios & form controls": "체크박스, 라디오 버튼 및 폼 컨트롤 테두리",
+  "WCAG 1.4.11 ≥3:1 control border": "인터랙션 컨트롤 테두리 WCAG 1.4.11 ≥3:1",
+  "Dark Mode": "다크 모드",
+  "Dark Mode Tokens": "다크 모드 변수",
+  Density: "밀도",
+  "Density Tokens": "밀도 변수",
+  "Elevation & Shadows": "고도와 그림자",
+  "Elevation Tokens": "고도 변수",
+  "Layering & Z-Index": "레이어링과 Z-Index",
+  "Layering Tokens": "레이어링 변수",
 };
 
 export default dict;

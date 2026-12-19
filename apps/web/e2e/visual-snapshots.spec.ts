@@ -21,6 +21,8 @@ const GOLDEN_ROUTES: readonly GoldenRoute[] = [
   { slug: "tabs", path: "/en/components/tabs" },
   { slug: "glass", path: "/en/components/glass" },
   { slug: "system-tokens", path: "/en/system/tokens" },
+  { slug: "zh-system", path: "/zh/system", locale: "zh" },
+  { slug: "zh-system-principles", path: "/zh/system/principles", locale: "zh" },
   { slug: "ai", path: "/en/ai" },
 ];
 
@@ -28,6 +30,8 @@ const MOBILE_GOLDEN_ROUTES: readonly GoldenRoute[] = [
   { slug: "mobile-home", path: "/en" },
   { slug: "mobile-button", path: "/en/components/button" },
   { slug: "mobile-zh-system-tokens", path: "/zh/system/tokens", locale: "zh" },
+  { slug: "mobile-zh-system", path: "/zh/system", locale: "zh" },
+  { slug: "mobile-zh-system-principles", path: "/zh/system/principles", locale: "zh" },
 ];
 
 const FIXED_TIME = new Date("2026-12-14T09:30:00Z");
@@ -103,7 +107,7 @@ for (const mode of ["dark", "light"] as const) {
     test(`matches golden baselines across ${GOLDEN_ROUTES.length} core routes (${mode})`, async ({
       page,
     }) => {
-      test.setTimeout(240_000);
+      test.setTimeout(270_000);
       await prepareDeterministicPage(page, mode, GOLDEN_ROUTES);
 
       for (const route of GOLDEN_ROUTES) {
@@ -123,7 +127,7 @@ for (const mode of ["dark", "light"] as const) {
     test(`matches mobile baselines across ${MOBILE_GOLDEN_ROUTES.length} core routes (${mode})`, async ({
       page,
     }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(150_000);
       await page.setViewportSize({ width: 390, height: 844 });
       await prepareDeterministicPage(page, mode, MOBILE_GOLDEN_ROUTES);
 

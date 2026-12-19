@@ -135,7 +135,7 @@ export interface ToneVanillaCatalogOptions {
 }
 
 /**
- * Zero-dependency `ToneCatalogLike` covering all 58 standard Tone GenUI components
+ * Zero-dependency `ToneCatalogLike` covering all 59 standard Tone GenUI components
  * and 8 standard actions (including `deleteResource: "destructive"`), enforcing
  * strict component allowlists, forbidden props, and URL safety without requiring Zod.
  */
@@ -734,8 +734,10 @@ function createMountedRecord(
     row.style.alignItems = "center";
     row.style.gap = "var(--tone-space-2, 0.5rem)";
 
+    const switchId = `tone-genui-switch-${initialNode.instanceKey.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
     const btn = doc.createElement("button");
     btn.type = "button";
+    btn.id = switchId;
     btn.className = "tone-switch";
     btn.setAttribute("role", "switch");
     btn.setAttribute("data-tone-switch", "");
@@ -744,8 +746,10 @@ function createMountedRecord(
     thumb.className = "tone-switch-thumb";
     btn.appendChild(thumb);
 
-    const labelSpan = doc.createElement("span");
+    const labelSpan = doc.createElement("label");
     labelSpan.className = "tone-label";
+    labelSpan.htmlFor = btn.id;
+    labelSpan.style.cursor = "pointer";
 
     const errorEl = doc.createElement("p");
     errorEl.className = "tone-field-error";

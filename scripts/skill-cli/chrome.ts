@@ -394,7 +394,15 @@ export function createChrome(options: CreateChromeOptions = {}): ChromeControlle
         else ok(url!);
       };
 
-      const timer = setTimeout(() => finish(new Error("timeout")), timeoutMs(45_000));
+      const timer = setTimeout(
+        () =>
+          finish(
+            new Error(
+              `Chrome DevTools startup timeout after ${timeoutMs(45_000)}ms. Verify Chrome/Chromium is available (or set CHROME_PATH) and consider increasing --timeout-scale.`
+            )
+          ),
+        timeoutMs(45_000)
+      );
       const poll = setInterval(() => {
         const url = fromPortFile();
         if (url) finish(null, url);

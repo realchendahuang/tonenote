@@ -281,6 +281,30 @@ const dict: ContentDictionary = {
   "Loading rich text editor...": "리치 텍스트 에디터 불러오는 중…",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>목요일 릴리스 일정이 확정되었습니다. 모든 <strong>엣지 노드</strong>가 리전별로 순차 배포됩니다.</p>",
+  "Signature Pad": "손글씨 서명 패드",
+  "Canvas height in pixels.": "캔버스 높이(픽셀).",
+  "Base stroke width scaled dynamically by pointer pressure.":
+    "기본 획 굵기. 포인터 압력에 따라 동적으로 조정됩니다.",
+  "Show subtle dashed signature baseline.": "하단에 은은한 점선 서명 기준선을 표시할지 여부.",
+  "Emits PNG data URL after each stroke or null when cleared.":
+    "각 획이 끝날 때 또는 초기화 시 고해상도 PNG DataURL을 반환합니다.",
+  "Sign here": "서명 입력",
+  Transfer: "이중 목록 이동",
+  "Complete list of transferable items.": "이동 가능한 전체 항목 목록.",
+  "Controlled target item IDs.": "제어형 선택 항목 ID 배열.",
+  "Initial target item IDs.": "비제어 초기 선택 항목 ID 배열.",
+  "Callback fired when target IDs change.": "항목 이동 후 호출되는 콜백.",
+  "Source and target pane titles.": "좌우 패널 제목 튜플.",
+  "Enable inline search input in both panes.": "양쪽 패널에 인라인 검색 입력을 표시할지 여부.",
+  Available: "사용 가능",
+  Assigned: "할당됨",
+  "Token Publish": "토큰 게시",
+  "Visual Gate": "비주얼 게이트",
+  "Edge Deploy": "엣지 배포",
+  "Billing Admin": "결제 관리자",
+  Webhooks: "웹훅",
+  Pool: "풀",
+  Used: "사용됨",
 };
 
 export default dict;

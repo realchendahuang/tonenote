@@ -257,7 +257,7 @@ export const TONE_VISUAL_AUDIT_RULES_CATALOG: readonly RuntimeAuditRuleCatalogEn
     severity: "error",
     pattern: "dark-elevation-monotonicity",
     summary:
-      "Verify Dark Mode warm-obsidian elevation rises monotonically from ground to elevated layers with zero white-card glare",
+      "Verify Dark Mode obsidian elevation rises monotonically from ground to elevated layers with zero white-card glare",
   },
   {
     id: "TONE-VIS-STATUS-SLOP",

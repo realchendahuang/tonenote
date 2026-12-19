@@ -121,6 +121,22 @@ const dict: ContentDictionary = {
   "Callback fired when split percentage changes.": "拖曳或按鍵盤方向鍵調整時的百分比回呼。",
   "Split divider orientation.": "滑桿分割方向。",
   "CSS aspect-ratio applied to the comparison frame.": "容器寬高比 CSS 數值。",
+  "Start Tour": "開始導覽",
+  "Token Inspector": "權杖檢查器",
+  "Launch Guided Tour": "啟動互動導覽",
+  "SVG cutout scrim tracks the target element with arrow-key stepping and Esc dismiss.":
+    "SVG 鏤空遮罩自動追蹤目標邊界，支援鍵盤左右方向鍵切換與 Esc 退出。",
+  "Inspect Live Semantic Tokens": "即時檢查語意權杖",
+  "Floating glass step card repositions smoothly with automatic Light/Dark legibility.":
+    "浮層玻璃導覽卡隨步驟平滑定位，明暗模式自動保持高對比可讀性。",
+  Tour: "功能導覽",
+  "Controls spotlight tour visibility.": "控制導覽浮層開關狀態。",
+  "Open state change handler.": "開關狀態變化回呼。",
+  "Ordered tour steps with optional target selector or resolver.":
+    "依序排列的導覽步驟（含 target、title、description）。",
+  "Controlled 0-based active step index.": "受控目前步驟索引（從 0 開始）。",
+  "Padding around the spotlight cutout in pixels.": "鏤空高亮區四周留白（像素）。",
+  "Spotlight Step": "聚焦引導步驟",
 };
 
 export default dict;

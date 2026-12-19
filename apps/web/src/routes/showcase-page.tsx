@@ -253,7 +253,7 @@ export function ShowcasePage() {
         </section>
 
         {/* Compact Hairline Submission Channels (Aligned with AboutPage Links) */}
-        <section id="submit" className="scroll-mt-24 space-y-4">
+        <section id="submit" className="scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
               {pickLocalized(locale, {
@@ -271,16 +271,16 @@ export function ShowcasePage() {
             </h2>
             <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               {pickLocalized(locale, {
-                en: "Any stack · Attributed ?ref=tonenote links",
-                zh: "不限技术栈 · 附带 ?ref=tonenote 导流",
-                "zh-tw": "不限技術堆疊 · 附帶 ?ref=tonenote 導流連結",
-                ja: "技術スタック不問 · ?ref=tonenote 付きリンク",
-                ko: "기술 스택 무관 · ?ref=tonenote 유입 링크 지원",
-                fr: "Toute stack · Liens attribués avec ?ref=tonenote",
-                de: "Beliebiger Stack · Links mit ?ref=tonenote-Zuordnung",
-                es: "Cualquier stack · Enlaces con ?ref=tonenote",
-                pt: "Qualquer stack · Links atribuídos com ?ref=tonenote",
-                ar: "أي تقنية · روابط منسوبة عبر ‎?ref=tonenote",
+                en: "Any stack",
+                zh: "不限技术栈",
+                "zh-tw": "不限技術堆疊",
+                ja: "技術スタック不問",
+                ko: "기술 스택 무관",
+                fr: "Toute stack",
+                de: "Beliebiger Stack",
+                es: "Cualquier stack",
+                pt: "Qualquer stack",
+                ar: "أي تقنية",
               })}
             </p>
           </div>

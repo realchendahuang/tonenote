@@ -295,6 +295,9 @@ const dict: ContentDictionary = {
     "內建 8 路 Anti-LCD IM／Email 管道編譯引擎（飛書／釘釘／企業微信／Slack／Discord／Teams／Telegram／Email 原地更新）",
   "Zero-server llms.txt + 52-rule three-layer CLI (24 static + 16 visual + 12 motion via zero-Playwright CDP) + W3C WebMCP bridge":
     "零伺服器直讀 llms.txt + 52 條三層門禁（24 靜態 + 16 視覺 + 12 動效）零 Playwright CDP CLI（tone.mjs verify --motion / compare / spring）+ W3C WebMCP 橋接",
+  "Auto-extracted from TypeScript AST and JSDoc.": "從原始碼 AST 與 JSDoc 自動擷取介面定義。",
+  "RTL & I18n Tokens": "RTL 與國際化變數",
+  "Privacy & Trust Tokens": "隱私與權限變數",
 };
 
 export default dict;

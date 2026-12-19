@@ -125,6 +125,22 @@ const dict: ContentDictionary = {
   "Split divider orientation.": "اتجاه فاصل التقسيم.",
   "CSS aspect-ratio applied to the comparison frame.":
     "قيمة aspect-ratio في CSS المطبّقة على إطار المقارنة.",
+  "Start Tour": "بدء الجولة",
+  "Token Inspector": "مفتّش الرموز",
+  "Launch Guided Tour": "تشغيل الجولة التفاعلية",
+  "SVG cutout scrim tracks the target element with arrow-key stepping and Esc dismiss.":
+    "طبقة تعتيم مقصوصة من SVG تتابع حدود العنصر الهدف، مع التنقل بمفاتيح الأسهم والخروج بمفتاح Esc.",
+  "Inspect Live Semantic Tokens": "فحص الرموز الدلالية المباشرة",
+  "Floating glass step card repositions smoothly with automatic Light/Dark legibility.":
+    "بطاقة خطوة عائمة بتأثير زجاجي تُعاد موضعتها بسلاسة، مع وضوح تلقائي في الوضعين الفاتح والداكن.",
+  Tour: "جولة تعريفية",
+  "Controls spotlight tour visibility.": "يتحكم في إظهار جولة التركيز.",
+  "Open state change handler.": "معالج تغيّر حالة الفتح.",
+  "Ordered tour steps with optional target selector or resolver.":
+    "خطوات جولة مرتبة، مع محدّد هدف أو دالة تحديد اختيارية.",
+  "Controlled 0-based active step index.": "فهرس الخطوة النشطة المتحكَّم به (يبدأ من 0).",
+  "Padding around the spotlight cutout in pixels.": "الهامش حول منطقة الإبراز بالبكسل.",
+  "Spotlight Step": "خطوة التركيز",
 };
 
 export default dict;

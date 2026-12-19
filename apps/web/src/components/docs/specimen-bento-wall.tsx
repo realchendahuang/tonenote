@@ -15,7 +15,6 @@ import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { ToneButtonGroup } from "@registry/systems/brands/tone/modules/ui/button-group";
 import { ToneCopyButton } from "@registry/systems/brands/tone/modules/ui/copy-button";
 import { ToneInput } from "@registry/systems/brands/tone/modules/ui/input";
-import { ToneKbd } from "@registry/systems/brands/tone/modules/ui/kbd";
 import { ToneNumberField } from "@registry/systems/brands/tone/modules/ui/number-field";
 import { ToneOtpInput } from "@registry/systems/brands/tone/modules/ui/otp-input";
 import { ToneProgress } from "@registry/systems/brands/tone/modules/ui/progress";
@@ -86,7 +85,7 @@ function SpecimenTile({
 
   return (
     <article
-      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-hover)] ${className}`}
+      className={`tone-card tone-hover-card group relative flex min-w-0 flex-col overflow-hidden rounded-[var(--tone-radius-xl)] ${className}`}
     >
       {backdrop}
       <div
@@ -102,7 +101,7 @@ function SpecimenTile({
           onPointerEnter={() => onPreloadSlug?.(slug)}
           onFocus={() => onPreloadSlug?.(slug)}
           aria-label={t("查看 {label} 文档", "Open {label} documentation", { label })}
-          className="tone-focus group/cap inline-flex min-w-0 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+          className="tone-touch-target tone-focus group/cap inline-flex min-w-0 items-center gap-1 rounded-[var(--tone-radius-sm)] py-1 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
         >
           <span className="truncate">{label}</span>
           <ArrowUpRight
@@ -149,18 +148,18 @@ function GlassSpecimenTile({
         data-tone-glass-clarity={clarity}
         className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] px-4"
       >
-        <ArchitecturalOpticalBackdrop />
-        {/* High-contrast Swiss architectural bars centered behind glass so backdrop blur reads crisply */}
+        <ArchitecturalOpticalBackdrop showBars={false} />
+        {/* High-contrast Swiss architectural geometry centered behind glass so backdrop blur reads crisply */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-between px-7 opacity-85"
+          className="pointer-events-none absolute inset-0 flex items-center justify-between px-7 opacity-90"
         >
           <div className="flex items-end gap-1.5">
-            <span className="h-14 w-2 rounded-full bg-[var(--tone-ink)]/18" />
-            <span className="h-24 w-2.5 rounded-full bg-[var(--tone-accent)]/55" />
-            <span className="h-16 w-2 rounded-full bg-[var(--tone-ink)]/14" />
+            <span className="h-12 w-2 rounded-full bg-[var(--tone-ink)]/16" />
+            <span className="h-22 w-2.5 rounded-full bg-[var(--tone-accent)]/55" />
+            <span className="h-15 w-2 rounded-full bg-[var(--tone-ink)]/14" />
           </div>
-          <div className="size-20 rounded-full border border-[var(--tone-ink)]/15 bg-[var(--tone-accent)]/12" />
+          <div className="size-18 rounded-full border border-[var(--tone-ink)]/14 bg-[var(--tone-accent)]/12" />
         </div>
 
         <ToneGlass
@@ -257,6 +256,7 @@ function ActionSpecimenTile({
             size="sm"
             aria-pressed={groupChoice === "preview"}
             onClick={() => setGroupChoice("preview")}
+            className="tone-touch-target"
           >
             {t("预览", "Preview")}
           </ToneButton>
@@ -265,6 +265,7 @@ function ActionSpecimenTile({
             size="sm"
             aria-pressed={groupChoice === "share"}
             onClick={() => setGroupChoice("share")}
+            className="tone-touch-target"
           >
             {t("分享", "Share")}
           </ToneButton>
@@ -312,7 +313,7 @@ function ToggleBadgeSpecimenTile({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2">
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border-subtle)] pt-2.5">
           <ToneBadge
             tone={liveSync ? "success" : "neutral"}
             icon={
@@ -326,13 +327,16 @@ function ToggleBadgeSpecimenTile({
             {liveSync ? t("已连接", "Live") : t("待机", "Idle")}
           </ToneBadge>
           <ToneBadge
-            tone="neutral"
-            icon={<SlidersHorizontal size={13} strokeWidth={1.5} absoluteStrokeWidth />}
+            tone={haptics ? "ai" : "neutral"}
+            icon={
+              haptics ? (
+                <Cpu size={13} strokeWidth={1.5} absoluteStrokeWidth />
+              ) : (
+                <SlidersHorizontal size={13} strokeWidth={1.5} absoluteStrokeWidth />
+              )
+            }
           >
-            {t("零偏移", "Zero-drift")}
-          </ToneBadge>
-          <ToneBadge tone="ai" icon={<Cpu size={13} strokeWidth={1.5} absoluteStrokeWidth />}>
-            {t("智能", "AI")}
+            {haptics ? t("微震开启", "Tactile") : t("静默模式", "Silent")}
           </ToneBadge>
         </div>
       </div>
@@ -359,7 +363,7 @@ function ArcDialSpecimenTile({
       label={t("弧形滑块", "Arc Slider")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
-      className="h-[214px] bg-[var(--tone-bg-stage)] lg:col-span-3"
+      className="h-[214px] lg:col-span-3"
     >
       <div className="flex w-full max-w-[210px] flex-col items-center gap-1">
         <ToneArcSlider
@@ -469,12 +473,6 @@ function ControlsSuiteSpecimenTile({
               strokeWidth={1.5}
               absoluteStrokeWidth
             />
-          }
-          trailing={
-            <span className="inline-flex items-center gap-0.5">
-              <ToneKbd>⌘</ToneKbd>
-              <ToneKbd>K</ToneKbd>
-            </span>
           }
         />
       </div>
@@ -596,6 +594,7 @@ function AiNativeSpecimenTile({
   React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   const handleSend = () => {
+    if (!prompt.trim() || sent) return;
     setSent(true);
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
@@ -647,6 +646,7 @@ function AiNativeSpecimenTile({
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               if (e.key === "Enter" && prompt.trim()) handleSend();
             }}
             placeholder={t(
@@ -658,19 +658,28 @@ function AiNativeSpecimenTile({
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+              <button
+                type="button"
+                onClick={() => setPrompt((prev) => (prev ? `${prev} @tokens` : "@tokens "))}
+                className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
                 {t("@规范令牌", "@tokens")}
-              </span>
-              <span className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)]">
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrompt(t("生成零漂移令牌规范", "Enforce zero-drift token rules"))}
+                className="tone-touch-target tone-focus tone-pressable cursor-pointer rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2 py-1 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              >
                 {t("零漂移", "Zero-drift")}
-              </span>
+              </button>
             </div>
             <ToneButton
               variant="primary"
               size="icon-sm"
               onClick={handleSend}
+              disabled={!prompt.trim() || sent}
               aria-label={t("发送指令", "Send prompt")}
-              className="size-7 shrink-0 rounded-[var(--tone-radius-pill)] [corner-shape:round]"
+              className="tone-touch-target size-7 shrink-0 rounded-[var(--tone-radius-pill)] [corner-shape:round]"
             >
               {sent ? (
                 <Check className="size-3.5" strokeWidth={2} absoluteStrokeWidth />

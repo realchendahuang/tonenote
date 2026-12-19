@@ -37,10 +37,12 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
+import { RedlinesSection } from "@/components/system/group-brand";
 import {
   SystemSpecFooter,
   type SystemTokenItem,
 } from "@/components/system/system-stage-primitives";
+import { getSystemTopic } from "@/components/system/system-topics";
 import { useLocaleCopy } from "@/lib/i18n/content-engine";
 import { getLocalizedAiRoute, getLocalizedSystemTopicRoute } from "@/lib/locale-url";
 
@@ -58,8 +60,6 @@ interface PrincipleEssayCopy {
   readonly zhBody: string;
   readonly enBody: string;
   readonly deepDiveSlug?: string;
-  readonly deepDiveZh?: string;
-  readonly deepDiveEn?: string;
 }
 
 const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
@@ -79,8 +79,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Mixing an active editor with billing upsells and member roles forces constant context switching. Keep writing, team management, and billing in their own views.",
     deepDiveSlug: "layout",
-    deepDiveZh: "布局与间距",
-    deepDiveEn: "Layout & Spacing",
   },
   "progressive-disclosure": {
     zhThesis: "常用的直接放外面，默认项后台生效，高阶配置收起来按需展开。",
@@ -91,8 +89,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Dumping every low-frequency setting and auto-detected banner onto the first screen creates noise. Keep daily controls reachable, apply routine defaults quietly in Settings, and fold advanced fields until needed.",
     deepDiveSlug: "settings",
-    deepDiveZh: "设置与偏好",
-    deepDiveEn: "Settings",
   },
   "space-and-material": {
     zhThesis: "靠留白和对齐分组；正文用实心底色，毛玻璃只留给浮层。",
@@ -102,8 +98,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Nested bordered boxes chop content into noisy frames. Use consistent spacing and hairline dividers on opaque reading panels, and save translucent glass strictly for floating overlays.",
     deepDiveSlug: "materials",
-    deepDiveZh: "材质与玻璃",
-    deepDiveEn: "Materials",
   },
   "single-focus-restraint": {
     zhThesis: "一个区域只突出一个主按钮，颜色留给焦点和异常。",
@@ -113,8 +107,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Follow a 90 / 9 / 1 color budget: ninety percent neutral ground, nine percent monochrome ink, and under one percent color for a single primary CTA or real warning.",
     deepDiveSlug: "color",
-    deepDiveZh: "色彩体系",
-    deepDiveEn: "Color",
   },
   "recognition-and-clarity": {
     zhThesis: "把选项摆出来让人直接选，按钮写清具体动作。",
@@ -124,8 +116,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Put real choices directly in front of the user instead of asking for memorized codes. Cut numbered eyebrows and repetitive subtitles, and name every button with its exact action.",
     deepDiveSlug: "writing",
-    deepDiveZh: "文案与格式",
-    deepDiveEn: "Writing & Format",
   },
   "consistency-and-conventions": {
     zhThesis: "沿用大家熟悉的快捷键习惯，全站按钮位置和用词保持一致。",
@@ -135,8 +125,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Honor shared shortcuts like ⌘K for search and Esc to close. Inside the app, keep secondary-left/primary-right button order fixed and separate reversible 'Remove' from permanent 'Delete'.",
     deepDiveSlug: "keyboards",
-    deepDiveZh: "键盘与快捷键",
-    deepDiveEn: "Keyboards",
   },
   "responsive-feedback": {
     zhThesis: "常规交互动效收在 250ms 内，跳动的数字用等宽对齐。",
@@ -146,8 +134,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "A half-second transition on a frequent control feels laggy. Keep motion under 250ms with faster exits and clean interruption, and set live counters in tabular-nums so digits never jitter.",
     deepDiveSlug: "motion",
-    deepDiveZh: "动态效果",
-    deepDiveEn: "Motion",
   },
   "forgiving-recovery": {
     zhThesis: "可逆操作直接生效并给「撤销」，不可逆前再弹窗说清后果。",
@@ -157,8 +143,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Let harmless reversible edits happen right away with an Undo button instead of a nagging modal. Save confirmation dialogs for permanent loss with clear consequences.",
     deepDiveSlug: "feedback",
-    deepDiveZh: "反馈与通知",
-    deepDiveEn: "Feedback & Alerts",
   },
   "accessible-by-default": {
     zhThesis: "鼠标、键盘、手机触屏和中文输入法，都得一样顺手。",
@@ -168,8 +152,6 @@ const PRINCIPLE_ESSAY_COPY: Record<TonePrincipleId, PrincipleEssayCopy> = {
     enBody:
       "Meet contrast in light and dark modes, preserve clear keyboard focus rings, size mobile touch targets to at least 44px, and check isComposing before submitting on Enter.",
     deepDiveSlug: "accessibility",
-    deepDiveZh: "无障碍规范",
-    deepDiveEn: "Accessibility",
   },
 };
 
@@ -284,7 +266,7 @@ function TactileFlipCard({
         visibility: showFront ? "visible" : "hidden",
       }}
       className={[
-        "relative col-start-1 row-start-1 flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 transition-shadow duration-[var(--tone-dur-micro)] sm:p-6",
+        "relative col-start-1 row-start-1 flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5 transition-shadow duration-[var(--tone-dur-micro)] sm:p-6",
         minHeightClass,
         hovered ? "shadow-[var(--tone-shadow-md)]" : "shadow-[var(--tone-shadow-sm)]",
         flipped ? "pointer-events-none" : "pointer-events-auto",
@@ -304,28 +286,24 @@ function TactileFlipCard({
         />
       ) : null}
 
-      <div className="relative z-10 flex items-center justify-between gap-3">
-        <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {frontLabel}
-        </span>
-        <div className="flex items-center gap-2">
-          {extraControl}
-          <button
-            type="button"
-            onClick={handleFlip}
-            aria-label={t("翻到反面", "Flip to back")}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-2.5 py-1 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:border-[var(--tone-border-strong)] hover:text-[var(--tone-ink)]"
-          >
-            <span>{backLabel}</span>
-            <RotateCw
-              size={12}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              aria-hidden="true"
-              className="shrink-0"
-            />
-          </button>
-        </div>
+      <div className="relative z-10 flex items-center justify-end gap-2">
+        {extraControl}
+        <ToneButton
+          variant="secondary"
+          size="xs"
+          onClick={handleFlip}
+          aria-label={t("翻到反面", "Flip to back")}
+          className="gap-1.5 rounded-[var(--tone-radius-pill)]"
+        >
+          <span>{backLabel}</span>
+          <RotateCw
+            size={12}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            aria-hidden="true"
+            className="shrink-0"
+          />
+        </ToneButton>
       </div>
 
       <div className="relative z-10 my-auto cursor-auto pt-4 select-text">{frontContent}</div>
@@ -343,7 +321,7 @@ function TactileFlipCard({
         visibility: showBack ? "visible" : "hidden",
       }}
       className={[
-        "relative col-start-1 row-start-1 flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-5 transition-shadow duration-[var(--tone-dur-micro)] sm:p-6",
+        "relative col-start-1 row-start-1 flex flex-col justify-between overflow-hidden rounded-[var(--tone-radius-lg)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] p-5 transition-shadow duration-[var(--tone-dur-micro)] sm:p-6",
         minHeightClass,
         hovered ? "shadow-[var(--tone-shadow-md)]" : "shadow-[var(--tone-shadow-sm)]",
         !flipped ? "pointer-events-none" : "pointer-events-auto",
@@ -363,28 +341,24 @@ function TactileFlipCard({
         />
       ) : null}
 
-      <div className="relative z-10 flex items-center justify-between gap-3">
-        <span className="text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-          {backLabel}
-        </span>
-        <div className="flex items-center gap-2">
-          {extraControl}
-          <button
-            type="button"
-            onClick={handleFlip}
-            aria-label={t("翻回正面", "Flip back to front")}
-            className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-2.5 py-1 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg)]"
-          >
-            <RotateCcw
-              size={12}
-              strokeWidth={TONE_ICON_STROKE}
-              absoluteStrokeWidth
-              aria-hidden="true"
-              className="shrink-0"
-            />
-            <span>{frontLabel}</span>
-          </button>
-        </div>
+      <div className="relative z-10 flex items-center justify-end gap-2">
+        {extraControl}
+        <ToneButton
+          variant="secondary"
+          size="xs"
+          onClick={handleFlip}
+          aria-label={t("翻回正面", "Flip back to front")}
+          className="gap-1.5 rounded-[var(--tone-radius-pill)]"
+        >
+          <RotateCcw
+            size={12}
+            strokeWidth={TONE_ICON_STROKE}
+            absoluteStrokeWidth
+            aria-hidden="true"
+            className="shrink-0"
+          />
+          <span>{frontLabel}</span>
+        </ToneButton>
       </div>
 
       <div className="relative z-10 my-auto cursor-auto pt-4 select-text">{backContent}</div>
@@ -1381,34 +1355,30 @@ function PrincipleEssayChapter({
   locale: Locale;
 }) {
   const t = useLocaleCopy("system-brand", locale);
+  const tMeta = useLocaleCopy("system-meta", locale);
   const copy = PRINCIPLE_ESSAY_COPY[principle.id];
-  const orderNum = String(principle.index + 1).padStart(2, "0");
+  const deepDiveTopic = copy.deepDiveSlug ? getSystemTopic(copy.deepDiveSlug) : undefined;
   const title = t(principle.zhName, principle.enName);
 
   return (
     <article
       id={principle.id}
-      data-system-toc={`${orderNum} ${title}`}
+      data-system-toc={title}
       className="scroll-mt-24 border-t border-[var(--tone-border-subtle)] pt-10 sm:pt-12"
     >
       <header className="max-w-[66ch] space-y-2.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="tone-tabular text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)]">
-              {orderNum}
-            </span>
-            <h3 className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-[1.24] text-[var(--tone-ink)] sm:text-[length:calc(25px*var(--tone-font-scale,1))]">
-              {title}
-            </h3>
-          </div>
+          <h3 className="tone-display-heading text-[length:calc(22px*var(--tone-font-scale,1))] leading-[1.24] text-[var(--tone-ink)] sm:text-[length:calc(25px*var(--tone-font-scale,1))]">
+            {title}
+          </h3>
 
-          {copy.deepDiveSlug && copy.deepDiveZh && copy.deepDiveEn ? (
+          {deepDiveTopic ? (
             <Link
               to={getLocalizedSystemTopicRoute(locale)}
-              params={{ topic: copy.deepDiveSlug }}
+              params={{ topic: deepDiveTopic.slug }}
               className="tone-focus inline-flex items-center gap-0.5 rounded-[var(--tone-radius-sm)] text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
-              <span>{t(copy.deepDiveZh, copy.deepDiveEn)}</span>
+              <span>{tMeta(deepDiveTopic.titleZh, deepDiveTopic.titleEn)}</span>
               <ArrowUpRight
                 size={13}
                 strokeWidth={TONE_ICON_STROKE}
@@ -1496,7 +1466,7 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
     {
       token: "TONE_PRINCIPLES",
       value: `${TONE_P0_PRINCIPLES.length} P0 + ${TONE_P1_PRINCIPLES.length} P1`,
-      note: t("@tonenote/core 10 条设计原则单一真源", "Single source of 10 principles"),
+      note: t("@tonenote/core 10 条设计原则定义", "10 principles in @tonenote/core"),
     },
     {
       token: "TONE_BRAND_HOUSE",
@@ -1507,22 +1477,15 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
 
   return (
     <div className="min-w-0 space-y-12 sm:space-y-14">
-      <p className="max-w-[66ch] text-[length:calc(16.5px*var(--tone-font-scale,1))] leading-[1.75] text-[var(--tone-ink-secondary)]">
-        {t(
-          "好用的界面讲究耐看和省心。下面每张示例卡片默认展示推荐做法，点一下整张卡片就能翻到背面看反例。",
-          "Good software stays comfortable hour after hour. Each card below shows the recommended design on the front; click the card to flip it over and inspect the counterexample."
-        )}
-      </p>
-
-      {/* Part I — Structure (01–03) */}
+      {/* Part I — Structure */}
       <section
         id="supreme-principles"
-        data-system-toc={t("结构取舍 · 01–03", "Structure · 01–03")}
+        data-system-toc={t("结构取舍", "Structure")}
         className="scroll-mt-24 space-y-10 sm:space-y-12"
       >
         <div className="max-w-[66ch] space-y-1.5 border-l-2 border-[var(--tone-accent)] pl-4">
           <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
-            {t("结构取舍（01–03）", "Structure (01–03)")}
+            {t("结构取舍", "Structure")}
           </h2>
           <p className="text-[length:calc(14.5px*var(--tone-font-scale,1))] leading-[1.75] text-[var(--tone-ink-secondary)]">
             {t(
@@ -1539,15 +1502,15 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* Part II — Visual Order (04–06) */}
+      {/* Part II — Visual Order */}
       <section
         id="visual-order"
-        data-system-toc={t("视觉与直觉 · 04–06", "Visual Order · 04–06")}
+        data-system-toc={t("视觉与直觉", "Visual Order")}
         className="scroll-mt-24 space-y-10 pt-2 sm:space-y-12"
       >
         <div className="max-w-[66ch] space-y-1.5 border-l-2 border-[var(--tone-accent)] pl-4">
           <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
-            {t("视觉与直觉（04–06）", "Visual Order (04–06)")}
+            {t("视觉与直觉", "Visual Order")}
           </h2>
           <p className="text-[length:calc(14.5px*var(--tone-font-scale,1))] leading-[1.75] text-[var(--tone-ink-secondary)]">
             {t(
@@ -1564,21 +1527,20 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      {/* Part III — Interaction & Accessibility (07–10) */}
+      {/* Part III — Interaction & Accessibility */}
       <section
         id="craft-rules"
-        data-system-toc={t("交互与易用 · 07–10", "Interaction · 07–10")}
+        data-system-toc={t("交互与易用", "Interaction")}
         className="scroll-mt-24 space-y-10 pt-2 sm:space-y-12"
       >
         <div className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-[var(--tone-border-strong)] pl-4">
           <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
-            {t("交互与易用（07–10）", "Interaction & Access (07–10)")}
+            {t("交互与易用", "Interaction & Access")}
           </h2>
 
           <div className="flex flex-wrap items-center gap-4 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium">
-            <Link
-              to={getLocalizedSystemTopicRoute(locale)}
-              params={{ topic: "redlines" }}
+            <a
+              href="#craft-benchmarks"
               className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <span>{t("品质基准", "Craft Standards")}</span>
@@ -1588,7 +1550,7 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
                 absoluteStrokeWidth
                 aria-hidden="true"
               />
-            </Link>
+            </a>
             <Link
               to={getLocalizedAiRoute(locale)}
               className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
@@ -1709,6 +1671,8 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
           }
         />
       </section>
+
+      <RedlinesSection locale={locale} embedded />
 
       <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
     </div>

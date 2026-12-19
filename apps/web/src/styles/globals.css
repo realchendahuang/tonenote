@@ -347,6 +347,64 @@ html:lang(zh) .tok-comment {
     background-image: none;
   }
 
+  /* Anti-pattern purple gradient chip — ONLY rendered inside the Hero "Before" state */
+  .tone-hero-indigo-specimen {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: 1.2;
+    padding: 0.14em 0.42em;
+    border-radius: var(--tone-radius-sm);
+    color: var(--tone-ink-on-accent);
+    background-color: var(--tone-ai-solid);
+    background-image: linear-gradient(
+      115deg,
+      oklch(from var(--tone-ai-solid) calc(l + 0.02) calc(c + 0.04) calc(h - 2)) 0%,
+      oklch(from var(--tone-ai-solid) calc(l + 0.04) calc(c + 0.06) calc(h + 28)) 52%,
+      oklch(from var(--tone-ai-solid) calc(l + 0.06) calc(c + 0.05) calc(h + 54)) 100%
+    );
+    box-shadow: 0 6px 18px -6px
+      oklch(from var(--tone-ai-solid) l calc(c + 0.05) calc(h + 26) / 0.42);
+  }
+
+  /* Clean principle exhibition card surface (zero foggy radial haze) */
+  .tone-poster-card {
+    transition:
+      box-shadow var(--tone-dur-control) var(--tone-ease-out),
+      border-color var(--tone-dur-micro) var(--tone-ease-out);
+  }
+
+  /* Subtle dashed ghost cutouts inside Occam's Razor "After" state */
+  .tone-razor-ghost {
+    border: 1px dashed color-mix(in srgb, var(--tone-border-strong) 45%, transparent);
+    background-color: transparent;
+  }
+
+  .tone-poster-card .tone-poster-icon-actions {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .tone-poster-card:hover {
+      border-color: var(--tone-border-strong);
+      box-shadow: var(--tone-shadow-md);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tone-poster-card {
+      transition-duration: 0ms;
+    }
+  }
+
+  [data-tone-motion="instant"] .tone-poster-card {
+    transition-duration: 0ms;
+  }
+
   /* Quiet deep-link arrival cue — honors semantic accent & zero-motion modes */
   [data-tone-anchor-target="true"] {
     border-radius: var(--tone-radius-xl);

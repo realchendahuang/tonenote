@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, onUnmounted, ref, useId, watch } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -12,7 +12,52 @@ const props = withDefaults(
 );
 
 const open = ref(false);
+const rootRef = ref<HTMLElement | null>(null);
 const tipId = useId();
+
+function handleDocKeyDown(e: KeyboardEvent) {
+  if (e.key === "Escape" && open.value) {
+    open.value = false;
+  }
+}
+
+function handleDocClick(e: Event) {
+  if (open.value && rootRef.value && !rootRef.value.contains(e.target as Node)) {
+    open.value = false;
+  }
+}
+
+function isCoarsePointer(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
+function handleTriggerClick() {
+  if (isCoarsePointer()) {
+    open.value = !open.value;
+  }
+}
+
+watch(open, (next) => {
+  if (typeof document === "undefined") return;
+  if (next) {
+    document.addEventListener("keydown", handleDocKeyDown);
+    document.addEventListener("click", handleDocClick);
+  } else {
+    document.removeEventListener("keydown", handleDocKeyDown);
+    document.removeEventListener("click", handleDocClick);
+  }
+});
+
+onUnmounted(() => {
+  if (typeof document !== "undefined") {
+    document.removeEventListener("keydown", handleDocKeyDown);
+    document.removeEventListener("click", handleDocClick);
+  }
+});
 
 const positionStyle = computed<Record<string, string>>(() => {
   // WCAG 1.4.13 Hoverable Content: keep tooltip interactive (`pointer-events: auto`)
@@ -62,12 +107,13 @@ const positionStyle = computed<Record<string, string>>(() => {
 
 <template>
   <span
+    ref="rootRef"
     style="position: relative; display: inline-flex"
     @mouseenter="open = true"
     @mouseleave="open = false"
     @focusin="open = true"
     @focusout="open = false"
-    @keydown.escape="open = false"
+    @click="handleTriggerClick"
   >
     <span :aria-describedby="open ? tipId : undefined">
       <slot />
@@ -80,7 +126,12 @@ const positionStyle = computed<Record<string, string>>(() => {
         data-state="open"
         :data-side="side"
         data-tone-glass="floating"
-        style="display: inline-block; white-space: nowrap"
+        style="
+          display: inline-block;
+          max-width: min(18rem, calc(100vw - 2rem));
+          white-space: normal;
+          overflow-wrap: break-word;
+        "
       >
         {{ content }}
       </span>

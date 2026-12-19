@@ -310,6 +310,18 @@ const dict: ContentDictionary = {
   "Region\u0000区域": "Région",
   Latency: "Latence",
   Requests: "Requêtes",
+  "Module style": "Style des modules",
+  Rounded: "Arrondi",
+  Dots: "Points",
+  Square: "Carré",
+  "QR Code": "QR code vectoriel",
+  "Text or URL encoded into the QR matrix.": "Texte ou URL encodé dans la matrice du QR code.",
+  "Rendered SVG size in pixels.": "Taille SVG rendue, en pixels.",
+  "Module geometry style: rounded, dots, or square.":
+    "Géométrie des modules : arrondie, en points ou carrée.",
+  "Optional center logo rendered inside an automatic quiet zone.":
+    "Logo central facultatif, rendu dans une zone de silence automatique.",
+  "Show an Export SVG download action.": "Afficher une action de téléchargement Export SVG.",
 };
 
 export default dict;

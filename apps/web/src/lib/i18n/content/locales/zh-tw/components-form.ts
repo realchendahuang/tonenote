@@ -270,6 +270,29 @@ const dict: ContentDictionary = {
   "Loading rich text editor...": "正在載入富文本編輯器…",
   "<p>Release window locked for Thursday. All <strong>edge nodes</strong> will roll out by region.</p>":
     "<p>週四發布視窗已鎖定，所有<strong>邊緣節點</strong>將依區域分批完成灰度升級。</p>",
+  "Signature Pad": "手寫簽名板",
+  "Canvas height in pixels.": "畫布高度（像素）。",
+  "Base stroke width scaled dynamically by pointer pressure.": "基礎筆觸線寬（支援壓感動態縮放）。",
+  "Show subtle dashed signature baseline.": "是否顯示底部簽名基線引導。",
+  "Emits PNG data URL after each stroke or null when cleared.":
+    "每筆結束或清空時回傳高解析度 PNG DataURL。",
+  "Sign here": "手寫簽名",
+  Transfer: "雙欄穿梭框",
+  "Complete list of transferable items.": "全部可分配項目列表。",
+  "Controlled target item IDs.": "受控右側已選項目 ID 陣列。",
+  "Initial target item IDs.": "非受控初始已選項目 ID 陣列。",
+  "Callback fired when target IDs change.": "項目轉移後的回呼。",
+  "Source and target pane titles.": "左右雙欄標題元組。",
+  "Enable inline search input in both panes.": "是否在雙欄內建搜尋篩選框。",
+  Available: "可選權限",
+  Assigned: "已分配",
+  "Token Publish": "權杖發布",
+  "Visual Gate": "視覺體檢",
+  "Edge Deploy": "生產部署",
+  "Billing Admin": "帳單管理",
+  Webhooks: "事件回呼",
+  Pool: "可選",
+  Used: "已選",
 };
 
 export default dict;

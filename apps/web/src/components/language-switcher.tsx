@@ -3,7 +3,7 @@ import {
   ToneLocaleSwitcher,
 } from "@registry/systems/brands/tone/modules/ui/locale-switcher";
 import { isActiveSiteLocale, listActiveSiteLocaleMetas, type Locale } from "@tonenote/core";
-import { ChevronDown, Globe, X } from "lucide-react";
+import { ChevronDown, Languages, X } from "lucide-react";
 import * as React from "react";
 import { column } from "@/components/site/frame";
 import { getSiteMessages } from "@/lib/i18n";
@@ -38,7 +38,7 @@ const SITE_LOCALE_OPTIONS: readonly ToneLocaleOption[] = listActiveSiteLocaleMet
 );
 
 /* ==========================================================================
- * 1. HeaderLanguageSwitcher — Quiet Globe Trigger + Centered Glass Dialog
+ * 1. HeaderLanguageSwitcher — Quiet Languages Trigger + Centered Glass Dialog
  * ========================================================================== */
 
 export function HeaderLanguageSwitcher() {
@@ -74,6 +74,7 @@ export function HeaderLanguageSwitcher() {
       value={locale}
       onValueChange={handleSelect}
       variant="icon"
+      icon={<Languages className="size-4" strokeWidth={1.5} absoluteStrokeWidth />}
       presentation="dialog"
       dialogTitle={messages.languageSwitcher.panelTitle}
       open={open}
@@ -109,6 +110,13 @@ export function FooterLanguageSwitcher() {
       value={locale}
       onValueChange={handleSelect}
       variant="outline"
+      icon={
+        <Languages
+          className="size-3.5 text-[var(--tone-ink-secondary)]"
+          strokeWidth={1.5}
+          absoluteStrokeWidth
+        />
+      }
       presentation="popover"
       side="top"
       align="end"
@@ -150,7 +158,7 @@ export function MobileLanguageRow({ onAfterSelect }: { onAfterSelect?: () => voi
         className="tone-focus flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-4 text-start text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] active:bg-[var(--tone-bg-stage)]"
       >
         <span className="inline-flex min-w-0 items-center gap-3">
-          <Globe
+          <Languages
             aria-hidden="true"
             className="size-4 shrink-0 text-[var(--tone-ink-secondary)]"
             strokeWidth={1.5}
@@ -224,18 +232,18 @@ export function LocaleFallbackNotice({ visible }: { visible: boolean }) {
           <span>{messages.fallbackNotice.message}</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-2 pointer-coarse:gap-4">
           <button
             type="button"
             onClick={() => setLocale("en")}
-            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:h-7"
           >
             <span lang="en">{messages.fallbackNotice.switchToEnglish}</span>
           </button>
           <button
             type="button"
             onClick={() => setLocale("zh")}
-            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+            className="tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 text-[length:calc(12px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:h-7"
           >
             <span lang="zh-CN">{messages.fallbackNotice.switchToChinese}</span>
           </button>
@@ -243,7 +251,7 @@ export function LocaleFallbackNotice({ visible }: { visible: boolean }) {
             type="button"
             onClick={() => setDismissed(true)}
             aria-label={messages.fallbackNotice.dismiss}
-            className="tone-focus inline-flex size-7 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] sm:size-7"
           >
             <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
           </button>

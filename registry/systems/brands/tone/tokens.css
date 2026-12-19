@@ -4,8 +4,8 @@
  * ========================================================================== */
 
 /* ==========================================================================
- * Tone UI — Radix Sand 12-Step Neutrals · Modern Bilingual Sans · 90/9/1 Restraint
- * - Crisp warm-neutral Radix Sand ground (#fafaf9 Light, #111110 Dark)
+ * Tone UI — Pure Architectural Neutral 14-Step Ladder · Modern Bilingual Sans · 90/9/1 Restraint
+ * - Crisp zero-mud pure architectural neutral ground (#ffffff Light, #0a0a0b Dark; optional sand/slate/paper presets)
  * - Pure CSS overlay glass reserved strictly for floating controls & navigation
  * - Modern Bilingual Type Stack: Instrument Sans (Display) + Inter v4.1 opsz (UI)
  *   + Curated CJK Variable Presets (MiSans VF default · HarmonyOS Sans · OPPO Sans 4.0 · System Native)
@@ -13,7 +13,7 @@
  * - Zero remote font URLs in tokens.css: host apps bundle self-hosted fonts via `/r/tone/fonts.json` (or `/r/tone/fonts-{misans,harmony,oppo,system}.json`)
  * - Tailwind CSS v4 integration: import tokens into Tailwind's `components` layer so unlayered or
  *   Tailwind `@layer utilities` classes (`p-*`, `bg-*`, `rounded-*`) always override Tone recipes:
- *     @import "./styles/tone-tokens.css" layer(components);
+ *     @import "./styles/tokens.css" layer(components);
  * ========================================================================== */
 
 @layer tone.tokens, tone.base, tone.components, tone.utilities;
@@ -1517,7 +1517,7 @@ textarea,
     "cv04" 1;
 }
 
-/* Quiet Neutral Showcase Stage (Light #f3f3f2 / Dark #222220) */
+/* Quiet Neutral Showcase Stage (Light #f4f4f5 / Dark #222225) */
 .tone-stage {
   position: relative;
   background-color: var(--tone-bg-stage);
@@ -1942,6 +1942,7 @@ textarea,
   color: var(--tone-ink);
   font-weight: var(--tone-weight-semibold);
   text-wrap: balance;
+  scroll-margin-top: 4.5rem;
 }
 
 .tone-prose h1 {
@@ -2224,6 +2225,7 @@ textarea,
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: 4.5rem;
   scrollbar-width: thin;
   scrollbar-color: var(--tone-border-strong) transparent;
 }
@@ -2320,19 +2322,21 @@ html::-webkit-scrollbar-thumb:hover {
   mask-image: linear-gradient(to right, #000000 0%, #000000 calc(100% - 28px), transparent 100%);
 }
 
-/* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target) */
+/* Invisible Pseudo-Element Hit-Area Expansion (>= 44px Minimum Touch Target on Coarse Pointers) */
 .tone-touch-target {
   position: relative;
 }
 
-.tone-touch-target::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: max(100%, 44px);
-  height: max(100%, 44px);
-  transform: translate(-50%, -50%);
+@media (hover: none), (pointer: coarse) {
+  .tone-touch-target::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* Mobile Safe-Area, Container Query & Touch Utilities */
@@ -2439,6 +2443,11 @@ html::-webkit-scrollbar-thumb:hover {
   .tone-hover-card:hover {
     border-color: var(--tone-border-hover);
     box-shadow: var(--tone-shadow-sm);
+  }
+
+  :where(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"])
+    .tone-card.tone-hover-card:hover {
+    box-shadow: var(--tone-specular-top), var(--tone-shadow-sm);
   }
 }
 
@@ -2752,7 +2761,7 @@ html::-webkit-scrollbar-thumb:hover {
 .tone-field-surface:is([data-popup-open], [data-state="open"], [aria-expanded="true"]) {
   outline: none;
   border-color: var(--tone-control-accent, var(--tone-accent));
-  box-shadow: var(--tone-shadow-input-focus);
+  box-shadow: var(--tone-shadow-input-focus), var(--tone-input-trough);
 }
 
 .tone-field-surface:is([aria-invalid="true"], [data-invalid="true"]) {
@@ -2768,7 +2777,7 @@ html::-webkit-scrollbar-thumb:hover {
     [aria-expanded="true"]
   ) {
   border-color: var(--tone-danger);
-  box-shadow: var(--tone-shadow-danger-focus);
+  box-shadow: var(--tone-shadow-danger-focus), var(--tone-input-trough);
 }
 
 .tone-field-surface:disabled,
@@ -2789,7 +2798,7 @@ html::-webkit-scrollbar-thumb:hover {
   font-weight: var(--tone-weight-medium, 500);
 }
 
-/* 7. Sole Inline Notice Surface (.tone-alert-surface — Calm Warm-Sand Neutral Paper, Zero Pastel Wash, Zero Left Stripe) */
+/* 7. Sole Inline Notice Surface (.tone-alert-surface — Calm Architectural Neutral Paper, Zero Pastel Wash, Zero Left Stripe) */
 .tone-alert-surface {
   border: 1px solid var(--tone-border);
   border-radius: var(--tone-radius-lg);
@@ -5001,7 +5010,7 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* High-Contrast Accessibility Mode (Single-Source Sand Neutral Ladder + Stronger Hairlines) */
+/* High-Contrast Accessibility Mode (Single-Source Architectural Neutral Ladder + Stronger Hairlines) */
 @media (prefers-contrast: more) {
   :root {
     --tone-ink-secondary: var(--tone-neutral-900);
@@ -5161,7 +5170,7 @@ html::-webkit-scrollbar-thumb:hover {
   }
 }
 
-/* Clean White-Paper Print Stylesheet (Single-Source Sand Neutral Ladder · Zero Zinc Drift) */
+/* Clean White-Paper Print Stylesheet (Single-Source Architectural Neutral Ladder · Zero Drift) */
 @media print {
   :root,
   .dark,

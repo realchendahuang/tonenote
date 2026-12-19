@@ -132,11 +132,34 @@ export function ToneStatusView({
   const displayDesc = description ?? (isZh ? meta.descZh : meta.descEn);
   const displayCode = code ?? (status === "empty" ? undefined : meta.code);
 
-  const copyTrace = () => {
+  const copyTrace = async () => {
     if (!traceId) return;
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(traceId).catch(() => {});
+    let ok = false;
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(traceId);
+        ok = true;
+      } catch {
+        ok = false;
+      }
     }
+    if (!ok && typeof document !== "undefined") {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = traceId;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) return;
     setCopiedTrace(true);
     if (typeof window !== "undefined") {
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);

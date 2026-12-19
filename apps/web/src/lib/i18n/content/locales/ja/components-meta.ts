@@ -510,6 +510,15 @@ const dict: ContentDictionary = {
   "Delete project": "プロジェクトを削除",
   "Delete requested": "削除確認を表示しました",
   "Archived\u0000已归档": "アーカイブ済み",
+  "Audio Player": "オーディオ波形プレーヤー",
+  "Signature Pad": "手書き署名パッド",
+  Transfer: "ツインリスト転送",
+  Tour: "機能ツアー",
+  "QR Code": "ベクターQRコード",
+  Tactile: "触覚フィードバックON",
+  Silent: "サイレントモード",
+  "Audit dark contrast\u0000检查深色对比度": "ダークコントラストを検査",
+  "Audit dark contrast\u0000核验深色对比度": "ダークコントラストを検証",
 };
 
 export default dict;

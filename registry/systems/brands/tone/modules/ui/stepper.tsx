@@ -12,7 +12,7 @@ import {
   TONE_INSTANT_TRANSITION,
   TONE_SPRING_SNAPPY,
 } from "../motion-tokens";
-import { useToneMotionMode } from "../runtime";
+import { useToneLocale, useToneMotionMode } from "../runtime";
 
 export type ToneStepperStepStatus = "pending" | "active" | "done" | "error";
 
@@ -44,6 +44,8 @@ export function ToneStepper({
   onStepClick,
   className = "",
 }: ToneStepperProps) {
+  const locale = useToneLocale();
+  const isZh = locale === "zh" || locale === "zh-tw";
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
   const badgeSpringTx = resolveToneTransition(TONE_SPRING_SNAPPY, motionMode);
@@ -65,8 +67,9 @@ export function ToneStepper({
       layout={!reduced}
       animate={reduced ? undefined : { scale: status === "active" ? 1.05 : 1 }}
       transition={badgeSpringTx}
+      aria-hidden={status === "done" || status === "error" ? undefined : true}
       className={toneCn(
-        "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[length:var(--tone-text-xs)] font-semibold transition-colors",
+        "tone-tabular flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[length:var(--tone-text-xs)] font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
         status === "done"
           ? "border-[var(--tone-primary)] bg-[var(--tone-primary)] text-[var(--tone-ink-on-primary)]"
           : status === "active"
@@ -76,6 +79,11 @@ export function ToneStepper({
               : "border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
       )}
     >
+      {status === "done" ? (
+        <span className="sr-only">{isZh ? "已完成" : "Completed"}</span>
+      ) : status === "error" ? (
+        <span className="sr-only">{isZh ? "出错" : "Error"}</span>
+      ) : null}
       <AnimatePresence initial={false} mode="popLayout">
         {status === "done" ? (
           <motion.span
@@ -123,63 +131,61 @@ export function ToneStepper({
           const clickable = Boolean(onStepClick) && !step.disabled;
           const isLast = idx === steps.length - 1;
           return (
-            <li key={step.id} className="relative flex gap-3 pb-5 last:pb-0">
-              <div className="flex flex-col items-center">
-                <button
-                  type="button"
-                  disabled={!clickable}
-                  aria-current={status === "active" ? "step" : undefined}
-                  onClick={() => clickable && onStepClick?.(idx)}
-                  className={toneCn(
-                    "tone-focus rounded-full",
-                    clickable ? "cursor-pointer" : "cursor-default",
-                    step.disabled && "opacity-45"
-                  )}
+            <li key={step.id} className="relative flex pb-5 last:pb-0">
+              {!isLast && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute start-[11.25px] top-[30px] bottom-[6px] w-[1.5px] overflow-hidden rounded-full bg-[var(--tone-border)]"
                 >
-                  {renderBadge(status, idx)}
-                </button>
-                {!isLast && (
-                  <div className="mt-1.5 w-[1.5px] flex-1 overflow-hidden rounded-full bg-[var(--tone-border)]">
-                    <motion.div
-                      initial={false}
-                      animate={{ scaleY: idx < currentIndex ? 1 : 0 }}
-                      transition={connectorTx}
-                      style={{ originY: 0 }}
-                      className="h-full w-full bg-[var(--tone-primary)]"
-                    />
-                  </div>
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleY: idx < currentIndex ? 1 : 0 }}
+                    transition={connectorTx}
+                    style={{ originY: 0 }}
+                    className="h-full w-full bg-[var(--tone-primary)]"
+                  />
+                </div>
+              )}
+              <button
+                type="button"
+                disabled={!clickable}
+                aria-current={status === "active" ? "step" : undefined}
+                onClick={() => clickable && onStepClick?.(idx)}
+                className={toneCn(
+                  "tone-focus flex min-w-0 flex-1 items-start gap-3 rounded-[var(--tone-radius-md)] text-start transition-colors duration-[var(--tone-dur-micro)]",
+                  clickable ? "cursor-pointer" : "cursor-default",
+                  step.disabled && "opacity-45"
                 )}
-              </div>
-              <div className="min-w-0 flex-1 pt-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <button
-                    type="button"
-                    disabled={!clickable}
-                    onClick={() => clickable && onStepClick?.(idx)}
-                    className={toneCn(
-                      "tone-focus text-left text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
-                      status === "error"
-                        ? "text-[var(--tone-danger-ink)]"
-                        : status === "active" || status === "done"
-                          ? "text-[var(--tone-ink)]"
-                          : "text-[var(--tone-ink-secondary)]",
-                      clickable ? "cursor-pointer hover:text-[var(--tone-ink)]" : "cursor-default"
+              >
+                {renderBadge(status, idx)}
+                <span className="min-w-0 flex-1 pt-0.5">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span
+                      className={toneCn(
+                        "text-[length:var(--tone-text-caption)] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                        status === "error"
+                          ? "text-[var(--tone-danger-ink)]"
+                          : status === "active" || status === "done"
+                            ? "text-[var(--tone-ink)]"
+                            : "text-[var(--tone-ink-secondary)]",
+                        clickable && "hover:text-[var(--tone-ink)]"
+                      )}
+                    >
+                      {step.label}
+                    </span>
+                    {step.meta && (
+                      <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+                        {step.meta}
+                      </span>
                     )}
-                  >
-                    {step.label}
-                  </button>
-                  {step.meta && (
-                    <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-                      {step.meta}
+                  </span>
+                  {step.description && (
+                    <span className="mt-1 block text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
+                      {step.description}
                     </span>
                   )}
-                </div>
-                {step.description && (
-                  <div className="mt-1 text-[length:var(--tone-text-caption)] leading-relaxed text-[var(--tone-ink-muted)]">
-                    {step.description}
-                  </div>
-                )}
-              </div>
+                </span>
+              </button>
             </li>
           );
         })}
