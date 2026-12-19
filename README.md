@@ -17,6 +17,17 @@
 <p>
   <strong>English</strong> ·
   <a href="./README.zh-CN.md">简体中文</a> ·
+  <a href="./README.zh-TW.md">繁體中文</a> ·
+  <a href="./README.ja.md">日本語</a> ·
+  <a href="./README.ko.md">한국어</a> ·
+  <a href="./README.de.md">Deutsch</a> ·
+  <a href="./README.fr.md">Français</a> ·
+  <a href="./README.es.md">Español</a> ·
+  <a href="./README.pt.md">Português</a> ·
+  <a href="./README.ar.md">العربية</a>
+</p>
+
+<p>
   <a href="https://tonenote.chendahuang.com/en">Live Site →</a> ·
   <a href="https://tonenote.chendahuang.com/en/components">Components</a> ·
   <a href="https://tonenote.chendahuang.com/en/system/principles">11 Principles</a> ·

@@ -17,6 +17,17 @@ _给人和 AI 的一套安静设计系统。_
 <p>
   <a href="./README.md">English</a> ·
   <strong>简体中文</strong> ·
+  <a href="./README.zh-TW.md">繁體中文</a> ·
+  <a href="./README.ja.md">日本語</a> ·
+  <a href="./README.ko.md">한국어</a> ·
+  <a href="./README.de.md">Deutsch</a> ·
+  <a href="./README.fr.md">Français</a> ·
+  <a href="./README.es.md">Español</a> ·
+  <a href="./README.pt.md">Português</a> ·
+  <a href="./README.ar.md">العربية</a>
+</p>
+
+<p>
   <a href="https://tonenote.chendahuang.com/zh">在线官网 →</a> ·
   <a href="https://tonenote.chendahuang.com/zh/components">组件库</a> ·
   <a href="https://tonenote.chendahuang.com/zh/system/principles">11 条原则</a> ·
