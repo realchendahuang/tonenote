@@ -78,72 +78,6 @@ function ShowcaseCard({
   );
 }
 
-function ComingSoonCard({ locale }: { locale: Locale }) {
-  return (
-    <a
-      href="#submit"
-      className="tone-focus group flex flex-col overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-[border-color,background-color] duration-[var(--tone-dur-control)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)]"
-    >
-      <div className="flex aspect-[16/10] w-full items-center justify-center border-b border-[var(--tone-border-subtle)] px-6">
-        <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          {pickLocalized(locale, {
-            en: "Coming soon",
-            zh: "敬请期待",
-            "zh-tw": "敬請期待",
-            ja: "Coming soon",
-            ko: "준비 중",
-            fr: "Bientôt disponible",
-            de: "Demnächst",
-            es: "Próximamente",
-            pt: "Em breve",
-            ar: "قريباً",
-          })}
-        </span>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 px-5 py-4">
-        <div className="min-w-0 space-y-0.5">
-          <div className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-            {pickLocalized(locale, {
-              en: "Submit your project",
-              zh: "虚位以待",
-              "zh-tw": "虛位以待",
-              ja: "作品を募集中",
-              ko: "프로젝트 제출하기",
-              fr: "Soumettre votre projet",
-              de: "Projekt einreichen",
-              es: "Envía tu proyecto",
-              pt: "Envie seu projeto",
-              ar: "قدّم مشروعك",
-            })}
-          </div>
-          <p className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            {pickLocalized(locale, {
-              en: "Any project inspired by Tone is welcome",
-              zh: "借鉴 Tone 风格的作品均欢迎提交",
-              "zh-tw": "借鏡 Tone 風格的作品均歡迎提交",
-              ja: "Tone スタイル着想の作品を歓迎します",
-              ko: "Tone 스타일에서 영감을 받은 모든 프로젝트를 환영합니다",
-              fr: "Tout projet inspiré par Tone est le bienvenu",
-              de: "Jedes von Tone inspirierte Projekt ist willkommen",
-              es: "Cualquier proyecto inspirado en Tone es bienvenido",
-              pt: "Qualquer projeto inspirado no Tone é bem-vindo",
-              ar: "نرحّب بكل مشروع مستوحى من أسلوب Tone",
-            })}
-          </p>
-        </div>
-
-        <ArrowUpRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-          strokeWidth={1.5}
-          absoluteStrokeWidth
-        />
-      </div>
-    </a>
-  );
-}
-
 export function ShowcasePage() {
   const { locale, mode } = useGallery();
 
@@ -201,10 +135,8 @@ export function ShowcasePage() {
           </div>
 
           <a
-            href={SHOWCASE_ISSUE_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="tone-focus tone-pressable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary),var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-primary-hover)]"
+            href="#submit"
+            className="tone-touch-target tone-focus tone-pressable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[var(--tone-radius-md)] bg-[var(--tone-primary)] px-4 text-[length:calc(13.5px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-on-primary)] shadow-[var(--tone-bevel-primary),var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-primary-hover)]"
           >
             <span>
               {pickLocalized(locale, {
@@ -249,7 +181,6 @@ export function ShowcasePage() {
               eager={index < 4}
             />
           ))}
-          <ComingSoonCard locale={locale} />
         </section>
 
         {/* Compact Hairline Submission Channels (Aligned with AboutPage Links) */}
@@ -257,16 +188,16 @@ export function ShowcasePage() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(20px*var(--tone-font-scale,1))]">
               {pickLocalized(locale, {
-                en: "Submit",
-                zh: "提交作品",
-                "zh-tw": "提交作品",
-                ja: "応募",
-                ko: "작품 제출",
-                fr: "Soumettre un projet",
-                de: "Projekt einreichen",
-                es: "Enviar proyecto",
-                pt: "Enviar projeto",
-                ar: "تقديم مشروع",
+                en: "Submission channels",
+                zh: "投稿方式",
+                "zh-tw": "投稿方式",
+                ja: "応募方法",
+                ko: "제출 방법",
+                fr: "Canaux de soumission",
+                de: "Einreichungswege",
+                es: "Vías de envío",
+                pt: "Canais de envio",
+                ar: "طرق التقديم",
               })}
             </h2>
             <p className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -344,8 +275,19 @@ export function ShowcasePage() {
                   <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                     Pull Request
                   </span>
-                  <span className="block truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                    data/showcase.ts
+                  <span className="block truncate text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                    {pickLocalized(locale, {
+                      en: "Open a PR",
+                      zh: "提交 PR",
+                      "zh-tw": "提交 PR",
+                      ja: "PR を送る",
+                      ko: "PR 보내기",
+                      fr: "Ouvrir une PR",
+                      de: "PR öffnen",
+                      es: "Abrir un PR",
+                      pt: "Abrir um PR",
+                      ar: "إرسال PR",
+                    })}
                   </span>
                 </div>
               </div>

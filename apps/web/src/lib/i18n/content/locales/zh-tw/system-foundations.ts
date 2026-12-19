@@ -295,7 +295,7 @@ const dict: ContentDictionary = {
   "Inset trough & paper": "內凹槽與紙面",
   "Sticky Header Bar": "吸頂導覽列",
   "Layout card (opaque)": "一般業務卡片（實底不透明）",
-  "Alder Grid Spec": "榿木電網配電規範",
+  "ToneNote Docs Spec": "ToneNote 文件規範",
   "Shen Zhiyao · updated Today 09:14": "沈知遙 · 今日 09:14 更新",
   "Liquid droplet pill demo": "水滴玻璃切換示範",
   Design: "設計",

@@ -137,10 +137,7 @@ function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
       role="alert"
       className={`${column} tone-vt-main flex flex-1 flex-col items-center justify-center px-6 py-24 text-center sm:px-10`}
     >
-      <p className="font-mono text-[length:var(--tone-text-caption)] tracking-[0.08em] text-[var(--tone-ink-faint)]">
-        {chunkError ? "CHUNK_SYNC" : "RUNTIME_ERROR"}
-      </p>
-      <h1 className="tone-display-heading mt-3 text-[28px] leading-[1.15] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[36px]">
+      <h1 className="tone-display-heading text-[28px] leading-[1.15] tracking-[-0.01em] text-[var(--tone-ink)] sm:text-[36px]">
         {chunkError
           ? pickLocalized(locale, {
               en: "Page assets updated — reload to continue",

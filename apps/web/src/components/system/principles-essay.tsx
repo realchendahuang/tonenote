@@ -2297,11 +2297,7 @@ export function PrinciplesTopic({
   ];
 
   if (isHome) {
-    const homeGroups = [
-      { id: "home-structure", label: t("结构取舍 · P0", "Structure · P0"), items: part1 },
-      { id: "home-visual", label: t("视觉与直觉 · P0", "Visual Order · P0"), items: part2 },
-      { id: "home-craft", label: t("交互与易用 · P1", "Interaction & Access · P1"), items: part3 },
-    ];
+    const allPrinciples = [...part1, ...part2, ...part3];
     return (
       <FlipButtonModeContext.Provider value="peel">
         <div className="min-w-0 space-y-12 sm:space-y-14">
@@ -2314,31 +2310,20 @@ export function PrinciplesTopic({
             </h2>
             <p className="text-[length:calc(15px*var(--tone-font-scale,1))] leading-[1.82] [text-wrap:pretty] text-[var(--tone-ink-secondary)]">
               {t(
-                "十组正反对照，均来自一款极简旅行行程 App「京都五日独行」。",
-                "Ten before-and-after pairs from one minimal Kyoto five-day travel app."
+                "我们把反复打磨中攒下的经验，整理成了这十条设计原则，希望能帮大家更容易做出好用的产品。",
+                "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build."
               )}
             </p>
           </header>
 
-          {homeGroups.map((group) => (
-            <div
-              key={group.id}
-              id={group.id}
-              className="min-w-0 scroll-mt-24 space-y-12 border-t border-[var(--tone-border-subtle)] pt-10 sm:space-y-14 sm:pt-12"
-            >
-              <h2 className="text-[length:calc(12.5px*var(--tone-font-scale,1))] font-medium tracking-[0.04em] text-[var(--tone-ink-muted)]">
-                {group.label}
-              </h2>
-              {group.items.map((principle) => (
-                <PrincipleEssayChapter
-                  key={principle.id}
-                  principle={principle}
-                  locale={locale}
-                  isFirst
-                  isHome
-                />
-              ))}
-            </div>
+          {allPrinciples.map((principle) => (
+            <PrincipleEssayChapter
+              key={principle.id}
+              principle={principle}
+              locale={locale}
+              isFirst={false}
+              isHome
+            />
           ))}
         </div>
       </FlipButtonModeContext.Provider>

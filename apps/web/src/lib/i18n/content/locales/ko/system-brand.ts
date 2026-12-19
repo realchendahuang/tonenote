@@ -514,16 +514,11 @@ const dict: ContentDictionary = {
   "Just sent": "방금 전송됨",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "중문 조합 중 Enter가 눌려 병음이 그대로 전송됨",
-  "Structure · P0": "구조 정리 · P0",
-  "Visual Order · P0": "시각 질서 · P0",
-  "Interaction & Access · P1": "인터랙션·접근성 · P1",
   "Ten design principles": "10가지 디자인 원칙",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
-    "교토 5일 혼행 앱 한 편에서 뽑은 10쌍의 전후 비교입니다. 카드 오른쪽 아래 접힌 모서리를 누르면 반례를 볼 수 있습니다.",
   "Pure ink default accent ({count} preset families)":
     "순수 먹색 기본 강조색 ({count}개 프리셋 전환 가능)",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
-    "교토 5일 혼행 앱 한 편에서 뽑은 10쌍의 전후 비교입니다.",
+  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
+    "거듭 다듬으며 쌓은 경험을 열 가지 디자인 원칙으로 정리했습니다. 더 좋은 제품을 만드는 데 작은 보탬이 되길 바랍니다.",
   "{count} Auto Checks": "{count}개 자동 검사",
 };
 

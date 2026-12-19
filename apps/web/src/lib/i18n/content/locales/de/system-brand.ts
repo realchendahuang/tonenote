@@ -523,16 +523,11 @@ const dict: ContentDictionary = {
   "Just sent": "Gerade gesendet",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "CJK-Eingabe versucht; Enter hat Pinyin zu früh gesendet",
-  "Structure · P0": "Struktur · P0",
-  "Visual Order · P0": "Visuelle Ordnung · P0",
-  "Interaction & Access · P1": "Interaktion & Zugang · P1",
   "Ten design principles": "Zehn Designprinzipien",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
-    "Zehn Vorher-nachher-Beispiele aus einer minimalen Kyoto-Reise-App. Klicke auf die umgeknickte Ecke unten rechts, um das Gegenbeispiel zu sehen.",
   "Pure ink default accent ({count} preset families)":
     "Reine Tinte als Standardakzent ({count} Preset-Familien)",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
-    "Zehn Vorher-nachher-Beispiele aus einer minimalen Kyoto-Reise-App.",
+  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
+    "Wir haben unsere Erfahrungen aus wiederholtem Verfeinern in zehn Designprinzipien gebündelt – in der Hoffnung, dass sie dabei helfen, leichter gute Produkte zu bauen.",
   "{count} Auto Checks": "{count} Auto-Prüfungen",
 };
 

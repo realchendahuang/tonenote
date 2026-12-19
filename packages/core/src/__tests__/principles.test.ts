@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  TONE_AUDIT_RULES_CATALOG,
+  TONE_MOTION_AUDIT_RULES_CATALOG,
   TONE_P0_PRINCIPLES,
   TONE_P1_PRINCIPLES,
   TONE_PRINCIPLES,
   TONE_PRINCIPLES_CHARTER,
+  TONE_VISUAL_AUDIT_RULES_CATALOG,
   type TonePrinciple,
   type TonePrincipleId,
   type TonePrincipleTier,
@@ -87,5 +90,30 @@ describe("@tonenote/core design principles SSOT", () => {
         expect(rule).toMatch(/^TONE-(?:VIS-|MOT-)?[A-Z0-9-]+$/);
       }
     }
+  });
+
+  it("maps every principle rule ID to a real rule in audit.ts with 100% catalog coverage", () => {
+    const allRuleIds = new Set([
+      ...TONE_AUDIT_RULES_CATALOG.map((r) => r.id),
+      ...TONE_VISUAL_AUDIT_RULES_CATALOG.map((r) => r.id),
+      ...TONE_MOTION_AUDIT_RULES_CATALOG.map((r) => r.id),
+    ]);
+    const mappedRuleIds = new Set<string>();
+
+    for (const principle of TONE_PRINCIPLES) {
+      for (const ruleId of principle.rules) {
+        expect(
+          allRuleIds.has(ruleId),
+          `${principle.code} references unknown audit rule ID "${ruleId}"`
+        ).toBe(true);
+        mappedRuleIds.add(ruleId);
+      }
+    }
+
+    const unmapped = [...allRuleIds].filter((id) => !mappedRuleIds.has(id));
+    expect(
+      unmapped,
+      `Unmapped audit rules missing from TONE_PRINCIPLES: ${unmapped.join(", ")}`
+    ).toEqual([]);
   });
 });

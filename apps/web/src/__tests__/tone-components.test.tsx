@@ -3327,7 +3327,7 @@ describe("10-principle polarity, calm neutral, and touch-target hardening", () =
     const indexHtml = renderToStaticMarkup(
       <ToneIndexBar
         sections={[
-          { index: "A", title: "Alpha", items: [{ id: "1", label: "Alder Grid" }] },
+          { index: "A", title: "Alpha", items: [{ id: "1", label: "ToneNote" }] },
           { index: "B", title: "Beta", items: [{ id: "2", label: "Basin Node" }] },
         ]}
       />
@@ -3344,7 +3344,7 @@ describe("10-principle polarity, calm neutral, and touch-target hardening", () =
     const sliderHtml = renderToStaticMarkup(<ToneSlider defaultValue={50} label="强度" />);
     expect(sliderHtml).toContain("[@media(hover:none),(pointer:coarse)]:h-11");
 
-    const inlineHtml = renderToStaticMarkup(<ToneInlineEdit defaultValue="Alder Grid" />);
+    const inlineHtml = renderToStaticMarkup(<ToneInlineEdit defaultValue="ToneNote" />);
     expect(inlineHtml).toContain("[@media(hover:none),(pointer:coarse)]:opacity-100");
 
     const transferHtml = renderToStaticMarkup(

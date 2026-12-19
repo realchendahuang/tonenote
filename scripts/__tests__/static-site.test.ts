@@ -717,7 +717,7 @@ export function BadPanel() {
 
     const zhShowcaseHtml = readFileSync(join(CLIENT_DIST, "zh/showcase/index.html"), "utf-8");
     expect(zhShowcaseHtml).toContain("<title>作品展 ｜ Tone UI</title>");
-    expect(zhShowcaseHtml).toContain("敬请期待");
+    expect(zhShowcaseHtml).toContain("realchendahuang@gmail.com");
     expect(zhShowcaseHtml).toContain("chendahuang.com");
     expect(zhShowcaseHtml).not.toContain('aria-label="Loading"');
 

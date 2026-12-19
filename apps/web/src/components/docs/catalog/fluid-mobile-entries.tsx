@@ -2288,7 +2288,7 @@ export function Example() {
           rounded="none"
           className="absolute inset-x-0 top-0 z-10 flex items-center justify-between border-0 border-b border-[var(--tone-border)] px-2.5 py-1.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold"
         >
-          <span>{resolveLocaleCopy(locale, "components-blocks", "桤木电网", "Alder Grid")}</span>
+          <span>{resolveLocaleCopy(locale, "components-blocks", "ToneNote", "ToneNote")}</span>
           <Activity className="h-3.5 w-3.5 text-[var(--tone-accent-ink)]" strokeWidth={1.5} />
         </ToneGlass>
       </div>

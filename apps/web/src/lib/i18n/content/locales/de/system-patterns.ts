@@ -188,7 +188,7 @@ const dict: ContentDictionary = {
   "Explicit blocking decision": "Bewusste blockierende Entscheidung mit Fokusfalle",
   "Distraction-free focus + Esc return": "Ablenkungsfreier Fokus mit Rückkehr via Esc",
   "Modality spectrum": "Modalitäts-Spektrum",
-  "Alder Grid v2.4 Release Checklist": "Alder Grid v2.4 Release-Checkliste",
+  "ToneNote v2.4 Release Checklist": "ToneNote v2.4 Release-Checkliste",
   "Owner:": "Verantwortlich:",
   "Popover closed": "Popover geschlossen",
   "Change status": "Status ändern",

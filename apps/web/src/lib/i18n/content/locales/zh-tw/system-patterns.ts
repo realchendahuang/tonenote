@@ -178,7 +178,7 @@ const dict: ContentDictionary = {
   "Explicit blocking decision": "明確阻斷決策與焦點鎖定",
   "Distraction-free focus + Esc return": "無干擾專注模式，按 Esc 歸還焦點",
   "Modality spectrum": "干擾層級光譜",
-  "Alder Grid v2.4 Release Checklist": "榿木電網 v2.4 發布檢查清單",
+  "ToneNote v2.4 Release Checklist": "ToneNote v2.4 發布檢查清單",
   "Owner:": "負責人：",
   "Popover closed": "氣泡卡片已關閉",
   "Change status": "變更狀態",

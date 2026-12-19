@@ -2229,10 +2229,24 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
   }
 
   // TONE-013 (MUST, Tone UI): Ban AI-slop redundant microcopy, 12px <p> captions, 01 · numbered eyebrows,
-  // wide-tracked uppercase labels, and show-and-tell filler subtitles
+  // wide-tracked uppercase labels, and show-and-tell filler subtitles.
+  // Evaluates all 4 sub-patterns without short-circuiting so agents receive complete matches per file,
+  // while keeping the highest-priority hit's line/snippet (preserving single-violation Map ergonomics).
   if (isTone && codeClean) {
     let slopLoc: ViolationLocation | undefined;
-    let slopDetail = "";
+    const slopDetails: string[] = [];
+    const slopMatches: string[] = [];
+    const seenSlopMatches = new Set<string>();
+    const recordSlop013 = (loc: ViolationLocation, detail: string) => {
+      if (!slopLoc) slopLoc = { ...loc };
+      if (!slopDetails.includes(detail)) slopDetails.push(detail);
+      for (const match of loc.matches ?? []) {
+        if (match && !seenSlopMatches.has(match)) {
+          seenSlopMatches.add(match);
+          if (slopMatches.length < 8) slopMatches.push(match);
+        }
+      }
+    };
 
     // 1. `<p>` paragraphs using 12px / text-xs / --tone-text-xs (12px is strictly for badges, <kbd>, chart ticks)
     const pMicroSizeRe =
@@ -2242,73 +2256,71 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
         const sizeMatch = pMicroSizeRe.exec(block.text);
         if (sizeMatch) {
           const line = lineNumberAt(codeClean, block.index);
-          slopLoc = {
-            line,
-            snippet: lineSnippetAt(codeClean, line),
-            matches: [`<p ${sizeMatch[1]}>`],
-          };
-          slopDetail =
-            "Do not use `text-xs` / `12px` on `<p>` paragraphs or explanatory captions (12px is strictly for standalone badges, `<kbd>`, and chart ticks); delete filler subtitles or raise essential body copy to `14px–15px` (`--tone-text-caption` / `--tone-text-base`).";
+          recordSlop013(
+            {
+              line,
+              snippet: lineSnippetAt(codeClean, line),
+              matches: [`<p ${sizeMatch[1]}>`],
+            },
+            "Do not use `text-xs` / `12px` on `<p>` paragraphs or explanatory captions (12px is strictly for standalone badges, `<kbd>`, and chart ticks); delete filler subtitles or raise essential body copy to `14px–15px` (`--tone-text-caption` / `--tone-text-base`)."
+          );
           break;
         }
       }
     }
 
     // 2. Wide-tracked uppercase labels on non-compact sizes (`text-sm uppercase tracking-wider/widest`)
-    if (!slopLoc) {
-      const uppercaseWordRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
-      const wideTrackRe =
-        /(?:^|[^a-zA-Z0-9_-])(tracking-(?:wider|widest)|tracking-\[\s*0?\.(?:0[7-9]|[1-9]\d*)em\s*\])/;
-      for (const expr of classExprs) {
-        if (uppercaseWordRe.test(expr.text)) {
-          const trackMatch = wideTrackRe.exec(expr.text);
-          if (trackMatch) {
-            const line = lineNumberAt(codeClean, expr.index);
-            slopLoc = {
+    const uppercaseWordRe = /(?:^|[^a-zA-Z0-9_-])uppercase(?![a-zA-Z0-9_-])/;
+    const wideTrackRe =
+      /(?:^|[^a-zA-Z0-9_-])(tracking-(?:wider|widest)|tracking-\[\s*0?\.(?:0[7-9]|[1-9]\d*)em\s*\])/;
+    for (const expr of classExprs) {
+      if (uppercaseWordRe.test(expr.text)) {
+        const trackMatch = wideTrackRe.exec(expr.text);
+        if (trackMatch) {
+          const line = lineNumberAt(codeClean, expr.index);
+          recordSlop013(
+            {
               line,
               snippet: lineSnippetAt(codeClean, line),
               matches: [`uppercase ${trackMatch[1]}`],
-            };
-            slopDetail =
-              "Remove ALL-CAPS wide-tracked eyebrows (`uppercase tracking-wider/widest`); use plain-case headings or let whitespace separate sections.";
-            break;
-          }
+            },
+            "Remove ALL-CAPS wide-tracked eyebrows (`uppercase tracking-wider/widest`); use plain-case headings or let whitespace separate sections."
+          );
+          break;
         }
       }
     }
 
     // 3. Decorative numbered eyebrow prefixes (`01 · OVERVIEW`, `02 • SETTINGS`)
-    if (!slopLoc) {
-      const numberedEyebrowRe =
-        /<(?:span|p|div|h[1-6]|label)\b[^>]*>\s*((?:0[1-9]|1[0-9])\s*[·•|]\s*[A-Za-z\u4e00-\u9fff][^<\n]{1,42})\s*<\/(?:span|p|div|h[1-6]|label)>/;
-      const numMatch = numberedEyebrowRe.exec(codeClean);
-      if (numMatch) {
-        const line = lineNumberAt(codeClean, numMatch.index);
-        slopLoc = {
+    const numberedEyebrowRe =
+      /<(?:span|p|div|h[1-6]|label)\b[^>]*>\s*((?:0[1-9]|1[0-9])\s*[·•|]\s*[A-Za-z\u4e00-\u9fff][^<\n]{1,42})\s*<\/(?:span|p|div|h[1-6]|label)>/;
+    const numMatch = numberedEyebrowRe.exec(codeClean);
+    if (numMatch) {
+      const line = lineNumberAt(codeClean, numMatch.index);
+      recordSlop013(
+        {
           line,
           snippet: lineSnippetAt(codeClean, line),
           matches: [numMatch[1]!.trim()],
-        };
-        slopDetail =
-          "Remove decorative numbered eyebrow prefixes (`01 · XXX`); use a direct heading or plain 1–3 word noun label.";
-      }
+        },
+        "Remove decorative numbered eyebrow prefixes (`01 · XXX`); use a direct heading or plain 1–3 word noun label."
+      );
     }
 
     // 4. Classic AI-slop "show-and-tell" / manual filler subtitles in JSX text or subtitle/description props
-    if (!slopLoc) {
-      const fillerCopyRe =
-        /(?:>|(?:subtitle|description|helperText|caption)\s*=\s*["'])\s*([^<"'{\n]{0,24}(?:在这里(?:管理|配置|查看|设置|调整|编辑)|点击下方(?:按钮)?以|快速(?:浏览|查看|管理|了解)您?的|用于(?:管理|配置|控制)您?的|查看和管理您?的|自定义您?的[^<"'{\n]{0,16}(?:偏好|设置)|(?:Manage|Configure|Customize|View and manage|Control)\s+your\s+[^<"'{\n]{0,40}\b(?:here|settings|preferences|workspace|account)\b|Try clicking below|How this looks (?:in|on)|Click (?:below|here) to)[^<"'{\n]{0,36})/i;
-      const fillerMatch = fillerCopyRe.exec(codeClean);
-      if (fillerMatch) {
-        const line = lineNumberAt(codeClean, fillerMatch.index);
-        slopLoc = {
+    const fillerCopyRe =
+      /(?:>|(?:subtitle|description|helperText|caption)\s*=\s*["'])\s*([^<"'{\n]{0,24}(?:在这里(?:管理|配置|查看|设置|调整|编辑)|点击下方(?:按钮)?以|快速(?:浏览|查看|管理|了解)您?的|用于(?:管理|配置|控制)您?的|查看和管理您?的|自定义您?的[^<"'{\n]{0,16}(?:偏好|设置)|(?:Manage|Configure|Customize|View and manage|Control)\s+your\s+[^<"'{\n]{0,40}\b(?:here|settings|preferences|workspace|account)\b|Try clicking below|How this looks (?:in|on)|Click (?:below|here) to)[^<"'{\n]{0,36})/i;
+    const fillerMatch = fillerCopyRe.exec(codeClean);
+    if (fillerMatch) {
+      const line = lineNumberAt(codeClean, fillerMatch.index);
+      recordSlop013(
+        {
           line,
           snippet: lineSnippetAt(codeClean, line),
           matches: [fillerMatch[1]!.trim()],
-        };
-        slopDetail =
-          'Remove redundant AI-slop filler subtitles ("Manage your settings here", "在这里管理您的…", "点击下方…"); show, do not tell.';
-      }
+        },
+        'Remove redundant AI-slop filler subtitles ("Manage your settings here", "在这里管理您的…", "点击下方…"); show, do not tell.'
+      );
     }
 
     if (slopLoc) {
@@ -2316,8 +2328,12 @@ export function auditBrandComplianceRules(input: AuditBrandRulesInput): AuditBra
         "TONE-013",
         "MUST",
         "ai-slop-redundant-copy",
-        `MUST NOT include AI-slop microcopy or filler subtitles: ${slopDetail}`,
-        slopLoc
+        `MUST NOT include AI-slop microcopy or filler subtitles: ${slopDetails.join(" ")}`,
+        {
+          line: slopLoc.line,
+          snippet: slopLoc.snippet,
+          ...(slopMatches.length > 0 ? { matches: slopMatches } : {}),
+        }
       );
     }
   }

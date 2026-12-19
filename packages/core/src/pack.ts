@@ -1,3 +1,4 @@
+import { TONE_TOTAL_AUDIT_RULE_COUNT } from "./audit.ts";
 import { getThemeCluster } from "./clusters.ts";
 import { buildDtcgTokens, buildFigmaVariables } from "./dtcg.ts";
 import { buildShadcnCssVariables, buildTailwindV4ThemeCss } from "./exporters.ts";
@@ -230,7 +231,7 @@ ${provenanceLines.join("\n")}
       ? `${cleanOrigin}/r/tone/native/ToneTokens.swift | ${cleanOrigin}/r/tone/native/ToneTheme.kt | ${cleanOrigin}/r/tone/native/tone.wxss`
       : `${base}/native/Tokens.swift | ${base}/native/Theme.kt | ${base}/native/tokens.wxss`;
     const cliLine = isTone
-      ? `- **Live-Sync Skill CLI (Offline 24-Rule Audit + Scan/Fix)**: \`${skillCliCmd}\``
+      ? `- **Live-Sync Skill CLI (Offline & CDP ${TONE_TOTAL_AUDIT_RULE_COUNT}-Rule Audit + Scan/Fix)**: \`${skillCliCmd}\``
       : `- **ToneNote CLI Pull**: \`npx @tonenote/cli pull ${slug}${options.includeCjk ? " --cjk" : ""}\``;
     const mcpLine = isTone ? "" : `\n- **Remote MCP**: ${cleanOrigin}/mcp`;
 

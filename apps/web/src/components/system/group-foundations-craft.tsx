@@ -871,7 +871,7 @@ function MaterialsTopic({ locale }: { locale: Locale }) {
                       <ToneAvatar name="Tone UI" size="sm" status="online" />
                       <div className="min-w-0">
                         <div className="truncate text-[length:calc(14.5px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                          {t("桤木电网配电规范", "Alder Grid Spec")}
+                          {t("ToneNote 文档规范", "ToneNote Docs Spec")}
                         </div>
                         <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                           {t("沈知遥 · 今天 09:14 更新", "Shen Zhiyao · updated Today 09:14")}

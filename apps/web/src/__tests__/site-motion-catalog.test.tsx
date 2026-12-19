@@ -17,7 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const catalogDir = resolve(here, "../components/docs/catalog");
 const systemDir = resolve(here, "../components/system");
 
-describe("/system/motion lab & Alder Grid catalog integrity", () => {
+describe("/system/motion lab & ToneNote catalog integrity", () => {
   it("renders upgraded /system/motion lab cleanly in zh and en without drifted tokens or width reflows", () => {
     const zhHtml = renderToStaticMarkup(<InputsGroupTopic slug="motion" locale="zh" />);
     const enHtml = renderToStaticMarkup(<InputsGroupTopic slug="motion" locale="en" />);
@@ -43,12 +43,12 @@ describe("/system/motion lab & Alder Grid catalog integrity", () => {
     expect(enHtml).toContain("6 motion engineering guardrails");
   });
 
-  it("exposes coherent Alder Grid fixtures with varied names and non-round metrics", () => {
-    expect(ALDER_BRAND.en).toBe("Alder Grid");
-    expect(ALDER_BRAND.domain).toBe("aldergrid.org");
+  it("exposes coherent ToneNote fixtures with varied names and non-round metrics", () => {
+    expect(ALDER_BRAND.en).toBe("ToneNote");
+    expect(ALDER_BRAND.domain).toBe("tonenote.app");
     expect(ALDER_MEMBERS.some((m) => m.en.length >= 18)).toBe(true);
     expect(ALDER_SITES.length).toBeGreaterThanOrEqual(5);
-    expect(ALDER_TICKETS.every((t) => t.code.startsWith("AG-"))).toBe(true);
+    expect(ALDER_TICKETS.every((t) => t.code.startsWith("TN-"))).toBe(true);
     expect(ALDER_AI_MODELS.every((m) => !/Tone 4\.5/i.test(m.label))).toBe(true);
     expect(ALDER_METRICS.onlineInverters).toBe(1482);
   });

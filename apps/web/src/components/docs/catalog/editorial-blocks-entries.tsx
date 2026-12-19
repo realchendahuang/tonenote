@@ -135,7 +135,7 @@ function ActionTileDemo({ locale }: { locale: Locale }) {
         tone={active === "cli" ? "primary" : "surface"}
         title={t("遥测写入网关", "Telemetry Ingest")}
         icon={<Terminal className="h-4 w-4" />}
-        meta="aldergrid.org/v1/ingest"
+        meta="tonenote.app/v1/sync"
         onClick={() => setActive("cli")}
         locale={locale}
       />
@@ -1084,7 +1084,7 @@ export function Example() {
   return (
     <ToneBookmarkCard
       title="2026 Q3 East China Microgrid Tariff Report"
-      url="https://aldergrid.org/reports/2026-q3-tariff"
+      url="https://tonenote.app/reports/2026-q3-release"
       meta="Quarterly Report · PDF / MD"
     />
   );
@@ -1124,7 +1124,7 @@ export function Example() {
             Q3 Tariff
           </div>
           <div className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-            aldergrid.org
+            tonenote.app
           </div>
         </div>
         <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--tone-ink-muted)]" />
@@ -1238,7 +1238,7 @@ export function Example() {
 export function Example() {
   return (
     <ToneDirectoryHeader
-      title="Alder Grid Fleet Directory"
+      title="ToneNote Team Directory"
       stats={[
         { id: "storage", label: "Storage", value: 46 },
         { id: "wind", label: "Wind", value: 38 },
@@ -1278,7 +1278,7 @@ export function Example() {
       return (
         <div className="w-full rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-5">
           <ToneDirectoryHeader
-            title={t("桤木电网场站目录", "Alder Grid Fleet Directory")}
+            title={t("ToneNote 团队目录", "ToneNote Team Directory")}
             avatars={ALDER_MEMBERS.slice(0, 4).map((m) => ({
               name: resolveLocaleCopy(locale, "components-meta", m.zh, m.en),
             }))}
@@ -1336,7 +1336,7 @@ export function Example() {
     code: `import { ToneAuthGlassBlock } from "@/components/tone/blocks";
 
 export function Example() {
-  return <ToneAuthGlassBlock brand="Alder Grid" defaultEmail="zhiyao@aldergrid.org" />;
+  return <ToneAuthGlassBlock brand="ToneNote" defaultEmail="zhiyao@tonenote.app" />;
 }`,
     props: [
       { name: "brand", type: "string", descriptionZh: "品牌名称。", descriptionEn: "Brand label." },
@@ -1365,7 +1365,7 @@ export function Example() {
         >
           <div className="font-semibold">Sign in</div>
           <div className="mt-1 truncate rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-1.5 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
-            zhiyao@aldergrid.org
+            zhiyao@tonenote.app
           </div>
         </ToneGlass>
       </div>
@@ -1530,7 +1530,7 @@ export function Example() {
     code: `import { ToneEditorialPortalBlock } from "@/components/tone/blocks";
 
 export function Example() {
-  return <ToneEditorialPortalBlock brandName="Alder Grid" />;
+  return <ToneEditorialPortalBlock brandName="ToneNote" />;
 }`,
     props: [
       {

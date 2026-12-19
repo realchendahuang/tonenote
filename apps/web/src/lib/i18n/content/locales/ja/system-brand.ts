@@ -518,16 +518,11 @@ const dict: ContentDictionary = {
   "Just sent": "送信しました",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "中国語の語句を入力しようとしたら、Enterで生のピンインが先に送信された",
-  "Structure · P0": "構造の取捨 · P0",
-  "Visual Order · P0": "視覚と直感 · P0",
-  "Interaction & Access · P1": "インタラクションとアクセシビリティ · P1",
   "Ten design principles": "十のデザイン原則",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
-    "ミニマルな京都5日間旅行アプリのビフォーアフター10組。右下の折れた角をクリックすると、反例に裏返せます。",
   "Pure ink default accent ({count} preset families)":
     "純墨の既定アクセント（{count} 種のプリセット）",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
-    "京都五日間のミニマルな旅行プランナーアプリから抜粋した10組の対比。",
+  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
+    "繰り返し磨き上げる中で得た経験を、この10のデザイン原則にまとめました。より良いプロダクトづくりの助けになれば幸いです。",
   "{count} Auto Checks": "{count} 件の自動チェック",
 };
 

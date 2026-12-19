@@ -183,7 +183,7 @@ const dict: ContentDictionary = {
   "Explicit blocking decision": "قرار حاسم صريح مع حصر التركيز",
   "Distraction-free focus + Esc return": "تركيز بلا تشتيت مع عودة فورية عبر Esc",
   "Modality spectrum": "طيف مستويات المقاطعة",
-  "Alder Grid v2.4 Release Checklist": "قائمة فحص إصدار Alder Grid v2.4",
+  "ToneNote v2.4 Release Checklist": "قائمة فحص إصدار ToneNote v2.4",
   "Owner:": "المسؤول:",
   "Popover closed": "أُغلقت النافذة المنبثقة",
   "Change status": "تغيير الحالة",

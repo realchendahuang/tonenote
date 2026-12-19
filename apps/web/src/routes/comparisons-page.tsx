@@ -129,8 +129,8 @@ const DESIGN_SYSTEM_LAYERS: readonly LayerRow[] = [
     license: "MIT",
     layer: { en: "Brand system + AI Skill", zh: "品牌系统 + AI Skill" },
     positioning: {
-      en: "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.",
-      zh: "单一品牌宪章的纯静态设计系统（Radix Sand 90/9/1、OKLCH、Apple G²），单一 TS Schema 编译多框架/6 原生端，并自带 GenUI 与离线门禁。",
+      en: "Single-charter pure-static Brand House (Pure Architectural Neutral #ffffff/#0a0a0b, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.",
+      zh: "单一品牌宪章的纯静态设计系统（纯净中性 #ffffff/#0a0a0b、OKLCH、Apple G²），单一 TS Schema 编译多框架/6 原生端，并自带 GenUI 与离线门禁。",
     },
     highlight: true,
   },
@@ -183,8 +183,8 @@ const DESIGN_SYSTEM_MATRIX: readonly DesignSystemMatrixRow[] = [
   {
     dimension: { en: "Brand-free freedom", zh: "无品牌绑定自由度" },
     tone: {
-      en: "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass",
-      zh: "低——刻意锁定 Sand 90/9/1、`400/500/600` 字重与浮层玻璃",
+      en: "Low — enforces Pure Neutral 90/9/1, `400/500/600` weights & overlay-only glass",
+      zh: "低——刻意锁定纯净中性 90/9/1、`400/500/600` 字重与浮层玻璃",
     },
     primitives: {
       en: "Highest — zero built-in styling",
@@ -203,8 +203,8 @@ const DESIGN_SYSTEM_MATRIX: readonly DesignSystemMatrixRow[] = [
   {
     dimension: { en: "Ecosystem & blocks", zh: "社区生态与现成区块" },
     tone: {
-      en: "Growing (`220` React items, `38` Vue SFCs, `10` blocks)",
-      zh: "成长中（`220` React 项、`38` Vue SFC、`10` 区块）",
+      en: "Growing (`223` React items, `116` UI primitives, `38` Vue UI SFCs / `43` items, `10` blocks)",
+      zh: "成长中（`223` React 项、`116` UI 原语、`38` Vue UI SFC / `43` 项、`10` 区块）",
     },
     primitives: {
       en: "MUI-backed Base UI; large legacy Radix ecosystem",
@@ -325,7 +325,7 @@ const DESIGN_SYSTEM_AVOID: readonly BoundaryPoint[] = [
       zh: "每页都要换一种艺术流派的营销落地页或创意展",
     },
     detail: {
-      en: "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.",
+      en: "Tone UI locks pure-neutral `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.",
       zh: "Tone UI 刻意禁用重装饰与卡片毛玻璃；需要多流派发散或 3 方向比稿，请选 **Oil UI** 或自由 Tailwind。",
     },
   },
@@ -336,7 +336,7 @@ const DESIGN_SYSTEM_AVOID: readonly BoundaryPoint[] = [
     },
     detail: {
       en: "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.",
-      zh: "直接安装 `@base-ui/react`（或沿用 `@radix-ui/*`），不必引入 Tone UI 的暖中性 Token 约束。",
+      zh: "直接安装 `@base-ui/react`（或沿用 `@radix-ui/*`），不必引入 Tone UI 的纯净中性 Token 约束。",
     },
   },
   {
@@ -493,8 +493,8 @@ const GENUI_MATRIX: readonly GenuiMatrixRow[] = [
   {
     dimension: { en: "Built-in UI system", zh: "内置设计系统与组件" },
     tone: {
-      en: "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens",
-      zh: "`59` React 19 + `38` Vue SFC + Radix Sand AA 变量",
+      en: "`59` React 19 + `38` Vue UI SFCs + Pure Neutral AA tokens",
+      zh: "`59` React 19 + `38` Vue UI SFC + 纯净中性 AA 变量",
     },
     openUi: { en: "Preset `openui-ui` kit or BYO components", zh: "默认 `openui-ui` 或自备组件" },
     vercel: { en: "None built-in (BYO design system)", zh: "无内置（自备设计系统）" },
@@ -618,7 +618,7 @@ const GENUI_AVOID: readonly BoundaryPoint[] = [
       zh: "已有成熟非 Tone 设计系统，只需极简渲染壳",
     },
     detail: {
-      en: "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.",
+      en: "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's pure-neutral visual contract.",
       zh: "直接选用 **Vercel json-render** 对接自有组件库，不必引入 Tone UI 的视觉与规范约束。",
     },
   },

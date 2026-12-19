@@ -190,7 +190,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
       expect(doc.bytes).toBeLessThanOrEqual(PROGRESSIVE_DOC_BUDGETS.l1CardMaxBytes);
     }
     const copyRule = readToneFile("rules/copy.md").text;
-    expect(copyRule).toContain("Alder Grid");
+    expect(copyRule).toContain("ToneNote");
     expect(copyRule).toContain("P0-01");
     expect(copyRule).toContain("P0-03");
     expect(copyRule).toContain("P0-06");
@@ -279,7 +279,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
         );
       }
 
-      // After TSX must stay clean of retired placeholder dummies (unified on Alder Grid universe)
+      // After TSX must stay clean of retired placeholder dummies (unified on ToneNote universe)
       expect(afterSection).not.toContain("Acme");
       expect(afterSection).not.toContain("company.com");
       expect(afterSection).not.toContain("$48,200");
@@ -435,7 +435,7 @@ describe("Tone UI 4-Level Progressive Disclosure Retrieval Tree (L0 -> L1 -> L2 
     expect(designMd).toContain(".tone-app");
     expect(designMd).toContain("39.8%");
     expect(designMd).toContain("TONE-MOT-001");
-    expect(designMd).toContain("Alder Grid");
+    expect(designMd).toContain("ToneNote");
     expect(designMd).toContain("TONE-020");
     expect(designMd).toContain("TONE-021");
     expect(designMd).toContain("TONE-022");

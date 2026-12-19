@@ -1088,7 +1088,7 @@ function UnknownComponentView({ slug, locale }: { slug: string; locale: Locale }
   return (
     <DocsShell>
       <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col items-center justify-center px-4 py-20 text-center">
-        <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)]/70 px-6 py-20">
+        <div className="w-full rounded-[var(--tone-radius-xl)] bg-[var(--tone-bg-subtle)] px-6 py-20">
           <p className="font-mono text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-faint)]">
             404
           </p>
@@ -1131,7 +1131,7 @@ export function ComponentsPage({ initialComponent }: { initialComponent?: string
 }
 
 /* ==========================================================================
- * Component Detail View — Exact liquidglass.onemorethink.dev DocArticle Layout
+ * Component Detail View — Editorial DocArticle Layout
  * ========================================================================== */
 
 function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogIndexEntry }) {

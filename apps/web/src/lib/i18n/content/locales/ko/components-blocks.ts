@@ -249,7 +249,7 @@ const dict: ContentDictionary = {
   "Tabular-numeral directory metrics.": "고정폭 숫자 디렉터리 지표 그룹입니다.",
   "Stacked contributor avatars.": "유지관리자·기여자 중첩 아바타 그룹입니다.",
   "Right-aligned header actions slot.": "헤더 오른쪽 정렬 주요 작업 슬롯입니다.",
-  "Alder Grid Fleet Directory": "Alder Grid 발전소 디렉터리",
+  "ToneNote Team Directory": "ToneNote 팀 디렉터리",
   "Dispatch team": "계통 관제 팀",
   "Storage\u0000储能站": "에너지 저장소",
   "Wind\u0000风电场": "풍력 발전소",
@@ -474,7 +474,7 @@ const dict: ContentDictionary = {
   "Scroll threshold in px to crystallize.": "고정 글래스 헤더로 전환되는 스크롤 임계값(px)입니다.",
   "Optional local scroll container ref.":
     "로컬 스크롤 컨테이너를 감지할 때 전달하는 선택적 Ref입니다.",
-  "Alder Grid": "Alder Grid",
+  ToneNote: "ToneNote",
   "Fluid Tray": "플루이드 트레이",
   "View identifier driving spring height morph.":
     "변경 시 컨테이너 높이를 스프링 물리로 자동 변형하는 현재 뷰 식별자입니다.",
@@ -633,7 +633,7 @@ const dict: ContentDictionary = {
   "Includes sub-zero C-rate throttling across 36 PCS units.":
     "영하권 충전율(C-rate) 제한 및 PCS 36대 동기화 정책이 포함되어 있습니다.",
   Approve: "승인",
-  "Mentioned you in AG-214": "AG-214에서 회원님을 멘션했습니다",
+  "Mentioned you in TN-214": "TN-214에서 회원님을 멘션했습니다",
   "Please confirm -12°C threshold matches Hokkaido safety fallback.":
     "−12°C 임계값 곡선이 홋카이도 풍력 발전소 안전 폴백 기준과 일치하는지 확인 부탁드립니다.",
   "Station telemetry checks passed": "발전소 텔레메트리 점검이 모두 통과되었습니다",
@@ -643,7 +643,7 @@ const dict: ContentDictionary = {
   "verified storage telemetry batch": "에너지 저장소 텔레메트리 배치를 검증했습니다",
   Yesterday: "어제",
   "revoked expired ingest key": "만료된 수집 게이트웨이 키를 폐기했습니다",
-  "Add 90s inverter offline alert debounce": "인버터 오프라인 알림 90초 디바운스 추가",
+  "Add 90s offline reconnect alert debounce": "오프라인 편집 재연결 알림 90초 디바운스 추가",
   "Calibrate Golmud B3 sub-zero C-rate": "Golmud B3 영하권 충전율(C-rate) 보정",
   "Verify Hokkaido wind rollback signing": "홋카이도 풍력 발전소 롤백 서명 검증",
   "Audit Rotterdam tariff switch logs": "로테르담 피크·오프피크 요금 전환 로그 감사",
@@ -653,9 +653,9 @@ const dict: ContentDictionary = {
   "Read station telemetry": "발전소 실시간 텔레메트리 조회",
   Dispatch: "계통 관제",
   "Push charge policies": "충·방전 제한 정책 배포",
-  Firmware: "펌웨어",
-  "Stage firmware dry-run": "펌웨어 카나리 드라이런 준비",
-  "Roll out to fleet": "프로덕션 인버터 클러스터 배포",
+  Release: "릴리스",
+  "Stage release dry-run": "릴리스 카나리 드라이런 준비",
+  "Roll out to workspaces": "팀 워크스페이스에 배포",
   "Security\u0000安全": "보안",
   "Rotate & revoke ingest keys": "수집 게이트웨이 키 교체 및 폐기",
   "Edge Telemetry Ingest": "에지 텔레메트리 수집 게이트웨이",

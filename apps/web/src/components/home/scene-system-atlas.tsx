@@ -86,22 +86,24 @@ export function SystemAtlasSection({ locale }: { locale: Locale }) {
     <article
       id="system-atlas"
       aria-label={atlasTitle}
-      className="min-w-0 scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-card)] p-5 shadow-[var(--tone-shadow-card)] sm:p-7 dark:shadow-[var(--tone-specular-top),var(--tone-shadow-card)]"
+      className="min-w-0 scroll-mt-[calc(4rem+var(--tone-safe-top)+1rem)] border-t border-[var(--tone-border-subtle)] pt-10 sm:pt-12"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="tone-display-heading shrink-0 text-[length:calc(20px*var(--tone-font-scale,1))] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
           {atlasTitle}
         </h2>
 
-        <ToneSegmentedControl<AtlasFilterId>
-          ariaLabel={t("筛选规范分组", "Filter specification group")}
-          size="sm"
-          locale={locale}
-          value={activeGroup}
-          onChange={setActiveGroup}
-          className="flex-wrap"
-          options={filterOptions}
-        />
+        <div className="tone-no-scrollbar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <ToneSegmentedControl<AtlasFilterId>
+            ariaLabel={t("筛选规范分组", "Filter specification group")}
+            size="sm"
+            locale={locale}
+            value={activeGroup}
+            onChange={setActiveGroup}
+            className="w-max flex-nowrap"
+            options={filterOptions}
+          />
+        </div>
       </div>
 
       {/* Exact 9x3 grid on desktop (27 specs -> zero orphan slots, zero truncation) */}

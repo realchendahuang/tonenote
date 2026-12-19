@@ -1809,7 +1809,7 @@ function ModalityTopic({ locale }: { locale: Locale }) {
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-                    {t("桤木电网 v2.4 发布检查单", "Alder Grid v2.4 Release Checklist")}
+                    {t("ToneNote v2.4 发布检查单", "ToneNote v2.4 Release Checklist")}
                   </span>
                   <ToneBadge tone={statusMeta[status].tone}>
                     {t(statusMeta[status].labelZh, statusMeta[status].labelEn)}

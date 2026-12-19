@@ -95,31 +95,24 @@ const REGISTRY_PILLAR_LABEL = resolveRegistryCountLabel();
 const SQUIRCLE_30_PATH =
   "M 18.48 0 C 22.512 0 24.529 0 26.069 0.785 A 7.2 7.2 0 0 1 29.215 3.931 C 30 5.471 30 7.488 30 11.52 L 30 18.48 C 30 22.512 30 24.529 29.215 26.069 A 7.2 7.2 0 0 1 26.069 29.215 C 24.529 30 22.512 30 18.48 30 L 11.52 30 C 7.488 30 5.471 30 3.931 29.215 A 7.2 7.2 0 0 1 0.785 26.069 C 0 24.529 0 22.512 0 18.48 L 0 11.52 C 0 7.488 0 5.471 0.785 3.931 A 7.2 7.2 0 0 1 3.931 0.785 C 5.471 0 7.488 0 11.52 0 Z";
 
+/**
+ * Monolith T (分体丁字) emblem geometry inside a 32x32 viewBox:
+ * Architectural Swiss T with a centered stem (x=13..19, width 6) and a detached
+ * right cap (x=21.5..28) separated by a 2.5px gap, spanning 24x20 centered.
+ */
+const MONOLITH_T_PATHS = (
+  inkFill,
+  accentFill
+) => `  <path d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z" fill="${inkFill}" />
+  <rect x="21.5" y="6" width="6.5" height="6" rx="1.5" fill="${accentFill}" />`;
+
 const LOGO_LIGHT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <path
-    d="${SQUIRCLE_30_PATH}"
-    transform="translate(1 1)"
-    fill="#fdfdfc"
-    stroke="#e3e3e0"
-    stroke-width="1.5"
-  />
-  <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill="#1a1a17" />
-  <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#1a1a17" opacity="0.24" />
-  <circle cx="20.75" cy="10" r="2.8" fill="#bc5215" />
+${MONOLITH_T_PATHS("#1a1a17", "#bc5215")}
 </svg>
 `;
 
 const LOGO_DARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <path
-    d="${SQUIRCLE_30_PATH}"
-    transform="translate(1 1)"
-    fill="#181817"
-    stroke="#2e2d2a"
-    stroke-width="1.5"
-  />
-  <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill="#f0f0ec" />
-  <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#f0f0ec" opacity="0.24" />
-  <circle cx="20.75" cy="10" r="2.8" fill="#da702c" />
+${MONOLITH_T_PATHS("#f0f0ec", "#da702c")}
 </svg>
 `;
 
@@ -129,41 +122,32 @@ const LOGO_MONO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 3
     transform="translate(1 1)"
     fill="#111110"
   />
-  <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill="#fdfdfc" />
-  <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#fdfdfc" opacity="0.34" />
-  <circle cx="20.75" cy="10" r="2.8" fill="#fdfdfc" />
+  <g transform="translate(4.48 4.48) scale(0.72)">
+${MONOLITH_T_PATHS("#fdfdfc", "#fdfdfc")}
+  </g>
 </svg>
 `;
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <style>
-    .bg { fill: #fdfdfc; stroke: #e3e3e0; }
     .ink { fill: #1a1a17; }
-    .dot { fill: #bc5215; }
+    .accent { fill: #bc5215; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #181817; stroke: #2e2d2a; }
       .ink { fill: #f0f0ec; }
-      .dot { fill: #da702c; }
+      .accent { fill: #da702c; }
     }
   </style>
-  <path
-    class="bg"
-    transform="translate(1 1)"
-    stroke-width="1.5"
-    d="${SQUIRCLE_30_PATH}"
-  />
-  <rect class="ink" x="7" y="7.5" width="7" height="17" rx="2.4" />
-  <rect class="ink" x="16.5" y="14" width="8.5" height="10.5" rx="2.4" opacity="0.24" />
-  <circle class="dot" cx="20.75" cy="10" r="2.8" />
+  <path class="ink" d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z" />
+  <rect class="accent" x="21.5" y="6" width="6.5" height="6" rx="1.5" />
 </svg>
 `;
 
 /** Full-bleed dark square for iOS home screen (iOS applies its own continuous squircle mask). */
 const APPLE_TOUCH_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <rect width="32" height="32" fill="#111110" />
-  <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill="#f0f0ec" />
-  <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#f0f0ec" opacity="0.24" />
-  <circle cx="20.75" cy="10" r="2.8" fill="#da702c" />
+  <g transform="translate(4.48 4.48) scale(0.72)">
+${MONOLITH_T_PATHS("#f0f0ec", "#da702c")}
+  </g>
 </svg>
 `;
 
@@ -184,10 +168,7 @@ export const OG_IMAGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200
   <!-- Top Row: Brand House Mark + Wordmark + Version Pill -->
   <g transform="translate(96, 98)">
     <g transform="scale(1.5)">
-      <path d="${SQUIRCLE_30_PATH}" transform="translate(1 1)" fill="${SAND_LIGHT_BG}" stroke="#e8e8e3" stroke-width="1.5" />
-      <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill="#1a1a17" />
-      <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill="#1a1a17" opacity="0.24" />
-      <circle cx="20.75" cy="10" r="2.8" fill="#bc5215" />
+${MONOLITH_T_PATHS("#1a1a17", "#bc5215")}
     </g>
     <text x="66" y="33" fill="#1a1a17" font-family="Instrument Sans, Inter, -apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.024em">Tone UI</text>
     <rect x="862" y="8" width="146" height="32" rx="16" fill="#f7f7f5" stroke="#e8e8e3" stroke-width="1.25" />

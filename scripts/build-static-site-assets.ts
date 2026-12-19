@@ -4,11 +4,11 @@
  * Emits every static artifact previously generated dynamically by Cloudflare
  * Worker routes directly into `apps/web/public/` so the site deploys with
  * zero Worker runtime code:
- *   - Offline 24-rule `tone.mjs` compiled via esbuild (audit + scan + fix + init + theme + verify)
+ *   - Offline 52-rule three-layer `tone.mjs` compiled via esbuild (audit + scan + fix + init + theme + verify)
  *   - `/.well-known/skills/*` & `/skill/*`
  *   - `/r/tone/fonts-{misans,harmony,oppo,system}.json`
  *   - `/r/tone/theme.json` & `/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json`
- *   - `/r/tone/audit-rules.json`
+ *   - `/r/tone/audit-rules.json` & `/r/tone/principles.json`
  *   - `/packs/tone/bundle.zip`
  *   - `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`, `/og/tone.svg`, `/api/systems.json`
  *   - `/_redirects` (including legacy `/packs/tone/native/*` -> `/r/tone/native/*` 301 aliases)
@@ -34,6 +34,8 @@ import {
   TONE_FONT_PRESETS,
   TONE_INSTALL_SH_LINK_ROOTS,
   TONE_MOTION_AUDIT_RULES_CATALOG,
+  TONE_PRINCIPLES,
+  TONE_PRINCIPLES_CHARTER,
   TONE_TOTAL_AUDIT_RULE_COUNT,
   TONE_UI_DISPLAY_VERSION,
   TONE_UI_VERSION,
@@ -72,7 +74,7 @@ const LAST_AUDIT_RULE_ID =
   `TONE-${String(AUDIT_RULE_COUNT).padStart(3, "0")}`;
 
 const SKILL_DESCRIPTION =
-  `Tone UI (${SKILL_SYSTEM_ID} ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure Brand House design system for React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native token bridges — Radix Sand 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule three-layer compliance audit (${AUDIT_RULE_COUNT} static TONE-001–${LAST_AUDIT_RULE_ID} + ${VISUAL_RULE_COUNT} runtime visual TONE-VIS-* + ${MOTION_RULE_COUNT} runtime motion TONE-MOT-001–${LAST_MOTION_RULE_NUM}). ` +
+  `Tone UI (${SKILL_SYSTEM_ID} ${TONE_UI_DISPLAY_VERSION}) pure-static, progressive-disclosure Brand House design system for React 19 (@base-ui/react + Tailwind CSS v4), Vue 3 / Nuxt, Vanilla CSS/JS, Svelte 5, and native token bridges — Pure Architectural Neutral 90/9/1 surfaces, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, @tone-ui/sdk, @tone-ui/json-render, and ${TONE_TOTAL_AUDIT_RULE_COUNT}-rule three-layer compliance audit (${AUDIT_RULE_COUNT} static TONE-001–${LAST_AUDIT_RULE_ID} + ${VISUAL_RULE_COUNT} runtime visual TONE-VIS-* + ${MOTION_RULE_COUNT} runtime motion TONE-MOT-001–${LAST_MOTION_RULE_NUM}). ` +
   `Use when building, styling, migrating, or auditing UI with Tone UI ("用 Tone UI", "按 Tone 风格写界面", "对齐 Tone UI", "接入 tone registry", "导出 Tone 原生 Token", "build with Tone UI"). ` +
   `Do NOT trigger for backend APIs, database/build/test-only tasks, projects explicitly using another design system (e.g. MUI, Ant Design), or fully specified trivial text/count tweaks with no styling or layout change (even if phrased as "optimize/优化"). ` +
   `使用 Tone UI 构建、对齐或审计界面与原生 Token 时触发；不用于纯后端/接口/单测修改、已指定其他设计系统的项目，或改法完全明确且不涉及样式与布局的日常文案/数值微调（哪怕带有“优化”字样）。`;
@@ -262,7 +264,7 @@ Use this file directly in Claude, Cursor, Codex, or any chat window — no CLI i
 One plain sentence: what I think you're going for, who it's for, and the main job this screen needs to finish.
 
 ### What's off
-- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Principle code & name, e.g. P0-02 Zero Filler Copy)*
+- **[Location]**: Visible fact -> what it costs the user -> concrete target *(Principle code & name, e.g. P0-06 Clear Copy)*
 *(List at most 5 high-impact items. If an entire section skeleton is broken or violates P0-03/P0-04, say \`Rebuild: <block + reason>\` first instead of micro-patching.)*
 
 ### Questions to push it
@@ -737,6 +739,7 @@ export function staticSiteAssetsComplete(opts: {
     join(opts.publicRegistryDir, "tone/fonts.json"),
     ...TONE_FONT_PRESETS.map((p) => join(opts.publicRegistryDir, `tone/fonts-${p.id}.json`)),
     join(opts.publicRegistryDir, "tone/audit-rules.json"),
+    join(opts.publicRegistryDir, "tone/principles.json"),
     join(opts.publicRegistryDir, "tone/comparisons.md"),
     join(opts.publicRegistryDir, "tone/comparisons-genui.md"),
     join(opts.publicPacksDir, "tone/bundle.zip"),
@@ -779,6 +782,20 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   }
 
   // 3. Static & runtime compliance audit rules catalog (`/r/tone/audit-rules.json` · 52 orthogonal rules)
+  //    plus machine-readable `/r/tone/principles.json` with bidirectional principle <-> rule mapping.
+  const ruleToPrinciples = new Map<string, string[]>();
+  for (const principle of TONE_PRINCIPLES) {
+    for (const ruleId of principle.rules) {
+      const list = ruleToPrinciples.get(ruleId) ?? [];
+      if (!list.includes(principle.code)) list.push(principle.code);
+      ruleToPrinciples.set(ruleId, list);
+    }
+  }
+  const withPrinciples = <T extends { readonly id: string }>(entries: readonly T[]) =>
+    entries.map((entry) => ({
+      ...entry,
+      principleIds: ruleToPrinciples.get(entry.id) ?? [],
+    }));
   writeTextIfChanged(
     join(toneRegDir, "audit-rules.json"),
     `${JSON.stringify(
@@ -787,15 +804,27 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
         version: TONE_UI_VERSION,
         contentHash,
         totalRules: TONE_TOTAL_AUDIT_RULE_COUNT,
-        rules: TONE_AUDIT_RULES_CATALOG,
+        principlesUrl: `${origin}/r/tone/principles.json`,
+        rules: withPrinciples(TONE_AUDIT_RULES_CATALOG),
         runtime: {
-          visual: TONE_VISUAL_AUDIT_RULES_CATALOG,
-          motion: TONE_MOTION_AUDIT_RULES_CATALOG,
+          visual: withPrinciples(TONE_VISUAL_AUDIT_RULES_CATALOG),
+          motion: withPrinciples(TONE_MOTION_AUDIT_RULES_CATALOG),
         },
       },
       null,
       2
     )}\n`
+  );
+  writeTextIfChanged(
+    join(toneRegDir, "principles.json"),
+    `${JSON.stringify({
+      systemId: SKILL_SYSTEM_ID,
+      version: TONE_UI_VERSION,
+      contentHash,
+      charter: TONE_PRINCIPLES_CHARTER,
+      auditRulesUrl: `${origin}/r/tone/audit-rules.json`,
+      principles: TONE_PRINCIPLES,
+    })}\n`
   );
 
   // 4. Remove duplicate physical native files under `/packs/tone/native/*`
@@ -855,7 +884,7 @@ export function buildStaticSiteAssets(opts: BuildStaticSiteAssetsOptions): void 
   });
   writeBinaryIfChanged(join(tonePackDir, "bundle.zip"), zipBytes);
 
-  // 6. Compile single-file zero-dependency offline `tone.mjs` via esbuild (minified · 24 rules + tokens + OKLCH)
+  // 6. Compile single-file zero-dependency offline `tone.mjs` via esbuild (minified · 52 three-layer rules + tokens + OKLCH)
   const builtTokensCss = existsSync(join(tonePackDir, "tokens.css"))
     ? readFileSync(join(tonePackDir, "tokens.css"), "utf-8")
     : tonePack.tokensCss;

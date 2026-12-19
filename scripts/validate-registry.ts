@@ -1696,6 +1696,7 @@ function main() {
         "fonts-system.json",
         "all.json",
         "audit-rules.json",
+        "principles.json",
         "retrieval-map.json",
         "theme.json",
         "contracts.json",
@@ -2035,6 +2036,7 @@ function main() {
         "apps/web/public/r/tone/comparisons.md",
         "apps/web/public/r/tone/comparisons-genui.md",
         "apps/web/public/r/tone/audit-rules.json",
+        "apps/web/public/r/tone/principles.json",
         "apps/web/public/r/tone/theme.json",
         ...TONE_ACCENT_PRESETS.map((p) => `apps/web/public/r/tone/themes/${p.id}.json`),
         "apps/web/public/r/tone/fonts.json",
@@ -2500,10 +2502,10 @@ function main() {
         try {
           const parsed = JSON.parse(readFileSync(auditRulesPath, "utf-8")) as {
             totalRules?: number;
-            rules?: Array<{ id?: string; ruleId?: string }>;
+            rules?: Array<{ id?: string; ruleId?: string; principleIds?: string[] }>;
             runtime?: {
-              visual?: Array<{ id?: string }>;
-              motion?: Array<{ id?: string }>;
+              visual?: Array<{ id?: string; principleIds?: string[] }>;
+              motion?: Array<{ id?: string; principleIds?: string[] }>;
             };
           };
           if (
@@ -2537,8 +2539,69 @@ function main() {
               `Registry "r/tone/audit-rules.json": runtime.motion IDs must match TONE_MOTION_RULE_IDS (${TONE_MOTION_RULE_IDS.length} rules)`
             );
           }
+          const allRules = [
+            ...(parsed.rules ?? []),
+            ...(parsed.runtime?.visual ?? []),
+            ...(parsed.runtime?.motion ?? []),
+          ];
+          const allRuleIdSet = new Set(allRules.map((r) => r.id).filter(Boolean) as string[]);
+          const unlinked = allRules
+            .filter((r) => !Array.isArray(r.principleIds) || r.principleIds.length === 0)
+            .map((r) => r.id ?? "unknown");
+          if (unlinked.length > 0) {
+            fail(
+              `Registry "r/tone/audit-rules.json": missing principleIds on rule(s): ${unlinked.slice(0, 6).join(", ")}`
+            );
+          }
+          const principlesPath = join(ROOT, "apps/web/public/r/tone/principles.json");
+          if (existsSync(principlesPath)) {
+            const principlesDoc = JSON.parse(readFileSync(principlesPath, "utf-8")) as {
+              principles?: Array<{ code?: string; rules?: string[] }>;
+            };
+            const list = principlesDoc.principles ?? [];
+            if (list.length !== 10) {
+              fail(
+                `Registry "r/tone/principles.json": expected 10 principles (got ${String(list.length)})`
+              );
+            }
+            for (const p of list) {
+              for (const ruleId of p.rules ?? []) {
+                if (!allRuleIdSet.has(ruleId)) {
+                  fail(
+                    `Registry "r/tone/principles.json": ${p.code ?? "?"} references unknown rule "${ruleId}"`
+                  );
+                }
+              }
+            }
+          }
         } catch (err) {
           fail(`Registry "r/tone/audit-rules.json": invalid JSON (${String(err)})`);
+        }
+      }
+
+      // Guard generated AI entrypoints against stale default palette / count drift
+      for (const relCheck of [
+        "r/tone/llms.txt",
+        "r/tone/rules/color.md",
+        "r/tone/stacks/native.md",
+        "r/tone/stacks/vue.md",
+      ]) {
+        const fullCheck = join(ROOT, "apps/web/public", relCheck);
+        if (!existsSync(fullCheck)) continue;
+        const txt = readFileSync(fullCheck, "utf-8");
+        if (/Radix(?: Colors)? Sand|#fafaf9|#111110|\b24-Rule\b|\b37 SFC/i.test(txt)) {
+          fail(
+            `Generated AI doc "${relCheck}": contains stale Radix Sand / #fafaf9 / #111110 / 24-Rule / 37 SFC drift`
+          );
+        }
+      }
+      const wellKnownIdxCheck = join(ROOT, "apps/web/public/.well-known/skills/index.json");
+      if (existsSync(wellKnownIdxCheck)) {
+        const idxTxt = readFileSync(wellKnownIdxCheck, "utf-8");
+        if (/Radix Sand/i.test(idxTxt)) {
+          fail(
+            'Generated ".well-known/skills/index.json": contains stale "Radix Sand" description drift'
+          );
         }
       }
 
@@ -3167,6 +3230,7 @@ function main() {
           fileName === "slug-index.json" ||
           fileName === "contracts.json" ||
           fileName === "audit-rules.json" ||
+          fileName === "principles.json" ||
           fileName === "retrieval-map.json" ||
           fileName === "catalog.json" ||
           fileName === "a2ui-catalog.json" ||

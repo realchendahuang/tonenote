@@ -2,7 +2,6 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
 import { ensureSiteMessages, getLoadedContentPairCount } from "./lib/i18n";
-import { ensureExtraSceneTranslations } from "./lib/i18n/scenes-loader";
 import { normalizePathname, resolveLocaleFromLocation } from "./lib/locale-url";
 import { createAppRouter, type AppRoutePages } from "./router";
 import { AboutPage } from "./routes/about-page";
@@ -47,11 +46,7 @@ export function getPrerenderContentStats(): { loadedPairs: number } {
 export async function renderStaticRoute(pathname: string): Promise<string> {
   const stripped = normalizePathname(pathname);
   const locale = resolveLocaleFromLocation(pathname);
-  await Promise.all([
-    ensureSiteMessages(locale),
-    ensureRouteContentLocales(locale, pathname),
-    stripped === "/" ? ensureExtraSceneTranslations(locale) : Promise.resolve(),
-  ]);
+  await Promise.all([ensureSiteMessages(locale), ensureRouteContentLocales(locale, pathname)]);
   if (stripped === "/components") {
     await preloadComponentsPrerenderData();
   } else {

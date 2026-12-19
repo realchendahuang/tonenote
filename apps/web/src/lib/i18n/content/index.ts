@@ -109,7 +109,7 @@ export const CONTENT_SECTION_MANIFEST: Readonly<Record<ContentSectionId, Content
     id: "components-meta",
     routeBucket: "components",
     description:
-      "Components directory, bento wall, catalog index, Alder Grid universe, install bars, flagship demos",
+      "Components directory, bento wall, catalog index, ToneNote universe, install bars, flagship demos",
   },
   "components-core": {
     id: "components-core",

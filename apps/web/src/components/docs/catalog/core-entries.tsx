@@ -283,10 +283,10 @@ function CardDemo({ locale }: { locale: Locale }) {
             />
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold text-[var(--tone-ink)]">
-                {t("B3 逆变器固件窗口", "B3 firmware window")}
+                {t("文档维护窗口", "Maintenance window")}
               </div>
               <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                14:15 · #grid-ops
+                14:15 · #docs-ops
               </div>
             </div>
           </div>
@@ -1219,7 +1219,7 @@ export function Example() {
 export function Example() {
   return (
     <div className="w-full max-w-xs space-y-3 text-sm">
-      <div className="font-medium">Alder Grid</div>
+      <div className="font-medium">ToneNote</div>
       <ToneSeparator />
       <div className="flex h-5 items-center gap-3 text-[14px]">
         <span>Sites</span>
@@ -1378,7 +1378,7 @@ export function Example() {
   return (
     <div className="w-full max-w-xs space-y-1.5">
       <ToneLabel htmlFor="email" required>Email</ToneLabel>
-      <ToneInput id="email" placeholder="zhiyao@aldergrid.org" />
+      <ToneInput id="email" placeholder="zhiyao@tonenote.app" />
     </div>
   );
 }`,
@@ -1490,9 +1490,9 @@ export function Example() {
     renderThumbnail: (locale) => (
       <div className="flex w-44 items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2.5 py-1.5">
         <span className="truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-          aldergrid.org
+          tonenote.app
         </span>
-        <ToneCopyButton value="aldergrid.org" size="sm" variant="ghost" locale={locale} />
+        <ToneCopyButton value="tonenote.app" size="sm" variant="ghost" locale={locale} />
       </div>
     ),
   },

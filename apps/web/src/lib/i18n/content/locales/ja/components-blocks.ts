@@ -251,7 +251,7 @@ const dict: ContentDictionary = {
   "Tabular-numeral directory metrics.": "等幅数字で表示するディレクトリ指標グループ。",
   "Stacked contributor avatars.": "コントリビューターの重なりアバターグループ。",
   "Right-aligned header actions slot.": "ヘッダー右端に配置するアクションスロット。",
-  "Alder Grid Fleet Directory": "Alder Grid 拠点ディレクトリ",
+  "ToneNote Team Directory": "ToneNote チームディレクトリ",
   "Dispatch team": "系統運用チーム",
   "Storage\u0000储能站": "蓄電所",
   "Wind\u0000风电场": "風力発電所",
@@ -480,7 +480,7 @@ const dict: ContentDictionary = {
   "Scroll threshold in px to crystallize.":
     "スティッキーグラスへ切り替わるスクロールしきい値（px）。",
   "Optional local scroll container ref.": "局所スクロールコンテナを監視する場合の Ref。",
-  "Alder Grid": "Alder Grid",
+  ToneNote: "ToneNote",
   "Fluid Tray": "フルイドトレイ",
   "View identifier driving spring height morph.":
     "スプリングによる高さ変形を駆動する現在のビュー識別子。",
@@ -641,7 +641,7 @@ const dict: ContentDictionary = {
   "Includes sub-zero C-rate throttling across 36 PCS units.":
     "36 台の PCS に対する氷点下 C レート制限と同期ポリシーを含みます。",
   Approve: "配信を承認",
-  "Mentioned you in AG-214": "AG-214 であなたをメンションしました",
+  "Mentioned you in TN-214": "TN-214 であなたをメンションしました",
   "Please confirm -12°C threshold matches Hokkaido safety fallback.":
     "-12°C のしきい値カーブが北海道風力発電所の安全フォールバック値と一致しているか確認してください。",
   "Station telemetry checks passed": "全拠点のテレメトリ巡回チェックを通過しました",
@@ -651,8 +651,8 @@ const dict: ContentDictionary = {
   "verified storage telemetry batch": "蓄電拠点のテレメトリ一括検証を完了しました",
   Yesterday: "昨日",
   "revoked expired ingest key": "期限切れのエッジゲートウェイキーを失効させました",
-  "Add 90s inverter offline alert debounce":
-    "インバーター切断アラートに 90 秒の再確認デバウンスを追加",
+  "Add 90s offline reconnect alert debounce":
+    "オフライン編集の再接続アラートに 90 秒のデバウンスを追加",
   "Calibrate Golmud B3 sub-zero C-rate": "ゴルムド B3 の氷点下充電レートしきい値を校正",
   "Verify Hokkaido wind rollback signing": "北海道風力発電所のファームウェアロールバック署名を検証",
   "Audit Rotterdam tariff switch logs": "ロッテルダム港マイクログリッドの料金切替ログを監査",
@@ -662,9 +662,9 @@ const dict: ContentDictionary = {
   "Read station telemetry": "拠点リアルタイムテレメトリの参照",
   Dispatch: "ディスパッチ",
   "Push charge policies": "充放電制限ポリシーの配信",
-  Firmware: "ファームウェア",
-  "Stage firmware dry-run": "カナリア演練ウィンドウの作成",
-  "Roll out to fleet": "本番インバーター群への配信",
+  Release: "リリース",
+  "Stage release dry-run": "カナリア演練ウィンドウの作成",
+  "Roll out to workspaces": "チームワークスペースへ配信",
   "Security\u0000安全": "セキュリティ",
   "Rotate & revoke ingest keys": "取り込みゲートウェイキーのローテーションと失効",
   "Edge Telemetry Ingest": "エッジテレメトリ取り込みゲートウェイ",

@@ -434,8 +434,8 @@ const dict: ContentDictionary = {
   "`Oil UI` explores 0→1 divergent art directions (3-way compare); `Impeccable` runs 24 style-agnostic polish commands + CI SARIF. Complementary to a fixed brand system.":
     "يستكشف `Oil UI` اتجاهات فنية متباعدة من 0→1 (مقارنة ثلاثية)؛ ويشغّل `Impeccable` 24 أمر صقل مستقلًا عن النمط + CI SARIF. مكمّل لمنظومة علامة ثابتة.",
   "Brand system + AI Skill": "منظومة العلامة + AI Skill",
-  "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
-    "منظومة علامة ساكنة بالكامل من ميثاق واحد (Radix Sand 90/9/1، OKLCH، Apple G²) تُجمَّع من مخطط TS واحد إلى React 19 وVue 3 وVanilla و6 جسور أصلية ومولّد GenUI ومدقّق دون اتصال.",
+  "Single-charter pure-static Brand House (Pure Architectural Neutral #ffffff/#0a0a0b, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
+    "منظومة علامة ساكنة بالكامل من ميثاق واحد (محايد معماري نقي #ffffff/#0a0a0b، OKLCH، Apple G²) تُجمَّع من مخطط TS واحد إلى React 19 وVue 3 وVanilla و6 جسور أصلية ومولّد GenUI ومدقّق دون اتصال.",
   "Architectural role": "الدور المعماري",
   "Complete Brand House + multi-stack UI + AI skill & auditor":
     "منظومة علامة كاملة + واجهات متعددة الحزم + مهارة AI ومدقّق",
@@ -456,14 +456,14 @@ const dict: ContentDictionary = {
     "لا ينطبق (قواعد ومطالبات فقط، بلا عناصر وقت التشغيل)",
   "**Base UI** (modern) / **Radix** (legacy)": "**Base UI** (حديث) / **Radix** (قديم)",
   "Brand-free freedom": "حرية بلا ارتباط بعلامة",
-  "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass":
-    "منخفضة — يفرض Sand 90/9/1 وأوزان `400/500/600` وزجاج الطبقات فقط",
+  "Low — enforces Pure Neutral 90/9/1, `400/500/600` weights & overlay-only glass":
+    "منخفضة — يفرض محايد نقي 90/9/1 وأوزان `400/500/600` وزجاج الطبقات فقط",
   "High — arbitrary Tailwind theming": "مرتفعة — تخصيص Tailwind حر",
   "Highest (`Oil UI` bespoke worlds; `Impeccable` adapts to any palette)":
     "الأعلى (`Oil UI` عوالم مخصصة؛ `Impeccable` يتكيّف مع أي لوحة ألوان)",
   "Ecosystem & blocks": "المنظومة والكتل الجاهزة",
-  "Growing (`220` React items, `38` Vue SFCs, `10` blocks)":
-    "في نمو (`220` عنصر React، `38` ملف Vue SFC، `10` كتل)",
+  "Growing (`223` React items, `116` UI primitives, `38` Vue UI SFCs / `43` items, `10` blocks)":
+    "في نمو (`223` عنصر React، `116` عنصر واجهة أساسي، `38` ملف Vue UI SFC / `43` عنصراً، `10` كتل)",
   "MUI-backed Base UI; large legacy Radix ecosystem":
     "Base UI بدعم MUI؛ منظومة Radix القديمة واسعة",
   "Largest third-party Registry & block marketplace in React":
@@ -507,8 +507,8 @@ const dict: ContentDictionary = {
     "خطوط MiSans VF / HarmonyOS Sans / OPPO Sans مستضافة ذاتيًا مع Instrument Sans وInter `opsz`، وتباعد CJK معاير.",
   "One-off marketing campaigns needing distinct art styles":
     "حملات تسويقية لمرة واحدة تحتاج أساليب فنية متمايزة",
-  "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
-    "يثبّت Tone UI الرمل الدافئ المحايد `90/9/1` ويمنع زجاج البطاقات الزخرفي. استخدم **Oil UI** أو Tailwind الحر لجماليات متباعدة.",
+  "Tone UI locks pure-neutral `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
+    "يثبّت Tone UI المحايد النقي `90/9/1` ويمنع زجاج البطاقات الزخرفي. استخدم **Oil UI** أو Tailwind الحر لجماليات متباعدة.",
   "Existing proprietary brand needing only unstyled primitives":
     "علامة تجارية قائمة تحتاج فقط عناصر أساسية بلا أنماط",
   "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.":
@@ -566,8 +566,8 @@ const dict: ContentDictionary = {
   "Widest agent-framework adoption": "أوسع اعتماد لدى أُطر الوكلاء",
   "**Vercel** (render) · **AG-UI** (transport)": "**Vercel** (العرض) · **AG-UI** (النقل)",
   "Built-in UI system": "نظام تصميم ومكوّنات مدمجة",
-  "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens":
-    "`59` React 19 + `38` Vue SFC + متغيرات Radix Sand AA",
+  "`59` React 19 + `38` Vue UI SFCs + Pure Neutral AA tokens":
+    "`59` React 19 + `38` Vue UI SFC + متغيرات محايد نقي AA",
   "Preset `openui-ui` kit or BYO components": "مجموعة `openui-ui` الافتراضية أو مكوّنات خاصة",
   "None built-in (BYO design system)": "لا شيء مدمج (نظام تصميم خاص)",
   "Reference widgets only": "مكوّنات مرجعية فقط",
@@ -616,8 +616,8 @@ const dict: ContentDictionary = {
     "لا يزال DSL الموضعي في **OpenUI** يوفّر نحو 20–35% من رموز الإخراج مقارنة بـ JSONL؛ يمكنك اختيار OpenUI مباشرة (أو تركيب مكوّنات Tone عبر `createToneOpenUILibrary`).",
   "Mature non-Tone design system needing a bare JSON shell":
     "لديك نظام تصميم ناضج غير Tone، وتحتاج غلاف عرض بسيطًا فقط",
-  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.":
-    "اختر **Vercel json-render** مباشرة لربط مكتبة مكوّناتك الخاصة دون فرض قيود Tone UI البصرية.",
+  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's pure-neutral visual contract.":
+    "اختر **Vercel json-render** مباشرة لربط مكتبة مكوّناتك الخاصة دون تبنّي العقد البصري المحايد النقي لـ Tone UI.",
   "Only need an Agent-to-UI event transport bus":
     "تحتاج فقط قناة نقل أحداث عامة من خادم الوكيل إلى الواجهة",
   "Adopt **AG-UI** directly for LangGraph, Mastra, CrewAI, or ADK streams; add Tone UI only if you also want constrained rendering.":

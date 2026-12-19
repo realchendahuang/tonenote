@@ -253,7 +253,7 @@ const dict: ContentDictionary = {
   "Tabular-numeral directory metrics.": "Verzeichnis-Kennzahlen in Tabellenziffern.",
   "Stacked contributor avatars.": "Gestapelte Avatare der Mitwirkenden.",
   "Right-aligned header actions slot.": "Rechtsbündiger Aktionsbereich in der Kopfzeile.",
-  "Alder Grid Fleet Directory": "Alder Grid Stationsverzeichnis",
+  "ToneNote Team Directory": "ToneNote-Teamverzeichnis",
   "Dispatch team": "Leitstellen-Team",
   "Storage\u0000储能站": "Speicherstationen",
   "Wind\u0000风电场": "Windparks",
@@ -481,7 +481,7 @@ const dict: ContentDictionary = {
   "Scroll threshold in px to crystallize.":
     "Scroll-Schwelle in px bis zur Aktivierung der Glasfläche.",
   "Optional local scroll container ref.": "Optionale Ref für einen lokalen Scroll-Container.",
-  "Alder Grid": "Alder Grid",
+  ToneNote: "ToneNote",
   "Fluid Tray": "Fließendes Panel",
   "View identifier driving spring height morph.":
     "Ansichts-ID, deren Wechsel die federnde Höhenanpassung auslöst.",
@@ -645,7 +645,7 @@ const dict: ContentDictionary = {
   "Includes sub-zero C-rate throttling across 36 PCS units.":
     "Umfasst die Frost-C-Rate-Begrenzung auf allen 36 PCS-Einheiten.",
   Approve: "Freigeben",
-  "Mentioned you in AG-214": "Hat Sie in AG-214 erwähnt",
+  "Mentioned you in TN-214": "Hat Sie in TN-214 erwähnt",
   "Please confirm -12°C threshold matches Hokkaido safety fallback.":
     "Bitte bestätigen, ob die −12-°C-Schwelle dem Sicherheits-Fallback von Hokkaido entspricht.",
   "Station telemetry checks passed": "Stations-Telemetrieprüfungen bestanden",
@@ -655,8 +655,8 @@ const dict: ContentDictionary = {
   "verified storage telemetry batch": "hat den Speicher-Telemetrie-Batch verifiziert",
   Yesterday: "Gestern",
   "revoked expired ingest key": "hat abgelaufenen Ingest-Schlüssel widerrufen",
-  "Add 90s inverter offline alert debounce":
-    "90-s-Entprellung für Wechselrichter-Offline-Alarm ergänzen",
+  "Add 90s offline reconnect alert debounce":
+    "90-s-Entprellung für Offline-Wiederverbindungsalarm ergänzen",
   "Calibrate Golmud B3 sub-zero C-rate": "Frost-C-Rate für Golmud B3 kalibrieren",
   "Verify Hokkaido wind rollback signing": "Rollback-Signatur Windpark Hokkaido prüfen",
   "Audit Rotterdam tariff switch logs": "Tarifwechsel-Logs Rotterdam prüfen",
@@ -666,9 +666,9 @@ const dict: ContentDictionary = {
   "Read station telemetry": "Stations-Telemetrie lesen",
   Dispatch: "Einspeisung",
   "Push charge policies": "Laderichtlinien ausrollen",
-  Firmware: "Firmware",
-  "Stage firmware dry-run": "Firmware-Probelauf vorbereiten",
-  "Roll out to fleet": "Auf Flotte ausrollen",
+  Release: "Release",
+  "Stage release dry-run": "Release-Probelauf vorbereiten",
+  "Roll out to workspaces": "In Arbeitsbereiche ausrollen",
   "Security\u0000安全": "Sicherheit",
   "Rotate & revoke ingest keys": "Ingest-Schlüssel rotieren & widerrufen",
   "Edge Telemetry Ingest": "Edge-Telemetrie-Ingest",

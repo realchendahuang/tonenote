@@ -1169,7 +1169,7 @@ function getPageFaqEntries(pageKind: "home" | "ai", locale: Locale): readonly Fa
       {
         question: "Tone UI 是什么？它和 shadcn/ui、Base UI、Radix UI 有什么区别？",
         answer:
-          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供完整 90/9/1 暖中性 Token、Apple G² 圆角、3 种浮层纯 CSS 玻璃、弹簧动效与 52 条合规门禁。",
+          "Tone UI 是基于 React 19、@base-ui/react（零 Radix UI）与 Tailwind CSS v4 构建的 MIT 开源设计系统，在 shadcn v3 CLI 分发模型之上提供完整 90/9/1 纯净中性 Token、Apple G² 圆角、3 种浮层纯 CSS 玻璃、弹簧动效与 52 条合规门禁。",
       },
       {
         question: "如何在现有 React 19、Vue 3 或纯 HTML 项目中接入 Tone UI？",
@@ -1360,8 +1360,8 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 > Pure-static Brand House design system (\`TN-BRAND-111\`, ${TONE_UI_DISPLAY_VERSION}). Full-tier React 19 + Tailwind CSS v4 + \`@base-ui/react\` + \`motion/react\` (zero Radix UI, zero WebGL2), Core-tier Vue 3 (38 SFCs + \`@tone-ui/sdk\` Vue adapter), Core-tier Vanilla CSS/JS runtime, and Svelte 5 CSS & DOM Contract v1 blueprint. Pure architectural neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring micro-physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 
 ## Progressive Disclosure (L0 → L2 · Start Here to Minimize Context Cost)
-- **L0 Agent Entrypoint (~2.3 KB — Read First)**: ${origin}/r/tone/start.md
-- **L1 Compact Constitution & Redlines (~4.5 KB)**: ${origin}/r/tone/lite.md
+- **L0 Agent Entrypoint (~2 KB — Read First)**: ${origin}/r/tone/start.md
+- **L1 Compact Constitution & Redlines (~3.7 KB)**: ${origin}/r/tone/lite.md
 - **L1 Golden Page Recipes Index**: ${origin}/r/tone/recipes/index.md
 - **L1 Retrieval Routing Map (JSON)**: ${origin}/r/tone/retrieval-map.json
 - **L1 Compact Component Slug Index (~25 KB)**: ${origin}/r/tone/slug-index.json
@@ -1377,7 +1377,7 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **Cross-Platform Global Skill Installer (${totalRuleCount}-Rule Gate + Align + Theme + Spring + CDP Verify/Compare)**: \`npx skills add realchendahuang/tonenote\` (or \`npx skills add ${origin}\` / \`curl -fsSL ${origin}/skill/install.sh | sh\`)
 - **${totalRuleCount}-Rule Three-Layer Audit Catalog (${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual TONE-VIS-* + ${motionRuleCount} Motion TONE-MOT-001–${lastMotionRuleNum})**: ${origin}/r/tone/audit-rules.json
 - **shadcn/ui v3 React Registry (Full Tier + Next.js Satori OG)**: ${origin}/r/tone/registry.json · ${origin}/r/tone/og-image.json
-- **shadcn-vue Registry (Core Tier · 38 SFCs + SDK + GenUI + Takumi OG)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/base.json · ${origin}/r/tone-vue/sdk.json · ${origin}/r/tone-vue/genui.json · ${origin}/r/tone-vue/og-image.json
+- **shadcn-vue Registry (Core Tier · 38 UI SFCs / 43 items + SDK + GenUI + Takumi OG)**: ${origin}/r/tone-vue/registry.json · ${origin}/r/tone-vue/base.json · ${origin}/r/tone-vue/sdk.json · ${origin}/r/tone-vue/genui.json · ${origin}/r/tone-vue/og-image.json
 - **Unified DOM Contracts v1 (Vanilla / Svelte / Multi-Framework)**: ${origin}/r/tone/contracts.json
 - **Framework-Agnostic CSS & Browser Bundles (incl. Hypermedia autoInit)**: ${origin}/packs/tone/tone.css · ${origin}/packs/tone/tone.min.css · ${origin}/packs/tone/tone-vanilla.js · ${origin}/packs/tone/tone-inspector.js
 - **Docs-Site Pure CSS Theme Bridges (VitePress / Starlight / Fumadocs)**: ${origin}/packs/tone/bridges/{vitepress,starlight,fumadocs}.css
@@ -1386,7 +1386,8 @@ export function renderLlmsTxt(origin: string = CANONICAL_PRODUCTION_ORIGIN): str
 - **Static Preset Theme Overrides**: ${origin}/r/tone/theme.json · ${origin}/r/tone/themes/{obsidian,terracotta,cobalt,forest,indigo,crimson}.json
 - **Static Curated Font Presets**: ${origin}/r/tone/fonts.json · ${origin}/r/tone/fonts-{misans,harmony,oppo,system}.json
 - **Full AST Component Manifest (L3 Reference)**: ${origin}/r/tone/manifest.json
-- **Full Agent Skill & Design Bible (L3 Deep Reference)**: ${origin}/packs/tone/SKILL.md · ${origin}/packs/tone/DESIGN.md
+- **Slim Agent Skill Charter (L0 Entry · ~4.4 KB)**: ${origin}/packs/tone/SKILL.md
+- **Full Design Bible (L3 Deep Reference · ~81 KB)**: ${origin}/packs/tone/DESIGN.md
 - **Native Token Bridges (6 Platforms)**:
   - SwiftUI (iOS 26): ${origin}/r/tone/native/ToneTokens.swift
   - Jetpack Compose (Android): ${origin}/r/tone/native/ToneTheme.kt
@@ -1403,6 +1404,9 @@ export function renderLlmsFullTxt(
   origin: string = CANONICAL_PRODUCTION_ORIGIN
 ): string {
   const ruleCount = TONE_AUDIT_RULES_CATALOG.length;
+  const visualRuleCount = TONE_VISUAL_AUDIT_RULES_CATALOG.length;
+  const motionRuleCount = TONE_MOTION_AUDIT_RULES_CATALOG.length;
+  const totalRuleCount = TONE_TOTAL_AUDIT_RULE_COUNT;
   const lastRuleId = TONE_AUDIT_RULES_CATALOG[ruleCount - 1]?.id ?? "TONE-024";
   const systemSections = manifestIndex.systems
     .map((s) => {
@@ -1415,11 +1419,11 @@ export function renderLlmsFullTxt(
       return `## ${s.name.en} (\`${slug}\` · ${s.kind}${cluster ? ` · ${cluster}` : ""})
 > ${s.tagline.en}
 
-- L0 Agent Entrypoint (~2.3 KB): ${origin}/r/${slug}/start.md
-- L1 Compact Constitution (~4.5 KB): ${origin}/r/${slug}/lite.md
+- L0 Agent Entrypoint (~2 KB): ${origin}/r/${slug}/start.md
+- L1 Compact Constitution (~3.7 KB): ${origin}/r/${slug}/lite.md
 - L1 Compact Slug Index (~25 KB): ${origin}/r/${slug}/slug-index.json
 - L2 Compact Component API Card: ${origin}/r/${slug}/api/<slug>.md
-- L3 Full Entry Skill: ${origin}/packs/${slug}/SKILL.md
+- L0 Entry Skill Charter (~4.4 KB): ${origin}/packs/${slug}/SKILL.md
 - Manifest Metadata: ${origin}/packs/${slug}/pack.json
 - L3 Complete Design Bible: ${origin}/packs/${slug}/DESIGN.md
 - Design Tokens CSS: ${origin}/packs/${slug}/tokens.css
@@ -1449,7 +1453,7 @@ ${examples}`;
 > Pure-static Brand House design system (\`TN-BRAND-111\`, ${TONE_UI_DISPLAY_VERSION}) with Pure Architectural Neutral surfaces, 3 overlay-only pure CSS glass primitives, tactile spring physics, OKLCH custom brand theming (\`@tonenote/core\`), \`@tone-ui/sdk\`, \`@tone-ui/json-render\`, and built-in CJK typography.
 > Compact Index: ${origin}/llms.txt
 > Tone Component Guide: ${origin}/r/tone/llms.txt
-> Offline Skill CLI (${ruleCount}-Rule Audit TONE-001–${lastRuleId} + Align + Theme + Verify): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
+> Offline Skill CLI (${totalRuleCount}-Rule Three-Layer Audit: ${ruleCount} Static TONE-001–${lastRuleId} + ${visualRuleCount} Visual + ${motionRuleCount} Motion + Align + Theme + Verify): ${origin}/.well-known/skills/tone-ui/scripts/tone.mjs
 
 ## Five Non-Negotiable Architecture Redlines
 1. **90/9/1 Architectural Neutral Color Discipline**: Consume semantic \`--tone-*\` tokens only (zero hardcoded hex/rgb, zero gray/slate/zinc utility classes). Light base \`#ffffff\` (subtle \`#fafafa\`), dark obsidian \`#0a0a0b\`, pure ink primary CTA (\`--tone-primary\`), curated OKLCH accent strictly ≤1% of viewport.
@@ -1461,20 +1465,20 @@ ${examples}`;
 ## Progressive Retrieval Layers (L0 → L3)
 | Layer | Endpoint | Typical Size | Purpose |
 | --- | --- | --- | --- |
-| L0 | \`${origin}/r/tone/start.md\` | ~2.3 KB | Mandatory first read: 5 redlines, CLI workflow, routing pointers |
-| L1 | \`${origin}/r/tone/lite.md\` | ~4.5 KB | Compact design constitution, token cheat sheet, polarity rules |
+| L0 | \`${origin}/r/tone/start.md\` | ~2 KB | Mandatory first read: 5 redlines, CLI workflow, routing pointers |
+| L1 | \`${origin}/r/tone/lite.md\` | ~3.7 KB | Compact design constitution, token cheat sheet, polarity rules |
 | L1 | \`${origin}/r/tone/recipes/index.md\` | ~2 KB | 6 golden page recipes (workspace, SaaS, settings, form, table, AI chat) |
 | L1 | \`${origin}/r/tone/slug-index.json\` | ~25 KB | Lightweight component slug, export, and import-path directory |
 | L2 | \`${origin}/r/tone/api/<slug>.md\` | ~3 KB | Self-contained Props table, canonical import path, minimal JSX, guardrails |
 | L2 | \`${origin}/r/tone/stacks/<stack>.md\` | ~2 KB | Stack recipes for \`react\`, \`vue\`, \`svelte\`, \`html\`, \`docs\`, \`desktop\`, and \`native\` |
 | L2 | \`${origin}/r/tone/guides/<guide>.md\` | ~3 KB | Execution guides for \`align\` (retrofit), \`review-dispatch\` (blind review), \`critic\` (visual audit), \`ux-walkthrough\`, \`workdir\` (\`.tone/\`), and \`genui\` (GenUI 2.0 / OpenUI / AG-UI / A2UI / channels) |
-| L2 | \`${origin}/r/tone/comparisons.md\` | ~10 KB | Objective React 19 design system comparison (${origin}/en/comparisons: Tone UI vs. Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable) |
-| L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~12 KB | Objective 5-way Generative UI protocol comparison (${origin}/en/comparisons/genui: Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
-| L3 | \`${origin}/packs/tone/DESIGN.md\` | ~60 KB | Complete reference bible (load only when deep specification details are needed) |
+| L2 | \`${origin}/r/tone/comparisons.md\` | ~18 KB | Objective React 19 design system comparison (${origin}/en/comparisons: Tone UI vs. Base UI, Radix UI, shadcn/ui, Oil UI, Impeccable) |
+| L2 | \`${origin}/r/tone/comparisons-genui.md\` | ~22 KB | Objective 5-way Generative UI protocol comparison (${origin}/en/comparisons/genui: Tone UI vs. OpenUI, Vercel json-render, Google A2UI, AG-UI) |
+| L3 | \`${origin}/packs/tone/DESIGN.md\` | ~81 KB | Complete reference bible (load only when deep specification details are needed) |
 
 ## Multi-Framework Delivery Tiers
-- **React 19 (Full Tier)**: 110 atomic L1 UI primitives + L2/L3/L4 modules, Next.js \`next/og\` Satori OG card (\`${origin}/r/tone/og-image.json\`), \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 59-component generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & 8 IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
-- **Vue 3 / Nuxt (Core Tier)**: 38 Vue SFC adapters implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter + Vue GenUI + Nuxt Takumi OG card (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`, \`${origin}/r/tone-vue/og-image.json\`).
+- **React 19 (Full Tier)**: 116 atomic L1 UI primitives + L2/L3/L4 modules, Next.js \`next/og\` Satori OG card (\`${origin}/r/tone/og-image.json\`), \`@tone-ui/sdk\` React adapter, \`@tone-ui/json-render\` 59-component generative UI engine with WebMCP, offline DevTools, A2UI/AG-UI/OpenUI adapters & 8 IM/Email channel compilers (\`${origin}/r/tone/registry.json\`).
+- **Vue 3 / Nuxt (Core Tier)**: 38 Vue UI SFC adapters (43 registry items) implementing Tone DOM Contract v1 + reactive composables with OKLCH \`applyTheme\` + \`@tone-ui/sdk\` Vue adapter + Vue GenUI + Nuxt Takumi OG card (\`${origin}/r/tone-vue/registry.json\`, \`${origin}/r/tone-vue/sdk.json\`, \`${origin}/r/tone-vue/og-image.json\`).
 - **Vanilla HTML / HTMX / Turbo / Astro / SolidJS (Core Runtime)**: Layered \`tone.css\` / \`tone.min.css\`, \`tone-vanilla.js\` with hypermedia \`autoInit()\`, \`tone-sdk.js\` (incl. zero-dep SolidJS adapter), docs-site pure CSS bridges (\`${origin}/packs/tone/bridges/{vitepress,starlight,fumadocs}.css\`), and \`tone-inspector.js\` (\`${origin}/r/tone/contracts.json\`).
 - **Svelte 5 (CSS & Contract Blueprint)**: Consumes \`tone.css\` + \`tone-sdk.js\` + Tone DOM Contract v1 (\`${origin}/r/tone/stacks/svelte.md\`; no official \`.svelte\` component package yet).
 - **Desktop & Browser Extensions**: Offline strict-CSP guide for Electron, Tauri, and Chrome MV3 Extensions (\`${origin}/r/tone/stacks/desktop.md\`).

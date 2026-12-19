@@ -22,8 +22,6 @@ const dict: ContentDictionary = {
   "Impeccable audits arbitrary codebases; Tone UI enforces the `--tone-*` contract.":
     "Impeccable 面向任意既有樣式體系；Tone UI 面向 `--tone-*` 語意契約與自動修復。",
   "Brand House System + AI Skill": "品牌設計系統 + AI Skill",
-  "Single-charter, pure-static Brand House design system (90/9/1 Radix Sand neutrals, Pure Ink & OKLCH accents, Apple G² squircles, 3-primitive overlay-only CSS glass, self-hosted bilingual typography) compiled from one TS schema to React 19, Vue 3, Vanilla CSS, Svelte 5 contracts, native mobile tokens, `58`-component constrained GenUI (`@tone-ui/json-render`), and offline `tone.mjs` (`24` static + `16` visual + `12` motion checks).":
-    "100% 開源、純靜態、單一品牌憲章（Radix Sand 90/9/1 暖中性、純墨與 OKLCH 強調色、Apple G² 連續圓角、3 原語浮層專屬 CSS 玻璃、自託管雙語排版），由單一 TypeScript Schema 零漂移編譯 React 19 / Vue 3 / Vanilla / Svelte 5 契約 / iOS / Android / 小程式，並內建 `58` 元件約束式生成 UI（`@tone-ui/json-render`）與離線 `tone.mjs`（`24` 條靜態 + `16` 條視覺 + `12` 條動效檢查）。",
   "Built for human engineers and coding agents shipping consistent apps over months.":
     "專為人類工程師與 AI 編程代理長期協同維護一致的產品與工作台而設計。",
   "Primary role": "核心定位",
@@ -52,8 +50,6 @@ const dict: ContentDictionary = {
   "Highest — derives a bespoke visual world per product": "最高——為每個產品派生獨立美學流派",
   "High — adapts to any existing design system": "高——適配任意既有設計語言",
   "Community ecosystem & blocks": "社群生態與現成區塊",
-  "Growing (`220` React registry items, `188` live demos, `37` Vue SFCs, `10` blocks)":
-    "成長中（`220` 個 React Registry 項目、`188` 個即時示範、`37` 個 Vue SFC、`10` 個業務區塊）",
   "Largest third-party Registry & block ecosystem in React":
     "React 生態規模最大的第三方 Registry 與現成區塊市集",
   "Maintained by MUI team; core primitive focus": "由 MUI 團隊維護，專注底層核心原語",
@@ -86,16 +82,12 @@ const dict: ContentDictionary = {
   "`detect` scans rendered pages (Chrome/Edge)": "`detect` 可掃描已繪製頁面（Chrome/Edge）",
   "**Oil UI & Tone UI** (different scopes)": "**Oil UI 與 Tone UI**（各自聚焦場景不同）",
   "Multi-framework & native parity": "多框架與原生單一 Schema 一致性",
-  "Single TS schema → React 19 Full, Vue 3 (`37` SFCs), Vanilla CSS/ESM, Svelte 5 CSS/Contracts, W3C DTCG, Figma, SwiftUI, Compose, WeChat WXSS":
-    "單一 TS Schema → React 19 完整層、Vue 3（`37` 個 SFC）、Vanilla CSS/ESM、Svelte 5 契約、W3C DTCG、Figma、SwiftUI、Compose、微信小程式 WXSS",
   "React-first (separate community Vue/Svelte ports)":
     "React 優先（Vue / Svelte 由獨立社群移植專案維護）",
   "React only": "僅 React",
   "Framework-agnostic Markdown & HTML workflow": "框架無關的 Markdown 與 HTML 工作流",
   "Framework-agnostic Markdown & CLI": "框架無關的 Markdown 與 CLI",
   "AI progressive disclosure & GenUI": "AI 漸進式揭露與約束式 GenUI",
-  "4-level ETag-cached `L0`–`L3` docs, 3-file blind critic isolation, `@tone-ui/sdk`, `58`-component `@tone-ui/json-render`, A2UI 1.0, AG-UI, OpenUI, WebMCP & IM/Email compilers":
-    "4 層 ETag 快取 `L0`–`L3` 文件、三檔盲審隔離、`@tone-ui/sdk`、`58` 元件 `@tone-ui/json-render`、A2UI 1.0、AG-UI、OpenUI、WebMCP 與 8 路 IM／郵件卡片編譯器",
   "`llms.txt` & MCP registry tooling": "`llms.txt` 與 MCP Registry 工具鏈",
   "Docs / `llms.txt`": "文件 / `llms.txt`",
   "Lean on-demand `references/` & isolated blind review":
@@ -144,8 +136,6 @@ const dict: ContentDictionary = {
     "串聯 `tone.mjs scan --write-plan`、確定性 `tone.mjs fix --write`、離線 `tone.mjs audit --align --receipt`、零 Playwright 原生 CDP `tone.mjs verify [--motion]` 與三檔盲審隔離，杜絕 AI 自評失真。",
   "Constrained Generative UI in production":
     "正式環境約束式生成 UI（Constrained GenUI）與多管道卡片編譯",
-  "`@tone-ui/json-render` delivers `58` allowlisted components, compact TS-signature prompts, streaming self-healing repair, fail-closed approval for `destructive` actions, W3C WebMCP, Google A2UI 1.0, AG-UI, OpenUI, and 8 native IM/Email card compilers.":
-    "`@tone-ui/json-render` 提供 `58` 個白名單真實元件、精簡 TS 簽名 Prompt、串流自癒修復、`destructive` 操作人工審批門禁、W3C WebMCP、A2UI 1.0、AG-UI、OpenUI 與飛書／Slack／郵件等 8 路原生卡片編譯。",
   "Bilingual EN + CJK products with flagship self-hosted typography":
     "開箱即用的中英雙語自託管旗艦排版",
   "Self-hosted MiSans VF / HarmonyOS Sans / OPPO Sans 4.0 presets paired with Instrument Sans, Inter v4.1 `opsz`, and IBM Plex Mono with calibrated tracking and tabular figures.":
@@ -173,8 +163,6 @@ const dict: ContentDictionary = {
   "Minimal JSON Spec & Streaming Renderer": "極簡 JSON 規格與串流算繪殼",
   "Minimal, design-system-agnostic JSON UI spec and streaming patch renderer with the largest npm download footprint in the JSON rendering category.":
     "不綁定視覺體系的極簡 JSON UI 規格與串流修補算繪器，在目前 JSON 算繪領域擁有最高的 npm 下載量與社群範本規模。",
-  "Shares the Flat Element Map + RFC 6902 JSONL model; Tone UI adds 58 real Brand House components, repair, WebMCP & channels.":
-    "共享 Flat Element Map + RFC 6902 JSONL 模型；Tone UI 在此之上補齊 58 個真實品牌元件、自癒串流、WebMCP 與 8 路管道。",
   "Cross-Trust Multi-Agent UI Protocol": "跨信任邊界多 Agent UI 協定",
   "Open declarative protocol (`createSurface`, `updateComponents`, `updateDataModel`, `userAction`) designed for untrusted remote agents rendering inside host apps.":
     "專為跨信任邊界多 Agent 協作設計的開放宣告式協定（`createSurface` / `updateComponents` / `updateDataModel` / `userAction`）。",
@@ -187,8 +175,6 @@ const dict: ContentDictionary = {
     "屬於傳輸層而非競品算繪器——Tone UI 透過零依賴 `createToneAgUiAdapter` 直接消費其 SSE 串流。",
   "Brand House GenUI 2.0 Runtime + Multi-Protocol Hub":
     "品牌設計系統 GenUI 2.0 執行環境 + 多協定樞紐",
-  "Single-source constrained Generative UI runtime backed by a real Brand House design system: `58` React 19 components, `37` Vue 3 SFCs, Vanilla DOM, `58`-component SwiftUI / Jetpack Compose / Mini Program packages, `dirtyPaths` input guard, self-healing repair stream, fail-closed `destructive` HITL, W3C WebMCP, 100% offline zero-telemetry DevTools, OpenUI / AG-UI / A2UI 1.0 bridges, and `8` IM/Email channel compilers.":
-    "內建真實 Brand House 設計系統的約束式 GenUI 2.0 執行環境：單一真源驅動 `58` 個 React 19 元件、`37` 個 Vue 3 SFC、Vanilla DOM 與三端 `58` 元件原生套件，內建 `dirtyPaths` 使用者輸入防覆寫、串流自癒修復、`destructive` 破壞性操作審批閘門、W3C WebMCP、100% 離線零遙測 DevTools、OpenUI / AG-UI / A2UI 1.0 橋接與 `8` 大 IM／郵件原生卡片編譯器。",
   "Distributed purely via modular static shadcn Registry items (`json-render-{core,openui,protocols,channels,devtools}.json`).":
     "純粹透過模組化靜態 shadcn Registry 項目按需分發（`json-render-{core,openui,protocols,channels,devtools}.json`），零 SaaS 閘道綁定。",
   "Architectural layer & role": "架構分層與核心定位",
@@ -241,8 +227,6 @@ const dict: ContentDictionary = {
   "**Vercel json-render** (render) · **AG-UI** (transport)":
     "**Vercel json-render**（算繪下載量）· **AG-UI**（傳輸層採用度）",
   "Built-in design system & component quality": "內建真實設計系統與元件品質",
-  "`58` allowlisted real React 19 components (`@base-ui/react`) + `37` Vue 3 SFCs + Radix Sand 90/9/1 zero-drift tokens + Light/Dark AA contrast":
-    "`58` 個白名單真實 React 19 元件（`@base-ui/react`）+ `37` 個 Vue 3 SFC + Radix Sand 90/9/1 零漂移 Token + 明暗雙模 AA 對比度",
   "Ships preset UI kit (`openui-ui`) or supports bring-your-own design system":
     "內附預設元件集（`openui-ui`），亦支援接入自有設計系統",
   "None built-in — intentionally unstyled BYO component catalog":
@@ -290,15 +274,11 @@ const dict: ContentDictionary = {
   "**Tone UI** (multi-protocol hub + WebMCP) · **AG-UI** (transport)":
     "**Tone UI**（多協定樞紐 + WebMCP）· **AG-UI**（傳輸匯流排）",
   "Omni-channel IM/Email & native mobile": "全管道 IM／Email 與三端原生行動應用",
-  "`8` Anti-LCD IM/Email compilers (Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, Email) + `58`-comp SwiftUI, Jetpack Compose & WeChat Mini Program packages":
-    "`8` 路 Anti-LCD 管道編譯（飛書、釘釘、企業微信、Slack、Discord、Teams、Telegram、Email 原地更新）+ 三端 `58` 元件原生套件（SwiftUI / Compose / 小程式）",
   "Web React & Vue runtimes": "聚焦 Web React 與 Vue 執行環境",
   "Web React & custom renderers": "聚焦 Web React 與自訂算繪器",
   "Web, Angular & Flutter reference renderers": "提供 Web、Angular 與 Flutter 參考算繪器",
   "Multi-language transport SDKs (TS, Python, Kotlin, Swift) without UI renderers":
     "提供多語言傳輸 SDK（TS / Python / Kotlin / Swift），不含 UI 算繪器",
-  "**Tone UI** (8 IM/Email + 58-comp native UI)":
-    "**Tone UI**（8 路 IM／郵件卡片 + 三端 58 原生元件）",
   "License & commercial lock-in": "開源授權與商業綁定",
   "MIT, 100% pure-static source copy via shadcn Registry — zero cloud gateway or SaaS lock-in":
     "MIT，100% 純靜態原始碼透過 shadcn Registry 按需安裝——零雲端閘道與商業 SaaS 綁定",
@@ -310,8 +290,6 @@ const dict: ContentDictionary = {
   "Open MIT / Apache-2.0 across all five": "五家核心皆為 MIT / Apache-2.0",
   "Squeezing every last output token via positional DSL and comfortable with OpenUI Lang / Thesys gateway":
     "追求極致原始輸出 Token 壓縮，且接受 OpenUI Lang / Thesys 生態閘道",
-  "Even after stripping JSON whitespace, **OpenUI**'s positional-argument syntax still uses ~20–35% fewer raw output tokens than JSONL. Pick OpenUI directly — or wire Tone UI's 58 components into OpenUI via `createToneOpenUILibrary`.":
-    "即使移除 JSON 縮排，**OpenUI** 的位置參數語法仍比標準 JSONL 節省約 20–35% 原始輸出 Token。若對輸出成本極度敏感，可直接選用 OpenUI（或透過 `createToneOpenUILibrary` 接入 Tone UI 的 58 個真實元件）。",
   "You already maintain a mature non-Tone design system and only want a minimal JSON rendering shell":
     "團隊已有成熟的非 Tone 視覺體系，只需要極簡無樣式 JSON 算繪殼",
   "Pick **Vercel `json-render`** directly so you bring your own component library without adopting Tone UI's Radix Sand tokens or Brand House constraints.":
@@ -324,8 +302,6 @@ const dict: ContentDictionary = {
     "在跨組織、互不信任的多 Agent 宿主之間制定中立傳輸規格",
   "Target **Google A2UI v1.0** as the neutral wire contract, and optionally run Tone UI's `createToneA2UIAdapter` on your host side when rendering.":
     "優先以 **Google A2UI v1.0** 作為跨信任邊界中立協定標準，在需要 Tone 視覺繪製的宿主端再接入 `createToneA2UIAdapter`。",
-  "Shipping production AI workspaces that need a real 58-component Brand House UI out of the box":
-    "需要開箱即用的 58 元件品牌級生成式 UI（React 19 + 37 個 Vue SFC）",
   "Zero visual drift across charts, KPI cards, forms, diffs, tool traces, and approvals — backed by Radix Sand 90/9/1, WCAG AA Light/Dark contrast, and `dirtyPaths` input safety.":
     "圖表、KPI 卡片、表單驗證、Diff 審閱、工具呼叫軌跡與審批卡片共用同一份零漂移 Token 真源，內建明暗雙模 AA 對比度與 `dirtyPaths` 使用者輸入防覆寫。",
   "Air-gapped, privacy-strict, or security-audited enterprise GenUI deployments":
@@ -334,22 +310,16 @@ const dict: ContentDictionary = {
     "100% 離線 `ToneGenUIDevtools`（零 CDN、零 `postinstall`、零遙測）、原型鏈汙染與 URL/ReDoS 防護、`destructive` 破壞性操作審批閘門與 W3C WebMCP。",
   "One declarative spec across Web, 8 IM/Email channels, and native mobile apps":
     "一份宣告式 Spec 同步觸達 Web、8 大 IM／Email 管道與三端原生 App",
-  "Compile the same `ToneSpec` to Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram, and Email with zero-LLM in-place updates, plus `58`-component SwiftUI, Jetpack Compose & Mini Program renderers.":
-    "將同一份 `ToneSpec` 直接編譯為飛書、釘釘、企業微信、Slack、Discord、Teams、Telegram、Email 原地更新卡片，並涵蓋 SwiftUI / Compose / 微信小程式 `58` 個原生元件。",
   "Future-proof multi-protocol interoperability without vendor lock-in":
     "不押注單一協定棧，同時相容 OpenUI、AG-UI 與 Google A2UI 1.0",
   "Install only the modular slice you need (`json-render-{core,openui,protocols,channels,devtools}.json`) as readable source code you own.":
     "按需安裝模組化原始碼切片（`json-render-{core,openui,protocols,channels,devtools}.json`），原始碼完全歸屬專案，零閉源閘道綁定。",
-  "4-layer zero-hard-dep compatibility: inject `58` React components or `37+` Vue SFCs into `@openuidev/{react,vue}-lang` in 3 lines (`createToneOpenUILibrary`), or migrate existing OpenUI `ParseResult` trees with zero prompt changes (`fromOpenUIParseResult`).":
-    "4 層零強依賴相容：3 行程式碼將 `58` 個 React 或 `37+` 個 Vue SFC 注入 `@openuidev/{react,vue}-lang`（`createToneOpenUILibrary`），或透過 `fromOpenUIParseResult` 零改 Prompt 遷移既有 OpenUI 應用。",
   "Zero-dependency SSE adapter (`createToneAgUiAdapter`) connects LangGraph, CopilotKit, Mastra, or ADK backends directly into Tone UI's streaming runtime (`TEXT_MESSAGE_*`, `STATE_DELTA`, `TOOL_CALL_*`).":
     "零依賴 SSE 轉接器（`createToneAgUiAdapter`）直連 LangGraph、CopilotKit、Mastra 與 ADK 後端，自動橋接串流文字、RFC 6902 `STATE_DELTA` 與工具呼叫狀態。",
   "Bidirectional standard runtime bridge (`createToneA2UIAdapter` + `/r/tone/a2ui-catalog.json`) consumes A2UI surfaces with multi-surface isolation and emits standard `userAction` messages back to agents.":
     "雙向標準執行環境橋接（`createToneA2UIAdapter` + `/r/tone/a2ui-catalog.json`）原生消費多 Surface 隔離酬載，並回傳標準 `userAction` 訊息給多 Agent 宿主。",
-  "`v{TONE_UI_VERSION}` (`58` comps · 8 channels)": "`v{TONE_UI_VERSION}`（`58` 元件 · 8 管道）",
   "`thesysdev/openui` (OpenUI Lang)": "`thesysdev/openui`（OpenUI Lang）",
   "`v1.0` specification": "`v1.0` 協定規格",
-  "58-comp renderer, parser, HITL & WebMCP": "58 元件算繪器、串流解析、HITL 與 WebMCP",
   "Zero-React OpenUI 4-layer DI + AG-UI SSE": "零 React 依賴 OpenUI 4 層相容 + AG-UI SSE",
   "Google A2UI 1.0 + AG-UI zero-dep adapters": "Google A2UI 1.0 + AG-UI 零依賴轉接器",
   "Feishu, DingTalk, WeCom, Slack, Discord, Teams, Telegram & Email":
@@ -461,8 +431,8 @@ const dict: ContentDictionary = {
   "`Oil UI` explores 0→1 divergent art directions (3-way compare); `Impeccable` runs 24 style-agnostic polish commands + CI SARIF. Complementary to a fixed brand system.":
     "`Oil UI` 專注 0→1 多流派創意發散與比稿；`Impeccable` 提供 24 條不限風格精修指令與 CI SARIF，與固定品牌系統互補。",
   "Brand system + AI Skill": "品牌系統 + AI Skill",
-  "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
-    "單一品牌憲章的純靜態設計系統（Radix Sand 90/9/1、OKLCH、Apple G²），由單一 TS Schema 編譯至 React 19、Vue 3、Vanilla 與 6 種原生端，並內建 GenUI 與離線稽核。",
+  "Single-charter pure-static Brand House (Pure Architectural Neutral #ffffff/#0a0a0b, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
+    "單一品牌憲章的純靜態設計系統（純淨建築中性色 #ffffff/#0a0a0b、OKLCH、Apple G²），由單一 TS Schema 編譯至 React 19、Vue 3、Vanilla 與 6 種原生端，並內建 GenUI 與離線稽核。",
   "Architectural role": "架構定位",
   "Complete Brand House + multi-stack UI + AI skill & auditor":
     "完整品牌設計系統 + 多技術棧元件 + AI Skill 與稽核",
@@ -480,14 +450,14 @@ const dict: ContentDictionary = {
   "N/A (guides & prompts, no runtime primitives)": "不涉及（純規則／提示詞，無執行時基礎元件）",
   "**Base UI** (modern) / **Radix** (legacy)": "**Base UI**（新架構）/ **Radix**（既有）",
   "Brand-free freedom": "無品牌綁定自由度",
-  "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass":
-    "低——刻意鎖定 Sand 90/9/1、`400/500/600` 字重與浮層玻璃",
+  "Low — enforces Pure Neutral 90/9/1, `400/500/600` weights & overlay-only glass":
+    "低——刻意鎖定純淨中性 90/9/1、`400/500/600` 字重與浮層玻璃",
   "High — arbitrary Tailwind theming": "高——任意 Tailwind 樣式自訂",
   "Highest (`Oil UI` bespoke worlds; `Impeccable` adapts to any palette)":
     "最高（`Oil UI` 派生獨立美學；`Impeccable` 適配任意體系）",
   "Ecosystem & blocks": "社群生態與現成區塊",
-  "Growing (`220` React items, `38` Vue SFCs, `10` blocks)":
-    "成長中（`220` React 項目、`38` Vue SFC、`10` 區塊）",
+  "Growing (`223` React items, `116` UI primitives, `38` Vue UI SFCs / `43` items, `10` blocks)":
+    "成長中（`223` React 項目、`116` UI 原語、`38` Vue UI SFC / `43` 項目、`10` 區塊）",
   "MUI-backed Base UI; large legacy Radix ecosystem": "Base UI 由 MUI 維護；Radix 既有社群龐大",
   "Largest third-party Registry & block marketplace in React":
     "React 生態最大的第三方 Registry 與區塊市場",
@@ -529,12 +499,12 @@ const dict: ContentDictionary = {
     "內建自架 MiSans VF / HarmonyOS Sans / OPPO Sans 預設與 Instrument Sans、Inter `opsz`，並自帶調校過的中文字距。",
   "One-off marketing campaigns needing distinct art styles":
     "每頁都要換一種藝術流派的行銷落地頁或創意展",
-  "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
-    "Tone UI 刻意停用重裝飾與卡片毛玻璃；需要多流派發散或 3 方向比稿，請選 **Oil UI** 或自由 Tailwind。",
+  "Tone UI locks pure-neutral `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
+    "Tone UI 刻意鎖定純淨中性 `90/9/1` 並停用卡片毛玻璃；需要多流派發散或 3 方向比稿，請選 **Oil UI** 或自由 Tailwind。",
   "Existing proprietary brand needing only unstyled primitives":
     "已有成熟品牌體系，只需要無樣式互動基礎元件",
   "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.":
-    "直接安裝 `@base-ui/react`（或沿用 `@radix-ui/*`），不必引入 Tone UI 的暖中性 Token 約束。",
+    "直接安裝 `@base-ui/react`（或沿用 `@radix-ui/*`），不必引入 Tone UI 的純淨中性 Token 約束。",
   "Maximum marketplace of community marketing templates": "首要訴求是海量第三方社群區塊與範本生態",
   "**shadcn/ui** has the widest ecosystem of drop-in community blocks and unrestricted Tailwind theming.":
     "**shadcn/ui** 擁有 React 生態最龐大的第三方區塊與完全自由的主題自訂思維。",
@@ -587,8 +557,8 @@ const dict: ContentDictionary = {
   "Widest agent-framework adoption": "Agent 框架側採用最廣",
   "**Vercel** (render) · **AG-UI** (transport)": "**Vercel**（渲染）· **AG-UI**（傳輸）",
   "Built-in UI system": "內建設計系統與元件",
-  "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens":
-    "`59` React 19 + `38` Vue SFC + Radix Sand AA Token",
+  "`59` React 19 + `38` Vue UI SFCs + Pure Neutral AA tokens":
+    "`59` React 19 + `38` Vue UI SFC + 純淨中性 AA Token",
   "Preset `openui-ui` kit or BYO components": "預設 `openui-ui` 或自備元件",
   "None built-in (BYO design system)": "無內建（自備設計系統）",
   "Reference widgets only": "僅參考元件",
@@ -635,8 +605,8 @@ const dict: ContentDictionary = {
     "**OpenUI** 位置參數 DSL 仍比 JSONL 省約 20–35% 輸出 Token；可直接選 OpenUI（或用 `createToneOpenUILibrary` 掛入 Tone 元件）。",
   "Mature non-Tone design system needing a bare JSON shell":
     "已有成熟非 Tone 設計系統，只需極簡渲染殼",
-  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.":
-    "直接選用 **Vercel json-render** 對接自有元件庫，不必引入 Tone UI 的視覺與規範約束。",
+  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's pure-neutral visual contract.":
+    "直接選用 **Vercel json-render** 對接自有元件庫，不必引入 Tone UI 的純淨中性視覺與規範約束。",
   "Only need an Agent-to-UI event transport bus": "只需 Agent 後端到前端的通用事件傳輸通道",
   "Adopt **AG-UI** directly for LangGraph, Mastra, CrewAI, or ADK streams; add Tone UI only if you also want constrained rendering.":
     "直接使用 **AG-UI** 承載 LangGraph / Mastra / CrewAI / ADK 事件流；需要受約束元件渲染時再疊加 Tone UI。",

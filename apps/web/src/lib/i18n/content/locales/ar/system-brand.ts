@@ -516,16 +516,11 @@ const dict: ContentDictionary = {
   "Just sent": "أُرسل للتو",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "أرسل Enter حروف البينيين قبل إتمام اختيار الكلمة",
-  "Structure · P0": "البنية · P0",
-  "Visual Order · P0": "النظام البصري · P0",
-  "Interaction & Access · P1": "التفاعل والوصول · P1",
   "Ten design principles": "عشرة مبادئ تصميم",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
-    "عشر مقارنات من تطبيق سفر بسيط لخمسة أيام في كيوتو. انقر الزاوية السفلية المثنية لقلب البطاقة ورؤية المثال المقابل.",
   "Pure ink default accent ({count} preset families)":
     "لون التمييز الافتراضي بالحبر النقي ({count} مجموعات جاهزة)",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
-    "عشر مقارنات من تطبيق سفر بسيط لخمسة أيام في كيوتو.",
+  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
+    "لخّصنا خلاصة تجربتنا بعد جولات متكررة من التنقيح في عشرة مبادئ تصميم، آملين أن تساعد على بناء منتجات جيدة بسهولة أكبر.",
   "{count} Auto Checks": "{count} فحصاً تلقائياً",
 };
 

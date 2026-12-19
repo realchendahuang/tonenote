@@ -181,7 +181,7 @@ const dict: ContentDictionary = {
   "Explicit blocking decision": "명확한 의사결정과 포커스 트랩 적용",
   "Distraction-free focus + Esc return": "집중 편집 모드 및 Esc로 포커스 복귀",
   "Modality spectrum": "모달리티 강도 스펙트럼",
-  "Alder Grid v2.4 Release Checklist": "Alder Grid v2.4 릴리스 체크리스트",
+  "ToneNote v2.4 Release Checklist": "ToneNote v2.4 릴리스 체크리스트",
   "Owner:": "담당자:",
   "Popover closed": "팝오버가 닫혔습니다",
   "Change status": "상태 변경",

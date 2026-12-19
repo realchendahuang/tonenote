@@ -197,7 +197,7 @@ function byteSize(text: string): number {
   return Buffer.byteLength(text, "utf-8");
 }
 
-function compactSummary(raw: string, maxLen = 78): string {
+function compactSummary(raw: string, maxLen = 112): string {
   const clean = raw
     .replace(/\s+/g, " ")
     .replace(/^Tone UI\s+/i, "")
@@ -205,7 +205,15 @@ function compactSummary(raw: string, maxLen = 78): string {
   const firstSentence = clean.split(/(?<=[.。])\s+/)[0] ?? clean;
   const candidate = firstSentence.length <= maxLen ? firstSentence : clean;
   if (candidate.length <= maxLen) return candidate.replace(/\.$/, "");
-  return `${candidate.slice(0, maxLen - 1).trimEnd()}…`;
+  const slice = candidate.slice(0, maxLen - 1);
+  // Prefer breaking at a complete clause/word boundary rather than slicing mid-word.
+  const wordEnd = Math.max(
+    slice.lastIndexOf(" "),
+    slice.lastIndexOf("，"),
+    slice.lastIndexOf("；")
+  );
+  const safeSlice = wordEnd >= Math.floor(maxLen * 0.55) ? slice.slice(0, wordEnd) : slice;
+  return `${safeSlice.replace(/[\s,;:.—–-]+$/, "")}…`;
 }
 
 export function parseTokensByMode(tokensCss: string): {
@@ -471,7 +479,7 @@ Install full \`/r/tone/json-render.json\` or modular slices via \`npx shadcn@lat
 ## 5. Multi-Protocol, Channels & Cross-Platform
 - **OpenUI (4-Layer Zero Hard Dep)**: \`createToneOpenUILibrary\` DI factory (React 59 + Vue 38+ with real \`.ref\` slot unions) + zero-prompt-change \`fromOpenUIParseResult\` + \`examples/openui-tone-ui/\`.
 - **AG-UI & A2UI 1.0**: Zero-dep \`createToneAgUiAdapter\` (SSE + \`STATE_DELTA\` + \`argsEmittedSoFar\` dedup) and bidirectional multi-surface \`createToneA2UIAdapter\`.
-- **8 IM/Email Channels & Native**: Feishu 2.0, DingTalk, WeCom, Slack, Discord V2, Teams 1.5, Telegram (64B codec), Radix Sand Email; plus \`@tone-ui/vue/genui\`, Vanilla \`mountToneSpec\`, and 59-comp \`packages/native-{swift,kotlin,miniprogram}/\`.
+- **8 IM/Email Channels & Native**: Feishu 2.0, DingTalk, WeCom, Slack, Discord V2, Teams 1.5, Telegram (64B codec), Pure Architectural Neutral Email; plus \`@tone-ui/vue/genui\`, Vanilla \`mountToneSpec\`, and 59-comp \`packages/native-{swift,kotlin,miniprogram}/\`.
 `;
 }
 
@@ -635,9 +643,9 @@ Wrap your root layout in \`<ToneMotionRoot>\` (from \`/r/tone/motion-root.json\`
 - **Verify**: \`${origin}/packs/tone/tone-inspector.js\` or \`tone.mjs audit src/ --align --receipt\`.
 `,
 
-    vue: `# Tone UI — Vue 3 / Nuxt Stack Setup (Core Tier · 37 SFCs)
+    vue: `# Tone UI — Vue 3 / Nuxt Stack Setup (Core Tier · 38 SFCs)
 
-> Pure Web Core (**\`tone.css\` + \`tailwind-v4.css\` + \`@tonenote/core\`**) + **37 zero-dependency Vue 3 SFC adapters** + **\`@tone-ui/sdk\` Vue adapter** + **Vue GenUI** + **Nuxt OG Image (Takumi)**.
+> Pure Web Core (**\`tone.css\` + \`tailwind-v4.css\` + \`@tonenote/core\`**) + **38 zero-dependency Vue 3 SFC adapters** + **\`@tone-ui/sdk\` Vue adapter** + **Vue GenUI** + **Nuxt OG Image (Takumi)**.
 
 ## 1. Load Pure CSS Core & Tailwind v4 Bridge
 \`\`\`bash
@@ -653,14 +661,14 @@ Install self-hosted fonts from \`${origin}/r/tone/fonts.json\` and add \`class="
 
 ## 2. Install Vue 3 SFCs, Composables, SDK & GenUI (\`shadcn-vue\` Registry)
 - **Registry Index**: \`${origin}/r/tone-vue/registry.json\`
-- **Core Items**: \`/r/tone-vue/base.json\`, \`/r/tone-vue/composables.json\`, \`/r/tone-vue/sdk.json\`, \`/r/tone-vue/genui.json\`, \`/r/tone-vue/og-image.json\`, plus 37 SFCs (\`button.json\`, \`dialog.json\`, etc.).
-- **Vue GenUI & OpenUI**: Use \`@tone-ui/vue/genui\` (37 SFCs) or zero-hard-dep DI into \`@openuidev/vue-lang\` via \`createToneOpenUILibrary\` (guide: \`${origin}/r/tone/guides/genui.md\`).
+- **Core Items**: \`/r/tone-vue/base.json\`, \`/r/tone-vue/composables.json\`, \`/r/tone-vue/sdk.json\`, \`/r/tone-vue/genui.json\`, \`/r/tone-vue/og-image.json\`, plus 38 SFCs (\`button.json\`, \`dialog.json\`, etc.).
+- **Vue GenUI & OpenUI**: Use \`@tone-ui/vue/genui\` (38 SFCs) or zero-hard-dep DI into \`@openuidev/vue-lang\` via \`createToneOpenUILibrary\` (guide: \`${origin}/r/tone/guides/genui.md\`).
 \`\`\`bash
 npx shadcn-vue@latest add ${origin}/r/tone-vue/base.json ${origin}/r/tone-vue/composables.json ${origin}/r/tone-vue/button.json
 \`\`\`
 
 ## 3. Nuxt OG Image (Takumi) & CJK Fonts
-Install the official Radix Sand (Dark & Light) Takumi card template:
+Install the official Pure Architectural Neutral (Dark & Light) Takumi card template:
 \`\`\`bash
 npx shadcn-vue@latest add ${origin}/r/tone-vue/og-image.json
 \`\`\`
@@ -730,8 +738,8 @@ Pair headless behavior with \`bits-ui\` and Svelte \`transition:\` honoring \`--
     </header>
     <section class="tone-settings-group">
       <div class="tone-settings-row">
-        <label for="site">Microgrid site</label>
-        <input id="site" value="Alder Grid · Qinghai B3" />
+        <label for="site">Handbook workspace</label>
+        <input id="site" value="ToneNote · Handbook" />
       </div>
     </section>
   </main>
@@ -838,7 +846,7 @@ const dialog = useTonePrimitive(ToneDialogPrimitive, { options: { defaultOpen: f
 | **Haptics** | \`UIImpactFeedbackGenerator\` / \`HapticFeedbackType\` | \`HapticFeedback\` / \`expo-haptics\` | \`vibrator\` / \`wx.vibrateShort\` |
 
 ## 3. Native Redlines
-- Maintain Radix Sand Light (\`#fafaf9\` / \`#ffffff\`) & Dark (\`#111110\` / \`#191918\`) luminance separation and \`>= 4.5:1\` WCAG AA contrast.
+- Maintain Pure Architectural Neutral Light (\`#ffffff\` / \`#fafafa\`) & Dark (\`#0a0a0b\` / \`#171719\`) luminance separation and \`>= 4.5:1\` WCAG AA contrast.
 - Respect system Dynamic Type / font scaling, \`44pt\` / \`48dp\` / \`48vp\` minimum touch targets, and reduced-motion settings.
 `,
   };
@@ -1174,7 +1182,7 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 > Rules: \`TONE-006\`, \`TONE-011\`, \`TONE-012\`, \`TONE-015\`, \`TONE-016\`, \`TONE-017\`.
 
 ## 90 / 9 / 1 Restraint
-- **90% Neutral Ground**: \`--tone-bg\` canvas lifts \`--tone-bg-surface\` cards (\`#fafaf9\`/\`#ffffff\` Light; \`#111110\`/\`#191918\` Dark with monotonic dark elevation).
+- **90% Neutral Ground**: \`--tone-bg\` canvas lifts \`--tone-bg-surface\` cards (\`#ffffff\`/\`#fafafa\` Light; \`#0a0a0b\`/\`#171719\` Dark with monotonic dark elevation).
 - **9% Monochrome Hierarchy**: \`--tone-primary\` CTAs and 4-tier WCAG/APCA ink ladder.
 - **1% Functional Accent**: Default Pure Ink Monochrome (\`obsidian\`), or one preset (\`/r/tone/themes/{terracotta,cobalt,forest,indigo,crimson}.json\`). Never scatter multi-hue gradients or neon glows.
 
@@ -1210,7 +1218,7 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 - Reserve \`--tone-font-mono\` (\`IBM Plex Mono\`) strictly for code, CLI commands, paths, hex, versions, \`<kbd>\`, OTP, and logs.
 - Ordinary UI numbers (metrics, percentages, counters, table amounts) **MUST** use \`font-sans tone-tabular\`.
 - Use \`--tone-tracking-display\` / \`--tone-tracking-heading\` / \`--tone-tracking-body\` so \`:lang(zh)\` stays at \`0em\` tracking without crowding CJK glyphs.
-- **CJK Widow Prevention**: \`text-wrap: pretty/balance\` mitigates but does not eliminate Chinese orphan characters. Wrap numbers + units (\`37 ms\`, \`38 秒\`, \`418.6 MWh\`) and indivisible short Chinese terms (\`不会\`, \`已保存\`, \`未通过\`) in \`whitespace-nowrap\`; shape short headlines, empty states, and dialog copy by semantic clauses so 1–2 trailing orphan chars or split two-char words never occur; keep multiline Chinese headings at \`1.2–1.35\` leading.
+- **CJK Widow Prevention**: \`text-wrap: pretty/balance\` mitigates but does not eliminate Chinese orphan characters. Wrap numbers + units (\`37 ms\`, \`38 秒\`, \`418.6 KB\`) and indivisible short Chinese terms (\`不会\`, \`已保存\`, \`未通过\`) in \`whitespace-nowrap\`; shape short headlines, empty states, and dialog copy by semantic clauses so 1–2 trailing orphan chars or split two-char words never occur; keep multiline Chinese headings at \`1.2–1.35\` leading.
 - Self-host fonts via \`/r/tone/fonts.json\` (or GitHub \`fonts-v1\` tarballs) — **NEVER** hotlink \`tonenote.chendahuang.com/fonts/*\`, and never use serif/Songti UI or \`Cal Sans\`.
 `,
 
@@ -1254,16 +1262,16 @@ function buildRuleCards(origin: string): Record<(typeof PROGRESSIVE_RULE_SLUGS)[
 Never justify a design choice with vague adjectives — translate to observable Tone decisions or delete from rationale:
 | Vague Term | Concrete Tone UI Decision |
 | :--- | :--- |
-| **高级 / Premium** | Radix Sand luminance ladder (\`--tone-bg\` -> \`--tone-bg-surface\` + \`--tone-shadow-card\` / Dark \`--tone-specular-top\`), \`400/500/600\` weights, \`90/9/1\` space |
+| **高级 / Premium** | Pure Architectural Neutral luminance ladder (\`--tone-bg\` -> \`--tone-bg-surface\` + \`--tone-shadow-card\` / Dark \`--tone-specular-top\`), \`400/500/600\` weights, \`90/9/1\` space |
 | **简洁 / Clean** | Lock 1 \`[data-tone-density]\` tier and list the exact panels, eyebrows, badges, or duplicate fields deleted |
 | **精致 / Refined** | 2–3 shared vertical anchor lines, concentric Apple G² radii, \`1.5px\` optical icon alignment, widow-free CJK line breaks |
 | **克制 / Restrained** | \`90/9/1\` budget (\`<=1%\` accent), zero pastel status boxes/dots, UI motion \`<=250ms\` |
 | **丝滑 / Smooth** | Name exact transition (\`sibling 180ms/0px\`, \`forward 180ms/14px\`, \`ToneCollapse\`, \`90ms/230ms\` press) — never generic \`transition\` |
-| **科技感 / AI** | De-Purpled Engineering Calm: monochrome Radix Sand + \`Cpu\`/\`Terminal\` \`1.5px\` icons + inspectable traces & \`ToneApprovalCard\` |
+| **科技感 / AI** | De-Purpled Engineering Calm: monochrome architectural neutral + \`Cpu\`/\`Terminal\` \`1.5px\` icons + inspectable traces & \`ToneApprovalCard\` |
 
 ## 3. Realistic Data & Single Coherent Scenario (\`P0-06\` · \`P1-09\`)
 - **Ban**: round dummies (\`1,000\`, \`+10%\`, \`$50,000\`), clichés (\`Acme\`, \`Lorem\`, \`张三/李四\`, \`name@company.com\`), uniform \`2h ago\` timestamps, generic \`Learn more\`, or self-referential UI-library demos.
-- **Prefer**: non-round metrics (\`1,482\`, \`+1.83%\`, \`37 ms\`), mixed timestamps (\`Just now\`, \`Yesterday 16:42\`, \`Nov 28\`), short + long names to stress truncation, and one coherent fictional universe across the page (reference: \`Alder Grid\` / \`桤木电网\`, \`aldergrid.org\`).
+- **Prefer**: non-round metrics (\`1,482\`, \`+1.83%\`, \`37 ms\`), mixed timestamps (\`Just now\`, \`Yesterday 16:42\`, \`Nov 28\`), short + long names to stress truncation, and one coherent fictional universe across the page (reference: \`ToneNote\`, \`tonenote.app\`).
 `,
 
     motion: `# Tone UI Rules — Single-Source Physics, 6 Redlines & Motion Audit
@@ -1380,14 +1388,14 @@ import { ToneSwitch } from "${imp("switch")}";
 import { toneToast } from "${imp("toaster")}";
 
 const REGION_OPTIONS = [
-  { value: "qinghai-b3", label: "Qinghai Golmud B3 Storage" },
-  { value: "hokkaido-e09", label: "Hokkaido East 09 Wind" },
-  { value: "rotterdam-p4", label: "Rotterdam Port Microgrid" },
+  { value: "handbook", label: "Product Handbook" },
+  { value: "release-notes", label: "Release Notes" },
+  { value: "api-reference", label: "API Reference" },
 ];
 
 export function SiteSettingsPage() {
-  const [name, setName] = React.useState("Alder Grid · Qinghai B3");
-  const [region, setRegion] = React.useState("qinghai-b3");
+  const [name, setName] = React.useState("ToneNote · Handbook");
+  const [region, setRegion] = React.useState("handbook");
   const [digest, setDigest] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
 
@@ -1412,10 +1420,10 @@ export function SiteSettingsPage() {
 
       <ToneSettingsSection title="General">
         <div className="grid gap-4 sm:grid-cols-2">
-          <ToneField label="Microgrid site" required>
+          <ToneField label="Workspace name" required>
             <ToneInput value={name} onChange={(e) => setName(e.target.value)} />
           </ToneField>
-          <ToneField label="Telemetry cluster">
+          <ToneField label="Default collection">
             <ToneSelect value={region} onValueChange={setRegion} options={REGION_OPTIONS} />
           </ToneField>
         </div>
@@ -1469,8 +1477,8 @@ interface SiteTelemetryRow {
 }
 
 const ROWS: SiteTelemetryRow[] = [
-  { id: "qinghai-b3", site: "Qinghai B3 Storage", region: "Golmud", status: "online", latencyMs: 37 },
-  { id: "rotterdam-p4", site: "Rotterdam Port Microgrid", region: "Rotterdam", status: "degraded", latencyMs: 142 },
+  { id: "handbook-v2", site: "Handbook v2.4", region: "Core", status: "online", latencyMs: 37 },
+  { id: "release-notes", site: "Release Notes Q3", region: "Docs", status: "degraded", latencyMs: 142 },
 ];
 
 const COLUMNS: ToneDataTableColumn<SiteTelemetryRow>[] = [
@@ -1518,9 +1526,9 @@ export function GridTelemetryDashboardPage() {
       />
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <ToneKpiCard label="Online inverters" value={1482} delta="+1.83%" deltaTone="success" />
-        <ToneKpiCard label="Grid dispatch" value="418.6 MWh" delta="+6.42%" deltaTone="success" />
-        <ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" deltaTone="success" />
+        <ToneKpiCard label="Published docs" value={1482} delta="+1.83%" deltaTone="success" />
+        <ToneKpiCard label="Monthly reads" value="418.6K" delta="+6.42%" deltaTone="success" />
+        <ToneKpiCard label="Review velocity" value="$48,390" delta="+3.17%" deltaTone="success" />
       </section>
 
       <ToneDataTable
@@ -1528,7 +1536,7 @@ export function GridTelemetryDashboardPage() {
         columns={COLUMNS}
         getRowId={(r) => r.id}
         searchKeys={["site", "region"]}
-        searchPlaceholder="Filter microgrid sites"
+        searchPlaceholder="Filter documentation spaces"
       />
     </main>
   );
@@ -1560,8 +1568,8 @@ import { ToneInput } from "${imp("input")}";
 import { ToneSidebarNav } from "${imp("sidebar-nav")}";
 
 const ITEMS = [
-  { id: "AG-214", title: "Calibrate Qinghai B3", owner: "Shen Zhiyao", state: "Open" },
-  { id: "AG-219", title: "Inverter 90s debounce", owner: "Alex Kowalski", state: "Done" },
+  { id: "TN-214", title: "Audit onboarding checklist", owner: "Shen Zhiyao", state: "Open" },
+  { id: "TN-219", title: "Ship 90s autosave debounce", owner: "Alex Kowalski", state: "Done" },
 ];
 
 export function DispatchTicketsPage() {
@@ -1573,7 +1581,7 @@ export function DispatchTicketsPage() {
 
   return (
     <ToneAppShell
-      sidebar={<ToneSidebarNav activeId={nav} onSelect={setNav} groups={[{ label: "Alder Grid", items: [{ id: "tickets", label: "Tickets", badge: ITEMS.length }] }]} />}
+      sidebar={<ToneSidebarNav activeId={nav} onSelect={setNav} groups={[{ label: "ToneNote", items: [{ id: "tickets", label: "Tickets", badge: ITEMS.length }] }]} />}
     >
       <div className="grid gap-6 p-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="space-y-3">
@@ -1665,7 +1673,7 @@ export function SignInPage() {
       <ToneCard className="w-full max-w-[400px]" radius="xl">
         <ToneCardHeader>
           <ToneCardTitle className="text-[20px] font-semibold text-[var(--tone-ink)]">
-            Sign in to Alder Grid
+            Sign in to ToneNote
           </ToneCardTitle>
         </ToneCardHeader>
         <ToneCardContent>
@@ -1676,7 +1684,7 @@ export function SignInPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="zhiyao@aldergrid.org"
+                placeholder="zhiyao@tonenote.app"
               />
             </ToneField>
             <ToneField label="Password" required>
@@ -1777,7 +1785,7 @@ export function SiteOperatorModals() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="mina@aldergrid.org"
+              placeholder="mina@tonenote.app"
             />
           </ToneField>
           <ToneField label="Role">
@@ -1788,7 +1796,7 @@ export function SiteOperatorModals() {
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Assign to Qinghai B3 shift"
+              placeholder="Assign to Handbook review"
             />
           </ToneField>
         </div>
@@ -1798,8 +1806,8 @@ export function SiteOperatorModals() {
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => setDeleteOpen(false)}
-        title="Delete site profile?"
-        message="This permanently removes telemetry streams and dispatch history for qinghai-b3 and cannot be undone."
+        title="Delete workspace?"
+        message="This permanently removes published notes and revision history for handbook-v2 and cannot be undone."
         confirmLabel="Delete site"
         destructive
       />
@@ -1831,21 +1839,21 @@ import { ToneCard, ToneCardContent, ToneCardHeader, ToneCardTitle } from "${imp(
 import { ToneSeparator } from "${imp("separator")}";
 
 const PILLARS = [
-  { title: "Sub-second telemetry", detail: "Ingest 1,482 field inverters across 14 regional microgrids at 37 ms p95." },
-  { title: "Automated peak shaving", detail: "Balance charge thresholds against day-ahead tariff windows without manual scripts." },
-  { title: "Auditable quarterly reports", detail: "Export verified dispatch ledgers for grid regulators in a single pass." },
+  { title: "Sub-second search", detail: "Index 1,482 shared specs across 14 team collections at 37 ms p95." },
+  { title: "Focused review threads", detail: "Resolve copy edits, diffs, and approvals in context without noisy status feeds." },
+  { title: "Auditable quarterly releases", detail: "Publish verified release handbooks for every stakeholder in a single pass." },
 ];
 
-export function AlderGridLandingHero() {
+export function ToneNoteLandingHero() {
   return (
     <main className="mx-auto max-w-[960px] space-y-12 bg-[var(--tone-bg)] px-4 py-16 text-[var(--tone-ink)]">
       <section className="max-w-[680px] space-y-5">
-        <ToneBadge tone="neutral">Alder Grid · Q3 Dispatch</ToneBadge>
+        <ToneBadge tone="neutral">ToneNote · Q3 Release</ToneBadge>
         <h1 className="tone-display-heading text-[length:var(--tone-text-display-md)] font-semibold text-[var(--tone-ink)]">
-          Calm dispatch operations for distributed microgrids
+          Calm knowledge operations for product teams
         </h1>
         <p className="text-[16px] leading-relaxed text-[var(--tone-ink-secondary)]">
-          Monitor inverter health, coordinate cold-weather charge schedules, and publish auditable energy ledgers from one shared console.
+          Draft shared specs, review structural diffs, and publish crisp release handbooks from one quiet workspace.
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <ToneButton variant="primary" size="lg" render={<a href="/console" />}>
@@ -1898,7 +1906,7 @@ const CURATED_USAGE_SNIPPETS: Readonly<Record<string, string>> = {
   dialog: `<ToneDialog open={open} onClose={() => setOpen(false)} title="Invite member" footer={<ToneButton>Send</ToneButton>}>\n  {form}\n</ToneDialog>`,
   "confirm-dialog": `<ToneConfirmDialog open={open} onClose={close} onConfirm={remove} title="Delete project?" confirmLabel="Delete project" destructive />`,
   "dropdown-menu": `<ToneDropdownMenu trigger={<ToneButton variant="secondary">Actions</ToneButton>} items={[{ id: "edit", label: "Edit", onSelect }]} />`,
-  table: `<ToneTable>\n  <ToneTableHeader><ToneTableRow><ToneTableHead>Site</ToneTableHead></ToneTableRow></ToneTableHeader>\n  <ToneTableBody><ToneTableRow><ToneTableCell>Qinghai B3</ToneTableCell></ToneTableRow></ToneTableBody>\n</ToneTable>`,
+  table: `<ToneTable>\n  <ToneTableHeader><ToneTableRow><ToneTableHead>Collection</ToneTableHead></ToneTableRow></ToneTableHeader>\n  <ToneTableBody><ToneTableRow><ToneTableCell>Handbook v2.4</ToneTableCell></ToneTableRow></ToneTableBody>\n</ToneTable>`,
   "data-table": `<ToneDataTable data={rows} columns={columns} getRowId={(r) => r.id} searchKeys={["site"]} />`,
   "kpi-card": `<ToneKpiCard label="Net arbitrage" value="$48,390" delta="+3.17%" deltaTone="success" />`,
   "empty-state": `<ToneEmptyState title="No items yet" action={<ToneButton>Create item</ToneButton>} />`,
@@ -1937,9 +1945,19 @@ function buildComponentGuardrails(
     ];
   }
   if (category === "feedback") {
+    const isOverlaySlug =
+      /(?:dialog|popover|sheet|drawer|modal|toast|tooltip|menu|command|hover-card|tour|action-sheet|lightbox|preview)/i.test(
+        item.name
+      );
+    if (isOverlaySlug) {
+      return [
+        "Keep overlays on `--tone-z-modal`/`--tone-z-popover` (never `z-[9999]`) and honor `Esc` dismissal + focus return.",
+        'Keep copy direct and factual without filler subtitles or `<p className="text-xs">` micro-captions.',
+      ];
+    }
     return [
-      "Keep overlays on `--tone-z-modal`/`--tone-z-popover` (never `z-[9999]`) and honor `Esc` dismissal + focus return.",
-      'Keep copy direct and factual without filler subtitles or `<p className="text-xs">` micro-captions.',
+      "Use exception-only semantic tone with 1.5px optical icons — zero pastel status boxes, dots, or pulsing indicators.",
+      'Keep copy direct and factual with one clear recovery action on empty/error states and no `<p className="text-xs">` captions.',
     ];
   }
   if (category === "data") {
@@ -1962,7 +1980,7 @@ function buildComponentGuardrails(
   }
   if (category === "blocks") {
     return [
-      "Preserve 90/9/1 Radix Sand ground, `400/500/600` weight charter, and zero border-in-border nesting when customizing.",
+      "Preserve 90/9/1 Pure Architectural Neutral ground, `400/500/600` weight charter, and zero border-in-border nesting when customizing.",
       "Strip all placeholder filler copy and verify Light + Dark parity via `/packs/tone/tone-inspector.js`.",
     ];
   }
@@ -2488,7 +2506,7 @@ export function buildProgressiveDocs(opts: BuildProgressiveDocsOptions): Progres
 
   writeTextIfChanged(
     join(toneRegistryDir, "retrieval-map.json"),
-    `${JSON.stringify(retrievalMap, null, 2)}\n`
+    `${JSON.stringify(retrievalMap)}\n`
   );
 
   return retrievalMap;

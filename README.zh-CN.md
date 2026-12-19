@@ -363,7 +363,7 @@ pnpm run deploy                         # 完整构建 + 严格校验 + 视觉/�
 
 Tone UI 站在众多优秀开源项目与设计工程实践的肩膀上（[官网完整致谢页 ↗](https://tonenote.chendahuang.com/zh/about#acknowledgments)）：
 
-- **[Oil UI](https://github.com/oil-oil/oil-ui)** _（MIT）_ — 深度借鉴了其零 Playwright 原生 Node 22+ CDP 浏览器引擎（`tone.mjs verify`）、命中栈对比度与运行时 DOM 视觉卫士、纯事故导向动效安检（`oil-motion-effect` → `TONE-MOT-001..012`）、解析弹簧物理数学单源与零依赖 WAAPI 原语、离线单文件 HTML 对比器（`tone.mjs compare`）、三文件物理隔离盲审协议（`review-dispatch` / `critic` / `ux-walkthrough`）、`.tone/.gitignore` 工作区隔离、非阻塞 SHA-256 安全更新机制（`check-update`）、去模板化单一业务宇宙（`Alder Grid`）以及诚实竞品横向对比与 90 秒上手文档范式。
+- **[Oil UI](https://github.com/oil-oil/oil-ui)** _（MIT）_ — 深度借鉴了其零 Playwright 原生 Node 22+ CDP 浏览器引擎（`tone.mjs verify`）、命中栈对比度与运行时 DOM 视觉卫士、纯事故导向动效安检（`oil-motion-effect` → `TONE-MOT-001..012`）、解析弹簧物理数学单源与零依赖 WAAPI 原语、离线单文件 HTML 对比器（`tone.mjs compare`）、三文件物理隔离盲审协议（`review-dispatch` / `critic` / `ux-walkthrough`）、`.tone/.gitignore` 工作区隔离、非阻塞 SHA-256 安全更新机制（`check-update`）、去模板化单一业务宇宙（`ToneNote`）以及诚实竞品横向对比与 90 秒上手文档范式。
 - **[Base UI](https://base-ui.com)** _（MIT）_ — Tone UI React 19 完整层的无样式高无障碍交互原语底座（`@base-ui/react`）、`render` 多态组合与 `data-state` 状态机。
 - **[shadcn/ui](https://ui.shadcn.com)** 与 **[shadcn-vue](https://www.shadcn-vue.com)** _（MIT）_ — 开放式源码拷贝组件归属理念、Registry v3 分发协议与 `@tone` 命名空间。
 - **[components.build](https://www.components.build)** — 现代组件工程契约规范（组合优先、`data-slot`/`data-state`、受控/非受控双模式、`toneCn` 样式优先级与 TypeScript 类型透传），已沉淀至 `/system/component-architecture`。

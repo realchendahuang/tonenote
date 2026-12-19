@@ -12,7 +12,12 @@ import { SiteCopyButton } from "@/components/site/code";
 import { useLocaleCopy } from "@/lib/i18n";
 
 const SKILL_CLI_PREFIX = "node ~/.agents/skills/tone-ui/scripts/tone.mjs";
-const NAIVE_BASELINE_KB = 300;
+const NAIVE_DUMP_ITEMS = [
+  { file: "packs/tone/tokens.css", kb: 175, tokens: "~46K tok", pct: 58 },
+  { file: "packs/tone/DESIGN.md", kb: 81, tokens: "~21K tok", pct: 27 },
+  { file: "r/tone/llms.txt", kb: 45, tokens: "~12K tok", pct: 15 },
+] as const;
+const NAIVE_BASELINE_KB = 301;
 const POSTER_CORNER_STYLE = {
   cornerShape: "superellipse(1.75)",
 } as React.CSSProperties;
@@ -25,7 +30,7 @@ interface TurnStep {
   readonly labelZh: string;
   readonly labelEn: string;
   readonly cmd: string;
-  readonly kb: string;
+  readonly kb: number;
   readonly cap: string;
 }
 
@@ -33,9 +38,7 @@ interface TaskScenario {
   readonly id: TaskScenarioId;
   readonly labelZh: string;
   readonly labelEn: string;
-  readonly totalKb: number;
   readonly totalTokens: string;
-  readonly savedPct: number;
   readonly turns: readonly TurnStep[];
 }
 
@@ -44,24 +47,22 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
     id: "build",
     labelZh: "新建界面",
     labelEn: "Build screen",
-    totalKb: 16.2,
-    totalTokens: "~4.3K tok",
-    savedPct: 95,
+    totalTokens: "~4.8K tok",
     turns: [
       {
         turn: "T0",
         labelZh: "触发 Skill",
         labelEn: "Skill trigger",
         cmd: "SKILL.md",
-        kb: "3.8 KB",
-        cap: "<= 4 KB",
+        kb: 4.4,
+        cap: "<= 4.5 KB",
       },
       {
         turn: "T1",
         labelZh: "L0 路由 + 配方",
         labelEn: "L0 router + recipe",
         cmd: `${SKILL_CLI_PREFIX} start && ${SKILL_CLI_PREFIX} recipe dashboard`,
-        kb: "5.6 KB",
+        kb: 5.6,
         cap: "1 recipe",
       },
       {
@@ -69,7 +70,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
         labelZh: "按需 4 张组件卡",
         labelEn: "4 L2 API cards",
         cmd: `${SKILL_CLI_PREFIX} api card tabs button input`,
-        kb: "6.8 KB",
+        kb: 8.3,
         cap: "4 / 4 cap",
       },
     ],
@@ -78,24 +79,22 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
     id: "align",
     labelZh: "对齐项目",
     labelEn: "Align app",
-    totalKb: 12.9,
-    totalTokens: "~3.4K tok",
-    savedPct: 96,
+    totalTokens: "~2.7K tok",
     turns: [
       {
         turn: "T0",
         labelZh: "触发 Skill",
         labelEn: "Skill trigger",
         cmd: "SKILL.md",
-        kb: "3.8 KB",
-        cap: "<= 4 KB",
+        kb: 4.4,
+        cap: "<= 4.5 KB",
       },
       {
         turn: "T1",
         labelZh: "L1 对齐 + 隔离",
         labelEn: "L1 align + workdir",
         cmd: `${SKILL_CLI_PREFIX} guide align workdir`,
-        kb: "6.2 KB",
+        kb: 4.3,
         cap: "2 / 2 cap",
       },
       {
@@ -103,7 +102,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
         labelZh: "核心变量 + 扫描",
         labelEn: "Core tokens + scan",
         cmd: `${SKILL_CLI_PREFIX} tokens core && ${SKILL_CLI_PREFIX} scan src/ --write-plan`,
-        kb: "2.9 KB",
+        kb: 1.4,
         cap: "<= 8 KB",
       },
     ],
@@ -112,24 +111,22 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
     id: "review",
     labelZh: "独立盲审",
     labelEn: "Blind review",
-    totalKb: 10.4,
     totalTokens: "~2.7K tok",
-    savedPct: 97,
     turns: [
       {
         turn: "T0",
         labelZh: "触发 Skill",
         labelEn: "Skill trigger",
         cmd: "SKILL.md",
-        kb: "3.8 KB",
-        cap: "<= 4 KB",
+        kb: 4.4,
+        cap: "<= 4.5 KB",
       },
       {
         turn: "T1",
         labelZh: "主代理派发",
         labelEn: "Author dispatch",
         cmd: `${SKILL_CLI_PREFIX} guide review-dispatch`,
-        kb: "3.1 KB",
+        kb: 2.7,
         cap: "author",
       },
       {
@@ -137,7 +134,7 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
         labelZh: "隔离评审角色",
         labelEn: "Isolated critic",
         cmd: `${SKILL_CLI_PREFIX} guide critic --role reviewer`,
-        kb: "3.5 KB",
+        kb: 3.3,
         cap: "--role",
       },
     ],
@@ -146,34 +143,26 @@ const TASK_SCENARIOS: readonly TaskScenario[] = [
     id: "micro",
     labelZh: "微调组件",
     labelEn: "Micro-edit",
-    totalKb: 5.7,
-    totalTokens: "~1.5K tok",
-    savedPct: 98,
+    totalTokens: "~1.7K tok",
     turns: [
       {
         turn: "T0",
         labelZh: "触发 Skill",
         labelEn: "Skill trigger",
         cmd: "SKILL.md",
-        kb: "3.8 KB",
-        cap: "<= 4 KB",
+        kb: 4.4,
+        cap: "<= 4.5 KB",
       },
       {
         turn: "T1",
         labelZh: "直达单组件卡",
         labelEn: "Single L2 API card",
         cmd: `${SKILL_CLI_PREFIX} api button`,
-        kb: "1.9 KB",
+        kb: 1.9,
         cap: "<= 3.5 KB",
       },
     ],
   },
-] as const;
-
-const NAIVE_DUMP_ITEMS = [
-  { file: "packs/tone/tokens.css", kb: 175, tokens: "~46K tok", pct: 58 },
-  { file: "packs/tone/DESIGN.md", kb: 81, tokens: "~21K tok", pct: 27 },
-  { file: "r/tone/llms.txt", kb: 44, tokens: "~11.5K tok", pct: 15 },
 ] as const;
 
 export function AiProgressiveStage({
@@ -193,10 +182,11 @@ export function AiProgressiveStage({
 
   const activeScenario =
     TASK_SCENARIOS.find((item) => item.id === scenarioId) ?? TASK_SCENARIOS[0]!;
-  const barWidthPct = Math.max(
-    4,
-    Math.min(100, (activeScenario.totalKb / NAIVE_BASELINE_KB) * 100)
-  );
+  const totalKb = activeScenario.turns.reduce((sum, step) => sum + step.kb, 0);
+  const peakTurnKb = activeScenario.turns.reduce((max, step) => Math.max(max, step.kb), 0);
+  const turnCount = activeScenario.turns.length;
+  const savedPct = Math.round((1 - totalKb / NAIVE_BASELINE_KB) * 100);
+  const barWidthPct = Math.max(4, Math.min(100, (totalKb / NAIVE_BASELINE_KB) * 100));
 
   const funnelLayers = [
     {
@@ -206,7 +196,7 @@ export function AiProgressiveStage({
       target: "/packs/tone/SKILL.md",
       copyText: `${origin}/packs/tone/SKILL.md`,
       openUrl: `${origin}/packs/tone/SKILL.md`,
-      cap: "<= 4 KB · ~1.0K tok",
+      cap: "<= 4.5 KB · ~1.1K tok",
       locked: false,
     },
     {
@@ -216,7 +206,7 @@ export function AiProgressiveStage({
       target: "/r/tone/start.md",
       copyText: `${origin}/r/tone/start.md`,
       openUrl: `${origin}/r/tone/start.md`,
-      cap: "<= 2 KB · 1/turn",
+      cap: "<= 2.5 KB · 1/turn",
       locked: false,
     },
     {
@@ -281,12 +271,17 @@ export function AiProgressiveStage({
               }`}
             >
               {mode === "progressive"
-                ? t("{kb} KB · {tokens} · 省 {pct}%", "{kb} KB · {tokens} · {pct}% saved", {
-                    kb: activeScenario.totalKb.toFixed(1),
-                    tokens: activeScenario.totalTokens,
-                    pct: activeScenario.savedPct,
-                  })
-                : t("300+ KB · 78K+ tok", "300+ KB · 78K+ tok")}
+                ? t(
+                    "{turns} 轮累计 {kb} KB · {tokens} · 省 {pct}%",
+                    "{turns}-turn total {kb} KB · {tokens} · {pct}% saved",
+                    {
+                      turns: turnCount,
+                      kb: totalKb.toFixed(1),
+                      tokens: activeScenario.totalTokens,
+                      pct: savedPct,
+                    }
+                  )
+                : t("301 KB · ~79K tok", "301 KB · ~79K tok")}
             </span>
           </div>
 
@@ -350,7 +345,9 @@ export function AiProgressiveStage({
                 </div>
 
                 <span className="tone-tabular font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {t("单轮硬上限 <= 10 KB", "Hard cap <= 10 KB / turn")}
+                  {t("单轮峰值 {peak} KB · 硬上限 <= 10 KB", "Peak turn {peak} KB · cap <= 10 KB", {
+                    peak: peakTurnKb.toFixed(1),
+                  })}
                 </span>
               </div>
 
@@ -369,9 +366,17 @@ export function AiProgressiveStage({
                 </div>
                 <div className="tone-tabular flex items-center justify-between gap-2 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                   <span>
-                    {activeScenario.totalKb.toFixed(1)} KB ({activeScenario.totalTokens})
+                    {t(
+                      "{turns} 轮累计 {kb} KB ({tokens})",
+                      "{turns}-turn total {kb} KB ({tokens})",
+                      {
+                        turns: turnCount,
+                        kb: totalKb.toFixed(1),
+                        tokens: activeScenario.totalTokens,
+                      }
+                    )}
                   </span>
-                  <span>{t("全量基线 300 KB", "300 KB full dump")}</span>
+                  <span>{t("全量基线 301 KB", "301 KB full dump")}</span>
                 </div>
               </div>
 
@@ -398,7 +403,7 @@ export function AiProgressiveStage({
 
                     <div className="flex shrink-0 items-center gap-2.5">
                       <span className="tone-tabular hidden font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] md:inline">
-                        {step.kb} · {step.cap}
+                        {step.kb.toFixed(1)} KB · {step.cap}
                       </span>
                       <SiteCopyButton text={step.cmd} locale={locale} />
                     </div>

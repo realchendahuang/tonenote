@@ -21,6 +21,7 @@ import { ToneSlider } from "@registry/systems/brands/tone/modules/ui/slider";
 import {
   deriveToneOklchTheme,
   findPaletteFamilyForPreset,
+  TONE_ACCENT_PRESETS,
   TONE_ALL_ACCENT_PRESETS,
   TONE_BRAND_HOUSE,
   TONE_CANVAS_PRESETS,
@@ -85,8 +86,8 @@ export function dispatchOpenFontStudio() {
 const FAMILY_SHORT_LABELS: Record<TonePaletteFamilyId, string> = {
   radix: "Radix",
   apple: "Apple",
-  tailwind: "TW",
-  "open-color": "Open",
+  tailwind: "Tailwind",
+  "open-color": "Open Color",
   geist: "Geist",
   primer: "Primer",
 };
@@ -656,15 +657,10 @@ function getFontPresetLabel(locale: Locale, preset: ToneFontPreset): string {
   return localized ? pickLocalized(locale, localized) : preset.labelEn;
 }
 
-/** Static `/r/tone/themes/<preset>.json` files shipped in pure-static builds (sand canvas + default typography/shape). */
-const STATIC_THEME_PRESET_IDS = new Set([
-  "obsidian",
-  "terracotta",
-  "cobalt",
-  "forest",
-  "indigo",
-  "crimson",
-]);
+/** Static `/r/tone/themes/<preset>.json` files shipped in pure-static builds (derived from core non-radix presets). */
+const STATIC_THEME_PRESET_IDS = new Set(
+  TONE_ACCENT_PRESETS.filter((preset) => !preset.id.startsWith("radix-")).map((preset) => preset.id)
+);
 
 const RADIUS_GLYPH_PATHS: Record<ToneRadiusId, string> = {
   none: "M 3 13 V 3 H 13",
@@ -1624,7 +1620,7 @@ export function GlobalThemeStudio({
                               tabIndex={selected ? 0 : -1}
                               onClick={() => handleSwitchTab(tab.value)}
                               onKeyDown={(e) => handleTabKeyDown(e, tab.value)}
-                              className={`tone-focus relative inline-flex cursor-pointer items-center pt-1 pb-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] sm:pb-3 pointer-coarse:min-h-[40px] ${
+                              className={`tone-touch-target tone-focus relative inline-flex cursor-pointer items-center pt-1 pb-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] sm:pb-3 pointer-coarse:min-h-11 ${
                                 selected
                                   ? "text-[var(--tone-ink)]"
                                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -1656,7 +1652,7 @@ export function GlobalThemeStudio({
                               type="button"
                               data-theme-presets-trigger=""
                               aria-label={messages.themeStudio.archetypesAria}
-                              className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[12.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:h-9"
+                              className="tone-touch-target tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[12.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:h-11"
                             >
                               <span className="max-w-[96px] truncate">{activePresetLabel}</span>
                               <ChevronDown
@@ -1675,12 +1671,12 @@ export function GlobalThemeStudio({
                       role="tabpanel"
                       id={`tone-studio-tabpanel-${activePanel}`}
                       aria-labelledby={`tone-studio-tab-${activePanel}`}
-                      className="tone-scrollbar h-[min(348px,54dvh)] overflow-y-auto overscroll-contain sm:h-[312px]"
+                      className="tone-scrollbar h-[min(396px,60dvh)] overflow-y-auto overscroll-contain sm:h-[348px]"
                     >
                       {activePanel === "color" ? (
                         <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
                           {/* Section 1 · Neutral Canvas */}
-                          <div className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-3.5">
+                          <div className="flex flex-col gap-2 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-3">
                             <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
                               {messages.themeStudio.canvasHeading}
                             </span>
@@ -1697,7 +1693,7 @@ export function GlobalThemeStudio({
                                     onClick={() => updateThemeConfig({ canvas: canvas.id })}
                                     onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
                                     aria-pressed={selected}
-                                    className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:h-10 ${
+                                    className={`tone-touch-target tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:h-11 ${
                                       selected
                                         ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
                                         : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -1721,7 +1717,7 @@ export function GlobalThemeStudio({
                           </div>
 
                           {/* Section 2 · Accent Palette (Families + Scoped Randomize + Flush 7×3 Grid + Picker) */}
-                          <div className="flex flex-1 flex-col justify-between gap-3 px-3.5 py-3 sm:px-5 sm:py-3.5">
+                          <div className="flex flex-1 flex-col justify-between gap-2.5 px-3.5 py-2.5 sm:px-5 sm:py-3">
                             <div className="flex items-center justify-between gap-2">
                               <div
                                 ref={familyBarRef}
@@ -1742,7 +1738,7 @@ export function GlobalThemeStudio({
                                       type="button"
                                       aria-pressed={active}
                                       onClick={() => setActiveFamilyId(family.id)}
-                                      className={`tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:px-2.5 sm:text-[13px] pointer-coarse:h-9 ${
+                                      className={`tone-touch-target tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-2 text-[12px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] sm:px-2.5 sm:text-[13px] pointer-coarse:h-11 ${
                                         active
                                           ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
                                           : "bg-transparent text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -1793,7 +1789,7 @@ export function GlobalThemeStudio({
                                     aria-pressed={active}
                                     title={`${getAccentPresetLabel(locale, preset)} · ${tokens.accent.toUpperCase()}`}
                                     style={{ backgroundColor: tokens.accent }}
-                                    className={`tone-focus relative flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-[1.04] sm:h-9 pointer-coarse:h-9 ${
+                                    className={`tone-touch-target tone-focus relative flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-[1.04] sm:h-9 pointer-coarse:h-11 ${
                                       active
                                         ? "ring-[1.5px] ring-[var(--tone-ink)]/85 ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
                                         : "ring-1 ring-[var(--tone-border-strong)] ring-inset"
@@ -1855,20 +1851,22 @@ export function GlobalThemeStudio({
                                   {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
                                 </button>
                               </div>
-                              {collisionHint ? (
-                                <p
-                                  role="note"
-                                  className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-warning-ink)]"
-                                >
-                                  <span>{collisionHint}</span>
-                                </p>
-                              ) : null}
-                              {showContrastDetail ? (
-                                <p className="tone-tabular font-mono text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
-                                  WCAG 2.1 {displayInkWcag.grade} {displayInkWcag.formatted} ·
-                                  APCA-W3 Lc {displayInkLc}
-                                </p>
-                              ) : null}
+                              <div className="min-h-[38px] space-y-1">
+                                {collisionHint ? (
+                                  <p
+                                    role="note"
+                                    className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-warning-ink)]"
+                                  >
+                                    <span>{collisionHint}</span>
+                                  </p>
+                                ) : null}
+                                {showContrastDetail ? (
+                                  <p className="tone-tabular font-mono text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
+                                    WCAG 2.1 {displayInkWcag.grade} {displayInkWcag.formatted} ·
+                                    APCA-W3 Lc {displayInkLc}
+                                  </p>
+                                ) : null}
+                              </div>
                             </div>
                           </div>
                         </div>

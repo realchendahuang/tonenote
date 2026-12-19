@@ -186,7 +186,7 @@ export function MobileLanguageRow({ onAfterSelect }: { onAfterSelect?: () => voi
       </button>
 
       {expanded ? (
-        <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]/50 px-2 py-2">
+        <div className="border-t border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-2 py-2">
           <ToneLocaleSwitcher
             locales={SITE_LOCALE_OPTIONS}
             value={locale}

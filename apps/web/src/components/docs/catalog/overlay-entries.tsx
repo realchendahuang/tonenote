@@ -1258,8 +1258,8 @@ export function Example() {
 
 export function Example() {
   return (
-    <ToneHoverCard trigger={<span className="underline">@aldergrid/ops</span>}>
-      <div className="text-sm">Alder Grid · v3.4</div>
+    <ToneHoverCard trigger={<span className="underline">@tonenote/docs</span>}>
+      <div className="text-sm">ToneNote · v3.4</div>
     </ToneHoverCard>
   );
 }`,
@@ -1315,11 +1315,11 @@ export function Example() {
     renderThumbnail: () => (
       <div className="flex flex-col items-center gap-2">
         <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] font-medium underline">
-          @aldergrid/ops
+          @tonenote/docs
         </span>
         <div className="w-48 rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-left">
           <div className="flex items-center justify-between text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold">
-            <span>Alder Grid</span>
+            <span>ToneNote</span>
             <span className="text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-accent-ink)]">
               v3.4
             </span>

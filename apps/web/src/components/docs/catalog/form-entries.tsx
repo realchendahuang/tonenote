@@ -144,7 +144,7 @@ function InputGroupDemo({ locale }: { locale: Locale }) {
           aria-label="Subdomain"
         />
         <ToneInputGroupAddon align="inline-end">
-          <ToneInputGroupText>.aldergrid.org</ToneInputGroupText>
+          <ToneInputGroupText>.tonenote.app</ToneInputGroupText>
         </ToneInputGroupAddon>
       </ToneInputGroup>
       <ToneInputGroup>
@@ -210,7 +210,7 @@ function NumberFieldDemo({ locale }: { locale: Locale }) {
         max={128}
         step={1}
         scrub
-        label={t("在线逆变器（拖动标签可调数）", "Inverters (drag label to scrub)")}
+        label={t("活跃文档（拖动标签可调数）", "Active docs (drag label to scrub)")}
         suffix={t("台", "units")}
         locale={locale}
       />
@@ -249,7 +249,7 @@ function CheckboxGroupDemo({ locale }: { locale: Locale }) {
         variant="cards"
         label={t("订阅数据流", "Feed channels")}
         options={[
-          { value: "telemetry", label: t("逆变器遥测", "Telemetry") },
+          { value: "telemetry", label: t("文档同步", "Telemetry") },
           { value: "dispatch", label: t("并网调度", "Dispatch") },
           { value: "tariffs", label: t("峰谷电价", "Tariffs") },
         ]}
@@ -1225,7 +1225,7 @@ export function Example() {
       </ToneInputGroupAddon>
       <ToneInput defaultValue="qinghai-b3" />
       <ToneInputGroupAddon align="inline-end">
-        <ToneInputGroupText>.aldergrid.org</ToneInputGroupText>
+        <ToneInputGroupText>.tonenote.app</ToneInputGroupText>
       </ToneInputGroupAddon>
     </ToneInputGroup>
   );

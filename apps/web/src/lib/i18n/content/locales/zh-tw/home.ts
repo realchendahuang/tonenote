@@ -417,14 +417,14 @@ const dict: ContentDictionary = {
     "圓角同心，高度對齊，左右順手。",
   "Mismatched radii, uneven heights, and reversed Cancel/Delete traps.":
     "圓角各畫各的，確認取消還左右反裝。",
-  "Space Over Chrome & Honest Surfaces": "留白分層，材質誠實",
+  "Space Over Chrome & Honest Surfaces": "層次分明",
   "Autumn Notes · Space & Surface": "秋季手記 · 排版與留白",
   "Opaque reading plane": "無邊框正文層",
   "Remove the cages, and content stands on its own": "去掉多餘的框，內容自己會站穩",
   "Body prose rests on an opaque surface where whitespace separates title, copy, and notes. Glass is reserved strictly for floating controls hovering above.":
     "正文安靜落在不透明紙面上，用間距拉開標題、段落與附註；毛玻璃只留給漂浮在內容之上的臨時導覽與指令列。",
   "Overlay glass clarity": "浮層玻璃通透度",
-  "Space Over Chrome · Anti-pattern": "留白分層，材質誠實 · 反面",
+  "Space Over Chrome · Anti-pattern": "層次分明 · 反面",
   "Layer 4 cage · Fake-glass prose card": "第 4 層套框 · 偽毛玻璃正文卡",
   "Cramming quiet prose into four thick borders over loud translucent streaks forces readers to fight chrome and visual noise.":
     "把本該安靜閱讀的正文塞進四層重邊框，再鋪上花俏半透明底紋，視線被迫在雜色和線條裡艱難辨字。",

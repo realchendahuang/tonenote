@@ -16,6 +16,7 @@ import {
   COMPONENT_CATEGORIES,
   type ComponentCategoryId,
 } from "@/components/docs/catalog-index";
+import { copyTextWithFallback } from "@/components/system/system-stage-primitives";
 import {
   formatTopicIndex,
   SYSTEM_GROUPS,
@@ -33,7 +34,11 @@ import {
   getLocalizedShowcaseRoute,
   getLocalizedSystemRoute,
 } from "@/lib/locale-url";
-import { OPEN_COMMAND_EVENT } from "@/lib/studio-events";
+import {
+  OPEN_COMMAND_EVENT,
+  OPEN_FONT_STUDIO_EVENT,
+  OPEN_THEME_STUDIO_EVENT,
+} from "@/lib/studio-events";
 import { useGallery } from "@/state/gallery-store";
 
 export const GLOBAL_COMMAND_OPEN_EVENT = OPEN_COMMAND_EVENT;
@@ -633,21 +638,12 @@ export function GlobalCommandMenu({
           "llms",
           "registry",
           "audit",
-          "openui",
-          "ag-ui",
-          "a2ui",
-          "json-render",
-          "genui",
-          "webmcp",
-          "channels",
-          "devtools",
+          "rules",
           "智能体",
           "审界面",
           "挑毛病",
           "常识",
           "检查",
-          "生成式",
-          "渠道",
         ],
         onSelect: () => navigateHref(getLocalizedAiRoute(locale)),
       },
@@ -730,17 +726,11 @@ export function GlobalCommandMenu({
           "vs",
           "shadcn",
           "base-ui",
+          "radix",
           "oil-ui",
           "impeccable",
-          "openui",
-          "ag-ui",
-          "a2ui",
-          "json-render",
-          "genui",
-          "webmcp",
-          "channels",
-          "devtools",
           "alternative",
+          "design system",
           "对比",
           "比較",
           "竞品",
@@ -886,6 +876,136 @@ export function GlobalCommandMenu({
           "داكن",
         ],
         onSelect: toggleMode,
+      },
+      {
+        id: "action-open-theme-studio",
+        group: actionsGroup,
+        label: pickLocalized(locale, {
+          en: "Open Theme Studio",
+          zh: "打开主题定制面板",
+          "zh-tw": "開啟主題自訂面板",
+          ja: "テーマスタジオを開く",
+          ko: "테마 스튜디오 열기",
+          fr: "Ouvrir le studio de thème",
+          de: "Theme-Studio öffnen",
+          es: "Abrir estudio de temas",
+          pt: "Abrir estúdio de temas",
+          ar: "فتح استوديو السمات",
+        }),
+        hint: "⌘⇧,",
+        keywords: [
+          "theme",
+          "studio",
+          "palette",
+          "accent",
+          "color",
+          "radius",
+          "density",
+          "主题",
+          "配色",
+          "强调色",
+          "圆角",
+          "密度",
+          "テーマ",
+          "테마",
+        ],
+        onSelect: () => {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent(OPEN_THEME_STUDIO_EVENT));
+          }
+        },
+      },
+      {
+        id: "action-open-font-studio",
+        group: actionsGroup,
+        label: pickLocalized(locale, {
+          en: "Open Font & Typography settings",
+          zh: "打开字体与排版设置",
+          "zh-tw": "開啟字體與排版設定",
+          ja: "フォントとタイポグラフィ設定を開く",
+          ko: "글꼴 및 타이포그래피 설정 열기",
+          fr: "Ouvrir les réglages de typographie",
+          de: "Schrift- & Typografie-Einstellungen öffnen",
+          es: "Abrir ajustes de tipografía",
+          pt: "Abrir ajustes de tipografia",
+          ar: "فتح إعدادات الخطوط والطباعة",
+        }),
+        keywords: [
+          "font",
+          "typography",
+          "misans",
+          "harmony",
+          "oppo",
+          "size",
+          "weight",
+          "字体",
+          "排版",
+          "字号",
+          "字重",
+          "フォント",
+          "글꼴",
+        ],
+        onSelect: () => {
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent(OPEN_FONT_STUDIO_EVENT));
+          }
+        },
+      },
+      {
+        id: "action-copy-page-link",
+        group: actionsGroup,
+        label: pickLocalized(locale, {
+          en: "Copy current page link",
+          zh: "复制当前页面链接",
+          "zh-tw": "複製目前頁面連結",
+          ja: "現在のページリンクをコピー",
+          ko: "현재 페이지 링크 복사",
+          fr: "Copier le lien de la page",
+          de: "Seitenlink kopieren",
+          es: "Copiar enlace de la página",
+          pt: "Copiar link da página",
+          ar: "نسخ رابط الصفحة الحالية",
+        }),
+        keywords: [
+          "copy",
+          "link",
+          "url",
+          "share",
+          "permalink",
+          "复制",
+          "链接",
+          "分享",
+          "コピー",
+          "복사",
+        ],
+        onSelect: () => {
+          if (typeof window !== "undefined") {
+            void copyTextWithFallback(window.location.href);
+          }
+        },
+      },
+      {
+        id: "action-copy-skill-url",
+        group: actionsGroup,
+        label: pickLocalized(locale, {
+          en: "Copy SKILL.md URL",
+          zh: "复制 SKILL.md 地址",
+          "zh-tw": "複製 SKILL.md 網址",
+          ja: "SKILL.md の URL をコピー",
+          ko: "SKILL.md URL 복사",
+          fr: "Copier l'URL de SKILL.md",
+          de: "SKILL.md-URL kopieren",
+          es: "Copiar URL de SKILL.md",
+          pt: "Copiar URL de SKILL.md",
+          ar: "نسخ رابط SKILL.md",
+        }),
+        hint: "/packs/tone/SKILL.md",
+        keywords: ["skill", "skill.md", "copy", "agent", "prompt", "url", "复制", "技能", "规范"],
+        onSelect: () => {
+          if (typeof window !== "undefined") {
+            void copyTextWithFallback(`${window.location.origin}/packs/tone/SKILL.md`);
+          }
+        },
       },
     ];
 

@@ -295,7 +295,7 @@ const dict: ContentDictionary = {
   "Inset trough & paper": "오목 트로프 및 솔리드 캔버스",
   "Sticky Header Bar": "고정 헤더 바",
   "Layout card (opaque)": "일반 레이아웃 카드 (불투명)",
-  "Alder Grid Spec": "Alder Grid 배전 규격",
+  "ToneNote Docs Spec": "ToneNote 문서 규격",
   "Shen Zhiyao · updated Today 09:14": "Shen Zhiyao · 오늘 09:14 업데이트",
   "Liquid droplet pill demo": "리퀴드 드롭릿 필 데모",
   Design: "디자인",

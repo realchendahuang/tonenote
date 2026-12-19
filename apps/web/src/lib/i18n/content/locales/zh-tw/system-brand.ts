@@ -308,7 +308,7 @@ const dict: ContentDictionary = {
   "Occam's Razor": "奧卡姆剃刀",
   "Separation of Concerns": "關注點分離",
   "Essential First, Advanced on Demand": "高頻外露，高階收納",
-  "Space Over Chrome & Honest Surfaces": "留白分層，材質誠實",
+  "Space Over Chrome & Honest Surfaces": "層次分明",
   "Single Focus & 90/9/1": "單一焦點，克制用色",
   "Recognition Over Recall & Clear Copy": "一眼看懂，辨識優於回憶",
   "Conventions & Consistency": "順應習慣，一致可預期",
@@ -513,15 +513,10 @@ const dict: ContentDictionary = {
   "Just sent": "剛剛送出",
   "Tried typing a CJK phrase; Enter sent raw pinyin early":
     "想打「yachuanwanfeng」，按 Enter 選字卻直接把原始拼音送出去了",
-  "Structure · P0": "結構取捨 · P0",
-  "Visual Order · P0": "視覺與直覺 · P0",
-  "Interaction & Access · P1": "互動與易用 · P1",
   "Ten design principles": "十條設計原則",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
-    "十組正反對照，皆來自一款極簡的京都五日旅行 App「京都五日獨行」。點卡片右下角的折角，翻面查看反例。",
   "Pure ink default accent ({count} preset families)": "純墨預設強調色（可切換 {count} 組預設）",
-  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
-    "十組正反對照，均來自一款極簡旅行行程 App「京都五日獨行」。",
+  "We distilled our experience from repeated refinement into ten design principles—hoping they help make better products a little easier to build.":
+    "我們把反覆打磨中累積的經驗，整理成了這十條設計原則，希望能幫大家更容易做出好用的產品。",
   "{count} Auto Checks": "{count} 項自動檢查",
 };
 

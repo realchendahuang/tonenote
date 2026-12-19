@@ -25,7 +25,7 @@
   "tags": [
     "tone",
     "design-system",
-    "radix-sand",
+    "pure-neutral",
     "monochrome",
     "squircle",
     "oklch",
@@ -61,13 +61,13 @@
   "signatureTraits": {
     "zh": [
       "90/9/1 色彩克制（纯净中性画布 × 纯墨单色默认）：纯净纯白画布（#FFFFFF / #0A0A0B）配合利落 1px 细边与纯中性微影，默认纯墨单色强调（#09090B / #FAFAFA，AAA ≥ 18:1），另配 5 套开源人工校准色阶与任意自定义 HEX OKLCH 推导",
-      "框架无关纯 Web 底座（@tone-ui/tokens + @tone-ui/css + @tonenote/core）：纯 CSS @layer 视觉配方、统一 Tone DOM Contract v1（data-variant / data-size / data-state）与零框架核心，分层支持 React 19（完整层）、Vue 3 / Nuxt（核心层 37 SFC + SDK）、Vanilla HTML/JS（核心运行时）与 Svelte 5（CSS & 契约蓝图）",
-      "现代双语无衬线与精密桌面控件：内置大厂精选可变中文字库方案（默认小米 MiSans VF，支持调色台与 CLI 一键切换华为鸿蒙 HarmonyOS Sans / OPPO Sans 4.0 / 系统原生苹方，搭配 Instrument Sans + Inter v4.1 opsz + IBM Plex Mono，100% 舒展比例、400/500/600 三档字重宪章）、40×22 开关 / 16px 复选框 / 6px 饱满滑块、按钮 Loading 锁宽防抖、110 个独立原子 UI 与多端原生桥接"
+      "框架无关纯 Web 底座（@tone-ui/tokens + @tone-ui/css + @tonenote/core）：纯 CSS @layer 视觉配方、统一 Tone DOM Contract v1（data-variant / data-size / data-state）与零框架核心，分层支持 React 19（完整层）、Vue 3 / Nuxt（核心层 38 SFC + SDK）、Vanilla HTML/JS（核心运行时）与 Svelte 5（CSS & 契约蓝图）",
+      "现代双语无衬线与精密桌面控件：内置大厂精选可变中文字库方案（默认小米 MiSans VF，支持调色台与 CLI 一键切换华为鸿蒙 HarmonyOS Sans / OPPO Sans 4.0 / 系统原生苹方，搭配 Instrument Sans + Inter v4.1 opsz + IBM Plex Mono，100% 舒展比例、400/500/600 三档字重宪章）、40×22 开关 / 16px 复选框 / 6px 饱满滑块、按钮 Loading 锁宽防抖、116 个独立原子 UI 与多端原生桥接"
     ],
     "en": [
       "90/9/1 color restraint (Pure Architectural Neutral canvas × Pure Ink Monochrome default): crisp neutral canvas (#FFFFFF / #0A0A0B) with razor 1px hairlines and tight neutral directional shadows, pure ink monochrome default accent (#09090B / #FAFAFA, AAA >= 18:1), plus 5 curated open-source color accents and WCAG-verified OKLCH custom HEX derivation",
-      "Framework-agnostic pure Web core (@tone-ui/tokens + @tone-ui/css + @tonenote/core): pure CSS @layer component recipes, unified Tone DOM Contract v1 (data-variant / data-size / data-state), and zero-framework logic serving React 19 (Full Tier), Vue 3 / Nuxt (Core Tier · 37 SFCs + SDK), vanilla HTML/JS (Core Runtime), and Svelte 5 (CSS & Contract Blueprint)",
-      "Modern bilingual sans & sculptural desktop craft: curated flagship variable CJK font presets (Xiaomi MiSans VF default, switchable to Huawei HarmonyOS Sans, OPPO Sans 4.0, or OS Native in Theme Studio & CLI, paired with Instrument Sans + Inter v4.1 opsz + IBM Plex Mono at natural 100% scale, 400/500/600 weight charter), 40×22 switches / 16px checkboxes / 6px precision sliders, width-locked loading buttons, 110 atomic primitives, and native bridges"
+      "Framework-agnostic pure Web core (@tone-ui/tokens + @tone-ui/css + @tonenote/core): pure CSS @layer component recipes, unified Tone DOM Contract v1 (data-variant / data-size / data-state), and zero-framework logic serving React 19 (Full Tier), Vue 3 / Nuxt (Core Tier · 38 SFCs + SDK), vanilla HTML/JS (Core Runtime), and Svelte 5 (CSS & Contract Blueprint)",
+      "Modern bilingual sans & sculptural desktop craft: curated flagship variable CJK font presets (Xiaomi MiSans VF default, switchable to Huawei HarmonyOS Sans, OPPO Sans 4.0, or OS Native in Theme Studio & CLI, paired with Instrument Sans + Inter v4.1 opsz + IBM Plex Mono at natural 100% scale, 400/500/600 weight charter), 40×22 switches / 16px checkboxes / 6px precision sliders, width-locked loading buttons, 116 atomic primitives, and native bridges"
     ]
   },
   "swatches": [
@@ -111,7 +111,7 @@
     "cornerStyle": "1.5px rounded stroke",
     "sizeScale": "12–24px",
     "activeTreatment": "Muted outline at rest; foreground ink when active.",
-    "spotIllustration": "Letter-agnostic Apple G² squircle mark (two monochrome pillars + 1% brand accent dot)",
+    "spotIllustration": "Architectural Swiss Monolith T mark (centered stem + detached right brand accent cap)",
     "rationale": "1.5px rounded strokes stay crisp across 12px–24px UI sizes."
   },
   "motionSignature": {

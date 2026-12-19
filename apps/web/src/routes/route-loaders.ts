@@ -8,7 +8,6 @@ import {
   SYSTEM_GROUP_TO_CONTENT_SECTION,
   type ContentSectionId,
 } from "@/lib/i18n/content-engine";
-import { ensureExtraSceneTranslations } from "@/lib/i18n/scenes-loader";
 import { normalizePathname, resolveLocaleFromLocation } from "@/lib/locale-url";
 
 /**
@@ -235,7 +234,7 @@ export async function preloadInitialRoute(pathname: string, searchStr = ""): Pro
       ensureRouteContentLocales(locale, pathname),
     ];
     if (stripped === "/") {
-      tasks.push(ensureExtraSceneTranslations(locale), loadOverviewPage());
+      tasks.push(loadOverviewPage());
     } else if (stripped === "/ai" || stripped === "/skill") {
       tasks.push(loadAiPage());
     } else if (stripped === "/showcase") {

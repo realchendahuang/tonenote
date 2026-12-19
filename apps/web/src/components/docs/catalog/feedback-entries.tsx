@@ -33,7 +33,7 @@ function ProgressDemo({ locale }: { locale: Locale }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <div className="text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
-            {t("下发逆变器固件至 46 座场站", "Roll out firmware to 46 stations")}
+            {t("发布更新至 46 个工作区", "Roll out update to 46 workspaces")}
           </div>
           <div className="mt-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
             {ALDER_BRAND.subdomain} · v{ALDER_BRAND.releaseVersion}
@@ -156,7 +156,7 @@ function SpinnerDemo({ locale }: { locale: Locale }) {
                 : t("队列空闲 · 等待触发", "Queue idle · Ready")}
             </div>
             <div className="tone-tabular mt-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-              aldergrid-ingest · sha256
+              tonenote-sync · sha256
             </div>
           </div>
         </div>

@@ -37,7 +37,7 @@ export function AboutPage() {
         { k: messages.about.css, v: "Tailwind CSS v4 · WAAPI" },
         {
           k: messages.about.color,
-          v: "Sand 90/9/1 · Apple G²",
+          v: "Neutral 90/9/1 · Apple G²",
         },
         {
           k: messages.about.typography,
@@ -58,12 +58,16 @@ export function AboutPage() {
           k: messages.about.componentIndex,
           v: "llms.txt · audit-rules.json",
         },
-        { k: messages.about.license, v: `MIT · ${TONE_UI_DISPLAY_VERSION}` },
       ],
     },
   ] as const;
 
   const endpoints = [
+    {
+      label: "llms.txt",
+      path: "/llms.txt",
+      href: "/llms.txt",
+    },
     {
       label: messages.about.agentSkill,
       path: "/packs/tone/SKILL.md",
@@ -305,25 +309,25 @@ export function AboutPage() {
               })}
             </h2>
           </div>
+          <Link
+            to={getLocalizedShowcaseRoute(locale)}
+            className="tone-focus group flex items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-5 py-4 shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                {messages.nav.showcase}
+              </span>
+              <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                {getLocalizedShowcaseRoute(locale)}
+              </span>
+            </div>
+            <ArrowRight
+              className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
+              strokeWidth={1.5}
+              absoluteStrokeWidth
+            />
+          </Link>
           <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2">
-            <Link
-              to={getLocalizedShowcaseRoute(locale)}
-              className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:col-span-2"
-            >
-              <div className="min-w-0 space-y-0.5">
-                <span className="block text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
-                  {messages.nav.showcase}
-                </span>
-                <span className="block truncate font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                  {getLocalizedShowcaseRoute(locale)}
-                </span>
-              </div>
-              <ArrowRight
-                className="tone-rtl-flip size-4 shrink-0 text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-micro)] group-hover:text-[var(--tone-ink)]"
-                strokeWidth={1.5}
-                absoluteStrokeWidth
-              />
-            </Link>
             {endpoints.map((ep) => (
               <a
                 key={ep.path}

@@ -182,7 +182,7 @@ const dict: ContentDictionary = {
   "Explicit blocking decision": "明示的な意思決定とフォーカストラップを伴うダイアログ",
   "Distraction-free focus + Esc return": "集中編集モードと Esc キーでのフォーカス復帰",
   "Modality spectrum": "割り込み度スペクトラム",
-  "Alder Grid v2.4 Release Checklist": "Alder Grid v2.4 リリースチェックリスト",
+  "ToneNote v2.4 Release Checklist": "ToneNote v2.4 リリースチェックリスト",
   "Owner:": "担当者：",
   "Popover closed": "ポップオーバーを閉じました",
   "Change status": "ステータスを変更",

@@ -797,7 +797,7 @@ describe("@tone-ui/vanilla runtime visual guards & anti-false-positive suite", (
       <main class="tone-app">
         <table><tbody>
           <tr>
-            <td><div>Alder Grid</div><div style="font-size:13px;color:#504f4a;">开发工具 · 运行中</div></td>
+            <td><div>ToneNote</div><div style="font-size:13px;color:#504f4a;">开发工具 · 运行中</div></td>
             <td><span id="dup-row-status" style="font-size:13px;color:#15803d;">运行中</span></td>
           </tr>
           <tr>

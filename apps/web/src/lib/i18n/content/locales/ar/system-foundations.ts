@@ -300,7 +300,7 @@ const dict: ContentDictionary = {
   "Inset trough & paper": "حوض غائر وسطح ورقي",
   "Sticky Header Bar": "شريط الترويسة المثبت",
   "Layout card (opaque)": "بطاقة تخطيط (مصمتة)",
-  "Alder Grid Spec": "مواصفة Alder Grid",
+  "ToneNote Docs Spec": "مواصفة وثائق ToneNote",
   "Shen Zhiyao · updated Today 09:14": "Shen Zhiyao · حُدّث اليوم 09:14",
   "Liquid droplet pill demo": "عرض كبسولة القطرة السائلة",
   Design: "التصميم",

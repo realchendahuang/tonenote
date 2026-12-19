@@ -3,7 +3,8 @@
  *
  * Verifies per-(locale, section) dictionaries under:
  *   apps/web/src/lib/i18n/content/locales/<locale>/<section>.ts
- * against the AST-extracted catalogs in `scratch/i18n-catalog/<section>.json`:
+ * against the AST-extracted catalogs in `<catalogDir>/<section>.json`
+ * (via `--catalog <dir>`, `TONE_I18N_CATALOG_DIR`, or default `.tone/i18n-catalog`):
  *   1. 100% key coverage (requiring `${en}\u0000${zh}` for homonyms, `key` or `disambiguatedKey` otherwise)
  *   2. 100% `{varName}` placeholder parity (zero missing or renamed placeholders)
  *   3. `zh-tw` zero Mainland-terminology blocklist & Simplified-character leaks
@@ -26,8 +27,9 @@ import { CONTENT_SECTIONS, type ContentSectionId } from "./i18n-extract.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 export const CONTENT_LOCALES_DIR = join(ROOT, "apps/web/src/lib/i18n/content/locales");
-export const DEFAULT_CATALOG_DIR =
-  "/Users/chendahuang/.antigravity-profiles/bloyere/home/.gemini/antigravity/brain/be8fb65a-1ace-4b6a-be4b-71ee2c74d3d4/scratch/i18n-catalog";
+export const DEFAULT_CATALOG_DIR = process.env.TONE_I18N_CATALOG_DIR?.trim()
+  ? resolve(process.env.TONE_I18N_CATALOG_DIR.trim())
+  : join(ROOT, ".tone/i18n-catalog");
 
 export const EXTRA_LOCALES = ["ja", "zh-tw", "ko", "fr", "de", "es", "pt", "ar"] as const;
 export type ExtraLocale = (typeof EXTRA_LOCALES)[number];
@@ -149,7 +151,7 @@ function hasOwn(obj: object, key: string): boolean {
 }
 
 const UNIVERSAL_DNT_RE =
-  /\b(?:Tone UI|TN-BRAND-111|Base UI|shadcn\/ui|shadcn-vue|shadcn|Oil UI|Impeccable|Radix Sand|Radix UI|Radix|Tailwind CSS(?:\s+v\d+)?|React(?:\s+\d+)?|Vue(?:\s+\d+)?|Nuxt|Svelte(?:\s+\d+)?|SolidJS|Astro|HTMX|TanStack Router|Lucide|Figma|SwiftUI|Jetpack Compose|Flutter|React Native|Expo|HarmonyOS ArkUI|GitHub|Cloudflare|OpenUI|AG-UI|A2UI|WebMCP|MCP|OKLCH|WCAG(?:\s+[\d.]+\s+[A-Z]+)?|APCA|WAAPI|ARIA|CSS|HTML|SVG|DOM|CLI|JSON-LD|JSON|URL|KPI|OTP|PIN|RTL|LTR|CJK|SFX|CSP|CLS|Alder Grid|Instrument Sans|Inter(?:\s+v[\d.]+)?|MiSans VF|HarmonyOS Sans|OPPO Sans(?:\s+[\d.]+)?|IBM Plex Mono|PingFang SC)\b/g;
+  /\b(?:Tone UI|TN-BRAND-111|Base UI|shadcn\/ui|shadcn-vue|shadcn|Oil UI|Impeccable|Radix Sand|Radix UI|Radix|Tailwind CSS(?:\s+v\d+)?|React(?:\s+\d+)?|Vue(?:\s+\d+)?|Nuxt|Svelte(?:\s+\d+)?|SolidJS|Astro|HTMX|TanStack Router|Lucide|Figma|SwiftUI|Jetpack Compose|Flutter|React Native|Expo|HarmonyOS ArkUI|GitHub|Cloudflare|OpenUI|AG-UI|A2UI|WebMCP|MCP|OKLCH|WCAG(?:\s+[\d.]+\s+[A-Z]+)?|APCA|WAAPI|ARIA|CSS|HTML|SVG|DOM|CLI|JSON-LD|JSON|URL|KPI|OTP|PIN|RTL|LTR|CJK|SFX|CSP|CLS|ToneNote|Instrument Sans|Inter(?:\s+v[\d.]+)?|MiSans VF|HarmonyOS Sans|OPPO Sans(?:\s+[\d.]+)?|IBM Plex Mono|PingFang SC)\b/g;
 
 const LATIN_CANONICAL_TERMS_RE =
   /\b(?:Design System|Theme Studio|Popover|Overlay|Toast|Showcase)\b/g;
@@ -387,7 +389,7 @@ export function loadSectionCatalog(
   const path = join(catalogDir, `${section}.json`);
   if (!existsSync(path)) {
     throw new Error(
-      `Missing extracted catalog "${path}". Run "pnpm exec tsx scripts/i18n-extract.ts" first.`
+      `Missing extracted catalog "${path}". Run "pnpm exec tsx scripts/i18n-extract.ts --out ${catalogDir}" first, or pass --catalog <dir> / set TONE_I18N_CATALOG_DIR.`
     );
   }
   return JSON.parse(readFileSync(path, "utf-8")) as ExtractedSectionCatalog;

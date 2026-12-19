@@ -16,7 +16,7 @@ const STREAM_SAMPLE_ZH = `### 格尔木 B3 储能遥测巡检简报
 
 边缘写入网关已切换至 15 秒压缩遥测帧，跨区域采集延迟显著下降：
 
-- 已校验 \`${STATION_BATCH}\` 座储能场站（\`${ALDER_METRICS.onlineInverters.toLocaleString("en-US")}\` 台在线逆变器）
+- 已校验 \`${STATION_BATCH}\` 个工作区（\`${ALDER_METRICS.onlineInverters.toLocaleString("en-US")}\` 台活跃文档）
 - 已核对 \`tariff-rules.ts\` 华东峰谷电价窗口与低温充电倍率限幅
 - 5 区域遥测 P95 延迟由 \`112 ms\` 降至 \`${ALDER_METRICS.telemetryP95Ms} ms\`
 

@@ -168,7 +168,7 @@ function GitHubMark({ className = "size-4" }: { className?: string }) {
 }
 
 /* ==========================================================================
- * Header Dock — Airy Liquid Droplet Glass 3-Page Navigation (Home · Components · System)
+ * Header Dock — Airy Liquid Droplet Glass 5-Page Navigation (Home · Components · System · AI · Showcase)
  * ========================================================================== */
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -191,7 +191,7 @@ function dockTriggerCls(active: boolean): string {
 }
 
 function HeaderDock({ section }: { section: SectionId }) {
-  const { locale } = useGallery();
+  const { locale, localeMeta } = useGallery();
   const messages = getSiteMessages(locale);
   const motionMode = useToneMotionMode();
   const reduced = motionMode !== "normal";
@@ -293,7 +293,7 @@ function HeaderDock({ section }: { section: SectionId }) {
     if (pill) pill.style.setProperty("--tone-glint-o", "0");
   }, []);
 
-  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const isRtl = localeMeta.dir === "rtl";
   const fadeMask =
     navOverflow.start || navOverflow.end
       ? `linear-gradient(to ${isRtl ? "left" : "right"}, ${
@@ -343,9 +343,9 @@ function HeaderDock({ section }: { section: SectionId }) {
                   aria-current={active ? "page" : undefined}
                   onPointerEnter={() => {
                     setHoveredId(item.id);
-                    preloadRouteSection(item.id);
+                    preloadRouteSection(item.id, locale);
                   }}
-                  onFocus={() => preloadRouteSection(item.id)}
+                  onFocus={() => preloadRouteSection(item.id, locale)}
                   className={dockTriggerCls(active)}
                 >
                   {hovered ? (
@@ -462,7 +462,7 @@ function MobileMenu({
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         aria-label={messages.header.openMenu}
-        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-8 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:hidden"
+        className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] lg:hidden"
       >
         <Menu className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
       </button>
@@ -502,7 +502,7 @@ function MobileMenu({
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label={messages.header.closeMenu}
-                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus tone-pressable tone-press-icon inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                   >
                     <X className="size-4" strokeWidth={1.5} absoluteStrokeWidth />
                   </button>
@@ -621,8 +621,8 @@ function MobileMenu({
                       to={getLocalizedShowcaseRoute(locale)}
                       activeOptions={{ exact: true }}
                       onClick={() => setOpen(false)}
-                      onMouseEnter={() => preloadRouteSection("showcase")}
-                      onFocus={() => preloadRouteSection("showcase")}
+                      onMouseEnter={() => preloadRouteSection("showcase", locale)}
+                      onFocus={() => preloadRouteSection("showcase", locale)}
                       className={`${actionRowCls} min-[520px]:hidden`}
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
@@ -646,8 +646,8 @@ function MobileMenu({
                       to={getLocalizedComparisonsRoute(locale)}
                       activeOptions={{ exact: true }}
                       onClick={() => setOpen(false)}
-                      onMouseEnter={() => preloadRouteSection("comparisons")}
-                      onFocus={() => preloadRouteSection("comparisons")}
+                      onMouseEnter={() => preloadRouteSection("comparisons", locale)}
+                      onFocus={() => preloadRouteSection("comparisons", locale)}
                       className={actionRowCls}
                     >
                       <span className="inline-flex min-w-0 items-center gap-3">
@@ -781,10 +781,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       cancelIdleCallback?: (id: number) => void;
     };
     if (typeof win.requestIdleCallback === "function") {
-      const idleId = win.requestIdleCallback(() => void loadGlobalThemeStudio(), { timeout: 200 });
+      const idleId = win.requestIdleCallback(() => void loadGlobalThemeStudio(), { timeout: 2500 });
       return () => win.cancelIdleCallback?.(idleId);
     }
-    const timer = window.setTimeout(() => void loadGlobalThemeStudio(), 50);
+    const timer = window.setTimeout(() => void loadGlobalThemeStudio(), 1500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -917,7 +917,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </PlainLink>
           </div>
 
-          {/* Center: Always-Visible Primary Navigation (Home · Components · System · Skill · AI · Showcase) */}
+          {/* Center: Always-Visible Primary Navigation (Home · Components · System · AI · Showcase) */}
           <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden lg:absolute lg:inset-y-0 lg:left-1/2 lg:w-max lg:flex-none lg:-translate-x-1/2 lg:items-stretch lg:overflow-visible">
             <HeaderDock section={section} />
           </div>
@@ -1016,9 +1016,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <LocaleFallbackNotice visible={!hasFullPageLocalization(locale, pageBucket)} />
         <motion.div
           key={pageBucket}
-          initial={isFirstRenderRef.current || motionMode === "instant" ? false : { opacity: 0.4 }}
+          initial={isFirstRenderRef.current || motionMode !== "normal" ? false : { opacity: 0.4 }}
           animate={{ opacity: 1 }}
-          transition={sectionSettleTransition}
+          transition={motionMode === "normal" ? sectionSettleTransition : TONE_INSTANT_TRANSITION}
           className="flex flex-1 flex-col"
         >
           {children}
@@ -1055,16 +1055,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </PlainLink>
               <PlainLink
                 to={getLocalizedShowcaseRoute(locale)}
-                onMouseEnter={() => preloadRouteSection("showcase")}
-                onFocus={() => preloadRouteSection("showcase")}
+                onMouseEnter={() => preloadRouteSection("showcase", locale)}
+                onFocus={() => preloadRouteSection("showcase", locale)}
                 className={footLink}
               >
                 {messages.nav.showcase}
               </PlainLink>
               <PlainLink
                 to={getLocalizedComparisonsRoute(locale)}
-                onMouseEnter={() => preloadRouteSection("comparisons")}
-                onFocus={() => preloadRouteSection("comparisons")}
+                onMouseEnter={() => preloadRouteSection("comparisons", locale)}
+                onFocus={() => preloadRouteSection("comparisons", locale)}
                 className={footLink}
               >
                 {messages.nav.comparisons}

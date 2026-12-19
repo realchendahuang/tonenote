@@ -123,7 +123,7 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     index: 3,
     code: "P0-04",
     tier: "p0",
-    zhName: "层次诚实",
+    zhName: "层次分明",
     enName: "Space Over Chrome & Honest Surfaces",
     zhRule:
       "靠留白与对齐分层，不堆框线；材质忠于真实的上下层级。靠亲密性留白、共享对齐线、舒展字阶与同心圆角建立分组，严禁「背景 → 外框 → 内卡 → 图标框」多层套娃；卡片、侧栏与表格保持实心不透明纸面，三原语 CSS 玻璃只留给临时浮层与激活切换胶囊，深色模式遵循单调递升、零泛灰眩光。",

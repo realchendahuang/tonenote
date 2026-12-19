@@ -429,7 +429,7 @@ const frameStyle = computed<CSSProperties>(() => ({
 </script>
 
 <template>
-  <!-- Tone UI Official Takumi OG Image Card (1200x630 · Radix Sand · Zero-Drift Tokens) -->
+  <!-- Tone UI Official Takumi OG Image Card (1200x630 · Pure Neutral · Zero-Drift Tokens) -->
   <div :style="rootStyle">
     <div :style="frameStyle">
       <div
@@ -559,7 +559,7 @@ const frameStyle = computed<CSSProperties>(() => ({
 function buildToneNextOgCardTsx(): string {
   const { surfaces, accents, accentIdUnion } = buildToneOgPaletteData();
 
-  return `// Tone UI Official Next.js (next/og · Satori) OG Image Card (1200x630 · Radix Sand · Zero-Drift Tokens)
+  return `// Tone UI Official Next.js (next/og · Satori) OG Image Card (1200x630 · Pure Neutral · Zero-Drift Tokens)
 // Server/Edge only — do NOT add "use client" (Next.js ImageResponse executes on Server/Edge).
 import type { CSSProperties } from "react";
 
@@ -1358,7 +1358,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:ui",
     title: "Tone UI OG Image Card (Nuxt OG Image / Takumi)",
     description:
-      "Official 1200x630 Radix Sand (Dark & Light) OG image card template for nuxt-og-image Takumi (.takumi.vue) with zero-drift Tone UI palette tokens, 6 curated accents, and bilingual CJK font stack.",
+      "Official 1200x630 Pure Neutral (Dark & Light) OG image card template for nuxt-og-image Takumi (.takumi.vue) with zero-drift Tone UI palette tokens, 6 curated accents, and bilingual CJK font stack.",
     dependencies: [],
     registryDependencies: [],
     files: [
@@ -1482,7 +1482,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:component",
     title: "Tone UI OG Image Card (Next.js next/og · Satori)",
     description:
-      "Official 1200x630 Radix Sand (Dark & Light) Satori JSX OG card for Next.js `next/og` (`ImageResponse`) and `@vercel/og`, with zero-drift Tone UI palette tokens, 6 curated accents, and bilingual CJK font stack.",
+      "Official 1200x630 Pure Neutral (Dark & Light) Satori JSX OG card for Next.js `next/og` (`ImageResponse`) and `@vercel/og`, with zero-drift Tone UI palette tokens, 6 curated accents, and bilingual CJK font stack.",
     dependencies: [],
     files: [
       {
@@ -1690,7 +1690,7 @@ export function buildFrameworkAgnosticCore(opts: BuildFrameworkCoreOptions): {
     type: "registry:lib",
     title: "Tone UI Multi-Channel Compilers (8 IM & Email Targets)",
     description:
-      "Zero-React, zero-dependency Anti-LCD channel compilers targeting Feishu, DingTalk, WeCom, Slack, Discord, Microsoft Teams, Telegram, and inline-CSS Email with single-source Radix Sand palettes.",
+      "Zero-React, zero-dependency Anti-LCD channel compilers targeting Feishu, DingTalk, WeCom, Slack, Discord, Microsoft Teams, Telegram, and inline-CSS Email with single-source Pure Neutral palettes.",
     dependencies: [],
     files: jsonRenderChannelsPkg.files,
     docs: 'Zero-React 8-channel IM & Email compilers. Import from "@/lib/tone-json-render/channels" and "@/lib/tone-json-render/core".',

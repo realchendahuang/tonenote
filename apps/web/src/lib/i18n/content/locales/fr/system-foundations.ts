@@ -296,7 +296,7 @@ const dict: ContentDictionary = {
   "Inset trough & paper": "Encastrement et papier",
   "Sticky Header Bar": "Barre d'en-tête fixe",
   "Layout card (opaque)": "Carte de mise en page (opaque)",
-  "Alder Grid Spec": "Spécification Alder Grid",
+  "ToneNote Docs Spec": "Spécification ToneNote Docs",
   "Shen Zhiyao · updated Today 09:14": "Shen Zhiyao · mis à jour aujourd'hui 09:14",
   "Liquid droplet pill demo": "Démo de pilule verre liquide",
   Design: "Design",

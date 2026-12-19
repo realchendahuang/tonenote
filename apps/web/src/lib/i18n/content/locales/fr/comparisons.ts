@@ -438,8 +438,8 @@ const dict: ContentDictionary = {
   "`Oil UI` explores 0→1 divergent art directions (3-way compare); `Impeccable` runs 24 style-agnostic polish commands + CI SARIF. Complementary to a fixed brand system.":
     "`Oil UI` explore les directions artistiques de 0→1 (comparaison à 3 volets) ; `Impeccable` propose 24 commandes de finition agnostiques du style + SARIF en CI. Complémentaire d'un système de marque figé.",
   "Brand system + AI Skill": "Système de marque + Skill IA",
-  "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
-    "Brand House purement statique à charte unique (Radix Sand 90/9/1, OKLCH, Apple G²) compilé depuis un seul schéma TS vers React 19, Vue 3, Vanilla, 6 ponts natifs, GenUI et auditeur hors ligne.",
+  "Single-charter pure-static Brand House (Pure Architectural Neutral #ffffff/#0a0a0b, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
+    "Brand House purement statique à charte unique (neutre architectural pur #ffffff/#0a0a0b, OKLCH, Apple G²) compilé depuis un seul schéma TS vers React 19, Vue 3, Vanilla, 6 ponts natifs, GenUI et auditeur hors ligne.",
   "Architectural role": "Positionnement architectural",
   "Complete Brand House + multi-stack UI + AI skill & auditor":
     "Système de design de marque complet + composants multi-stacks + Skill IA et auditeur",
@@ -461,14 +461,14 @@ const dict: ContentDictionary = {
     "N/A (guides et prompts, aucune primitive d'exécution)",
   "**Base UI** (modern) / **Radix** (legacy)": "**Base UI** (moderne) / **Radix** (hérité)",
   "Brand-free freedom": "Liberté sans accroche de marque",
-  "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass":
-    "Faible — impose Sand 90/9/1, les graisses `400/500/600` et le verre réservé aux surcouches",
+  "Low — enforces Pure Neutral 90/9/1, `400/500/600` weights & overlay-only glass":
+    "Faible — impose un neutre pur 90/9/1, les graisses `400/500/600` et le verre réservé aux surcouches",
   "High — arbitrary Tailwind theming": "Élevée — thème Tailwind arbitraire",
   "Highest (`Oil UI` bespoke worlds; `Impeccable` adapts to any palette)":
     "Maximale (`Oil UI` crée des univers sur mesure ; `Impeccable` s'adapte à toute palette)",
   "Ecosystem & blocks": "Écosystème et blocs",
-  "Growing (`220` React items, `38` Vue SFCs, `10` blocks)":
-    "En croissance (`220` éléments React, `38` SFC Vue, `10` blocs)",
+  "Growing (`223` React items, `116` UI primitives, `38` Vue UI SFCs / `43` items, `10` blocks)":
+    "En croissance (`223` éléments React, `116` primitives UI, `38` SFC UI Vue / `43` éléments, `10` blocs)",
   "MUI-backed Base UI; large legacy Radix ecosystem":
     "Base UI soutenu par MUI ; vaste écosystème Radix hérité",
   "Largest third-party Registry & block marketplace in React":
@@ -511,8 +511,8 @@ const dict: ContentDictionary = {
     "MiSans VF / HarmonyOS Sans / OPPO Sans auto-hébergés associés à Instrument Sans, Inter `opsz` et interlettrage CJK calibré.",
   "One-off marketing campaigns needing distinct art styles":
     "Campagnes marketing ponctuelles nécessitant des styles artistiques distincts",
-  "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
-    "Tone UI verrouille le Sand chaud-neutre `90/9/1` et interdit le verre décoratif sur les cartes. Utilisez **Oil UI** ou Tailwind libre pour des esthétiques divergentes.",
+  "Tone UI locks pure-neutral `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
+    "Tone UI verrouille le neutre pur `90/9/1` et interdit le verre décoratif sur les cartes. Utilisez **Oil UI** ou Tailwind libre pour des esthétiques divergentes.",
   "Existing proprietary brand needing only unstyled primitives":
     "Marque propriétaire existante n'ayant besoin que de primitives sans style",
   "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.":
@@ -575,8 +575,8 @@ const dict: ContentDictionary = {
   "Widest agent-framework adoption": "Adoption la plus large côté frameworks d'agents",
   "**Vercel** (render) · **AG-UI** (transport)": "**Vercel** (rendu) · **AG-UI** (transport)",
   "Built-in UI system": "Système d'UI intégré",
-  "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens":
-    "`59` React 19 + `38` Vue SFCs + jetons Radix Sand AA",
+  "`59` React 19 + `38` Vue UI SFCs + Pure Neutral AA tokens":
+    "`59` React 19 + `38` SFC UI Vue + jetons AA neutre pur",
   "Preset `openui-ui` kit or BYO components": "Kit prédéfini `openui-ui` ou composants personnels",
   "None built-in (BYO design system)": "Aucun intégré (design system à fournir)",
   "Reference widgets only": "Widgets de référence uniquement",
@@ -629,8 +629,8 @@ const dict: ContentDictionary = {
     "Le DSL positionnel d'**OpenUI** réduit les jetons de sortie d'environ 20–35 % par rapport au JSONL. Utilisez OpenUI directement (ou injectez les 59 composants Tone via `createToneOpenUILibrary`).",
   "Mature non-Tone design system needing a bare JSON shell":
     "Design system mature non-Tone nécessitant une simple coquille JSON",
-  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.":
-    "Choisissez directement **Vercel json-render** pour apporter votre propre kit de composants sans adopter le contrat visuel Radix Sand de Tone UI.",
+  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's pure-neutral visual contract.":
+    "Choisissez directement **Vercel json-render** pour apporter votre propre kit de composants sans adopter le contrat visuel neutre pur de Tone UI.",
   "Only need an Agent-to-UI event transport bus":
     "Besoin uniquement d'un bus de transport d'événements Agent-vers-UI",
   "Adopt **AG-UI** directly for LangGraph, Mastra, CrewAI, or ADK streams; add Tone UI only if you also want constrained rendering.":

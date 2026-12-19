@@ -1502,7 +1502,7 @@ const TONE_UI_COMPONENT_META: Record<string, { title: string; description: strin
   mark: {
     title: "Tone UI Brand Mark & Seal Dot",
     description:
-      "Official Tone UI continuous-squircle architectural emblem (ToneMark) and 6px semantic status indicator dot (ToneSealDot).",
+      "Official Tone UI Monolith T architectural emblem (ToneMark) and 6px semantic status indicator dot (ToneSealDot).",
   },
   "mention-input": {
     title: "Tone UI Mention Input",

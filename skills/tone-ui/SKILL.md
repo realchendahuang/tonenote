@@ -7,7 +7,7 @@ metadata:
   version: "1.2.1"
   systemId: TN-BRAND-111
   ssot: https://tonenote.chendahuang.com
-  contentHash: "ecd616115965e399"
+  contentHash: "cbf714c5a453acf1"
   syncScript: scripts/tone.mjs
   compatibility: Node 18+ CLI; CDP Node 22+ & Chrome
 ---
@@ -27,7 +27,7 @@ metadata:
 5. **P0-05 Single Focus**: One primary CTA; 90% `--tone-bg`, 9% ink, `<=1%` accent; zero `#hex`/pastel slop.
 6. **P0-06 Clear Copy**: Clear affordances; zero filler subtitles, eyebrows (`01 ·`), or `Acme`; `<Verb> <Object>`.
 
-*P1 (`P1-07` Conventions · `P1-08` Motion `<=250ms` · `P1-09` Undo/Reversible · `P1-10` `>=12px`, `400/500/600`, `.tone-focus`, AA) -> 52 rules (`TONE-001`–`TONE-024`, `VIS`/`MOT`).*
+*P1 (`P1-07` Conventions · `P1-08` Motion `<=250ms` & stable anchors · `P1-09` Undo/Reversible · `P1-10` `>=12px`, `400/500/600`, `.tone-focus`, AA) -> 52 rules (`TONE-001`–`TONE-024`, `VIS`/`MOT`).*
 
 ## Before Starting
 
@@ -47,5 +47,5 @@ metadata:
 - **L0**: `start` (<=2.5KB) · `lite` (<=4.5KB, `.tone-app`)
 - **L1 (<=2/8KB)**: `index` · `stack` · `rule` · `tokens` · `guide <align|genui|review-dispatch|workdir>` *(critic/ux: `--role reviewer|ux`)*
 - **L2 (<=4/10KB)**: `api <slug...>` · `recipe [name]` (1/turn) · `search` · `add` · `spring`
-- **Gate**: `scan --write-plan` · `fix --write` · `audit --align --receipt` · `init --gate` · `verify --review-pack --motion` · `compare` *(raw export: `--out`)*
-- **URLs**: `/r/tone/start.md` · `/r/tone/lite.md` · `/r/tone/api/<slug>.md` · `/r/tone/retrieval-map.json` · `https://tonenote.chendahuang.com/packs/tone/tone-inspector.js`
+- **Gate**: `scan --write-plan` · `audit --align --receipt` · `verify --review-pack --motion` · `compare` · *approval*: `fix --write`, `init --gate` *(`--out`)*
+- **URLs**: `/r/tone/start.md` · `/r/tone/lite.md` · `/r/tone/api/<slug>.md` · `/r/tone/retrieval-map.json` · `/r/tone/principles.json` · `https://tonenote.chendahuang.com/packs/tone/tone-inspector.js`

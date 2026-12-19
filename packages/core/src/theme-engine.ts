@@ -13,7 +13,7 @@ import { TONE_CANVAS_PRESETS_GENERATED } from "./generated/theme-presets.generat
  * Tone UI · Zero-Dependency OKLCH Theme Engine
  *
  * Derives WCAG-verified light & dark semantic accent tokens over a fixed
- * Radix Sand architectural neutral ground and locked Apple G² continuous
+ * Pure Architectural Neutral ground and locked Apple G² continuous
  * corner geometry (`sm 6px / md 10px / lg 16px / xl 22px / pill 9999px`).
  * ========================================================================== */
 
@@ -242,7 +242,7 @@ export interface ToneAccentPreset {
 
 /**
  * Curated accent presets grounded in Radix Colors v3 paired natively with
- * Radix Sand 12-step neutrals:
+ * Tone UI Pure Architectural Neutral grounds (plus optional sand/slate/paper canvases):
  * - Step 9 (solid / accent): vibrant, clean surface fill for controls & indicators (WCAG UI >= 3:1)
  * - Step 10 (solidHover): crisp hover elevation
  * - Step 11 (ink): high-contrast readable text & links (WCAG 2.1 AA >= 4.5:1)
@@ -487,7 +487,7 @@ interface CompactPresetSeed {
   li: string;
   /** Official dark solid (optional — defaults to ls for Radix Step 9) */
   ds?: string;
-  /** Official dark ink (e.g. Dark Step 11 / 400 — auto-guarded to >= 4.5:1 on #111110) */
+  /** Official dark ink (e.g. Dark Step 11 / 400 — auto-guarded to >= 4.5:1 on dark ground) */
   di: string;
   isMono?: boolean;
 }
@@ -1537,7 +1537,7 @@ export const TONE_PALETTE_FAMILIES: readonly TonePaletteFamily[] = [
     nameEn: "Radix v3",
     repo: "radix-ui/colors",
     taglineZh: "现代通透 · 与 Sand 中性灰 100% 原生配套（21 色全量）",
-    taglineEn: "Clean & native to Radix Sand (full 21 scales)",
+    taglineEn: "Clean & native to Tone UI neutral grounds (full 21 scales)",
     presets: RADIX_FULL_PRESETS,
   },
   {
@@ -2492,7 +2492,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
   const darkSurface = canvasPreset.dark.surface;
 
   // Light & Dark accent derivation:
-  // 1) Curated presets use exact Radix Colors v3 Step 9 (solid) + Step 11 (ink) pairs on Radix Sand.
+  // 1) Curated presets use exact Radix Colors v3 Step 9 (solid) + Step 11 (ink) pairs on Tone UI neutral grounds.
   // 2) Arbitrary custom HEX inputs use chroma-restrained OKLCH derivation with WCAG 2.1 AA guarantees.
   let lightAccent: string;
   let lightSolid: string;
@@ -2619,7 +2619,7 @@ export function deriveToneOklchTheme(config: ToneThemeConfig = {}): DerivedToneT
       darkBgSelected = hexWithAlpha(darkAccent, 0.13);
     }
   } else {
-    // Ink-restrained chroma ceiling so custom HEX inputs stay harmonious on Radix Sand
+    // Ink-restrained chroma ceiling so custom HEX inputs stay harmonious on neutral grounds
     const cClamped = Math.max(0.06, Math.min(0.18, baseOklch.c));
     const h = baseOklch.h;
 

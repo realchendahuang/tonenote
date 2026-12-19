@@ -252,7 +252,7 @@ const dict: ContentDictionary = {
   "Tabular-numeral directory metrics.": "Métricas del directorio con cifras tabulares.",
   "Stacked contributor avatars.": "Avatares apilados de colaboradores.",
   "Right-aligned header actions slot.": "Ranura de acciones alineada a la derecha.",
-  "Alder Grid Fleet Directory": "Directorio de flota Alder Grid",
+  "ToneNote Team Directory": "Directorio del equipo ToneNote",
   "Dispatch team": "Equipo de despacho",
   "Storage\u0000储能站": "Almacenamiento",
   "Wind\u0000风电场": "Eólica",
@@ -481,7 +481,7 @@ const dict: ContentDictionary = {
     "Umbral de desplazamiento en px para activar el efecto cristal.",
   "Optional local scroll container ref.":
     "Referencia opcional a un contenedor con desplazamiento local.",
-  "Alder Grid": "Alder Grid",
+  ToneNote: "ToneNote",
   "Fluid Tray": "Bandeja fluida",
   "View identifier driving spring height morph.":
     "Identificador de vista que controla la transición elástica de altura.",
@@ -644,7 +644,7 @@ const dict: ContentDictionary = {
   "Includes sub-zero C-rate throttling across 36 PCS units.":
     "Incluye limitación de tasa C bajo cero en 36 unidades PCS.",
   Approve: "Aprobar",
-  "Mentioned you in AG-214": "Te mencionó en AG-214",
+  "Mentioned you in TN-214": "Te mencionó en TN-214",
   "Please confirm -12°C threshold matches Hokkaido safety fallback.":
     "Confirma que el umbral de −12 °C coincide con el respaldo de seguridad de Hokkaido.",
   "Station telemetry checks passed": "Comprobaciones de telemetría superadas",
@@ -654,8 +654,8 @@ const dict: ContentDictionary = {
   "verified storage telemetry batch": "verificó el lote de telemetría de almacenamiento",
   Yesterday: "Ayer",
   "revoked expired ingest key": "revocó la clave de ingesta expirada",
-  "Add 90s inverter offline alert debounce":
-    "Añadir antirrebote de 90 s a alerta de inversor desconectado",
+  "Add 90s offline reconnect alert debounce":
+    "Añadir antirrebote de 90 s para la alerta de reconexión sin conexión",
   "Calibrate Golmud B3 sub-zero C-rate": "Calibrar tasa C bajo cero de Golmud B3",
   "Verify Hokkaido wind rollback signing": "Verificar firma de reversión eólica en Hokkaido",
   "Audit Rotterdam tariff switch logs": "Auditar registros de cambio tarifario en Róterdam",
@@ -665,9 +665,9 @@ const dict: ContentDictionary = {
   "Read station telemetry": "Leer telemetría de estación",
   Dispatch: "Despacho",
   "Push charge policies": "Desplegar políticas de carga",
-  Firmware: "Firmware",
-  "Stage firmware dry-run": "Preparar simulacro de firmware",
-  "Roll out to fleet": "Desplegar en la flota",
+  Release: "Lanzamiento",
+  "Stage release dry-run": "Preparar simulacro de lanzamiento",
+  "Roll out to workspaces": "Desplegar en espacios de trabajo",
   "Security\u0000安全": "Seguridad",
   "Rotate & revoke ingest keys": "Rotar y revocar claves de ingesta",
   "Edge Telemetry Ingest": "Ingesta perimetral de telemetría",

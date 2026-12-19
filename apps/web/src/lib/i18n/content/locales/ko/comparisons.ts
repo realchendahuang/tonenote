@@ -432,8 +432,8 @@ const dict: ContentDictionary = {
   "`Oil UI` explores 0→1 divergent art directions (3-way compare); `Impeccable` runs 24 style-agnostic polish commands + CI SARIF. Complementary to a fixed brand system.":
     "`Oil UI`는 0→1 다중 스타일의 창의적 발산과 비교 시안을, `Impeccable`은 스타일 독립적인 24개 폴리싱 명령과 CI SARIF를 제공합니다. 고정 브랜드 시스템과 상호 보완적입니다.",
   "Brand system + AI Skill": "브랜드 시스템 + AI 스킬",
-  "Single-charter pure-static Brand House (Radix Sand 90/9/1, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
-    "단일 브랜드 헌장의 순수 정적 디자인 시스템(Radix Sand 90/9/1, OKLCH, Apple G²). 단일 TS 스키마에서 React 19, Vue 3, Vanilla, 6개 네이티브 브리지, GenUI 및 오프라인 감사기로 컴파일됩니다.",
+  "Single-charter pure-static Brand House (Pure Architectural Neutral #ffffff/#0a0a0b, OKLCH, Apple G²) compiled from one TS schema to React 19, Vue 3, Vanilla, 6 native bridges, GenUI & offline auditor.":
+    "단일 브랜드 헌장의 순수 정적 디자인 시스템(순수 건축 뉴트럴 #ffffff/#0a0a0b, OKLCH, Apple G²). 단일 TS 스키마에서 React 19, Vue 3, Vanilla, 6개 네이티브 브리지, GenUI 및 오프라인 감사기로 컴파일됩니다.",
   "Architectural role": "아키텍처 역할",
   "Complete Brand House + multi-stack UI + AI skill & auditor":
     "완전한 브랜드 디자인 시스템 + 멀티 스택 컴포넌트 + AI 스킬 및 감사 게이트",
@@ -455,14 +455,14 @@ const dict: ContentDictionary = {
     "해당 없음(규칙/프롬프트 전용, 런타임 프리미티브 없음)",
   "**Base UI** (modern) / **Radix** (legacy)": "**Base UI**(신규 아키텍처) / **Radix**(기존)",
   "Brand-free freedom": "브랜드 비종속 자유도",
-  "Low — enforces Sand 90/9/1, `400/500/600` weights & overlay-only glass":
-    "낮음 — Sand 90/9/1, `400/500/600` 굵기 및 오버레이 전용 유리를 의도적으로 고정",
+  "Low — enforces Pure Neutral 90/9/1, `400/500/600` weights & overlay-only glass":
+    "낮음 — 순수 뉴트럴 90/9/1, `400/500/600` 굵기 및 오버레이 전용 유리를 의도적으로 고정",
   "High — arbitrary Tailwind theming": "높음 — 자유로운 Tailwind 테마링",
   "Highest (`Oil UI` bespoke worlds; `Impeccable` adapts to any palette)":
     "최상(`Oil UI` 독자적 세계관, `Impeccable` 모든 팔레트에 적응)",
   "Ecosystem & blocks": "커뮤니티 생태계 및 기성 블록",
-  "Growing (`220` React items, `38` Vue SFCs, `10` blocks)":
-    "성장 중(`220`개 React 항목, `38`개 Vue SFC, `10`개 블록)",
+  "Growing (`223` React items, `116` UI primitives, `38` Vue UI SFCs / `43` items, `10` blocks)":
+    "성장 중(`223`개 React 항목, `116`개 UI 프리미티브, `38`개 Vue UI SFC / `43`개 항목, `10`개 블록)",
   "MUI-backed Base UI; large legacy Radix ecosystem":
     "MUI가 지원하는 Base UI; 방대한 기존 Radix 생태계",
   "Largest third-party Registry & block marketplace in React":
@@ -507,12 +507,12 @@ const dict: ContentDictionary = {
     "셀프 호스팅 MiSans / HarmonyOS / OPPO 프리셋과 Inter / IBM Plex Mono를 내장하고 자간 및 등폭 숫자 조정을 제공합니다.",
   "One-off marketing campaigns needing distinct art styles":
     "페이지마다 다른 아트 스타일이 필요한 마케팅 랜딩 페이지 또는 크리에이티브 전시",
-  "Tone UI locks warm-neutral Sand `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
-    "Tone UI는 과도한 장식과 카드 글래스 효과를 의도적으로 금지합니다. 다중 스타일 발산이나 3방향 비교 시안이 필요하면 **Oil UI** 또는 자유로운 Tailwind를 선택하세요.",
+  "Tone UI locks pure-neutral `90/9/1` and bans decorative card glass. Use **Oil UI** or freeform Tailwind for divergent aesthetics.":
+    "Tone UI는 순수 뉴트럴 `90/9/1`을 고정하고 과도한 장식과 카드 글래스 효과를 금지합니다. 다중 스타일 발산이 필요하면 **Oil UI** 또는 자유로운 Tailwind를 선택하세요.",
   "Existing proprietary brand needing only unstyled primitives":
     "성숙한 브랜드 체계를 이미 보유해 스타일 없는 동작 프리미티브만 필요한 경우",
   "Install `@base-ui/react` (or keep `@radix-ui/*`) directly instead of fighting Tone UI's token charter.":
-    "`@base-ui/react`를 직접 설치하거나 `@radix-ui/*`를 그대로 사용하세요. Tone UI의 웜 뉴트럴 토큰 제약을 도입할 필요가 없습니다.",
+    "`@base-ui/react`를 직접 설치하거나 `@radix-ui/*`를 그대로 사용하세요. Tone UI의 순수 뉴트럴 토큰 제약을 도입할 필요가 없습니다.",
   "Maximum marketplace of community marketing templates":
     "최우선 요구가 방대한 서드파티 커뮤니티 블록과 템플릿 생태계인 경우",
   "**shadcn/ui** has the widest ecosystem of drop-in community blocks and unrestricted Tailwind theming.":
@@ -566,8 +566,8 @@ const dict: ContentDictionary = {
   "Widest agent-framework adoption": "에이전트 프레임워크 측 채택 범위 최대",
   "**Vercel** (render) · **AG-UI** (transport)": "**Vercel**(렌더링) · **AG-UI**(전송)",
   "Built-in UI system": "내장 디자인 시스템 및 컴포넌트",
-  "`59` React 19 + `38` Vue SFCs + Radix Sand AA tokens":
-    "`59` React 19 + `38` Vue SFC + Radix Sand AA 변수",
+  "`59` React 19 + `38` Vue UI SFCs + Pure Neutral AA tokens":
+    "`59` React 19 + `38` Vue UI SFC + 순수 뉴트럴 AA 변수",
   "Preset `openui-ui` kit or BYO components": "기본 `openui-ui` 또는 자체 컴포넌트",
   "None built-in (BYO design system)": "내장 없음(자체 디자인 시스템)",
   "Reference widgets only": "참고용 컴포넌트만 제공",
@@ -616,8 +616,8 @@ const dict: ContentDictionary = {
     "**OpenUI** 위치 기반 DSL은 여전히 JSONL 대비 출력 토큰을 약 20~35% 절감합니다. OpenUI를 바로 선택하거나 `createToneOpenUILibrary`로 Tone 컴포넌트를 연결할 수 있습니다.",
   "Mature non-Tone design system needing a bare JSON shell":
     "이미 성숙한 비Tone 디자인 시스템이 있고 최소 렌더링 셸만 필요",
-  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's Radix Sand visual contract.":
-    "**Vercel json-render**를 바로 선택해 자체 컴포넌트 라이브러리를 연결하고, Tone UI의 시각·규격 제약은 도입하지 않습니다.",
+  "Pick **Vercel json-render** directly to bring your own component kit without adopting Tone UI's pure-neutral visual contract.":
+    "**Vercel json-render**를 바로 선택해 자체 컴포넌트 라이브러리를 연결하고, Tone UI의 순수 뉴트럴 시각 규격은 도입하지 않습니다.",
   "Only need an Agent-to-UI event transport bus":
     "에이전트 백엔드에서 프런트엔드로 가는 범용 이벤트 전송 채널만 필요",
   "Adopt **AG-UI** directly for LangGraph, Mastra, CrewAI, or ADK streams; add Tone UI only if you also want constrained rendering.":

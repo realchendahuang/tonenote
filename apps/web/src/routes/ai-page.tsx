@@ -127,6 +127,11 @@ export function AiPage() {
     }
   };
 
+  const llmsTxtUrl = `${origin}/llms.txt`;
+  const llmsFullTxtUrl = `${origin}/llms-full.txt`;
+  const toneLlmsUrl = `${origin}/r/tone/llms.txt`;
+  const principlesUrl = `${origin}/r/tone/principles.json`;
+  const contractsUrl = `${origin}/r/tone/contracts.json`;
   const startUrl = `${origin}/r/tone/start.md`;
   const liteUrl = `${origin}/r/tone/lite.md`;
   const reviewUrl = `${origin}/skill/review.md`;
@@ -224,7 +229,13 @@ export function AiPage() {
   };
   const activePrompt = promptTemplates[promptPreset];
 
-  const verifyCommands = [
+  const verifyCommands: readonly {
+    readonly key: string;
+    readonly label: string;
+    readonly note?: string;
+    readonly code: string;
+    readonly prefix: string | null;
+  }[] = [
     {
       key: "scan",
       label: t("扫描计划", "Scan plan"),
@@ -232,9 +243,23 @@ export function AiPage() {
       prefix: "$",
     },
     {
+      key: "fix",
+      label: t("自动修复", "Auto-fix"),
+      note: t("写入文件 · 需确认", "Writes files · confirm"),
+      code: `${SKILL_SCRIPT_PREFIX} fix src/ --write`,
+      prefix: "$",
+    },
+    {
       key: "audit",
       label: t("静态审计", "Static audit"),
-      code: `${SKILL_SCRIPT_PREFIX} audit src/ --align`,
+      code: `${SKILL_SCRIPT_PREFIX} audit src/ --align --receipt`,
+      prefix: "$",
+    },
+    {
+      key: "init-gate",
+      label: t("写入门禁", "Init gate"),
+      note: t("写入文件 · 需确认", "Writes files · confirm"),
+      code: `${SKILL_SCRIPT_PREFIX} init --gate`,
       prefix: "$",
     },
     {
@@ -249,20 +274,20 @@ export function AiPage() {
       code: `<script src="${inspectorUrl}" defer></script>`,
       prefix: null,
     },
-  ] as const;
+  ];
 
   const endpoints: readonly EndpointItem[] = [
     {
       key: "skill",
       category: "progressive",
-      title: t("极简 Skill 宪章 (<= 4 KB)", "Slim Skill Charter (<= 4 KB)"),
+      title: t("极简 Skill 宪章 (<= 4.5 KB)", "Slim Skill Charter (<= 4.5 KB)"),
       path: "/packs/tone/SKILL.md",
       url: skillUrl,
     },
     {
       key: "start",
       category: "progressive",
-      title: t("L0 总入口路由 (<= 2 KB)", "L0 Start Router (<= 2 KB)"),
+      title: t("L0 总入口路由 (<= 2.5 KB)", "L0 Start Router (<= 2.5 KB)"),
       path: "/r/tone/start.md",
       url: startUrl,
     },
@@ -272,6 +297,27 @@ export function AiPage() {
       title: t("L0 轻量保底 (<= 4 KB)", "L0 Lite Golden-15 (<= 4 KB)"),
       path: "/r/tone/lite.md",
       url: liteUrl,
+    },
+    {
+      key: "llms",
+      category: "progressive",
+      title: t("站点总索引 (llms.txt)", "Site Index (llms.txt)"),
+      path: "/llms.txt",
+      url: llmsTxtUrl,
+    },
+    {
+      key: "llms-full",
+      category: "progressive",
+      title: t("展开索引 (llms-full.txt)", "Expanded Index (llms-full.txt)"),
+      path: "/llms-full.txt",
+      url: llmsFullTxtUrl,
+    },
+    {
+      key: "tone-llms",
+      category: "progressive",
+      title: t("组件与架构目录", "Component & Arch Directory"),
+      path: "/r/tone/llms.txt",
+      url: toneLlmsUrl,
     },
     {
       key: "intents",
@@ -388,6 +434,13 @@ export function AiPage() {
       url: auditRulesUrl,
     },
     {
+      key: "principles",
+      category: "guides",
+      title: t("设计原则映射 (P0/P1)", "Design Principles (P0/P1)"),
+      path: "/r/tone/principles.json",
+      url: principlesUrl,
+    },
+    {
       key: "browser-inspector",
       category: "guides",
       title: t("浏览器实时探针", "Browser Inspector"),
@@ -456,6 +509,13 @@ export function AiPage() {
       title: t("OpenUI 组件清单", "OpenUI Library"),
       path: "/r/tone/openui-library.json",
       url: `${origin}/r/tone/openui-library.json`,
+    },
+    {
+      key: "contracts",
+      category: "packages",
+      title: t("统一 DOM 契约 v1", "DOM Contracts v1"),
+      path: "/r/tone/contracts.json",
+      url: contractsUrl,
     },
     {
       key: "tone-css",
@@ -670,10 +730,10 @@ export function AiPage() {
                     </div>
                   </div>
 
-                  <div className="flex min-w-0 items-start gap-2 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                  <div className="flex min-w-0 items-start gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
                     <pre
                       id="ai-prompt-panel"
-                      className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 pe-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.75] whitespace-pre text-[var(--tone-ink)] sm:p-5 sm:pe-2 sm:text-[length:calc(13.5px*var(--tone-font-scale,1))]"
+                      className="min-w-0 flex-1 p-4 pe-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.75] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:p-5 sm:pe-2 sm:text-[length:calc(13.5px*var(--tone-font-scale,1))]"
                     >
                       {activePrompt.text}
                     </pre>
@@ -695,19 +755,27 @@ export function AiPage() {
 
               {/* §3 Compact Verification Strip (Zero Nested Controls) */}
               <section className="mx-auto max-w-[820px] min-w-0 space-y-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
-                    {t("验收与探针", "Verify & Inspect")}
-                  </h2>
-                  <a
-                    href={toneCliUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
-                  >
-                    <span>tone.mjs</span>
-                    <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                  </a>
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
+                      {t("验收与探针", "Verify & Inspect")}
+                    </h2>
+                    <a
+                      href={toneCliUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                    >
+                      <span>tone.mjs</span>
+                      <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                    </a>
+                  </div>
+                  <p className="text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55] text-[var(--tone-ink-muted)]">
+                    {t(
+                      "tone.mjs 负责渐进查卡与静态/CDP 门禁；@tonenote/cli（tonenote）负责项目初始化、安装组件与 GenUI。",
+                      "tone.mjs handles progressive API lookup and static/CDP gates; @tonenote/cli (tonenote) handles project init, add, and GenUI."
+                    )}
+                  </p>
                 </div>
 
                 <ul className="divide-y divide-[var(--tone-border-subtle)] border-y border-[var(--tone-border-subtle)]">
@@ -717,9 +785,16 @@ export function AiPage() {
                       className="flex min-w-0 items-center justify-between gap-3 px-2 py-3.5 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)]"
                     >
                       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
-                        <span className="shrink-0 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] sm:w-28">
-                          {item.label}
-                        </span>
+                        <div className="flex shrink-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:w-32 sm:flex-col">
+                          <span className="text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                            {item.label}
+                          </span>
+                          {item.note ? (
+                            <span className="text-[length:calc(12px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                              {item.note}
+                            </span>
+                          ) : null}
+                        </div>
                         <code className="min-w-0 flex-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55] [overflow-wrap:anywhere] text-[var(--tone-ink-secondary)]">
                           {item.prefix ? `${item.prefix} ` : ""}
                           {item.code}
@@ -771,10 +846,7 @@ export function AiPage() {
                         <span className="shrink-0 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)] sm:w-56">
                           {ep.title}
                         </span>
-                        <code
-                          title={ep.path}
-                          className="min-w-0 flex-1 truncate font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]"
-                        >
+                        <code className="min-w-0 flex-1 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.5] [overflow-wrap:anywhere] text-[var(--tone-ink-muted)]">
                           {ep.path}
                         </code>
                       </div>
@@ -825,14 +897,9 @@ export function AiPage() {
 
                 <div className="flex flex-col gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
                   <div className="flex min-w-0 items-center justify-between gap-3">
-                    <div className="tone-no-scrollbar tone-scroll-fade-r min-w-0 flex-1 overflow-x-auto pe-6 sm:[mask-image:none] sm:pe-0">
-                      <code
-                        title={activeNative.url}
-                        className="block font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink)]"
-                      >
-                        {activeNative.url}
-                      </code>
-                    </div>
+                    <code className="min-w-0 flex-1 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.5] [overflow-wrap:anywhere] text-[var(--tone-ink)]">
+                      {activeNative.url}
+                    </code>
                     <div className="flex shrink-0 items-center gap-0.5">
                       <SiteCopyButton text={activeNative.url} locale={locale} />
                       <a

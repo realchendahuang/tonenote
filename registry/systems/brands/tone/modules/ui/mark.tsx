@@ -8,10 +8,10 @@ const TONE_MARK_SQUIRCLE_PATH =
 export type ToneMarkVariant = "surface" | "mono";
 
 /**
- * Official Tone UI Brand House emblem framed in an Apple G² continuous squircle:
- * two architectural pillars + a single 1% functional accent dot.
- * Ships strictly `surface` (Light/Dark paper frame) and `mono` (inverted monochrome) so
- * the brand dot preserves AAA polarity contrast under Pure Ink Monochrome.
+ * Official Tone UI Brand House emblem (Monolith T / 分体丁字):
+ * architectural Swiss T with a centered stem and a detached right accent cap.
+ * Ships `surface` (borderless mark on Light/Dark paper) and `mono` (inverted
+ * Apple G² squircle container) so contrast holds under Pure Ink Monochrome.
  */
 export function ToneMark({
   className = "h-7 w-7",
@@ -21,10 +21,8 @@ export function ToneMark({
   variant?: ToneMarkVariant;
 }) {
   const isSurface = variant === "surface";
-  const bgFill = isSurface ? "var(--tone-bg-surface)" : "var(--tone-primary)";
-  const strokeColor = isSurface ? "var(--tone-border)" : "none";
   const inkFill = isSurface ? "var(--tone-ink)" : "var(--tone-ink-on-primary)";
-  const dotFill = isSurface ? "var(--tone-accent)" : "var(--tone-ink-on-primary)";
+  const accentFill = isSurface ? "var(--tone-accent)" : "var(--tone-ink-on-primary)";
 
   return (
     <svg
@@ -33,16 +31,26 @@ export function ToneMark({
       className={toneCn("shrink-0", className)}
       aria-hidden="true"
     >
-      <path
-        d={TONE_MARK_SQUIRCLE_PATH}
-        transform="translate(1 1)"
-        fill={bgFill}
-        stroke={strokeColor}
-        strokeWidth={isSurface ? 1.5 : 0}
-      />
-      <rect x="7" y="7.5" width="7" height="17" rx="2.4" fill={inkFill} />
-      <rect x="16.5" y="14" width="8.5" height="10.5" rx="2.4" fill={inkFill} opacity="0.24" />
-      <circle cx="20.75" cy="10" r="2.8" fill={dotFill} />
+      {isSurface ? (
+        <>
+          <path
+            d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z"
+            fill={inkFill}
+          />
+          <rect x="21.5" y="6" width="6.5" height="6" rx="1.5" fill={accentFill} />
+        </>
+      ) : (
+        <>
+          <path d={TONE_MARK_SQUIRCLE_PATH} transform="translate(1 1)" fill="var(--tone-primary)" />
+          <g transform="translate(4.48 4.48) scale(0.72)">
+            <path
+              d="M4 7.5C4 6.67157 4.67157 6 5.5 6H17.5C18.3284 6 19 6.67157 19 7.5V24.5C19 25.3284 18.3284 26 17.5 26H14.5C13.6716 26 13 25.3284 13 24.5V12H5.5C4.67157 12 4 11.3284 4 10.5V7.5Z"
+              fill={inkFill}
+            />
+            <rect x="21.5" y="6" width="6.5" height="6" rx="1.5" fill={accentFill} />
+          </g>
+        </>
+      )}
     </svg>
   );
 }

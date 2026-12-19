@@ -181,7 +181,7 @@ export const SYSTEM_TOPICS: readonly SystemTopic[] = [
       "奥卡姆剃刀",
       "关注点分离",
       "渐进披露",
-      "层次诚实",
+      "层次分明",
       "单一焦点",
       "清晰可辨",
       "习惯一致",

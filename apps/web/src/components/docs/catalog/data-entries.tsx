@@ -1051,7 +1051,7 @@ export function Example() {
       items={[
         { label: "Firmware", value: "3.4.2", mono: true },
         { label: "Region", value: "cn-northwest-1", mono: true },
-        { label: "Gateway", value: "qinghai-b3.aldergrid.org", mono: true, span: 2 },
+        { label: "Gateway", value: "handbook.tonenote.app", mono: true, span: 2 },
       ]}
     />
   );
@@ -1143,7 +1143,7 @@ export function Example() {
 export function Example() {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <ToneKpiCard label="Online Inverters" value={1482} delta="+1.83%" deltaTone="success" />
+      <ToneKpiCard label="Active Docs" value={1482} delta="+1.83%" deltaTone="success" />
       <ToneKpiCard label="Telemetry P95" value={37} suffix=" ms" delta="-4.6%" deltaTone="success" />
     </div>
   );
@@ -1171,7 +1171,7 @@ export function Example() {
     renderDemo: (locale) => (
       <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
         <ToneKpiCard
-          label={resolveLocaleCopy(locale, "components-data", "在线逆变器", "Online Inverters")}
+          label={resolveLocaleCopy(locale, "components-data", "活跃文档", "Active Docs")}
           value={ALDER_METRICS.onlineInverters}
           delta={ALDER_METRICS.onlineInvertersDelta}
           deltaTone="success"
@@ -1296,9 +1296,9 @@ export function Example() {
               },
               {
                 id: "2",
-                title: t("46 座储能场站遥测校验完成", "46 storage stations verified"),
+                title: t("46 个工作区遥测校验完成", "46 storage stations verified"),
                 time: t("今天 09:08", "Today 09:08"),
-                detail: t("1,482 台逆变器 · 37 ms P95", "1,482 inverters · 37 ms P95"),
+                detail: t("1,482 篇文档 · 37 ms P95", "1,482 docs · 37 ms P95"),
                 tone: "info",
               },
               {

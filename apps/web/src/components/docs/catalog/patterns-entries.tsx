@@ -308,7 +308,7 @@ function createInitialNotifications(
       id: "n2",
       category: "mention",
       actor: alderMemberName("mina", locale),
-      title: t("在 AG-214 中提到了你", "Mentioned you in AG-214"),
+      title: t("在 TN-214 中提到了你", "Mentioned you in TN-214"),
       body: t(
         "请确认 -12°C 阈值曲线与北海道风场安全回退阈值是否一致。",
         "Please confirm -12°C threshold matches Hokkaido safety fallback."
@@ -425,7 +425,7 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
         dateGroup: t("今天", "Today"),
         actor: "Telemetry Sync",
         action: t("完成华东储能场站遥测核验", "verified storage telemetry batch"),
-        target: "qinghai-b3.aldergrid.org",
+        target: "handbook.tonenote.app",
         scope: "telemetry",
         tone: "success",
         timestamp: "08:52",
@@ -436,7 +436,7 @@ function ActivityFeedDemo({ locale }: { locale: Locale }) {
         dateGroup: t("昨天", "Yesterday"),
         actor: tMeta(ALDER_MEMBERS[2].zh, ALDER_MEMBERS[2].en),
         action: t("吊销了过期边缘网关密钥", "revoked expired ingest key"),
-        target: "ag_stg_19e4",
+        target: "tn_stg_19e4",
         scope: "security",
         tone: "warning",
         timestamp: "16:42",
@@ -457,16 +457,16 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
     {
       id: "k1",
       columnId: "todo",
-      code: "AG-219",
-      title: t("补充逆变器离线 90 秒二次确认防抖", "Add 90s inverter offline alert debounce"),
+      code: "TN-219",
+      title: t("补充离线编辑 90 秒重连防抖", "Add 90s offline reconnect alert debounce"),
       priority: "medium",
       assignee: alderMemberName("linqi", locale),
-      tags: ["telemetry", "alerts"],
+      tags: ["sync", "alerts"],
     },
     {
       id: "k2",
       columnId: "doing",
-      code: "AG-214",
+      code: "TN-214",
       title: t("校准格尔木 B3 低温充电倍率阈值", "Calibrate Golmud B3 sub-zero C-rate"),
       priority: "high",
       assignee: alderMemberName("zhiyao", locale),
@@ -475,7 +475,7 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
     {
       id: "k3",
       columnId: "doing",
-      code: "AG-227",
+      code: "TN-227",
       title: t("验证北海道风场固件签名回滚通道", "Verify Hokkaido wind rollback signing"),
       priority: "urgent",
       assignee: alderMemberName("mina", locale),
@@ -484,7 +484,7 @@ function createInitialKanbanCards(locale: Locale, t: LocaleCopyFn): ToneKanbanCa
     {
       id: "k4",
       columnId: "done",
-      code: "AG-223",
+      code: "TN-223",
       title: t("核对鹿特丹港区微网峰谷电价切换日志", "Audit Rotterdam tariff switch logs"),
       priority: "low",
       assignee: alderMemberName("alexandrina", locale),
@@ -602,13 +602,13 @@ function PermissionMatrixDemo({ locale }: { locale: Locale }) {
       },
       {
         id: "deploy:preview",
-        group: t("固件", "Firmware"),
-        label: t("创建灰度演练窗口", "Stage firmware dry-run"),
+        group: t("发布", "Release"),
+        label: t("创建灰度演练窗口", "Stage release dry-run"),
       },
       {
         id: "deploy:prod",
-        group: t("固件", "Firmware"),
-        label: t("推送生产逆变器集群", "Roll out to fleet"),
+        group: t("发布", "Release"),
+        label: t("发布至团队工作区", "Roll out to workspaces"),
       },
       {
         id: "keys:manage",
@@ -1024,9 +1024,9 @@ export function Example() {
       <div className="grid min-h-[64px] w-56 grid-cols-5 overflow-hidden rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[length:calc(14px*var(--tone-font-scale,1))]">
         <div className="col-span-2 space-y-1 border-r border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] p-1.5 text-[length:calc(13px*var(--tone-font-scale,1))]">
           <div className="rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-selected)] px-1.5 py-0.5 font-mono text-[var(--tone-ink)]">
-            AG-214
+            TN-214
           </div>
-          <div className="px-1.5 font-mono text-[var(--tone-ink-muted)]">AG-219</div>
+          <div className="px-1.5 font-mono text-[var(--tone-ink-muted)]">TN-219</div>
         </div>
         <div className="col-span-3 space-y-1.5 p-2 text-left">
           <div className="truncate font-medium text-[var(--tone-ink)]">Golmud B3 C-rate</div>
@@ -1185,8 +1185,8 @@ import * as React from "react";
 
 export function Example() {
   const [cards, setCards] = React.useState([
-    { id: "1", columnId: "todo", code: "AG-219", title: "Add 90s inverter offline debounce", priority: "medium" as const },
-    { id: "2", columnId: "doing", code: "AG-214", title: "Calibrate Golmud B3 sub-zero C-rate", priority: "high" as const },
+    { id: "1", columnId: "todo", code: "TN-219", title: "Add 90s offline reconnect alert debounce", priority: "medium" as const },
+    { id: "2", columnId: "doing", code: "TN-214", title: "Calibrate Golmud B3 sub-zero C-rate", priority: "high" as const },
   ]);
 
   return (

@@ -298,7 +298,7 @@ const dict: ContentDictionary = {
   "Inset trough & paper": "Vertieftes Feld & Papier",
   "Sticky Header Bar": "Fixierte Kopfzeile",
   "Layout card (opaque)": "Layout-Karte (opak)",
-  "Alder Grid Spec": "Alder-Grid-Spezifikation",
+  "ToneNote Docs Spec": "ToneNote-Dokuspezifikation",
   "Shen Zhiyao · updated Today 09:14": "Shen Zhiyao · heute 09:14 aktualisiert",
   "Liquid droplet pill demo": "Demo: Flüssigglas-Kapsel",
   Design: "Design",
