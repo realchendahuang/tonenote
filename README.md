@@ -51,7 +51,7 @@
 
 Ask an AI to design an interface and you usually get the same result: purple gradients, cards inside cards, glowing status pills, and subtitles that repeat the heading.
 
-**Tone UI** says no to all of that. It gives humans and coding agents one calm, neutral design language — built on 11 plainspoken principles, bilingual typography, and real-browser checks that catch sloppy UI before it ships.
+**Tone UI (v1.3)** says no to all of that. It gives humans and coding agents one calm, neutral design language — built on 11 plainspoken principles, bilingual typography, and real-browser checks that catch sloppy UI before it ships.
 
 ---
 
