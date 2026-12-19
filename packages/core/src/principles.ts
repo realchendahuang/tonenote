@@ -63,10 +63,11 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhGood: "只保留承载理解与操作所需的最小元素与概念集合，去掉多余装饰后画面自然清朗。",
     enGood:
       "Keep the smallest set of concepts and elements needed to understand and act, letting clarity emerge by subtraction.",
-    zhCheck: "逐项做删减检验：移除该元素或概念后任务是否依然清晰？通过 TONE-009 / TONE-024 校验。",
+    zhCheck:
+      "逐项做删减检验：移除该元素或概念后任务是否依然清晰？关联规则：TONE-013 / TONE-020 / TONE-024 / TONE-VIS-STATUS-SLOP。",
     enCheck:
-      "Run the deletion test on both visuals and concepts: if removing it preserves clarity, cut it. Enforced by TONE-009 / TONE-024.",
-    rules: ["TONE-009", "TONE-024"],
+      "Run the deletion test on both visuals and concepts: if removing it preserves clarity, cut it. Related rules: TONE-013 / TONE-020 / TONE-024 / TONE-VIS-STATUS-SLOP.",
+    rules: ["TONE-013", "TONE-020", "TONE-024", "TONE-VIS-STATUS-SLOP"],
   },
   {
     id: "separation-of-concerns",
@@ -87,10 +88,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Route distinct concepts to dedicated pages so the active viewport asks the reader to hold only one mental model at a time.",
     zhCheck:
-      "核查单页是否只围绕一个核心对象展开，且展示与工作台分离；通过 TONE-VIS-STUCK-HERO / TONE-009 校验。",
+      "核查单页是否只围绕一个核心对象展开，且展示与工作台分离；关联层叠与首屏可见性规则：TONE-005 / TONE-VIS-STUCK。",
     enCheck:
-      "Verify each view centers on a single concern with zero showcase banners pushing daily work below the fold. Enforced by TONE-VIS-STUCK-HERO / TONE-009.",
-    rules: ["TONE-VIS-STUCK-HERO", "TONE-009"],
+      "Verify each view centers on a single concern with zero showcase banners pushing daily work below the fold. Related rules: TONE-005 / TONE-VIS-STUCK.",
+    rules: ["TONE-005", "TONE-VIS-STUCK"],
   },
   {
     id: "progressive-disclosure",
@@ -112,10 +113,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Surface live work and daily controls immediately while folding advanced settings cleanly into ToneCollapse or ToneSheet until requested.",
     zhCheck:
-      "核查首屏直达任务、无默认项提示条、条件/高阶字段按需展开；通过 TONE-009 / TONE-018 校验。",
+      "核查首屏直达任务、无默认项提示条、条件/高阶字段按需展开；关联规则：TONE-VIS-STUCK / TONE-VIS-DIALOG-ACTIONS。",
     enCheck:
-      "Confirm live work appears above the fold, defaults stay silent in Settings, and conditional controls open on demand. Enforced by TONE-009 / TONE-018.",
-    rules: ["TONE-009", "TONE-018"],
+      "Confirm live work appears above the fold, defaults stay silent in Settings, and conditional controls open on demand. Related rules: TONE-VIS-STUCK / TONE-VIS-DIALOG-ACTIONS.",
+    rules: ["TONE-VIS-STUCK", "TONE-VIS-DIALOG-ACTIONS"],
   },
   {
     id: "space-and-material",
@@ -137,10 +138,19 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Lay content flat on crisp opaque surfaces structured by spacing, hairlines, and concentric radii, restricting .tone-glass-* strictly to floating layers.",
     zhCheck:
-      "杜绝多层套娃边框与布局层毛玻璃，核验深色明度递升与同心几何；通过 TONE-007 / TONE-018 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION 校验。",
+      "杜绝多层套娃边框与布局层毛玻璃，核验深色明度递升、行内 blur 与同心几何；通过 TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION 校验。",
     enCheck:
-      "Ban nested card chrome and layout blur; verify monotonic dark elevation and concentric geometry. Enforced by TONE-007 / TONE-018 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION.",
-    rules: ["TONE-007", "TONE-018", "TONE-VIS-NESTED-CARD", "TONE-VIS-DARK-ELEVATION"],
+      "Ban nested card chrome and layout blur; verify monotonic dark elevation, hairline track proportions, and concentric geometry. Enforced by TONE-007 / TONE-008 / TONE-018 / TONE-020 / TONE-023 / TONE-VIS-NESTED-CARD / TONE-VIS-DARK-ELEVATION / TONE-VIS-TRACK-PROPORTION.",
+    rules: [
+      "TONE-007",
+      "TONE-008",
+      "TONE-018",
+      "TONE-020",
+      "TONE-023",
+      "TONE-VIS-NESTED-CARD",
+      "TONE-VIS-DARK-ELEVATION",
+      "TONE-VIS-TRACK-PROPORTION",
+    ],
   },
   {
     id: "single-focus-restraint",
@@ -159,10 +169,20 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhGood: "全屏以中性纸面与黑白墨阶承载信息，仅唯一主行动与告警异常点亮语义色。",
     enGood:
       "Anchor the view in neutral grounds and monochrome ink so the single primary action and real exceptions stand out immediately.",
-    zhCheck: "核验单视图唯一主操作与 90/9/1 语义用色；通过 TONE-006 / TONE-024 校验。",
+    zhCheck:
+      "核验单视图唯一主操作与 90/9/1 语义用色（含极性隔离与字重失衡）；通过 TONE-006 / TONE-011 / TONE-015 / TONE-016 / TONE-023 / TONE-024 / TONE-VIS-STATUS-SLOP / TONE-VIS-WEIGHT-BALANCE 校验。",
     enCheck:
-      "Verify one primary CTA per view, semantic tokens only, and zero pastel boxes or status dots. Enforced by TONE-006 / TONE-024.",
-    rules: ["TONE-006", "TONE-024"],
+      "Verify one primary CTA per view, semantic tokens only, polarity safety, and zero pastel boxes, glows, or status dots. Enforced by TONE-006 / TONE-011 / TONE-015 / TONE-016 / TONE-023 / TONE-024 / TONE-VIS-STATUS-SLOP / TONE-VIS-WEIGHT-BALANCE.",
+    rules: [
+      "TONE-006",
+      "TONE-011",
+      "TONE-015",
+      "TONE-016",
+      "TONE-023",
+      "TONE-024",
+      "TONE-VIS-STATUS-SLOP",
+      "TONE-VIS-WEIGHT-BALANCE",
+    ],
   },
   {
     id: "recognition-and-clarity",
@@ -184,10 +204,10 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Present concrete visible choices, keep copy strictly for real constraints or outcomes, and name actions explicitly ('Save name', 'Publish Issue 14').",
     zhCheck:
-      "清扫眉标、冗余副标题与假占位词，核验控件辨识度与动宾按钮；通过 TONE-009 / TONE-013 / TONE-021 校验。",
+      "清扫眉标、冗余副标题、英文串行与假占位词，核验控件辨识度与动宾按钮；通过 TONE-009 / TONE-013 / TONE-VIS-BILINGUAL-LEAK 校验。",
     enCheck:
-      "Strip filler copy, eyebrows, and placeholder clichés; verify clear affordances and <Verb> <Object> CTAs. Enforced by TONE-009 / TONE-013 / TONE-021.",
-    rules: ["TONE-009", "TONE-013", "TONE-021"],
+      "Strip filler copy, eyebrows, untranslated prose leaks, and placeholder clichés; verify clear affordances and <Verb> <Object> CTAs. Enforced by TONE-009 / TONE-013 / TONE-VIS-BILINGUAL-LEAK.",
+    rules: ["TONE-009", "TONE-013", "TONE-VIS-BILINGUAL-LEAK"],
   },
   {
     id: "consistency-and-conventions",
@@ -207,10 +227,19 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhGood: "全站恪守同一套组件语言、稳定位置与明确词典，让用户在反复使用中自然形成肌肉记忆。",
     enGood:
       "Keep component families, button placement, and action labels uniform across every screen so familiarity compounds.",
-    zhCheck: "校验九大组件家族单一美学锁与全站风格一致性；通过 TONE-021 / TONE-022 校验。",
+    zhCheck:
+      "校验九大组件家族单一美学锁、Base UI 契约、原生控件替换与 Token 完整性；通过 TONE-014 / TONE-017 / TONE-019 / TONE-021 / TONE-022 / TONE-VIS-TOKENS / TONE-VIS-RAW-CONTROL 校验。",
     enCheck:
-      "Enforce the 9 single-aesthetic component charters and zero skin drift across pages. Enforced by TONE-021 / TONE-022.",
-    rules: ["TONE-021", "TONE-022"],
+      "Enforce the 9 single-aesthetic component charters, Base UI contract, undefined-token guards, and zero skin drift across pages. Enforced by TONE-014 / TONE-017 / TONE-019 / TONE-021 / TONE-022 / TONE-VIS-TOKENS / TONE-VIS-RAW-CONTROL.",
+    rules: [
+      "TONE-014",
+      "TONE-017",
+      "TONE-019",
+      "TONE-021",
+      "TONE-022",
+      "TONE-VIS-TOKENS",
+      "TONE-VIS-RAW-CONTROL",
+    ],
   },
   {
     id: "responsive-feedback",
@@ -220,21 +249,34 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     zhName: "即时反馈",
     enName: "Instant Feedback & Calm Motion",
     zhRule:
-      "每次交互立有回响，过渡轻快可打断，加载与数字不跳动。常规动效收在 250ms 以内，退出比进入更利落（--tone-ease-exit），快速连点随时可打断；键盘与筛选切换保持 0ms，按钮加载锁宽不抖动，实时数字采用等宽数字（tabular-nums），完整尊重减弱动态效果与极速模式。",
+      "每次交互立有回响，过渡轻快可打断，加载、锚点与数字都不跳动。常规动效收在 250ms 以内，退出比进入更利落（--tone-ease-exit），快速连点随时可打断；键盘与筛选切换保持 0ms，按钮加载锁宽不抖动，带 Tab、筛选或折叠区的容器顶对齐（严禁垂直居中导致切换时触发器跑位），悬停内部交互控件时展示壳层保持几何静止，实时数字采用等宽数字（tabular-nums），完整尊重减弱动态效果与极速模式。",
     enRule:
-      "Acknowledge every interaction immediately. Keep routine transitions <= 250ms with faster exits (--tone-ease-exit) and instant interruptibility; keep keyboard and filter switches at 0ms, lock button width while loading, set live metrics in tabular-nums, and fully honor prefers-reduced-motion and instant mode.",
+      "Acknowledge every interaction immediately. Keep routine transitions <= 250ms with faster exits (--tone-ease-exit) and instant interruptibility; keep keyboard and filter switches at 0ms, lock button width while loading, anchor tabbed, filtered, or collapsible panels at the top (never vertically center them so triggers never shift on state change), pause decorative tilt while interacting with inner controls, set live metrics in tabular-nums, and fully honor prefers-reduced-motion and instant mode.",
     zhBad:
-      "到处写 transition-all duration-500，切换页面整屏慢滑，加载时按钮忽宽忽窄，计时器数字左右跳动。",
+      "到处写 transition-all duration-500，在带 Tab 的卡片里用垂直居中导致一点切换 Tab 自己往下掉，加载时按钮忽宽忽窄，计时器数字左右跳动。",
     enBad:
-      "Spreading transition-all duration-500 across controls, sliding full viewports slowly, letting loading buttons jump width, or jittering proportional numerals.",
-    zhGood: "仅对 transform / opacity / colors 做 120–180ms 显式过渡，数字稳如表盘，连点干脆跟手。",
+      "Spreading transition-all duration-500 across controls, vertically centering tabbed cards with my-auto so tabs jump when content height changes, letting loading buttons jump width, or jittering proportional numerals.",
+    zhGood:
+      "仅对 transform / opacity / colors 做 120–180ms 显式过渡，切换时 Tab 和触发锚点纹丝不动，数字稳如表盘，连点干脆跟手。",
     enGood:
-      "Animate explicit properties within 120–180ms, keep live numerals rock-steady with font-sans tone-tabular, and collapse cleanly under reduced motion.",
+      "Animate explicit properties within 120–180ms, keep interactive tab and toggle anchors rock-steady at the top, keep live numerals steady with font-sans tone-tabular, and collapse cleanly under reduced motion.",
     zhCheck:
-      "禁用 transition-all，验证三态动效安全与等宽数字规范；通过 TONE-001 / TONE-010 / TONE-MOT-001 校验。",
+      "禁用 transition-all，验证出入场、可打断、极速模式与零卡顿动效安全；通过 TONE-001 / TONE-MOT-001–003 / TONE-MOT-005–009 / TONE-MOT-011–012 校验（锚点稳定与等宽数字另需走查）。",
     enCheck:
-      "Ban transition-all and verify normal/reduced/instant motion safety plus tabular typography. Enforced by TONE-001 / TONE-010 / TONE-MOT-001.",
-    rules: ["TONE-001", "TONE-010", "TONE-MOT-001"],
+      "Ban transition-all and verify enter/exit, interruptibility, instant mode, and jank-free motion guards via TONE-001 / TONE-MOT-001–003 / TONE-MOT-005–009 / TONE-MOT-011–012.",
+    rules: [
+      "TONE-001",
+      "TONE-MOT-001",
+      "TONE-MOT-002",
+      "TONE-MOT-003",
+      "TONE-MOT-005",
+      "TONE-MOT-006",
+      "TONE-MOT-007",
+      "TONE-MOT-008",
+      "TONE-MOT-009",
+      "TONE-MOT-011",
+      "TONE-MOT-012",
+    ],
   },
   {
     id: "forgiving-recovery",
@@ -255,10 +297,11 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
       "可逆操作用轻提示提供一键撤销，不可逆删除用明确后果说明的对话框守护，空态与错误态均附直接补救动作。",
     enGood:
       "Pair reversible actions with an Undo ToneToast, guard destructive actions with clear consequence dialogs, and give empty/error states one direct recovery action.",
-    zhCheck: "核验空态/错态恢复路径与危险确认弹窗规范；通过 TONE-013 / TONE-VIS-DIALOG 校验。",
+    zhCheck:
+      "核验空态/错态文案、危险确认按钮可见性与快速开关防卡死；关联规则：TONE-013 / TONE-VIS-DIALOG-ACTIONS / TONE-MOT-006（撤销条与原生 confirm 禁令另需走查）。",
     enCheck:
-      "Verify actionable empty/error recovery copy and clean confirmation overlay invariants. Enforced by TONE-013 / TONE-VIS-DIALOG.",
-    rules: ["TONE-013", "TONE-VIS-DIALOG"],
+      "Verify actionable empty/error copy, unclipped confirmation actions, and rapid-toggle recovery. Related rules: TONE-013 / TONE-VIS-DIALOG-ACTIONS / TONE-MOT-006 (Undo pairing and window.confirm bans also require manual review).",
+    rules: ["TONE-013", "TONE-VIS-DIALOG-ACTIONS", "TONE-MOT-006"],
   },
   {
     id: "accessible-by-default",
@@ -279,10 +322,25 @@ export const TONE_PRINCIPLES: readonly TonePrinciple[] = [
     enGood:
       "Every control delivers calibrated Light/Dark contrast, visible keyboard focus, 44px touch ergonomics, and IME-safe submission out of the box.",
     zhCheck:
-      "在明暗 × 桌面移动矩阵验证字阶、对比度、焦点环、热区与 IME 安全；通过 TONE-010 / TONE-011 / TONE-VIS-CONTRAST / TONE-VIS-MOBILE 校验。",
+      "在明暗 × 桌面移动矩阵验证字体与自托管可靠性、字阶、对比度、焦点环、移动端输入防放大、减弱动态效果与浮层焦点陷阱；通过 TONE-002 / TONE-003 / TONE-004 / TONE-009 / TONE-010 / TONE-012 / TONE-VIS-FONT / TONE-VIS-CONTRAST / TONE-VIS-TYPOGRAPHY / TONE-VIS-OVERFLOW / TONE-VIS-MOBILE-ERGONOMICS / TONE-VIS-TIGHT-LEADING / TONE-MOT-004 / TONE-MOT-010 校验。",
     enCheck:
-      "Audit typography floor, ink contrast, focus visibility, mobile ergonomics, and IME safety across Light/Dark × Desktop/Mobile. Enforced by TONE-010 / TONE-011 / TONE-VIS-CONTRAST / TONE-VIS-MOBILE.",
-    rules: ["TONE-010", "TONE-011", "TONE-VIS-CONTRAST", "TONE-VIS-MOBILE"],
+      "Audit font loading, typography floor, ink contrast, focus visibility, overflow, mobile ergonomics, reduced motion, and overlay focus traps across Light/Dark × Desktop/Mobile. Enforced by TONE-002 / TONE-003 / TONE-004 / TONE-009 / TONE-010 / TONE-012 / TONE-VIS-FONT / TONE-VIS-CONTRAST / TONE-VIS-TYPOGRAPHY / TONE-VIS-OVERFLOW / TONE-VIS-MOBILE-ERGONOMICS / TONE-VIS-TIGHT-LEADING / TONE-MOT-004 / TONE-MOT-010.",
+    rules: [
+      "TONE-002",
+      "TONE-003",
+      "TONE-004",
+      "TONE-009",
+      "TONE-010",
+      "TONE-012",
+      "TONE-VIS-FONT",
+      "TONE-VIS-CONTRAST",
+      "TONE-VIS-TYPOGRAPHY",
+      "TONE-VIS-OVERFLOW",
+      "TONE-VIS-MOBILE-ERGONOMICS",
+      "TONE-VIS-TIGHT-LEADING",
+      "TONE-MOT-004",
+      "TONE-MOT-010",
+    ],
   },
 ] as const;
 

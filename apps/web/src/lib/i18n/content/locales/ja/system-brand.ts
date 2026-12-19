@@ -1,6 +1,7 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "14": "14 件",
   "Light mark": "ライトマーク",
   "Dark mark": "ダークマーク",
   Monochrome: "モノクローム",
@@ -205,7 +206,6 @@ const dict: ContentDictionary = {
   "Monthly stats": "今月の統計",
   "Floating · Sec. 3": "フローティング · 第 3 節",
   Completed: "今月の完了",
-  "14": "14 件",
   "Words written": "累計文字数",
   "3,840": "3,840 字",
   Words: "執筆文字数",
@@ -326,6 +326,209 @@ const dict: ContentDictionary = {
   "Graphics & Empty States": "グラフィックと空状態",
   "Graphics Tokens": "グラフィック変数",
   "Craft Standards Tokens": "品質基準変数",
+  "If removing an element leaves comprehension and action intact, leave it out.":
+    "取り除いても理解と操作が損なわれないなら、置かない。",
+  "Boxed title icons, filler badges, and footer rows that repeat the same status all drain attention. Strip them away and what matters becomes obvious at a glance.":
+    "タイトル横のアイコン枠、中身のない「おすすめ」バッジ、同じ状態を繰り返すフッター行は、注意力を削ぐだけ。省けば、大切なことが一目でわかる。",
+  "Let each page do one job well without unrelated noise.":
+    "各ページは、関係のないノイズを入れず一つの役割に集中する。",
+  "Checking today's stops while a rental-car promo sits above and hotel bills sit below forces constant mental switching. Keep itinerary, lodging, and spending in separate views.":
+    "今日の予定を確認しているのに、上にレンタカー広告、下に宿泊費の請求があると、頭の中で何度も切り替えることになる。予定・宿泊・出費は別の画面に分ける。",
+  "Keep daily choices handy, fold rare ones away, and stay quiet about defaults.":
+    "よく使う選択肢は手元に置き、たまに使うものは畳み、デフォルトについては何も言わない。",
+  "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
+    "設定を開くと「東京時間を検出しました」のバナー、その下に保険証券番号やキャッシュ設定。ちょっとした設定を変える邪魔になる。よく使う操作は手前に、珍しい詳細は奥に。",
+  "Group with space and alignment; keep reading panels solid and glass on floating bars.":
+    "余白と整列でグループ化し、読むパネルは不透明、浮かぶバーだけガラスに。",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, separate groups with space and hairlines on opaque surfaces, and save frosted glass for bars that truly float.":
+    "枠が入れ子のボックスは、画面を騒がしい枠に切り刻む。余分な装飾を外し、グループは余白と不透明面の細い罫線で分け、すりガラスは本当に浮かぶバーだけに使う。",
+  "Spotlight one primary button per section and save color for what truly matters.":
+    "各セクションで主ボタンを一つだけ目立たせ、色は本当に大事なものに残す。",
+  "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":
+    "画面の9割は落ち着いた紙面、9%はニュートラルなインクにし、色は主アクション一つか本当の警告だけに残す——同じクリックを奪い合う同じ強さのボタンを三つ並べない。",
+  "Put real choices in plain sight and name every button after what it does.":
+    "本当の選択肢を正面に見せ、ボタンにはその動作を名付ける。",
+  "Show actual routes to pick instead of asking for memorized codes. Cut numbered eyebrows and filler subtitles, and label buttons with the exact action—like 'Use train route'.":
+    "暗記したコードを尋ねる代わりに、実際のルートを見せて選ばせる。番号付きの眉書きや中身のないサブタイトルを削り、ボタンは「電車ルートを選択」のように実際の操作を書く。",
+  "Stick to familiar shortcuts and keep button order and wording consistent everywhere.":
+    "馴染みのあるショートカットに従い、ボタンの順序と文言をどこでも一貫させる。",
+  "Honor habits everyone already knows—⌘K to search, Esc to close. Keep Cancel on the left and the main action on the right, and separate reversible 'Remove' from permanent 'Delete'.":
+    "みんなが知っている習慣——⌘Kで検索、Escで閉じる——を守る。キャンセルは左、主操作は右に置き、取り消せる「外す」と完全な「削除」を分ける。",
+  "Respond right away, keep active anchors steady, stay under 250ms, and stop live numbers from jittering.":
+    "すぐに反応し、アクティブなアンカーを安定させ、250ms以内に収め、ライブ数値の揺れを止める。",
+  "A half-second drawer or jittering countdown makes controls feel sluggish and shaky. Keep opens at 160ms and closes at 110ms, anchor switching panels at the top, and set ticking countdowns in tabular numerals.":
+    "0.5秒のドロワーや揺れるカウントダウンは、操作を鈍く不安定に感じさせる。開くのは160ms、閉じるのは110ms、切り替えパネルは上端でアンカーを保ち、刻むカウントダウンは等幅数字（tabular-nums）にする。",
+  "Let reversible actions happen right away with Undo; save dialogs for permanent loss.":
+    "取り消せる操作はすぐ実行して「元に戻す」を用意し、永久に失う操作だけダイアログにする。",
+  "Crossing off a rainy-day stop is easy to undo, so do it immediately and offer Undo instead of nagging. Reserve confirmation dialogs for permanent loss with clear consequences.":
+    "雨の日の予定を消すのは簡単に戻せるから、すぐ実行して「元に戻す」を出す。小言のような確認は不要。確認ダイアログは、結果が明確な永久削除にだけ使う。",
+  "Mouse, keyboard, one-handed mobile taps, and CJK IME should all feel effortless.":
+    "マウス、キーボード、スマホの片手タップ、CJK IMEのどれも快適に。",
+  "Keep text legible in daylight and dark mode, show clear keyboard focus rings, give mobile taps at least 44px, and guard CJK IME Enter with isComposing so raw pinyin never submits early.":
+    "日中の明るさとダークモードで文字を読みやすく、キーボードのフォーカスリングを明確にし、スマホのタップ領域は最低44px、CJK IMEのEnterはisComposingで守り、生のピンインが誤送信されないように。",
+  "Flip to counterexample": "反例を見る",
+  "Flip back to recommended": "おすすめを見る",
+  "Cool evening breeze along Kamogawa; someone is playing guitar by Sanjo Bridge.":
+    "鴨川の夕暮れの風は涼しく、三条大橋のそばで誰かがギターを弾いている。",
+  "Flight delay alerts": "フライト遅延アラート",
+  "CA927 · Tomorrow 08:40 to Kyoto (KIX), alert on changes":
+    "CA927 · 明日 08:40 京都（KIX）行き、変更時に通知",
+  "CA927 · Delay alerts paused": "CA927 · 遅延通知を一時停止中",
+  "Recommended: Flight delay alerts": "推奨：フライト遅延アラート",
+  Essential: "旅行必須",
+  Live: "リアルタイム",
+  "Smart 24/7 protection keeping every flight smooth and worry-free":
+    "24時間365日スマートに守り、すべてのフライトを安心でスムーズに",
+  "Avoid: Flight delay alerts": "避けるべき例：フライト遅延アラート",
+  "Flight: CA927 · Status: Active · Channel: Push · Tier: Standard":
+    "フライト：CA927 · ステータス：有効 · チャネル：プッシュ · 階層：標準",
+  "Flight: CA927 · Status: Paused · Channel: Push · Tier: Standard":
+    "フライト：CA927 · ステータス：一時停止 · チャネル：プッシュ · 階層：標準",
+  "Learn more": "詳細を見る",
+  "Switch trip view": "旅程ビューを切り替える",
+  Today: "今日の予定",
+  Stay: "宿泊",
+  Spending: "出費",
+  "Kiyomizu-dera": "清水寺",
+  "Higashiyama · 12m walk": "東山区 · 徒歩12分",
+  "Nanzen-ji Aqueduct": "南禅寺水路閣",
+  "Sakyo · Tozai Line": "左京区 · 地下鉄東西線",
+  "Kamogawa River walk": "鴨川散歩",
+  "Sanjo Bridge · Sunset": "三条大橋 · 夕日",
+  "Kamogawa Machiya · 2F Tatami": "鴨川町家 · 2階和室",
+  "Oct 14–16 (2 nights) · Check-in 15:00": "10月14–16日（2泊）· 15:00チェックイン",
+  "Door code 4829#": "ドア暗証番号 4829#",
+  "Door code\u0000查看门锁密码": "ドア暗証番号",
+  "HARUKA Airport Express": "関西空港特急 HARUKA",
+  "Kiyomizu-dera & matcha": "清水寺拝観券と抹茶",
+  "Spent today": "今日の支出",
+  "Promo: 20% off Kyoto rental cars with insurance": "限定特典：京都レンタカー20%オフ・保険込み",
+  Claim: "今すぐ受け取る",
+  "Today's plan": "今日の予定",
+  "09:30 Kiyomizu-dera · 14:00 Nanzen-ji…": "09:30 清水寺 · 14:00 南禅寺…",
+  "Check-in: Kamogawa Machiya after 15:00": "チェックイン：鴨川町家 15:00以降",
+  "Door code\u0000门锁密码": "ドア暗証番号",
+  "Spent ¥2,950 / ¥8,000 budget": "今日の支出 ¥2,950 / 予算 ¥8,000",
+  "Add expense": "支出を記録",
+  "Getting around": "移動の好み",
+  "Choose travel preference": "移動の好みを選択",
+  "Transit first": "電車優先",
+  "Walk more": "徒歩多め",
+  "Arashiyama tomorrow · ~28 min, less walking": "明日は嵐山 · 約28分、徒歩少なめ",
+  "Arashiyama tomorrow · ~46 min via side lanes": "明日は嵐山 · 約46分、路地を散策",
+  "Documents & emergency info": "書類と緊急情報（パスポート / 保険）",
+  "Passport number": "パスポート番号",
+  "Travel insurance": "海外旅行保険",
+  "Auto-detected: Tokyo UTC+9 · JPY · System theme":
+    "自動検出：東京時間 UTC+9 · JPY · システムテーマ",
+  "FX refresh: 15 min": "為替更新：15分",
+  "Map cache: 200 MB": "マップキャッシュ：200 MB",
+  "Policy ID: Empty": "保険証券番号：未入力",
+  "Voice guide: Default": "音声ガイド：デフォルト",
+  "Companion contact (disabled on solo trips)": "同行者の緊急連絡先（単独旅行では無効）",
+  "Avoid: disabled companion field": "避けるべき例：無効になった同行者欄",
+  "Quiet stone lane in Higashiyama, Kyoto": "京都・東山の静かな石畳の小道",
+  "Next · Nanzen-ji · 14:00": "次 · 南禅寺 · 14:00",
+  "Stops visited": "訪問済みスポット",
+  "5 / 12": "5 / 12",
+  "Budget left": "残り予算",
+  Stops: "訪問済み",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset.":
+    "昼食後に二年坂を下り、茶屋で抹茶を一杯。その後は鴨川へ向かって夕日を眺めた。",
+  "Kamogawa Machiya tatami room in Kyoto": "京都・鴨川町家の和室",
+  "Kamogawa Machiya · +1 night": "鴨川町家 · 1泊追加",
+  "Fri, Oct 16 · ¥980": "10月16日（金）· ¥980",
+  "Booked · check-in code added to trip": "予約済み · チェックインコードを旅程に追加しました",
+  "Only 1 upstairs tatami room left": "2階和室は残り1室",
+  Policy: "キャンセル規定",
+  Booked: "予約済み",
+  "Book this night": "この夜を予約",
+  "Free cancellation up to 24 hours before check-in, no deposit required.":
+    "チェックイン24時間前まで無料キャンセル、前払い不要。",
+  Popular: "人気",
+  "1 left": "残り1室",
+  "Free cancel": "無料キャンセル",
+  "Flash deal": "期間限定特典",
+  "Get coupon": "クーポンを受け取る",
+  "Book now": "今すぐ予約",
+  Share: "友達に共有",
+  "Direct Randen tram to Arashiyama, ¥250.": "嵐電で嵐山まで直通、¥250。",
+  "Use train route": "電車ルートを選択",
+  "Scenic walk along the Katsura River path.":
+    "桂川沿いの遊歩道をのんびり歩くルート。天気の良い日に立ち寄るのに向いている。",
+  "Use walking route": "徒歩ルートを選択",
+  "Door-to-door to the Bamboo Grove, ~¥2,400.": "宿の玄関から竹林の小径まで直行、約¥2,400。",
+  "Use taxi route": "タクシールートを選択",
+  "Route to Arashiyama": "嵐山への行き方",
+  "Choose route to Arashiyama": "嵐山への移動方法を選択",
+  "Train · 28m": "電車 · 28分",
+  "Walk · 46m": "徒歩 · 46分",
+  "Taxi · 16m": "タクシー · 16分",
+  "Added to tomorrow": "明日の予定に追加済み",
+  "01 · ROUTE CONFIG": "01 · ルート設定",
+  "Travel mode settings": "移動手段の設定",
+  "Configure and manage your destination travel mode preferences here":
+    "目的地までの移動手段の好みをここで設定・管理できます",
+  "Enter mode code (T1 / W2 / C3)": "移動コードを入力（T1 / W2 / C3）",
+  "Avoid: opaque travel code input": "避けるべき例：移動コード入力",
+  "Search stops": "スポットを検索",
+  "Removed Ginkaku-ji from today": "銀閣寺を今日の予定から外しました",
+  "Kept Ginkaku-ji on today's plan": "銀閣寺を今日の予定に残しました",
+  "Ginkaku-ji · skip today": "銀閣寺 · 今日はスキップ",
+  "Restore\u0000加回今日": "今日に戻す",
+  "Remove\u0000移出今日": "今日から外す",
+  "Demo only · real deletion blocked": "デモのみ · 実際の削除はブロック済み",
+  "Permanent: notes cannot be recovered": "永久削除：メモは復元できません",
+  "Kyoto 5-day trip · all data": "京都5日間の一人旅 · 全データ",
+  Reset: "リセット",
+  "Confirm delete": "削除を確定",
+  Exit: "終了",
+  "Stop dialog · Ginkaku-ji": "スポットのダイアログ · 銀閣寺",
+  "Trip dialog · entire trip": "旅程のダイアログ · 旅程全体",
+  "Remove\u0000移除行程": "旅程を削除",
+  "Pause countdown": "カウントダウンを一時停止",
+  "Resume countdown": "カウントダウンを再開",
+  "650ms · Proportional": "650ms · プロポーショナル",
+  "Randen tram platform": "嵐電乗り換え案内",
+  "Hide platform": "ホームを閉じる",
+  "Show platform": "ホームを開く",
+  "Shijo-Omiya · Platform 3 (for Arashiyama). Tap ICOCA on boarding.":
+    "四条大宮 · 3番ホーム（嵐山方面）。乗車時にICOCAをタッチ。",
+  "Departs for Arashiyama": "嵐山行き発車まで",
+  "Tabular numerals stay steady": "等幅数字（tabular-nums）で安定",
+  "Shijo-Omiya · Platform 3 (sluggish 650ms ease-in-out).":
+    "四条大宮 · 3番ホーム（650msの緩慢なease-in-out）。",
+  "Proportional digits shift width as they tick": "プロポーショナル数字は刻むたびに幅が変わる",
+  "Crossed off Philosopher's Path": "「哲学の道」を今日の予定から外しました",
+  "15:00 · Philosopher's Path": "15:00 · 哲学の道",
+  "Light rain outside · skip for now": "午後から小雨、今はスキップしたい",
+  Skip: "スキップ",
+  "Removed Philosopher's Path (after a modal)": "「哲学の道」を削除しました（毎回モーダル確認）",
+  "Restore\u0000恢复": "元に戻す",
+  "Are you sure you want to remove this stop?":
+    "このスポットを今日の予定から削除してもよろしいですか？",
+  "Please confirm this action.": "この操作を再度ご確認ください。",
+  "Click Skip to see the unnecessary modal.":
+    "「スキップ」を押すと、不要なモーダルが表示されます。",
+  "Jot a note by Kamogawa, press Enter…": "鴨川沿いでメモを書いて、Enterで保存…",
+  "Travel journal input": "旅のメモ入力欄",
+  "Journal: ": "鴨川メモ：",
+  "Write a note (tiny, cramped input)…": "メモを書く（文字が小さく詰まった入力欄）…",
+  "Go · 24px": "送信 · 24px",
+  "Just sent": "送信しました",
+  "Tried typing a CJK phrase; Enter sent raw pinyin early":
+    "中国語の語句を入力しようとしたら、Enterで生のピンインが先に送信された",
+  "Structure · P0": "構造の取捨 · P0",
+  "Visual Order · P0": "視覚と直感 · P0",
+  "Interaction & Access · P1": "インタラクションとアクセシビリティ · P1",
+  "Ten design principles": "十のデザイン原則",
+  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
+    "ミニマルな京都5日間旅行アプリのビフォーアフター10組。右下の折れた角をクリックすると、反例に裏返せます。",
+  "Pure ink default accent ({count} preset families)":
+    "純墨の既定アクセント（{count} 種のプリセット）",
+  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
+    "京都五日間のミニマルな旅行プランナーアプリから抜粋した10組の対比。",
+  "{count} Auto Checks": "{count} 件の自動チェック",
 };
 
 export default dict;

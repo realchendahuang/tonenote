@@ -633,6 +633,7 @@ const dict: ContentDictionary = {
   "Tone UI — AI-Native Design System": "Tone UI — Sistema de diseño AI-Native",
   "Design principles AI should always follow": "Principios de diseño que la IA siempre debe seguir",
   "Download\u0000落盘下载": "Descargar",
+  "No purple gradients. No filler subtitles.": "Sin degradados morados. Sin subtítulos de relleno.",
 };
 
 export default dict;

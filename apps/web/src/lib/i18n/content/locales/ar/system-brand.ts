@@ -1,6 +1,7 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "14": "14",
   "Light mark": "الشعار الفاتح",
   "Dark mark": "الشعار الداكن",
   Monochrome: "أحادي اللون",
@@ -205,7 +206,6 @@ const dict: ContentDictionary = {
   "Monthly stats": "إحصاءات الشهر",
   "Floating · Sec. 3": "شريط عائم · القسم 3",
   Completed: "المكتمل هذا الشهر",
-  "14": "14",
   "Words written": "إجمالي الكلمات",
   "3,840": "3,840",
   Words: "كلمات",
@@ -326,6 +326,207 @@ const dict: ContentDictionary = {
   "Graphics & Empty States": "الرسومات والحالات الفارغة",
   "Graphics Tokens": "متغيّرات الرسومات",
   "Craft Standards Tokens": "متغيّرات معايير الحِرفية",
+  "If removing an element leaves comprehension and action intact, leave it out.":
+    "إذا كان حذف العنصر لا يضرّ بالفهم أو التنفيذ، فاتركه خارج الشاشة.",
+  "Boxed title icons, filler badges, and footer rows that repeat the same status all drain attention. Strip them away and what matters becomes obvious at a glance.":
+    "الأيقونات المؤطّرة والشارات الزائدة والتذييلات المكرّرة تشتّت الانتباه. أزلها فيتّضح المهم فوراً.",
+  "Let each page do one job well without unrelated noise.":
+    "دع كل شاشة تؤدي مهمة واحدة بوضوح دون ضوضاء دخيلة.",
+  "Checking today's stops while a rental-car promo sits above and hotel bills sit below forces constant mental switching. Keep itinerary, lodging, and spending in separate views.":
+    "عرض خطة اليوم بين إعلان لتأجير السيارات وفواتير الفندق يفرض تبديلاً ذهنياً مستمراً. افصل الجدول والسكن والمصاريف.",
+  "Keep daily choices handy, fold rare ones away, and stay quiet about defaults.":
+    "أبقِ الخيارات اليومية قريبة، واطوِ النادرة، وطبّق الإعدادات التلقائية بصمت.",
+  "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
+    "شريط يعلن ضبط توقيت طوكيو ثم يعرض رقم التأمين والذاكرة المؤقتة يعيق تعديلاً بسيطاً. أظهر المهم وأخفِ الثانوي.",
+  "Group with space and alignment; keep reading panels solid and glass on floating bars.":
+    "نظّم بالمساحة والمحاذاة؛ أبقِ القراءة معتمة والزجاج للأشرطة العائمة فقط.",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, separate groups with space and hairlines on opaque surfaces, and save frosted glass for bars that truly float.":
+    "الإطارات المتداخلة تقطّع الشاشة. أزل الحواف الزائدة وافصل بالمساحة والخطوط الدقيقة على أسطح معتمة، واترك الزجاج للطبقات العائمة.",
+  "Spotlight one primary button per section and save color for what truly matters.":
+    "أبرِز زراً أساسياً واحداً في كل قسم، وخصّص اللون لما يهم فعلاً.",
+  "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":
+    "أبقِ 90% خلفية محايدة و9% حبراً أحادي اللون، واحجز اللون لإجراء أساسي واحد أو تنبيه حقيقي؛ لا ثلاثة أزرار متزاحمة.",
+  "Put real choices in plain sight and name every button after what it does.":
+    "اعرض الخيارات الحقيقية بوضوح وسمِّ كل زر بما يفعله.",
+  "Show actual routes to pick instead of asking for memorized codes. Cut numbered eyebrows and filler subtitles, and label buttons with the exact action—like 'Use train route'.":
+    "أظهر المسارات الفعلية بدلاً من طلب رموز محفوظة. احذف العناوين العلوية المرقّمة والوصف الفارغ، واكتب الفعل الدقيق مثل «اختيار القطار».",
+  "Stick to familiar shortcuts and keep button order and wording consistent everywhere.":
+    "التزم بالاختصارات المألوفة وحافظ على ترتيب الأزرار والمصطلحات ثابتاً.",
+  "Honor habits everyone already knows—⌘K to search, Esc to close. Keep Cancel on the left and the main action on the right, and separate reversible 'Remove' from permanent 'Delete'.":
+    "احترم العادات المعروفة: ⌘K للبحث وEsc للإغلاق. اجعل «إلغاء» في مكانه الثابت والإجراء الأساسي مقابله، وميّز بين «إزالة» القابلة للعكس و«حذف» النهائي.",
+  "Respond right away, keep active anchors steady, stay under 250ms, and stop live numbers from jittering.":
+    "استجب فوراً، وثبّت نقاط الارتكاز، وابقَ دون 250ms، وامنع اهتزاز الأرقام الحية.",
+  "A half-second drawer or jittering countdown makes controls feel sluggish and shaky. Keep opens at 160ms and closes at 110ms, anchor switching panels at the top, and set ticking countdowns in tabular numerals.":
+    "الدرج البطيء لنصف ثانية أو العدّاد المهتز يعطيان شعوراً بالثقل. اجعل الفتح 160ms والإغلاق 110ms وثبّت التبويبات أعلى اللوحة واستخدم أرقاماً ثابتة العرض.",
+  "Let reversible actions happen right away with Undo; save dialogs for permanent loss.":
+    "نفّذ الإجراءات القابلة للعكس فوراً مع خيار التراجع؛ وخصّص الحوارات للفقدان الدائم.",
+  "Crossing off a rainy-day stop is easy to undo, so do it immediately and offer Undo instead of nagging. Reserve confirmation dialogs for permanent loss with clear consequences.":
+    "شطب محطة بسبب المطر يسهل التراجع عنه، لذا نفّذه فوراً وقدّم زر تراجع. احصر مربعات التأكيد في الخسارة النهائية.",
+  "Mouse, keyboard, one-handed mobile taps, and CJK IME should all feel effortless.":
+    "يجب أن تعمل الفأرة ولوحة المفاتيح واللمس بيد واحدة وإدخال CJK بسلاسة متساوية.",
+  "Keep text legible in daylight and dark mode, show clear keyboard focus rings, give mobile taps at least 44px, and guard CJK IME Enter with isComposing so raw pinyin never submits early.":
+    "حافظ على وضوح التباين نهاراً وليلاً، وحلقة تركيز لوحة مفاتيح واضحة، ومساحة لمس 44px، واحمِ زر Enter أثناء تركيب أحرف CJK باستخدام isComposing.",
+  "Flip to counterexample": "اقلب البطاقة لعرض المثال الخاطئ",
+  "Flip back to recommended": "اقلب البطاقة للعودة إلى الموصى به",
+  "Cool evening breeze along Kamogawa; someone is playing guitar by Sanjo Bridge.":
+    "نسيم المساء منعش على نهر كاموغاوا؛ أحدهم يعزف الغيتار عند جسر سانجو.",
+  "Flight delay alerts": "تنبيهات تأخر الرحلة",
+  "CA927 · Tomorrow 08:40 to Kyoto (KIX), alert on changes":
+    "CA927 · غداً 08:40 إلى كيوتو (KIX)، تنبيه عند التغيير",
+  "CA927 · Delay alerts paused": "CA927 · تنبيهات التأخر متوقفة مؤقتاً",
+  "Recommended: Flight delay alerts": "موصى به: تنبيهات تأخر الرحلة",
+  Essential: "أساسي",
+  Live: "مباشر",
+  "Smart 24/7 protection keeping every flight smooth and worry-free":
+    "حماية ذكية على مدار الساعة لرحلة هادئة وخالية من القلق",
+  "Avoid: Flight delay alerts": "تجنّب: تنبيهات تأخر الرحلة",
+  "Flight: CA927 · Status: Active · Channel: Push · Tier: Standard":
+    "الرحلة: CA927 · الحالة: نشطة · القناة: إشعار · الفئة: قياسية",
+  "Flight: CA927 · Status: Paused · Channel: Push · Tier: Standard":
+    "الرحلة: CA927 · الحالة: موقوفة · القناة: إشعار · الفئة: قياسية",
+  "Learn more": "اعرف المزيد",
+  "Switch trip view": "تبديل عرض الرحلة",
+  Today: "اليوم",
+  Stay: "السكن",
+  Spending: "المصاريف",
+  "Kiyomizu-dera": "كيوميزو-ديرا",
+  "Higashiyama · 12m walk": "هيغاشياما · 12 د سيراً",
+  "Nanzen-ji Aqueduct": "قناة نانزن-جي المائية",
+  "Sakyo · Tozai Line": "ساكيو · خط توزاي",
+  "Kamogawa River walk": "نزهة نهر كاموغاوا",
+  "Sanjo Bridge · Sunset": "جسر سانجو · غروب",
+  "Kamogawa Machiya · 2F Tatami": "كاموغاوا ماتشيا · تاتامي الطابق الثاني",
+  "Oct 14–16 (2 nights) · Check-in 15:00": "14–16 أكتوبر (ليلتان) · الدخول 15:00",
+  "Door code 4829#": "رمز الباب 4829#",
+  "Door code\u0000查看门锁密码": "عرض الرمز",
+  "HARUKA Airport Express": "قطار المطار HARUKA",
+  "Kiyomizu-dera & matcha": "كيوميزو-ديرا وماتشا",
+  "Spent today": "مصروف اليوم",
+  "Promo: 20% off Kyoto rental cars with insurance":
+    "عرض خاص: خصم 20% على تأجير السيارات في كيوتو مع التأمين",
+  Claim: "احصل عليه",
+  "Today's plan": "خطة اليوم",
+  "09:30 Kiyomizu-dera · 14:00 Nanzen-ji…": "09:30 كيوميزو-ديرا · 14:00 نانزن-جي…",
+  "Check-in: Kamogawa Machiya after 15:00": "الدخول: كاموغاوا ماتشيا بعد 15:00",
+  "Door code\u0000门锁密码": "رمز الباب",
+  "Spent ¥2,950 / ¥8,000 budget": "المنفق ¥2,950 / الميزانية ¥8,000",
+  "Add expense": "إضافة مصروف",
+  "Getting around": "التنقّل",
+  "Choose travel preference": "اختر تفضيل التنقّل",
+  "Transit first": "القطار أولاً",
+  "Walk more": "المشي أكثر",
+  "Arashiyama tomorrow · ~28 min, less walking": "أراشيياما غداً · ~28 د، مشي أقل",
+  "Arashiyama tomorrow · ~46 min via side lanes": "أراشيياما غداً · ~46 د عبر الأزقة الجانبية",
+  "Documents & emergency info": "الوثائق ومعلومات الطوارئ",
+  "Passport number": "رقم الجواز",
+  "Travel insurance": "تأمين السفر",
+  "Auto-detected: Tokyo UTC+9 · JPY · System theme":
+    "اكتشاف تلقائي: طوكيو UTC+9 · JPY · مظهر النظام",
+  "FX refresh: 15 min": "تحديث الصرف: 15 د",
+  "Map cache: 200 MB": "خرائط دون اتصال: 200 MB",
+  "Policy ID: Empty": "رقم الوثيقة: فارغ",
+  "Voice guide: Default": "التوجيه الصوتي: افتراضي",
+  "Companion contact (disabled on solo trips)": "جهة اتصال المرافق (معطّلة في الرحلة الفردية)",
+  "Avoid: disabled companion field": "تجنّب: حقل مرافق معطّل",
+  "Quiet stone lane in Higashiyama, Kyoto": "زقاق حجري هادئ في هيغاشياما، كيوتو",
+  "Next · Nanzen-ji · 14:00": "التالي · نانزن-جي · 14:00",
+  "Stops visited": "المحطات المزارة",
+  "5 / 12": "5 / 12",
+  "Budget left": "الميزانية المتبقية",
+  Stops: "المحطات",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset.":
+    "سرت عبر نيننزاكا بعد الغداء، وتوقفت لشرب الماتشا ثم توجهت إلى كاموغاوا عند الغروب.",
+  "Kamogawa Machiya tatami room in Kyoto": "غرفة تاتامي في كاموغاوا ماتشيا بكيوتو",
+  "Kamogawa Machiya · +1 night": "كاموغاوا ماتشيا · +1 ليلة",
+  "Fri, Oct 16 · ¥980": "الجمعة 16 أكتوبر · ¥980",
+  "Booked · check-in code added to trip": "تم الحجز · أُضيف رمز الدخول إلى الرحلة",
+  "Only 1 upstairs tatami room left": "بقيت غرفة تاتامي واحدة فقط في الطابق العلوي",
+  Policy: "السياسة",
+  Booked: "محجوز",
+  "Book this night": "احجز هذه الليلة",
+  "Free cancellation up to 24 hours before check-in, no deposit required.":
+    "إلغاء مجاني حتى 24 ساعة قبل الدخول دون عربون.",
+  Popular: "رائج",
+  "1 left": "متبقية 1",
+  "Free cancel": "إلغاء مجاني",
+  "Flash deal": "عرض خاطف",
+  "Get coupon": "احصل على قسيمة",
+  "Book now": "احجز الآن",
+  Share: "مشاركة",
+  "Direct Randen tram to Arashiyama, ¥250.": "ترام راندن المباشر إلى أراشيياما، ¥250.",
+  "Use train route": "اختيار القطار",
+  "Scenic walk along the Katsura River path.": "ممشى هادئ على ضفة نهر كاتسورا.",
+  "Use walking route": "اختيار المشي",
+  "Door-to-door to the Bamboo Grove, ~¥2,400.": "من الباب إلى غابة الخيزران، ~¥2,400.",
+  "Use taxi route": "اختيار التاكسي",
+  "Route to Arashiyama": "الطريق إلى أراشيياما",
+  "Choose route to Arashiyama": "اختر المسار إلى أراشيياما",
+  "Train · 28m": "قطار · 28د",
+  "Walk · 46m": "مشي · 46د",
+  "Taxi · 16m": "تاكسي · 16د",
+  "Added to tomorrow": "أُضيف إلى خطة الغد",
+  "01 · ROUTE CONFIG": "01 · إعداد المسار",
+  "Travel mode settings": "إعدادات وسيلة التنقل",
+  "Configure and manage your destination travel mode preferences here":
+    "اضبط هنا وأدر تفضيلات وسائل التنقل لوجهتك",
+  "Enter mode code (T1 / W2 / C3)": "أدخل رمز الوسيلة (T1 / W2 / C3)",
+  "Avoid: opaque travel code input": "تجنّب: حقل رموز غامضة",
+  "Search stops": "البحث عن محطة",
+  "Removed Ginkaku-ji from today": "أُزيل غينكاكو-جي من خطة اليوم",
+  "Kept Ginkaku-ji on today's plan": "أُبقي غينكاكو-جي ضمن خطة اليوم",
+  "Ginkaku-ji · skip today": "غينكاكو-جي · تخطّ اليوم",
+  "Restore\u0000加回今日": "إعادة لليوم",
+  "Remove\u0000移出今日": "إزالة من اليوم",
+  "Demo only · real deletion blocked": "عرض تجريبي · تم منع الحذف الفعلي",
+  "Permanent: notes cannot be recovered": "حذف نهائي: لا يمكن استرجاع اليوميات",
+  "Kyoto 5-day trip · all data": "رحلة كيوتو 5 أيام · كل البيانات",
+  Reset: "إعادة ضبط",
+  "Confirm delete": "تأكيد المسح",
+  Exit: "خروج",
+  "Stop dialog · Ginkaku-ji": "حوار محطة · غينكاكو-جي",
+  "Trip dialog · entire trip": "حوار رحلة · الرحلة كاملة",
+  "Remove\u0000移除行程": "إزالة الرحلة",
+  "Pause countdown": "إيقاف العدّ مؤقتاً",
+  "Resume countdown": "استئناف العدّ",
+  "650ms · Proportional": "650ms · نسبي العرض",
+  "Randen tram platform": "رصيف ترام راندن",
+  "Hide platform": "إخفاء الرصيف",
+  "Show platform": "عرض الرصيف",
+  "Shijo-Omiya · Platform 3 (for Arashiyama). Tap ICOCA on boarding.":
+    "شيجو-أوميا · الرصيف 3 (نحو أراشيياما). المس بطاقة ICOCA عند الصعود.",
+  "Departs for Arashiyama": "ينطلق إلى أراشيياما",
+  "Tabular numerals stay steady": "أرقام ثابتة العرض ومستقرة",
+  "Shijo-Omiya · Platform 3 (sluggish 650ms ease-in-out).":
+    "شيجو-أوميا · الرصيف 3 (انتقال بطيء 650ms ease-in-out).",
+  "Proportional digits shift width as they tick": "أرقام نسبية يتغير عرضها مع العدّ",
+  "Crossed off Philosopher's Path": "شُطب ممشى الفلاسفة",
+  "15:00 · Philosopher's Path": "15:00 · ممشى الفلاسفة",
+  "Light rain outside · skip for now": "مطر خفيف · تخطّه حالياً",
+  Skip: "تخطّي",
+  "Removed Philosopher's Path (after a modal)": "أُزيل ممشى الفلاسفة (بعد نافذة تأكيد)",
+  "Restore\u0000恢复": "استعادة",
+  "Are you sure you want to remove this stop?": "هل أنت متأكد من إزالة هذه المحطة؟",
+  "Please confirm this action.": "يرجى تأكيد هذا الإجراء.",
+  "Click Skip to see the unnecessary modal.": "انقر تخطّي لرؤية نافذة التأكيد الزائدة.",
+  "Jot a note by Kamogawa, press Enter…": "دوّن خاطرة قرب كاموغاوا، Enter للحفظ…",
+  "Travel journal input": "حقل يوميات السفر",
+  "Journal: ": "يوميات: ",
+  "Write a note (tiny, cramped input)…": "اكتب ملاحظة (صغيرة ومزدحمة)…",
+  "Go · 24px": "إرسال · 24px",
+  "Just sent": "أُرسل للتو",
+  "Tried typing a CJK phrase; Enter sent raw pinyin early":
+    "أرسل Enter حروف البينيين قبل إتمام اختيار الكلمة",
+  "Structure · P0": "البنية · P0",
+  "Visual Order · P0": "النظام البصري · P0",
+  "Interaction & Access · P1": "التفاعل والوصول · P1",
+  "Ten design principles": "عشرة مبادئ تصميم",
+  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
+    "عشر مقارنات من تطبيق سفر بسيط لخمسة أيام في كيوتو. انقر الزاوية السفلية المثنية لقلب البطاقة ورؤية المثال المقابل.",
+  "Pure ink default accent ({count} preset families)":
+    "لون التمييز الافتراضي بالحبر النقي ({count} مجموعات جاهزة)",
+  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
+    "عشر مقارنات من تطبيق سفر بسيط لخمسة أيام في كيوتو.",
+  "{count} Auto Checks": "{count} فحصاً تلقائياً",
 };
 
 export default dict;

@@ -5,11 +5,10 @@ import {
 } from "@registry/systems/brands/tone/modules/portal";
 import { ToneButton } from "@registry/systems/brands/tone/modules/ui/button";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { TONE_PRINCIPLES, type Locale } from "@tonenote/core";
-import { ArrowRight, Cpu } from "lucide-react";
+import { type Locale, TONE_PRINCIPLES } from "@tonenote/core";
+import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import * as React from "react";
-import { SCENE_CATALOG, type SceneId } from "@/components/home/scene-kit";
 import { PrinciplesTopic } from "@/components/system/principles-essay";
 import { highlightAnchorTarget, stabilizeAnchorPosition } from "@/lib/deep-link";
 import { getSiteMessages, useLocaleCopy } from "@/lib/i18n";
@@ -29,27 +28,45 @@ const LazySystemAtlasSection = React.lazy(() =>
 
 interface RailSectionItem {
   readonly id: string;
-  readonly act: 1 | 2 | 3 | 4;
+  readonly act: 1 | 2 | 3;
   readonly zhName: string;
   readonly enName: string;
 }
 
-const RAIL_SECTIONS: readonly RailSectionItem[] = [
-  ...TONE_PRINCIPLES.map((principle, idx) => ({
-    id: principle.id,
-    act: (idx < 3 ? 1 : idx < 6 ? 2 : 3) as 1 | 2 | 3,
-    zhName: principle.zhName,
-    enName: principle.enName,
-  })),
-  {
-    id: "showcase-and-work",
-    act: 4,
-    zhName: "官网和工作台分开做",
-    enName: "Keep showcases and workspaces separate",
-  },
-] as const;
+const RAIL_SECTIONS: readonly RailSectionItem[] = TONE_PRINCIPLES.map((principle, idx) => ({
+  id: principle.id,
+  act: (idx < 3 ? 1 : idx < 6 ? 2 : 3) as 1 | 2 | 3,
+  zhName: principle.zhName,
+  enName: principle.enName,
+}));
 
-const SCENE_HASH_ALIASES: Record<string, SceneId> = {
+const LEGACY_SCENE_TOPICS: Readonly<Record<string, string>> = {
+  geometry: "shape",
+  color: "color",
+  typography: "typography",
+  material: "materials",
+  elevation: "shape",
+  "dark-density": "color",
+  icons: "icons",
+  instruments: "touch-gestures",
+  tactile: "modality",
+  keypad: "settings",
+  inputs: "entering-data",
+  "fluid-dock": "materials",
+  "fluid-tray": "modality",
+  spatial: "layout",
+  gestures: "touch-gestures",
+  "transitions-loading": "motion",
+  "feedback-acoustics": "feedback",
+  charts: "charting",
+  telemetry: "charting",
+  "ai-governance": "generative-ai",
+  "ai-workbench": "generative-ai",
+  "resilience-i18n": "accessibility",
+  "platforms-audit": "platforms",
+};
+
+const SCENE_HASH_ALIASES: Readonly<Record<string, string>> = {
   density: "dark-density",
   fluid: "fluid-dock",
   transitions: "transitions-loading",
@@ -72,17 +89,20 @@ function resolveRailIndexFromHash(rawHash: string): number {
   return RAIL_SECTIONS.findIndex((item) => item.id === hash);
 }
 
-function resolveLegacySceneFromHash(rawHash: string) {
+function resolveLegacySceneFromHash(
+  rawHash: string
+): { readonly id: string; readonly systemTopic: string } | undefined {
   const hash = rawHash.replace(/^#/, "");
   if (!hash) return undefined;
-  if (hash === "start") return SCENE_CATALOG[SCENE_CATALOG.length - 1];
+  if (hash === "start") return { id: "platforms-audit", systemTopic: "platforms" };
   const canonicalId = SCENE_HASH_ALIASES[hash] ?? hash;
-  return SCENE_CATALOG.find((scene) => scene.id === canonicalId);
+  const systemTopic = LEGACY_SCENE_TOPICS[canonicalId];
+  return systemTopic ? { id: canonicalId, systemTopic } : undefined;
 }
 
 function SceneLoadingFallback() {
   return (
-    <div className="flex min-h-[200px] w-full items-center justify-center">
+    <div className="flex min-h-[460px] w-full items-center justify-center">
       <span
         aria-hidden="true"
         className="tone-spinner size-4 rounded-full border-[1.5px] border-[var(--tone-border-strong)] border-t-[var(--tone-accent)]"
@@ -100,7 +120,7 @@ function HomeHero({ locale }: { locale: Locale }) {
   const isCjk = locale === "zh" || locale === "zh-tw" || locale === "ja";
 
   return (
-    <header className="mx-auto flex w-full max-w-[1024px] flex-col items-center px-4 pt-12 pb-10 text-center sm:px-6 sm:pt-16 sm:pb-12 lg:px-8 lg:pt-20 lg:pb-14">
+    <header className="mx-auto flex w-full max-w-[920px] flex-col items-center px-4 pt-10 pb-8 text-center sm:px-6 sm:pt-14 sm:pb-10 lg:px-8 lg:pt-16 lg:pb-10">
       <h1
         className={`tone-display-heading max-w-[920px] text-[var(--tone-ink)] ${
           isCjk
@@ -123,7 +143,6 @@ function HomeHero({ locale }: { locale: Locale }) {
             />
           }
         >
-          <Cpu size={16} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
           <span>{t("接入 AI", "Use with AI")}</span>
           <ArrowRight size={15} strokeWidth={1.5} absoluteStrokeWidth aria-hidden="true" />
         </ToneButton>
@@ -380,7 +399,7 @@ export function OverviewPage(): React.ReactElement {
         aria-label={messages.overview.sectionAria}
         className="mx-auto w-full max-w-[920px] px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8 lg:pb-24"
       >
-        <PrinciplesTopic locale={locale} showSpecFooter={false} />
+        <PrinciplesTopic locale={locale} variant="home" showSpecFooter={false} />
 
         <div
           ref={atlasAnchorRef}

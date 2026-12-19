@@ -1,6 +1,7 @@
 import type { ContentDictionary } from "../../../content-engine";
 
 const dict: ContentDictionary = {
+  "14": "14",
   "Light mark": "Marca clara",
   "Dark mark": "Marca escura",
   Monochrome: "Monocromática",
@@ -206,7 +207,6 @@ const dict: ContentDictionary = {
   "Monthly stats": "Resumo mensal",
   "Floating · Sec. 3": "Flutuante · Seç. 3",
   Completed: "Concluídos",
-  "14": "14",
   "Words written": "Palavras escritas",
   "3,840": "3.840",
   Words: "Palavras",
@@ -327,6 +327,207 @@ const dict: ContentDictionary = {
   "Graphics & Empty States": "Gráficos e Estados Vazios",
   "Graphics Tokens": "Tokens de Gráficos",
   "Craft Standards Tokens": "Tokens de Padrões de Qualidade",
+  "If removing an element leaves comprehension and action intact, leave it out.":
+    "Se remover um elemento mantiver a compreensão e a ação intactas, deixe-o de fora.",
+  "Boxed title icons, filler badges, and footer rows that repeat the same status all drain attention. Strip them away and what matters becomes obvious at a glance.":
+    "Ícones em caixas, selos de enchimento e rodapés repetindo o mesmo status drenam atenção. Retire-os e o essencial fica claro de imediato.",
+  "Let each page do one job well without unrelated noise.":
+    "Deixe cada tela fazer uma só tarefa bem feita, sem ruído alheio.",
+  "Checking today's stops while a rental-car promo sits above and hotel bills sit below forces constant mental switching. Keep itinerary, lodging, and spending in separate views.":
+    "Ver os planos de hoje com anúncio de carro em cima e contas de hotel embaixo força trocas mentais constantes. Separe roteiro, hospedagem e gastos.",
+  "Keep daily choices handy, fold rare ones away, and stay quiet about defaults.":
+    "Mantenha o uso diário à mão, recolha o raro e aplique padrões em silêncio.",
+  "A banner announcing that Tokyo time was detected—followed by insurance IDs and cache knobs—gets in the way of a simple preference. Keep frequent controls up front and tuck rare details away.":
+    "Um aviso de fuso horário de Tóquio seguido de apólices e cache atrapalha uma preferência simples. Deixe o frequente na frente e o raro guardado.",
+  "Group with space and alignment; keep reading panels solid and glass on floating bars.":
+    "Organize com espaço e alinhamento; mantenha leitura opaca e vidro apenas em barras flutuantes.",
+  "Nested bordered boxes chop a screen into noisy frames. Drop the extra chrome, separate groups with space and hairlines on opaque surfaces, and save frosted glass for bars that truly float.":
+    "Caixas com bordas aninhadas picotam a tela. Tire molduras extras, separe grupos com espaço e linhas finas em superfícies sólidas, e reserve o vidro para camadas flutuantes.",
+  "Spotlight one primary button per section and save color for what truly matters.":
+    "Destaque um único botão principal por seção e guarde cor para o que importa.",
+  "Keep ninety percent of the view calm paper, nine percent neutral ink, and reserve color for one primary action or real alert—never three equally loud buttons fighting for the same click.":
+    "Mantenha 90% de papel neutro, 9% de tinta monocromática e cor só para uma ação principal ou alerta real — nunca três botões pesados disputando o clique.",
+  "Put real choices in plain sight and name every button after what it does.":
+    "Mostre escolhas reais à vista e nomeie cada botão pelo que ele faz.",
+  "Show actual routes to pick instead of asking for memorized codes. Cut numbered eyebrows and filler subtitles, and label buttons with the exact action—like 'Use train route'.":
+    "Mostre rotas reais em vez de pedir códigos decorados. Corte sobretítulos numerados e subtítulos vazios, e rotule o botão com a ação exata — como “Usar trem”.",
+  "Stick to familiar shortcuts and keep button order and wording consistent everywhere.":
+    "Siga atalhos familiares e mantenha a ordem e os termos dos botões consistentes.",
+  "Honor habits everyone already knows—⌘K to search, Esc to close. Keep Cancel on the left and the main action on the right, and separate reversible 'Remove' from permanent 'Delete'.":
+    "Respeite hábitos já conhecidos: ⌘K para buscar, Esc para fechar. Cancelar à esquerda e ação principal à direita, separando “Remover” (reversível) de “Excluir” (definitivo).",
+  "Respond right away, keep active anchors steady, stay under 250ms, and stop live numbers from jittering.":
+    "Responda na hora, mantenha âncoras firmes, fique abaixo de 250 ms e evite números tremendo.",
+  "A half-second drawer or jittering countdown makes controls feel sluggish and shaky. Keep opens at 160ms and closes at 110ms, anchor switching panels at the top, and set ticking countdowns in tabular numerals.":
+    "Uma gaveta de meio segundo ou contagem que treme parece lenta e instável. Abra em 160 ms, feche em 110 ms, ancore painéis no topo e use números tabulares.",
+  "Let reversible actions happen right away with Undo; save dialogs for permanent loss.":
+    "Execute ações reversíveis imediatamente com Desfazer; guarde diálogos para perdas definitivas.",
+  "Crossing off a rainy-day stop is easy to undo, so do it immediately and offer Undo instead of nagging. Reserve confirmation dialogs for permanent loss with clear consequences.":
+    "Riscar uma parada por causa da chuva é fácil de desfazer: faça direto e ofereça Desfazer. Reserve caixas de confirmação para perdas permanentes.",
+  "Mouse, keyboard, one-handed mobile taps, and CJK IME should all feel effortless.":
+    "Mouse, teclado, toque com uma mão no celular e IME CJK devem ser igualmente fluidos.",
+  "Keep text legible in daylight and dark mode, show clear keyboard focus rings, give mobile taps at least 44px, and guard CJK IME Enter with isComposing so raw pinyin never submits early.":
+    "Garanta contraste no claro e escuro, foco de teclado visível, alvos móveis de 44 px e proteja o Enter do IME CJK com isComposing.",
+  "Flip to counterexample": "Virar para o contraexemplo",
+  "Flip back to recommended": "Voltar para a recomendação",
+  "Cool evening breeze along Kamogawa; someone is playing guitar by Sanjo Bridge.":
+    "Brisa fresca à beira do Kamogawa; alguém toca violão perto da ponte Sanjo.",
+  "Flight delay alerts": "Alertas de atraso de voo",
+  "CA927 · Tomorrow 08:40 to Kyoto (KIX), alert on changes":
+    "CA927 · Amanhã 08:40 para Kyoto (KIX), alerta em mudanças",
+  "CA927 · Delay alerts paused": "CA927 · Alertas de atraso pausados",
+  "Recommended: Flight delay alerts": "Recomendado: Alertas de atraso de voo",
+  Essential: "Essencial",
+  Live: "Ao vivo",
+  "Smart 24/7 protection keeping every flight smooth and worry-free":
+    "Proteção inteligente 24/7 para tornar cada voo tranquilo e sem preocupações",
+  "Avoid: Flight delay alerts": "Contraexemplo: Alertas de atraso de voo",
+  "Flight: CA927 · Status: Active · Channel: Push · Tier: Standard":
+    "Voo: CA927 · Status: Ativo · Canal: Push · Nível: Padrão",
+  "Flight: CA927 · Status: Paused · Channel: Push · Tier: Standard":
+    "Voo: CA927 · Status: Pausado · Canal: Push · Nível: Padrão",
+  "Learn more": "Saiba mais",
+  "Switch trip view": "Alternar visão da viagem",
+  Today: "Hoje",
+  Stay: "Estadia",
+  Spending: "Gastos",
+  "Kiyomizu-dera": "Kiyomizu-dera",
+  "Higashiyama · 12m walk": "Higashiyama · 12 min a pé",
+  "Nanzen-ji Aqueduct": "Aqueduto de Nanzen-ji",
+  "Sakyo · Tozai Line": "Sakyo · Linha Tozai",
+  "Kamogawa River walk": "Caminhada no Kamogawa",
+  "Sanjo Bridge · Sunset": "Ponte Sanjo · Pôr do sol",
+  "Kamogawa Machiya · 2F Tatami": "Kamogawa Machiya · Tatame 2º andar",
+  "Oct 14–16 (2 nights) · Check-in 15:00": "14–16 out. (2 noites) · Check-in 15:00",
+  "Door code 4829#": "Senha 4829#",
+  "Door code\u0000查看门锁密码": "Ver senha",
+  "HARUKA Airport Express": "Expresso aeroporto HARUKA",
+  "Kiyomizu-dera & matcha": "Kiyomizu-dera e matcha",
+  "Spent today": "Gasto hoje",
+  "Promo: 20% off Kyoto rental cars with insurance":
+    "Promo: 20% off em aluguel de carro em Kyoto com seguro",
+  Claim: "Resgatar",
+  "Today's plan": "Plano de hoje",
+  "09:30 Kiyomizu-dera · 14:00 Nanzen-ji…": "09:30 Kiyomizu-dera · 14:00 Nanzen-ji…",
+  "Check-in: Kamogawa Machiya after 15:00": "Check-in: Kamogawa Machiya após 15:00",
+  "Door code\u0000门锁密码": "Senha da porta",
+  "Spent ¥2,950 / ¥8,000 budget": "Gasto ¥2,950 / orçamento ¥8,000",
+  "Add expense": "Registrar",
+  "Getting around": "Como se locomover",
+  "Choose travel preference": "Escolher preferência de viagem",
+  "Transit first": "Trem primeiro",
+  "Walk more": "Caminhar mais",
+  "Arashiyama tomorrow · ~28 min, less walking": "Arashiyama amanhã · ~28 min, menos caminhada",
+  "Arashiyama tomorrow · ~46 min via side lanes": "Arashiyama amanhã · ~46 min pelas vielas",
+  "Documents & emergency info": "Documentos e emergências",
+  "Passport number": "Número do passaporte",
+  "Travel insurance": "Seguro viagem",
+  "Auto-detected: Tokyo UTC+9 · JPY · System theme":
+    "Detectado: Tóquio UTC+9 · JPY · Tema do sistema",
+  "FX refresh: 15 min": "Câmbio: 15 min",
+  "Map cache: 200 MB": "Cache do mapa: 200 MB",
+  "Policy ID: Empty": "Apólice: vazia",
+  "Voice guide: Default": "Guia de voz: padrão",
+  "Companion contact (disabled on solo trips)": "Contato acompanhante (desativado viajando só)",
+  "Avoid: disabled companion field": "Contraexemplo: campo acompanhante desativado",
+  "Quiet stone lane in Higashiyama, Kyoto": "Ruela de pedra tranquila em Higashiyama, Kyoto",
+  "Next · Nanzen-ji · 14:00": "Próxima · Nanzen-ji · 14:00",
+  "Stops visited": "Paradas visitadas",
+  "5 / 12": "5 / 12",
+  "Budget left": "Orçamento restante",
+  Stops: "Paradas",
+  "Walked down Ninenzaka after lunch, stopped for matcha at a teahouse, then headed to Kamogawa for sunset.":
+    "Desci Ninenzaka após o almoço, tomei matcha numa casa de chá e fui ao Kamogawa ver o pôr do sol.",
+  "Kamogawa Machiya tatami room in Kyoto": "Quarto tatame Kamogawa Machiya em Kyoto",
+  "Kamogawa Machiya · +1 night": "Kamogawa Machiya · +1 noite",
+  "Fri, Oct 16 · ¥980": "Sex., 16 out. · ¥980",
+  "Booked · check-in code added to trip": "Reservado · código adicionado à viagem",
+  "Only 1 upstairs tatami room left": "Resta apenas 1 quarto tatame no 2º andar",
+  Policy: "Política",
+  Booked: "Reservado",
+  "Book this night": "Reservar esta noite",
+  "Free cancellation up to 24 hours before check-in, no deposit required.":
+    "Cancelamento grátis até 24 h antes do check-in, sem caução.",
+  Popular: "Popular",
+  "1 left": "Resta 1",
+  "Free cancel": "Cancel. grátis",
+  "Flash deal": "Oferta relâmpago",
+  "Get coupon": "Pegar cupom",
+  "Book now": "Reservar já",
+  Share: "Compartilhar",
+  "Direct Randen tram to Arashiyama, ¥250.": "Bonde Randen direto para Arashiyama, ¥250.",
+  "Use train route": "Usar trem",
+  "Scenic walk along the Katsura River path.": "Caminhada cênica pela margem do rio Katsura.",
+  "Use walking route": "Usar rota a pé",
+  "Door-to-door to the Bamboo Grove, ~¥2,400.": "Porta a porta até o Bosque de Bambu, ~¥2,400.",
+  "Use taxi route": "Usar táxi",
+  "Route to Arashiyama": "Rota para Arashiyama",
+  "Choose route to Arashiyama": "Escolher rota para Arashiyama",
+  "Train · 28m": "Trem · 28m",
+  "Walk · 46m": "A pé · 46m",
+  "Taxi · 16m": "Táxi · 16m",
+  "Added to tomorrow": "Adicionado a amanhã",
+  "01 · ROUTE CONFIG": "01 · CONFIG ROTA",
+  "Travel mode settings": "Preferências de transporte",
+  "Configure and manage your destination travel mode preferences here":
+    "Configure e gerencie aqui suas preferências de modo de viagem",
+  "Enter mode code (T1 / W2 / C3)": "Digite o código do modo (T1 / W2 / C3)",
+  "Avoid: opaque travel code input": "Contraexemplo: campo de código opaco",
+  "Search stops": "Buscar paradas",
+  "Removed Ginkaku-ji from today": "Ginkaku-ji removido de hoje",
+  "Kept Ginkaku-ji on today's plan": "Ginkaku-ji mantido no plano de hoje",
+  "Ginkaku-ji · skip today": "Ginkaku-ji · pular hoje",
+  "Restore\u0000加回今日": "Readicionar",
+  "Remove\u0000移出今日": "Remover hoje",
+  "Demo only · real deletion blocked": "Apenas demo · exclusão real bloqueada",
+  "Permanent: notes cannot be recovered": "Permanente: notas não poderão ser recuperadas",
+  "Kyoto 5-day trip · all data": "Kyoto 5 dias · todos os dados",
+  Reset: "Redefinir",
+  "Confirm delete": "Confirmar exclusão",
+  Exit: "Sair",
+  "Stop dialog · Ginkaku-ji": "Diálogo parada · Ginkaku-ji",
+  "Trip dialog · entire trip": "Diálogo viagem · inteira",
+  "Remove\u0000移除行程": "Remover viagem",
+  "Pause countdown": "Pausar contagem",
+  "Resume countdown": "Retomar contagem",
+  "650ms · Proportional": "650 ms · Proporcional",
+  "Randen tram platform": "Plataforma do bonde Randen",
+  "Hide platform": "Ocultar plataforma",
+  "Show platform": "Ver plataforma",
+  "Shijo-Omiya · Platform 3 (for Arashiyama). Tap ICOCA on boarding.":
+    "Shijo-Omiya · Plataforma 3 (Arashiyama). Aproxime o ICOCA ao embarcar.",
+  "Departs for Arashiyama": "Parte para Arashiyama",
+  "Tabular numerals stay steady": "Algarismos tabulares firmes",
+  "Shijo-Omiya · Platform 3 (sluggish 650ms ease-in-out).":
+    "Shijo-Omiya · Plataforma 3 (lento 650 ms ease-in-out).",
+  "Proportional digits shift width as they tick": "Algarismos proporcionais mudam de largura",
+  "Crossed off Philosopher's Path": "Caminho do Filósofo riscado",
+  "15:00 · Philosopher's Path": "15:00 · Caminho do Filósofo",
+  "Light rain outside · skip for now": "Chuva leve · pular por agora",
+  Skip: "Riscar",
+  "Removed Philosopher's Path (after a modal)": "Caminho do Filósofo removido (após modal)",
+  "Restore\u0000恢复": "Restaurar",
+  "Are you sure you want to remove this stop?": "Tem certeza que deseja remover esta parada?",
+  "Please confirm this action.": "Confirme esta ação.",
+  "Click Skip to see the unnecessary modal.": "Clique em Riscar para ver o modal desnecessário.",
+  "Jot a note by Kamogawa, press Enter…": "Anote algo no Kamogawa, Enter salva…",
+  "Travel journal input": "Campo de diário de viagem",
+  "Journal: ": "Diário: ",
+  "Write a note (tiny, cramped input)…": "Escreva uma nota (pequeno e apertado)…",
+  "Go · 24px": "Ir · 24px",
+  "Just sent": "Recém-enviado",
+  "Tried typing a CJK phrase; Enter sent raw pinyin early":
+    "Tentou digitar CJK; Enter enviou o pinyin cedo demais",
+  "Structure · P0": "Estrutura · P0",
+  "Visual Order · P0": "Ordem visual · P0",
+  "Interaction & Access · P1": "Interação e acesso · P1",
+  "Ten design principles": "Dez princípios de design",
+  "Ten before-and-after pairs from one minimal Kyoto five-day travel app. Click the curled bottom-right corner to flip to the counterexample.":
+    "Dez pares de antes e depois de um app minimalista para cinco dias em Kyoto. Clique no canto inferior direito dobrado para ver o contraexemplo.",
+  "Pure ink default accent ({count} preset families)":
+    "Destaque tinta pura padrão ({count} famílias de predefinições)",
+  "Ten before-and-after pairs from one minimal Kyoto five-day travel app.":
+    "Dez pares de antes e depois de um app minimalista para cinco dias em Kyoto.",
+  "{count} Auto Checks": "{count} verificações auto",
 };
 
 export default dict;
