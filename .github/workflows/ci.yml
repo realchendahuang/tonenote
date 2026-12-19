@@ -7,27 +7,81 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Validate, Lint, Typecheck, Test & Build
+  changes:
+    name: Detect docs-only changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - name: Classify changed files
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          default_full() {
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "Running full CI ($1)"
+            exit 0
+          }
 
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            default_full "workflow_dispatch"
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            files="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')" || default_full "PR files API fallback"
+          else
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              default_full "missing base SHA"
+            fi
+            files="$(gh api "repos/${REPO}/compare/${BEFORE}...${AFTER}" --jq '.files[].filename')" || default_full "compare API fallback"
+          fi
+
+          count="$(printf '%s\n' "$files" | sed '/^$/d' | wc -l | tr -d ' ')"
+          if [ "$count" -eq 0 ] || [ "$count" -ge 300 ]; then
+            default_full "file count=${count}"
+          fi
+
+          non_docs="$(printf '%s\n' "$files" | sed '/^$/d' | grep -vE '^(README(\.[A-Za-z-]+)?\.md|CHANGELOG\.md|LICENSE|docs/assets/.*)$' || true)"
+          if [ -z "$non_docs" ]; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "Docs-only change detected (${count} files); skipping heavy build/browser jobs."
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "Code/config changes detected (${count} files)."
+          fi
+
+  checks:
+    name: Registry, Lint, Format & Typecheck (tsrs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 12
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -48,64 +102,158 @@ jobs:
             registry/systems/brands/tone/tokens.css \
             registry/systems/brands/tone/styles/01-tokens.generated.css
 
-      - name: Validate registry (strict)
-        run: pnpm run validate:registry -- --strict
-
-      - name: Typecheck scripts, registry, tests & all workspace packages (tsrs strict)
+      - name: Validate registry (strict), Lint & Format
         run: |
-          pnpm run typecheck:scripts
-          pnpm run typecheck:registry
-          pnpm run typecheck:tests
-          pnpm --filter @tonenote/core typecheck:strict
-          pnpm --filter @tone-ui/tokens typecheck:strict
-          pnpm --filter @tone-ui/vanilla typecheck:strict
-          pnpm --filter @tone-ui/vue typecheck:strict
-          pnpm --filter @tone-ui/sdk typecheck:strict
-          pnpm --filter @tone-ui/json-render typecheck:strict
-          pnpm --filter @tonenote/cli typecheck:strict
-          pnpm --filter @tonenote/web typecheck:strict
+          pnpm run validate:registry -- --strict & p1=$!
+          pnpm run lint & p2=$!
+          pnpm run fmt:check & p3=$!
+          fail=0
+          for p in $p1 $p2 $p3; do wait "$p" || fail=1; done
+          exit "$fail"
 
-      - name: Typecheck all workspace packages (tsc strict)
+      - name: Typecheck scripts, registry, tests & all packages (tsrs strict)
         run: |
-          pnpm --filter @tonenote/core typecheck:tsc
-          pnpm --filter @tone-ui/tokens typecheck:tsc
-          pnpm --filter @tone-ui/vanilla typecheck:tsc
-          pnpm --filter @tone-ui/vue typecheck:tsc
-          pnpm --filter @tone-ui/sdk typecheck:tsc
-          pnpm --filter @tone-ui/json-render typecheck:tsc
-          pnpm --filter @tonenote/cli typecheck:tsc
-          pnpm --filter @tonenote/web typecheck:tsc
+          pnpm run typecheck:scripts & p1=$!
+          pnpm run typecheck:registry & p2=$!
+          pnpm run typecheck:tests & p3=$!
+          pnpm -r --workspace-concurrency=4 --if-present run typecheck:strict & p4=$!
+          fail=0
+          for p in $p1 $p2 $p3 $p4; do wait "$p" || fail=1; done
+          exit "$fail"
 
-      - name: Lint & Format check
-        run: |
-          pnpm run lint
-          pnpm run fmt:check
-
-      - name: Run Vitest suite
-        run: pnpm exec vitest run
-
-      - name: Production pure-static build & SSG prerender
-        run: |
-          pnpm --filter @tonenote/web build
-          pnpm exec tsx scripts/prerender-static.ts
-
-  e2e:
-    name: Playwright E2E, Design System & A11y Checks
-    needs: verify
+  typecheck-tsc:
+    name: Typecheck all workspace packages (tsc strict)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 12
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build registry
+        run: pnpm run build:registry
+
+      - name: Typecheck all workspace packages (tsc strict, parallel)
+        run: pnpm -r --workspace-concurrency=4 --if-present run typecheck:tsc
+
+  unit-test:
+    name: Vitest Unit & Compliance Suite
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build registry
+        run: pnpm run build:registry
+
+      - name: Run Vitest suite
+        run: pnpm exec vitest run
+
+  e2e:
+    name: Playwright E2E & Compliance Suite
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build registry
+        run: pnpm run build:registry
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright Chromium system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Run Playwright E2E & design-system compliance suite
+        run: pnpm run test:e2e
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-e2e-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  visual:
+    name: Real-Browser Visual Rendering Gate
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -116,11 +264,9 @@ jobs:
       - name: Build registry, web bundle & pure-static SSG pages
         run: pnpm run build
 
-      - name: Validate registry (strict)
-        run: pnpm run validate:registry -- --strict
-
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        id: playwright-cache
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
@@ -128,13 +274,68 @@ jobs:
             playwright-${{ runner.os }}-
 
       - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run Playwright E2E & design-system compliance suite
-        run: pnpm run test:e2e
+      - name: Install Playwright Chromium system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
 
       - name: Run real-browser physical visual rendering gate (Light + Dark × Desktop + Mobile)
         run: pnpm run verify:visual
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-visual-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  motion-snapshots:
+    name: Motion Gate & Golden Visual Snapshots
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build registry, web bundle & pure-static SSG pages
+        run: pnpm run build
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright Chromium system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
 
       - name: Run real-browser motion engineering safety gate (Light + Dark × Desktop + Mobile)
         run: pnpm run verify:motion
@@ -144,9 +345,9 @@ jobs:
 
       - name: Upload Playwright failure artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: playwright-test-results
+          name: playwright-motion-snapshots-results
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
