@@ -111,7 +111,7 @@ That's why we built **Tone UI (v1.3)**. We distilled the choices left after cutt
   </picture>
 </a>
 
-<p align="center"><sub>Real sites and apps built with Tone UI · <a href="https://tonenote.chendahuang.com/en/showcase">Explore Showcase →</a></sub></p>
+<p align="center"><sub>Real sites and apps built with Tone UI · <a href="https://tonenote.chendahuang.com/en/showcase">Explore Showcase →</a><br />Built something with Tone UI? <a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">Submit your showcase →</a> · <a href="https://tonenote.chendahuang.com/en/showcase#submit">Submission guide</a></sub></p>
 
 <table>
   <tr>

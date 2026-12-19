@@ -111,7 +111,7 @@ _Chaque capture s’adapte automatiquement au thème clair ou sombre de GitHub._
   </picture>
 </a>
 
-<p align="center"><sub>Sites et applications réels conçus avec Tone UI · <a href="https://tonenote.chendahuang.com/fr/showcase">Explorer la vitrine →</a></sub></p>
+<p align="center"><sub>Sites et applications réels conçus avec Tone UI · <a href="https://tonenote.chendahuang.com/fr/showcase">Explorer la vitrine →</a><br />Vous avez créé un projet avec Tone UI ? <a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">Soumettre votre showcase →</a> · <a href="https://tonenote.chendahuang.com/fr/showcase#submit">Guide de soumission</a></sub></p>
 
 <table>
   <tr>

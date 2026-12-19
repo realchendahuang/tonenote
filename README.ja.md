@@ -111,7 +111,7 @@ _各スクリーンショットは、GitHub のライト・ダークテーマに
   </picture>
 </a>
 
-<p align="center"><sub>Tone UI でつくられた実サイトとアプリ · <a href="https://tonenote.chendahuang.com/ja/showcase">Showcase をひらく →</a></sub></p>
+<p align="center"><sub>Tone UI でつくられた実サイトとアプリ · <a href="https://tonenote.chendahuang.com/ja/showcase">Showcase をひらく →</a><br />Tone UI でつくった作品があれば、ぜひ <a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">Showcase に応募する →</a> · <a href="https://tonenote.chendahuang.com/ja/showcase#submit">応募方法を見る</a></sub></p>
 
 <table>
   <tr>

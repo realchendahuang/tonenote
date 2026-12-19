@@ -111,7 +111,7 @@ _각 스크린샷은 GitHub 라이트·다크 테마에 맞춰 자동으로 바�
   </picture>
 </a>
 
-<p align="center"><sub>Tone UI로 만든 실제 사이트와 앱 · <a href="https://tonenote.chendahuang.com/ko/showcase">쇼케이스 보기 →</a></sub></p>
+<p align="center"><sub>Tone UI로 만든 실제 사이트와 앱 · <a href="https://tonenote.chendahuang.com/ko/showcase">쇼케이스 보기 →</a><br />Tone UI로 만든 프로젝트가 있다면 <a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">쇼케이스 제출하기 →</a> · <a href="https://tonenote.chendahuang.com/ko/showcase#submit">제출 방법</a></sub></p>
 
 <table>
   <tr>

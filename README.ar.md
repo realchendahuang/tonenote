@@ -115,7 +115,7 @@ _تتكيّف كل لقطة شاشة تلقائيًّا مع مظهر GitHub ا�
   </picture>
 </a>
 
-<p align="center" dir="rtl"><sub>مواقع وتطبيقات حقيقية مبنية بنظام Tone UI · <a href="https://tonenote.chendahuang.com/ar/showcase">استكشف المعرض ←</a></sub></p>
+<p align="center" dir="rtl"><sub>مواقع وتطبيقات حقيقية مبنية بنظام Tone UI · <a href="https://tonenote.chendahuang.com/ar/showcase">استكشف المعرض ←</a><br />هل بنيت شيئًا باستخدام Tone UI؟ <a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">أرسل مشروعك إلى المعرض ←</a> · <a href="https://tonenote.chendahuang.com/ar/showcase#submit">طرق التقديم</a></sub></p>
 
 <table>
   <tr>

@@ -111,7 +111,7 @@ _以下截圖會自動跟隨你目前的 GitHub 亮色或暗色主題切換。_
   </picture>
 </a>
 
-<p align="center"><sub>使用或借鑑 Tone 風格的真實作品 · <a href="https://tonenote.chendahuang.com/zh-tw/showcase">瀏覽作品展 →</a></sub></p>
+<p align="center"><sub>使用或借鑑 Tone 風格的真實作品 · <a href="https://tonenote.chendahuang.com/zh-tw/showcase">瀏覽作品展 →</a><br />如果你也用 Tone UI 做出了作品，歡迎<a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">提交你的 Showcase →</a> · <a href="https://tonenote.chendahuang.com/zh-tw/showcase#submit">查看投稿方式</a></sub></p>
 
 <table>
   <tr>

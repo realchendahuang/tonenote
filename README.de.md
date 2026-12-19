@@ -111,7 +111,7 @@ _Jeder Screenshot passt sich automatisch deinem hellen oder dunklen GitHub-Desig
   </picture>
 </a>
 
-<p align="center"><sub>Echte Websites und Apps, gebaut mit Tone UI · <a href="https://tonenote.chendahuang.com/de/showcase">Showcase ansehen →</a></sub></p>
+<p align="center"><sub>Echte Websites und Apps, gebaut mit Tone UI · <a href="https://tonenote.chendahuang.com/de/showcase">Showcase ansehen →</a><br />Etwas mit Tone UI gebaut? <a href="https://github.com/realchendahuang/tonenote/issues/new?template=submit-showcase.yml">Showcase einreichen →</a> · <a href="https://tonenote.chendahuang.com/de/showcase#submit">Einreichungswege</a></sub></p>
 
 <table>
   <tr>
