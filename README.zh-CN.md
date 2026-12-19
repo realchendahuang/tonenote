@@ -12,7 +12,7 @@
 
 **不要紫色渐变，不要凑数副标题。**
 
-_面向人类与 AI 编程代理的设计系统。_
+_给人和 AI 的一套安静设计系统。_
 
 <p>
   <a href="./README.md">English</a> ·
@@ -49,9 +49,19 @@ _面向人类与 AI 编程代理的设计系统。_
 
 ---
 
-让 AI 帮你写界面，结果常常长一个样：紫色渐变、卡片套卡片、发光胶囊，还有把标题又重复一遍的副标题。
+我们每天打开的软件，太吵了。
 
-**Tone UI（v1.3）** 想把这些都去掉。它用 11 条直白好记的设计原则、一张干净的中性画布和一套真机验证机制，让人和 AI 都能稳定做出安静、耐看、好用的产品界面。
+闪烁的红点、卡片里套卡片的框线、生怕你看不见的渐变色，还有把标题再说一遍的副标题——每一处都在抢你的注意力。轮到 AI 帮我们写界面时，它学会了互联网上最喧哗的平均审美，然后把它复制到了每一个角落。
+
+**但好工具不该让人累。**
+
+真正的克制，不是冷漠，也不是简陋。它是深夜打开一个页面时，眼睛终于可以松一口气；是想做的事就在手边，不用在一堆徽章和说明里翻找；是留白替你喘气，细节默默托住你，而不是急着跳出来证明自己存在。
+
+**好品味也不该那么脆弱。**
+
+一个人静下心来打磨，很容易把一页做得干净漂亮。难的是赶进度的时候、团队越来越大的时候、AI 一次帮你改了十个页面的时候——那种安静感还在不在。
+
+**Tone UI（v1.3）** 就是为此而生的。我们把反复删减后留下的判断，写成 11 条直白的设计原则，装进一张干净的中性画布和一套能真机验证的工具里。它替你守住那条底线，让速度和体面不必二选一。
 
 ---
 
@@ -59,51 +69,51 @@ _面向人类与 AI 编程代理的设计系统。_
 
 > _简约不简单，克制不放肆。_
 
-| 编号 | 原则           | 一句话说清楚                                                                      |
-| :--- | :------------- | :-------------------------------------------------------------------------------- |
-| `01` | **奥卡姆剃刀** | 删掉它不影响理解和操作，那就删掉。                                                |
-| `02` | **关注点分离** | 一页只做好一件事，别把横幅和推广塞进干活的界面里。                                |
-| `03` | **渐进披露**   | 常用的直接摆在眼前，默认项静默生效，低频高级功能收起来按需展开。                  |
-| `04` | **层次分明**   | 靠留白和对齐分出层级，别靠层层套边框；毛玻璃只给浮在上面的东西。                  |
-| `05` | **单一焦点**   | 一屏只留一个主角。90% 中性底色、9% 单色墨阶、≤ 1% 强调色。                        |
-| `06` | **直觉优先**   | 形状和常见图标一眼能看懂的，就别再写一句话解释。                                  |
-| `07` | **清晰可辨**   | 选项摆出来让你选，不考记性。不要凑数副标题和假占位词，按钮直写「动词 + 对象」。   |
-| `08` | **习惯一致**   | 顺应大家用熟的习惯（`⌘K`、`Esc`），全站保持同一套语言和组件气质。                 |
-| `09` | **即时反馈**   | 过渡轻快克制、随时能打断（`≤ 250ms`）。切换时按钮不跳位，数字不抖动，加载不变宽。 |
-| `10` | **容错可逆**   | 能撤销的直接做再给撤销；不可逆的先说清楚后果；出错和空状态永远指明下一步。        |
-| `11` | **人人可用**   | 亮暗都清楚，键盘焦点看得见，手机热区够大，中文输入法按回车选词不误提交。          |
+| 编号 | 原则           | 我们放在心上的事                                                                                                 |
+| :--- | :------------- | :--------------------------------------------------------------------------------------------------------------- |
+| `01` | **奥卡姆剃刀** | 拿掉它，事情依然清楚、手边依然顺手，那就放手拿掉。                                                               |
+| `02` | **关注点分离** | 让人专心做眼前这一件事。推广、公告和别处的噪音，请留在门外。                                                     |
+| `03` | **渐进披露**   | 最常用的轻轻递到眼前，能自动判断的默默做好；高级选项先收好，等你开口再展开。                                     |
+| `04` | **层次分明**   | 用留白、对齐和呼吸感分出远近，而不是一层又一层画框；通透的玻璃，只留给真正浮在上面的东西。                       |
+| `05` | **单一焦点**   | 一屏只留一个主角。九成安静底色，九分清晰墨阶，最多留一分颜色给真正值得注意的地方。                               |
+| `06` | **直觉优先**   | 形状和熟悉的图标一眼就能会意，就不必再多说一句。好设计让人伸手就懂，不用读说明书。                               |
+| `07` | **清晰可辨**   | 把选项摆在眼前，别考验记忆。不写凑数的副标题，不放冰冷的假词；每个按钮，都诚实地说出它会做什么。                 |
+| `08` | **习惯一致**   | 尊重人早已养成的习惯（`⌘K`、`Esc`）。学会这一处，下一处也同样顺手。                                              |
+| `09` | **即时反馈**   | 每一次点击都该有轻快、安静的回应，随时可以打断（`≤ 250ms`）。切换时按钮安稳不动，数字不左右乱晃。                |
+| `10` | **容错可逆**   | 人都会点错。能挽回的，先帮你做再留一个「撤销」；不可逆的，先说清后果；出错和空白时，永远留一扇能继续往前走的门。 |
+| `11` | **人人可用**   | 无论白天还是深夜，用键盘、触屏还是中文输入法，界面都该一样清楚、温和、不刁难人。                                 |
 
-[去体验可以翻转的正反例卡片 →](https://tonenote.chendahuang.com/zh/system/principles)
+[去翻一翻正反例交互卡片 →](https://tonenote.chendahuang.com/zh/system/principles)
 
 ---
 
-## 界面一览
+## 它看起来是这样
 
 |                            亮色                             |                            暗色                            |
 | :---------------------------------------------------------: | :--------------------------------------------------------: |
 |  ![组件台亮色](./docs/assets/preview-components-light.png)  |  ![组件台暗色](./docs/assets/preview-components-dark.png)  |
-|                   _194 项可交互组件演示_                    |              _干净克制的暗色层级，零泛灰眩光_              |
+|                   _194 项可交互组件演示_                    |                _安静克制的暗色层级，零眩光_                |
 | ![设计原则亮色](./docs/assets/preview-principles-light.png) | ![设计原则暗色](./docs/assets/preview-principles-dark.png) |
-|               _原则与工艺 · 正反例交互翻转卡_               |                 _5 大分组、27 项设计规范_                  |
+|                     _正反例交互翻转卡_                      |                 _5 大分组、27 项设计规范_                  |
 |   ![Tokens 亮色](./docs/assets/preview-system-light.png)    |   ![Tokens 暗色](./docs/assets/preview-system-dark.png)    |
 |             _默认纯墨单色 · AAA 19.9:1 对比度_              |            _暗色 AAA 18.9:1 与实时 OKLCH 配色_             |
 |     ![给 AI 用亮色](./docs/assets/preview-ai-light.png)     |     ![给 AI 用暗色](./docs/assets/preview-ai-dark.png)     |
-|          _专为 AI 设计 · 按需加载，省下大量上下文_          |               _离线验收与一键复制场景提示词_               |
+|                  _只拿任务真正需要的内容_                   |               _离线验收与一键复制场景提示词_               |
 
 ---
 
-## 为真实产品而生
+## 它默默为你守住的几件小事
 
-- **默认足够干净，需要时也能换风格。** 默认纯白（`#ffffff`）和纯净暗黑（`#0a0a0b`），另外内置暖沙、冷石、纸张画布和 5 套经过对比度校准的强调色。
-- **中英文排印原生舒服。** 自托管 Instrument Sans、Inter、IBM Plex Mono 与可切换中文字体（MiSans、HarmonyOS Sans、OPPO Sans），字阶、行高和间距开箱即用。
-- **改完自己会检查。** 内置 52 条自动检查，覆盖对比度、嵌套边框、动效事故、手机端触控和文案套话，不让 AI 把界面改歪。
-- **一份规范，跨端通用。** 提供完整的 React 19 和 Vue 3 组件库、零构建纯 CSS、受约束生成式 UI，并能同源导出 iOS、Android、Flutter、React Native、鸿蒙和微信小程序 Token。
+- **晨光与深夜，都刚刚好。** 默认纯白（`#ffffff`）与不刺眼的纯黑（`#0a0a0b`），也可以随手换成暖沙、冷石或纸面质感，配上纯墨单色或 5 套温润校准的强调色。
+- **把中文也当成主角。** 从第一行代码起就为双语排印认真打算——自托管 Instrument Sans、Inter、IBM Plex Mono，以及 MiSans、HarmonyOS Sans、OPPO Sans，行距、字重和留白都顺眼耐读。
+- **交出去之前，自己先看一遍。** 52 条自动化检查会替你盯着对比度、套娃边框、卡顿动效、手机端热区和套话文案，不让赶时间或 AI 的一时手滑毁掉整页质感。
+- **一份心意，带去所有屏幕。** 无论是 React 19、Vue 3、零构建 HTML 和文档站，还是 iOS、Android、Flutter、React Native、鸿蒙与微信小程序，都能带着同一种气质出门。
 
 ---
 
-## 快速上手
+## 30 秒，和它一起开始
 
-### 给 AI 编程代理用
+### 给你的 AI 编程代理用
 
 支持 Claude Code、Cursor、Codex、Antigravity、Windsurf、Cline、Roo Code、OpenCode 和 DeepSeek Harness。
 
@@ -111,11 +121,11 @@ _面向人类与 AI 编程代理的设计系统。_
 npx skills add realchendahuang/tonenote
 ```
 
-装好直接提需求就行：
+装好之后，像平时一样说出你想做的东西：
 
 ```text
 请用 Tone UI 帮我做一个支持明暗双模式的账单与成员设置页。
-严格遵循 11 条设计原则，交付前帮我验证一遍页面。
+遵循 11 条设计原则，完成后帮我验证一遍页面。
 ```
 
 ### 在 React + Tailwind CSS 中使用
@@ -130,9 +140,9 @@ pnpm dlx shadcn@latest add \
 
 ---
 
-## 客观横向对比
+## 坦诚说一句
 
-Tone UI 并不适合所有项目。我们整理了两份坦诚的对比，明确写清其他方案强在哪里，以及**什么场景不要选 Tone UI**：
+Tone UI 并不想赢下所有场景。如果你需要极致的个性张扬、最庞大的社区插件海，或者想从零发散十种完全不同的艺术风格，别的工具会更适合你。我们写了这两份坦诚的对比，把其他方案更强的地方和**不该选 Tone UI 的时候**都摊开来说清楚：
 
 - **[Tone UI vs. shadcn/ui vs. Base UI vs. Oil UI vs. Impeccable](./docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md#中文摘要)**（[在线看 ↗](https://tonenote.chendahuang.com/zh/comparisons)）
 - **[Tone UI vs. OpenUI vs. Vercel `json-render` vs. Google A2UI vs. AG-UI](./docs/comparisons/tone-ui-vs-openui-json-render-a2ui-ag-ui.md#中文摘要)**
@@ -226,7 +236,7 @@ pnpm run deploy                         # 完整构建、校验与 Cloudflare �
 
 ## 致谢
 
-感谢以下优秀开源项目与创作者：[Oil UI](https://github.com/oil-oil/oil-ui)、[Base UI](https://base-ui.com)、[shadcn/ui](https://ui.shadcn.com)、[shadcn-vue](https://www.shadcn-vue.com)、[components.build](https://www.components.build)、[Radix Colors](https://www.radix-ui.com/colors)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)、[Emil Kowalski](https://emilkowal.ski)、[Rauno Freiberg](https://rauno.me)、[Vercel `json-render`](https://github.com/vercel-labs/json-render)、[`skills.sh`](https://skills.sh)、[Impeccable](https://github.com/pbakaus/impeccable)、[Tailwind CSS v4](https://tailwindcss.com)、[Motion](https://motion.dev)、[Lucide](https://lucide.dev)，以及 **Instrument Sans**、**Inter**、**IBM Plex Mono**、**MiSans VF**、**HarmonyOS Sans**、**OPPO Sans 4.0**。（[完整致谢 ↗](https://tonenote.chendahuang.com/zh/about#acknowledgments)）
+感谢一路启发我们的开源项目与创作者：[Oil UI](https://github.com/oil-oil/oil-ui)、[Base UI](https://base-ui.com)、[shadcn/ui](https://ui.shadcn.com)、[shadcn-vue](https://www.shadcn-vue.com)、[components.build](https://www.components.build)、[Radix Colors](https://www.radix-ui.com/colors)、[Apple HIG](https://developer.apple.com/design/human-interface-guidelines)、[Emil Kowalski](https://emilkowal.ski)、[Rauno Freiberg](https://rauno.me)、[Vercel `json-render`](https://github.com/vercel-labs/json-render)、[`skills.sh`](https://skills.sh)、[Impeccable](https://github.com/pbakaus/impeccable)、[Tailwind CSS v4](https://tailwindcss.com)、[Motion](https://motion.dev)、[Lucide](https://lucide.dev)，以及 **Instrument Sans**、**Inter**、**IBM Plex Mono**、**MiSans VF**、**HarmonyOS Sans**、**OPPO Sans 4.0**。（[完整致谢 ↗](https://tonenote.chendahuang.com/zh/about#acknowledgments)）
 
 ---
 
@@ -242,6 +252,10 @@ pnpm run deploy                         # 完整构建、校验与 Cloudflare �
 
 ---
 
-## License
+<div align="center">
+
+_愿我们做出的每一款软件，都少一分喧哗，多一分被尊重的感觉。_
 
 [MIT](./LICENSE)
+
+</div>

@@ -12,7 +12,7 @@
 
 **No purple gradients. No filler subtitles.**
 
-*AI-native design system for humans and coding agents.*
+*A quiet design system for humans and coding agents.*
 
 <p>
   <strong>English</strong> ·
@@ -49,9 +49,19 @@
 
 ---
 
-Ask an AI to design an interface and you usually get the same result: purple gradients, cards inside cards, glowing status pills, and subtitles that repeat the heading.
+Most software we open every day is too loud.
 
-**Tone UI (v1.3)** says no to all of that. It gives humans and coding agents one calm, neutral design language — built on 11 plainspoken principles, bilingual typography, and real-browser checks that catch sloppy UI before it ships.
+Flashing dots, boxes nested inside boxes, gradients begging for attention, and subtitles that repeat the heading right above them. When an AI builds an interface, it learns that noisy average — and copies it everywhere.
+
+**Good tools shouldn't leave you tired.**
+
+Restraint isn't cold, and it isn't bare. It's opening a screen late at night and feeling your eyes finally relax. It's finding the one thing you came to do without wading through badges and explanations. It's whitespace giving you room to think, while the craft quietly holds you up instead of asking to be noticed.
+
+**And good taste shouldn't be fragile.**
+
+One person working slowly can make a single page feel effortless. The hard part is keeping that calm when deadlines hit, teams grow, and coding agents rewrite ten screens in an afternoon.
+
+That's why we built **Tone UI (v1.3)**. We distilled the choices left after cutting everything unnecessary into 11 plain principles, a clean neutral canvas, and real-browser checks that hold the line — so moving fast never means giving up care.
 
 ---
 
@@ -59,49 +69,49 @@ Ask an AI to design an interface and you usually get the same result: purple gra
 
 > *Simple, not simplistic; restrained, not loud.*
 
-| # | Principle | What it means |
+| # | Principle | What we keep in mind |
 | :--- | :--- | :--- |
-| `01` | **Occam's Razor** | If removing an element leaves clarity and action intact, cut it. |
-| `02` | **Separation of Concerns** | One page, one job. Keep banners and upsells out of daily work. |
-| `03` | **Essential First** | Put real work up front. Hide inferred defaults quietly; unfold advanced options only when asked. |
-| `04` | **Space Over Chrome** | Separate with whitespace and alignment, not boxes inside boxes. Glass belongs only on floating layers. |
-| `05` | **Single Focus** | One primary action per screen. 90% neutral ground, 9% ink, ≤ 1% accent color. |
-| `06` | **Intuition First** | If shape or a familiar icon makes an action obvious, don't explain it in words. |
-| `07` | **Clear Copy** | Show choices instead of making people remember them. No filler subtitles or fake `Acme` text — label actions `Verb + Object`. |
-| `08` | **Conventions & Consistency** | Keep familiar shortcuts (`⌘K`, `Esc`) and speak one consistent visual language everywhere. |
-| `09` | **Instant Feedback** | Fast, quiet, interruptible motion (`≤ 250ms`). Anchors never jump, numbers never jitter, loading buttons never shift width. |
-| `10` | **Forgiveness** | Reversible actions get Undo. Irreversible actions show the consequence first. Empty states and errors always point a way out. |
-| `11` | **Accessible by Default** | Clear in Light and Dark, visible keyboard focus, comfortable 44px touch targets, IME-safe typing. |
+| `01` | **Occam's Razor** | If removing it leaves clarity intact and the task effortless, let it go. |
+| `02` | **Separation of Concerns** | Let people stay with the one thing in front of them. Keep banners and noise outside the room. |
+| `03` | **Essential First** | Place what matters most gently within reach; handle inferred defaults quietly, and unfold advanced options only when asked. |
+| `04` | **Space Over Chrome** | Create depth with whitespace, alignment, and breathing room — not boxes inside boxes. Save glass for layers that truly float. |
+| `05` | **Single Focus** | Leave room for one protagonist per screen. Ninety percent calm ground, nine percent clear ink, at most one percent color for what truly matters. |
+| `06` | **Intuition First** | When shape or a familiar icon speaks for itself, stay quiet. Good design shouldn't come with a manual. |
+| `07` | **Clear Copy** | Put choices in front of people instead of testing their memory. Skip filler subtitles and fake `Acme` text; every button should honestly say what it does. |
+| `08` | **Conventions & Consistency** | Honor habits people already trust (`⌘K`, `Esc`). Learn one screen, and the next already feels like home. |
+| `09` | **Instant Feedback** | Every action deserves a quick, calm, interruptible reply (`≤ 250ms`). Anchors stay steady; numbers never jitter; loading buttons keep their shape. |
+| `10` | **Forgiveness** | Everyone misclicks. Undo what can be undone; show consequences before what can't; make every error and empty state point a way forward. |
+| `11` | **Accessible by Default** | Clear at noon and at midnight, kind to keyboards, thumbs, and CJK input methods alike — no one should have to fight the interface. |
 
-[Try the interactive Do / Avoid flip cards →](https://tonenote.chendahuang.com/en/system/principles)
+[Flip through the interactive Do / Avoid cards →](https://tonenote.chendahuang.com/en/system/principles)
 
 ---
 
-## Look Around
+## What It Feels Like
 
 | Light | Dark |
 | :---: | :---: |
 | ![Components Light](./docs/assets/preview-components-light.png) | ![Components Dark](./docs/assets/preview-components-dark.png) |
-| *194 live interactive component demos* | *Clean dark elevation with zero glare* |
+| *194 live interactive component demos* | *Quiet dark depth, zero glare* |
 | ![Principles Light](./docs/assets/preview-principles-light.png) | ![Principles Dark](./docs/assets/preview-principles-dark.png) |
-| *Principles & Craft · interactive Do / Avoid cards* | *27 design system specs across 5 groups* |
+| *Interactive Do / Avoid cards* | *27 design system specs across 5 groups* |
 | ![Tokens Light](./docs/assets/preview-system-light.png) | ![Tokens Dark](./docs/assets/preview-system-dark.png) |
 | *Monochrome by default · AAA 19.9:1 contrast* | *Dark mode · AAA 18.9:1 & live OKLCH palettes* |
 | ![For AI Light](./docs/assets/preview-ai-light.png) | ![For AI Dark](./docs/assets/preview-ai-dark.png) |
-| *Built for agents · loads only what the task needs* | *Offline checks & ready-to-copy prompts* |
+| *Loads only what the task actually needs* | *Offline checks & ready-to-copy prompts* |
 
 ---
 
-## Built for Real Products
+## Quiet Details That Stay With You
 
-- **Calm by default, flexible when you want.** Ships on crisp pure white (`#ffffff`) and glare-free obsidian (`#0a0a0b`), with optional warm sand, cool slate, and paper canvases plus 5 calibrated accent palettes.
-- **Native to both English and Chinese.** Self-hosted Instrument Sans, Inter, IBM Plex Mono, and selectable Chinese typefaces (MiSans, HarmonyOS Sans, OPPO Sans) with balanced spacing and readable sizes.
-- **Checks its own work.** Runs 52 automated checks across code, live layout, contrast, mobile ergonomics, and motion — so AI changes don't quietly drift into clutter.
-- **One source, every stack.** Full React 19 and Vue 3 component libraries, zero-build CSS for HTML and docs sites, constrained Generative UI, and matching token exports for iOS, Android, Flutter, React Native, HarmonyOS, and WeChat Mini Programs.
+- **Easy at noon and at midnight.** Crisp pure white (`#ffffff`) and glare-free obsidian (`#0a0a0b`) by default, with optional warm sand, cool slate, and paper canvases plus 5 calibrated accent palettes.
+- **Built for both English and Chinese from day one.** Self-hosted Instrument Sans, Inter, IBM Plex Mono, and selectable Chinese typefaces (MiSans, HarmonyOS Sans, OPPO Sans), tuned so spacing, weight, and rhythm simply feel right.
+- **It watches out for drift before you ship.** 52 automated checks keep an eye on contrast, nested boxes, jarring motion, mobile touch targets, and cliché copy — so speed and coding agents never quietly undo the calm.
+- **One spirit, every screen.** Full React 19 and Vue 3 libraries, zero-build CSS for HTML and docs sites, constrained Generative UI, and matching token exports for iOS, Android, Flutter, React Native, HarmonyOS, and WeChat Mini Programs.
 
 ---
 
-## Quick Start
+## Begin in 30 Seconds
 
 ### With your AI coding agent
 
@@ -111,7 +121,7 @@ Works with Claude Code, Cursor, Codex, Antigravity, Windsurf, Cline, Roo Code, O
 npx skills add realchendahuang/tonenote
 ```
 
-Then just ask for the UI you want:
+Then just ask for what you want to build:
 
 ```text
 Build a billing and team settings page with Tone UI in Light and Dark mode.
@@ -130,9 +140,9 @@ pnpm dlx shadcn@latest add \
 
 ---
 
-## Honest Comparisons
+## An Honest Word
 
-Tone UI isn't right for every project. We keep honest side-by-side comparisons showing where other tools genuinely lead — and when **not** to pick Tone UI:
+Tone UI isn't trying to win every project. If you want bold visual personality, the largest plugin ecosystem, or ten diverging art directions from scratch, another tool will serve you better. We wrote two plainspoken comparisons covering where other tools lead — and when **not** to pick Tone UI:
 
 - **[Tone UI vs. shadcn/ui vs. Base UI vs. Oil UI vs. Impeccable](./docs/comparisons/tone-ui-vs-shadcn-base-ui-oil-ui-impeccable.md)** ([Live ↗](https://tonenote.chendahuang.com/en/comparisons))
 - **[Tone UI vs. OpenUI vs. Vercel `json-render` vs. Google A2UI vs. AG-UI](./docs/comparisons/tone-ui-vs-openui-json-render-a2ui-ag-ui.md)**
@@ -140,7 +150,7 @@ Tone UI isn't right for every project. We keep honest side-by-side comparisons s
 ---
 
 <details>
-<summary><strong>More details: CLI, Vue 3, Vanilla, Native, GenUI, privacy & local dev</strong></summary>
+<summary><strong>Under the hood: CLI, Vue 3, Vanilla, Native, GenUI, privacy & local dev</strong></summary>
 
 ### Offline Skill CLI (`tone.mjs`)
 
@@ -226,7 +236,7 @@ pnpm run deploy                         # Full build, checks & Cloudflare deploy
 
 ## Acknowledgments
 
-Built with gratitude on top of [Oil UI](https://github.com/oil-oil/oil-ui), [Base UI](https://base-ui.com), [shadcn/ui](https://ui.shadcn.com), [shadcn-vue](https://www.shadcn-vue.com), [components.build](https://www.components.build), [Radix Colors](https://www.radix-ui.com/colors), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines), [Emil Kowalski](https://emilkowal.ski), [Rauno Freiberg](https://rauno.me), [Vercel `json-render`](https://github.com/vercel-labs/json-render), [`skills.sh`](https://skills.sh), [Impeccable](https://github.com/pbakaus/impeccable), [Tailwind CSS v4](https://tailwindcss.com), [Motion](https://motion.dev), [Lucide](https://lucide.dev), **Instrument Sans**, **Inter**, **IBM Plex Mono**, **MiSans VF**, **HarmonyOS Sans**, and **OPPO Sans 4.0**. ([Full credits ↗](https://tonenote.chendahuang.com/en/about#acknowledgments))
+Standing gently on the shoulders of [Oil UI](https://github.com/oil-oil/oil-ui), [Base UI](https://base-ui.com), [shadcn/ui](https://ui.shadcn.com), [shadcn-vue](https://www.shadcn-vue.com), [components.build](https://www.components.build), [Radix Colors](https://www.radix-ui.com/colors), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines), [Emil Kowalski](https://emilkowal.ski), [Rauno Freiberg](https://rauno.me), [Vercel `json-render`](https://github.com/vercel-labs/json-render), [`skills.sh`](https://skills.sh), [Impeccable](https://github.com/pbakaus/impeccable), [Tailwind CSS v4](https://tailwindcss.com), [Motion](https://motion.dev), [Lucide](https://lucide.dev), **Instrument Sans**, **Inter**, **IBM Plex Mono**, **MiSans VF**, **HarmonyOS Sans**, and **OPPO Sans 4.0**. ([Full credits ↗](https://tonenote.chendahuang.com/en/about#acknowledgments))
 
 ---
 
@@ -242,6 +252,10 @@ Built with gratitude on top of [Oil UI](https://github.com/oil-oil/oil-ui), [Bas
 
 ---
 
-## License
+<div align="center">
+
+*May every piece of software we ship feel a little less loud, and a little more respectful of the person on the other side of the screen.*
 
 [MIT](./LICENSE)
+
+</div>
