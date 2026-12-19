@@ -266,7 +266,7 @@ function SidebarTree({
             activeOptions={{ exact: true }}
             onClick={onNavigate}
             className={[
-              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+              "tone-focus flex min-h-[38px] items-center gap-2 rounded-[var(--tone-radius-md)] px-2.5 text-[length:calc(14px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
               !activeTopic
                 ? "tone-nav-item-active"
                 : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -305,7 +305,7 @@ function SidebarTree({
                     aria-expanded={expanded}
                     onClick={() => onToggleGroup(group.id)}
                     className={[
-                      "tone-focus flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-left text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)]",
+                      "tone-focus flex min-h-[38px] w-full cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-md)] px-2 text-start text-[length:calc(13px*var(--tone-font-scale,1))] font-medium transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
                       hasActive
                         ? "text-[var(--tone-ink)]"
                         : "text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -326,7 +326,7 @@ function SidebarTree({
                   </button>
 
                   <ToneCollapse open={expanded} innerClassName="pt-0.5">
-                    <div className="ml-3.5 flex flex-col gap-0.5 border-l border-[var(--tone-border)] pl-2">
+                    <div className="ms-3.5 flex flex-col gap-0.5 border-s border-[var(--tone-border)] ps-2">
                       {items.map((topic) => {
                         const active = activeTopic?.slug === topic.slug;
                         return (
@@ -340,7 +340,7 @@ function SidebarTree({
                             onFocus={() => onPreloadTopic?.(topic)}
                             aria-current={active ? "page" : undefined}
                             className={[
-                              "tone-focus flex h-8 items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)]",
+                              "tone-focus flex min-h-[38px] items-center gap-2 rounded-[var(--tone-radius-md)] px-2 text-[length:calc(13.5px*var(--tone-font-scale,1))] transition-colors duration-[var(--tone-dur-micro)] lg:h-8 lg:min-h-0",
                               active
                                 ? "tone-nav-item-active"
                                 : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]",
@@ -617,7 +617,7 @@ export function SystemShell({
 
           <div
             ref={mobileBarRef}
-            className="tone-no-scrollbar tone-scroll-fade-r flex h-11 min-w-0 flex-1 items-center overflow-x-auto px-1 pe-6"
+            className="tone-no-scrollbar tone-scroll-fade-r flex h-11 min-w-0 flex-1 items-center overflow-x-auto px-1 pe-8"
           >
             {activeTopic ? (
               <ToneSegmentedControl<string>
@@ -771,7 +771,7 @@ export function SystemShell({
       {/* Main 2-Column Architectural Shell */}
       <div className={`${column} flex flex-1`}>
         {/* Desktop 260px Sticky Sidebar */}
-        <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[260px] shrink-0 flex-col border-r border-[var(--tone-rail)] px-4 py-6 lg:flex">
+        <aside className="tone-vt-persist-sidebar tone-no-print sticky top-[calc(4rem+var(--tone-safe-top))] hidden h-[calc(100dvh-4rem-var(--tone-safe-top))] w-[260px] shrink-0 flex-col border-e border-[var(--tone-rail)] px-4 py-6 lg:flex">
           <SidebarTree
             activeTopic={activeTopic}
             filterQuery={filterQuery}
@@ -803,7 +803,7 @@ export function SystemShell({
                     params={{ topic: prev.slug }}
                     onPointerEnter={() => onPreloadTopic?.(prev)}
                     onFocus={() => onPreloadTopic?.(prev)}
-                    className="tone-focus group flex min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pr-3 text-left transition-colors"
+                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pe-3 text-start transition-colors"
                   >
                     <ArrowLeft
                       aria-hidden="true"
@@ -823,7 +823,7 @@ export function SystemShell({
                 ) : (
                   <PlainLink
                     to={getLocalizedSystemRoute(locale)}
-                    className="tone-focus group flex min-w-0 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pr-3 text-left transition-colors"
+                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pe-3 text-start transition-colors"
                   >
                     <ArrowLeft
                       aria-hidden="true"
@@ -849,7 +849,7 @@ export function SystemShell({
                     params={{ topic: next.slug }}
                     onPointerEnter={() => onPreloadTopic?.(next)}
                     onFocus={() => onPreloadTopic?.(next)}
-                    className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
+                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 ps-3 text-end transition-colors"
                   >
                     <span className="min-w-0">
                       <span className="block text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
@@ -869,7 +869,7 @@ export function SystemShell({
                 ) : (
                   <PlainLink
                     to={getLocalizedSystemRoute(locale)}
-                    className="tone-focus group flex min-w-0 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 pl-3 text-right transition-colors"
+                    className="tone-focus group flex max-w-[48%] min-w-0 flex-1 items-center justify-end gap-2.5 rounded-[var(--tone-radius-md)] py-1.5 ps-3 text-end transition-colors"
                   >
                     <span className="min-w-0">
                       <span className="block text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">

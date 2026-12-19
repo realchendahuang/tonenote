@@ -40,25 +40,25 @@ export const ACT1_POSTER_COPY: Readonly<Record<Act1PosterId, Act1PosterCopyEntry
   "separation-of-concerns": {
     zhSentence: "不同目的的内容各自独立，同一视图不混排无关任务。",
     enSentence: "Keep distinct purposes separate; never mix unrelated tasks in one view.",
-    zhBackSentence: "告警、文档与账单全挤在同一屏。",
-    enBackSentence: "Alerts, docs, and billing collide in one screen.",
+    zhBackSentence: "同样的通知、文档与账单硬挤在同一屏。",
+    enBackSentence: "The same notifications, docs, and billing collide in one screen.",
   },
   "progressive-disclosure": {
     zhSentence: "高频操作直达眼前，默认项静默生效，低频高阶按需展开。",
     enSentence: "Frequent actions up front, defaults silent, advanced tools on demand.",
-    zhBackSentence: "所有底层参数铺满首屏，主操作反而被淹没。",
-    enBackSentence: "Raw parameters flood the screen and bury the primary action.",
+    zhBackSentence: "同样的文档导出，参数铺满首屏淹没了主按钮。",
+    enBackSentence: "The same document export floods the screen and buries the primary action.",
   },
   "recognition-and-clarity": {
     zhSentence: "控件靠外形就能看出用法，选项摆出来选，文案直说对象与动作。",
     enSentence: "Clear affordances, visible choices, concrete verb-object labels.",
-    zhBackSentence: "让人背神秘代号，最后点一个含糊的「提交」。",
-    enBackSentence: "Cryptic codes typed from memory, ending in Submit.",
+    zhBackSentence: "同样是切换外观，却让人背代号并点含糊的「提交」。",
+    enBackSentence: "The same theme setting asks for hex codes from memory and ends in Submit.",
   },
 };
 
 /* ==========================================================================
- * 02 · Separation of Concerns — Alder Grid (Alerts | Docs | Billing)
+ * 02 · Separation of Concerns — ToneNote (Notifications | Docs | Billing)
  * ========================================================================== */
 
 type RoomId = "alerts" | "docs" | "billing";
@@ -85,7 +85,7 @@ export function SeparationPosterFront({ locale }: { locale: Locale }) {
           options={[
             {
               value: "alerts",
-              label: t("告警", "Alerts"),
+              label: t("通知", "Activity"),
               icon: <Activity size={14} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />,
             },
             {
@@ -115,28 +115,28 @@ export function SeparationPosterFront({ locale }: { locale: Locale }) {
             >
               {[
                 {
-                  node: t("北风母线", "Northwind Bus"),
-                  note: t("负荷峰值已恢复正常", "Peak load normalized"),
+                  node: t("Q4 发布说明", "Q4 Release Notes"),
+                  note: t("林溪解决了 2 条评论", "Lin resolved 2 comments"),
                   time: "10:24",
                 },
                 {
-                  node: t("港湾联络线", "Harbor Tie"),
-                  note: t("固件 4.2 滚动完成", "Firmware 4.2 rolled out"),
+                  node: t("设计规范手册", "Design Handbook"),
+                  note: t("已同步至团队空间", "Synced to team space"),
                   time: "09:15",
                 },
                 {
-                  node: t("雪松调峰站", "Cedar Peak"),
-                  note: t("例行巡检报告已归档", "Routine check archived"),
+                  node: t("用户访谈纪要", "Interview Notes"),
+                  note: t("已整理并归档", "Summarized and archived"),
                   time: t("昨天", "Yesterday"),
                 },
               ].map((row) => (
                 <div
                   key={row.node}
-                  className="flex items-center justify-between gap-3 py-2.5 text-[length:var(--tone-text-caption)]"
+                  className="flex items-start justify-between gap-3 py-2.5 text-[length:var(--tone-text-caption)] sm:items-baseline"
                 >
-                  <div className="flex min-w-0 items-baseline gap-2.5">
+                  <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
                     <span className="shrink-0 font-medium text-[var(--tone-ink)]">{row.node}</span>
-                    <span className="truncate text-[var(--tone-ink-secondary)]">{row.note}</span>
+                    <span className="text-[var(--tone-ink-secondary)] sm:truncate">{row.note}</span>
                   </div>
                   <span className="tone-tabular shrink-0 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
                     {row.time}
@@ -157,7 +157,7 @@ export function SeparationPosterFront({ locale }: { locale: Locale }) {
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)]">
-                  {t("Q4 负荷调度预案", "Q4 Dispatch Runbook")}
+                  {t("Q4 产品发布说明", "Q4 Release Notes")}
                 </span>
                 <span className="text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
                   {t("已保存", "Saved")}
@@ -165,8 +165,8 @@ export function SeparationPosterFront({ locale }: { locale: Locale }) {
               </div>
               <p className="text-[length:var(--tone-text-caption)] leading-[1.6] text-[var(--tone-ink-secondary)]">
                 {t(
-                  "冬季尖峰时段优先切入港湾联络线备用母线，保持主网频率在 50.0 ± 0.05 Hz。",
-                  "Route peak winter demand to Harbor Tie reserve first to hold line frequency within 50.0 ± 0.05 Hz."
+                  "本次更新重做离线检索与多端增量同步，支持导出 PDF、PNG 与 SVG。",
+                  "This release overhauls offline search and delta sync, with PDF, PNG, and SVG export."
                 )}
               </p>
             </motion.div>
@@ -183,7 +183,7 @@ export function SeparationPosterFront({ locale }: { locale: Locale }) {
             >
               <div>
                 <div className="tone-tabular text-[length:calc(28px*var(--tone-font-scale,1))] leading-none font-semibold text-[var(--tone-ink)]">
-                  {t("¥1,680", "$240")}
+                  {t("¥68", "$10")}
                   <span className="ms-1 text-[length:var(--tone-text-sm)] font-normal text-[var(--tone-ink-muted)]">
                     {t("/ 月", "/ mo")}
                   </span>
@@ -207,44 +207,88 @@ export function SeparationPosterBack({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("home", locale);
 
   return (
-    <div className="space-y-2.5">
-      <div className="flex items-center justify-between gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-warning-ink)]">
-        <span className="inline-flex min-w-0 items-center gap-1.5">
-          <AlertTriangle
-            size={13}
-            strokeWidth={TONE_ICON_STROKE}
-            absoluteStrokeWidth
-            className="shrink-0"
-          />
-          <span className="truncate">
-            {t("账单 3 天到期 · 14 条群聊 · 2 处文档冲突", "Invoice due · 14 chats · Doc conflict")}
-          </span>
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-1.5 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-warning-ink)]">
+        <AlertTriangle
+          size={13}
+          strokeWidth={TONE_ICON_STROKE}
+          absoluteStrokeWidth
+          className="shrink-0"
+        />
+        <span className="truncate">
+          {t(
+            "3 条未读通知 · Q4 发布说明已更新 · 1 月 1 日自动续费 ¥68",
+            "3 unread updates · Release notes saved · $10 renews Jan 1"
+          )}
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 text-[length:var(--tone-text-xs)]">
-          <div className="mb-1.5 flex items-center justify-between font-medium text-[var(--tone-ink)]">
-            <span>{t("群聊", "Chat")}</span>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3 text-[length:var(--tone-text-xs)]">
+          <div className="mb-2 flex items-center justify-between gap-2 font-medium text-[var(--tone-ink)]">
+            <span className="inline-flex items-center gap-1">
+              <Activity size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{t("通知", "Activity")}</span>
+            </span>
             <ToneBadge tone="destructive" size="sm" icon={null}>
-              14
+              3
             </ToneBadge>
           </div>
-          <div className="truncate text-[var(--tone-ink-muted)]">
-            {t("陈：报警谁看一下", "Chen: check alert")}
+          <div className="space-y-1 text-[var(--tone-ink-secondary)]">
+            <div className="flex justify-between gap-2">
+              <span className="truncate font-medium text-[var(--tone-ink)]">
+                {t("Q4 发布说明", "Q4 Release Notes")}
+              </span>
+              <span className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]">10:24</span>
+            </div>
+            <div className="truncate text-[var(--tone-ink-muted)]">
+              {t("林溪解决了 2 条评论", "Lin resolved 2 comments")}
+            </div>
+            <div className="flex justify-between gap-2 pt-0.5">
+              <span className="truncate">{t("设计规范手册", "Design Handbook")}</span>
+              <span className="tone-tabular shrink-0 text-[var(--tone-ink-muted)]">09:15</span>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 text-[length:var(--tone-text-xs)]">
-          <div className="mb-1.5 truncate font-medium text-[var(--tone-ink)]">Runbook.md</div>
-          <div className="truncate text-[var(--tone-danger-ink)]">
-            {t("2 处冲突未保存", "2 conflicts")}
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3 text-[length:var(--tone-text-xs)]">
+          <div className="mb-2 flex items-center justify-between gap-2 font-medium text-[var(--tone-ink)]">
+            <span className="inline-flex min-w-0 items-center gap-1">
+              <FileText
+                size={12}
+                strokeWidth={TONE_ICON_STROKE}
+                absoluteStrokeWidth
+                className="shrink-0"
+              />
+              <span className="truncate">{t("Q4 产品发布说明", "Q4 Release Notes")}</span>
+            </span>
+            <span className="shrink-0 text-[var(--tone-ink-muted)]">{t("已保存", "Saved")}</span>
           </div>
+          <p className="line-clamp-3 leading-[1.5] text-[var(--tone-ink-secondary)]">
+            {t(
+              "本次更新重做离线检索与多端增量同步，支持导出 PDF、PNG 与 SVG。",
+              "This release overhauls offline search and delta sync, with PDF, PNG, and SVG export."
+            )}
+          </p>
         </div>
 
-        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2.5 text-[length:var(--tone-text-xs)]">
-          <div className="mb-1.5 font-medium text-[var(--tone-ink)]">{t("账单", "Billing")}</div>
-          <div className="tone-tabular text-[var(--tone-ink-muted)]">Visa • 4242</div>
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3 text-[length:var(--tone-text-xs)]">
+          <div className="mb-2 flex items-center gap-1 font-medium text-[var(--tone-ink)]">
+            <CreditCard size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+            <span>{t("账单", "Billing")}</span>
+          </div>
+          <div className="tone-tabular text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-ink)]">
+            {t("¥68", "$10")}
+            <span className="ms-1 text-[length:var(--tone-text-xs)] font-normal text-[var(--tone-ink-muted)]">
+              {t("/ 月", "/ mo")}
+            </span>
+          </div>
+          <div className="mt-1 text-[var(--tone-ink-muted)]">
+            {t("下次续费 · 1 月 1 日", "Renews Jan 1")}
+          </div>
+          <div className="tone-tabular mt-0.5 font-mono text-[var(--tone-ink-secondary)]">
+            Visa •••• 4242
+          </div>
         </div>
       </div>
     </div>
@@ -252,7 +296,7 @@ export function SeparationPosterBack({ locale }: { locale: Locale }) {
 }
 
 /* ==========================================================================
- * 03 · Essential First, Advanced on Demand — Alder Grid Report Export
+ * 03 · Essential First, Advanced on Demand — ToneNote Document Export
  * ========================================================================== */
 
 type ExportFormat = "png" | "svg" | "pdf";
@@ -289,7 +333,7 @@ export function ProgressiveDisclosurePosterFront({ locale }: { locale: Locale })
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="truncate text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)]">
-          {t("电网季报 · Q4", "Grid Report · Q4")}
+          {t("Q4 产品发布说明", "Q4 Release Notes")}
         </span>
         <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
           A4 · 2.4 MB
@@ -335,7 +379,7 @@ export function ProgressiveDisclosurePosterFront({ locale }: { locale: Locale })
             e.stopPropagation();
             setAdvancedOpen((prev) => !prev);
           }}
-          className="tone-focus inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+          className="tone-focus tone-touch-target inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-[var(--tone-radius-sm)] pe-2 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] sm:min-h-7"
         >
           <span>{t("高级选项", "Advanced")}</span>
           <ChevronDown
@@ -408,20 +452,29 @@ export function ProgressiveDisclosurePosterBack({ locale }: { locale: Locale }) 
   const t = useLocaleCopy("home", locale);
 
   const controls = [
+    { label: t("格式", "Format"), value: "PDF / PNG / SVG" },
+    { label: t("倍率", "Scale"), value: "2x" },
+    { label: t("色域", "Color space"), value: "P3" },
+    { label: t("透明背景", "Transparent"), value: "OFF" },
     { label: "ICC Profile", value: "P3 v4" },
     { label: "DPI", value: "300" },
     { label: "Bit Depth", value: "16-bit" },
     { label: "Zlib", value: "Lv.7" },
-    { label: "Chroma", value: "4:4:4" },
-    { label: "Resampler", value: "Lanczos3" },
     { label: "Bleed", value: "3.0mm" },
-    { label: "EXIF", value: "OFF" },
-    { label: "SHA-256", value: "OFF" },
   ];
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-1.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="truncate text-[length:var(--tone-text-base)] font-medium text-[var(--tone-ink)]">
+          {t("Q4 产品发布说明", "Q4 Release Notes")}
+        </span>
+        <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+          A4 · 2.4 MB
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
         {controls.map((ctrl) => (
           <div
             key={ctrl.label}
@@ -534,69 +587,71 @@ export function RecognitionPosterFront({ locale }: { locale: Locale }) {
                   : "bg-[var(--tone-bg-subtle)] hover:bg-[var(--tone-bg-hover)]"
               }`}
             >
-              {tile.id === "light" ? (
-                <div
-                  aria-hidden="true"
-                  style={lightPreviewStyle}
-                  className="flex h-16 w-full flex-col justify-between overflow-hidden rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] p-2"
-                >
-                  <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-                  <div className="space-y-1">
-                    <span className="block h-1.5 w-8 rounded-full bg-[var(--tone-ink)]" />
-                    <span className="block h-1 w-full rounded-full bg-[var(--tone-border-strong)]" />
-                  </div>
-                </div>
-              ) : null}
-
-              {tile.id === "dark" ? (
-                <div
-                  aria-hidden="true"
-                  style={darkPreviewStyle}
-                  className="flex h-16 w-full flex-col justify-between overflow-hidden rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-2"
-                >
-                  <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-                  <div className="space-y-1">
-                    <span className="block h-1.5 w-8 rounded-full bg-[var(--tone-ink)]" />
-                    <span className="block h-1 w-full rounded-full bg-[var(--tone-border-strong)]" />
-                  </div>
-                </div>
-              ) : null}
-
-              {tile.id === "system" ? (
-                <div
-                  aria-hidden="true"
-                  className="grid h-16 w-full grid-cols-2 overflow-hidden rounded-[var(--tone-radius-sm)]"
-                >
+              <div className="relative w-full">
+                {active ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute end-1.5 top-1.5 z-10 inline-flex size-4 items-center justify-center rounded-full bg-[var(--tone-ink)] text-[var(--tone-bg)]"
+                  >
+                    <Check size={10} strokeWidth={2.2} />
+                  </span>
+                ) : null}
+                {tile.id === "light" ? (
                   <div
+                    aria-hidden="true"
                     style={lightPreviewStyle}
-                    className="flex flex-col justify-between bg-[var(--tone-bg-surface)] p-1.5"
+                    className="flex h-16 w-full flex-col justify-between overflow-hidden rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-surface)] p-2"
                   >
                     <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-                    <span className="block h-1.5 w-full rounded-full bg-[var(--tone-ink)]" />
+                    <div className="space-y-1">
+                      <span className="block h-1.5 w-8 rounded-full bg-[var(--tone-ink)]" />
+                      <span className="block h-1 w-full rounded-full bg-[var(--tone-border-strong)]" />
+                    </div>
                   </div>
-                  <div
-                    style={darkPreviewStyle}
-                    className="flex flex-col justify-between bg-[var(--tone-bg)] p-1.5"
-                  >
-                    <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
-                    <span className="block h-1.5 w-full rounded-full bg-[var(--tone-ink)]" />
-                  </div>
-                </div>
-              ) : null}
+                ) : null}
 
-              <div className="flex items-center justify-between gap-1 px-0.5">
+                {tile.id === "dark" ? (
+                  <div
+                    aria-hidden="true"
+                    style={darkPreviewStyle}
+                    className="flex h-16 w-full flex-col justify-between overflow-hidden rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg)] p-2"
+                  >
+                    <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
+                    <div className="space-y-1">
+                      <span className="block h-1.5 w-8 rounded-full bg-[var(--tone-ink)]" />
+                      <span className="block h-1 w-full rounded-full bg-[var(--tone-border-strong)]" />
+                    </div>
+                  </div>
+                ) : null}
+
+                {tile.id === "system" ? (
+                  <div
+                    aria-hidden="true"
+                    className="grid h-16 w-full grid-cols-2 overflow-hidden rounded-[var(--tone-radius-sm)]"
+                  >
+                    <div
+                      style={lightPreviewStyle}
+                      className="flex flex-col justify-between bg-[var(--tone-bg-surface)] p-1.5"
+                    >
+                      <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
+                      <span className="block h-1.5 w-full rounded-full bg-[var(--tone-ink)]" />
+                    </div>
+                    <div
+                      style={darkPreviewStyle}
+                      className="flex flex-col justify-between bg-[var(--tone-bg)] p-1.5"
+                    >
+                      <span className="size-1.5 rounded-full bg-[var(--tone-border-strong)]" />
+                      <span className="block h-1.5 w-full rounded-full bg-[var(--tone-ink)]" />
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="flex items-center justify-center gap-1 px-0.5 sm:justify-start">
                 <span className="inline-flex min-w-0 items-center gap-1 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
-                  {tile.icon}
+                  <span className="hidden shrink-0 sm:inline-flex">{tile.icon}</span>
                   <span className="truncate">{tile.label}</span>
                 </span>
-                {active ? (
-                  <Check
-                    size={13}
-                    strokeWidth={TONE_ICON_STROKE}
-                    absoluteStrokeWidth
-                    className="shrink-0 text-[var(--tone-ink)]"
-                  />
-                ) : null}
               </div>
             </button>
           );
@@ -623,27 +678,22 @@ export function RecognitionPosterBack({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("home", locale);
 
   return (
-    <div className="space-y-2.5">
-      {[
-        { keyName: "theme_mode", hint: "0x00 | 0x01 | 0x02", value: "mode=0x01" },
-        { keyName: "contrast_lvl", hint: "enum[1..4]", value: "lvl=2" },
-      ].map((field) => (
-        <div key={field.keyName} className="space-y-1">
-          <div className="flex items-baseline justify-between gap-2 font-mono text-[length:var(--tone-text-xs)]">
-            <span className="font-medium text-[var(--tone-ink)]">{field.keyName}</span>
-            <span className="text-[var(--tone-ink-muted)]">{field.hint}</span>
-          </div>
-          <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]">
-            {field.value}
-          </div>
+    <div className="flex flex-col gap-4">
+      <div className="space-y-1.5">
+        <div className="flex items-baseline justify-between gap-2 font-mono text-[length:var(--tone-text-xs)]">
+          <span className="font-medium text-[var(--tone-ink)]">appearance_mode</span>
+          <span className="text-[var(--tone-ink-muted)]">0x00 | 0x01 | 0x02</span>
         </div>
-      ))}
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 py-2.5 font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)]">
+          0x01
+        </div>
+      </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border)] pt-3">
+      <div className="flex items-center justify-between gap-2 border-t border-[var(--tone-border)] pt-3.5">
         <span className="text-[length:var(--tone-text-xs)] text-[var(--tone-danger-ink)]">
-          {t("大小写敏感 · 错误静默回退", "Case-sensitive · fails silently")}
+          {t("区分大小写 · 输错静默回退", "Case-sensitive · fails silently")}
         </span>
-        <span className="inline-flex h-8 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3.5 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
+        <span className="inline-flex h-9 shrink-0 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-4 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
           {t("提交", "Submit")}
         </span>
       </div>

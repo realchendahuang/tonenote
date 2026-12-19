@@ -315,17 +315,12 @@ export const ToneMobileSearchBar = React.forwardRef<HTMLInputElement, ToneMobile
                         <span>{isZh ? "热门搜索" : "Trending"}</span>
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        {hotSearches.map((term, idx) => (
+                        {hotSearches.map((term) => (
                           <button
                             key={term}
                             type="button"
                             onClick={() => handlePickTerm(term)}
-                            className={toneCn(
-                              "tone-focus tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border px-3 text-[length:var(--tone-text-sm)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
-                              idx === 0
-                                ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)] font-medium text-[var(--tone-accent-ink)]"
-                                : "border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink-secondary)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                            )}
+                            className="tone-focus tone-tap-highlight-none inline-flex min-h-[32px] cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3 text-[length:var(--tone-text-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] hover:border-[var(--tone-border-hover)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:min-h-[40px]"
                           >
                             {term}
                           </button>

@@ -4216,7 +4216,7 @@ export function ToneKanbanBoard({
                     className={toneCn(
                       "flex items-center justify-between gap-2 rounded-t-[var(--tone-radius-xl)] border-b px-3 py-2.5",
                       overWip
-                        ? "border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)]"
+                        ? "border-[var(--tone-warning-border)] bg-[var(--tone-bg-subtle)]"
                         : "border-[var(--tone-border-subtle)]"
                     )}
                   >
@@ -4265,7 +4265,7 @@ export function ToneKanbanBoard({
                             setAddingColId(addingColId === col.id ? null : col.id);
                             setNewCardTitle("");
                           }}
-                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
                         >
                           <Plus size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                         </button>
@@ -4274,7 +4274,7 @@ export function ToneKanbanBoard({
                         type="button"
                         aria-label={isZh ? "折叠列" : "Collapse column"}
                         onClick={() => toggleCol(col.id)}
-                        className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                        className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] [@media(hover:none),(pointer:coarse)]:h-9 [@media(hover:none),(pointer:coarse)]:w-9"
                       >
                         <PanelLeftClose
                           size={12}
@@ -4694,11 +4694,11 @@ export function ToneApiKeyList({
 
       <ToneCollapse open={Boolean(justCreated)} unmountOnExit>
         {justCreated && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-success-border)] bg-[var(--tone-success-soft)] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5">
             <div className="min-w-0 space-y-0.5">
               <div
                 style={{ fontSize: "var(--tone-text-caption)" }}
-                className="font-semibold text-[var(--tone-success-ink)]"
+                className="font-semibold text-[var(--tone-ink)]"
               >
                 {isZh ? "新密钥已生成 — 请立即复制保存" : "New key created — copy and store it now"}
               </div>
@@ -4721,7 +4721,7 @@ export function ToneApiKeyList({
                 type="button"
                 aria-label={isZh ? "关闭提示" : "Dismiss"}
                 onClick={() => setJustCreated(null)}
-                className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
               >
                 <X size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
               </button>

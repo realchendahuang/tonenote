@@ -29,6 +29,7 @@ const emit = defineEmits<{
 }>();
 
 const open = ref(false);
+const alignEnd = ref(false);
 const activeIndex = ref(-1);
 const rootRef = ref<HTMLElement | null>(null);
 const triggerRef = ref<HTMLButtonElement | null>(null);
@@ -64,6 +65,13 @@ function focusItem(idx: number) {
 }
 
 function openMenu(initialIdx?: number) {
+  if (typeof window !== "undefined" && rootRef.value) {
+    const rect = rootRef.value.getBoundingClientRect();
+    const minMenuWidth = 192;
+    alignEnd.value = window.innerWidth - rect.left < minMenuWidth && rect.right >= minMenuWidth;
+  } else {
+    alignEnd.value = false;
+  }
   open.value = true;
   const targetIdx =
     initialIdx !== undefined && initialIdx >= 0 && !props.items[initialIdx]?.disabled
@@ -190,7 +198,13 @@ onUnmounted(() => {
       class="tone-menu-content tone-popup-motion"
       data-state="open"
       data-tone-glass="floating"
-      style="position: absolute; top: calc(100% + 6px); left: 0; z-index: var(--tone-z-popover, 60)"
+      :style="{
+        position: 'absolute',
+        top: 'calc(100% + 6px)',
+        ...(alignEnd ? { right: '0' } : { left: '0' }),
+        maxWidth: 'calc(100vw - 1.5rem)',
+        zIndex: 'var(--tone-z-popover, 60)',
+      }"
       @keydown="handleMenuKeyDown"
     >
       <button

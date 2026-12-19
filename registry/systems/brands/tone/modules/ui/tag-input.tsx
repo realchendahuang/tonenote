@@ -189,7 +189,7 @@ export const ToneTagInput = React.forwardRef<HTMLInputElement, ToneTagInputProps
                       e.stopPropagation();
                       if (!effectiveDisabled) onChange(value.filter((t) => t !== tag));
                     }}
-                    className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
+                    className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed [@media(hover:none),(pointer:coarse)]:-my-1 [@media(hover:none),(pointer:coarse)]:-me-1 [@media(hover:none),(pointer:coarse)]:h-6 [@media(hover:none),(pointer:coarse)]:w-6"
                   >
                     <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                   </button>

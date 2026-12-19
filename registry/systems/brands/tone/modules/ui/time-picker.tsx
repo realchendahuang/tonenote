@@ -757,7 +757,7 @@ export const ToneTimePicker = React.forwardRef<HTMLButtonElement, ToneTimePicker
               type="button"
               aria-label={isZh ? "清除时间" : "Clear time"}
               onClick={handleClear}
-              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>
@@ -1051,7 +1051,7 @@ export const ToneDateTimePicker = React.forwardRef<HTMLButtonElement, ToneDateTi
               type="button"
               aria-label={isZh ? "清除日期时间" : "Clear date and time"}
               onClick={handleClear}
-              className="tone-focus inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
             >
               <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
             </button>

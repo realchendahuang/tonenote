@@ -20,7 +20,7 @@ const emit = defineEmits<{
 
 const baseId = useId();
 const listRef = ref<HTMLElement | null>(null);
-const triggerRefs = ref<HTMLButtonElement[]>([]);
+const triggerRefs = ref<Array<HTMLButtonElement | null>>([]);
 let indicatorTracker: { sync: () => void; destroy: () => void } | null = null;
 
 onMounted(() => {
@@ -50,7 +50,9 @@ function selectTab(value: string, focusIndex?: number) {
 }
 
 const tabStopIndex = computed(() => {
-  const activeIdx = props.items.findIndex((item) => !item.disabled && item.value === props.modelValue);
+  const activeIdx = props.items.findIndex(
+    (item) => !item.disabled && item.value === props.modelValue
+  );
   if (activeIdx >= 0) return activeIdx;
   return props.items.findIndex((item) => !item.disabled);
 });
@@ -97,7 +99,11 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
         v-for="(item, idx) in items"
         :key="item.value"
         :id="`${baseId}-tab-${item.value}`"
-        ref="triggerRefs"
+        :ref="
+          (el) => {
+            triggerRefs[idx] = el as HTMLButtonElement | null;
+          }
+        "
         type="button"
         role="tab"
         class="tone-tabs-trigger"

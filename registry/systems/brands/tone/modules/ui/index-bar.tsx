@@ -246,7 +246,7 @@ export function ToneIndexBar<T extends ToneIndexItem = ToneIndexItem>({
               className={toneCn(
                 "tone-focus tone-tap-highlight-none inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] [corner-shape:round] text-[length:var(--tone-text-xs)] font-semibold transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)]",
                 isCurrent
-                  ? "bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]"
+                  ? "bg-[var(--tone-accent-solid)] text-[var(--tone-ink-on-accent)]"
                   : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
               )}
             >

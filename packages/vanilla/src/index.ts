@@ -396,7 +396,8 @@ function bindTabs(root: ParentNode, cleanups: Array<() => void>): void {
         else if (e.key === "ArrowLeft")
           nextIdx = enabled[(pos + (rtl ? 1 : -1) + enabled.length) % enabled.length]!;
         else if (e.key === "ArrowDown") nextIdx = enabled[(pos + 1) % enabled.length]!;
-        else if (e.key === "ArrowUp") nextIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!;
+        else if (e.key === "ArrowUp")
+          nextIdx = enabled[(pos - 1 + enabled.length) % enabled.length]!;
         else if (e.key === "Home") nextIdx = enabled[0]!;
         else if (e.key === "End") nextIdx = enabled[enabled.length - 1]!;
         if (nextIdx >= 0) {

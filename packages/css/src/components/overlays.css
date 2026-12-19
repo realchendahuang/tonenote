@@ -149,6 +149,18 @@ dialog.tone-dialog-content::backdrop {
   box-shadow: var(--tone-shadow-focus);
 }
 
+@media (hover: none), (pointer: coarse) {
+  .tone-overlay-close::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 .tone-popover-content {
   z-index: var(--tone-z-popover, 60);
   min-width: 12rem;

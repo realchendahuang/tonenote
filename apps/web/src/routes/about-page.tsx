@@ -155,7 +155,7 @@ export function AboutPage() {
   ] as const;
 
   return (
-    <main className={`${column} tone-vt-main flex-1 px-6 py-10 sm:px-10 md:py-14`}>
+    <main className={`${column} tone-vt-main flex-1 px-0 py-10 sm:px-4 md:py-14`}>
       <div className="mx-auto max-w-4xl space-y-12">
         {/* Clean Two-Column Header */}
         <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
@@ -189,7 +189,7 @@ export function AboutPage() {
               return (
                 <div
                   key={group.title}
-                  className="flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
+                  className="flex flex-col overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]"
                 >
                   <div className="flex items-center gap-2.5 border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)] px-5 py-3.5">
                     <Icon
@@ -244,7 +244,7 @@ export function AboutPage() {
             </h2>
           </div>
 
-          <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
+          <div className="divide-y divide-[var(--tone-border-subtle)] overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)]">
             {ACKNOWLEDGMENTS.map((item) => (
               <div
                 key={item.name}
@@ -305,7 +305,7 @@ export function AboutPage() {
               })}
             </h2>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2">
+          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-2">
             <Link
               to={getLocalizedShowcaseRoute(locale)}
               className="tone-focus group flex items-center justify-between gap-3 bg-[var(--tone-bg-surface)] px-5 py-4 transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] sm:col-span-2"

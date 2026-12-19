@@ -804,7 +804,7 @@ export const ToneTreeSelect = React.forwardRef<HTMLButtonElement, ToneTreeSelect
                   animate={{ opacity: 1, scale: 1 }}
                   exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
                   transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </motion.button>
@@ -1422,7 +1422,7 @@ export const ToneCascader = React.forwardRef<HTMLButtonElement, ToneCascaderProp
                   animate={{ opacity: 1, scale: 1 }}
                   exit={motionMode === "normal" ? { opacity: 0, scale: 0.85 } : { opacity: 0 }}
                   transition={resolveToneTransition(TONE_EXIT_TRANSITION, motionMode)}
-                  className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-faint)] transition-colors duration-[var(--tone-dur-instant)] ease-[var(--tone-ease-out)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                 >
                   <X size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </motion.button>

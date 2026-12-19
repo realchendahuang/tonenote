@@ -183,7 +183,7 @@ const NAV_ITEMS: ReadonlyArray<{
 ];
 
 function dockTriggerCls(active: boolean): string {
-  return `tone-focus relative z-10 inline-flex h-8 cursor-pointer items-center rounded-[var(--tone-radius-pill)] px-2 text-[length:clamp(12px,calc(12px*var(--tone-font-scale,1)),13px)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:px-2.5 min-[430px]:text-[length:clamp(12px,calc(13px*var(--tone-font-scale,1)),14px)] sm:px-3.5 md:h-9 md:px-4 md:text-[length:clamp(13px,var(--tone-text-caption),15px)] ${
+  return `tone-focus tone-touch-target relative z-10 inline-flex h-9 min-w-[40px] cursor-pointer items-center justify-center rounded-[var(--tone-radius-pill)] px-2.5 text-[length:clamp(12px,calc(12.5px*var(--tone-font-scale,1)),13px)] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] select-none min-[430px]:px-3 min-[430px]:text-[length:clamp(12px,calc(13px*var(--tone-font-scale,1)),14px)] sm:px-3.5 md:h-9 md:px-4 md:text-[length:clamp(13px,var(--tone-text-caption),15px)] ${
     active
       ? "text-[var(--tone-ink)]"
       : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
@@ -885,7 +885,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const solidHeader = scrolled || !home;
   const footLink =
-    "tone-focus rounded-[var(--tone-radius-sm)] text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]";
+    "tone-focus tone-touch-target inline-flex min-h-9 min-w-9 items-center justify-center rounded-[var(--tone-radius-sm)] px-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] md:min-h-0 md:min-w-0 md:justify-start md:px-0";
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-[var(--tone-bg)] font-sans text-[var(--tone-ink)]">
@@ -908,7 +908,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <PlainLink
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
-              className="tone-focus flex items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80"
+              className="tone-focus tone-touch-target flex min-h-9 min-w-9 items-center justify-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] transition-opacity duration-[var(--tone-dur-micro)] hover:opacity-80 sm:min-w-0 sm:justify-start"
             >
               <ToneNoteMark size={24} />
               <span className="hidden sm:inline-flex">
@@ -1034,7 +1034,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <PlainLink
               to={getLocalizedHomeRoute(locale)}
               aria-label={TONE_BRAND_HOUSE.systemName}
-              className="tone-focus inline-flex w-fit items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target inline-flex min-h-9 w-fit items-center gap-2.5 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink)] md:min-h-0"
             >
               <ToneNoteMark size={24} />
               <ToneNoteWordmark />
@@ -1042,7 +1042,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <nav
               aria-label={messages.nav.footerAria}
-              className="flex flex-wrap items-center gap-x-5 gap-y-2.5"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-x-5 md:gap-y-2.5"
             >
               <PlainLink to={getLocalizedComponentsRoute(locale)} className={footLink}>
                 {messages.nav.components}
@@ -1100,7 +1100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               href={BLOG_URL}
               target="_blank"
               rel="noreferrer"
-              className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-focus tone-touch-target inline-flex min-h-9 items-center gap-1 rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] md:min-h-0"
             >
               <span>chendahuang.com</span>
               <ArrowUpRight

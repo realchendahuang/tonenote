@@ -3321,3 +3321,53 @@ describe("ToneAudioPlayer, ToneQrCode, ToneSignaturePad, ToneTransfer & ToneTour
     expect(closedTourHtml).toBe("");
   });
 });
+
+describe("10-principle polarity, calm neutral, and touch-target hardening", () => {
+  it("enforces AA solid polarity, calm trending chips, and touch-ready interactive hit areas", () => {
+    const indexHtml = renderToStaticMarkup(
+      <ToneIndexBar
+        sections={[
+          { index: "A", title: "Alpha", items: [{ id: "1", label: "Alder Grid" }] },
+          { index: "B", title: "Beta", items: [{ id: "2", label: "Basin Node" }] },
+        ]}
+      />
+    );
+    expect(indexHtml).toContain("bg-[var(--tone-accent-solid)]");
+    expect(indexHtml).toContain("text-[var(--tone-ink-on-accent)]");
+    expect(indexHtml).not.toContain("bg-[var(--tone-accent)] text-[var(--tone-ink-on-accent)]");
+
+    const ratingHtml = renderToStaticMarkup(<ToneRating defaultValue={3} locale="zh" />);
+    expect(ratingHtml).toContain("tone-touch-target");
+    expect(ratingHtml).toContain("min-h-[32px]");
+    expect(ratingHtml).toContain("min-w-[32px]");
+
+    const sliderHtml = renderToStaticMarkup(<ToneSlider defaultValue={50} label="强度" />);
+    expect(sliderHtml).toContain("[@media(hover:none),(pointer:coarse)]:h-11");
+
+    const inlineHtml = renderToStaticMarkup(<ToneInlineEdit defaultValue="Alder Grid" />);
+    expect(inlineHtml).toContain("[@media(hover:none),(pointer:coarse)]:opacity-100");
+
+    const transferHtml = renderToStaticMarkup(
+      <ToneTransfer
+        locale="zh"
+        defaultValue={["a"]}
+        items={[
+          { id: "a", label: "Node A" },
+          { id: "b", label: "Node B" },
+        ]}
+      />
+    );
+    expect(transferHtml).toContain("gap-3");
+    expect(transferHtml).toContain("tone-touch-target");
+
+    const searchHtml = renderToStaticMarkup(
+      <ToneMobileSearchBar
+        defaultValue=""
+        showCancel="always"
+        hotSearches={["Grid", "Solar"]}
+        locale="en"
+      />
+    );
+    expect(searchHtml).not.toContain("bg-[var(--tone-accent-soft)]");
+  });
+});

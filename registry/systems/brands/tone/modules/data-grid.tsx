@@ -984,7 +984,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                       data-slot="grid-filter-remove"
                       onClick={() => table.getColumn(f.id)?.setFilterValue(undefined)}
                       aria-label={isZh ? `移除 ${colLabel} 筛选` : `Remove ${colLabel} filter`}
-                      className="tone-focus inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                      className="tone-focus tone-touch-target inline-flex h-4 w-4 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] transition-colors hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                     >
                       <X size={10} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     </button>
@@ -1540,10 +1540,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                 }
                                 title={isZh ? `筛选 ${colTextLabel}` : `Filter ${colTextLabel}`}
                                 className={toneCn(
-                                  "tone-focus relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
+                                  "tone-focus tone-touch-target relative inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
                                   isColFiltered
-                                    ? "bg-[var(--tone-accent-soft)] text-[var(--tone-accent-ink)] opacity-100"
-                                    : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100"
+                                    ? "bg-[var(--tone-bg-selected)] text-[var(--tone-accent-ink)] opacity-100"
+                                    : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100 [@media(hover:none),(pointer:coarse)]:opacity-100"
                                 )}
                               >
                                 <Filter
@@ -1636,10 +1636,10 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                                   : `Pin column ${col.id}`
                             }
                             className={toneCn(
-                              "tone-focus inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
+                              "tone-focus tone-touch-target inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] transition-opacity duration-[var(--tone-dur-micro)]",
                               pinned
                                 ? "text-[var(--tone-accent-ink)] opacity-100"
-                                : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100"
+                                : "text-[var(--tone-ink-faint)] opacity-0 hover:text-[var(--tone-ink)] group-hover/hdr:opacity-100 focus-visible:opacity-100 [@media(hover:none),(pointer:coarse)]:opacity-100"
                             )}
                           >
                             {pinned === "end" ? (
@@ -1785,7 +1785,7 @@ export function ToneVirtualDataGrid<TData extends Record<string, unknown>>({
                           aria-expanded={isExpanded}
                           aria-label={isZh ? "展开或收起子行" : "Toggle sub-row"}
                           onClick={() => toggleRowExpanded(row.id)}
-                          className="tone-focus inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                          className="tone-focus tone-touch-target inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                         >
                           <ChevronRight
                             size={13}

@@ -379,7 +379,7 @@ export function ToneAuthGlassBlock({
           {step === "success" && (
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-subtle)] p-3.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] bg-[var(--tone-success-soft)] text-[var(--tone-success)]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink)]">
                   <CheckCircle2 size={18} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                 </span>
                 <div className="min-w-0 flex-1">

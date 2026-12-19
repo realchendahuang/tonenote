@@ -258,11 +258,11 @@ export function SiteCodeBlock({
       } ${className}`}
     >
       {title && (
-        <div className="flex h-10 items-center justify-between border-b border-[var(--tone-border)] ps-4 pe-1.5">
-          <span className="font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+        <div className="flex h-10 items-center justify-between gap-2 border-b border-[var(--tone-border)] ps-4 pe-1.5">
+          <span className="min-w-0 truncate font-mono text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
             {title}
           </span>
-          <SiteCopyButton text={code} locale={locale} />
+          <SiteCopyButton text={code} locale={locale} className="shrink-0" />
         </div>
       )}
       <div className="relative">
@@ -315,17 +315,13 @@ export function SiteInstallCommand({
     const update = () => {
       const max = row.scrollWidth - row.clientWidth;
       if (max <= 2) {
-        setTabsOverflow((prev) =>
-          prev.start || prev.end ? { start: false, end: false } : prev
-        );
+        setTabsOverflow((prev) => (prev.start || prev.end ? { start: false, end: false } : prev));
         return;
       }
       const dist = Math.abs(row.scrollLeft);
       const start = dist > 2;
       const end = dist < max - 2;
-      setTabsOverflow((prev) =>
-        prev.start === start && prev.end === end ? prev : { start, end }
-      );
+      setTabsOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
     };
     update();
     row.addEventListener("scroll", update, { passive: true });
@@ -339,8 +335,7 @@ export function SiteInstallCommand({
     };
   }, [locale, fw, pm]);
 
-  const isRtl =
-    typeof document !== "undefined" && document.documentElement.dir === "rtl";
+  const isRtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
   const tabsFadeMask =
     tabsOverflow.start || tabsOverflow.end
       ? `linear-gradient(to ${isRtl ? "left" : "right"}, ${
@@ -397,7 +392,9 @@ export function SiteInstallCommand({
       <div className="flex min-h-11 items-center gap-2 border-b border-[var(--tone-border)] px-3 py-1.5">
         <div
           ref={tabsRowRef}
-          style={tabsFadeMask ? { maskImage: tabsFadeMask, WebkitMaskImage: tabsFadeMask } : undefined}
+          style={
+            tabsFadeMask ? { maskImage: tabsFadeMask, WebkitMaskImage: tabsFadeMask } : undefined
+          }
           className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain py-0.5"
         >
           {showFrameworkTabs ? (

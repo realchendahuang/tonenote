@@ -193,7 +193,9 @@ export function ToneSlider<T extends ToneSliderValue = number>({
         style={lengthStyle}
         className={toneCn(
           "relative flex items-center justify-center",
-          isVertical ? "w-8 flex-col" : "h-7 w-full",
+          isVertical
+            ? "w-8 flex-col [@media(hover:none),(pointer:coarse)]:w-11"
+            : "h-7 w-full [@media(hover:none),(pointer:coarse)]:h-11",
           effectiveDisabled ? "cursor-not-allowed" : "cursor-pointer"
         )}
       >

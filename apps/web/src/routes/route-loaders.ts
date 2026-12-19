@@ -119,7 +119,11 @@ export async function ensureRouteContentLocales(locale: Locale, pathname: string
   const stripped = normalizePathname(pathname);
 
   if (stripped === "/") {
-    await ensureContentLocale(locale, "home");
+    await Promise.all([
+      ensureContentLocale(locale, "home"),
+      ensureContentLocale(locale, "system-brand"),
+      ensureContentLocale(locale, "system-meta"),
+    ]);
     return;
   }
   if (stripped === "/ai" || stripped === "/skill") {

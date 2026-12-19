@@ -292,8 +292,8 @@ function TactileFlipCard({
           variant="secondary"
           size="xs"
           onClick={handleFlip}
-          aria-label={t("翻到反面", "Flip to back")}
-          className="gap-1.5 rounded-[var(--tone-radius-pill)]"
+          aria-label={`${backLabel}: ${t("翻到反面", "Flip to back")}`}
+          className="tone-touch-target gap-1.5 rounded-[var(--tone-radius-pill)]"
         >
           <span>{backLabel}</span>
           <RotateCw
@@ -347,8 +347,8 @@ function TactileFlipCard({
           variant="secondary"
           size="xs"
           onClick={handleFlip}
-          aria-label={t("翻回正面", "Flip back to front")}
-          className="gap-1.5 rounded-[var(--tone-radius-pill)]"
+          aria-label={`${frontLabel}: ${t("翻回正面", "Flip back to front")}`}
+          className="tone-touch-target gap-1.5 rounded-[var(--tone-radius-pill)]"
         >
           <RotateCcw
             size={12}
@@ -765,7 +765,7 @@ function PrincipleFigure({
               </div>
 
               <div className="grid grid-cols-2 divide-x divide-[var(--tone-border)]">
-                <div className="pr-4">
+                <div className="pe-4">
                   <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("本月完成", "Completed")}
                   </div>
@@ -773,7 +773,7 @@ function PrincipleFigure({
                     {t("14 项", "14")}
                   </div>
                 </div>
-                <div className="pl-5">
+                <div className="ps-5">
                   <div className="text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
                     {t("累计字数", "Words written")}
                   </div>
@@ -1376,7 +1376,7 @@ function PrincipleEssayChapter({
             <Link
               to={getLocalizedSystemTopicRoute(locale)}
               params={{ topic: deepDiveTopic.slug }}
-              className="tone-focus inline-flex items-center gap-0.5 rounded-[var(--tone-radius-sm)] text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+              className="tone-touch-target tone-focus inline-flex items-center gap-0.5 rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(13px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
             >
               <span>{tMeta(deepDiveTopic.titleZh, deepDiveTopic.titleEn)}</span>
               <ArrowUpRight
@@ -1409,7 +1409,13 @@ function PrincipleEssayChapter({
  * Main Principles Topic
  * ========================================================================== */
 
-export function PrinciplesTopic({ locale }: { locale: Locale }) {
+export function PrinciplesTopic({
+  locale,
+  showSpecFooter = true,
+}: {
+  locale: Locale;
+  showSpecFooter?: boolean;
+}) {
   const t = useLocaleCopy("system-brand", locale);
   const [extraDocs, setExtraDocs] = React.useState(0);
 
@@ -1483,7 +1489,7 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
         data-system-toc={t("结构取舍", "Structure")}
         className="scroll-mt-24 space-y-10 sm:space-y-12"
       >
-        <div className="max-w-[66ch] space-y-1.5 border-l-2 border-[var(--tone-accent)] pl-4">
+        <div className="max-w-[66ch] space-y-1.5 border-s-2 border-[var(--tone-accent)] ps-4">
           <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
             {t("结构取舍", "Structure")}
           </h2>
@@ -1508,7 +1514,7 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
         data-system-toc={t("视觉与直觉", "Visual Order")}
         className="scroll-mt-24 space-y-10 pt-2 sm:space-y-12"
       >
-        <div className="max-w-[66ch] space-y-1.5 border-l-2 border-[var(--tone-accent)] pl-4">
+        <div className="max-w-[66ch] space-y-1.5 border-s-2 border-[var(--tone-accent)] ps-4">
           <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
             {t("视觉与直觉", "Visual Order")}
           </h2>
@@ -1533,7 +1539,7 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
         data-system-toc={t("交互与易用", "Interaction")}
         className="scroll-mt-24 space-y-10 pt-2 sm:space-y-12"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-[var(--tone-border-strong)] pl-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-s-2 border-[var(--tone-border-strong)] ps-4">
           <h2 className="tone-display-heading text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] text-[var(--tone-ink)] sm:text-[length:calc(22px*var(--tone-font-scale,1))]">
             {t("交互与易用", "Interaction & Access")}
           </h2>
@@ -1674,7 +1680,9 @@ export function PrinciplesTopic({ locale }: { locale: Locale }) {
 
       <RedlinesSection locale={locale} embedded />
 
-      <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      {showSpecFooter ? (
+        <SystemSpecFooter tokensTitle={t("参考变量", "Reference Tokens")} tokens={tokens} />
+      ) : null}
     </div>
   );
 }

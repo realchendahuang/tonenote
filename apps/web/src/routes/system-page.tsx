@@ -310,7 +310,7 @@ export function SystemPage({ topicSlug }: { topicSlug?: string }): React.ReactEl
           <PlainLink
             to={getLocalizedSystemRoute(locale)}
             hash={`group-${topic.group}`}
-            className="tone-focus inline-flex items-center text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
+            className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink-secondary)] transition-colors hover:text-[var(--tone-ink)]"
           >
             {group ? t(group.titleZh, group.titleEn) : topic.group}
           </PlainLink>

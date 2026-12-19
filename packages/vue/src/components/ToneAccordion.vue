@@ -28,7 +28,7 @@ const emit = defineEmits<{
 }>();
 
 const internalValues = ref<string[]>([...props.defaultValue]);
-const triggerRefs = ref<HTMLButtonElement[]>([]);
+const triggerRefs = ref<Array<HTMLButtonElement | null>>([]);
 const baseId = useId();
 
 const openValues = computed(() =>
@@ -82,7 +82,11 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
       :data-state="isOpen(item.value) ? 'open' : 'closed'"
     >
       <button
-        ref="triggerRefs"
+        :ref="
+          (el) => {
+            triggerRefs[idx] = el as HTMLButtonElement | null;
+          }
+        "
         type="button"
         class="tone-accordion-trigger"
         :disabled="item.disabled"

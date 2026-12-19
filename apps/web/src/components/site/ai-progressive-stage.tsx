@@ -417,7 +417,7 @@ export function AiProgressiveStage({
                   href={`${origin}/r/tone/retrieval-map.json`}
                   target="_blank"
                   rel="noreferrer"
-                  className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                  className="tone-focus tone-touch-target inline-flex min-h-7 items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] sm:min-h-0"
                 >
                   <span>retrieval-map.json</span>
                   <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />

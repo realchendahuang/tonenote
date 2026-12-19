@@ -381,6 +381,8 @@ const currentOpaqueHex = computed(() => formatColorOutput(internalHsva.value, "h
 const open = ref(false);
 const rendered = ref(false);
 const visualState = ref<"open" | "closed">("closed");
+const alignEnd = ref(false);
+const effectiveSide = ref<"top" | "bottom" | "left" | "right">(props.side);
 const draftInput = ref(formattedValue.value);
 const copied = ref(false);
 const hasEyeDropper = ref(false);
@@ -402,17 +404,37 @@ watch(formattedValue, (next) => {
   draftInput.value = next;
 });
 
+function computePlacement() {
+  effectiveSide.value = props.side;
+  alignEnd.value = false;
+  if (typeof window === "undefined" || !rootRef.value) return;
+  const rect = rootRef.value.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0 && rect.top === 0 && rect.bottom === 0) return;
+  const popWidth = 264;
+  if (props.side === "right" && window.innerWidth - rect.right < popWidth) {
+    effectiveSide.value = rect.left > popWidth ? "left" : "bottom";
+  } else if (props.side === "left" && rect.left < popWidth) {
+    effectiveSide.value = window.innerWidth - rect.right > popWidth ? "right" : "bottom";
+  }
+  if (effectiveSide.value === "top" || effectiveSide.value === "bottom") {
+    if (window.innerWidth - rect.left < popWidth && rect.right >= popWidth) {
+      alignEnd.value = true;
+    }
+  }
+}
+
 const positionStyle = computed<CSSProperties>(() => {
-  switch (props.side) {
+  const horizAnchor: CSSProperties = alignEnd.value ? { right: "0" } : { left: "0" };
+  switch (effectiveSide.value) {
     case "top":
-      return { bottom: "calc(100% + 6px)", left: "0" };
+      return { bottom: "calc(100% + 6px)", ...horizAnchor };
     case "left":
       return { right: "calc(100% + 6px)", top: "0" };
     case "right":
       return { left: "calc(100% + 6px)", top: "0" };
     case "bottom":
     default:
-      return { top: "calc(100% + 6px)", left: "0" };
+      return { top: "calc(100% + 6px)", ...horizAnchor };
   }
 });
 
@@ -580,6 +602,12 @@ function handleAlphaKeyDown(e: KeyboardEvent) {
   }
 }
 
+function handleDraftEnter(e: KeyboardEvent) {
+  if (e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  commitDraftInput();
+}
+
 function commitDraftInput() {
   const parsed = parseColorString(draftInput.value);
   if (parsed) {
@@ -642,6 +670,7 @@ watch(open, (isOpen) => {
   exitHandle?.cancel();
   exitHandle = null;
   if (isOpen) {
+    computePlacement();
     rendered.value = true;
     visualState.value = "open";
     if (typeof document !== "undefined") {
@@ -893,7 +922,7 @@ onUnmounted(() => {
             aria-label="Color value input"
             class="tone-color-picker-input"
             @blur="commitDraftInput"
-            @keydown.enter.prevent="commitDraftInput"
+            @keydown.enter="handleDraftEnter"
             @keydown.escape="draftInput = formattedValue"
           />
           <button

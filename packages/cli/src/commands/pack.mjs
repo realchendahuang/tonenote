@@ -654,9 +654,7 @@ export async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutM
           totalFiles: result.totalFiles,
           totalBytes: result.totalBytes,
           files: result.files,
-          ...(result.skippedOptional.length > 0
-            ? { skippedOptional: result.skippedOptional }
-            : {}),
+          ...(result.skippedOptional.length > 0 ? { skippedOptional: result.skippedOptional } : {}),
         },
         null,
         2
@@ -675,9 +673,7 @@ export async function handlePull({ args, options, fetchFn, cwd, stdout, timeoutM
     "",
     ...result.files.map((f) => `  ✓ ${f.name.padEnd(28)} ${formatBytes(f.bytes)}`),
     `  ✓ ${LOCKFILE_NAME.padEnd(28)} lockfile`,
-    ...result.skippedOptional.map(
-      (s) => `  [skipped] ${s.name} (${s.reason})`
-    ),
+    ...result.skippedOptional.map((s) => `  [skipped] ${s.name} (${s.reason})`),
     "",
     `Total: ${result.totalFiles} file${result.totalFiles === 1 ? "" : "s"} (${formatBytes(result.totalBytes)})`,
     "",

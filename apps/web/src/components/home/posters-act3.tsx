@@ -24,21 +24,21 @@ export const ACT3_POSTER_COPY = {
   "responsive-feedback": {
     zhSentence: "每次交互立有回响，过渡轻快可打断，加载与数字不跳动。",
     enSentence: "Every action responds at once; transitions stay light, interruptible, and steady.",
-    zhBackSentence: "迟到横幅顶偏按钮，数字宽窄不一乱跳。",
-    enBackSentence: "Late banners shove buttons while digits jitter.",
+    zhBackSentence: "同样的同步操作，迟到横幅顶偏按钮，不等宽数字来回晃动。",
+    enBackSentence: "The same sync shoves buttons down with a late banner while digits jitter.",
   },
   "forgiving-recovery": {
     zhSentence: "可逆动作配撤销，不可逆动作先呈后果，空态与报错指明出路。",
     enSentence:
       "Undo for reversible actions; consequences first for irreversible ones; errors point forward.",
-    zhBackSentence: "小事弹框打断，删除却紧挨着保存。",
-    enBackSentence: "Nag modals for drafts; Delete 4px from Save.",
+    zhBackSentence: "同样的归档与清缓存，小事弹窗打断，危险按钮却紧挨「保存」。",
+    enBackSentence: "The same archive and purge nags with modals yet parks Purge 4px from Save.",
   },
   "accessible-by-default": {
     zhSentence: "在不同视力、设备、输入方式与语言方向下，界面同样清晰可达。",
     enSentence: "Clear and reachable across vision, devices, input methods, and text direction.",
-    zhBackSentence: "浅灰配浅底、热区过小、没有键盘焦点框。",
-    enBackSentence: "Faint gray text, 24px targets, stripped focus outlines.",
+    zhBackSentence: "同一张更新简报，浅灰字难认、放大裁字、方向不镜像、热区过小。",
+    enBackSentence: "The same brief uses faint text, clipped zoom, broken RTL, and tiny targets.",
   },
 } as const satisfies Record<
   "responsive-feedback" | "forgiving-recovery" | "accessible-by-default",
@@ -46,13 +46,13 @@ export const ACT3_POSTER_COPY = {
 >;
 
 /* ==========================================================================
- * 08 · Instant Feedback — Alder Grid Live Sync (Zero Jargon Labels)
+ * 08 · Instant Feedback — ToneNote Live Sync (Zero Jargon Labels)
  * ========================================================================== */
 
 const BUS_METRICS = [
-  { id: "m1", zh: "北风母线", en: "Northwind Bus", base: 111.1 },
-  { id: "m2", zh: "港湾联络线", en: "Harbor Tie", base: 482.6 },
-  { id: "m3", zh: "雪松调峰站", en: "Cedar Peak", base: 888.8 },
+  { id: "m1", zh: "Q4 产品发布说明", en: "Q4 Release Notes", base: 1111 },
+  { id: "m2", zh: "设计规范走查记录", en: "Design Review Notes", base: 1482 },
+  { id: "m3", zh: "用户访谈纪要", en: "User Interview Log", base: 1888 },
 ] as const;
 
 export function ResponsiveFeedbackPosterFront({ locale }: { locale: Locale }) {
@@ -87,7 +87,7 @@ export function ResponsiveFeedbackPosterFront({ locale }: { locale: Locale }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="tone-tabular text-[length:calc(32px*var(--tone-font-scale,1))] leading-none font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
           <span className="me-2 text-[length:var(--tone-text-caption)] font-normal tracking-normal text-[var(--tone-ink-muted)]">
-            {t("修订", "Rev")}
+            {t("版本", "Rev")}
           </span>
           {(1284 + syncCount).toLocaleString("en-US")}
         </div>
@@ -121,7 +121,7 @@ export function ResponsiveFeedbackPosterFront({ locale }: { locale: Locale }) {
                 className="inline-flex items-center gap-1.5"
               >
                 <Zap size={15} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
-                <span>{t("同步节点", "Sync nodes")}</span>
+                <span>{t("同步文档", "Sync docs")}</span>
               </motion.span>
             )}
           </AnimatePresence>
@@ -149,8 +149,10 @@ export function ResponsiveFeedbackPosterFront({ locale }: { locale: Locale }) {
           >
             <span className="text-[var(--tone-ink-secondary)]">{t(row.zh, row.en)}</span>
             <span className="tone-tabular font-semibold text-[var(--tone-ink)]">
-              {(row.base + (syncCount % 9) * 0.1).toFixed(1)}
-              <span className="ms-1 font-normal text-[var(--tone-ink-muted)]">MW</span>
+              {(row.base + (syncCount % 9) * 12).toLocaleString("en-US")}
+              <span className="ms-1 font-normal text-[var(--tone-ink-muted)]">
+                {t("字", "words")}
+              </span>
             </span>
           </div>
         ))}
@@ -161,50 +163,79 @@ export function ResponsiveFeedbackPosterFront({ locale }: { locale: Locale }) {
 
 export function ResponsiveFeedbackPosterBack({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("home", locale);
+  const [bannerOpen, setBannerOpen] = React.useState(true);
+  const [syncCount, setSyncCount] = React.useState(0);
+  const [waiting, setWaiting] = React.useState(false);
+  const timerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleSlowSync = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setWaiting(true);
+    setBannerOpen(false);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      setBannerOpen(true);
+      setSyncCount((c) => c + 1);
+      setWaiting(false);
+      timerRef.current = null;
+    }, 650);
+  };
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-danger)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]">
-        {t("↑ 迟到横幅插入，将按钮顶偏 44px", "↑ Late banner shoves controls down 44px")}
+    <div className="flex flex-col gap-4">
+      {bannerOpen ? (
+        <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-warning-border)] bg-[var(--tone-warning-soft)] px-3 py-2 text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-warning-ink)]">
+          {t(
+            "云端响应延迟，部分设备尚未同步最新版本。",
+            "Cloud response delayed; some devices still pending."
+          )}
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          style={{ fontVariantNumeric: "proportional-nums" }}
+          className="text-[length:calc(32px*var(--tone-font-scale,1))] leading-none font-semibold text-[var(--tone-ink-muted)]"
+        >
+          <span className="me-2 text-[length:var(--tone-text-caption)] font-normal">
+            {t("版本", "Rev")}
+          </span>
+          {(1284 + syncCount).toLocaleString("en-US")}
+        </div>
+
+        <button
+          type="button"
+          data-no-flip="true"
+          onClick={handleSlowSync}
+          className="inline-flex h-9 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
+        >
+          {waiting ? t("同步中，请稍候…", "Still syncing, wait…") : t("同步文档", "Sync docs")}
+        </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[length:calc(24px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink-muted)]">
-          {t("修订", "Rev")} 1,284
-        </span>
-        <span className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]">
-          {t("同步中，请稍候…", "Still syncing, wait…")}
-        </span>
-      </div>
-
-      <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border)] text-[length:var(--tone-text-sm)]">
-        <div className="flex justify-between py-1.5">
-          <span className="text-[var(--tone-ink-secondary)]">{t("北风母线", "Northwind Bus")}</span>
-          <span
-            style={{ fontVariantNumeric: "proportional-nums" }}
-            className="pe-4 font-semibold text-[var(--tone-ink)]"
-          >
-            111.1 MW
-          </span>
-        </div>
-        <div className="flex justify-between py-1.5">
-          <span className="text-[var(--tone-ink-secondary)]">{t("港湾联络线", "Harbor Tie")}</span>
-          <span
-            style={{ fontVariantNumeric: "proportional-nums" }}
-            className="pe-1.5 font-semibold text-[var(--tone-ink)]"
-          >
-            482.6 MW
-          </span>
-        </div>
-        <div className="flex justify-between py-1.5">
-          <span className="text-[var(--tone-ink-secondary)]">{t("雪松调峰站", "Cedar Peak")}</span>
-          <span
-            style={{ fontVariantNumeric: "proportional-nums" }}
-            className="font-semibold text-[var(--tone-danger-ink)]"
-          >
-            888.8 MW
-          </span>
-        </div>
+      <div className="divide-y divide-[var(--tone-border-subtle)] border-t border-[var(--tone-border)] text-[length:var(--tone-text-caption)]">
+        {BUS_METRICS.map((row, idx) => (
+          <div key={row.id} className="flex justify-between py-2">
+            <span className="text-[var(--tone-ink-secondary)]">{t(row.zh, row.en)}</span>
+            <span
+              style={{ fontVariantNumeric: "proportional-nums" }}
+              className={`font-semibold text-[var(--tone-ink)] ${
+                idx === 0 ? "pe-3.5" : idx === 1 ? "pe-1.5" : ""
+              }`}
+            >
+              {(row.base + (syncCount % 9) * 12).toLocaleString("en-US")}
+              <span className="ms-1 font-normal text-[var(--tone-ink-muted)]">
+                {t("字", "words")}
+              </span>
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -221,9 +252,9 @@ interface RecoveryItem {
 }
 
 const RECOVERY_ITEMS: readonly RecoveryItem[] = [
-  { id: "weekly", titleZh: "港湾联络线巡检单", titleEn: "Harbor Tie inspection" },
-  { id: "nav", titleZh: "雪松调峰站草稿", titleEn: "Cedar Peak draft" },
-  { id: "release", titleZh: "Q4 检修公告", titleEn: "Q4 maintenance notice" },
+  { id: "weekly", titleZh: "设计规范走查记录", titleEn: "Design review notes" },
+  { id: "nav", titleZh: "新版本官网文案", titleEn: "Landing page copy" },
+  { id: "release", titleZh: "用户访谈纪要", titleEn: "User interview log" },
 ];
 
 const SEEDED_ARCHIVED = RECOVERY_ITEMS[2]!;
@@ -235,22 +266,25 @@ export function ForgivingRecoveryPosterFront({ locale }: { locale: Locale }) {
   const tx = reduced ? TONE_INSTANT_TRANSITION : TONE_SPRING_SNAPPY;
 
   const [archivedIds, setArchivedIds] = React.useState<string[]>([SEEDED_ARCHIVED.id]);
-  const [lastArchived, setLastArchived] = React.useState<RecoveryItem | null>(SEEDED_ARCHIVED);
-
+  const lastArchivedId = archivedIds[archivedIds.length - 1] ?? null;
+  const lastArchived = lastArchivedId
+    ? (RECOVERY_ITEMS.find((item) => item.id === lastArchivedId) ?? null)
+    : null;
   const visible = RECOVERY_ITEMS.filter((item) => !archivedIds.includes(item.id));
 
   const handleArchive = (e: React.MouseEvent<HTMLButtonElement>, row: RecoveryItem) => {
     e.stopPropagation();
     setArchivedIds((prev) => (prev.includes(row.id) ? prev : [...prev, row.id]));
-    setLastArchived(row);
   };
 
   const handleUndo = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    if (!lastArchived) return;
-    const targetId = lastArchived.id;
-    setArchivedIds((prev) => prev.filter((id) => id !== targetId));
-    setLastArchived(null);
+    setArchivedIds((prev) => prev.slice(0, -1));
+  };
+
+  const handleRestoreAll = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setArchivedIds([]);
   };
 
   return (
@@ -272,7 +306,9 @@ export function ForgivingRecoveryPosterFront({ locale }: { locale: Locale }) {
               </span>
               <button
                 type="button"
-                aria-label={t("归档", "Archive")}
+                aria-label={t("归档「{title}」", "Archive {title}", {
+                  title: t(row.titleZh, row.titleEn),
+                })}
                 onClick={(e) => handleArchive(e, row)}
                 className="tone-focus tone-pressable tone-touch-target inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
@@ -283,8 +319,14 @@ export function ForgivingRecoveryPosterFront({ locale }: { locale: Locale }) {
         </AnimatePresence>
 
         {visible.length === 0 ? (
-          <div className="py-3 text-center text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
-            {t("已全部归档", "All archived")}
+          <div className="flex flex-col items-center gap-2 py-3 text-center">
+            <span className="text-[length:var(--tone-text-sm)] text-[var(--tone-ink-muted)]">
+              {t("已全部归档", "All archived")}
+            </span>
+            <ToneButton size="sm" variant="ghost" data-no-flip="true" onClick={handleRestoreAll}>
+              <RotateCcw size={13} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+              <span>{t("恢复全部", "Restore all")}</span>
+            </ToneButton>
           </div>
         ) : null}
       </div>
@@ -308,7 +350,7 @@ export function ForgivingRecoveryPosterFront({ locale }: { locale: Locale }) {
                   <button
                     type="button"
                     onClick={handleUndo}
-                    className="tone-focus inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full font-semibold text-[var(--tone-ink)] hover:text-[var(--tone-accent)]"
+                    className="tone-focus tone-touch-target inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full px-1 font-semibold text-[var(--tone-ink)] hover:text-[var(--tone-accent)]"
                   >
                     <RotateCcw size={12} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
                     <span>{t("撤销", "Undo")}</span>
@@ -345,7 +387,21 @@ export function ForgivingRecoveryPosterBack({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("home", locale);
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-4">
+      <div className="divide-y divide-[var(--tone-border-subtle)]">
+        {RECOVERY_ITEMS.slice(0, 2).map((row) => (
+          <div key={row.id} className="flex items-center justify-between gap-2 py-2">
+            <span className="truncate text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]">
+              {t(row.titleZh, row.titleEn)}
+            </span>
+            <span className="inline-flex h-7 shrink-0 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] px-2 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+              {t("归档", "Archive")}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Blocking nag modal for a trivial reversible archive (no Undo) */}
       <div className="rounded-[var(--tone-radius-md)] border border-[var(--tone-danger-border)] bg-[var(--tone-bg-surface)] p-3.5">
         <div className="flex items-center gap-2 text-[length:var(--tone-text-sm)] font-semibold text-[var(--tone-ink)]">
           <AlertTriangle
@@ -354,7 +410,7 @@ export function ForgivingRecoveryPosterBack({ locale }: { locale: Locale }) {
             absoluteStrokeWidth
             className="shrink-0 text-[var(--tone-danger-ink)]"
           />
-          <span>{t("确定归档草稿吗？", "Archive this draft?")}</span>
+          <span>{t("确定归档「用户访谈纪要」吗？", "Archive 'User interview log'?")}</span>
         </div>
         <div className="mt-2.5 flex justify-end gap-2">
           <span className="inline-flex h-7 items-center rounded-full border border-[var(--tone-border-strong)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]">
@@ -366,12 +422,13 @@ export function ForgivingRecoveryPosterBack({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-1 rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-3">
+      {/* Irreversible purge parked 4px next to Save with zero confirmation */}
+      <div className="flex items-center justify-end gap-1 border-t border-[var(--tone-border)] pt-3">
         <span className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] border border-[var(--tone-border-strong)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink)]">
           {t("保存", "Save")}
         </span>
         <span className="inline-flex h-9 items-center rounded-[var(--tone-radius-md)] bg-[var(--tone-danger)] px-3 text-[length:var(--tone-text-sm)] font-medium text-[var(--tone-ink-on-accent)]">
-          {t("永久删除电网", "Delete grid")}
+          {t("清空缓存 · 1.4 GB", "Purge cache · 1.4 GB")}
         </span>
       </div>
     </div>
@@ -451,7 +508,7 @@ export function AccessibilityPosterFront({ locale }: { locale: Locale }) {
     const observer = new MutationObserver(measure);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-theme", "data-tone-mode", "style"],
+      attributeFilter: ["class", "data-theme", "data-tone-mode", "data-tone-canvas", "style"],
     });
     return () => observer.disconnect();
   }, []);
@@ -460,12 +517,12 @@ export function AccessibilityPosterFront({ locale }: { locale: Locale }) {
   const specimenLang = isRtl ? "ar" : isZh ? "zh" : "en";
   const scaleFactor = scale === "125" ? "1.18" : "1";
 
-  const title = isRtl ? "ملخص الشبكة" : t("电网简报", "Grid brief");
+  const title = isRtl ? "ملخص التحديث" : t("更新简报", "Release brief");
   const body = isRtl
-    ? "الحمل الحالي مستقر عند 418.6 ميغاواط دون انقطاعات."
+    ? "تم اعتماد ملاحظات الإصدار للربع الرابع (1,284 كلمة) وهي جاهزة للمشاركة."
     : t(
-        "当前主网负荷稳定在 418.6 MW，无越限告警。",
-        "Load holds steady at 418.6 MW with zero active faults."
+        "《Q4 产品发布说明》已定稿，共 1,284 字，可直接分享。",
+        "Q4 Release Notes are final (1,284 words) and ready to share."
       );
   const cta = confirmed
     ? isRtl
@@ -579,45 +636,106 @@ export function AccessibilityPosterFront({ locale }: { locale: Locale }) {
 
 export function AccessibilityPosterBack({ locale }: { locale: Locale }) {
   const t = useLocaleCopy("home", locale);
+  const [scale, setScale] = React.useState<SpecimenScale>("100");
+  const [dirMode, setDirMode] = React.useState<SpecimenDir>("ltr");
+  const isRtl = dirMode === "rtl";
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div aria-hidden="true" data-tone-swatch="true" className="min-w-0">
-          <div className="text-[length:var(--tone-text-base)] font-semibold text-[var(--tone-border-strong)]">
-            {t("浅灰标题配浅底", "Faint gray title on pale ground")}
-          </div>
-          <div className="mt-1 text-[length:var(--tone-text-sm)] text-[var(--tone-border-strong)]">
-            {t("强光环境下几乎无法辨认。", "Nearly unreadable in daylight.")}
-          </div>
+    <div className="flex flex-col gap-4">
+      <div
+        data-no-flip="true"
+        onClick={(e) => e.stopPropagation()}
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
+        <div className="flex items-center gap-0.5">
+          {(["100", "125"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={scale === item}
+              onClick={() => setScale(item)}
+              className={`tone-focus inline-flex h-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border px-1.5 text-[length:var(--tone-text-xs)] ${
+                scale === item
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
+              }`}
+            >
+              {item}%
+            </button>
+          ))}
         </div>
-        <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]">
-          2.1:1
-        </span>
+
+        <div className="flex items-center gap-0.5">
+          {(["ltr", "rtl"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={dirMode === item}
+              onClick={() => setDirMode(item)}
+              className={`tone-focus inline-flex h-6 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] border px-1.5 text-[length:var(--tone-text-xs)] uppercase ${
+                dirMode === item
+                  ? "border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]"
+                  : "border-[var(--tone-border)] bg-[var(--tone-bg-surface)] text-[var(--tone-ink-muted)]"
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--tone-border)] pt-3">
-        <div className="flex items-center gap-1">
-          {["1", "2", "3", "4"].map((num) => (
-            <span
-              key={num}
-              className="inline-flex size-6 items-center justify-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] text-[length:var(--tone-text-xs)] text-[var(--tone-ink-secondary)]"
-            >
-              {num}
+      {/* Same Grid Brief card, sabotaged: low contrast, fixed height clipping on 125%, unmirrored RTL, tiny target */}
+      <div
+        data-tone-bilingual-exempt="true"
+        data-tone-swatch="true"
+        style={{ "--tone-font-scale": scale === "125" ? "1.35" : "1" } as React.CSSProperties}
+        className="rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-surface)] p-4"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 text-[var(--tone-border-strong)]">
+            <ArrowLeft
+              size={14}
+              strokeWidth={TONE_ICON_STROKE}
+              absoluteStrokeWidth
+              aria-hidden="true"
+              className="shrink-0"
+            />
+            <span className="truncate text-[length:var(--tone-text-base)] font-semibold">
+              {isRtl ? "ملخص التحديث" : t("更新简报", "Release brief")}
             </span>
-          ))}
-          <span className="tone-tabular ms-1.5 text-[length:var(--tone-text-xs)] text-[var(--tone-danger-ink)]">
-            24px
+          </div>
+
+          <span className="tone-tabular shrink-0 font-mono text-[length:var(--tone-text-xs)] font-medium text-[var(--tone-danger-ink)]">
+            2.1:1
           </span>
         </div>
 
-        <span
-          aria-hidden="true"
-          data-tone-swatch="true"
-          className="inline-flex h-8 items-center rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 text-[length:var(--tone-text-xs)] text-[var(--tone-border-strong)]"
+        <p
+          className={`mt-2.5 h-[22px] overflow-hidden text-left text-[length:var(--tone-text-caption)] leading-[1.4] text-[var(--tone-border-strong)] ${
+            scale === "125" ? "text-ellipsis" : ""
+          }`}
         >
-          {t("无焦点框", "No focus")}
-        </span>
+          {isRtl
+            ? "تم اعتماد ملاحظات الإصدار للربع الرابع (1,284 كلمة) وهي جاهزة للمشاركة."
+            : t(
+                "《Q4 产品发布说明》已定稿，共 1,284 字，可直接分享。",
+                "Q4 Release Notes are final (1,284 words) and ready to share."
+              )}
+        </p>
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <span className="font-mono text-[length:var(--tone-text-xs)] text-[var(--tone-border-strong)]">
+            Tab
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="inline-flex h-6 shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-2 text-[length:var(--tone-text-xs)] text-[var(--tone-border-strong)]"
+          >
+            <span>{isRtl ? "إرسال التقرير" : t("发送简报", "Send brief")}</span>
+            <ArrowRight size={11} strokeWidth={TONE_ICON_STROKE} absoluteStrokeWidth />
+          </span>
+        </div>
       </div>
     </div>
   );

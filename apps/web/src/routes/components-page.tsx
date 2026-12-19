@@ -916,33 +916,35 @@ function ComponentIndexGallery() {
 
           {/* Sticky Category Switcher — Restrained Overlay Glass Bar on Scroll */}
           <div className="tone-glass-bar sticky top-[calc(4rem+var(--tone-safe-top)+8px)] z-[var(--tone-z-sticky)] flex flex-wrap items-center justify-between gap-2 rounded-[var(--tone-radius-xl)] px-2.5 py-1.5">
-            <ToneSegmentedControl<"all" | ComponentCategoryId>
-              ariaLabel={t("组件分类", "Component categories")}
-              size="sm"
-              value={selectedCategory}
-              onChange={handleCategoryChange}
-              className="tone-no-scrollbar tone-scroll-fade-r flex-nowrap overflow-x-auto py-0.5 pe-6 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:pe-0"
-              options={[
-                { value: "all", label: t("全部", "All") },
-                ...visibleCategories.map(({ category, total }) => ({
-                  value: category.id,
-                  label: (
-                    <span className="inline-flex items-center gap-1.5">
-                      <span>{t(category.labelZh, category.labelEn)}</span>
-                      <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
-                        {total}
+            <div className="max-w-full min-w-0 flex-1">
+              <ToneSegmentedControl<"all" | ComponentCategoryId>
+                ariaLabel={t("组件分类", "Component categories")}
+                size="sm"
+                value={selectedCategory}
+                onChange={handleCategoryChange}
+                className="tone-no-scrollbar tone-scroll-fade-r max-w-full flex-nowrap overflow-x-auto py-0.5 pe-6 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:pe-0"
+                options={[
+                  { value: "all", label: t("全部", "All") },
+                  ...visibleCategories.map(({ category, total }) => ({
+                    value: category.id,
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>{t(category.labelZh, category.labelEn)}</span>
+                        <span className="tone-tabular text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+                          {total}
+                        </span>
                       </span>
-                    </span>
-                  ),
-                })),
-              ]}
-            />
+                    ),
+                  })),
+                ]}
+              />
+            </div>
 
             {hasActiveFilters ? (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="tone-touch-target tone-focus tone-pressable ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus tone-pressable ms-auto inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-pill)] px-3 text-[length:calc(14px*var(--tone-font-scale,1))] font-medium whitespace-nowrap text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
               >
                 <X className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
                 <span>{t("重置", "Reset")}</span>
@@ -1339,7 +1341,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
       <PlainLink
         to={indexRoute}
         onClick={onSelectItem}
-        className="tone-focus flex items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
+        className="tone-focus flex min-h-[40px] items-center justify-between rounded-[var(--tone-radius-md)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] px-3 py-2 text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink)]"
       >
         <span className="inline-flex items-center gap-1.5">
           <Grid2x2 className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -1500,7 +1502,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
               </div>
             </div>
 
-            <div className="tone-no-print -ml-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <div className="tone-no-print -ms-2 flex flex-wrap items-center gap-x-2 gap-y-1">
               <CopyAiSourcePill
                 componentName={indexEntry.name}
                 exportName={indexEntry.exportName}
@@ -1640,14 +1642,20 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
           >
             <h2 className={DOC_H2}>API</h2>
 
-            <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+            <div className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
               <div className="tone-scrollbar overflow-x-auto">
-                <table className="w-full min-w-[540px] border-collapse text-left">
+                <table className="w-full min-w-[540px] border-collapse text-start">
                   <thead>
                     <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[length:var(--tone-text-caption)] font-medium text-[var(--tone-ink-secondary)]">
-                      <th className="w-[44%] px-4 py-3 font-medium">{t("属性", "Prop")}</th>
-                      <th className="w-[34%] px-4 py-3 font-medium">{t("类型", "Type")}</th>
-                      <th className="px-4 py-3 font-medium">{t("默认值", "Default")}</th>
+                      <th scope="col" className="w-[44%] px-4 py-3 font-medium">
+                        {t("属性", "Prop")}
+                      </th>
+                      <th scope="col" className="w-[34%] px-4 py-3 font-medium">
+                        {t("类型", "Type")}
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        {t("默认值", "Default")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--tone-border-subtle)]">
@@ -1677,7 +1685,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                                   <span
                                     aria-label={t("必填", "Required")}
                                     title={t("必填", "Required")}
-                                    className="ml-0.5 text-[var(--tone-danger-ink)]"
+                                    className="ms-0.5 text-[var(--tone-danger-ink)]"
                                   >
                                     *
                                   </span>
@@ -1732,7 +1740,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 params={{ name: prevEntry.slug }}
                 onPointerEnter={() => preloadComponentSlug(prevEntry.slug)}
                 onFocus={() => preloadComponentSlug(prevEntry.slug)}
-                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus tone-hover-card flex min-w-0 flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft
@@ -1742,14 +1750,14 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   />
                   <span>{t("上一个", "Previous")}</span>
                 </span>
-                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {t(prevEntry.nameZh, prevEntry.name)}
                 </span>
               </PlainLink>
             ) : (
               <PlainLink
                 to={indexRoute}
-                className="tone-focus tone-hover-card flex flex-col gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus tone-hover-card flex min-w-0 flex-col gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <ArrowLeft
@@ -1759,7 +1767,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                   />
                   <span>{t("返回", "Back")}</span>
                 </span>
-                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {t("全部组件", "All components")}
                 </span>
               </PlainLink>
@@ -1771,7 +1779,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                 params={{ name: nextEntry.slug }}
                 onPointerEnter={() => preloadComponentSlug(nextEntry.slug)}
                 onFocus={() => preloadComponentSlug(nextEntry.slug)}
-                className="tone-focus tone-hover-card flex flex-col items-end gap-1 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-right hover:bg-[var(--tone-bg-subtle)]"
+                className="tone-focus tone-hover-card flex min-w-0 flex-col items-end gap-1 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] p-4 text-end hover:bg-[var(--tone-bg-subtle)]"
               >
                 <span className="flex items-center gap-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
                   <span>{t("下一个", "Next")}</span>
@@ -1781,7 +1789,7 @@ function ComponentDetailView({ entry: indexEntry }: { entry: ComponentCatalogInd
                     absoluteStrokeWidth
                   />
                 </span>
-                <span className="text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
+                <span className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-medium text-[var(--tone-ink)]">
                   {t(nextEntry.nameZh, nextEntry.name)}
                 </span>
               </PlainLink>

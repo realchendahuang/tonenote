@@ -49,14 +49,38 @@ function computePlacement() {
   if (rect.width === 0 && rect.height === 0 && rect.top === 0 && rect.bottom === 0) return;
   const minWidth = 200;
   const minHeight = 160;
-  if (props.side === "bottom" && window.innerHeight - rect.bottom < minHeight && rect.top > minHeight) {
+  if (
+    props.side === "bottom" &&
+    window.innerHeight - rect.bottom < minHeight &&
+    rect.top > minHeight
+  ) {
     effectiveSide.value = "top";
-  } else if (props.side === "top" && rect.top < minHeight && window.innerHeight - rect.bottom > minHeight) {
+  } else if (
+    props.side === "top" &&
+    rect.top < minHeight &&
+    window.innerHeight - rect.bottom > minHeight
+  ) {
     effectiveSide.value = "bottom";
-  } else if (props.side === "right" && window.innerWidth - rect.right < minWidth && rect.left > minWidth) {
-    effectiveSide.value = "left";
-  } else if (props.side === "left" && rect.left < minWidth && window.innerWidth - rect.right > minWidth) {
-    effectiveSide.value = "right";
+  } else if (props.side === "right" && window.innerWidth - rect.right < minWidth) {
+    if (rect.left > minWidth) {
+      effectiveSide.value = "left";
+    } else {
+      effectiveSide.value =
+        window.innerHeight - rect.bottom >= minHeight ||
+        window.innerHeight - rect.bottom >= rect.top
+          ? "bottom"
+          : "top";
+    }
+  } else if (props.side === "left" && rect.left < minWidth) {
+    if (window.innerWidth - rect.right > minWidth) {
+      effectiveSide.value = "right";
+    } else {
+      effectiveSide.value =
+        window.innerHeight - rect.bottom >= minHeight ||
+        window.innerHeight - rect.bottom >= rect.top
+          ? "bottom"
+          : "top";
+    }
   }
   if (effectiveSide.value === "top" || effectiveSide.value === "bottom") {
     if (window.innerWidth - rect.left < minWidth && rect.right >= minWidth) {

@@ -36,7 +36,7 @@ function ShowcaseCard({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="tone-focus tone-pressable group flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] hover:border-[var(--tone-border-strong)] hover:shadow-[var(--tone-shadow-card)]"
+      className="tone-focus tone-pressable group flex flex-col overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] transition-[border-color,box-shadow] duration-[var(--tone-dur-control)] hover:border-[var(--tone-border-strong)] hover:shadow-[var(--tone-shadow-card)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--tone-border-subtle)] bg-[var(--tone-bg-subtle)]">
         <img
@@ -54,11 +54,11 @@ function ShowcaseCard({
 
       <div className="flex items-center justify-between gap-4 px-5 py-4">
         <div className="min-w-0 space-y-0.5">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <h2 className="truncate text-[length:calc(15px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
               {pickLocalized(locale, project.name)}
             </h2>
-            <span className="shrink-0 font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            <span className="min-w-0 truncate font-mono text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
               {project.displayDomain}
             </span>
           </div>
@@ -82,9 +82,9 @@ function ComingSoonCard({ locale }: { locale: Locale }) {
   return (
     <a
       href="#submit"
-      className="tone-focus group flex flex-col overflow-hidden rounded-[var(--tone-radius-xl)] border border-dashed border-[var(--tone-border-strong)] bg-[var(--tone-bg-subtle)] transition-[border-color,background-color] duration-[var(--tone-dur-control)] hover:border-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)]"
+      className="tone-focus group flex flex-col overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] transition-[border-color,background-color] duration-[var(--tone-dur-control)] hover:border-[var(--tone-border-strong)] hover:bg-[var(--tone-bg-hover)]"
     >
-      <div className="flex aspect-[16/10] w-full items-center justify-center border-b border-dashed border-[var(--tone-border)] px-6">
+      <div className="flex aspect-[16/10] w-full items-center justify-center border-b border-[var(--tone-border-subtle)] px-6">
         <span className="font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
           {pickLocalized(locale, {
             en: "Coming soon",
@@ -165,7 +165,7 @@ export function ShowcasePage() {
   const mailtoHref = React.useMemo(() => buildShowcaseMailtoHref(locale), [locale]);
 
   return (
-    <main className={`${column} tone-vt-main flex-1 px-6 py-10 sm:px-10 md:py-14`}>
+    <main className={`${column} tone-vt-main flex-1 px-0 py-10 sm:px-4 md:py-14`}>
       <div className="mx-auto max-w-4xl space-y-12">
         {/* Clean Two-Column Header (Aligned with AboutPage) */}
         <section className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--tone-border)] pb-7">
@@ -285,7 +285,7 @@ export function ShowcasePage() {
             </p>
           </div>
 
-          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-3">
+          <div className="grid gap-px overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-border-subtle)] shadow-[var(--tone-specular-top),var(--tone-shadow-xs)] sm:grid-cols-3">
             <a
               href={SHOWCASE_ISSUE_URL}
               target="_blank"

@@ -70,8 +70,9 @@ export const PRINCIPLE_HOME_CARDS: readonly PrincipleHomeCardMeta[] = [
     enName: "Occam's Razor",
     zhSentence: "凡删去后不影响理解与操作的界面元素与概念，一律不留。",
     enSentence: "Remove any element or concept whose absence preserves clarity and action.",
-    zhBackSentence: "横幅、废话、凑数标签与三重套框堆在一起。",
-    enBackSentence: "Banners, filler copy, tag soup, and nested boxes.",
+    zhBackSentence: "同样的客户端下载，堆满横幅、废话、凑数标签与三重套框。",
+    enBackSentence:
+      "The same installer download buried in banners, filler copy, tag soup, and nested boxes.",
   },
   {
     id: "separation-of-concerns",
@@ -172,7 +173,7 @@ export const BESPOKE_POSTER_IDS = new Set<TonePrincipleId>(
 );
 
 /* ==========================================================================
- * 01 · Occam's Razor — Hero Full-Width Before / After Specimen (Alder Grid)
+ * 01 · Occam's Razor — Hero Full-Width Before / After Specimen (ToneNote)
  * ========================================================================== */
 
 function OccamsRazorFront({ locale }: { locale: Locale }) {
@@ -191,7 +192,7 @@ function OccamsRazorFront({ locale }: { locale: Locale }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="text-[length:calc(20px*var(--tone-font-scale,1))] leading-[1.25] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)] sm:text-[length:calc(24px*var(--tone-font-scale,1))]">
-              {t("桤木电网 2.4", "Alder Grid 2.4")}
+              {t("ToneNote 2.4", "ToneNote 2.4")}
             </div>
             <div className="tone-tabular mt-1 text-[length:var(--tone-text-caption)] text-[var(--tone-ink-muted)]">
               macOS · 42 MB
@@ -223,7 +224,7 @@ function OccamsRazorFront({ locale }: { locale: Locale }) {
       </div>
 
       <div aria-hidden="true" className="mt-3 flex flex-wrap gap-1.5">
-        {[58, 66, 54, 64, 56].map((width, idx) => (
+        {[46, 52, 44, 50, 44].map((width, idx) => (
           <span
             key={idx}
             style={{ width: `${width}px` }}
@@ -281,13 +282,16 @@ function OccamsRazorBack({ locale }: { locale: Locale }) {
             <div className="min-w-0">
               <div className="text-[length:calc(16px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
                 {t(
-                  "桤木电网 2.4 桌面端官方正版安装包下载",
-                  "Alder Grid 2.4 Official Desktop Installer Download"
+                  "ToneNote 2.4 桌面端官方正版安装包下载",
+                  "ToneNote 2.4 Official Desktop Installer Download"
                 )}
+              </div>
+              <div className="tone-tabular mt-0.5 text-[length:var(--tone-text-xs)] text-[var(--tone-ink-muted)]">
+                macOS · 42 MB
               </div>
               <p className="mt-1 text-[length:var(--tone-text-caption)] leading-[1.5] text-[var(--tone-ink-muted)]">
                 {t(
-                  "点击右侧按钮即可将最新版本下载并安装到您的电脑，开启高效调度体验。",
+                  "点击右侧按钮即可将最新版本下载并安装到您的电脑，开启高效写作体验。",
                   "Click the button on the right to download and install the latest build on your computer."
                 )}
               </p>
@@ -323,7 +327,7 @@ function OccamsRazorBack({ locale }: { locale: Locale }) {
 
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           {[
-            t("离线节点检索", "Offline lookup"),
+            t("离线全文检索", "Offline search"),
             t("原生芯片加速", "Silicon boost"),
             t("多端增量同步", "Delta sync"),
           ].map((item) => (

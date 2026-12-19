@@ -1,10 +1,35 @@
 import { Link } from "@tanstack/react-router";
 import { TONE_TOTAL_AUDIT_RULE_COUNT, TONE_UI_DISPLAY_VERSION } from "@tonenote/core";
 import * as React from "react";
-import { column, InlineText } from "@/components/site/frame";
+import { column } from "@/components/site/frame";
 import { type CopyVars, useLocaleCopy } from "@/lib/i18n";
 import { getLocalizedComparisonsGenuiRoute, getLocalizedComparisonsRoute } from "@/lib/locale-url";
 import { useGallery } from "@/state/gallery-store";
+
+/** Keeps short package names like `@radix-ui/*` unbroken inside mobile comparison copy. */
+function InlineText({ text }: { text: string }) {
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part.startsWith("`") ? (
+          <code
+            key={idx}
+            className="rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-subtle)] bg-[var(--tone-bg-muted)] px-1 py-px font-mono text-[length:max(12px,0.9em)] whitespace-nowrap text-[var(--tone-ink)]"
+          >
+            {part.slice(1, -1)}
+          </code>
+        ) : part.startsWith("**") ? (
+          <strong key={idx} className="font-medium text-[var(--tone-ink)]">
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          <React.Fragment key={idx}>{part}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
 
 export type ComparisonTrack = "design-system" | "genui";
 
@@ -659,7 +684,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
     <main className="tone-vt-main flex-1 bg-[var(--tone-bg)] text-[var(--tone-ink)]">
       {/* ── Calm Centered Header + Dual-URL Track Switcher ── */}
       <section className="w-full border-b border-[var(--tone-border-subtle)]">
-        <div className={`${column} px-6 pt-10 pb-7 sm:px-10 sm:pt-14 sm:pb-9`}>
+        <div className={`${column} px-0 pt-10 pb-7 sm:px-4 sm:pt-14 sm:pb-9`}>
           <div className="mx-auto flex max-w-[960px] flex-col items-center gap-5 text-center">
             <h1 className="tone-display-heading text-[length:calc(26px*var(--tone-font-scale,1))] leading-[1.16] tracking-[-0.015em] text-[var(--tone-ink)] sm:text-[length:calc(36px*var(--tone-font-scale,1))]">
               {isGenui
@@ -675,14 +700,14 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
 
             <nav
               aria-label={tCopy("切换对比赛道", "Switch comparison track")}
-              className="tone-no-scrollbar max-w-full overflow-x-auto"
+              className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 sm:[mask-image:none] sm:pe-0"
             >
               <div className="inline-flex items-center gap-1 rounded-[var(--tone-radius-pill)] bg-transparent py-0.5 select-none">
                 <Link
                   to={getLocalizedComparisonsRoute(locale)}
                   activeOptions={{ exact: true }}
                   aria-current={!isGenui ? "page" : undefined}
-                  className={`tone-focus relative inline-flex h-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-pill)] px-4 text-[length:var(--tone-text-caption)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] ${
+                  className={`tone-touch-target tone-focus relative inline-flex h-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-pill)] px-4 text-[length:var(--tone-text-caption)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] ${
                     !isGenui
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -713,7 +738,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                   to={getLocalizedComparisonsGenuiRoute(locale)}
                   activeOptions={{ exact: true }}
                   aria-current={isGenui ? "page" : undefined}
-                  className={`tone-focus relative inline-flex h-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-pill)] px-4 text-[length:var(--tone-text-caption)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] ${
+                  className={`tone-touch-target tone-focus relative inline-flex h-[var(--tone-control-h-md)] items-center justify-center rounded-[var(--tone-radius-pill)] px-4 text-[length:var(--tone-text-caption)] whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] ease-[var(--tone-ease-out)] ${
                     isGenui
                       ? "text-[var(--tone-ink)]"
                       : "text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
@@ -746,7 +771,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
       </section>
 
       {/* ── Four High-Signal Sections ── */}
-      <div className={`${column} px-6 py-9 sm:px-10 sm:py-12`}>
+      <div className={`${column} px-0 py-9 sm:px-4 sm:py-12`}>
         <div className="mx-auto max-w-[960px] space-y-11">
           {/* 1. Architectural Layer Positioning (5-row flat divider list) */}
           <section className="space-y-3">
@@ -787,10 +812,10 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
             <h2 className="text-[length:calc(17px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
               {tCopy("核心能力对照", "Capability Matrix")}
             </h2>
-            <div className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
+            <div className="overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]">
               <div className="tone-scrollbar overflow-x-auto">
                 {isGenui ? (
-                  <table className="w-full min-w-[820px] border-collapse text-left text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55]">
+                  <table className="w-full min-w-[820px] border-collapse text-start text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55]">
                     <thead>
                       <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
                         <th
@@ -854,7 +879,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                     </tbody>
                   </table>
                 ) : (
-                  <table className="w-full min-w-[780px] border-collapse text-left text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55]">
+                  <table className="w-full min-w-[780px] border-collapse text-start text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.55]">
                     <thead>
                       <tr className="border-b border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] text-[var(--tone-ink)]">
                         <th
@@ -964,14 +989,14 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                 { VERIFIED_DATE }
               )}
             </p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               {officialRefs.map((ref) => (
                 <a
                   key={ref.label}
                   href={ref.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="tone-focus rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
+                  className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
                 >
                   {ref.label}
                 </a>
@@ -983,7 +1008,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                 href={markdownHref}
                 target="_blank"
                 rel="noreferrer"
-                className="tone-focus rounded-[var(--tone-radius-sm)] font-mono text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 font-mono text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
               >
                 {markdownHref}
               </a>
@@ -991,7 +1016,7 @@ export function ComparisonsPage({ track = "design-system" }: { track?: Compariso
                 href={githubHref}
                 target="_blank"
                 rel="noreferrer"
-                className="tone-focus rounded-[var(--tone-radius-sm)] text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
+                className="tone-touch-target tone-focus inline-flex items-center rounded-[var(--tone-radius-sm)] py-0.5 text-[var(--tone-ink-secondary)] underline decoration-[var(--tone-border-strong)] underline-offset-4 transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)] hover:decoration-[var(--tone-ink)]"
               >
                 GitHub
               </a>

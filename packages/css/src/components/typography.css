@@ -520,6 +520,24 @@
   cursor: not-allowed;
 }
 
+@media (pointer: coarse) {
+  .tone-slider-input {
+    height: 2.75rem;
+    background-color: transparent;
+  }
+
+  .tone-slider-input::-webkit-slider-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.5625rem;
+  }
+
+  .tone-slider-input::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
 /* Sheet & Drawer Panels (.tone-sheet-content / .tone-drawer-content — Default Floating Glass) */
 .tone-sheet-content {
   position: fixed;

@@ -142,11 +142,11 @@ function GlassSpecimenTile({
       locale={locale}
       onPreloadSlug={onPreloadSlug}
       className="h-[214px] lg:col-span-5"
-      stageClassName="p-3 pb-1.5"
+      stageClassName="p-2.5 pb-1.5 sm:p-3 sm:pb-1.5"
     >
       <div
         data-tone-glass-clarity={clarity}
-        className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] px-4"
+        className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[var(--tone-radius-lg)] bg-[var(--tone-bg-stage)] px-2.5 sm:px-4"
       >
         <ArchitecturalOpticalBackdrop showBars={false} />
         {/* High-contrast Swiss architectural geometry centered behind glass so backdrop blur reads crisply */}
@@ -165,13 +165,13 @@ function GlassSpecimenTile({
         <ToneGlass
           tier="floating"
           rounded="xl"
-          className="relative z-10 flex w-full max-w-[336px] items-center justify-between gap-3 px-4 py-3"
+          className="relative z-10 flex w-full max-w-[360px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3"
         >
           <div className="min-w-0">
             <div className="truncate text-[length:calc(14px*var(--tone-font-scale,1))] font-semibold text-[var(--tone-ink)]">
               {t("光学浮层材质", "Optical Surface")}
             </div>
-            <div className="truncate text-[length:calc(12.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-secondary)]">
+            <div className="text-[length:calc(12.5px*var(--tone-font-scale,1))] leading-[1.35] text-[var(--tone-ink-secondary)] sm:truncate">
               {t("纯 CSS 折射与超椭圆", "Pure CSS blur & G² curve")}
             </div>
           </div>
@@ -609,7 +609,7 @@ function AiNativeSpecimenTile({
       label={t("AI 指令与工具轨迹", "AI Composer & Trace")}
       locale={locale}
       onPreloadSlug={onPreloadSlug}
-      className="h-[208px] lg:col-span-5"
+      className="min-h-[208px] lg:col-span-5"
     >
       <div className="flex w-full max-w-[388px] flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -654,7 +654,7 @@ function AiNativeSpecimenTile({
               "Describe a view to craft with tokens…"
             )}
             aria-label={t("AI 提示词输入", "AI prompt input")}
-            className="tone-input-focus w-full min-w-0 bg-transparent text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-muted)] sm:text-[length:calc(13.5px*var(--tone-font-scale,1))]"
+            className="tone-input-focus min-h-[36px] w-full min-w-0 bg-transparent py-1 text-[16px] text-[var(--tone-ink)] outline-none placeholder:text-[var(--tone-ink-muted)] sm:min-h-0 sm:py-0 sm:text-[length:calc(13.5px*var(--tone-font-scale,1))]"
           />
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">

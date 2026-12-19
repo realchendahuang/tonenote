@@ -574,7 +574,7 @@ export function DocPreviewFrame({
       ref={frameRef}
       className="overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-surface)]"
     >
-      <div className="flex h-12 items-center justify-between gap-2 border-b border-[var(--tone-border)] px-3">
+      <div className="flex h-12 items-center justify-between gap-1.5 border-b border-[var(--tone-border)] px-3 sm:gap-2">
         <ToneSegmentedControl<"preview" | "code">
           ariaLabel={filename}
           size="sm"
@@ -615,7 +615,7 @@ export function DocPreviewFrame({
         />
 
         {tab === "preview" ? (
-          <div className="tone-no-print flex items-center gap-3 sm:gap-4">
+          <div className="tone-no-print flex shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={toggleStagePolarity}

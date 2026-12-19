@@ -177,7 +177,7 @@ export function SystemOverview({
           </div>
         </dl>
 
-        <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto py-0.5 pe-6">
+        <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto py-0.5 pe-6 md:[mask-image:none] md:pe-0">
           <ToneSegmentedControl<OverviewFilter>
             ariaLabel={t("筛选规范分组", "Filter specification groups")}
             size="sm"

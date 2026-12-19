@@ -1183,7 +1183,7 @@ function FeedbackStageInner({ locale }: { locale: Locale }) {
               )}
             </ToneBanner>
           ) : (
-            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] border border-dashed border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)]">
+            <div className="flex items-center justify-between rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-3.5 py-2.5 text-[length:calc(13.5px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] ring-1 ring-[var(--tone-border-subtle)] ring-inset">
               <span>{t("页顶提醒已关闭", "Banner dismissed")}</span>
               <ToneButton size="xs" variant="ghost" onClick={triggerBanner}>
                 {t("重新显示", "Restore")}

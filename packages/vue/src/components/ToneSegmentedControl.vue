@@ -24,10 +24,12 @@ const emit = defineEmits<{
 }>();
 
 const groupRef = ref<HTMLElement | null>(null);
-const buttonRefs = ref<HTMLButtonElement[]>([]);
+const buttonRefs = ref<Array<HTMLButtonElement | null>>([]);
 
 const tabStopIndex = computed(() => {
-  const activeIdx = props.options.findIndex((opt) => !opt.disabled && opt.value === props.modelValue);
+  const activeIdx = props.options.findIndex(
+    (opt) => !opt.disabled && opt.value === props.modelValue
+  );
   if (activeIdx >= 0) return activeIdx;
   return props.options.findIndex((opt) => !opt.disabled);
 });
@@ -75,7 +77,11 @@ function handleKeyDown(e: KeyboardEvent, idx: number) {
     <button
       v-for="(opt, idx) in options"
       :key="opt.value"
-      ref="buttonRefs"
+      :ref="
+        (el) => {
+          buttonRefs[idx] = el as HTMLButtonElement | null;
+        }
+      "
       type="button"
       role="radio"
       class="tone-segmented-item tone-focus"

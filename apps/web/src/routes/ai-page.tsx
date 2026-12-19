@@ -30,10 +30,10 @@ function AiSdkDemosFallback({ locale }: { locale: Locale }) {
       aria-label={t("加载 SDK 与生成式 UI 示例", "Loading SDK and Generative UI demos")}
       className="min-w-0 space-y-5"
     >
-      <div className="tone-skeleton h-28 w-full rounded-[var(--tone-radius-xl)]" />
+      <div className="tone-skeleton h-28 w-full rounded-[var(--tone-radius-lg)]" />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="tone-skeleton h-72 w-full rounded-[var(--tone-radius-xl)]" />
-        <div className="tone-skeleton h-72 w-full rounded-[var(--tone-radius-xl)]" />
+        <div className="tone-skeleton h-72 w-full rounded-[var(--tone-radius-lg)]" />
+        <div className="tone-skeleton h-72 w-full rounded-[var(--tone-radius-lg)]" />
       </div>
     </section>
   );
@@ -580,7 +580,7 @@ export function AiPage() {
               {t("给 AI 用", "For AI")}
             </h1>
 
-            <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6">
+            <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 sm:[mask-image:none] sm:pe-0">
               <ToneSegmentedControl<AiPageTab>
                 ariaLabel={t("切换 AI 页面分区", "Switch AI section")}
                 size="md"
@@ -622,7 +622,7 @@ export function AiPage() {
                     />
                   </div>
 
-                  <div className="flex min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
+                  <div className="flex min-w-0 items-center justify-between gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
                     <div className="flex min-w-0 flex-1 items-baseline gap-3">
                       <span
                         aria-hidden="true"
@@ -630,7 +630,7 @@ export function AiPage() {
                       >
                         $
                       </span>
-                      <code className="min-w-0 flex-1 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.6] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)]">
+                      <code className="min-w-0 flex-1 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.6] break-words whitespace-pre-wrap text-[var(--tone-ink)]">
                         {activeInstall.code}
                       </code>
                     </div>
@@ -656,7 +656,7 @@ export function AiPage() {
                     <h2 className="text-[length:calc(18px*var(--tone-font-scale,1))] font-semibold tracking-[var(--tone-tracking-heading)] text-[var(--tone-ink)]">
                       {t("提示词预设", "Prompts")}
                     </h2>
-                    <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6">
+                    <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 sm:[mask-image:none] sm:pe-0">
                       <ToneSegmentedControl<PromptPreset>
                         ariaLabel={t("提示词预设", "Prompt presets")}
                         size="sm"
@@ -670,20 +670,20 @@ export function AiPage() {
                     </div>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                  <div className="flex min-w-0 items-start gap-2 overflow-hidden rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)]">
+                    <pre
+                      id="ai-prompt-panel"
+                      className="tone-scrollbar min-w-0 flex-1 overflow-x-auto p-4 pe-1 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] leading-[1.75] whitespace-pre text-[var(--tone-ink)] sm:p-5 sm:pe-2 sm:text-[length:calc(13.5px*var(--tone-font-scale,1))]"
+                    >
+                      {activePrompt.text}
+                    </pre>
                     <ToneCopyButton
                       value={activePrompt.text}
                       variant="ghost"
                       size="icon-sm"
                       locale={locale}
-                      className="absolute top-2.5 right-2.5 z-10 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target me-2.5 mt-2.5 shrink-0 text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)] sm:me-3 sm:mt-3"
                     />
-                    <pre
-                      id="ai-prompt-panel"
-                      className="tone-no-scrollbar overflow-x-auto p-4 pr-12 font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] leading-[1.75] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--tone-ink)] sm:p-5 sm:pr-14"
-                    >
-                      {activePrompt.text}
-                    </pre>
                   </div>
                 </div>
               </section>
@@ -703,7 +703,7 @@ export function AiPage() {
                     href={toneCliUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                    className="tone-touch-target tone-focus inline-flex items-center gap-1 rounded-[var(--tone-radius-sm)] px-1 py-0.5 font-mono text-[length:calc(13px*var(--tone-font-scale,1))] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                   >
                     <span>tone.mjs</span>
                     <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
@@ -748,7 +748,7 @@ export function AiPage() {
                   {t("静态端点", "Static Endpoints")}
                 </h2>
 
-                <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6">
+                <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 md:[mask-image:none] md:pe-0">
                   <ToneSegmentedControl<EndpointCategory>
                     ariaLabel={t("筛选端点分类", "Filter endpoint category")}
                     size="sm"
@@ -807,7 +807,7 @@ export function AiPage() {
                     {t("原生端变量", "Native Tokens")}
                   </h2>
 
-                  <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6">
+                  <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 md:[mask-image:none] md:pe-0">
                     <ToneSegmentedControl<NativePlatform>
                       ariaLabel={t("原生平台", "Native platform")}
                       size="sm"
@@ -823,9 +823,9 @@ export function AiPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3 rounded-[var(--tone-radius-xl)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
+                <div className="flex flex-col gap-3 rounded-[var(--tone-radius-lg)] border border-[var(--tone-border)] bg-[var(--tone-bg-subtle)] px-4 py-3.5">
                   <div className="flex min-w-0 items-center justify-between gap-3">
-                    <div className="tone-no-scrollbar tone-scroll-fade-r min-w-0 flex-1 overflow-x-auto pe-6">
+                    <div className="tone-no-scrollbar tone-scroll-fade-r min-w-0 flex-1 overflow-x-auto pe-6 sm:[mask-image:none] sm:pe-0">
                       <code
                         title={activeNative.url}
                         className="block font-mono text-[length:calc(13.5px*var(--tone-font-scale,1))] whitespace-nowrap text-[var(--tone-ink)]"
@@ -853,7 +853,7 @@ export function AiPage() {
                       href={activeNative.pkgUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="tone-focus inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] font-mono font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
+                      className="tone-touch-target tone-focus inline-flex shrink-0 items-center gap-1 rounded-[var(--tone-radius-sm)] py-0.5 font-mono font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:text-[var(--tone-ink)]"
                     >
                       <span>{t("查看仓库包", "Open package")}</span>
                       <ArrowUpRight className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />

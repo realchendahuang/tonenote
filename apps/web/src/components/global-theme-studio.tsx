@@ -892,9 +892,7 @@ export function GlobalThemeStudio({
     const update = () => {
       const max = bar.scrollWidth - bar.clientWidth;
       if (max <= 2) {
-        setFamilyOverflow((prev) =>
-          prev.start || prev.end ? { start: false, end: false } : prev
-        );
+        setFamilyOverflow((prev) => (prev.start || prev.end ? { start: false, end: false } : prev));
         return;
       }
       const dist = Math.abs(bar.scrollLeft);
@@ -1298,11 +1296,14 @@ export function GlobalThemeStudio({
         })
       );
     }
-    copyTimerRef.current = window.setTimeout(() => {
-      copyTimerRef.current = null;
-      setCopiedType(null);
-      setCopyFailed(false);
-    }, ok ? 1500 : 2200);
+    copyTimerRef.current = window.setTimeout(
+      () => {
+        copyTimerRef.current = null;
+        setCopiedType(null);
+        setCopyFailed(false);
+      },
+      ok ? 1500 : 2200
+    );
   };
 
   const motionMode = useToneMotionMode();
@@ -1566,7 +1567,9 @@ export function GlobalThemeStudio({
                               key="theme-studio-reset-all"
                               type="button"
                               initial={
-                                motionMode === "normal" ? { opacity: 0, scale: 0.82 } : { opacity: 0 }
+                                motionMode === "normal"
+                                  ? { opacity: 0, scale: 0.82 }
+                                  : { opacity: 0 }
                               }
                               animate={{ opacity: 1, scale: 1, transition: resetEnterTransition }}
                               exit={
@@ -1579,7 +1582,11 @@ export function GlobalThemeStudio({
                               title={resetLabel}
                               className={iconBtnCls}
                             >
-                              <RotateCcw className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                              <RotateCcw
+                                className="size-3.5"
+                                strokeWidth={1.5}
+                                absoluteStrokeWidth
+                              />
                             </motion.button>
                           ) : null}
                         </AnimatePresence>
@@ -1620,7 +1627,7 @@ export function GlobalThemeStudio({
                               className={`tone-focus relative inline-flex cursor-pointer items-center pt-1 pb-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--tone-dur-micro)] sm:pb-3 pointer-coarse:min-h-[40px] ${
                                 selected
                                   ? "text-[var(--tone-ink)]"
-                                  : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"
+                                  : "text-[var(--tone-ink-secondary)] hover:text-[var(--tone-ink)]"
                               }`}
                             >
                               <span>{tab.label}</span>
@@ -1638,489 +1645,498 @@ export function GlobalThemeStudio({
                         })}
                       </div>
 
-                    <div className="pb-1.5 sm:pb-2">
-                      <ToneDropdownMenu
-                        align="end"
-                        locale={locale}
-                        mobileTitle={messages.themeStudio.archetypesAria}
-                        items={presetMenuItems}
-                        trigger={
-                          <button
-                            type="button"
-                            data-theme-presets-trigger=""
-                            aria-label={messages.themeStudio.archetypesAria}
-                            className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[12.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:h-9"
-                          >
-                            <span className="max-w-[96px] truncate">{activePresetLabel}</span>
-                            <ChevronDown
-                              className="size-3.5 text-[var(--tone-ink-muted)]"
-                              strokeWidth={1.5}
-                              absoluteStrokeWidth
-                            />
-                          </button>
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  {/* Fixed-Height Content Stage — 0px Height Jump Across All 3 Tabs */}
-                  <div
-                    role="tabpanel"
-                    id={`tone-studio-tabpanel-${activePanel}`}
-                    aria-labelledby={`tone-studio-tab-${activePanel}`}
-                    className="tone-scrollbar h-[348px] overflow-y-auto overscroll-contain sm:h-[312px]"
-                  >
-                    {activePanel === "color" ? (
-                      <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
-                        {/* Section 1 · Neutral Canvas */}
-                        <div className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-3.5">
-                          <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                            {messages.themeStudio.canvasHeading}
-                          </span>
-                          <div
-                            onMouseLeave={() => previewThemeConfig(null)}
-                            className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-1"
-                          >
-                            {TONE_CANVAS_PRESETS.map((canvas) => {
-                              const selected = themeConfig.canvas === canvas.id;
-                              return (
-                                <button
-                                  key={canvas.id}
-                                  type="button"
-                                  onClick={() => updateThemeConfig({ canvas: canvas.id })}
-                                  onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
-                                  aria-pressed={selected}
-                                  className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:h-10 ${
-                                    selected
-                                      ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
-                                      : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                                  }`}
-                                >
-                                  <span
-                                    style={{
-                                      backgroundColor: isDark
-                                        ? canvas.swatchDark
-                                        : canvas.swatchLight,
-                                    }}
-                                    className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)]"
-                                  />
-                                  <span className="truncate">
-                                    {pickLocalized(locale, CANVAS_LABELS[canvas.id])}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Section 2 · Accent Palette (Families + Scoped Randomize + Flush 7×3 Grid + Picker) */}
-                        <div className="flex flex-1 flex-col justify-between gap-3 px-3.5 py-3 sm:px-5 sm:py-3.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div
-                              ref={familyBarRef}
-                              role="group"
-                              aria-label={messages.themeStudio.colorSystemsAria}
-                              style={
-                                familyFadeMask
-                                  ? { maskImage: familyFadeMask, WebkitMaskImage: familyFadeMask }
-                                  : undefined
-                              }
-                              className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:gap-1"
+                      <div className="pb-1.5 sm:pb-2">
+                        <ToneDropdownMenu
+                          align="end"
+                          locale={locale}
+                          mobileTitle={messages.themeStudio.archetypesAria}
+                          items={presetMenuItems}
+                          trigger={
+                            <button
+                              type="button"
+                              data-theme-presets-trigger=""
+                              aria-label={messages.themeStudio.archetypesAria}
+                              className="tone-focus tone-pressable inline-flex h-7 cursor-pointer items-center gap-1 rounded-[var(--tone-radius-sm)] px-2 text-[12.5px] font-medium text-[var(--tone-ink-secondary)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)] pointer-coarse:h-9"
                             >
-                              {TONE_PALETTE_FAMILIES.map((family) => {
-                                const active = activeFamily.id === family.id;
+                              <span className="max-w-[96px] truncate">{activePresetLabel}</span>
+                              <ChevronDown
+                                className="size-3.5 text-[var(--tone-ink-muted)]"
+                                strokeWidth={1.5}
+                                absoluteStrokeWidth
+                              />
+                            </button>
+                          }
+                        />
+                      </div>
+                    </div>
+
+                    {/* Fixed-Height Content Stage — 0px Height Jump Across All 3 Tabs */}
+                    <div
+                      role="tabpanel"
+                      id={`tone-studio-tabpanel-${activePanel}`}
+                      aria-labelledby={`tone-studio-tab-${activePanel}`}
+                      className="tone-scrollbar h-[min(348px,54dvh)] overflow-y-auto overscroll-contain sm:h-[312px]"
+                    >
+                      {activePanel === "color" ? (
+                        <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
+                          {/* Section 1 · Neutral Canvas */}
+                          <div className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:py-3.5">
+                            <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                              {messages.themeStudio.canvasHeading}
+                            </span>
+                            <div
+                              onMouseLeave={() => previewThemeConfig(null)}
+                              className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-1"
+                            >
+                              {TONE_CANVAS_PRESETS.map((canvas) => {
+                                const selected = themeConfig.canvas === canvas.id;
                                 return (
                                   <button
-                                    key={family.id}
+                                    key={canvas.id}
                                     type="button"
-                                    aria-pressed={active}
-                                    onClick={() => setActiveFamilyId(family.id)}
-                                    className={`tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:px-2.5 sm:text-[13px] pointer-coarse:h-9 ${
-                                      active
-                                        ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
-                                        : "bg-transparent text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                    onClick={() => updateThemeConfig({ canvas: canvas.id })}
+                                    onMouseEnter={() => previewThemeConfig({ canvas: canvas.id })}
+                                    aria-pressed={selected}
+                                    className={`tone-focus tone-pressable inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--tone-radius-md)] px-2.5 text-[13px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:h-10 ${
+                                      selected
+                                        ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
+                                        : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                                     }`}
                                   >
-                                    {FAMILY_SHORT_LABELS[family.id]}
+                                    <span
+                                      style={{
+                                        backgroundColor: isDark
+                                          ? canvas.swatchDark
+                                          : canvas.swatchLight,
+                                      }}
+                                      className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)]"
+                                    />
+                                    <span className="truncate">
+                                      {pickLocalized(locale, CANVAS_LABELS[canvas.id])}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Section 2 · Accent Palette (Families + Scoped Randomize + Flush 7×3 Grid + Picker) */}
+                          <div className="flex flex-1 flex-col justify-between gap-3 px-3.5 py-3 sm:px-5 sm:py-3.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div
+                                ref={familyBarRef}
+                                role="group"
+                                aria-label={messages.themeStudio.colorSystemsAria}
+                                style={
+                                  familyFadeMask
+                                    ? { maskImage: familyFadeMask, WebkitMaskImage: familyFadeMask }
+                                    : undefined
+                                }
+                                className="tone-no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:gap-1"
+                              >
+                                {TONE_PALETTE_FAMILIES.map((family) => {
+                                  const active = activeFamily.id === family.id;
+                                  return (
+                                    <button
+                                      key={family.id}
+                                      type="button"
+                                      aria-pressed={active}
+                                      onClick={() => setActiveFamilyId(family.id)}
+                                      className={`tone-focus tone-pressable inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[var(--tone-radius-sm)] px-1.5 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] sm:px-2.5 sm:text-[13px] pointer-coarse:h-9 ${
+                                        active
+                                          ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)]"
+                                          : "bg-transparent text-[var(--tone-ink-muted)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                      }`}
+                                    >
+                                      {FAMILY_SHORT_LABELS[family.id]}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={handleRandomize}
+                                aria-label={messages.themeStudio.randomizeAria}
+                                title={messages.themeStudio.randomizeTitle}
+                                className={iconBtnCls}
+                              >
+                                <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
+                              </button>
+                            </div>
+
+                            <div
+                              onMouseLeave={clearHoverPreview}
+                              className="grid grid-cols-7 content-start gap-2 py-0.5 sm:gap-2.5"
+                            >
+                              {activeFamily.presets.map((preset) => {
+                                const tokens = isDark
+                                  ? preset.calibrated.dark
+                                  : preset.calibrated.light;
+                                const active = derivedTheme.presetId === preset.id;
+                                return (
+                                  <button
+                                    key={preset.id}
+                                    type="button"
+                                    onClick={() => {
+                                      if (hoverTimerRef.current !== null) {
+                                        window.clearTimeout(hoverTimerRef.current);
+                                        hoverTimerRef.current = null;
+                                      }
+                                      setHoveredPreset(null);
+                                      updateThemeConfig({ accent: preset.id });
+                                    }}
+                                    onMouseEnter={() => scheduleAccentPreview(preset)}
+                                    onFocus={() => scheduleAccentPreview(preset)}
+                                    onBlur={clearHoverPreview}
+                                    aria-label={`${getAccentPresetLabel(locale, preset)} ${tokens.accent}`}
+                                    aria-pressed={active}
+                                    title={`${getAccentPresetLabel(locale, preset)} · ${tokens.accent.toUpperCase()}`}
+                                    style={{ backgroundColor: tokens.accent }}
+                                    className={`tone-focus relative flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-[1.04] sm:h-9 pointer-coarse:h-9 ${
+                                      active
+                                        ? "ring-[1.5px] ring-[var(--tone-ink)]/85 ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
+                                        : "ring-1 ring-[var(--tone-border-strong)] ring-inset"
+                                    }`}
+                                  >
+                                    {active ? (
+                                      <Check
+                                        className="size-3.5"
+                                        strokeWidth={2}
+                                        absoluteStrokeWidth
+                                        style={{ color: tokens.onAccent }}
+                                      />
+                                    ) : null}
                                   </button>
                                 );
                               })}
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={handleRandomize}
-                              aria-label={messages.themeStudio.randomizeAria}
-                              title={messages.themeStudio.randomizeTitle}
-                              className={iconBtnCls}
-                            >
-                              <Dices className="size-3.5" strokeWidth={1.5} absoluteStrokeWidth />
-                            </button>
-                          </div>
-
-                          <div
-                            onMouseLeave={clearHoverPreview}
-                            className="grid grid-cols-7 content-start gap-2 py-0.5 sm:gap-2.5"
-                          >
-                            {activeFamily.presets.map((preset) => {
-                              const tokens = isDark
-                                ? preset.calibrated.dark
-                                : preset.calibrated.light;
-                              const active = derivedTheme.presetId === preset.id;
-                              return (
-                                <button
-                                  key={preset.id}
-                                  type="button"
-                                  onClick={() => {
-                                    if (hoverTimerRef.current !== null) {
-                                      window.clearTimeout(hoverTimerRef.current);
-                                      hoverTimerRef.current = null;
-                                    }
-                                    setHoveredPreset(null);
-                                    updateThemeConfig({ accent: preset.id });
-                                  }}
-                                  onMouseEnter={() => scheduleAccentPreview(preset)}
-                                  onFocus={() => scheduleAccentPreview(preset)}
-                                  onBlur={clearHoverPreview}
-                                  aria-label={`${getAccentPresetLabel(locale, preset)} ${tokens.accent}`}
-                                  aria-pressed={active}
-                                  title={`${getAccentPresetLabel(locale, preset)} · ${tokens.accent.toUpperCase()}`}
-                                  style={{ backgroundColor: tokens.accent }}
-                                  className={`tone-focus relative flex h-8.5 w-full cursor-pointer items-center justify-center rounded-[var(--tone-radius-md)] transition-transform duration-[var(--tone-dur-micro)] hover:scale-[1.04] sm:h-9 pointer-coarse:h-9 ${
-                                    active
-                                      ? "ring-[1.5px] ring-[var(--tone-ink)]/85 ring-offset-2 ring-offset-[var(--tone-bg-surface)]"
-                                      : "ring-1 ring-[var(--tone-border-strong)] ring-inset"
-                                  }`}
-                                >
-                                  {active ? (
-                                    <Check
-                                      className="size-3.5"
-                                      strokeWidth={2}
-                                      absoluteStrokeWidth
-                                      style={{ color: tokens.onAccent }}
+                            <div className="space-y-1.5 pt-0.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <div className="w-[136px] shrink-0 sm:w-[168px]">
+                                    <ToneColorPicker
+                                      size="sm"
+                                      value={derivedTheme.accentHex.toUpperCase()}
+                                      onChange={handleColorPickerInput}
+                                      defaultFormat="hex"
+                                      showAlpha={false}
+                                      showCopy={false}
+                                      swatches={[]}
+                                      locale={locale}
+                                      aria-label={messages.themeStudio.colorPicker}
+                                      className="min-w-0"
                                     />
-                                  ) : null}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <div className="space-y-1.5 pt-0.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex min-w-0 items-center gap-2.5">
-                                <div className="w-[136px] shrink-0 sm:w-[168px]">
-                                  <ToneColorPicker
-                                    size="sm"
-                                    value={derivedTheme.accentHex.toUpperCase()}
-                                    onChange={handleColorPickerInput}
-                                    defaultFormat="hex"
-                                    showAlpha={false}
-                                    showCopy={false}
-                                    swatches={[]}
-                                    locale={locale}
-                                    aria-label={messages.themeStudio.colorPicker}
-                                    className="min-w-0"
-                                  />
-                                </div>
-                                <div className="flex min-w-0 items-center gap-1">
-                                  <span
-                                    data-tone-color-name=""
-                                    className="truncate text-[13px] font-medium text-[var(--tone-ink)]"
-                                  >
-                                    {activeColorName}
-                                  </span>
-                                  {collisionHint ? (
-                                    <AlertTriangle
-                                      aria-hidden="true"
-                                      className="size-3.5 shrink-0 text-[var(--tone-warning-ink)]"
-                                      strokeWidth={1.5}
-                                      absoluteStrokeWidth
-                                    />
-                                  ) : null}
-                                </div>
-                              </div>
-                              <button
-                                type="button"
-                                aria-expanded={showContrastDetail}
-                                onClick={() => setShowContrastDetail((v) => !v)}
-                                className="tone-focus tone-tabular shrink-0 cursor-pointer rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                              >
-                                {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
-                              </button>
-                            </div>
-                            {collisionHint ? (
-                              <p
-                                role="note"
-                                className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-warning-ink)]"
-                              >
-                                <span>{collisionHint}</span>
-                              </p>
-                            ) : null}
-                            {showContrastDetail ? (
-                              <p className="tone-tabular font-mono text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
-                                WCAG 2.1 {displayInkWcag.grade} {displayInkWcag.formatted} · APCA-W3 Lc{" "}
-                                {displayInkLc}
-                              </p>
-                            ) : null}
-                          </div>
-                        </div>
-                      </div>
-                    ) : activePanel === "font" ? (
-                      <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
-                        {/* Typography Section 1 · Curated Bilingual Typeface Rows */}
-                        <div
-                          onMouseLeave={() => previewThemeConfig(null)}
-                          className="flex flex-col gap-0.5 px-2.5 py-2 sm:px-3.5 sm:py-2"
-                        >
-                          {TONE_FONT_PRESETS.map((preset) => {
-                            const selected = themeConfig.font === preset.id;
-                            return (
-                              <button
-                                key={preset.id}
-                                type="button"
-                                data-font-preset={preset.id}
-                                onClick={() => updateThemeConfig({ font: preset.id })}
-                                onMouseEnter={() => previewThemeConfig({ font: preset.id })}
-                                onFocus={() => previewThemeConfig({ font: preset.id })}
-                                onBlur={() => previewThemeConfig(null)}
-                                aria-pressed={selected}
-                                style={{
-                                  fontFamily: preset.previewStack,
-                                  fontFeatureSettings: "normal",
-                                  letterSpacing: "0em",
-                                }}
-                                className={`tone-focus tone-pressable flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-11 ${
-                                  selected
-                                    ? "tone-nav-item-active"
-                                    : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
-                                }`}
-                              >
-                                <span className="min-w-0 truncate text-[14px] leading-snug font-medium text-[var(--tone-ink)]">
-                                  {getFontPresetLabel(locale, preset)}
-                                </span>
-                                <span className="flex shrink-0 items-center gap-3">
-                                  <span
-                                    aria-hidden="true"
-                                    className={`text-[14px] leading-snug font-normal whitespace-nowrap ${
-                                      selected
-                                        ? "text-[var(--tone-ink-secondary)]"
-                                        : "text-[var(--tone-ink-muted)]"
-                                    }`}
-                                  >
-                                    {messages.themeStudio.fontSpecimenSample}
-                                  </span>
-                                  <span
-                                    aria-hidden="true"
-                                    className="inline-flex size-4 shrink-0 items-center justify-center"
-                                  >
-                                    {selected ? (
-                                      <Check
-                                        className="size-4 text-[var(--tone-ink)]"
-                                        strokeWidth={1.75}
+                                  </div>
+                                  <div className="flex min-w-0 items-center gap-1">
+                                    <span
+                                      data-tone-color-name=""
+                                      className="truncate text-[13px] font-medium text-[var(--tone-ink)]"
+                                    >
+                                      {activeColorName}
+                                    </span>
+                                    {collisionHint ? (
+                                      <AlertTriangle
+                                        aria-hidden="true"
+                                        className="size-3.5 shrink-0 text-[var(--tone-warning-ink)]"
+                                        strokeWidth={1.5}
                                         absoluteStrokeWidth
                                       />
                                     ) : null}
-                                  </span>
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {/* Typography Section 2 · Optical Scale Slider (12–20px) + 3-Tier Weight */}
-                        <div className="flex flex-1 flex-col justify-center gap-3.5 px-3.5 py-3 sm:px-5">
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2 text-[13px]">
-                              <span className="font-medium text-[var(--tone-ink-muted)]">
-                                {messages.themeStudio.fontSizeHeading}
-                              </span>
-                              <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink)]">
-                                {fontSizeNum}px · {fontScalePct}%
-                              </span>
-                            </div>
-                            <div data-tone-font-size-slider="">
-                              <ToneSlider
-                                min={12}
-                                max={20}
-                                step={1}
-                                value={fontSizeNum}
-                                onValueChange={(next) => {
-                                  const clamped = Math.min(20, Math.max(12, Math.round(next)));
-                                  updateThemeConfig({
-                                    fontSize: String(clamped) as ToneFontSizeId,
-                                  });
-                                }}
-                                showValue={false}
-                                showDragTooltip={false}
-                                locale={locale}
-                                aria-label={messages.themeStudio.fontSizeHeading}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                              {messages.themeStudio.fontWeightHeading}
-                            </span>
-                            <div className="max-w-[260px] min-w-0 flex-1">
-                              <ToneSegmentedControl<ToneFontWeightId>
-                                ariaLabel={messages.themeStudio.fontWeightHeading}
-                                size="sm"
-                                fullWidth
-                                className="[&_button]:px-1.5"
-                                value={themeConfig.fontWeight}
-                                onChange={(fontWeight) => updateThemeConfig({ fontWeight })}
-                                options={[
-                                  { value: "light", label: messages.themeStudio.fontWeightLight },
-                                  { value: "normal", label: messages.themeStudio.fontWeightNormal },
-                                  { value: "bold", label: messages.themeStudio.fontWeightBold },
-                                ]}
-                              />
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  aria-expanded={showContrastDetail}
+                                  onClick={() => setShowContrastDetail((v) => !v)}
+                                  className="tone-focus tone-touch-target tone-tabular inline-flex min-h-7 shrink-0 cursor-pointer items-center rounded-[var(--tone-radius-sm)] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--tone-ink-muted)] transition-colors duration-[var(--tone-dur-micro)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                >
+                                  {displayInkWcag.grade} {displayInkWcag.ratio.toFixed(1)}
+                                </button>
+                              </div>
+                              {collisionHint ? (
+                                <p
+                                  role="note"
+                                  className="flex items-center gap-1.5 text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-warning-ink)]"
+                                >
+                                  <span>{collisionHint}</span>
+                                </p>
+                              ) : null}
+                              {showContrastDetail ? (
+                                <p className="tone-tabular font-mono text-[length:var(--tone-text-caption)] leading-snug text-[var(--tone-ink-muted)]">
+                                  WCAG 2.1 {displayInkWcag.grade} {displayInkWcag.formatted} ·
+                                  APCA-W3 Lc {displayInkLc}
+                                </p>
+                              ) : null}
                             </div>
                           </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
-                        {/* Shape Section 1 · 5-Tier Concentric Radius */}
-                        <div className="flex flex-1 flex-col justify-center px-3.5 py-4 sm:px-5">
-                          <div className="mb-3 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                            <span>{messages.themeStudio.radiusHeading}</span>
-                            <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-faint)]">
-                              {activeRadiusPreset.md}
-                            </span>
-                          </div>
+                      ) : activePanel === "font" ? (
+                        <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
+                          {/* Typography Section 1 · Curated Bilingual Typeface Rows */}
                           <div
                             onMouseLeave={() => previewThemeConfig(null)}
-                            className="grid grid-cols-5 gap-2"
+                            className="flex flex-col gap-0.5 px-2.5 py-2 sm:px-3.5 sm:py-2"
                           >
-                            {TONE_RADIUS_PRESETS.map((preset) => {
-                              const selected = themeConfig.radius === preset.id;
+                            {TONE_FONT_PRESETS.map((preset) => {
+                              const selected = themeConfig.font === preset.id;
                               return (
                                 <button
                                   key={preset.id}
                                   type="button"
-                                  data-radius-preset={preset.id}
-                                  onClick={() => updateThemeConfig({ radius: preset.id })}
-                                  onMouseEnter={() => previewThemeConfig({ radius: preset.id })}
-                                  onFocus={() => previewThemeConfig({ radius: preset.id })}
+                                  data-font-preset={preset.id}
+                                  onClick={() => updateThemeConfig({ font: preset.id })}
+                                  onMouseEnter={() => previewThemeConfig({ font: preset.id })}
+                                  onFocus={() => previewThemeConfig({ font: preset.id })}
                                   onBlur={() => previewThemeConfig(null)}
                                   aria-pressed={selected}
-                                  className={`tone-focus tone-pressable flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-1 py-2 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-[72px] ${
+                                  style={{
+                                    fontFamily: preset.previewStack,
+                                    fontFeatureSettings: "normal",
+                                    letterSpacing: "0em",
+                                  }}
+                                  className={`tone-focus tone-pressable flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--tone-radius-md)] px-3 py-1.5 text-start transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-11 ${
                                     selected
-                                      ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
+                                      ? "tone-nav-item-active"
                                       : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
                                   }`}
                                 >
-                                  <RadiusCornerGlyph id={preset.id} />
-                                  <span className="max-w-full truncate leading-tight">
-                                    {radiusLabels[preset.id]}
+                                  <span className="min-w-0 truncate text-[14px] leading-snug font-medium text-[var(--tone-ink)]">
+                                    {getFontPresetLabel(locale, preset)}
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-3">
+                                    <span
+                                      aria-hidden="true"
+                                      className={`text-[14px] leading-snug font-normal whitespace-nowrap ${
+                                        selected
+                                          ? "text-[var(--tone-ink-secondary)]"
+                                          : "text-[var(--tone-ink-muted)]"
+                                      }`}
+                                    >
+                                      {messages.themeStudio.fontSpecimenSample}
+                                    </span>
+                                    <span
+                                      aria-hidden="true"
+                                      className="inline-flex size-4 shrink-0 items-center justify-center"
+                                    >
+                                      {selected ? (
+                                        <Check
+                                          className="size-4 text-[var(--tone-ink)]"
+                                          strokeWidth={1.75}
+                                          absoluteStrokeWidth
+                                        />
+                                      ) : null}
+                                    </span>
                                   </span>
                                 </button>
                               );
                             })}
                           </div>
-                        </div>
 
-                        {/* Shape Section 2 · 3-Tier Information Density */}
-                        <div className="px-3.5 py-5 sm:px-5 sm:py-6">
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
-                              {messages.themeStudio.densityHeading}
-                            </span>
-                            <div className="max-w-[260px] min-w-0 flex-1">
-                              <ToneSegmentedControl<ToneDensityId>
-                                ariaLabel={messages.themeStudio.densityHeading}
-                                size="sm"
-                                fullWidth
-                                className="[&_button]:px-1.5"
-                                value={themeConfig.density}
-                                onChange={(density) => updateThemeConfig({ density })}
-                                options={[
-                                  { value: "compact", label: messages.themeStudio.densityCompact },
-                                  { value: "default", label: messages.themeStudio.densityDefault },
-                                  {
-                                    value: "spacious",
-                                    label: messages.themeStudio.densitySpacious,
-                                  },
-                                ]}
-                              />
+                          {/* Typography Section 2 · Optical Scale Slider (12–20px) + 3-Tier Weight */}
+                          <div className="flex flex-1 flex-col justify-center gap-3.5 px-3.5 py-3 sm:px-5">
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-2 text-[13px]">
+                                <span className="font-medium text-[var(--tone-ink-muted)]">
+                                  {messages.themeStudio.fontSizeHeading}
+                                </span>
+                                <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink)]">
+                                  {fontSizeNum}px · {fontScalePct}%
+                                </span>
+                              </div>
+                              <div data-tone-font-size-slider="">
+                                <ToneSlider
+                                  min={12}
+                                  max={20}
+                                  step={1}
+                                  value={fontSizeNum}
+                                  onValueChange={(next) => {
+                                    const clamped = Math.min(20, Math.max(12, Math.round(next)));
+                                    updateThemeConfig({
+                                      fontSize: String(clamped) as ToneFontSizeId,
+                                    });
+                                  }}
+                                  showValue={false}
+                                  showDragTooltip={false}
+                                  locale={locale}
+                                  aria-label={messages.themeStudio.fontSizeHeading}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                                {messages.themeStudio.fontWeightHeading}
+                              </span>
+                              <div className="max-w-[260px] min-w-0 flex-1">
+                                <ToneSegmentedControl<ToneFontWeightId>
+                                  ariaLabel={messages.themeStudio.fontWeightHeading}
+                                  size="sm"
+                                  fullWidth
+                                  className="[&_button]:px-1.5"
+                                  value={themeConfig.fontWeight}
+                                  onChange={(fontWeight) => updateThemeConfig({ fontWeight })}
+                                  options={[
+                                    { value: "light", label: messages.themeStudio.fontWeightLight },
+                                    {
+                                      value: "normal",
+                                      label: messages.themeStudio.fontWeightNormal,
+                                    },
+                                    { value: "bold", label: messages.themeStudio.fontWeightBold },
+                                  ]}
+                                />
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
+                      ) : (
+                        <div className="flex h-full flex-col divide-y divide-[var(--tone-border-subtle)]">
+                          {/* Shape Section 1 · 5-Tier Concentric Radius */}
+                          <div className="flex flex-1 flex-col justify-center px-3.5 py-4 sm:px-5">
+                            <div className="mb-3 flex items-center justify-between text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                              <span>{messages.themeStudio.radiusHeading}</span>
+                              <span className="tone-tabular font-mono text-[13px] text-[var(--tone-ink-muted)]">
+                                {activeRadiusPreset.md}
+                              </span>
+                            </div>
+                            <div
+                              onMouseLeave={() => previewThemeConfig(null)}
+                              className="grid grid-cols-5 gap-2"
+                            >
+                              {TONE_RADIUS_PRESETS.map((preset) => {
+                                const selected = themeConfig.radius === preset.id;
+                                return (
+                                  <button
+                                    key={preset.id}
+                                    type="button"
+                                    data-radius-preset={preset.id}
+                                    onClick={() => updateThemeConfig({ radius: preset.id })}
+                                    onMouseEnter={() => previewThemeConfig({ radius: preset.id })}
+                                    onFocus={() => previewThemeConfig({ radius: preset.id })}
+                                    onBlur={() => previewThemeConfig(null)}
+                                    aria-pressed={selected}
+                                    className={`tone-focus tone-pressable flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--tone-radius-md)] px-1 py-2 text-[12px] font-medium transition-colors duration-[var(--tone-dur-micro)] pointer-coarse:min-h-[72px] ${
+                                      selected
+                                        ? "bg-[var(--tone-bg-selected)] text-[var(--tone-ink)] ring-1 ring-[var(--tone-border-control)]"
+                                        : "bg-transparent text-[var(--tone-ink-secondary)] hover:bg-[var(--tone-bg-hover)] hover:text-[var(--tone-ink)]"
+                                    }`}
+                                  >
+                                    <RadiusCornerGlyph id={preset.id} />
+                                    <span className="max-w-full truncate leading-tight">
+                                      {radiusLabels[preset.id]}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
 
-                  {/* Footer · Single Progressive-Disclosure Copy Menu (CSS | CLI | AI | Link) */}
-                  <div className="flex items-center justify-end border-t border-[var(--tone-border-subtle)] px-3.5 py-2.5 sm:px-5 sm:py-3">
-                    <ToneDropdownMenu
-                      side="top"
-                      align="end"
-                      locale={locale}
-                      mobileTitle={messages.actions.copy}
-                      items={copyMenuItems}
-                      trigger={
-                        <ToneButton
-                          variant="secondary"
-                          size="sm"
-                          data-theme-copy-trigger=""
-                          aria-label={messages.actions.copy}
-                          className="gap-1.5 px-3"
-                        >
-                          <span aria-hidden="true" className="icon-swap">
-                            <Copy
+                          {/* Shape Section 2 · 3-Tier Information Density */}
+                          <div className="px-3.5 py-5 sm:px-5 sm:py-6">
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="shrink-0 text-[13px] font-medium text-[var(--tone-ink-muted)]">
+                                {messages.themeStudio.densityHeading}
+                              </span>
+                              <div className="max-w-[260px] min-w-0 flex-1">
+                                <ToneSegmentedControl<ToneDensityId>
+                                  ariaLabel={messages.themeStudio.densityHeading}
+                                  size="sm"
+                                  fullWidth
+                                  className="[&_button]:px-1.5"
+                                  value={themeConfig.density}
+                                  onChange={(density) => updateThemeConfig({ density })}
+                                  options={[
+                                    {
+                                      value: "compact",
+                                      label: messages.themeStudio.densityCompact,
+                                    },
+                                    {
+                                      value: "default",
+                                      label: messages.themeStudio.densityDefault,
+                                    },
+                                    {
+                                      value: "spacious",
+                                      label: messages.themeStudio.densitySpacious,
+                                    },
+                                  ]}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Footer · Single Progressive-Disclosure Copy Menu (CSS | CLI | AI | Link) */}
+                    <div className="flex items-center justify-end border-t border-[var(--tone-border-subtle)] px-3.5 py-2.5 sm:px-5 sm:py-3">
+                      <ToneDropdownMenu
+                        side="top"
+                        align="end"
+                        locale={locale}
+                        mobileTitle={messages.actions.copy}
+                        items={copyMenuItems}
+                        trigger={
+                          <ToneButton
+                            variant="secondary"
+                            size="sm"
+                            data-theme-copy-trigger=""
+                            aria-label={messages.actions.copy}
+                            className="gap-1.5 px-3"
+                          >
+                            <span aria-hidden="true" className="icon-swap">
+                              <Copy
+                                className="size-3.5 text-[var(--tone-ink-muted)]"
+                                strokeWidth={1.5}
+                                absoluteStrokeWidth
+                                data-shown={copiedType === null && !copyFailed}
+                              />
+                              <Check
+                                className="size-3.5 text-[var(--tone-success)]"
+                                strokeWidth={1.5}
+                                absoluteStrokeWidth
+                                data-shown={copiedType !== null}
+                              />
+                              <X
+                                className="size-3.5 text-[var(--tone-danger-ink)]"
+                                strokeWidth={1.5}
+                                absoluteStrokeWidth
+                                data-shown={copyFailed}
+                              />
+                            </span>
+                            <span>
+                              {copyFailed
+                                ? pickLocalized(locale, {
+                                    en: "Copy failed",
+                                    zh: "复制失败",
+                                    "zh-tw": "複製失敗",
+                                    ja: "コピー失敗",
+                                    ko: "복사 실패",
+                                    fr: "Échec",
+                                    de: "Fehler",
+                                    es: "Error",
+                                    pt: "Falhou",
+                                    ar: "فشل",
+                                  })
+                                : copiedType !== null
+                                  ? messages.actions.copied
+                                  : messages.actions.copy}
+                            </span>
+                            <ChevronDown
                               className="size-3.5 text-[var(--tone-ink-muted)]"
                               strokeWidth={1.5}
                               absoluteStrokeWidth
-                              data-shown={copiedType === null && !copyFailed}
                             />
-                            <Check
-                              className="size-3.5 text-[var(--tone-success)]"
-                              strokeWidth={1.5}
-                              absoluteStrokeWidth
-                              data-shown={copiedType !== null}
-                            />
-                            <X
-                              className="size-3.5 text-[var(--tone-danger-ink)]"
-                              strokeWidth={1.5}
-                              absoluteStrokeWidth
-                              data-shown={copyFailed}
-                            />
-                          </span>
-                          <span>
-                            {copyFailed
-                              ? pickLocalized(locale, {
-                                  en: "Copy failed",
-                                  zh: "复制失败",
-                                  "zh-tw": "複製失敗",
-                                  ja: "コピー失敗",
-                                  ko: "복사 실패",
-                                  fr: "Échec",
-                                  de: "Fehler",
-                                  es: "Error",
-                                  pt: "Falhou",
-                                  ar: "فشل",
-                                })
-                              : copiedType !== null
-                                ? messages.actions.copied
-                                : messages.actions.copy}
-                          </span>
-                          <ChevronDown
-                            className="size-3.5 text-[var(--tone-ink-muted)]"
-                            strokeWidth={1.5}
-                            absoluteStrokeWidth
-                          />
-                        </ToneButton>
-                      }
-                    />
+                          </ToneButton>
+                        }
+                      />
+                    </div>
                   </div>
-                </div>
-              </ToneGlassSurfaceProvider>
-            </motion.div>
-          </div>
-        </React.Fragment>
-      ) : null}
+                </ToneGlassSurfaceProvider>
+              </motion.div>
+            </div>
+          </React.Fragment>
+        ) : null}
       </AnimatePresence>
     </TonePortal>
   );

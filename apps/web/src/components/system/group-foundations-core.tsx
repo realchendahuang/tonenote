@@ -432,7 +432,7 @@ function TokensTopic({ locale }: { locale: Locale }) {
     <div className="min-w-0 space-y-5">
       <SystemControlBar>
         <div className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-[var(--tone-border)]/70 pb-2.5">
-          <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6">
+          <div className="tone-no-scrollbar tone-scroll-fade-r max-w-full overflow-x-auto pe-6 md:[mask-image:none] md:pe-0">
             <ToneSegmentedControl
               ariaLabel={t("配色来源", "Palette family")}
               size="sm"
