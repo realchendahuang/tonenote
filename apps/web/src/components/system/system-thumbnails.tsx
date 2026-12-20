@@ -887,7 +887,7 @@ function FeedbackThumb({ locale }: { locale: Locale }) {
               <span
                 key={i}
                 style={{ height: soundOn ? `${h}%` : "25%" }}
-                className={`w-1 rounded-full ${TR_LAYOUT} ${
+                className={`w-1 rounded-[var(--tone-radius-pill)] ${TR_LAYOUT} ${
                   soundOn ? "bg-[var(--tone-accent)]" : "bg-[var(--tone-border-strong)]"
                 }`}
               />
@@ -1040,7 +1040,7 @@ function SettingsThumb({ locale }: { locale: Locale }) {
         aria-checked={checked}
         aria-label={label}
         onClick={onToggle}
-        className={`tone-focus relative flex h-5 w-9 shrink-0 items-center rounded-full border p-0.5 ${TR_COLORS} ${
+        className={`tone-focus relative flex h-5 w-9 shrink-0 items-center rounded-[var(--tone-radius-pill)] border p-0.5 ${TR_COLORS} ${
           checked
             ? "border-[var(--tone-primary)] bg-[var(--tone-primary)]"
             : "border-[var(--tone-border-control)] bg-[var(--tone-bg-muted)]"
@@ -1305,9 +1305,9 @@ function PrintingThumb({ locale }: { locale: Locale }) {
       <div className="flex w-full max-w-[238px] items-center justify-between gap-2.5">
         <div className="flex h-[108px] w-[82px] shrink-0 flex-col justify-between rounded-[var(--tone-radius-sm)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-surface)] p-2 shadow-[var(--tone-shadow-xs)]">
           <div className="space-y-1.5">
-            <div className="h-2 w-10 rounded-full bg-[var(--tone-ink)]" />
-            <div className="h-1.5 w-full rounded-full bg-[var(--tone-border-strong)]" />
-            <div className="h-1.5 w-4/5 rounded-full bg-[var(--tone-border-strong)]" />
+            <div className="h-2 w-10 rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]" />
+            <div className="h-1.5 w-full rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
+            <div className="h-1.5 w-4/5 rounded-[var(--tone-radius-pill)] bg-[var(--tone-border-strong)]" />
           </div>
           <div className="border-t border-[var(--tone-border-subtle)] pt-1.5">
             <span className={`tone-tabular ${T12} text-[var(--tone-ink-muted)]`}>A4</span>

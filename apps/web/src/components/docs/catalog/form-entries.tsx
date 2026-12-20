@@ -2237,7 +2237,7 @@ function TransferThumb({ locale }: { locale: Locale }) {
           >
             <span
               aria-hidden="true"
-              className="size-3.5 shrink-0 rounded-[4px] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]"
+              className="size-3.5 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] border border-[var(--tone-border-strong)] bg-[var(--tone-bg-input)]"
             />
             <span className="truncate whitespace-nowrap">{item.label}</span>
           </button>

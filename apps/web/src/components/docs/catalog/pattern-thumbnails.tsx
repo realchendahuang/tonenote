@@ -2757,8 +2757,8 @@ function DirectoryBarThumb({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className={`${FRAME_CLS} justify-center gap-2 p-2.5 sm:p-3`}>
-      <div className="flex items-center gap-2 rounded-[var(--tone-radius-md)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
+    <div className={`${FRAME_CLS} justify-center gap-2 p-2.5`}>
+      <div className="flex items-center gap-2 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-subtle)] px-2.5 py-1.5">
         <Search className="size-3.5 shrink-0 text-[var(--tone-ink-muted)]" strokeWidth={1.5} />
         <input
           type="text"
@@ -2777,7 +2777,7 @@ function DirectoryBarThumb({ locale }: { locale: Locale }) {
           {filtered.length}
         </span>
       </div>
-      <div className="flex items-center gap-1 rounded-[var(--tone-radius-pill)] bg-[var(--tone-bg-recessed)] p-0.5">
+      <div className="flex items-center gap-1 rounded-[var(--tone-radius-sm)] bg-[var(--tone-bg-recessed)] p-0.5">
         {(
           [
             { id: "all", label: t("全部", "All") },
@@ -2791,7 +2791,7 @@ function DirectoryBarThumb({ locale }: { locale: Locale }) {
             type="button"
             aria-pressed={cat === pill.id}
             onClick={() => setCat(pill.id)}
-            className={`tone-focus flex-1 truncate rounded-[var(--tone-radius-pill)] px-1.5 py-0.5 ${T12} ${TR_COLORS} ${
+            className={`tone-focus flex-1 truncate rounded-[max(calc(var(--tone-radius-sm)-2px),2px)] px-1.5 py-0.5 ${T12} ${TR_COLORS} ${
               cat === pill.id
                 ? "bg-[var(--tone-bg-surface)] font-medium text-[var(--tone-ink)] shadow-[var(--tone-shadow-xs)]"
                 : "text-[var(--tone-ink-muted)] hover:text-[var(--tone-ink)]"

@@ -1470,7 +1470,7 @@ function AgentTreeThumb({ locale }: { locale: Locale }) {
           }
         >
           <span className="font-medium text-[var(--tone-ink)]">coordinator</span>
-          <span className="h-1.5 w-16 rounded-full bg-[var(--tone-chart-1)]" />
+          <span className="h-1.5 w-16 rounded-[var(--tone-radius-pill)] bg-[var(--tone-chart-1)]" />
         </button>
       </div>
       {expanded ? (
@@ -1492,7 +1492,9 @@ function AgentTreeThumb({ locale }: { locale: Locale }) {
               }
             >
               <span className="truncate text-[var(--tone-ink-secondary)]">{item.label}</span>
-              <span className={`h-1.5 ${item.w} rounded-full bg-[var(--tone-chart-2)]`} />
+              <span
+                className={`h-1.5 ${item.w} rounded-[var(--tone-radius-pill)] bg-[var(--tone-chart-2)]`}
+              />
             </button>
           ))}
         </div>
@@ -1789,7 +1791,7 @@ export function Example() {
             </code>
             <span
               aria-hidden="true"
-              className="ms-1 inline-block h-3 w-1 rounded-[1px] bg-[var(--tone-accent)]"
+              className="ms-1 inline-block h-3 w-1 rounded-[min(var(--tone-radius-sm),1px)] bg-[var(--tone-accent)]"
             />
           </span>
         </div>

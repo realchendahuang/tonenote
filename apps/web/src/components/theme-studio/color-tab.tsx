@@ -203,7 +203,7 @@ export function ThemeStudioColorTab({
                   style={{
                     backgroundColor: isDark ? canvas.swatchDark : canvas.swatchLight,
                   }}
-                  className="size-3 shrink-0 rounded-[4px] ring-1 ring-[var(--tone-border-strong)]"
+                  className="size-3 shrink-0 rounded-[min(var(--tone-radius-sm),4px)] ring-1 ring-[var(--tone-border-strong)]"
                 />
                 <span className="truncate">{studioLabels.canvases[canvas.id]}</span>
               </button>

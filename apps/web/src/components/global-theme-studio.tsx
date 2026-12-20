@@ -861,7 +861,7 @@ export function GlobalThemeStudio({
                                   transition={
                                     motionMode === "normal" ? TONE_SPRING_SNAPPY : { duration: 0 }
                                   }
-                                  className="absolute right-0 -bottom-px left-0 h-[1.5px] rounded-full bg-[var(--tone-ink)]"
+                                  className="absolute right-0 -bottom-px left-0 h-[1.5px] rounded-[var(--tone-radius-pill)] bg-[var(--tone-ink)]"
                                 />
                               ) : null}
                             </button>
