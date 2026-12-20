@@ -304,6 +304,24 @@ function shardRoutesByLocale(
   return shards.filter((shard) => shard.length > 0);
 }
 
+const SUSPENSE_ABORT_MARKER = "does not support Suspense";
+const LAZY_SUSPENSE_MAX_RETRIES = 20;
+const LAZY_SUSPENSE_RETRY_MS = 50;
+
+async function renderRouteSettled(
+  mod: PrerenderModule,
+  routePath: string,
+  isNotFound: boolean
+): Promise<string> {
+  let appHtml = await mod.renderStaticRoute(routePath);
+  for (let attempt = 0; attempt < LAZY_SUSPENSE_MAX_RETRIES; attempt++) {
+    if (isNotFound || !appHtml.includes(SUSPENSE_ABORT_MARKER)) break;
+    await new Promise((done) => setTimeout(done, LAZY_SUSPENSE_RETRY_MS));
+    appHtml = await mod.renderStaticRoute(routePath);
+  }
+  return appHtml;
+}
+
 function validateRenderedHtml(entry: StaticRouteEntry, appHtml: string): string[] {
   if (entry.isNotFound) return [];
   const failures: string[] = [];
@@ -312,6 +330,9 @@ function validateRenderedHtml(entry: StaticRouteEntry, appHtml: string): string[
       failures.push(`${entry.routePath} matched forbidden skeleton marker ${marker}`);
       break;
     }
+  }
+  if (appHtml.includes(SUSPENSE_ABORT_MARKER)) {
+    failures.push(`${entry.routePath} aborted SSR on an unresolved React.lazy Suspense boundary`);
   }
   if (appHtml.trim().length < 500) {
     failures.push(`${entry.routePath} produced suspiciously short HTML (${appHtml.length} chars)`);
@@ -343,14 +364,19 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
 
-const { entryJsPath, manifestPath, items, forbiddenMarkers } = workerData;
+const { entryJsPath, manifestPath, items, forbiddenMarkers, suspenseAbortMarker } = workerData;
 const mod = await import(pathToFileURL(entryJsPath).href);
 const manifestJson = JSON.parse(readFileSync(manifestPath, "utf-8"));
 mod.seedPrerenderManifest(manifestJson);
 
 for (const item of items) {
   try {
-    const appHtml = await mod.renderStaticRoute(item.routePath);
+    let appHtml = await mod.renderStaticRoute(item.routePath);
+    for (let attempt = 0; attempt < ${LAZY_SUSPENSE_MAX_RETRIES}; attempt++) {
+      if (item.isNotFound || !appHtml.includes(suspenseAbortMarker)) break;
+      await new Promise((done) => setTimeout(done, ${LAZY_SUSPENSE_RETRY_MS}));
+      appHtml = await mod.renderStaticRoute(item.routePath);
+    }
     const skeletonFailures = [];
     if (!item.isNotFound) {
       for (const marker of forbiddenMarkers) {
@@ -358,6 +384,11 @@ for (const item of items) {
           skeletonFailures.push(\`\${item.routePath} matched forbidden skeleton marker \${marker}\`);
           break;
         }
+      }
+      if (appHtml.includes(suspenseAbortMarker)) {
+        skeletonFailures.push(
+          \`\${item.routePath} aborted SSR on an unresolved React.lazy Suspense boundary\`
+        );
       }
       if (appHtml.trim().length < 500) {
         skeletonFailures.push(
@@ -428,6 +459,7 @@ async function renderRoutesInWorkers(params: {
                   isNotFound: Boolean(entry.isNotFound),
                 })),
                 forbiddenMarkers: FORBIDDEN_SKELETON_MARKERS,
+                suspenseAbortMarker: SUSPENSE_ABORT_MARKER,
               },
             });
             activeWorkers.push(worker);
@@ -611,7 +643,7 @@ async function main() {
           const useFullSsr = shouldPrerenderFullSsr(entry, isFastMode);
           let appHtml = "";
           if (useFullSsr) {
-            appHtml = await mod.renderStaticRoute(entry.routePath);
+            appHtml = await renderRouteSettled(mod, entry.routePath, Boolean(entry.isNotFound));
             fullSsrCount++;
             skeletonFailures.push(...validateRenderedHtml(entry, appHtml));
           }
