@@ -13,11 +13,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+import { Worker } from "node:worker_threads";
 import { transformSync } from "esbuild";
-import { getToneLocaleMeta } from "../packages/core/src/index.ts";
+import { ACTIVE_SITE_LOCALES, getToneLocaleMeta } from "../packages/core/src/index.ts";
 import { assertPathInsideDir, isDirectExecution } from "./_shared/fs.ts";
 import {
   buildPageJsonLd,
@@ -26,6 +28,7 @@ import {
   listAllStaticRoutes,
   resolvePageMeta,
   type PageMeta,
+  type StaticRouteEntry,
 } from "./site-meta.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -227,6 +230,284 @@ function shouldPrerenderFullSsr(entry: { routePath: string; isNotFound?: boolean
   return FAST_PRERENDER_CORE_PATHS.has(entry.routePath);
 }
 
+interface IndexedRoute {
+  index: number;
+  entry: StaticRouteEntry;
+}
+
+interface WorkerPageMessage {
+  type: "page";
+  index: number;
+  appHtml?: string;
+  skeletonFailures?: string[];
+  error?: string;
+}
+
+interface WorkerDoneMessage {
+  type: "done";
+  loadedPairs: number | null;
+}
+
+type WorkerMessage = WorkerPageMessage | WorkerDoneMessage;
+
+function resolvePrerenderWorkerCount(routeCount: number, isFastMode: boolean): number {
+  if (isFastMode || routeCount < 200) return 1;
+  const rawOverride = process.env.TONE_PRERENDER_WORKERS?.trim();
+  if (rawOverride && /^\d+$/.test(rawOverride)) {
+    const parsed = Number.parseInt(rawOverride, 10);
+    if (parsed >= 1) {
+      return Math.min(ACTIVE_SITE_LOCALES.length, parsed);
+    }
+  }
+  return Math.min(5, Math.max(1, availableParallelism()));
+}
+
+function shardRoutesByLocale(
+  routes: readonly StaticRouteEntry[],
+  maxWorkers: number
+): IndexedRoute[][] {
+  const activeLocaleSet = new Set<string>(ACTIVE_SITE_LOCALES);
+  const defaultLocale = ACTIVE_SITE_LOCALES[0];
+  const buckets = new Map<string, IndexedRoute[]>();
+
+  for (let index = 0; index < routes.length; index++) {
+    const entry = routes[index]!;
+    const firstSegment = entry.routePath.split("/")[1] ?? "";
+    // Keep non-prefixed routes (`/`, `/404`) with the default locale so each locale loads in exactly one worker.
+    const bucketKey = activeLocaleSet.has(firstSegment) ? firstSegment : defaultLocale;
+    const list = buckets.get(bucketKey);
+    if (list) {
+      list.push({ index, entry });
+    } else {
+      buckets.set(bucketKey, [{ index, entry }]);
+    }
+  }
+
+  const orderedBuckets = [...buckets.entries()].sort(
+    (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])
+  );
+  const shardCount = Math.min(maxWorkers, orderedBuckets.length);
+  const shards: IndexedRoute[][] = Array.from({ length: shardCount }, () => []);
+  const shardSizes = Array.from({ length: shardCount }, () => 0);
+
+  for (const [, bucket] of orderedBuckets) {
+    let targetIdx = 0;
+    for (let i = 1; i < shardSizes.length; i++) {
+      if (shardSizes[i]! < shardSizes[targetIdx]!) {
+        targetIdx = i;
+      }
+    }
+    shards[targetIdx]!.push(...bucket);
+    shardSizes[targetIdx]! += bucket.length;
+  }
+
+  return shards.filter((shard) => shard.length > 0);
+}
+
+function validateRenderedHtml(entry: StaticRouteEntry, appHtml: string): string[] {
+  if (entry.isNotFound) return [];
+  const failures: string[] = [];
+  for (const marker of FORBIDDEN_SKELETON_MARKERS) {
+    if (appHtml.includes(marker)) {
+      failures.push(`${entry.routePath} matched forbidden skeleton marker ${marker}`);
+      break;
+    }
+  }
+  if (appHtml.trim().length < 500) {
+    failures.push(`${entry.routePath} produced suspiciously short HTML (${appHtml.length} chars)`);
+  }
+  return failures;
+}
+
+function writePrerenderedRoute(
+  entry: StaticRouteEntry,
+  appHtml: string,
+  templateHtml: string
+): boolean {
+  const meta = resolvePageMeta(
+    new URL(entry.routePath, CANONICAL_PRODUCTION_ORIGIN),
+    CANONICAL_PRODUCTION_ORIGIN
+  );
+  const finalHtml = minifyPrerenderedHtml(injectPageMetaAndHtml(templateHtml, meta, appHtml));
+  const outPath = assertPathInsideDir(CLIENT_DIST, entry.outputRelPath, "prerender output");
+  if (existsSync(outPath) && readFileSync(outPath, "utf-8") === finalHtml) {
+    return false;
+  }
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, finalHtml, "utf-8");
+  return true;
+}
+
+const PRERENDER_WORKER_SOURCE = `
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { parentPort, workerData } from "node:worker_threads";
+
+const { entryJsPath, manifestPath, items, forbiddenMarkers } = workerData;
+const mod = await import(pathToFileURL(entryJsPath).href);
+const manifestJson = JSON.parse(readFileSync(manifestPath, "utf-8"));
+mod.seedPrerenderManifest(manifestJson);
+
+for (const item of items) {
+  try {
+    const appHtml = await mod.renderStaticRoute(item.routePath);
+    const skeletonFailures = [];
+    if (!item.isNotFound) {
+      for (const marker of forbiddenMarkers) {
+        if (appHtml.includes(marker)) {
+          skeletonFailures.push(\`\${item.routePath} matched forbidden skeleton marker \${marker}\`);
+          break;
+        }
+      }
+      if (appHtml.trim().length < 500) {
+        skeletonFailures.push(
+          \`\${item.routePath} produced suspiciously short HTML (\${appHtml.length} chars)\`
+        );
+      }
+    }
+    parentPort.postMessage({
+      type: "page",
+      index: item.index,
+      appHtml,
+      skeletonFailures,
+    });
+  } catch (err) {
+    parentPort.postMessage({
+      type: "page",
+      index: item.index,
+      error: \`\${item.routePath}: \${err instanceof Error ? (err.stack ?? err.message) : String(err)}\`,
+    });
+  }
+}
+
+const stats = mod.getPrerenderContentStats?.();
+parentPort.postMessage({
+  type: "done",
+  loadedPairs: stats ? stats.loadedPairs : null,
+});
+`;
+
+async function renderRoutesInWorkers(params: {
+  entryJsPath: string;
+  manifestPath: string;
+  routes: readonly StaticRouteEntry[];
+  shards: IndexedRoute[][];
+  templateHtml: string;
+}): Promise<{
+  fullSsrCount: number;
+  writtenCount: number;
+  skippedCount: number;
+  skeletonFailures: string[];
+  renderFailures: string[];
+  loadedPairs: number | null;
+}> {
+  const workerScriptPath = join(PRERENDER_DIST, "_worker.mjs");
+  writeFileSync(workerScriptPath, PRERENDER_WORKER_SOURCE, "utf-8");
+
+  const skeletonFailures: string[] = [];
+  const renderFailures: string[] = [];
+  let fullSsrCount = 0;
+  let writtenCount = 0;
+  let skippedCount = 0;
+  let loadedPairsTotal = 0;
+  let hasLoadedPairs = true;
+
+  const activeWorkers: Worker[] = [];
+  try {
+    await Promise.all(
+      params.shards.map(
+        (shard) =>
+          new Promise<void>((resolveShard, rejectShard) => {
+            const worker = new Worker(workerScriptPath, {
+              workerData: {
+                entryJsPath: params.entryJsPath,
+                manifestPath: params.manifestPath,
+                items: shard.map(({ index, entry }) => ({
+                  index,
+                  routePath: entry.routePath,
+                  isNotFound: Boolean(entry.isNotFound),
+                })),
+                forbiddenMarkers: FORBIDDEN_SKELETON_MARKERS,
+              },
+            });
+            activeWorkers.push(worker);
+            let sawDone = false;
+            let settled = false;
+
+            const fail = (err: unknown) => {
+              if (settled) return;
+              settled = true;
+              rejectShard(err instanceof Error ? err : new Error(String(err)));
+            };
+
+            worker.on("message", (msg: WorkerMessage) => {
+              try {
+                if (msg.type === "done") {
+                  sawDone = true;
+                  if (msg.loadedPairs === null) {
+                    hasLoadedPairs = false;
+                  } else {
+                    loadedPairsTotal += msg.loadedPairs;
+                  }
+                  return;
+                }
+                const entry = params.routes[msg.index]!;
+                if (msg.error) {
+                  renderFailures.push(msg.error);
+                  return;
+                }
+                fullSsrCount++;
+                if (msg.skeletonFailures && msg.skeletonFailures.length > 0) {
+                  skeletonFailures.push(...msg.skeletonFailures);
+                }
+                if (writePrerenderedRoute(entry, msg.appHtml ?? "", params.templateHtml)) {
+                  writtenCount++;
+                } else {
+                  skippedCount++;
+                }
+              } catch (err) {
+                const entry = msg.type === "page" ? params.routes[msg.index] : undefined;
+                if (entry) {
+                  renderFailures.push(
+                    `${entry.routePath}: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`
+                  );
+                } else {
+                  fail(err);
+                }
+              }
+            });
+
+            worker.on("error", fail);
+            worker.on("exit", (code) => {
+              if (settled) return;
+              if (code !== 0) {
+                fail(new Error(`Prerender worker exited with code ${code}`));
+                return;
+              }
+              if (!sawDone) {
+                fail(new Error("Prerender worker exited before sending completion message"));
+                return;
+              }
+              settled = true;
+              resolveShard();
+            });
+          })
+      )
+    );
+  } finally {
+    await Promise.allSettled(activeWorkers.map((worker) => worker.terminate()));
+  }
+
+  return {
+    fullSsrCount,
+    writtenCount,
+    skippedCount,
+    skeletonFailures,
+    renderFailures,
+    loadedPairs: hasLoadedPairs ? loadedPairsTotal : null,
+  };
+}
+
 async function main() {
   const startedAt = Date.now();
   const isFastMode = process.argv.includes("--fast");
@@ -278,6 +559,7 @@ async function main() {
   );
 
   try {
+    const ssrBuildSec = ((Date.now() - startedAt) / 1000).toFixed(2);
     const entryJsPath = existsSync(join(PRERENDER_DIST, "entry-prerender.js"))
       ? join(PRERENDER_DIST, "entry-prerender.js")
       : join(PRERENDER_DIST, "entry-prerender.mjs");
@@ -285,66 +567,67 @@ async function main() {
       throw new Error(`Expected prerender bundle at ${entryJsPath}`);
     }
 
-    const mod = (await import(pathToFileURL(entryJsPath).href)) as PrerenderModule;
-
-    // 2. Seed manifest.json synchronously so every component page prerenders full AST Props tables
+    // 2. Verify manifest.json exists before rendering so every component page prerenders full AST Props tables
     if (!existsSync(PUBLIC_MANIFEST_PATH)) {
       throw new Error(
         `Missing required manifest "${PUBLIC_MANIFEST_PATH}". Run "pnpm run build:registry" before prerendering.`
       );
     }
-    const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
-    mod.seedPrerenderManifest(manifestJson);
 
-    // 3. Prerender all static routes (in --fast mode, full SSR runs on core en/zh routes + meta-complete SPA shell on the rest)
+    // 3. Prerender all static routes (full SSR shards locales across worker_threads; --fast runs single-threaded)
     const routes = listAllStaticRoutes();
-    const skeletonFailures: string[] = [];
-    const renderFailures: string[] = [];
+    const maxWorkers = resolvePrerenderWorkerCount(routes.length, isFastMode);
+    const shards = maxWorkers > 1 ? shardRoutesByLocale(routes, maxWorkers) : [];
+    const activeWorkerCount = shards.length > 1 ? shards.length : 1;
+
+    let skeletonFailures: string[] = [];
+    let renderFailures: string[] = [];
     let fullSsrCount = 0;
     let writtenCount = 0;
     let skippedCount = 0;
+    let loadedPairs: number | null = null;
 
-    for (const entry of routes) {
-      try {
-        const useFullSsr = shouldPrerenderFullSsr(entry, isFastMode);
-        let appHtml = "";
-        if (useFullSsr) {
-          appHtml = await mod.renderStaticRoute(entry.routePath);
-          fullSsrCount++;
-          if (!entry.isNotFound) {
-            for (const marker of FORBIDDEN_SKELETON_MARKERS) {
-              if (appHtml.includes(marker)) {
-                skeletonFailures.push(
-                  `${entry.routePath} matched forbidden skeleton marker ${marker}`
-                );
-                break;
-              }
-            }
-            if (appHtml.trim().length < 500) {
-              skeletonFailures.push(
-                `${entry.routePath} produced suspiciously short HTML (${appHtml.length} chars)`
-              );
-            }
+    if (activeWorkerCount > 1) {
+      const result = await renderRoutesInWorkers({
+        entryJsPath,
+        manifestPath: PUBLIC_MANIFEST_PATH,
+        routes,
+        shards,
+        templateHtml,
+      });
+      fullSsrCount = result.fullSsrCount;
+      writtenCount = result.writtenCount;
+      skippedCount = result.skippedCount;
+      skeletonFailures = result.skeletonFailures;
+      renderFailures = result.renderFailures;
+      loadedPairs = result.loadedPairs;
+    } else {
+      const mod = (await import(pathToFileURL(entryJsPath).href)) as PrerenderModule;
+      const manifestJson = JSON.parse(readFileSync(PUBLIC_MANIFEST_PATH, "utf-8")) as unknown;
+      mod.seedPrerenderManifest(manifestJson);
+
+      for (const entry of routes) {
+        try {
+          const useFullSsr = shouldPrerenderFullSsr(entry, isFastMode);
+          let appHtml = "";
+          if (useFullSsr) {
+            appHtml = await mod.renderStaticRoute(entry.routePath);
+            fullSsrCount++;
+            skeletonFailures.push(...validateRenderedHtml(entry, appHtml));
           }
+          if (writePrerenderedRoute(entry, appHtml, templateHtml)) {
+            writtenCount++;
+          } else {
+            skippedCount++;
+          }
+        } catch (err) {
+          renderFailures.push(
+            `${entry.routePath}: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`
+          );
         }
-        const meta = resolvePageMeta(
-          new URL(entry.routePath, CANONICAL_PRODUCTION_ORIGIN),
-          CANONICAL_PRODUCTION_ORIGIN
-        );
-        const finalHtml = minifyPrerenderedHtml(injectPageMetaAndHtml(templateHtml, meta, appHtml));
-        const outPath = assertPathInsideDir(CLIENT_DIST, entry.outputRelPath, "prerender output");
-        if (existsSync(outPath) && readFileSync(outPath, "utf-8") === finalHtml) {
-          skippedCount++;
-        } else {
-          mkdirSync(dirname(outPath), { recursive: true });
-          writeFileSync(outPath, finalHtml, "utf-8");
-          writtenCount++;
-        }
-      } catch (err) {
-        renderFailures.push(
-          `${entry.routePath}: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}`
-        );
       }
+      const contentStats = mod.getPrerenderContentStats?.();
+      loadedPairs = contentStats ? contentStats.loadedPairs : null;
     }
 
     if (renderFailures.length > 0) {
@@ -376,16 +659,14 @@ async function main() {
     }
 
     const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(2);
-    const contentStats = mod.getPrerenderContentStats?.();
-    const contentNote = contentStats
-      ? `, ${contentStats.loadedPairs} localized content chunks`
-      : "";
+    const contentNote = loadedPairs !== null ? `, ${loadedPairs} localized content chunks` : "";
     const modeNote = isFastMode
       ? `, fast mode: ${fullSsrCount} full SSR + ${routes.length - fullSsrCount} meta shells`
       : "";
+    const workerNote = `, workers=${activeWorkerCount}, bundle=${ssrBuildSec}s`;
     const writeNote = `, ${writtenCount} written / ${skippedCount} unchanged`;
     console.log(
-      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons${contentNote}${modeNote}${writeNote}).`
+      `[prerender-static] Prerendered ${routes.length} pure-static HTML pages into apps/web/dist/client/ in ${elapsedSec}s (0 errors, 0 skeletons${contentNote}${modeNote}${workerNote}${writeNote}).`
     );
   } finally {
     // 4. Clean temporary server prerender bundle so dist/ holds ONLY pure-static client assets
